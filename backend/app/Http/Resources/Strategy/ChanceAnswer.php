@@ -81,7 +81,7 @@ final readonly class ChanceAnswer
             'evidence' => EvidenceAnswer::of($this->evidence->of($one, $reader)),
             'moves' => $one->moves()->with(['person', 'madeBy', 'decidedBy', 'sign'])->orderByDesc('id')->limit(100)->get()->map(self::move(...))->all(),
             'waits_for' => $waiting === null ? null : $this->asked($waiting, $one, $reader),
-            'papers' => $one->papers()->orderByDesc('id')->get()->map(fn (StrategyPaper $paper): array => $this->paperRow($paper, $company, $reader))->all(),
+            'papers' => $one->papers()->orderByDesc('id')->get()->map(fn (StrategyPaper $paper): array => $this->paperRow($paper->setRelation('opportunity', $one), $company, $reader))->all(),
             'tasks' => $this->tasks->about($one, $reader),
             'next' => $one->joined_to_id !== null ? [] : array_map(fn (string $to): array => [
                 'to' => Words::coded('stages', $to), 'conditions' => $this->stages->conditions($one, $to, $who, $reader), 'takes_a_reason' => StagesOfAnOpportunity::takesAReason($one->stage, $to), 'takes_a_yes' => $to === One::AWAITING,

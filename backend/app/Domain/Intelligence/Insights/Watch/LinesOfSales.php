@@ -37,10 +37,13 @@ final class LinesOfSales extends MonthByMonth
     /** The dimension, and what a reader of its members has to hold. */
     public const BY = ['product', 'category', 'country', 'sales_team'];
 
-    /** Figures of a line that grows: how many customers bought more of it, and whether it would not have grown without one of them. */
+    /** Figures of a line that grows: how many customers bought more of it, and whether nearly all that was added came from one of them. */
     public const BEHIND = 'customers_behind';
 
     public const OF_ONE = 'out_of_one_customer';
+
+    /** From this much of what was added on, in percent, growth is that of one customer. A crumb from a second changes nothing. */
+    private const NEARLY_ALL = '90';
 
     protected const USUAL = ['percent' => '25', 'share' => '10', 'at_most' => '3'];
 
@@ -160,7 +163,7 @@ final class LinesOfSales extends MonthByMonth
     /**
      * Which customers bought more of a line than before, and what the largest of them brought of what was added.
      *
-     * @return array{count: int, part: string, of_one: bool, id: string, name: string}|null null where it cannot be told
+     * @return array{count: int, part: string, of_one: bool, needs_the_largest: bool, id: string, name: string}|null null where it cannot be told
      */
     private function behind(string $key, MetricContext $context, ?User $user): ?array
     {
@@ -198,9 +201,12 @@ final class LinesOfSales extends MonthByMonth
         $first = (string) array_key_first($more);
         $sumOf = static fn (array $all): BigDecimal => array_reduce($all, static fn (BigDecimal $sum, BigDecimal $by): BigDecimal => $sum->plus($by), BigDecimal::zero());
 
+        // It is measured against what was added and not against what was left of it after others bought less.
+        $part = $more[$first]->multipliedBy(100)->dividedBy($sumOf($more), 6, RoundingMode::HalfUp);
+
         return [
-            'count' => count($more), 'part' => Figures::percent($more[$first]->multipliedBy(100)->dividedBy($sumOf($more), 1, RoundingMode::HalfUp)),
-            'of_one' => ! $sumOf($moved)->minus($more[$first])->isPositive(), 'id' => $first, 'name' => $names[$first],
+            'count' => count($more), 'part' => Figures::percent($part->toScale(1, RoundingMode::HalfUp)), 'of_one' => $part->isGreaterThanOrEqualTo(self::NEARLY_ALL),
+            'needs_the_largest' => ! $sumOf($moved)->minus($more[$first])->isPositive(), 'id' => $first, 'name' => $names[$first],
         ];
     }
 
@@ -214,7 +220,7 @@ final class LinesOfSales extends MonthByMonth
 
     /**
      * @param  array{key: string, name: string, was: BigDecimal, is: BigDecimal, change: BigDecimal, share: BigDecimal}  $one
-     * @param  array{count: int, part: string, of_one: bool, id: string, name: string}|null  $behind
+     * @param  array{count: int, part: string, of_one: bool, needs_the_largest: bool, id: string, name: string}|null  $behind
      */
     private function told(array $one, MetricContext $context, ?array $behind): Insight
     {
@@ -222,12 +228,13 @@ final class LinesOfSales extends MonthByMonth
         $what = ['en' => (string) __('watch.lines.'.$this->dimension, [], 'en'), 'ar' => (string) __('watch.lines.'.$this->dimension, [], 'ar')];
 
         $who = static fn (string $locale): string => (string) __('watch.behind_growth.'.match (true) {
-            $behind === null => 'not_known', $behind['of_one'] => 'one', default => 'several',
+            $behind === null => 'not_known', $behind['needs_the_largest'] => 'not_without_the_largest', default => 'several',
         }, $behind === null ? [] : ['count' => (string) $behind['count'], 'part' => $locale === 'ar' ? Figures::inline($behind['part']) : $behind['part']], $locale);
 
         return $this->found($context, $this->rising ? Insight::INFORMATIONAL : Insight::NOTABLE, [
             'what' => $what, 'percent' => Figures::percent($one['change']->abs()), 'was' => Figures::money($one['was'], $of), 'is' => Figures::money($one['is'], $of),
             'share' => Figures::percent($one['share']), 'limit' => $this->at('percent').'%', 'least_share' => $this->at('share').'%',
+            ...($behind === null ? [] : ['part' => $behind['part']]),
             ...($this->rising ? ['behind' => ['en' => $who('en'), 'ar' => $who('ar')]] : []),
         ], [
             'member' => $one['name'], 'current' => Figures::money($one['is'], $of), 'previous' => Figures::money($one['was'], $of),

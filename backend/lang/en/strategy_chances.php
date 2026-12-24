@@ -35,6 +35,7 @@ return [
     'missing' => [
         'no_fit' => 'Nothing in the approved profile speaks for it yet.', 'no_profile' => 'The profile of the company was not approved yet.', 'nobody_said' => 'Nobody has said anything about this yet.', 'not_shown' => 'This rests on figures you do not see.',
         'not_worked_out' => 'This has not been worked out yet.', 'no_demand' => 'Nothing found shows demand, and nobody has judged it.', 'no_value_or_cost' => 'The least it may bring and the most it may cost are not both known.',
+        'paper_is_over' => 'The last day of the feasibility paper is over, and nothing else gives these sums.',
         'two_periods' => 'What it may bring and what it may cost are told over different times.', 'two_currencies' => 'The two sums are in different currencies.', 'no_cost' => 'Nobody has said what it costs.', 'no_budget' => 'The profile names no budget to compare with.', 'no_window' => 'No day is known by which it has to be used.',
         'no_evidence' => 'Nothing was found for it yet.', 'law_not_researched' => 'The law of the country was not looked at.', 'law_not_permitted' => 'This rests on legal records you do not see.', 'law_off' => 'The legal part is switched off for this company.',
     ],

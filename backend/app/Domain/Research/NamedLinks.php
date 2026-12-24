@@ -9,7 +9,7 @@ final readonly class NamedLinks
 {
     /**
      * @param  list<array{to: string, text: ?string, rel: string, on?: ?string}>  $links
-     * @param  bool  $isWhole  false where a site map or a feed it names could not be read, or was left for want of time
+     * @param  bool  $isWhole  false where a site map or a feed it names could not be read, names more than is kept, stands on another host or leads to one of the same site, or was left for want of time
      */
     public function __construct(public array $links, public bool $isWhole) {}
 }

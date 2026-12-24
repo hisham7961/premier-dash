@@ -51,6 +51,42 @@ test('every list that opens narrowed says what it opens with', () => {
     assert.deepEqual(pages.filter(([name, text]) => /<(NothingHere|PresenceList)[^\n]*:opens-with=/s.test(text) && !name.endsWith('PresenceList.vue') && !/opens: /.test(text)).map(([name]) => name), []);
 });
 
+/** What a call is given, split at the commas that stand in no bracket and no text of it. */
+function givenTo(text, from) {
+    const given = [''];
+    let depth = 0;
+    let quote = null;
+
+    for (let at = from; at < text.length; at++) {
+        const sign = text[at];
+
+        if (quote !== null) {
+            quote = sign === quote && text[at - 1] !== '\\' ? null : quote;
+        } else if (`'"\``.includes(sign)) {
+            quote = sign;
+        } else if (')]}'.includes(sign) && --depth < 0) {
+            break;
+        } else if ('([{'.includes(sign)) {
+            depth++;
+        } else if (sign === ',' && depth === 0) {
+            given.push('');
+
+            continue;
+        }
+
+        given[given.length - 1] += sign;
+    }
+
+    return given.filter((one) => one.trim() !== '');
+}
+
+test('what a list opens with stands where the list reads it', () => {
+    const calls = pages.flatMap(([name, text]) => [...text.matchAll(/use(Strategy|Legal)List\(/g)].map((call) => [name, call[1] === 'Strategy' ? 3 : 4, givenTo(text, call.index + call[0].length)]));
+
+    assert.ok(calls.length >= 40, `${calls.length} lists were looked at`);
+    assert.deepEqual(calls.filter(([, most, given]) => given.length > most || given.slice(0, most - 1).some((one) => /\bopens: /.test(one))).map(([name]) => name), []);
+});
+
 test('both languages say it in every form a number takes', () => {
     assert.deepEqual(Object.keys(en.legal.view.hidden).sort(), ['one', 'other']);
     assert.deepEqual(Object.keys(ar.legal.view.hidden).sort(), ['few', 'many', 'one', 'other', 'two', 'zero']);

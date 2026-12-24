@@ -69,17 +69,20 @@ final readonly class ChanceBook
                 ->whereIn('opportunity_id', StrategyOpportunity::query()->whateverItNeeds()->where('legal_entity_id', $one->legal_entity_id)->where(static fn ($its) => $its->whereKey($one->id)->orWhere('joined_to_id', $one->id))->select('id'))
                 ->get(['id', 'opportunity_id', 'finder', 'digest', 'size', 'strength']);
 
-            if ($before->where('opportunity_id', $one->id)->contains('digest', $digest)) {
+            if ($known = $before->where('opportunity_id', $one->id)->firstWhere('digest', $digest)?->id) {
+                self::isNewest($one, $sign, (int) $known);
+
                 return [self::SAME, $one];
             }
 
             $its = $before->where('finder', $sign->finder);
             $isMaterial = $its->isEmpty()
                 || ($sign->size !== null && $its->whereNotNull('size')->isNotEmpty() && bccomp($sign->size, bcmul((string) $its->max('size'), self::MATERIAL, 4), 4) >= 0)
-                || $its->every(static fn (StrategyOpportunitySign $kept): bool => array_search($kept->strength, StrategyOpportunitySign::STRENGTHS, true) > array_search($sign->strength, StrategyOpportunitySign::STRENGTHS, true));
+                || $its->every(static fn (StrategyOpportunitySign $kept): bool => self::weakness($kept->strength) > self::weakness($sign->strength));
             $opens = ! $isNew && $isMaterial && in_array($one->stage, StrategyOpportunity::SETTLED, true)
                 && WhyUs::leftOutBy($who, $one->country ?? $sign->country, ...array_values($one->titled), ...array_values($sign->title), ...array_values($sign->titled)) === null;
             $kept = $this->keep($one, $sign, $isMaterial, $opens ? $one->round + 1 : $one->round, $today);
+            self::isNewest($one, $sign, (int) $kept->id);
 
             foreach ($this->evidenceOf($who, $sign) as $evidence) {
                 $this->evidence->attach($one, $evidence, EvidenceKind::SUPPORTS);
@@ -112,6 +115,20 @@ final readonly class ChanceBook
         ])->save();
 
         return $move;
+    }
+
+    /** How far a sign stands from the strongest. Whether one customer or two stand behind a small growth makes it no other growth. */
+    private static function weakness(string $strength): int
+    {
+        return (int) array_search($strength === StrategyOpportunitySign::THIN ? StrategyOpportunitySign::FAINT : $strength, StrategyOpportunitySign::STRENGTHS, true);
+    }
+
+    /** What a question says of this now, also where it goes back to what it said before. */
+    private static function isNewest(StrategyOpportunity $one, Sign $sign, int $kept): void
+    {
+        $its = $sign->finder.':'.$sign->key((int) $one->legal_entity_id);
+
+        ($one->newest_signs[$its] ?? null) === $kept || $one->forceFill(['newest_signs' => [...$one->newest_signs, $its => $kept]])->save();
     }
 
     /** One that was joined to another is that other. */

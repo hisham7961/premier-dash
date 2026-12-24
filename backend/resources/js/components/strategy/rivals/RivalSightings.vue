@@ -36,7 +36,7 @@ const center = useStrategyApi();
 const { choices, fields, sightingBody } = useRivalForms();
 const word = (key, values) => t(`strategy.rivals.seen.${key}`, values);
 const names = props.only ? [] : ['dimension', 'gone'];
-const list = useStrategyList((ask, params) => ask(`/rivals/${props.rival.id}/sightings`, { ...params, ...(props.only ? { dimension: props.only } : {}) }), names, { also: () => props.rival.id, under: props.only ? 'seen' : '' }, { opens: props.only ? null : { gone: 1 } });
+const list = useStrategyList((ask, params) => ask(`/rivals/${props.rival.id}/sightings`, { ...params, ...(props.only ? { dimension: props.only } : {}) }), names, { also: () => props.rival.id, under: props.only ? 'seen' : '', opens: props.only ? null : { gone: 1 } });
 const { resource, meta, filters, set } = list;
 const dialog = useDialog(() => { resource.load(); emit('changed'); });
 const evidence = ref(null);

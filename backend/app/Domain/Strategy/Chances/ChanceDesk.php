@@ -224,6 +224,10 @@ final readonly class ChanceDesk
         $sum = $asked['budget'] ?? null;
         $isMandate = $to === $one->stage;
         $takesAYes = $to === One::AWAITING || ($asked['is_outside'] ?? false) || ($sum !== null && bccomp($sum['amount'], '0', 3) > 0);
+        // Whatever is asked for beside a paper is asked for on it, before the work begins and while it goes on.
+        $paper = $isMandate ? $this->stages->version($one) : null;
+        $isPaperOver = $paper !== null && WhatAPaperShows::isOver($paper, $today);
+        $mayReadIt = $paper === null || $this->score->mayRead($by, (int) $who->company->id, $paper->needs);
         $problems = array_keys(array_filter([
             'no_such_step' => $isMandate ? ! $takesAYes || ! in_array($one->stage, [...One::IN_PREPARATION, One::APPROVED, One::IN_PROGRESS], true) : ! in_array($to, StagesOfAnOpportunity::from($one->stage), true),
             'reason_missing' => ($isMandate || $takesAYes && $to !== One::AWAITING || StagesOfAnOpportunity::takesAReason($one->stage, $to)) && trim((string) ($asked['because'] ?? '')) === '',
@@ -231,7 +235,8 @@ final readonly class ChanceDesk
             'day_is_over' => array_filter([$asked['deferred_until'] ?? null, $asked['due_on'] ?? null], static fn (?string $day): bool => $day !== null && $day < $today) !== [],
             'evidence_missing' => $to === One::COMPLETED && trim((string) ($asked['evidence'] ?? '')) === '',
             'nobody_answers' => $takesAYes && $to !== One::AWAITING && ($asked['person_id'] ?? null) === null,
-            'paper_is_out_of_date' => $isMandate && $one->stage === One::APPROVED && ($paper = $this->stages->version($one)) !== null && WhatAPaperShows::isOver($paper, $today),
+            'paper_is_out_of_date' => $isPaperOver && $mayReadIt,
+            'lacks_something_not_shown' => $isPaperOver && ! $mayReadIt,
             // Turning something down costs nothing and asks nobody.
             'left_out_by_the_profile' => StagesOfAnOpportunity::isTakenUpAgain($one->stage, $to) && WhyUs::leftOutBy($who, $one->country, $one->titled['en'] ?? '', $one->titled['ar'] ?? '') !== null,
             'no_yes_for_this' => $takesAYes && in_array($to, [One::REJECTED, One::DEFERRED, One::ABANDONED], true),

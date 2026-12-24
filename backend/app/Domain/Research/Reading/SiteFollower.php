@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Research\Reading;
 
 use App\Domain\Research\Allowance;
+use App\Domain\Research\Extraction\Extracted;
 use App\Domain\Research\LinkRule;
 use App\Domain\Research\NamedLinks;
 use App\Domain\Research\PageRead;
@@ -30,6 +31,9 @@ final class SiteFollower implements SiteReader
 {
     /** Site maps and feeds looked into for one walk. A shop can have thousands of them. */
     private const MOST_LISTS = 5;
+
+    /** Signs of a list that was opened and does not give everything it names. */
+    private const NOT_WHOLE = [Extracted::CUT_SHORT, Extracted::LISTED_ELSEWHERE, Extracted::NOT_ALL_READ, Extracted::STILL_LOADING];
 
     /** What says no for the whole host or the whole piece of work, so that asking on is pointless. */
     private const ENDS_THE_WALK = [Why::TURNED_OFF, Why::ALL_PAUSED, Why::HOST_PAUSED, Why::HOST_RESTS, Why::HOST_WAITS, Why::HOST_DAY, Why::ROBOTS_UNREADABLE, Why::EXCLUDED, Why::TOO_OFTEN, Why::GUARDED];
@@ -119,9 +123,16 @@ final class SiteFollower implements SiteReader
         $isWhole = true;
 
         while ($lists !== []) {
-            $address = Address::of(array_shift($lists)['to']);
+            $address = $home->to(array_shift($lists)['to']);
 
-            if ($address === null || $address->host !== $home->host || isset($seen[$address->digest()])) {
+            // One this reader does not open, because it stands on another host, was not read.
+            if ($address === null || $address->host !== $home->host) {
+                $isWhole = false;
+
+                continue;
+            }
+
+            if (isset($seen[$address->digest()])) {
                 continue;
             }
 
@@ -137,7 +148,10 @@ final class SiteFollower implements SiteReader
             if ($version === null) {
                 $isWhole = false;
             } else {
-                $found = [...$found, ...self::linksOf($version, ['page', 'entry'])];
+                $entries = self::linksOf($version, ['page', 'entry']);
+                $isWhole = $isWhole && array_intersect((array) $version->signs, self::NOT_WHOLE) === []
+                    && ! array_any($entries, static fn (array $one): bool => ($to = Address::of($one['to'])) !== null && $to->host !== $home->host && $to->isOfOneSiteWith($home));
+                $found = [...$found, ...$entries];
                 $lists = [...$lists, ...self::newestFirst(self::linksOf($version, ['site_map']))];
             }
         }

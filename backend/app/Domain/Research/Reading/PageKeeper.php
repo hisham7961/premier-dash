@@ -156,8 +156,10 @@ final class PageKeeper
     {
         $gists = array_map(static fn (Fact $one): string => $one->gist(), $read->observations);
         sort($gists);
+        // Of a list it matters whether it is kept whole: one that grew past what is kept reads the same up to there.
+        $signs = in_array($read->kind, [KindOfFile::FEED, KindOfFile::SITE_MAP], true) ? $read->signs : [];
 
-        return hash('sha256', implode("\n", [$read->title, $read->publishedOn, ...array_unique($gists)]));
+        return hash('sha256', implode("\n", [$read->title, $read->publishedOn, ...array_unique($gists), ...$signs]));
     }
 
     /** A mark a site gave for asking again, where it is one that may be sent back. */

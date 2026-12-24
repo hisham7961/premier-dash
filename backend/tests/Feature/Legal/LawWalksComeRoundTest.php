@@ -106,6 +106,57 @@ final class LawWalksComeRoundTest extends TestCase
         self::assertSame([0, null], [$shown(LegalDiscovery::query()->latest('id')->firstOrFail())['lists_not_read'], $shown(LegalDiscovery::query()->latest('id')->firstOrFail())['sites'][0]['is_listed_whole']]);
     }
 
+    #[Test]
+    public function a_site_map_that_names_more_than_is_kept_or_stands_on_another_host_is_told_as_not_read_whole(): void
+    {
+        config(['premier.research.max_links' => 5]);
+        $xml = static fn (array $urls, string $kind = 'url'): array => ['headers' => ['Content-Type' => 'application/xml'], 'body' => '<?xml version="1.0"?><'.$kind.'set xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            .implode('', array_map(static fn (string $one): string => "<{$kind}><loc>https://{$one}</loc></{$kind}>", $urls)).'</'.$kind.'set>'];
+        $robots = static fn (string $map): array => ['headers' => ['Content-Type' => 'text/plain'], 'body' => "User-agent: *\nAllow: /\nSitemap: {$map}"];
+        $front = self::aText('Office of laws', '<p>What the office publishes, for everybody to read.</p>');
+        $news = array_map(static fn (int $n): string => self::SITE."/news/{$n}", range(1, 5));
+        $its = 'https://'.self::SITE;
+        $told = [];
+
+        foreach ([
+            'six where five are kept' => ["{$its}/map.xml", $xml([...$news, self::SITE.'/acts/labour-law'])],
+            'five where five are kept, one of them twice' => ["{$its}/map.xml", $xml([...$news, $news[0]])],
+            'written without its host' => ['/map.xml', $xml($news)],
+            'on the www address' => ['https://www.'.self::SITE.'/map.xml', $xml($news)],
+            'leads to the www address' => ["{$its}/map.xml", $xml([$news[0], 'www.'.self::SITE.'/acts/labour-law'])],
+            'names a page of somebody else' => ["{$its}/map.xml", $xml([$news[0], 'elsewhere.example.org/a'])],
+        ] as $how => [$map, $file]) {
+            $this->travel(2)->days();
+            $this->aSite([self::SITE.'/' => $front, self::SITE.'/robots.txt' => $robots($map), self::SITE.'/map.xml' => $file]);
+            $walk = $this->walk();
+            $told[$how] = [$walk->sites[0]['pages'], $walk->sites[0]['is_listed_whole']];
+        }
+
+        self::assertSame([
+            'six where five are kept' => [5, false], 'five where five are kept, one of them twice' => [5, true], 'written without its host' => [5, true],
+            'on the www address' => [0, false], 'leads to the www address' => [1, false], 'names a page of somebody else' => [1, true],
+        ], $told);
+    }
+
+    #[Test]
+    public function a_feed_that_names_more_than_is_kept_is_told_as_not_read_whole(): void
+    {
+        $feed = static fn (int $most): array => ['headers' => ['Content-Type' => 'application/rss+xml'], 'body' => '<?xml version="1.0"?><rss version="2.0"><channel><title>News</title>'
+            .implode('', array_map(static fn (int $n): string => "<item><title>Notice {$n}</title><link>https://".self::SITE."/news/{$n}</link></item>", range(1, $most))).'</channel></rss>'];
+        $told = [];
+
+        foreach ([200, 201] as $most) {
+            $this->travel(2)->days();
+            $this->aSite([
+                self::SITE.'/robots.txt' => ['headers' => ['Content-Type' => 'text/plain'], 'body' => "User-agent: *\nAllow: /\nSitemap: https://".self::SITE.'/news.xml'],
+                self::SITE.'/news.xml' => $feed($most),
+            ]);
+            $told[$most] = $this->walk()->sites[0]['is_listed_whole'];
+        }
+
+        self::assertSame([200 => true, 201 => false], $told);
+    }
+
     /** The officer goes on to a search that is paid for only where the free way was gone to its end. */
     #[Test]
     public function a_subject_counts_as_walked_once_every_site_was_read_for_it_or_was_tried_three_times(): void
