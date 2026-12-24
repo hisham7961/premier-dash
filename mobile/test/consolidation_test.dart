@@ -275,7 +275,7 @@ Future<LegalScreen> _open(
   tester,
   LegalModule.approvals,
   page: (auth, filters) => groupPageAt(Uri.parse(address), auth, filters)!,
-  permissions: asksOf('consolidation.report'),
+  permissions: asksOf('consolidation.part'),
   locale: locale,
   answers: answers,
 );
@@ -1111,7 +1111,7 @@ void main() {
     }
     expect(some('$_page/structures'), isNotNull);
 
-    final at = await pages(asksOf('consolidation.report'));
+    final at = await pages(asksOf('consolidation.part'));
     expect(at('/finance/consolidation'), isA<GroupsScreen>());
     expect(at(_page), isA<GroupScreen>().having((page) => page.desk.id, 'group', 3));
     expect(at('$_page/reports'), isA<GroupReportsScreen>());
