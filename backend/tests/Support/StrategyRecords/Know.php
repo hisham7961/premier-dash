@@ -45,8 +45,9 @@ final class Know implements OneOfEach
             StrategyBrandRole::query()->create(['legal_entity_id' => $company->id, 'strategy_brand_id' => $brand->id, 'role' => 'reseller', 'stated_by' => $by->id]);
             app(OfferBook::class)->enter($company, ['kind' => 'product', 'name' => 'Invented product'], Origin::PERSON, $by);
             app(AssetBook::class)->enter($company, ['kind' => 'website', 'address' => 'https://invented.example.test/'], Origin::PERSON, $by);
+            // The file itself is gone and its row stays, as when its time to be kept is over.
             $file = AiAttachment::query()->forceCreate([
-                'legal_entity_id' => $company->id, 'user_id' => $by->id, 'original_name' => 'invented.csv', 'path' => 'invented/'.$company->id, 'mime' => 'text/csv',
+                'legal_entity_id' => $company->id, 'user_id' => $by->id, 'original_name' => 'invented.csv', 'path' => null, 'mime' => 'text/csv',
                 'extension' => 'csv', 'kind' => 'text', 'bytes' => 1, 'sha256' => hash('sha256', 'invented'.$company->id), 'company_ids' => [], 'state' => AiAttachment::EXTRACTED,
             ]);
             StrategyEvidenceImport::query()->create([
