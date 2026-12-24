@@ -115,7 +115,7 @@ final readonly class MarketAnswer
     public function partner(StrategyParty $party): array
     {
         return [
-            'id' => (int) $party->id, 'name' => $party->name, 'name_ar' => $party->name_ar, 'address' => $party->address, 'state' => self::coded('partner_states', $party->state),
+            'id' => (int) $party->id, 'name' => $party->name, 'name_ar' => $party->name_ar, 'address' => $party->address, 'state' => ['value' => $party->state] + self::coded('partner_states', $party->left_out_from === null ? $party->state : 'left_out_by_the_profile'),
             'markets' => array_map($this->places->told(...), $party->markets),
             'roles' => $party->roles->unique('role')->map(static fn (StrategyPartyRole $one): array => [...self::coded('roles', $one->role), 'why' => Said::allFromKept($one->why ?? [])])->values()->all(),
             'is_a_competitor_too' => $party->roles->contains('role', 'competitor'), 'confidence' => $party->confidence === null ? null : Confidence::fromKept($party->confidence), ...self::decided($party),

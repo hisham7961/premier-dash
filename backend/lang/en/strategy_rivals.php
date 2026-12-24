@@ -27,6 +27,7 @@ return [
         'confirmed' => 'Confirmed',
         'excluded' => 'Not followed',
         'rejected' => 'No competitor',
+        'left_out_by_the_profile' => 'Left out by the company profile',
         'merged' => 'Joined with another',
     ],
     'kinds' => [

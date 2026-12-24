@@ -32,7 +32,8 @@ final class LookProvider extends ServiceProvider
         $this->app->bind(KnowsWhoIsNamed::class, NamesOnRecord::class);
         $this->app->bind(HearsForTheResearch::class, static fn (): HearsForTheResearch => new HearsForTheResearch(
             static fn (int $company) => MatchFindsAgain::dispatch($company),
-            static fn (int $company, int $went) => FollowJoinedParty::dispatch($company, $went),
+            // At once, and not from the queue: nothing would do it again if the center were off by the time its turn came.
+            static fn (int $company, int $went) => FollowJoinedParty::dispatchSync($company, $went),
         ));
         $this->app->tag([GoesOnLooking::class, LooksByItself::class, WatchesByItself::class], TakesATurn::class);
         $this->app->tag([HearsForTheResearch::class], HearsOfAChange::class);

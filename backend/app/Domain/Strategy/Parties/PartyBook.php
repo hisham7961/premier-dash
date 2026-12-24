@@ -165,6 +165,35 @@ final readonly class PartyBook
         return $this->decide($party, StrategyParty::EXCLUDED, $by, $reason);
     }
 
+    /**
+     * Whom the approved profile leaves out, or calls its own, is followed no more, and is what they were before
+     * once it no longer does. What a person decided about them stays written beside it.
+     */
+    public function goBy(Knowledge $who): void
+    {
+        DB::transaction(function () use ($who): void {
+            self::oneAfterAnother((int) $who->company->id);
+            $ours = WhatIsOurs::of($who);
+
+            StrategyParty::query()->whateverItNeeds()->where('legal_entity_id', $who->company->id)
+                ->where(static fn (Builder $any): Builder => $any->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED])->orWhereNotNull('left_out_from'))
+                ->chunkById(500, function (iterable $parties) use ($who, $ours): void {
+                    foreach ($parties as $party) {
+                        $as = new PartyDraft($party->name, 'profile', [PartyRole::COMPETITOR => []], Confidence::fromKept($party->confidence), $party->name_ar, $party->address, $party->aliases, $party->identifiers, $party->markets);
+                        $isLeftOut = $ours->whichIs($as) !== null || self::isExcluded($who, $as);
+
+                        if ($isLeftOut === ($party->left_out_from !== null)) {
+                            continue;
+                        }
+
+                        [$was, $is] = [$party->state, $isLeftOut ? StrategyParty::EXCLUDED : $party->left_out_from];
+                        $party->forceFill(['state' => $is, 'left_out_from' => $isLeftOut ? $was : null])->save();
+                        $this->audit->log('strategy.party.decided', $party, ['state' => ['from' => $was, 'to' => $is], 'profile_version' => $who->version]);
+                    }
+                });
+        });
+    }
+
     /** They are not what they were taken for. */
     public function reject(StrategyParty $party, User $by, string $reason): StrategyParty
     {
@@ -488,7 +517,7 @@ final readonly class PartyBook
             $was = $held->state;
 
             $held->forceFill([
-                'state' => $state, 'merged_into_id' => $into?->id, 'decided_by' => $by->id, 'decided_at' => now(), 'decided_because' => $reason,
+                'state' => $state, 'left_out_from' => null, 'merged_into_id' => $into?->id, 'decided_by' => $by->id, 'decided_at' => now(), 'decided_because' => $reason,
             ])->save();
 
             $this->audit->log('strategy.party.decided', $held, ['state' => ['from' => $was, 'to' => $state]], actor: $by);

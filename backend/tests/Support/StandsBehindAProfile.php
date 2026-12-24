@@ -13,6 +13,7 @@ use App\Domain\Strategy\Profile\Statement;
 use App\Models\LegalEntity;
 use App\Models\StrategyBrand;
 use App\Models\StrategyOffer;
+use App\Models\StrategyProfileFact;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -36,7 +37,8 @@ trait StandsBehindAProfile
                 if (in_array($section, [Section::BRANDS, Section::OFFERS], true)) {
                     $sections[$section][$at] = $this->rowBehind($company, $section, $one, $by);
                 } elseif (! in_array($section, [Section::ASSETS, Section::ALIASES], true)) {
-                    app(FactBook::class)->state($company, new FactDraft($section, $one->key, $one->value, Origin::PERSON, 'by-hand:'.$one->key, now()->toDateString(), language: $one->language, market: $one->market, needs: $one->needs), $by, isPublic: $one->isPublic);
+                    $holds = app(FactBook::class)->at($company, $section, $one->key, $one->market)->firstWhere('state', StrategyProfileFact::CONFIRMED);
+                    app(FactBook::class)->state($company, new FactDraft($section, $one->key, $one->value, Origin::PERSON, 'by-hand:'.$one->key, now()->toDateString(), language: $one->language, market: $one->market, needs: $one->needs), $by, $holds?->id, isPublic: $one->isPublic);
                 }
             }
         }

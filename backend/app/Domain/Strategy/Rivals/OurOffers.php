@@ -24,10 +24,16 @@ final readonly class OurOffers
     /** @return array<string, OurOffer> by their keys in the profile */
     public function of(Knowledge $who): array
     {
-        $offers = [];
+        $offers = $brands = [];
+
+        foreach ($who->brands() as $brand) {
+            $brands[(int) substr((string) strrchr($brand->key, ':'), 1)] = (string) ($brand->name('en') ?? $brand->name('ar'));
+        }
+
+        $places = [...OurMarkets::of($who, 'present'), ...OurMarkets::of($who)];
 
         foreach ($who->offers() as $said) {
-            $offer = OurOffer::of($said);
+            $offer = OurOffer::of($said, array_filter($brands), $places);
             $offer === null || $offers[$offer->key] = $offer;
         }
 
