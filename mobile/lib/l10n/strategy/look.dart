@@ -397,7 +397,7 @@ const Map<String, String> lookEn = {
   'strategy.look.coverage.expected': 'Pages expected in a month',
   'strategy.look.coverage.toSources': 'Sources and research',
   'strategy.look.phone.latestOf': 'The latest {n} of {all}.',
-  'strategy.look.phone.firstOf': 'The first {n} of {all}.',
+  'strategy.look.phone.shownOf': '{n} of {all} are shown here.',
 };
 
 const Map<String, String> lookAr = {
@@ -623,6 +623,7 @@ const Map<String, String> lookAr = {
   'strategy.look.watch.itemsOne': 'عنصر واحد',
   'strategy.look.watch.itemsTwo': 'عنصران',
   'strategy.look.watch.itemsFew': '{n} عناصر',
+  'strategy.look.watch.itemsMany': '{n} عنصرًا',
   'strategy.look.watch.items': '{n} عنصر',
   'strategy.look.watch.ownedBy': 'المسؤول: {name}',
   'strategy.look.watch.noOwner': 'لا أحد بعد',
@@ -795,5 +796,5 @@ const Map<String, String> lookAr = {
   'strategy.look.coverage.expected': 'الصفحات المتوقعة شهريًا',
   'strategy.look.coverage.toSources': 'المصادر والبحث',
   'strategy.look.phone.latestOf': 'أحدث {n} من أصل {all}.',
-  'strategy.look.phone.firstOf': 'أول {n} من أصل {all}.',
+  'strategy.look.phone.shownOf': 'يظهر هنا {n} من أصل {all}.',
 };

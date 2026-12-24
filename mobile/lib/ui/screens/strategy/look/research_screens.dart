@@ -95,12 +95,8 @@ class _ResearchScreenState extends State<ResearchScreen> with NamedByItsList {
                 choicesOrHeld(words.strings, named[all], widget.at[name]),
               ),
           ],
-          head: (rows, _) => WhileUnderWay(
-            // Reading it again begins at its first page, so nobody is taken back from a later one.
-            isOn:
-                rows.length <= ((named['per_page'] as num?) ?? 0) &&
-                rows.any((run) => _underWay.contains(codeOf(run['state']))),
-          ),
+          head: (rows, _) =>
+              WhileUnderWay(isOn: rows.any((run) => _underWay.contains(codeOf(run['state'])))),
           row: (run) => _row(context, words, run, to('/strategy/research/runs/${run['id']}')),
           none: (_, {required isNarrowed}) => nothingHere(
             words.strings,

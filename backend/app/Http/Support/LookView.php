@@ -204,7 +204,8 @@ final class LookView
                 'attribute' => self::attribute($fact['what']), 'about' => $fact['about'], 'value' => $fact['value'], 'said' => ChangeInASentence::wordFor((string) $fact['what'], $fact['value'] === null ? null : (string) $fact['value']), 'decimals' => ChangeInASentence::decimals($fact['value'] === null ? null : (string) $fact['value'], $fact['currency']), 'unit' => $fact['unit'], 'currency' => $fact['currency'], 'place' => $fact['place'], 'valid_until' => $fact['until'],
                 'published_on' => $fact['published'], 'doubts' => ResearchView::all('doubts', $fact['doubts']),
             ], array_values($value['facts']))],
-            StrategyWatchItem::SEARCH => ['found' => $value['found'], 'new' => $value['new'], 'read' => $value['read'], 'waiting' => count($value['waiting'] ?? []), 'pages' => array_slice(array_values($value['addresses']), 0, 30)],
+            StrategyWatchItem::SEARCH => ['found' => $value['found'], 'new' => $value['new'], 'read' => $value['read'], 'waiting' => count($value['waiting'] ?? []), 'known' => count($value['addresses']),
+                'pages' => array_slice(array_column($value['addresses'], 'address'), 0, 30)],
             default => ['law' => ['code' => $value['state'], 'said' => Said::of('strategy_core.law.'.$value['state'])], 'references' => count($value['references']), 'as_of' => $value['as_of']],
         };
     }

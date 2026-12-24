@@ -340,6 +340,84 @@ void main() {
       expect(screen.timesRead('$_at/research/runs/1'), 2);
     });
 
+    for (final (order, answersFirst) in const [('before', 'the renewal'), ('after', 'the page')]) {
+      testWidgets('rows somebody went on to stay, with $answersFirst answered first', (
+        tester,
+      ) async {
+        Map<String, dynamic> page(int number) {
+          final kept = centerAnswer('research-runs');
+          final row = (kept['data'] as List).first as Map<String, dynamic>;
+
+          return {
+            'data': [
+              for (final at in const [1, 2])
+                {...row, 'id': number * 10 + at, 'state': _word('running', 'Under way')},
+            ],
+            'meta': {
+              ...kept['meta'] as Map<String, dynamic>,
+              'current_page': number,
+              'last_page': 2,
+              'per_page': 2,
+              'total': 4,
+            },
+          };
+        }
+
+        final (renewed, next) = (Completer<Object>(), Completer<Object>());
+        var firsts = 0;
+        final screen = await _open(
+          tester,
+          'research',
+          answers: {
+            '$_at/research/runs': (Asked one) =>
+                one.query['page'] == '2' ? next.future : (firsts++ == 0 ? page(1) : renewed.future),
+          },
+        );
+        expect(screen.times('Under way'), 2);
+
+        await tester.pump(const Duration(seconds: 5));
+        expect(firsts, 2);
+        await tester.tap(find.text('Load more'));
+        await tester.pump();
+
+        final inOrder = order == 'before' ? [(renewed, 1), (next, 2)] : [(next, 2), (renewed, 1)];
+        for (final (answer, number) in inOrder) {
+          answer.complete(page(number));
+          await screen.settle();
+        }
+        expect(screen.times('Under way'), 4);
+
+        await tester.pump(const Duration(seconds: 20));
+        await screen.settle();
+        expect(firsts, 2, reason: 'a list somebody reads on in is not begun again');
+        expect(screen.times('Under way'), 4);
+      });
+    }
+
+    testWidgets('an answer that takes longer than the wait is waited for', (tester) async {
+      final slow = Completer<Object>();
+      var reads = 0;
+      final under = {'state': _word('running', 'Under way'), 'ended_at': null};
+      final screen = await _open(
+        tester,
+        'run',
+        at: const {'run': '1'},
+        answers: {
+          '$_at/research/runs/1': (Asked _) =>
+              reads++ == 0 ? _but('research-runs-one', under) : slow.future,
+        },
+      );
+
+      for (var waited = 0; waited < 4; waited++) {
+        await tester.pump(const Duration(seconds: 5));
+      }
+      expect(reads, 2);
+
+      slow.complete(_but('research-runs-one', {'state': _word('finished', 'Finished')}));
+      await screen.settle();
+      expect(screen.lines, contains('Finished'));
+    });
+
     testWidgets('that waits says why and until when, and goes on or stops', (tester) async {
       final screen = await _open(
         tester,
@@ -668,6 +746,45 @@ void main() {
       expect(screen.lines, contains('Nothing is followed yet, so nothing can have changed.'));
     });
 
+    testWidgets('the things on a list are counted in the form Arabic asks for', (tester) async {
+      const said = {
+        0: 'بلا عناصر',
+        1: 'عنصر واحد',
+        2: 'عنصران',
+        10: '10 عناصر',
+        11: '11 عنصرًا',
+        99: '99 عنصرًا',
+        100: '100 عنصر',
+        111: '111 عنصرًا',
+      };
+      final row = (centerAnswer('watchlists')['data'] as List).first as Map<String, dynamic>;
+      final screen = await _open(
+        tester,
+        'watchlists',
+        locale: 'ar',
+        size: const Size(400, 30000),
+        answers: {
+          '$_at/watchlists': {
+            ...centerAnswer('watchlists'),
+            'data': [
+              for (final count in said.keys) {...row, 'id': count + 1, 'items': count},
+            ],
+          },
+        },
+      );
+
+      final lines = [
+        for (final line in screen.lines) line.replaceAll(RegExp('[\u2066-\u2069]'), ''),
+      ];
+      for (final words in said.values) {
+        expect(
+          lines.where((line) => line.split('. ').contains(words)),
+          hasLength(1),
+          reason: words,
+        );
+      }
+    });
+
     testWidgets('a changed list is sent whole with the version that was read', (tester) async {
       final screen = await _open(
         tester,
@@ -846,6 +963,7 @@ void main() {
               'new': 0,
               'read': 3,
               'waiting': 2,
+              'known': 1,
               'pages': ['https://a.example.test/'],
             },
           }),
@@ -854,8 +972,45 @@ void main() {
 
       expect(screen.times(why), 2, reason: 'as its words, and in place of its searches');
       expect(screen.lines, contains('Named and not read yet'));
-      expect(screen.lines, contains('The first 1 of 45.'));
+      expect(screen.lines.where((line) => line.endsWith('are shown here.')), isEmpty);
     });
+
+    for (final (known, found, said) in const [
+      (3, 8, null),
+      (200, 2, '3 of 200 are shown here.'),
+      (null, 8, null),
+    ]) {
+      testWidgets('of ${known ?? 'an unknown number of'} kept pages, $found found last, it says '
+          '${said ?? 'nothing of others'}', (tester) async {
+        final pages = [
+          for (final at in const [1, 2, 3]) 'https://news.example.test/$at',
+        ];
+        final screen = await _open(
+          tester,
+          'watched',
+          at: const {'item': '4'},
+          answers: {
+            '$_at/watched/4': _but('watched-one', {
+              'way': _word('search', 'By searching'),
+              'before': null,
+              'now': {
+                'found': found,
+                'new': 0,
+                'read': 0,
+                'waiting': 0,
+                'known': ?known,
+                'pages': pages,
+              },
+            }),
+          },
+        );
+
+        for (final page in pages) {
+          expect(find.text(page), findsOneWidget);
+        }
+        expect(screen.lines.where((line) => line.endsWith('are shown here.')), [?said]);
+      });
+    }
 
     testWidgets('a law says its state and leads to the compliance center', (tester) async {
       final screen = await _open(

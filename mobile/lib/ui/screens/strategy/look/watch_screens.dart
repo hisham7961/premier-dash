@@ -718,7 +718,8 @@ class _NowAndBefore extends StatelessWidget {
 
   Widget _search(LookWords words, Json now) {
     final pages = listOf(now['pages']);
-    final found = shareOf(now['found']) ?? 0;
+    // How many are kept of all its searches. What the last one found is another figure.
+    final known = shareOf(now['known']) ?? 0;
 
     return RowsCard(
       title: words('item.value'),
@@ -745,9 +746,9 @@ class _NowAndBefore extends StatelessWidget {
           ),
       ],
       foot: [
-        if (pages.isNotEmpty && pages.length < found)
+        if (pages.isNotEmpty && pages.length < known)
           ProseText(
-            words('phone.firstOf', {'n': words.count(pages.length), 'all': words.count(found)}),
+            words('phone.shownOf', {'n': words.count(pages.length), 'all': words.count(known)}),
           ),
       ],
     );

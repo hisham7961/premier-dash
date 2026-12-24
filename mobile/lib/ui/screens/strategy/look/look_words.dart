@@ -25,6 +25,7 @@ import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/choosing.dart';
 import '../../legal/compliance_pieces.dart';
+import '../../legal/searched_list.dart' show PagedRowsState;
 import '../parts/said.dart';
 import '../parts/statement.dart';
 import '../strategy_links.dart';
@@ -326,6 +327,7 @@ class WhileUnderWay extends StatefulWidget {
 
 class _WhileUnderWayState extends State<WhileUnderWay> {
   Timer? _again;
+  bool _isAsking = false;
 
   @override
   void initState() {
@@ -350,10 +352,17 @@ class _WhileUnderWayState extends State<WhileUnderWay> {
     _again = widget.isOn ? Timer(const Duration(seconds: 5), _ask) : null;
   }
 
-  void _ask() {
+  /// Reading a list again begins at its first page: nobody is taken back from a later one.
+  bool _isReadOn() =>
+      mounted && (context.findAncestorStateOfType<PagedRowsState>()?.isReadOn ?? false);
+
+  Future<void> _ask() async {
     if (!mounted) return;
-    if (ModalRoute.of(context)?.isCurrent == false) return _wait();
-    context.findAncestorStateOfType<AsyncSectionState<dynamic>>()?.refresh().ignore();
+    // An answer that takes longer than the wait is waited for, not asked for again.
+    if (_isAsking || _isReadOn() || ModalRoute.of(context)?.isCurrent == false) return _wait();
+    _isAsking = true;
+    await context.findAncestorStateOfType<AsyncSectionState<dynamic>>()?.refresh(unless: _isReadOn);
+    _isAsking = false;
   }
 
   @override
