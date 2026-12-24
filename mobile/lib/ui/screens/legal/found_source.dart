@@ -23,6 +23,7 @@ import 'jurisdiction_screen.dart';
 import 'legal_links.dart';
 import 'paper_pieces.dart';
 import 'source_pieces.dart';
+import 'source_screen.dart';
 
 class FoundSource extends StatelessWidget {
   const FoundSource({
@@ -321,6 +322,28 @@ class FoundSource extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Over a change in a source that nobody has accepted: why nothing can be taken from it yet.
+class OnlyObserved extends StatelessWidget {
+  const OnlyObserved(this.desk, this.source, {super.key});
+
+  final Desk desk;
+  final Json source;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return NoteBox(
+      title: strings('legal.lawSearch.found.states.observed'),
+      lines: [strings('legal.lawSearch.found.changeWaits')],
+      action: LinkLine(strings('legal.lawSearch.found.openSource'), () async {
+        await openPage<void>(context, SourceScreen(desk: desk, id: idOf(source['id'])));
+        if (context.mounted) await RecordPage.of(context).again();
+      }),
     );
   }
 }

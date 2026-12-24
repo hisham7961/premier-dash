@@ -17,8 +17,8 @@ import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'compliance_pieces.dart' show LinkLine;
 import 'cost_of_change.dart';
+import 'found_source.dart' show OnlyObserved;
 import 'law_pieces.dart';
 import 'legal_rates.dart';
 import 'paper_pieces.dart';
@@ -90,15 +90,7 @@ class _Change {
 
   List<Widget> get parts => [
     RecordHead(title: nameOf(strings, source) ?? '', lines: [placeOfSource(strings, source)]),
-    if (mapOf(source['review_state'])['code'] == 'observed')
-      NoteBox(
-        title: strings('legal.lawSearch.found.states.observed'),
-        lines: [strings('legal.lawSearch.found.changeWaits')],
-        action: LinkLine(strings('legal.lawSearch.found.openSource'), () async {
-          await openPage<void>(context, SourceScreen(desk: desk, id: idOf(source['id'])));
-          if (context.mounted) await RecordPage.of(context).again();
-        }),
-      ),
+    if (mapOf(source['review_state'])['code'] == 'observed') OnlyObserved(desk, source),
     _whatChanged(),
     WorkOn(rowsOf(change['work']), auth: desk.auth),
     _compared(),
