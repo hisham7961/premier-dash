@@ -84,6 +84,15 @@ final class AutonomyCatalogue
      */
     public static function all(): array
     {
+        static $declared = null;
+
+        // The same for as long as this release runs, and asked once for every request that waits.
+        return $declared ??= self::declared();
+    }
+
+    /** @return array<string, array{class: string, approval: ?string, guardrail: ?string, never: bool}> */
+    private static function declared(): array
+    {
         $alone = static fn (?string $guardrail = null): array => [
             'class' => self::AUTONOMOUS, 'approval' => null, 'guardrail' => $guardrail, 'never' => false,
         ];

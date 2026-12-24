@@ -33,19 +33,13 @@ final readonly class TaxInScope
     ) {}
 
     /**
+     * @param  array<int, array{estimated: Metric, recorded: Metric}>  $companies  each company's own two amounts, {@see twoOf()}
      * @return array{period: array{key: string, from: string, to: string}, estimated: Metric, recorded: Metric, companies: array<int, array{estimated: Metric, recorded: Metric}>}
      */
-    public function of(TowerScope $scope): array
+    public function of(TowerScope $scope, array $companies): array
     {
         $period = self::quarterOf($scope->now);
         $disclosure = $scope->tax();
-        $companies = [];
-
-        foreach ($scope->entities as $id => $entity) {
-            ['estimated' => $estimated, 'recorded' => $recorded] = $this->ofOne($entity, $scope);
-
-            $companies[(int) $id] = ['estimated' => $estimated, 'recorded' => $recorded];
-        }
 
         // Up to today: no books hold an exchange rate for a day that has not come.
         $on = min($period['to'], $scope->now->toDateString());
@@ -68,6 +62,14 @@ final readonly class TaxInScope
             ),
             'companies' => $companies,
         ];
+    }
+
+    /** @return array{estimated: Metric, recorded: Metric} one company's two amounts, without what they are made of */
+    public function twoOf(LegalEntity $entity, TowerScope $scope): array
+    {
+        ['estimated' => $estimated, 'recorded' => $recorded] = $this->ofOne($entity, $scope);
+
+        return ['estimated' => $estimated, 'recorded' => $recorded];
     }
 
     /**

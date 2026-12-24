@@ -261,11 +261,12 @@ final class Inbox
     /** @return list<array<string, mixed>> what waits in the entities in view, before anything narrows it */
     private function all(User $reader): array
     {
-        return $this->open([
+        // The count for the menu is of all the reader may open, which is most often what is in view.
+        return $this->context->once('what waits for '.$reader->id, fn (): array => $this->open([
             ...$this->tasks($reader, Task::query()->live()->assignedTo((int) $reader->id)),
             ...$this->decisions($reader),
             ...$this->escalations($reader),
-        ]);
+        ]));
     }
 
     /**
@@ -406,42 +407,64 @@ final class Inbox
     {
         $items = [];
         $pending = Approval::query()->pending()->with('requester:id,name')->orderBy('id')->get();
-        $withheld = $this->elsewhere->among($pending);
-        $mine = $pending->filter(fn (Approval $request): bool => ! in_array((int) $request->id, $withheld, true)
+        $withheld = array_flip($this->elsewhere->among($pending));
+        $mine = $pending->filter(fn (Approval $request): bool => ! isset($withheld[(int) $request->id])
             && $this->gate->mayAnswer($reader, $request));
         $pages = RequestedRecords::pagesOf($mine);
 
         foreach ($mine as $request) {
+            // Only what the list is counted, narrowed and put in order by. Thousands can wait, and a page
+            // shows some of them, so the words are put to those: {@see told()}.
             $items[] = [
                 'kind' => self::DECISION,
                 'id' => (int) $request->id,
-                'title' => ApprovalDates::called((string) $request->operation),
-                'is_title_withheld' => false,
-                'about' => null,
-                'period_key' => null,
-                'closes_here' => false,
-                'may_hand_on' => false,
-                'detail' => $request->request_note,
-                'what' => null,
                 'state' => self::WAITING,
-                'blocked_reason' => null,
                 'on' => null,
-                'target_on' => null,
-                'statutory_due_on' => null,
-                // A request waits for its answer. No law gives it a day of its own.
-                'deadline_absence' => null,
-                'since' => $request->requested_at?->toIso8601String(),
-                'from' => $request->requester?->only(['id', 'name']),
+                'since' => self::instant($request->getRawOriginal('requested_at')),
                 'entity_id' => $request->legal_entity_id === null ? null : (int) $request->legal_entity_id,
                 'company_id' => $request->company_id === null ? null : (int) $request->company_id,
                 'place_id' => $request->jurisdiction_id,
                 // It is decided where the whole of it can be read. What it is about is a page of its own.
                 'link' => '/legal/approvals?request='.$request->id,
                 'record' => $pages[(int) $request->id],
+                'request' => $request,
             ];
         }
 
         return $items;
+    }
+
+    /**
+     * What a request for a decision says beside its place in the list.
+     *
+     * @return array<string, mixed>
+     */
+    private static function told(Approval $request): array
+    {
+        return [
+            'title' => ApprovalDates::called((string) $request->operation),
+            'is_title_withheld' => false,
+            'about' => null,
+            'period_key' => null,
+            'closes_here' => false,
+            'may_hand_on' => false,
+            'detail' => $request->request_note,
+            'what' => null,
+            'blocked_reason' => null,
+            'target_on' => null,
+            'statutory_due_on' => null,
+            // A request waits for its answer. No law gives it a day of its own.
+            'deadline_absence' => null,
+            'from' => $request->requester?->only(['id', 'name']),
+        ];
+    }
+
+    /** A time as the database keeps it, written as every other in the list without building a date for it. */
+    private static function instant(?string $kept): ?string
+    {
+        return $kept === null ? null : (preg_match('/^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d)\+00$/', $kept, $told) === 1
+            ? $told[1].'T'.$told[2].'+00:00'
+            : CarbonImmutable::parse($kept)->toIso8601String());
     }
 
     /** @return list<array<string, mixed>> */
@@ -501,6 +524,7 @@ final class Inbox
         $companies = $companyIds === [] ? collect() : Company::query()->whereKey($companyIds)->pluck('name', 'id');
 
         return array_map(function (array $item) use ($companies): array {
+            $item += isset($item['request']) ? self::told($item['request']) : [];
             $entity = $item['entity_id'] === null ? null : ($this->entities[$item['entity_id']] ?? null);
             $company = $item['company_id'] === null ? null : $companies->get($item['company_id']);
 

@@ -37,18 +37,21 @@ final class ProductRequests implements DecisionRule
     public function companiesOf(iterable $requests): array
     {
         $companies = [];
+        $named = [];
 
-        foreach (self::ABOUT as $operation => [$kind, $keptOn]) {
-            $asked = collect($requests)->where('operation', $operation)->whereNotNull('subject_id');
-
-            if ($asked->isEmpty()) {
-                continue;
+        foreach ($requests as $request) {
+            if ($request->subject_id !== null && isset(self::ABOUT[$request->operation])) {
+                $named[(string) $request->operation][] = $request;
             }
+        }
+
+        foreach ($named as $operation => $asked) {
+            [$kind, $keptOn] = self::ABOUT[$operation];
 
             // Only the number of the company is taken, and it is what decides whether the rest is shown.
             $records = $kind::query()
                 ->with([$keptOn => static fn (Relation $kept) => $kept->withoutCompanyScope()])
-                ->findMany($asked->pluck('subject_id')->unique()->values()->all())
+                ->findMany(array_values(array_unique(array_column($asked, 'subject_id'))))
                 ->keyBy('id');
 
             foreach ($asked as $request) {

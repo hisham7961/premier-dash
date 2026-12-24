@@ -43,6 +43,9 @@ final class CalendarView
 
     private const EVER = '1900-01-01';
 
+    /** Why a day stands as it does, whose words are kept in two places. */
+    private const REASON = 'because';
+
     /** @var array<int, LegalEntity> */
     private array $named = [];
 
@@ -60,6 +63,9 @@ final class CalendarView
 
     /** @var list<int>|null the places asked about, or null for every one of them */
     private ?array $within = null;
+
+    /** @var array<string, array{code: string, en: string, ar: string}> */
+    private array $words = [];
 
     private RegistrationDisclosure $taxes;
 
@@ -109,18 +115,19 @@ final class CalendarView
             ? CalendarSpan::forTheReader($a, $b, $settled)
             : CalendarSpan::forEntity($entity, $a, $b, $settled);
 
-        $within = array_values(array_filter($this->calendar->between($span($from, $to, $withSettled), $kinds), $theirs));
-        $undated = array_values(array_filter($this->calendar->withoutADate($span($from, $to, false), $kinds), $theirs));
-
         // A duty nobody met does not leave the page because the page starts today, nor because it
         // has been unmet for a long time.
-        $missed = array_values(array_filter(
-            $this->calendar->between(
-                $span(CarbonImmutable::parse(self::EVER), $from->subDay(), false),
-                array_values(array_intersect($kinds ?? self::LEAVE_SOMETHING_UNDONE, self::LEAVE_SOMETHING_UNDONE)),
-            ),
-            fn (CalendarEntry $entry): bool => $theirs($entry) && $this->isMissed($entry),
-        ));
+        $undone = array_values(array_intersect($kinds ?? self::LEAVE_SOMETHING_UNDONE, self::LEAVE_SOMETHING_UNDONE));
+        // What is settled is left out of what was missed, so where it is asked for the two are not one question.
+        ['before' => $before, 'within' => $within] = $withSettled
+            ? [
+                'before' => $this->calendar->between($span(CarbonImmutable::parse(self::EVER), $from->subDay(), false), $undone),
+                'within' => $this->calendar->between($span($from, $to, true), $kinds),
+            ]
+            : $this->calendar->betweenAndBefore($span($from, $to, false), $span(CarbonImmutable::parse(self::EVER), $to, false), $undone, $kinds);
+        $within = array_values(array_filter($within, $theirs));
+        $undated = array_values(array_filter($this->calendar->withoutADate($span($from, $to, false), $kinds), $theirs));
+        $missed = array_values(array_filter($before, fn (CalendarEntry $entry): bool => $theirs($entry) && $this->isMissed($entry)));
 
         $words = [...$missed, ...$within, ...$undated];
         $this->held = $this->companies->grantedIds();
@@ -190,15 +197,15 @@ final class CalendarView
         return [
             'key' => $entry->key(),
             'id' => $entry->id,
-            'kind' => Worded::of('calendar_kind', $entry->kind),
-            'moment' => Worded::of('calendar_moment', $entry->moment),
+            'kind' => $this->worded('calendar_kind', $entry->kind),
+            'moment' => $this->worded('calendar_moment', $entry->moment),
             'on' => $entry->on,
             'days_left' => $entry->on === null
                 ? null
                 : (int) CarbonImmutable::parse($this->todayFor($entry))->diffInDays(CarbonImmutable::parse($entry->on), false),
             'is_missed' => $this->isMissed($entry),
-            'standing' => Worded::of('date_standing', $entry->standing),
-            'because' => $entry->because === null ? null : self::why($entry->because),
+            'standing' => $this->worded('date_standing', $entry->standing),
+            'because' => $entry->because === null ? null : $this->worded(self::REASON, $entry->because),
             'title' => match (true) {
                 $withheld => null,
                 $isSomeTax => array_combine(['en', 'ar'], RegistrationDisclosure::called()),
@@ -229,6 +236,16 @@ final class CalendarView
             'is_settled' => $entry->settled,
             'is_handed_in' => $entry->handedIn,
         ];
+    }
+
+    /**
+     * Said in both languages once for each word: a page says the same few of fifteen hundred lines.
+     *
+     * @return array{code: string, en: string, ar: string}
+     */
+    private function worded(string $group, string $code): array
+    {
+        return $this->words[$group.' '.$code] ??= $group === self::REASON ? self::why($code) : Worded::of($group, $code);
     }
 
     /** @return array{code: string, en: string, ar: string} */

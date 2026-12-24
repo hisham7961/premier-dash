@@ -4,8 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal\Modules;
 
+use App\Domain\Legal\Modules\Due\DueItem;
+use App\Domain\Legal\Modules\Due\DueItems;
+use App\Domain\Legal\Modules\Records\RecordVocabulary;
+use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
+use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\WorksWithComplianceModules;
 use Tests\TestCase;
@@ -146,5 +153,70 @@ final class ModuleCalendarTest extends TestCase
         // One somebody set is the requirement's own.
         $requirement->forceFill(['due_rule_version_id' => null])->save();
         self::assertSame(['requirement'], array_column(array_column($this->calendar()['data']['entries'], 'kind'), 'code'));
+    }
+
+    #[Test]
+    public function the_days_read_for_a_calendar_are_the_days_of_the_due_list_with_the_same_words_and_owner(): void
+    {
+        $this->record('permit', 'Fixture permit', ['permit_type' => 'import_permit', 'ends_on' => '2026-07-20', 'due_on' => '2026-07-01']);
+        $this->record('ip_asset', 'Fixture mark', ['asset_type' => 'trademark', 'registration_state' => 'registered', 'held_as' => 'owner', 'due_on' => '2026-07-10']);
+        $passed = $this->record('permit', 'Passed permit', ['permit_type' => 'import_permit', 'ends_on' => '2026-03-01']);
+        $suggested = $this->record('permit', 'Read off a paper', ['permit_type' => 'import_permit', 'ends_on' => '2026-07-02']);
+        $checked = $this->record('permit', 'Checked permit', ['permit_type' => 'import_permit', 'ends_on' => '2026-07-20']);
+        ComplianceRecord::query()->whereKey($suggested)->toBase()->update([
+            'provenance' => RecordVocabulary::EXTRACTED, 'confidence' => 0.9, 'citation' => 'until 2 July',
+        ]);
+        ComplianceRecord::query()->whereKey($checked)->toBase()->update(['confirmed_at' => now(), 'owner_user_id' => $this->manager()->id]);
+        $this->runAs($this->manager());
+
+        foreach (['2026-01-01', '2026-06-15'] as $from) {
+            $items = array_values(array_filter(
+                app(DueItems::class)->ofSeveral([(int) $this->entity()->id], 60, subjects: [DueItem::RECORD], since: CarbonImmutable::parse($from))['items'],
+                static fn (DueItem $item): bool => $item->dueOn >= $from,
+            ));
+            $days = app(DueItems::class)->daysOnRecord([(int) $this->entity()->id], $from, '2026-08-14');
+            ksort($days);
+
+            self::assertSame(
+                array_map(static fn (DueItem $item): array => [$item->dueOn.' '.$item->key, $item->subjectId, $item->title, $item->titleAr, $item->module, $item->ownerId, $item->checked, $item->jurisdictionId], $items),
+                array_map(static fn (string $key, array $day): array => [$key, $day['id'], $day['title']['en'], $day['title']['ar'], $day['module'], $day['owner'], $day['checked'], $day['place']], array_keys($days), $days),
+            );
+            self::assertNotContains($suggested, array_column($days, 'id'), 'what nobody confirmed has a day');
+            self::assertSame($from === '2026-01-01', in_array($passed, array_column($days, 'id'), true));
+        }
+    }
+
+    #[Test]
+    public function a_register_that_grows_is_counted_whole_and_asks_the_database_nothing_more(): void
+    {
+        $this->record('permit', 'Fixture permit', ['permit_type' => 'import_permit', 'ends_on' => '2026-07-01']);
+        $this->record('permit', 'Passed permit', ['permit_type' => 'import_permit', 'ends_on' => '2026-03-01']);
+        $this->calendar();
+        [$few, $before] = $this->statementsOf(fn (): array => $this->calendar());
+
+        $row = (array) ComplianceRecord::query()->toBase()->where('label', 'Fixture permit')->first();
+        $gone = (array) ComplianceRecord::query()->toBase()->where('label', 'Passed permit')->first();
+        unset($row['id'], $gone['id']);
+        ComplianceRecord::query()->toBase()->insert(array_merge(...array_fill(0, 300, [$row, $gone])));
+
+        [$many, $after] = $this->statementsOf(fn (): array => $this->calendar());
+        self::assertSame([$few['meta']['counts']['entries'] + 300, $few['meta']['counts']['missed'] + 300], [$many['meta']['counts']['entries'], $many['meta']['counts']['missed']]);
+        self::assertSame($before, $after);
+        // The same day, asked for as a kind on its own and with what is settled, is no other day.
+        self::assertSame($many['data']['missed'], $this->calendar('&with_settled=1')['data']['missed']);
+    }
+
+    /**
+     * @param  Closure(): array<string, mixed>  $ask
+     * @return array{0: array<string, mixed>, 1: int}
+     */
+    private function statementsOf(Closure $ask): array
+    {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $answer = $ask();
+        DB::disableQueryLog();
+
+        return [$answer, count(DB::getQueryLog())];
     }
 }

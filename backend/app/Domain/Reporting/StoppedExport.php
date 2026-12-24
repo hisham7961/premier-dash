@@ -32,6 +32,10 @@ final class StoppedExport
             'en' => 'The companies this report covers are no longer open to you.',
             'ar' => 'لم تعد الشركات التي يشملها هذا التقرير متاحة لك.',
         ],
+        '/^What this file holds is no longer open/' => [
+            'en' => 'Your role no longer includes what this file would hold.',
+            'ar' => 'لم تعد صلاحياتك تشمل ما كان سيحتويه هذا الملف.',
+        ],
         '/^Cancelled after/' => [
             'en' => 'Stopped because you asked.',
             'ar' => 'أُوقف بناءً على طلبك.',
