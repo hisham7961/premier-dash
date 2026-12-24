@@ -69,7 +69,7 @@ that are open are asked for again before anything is drawn.
 | `parts/record.dart` | `RecordSection`: one record, or that it is not here |
 | `parts/ways.dart` | `WaysOut`: the ways to search and to read, how many work now, and why the others do not |
 | `parts/score.dart` | `ScoreCard`: the score, its share known, its parts, what stands in the way |
-| `parts/figures.dart` | `CenterFigure`: a figure with its days and its companies |
+| `parts/figures.dart` | `CenterFigure`: a figure with its days and its companies. `daysTold` is a line of its own, `daysNamed` stands inside a sentence ("About {days}") |
 | `parts/standing_of.dart` | `StageBar`, `LawCard`, `TowerTile` |
 | `parts/compare.dart` | `CompareCards`: a card for each, swiped; `ComparedLine.fact` for a fact of the server |
 | `parts/charts.dart` | `ScatterField` and `StepMatrix`, each with its list. An axis is a `ScatterAxis` and says how far it runs |

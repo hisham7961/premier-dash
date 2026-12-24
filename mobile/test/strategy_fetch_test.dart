@@ -318,6 +318,31 @@ void main() {
       expect(screen.says('It did not answer in time.'), isTrue);
     });
 
+    testWidgets('say of a list that it leads to what public bodies publish', (tester) async {
+      for (final (locale, words) in const [
+        ('en', 'What public bodies publish'),
+        ('ar', 'ما تنشره الجهات العامة'),
+      ]) {
+        final now = _sources()['data'] as Map<String, dynamic>;
+        Map<String, dynamic> found(String list, String finds) => {
+          ...(now[list] as List).single as Map<String, dynamic>,
+          'finds': finds,
+        };
+        final screen = await _open(
+          tester,
+          'strategy.sources',
+          answers: {
+            _at: _sources({
+              'lists': [found('lists', 'official'), found('lists', 'news')],
+              'known_lists': [found('known_lists', 'official'), found('known_lists', 'pages')],
+            }),
+          },
+          locale: locale,
+        );
+        expect(screen.lines.where((line) => line == words), hasLength(2));
+      }
+    });
+
     testWidgets('are held with one press, which cannot be pressed twice', (tester) async {
       final answer = Completer<Object>();
       final screen = await _open(
