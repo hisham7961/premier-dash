@@ -49,10 +49,11 @@ final class WatchedController extends Controller
         }
 
         return response()->json(['data' => [
-            ...LookView::item($one),
+            ...LookView::item($one, $request->user()),
             'now' => LookView::value($one, $one->now), 'before' => LookView::value($one, $one->before), 'link' => $one->way === StrategyWatchItem::LAW ? self::LINKS_OF_LAW.$one->country : null,
             'history' => $one->seenChanges()->orderByDesc('observed_at')->orderByDesc('id')->limit(50)->get()->map(static fn (StrategyWatchChange $change): array => LookView::change($change, $one->address))->all(),
-            'searches' => $one->searches()->orderByDesc('id')->limit(10)->get()->map(static fn (StrategySearch $search): array => LookView::search($search))->all(),
+            // With their exact words, which are for whoever may see the sources. `withheld` says so to anybody else.
+            'searches' => LookView::mayReadWords($request->user(), (int) $entity->id) ? $one->searches()->orderByDesc('id')->limit(10)->get()->map(static fn (StrategySearch $search): array => LookView::search($search))->all() : null,
         ], 'meta' => LookView::choices(WhoCanOwn::of($this->knowledge->of($entity)))]);
     }
 
@@ -105,7 +106,7 @@ final class WatchedController extends Controller
         $this->lists->askedToLook($one, $request->user());
         LookAgain::dispatch((int) $entity->id, $item, (int) $request->user()->id);
 
-        return response()->json(['data' => LookView::item($one)], 202);
+        return response()->json(['data' => LookView::item($one, $request->user())], 202);
     }
 
     public function changes(Request $request, LegalEntity $entity): JsonResponse
@@ -142,7 +143,7 @@ final class WatchedController extends Controller
     }
 
     /** Everything that is followed and how it stands: what is seen on time, what is late, who says no, and what it takes. */
-    public function coverage(LegalEntity $entity): JsonResponse
+    public function coverage(Request $request, LegalEntity $entity): JsonResponse
     {
         $items = StrategyWatchItem::query()->where('legal_entity_id', $entity->id)->where('state', '!=', StrategyWatchItem::STOPPED)->with(['watchlist', 'owner'])->orderBy('id')->get()
             ->filter(static fn (StrategyWatchItem $one): bool => $one->watchlist->state !== StrategyWatchlist::STOPPED)->values();
@@ -165,7 +166,7 @@ final class WatchedController extends Controller
                 'renders' => $items->sum(static fn (StrategyWatchItem $one): int => (int) ($one->cost['renders'] ?? 0)), 'paid' => (object) $paid,
                 'pages_expected' => $items->where('state', StrategyWatchItem::WATCHED)->sum(HowItStands::pagesAMonth(...)),
             ],
-            'items' => $items->sortBy(static fn (StrategyWatchItem $one): int => $order[HowItStands::of($one, $one->watchlist, $now)])->map(LookView::item(...))->values()->all(),
+            'items' => $items->sortBy(static fn (StrategyWatchItem $one): int => $order[HowItStands::of($one, $one->watchlist, $now)])->map(static fn (StrategyWatchItem $any): array => LookView::item($any, $request->user()))->values()->all(),
         ]]);
     }
 

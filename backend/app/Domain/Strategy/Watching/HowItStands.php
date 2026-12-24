@@ -35,7 +35,10 @@ final class HowItStands
 
     public const ALL = [self::FRESH, self::STALE, self::NOT_SEEN_YET, self::CANNOT, self::HELD, self::SUGGESTED, self::SNOOZED, self::PAUSED, self::STOPPED];
 
-    private const SAYS_NO = ['refused', 'blocked', 'needs_a_browser', 'gone', 'withheld', 'no_provider'];
+    private const SAYS_NO = ['refused', 'blocked', 'needs_a_browser', 'gone', 'withheld', 'no_provider', self::NOT_SHOWN];
+
+    /** The page was read, and what is followed on it is not there or is told in two ways. */
+    public const NOT_SHOWN = 'not_shown';
 
     private const FAILS = 3;
 

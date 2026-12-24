@@ -53,7 +53,7 @@ const act = (key, body) => (key === 'adopt'
 
 <template>
   <CenterRegion :title="word('learned')" :subtitle="word('learnedNote')">
-    <AlertBanner v-if="suggestion" tone="info" icon="i" :title="word('suggestion')" :body="isolateFigures(word('suggestionBody', { judged: count(suggestion.learned?.judged ?? 0), falseAlarms: count(suggestion.learned?.false_alarms ?? 0) }))">
+    <AlertBanner v-if="suggestion" tone="info" icon="i" :title="word('suggestion')" :body="suggestion.learned ? isolateFigures(word('suggestionBody', { judged: count(suggestion.learned.judged), falseAlarms: count(suggestion.learned.false_alarms) })) : word('suggestionWithheld')">
       <SaidLines :said="suggestion.changes" />
       <DecisionBar :acts="acts" :act="act" @done="emit('done')" />
     </AlertBanner>

@@ -127,18 +127,20 @@ final class WhatABudgetHoldsTest extends TestCase
     #[Test]
     public function a_watchlist_that_is_used_up_stops_itself_and_no_other_work(): void
     {
-        foreach ([5, 6] as $list) {
+        [$first, $second, $third] = array_map(fn (string $name): int => (int) $this->aWatchlist($this->ours, $name)->id, ['Shops', 'Pharmacies', 'Brands']);
+
+        foreach ([$first, $second] as $list) {
             $this->budgetFor($this->ours, ['module' => ResearchModule::WATCHLISTS, 'watchlist_id' => $list, 'month_money' => '0.01', 'when_used_up' => ResearchBudget::PAUSE]);
             $run = $this->research($this->ours, 'list '.$list, ResearchModule::WATCHLISTS, $list);
             $this->assertSame([true, false, true], [$run->take(Allowance::MONEY, self::CENT), $run->take(Allowance::MONEY, self::CENT), $run->isOver()]);
         }
 
         $reads = fn (string $module, ?int $list): bool => $this->research($this->ours, 'after '.$module.$list, $module, $list)->take(Allowance::PAGES, 1);
-        $this->assertSame([false, false, true, true], [$reads(ResearchModule::WATCHLISTS, 5), $reads(ResearchModule::WATCHLISTS, 6), $reads(ResearchModule::WATCHLISTS, 7), $reads(ResearchModule::LAW, null)]);
+        $this->assertSame([false, false, true, true], [$reads(ResearchModule::WATCHLISTS, $first), $reads(ResearchModule::WATCHLISTS, $second), $reads(ResearchModule::WATCHLISTS, $third), $reads(ResearchModule::LAW, null)]);
 
         // More for the one lets that one go on, and the other waits for its own answer.
-        $this->budgetFor($this->ours, ['module' => ResearchModule::WATCHLISTS, 'watchlist_id' => 5, 'month_money' => '1', 'when_used_up' => ResearchBudget::PAUSE]);
-        $this->assertSame([true, false], [$reads(ResearchModule::WATCHLISTS, 5), $reads(ResearchModule::WATCHLISTS, 6)]);
+        $this->budgetFor($this->ours, ['module' => ResearchModule::WATCHLISTS, 'watchlist_id' => $first, 'month_money' => '1', 'when_used_up' => ResearchBudget::PAUSE]);
+        $this->assertSame([true, false], [$reads(ResearchModule::WATCHLISTS, $first), $reads(ResearchModule::WATCHLISTS, $second)]);
     }
 
     #[Test]

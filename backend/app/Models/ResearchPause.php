@@ -45,4 +45,10 @@ final class ResearchPause extends Model
     {
         return $this->belongsTo(ResearchBudget::class, 'research_budget_id');
     }
+
+    /** @return BelongsTo<StrategyWatchlist, $this> */
+    public function watchlist(): BelongsTo
+    {
+        return $this->belongsTo(StrategyWatchlist::class, 'watchlist_id');
+    }
 }

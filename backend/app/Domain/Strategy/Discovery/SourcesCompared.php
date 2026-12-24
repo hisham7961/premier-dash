@@ -8,6 +8,7 @@ use App\Domain\Research\Observation;
 use App\Domain\Research\Observations;
 use App\Domain\Research\SourceKind;
 use App\Domain\Strategy\Parties\PublicPlace;
+use App\Domain\Support\Reading\NameInText;
 use App\Models\ResearchPageVersion;
 
 /**
@@ -88,22 +89,25 @@ final readonly class SourcesCompared
     }
 
     /**
-     * Which of the pages are one source: the same site, the same text, or a text most of which was taken over.
+     * Which of the pages are one source: the same site whatever stands before its name, the same company that speaks on
+     * them, the same text, or a text most of which was taken over.
      *
      * @param  list<ResearchPageVersion>  $versions
      * @return array<int, int> the number of the version => the number of its source
      */
     public function families(array $versions): array
     {
-        [$family, $rows, $of] = [[], [], []];
+        [$family, $rows, $of, $speaks] = [[], [], [], []];
 
         foreach ($versions as $one) {
-            $of[$one->id] = [PublicPlace::of($one->page->address)?->host ?? (string) $one->page->address, $one->wording_digest];
+            $of[$one->id] = [PublicPlace::of($one->page->address)->site ?? (string) $one->page->address, $one->wording_digest];
+            $speaks[$one->id] = $this->whoSpeaks($one);
             $rows[$one->id] = self::rowsOf((string) $one->wording);
             $family[$one->id] = $one->id;
 
             foreach ($family as $other => $its) {
-                if ($other !== $one->id && ($of[$other][0] === $of[$one->id][0] || $of[$other][1] === $of[$one->id][1] || self::isTakenOver($rows[$other], $rows[$one->id]))) {
+                if ($other !== $one->id && ($of[$other][0] === $of[$one->id][0] || $of[$other][1] === $of[$one->id][1]
+                    || array_intersect($speaks[$other], $speaks[$one->id]) !== [] || self::isTakenOver($rows[$other], $rows[$one->id]))) {
                     $mine = $family[$one->id];
                     $family = array_map(static fn (int $any): int => $any === $mine ? $its : $any, $family);
                 }
@@ -111,6 +115,16 @@ final readonly class SourcesCompared
         }
 
         return $family;
+    }
+
+    /** @return list<string> the company a page speaks for, as it is compared; nobody where it names several, a shop and a maker for one */
+    private function whoSpeaks(ResearchPageVersion $version): array
+    {
+        $names = array_map(static fn (Observation $one): string => $one->thing === 'organisation' && $one->kind === 'name' ? NameInText::folded($one->about) : '', $this->observations->of($version));
+
+        $names = array_values(array_unique(array_filter($names)));
+
+        return count($names) === 1 ? $names : [];
     }
 
     /**

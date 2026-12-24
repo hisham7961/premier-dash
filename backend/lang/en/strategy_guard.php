@@ -95,15 +95,18 @@ return [
     'sources' => [
         'sales_lines' => 'sales', 'sales_orders' => 'sales orders', 'invoices' => 'invoices', 'invoice_lines' => 'invoice lines', 'payments' => 'payments', 'inventory' => 'stock', 'subscriptions' => 'subscriptions',
         'purchase_lines' => 'purchases', 'purchase_orders' => 'purchase orders', 'receipts' => 'receipts', 'deliveries' => 'deliveries', 'operating_expense_lines' => 'expenses', 'income_lines' => 'income entries',
+        'result_lines' => 'result entries', 'tax_lines' => 'tax entries',
     ],
     'standing' => ['read' => 'up to date', 'never' => 'never read', 'arriving' => 'being read for the first time', 'failed' => 'reading fails', 'stale' => 'reading is late'],
     'checks' => [
         'found' => 'Found something', 'nothing' => 'Nothing found', 'good' => 'Good news', 'unavailable' => 'Cannot be answered yet', 'held' => 'Held back, the data are not ready', 'does_not_apply' => 'Not part of this business',
-        'set_aside' => 'Set aside after repeated failures', 'failed' => 'It failed and is tried again', 'no_books' => 'No books to read',
+        'set_aside' => 'Set aside after repeated failures', 'failed' => 'It failed and is tried again', 'no_books' => 'No books to read', 'withheld' => 'Its answer is not open to you',
     ],
     'runs' => ['running' => 'Looking', 'done' => 'Done', 'partly' => 'Goes on in the next turn', 'held' => 'Held back'],
     'because' => ['schedule' => 'By its schedule', 'change' => 'Something changed', 'asked' => 'Somebody asked'],
     'held' => 'Not asked: these are not read well enough to compare: :sources. A fall in them may be the reading and not the business.',
+    'not_compared' => 'What nobody could compare, because an amount of it is not known: :count. That is no fall and no recovery.',
+    'waits_for' => 'The days up to :day have not been read yet: :source. It is measured once they are.',
     'data_late' => [
         'title' => 'The figures cannot be trusted yet: :sources',
         'body' => 'Questions that rest on these are held back until they are read again, so nothing is reported as a fall that is only a late reading.',
@@ -198,9 +201,10 @@ return [
     'waits' => ['approved' => 'Approved and not begun: :way', 'suggested' => 'New limits are suggested for the :guardian'],
     'tower' => [
         'title' => 'Incidents', 'never_looked' => 'The guardians have not looked yet.', 'nothing' => 'The guardians looked and nothing is open.', 'withheld' => 'What is open rests on figures that are not open to you.',
-        'held' => 'Nothing is open, and some guardians are held back by late data.', 'open' => 'Open: :count. The gravest is :worst.',
+        'held' => 'Nothing is open, and not every question could be asked.',
+        'put_off' => 'Nothing is open. Put off or muted: :count. The gravest is :worst.', 'open' => 'Open: :count. The gravest is :worst.',
     ],
-    'turn' => ['looked' => ':guardian looked.', 'no_time' => ':guardian goes on in the next turn.', 'followed' => 'What was done and what was forecast was checked.'],
+    'turn' => ['looked' => ':guardian looked.', 'no_time' => ':guardian goes on in the next turn.', 'broke' => ':guardian broke off and is tried again.', 'followed' => 'What was done and what was forecast was checked.'],
     'incident' => ':title', 'over' => 'Over: :title', 'came_of' => ':way. :outcome.', 'brief' => 'What the guardians found',
     'not_saved' => 'Not done.',
     'problems' => [

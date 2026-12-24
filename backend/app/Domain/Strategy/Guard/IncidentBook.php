@@ -28,6 +28,9 @@ final readonly class IncidentBook
 
     public const BACK = 'back';
 
+    /** The day it was put off to has come: whoever put it off is reminded. */
+    public const DUE = 'due';
+
     public const SAME = 'same';
 
     public function __construct(private Diagnosis $diagnosis) {}
@@ -56,7 +59,17 @@ final readonly class IncidentBook
             $changed = $isNew || $digest !== $incident->digest;
             $isWorse = ! $isNew && Watching::rank($first->severity) < Watching::rank($was);
             $what = $isNew ? self::NEW : $this->whatItIsNow($incident, $isWorse, $guardian, $now);
+
+            // What was closed stands as it was judged, so that worse means worse than that and not than yesterday.
+            if ($incident->state === StrategyIncident::CLOSED) {
+                $incident->forceFill(['seen_times' => $incident->seen_times + 1, 'last_seen_at' => $now])->save();
+
+                return [$incident, $what];
+            }
+
             $incident->forceFill([
+                // It stands here until somebody was told, whatever becomes of the look that found it.
+                'news' => $what === self::SAME || ($incident->news === self::DUE && $what !== self::WORSE) ? $incident->news : $what,
                 'severity' => $first->severity,
                 'urgency' => self::urgency($first),
                 'direction' => $first->direction,
@@ -90,17 +103,20 @@ final readonly class IncidentBook
      *
      * @param  list<string>  $causes  that were asked for in full in this look
      * @param  list<int>  $found  incidents that are still there
+     * @param  list<array{cause: string, book: int|null, subject: string|null}>  $open  of what nobody could say whether it is over, null for every one
      */
-    public function settle(StrategyGuardian $guardian, array $causes, array $found): int
+    public function settle(StrategyGuardian $guardian, array $causes, array $found, array $open = []): int
     {
         $over = StrategyIncident::query()->whateverItNeeds()->where('guardian_id', $guardian->id)->whereIn('cause', $causes)->whereKeyNot($found)
             ->whereIn('state', [StrategyIncident::OPEN, StrategyIncident::TAKEN, StrategyIncident::SNOOZED])
             // Where somebody is at work on it, what came of the work is measured before it is over.
             ->whereDoesntHave('remedies', static fn ($remedies) => $remedies->withoutGlobalScopes()->whereIn('state', ['waiting', 'approved', 'underway', 'done']))
-            ->get();
+            ->get()
+            ->reject(static fn (StrategyIncident $one): bool => array_filter($open, static fn (array $of): bool => $of['cause'] === $one->cause
+                && ($of['book'] === null || $of['book'] === $one->book_id) && ($of['subject'] === null || $of['subject'] === $one->subject)) !== []);
 
         foreach ($over as $incident) {
-            $incident->forceFill(['state' => StrategyIncident::SETTLED, 'closed_at' => now(), 'closed_why' => 'not_found_any_more', 'quiet_until' => null])->save();
+            $incident->forceFill(['state' => StrategyIncident::SETTLED, 'closed_at' => now(), 'closed_why' => 'not_found_any_more', 'quiet_until' => null, 'news' => null])->save();
             self::step($incident, 'settled');
         }
 
@@ -133,7 +149,7 @@ final readonly class IncidentBook
         if ($incident->state === StrategyIncident::SNOOZED && (! $isQuiet || $isWorse)) {
             $incident->forceFill(['state' => $incident->holder_id === null ? StrategyIncident::OPEN : StrategyIncident::TAKEN, 'quiet_until' => null]);
 
-            return $isWorse ? self::WORSE : self::BACK;
+            return $isWorse ? self::WORSE : self::DUE;
         }
 
         if ($incident->state === StrategyIncident::CLOSED) {
@@ -150,10 +166,13 @@ final readonly class IncidentBook
             $incident->forceFill([
                 'state' => StrategyIncident::OPEN, 'reopened_times' => $incident->reopened_times + 1, 'closed_at' => null, 'closed_why' => null, 'closed_by' => null,
                 'quiet_until' => null, 'escalated_at' => null, 'verdict' => null, 'verdict_by' => null, 'verdict_at' => null,
+                // It is judged afresh, and what was said of it before still teaches the guardian something.
+                'judged_before' => $incident->verdict === null ? $incident->judged_before
+                    : [...$incident->judged_before, ['verdict' => $incident->verdict, 'at' => $incident->verdict_at?->toIso8601String(), 'detectors' => $incident->detectors]],
             ]);
 
             // What comes and goes around its limit is opened again and told once.
-            return $isWorse ? self::WORSE : ($wasLately ? self::SAME : self::BACK);
+            return $isWorse ? self::WORSE : ($wasLately && $incident->told_at !== null ? self::SAME : self::BACK);
         }
 
         return $isWorse && $incident->state !== StrategyIncident::SNOOZED ? self::WORSE : self::SAME;
@@ -166,7 +185,7 @@ final readonly class IncidentBook
         match (true) {
             $what === self::NEW => self::step($incident, 'opened'),
             $reopened => self::step($incident, 'reopened'),
-            $what === self::BACK => self::step($incident, 'woke'),
+            in_array($what, [self::BACK, self::DUE], true) => self::step($incident, 'woke'),
             default => null,
         };
 

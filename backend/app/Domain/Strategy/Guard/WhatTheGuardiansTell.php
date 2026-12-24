@@ -81,20 +81,22 @@ final class WhatTheGuardiansTell implements IsFoundBySearch, SaysWhatWaits, Spea
             return [new TowerCard('guard.incidents', Said::of('strategy_guard.tower.title'), TowerCard::UNKNOWN, Said::of('strategy_guard.tower.never_looked'), link: $link)];
         }
 
-        // Nothing a reader may see is not the same as nothing.
-        $withheld = $worst === null ? $this->withheld($company) : 0;
-        $held = StrategyGuardRun::query()->where('legal_entity_id', $company)->whereIn('guardian_id', $guardians->modelKeys())->orderByDesc('id')->limit(24)->get(['guardian_id', 'state'])
-            ->unique('guardian_id')->where('state', StrategyGuardRun::HELD)->count();
+        [$whyNone, $gravest] = $worst === null ? $this->butNotNothing($company, $guardians->modelKeys()) : [null, null];
 
         return [new TowerCard(
             'guard.incidents', Said::of('strategy_guard.tower.title'),
             match (true) {
-                $worst === null => $held + $withheld > 0 ? TowerCard::UNKNOWN : TowerCard::GOOD,
+                $worst === null => match (true) {
+                    $whyNone === null => TowerCard::GOOD,
+                    $gravest === null => TowerCard::UNKNOWN,
+                    Watching::rank($gravest) <= 1 => TowerCard::WATCH,
+                    default => TowerCard::PLAIN,
+                },
                 Watching::rank($worst) <= 1 => TowerCard::ACT,
                 $worst === Severity::MEDIUM => TowerCard::WATCH,
                 default => TowerCard::PLAIN,
             },
-            $worst === null ? Said::of('strategy_guard.tower.'.($withheld > 0 ? 'withheld' : ($held > 0 ? 'held' : 'nothing'))) : Said::of('strategy_guard.tower.open', ['count' => (string) $live->count(), 'worst' => IncidentBook::severitySaid($worst)]),
+            $worst === null ? $whyNone ?? Said::of('strategy_guard.tower.nothing') : Said::of('strategy_guard.tower.open', ['count' => (string) $live->count(), 'worst' => IncidentBook::severitySaid($worst)]),
             count: $live->count(), asOf: $looked->min()->toIso8601String(), link: $link,
         )];
     }
@@ -144,23 +146,50 @@ final class WhatTheGuardiansTell implements IsFoundBySearch, SaysWhatWaits, Spea
         $live = $this->live((int) $company->id)->get(['id', 'severity']);
         $looked = StrategyGuardian::query()->where('legal_entity_id', $company->id)->max('looked_at');
         $whyNone = match (true) {
-            $looked === null => 'never_looked',
-            $live->isEmpty() && $this->withheld((int) $company->id) > 0 => 'withheld',
+            $looked === null => Said::of('strategy_guard.tower.never_looked'),
+            $live->isEmpty() => $this->butNotNothing((int) $company->id, StrategyGuardian::query()->where('legal_entity_id', $company->id)->where('is_on', true)->pluck('id')->all())[0],
             default => null,
         };
 
         return new PortfolioRow($company, [new PortfolioFact(
             'guard.incidents', Said::of('strategy_guard.tower.title'), value: $whyNone === null ? (string) $live->count() : null,
-            whyNone: $whyNone === null ? null : Said::of('strategy_guard.tower.'.$whyNone), asOf: $looked === null ? null : (string) $looked,
+            whyNone: $whyNone, asOf: $looked === null ? null : (string) $looked,
             link: GuardPages::INCIDENTS.'?entity='.$company->id,
         )]);
     }
 
-    /** Open incidents that rest on figures whoever reads may not see. */
-    private function withheld(int $company): int
+    /**
+     * Why nothing open does not mean that nothing is there: a reader may not see it, somebody put it off, or
+     * it was not asked for.
+     *
+     * @param  list<int>  $guardians  that are on
+     * @return array{0: Said|null, 1: string|null} and how grave the gravest is that was put off
+     */
+    private function butNotNothing(int $company, array $guardians): array
     {
-        return StrategyIncident::query()->whateverItNeeds()->where('legal_entity_id', $company)->whereIn('state', StrategyIncident::LIVE)->count()
-            - StrategyIncident::query()->where('legal_entity_id', $company)->whereIn('state', StrategyIncident::LIVE)->count();
+        $putOff = StrategyIncident::query()->where('legal_entity_id', $company)->whereIn('state', StrategyIncident::PUT_OFF)->get(['id', 'severity'])
+            ->sortBy(static fn (StrategyIncident $one): int => Watching::rank($one->severity));
+
+        if ($putOff->isNotEmpty()) {
+            return [Said::of('strategy_guard.tower.put_off', ['count' => (string) $putOff->count(), 'worst' => IncidentBook::severitySaid($putOff->first()->severity)]), $putOff->first()->severity];
+        }
+
+        $there = [...StrategyIncident::LIVE, ...StrategyIncident::PUT_OFF];
+        $withheld = StrategyIncident::query()->whateverItNeeds()->where('legal_entity_id', $company)->whereIn('state', $there)->count()
+            - StrategyIncident::query()->where('legal_entity_id', $company)->whereIn('state', $there)->count();
+        $last = StrategyGuardRun::query()->whereIn('id', StrategyGuardRun::query()->selectRaw('max(id)')->where('legal_entity_id', $company)->whereIn('guardian_id', $guardians)->groupBy('guardian_id'))->get(['state', 'counts']);
+
+        return [match (true) {
+            $withheld > 0 => Said::of('strategy_guard.tower.withheld'),
+            $last->contains(static fn (StrategyGuardRun $one): bool => $one->state === StrategyGuardRun::HELD || self::leftUnasked($one)) => Said::of('strategy_guard.tower.held'),
+            default => null,
+        }, null];
+    }
+
+    /** A question that was held back, failed or was set aside has no answer. */
+    private static function leftUnasked(StrategyGuardRun $run): bool
+    {
+        return ($run->counts['held'] ?? 0) + ($run->counts['failed'] ?? 0) + ($run->counts['set_aside'] ?? 0) > 0;
     }
 
     /** Every guardian that is on looked in these days, over sources that could be trusted. */
@@ -169,7 +198,7 @@ final class WhatTheGuardiansTell implements IsFoundBySearch, SaysWhatWaits, Spea
         $on = StrategyGuardian::query()->where('legal_entity_id', $company)->where('is_on', true)->pluck('id');
         $runs = StrategyGuardRun::query()->where('legal_entity_id', $company)->where('started_at', '>=', $from)->where('started_at', '<', $to)->where('state', StrategyGuardRun::DONE)->get(['guardian_id', 'counts']);
 
-        return $on->isNotEmpty() && $on->diff($runs->filter(static fn (StrategyGuardRun $one): bool => ($one->counts['held'] ?? 0) === 0 && ($one->counts['failed'] ?? 0) === 0)->pluck('guardian_id'))->isEmpty();
+        return $on->isNotEmpty() && $on->diff($runs->filter(static fn (StrategyGuardRun $one): bool => ! self::leftUnasked($one))->pluck('guardian_id'))->isEmpty();
     }
 
     /** @return Builder<StrategyIncident> the gravest first */

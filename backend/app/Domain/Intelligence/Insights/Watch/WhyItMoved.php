@@ -7,7 +7,9 @@ namespace App\Domain\Intelligence\Insights\Watch;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\AnalyticsQuery;
+use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\Insights\Reading;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
@@ -110,21 +112,59 @@ final readonly class WhyItMoved
         return self::MAIN[$kind][0] ?? [self::MARGIN => 'margin_percent', self::SUPPLY => 'receipt_on_time_rate', self::DELIVERY => 'delivery_on_time_rate'][$kind] ?? null;
     }
 
-    /** @return list<Clue> */
-    public function clues(string $kind, MetricContext $context): array
+    /** @return array<string, string> each figure that is laid beside such a finding, and the source it is read from */
+    public static function readFrom(string $kind): array
     {
-        $clues = array_map(fn (array $ask): Clue => $this->clue($context, ...$ask), self::ASKS[$kind] ?? []);
+        $figures = array_column(self::ASKS[$kind] ?? [], 0);
 
-        if (isset(self::MAIN[$kind])) {
-            $clues = [...$clues, ...array_filter([$this->season($context, ...self::MAIN[$kind]), $this->oneLargeDay($context, ...self::MAIN[$kind])])];
+        return array_combine($figures, array_map(static fn (string $one): string => MetricRegistry::get($one)->source, $figures));
+    }
+
+    /**
+     * @param  list<string>  $notRead  figures whose books were not read well enough: nothing is concluded from them
+     * @return list<Clue>
+     */
+    public function clues(string $kind, MetricContext $context, array $notRead = []): array
+    {
+        $clues = array_map(fn (array $ask): Clue => in_array($ask[0], $notRead, true)
+            ? self::notRead($ask[0], ...self::spans($kind, $ask[0], $context))
+            : $this->clue(self::spans($kind, $ask[0], $context), $context, ...$ask), self::ASKS[$kind] ?? []);
+
+        if (isset(self::MAIN[$kind]) && ! in_array(self::MAIN[$kind][0], $notRead, true)) {
+            $clues = [...$clues, ...array_filter([$this->season(self::spans($kind, self::MAIN[$kind][0], $context), $context, ...self::MAIN[$kind]), $this->oneLargeDay(self::spans($kind, self::MAIN[$kind][0], $context), $context, ...self::MAIN[$kind])])];
         }
 
         return $clues;
     }
 
-    private function clue(MetricContext $context, string $metric, string $way, string $least, string $role): Clue
+    /**
+     * The days of the finding and the days before them. What the ledger holds is posted by the month, and so
+     * is laid beside itself by the month, with whatever else stands beside a finding about costs.
+     *
+     * @return array{0: DateRange, 1: DateRange}
+     */
+    private static function spans(string $kind, string $metric, MetricContext $context): array
     {
-        [$now, $before] = [$this->reading->total($metric, $context, null), $this->reading->previous($metric, $context, null)];
+        return $kind === self::COSTS || self::isPostedByTheMonth($metric) ? MonthByMonth::monthsBeside($context) : [$context->range, $context->range->previous()];
+    }
+
+    /** Wages, rent and depreciation come once a month, so any thirty days hold none, one or two of them. */
+    public static function isPostedByTheMonth(string $metric): bool
+    {
+        return in_array(MetricRegistry::get($metric)->source, [FactSource::OPERATING_EXPENSE_LINES, FactSource::INCOME_LINES, FactSource::RESULT_LINES], true);
+    }
+
+    private static function notRead(string $metric, DateRange $days, DateRange $daysBefore): Clue
+    {
+        $unknown = Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE);
+
+        return new Clue($metric, Clue::UNKNOWN, $metric, $unknown, $unknown, null, MetricRegistry::get($metric)->valueType === ValueType::PERCENT, $days, $daysBefore);
+    }
+
+    /** @param  array{0: DateRange, 1: DateRange}  $spans */
+    private function clue(array $spans, MetricContext $context, string $metric, string $way, string $least, string $role): Clue
+    {
+        [$now, $before] = array_map(fn (DateRange $days): Metric => $this->reading->total($metric, $context->withRange($days), null), $spans);
         [$change, $inPoints] = $this->change($metric, $now, $before);
 
         return new Clue($metric, match (true) {
@@ -133,38 +173,62 @@ final readonly class WhyItMoved
             $change->isPositive() === ($way === 'up') => $role,
             $role === Clue::ALTERNATIVE => Clue::STILL,
             default => Clue::CONTRADICTS,
-        }, $metric, $now, $before, self::text($change), $inPoints, $context->range, $context->range->previous());
+        }, $metric, $now, $before, self::text($change), $inPoints, ...$spans);
     }
 
-    /** The same days a year ago, against the days before them: what a season does each year is no news. */
-    private function season(MetricContext $context, string $metric, string $way): ?Clue
+    /**
+     * The same days a year ago, against the days before them: what a season does each year is no news.
+     *
+     * @param  array{0: DateRange, 1: DateRange}  $spans
+     */
+    private function season(array $spans, MetricContext $context, string $metric, string $way): ?Clue
     {
-        $days = $context->range;
-        $aYearAgo = DateRange::of(CarbonImmutable::parse($days->startDate())->subYear()->toDateString(), CarbonImmutable::parse($days->endDate())->subYear()->toDateString());
-        $then = $context->withRange($aYearAgo);
-        [$now, $before] = [$this->reading->total($metric, $then, null), $this->reading->previous($metric, $then, null)];
+        $back = static fn (string $day): string => CarbonImmutable::parse($day)->subYearNoOverflow()->toDateString();
+        $aYearAgo = DateRange::of($back($spans[0]->startDate()), $back($spans[0]->endDate()));
+        $daysBefore = self::isPostedByTheMonth($metric) ? DateRange::of($back($spans[1]->startDate()), CarbonImmutable::parse($aYearAgo->startDate())->subDay()->toDateString()) : $aYearAgo->previous();
+        [$now, $before] = [$this->reading->total($metric, $context->withRange($aYearAgo), null), $this->reading->total($metric, $context->withRange($daysBefore), null)];
         [$change, $inPoints] = $this->change($metric, $now, $before);
 
         return $change === null || $change->abs()->isLessThan('10') || $change->isPositive() !== ($way === 'up') ? null
-            : new Clue('season', Clue::ALTERNATIVE, $metric, $now, $before, self::text($change), $inPoints, $aYearAgo, $aYearAgo->previous());
+            : new Clue('season', Clue::ALTERNATIVE, $metric, $now, $before, self::text($change), $inPoints, $aYearAgo, $daysBefore);
     }
 
-    /** One day that made the span it stands in, so that the other span looks small beside it, or large. */
-    private function oneLargeDay(MetricContext $context, string $metric, string $way): ?Clue
+    /**
+     * One day that made the span it stands in, so that the other span looks small beside it, or large.
+     *
+     * @param  array{0: DateRange, 1: DateRange}  $spans
+     */
+    private function oneLargeDay(array $spans, MetricContext $context, string $metric, string $way): ?Clue
     {
-        $span = $way === 'up' ? $context->range : $context->range->previous();
-        $over = $context->withRange($span);
-        $total = $this->reading->total($metric, $over, null);
+        [$span, $other] = $way === 'up' ? $spans : array_reverse($spans);
+        $total = $this->reading->total($metric, $context->withRange($span), null);
         $sum = $this->reading->amount($total);
 
         if ($sum === null || ! $sum->isPositive() || $span->days() < 7) {
             return null;
         }
 
-        $days = $this->engine->run(AnalyticsQuery::asked(['metrics' => [$metric], 'grain' => 'day', 'limit' => $span->days() + 1, 'totals' => false], null, $over), $over)->rows;
+        $largest = $this->largestDay($metric, $span, $context);
+        $share = $largest === null ? null : $largest[1]->multipliedBy(100)->dividedBy($sum, 2, RoundingMode::HalfUp);
+
+        if ($share === null || $share->isLessThan(self::ONE_LARGE_DAY)) {
+            return null;
+        }
+
+        // The day the wages are posted is the largest of every month, and explains no difference between two.
+        $usual = self::isPostedByTheMonth($metric) ? $this->largestDay($metric, $other, $context) : null;
+
+        return $usual !== null && $usual[1]->multipliedBy(2)->isGreaterThan($largest[1]) ? null
+            : new Clue('one_large_day', Clue::ALTERNATIVE, $metric, $largest[0], $total, self::text($share), false, DateRange::of($largest[2], $largest[2]), $span);
+    }
+
+    /** @return array{0: Metric, 1: BigDecimal, 2: string}|null the figure, its amount and its day */
+    private function largestDay(string $metric, DateRange $span, MetricContext $context): ?array
+    {
+        $over = $context->withRange($span);
         $largest = null;
 
-        foreach ($days as $day) {
+        foreach ($this->engine->run(AnalyticsQuery::asked(['metrics' => [$metric], 'grain' => 'day', 'limit' => $span->days() + 1, 'totals' => false], null, $over), $over)->rows as $day) {
             $value = $day->metrics[$metric] ?? null;
             $amount = $value instanceof Metric ? $this->reading->amount($value) : null;
 
@@ -173,10 +237,7 @@ final readonly class WhyItMoved
             }
         }
 
-        $share = $largest === null ? null : $largest[1]->multipliedBy(100)->dividedBy($sum, 2, RoundingMode::HalfUp);
-
-        return $share === null || $share->isLessThan(self::ONE_LARGE_DAY) ? null
-            : new Clue('one_large_day', Clue::ALTERNATIVE, $metric, $largest[0], $total, self::text($share), false, DateRange::of($largest[2], $largest[2]), $span);
+        return $largest;
     }
 
     /** @return array{0: BigDecimal|null, 1: bool} */

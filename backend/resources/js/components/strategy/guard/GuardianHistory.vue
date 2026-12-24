@@ -24,7 +24,7 @@ const asked = computed(() => props.guardian.proposals.filter(({ state }) => stat
 const versions = computed(() => props.guardian.versions.map((one) => ({ key: one.version, name: sentencesOf(one.changes, locale.value).join('. '), about: [who(one)], quote: one.because })));
 const columns = computed(() => [{ key: 'run', label: word('run'), primary: true }, { key: 'why', label: word('why') }, { key: 'days', label: word('looked') }, { key: 'counted', label: word('counted') }, { key: 'state', label: word('state') }]);
 const runs = computed(() => props.guardian.runs.map((one) => ({
-    id: one.id, run: at(one.started_at), why: sentenceOf(one.because_said, locale.value), days: spanOf(one.days, locale.value), counted: tn('strategy.guard.guardian.countedOf', one.counts.found ?? 0), state: sentenceOf(one.state_said, locale.value),
+    id: one.id, run: at(one.started_at), why: sentenceOf(one.because_said, locale.value), days: spanOf(one.days, locale.value), counted: one.counts.withheld > 0 ? word('countedWithheld') : tn('strategy.guard.guardian.countedOf', one.counts.found ?? 0), state: sentenceOf(one.state_said, locale.value),
 })));
 </script>
 

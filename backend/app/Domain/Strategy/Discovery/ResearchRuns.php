@@ -33,6 +33,8 @@ use App\Models\StrategyResearchRun;
 use App\Models\StrategyResearchStep;
 use App\Models\StrategySearch;
 use App\Models\User;
+use Illuminate\Contracts\Cache\Lock;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -125,13 +127,33 @@ final readonly class ResearchRuns
     /** Take step after step until the run is over, its time is up or nothing more is given. */
     public function carryOn(StrategyResearchRun $run, Knowledge $who, \DateTimeInterface $until): StrategyResearchRun
     {
-        if (! in_array($run->state, StrategyResearchRun::OPEN, true)) {
+        $lock = self::lock($run);
+
+        if (! $lock->get()) {
+            return $run->refresh();
+        }
+
+        try {
+            return $this->work($run, $who, $until);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function work(StrategyResearchRun $run, Knowledge $who, \DateTimeInterface $until): StrategyResearchRun
+    {
+        // It is asked in the same statement whether it is still open: somebody may have stopped it a moment ago.
+        $isOpen = StrategyResearchRun::query()->whateverItNeeds()->whereKey($run->id)->whereIn('state', StrategyResearchRun::OPEN)
+            ->update(['state' => StrategyResearchRun::RUNNING, 'reason' => null, 'again_at' => null, 'started_at' => $run->started_at ?? now()]) === 1;
+        $run->refresh();
+
+        if (! $isOpen) {
             return $run;
         }
 
-        $run->forceFill(['state' => StrategyResearchRun::RUNNING, 'reason' => null, 'again_at' => null, 'started_at' => $run->started_at ?? now()])->save();
         $budget = $this->allowances->open(Errand::for($who->company, ResearchModule::DISCOVERY, 'look.run.'.$run->id, askedBy: $run->askedBy));
         $allowance = new WithinTheAim($budget, $run->limits, $run->taken);
+        $before = $run->taken;
 
         while (now()->isBefore($until) && ($step = $this->next($run)) !== null) {
             if ($run->refresh()->state === StrategyResearchRun::STOPPED) {
@@ -141,14 +163,54 @@ final readonly class ResearchRuns
             }
 
             $isDone = $step->kind === StrategyResearchStep::SEARCH ? $this->ask($run, $step, $who, $allowance, $budget) : $this->look($run, $step, $who, $allowance, $budget);
-            $run->update(['taken' => $allowance->taken()]);
+            $before = $this->count($run, $before, $allowance->taken());
 
             if (! $isDone) {
                 return $this->rest($run, $step, $budget->usedUp());
             }
         }
 
-        return $this->isOver($run) ? $this->finish($run, $who) : $run;
+        if ($this->isOver($run)) {
+            return $this->finish($run, $who);
+        }
+
+        return $run->refresh();
+    }
+
+    public function isBeingWorkedOn(StrategyResearchRun $run): bool
+    {
+        $lock = self::lock($run);
+
+        return ! $lock->get() || ! $lock->release();
+    }
+
+    /** One worker at a time, or each would take the whole of what the run may take. The lock of one that was killed ends by itself. */
+    private static function lock(StrategyResearchRun $run): Lock
+    {
+        return Cache::lock('strategy.look.run.'.$run->id, self::CUT_OFF_MINUTES * 60);
+    }
+
+    /**
+     * Add what was taken since the last time to what the run says.
+     *
+     * @param  array<string, int>  $before
+     * @param  array<string, int>  $now
+     * @return array<string, int>
+     */
+    private function count(StrategyResearchRun $run, array $before, array $now): array
+    {
+        DB::transaction(static function () use ($run, $before, $now): void {
+            $held = StrategyResearchRun::query()->whateverItNeeds()->lockForUpdate()->findOrFail($run->id);
+            $taken = $held->taken;
+
+            foreach ($now as $unit => $amount) {
+                $taken[$unit] = ($taken[$unit] ?? 0) + $amount - ($before[$unit] ?? 0);
+            }
+
+            $held->update(['taken' => $taken]);
+        });
+
+        return $now;
     }
 
     public function stop(StrategyResearchRun $run, User $by): bool
@@ -166,14 +228,14 @@ final readonly class ResearchRuns
     /**
      * Do not wait for the hour it was put off to, or ask again what nobody had answered. What was done stays done.
      *
-     * @return bool whether there is anything left to do
+     * @return bool whether there is anything left to do, and nobody at it
      */
     public function again(StrategyResearchRun $run, User $by): bool
     {
         return DB::transaction(function () use ($run, $by): bool {
             $held = StrategyResearchRun::query()->lockForUpdate()->findOrFail($run->id);
 
-            if ($held->state === StrategyResearchRun::STOPPED) {
+            if ($held->state === StrategyResearchRun::STOPPED || $this->isBeingWorkedOn($held)) {
                 return false;
             }
 
@@ -236,7 +298,7 @@ final readonly class ResearchRuns
             return $this->over($step, false, reason: 'nothing_left_to_read_with');
         }
 
-        $seeds = $run->aim['seeds'] ?? [];
+        $seeds = array_values(array_filter($run->aim['seeds'] ?? [], fn (string $one): bool => $this->words->whyNotAddress($who, $one) === null));
         $answer = $this->search->find(new SearchRequest($question->words(), $search->language, $search->country, $search->kind, within: $seeds, mayPay: $budget->mayPay(RunAllowance::PAID_SEARCH)), $allowance);
         $budget->heardSearch($answer);
 
@@ -261,7 +323,9 @@ final readonly class ResearchRuns
     /** @return bool as above */
     private function look(StrategyResearchRun $run, StrategyResearchStep $step, Knowledge $who, WithinTheAim $allowance, RunAllowance $budget): bool
     {
-        $why = $this->exclusions->whyLeftOut($who, $step->address);
+        // An address somebody typed is asked about again, like the words of a search. One that was found is public.
+        $isTyped = array_any($run->aim['seeds'] ?? [], static fn (string $one): bool => Address::of($one)?->url === $step->address);
+        $why = $this->exclusions->whyLeftOut($who, $step->address) ?? ($isTyped ? $this->words->whyNotAddress($who, (string) $step->address) : null);
 
         if ($why !== null) {
             return $this->over($step, false, reason: $why);
@@ -309,7 +373,8 @@ final readonly class ResearchRuns
     private function rest(StrategyResearchRun $run, StrategyResearchStep $step, ?UsedUp $no): StrategyResearchRun
     {
         $step->update(['state' => StrategyResearchStep::WAITING, 'takes' => max(0, $step->takes - 1)]);
-        $run->update([
+        // Somebody may have stopped it while the step was on its way, and then it stays stopped.
+        StrategyResearchRun::query()->whateverItNeeds()->whereKey($run->id)->whereIn('state', StrategyResearchRun::OPEN)->update([
             'state' => StrategyResearchRun::PAUSED, 'reason' => match ($no?->code) {
                 null => 'research_is_paused',
                 UsedUp::LIMIT => 'budget_used_up',
@@ -319,7 +384,7 @@ final readonly class ResearchRuns
             'again_at' => $no?->again?->utc() ?? now()->addHours($no === null || $no->code === UsedUp::PAUSED ? 1 : 12),
         ]);
 
-        return $run;
+        return $run->refresh();
     }
 
     private function isOver(StrategyResearchRun $run): bool

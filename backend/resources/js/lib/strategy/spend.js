@@ -1,6 +1,7 @@
 /*
  * What research takes besides money, in the words of a reader, and the form a budget is asked for with.
  */
+import { asWritten } from '../bilingual.js';
 import { formatNumber } from '../format.js';
 
 export const UNITS = ['pages', 'searches', 'renders', 'bytes', 'seconds'];
@@ -33,15 +34,17 @@ const BOUNDED = ['pages', 'searches', 'tokens'];
 export function budgetFields(choices, t, nameOf) {
     const say = (key) => t(`strategy.spend.ask.${key}`);
     const paid = (values) => values.paid_sources?.length > 0;
+    const ofLists = (values) => values.module === 'watchlists';
 
     return [
         { key: 'module', type: 'choice', label: say('module'), hint: say('moduleHint'), options: choices.modules.map((one) => ({ value: one.key, label: nameOf(one) })) },
+        ...(choices.watchlists?.length > 0 ? [{ key: 'watchlist_id', type: 'choice', label: say('watchlist'), hint: say('watchlistHint'), when: ofLists, options: choices.watchlists.map((one) => ({ value: String(one.id), label: asWritten(nameOf(one)) })) }] : []),
         { key: 'paid_sources', type: 'several', label: say('sources'), hint: say('sourcesHint'), options: choices.sources.map((one) => ({ value: one.key, label: nameOf(one) })) },
         { key: 'month_money', type: 'number', label: say('monthMoney'), when: paid, required: true },
         { key: 'currency', type: 'choice', label: say('currency'), when: paid, required: true, start: choices.currencies[0], options: choices.currencies.map((one) => ({ value: one, label: one })) },
         { key: 'day_money', type: 'number', label: say('dayMoney'), when: paid },
         { key: 'run_money', type: 'number', label: say('runMoney'), when: paid },
-        { key: 'provider', type: 'choice', label: say('provider'), hint: say('providerHint'), when: paid, options: (values) => choices.sources.filter(({ key }) => values.paid_sources?.includes(key)).map((one) => ({ value: one.key, label: nameOf(one) })) },
+        { key: 'provider', type: 'choice', label: say('provider'), hint: say('providerHint'), when: (values) => paid(values) && !(ofLists(values) && values.watchlist_id), options: (values) => choices.sources.filter(({ key }) => values.paid_sources?.includes(key)).map((one) => ({ value: one.key, label: nameOf(one) })) },
         ...BOUNDED.map((unit) => ({
             key: unit, type: 'number', label: say(`${unit}Month`), hint: unit === 'tokens' ? null : say('emptyIsFree'), ...(unit === 'tokens' ? { when: paid } : {}),
         })),
@@ -58,11 +61,11 @@ export function budgetFields(choices, t, nameOf) {
 const hours = () => Array.from({ length: 24 }, (_, hour) => ({ value: String(hour), label: `${String(hour).padStart(2, '0')}:00` }));
 
 /** What the form holds, as the server reads it. */
-export function budgetSays({ pages, searches, tokens, paid_sources: sources, from_hour: from, until_hour: until, max_age: days, priority, ...rest }) {
+export function budgetSays({ pages, searches, tokens, paid_sources: sources, from_hour: from, until_hour: until, max_age: days, priority, watchlist_id: list, ...rest }) {
     const typed = { pages, searches, tokens };
     const limits = Object.fromEntries(BOUNDED.filter((unit) => typed[unit]).map((unit) => [unit, { month: outOfABox(unit, typed[unit]) }]));
 
-    return { ...rest, paid_sources: sources ?? [], limits, priority: Number(priority ?? 5), ...(days ? { max_age_seconds: Math.round(Number(days) * 86_400) } : {}), ...(from ? { from_hour: Number(from), until_hour: until ? Number(until) : null } : {}) };
+    return { ...rest, ...(list ? { watchlist_id: Number(list) } : {}), paid_sources: sources ?? [], limits, priority: Number(priority ?? 5), ...(days ? { max_age_seconds: Math.round(Number(days) * 86_400) } : {}), ...(from ? { from_hour: Number(from), until_hour: until ? Number(until) : null } : {}) };
 }
 
 /** Every limit of free reading as one flat form, and back. */

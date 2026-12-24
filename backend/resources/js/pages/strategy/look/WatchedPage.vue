@@ -76,7 +76,7 @@ const facts = computed(() => {
 
     return [
         { key: 'way', label: word('way'), value: said(its.way, locale.value), sentence: true },
-        { key: 'words', label: word('words'), value: its.words },
+        { key: 'words', label: word('words'), value: its.words ?? said(its.withheld, locale.value), sentence: its.words == null },
         { key: 'only', label: word('only'), value: its.only },
         { key: 'country', label: word('country'), value: countryName(its.country, locale.value), sentence: true },
         { key: 'seen', label: word('seenAt'), value: words.at(its.seen_at) ?? word('notSeen'), sentence: true },
@@ -90,10 +90,9 @@ const facts = computed(() => {
         { key: 'find', label: word('find'), value: its.find_id ? word('findOf') : null, to: `/strategy/finds/${its.find_id}` },
     ];
 });
-const searches = computed(() => one.value.searches.map((search) => ({
+const searches = computed(() => (one.value.searches ?? []).map((search) => ({
     key: search.id, name: search.words, about: [[whereOf(search, locale.value), said(search.state, locale.value), words.at(search.asked_at)].filter(Boolean).join('. '), said(search.reason, locale.value)],
 })));
-const mayReadWords = computed(() => auth.can('strategy.view_sources'));
 </script>
 
 <template>
@@ -120,7 +119,7 @@ const mayReadWords = computed(() => auth.can('strategy.view_sources'));
         <FirstFew v-slot="{ rows }" :rows="one.history" :most="10"><ChangeRows :changes="rows" :leads="false" /></FirstFew>
       </CenterRegion>
 
-      <CenterRegion v-if="mayReadWords && searches.length > 0" :title="word('searches')"><RowList :rows="searches" /></CenterRegion>
+      <CenterRegion v-if="searches.length > 0" :title="word('searches')"><RowList :rows="searches" /></CenterRegion>
       <CenterRegion :title="word('about')"><FactList :facts="facts" /></CenterRegion>
       <LegalDialog :dialog="dialog" />
     </StrategyPage>

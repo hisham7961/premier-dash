@@ -1,12 +1,12 @@
 <script setup>
 /* The ways to search and to read, and which of them do not work now and why. */
 import { computed } from 'vue';
-import FoldedPart from '../../legal/FoldedPart.vue';
-import OpenableLink from '../../legal/OpenableLink.vue';
-import RowList from '../../legal/RowList.vue';
-import { formatDateTime, formatNumber } from '../../../lib/format.js';
-import { said } from '../../../lib/legalDuty.js';
-import { useI18n } from '../../../i18n/index.js';
+import FoldedPart from '../legal/FoldedPart.vue';
+import OpenableLink from '../legal/OpenableLink.vue';
+import RowList from '../legal/RowList.vue';
+import { formatDateTime, formatNumber } from '../../lib/format.js';
+import { said } from '../../lib/legalDuty.js';
+import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({ ways: { type: Array, required: true } });
 

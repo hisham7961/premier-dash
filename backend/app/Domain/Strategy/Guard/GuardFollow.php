@@ -53,7 +53,7 @@ final readonly class GuardFollow implements TakesATurn
         $woken = $this->follow->wake($who, $today);
         $counts += [
             'forecasts' => $turn->hasTimeLeft() ? $this->forecasts->check($who, $today) : 0,
-            'woken' => count($woken), 'told' => $this->telling->news($who, $woken) + $this->follow->chase($who, $today),
+            'woken' => $woken, 'told' => $this->telling->news($who) + $this->follow->chase($who, $today),
             'suggested' => $this->learning->suggest($who),
         ];
 
