@@ -243,6 +243,7 @@
     {"id":"strategy.portfolioCapital","address":"/strategy/portfolio/capital","all":["strategy.view_portfolio","reports.view_combined","strategy.view_finance"],"parts":{"write":["strategy.prepare"]},"capability":"strategy"},
     {"id":"strategy.portfolioRecords","address":"/strategy/portfolio/records","all":["strategy.view_portfolio","reports.view_combined"],"parts":{"write":["strategy.prepare"]},"capability":"strategy"},
     {"id":"strategy.portfolioRecord","address":"/strategy/portfolio/records/:record","all":["strategy.view_portfolio","reports.view_combined"],"parts":{"write":["strategy.prepare"]},"capability":"strategy"},
+    {"id":"strategy.officer","address":"/strategy/officer","all":["strategy.view"],"parts":{"answer":["strategy.prepare"],"mandate":["strategy.administer"]},"capability":"strategy"},
     {"id":"strategy.budget","address":"/strategy/budget","all":["strategy.view","strategy.view_sources"],"capability":"strategy"},
     {"id":"strategy.expansion","address":"/strategy/expansion","all":["strategy.view"],"parts":{"manage":["strategy.manage_watchlists"],"prepare":["strategy.prepare"]},"capability":"strategy"},
     {"id":"strategy.entry","address":"/strategy/expansion/:entry","all":["strategy.view"],"parts":{"prepare":["strategy.prepare"]},"capability":"strategy"},

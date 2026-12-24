@@ -35,6 +35,7 @@ use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationOverride;
 use App\Models\ReorderDecision;
 use App\Models\ResearchBudget;
+use App\Models\StrategyOfficerMandate;
 use App\Models\StrategyOpportunityMove;
 use App\Models\StrategyPlanVersion;
 use App\Models\User;
@@ -112,6 +113,8 @@ final class GuardedGrant
             // What waits is the step, and it names the version of the paper that was read.
             ApprovalOperation::STRATEGY_OPPORTUNITY_ADVANCE => StrategyOpportunityMove::query()->where('legal_entity_id', self::companyIn($request))->with('approval')
                 ->find($request->route('move') instanceof StrategyOpportunityMove ? $request->route('move')->id : (int) $request->route('move'))?->approval,
+            ApprovalOperation::STRATEGY_OFFICER_MANDATE => StrategyOfficerMandate::query()->where('legal_entity_id', self::companyIn($request))->with('approval')
+                ->find($request->route('mandate') instanceof StrategyOfficerMandate ? $request->route('mandate')->id : (int) $request->route('mandate'))?->approval,
             ApprovalOperation::STRATEGY_PLAN_APPROVE => StrategyPlanVersion::query()->where('legal_entity_id', self::companyIn($request))->where('strategy_plan_id', (int) $request->route('plan'))
                 ->where('version', (int) $request->route('version'))->with('approval')->first()?->approval,
             // A guard that reads nothing would let everything past.

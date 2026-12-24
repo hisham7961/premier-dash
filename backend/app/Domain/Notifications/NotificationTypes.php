@@ -95,6 +95,9 @@ final class NotificationTypes
     /** Something a company follows outside changed. */
     public const STRATEGY_WATCH_CHANGE = 'strategy_watch_change';
 
+    /** What waits in the strategic center for the one who is told, longer than its company allows. */
+    public const STRATEGY_REMINDER = 'strategy_reminder';
+
     /** The legal work itself gave up, is not moving, or is about to run out of what it needs. */
     public const LEGAL_WORK_HEALTH = 'legal_work_health';
 
@@ -536,6 +539,18 @@ final class NotificationTypes
                 'push_body' => 'A confirmed party waits for somebody to take it up.',
                 'push_body_ar' => 'طرف مؤكَّد ينتظر من يتولى أمره.',
                 'escalates_to' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'about' => 'legal_entity',
+            ],
+            self::STRATEGY_REMINDER => [
+                'name' => 'Reminder from the strategy adviser',
+                'name_ar' => 'تذكير من مستشار الاستراتيجية',
+                'permission' => Permissions::STRATEGY_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'Something in the strategic center has waited for you longer than the mandate of its strategy adviser allows. It comes once a day at most and never in the quiet hours of the company.',
+                'description_ar' => 'أمر في المركز الاستراتيجي ينتظرك منذ مدة أطول مما يسمح به تفويض مستشار الاستراتيجية. يصلك مرة في اليوم على الأكثر، ولا يصل في ساعات الهدوء لدى الشركة.',
+                'push_body' => 'Something in the strategic center waits for you.',
+                'push_body_ar' => 'أمر في المركز الاستراتيجي ينتظرك.',
                 'about' => 'legal_entity',
             ],
             self::STRATEGY_WATCH_CHANGE => [

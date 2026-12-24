@@ -71,6 +71,7 @@ final class StrategyPages
             new Page('strategy.portfolioCapital', '/strategy/portfolio/capital', [P::STRATEGY_VIEW_PORTFOLIO, P::REPORTS_VIEW_COMBINED, P::STRATEGY_VIEW_FINANCE], ['strategy.group.capital.index', 'strategy.group.records.index'], parts: ['write' => [P::STRATEGY_PREPARE]]),
             new Page('strategy.portfolioRecords', '/strategy/portfolio/records', [P::STRATEGY_VIEW_PORTFOLIO, P::REPORTS_VIEW_COMBINED], ['strategy.group.records.index'], parts: ['write' => [P::STRATEGY_PREPARE]]),
             new Page('strategy.portfolioRecord', '/strategy/portfolio/records/:record', [P::STRATEGY_VIEW_PORTFOLIO, P::REPORTS_VIEW_COMBINED], ['strategy.group.records.show'], parts: ['write' => [P::STRATEGY_PREPARE]]),
+            new Page('strategy.officer', '/strategy/officer', [P::STRATEGY_VIEW], ['strategy.companies.officer.show', 'strategy.companies.officer.runs.index'], parts: ['answer' => [P::STRATEGY_PREPARE], 'mandate' => [P::STRATEGY_ADMINISTER]]),
             new Page('strategy.budget', '/strategy/budget', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_SOURCES], ['strategy.companies.budget.show']),
             new Page('strategy.expansion', '/strategy/expansion', [P::STRATEGY_VIEW], ['strategy.companies.markets.comparison', 'strategy.companies.markets.entries.index'], parts: ['manage' => [P::STRATEGY_MANAGE_WATCHLISTS], 'prepare' => [P::STRATEGY_PREPARE]]),
             new Page('strategy.entry', '/strategy/expansion/:entry', [P::STRATEGY_VIEW], ['strategy.companies.markets.entries.show'], parts: ['prepare' => [P::STRATEGY_PREPARE]]),

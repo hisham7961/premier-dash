@@ -38,7 +38,7 @@ final readonly class Mandates
     public static function whoHears(int $companyId, Terms $terms): array
     {
         $holds = static fn (User $one, string $permission): bool => $one->is_active && CompanyAuthority::holdsForEntity($one, $permission, $companyId);
-        $named = $terms->hears === [] ? [] : User::query()->whereKey($terms->hears)->orderBy('id')->get()->filter(static fn (User $one): bool => $holds($one, Permissions::STRATEGY_VIEW))->values()->all();
+        $named = $terms->hears === [] ? [] : User::query()->with(['role.permissions', 'permissionOverrides'])->whereKey($terms->hears)->orderBy('id')->get()->filter(static fn (User $one): bool => $holds($one, Permissions::STRATEGY_VIEW))->values()->all();
 
         return $named !== [] ? $named : CompanyAuthority::peopleHoldingAt(Permissions::STRATEGY_ADMINISTER, Book::ofEntity($companyId))
             ->filter(static fn (User $one): bool => $holds($one, Permissions::STRATEGY_ADMINISTER))->sortBy('id')->values()->all();

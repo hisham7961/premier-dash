@@ -1,0 +1,218 @@
+<?php
+
+declare(strict_types=1);
+
+/* What the strategy adviser says of itself: what it may do, what it did, and what it waits for. */
+return [
+    'not_saved' => 'Nothing was changed.',
+    'not_found' => 'That was not found.',
+
+    'mandate' => 'Mandate of the strategy adviser, version :version',
+
+    'duties' => [
+        'internal_analysis' => ['name' => 'Analysis of the company', 'says' => 'Works out what the figures, competitors and markets mean for this company.'],
+        'data_checks' => ['name' => 'Checks of the data', 'says' => 'Looks whether the books and the profile are complete and agree with each other.'],
+        'public_research' => ['name' => 'Public research', 'says' => 'Reads public pages within the budget and the rules of each source.'],
+        'change_detection' => ['name' => 'Finding changes', 'says' => 'Compares what it reads with what stood there before.'],
+        'monitoring' => ['name' => 'Watching the business', 'says' => 'Lets the guardians look at sales, cash, stock and the rest, and says what is out of line.'],
+        'opportunity_discovery' => ['name' => 'Finding opportunities', 'says' => 'Looks for openings that fit the company and weighs them.'],
+        'drafts' => ['name' => 'Drafts', 'says' => 'Prepares drafts and reviews of plans that a person then goes through.'],
+        'scorecards' => ['name' => 'Scorecards', 'says' => 'Measures how far the plans and their targets have come.'],
+        'local_tasks' => ['name' => 'Tasks in this platform', 'says' => 'Opens a task here that can be closed again at any time.'],
+        'follow_up' => ['name' => 'Following up', 'says' => 'Watches whether what was decided is done, and reminds people of what waits.'],
+        'briefs' => ['name' => 'Briefs', 'says' => 'Puts together the daily, weekly and monthly briefs.'],
+    ],
+
+    'modes' => [
+        'alone' => 'It does this by itself',
+        'asks' => 'It asks before each time',
+        'off' => 'It does not do this',
+    ],
+
+    'parts' => [
+        'guard_look' => 'Look of the guardians',
+        'guard_follow' => 'Follow-up of incidents',
+        'office_events' => 'Telling of serious events',
+        'office_briefs' => 'Briefs',
+        'board_follow' => 'Follow-up of decisions',
+        'officer_remind' => 'Reminders of what waits',
+        'know_books' => 'Comparing the profile with the books',
+        'know_assets' => 'Looking at assets and registrations',
+        'plans_read' => 'Measuring the plans',
+        'plans_review' => 'Reviewing the plans',
+        'look_watch' => 'Reading what is watched',
+        'look_discovery' => 'Looking for companies and brands',
+        'look_runs' => 'Going on with research runs',
+        'rivals_read' => 'Reading competitors',
+        'rivals_think' => 'Weighing competitors',
+        'presence_read' => 'Reading our own sites and channels',
+        'presence_door' => 'Trying our own sites',
+        'presence_mentions' => 'Looking for mentions',
+        'markets_think' => 'Weighing markets',
+        'markets_official' => 'Reading official numbers',
+        'chances_look' => 'Looking for opportunities',
+        'chances_follow' => 'Working opportunities out again',
+    ],
+
+    'material' => [
+        'change_of_the_strategy' => 'Changing an approved strategy',
+        'allocation' => 'Allocating money, people or stock',
+        'campaign' => 'Starting a marketing campaign',
+        'price' => 'Changing a price',
+        'budget' => 'Setting or changing a budget',
+        'contract' => 'Entering a contract',
+        'hiring' => 'Hiring',
+        'investment' => 'Investing',
+        'supplier_order' => 'Ordering from a supplier',
+        'word_to_customers' => 'Writing to customers',
+        'regulated_act' => 'An act that an authority regulates',
+        'disclosure' => 'Giving information to anybody outside',
+        'transaction' => 'Any transaction with somebody outside',
+    ],
+
+    'material_decided' => [
+        'here' => 'It may prepare this. A person approves it here, and people carry it out.',
+        'outside' => 'People decide and do this outside this platform.',
+    ],
+
+    'never' => [
+        'publish' => 'Publish anything',
+        'reply' => 'Reply to anybody in public',
+        'buy' => 'Buy or order',
+        'pay' => 'Pay',
+        'contact' => 'Contact competitors, suppliers, customers, partners or influencers',
+        'file' => 'File anything with an authority',
+        'change_the_books' => 'Change anything in Odoo',
+        'sign_in_as_somebody' => 'Sign in anywhere or read what is behind a sign-in',
+        'approve' => 'Approve anything',
+        'widen_its_own_mandate' => 'Change what it may do itself',
+    ],
+
+    'kinds' => [
+        'suggestion' => 'Suggestion',
+        'forecast' => 'Forecast',
+        'draft' => 'Draft',
+        'approved' => 'Approved decision',
+        'carried_out' => 'Carried out',
+        'measured' => 'Measured result',
+    ],
+
+    'terms' => [
+        'alone' => 'Does by itself: :duties',
+        'asks' => 'Asks before each time: :duties',
+        'off' => 'Does not do: :duties',
+        'limits' => [
+            'steps_a_day' => 'At most :most pieces of work a day',
+            'minutes_a_day' => 'At most :most minutes of work a day',
+            'tasks_a_day' => 'At most :most tasks opened by itself a day',
+            'remind_after_days' => 'Reminds of what has waited for :most days',
+        ],
+        'quiet' => 'Sends no reminders between :from and :to',
+        'never_quiet' => 'May send reminders at any hour',
+        'hears' => 'Reminds: :people',
+        'administrators_hear' => 'Reminds whoever administers the center for this company',
+    ],
+
+    'states' => [
+        'proposed' => 'Waits for approval',
+        'in_force' => 'In force',
+        'refused' => 'Refused',
+        'withdrawn' => 'Taken back',
+        'replaced' => 'Replaced',
+        'laid_down' => 'Ended when the adviser was stopped',
+    ],
+
+    'steps' => [
+        'waiting' => 'Next in line',
+        'waits_for_a_yes' => 'Waits for a yes',
+        'at_work' => 'Being done',
+        'done' => 'Done',
+        'nothing' => 'Looked, nothing new',
+        'partly' => 'Done in part',
+        'refused' => 'Not possible',
+        'failed' => 'Failed',
+        'left_out' => 'Left out',
+    ],
+
+    'why' => [
+        'it_was_stopped' => 'The adviser was stopped.',
+        'it_was_paused' => 'It was paused in the middle and will be taken up again.',
+        'not_in_the_mandate' => 'The mandate does not allow it.',
+        'a_newer_one_took_its_place' => 'The same work became due again before this was begun.',
+        'somebody_said_no' => 'Somebody was asked and said no.',
+        'the_yes_is_gone' => 'Whoever said yes may no longer do so. It asks again.',
+        'another_worker_has_it' => 'It is already being done elsewhere and is looked at again shortly.',
+        'it_did_not_finish' => 'The work was cut off. It is tried again, three times at most.',
+        'it_broke' => 'Something went wrong. It is tried again, three times at most.',
+    ],
+
+    'limits_reached' => [
+        'steps_a_day' => 'The number of pieces of work for today is used up. The rest goes on tomorrow.',
+        'minutes_a_day' => 'The working time for today is used up. The rest goes on tomorrow.',
+    ],
+
+    'turn' => [
+        'reminded' => 'Reminded people of what waits.',
+        'quiet' => 'These are quiet hours.',
+        'no_time' => 'Not everybody was reached in time.',
+        'not_all_asked' => 'One part did not say what waits in it.',
+    ],
+
+    'notice' => [
+        'title' => '{1} One matter waits for you|[2,*] :count matters wait for you',
+        'body' => 'Open the strategic center to see what it is and since when it waits.',
+        'body_not_all' => 'Open the strategic center to see what it is. One part did not answer, so there may be more.',
+    ],
+
+    'waits' => [
+        'mandate' => 'Version :version of the mandate of the strategy adviser waits for approval',
+        'step' => 'The strategy adviser asks before it goes on: :work',
+        'mandate_ends' => 'The mandate of the strategy adviser holds until :day. After that it does nothing by itself',
+        'nobody_answers' => 'Whoever answered for the strategy adviser may no longer administer the center',
+    ],
+
+    'tower' => [
+        'title' => 'Strategy adviser',
+        'stopped' => 'Stopped. It begins again once a mandate is approved.',
+        'paused' => 'Paused until somebody lets it go on.',
+        'paused_until' => 'Paused until :day.',
+        'mandate_ended' => 'The day of its mandate has passed, so it does nothing by itself.',
+        'never_worked' => 'It has not worked for this company yet.',
+        'asks' => 'It asks before it goes on. Pieces of work that wait: :count',
+        'not_all_done' => 'Not everything could be done. Pieces of work affected: :count of :all',
+        'works' => 'It works. Pieces of work finished: :done of :all',
+    ],
+
+    'brief' => [
+        'title' => 'What the strategy adviser could not do',
+        'partly' => 'Done only in part: :work',
+        'refused' => 'Not possible: :work',
+        'failed' => 'Failed: :work',
+    ],
+
+    'found' => ['cso.mandate' => 'Mandates of the strategy adviser'],
+
+    'approval' => [
+        'title' => 'Mandate of the strategy adviser, version :version',
+        'scope' => 'What the strategy adviser does without being asked, for this company only',
+    ],
+
+    'problems' => [
+        'not_permitted' => 'You may not do this for this company.',
+        'until_is_past' => 'That day has passed.',
+        'responsible_may_not' => 'Whoever answers for the adviser has to administer the strategic center for this company.',
+        'somebody_may_not_hear' => 'Somebody on the list may not see the strategic center of this company.',
+        'nothing_is_left_to_do' => 'With this mandate the adviser would do nothing. Stop it instead.',
+        'nothing_changes' => 'This is what the mandate already says.',
+        'not_waiting' => 'This mandate is not waiting for an answer any more.',
+        'asked_by_the_same' => 'Whoever asked for this mandate does not approve it, unless they are an owner.',
+        'state_moved' => 'What you were asked about has changed since. Read it again before you decide.',
+        'strategy_is_off' => 'The strategic center is off for this company, so nothing is approved in it now.',
+        'unknown' => 'What this was asked about is not there any more.',
+        'center_is_off' => 'The strategic center is off for this company.',
+        'it_is_stopped' => 'The adviser was stopped. It begins again once a mandate is approved.',
+        'it_rests' => 'The adviser is paused or stopped. Let it go on first.',
+        'step_does_not_wait' => 'This piece of work is not waiting for an answer any more.',
+        'not_in_the_mandate' => 'The mandate does not allow this work any more.',
+    ],
+];

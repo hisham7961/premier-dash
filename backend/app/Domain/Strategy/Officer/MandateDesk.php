@@ -129,6 +129,8 @@ final readonly class MandateDesk implements ApprovedRecord, HearsItIsNotAskedAny
     {
         return array_values(array_filter([
             $record->state === StrategyOfficerMandate::PROPOSED ? null : 'not_waiting',
+            // Where an owner is the only one there is, nobody else could say yes.
+            (int) $record->proposed_by === (int) $by->id && ! $by->is_owner ? 'asked_by_the_same' : null,
             $record->until !== null && $record->until->toDateString() < $this->today((int) $record->legal_entity_id) ? 'until_is_past' : null,
             self::mayAnswerForIt((int) $record->responsible_id, (int) $record->legal_entity_id) ? null : 'responsible_may_not',
         ]));
@@ -187,7 +189,7 @@ final readonly class MandateDesk implements ApprovedRecord, HearsItIsNotAskedAny
     private function allMaySeeIt(array $people, int $companyId): bool
     {
         return $people === [] || count(array_filter(
-            User::query()->whereKey($people)->get()->all(),
+            User::query()->with(['role.permissions', 'permissionOverrides'])->whereKey($people)->get()->all(),
             static fn (User $one): bool => $one->is_active && CompanyAuthority::holdsForEntity($one, Permissions::STRATEGY_VIEW, $companyId),
         )) === count($people);
     }

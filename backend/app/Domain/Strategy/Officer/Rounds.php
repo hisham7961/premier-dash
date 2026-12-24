@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Officer;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Book;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EntityClock;
@@ -19,7 +20,6 @@ use App\Models\StrategyOfficerRun;
 use App\Models\StrategyOfficerStep;
 use App\Models\User;
 use App\Models\WorkTurn;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -42,6 +42,7 @@ final readonly class Rounds
         private Mandates $mandates,
         private InsideOneCompany $inside,
         private EntityClock $clock,
+        private AuditLogger $audit,
     ) {}
 
     /** Put on record what is due, and say what is done next; null where nothing may be, or somebody is at it. */
@@ -155,6 +156,7 @@ final readonly class Rounds
                 'answered_by' => $by->id, 'answered_at' => now(),
                 ...($yes ? ['state' => StrategyOfficerStep::WAITING, 'why' => null] : ['state' => StrategyOfficerStep::LEFT_OUT, 'why' => Why::SOMEBODY_SAID_NO, 'ended_at' => now()]),
             ])->save();
+            $this->audit->log($yes ? 'strategy.officer.step_allowed' : 'strategy.officer.step_left_out', $step, actor: $by);
 
             return [];
         });
@@ -283,7 +285,7 @@ final readonly class Rounds
     /** What waits is judged by the mandate as it is now, and by who says yes to it now. */
     private function fitToTheMandate(StrategyOfficerRun $run, MandateToday $mandate): void
     {
-        $waiting = StrategyOfficerStep::query()->where('run_id', $run->id)->whereIn('state', [StrategyOfficerStep::WAITING, StrategyOfficerStep::WAITS_FOR_A_YES])->with('answeredBy')->get();
+        $waiting = StrategyOfficerStep::query()->where('run_id', $run->id)->whereIn('state', [StrategyOfficerStep::WAITING, StrategyOfficerStep::WAITS_FOR_A_YES])->with('answeredBy.role.permissions', 'answeredBy.permissionOverrides')->get();
 
         foreach ($mandate->hasEnded ? [] : $waiting as $step) {
             $said = $step->answeredBy;
