@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
-use App\Domain\Legal\Fetch\HostResolver;
 use App\Domain\Legal\Fetch\SourceFetcher;
+use App\Domain\Support\HostNames;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response as PsrResponse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -28,7 +28,7 @@ final class SourceAddressTest extends TestCase
     private function leadsTo(array ...$answers): void
     {
         $this->allowTheNetwork();
-        $this->app->instance(HostResolver::class, new class($answers, $this->lookUps) extends HostResolver
+        $this->app->instance(HostNames::class, new class($answers, $this->lookUps) extends HostNames
         {
             /** @param list<list<string>> $answers */
             public function __construct(private array $answers, private int &$lookUps) {}

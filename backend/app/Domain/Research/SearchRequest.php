@@ -13,8 +13,11 @@ final readonly class SearchRequest
 
     public const SHOPS = 'shops';
 
+    /** What a public body publishes itself: a gazette, a ministry, a regulator, a court. */
+    public const OFFICIAL = 'official';
+
     /**
-     * @param  string  $language  two letters
+     * @param  string  $language  two letters, or empty for whichever the thing is published in
      * @param  string|null  $country  two letters, or null for no place in particular
      * @param  list<string>  $within  addresses the one who asks already has, looked through first. They are kept nowhere
      * @param  bool  $mayPay  whether a way that costs money may be asked where the free ones found too little

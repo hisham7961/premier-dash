@@ -38,6 +38,8 @@ final readonly class SearchShown
             'begun_by_officer' => $search->begun_by_officer,
             'asked_at' => $search->asked_at->toIso8601String(),
             'ended_at' => $search->ended_at?->toIso8601String(),
+            // Null where it was made for a company, whose own ledger has it.
+            'cost_usd' => $search->cost_usd === null ? null : (string) $search->cost_usd,
             'found' => $search->finds->count(),
             'waiting' => $search->finds->where('state', LegalSourceFind::PROPOSED)->count(),
             'not_kept' => array_map(static fn (string $why, int $count): array => ['code' => $why, 'count' => $count, ...self::say('left_out.'.$why)], array_keys($leftOut), $leftOut),
@@ -48,7 +50,9 @@ final readonly class SearchShown
     public static function whole(LegalSourceSearch $search): array
     {
         $search->load(['finds.decider:id,name', 'finds.becameSource:id,name,name_ar,legal_source_find_id', 'finds.becameAuthority:id,name,name_ar,legal_source_find_id', 'asker:id,name']);
-        $sources = LegalSource::query()->where('jurisdiction_id', $search->jurisdiction_id)->whereNotNull('url')->orderBy('id')->get(['id', 'name', 'name_ar', 'url']);
+        $sources = LegalSource::query()->where('jurisdiction_id', $search->jurisdiction_id)->whereNotNull('url')
+            // One that was found by itself is entered with this very find, and is no reason to put it aside.
+            ->where('review_state', '<>', LegalSource::OBSERVED)->orderBy('id')->get(['id', 'name', 'name_ar', 'url']);
         $authorities = LegalAuthority::query()->where('jurisdiction_id', $search->jurisdiction_id)->whereNotNull('website')->orderBy('id')->get(['id', 'name', 'name_ar', 'website']);
         $refused = self::setAsideBefore($search);
 

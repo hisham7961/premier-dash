@@ -150,7 +150,7 @@ export default {
         country: 'الدولة',
         countryHint: 'حرفان، مثل KW',
         kinds: { feed: 'خلاصة', site_map: 'خريطة موقع', page: 'صفحة روابط', open_search: 'بحث مفتوح' },
-        found: { pages: 'صفحات', news: 'أخبار', shops: 'متاجر' },
+        found: { pages: 'صفحات', news: 'أخبار', shops: 'متاجر', official: 'ما تنشره الجهات العامة' },
     },
     sites: {
         title: 'المواقع',

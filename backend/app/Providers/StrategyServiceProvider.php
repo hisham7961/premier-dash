@@ -38,7 +38,7 @@ final class StrategyServiceProvider extends ServiceProvider
     /** Every part, in the order they are asked in. One that is not there yet is passed over. */
     public const PARTS = [
         'Core', 'Fetch', 'Spend', 'Bridges', 'Know', 'Look', 'Presence', 'Rivals', 'Markets', 'Chances',
-        'Guard', 'Plans', 'Group', 'Board', 'Office', 'Cso',
+        'Guard', 'Plans', 'Group', 'Board', 'Office', 'Cso', 'Lawfind',
     ];
 
     /** What answers a port that no part answers. */

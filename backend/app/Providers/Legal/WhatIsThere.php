@@ -7,6 +7,7 @@ namespace App\Providers\Legal;
 use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Legal\Capabilities\Prerequisite;
 use App\Domain\Legal\Capabilities\TellsWhatIsThere;
+use App\Domain\Legal\Discovery\LawAllowances;
 use App\Domain\Legal\Fetch\Search\FindsOfficialPages;
 use App\Domain\Legal\Filings\FilingConnectors;
 use App\Domain\Legal\Filings\NoTaxonomyValidator;
@@ -50,6 +51,7 @@ final class WhatIsThere implements TellsWhatIsThere
         private readonly FilingConnectors $connectors,
         private readonly TaxonomyValidator $validator,
         private readonly FindsOfficialPages $web,
+        private readonly LawAllowances $allowances,
     ) {}
 
     public function has(string $prerequisite): bool
@@ -75,7 +77,7 @@ final class WhatIsThere implements TellsWhatIsThere
             Prerequisite::SANCTIONS_LISTS => SanctionsListVersion::query()->exists(),
             Prerequisite::TAXONOMY_VALIDATOR => ! $this->validator instanceof NoTaxonomyValidator,
             Prerequisite::LANGUAGE_MODEL => AiGateway::enabled(),
-            Prerequisite::WEB_SEARCH => $this->web->whyNot() === null,
+            Prerequisite::WEB_SEARCH => $this->web->whyNot($this->allowances->toAskOnly()) === null,
             // Own entries are looked for among the companies of whoever reads this, so that it tells nobody
             // that somebody else's have been brought in. A word that nothing was booked is no book.
             Prerequisite::BOOKS => $this->has(Prerequisite::ODOO_ACCOUNT)

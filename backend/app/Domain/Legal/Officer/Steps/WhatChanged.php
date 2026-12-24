@@ -56,7 +56,7 @@ final class WhatChanged implements OfficerStep
             ->count());
 
         $sources = LegalSource::query()
-            ->where('review_state', '!=', LegalSource::REJECTED)
+            ->whereNotIn('review_state', [LegalSource::OBSERVED, LegalSource::REJECTED])
             ->whereIn('jurisdiction_id', self::withinAndAbove(EntityJurisdictions::idsOn($turn->entity, $turn->today->toDateString())))
             ->get();
 

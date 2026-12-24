@@ -406,8 +406,8 @@ test('every code the legal pages spell out is one the server has, and no more', 
         ['legal.duty.judgement.state', 'Models/LegalObligationOverride.php', 'STATES'],
         ['legal.duty.history.cause', 'Models/LegalObligationEvaluation.php', 'CAUSES'],
         ['legal.duty.applicability', 'Domain/Legal/Obligations/ApplicabilityMatrix.php', 'ANSWERS'],
-        // What somebody decides about a source. That nobody has yet is no decision.
-        ['legal.source.review', 'Models/LegalSource.php', 'REVIEW_STATES', ['proposed']],
+        // What somebody decides about a source. That nobody has yet, or that it was only found, is no decision.
+        ['legal.source.review', 'Models/LegalSource.php', 'REVIEW_STATES', ['proposed', 'observed']],
         ['legal.inbox.count', 'Domain/Legal/Work/Inbox.php', 'DUE'],
     ];
     const at = (dictionary, key) => key.split('.').reduce((value, part) => value?.[part], dictionary);

@@ -5,12 +5,17 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Fetch\Search;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Discovery\CompanyLawResearch;
+use App\Domain\Legal\Discovery\LawAllowances;
+use App\Domain\Legal\Discovery\ObservedReading;
 use App\Domain\Legal\Monitoring\Watch\ExplainsChanges;
 use App\Domain\Legal\Monitoring\Watch\PaidResearch;
 use App\Domain\Legal\Packs\Research\PlaceResearch;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Jobs\LookForLegalSources;
 use App\Models\Jurisdiction;
+use App\Models\LegalEntity;
+use App\Models\LegalSourceFind;
 use App\Models\LegalSourceSearch;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -47,12 +52,18 @@ final readonly class SourceSearches
     private const AGAIN_AFTER_DAYS = 7;
 
     /** One nobody has heard from for this long is not coming back. */
+    /** Pages of public bodies read right after a search. The next walk reads the rest. */
+    private const READ_AT_ONCE = 5;
+
     private const GIVEN_UP_AFTER_MINUTES = 30;
 
     public function __construct(
         private FindsOfficialPages $web,
         private ExplainsChanges $money,
         private AuditLogger $audit,
+        private LawAllowances $allowances,
+        private CompanyLawResearch $companies,
+        private ObservedReading $reading,
     ) {}
 
     /**
@@ -60,15 +71,15 @@ final readonly class SourceSearches
      *
      * @return list<string>
      */
-    public function missing(User $by): array
+    public function missing(User $by, ?LegalEntity $for = null): array
     {
-        $why = $this->web->whyNot();
+        $why = $this->web->whyNot($for === null ? $this->allowances->of($by) : $this->allowances->ofCompany($for, 'law-search', $by, true));
 
-        return array_values(array_filter([
+        return array_values(array_unique(array_filter([
             PaidResearch::isOn() ? null : self::PAID_RESEARCH_IS_OFF,
             $why,
             $why === PagesFound::NO_MODEL || $this->money->canBePaidForBy($by) ? null : self::NO_SPENDING_LIMIT,
-        ]));
+        ])));
     }
 
     /**
@@ -76,9 +87,10 @@ final readonly class SourceSearches
      * @param  User|null  $officerOf  on whose authority the legal officer began it, or null where a person asked
      * @return array{0: ?LegalSourceSearch, 1: list<string>}
      */
-    public function ask(Jurisdiction $place, string $subject, ?string $language, User $by, ?User $officerOf = null): array
+    public function ask(Jurisdiction $place, string $subject, ?string $language, User $by, ?User $officerOf = null, ?LegalEntity $for = null): array
     {
-        $missing = $this->missing($by);
+        $missing = $for !== null && ! ($this->companies->wants($for, (int) $place->id, $subject) && $this->companies->of($for)->may_pay)
+            ? ['the_company_does_not_want_it'] : $this->missing($by, $for);
 
         if ($missing !== []) {
             return [null, $missing];
@@ -100,7 +112,11 @@ final readonly class SourceSearches
             'jurisdiction_id' => (int) $place->id, 'topic' => $subject, 'language' => $language,
             ...($officerOf === null ? [] : ['paid_for_by' => (int) $by->id]),
         ], $officerOf ?? $by);
-        LookForLegalSources::dispatch((int) $search->id);
+        if ($for !== null) {
+            $this->companies->isFor($for, $search, $officerOf ?? $by, $officerOf !== null);
+        }
+
+        LookForLegalSources::dispatch((int) $search->id, $for === null ? null : (int) $for->id);
 
         return [$search, []];
     }
@@ -136,7 +152,7 @@ final readonly class SourceSearches
     }
 
     /** Do it once. A second worker with the same message finds it taken. */
-    public function carryOut(int $searchId): void
+    public function carryOut(int $searchId, ?int $company = null): void
     {
         $mine = LegalSourceSearch::query()->whereKey($searchId)->where('state', LegalSourceSearch::WAITING)
             ->update(['state' => LegalSourceSearch::RUNNING, 'started_at' => now(), 'updated_at' => now()]);
@@ -161,20 +177,37 @@ final readonly class SourceSearches
             return;
         }
 
+        $errand = $this->companies->errandOf($search, $company);
+
+        // What a company asked for is never paid for by anybody else.
+        if ($errand === null && $this->companies->isACompanys($search)) {
+            $this->end($search, self::NOT_ALLOWED);
+
+            return;
+        }
+
+        $allowance = $errand === null ? $this->allowances->of($by) : $this->allowances->ofCompany($errand->legalEntity, 'law-search:'.$search->id, $by, true);
         $answer = $this->web->find(
             self::nameOf($search->jurisdiction),
             RuleCitation::topics()[$search->topic]['en'],
             $search->language,
-            $by,
-            'legal_source_search:'.$search->id,
+            self::countryOf($search->jurisdiction),
+            $allowance,
         );
         $kept = KeptPages::of($answer);
 
-        DB::transaction(function () use ($search, $answer, $kept): void {
+        DB::transaction(function () use ($search, $answer, $kept, $errand): void {
             $search->finds()->createMany($kept->finds);
-            $search->forceFill(['model' => $answer->model]);
+            $search->forceFill(['model' => $answer->model, 'cost_usd' => $errand === null ? $answer->cost : null]);
             $this->end($search, $answer->why, count($kept->finds), $kept->leftOut);
         });
+
+        // What stands on the site of a public body is read at once, and is a source that is only observed.
+        foreach (array_slice(array_filter($kept->finds, static fn (array $one): bool => $one['what'] === LegalSourceFind::SOURCE), 0, self::READ_AT_ONCE) as $one) {
+            if ($this->reading->whyNot((string) $one['address'], $search->jurisdiction) === null) {
+                $this->reading->first(['address' => (string) $one['address'], 'title' => $one['title'], 'topic' => $search->topic, 'how' => 'search'], $search->jurisdiction, $allowance);
+            }
+        }
     }
 
     public function wasCutOff(int $searchId): void
@@ -200,6 +233,11 @@ final readonly class SourceSearches
     }
 
     /** A state on its own can be a name that several countries have, so it is said with what it lies in. */
+    private static function countryOf(Jurisdiction $place): ?string
+    {
+        return preg_match('/^[A-Z]{2}$/', (string) $place->country_code) === 1 ? $place->country_code : null;
+    }
+
     private static function nameOf(Jurisdiction $place): string
     {
         $names = [(string) $place->name];

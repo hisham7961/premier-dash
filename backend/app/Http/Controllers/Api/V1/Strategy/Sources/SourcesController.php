@@ -105,7 +105,7 @@ final class SourcesController extends Controller
             'address' => ['required', 'string', 'max:2000'],
             'language' => ['nullable', 'string', 'size:2', 'alpha:ascii', 'lowercase'],
             'country' => ['nullable', 'string', 'size:2', 'alpha:ascii'],
-            'finds' => ['required', Rule::in([SearchRequest::PAGES, SearchRequest::NEWS, SearchRequest::SHOPS])],
+            'finds' => ['required', Rule::in([SearchRequest::PAGES, SearchRequest::NEWS, SearchRequest::SHOPS, SearchRequest::OFFICIAL])],
         ]);
         $list = $this->lists->add($said, $request->user());
 

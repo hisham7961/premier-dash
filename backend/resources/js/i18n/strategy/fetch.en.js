@@ -144,7 +144,7 @@ export default {
         country: 'Country',
         countryHint: 'Two letters, such as KW',
         kinds: { feed: 'Feed', site_map: 'Site map', page: 'Page of links', open_search: 'Open search' },
-        found: { pages: 'Pages', news: 'News', shops: 'Shops' },
+        found: { pages: 'Pages', news: 'News', shops: 'Shops', official: 'What public bodies publish' },
     },
     sites: {
         title: 'Sites',

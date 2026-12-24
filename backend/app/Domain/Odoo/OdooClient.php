@@ -132,7 +132,7 @@ final class OdooClient
         // that, the guard resolves the name, judges the answer, and then hands the **name** to
         // the HTTP client — which resolves it again. A record that changes between those two
         // lookups passes the check and reaches the address the check would have refused, which
-        // is the rebinding this guard's own docblock promises is refused. `HostResolver` states
+        // is the rebinding this guard's own docblock promises is refused. `HostNames` states
         // the principle and the Legal fetcher has always pinned; this path had not.
         $pinned = $this->hostGuard->assertSafe($url);
 
