@@ -35,6 +35,7 @@ const lines = (all) => sentencesOf(all, locale.value).join(' ');
 const rows = computed(() => list.rows.value.map((one) => ({
     key: one.id, one, name: isolateFigures(sentenceOf(one.said, locale.value)), to: `/strategy/changes?outlook=${one.id}`,
     about: [
+        one.out_of_date ? sentenceOf(one.out_of_date, locale.value) : null,
         t(`strategy.rivals.ahead.means.${one.kind.value}`),
         one.expected_from ? word('expected', { days: daysOf({ start: one.expected_from, end: one.expected_to ?? one.expected_from }, locale.value) }) : null,
         one.instead.length > 0 ? word('instead', { why: lines(one.instead) }) : null,

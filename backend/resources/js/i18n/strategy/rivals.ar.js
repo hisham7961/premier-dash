@@ -49,7 +49,7 @@ export default {
     },
     overview: {
         who: 'موقعهم منّا', somebody: 'شخص ما',
-        kind: 'النوع', because: 'السبب', reckoned: 'بحسب الحساب', markets: 'الدول', scope: 'ينافسنا في', terms: 'أسعارهم', address: 'الموقع', aliases: 'أسماء أخرى',
+        kind: 'النوع', because: 'السبب', reckoned: 'بحسب الحساب', alsoSaid: 'ما قيل قبل الضم', markets: 'الدول', scope: 'ينافسنا في', terms: 'أسعارهم', address: 'الموقع', aliases: 'أسماء أخرى',
         saidBy: 'حدّده {name} في {day}.', workedOut: 'حُسب مما يقدّمه الطرفان وأين ولمن.', termsNote: 'ينطبق حين لا تذكر الصفحة ذلك.',
         changeKind: 'تصحيح النوع', changeKindNote: 'اترك النوع فارغاً ليُعتمد ما يُحسب.', changeTerms: 'شروط أسعارهم', changeTermsNote: 'لا يُقارن سعر شامل للضريبة بسعر لا يشملها.',
         fit: 'مدى قربهم منّا', fitNote: 'يبيّن ما يشترك فيه الطرفان، ولا يعني أنهم أفضل أو أقوى.', noFit: 'لم يُحسب مدى قربهم بعد. يحتاج ذلك إلى عروضنا وبعض عروضهم.',
@@ -87,7 +87,7 @@ export default {
     },
     match: {
         title: 'ما يقابل بعضه', note: 'تُقدَّم المعرّفات، ثم العلامة والاسم والحجم والوحدة. راجع ما لم يتحقق منه أحد.', none: 'لم يوضع بعد أي من عروضنا مقابل أحد عروضهم.',
-        state: 'التحقق', verdict: 'النتيجة', pair: '{ours} و{theirs}', of: 'من {who}', against: 'ما يعارضه: {why}', decided: 'قرّره {name} في {day}',
+        state: 'التحقق', verdict: 'النتيجة', pair: '{ours} و{theirs}', of: 'من {who}', against: 'ما يعارضه: {why}', decided: 'قرّره {name} في {day}', somebody: 'شخص ما', alsoSaid: 'قرار آخر قبل ضم منافسين اثنين: {what}، اتخذه {name} في {day}. {why}',
         exact: 'مطابق', substitute: 'بديل', refuse: 'غير مطابق', refuseTitle: 'هل هذان غير متطابقين؟', refuseNote: 'لن يُقارنا بعد ذلك، ولن يُقترحا مرة أخرى.',
     },
     seen: {

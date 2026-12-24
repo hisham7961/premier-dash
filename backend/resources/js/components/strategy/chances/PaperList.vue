@@ -8,6 +8,7 @@ import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { labelOf, REVIEW_TONES, sumOf, VERDICT_TONES } from '../../../lib/strategy/chances.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -34,7 +35,7 @@ const rows = computed(() => props.papers.map((one) => ({
     </template>
     <template #cell-verdict="{ row }"><StatusChip v-if="row.one.verdict" :tone="VERDICT_TONES[row.one.verdict.value]" :label="labelOf(row.one.verdict, locale)" /><span v-if="row.lacks" class="line">{{ isolateFigures(row.lacks) }}</span></template>
     <template #cell-review="{ row }"><StatusChip v-if="row.one.review" :tone="REVIEW_TONES[row.one.review.value]" :label="labelOf(row.one.review, locale)" /></template>
-    <template #cell-written="{ row }">{{ isolateFigures(row.written ?? '') }}</template>
+    <template #cell-written="{ row }">{{ isolateFigures(row.written ?? '') }}<span v-if="row.one.out_of_date" class="line">{{ sentenceOf(row.one.out_of_date, locale) }}</span></template>
   </DataTable>
 </template>
 

@@ -49,7 +49,7 @@ export default {
     },
     overview: {
         who: 'Who they are to us', somebody: 'somebody',
-        kind: 'Kind', because: 'Why', reckoned: 'Worked out', markets: 'Countries', scope: 'Competes in', terms: 'Their prices', address: 'Site', aliases: 'Also called',
+        kind: 'Kind', because: 'Why', reckoned: 'Worked out', alsoSaid: 'Said before they were joined', markets: 'Countries', scope: 'Competes in', terms: 'Their prices', address: 'Site', aliases: 'Also called',
         saidBy: 'Said by {name} on {day}.', workedOut: 'Worked out from what both offer, where and to whom.', termsNote: 'Holds where a page does not say it itself.',
         changeKind: 'Correct the kind', changeKindNote: 'Leave the kind empty to go by what is worked out.', changeTerms: 'Terms of their prices', changeTermsNote: 'Prices with and without tax are never compared with each other.',
         fit: 'How close they are to us', fitNote: 'It says how much both have in common, and not how good or strong they are.', noFit: 'How close they are has not been worked out yet. It needs our offers and some of theirs.',
@@ -87,7 +87,7 @@ export default {
     },
     match: {
         title: 'What belongs together', note: 'Identifiers count first, then brand, name, size and unit. Look at those nobody has checked.', none: 'No offer of ours has been laid beside one of theirs yet.',
-        state: 'Checked', verdict: 'Result', pair: '{ours} and {theirs}', of: 'Of {who}', against: 'Against it: {why}', decided: 'Decided by {name} on {day}',
+        state: 'Checked', verdict: 'Result', pair: '{ours} and {theirs}', of: 'Of {who}', against: 'Against it: {why}', decided: 'Decided by {name} on {day}', somebody: 'somebody', alsoSaid: 'Decided otherwise before two competitors were joined: {what}, by {name} on {day}. {why}',
         exact: 'The same', substitute: 'Could stand instead', refuse: 'Does not match', refuseTitle: 'Do these two not match?', refuseNote: 'They are no longer compared, and are not suggested again.',
     },
     seen: {
