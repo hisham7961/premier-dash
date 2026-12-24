@@ -434,18 +434,15 @@ return [
 
         'fetch' => [
             /*
-             * The hosts this installation may fetch from. Exact lowercase names, matched against
-             * the source's stored `fetch_host` — not against the URL as given, which can be
-             * edited after the fetch was authorised. No wildcards: a pattern's width is a
-             * deployment decision and widening one is easier to do than to notice.
+             * A narrowing of where the law is read. Where it names hosts, nothing else is reached for
+             * it: not a source, not a page found by itself. Empty narrows nothing, and the rules for
+             * sites decide as they do for all research. Exact lowercase names and no wildcards: a
+             * pattern's width is easier to widen than to notice.
              */
             'allowed_hosts' => array_values(array_filter(array_map(
                 static fn (string $host): string => mb_strtolower(trim($host)),
                 explode(',', (string) env('LEGAL_FETCH_ALLOWED_HOSTS', '')),
             ))),
-
-            // Seconds. A government site that has not answered in this long is not answering.
-            'timeout_seconds' => (int) env('LEGAL_FETCH_TIMEOUT_SECONDS', 20),
 
             /*
              * The response ceiling, in bytes. A legal text is words; anything past this is either
@@ -454,13 +451,6 @@ return [
              * actually read — because a server is free to lie about the first.
              */
             'max_bytes' => (int) env('LEGAL_FETCH_MAX_BYTES', 8_388_608),
-
-            /*
-             * Redirect hops. Followed one at a time with every check re-run on each, because a
-             * redirect is a new request to a host nobody authorised: the allowlist is worthless
-             * if the first hop can hand the fetcher anywhere.
-             */
-            'max_redirects' => (int) env('LEGAL_FETCH_MAX_REDIRECTS', 3),
         ],
 
         'monitoring' => [
@@ -575,6 +565,8 @@ return [
 
         'timeout_seconds' => (int) env('RESEARCH_TIMEOUT_SECONDS', 20),
         'max_bytes' => (int) env('RESEARCH_MAX_BYTES', 4_194_304),
+        // A paper, a PDF, where the reader was told that one is looked for. Laws are published as such.
+        'max_document_bytes' => (int) env('RESEARCH_MAX_DOCUMENT_BYTES', 8_388_608),
         'max_redirects' => 5,
         'retries' => 1,
 

@@ -22,6 +22,7 @@ use App\Models\ResearchHost;
 use App\Models\ResearchPage;
 use App\Models\ResearchVisit;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -65,7 +66,7 @@ final class WebPageReader implements PageReader
         }
 
         $page = $this->keeper->page($address, $host);
-        $kept = $this->kept($page, $host, $address, $request->maxAge);
+        $kept = $this->kept($page, $host, $address, $request);
 
         if ($kept !== null) {
             return $kept;
@@ -85,8 +86,10 @@ final class WebPageReader implements PageReader
         }
     }
 
-    private function kept(ResearchPage $page, ResearchHost $host, Address $address, int $maxAge): ?PageRead
+    private function kept(ResearchPage $page, ResearchHost $host, Address $address, PageRequest $request): ?PageRead
     {
+        $maxAge = $request->maxAge;
+
         if ($this->robots->kept($host)?->allows($address->path) === false) {
             return null;
         }
@@ -96,8 +99,8 @@ final class WebPageReader implements PageReader
         if ($at !== null && $at->id !== $page->id) {
             $there = Address::of($at->address);
 
-            // The site it was sent on to may have been closed since.
-            if ($there === null || $this->rules->whyNot($there) !== null) {
+            // The site it was sent on to may have been closed since, or be closed to whoever asks now.
+            if ($there === null || $this->rules->whyNot($there) !== null || ($request->against !== null && ($request->against)($there) !== null)) {
                 return null;
             }
         }
@@ -107,6 +110,11 @@ final class WebPageReader implements PageReader
 
             return $version === null ? null
                 : new PageRead(PageRead::UNCHANGED, Why::KEPT_COPY, $at, $version, $this->keeper->before($version), CarbonImmutable::instance($at->read_at));
+        }
+
+        // Whoever looked before took no papers.
+        if ($request->mayReadDocuments && $at?->reason === Why::KIND_NOT_READ) {
+            return null;
         }
 
         return $at?->state !== null && $at->visited_at?->isAfter(now()->subSeconds(min($maxAge, self::NOT_ASKED_AGAIN_FOR))) === true
@@ -128,7 +136,15 @@ final class WebPageReader implements PageReader
         $last = $page->newestVersion();
         // The marks of a page that was read in the browser are those of its empty shell.
         $marks = $last?->extraction === Extractor::VERSION && $page->build !== null && $page->access === 'plain' ? array_filter(['If-None-Match' => (string) $page->etag, 'If-Modified-Since' => (string) $page->last_modified]) : [];
-        $arrival = $this->approach->ask($address, $host, $marks, $allowance);
+        // What only whoever asks holds against the way on is no word on the page, which others may still read.
+        $isTheirs = false;
+        $against = $request->against === null ? null : static function (Address $next) use ($request, &$isTheirs): ?array {
+            $no = ($request->against)($next);
+            $isTheirs = $no !== null;
+
+            return $no;
+        };
+        $arrival = $this->approach->ask($address, $host, $marks, $allowance, $request->mayReadDocuments ? (int) config('premier.research.max_document_bytes') : null, $against);
 
         // What the request took is known only now, and may end the allowance.
         $allowance->take(Allowance::BYTES, $arrival->bytes);
@@ -141,7 +157,7 @@ final class WebPageReader implements PageReader
 
             if ($arrival->no === null) {
                 $this->keeper->sentOn($from, $page);
-            } else {
+            } elseif (! $isTheirs) {
                 $this->keeper->tell($from, $arrival->no[0] === PageRead::PAUSED || $arrival->no[0] === PageRead::OVER_BUDGET ? PageRead::FAILED : $arrival->no[0], $arrival->no[1]);
             }
 
@@ -163,19 +179,19 @@ final class WebPageReader implements PageReader
         if ($no !== null) {
             $this->approach->tellPace($arrival, $no);
 
-            return $this->left($page, $host, $no, $arrival);
+            return $this->left($page, $host, $no, $arrival, $isTheirs);
         }
 
-        $read = $this->approach->extracted($arrival, $host, $allowance);
+        $read = $this->approach->extracted($arrival, $host, $allowance, $request->mayReadDocuments);
         $this->approach->tellPace($arrival, $read);
         $access = 'plain';
 
         if ($read instanceof Extracted && $read->needsAScript) {
-            [$read, $arrival, $access] = $this->rendered($request, $page, $host, $arrival, $allowance);
+            [$read, $arrival, $access] = $this->rendered($request, $page, $host, $arrival, $allowance, $against);
         }
 
         if (is_array($read)) {
-            return $this->left($page, $host, $read, $arrival);
+            return $this->left($page, $host, $read, $arrival, $isTheirs);
         }
 
         [$version, $previous, $isNew] = $this->keeper->keep($page, $host, $read, $arrival, $access);
@@ -186,7 +202,7 @@ final class WebPageReader implements PageReader
     }
 
     /** @return array{Extracted|array{string, string}, Arrival, string} */
-    private function rendered(PageRequest $request, ResearchPage $page, ResearchHost $host, Arrival $arrival, Allowance $allowance): array
+    private function rendered(PageRequest $request, ResearchPage $page, ResearchHost $host, Arrival $arrival, Allowance $allowance, ?Closure $against): array
     {
         $needs = [PageRead::NEEDS_A_BROWSER, Why::A_SCRIPT];
 
@@ -208,7 +224,7 @@ final class WebPageReader implements PageReader
         $shown = $this->browser->render($arrival->address);
         $allowance->take(Allowance::BYTES, $shown->bytes);
         $allowance->take(Allowance::SECONDS, (int) ceil($shown->milliseconds / 1_000));
-        $read = $shown->no ?? Barrier::byStatus($shown) ?? $this->movedByItsScript($shown, $arrival, $host, $allowance) ?? $this->approach->extracted($shown, $host, $allowance);
+        $read = $shown->no ?? Barrier::byStatus($shown) ?? $this->movedByItsScript($shown, $arrival, $host, $allowance, $against) ?? $this->approach->extracted($shown, $host, $allowance);
 
         // What the browser itself could not do has nothing to do with the site.
         if ($shown->no === null) {
@@ -222,9 +238,9 @@ final class WebPageReader implements PageReader
     }
 
     /** @return array{string, string}|null why the part of the site a script went on to may not be read */
-    private function movedByItsScript(Arrival $shown, Arrival $asked, ResearchHost $host, Allowance $allowance): ?array
+    private function movedByItsScript(Arrival $shown, Arrival $asked, ResearchHost $host, Allowance $allowance, ?Closure $against): ?array
     {
-        return $shown->address->url === $asked->address->url ? null : $this->approach->mayGoOn($shown->address, $asked->address, $host, $allowance);
+        return $shown->address->url === $asked->address->url ? null : ($against === null ? null : $against($shown->address)) ?? $this->approach->mayGoOn($shown->address, $asked->address, $host, $allowance);
     }
 
     /**
@@ -232,12 +248,13 @@ final class WebPageReader implements PageReader
      * not written on it.
      *
      * @param  array{string, string|null}  $no
+     * @param  bool  $isTheirs  whether it is held against the way on by whoever asked and by nobody else
      */
-    private function left(ResearchPage $page, ResearchHost $host, array $no, ?Arrival $arrival = null): PageRead
+    private function left(ResearchPage $page, ResearchHost $host, array $no, ?Arrival $arrival = null, bool $isTheirs = false): PageRead
     {
         $this->keeper->note($host, $page, ResearchVisit::PAGE, $no, $arrival);
 
-        if (! in_array($no[0], [PageRead::PAUSED, PageRead::OVER_BUDGET], true) && $no[1] !== Why::WAY_OUT) {
+        if (! $isTheirs && ! in_array($no[0], [PageRead::PAUSED, PageRead::OVER_BUDGET], true) && $no[1] !== Why::WAY_OUT) {
             $this->keeper->tell($page, ...$no);
         }
 

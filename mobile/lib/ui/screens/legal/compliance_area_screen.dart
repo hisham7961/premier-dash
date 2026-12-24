@@ -377,7 +377,6 @@ class _Asked extends StatelessWidget {
         head: [
           if (desk.mayWrite)
             ActBar(
-              desk,
               first: waiting ? _askTheRules(strings) : null,
               others: [
                 PageAct.asking(

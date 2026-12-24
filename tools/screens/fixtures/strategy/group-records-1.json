@@ -1,0 +1,96 @@
+{
+ "data": {
+  "id": 1,
+  "kind": "selection",
+  "name": "الشركات التي تبيع بالتجزئة",
+  "language": "ar",
+  "state": "kept",
+  "state_said": {
+   "key": "strategy_group.records.states.kept",
+   "text": "Kept",
+   "text_ar": "محفوظ"
+  },
+  "version": 1,
+  "companies": [
+   {
+    "id": 7,
+    "name": "Rosalie Trading",
+    "name_ar": "روزالي للتجارة"
+   },
+   {
+    "id": 11,
+    "name": "Harbour Distribution",
+    "name_ar": "توزيع الميناء"
+   },
+   {
+    "id": 9,
+    "name": "Quiet Studio",
+    "name_ar": "الاستوديو الهادئ"
+   },
+   {
+    "id": 12,
+    "name": "Muscat Distribution",
+    "name_ar": "توزيع مسقط"
+   }
+  ],
+  "written_by": "Mariam Al Saleh",
+  "written_at": "2026-07-10T09:00:00+00:00",
+  "changed_at": "2026-07-10T09:00:00+00:00",
+  "next": [
+   "set_aside"
+  ],
+  "may_be_written": true,
+  "content": {
+   "note": "للاجتماع الشهري"
+  }
+ },
+ "scope": {
+  "companies": [
+   {
+    "id": 7,
+    "name": "Rosalie Trading",
+    "name_ar": "روزالي للتجارة"
+   },
+   {
+    "id": 11,
+    "name": "Harbour Distribution",
+    "name_ar": "توزيع الميناء"
+   },
+   {
+    "id": 9,
+    "name": "Quiet Studio",
+    "name_ar": "الاستوديو الهادئ"
+   },
+   {
+    "id": 12,
+    "name": "Muscat Distribution",
+    "name_ar": "توزيع مسقط"
+   }
+  ],
+  "left_out": [
+   {
+    "id": 10,
+    "name": "Northern Lights Foods",
+    "name_ar": "أضواء الشمال للأغذية",
+    "why": "part_of_the_books",
+    "said": {
+     "key": "strategy_group.left_out.part_of_the_books",
+     "text": "Northern Lights Foods is not in this view because you hold only some of its books.",
+     "text_ar": "«أضواء الشمال للأغذية» ليست ضمن هذا العرض لأن بعض دفاترها فقط متاح لك."
+    }
+   }
+  ],
+  "said": [
+   {
+    "key": "strategy_group.nothing_is_added",
+    "text": "Each company stands by itself and in its own currency. Nothing is added over companies.",
+    "text_ar": "كل شركة قائمة بذاتها وبعملتها، ولا يُجمع شيء بين الشركات."
+   },
+   {
+    "key": "strategy_group.not_statutory",
+    "text": "This is a view for management. It is no consolidated statement and replaces none.",
+    "text_ar": "هذا عرض للإدارة، وليس قوائم مالية موحدة ولا يحل محلها."
+   }
+  ]
+ }
+}

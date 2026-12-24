@@ -1,0 +1,662 @@
+{
+    "data": [
+        {
+            "id": 1,
+            "kind": {
+                "value": "country",
+                "label": {
+                    "key": "strategy_markets.kinds.country",
+                    "text": "Country",
+                    "text_ar": "بلد"
+                }
+            },
+            "name": "Kuwait",
+            "name_ar": "الكويت",
+            "country": "KW",
+            "relation": {
+                "value": "present",
+                "label": {
+                    "key": "strategy_markets.relations.present",
+                    "text": "The company sells there",
+                    "text_ar": "تبيع الشركة هناك"
+                }
+            },
+            "state": {
+                "value": "followed",
+                "label": {
+                    "key": "strategy_markets.states.followed",
+                    "text": "Followed",
+                    "text_ar": "متابَع"
+                }
+            },
+            "about": null,
+            "place": {
+                "code": "KW",
+                "name": "Kuwait",
+                "name_ar": "الكويت",
+                "currency": "KWD",
+                "is_on_register": true,
+                "region": {
+                    "code": "4BC5C1A1",
+                    "name": "Gulf region",
+                    "name_ar": "منطقة الخليج"
+                }
+            },
+            "countries": [],
+            "parent": null,
+            "buyers": null,
+            "models": [],
+            "offer_keys": [],
+            "found_by": {
+                "value": "profile",
+                "label": {
+                    "key": "strategy_markets.found_by.profile",
+                    "text": "The profile of the company",
+                    "text_ar": "ملف الشركة"
+                }
+            },
+            "because": [
+                {
+                    "key": "strategy_markets.because.in_the_profile",
+                    "text": "The profile of the company names it.",
+                    "text_ar": "مذكور في ملف الشركة."
+                }
+            ],
+            "is_left_out_by_the_profile": false,
+            "official": {
+                "state": null,
+                "at": null,
+                "reason": null
+            },
+            "decided_by": null,
+            "decided_at": null,
+            "decided_because": null,
+            "facts": 8,
+            "gaps": 1,
+            "left_out": []
+        },
+        {
+            "id": 2,
+            "kind": {
+                "value": "country",
+                "label": {
+                    "key": "strategy_markets.kinds.country",
+                    "text": "Country",
+                    "text_ar": "بلد"
+                }
+            },
+            "name": "Bahrain",
+            "name_ar": "البحرين",
+            "country": "BH",
+            "relation": {
+                "value": "present",
+                "label": {
+                    "key": "strategy_markets.relations.present",
+                    "text": "The company sells there",
+                    "text_ar": "تبيع الشركة هناك"
+                }
+            },
+            "state": {
+                "value": "followed",
+                "label": {
+                    "key": "strategy_markets.states.followed",
+                    "text": "Followed",
+                    "text_ar": "متابَع"
+                }
+            },
+            "about": null,
+            "place": {
+                "code": "BH",
+                "name": "Bahrain",
+                "name_ar": "البحرين",
+                "currency": "BHD",
+                "is_on_register": true,
+                "region": {
+                    "code": "4BC5C1A1",
+                    "name": "Gulf region",
+                    "name_ar": "منطقة الخليج"
+                }
+            },
+            "countries": [],
+            "parent": null,
+            "buyers": null,
+            "models": [],
+            "offer_keys": [],
+            "found_by": {
+                "value": "profile",
+                "label": {
+                    "key": "strategy_markets.found_by.profile",
+                    "text": "The profile of the company",
+                    "text_ar": "ملف الشركة"
+                }
+            },
+            "because": [
+                {
+                    "key": "strategy_markets.because.in_the_profile",
+                    "text": "The profile of the company names it.",
+                    "text_ar": "مذكور في ملف الشركة."
+                }
+            ],
+            "is_left_out_by_the_profile": false,
+            "official": {
+                "state": null,
+                "at": null,
+                "reason": null
+            },
+            "decided_by": null,
+            "decided_at": null,
+            "decided_because": null,
+            "facts": 3,
+            "gaps": 0,
+            "left_out": []
+        },
+        {
+            "id": 3,
+            "kind": {
+                "value": "country",
+                "label": {
+                    "key": "strategy_markets.kinds.country",
+                    "text": "Country",
+                    "text_ar": "بلد"
+                }
+            },
+            "name": "Oman",
+            "name_ar": "عُمان",
+            "country": "OM",
+            "relation": {
+                "value": "planned",
+                "label": {
+                    "key": "strategy_markets.relations.planned",
+                    "text": "The company wants to go there",
+                    "text_ar": "تنوي الشركة الدخول إليه"
+                }
+            },
+            "state": {
+                "value": "followed",
+                "label": {
+                    "key": "strategy_markets.states.followed",
+                    "text": "Followed",
+                    "text_ar": "متابَع"
+                }
+            },
+            "about": null,
+            "place": {
+                "code": "OM",
+                "name": "Oman",
+                "name_ar": "عُمان",
+                "currency": "OMR",
+                "is_on_register": true,
+                "region": {
+                    "code": "4BC5C1A1",
+                    "name": "Gulf region",
+                    "name_ar": "منطقة الخليج"
+                }
+            },
+            "countries": [],
+            "parent": null,
+            "buyers": null,
+            "models": [],
+            "offer_keys": [],
+            "found_by": {
+                "value": "profile",
+                "label": {
+                    "key": "strategy_markets.found_by.profile",
+                    "text": "The profile of the company",
+                    "text_ar": "ملف الشركة"
+                }
+            },
+            "because": [
+                {
+                    "key": "strategy_markets.because.in_the_profile",
+                    "text": "The profile of the company names it.",
+                    "text_ar": "مذكور في ملف الشركة."
+                }
+            ],
+            "is_left_out_by_the_profile": false,
+            "official": {
+                "state": null,
+                "at": null,
+                "reason": null
+            },
+            "decided_by": null,
+            "decided_at": null,
+            "decided_because": null,
+            "facts": 22,
+            "gaps": 4,
+            "left_out": []
+        },
+        {
+            "id": 6,
+            "kind": {
+                "value": "segment",
+                "label": {
+                    "key": "strategy_markets.kinds.segment",
+                    "text": "Segment",
+                    "text_ar": "شريحة"
+                }
+            },
+            "name": "Salons that buy for their clients",
+            "name_ar": "صالونات تشتري لزبائنها",
+            "country": null,
+            "relation": {
+                "value": "new",
+                "label": {
+                    "key": "strategy_markets.relations.new",
+                    "text": "New to the company",
+                    "text_ar": "جديد على الشركة"
+                }
+            },
+            "state": {
+                "value": "followed",
+                "label": {
+                    "key": "strategy_markets.states.followed",
+                    "text": "Followed",
+                    "text_ar": "متابَع"
+                }
+            },
+            "about": "Salons with their own chairs. No shops and no hotels.",
+            "place": null,
+            "countries": [],
+            "parent": {
+                "id": 1,
+                "kind": {
+                    "value": "country",
+                    "label": {
+                        "key": "strategy_markets.kinds.country",
+                        "text": "Country",
+                        "text_ar": "بلد"
+                    }
+                },
+                "name": "Kuwait",
+                "name_ar": "الكويت",
+                "country": "KW"
+            },
+            "buyers": {
+                "value": "businesses",
+                "label": {
+                    "key": "strategy_markets.buyers.businesses",
+                    "text": "Businesses",
+                    "text_ar": "الشركات"
+                }
+            },
+            "models": [
+                {
+                    "value": "sells_goods",
+                    "label": {
+                        "key": "strategy_markets.models.sells_goods",
+                        "text": "Selling goods",
+                        "text_ar": "بيع السلع"
+                    }
+                },
+                {
+                    "value": "subscriptions",
+                    "label": {
+                        "key": "strategy_markets.models.subscriptions",
+                        "text": "Subscriptions",
+                        "text_ar": "الاشتراكات"
+                    }
+                }
+            ],
+            "offer_keys": [
+                "offer:box"
+            ],
+            "found_by": {
+                "value": "person",
+                "label": {
+                    "key": "strategy_markets.found_by.person",
+                    "text": "A person",
+                    "text_ar": "شخص"
+                }
+            },
+            "because": [
+                {
+                    "key": "strategy_markets.because.named_by_a_person",
+                    "text": "Somebody of the company named it.",
+                    "text_ar": "أضافه شخص من الشركة."
+                }
+            ],
+            "is_left_out_by_the_profile": false,
+            "official": {
+                "state": null,
+                "at": null,
+                "reason": null
+            },
+            "decided_by": "Dana Example",
+            "decided_at": "2026-12-20T08:00:00+00:00",
+            "decided_because": null,
+            "facts": 0,
+            "gaps": 0,
+            "left_out": []
+        },
+        {
+            "id": 7,
+            "kind": {
+                "value": "area",
+                "label": {
+                    "key": "strategy_markets.kinds.area",
+                    "text": "Part of a country",
+                    "text_ar": "جزء من بلد"
+                }
+            },
+            "name": "Muscat",
+            "name_ar": "مسقط",
+            "country": "OM",
+            "relation": {
+                "value": "planned",
+                "label": {
+                    "key": "strategy_markets.relations.planned",
+                    "text": "The company wants to go there",
+                    "text_ar": "تنوي الشركة الدخول إليه"
+                }
+            },
+            "state": {
+                "value": "followed",
+                "label": {
+                    "key": "strategy_markets.states.followed",
+                    "text": "Followed",
+                    "text_ar": "متابَع"
+                }
+            },
+            "about": null,
+            "place": {
+                "code": "OM",
+                "name": "Oman",
+                "name_ar": "عُمان",
+                "currency": "OMR",
+                "is_on_register": true,
+                "region": {
+                    "code": "4BC5C1A1",
+                    "name": "Gulf region",
+                    "name_ar": "منطقة الخليج"
+                }
+            },
+            "countries": [],
+            "parent": null,
+            "buyers": {
+                "value": "consumers",
+                "label": {
+                    "key": "strategy_markets.buyers.consumers",
+                    "text": "People at home",
+                    "text_ar": "الأفراد"
+                }
+            },
+            "models": [],
+            "offer_keys": [],
+            "found_by": {
+                "value": "person",
+                "label": {
+                    "key": "strategy_markets.found_by.person",
+                    "text": "A person",
+                    "text_ar": "شخص"
+                }
+            },
+            "because": [
+                {
+                    "key": "strategy_markets.because.named_by_a_person",
+                    "text": "Somebody of the company named it.",
+                    "text_ar": "أضافه شخص من الشركة."
+                }
+            ],
+            "is_left_out_by_the_profile": false,
+            "official": {
+                "state": null,
+                "at": null,
+                "reason": null
+            },
+            "decided_by": "Dana Example",
+            "decided_at": "2026-12-20T08:00:00+00:00",
+            "decided_because": null,
+            "facts": 0,
+            "gaps": 0,
+            "left_out": []
+        },
+        {
+            "id": 4,
+            "kind": {
+                "value": "country",
+                "label": {
+                    "key": "strategy_markets.kinds.country",
+                    "text": "Country",
+                    "text_ar": "بلد"
+                }
+            },
+            "name": "United Arab Emirates",
+            "name_ar": "الإمارات العربية المتحدة",
+            "country": "AE",
+            "relation": {
+                "value": "new",
+                "label": {
+                    "key": "strategy_markets.relations.new",
+                    "text": "New to the company",
+                    "text_ar": "جديد على الشركة"
+                }
+            },
+            "state": {
+                "value": "suggested",
+                "label": {
+                    "key": "strategy_markets.states.suggested",
+                    "text": "Suggested",
+                    "text_ar": "مقترح"
+                }
+            },
+            "about": null,
+            "place": {
+                "code": "AE",
+                "name": "United Arab Emirates",
+                "name_ar": "الإمارات العربية المتحدة",
+                "currency": "AED",
+                "is_on_register": true,
+                "region": {
+                    "code": "4BC5C1A1",
+                    "name": "Gulf region",
+                    "name_ar": "منطقة الخليج"
+                }
+            },
+            "countries": [],
+            "parent": null,
+            "buyers": null,
+            "models": [],
+            "offer_keys": [],
+            "found_by": {
+                "value": "reckoning",
+                "label": {
+                    "key": "strategy_markets.found_by.reckoning",
+                    "text": "Worked out from what is on record",
+                    "text_ar": "مستنتج مما هو مسجل"
+                }
+            },
+            "because": [
+                {
+                    "key": "strategy_markets.because.same_region",
+                    "text": "It belongs to Gulf region like Oman, where the company is or wants to be.",
+                    "text_ar": "ينتمي إلى منطقة الخليج مثل عُمان حيث توجد الشركة أو تريد أن تكون."
+                }
+            ],
+            "is_left_out_by_the_profile": false,
+            "official": {
+                "state": null,
+                "at": null,
+                "reason": null
+            },
+            "decided_by": null,
+            "decided_at": null,
+            "decided_because": null,
+            "facts": 6,
+            "gaps": 0,
+            "left_out": []
+        },
+        {
+            "id": 5,
+            "kind": {
+                "value": "country",
+                "label": {
+                    "key": "strategy_markets.kinds.country",
+                    "text": "Country",
+                    "text_ar": "بلد"
+                }
+            },
+            "name": "Qatar",
+            "name_ar": "قطر",
+            "country": "QA",
+            "relation": {
+                "value": "new",
+                "label": {
+                    "key": "strategy_markets.relations.new",
+                    "text": "New to the company",
+                    "text_ar": "جديد على الشركة"
+                }
+            },
+            "state": {
+                "value": "suggested",
+                "label": {
+                    "key": "strategy_markets.states.suggested",
+                    "text": "Suggested",
+                    "text_ar": "مقترح"
+                }
+            },
+            "about": null,
+            "place": {
+                "code": "QA",
+                "name": "Qatar",
+                "name_ar": "قطر",
+                "currency": "QAR",
+                "is_on_register": true,
+                "region": {
+                    "code": "4BC5C1A1",
+                    "name": "Gulf region",
+                    "name_ar": "منطقة الخليج"
+                }
+            },
+            "countries": [],
+            "parent": null,
+            "buyers": null,
+            "models": [],
+            "offer_keys": [],
+            "found_by": {
+                "value": "reckoning",
+                "label": {
+                    "key": "strategy_markets.found_by.reckoning",
+                    "text": "Worked out from what is on record",
+                    "text_ar": "مستنتج مما هو مسجل"
+                }
+            },
+            "because": [
+                {
+                    "key": "strategy_markets.because.same_region",
+                    "text": "It belongs to Gulf region like Oman, where the company is or wants to be.",
+                    "text_ar": "ينتمي إلى منطقة الخليج مثل عُمان حيث توجد الشركة أو تريد أن تكون."
+                }
+            ],
+            "is_left_out_by_the_profile": false,
+            "official": {
+                "state": null,
+                "at": null,
+                "reason": null
+            },
+            "decided_by": null,
+            "decided_at": null,
+            "decided_because": null,
+            "facts": 0,
+            "gaps": 0,
+            "left_out": []
+        },
+        {
+            "id": 8,
+            "kind": {
+                "value": "country",
+                "label": {
+                    "key": "strategy_markets.kinds.country",
+                    "text": "Country",
+                    "text_ar": "بلد"
+                }
+            },
+            "name": "Türkiye",
+            "name_ar": "تركيا",
+            "country": "TR",
+            "relation": {
+                "value": "new",
+                "label": {
+                    "key": "strategy_markets.relations.new",
+                    "text": "New to the company",
+                    "text_ar": "جديد على الشركة"
+                }
+            },
+            "state": {
+                "value": "set_aside",
+                "label": {
+                    "key": "strategy_markets.states.set_aside",
+                    "text": "Set aside",
+                    "text_ar": "مستبعد"
+                }
+            },
+            "about": null,
+            "place": {
+                "code": "TR",
+                "name": "Türkiye",
+                "name_ar": "تركيا",
+                "currency": null,
+                "is_on_register": false,
+                "region": null
+            },
+            "countries": [],
+            "parent": null,
+            "buyers": null,
+            "models": [],
+            "offer_keys": [],
+            "found_by": {
+                "value": "person",
+                "label": {
+                    "key": "strategy_markets.found_by.person",
+                    "text": "A person",
+                    "text_ar": "شخص"
+                }
+            },
+            "because": [
+                {
+                    "key": "strategy_markets.because.named_by_a_person",
+                    "text": "Somebody of the company named it.",
+                    "text_ar": "أضافه شخص من الشركة."
+                }
+            ],
+            "is_left_out_by_the_profile": false,
+            "official": {
+                "state": null,
+                "at": null,
+                "reason": null
+            },
+            "decided_by": "Dana Example",
+            "decided_at": "2026-12-20T08:00:00+00:00",
+            "decided_because": "Too far for a first year",
+            "facts": 0,
+            "gaps": 0,
+            "left_out": []
+        }
+    ],
+    "meta": {
+        "withheld": false,
+        "total": 8,
+        "page": 1,
+        "pages": 1,
+        "readiness": {
+            "purpose": "market",
+            "state": "exploratory",
+            "gaps": [
+                {
+                    "section": "goals",
+                    "kind": "missing",
+                    "statement": null,
+                    "said": {
+                        "key": "strategy_core.gaps.missing",
+                        "text": "Nothing is written yet under “Goals”.",
+                        "text_ar": "لم يُكتب شيء بعد في «الأهداف»."
+                    }
+                }
+            ]
+        },
+        "official_is_off_because": {
+            "key": "strategy_fetch.search.turned_off",
+            "text": "It is turned off.",
+            "text_ar": "موقوف."
+        }
+    }
+}

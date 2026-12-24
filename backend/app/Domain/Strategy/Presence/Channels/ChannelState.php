@@ -56,15 +56,18 @@ final readonly class ChannelState
         };
     }
 
-    /** @return array<string, mixed>|null null where nothing of it could be read */
+    /** Told up to the day it was last read: of the days since nothing is known. @return array<string, mixed>|null null where nothing of it could be read */
     public function rhythm(Knowledge $who, StrategyPresencePlace $channel): ?array
     {
-        $today = CarbonImmutable::parse($this->clock->today($who->company)->toDateString());
-        $all = $this->postsOf([$channel->id]);
+        $all = $this->knownOf([$channel->id]);
 
-        if ($all->isEmpty()) {
+        if ($all->isEmpty() || $channel->read_at === null) {
             return null;
         }
+
+        $here = $this->clock->today($who->company);
+        $today = CarbonImmutable::parse(min($here->toDateString(), $channel->read_at->setTimezone($here->getTimezone())->toDateString()));
+        $today = $today->max(CarbonImmutable::parse($all->max('published_on')->toDateString()));
 
         $oldest = CarbonImmutable::parse($all->min('published_on')->toDateString());
         // A feed shows its last posts only. Before the oldest of them nothing is known.
@@ -134,7 +137,7 @@ final readonly class ChannelState
     {
         $ours = collect($this->reactions($who, $channel))->keyBy(static fn (array $one): string => $one['format'].$one['metric']);
 
-        return PresencePlaces::ofPeers()->where('legal_entity_id', $who->company->id)->where('kind', $channel->kind)->whereHas('party')->orderBy('id')->get()
+        return PresencePlaces::ofPeers()->where('legal_entity_id', $who->company->id)->where('kind', $channel->kind)->orderBy('id')->get()
             ->map(fn (StrategyPresencePlace $one): array => [
                 'place_id' => (int) $one->id, 'party_id' => (int) $one->strategy_party_id, 'name' => $one->name, 'name_ar' => $one->name_ar, 'address' => $one->address,
                 'why_not_read' => self::whyUnread($one), 'read_at' => $one->read_at?->toIso8601String(), 'rhythm' => $this->rhythm($who, $one),
@@ -146,10 +149,32 @@ final readonly class ChannelState
     /** @return list<string> what peers write about and we do not, where both were read */
     public function topicsOnlyOfPeers(Knowledge $who): array
     {
-        $ours = $this->postsOf(PresencePlaces::ours()->pluck('id')->all())->flatMap(static fn (StrategySocialPost $one): array => $one->topics)->unique()->all();
-        $theirs = $this->postsOf(PresencePlaces::ofPeers()->pluck('id')->all())->flatMap(static fn (StrategySocialPost $one): array => $one->topics)->countBy();
+        $ours = $this->knownOf(PresencePlaces::ours()->pluck('id')->all())->flatMap(static fn (StrategySocialPost $one): array => $one->topics)->unique()->all();
+        $theirs = $this->knownOf(PresencePlaces::ofPeers()->pluck('id')->all())->flatMap(static fn (StrategySocialPost $one): array => $one->topics)->countBy();
 
         return array_values(array_filter(PublicWords::allTopics(), static fn (string $one): bool => ($theirs[$one] ?? 0) >= 3 && ! in_array($one, $ours, true)));
+    }
+
+    /**
+     * The posts of the days that are known of a channel: from the oldest one it showed to everybody on. One that is
+     * known from an export alone counts within these days and says nothing of the weeks between it and them.
+     *
+     * @param  array<int>  $places
+     * @return Collection<int, StrategySocialPost>
+     */
+    public function knownOf(array $places): Collection
+    {
+        return $this->postsOf($places)->groupBy('strategy_presence_place_id')->flatMap(static function (Collection $its): Collection {
+            $since = self::knownSince($its);
+
+            return $since === null ? collect() : $its->filter(static fn (StrategySocialPost $one): bool => $one->published_on->toDateString() >= $since);
+        })->sortByDesc(static fn (StrategySocialPost $one): string => $one->published_on->toDateString())->values();
+    }
+
+    /** @param  Collection<int, StrategySocialPost>  $posts  of one channel */
+    private static function knownSince(Collection $posts): ?string
+    {
+        return $posts->where('origin', Figure::SHOWN)->min(static fn (StrategySocialPost $one): string => $one->published_on->toDateString());
     }
 
     /**

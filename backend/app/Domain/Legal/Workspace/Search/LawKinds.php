@@ -103,7 +103,7 @@ final class LawKinds
                 'recency' => 'detected_at',
                 'order' => 'desc',
                 'query' => static fn (string $like): Builder => LegalSourceChange::query()
-                    ->with('source:id,name,name_ar')
+                    ->with('source:id,name,name_ar,review_state')
                     ->whereIn('legal_source_id', LegalSource::query()
                         ->where('name', 'ilike', $like)
                         ->orWhere('name_ar', 'ilike', $like)
@@ -111,7 +111,10 @@ final class LawKinds
                 'present' => static fn ($rows): array => $rows->map(static fn (LegalSourceChange $change): array => SearchHit::of(
                     $change,
                     SearchHit::named($change->source),
-                    [Worded::of('change_kind', (string) $change->change_kind)[app()->getLocale() === 'ar' ? 'ar' : 'en']],
+                    [
+                        Worded::of('change_kind', (string) $change->change_kind)[app()->getLocale() === 'ar' ? 'ar' : 'en'],
+                        ...($change->source?->isObserved() === true ? [Worded::of('review_state', LegalSource::OBSERVED)[app()->getLocale() === 'ar' ? 'ar' : 'en']] : []),
+                    ],
                     $change->detected_at?->toDateString(),
                     $change->state,
                 ))->all(),

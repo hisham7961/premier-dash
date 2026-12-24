@@ -1,0 +1,312 @@
+{
+    "data": [
+        {
+            "id": 1,
+            "name": "Harbour Supply",
+            "name_ar": "ميناء للتوريد",
+            "address": "https://harbour.example.test/",
+            "state": {
+                "value": "suggested",
+                "label": {
+                    "key": "strategy_markets.partner_states.suggested",
+                    "text": "Suggested",
+                    "text_ar": "مقترح"
+                }
+            },
+            "markets": [
+                {
+                    "code": "AE",
+                    "name": "United Arab Emirates",
+                    "name_ar": "الإمارات العربية المتحدة",
+                    "currency": "AED",
+                    "is_on_register": true,
+                    "region": {
+                        "code": "4BC5C1A1",
+                        "name": "Gulf region",
+                        "name_ar": "منطقة الخليج"
+                    }
+                },
+                {
+                    "code": "OM",
+                    "name": "Oman",
+                    "name_ar": "عُمان",
+                    "currency": "OMR",
+                    "is_on_register": true,
+                    "region": {
+                        "code": "4BC5C1A1",
+                        "name": "Gulf region",
+                        "name_ar": "منطقة الخليج"
+                    }
+                }
+            ],
+            "roles": [
+                {
+                    "value": "distributor",
+                    "label": {
+                        "key": "strategy_markets.roles.distributor",
+                        "text": "Distributor",
+                        "text_ar": "موزّع"
+                    },
+                    "why": [
+                        {
+                            "key": "strategy_markets.in_words",
+                            "text": "Met at the autumn fair",
+                            "text_ar": "Met at the autumn fair"
+                        }
+                    ]
+                }
+            ],
+            "is_a_competitor_too": false,
+            "confidence": {
+                "level": "medium",
+                "because": [
+                    {
+                        "key": "strategy_markets.partners.named_by_a_person",
+                        "text": "Somebody of the company named them.",
+                        "text_ar": "أضافه شخص من الشركة."
+                    }
+                ]
+            },
+            "decided_by": null,
+            "decided_at": null,
+            "decided_because": null,
+            "fit": {
+                "model": "markets.partner_fit",
+                "model_version": 1,
+                "value": "28.00",
+                "coverage": "100.00",
+                "parts": [
+                    {
+                        "key": "place",
+                        "weight": "30",
+                        "value": "33.33",
+                        "contribution": "9.9990",
+                        "missing": null
+                    },
+                    {
+                        "key": "range",
+                        "weight": "30",
+                        "value": "33.33",
+                        "contribution": "9.9990",
+                        "missing": null
+                    },
+                    {
+                        "key": "settled",
+                        "weight": "40",
+                        "value": "20.00",
+                        "contribution": "8.0000",
+                        "missing": null
+                    }
+                ],
+                "blockers": [
+                    {
+                        "key": "strategy_markets.partners.has_a_conflict",
+                        "text": "They work for a competitor as well.",
+                        "text_ar": "يعملون لصالح منافس أيضاً."
+                    }
+                ],
+                "why_none": null
+            }
+        },
+        {
+            "id": 2,
+            "name": "Muscat Pharmacies Group",
+            "name_ar": null,
+            "address": null,
+            "state": {
+                "value": "suggested",
+                "label": {
+                    "key": "strategy_markets.partner_states.suggested",
+                    "text": "Suggested",
+                    "text_ar": "مقترح"
+                }
+            },
+            "markets": [
+                {
+                    "code": "OM",
+                    "name": "Oman",
+                    "name_ar": "عُمان",
+                    "currency": "OMR",
+                    "is_on_register": true,
+                    "region": {
+                        "code": "4BC5C1A1",
+                        "name": "Gulf region",
+                        "name_ar": "منطقة الخليج"
+                    }
+                }
+            ],
+            "roles": [
+                {
+                    "value": "reseller",
+                    "label": {
+                        "key": "strategy_markets.roles.reseller",
+                        "text": "Reseller",
+                        "text_ar": "معيد بيع"
+                    },
+                    "why": [
+                        {
+                            "key": "strategy_markets.in_words",
+                            "text": "Sells the kind of cream we make",
+                            "text_ar": "Sells the kind of cream we make"
+                        }
+                    ]
+                }
+            ],
+            "is_a_competitor_too": false,
+            "confidence": {
+                "level": "medium",
+                "because": [
+                    {
+                        "key": "strategy_markets.partners.named_by_a_person",
+                        "text": "Somebody of the company named them.",
+                        "text_ar": "أضافه شخص من الشركة."
+                    }
+                ]
+            },
+            "decided_by": null,
+            "decided_at": null,
+            "decided_because": null,
+            "fit": {
+                "model": "markets.partner_fit",
+                "model_version": 1,
+                "value": null,
+                "coverage": "30.00",
+                "parts": [
+                    {
+                        "key": "place",
+                        "weight": "30",
+                        "value": "33.33",
+                        "contribution": null,
+                        "missing": null
+                    },
+                    {
+                        "key": "range",
+                        "weight": "30",
+                        "value": null,
+                        "contribution": null,
+                        "missing": {
+                            "key": "strategy_markets.partners.range_not_known",
+                            "text": "Nobody wrote down what they handle.",
+                            "text_ar": "لم يسجل أحد ما يتعاملون به."
+                        }
+                    },
+                    {
+                        "key": "settled",
+                        "weight": "40",
+                        "value": null,
+                        "contribution": null,
+                        "missing": {
+                            "key": "strategy_markets.partners.nothing_settled",
+                            "text": "No point about them is settled yet.",
+                            "text_ar": "لم تُحسم أي نقطة بشأنهم بعد."
+                        }
+                    }
+                ],
+                "blockers": [],
+                "why_none": {
+                    "key": "strategy_core.score.too_little_known",
+                    "text": "Only 30% of what counts is known, and at least 40% is needed for a score.",
+                    "text_ar": "لا يُعرف من الأوزان سوى 30%، ولا تُحسب درجة بأقل من 40%."
+                }
+            }
+        },
+        {
+            "id": 3,
+            "name": "Silent Trading",
+            "name_ar": null,
+            "address": null,
+            "state": {
+                "value": "suggested",
+                "label": {
+                    "key": "strategy_markets.partner_states.suggested",
+                    "text": "Suggested",
+                    "text_ar": "مقترح"
+                }
+            },
+            "markets": [],
+            "roles": [
+                {
+                    "value": "supplier",
+                    "label": {
+                        "key": "strategy_markets.roles.supplier",
+                        "text": "Supplier",
+                        "text_ar": "مورّد"
+                    },
+                    "why": [
+                        {
+                            "key": "strategy_markets.in_words",
+                            "text": "Named by a customer",
+                            "text_ar": "Named by a customer"
+                        }
+                    ]
+                }
+            ],
+            "is_a_competitor_too": false,
+            "confidence": {
+                "level": "medium",
+                "because": [
+                    {
+                        "key": "strategy_markets.partners.named_by_a_person",
+                        "text": "Somebody of the company named them.",
+                        "text_ar": "أضافه شخص من الشركة."
+                    }
+                ]
+            },
+            "decided_by": null,
+            "decided_at": null,
+            "decided_because": null,
+            "fit": {
+                "model": "markets.partner_fit",
+                "model_version": 1,
+                "value": null,
+                "coverage": "0.00",
+                "parts": [
+                    {
+                        "key": "place",
+                        "weight": "30",
+                        "value": null,
+                        "contribution": null,
+                        "missing": {
+                            "key": "strategy_markets.partners.place_not_known",
+                            "text": "Nobody wrote down where they work.",
+                            "text_ar": "لم يسجل أحد أين يعملون."
+                        }
+                    },
+                    {
+                        "key": "range",
+                        "weight": "30",
+                        "value": null,
+                        "contribution": null,
+                        "missing": {
+                            "key": "strategy_markets.partners.range_not_known",
+                            "text": "Nobody wrote down what they handle.",
+                            "text_ar": "لم يسجل أحد ما يتعاملون به."
+                        }
+                    },
+                    {
+                        "key": "settled",
+                        "weight": "40",
+                        "value": null,
+                        "contribution": null,
+                        "missing": {
+                            "key": "strategy_markets.partners.nothing_settled",
+                            "text": "No point about them is settled yet.",
+                            "text_ar": "لم تُحسم أي نقطة بشأنهم بعد."
+                        }
+                    }
+                ],
+                "blockers": [],
+                "why_none": {
+                    "key": "strategy_core.score.too_little_known",
+                    "text": "Only 0% of what counts is known, and at least 40% is needed for a score.",
+                    "text_ar": "لا يُعرف من الأوزان سوى 0%، ولا تُحسب درجة بأقل من 40%."
+                }
+            }
+        }
+    ],
+    "meta": {
+        "total": 3,
+        "page": 1,
+        "pages": 1
+    }
+}

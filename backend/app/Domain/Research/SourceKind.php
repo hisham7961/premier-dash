@@ -58,6 +58,7 @@ final class SourceKind
 
     /** Platforms whose name says what they are. Everything else is said by a person. */
     private const KNOWN = [
+        'api.worldbank.org' => self::OFFICIAL_STATISTICS,
         'apps.apple.com' => self::APP_STORE,
         'play.google.com' => self::APP_STORE,
         'www.youtube.com' => self::VIDEO_CHANNEL,

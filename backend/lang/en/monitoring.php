@@ -425,6 +425,7 @@ return [
     ],
 
     'review_state' => [
+        'observed' => 'Found by itself, and nobody has said yet what it is',
         'proposed' => 'Nobody has accepted it yet',
         'accepted' => 'Accepted as a source',
         'rejected' => 'Refused as a source',
@@ -533,6 +534,11 @@ return [
         'too_large' => 'The page is larger than this platform reads.',
         'not_a_document' => 'What came back is not a document.',
         'did_not_complete' => 'The reading did not finish.',
+        'robots_file_forbids_it' => 'The site asks automated readers not to open this page. A person has to bring the text.',
+        'blocked_by_the_site' => 'The site asks for a sign-in, a payment or proof of being human. That is not got round, and a person has to bring the text.',
+        'site_reserves_its_text' => 'The site reserves its text against being read this way.',
+        'needs_a_browser' => 'The page only shows itself in a browser, and none could open it.',
+        'a_picture_of_a_text' => 'The document holds pictures of its pages, so a person has to read it.',
         'no_text_layer' => 'What came back is a picture of a page. No law is read from a picture, because one digit read wrong would change what it says.',
         'unreadable_text' => 'What came back holds text that cannot be made out.',
         'empty' => 'What came back holds no words.',
@@ -1000,6 +1006,7 @@ return [
         'unknown:found' => 'What this was to be made of is not among what the searches found.',
         'found_for_something_else' => 'That was found for another country, or is not of this kind.',
         'taken_up_already' => 'Somebody has entered this one already.',
+        'the_source_is_only_observed' => 'This source was found by itself. Take it up first and say what it is.',
         'unknown:review_state' => 'A source is accepted, refused or no longer used.',
         'unknown:change_kind' => 'Choose one of the kinds of change in the list.',
         'unknown:verification_state' => 'Say who compared it with the official text.',

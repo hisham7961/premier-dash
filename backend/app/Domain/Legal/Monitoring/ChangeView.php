@@ -155,6 +155,7 @@ final class ChangeView
             'id' => (int) $change->id,
             'source' => [
                 'id' => (int) $source->id,
+                'review_state' => Worded::of('review_state', $source->review_state),
                 'name' => $source->name,
                 'name_ar' => $source->name_ar,
                 'country_code' => $source->country_code,

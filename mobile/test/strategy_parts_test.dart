@@ -6,6 +6,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/charts.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/compare.dart';
+import 'package:premier_dashboard/ui/screens/strategy/parts/facts.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/figures.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/said.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/score.dart';
@@ -72,6 +73,32 @@ final _score = {
   'why_none': null,
 };
 
+/// A row of evidence with nothing in it, as `EvidenceAnswer` of the server sends one.
+const _evidence = <String, dynamic>{
+  'id': 1,
+  'kind': 'statement',
+  'role': null,
+  'said': null,
+  'source': null,
+  'quote': null,
+  'page': null,
+  'address': null,
+  'standing': 'estimated',
+  'confidence': null,
+  'value': null,
+  'unit': null,
+  'currency': null,
+  'parts': <Object>[],
+  'place': null,
+  'happened_from': null,
+  'happened_to': null,
+  'published_on': null,
+  'observed_at': null,
+  'fresh_until': null,
+  'limitations': <Object>[],
+  'stale': null,
+};
+
 /// Every part once, as a page would hold them.
 Widget _all() => Column(
   children: [
@@ -99,11 +126,12 @@ Widget _all() => Column(
       'as_of': '2026-12-01',
     }),
     ScatterField(
-      across: 'الأثر',
-      up: 'الجهد',
-      points: [
-        (name: 'أولى', across: 80, up: 30, onTap: null),
-        (name: 'ثانية', across: null, up: 30, onTap: null),
+      across: const ScatterAxis('الأثر', isPercent: true),
+      up: const ScatterAxis('الجهد', line: 20, lineLabel: 'الوسط'),
+      groups: const [(key: 'a', label: 'لنا'), (key: 'b', label: 'لغيرنا')],
+      points: const [
+        ScatterPoint(name: 'أولى', across: '80.50', up: 30, group: 'b'),
+        ScatterPoint(name: 'ثانية', across: null, up: 30, group: 'a'),
       ],
     ),
     StepMatrix(
@@ -115,8 +143,7 @@ Widget _all() => Column(
     ),
     CompareCards(
       items: [
-        for (final name in ['أولى', 'ثانية'])
-          Compared(title: name, lines: [(label: 'السعر', value: null)]),
+        for (final name in ['أولى', 'ثانية']) Compared(title: name, lines: [ComparedLine('السعر')]),
       ],
     ),
   ],
@@ -165,30 +192,266 @@ void main() {
     (tester) async {
       await draw(
         tester,
-        EvidenceList(
-          rows: [
+        EvidenceList({
+          'rows': [
             {
+              ..._evidence,
               'role': 'supports',
-              'source': 'example.test',
-              'standing': 'observed_public',
+              'kind': 'public_observation',
               'said': said('The price is on the page.'),
+              'quote': 'Now only 4.500',
+              'address': 'https://shop.example.test/cream',
+              'standing': 'observed_public',
               'value': '4.500',
               'currency': 'KWD',
+              'published_on': '2026-11-20',
               'observed_at': '2026-11-30T08:00:00+00:00',
-              'stale': true,
+              'limitations': [said('The page names no size.')],
+              'confidence': {'level': 'low', 'because': <Object>[]},
+              'stale': 'out_of_date',
             },
-            {'role': 'contradicts', 'source': 'other.test', 'standing': 'estimated'},
+            {
+              ..._evidence,
+              'role': 'contradicts',
+              'kind': 'internal_figure',
+              'source': {'text': 'Net sales', 'text_ar': 'صافي المبيعات'},
+              'standing': 'verified_internal',
+              'value': '12.5',
+              'unit': 'percent',
+              'happened_from': '2026-10-01',
+              'happened_to': '2026-10-31',
+              'observed_at': '2026-11-30T08:00:00+00:00',
+              'parts': [
+                {'name': 'First Trading', 'value': '10.000', 'currency': 'KWD', 'why': null},
+                {
+                  'name': 'Second Retail',
+                  'value': null,
+                  'currency': null,
+                  'why': said('Not read.'),
+                },
+              ],
+              'stale': 'corrected',
+            },
           ],
-          isWithheld: true,
-        ),
+          'withheld': true,
+        }),
       );
       expect(says(tester, 'What speaks for it'), isTrue);
       expect(says(tester, 'What speaks against it'), isTrue);
       expect(says(tester, '4.500 KWD'), isTrue);
+      expect(says(tester, 'Now only 4.500'), isTrue);
+      expect(says(tester, 'The page names no size.'), isTrue);
+      expect(find.text('https://shop.example.test/cream'), findsOneWidget);
       expect(says(tester, 'out of date'), isTrue);
+
+      // What the server calls its source is two languages, and is no map on the screen.
+      expect(says(tester, 'Net sales'), isTrue);
+      expect(says(tester, 'text_ar'), isFalse);
+      expect(says(tester, '12.5%'), isTrue);
+      expect(says(tester, 'corrected since'), isTrue);
+      expect(says(tester, '10.000 KWD'), isTrue);
+      expect(says(tester, 'Second Retail'), isFalse);
       expect(says(tester, 'Part of what it rests on is not open to you.'), isTrue);
     },
   );
+
+  testWidgets('evidence names its day or its days inside the sentence', (tester) async {
+    for (final (locale, to, sentence) in const [
+      ('en', '2026-01-31', 'About 1 Jan 2026 – 31 Jan 2026'),
+      ('en', null, 'About 1 Jan 2026'),
+      ('ar', '2026-01-31', 'عن 1 يناير 2026 – 31 يناير 2026'),
+      ('ar', '2026-01-01', 'عن 1 يناير 2026'),
+    ]) {
+      await draw(
+        tester,
+        EvidenceList({
+          'rows': [
+            {..._evidence, 'happened_from': '2026-01-01', 'happened_to': to},
+          ],
+          'withheld': false,
+        }),
+        locale: locale,
+      );
+      expect(_lines(tester), contains(sentence));
+    }
+  });
+
+  testWidgets('evidence that holds is not called old, and an address of no page is none', (
+    tester,
+  ) async {
+    await draw(
+      tester,
+      EvidenceList({
+        'rows': [
+          {..._evidence, 'kind': 'estimate', 'address': 'javascript:alert(1)', 'stale': null},
+        ],
+        'withheld': false,
+      }),
+    );
+    expect(says(tester, 'An estimate'), isTrue);
+    expect(says(tester, 'The day it is from is not known'), isTrue);
+    expect(says(tester, 'out of date'), isFalse);
+    expect(find.byType(SelectableText), findsNothing);
+    expect(says(tester, 'not open to you'), isFalse);
+  });
+
+  testWidgets('a fact that is not known says so and why, and never a nought', (tester) async {
+    await draw(
+      tester,
+      Column(
+        children: [
+          FactValue({'standing': 'unknown', 'why_none': said('Nobody was asked.')}),
+          const FactValue({'count': 0}),
+          const FactValue({'value': '71.26', 'coverage': '79.9', 'stale': 'out_of_date'}),
+          FactValue({
+            'figure': {
+              'kind': 'percent',
+              'metric': {'state': 'ok', 'value': '12.50'},
+            },
+          }),
+          FactValue({
+            'figure': {
+              'kind': 'count',
+              'metric': unavailable('not_synced', 'The books have not been read yet.'),
+            },
+          }),
+        ],
+      ),
+    );
+    expect(_lines(tester).where((line) => line == 'Not known'), hasLength(1));
+    expect(says(tester, 'Nobody was asked.'), isTrue);
+    expect(_lines(tester).where((line) => line == '0'), hasLength(1));
+    expect(says(tester, '71.3'), isTrue);
+    // Cut off, because all of it is known only where all of it is.
+    expect(says(tester, '79% of what counts is known'), isTrue);
+    expect(says(tester, 'The day it is from is not known, out of date'), isTrue);
+    expect(says(tester, '12.5'), isTrue);
+    expect(says(tester, 'The books have not been read yet.'), isTrue);
+  });
+
+  testWidgets('two sources that disagree both stand, and only what has evidence offers it', (
+    tester,
+  ) async {
+    final opened = <Object?>[];
+    await draw(
+      tester,
+      StatementTile(
+        title: 'Origin',
+        says: const [
+          {'text': 'France', 'standing': 'owner_stated', 'evidence': true},
+          {'text': 'Italy', 'standing': 'observed_public', 'evidence': false, 'place': 'KW'},
+        ],
+        onEvidence: (fact) => opened.add(fact['text']),
+      ),
+    );
+    expect(says(tester, 'Sources disagree'), isTrue);
+    expect(says(tester, 'France'), isTrue);
+    expect(says(tester, 'Italy'), isTrue);
+    expect(says(tester, 'Kuwait'), isTrue);
+    await tester.tap(find.text('What it rests on'));
+    expect(opened, ['France']);
+  });
+
+  testWidgets('a card of the tower writes a count as one and says how much is known', (
+    tester,
+  ) async {
+    await draw(
+      tester,
+      TowerTile({
+        'key': 'orders',
+        'title': said('Orders'),
+        'state': 'watch',
+        'said': said('Fewer than last month.'),
+        'figure': {
+          'kind': 'count',
+          'metric': {'state': 'ok', 'value': 41},
+          'days': {'start': '2026-11-01', 'end': '2026-11-30'},
+        },
+        'count': null,
+        'as_of': null,
+        'coverage': 60,
+      }),
+    );
+    expect(_lines(tester), contains('41'));
+    expect(says(tester, 'Fewer than last month.'), isTrue);
+    expect(says(tester, '60% of what counts is known'), isTrue);
+  });
+
+  testWidgets('what the law says names where it is written, and links only what is theirs', (
+    tester,
+  ) async {
+    var opened = 0;
+    await draw(
+      tester,
+      LawCard({
+        'state': 'partly_known',
+        'costs': [
+          {'what': said('The licence'), 'metric': money('150')},
+          {'what': said('The label'), 'metric': unavailable('none', 'Nobody asked for a price.')},
+        ],
+        'references': [
+          {
+            'type': 'record',
+            'id': 1,
+            'title': 'Trade licence',
+            'title_ar': 'رخصة',
+            'link': '/legal/1',
+          },
+          {'type': 'record', 'id': 2, 'title': 'A rule', 'title_ar': 'قاعدة', 'link': null},
+        ],
+      }, opens: (link) => link == null ? null : () => opened++),
+    );
+    expect(says(tester, 'Costs that are known'), isTrue);
+    expect(says(tester, 'Nobody asked for a price.'), isTrue);
+    expect(says(tester, 'Where it is written down'), isTrue);
+    await tester.tap(find.textContaining('A rule'));
+    expect(opened, 0);
+    await tester.tap(find.textContaining('Trade licence'));
+    expect(opened, 1);
+  });
+
+  testWidgets('a record that was stopped says so, and a step that is none draws nothing', (
+    tester,
+  ) async {
+    await draw(
+      tester,
+      const Column(
+        children: [
+          StageBar(steps: ['Idea', 'Study'], at: 1, isStopped: true),
+          StageBar(steps: ['Idea', 'Study'], at: -1),
+        ],
+      ),
+    );
+    expect(says(tester, 'Stopped at: Study'), isTrue);
+    expect(says(tester, 'step'), isFalse);
+  });
+
+  testWidgets('the numbers of a picture rise from left to right in Arabic as well', (tester) async {
+    // More than half of the picture is on one side of the only point, on the same side in both languages.
+    for (final locale in ['en', 'ar']) {
+      await draw(
+        tester,
+        const ScatterField(
+          across: ScatterAxis('Impact', min: 0, max: 100),
+          up: ScatterAxis('Effort', min: 0, max: 100),
+          points: [ScatterPoint(name: 'Open a shop', across: 100, up: 50)],
+        ),
+        locale: locale,
+      );
+      final picture = find.byWidgetPredicate(
+        (widget) => widget is CustomPaint && widget.size == Size.infinite,
+      );
+      final width = tester.getSize(picture).width;
+      expect(
+        picture,
+        paints..something(
+          (method, arguments) =>
+              method == #drawPath && (arguments[0] as Path).getBounds().center.dx > width * 0.9,
+        ),
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
 
   testWidgets('a figure says its days, its companies, and why there is none', (tester) async {
     await draw(
@@ -219,15 +482,15 @@ void main() {
     await draw(
       tester,
       ScatterField(
-        across: 'Impact',
-        up: 'Effort',
+        across: const ScatterAxis('Impact', isPercent: true, max: 100),
+        up: const ScatterAxis('Effort'),
         points: [
-          (name: 'Open a shop', across: 80, up: 30, onTap: () => opened = 'shop'),
-          (name: 'Sell online', across: null, up: 10, onTap: null),
+          ScatterPoint(name: 'Open a shop', across: '80', up: 30, onTap: () => opened = 'shop'),
+          const ScatterPoint(name: 'Sell online', across: null, up: 10),
         ],
       ),
     );
-    expect(find.bySemanticsLabel(RegExp('^1 on two axes: Impact')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^2 on two axes: Impact')), findsOneWidget);
     expect(says(tester, 'Impact: Not known'), isTrue);
     await tester.tap(find.textContaining('Open a shop'));
     expect(opened, 'shop');
@@ -262,7 +525,7 @@ void main() {
       CompareCards(
         items: [
           for (final name in ['First', 'Second', 'Third'])
-            Compared(title: name, lines: [(label: 'Price', value: null)]),
+            Compared(title: name, lines: [ComparedLine('Price')]),
         ],
       ),
     );

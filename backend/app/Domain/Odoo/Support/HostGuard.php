@@ -37,7 +37,7 @@ final class HostGuard
      * @param  (\Closure(string): list<string>)|null  $resolver  how a host name is looked up
      * @param  (\Closure(string): list<int>)|null  $portsOf  the ports open for one host alone, read now
      *
-     * The resolver exists for the reason `HostResolver` gives for the Legal fetcher's: *a test
+     * The resolver exists for the reason `HostNames` gives for every way out: *a test
      * cannot resolve a host it invented*. Every name in this suite is a `.test` name with no A
      * record, so a guard that only ever looked a host up inline could be tested against the
      * address ranges — `HostGuardIpRangeTest` does that by putting a literal in the host position
@@ -122,7 +122,7 @@ final class HostGuard
      * The return is what closes the rebinding window. A guard that resolves a host, judges the
      * answer and then hands the **name** to an HTTP client has judged one answer and fetched
      * another: a record that changes between the two lookups passes the check and reaches the
-     * address the check would have refused. `HostResolver`'s docblock says this in as many words
+     * address the check would have refused. `HostNames`'s docblock says this in as many words
      * about the Legal fetcher, which pins; this path did not, and that difference was the whole
      * of the gap.
      *

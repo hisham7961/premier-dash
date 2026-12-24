@@ -44,6 +44,8 @@ use App\Domain\Legal\Closing\LedgerReview;
 use App\Domain\Legal\DataRooms\RoomReleaseDecision;
 use App\Domain\Legal\Derived\DealingsInTheBooks;
 use App\Domain\Legal\Derived\TradeInTheBooks;
+use App\Domain\Legal\Discovery\NobodyIsTold;
+use App\Domain\Legal\Discovery\TellsOfTheLaw;
 use App\Domain\Legal\Documents\Contracts\ContractDecision;
 use App\Domain\Legal\Documents\Contracts\KeepsDraftPapers;
 use App\Domain\Legal\Documents\Contracts\WordsAClause;
@@ -316,6 +318,7 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(WordsAClause::class, ClauseWriter::class);
         $this->app->bind(KeepsDraftPapers::class, ContractPapers::class);
         $this->app->bind(FindsOfficialPages::class, SourceFinder::class);
+        $this->app->bindIf(TellsOfTheLaw::class, NobodyIsTold::class);
         // Which subjects of law are worth looking up for a line of work: the profiles of the business say it.
         $this->app->bind(UsualSubjects::class, SubjectsOfActivities::class);
         // What the mirrored books come to. Every amount is the analytics engine's own figure of them.

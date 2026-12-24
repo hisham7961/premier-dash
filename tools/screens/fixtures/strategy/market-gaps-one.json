@@ -1,0 +1,181 @@
+{
+    "data": {
+        "id": 2,
+        "kind": {
+            "value": "asked_for",
+            "label": {
+                "key": "strategy_markets.gap_kinds.asked_for",
+                "text": "Asked for, and we have nothing like it",
+                "text_ar": "مطلوب ولا نملك ما يشبهه"
+            }
+        },
+        "state": {
+            "value": "suggested",
+            "label": {
+                "key": "strategy_markets.gap_states.suggested",
+                "text": "Suggested",
+                "text_ar": "مقترحة"
+            }
+        },
+        "subject": "Beard oil",
+        "subject_ar": null,
+        "language": null,
+        "market": {
+            "id": 3,
+            "kind": {
+                "value": "country",
+                "label": {
+                    "key": "strategy_markets.kinds.country",
+                    "text": "Country",
+                    "text_ar": "بلد"
+                }
+            },
+            "name": "Oman",
+            "name_ar": "عُمان",
+            "country": "OM"
+        },
+        "offer": null,
+        "asked": [
+            {
+                "key": "strategy_markets.gaps.people_ask",
+                "text": "Asked for in Oman. Entries: 2, sources: 2.",
+                "text_ar": "مطلوب في عُمان. عدد مرات التسجيل: 2، وعدد المصادر: 2."
+            }
+        ],
+        "offered": [
+            {
+                "key": "strategy_markets.gaps.so_many_offer",
+                "text": "Competitors counted there: 6.",
+                "text_ar": "عدد المنافسين المرصودين هناك: 6."
+            }
+        ],
+        "could": [
+            {
+                "key": "strategy_markets.gaps.nothing_like_it",
+                "text": "The profile names nothing like it.",
+                "text_ar": "لا يذكر ملف الشركة ما يشبهه."
+            }
+        ],
+        "against": [
+            {
+                "key": "strategy_markets.gaps.new_to_us",
+                "text": "It would be new to the company.",
+                "text_ar": "سيكون جديداً على الشركة."
+            },
+            {
+                "key": "strategy_markets.gaps.not_proven_to_pay",
+                "text": "That people ask for it does not say that they would pay for it.",
+                "text_ar": "كونه مطلوباً لا يعني أن الناس سيدفعون مقابله."
+            }
+        ],
+        "note": null,
+        "confidence": {
+            "level": "medium",
+            "because": [
+                {
+                    "key": "strategy_markets.gaps.sources",
+                    "text": "Sources: 2.",
+                    "text_ar": "عدد المصادر: 2."
+                }
+            ]
+        },
+        "found_by": {
+            "value": "facts",
+            "label": {
+                "key": "strategy_markets.found_by.facts",
+                "text": "What was written down of the markets",
+                "text_ar": "ما سُجل عن الأسواق"
+            }
+        },
+        "first_seen_on": "2026-12-10",
+        "last_seen_on": "2026-12-10",
+        "decided_by": null,
+        "decided_at": null,
+        "decided_because": null,
+        "evidence": {
+            "rows": [
+                {
+                    "id": 33,
+                    "kind": "statement",
+                    "role": "supports",
+                    "said": {
+                        "key": "strategy_markets.evidence.stated",
+                        "text": "Demand of Oman, as somebody of the company said.",
+                        "text_ar": "الطلب في عُمان كما ذكره شخص من الشركة."
+                    },
+                    "source": {
+                        "text": "Dana Example",
+                        "text_ar": "Dana Example"
+                    },
+                    "quote": "يسأل عنه الزبائن كل أسبوع.",
+                    "page": null,
+                    "address": null,
+                    "standing": "owner_stated",
+                    "confidence": {
+                        "level": "medium",
+                        "because": [
+                            {
+                                "key": "strategy_markets.confidence.stated",
+                                "text": "One person said it.",
+                                "text_ar": "ذكره شخص واحد."
+                            }
+                        ]
+                    },
+                    "value": null,
+                    "unit": null,
+                    "currency": null,
+                    "parts": [],
+                    "place": "OM",
+                    "happened_from": null,
+                    "happened_to": null,
+                    "published_on": null,
+                    "observed_at": "2026-12-10T00:00:00+00:00",
+                    "fresh_until": null,
+                    "limitations": [],
+                    "stale": null
+                },
+                {
+                    "id": 32,
+                    "kind": "statement",
+                    "role": "supports",
+                    "said": {
+                        "key": "strategy_markets.evidence.observed",
+                        "text": "Demand of Oman, as somebody saw it in public.",
+                        "text_ar": "الطلب في عُمان كما لاحظه شخص علناً."
+                    },
+                    "source": {
+                        "text": "Dana Example",
+                        "text_ar": "Dana Example"
+                    },
+                    "quote": "Asked for at three stands of the autumn fair.",
+                    "page": null,
+                    "address": null,
+                    "standing": "observed_public",
+                    "confidence": {
+                        "level": "medium",
+                        "because": [
+                            {
+                                "key": "strategy_markets.confidence.observed",
+                                "text": "One person saw it in public and named the source.",
+                                "text_ar": "لاحظه شخص واحد علناً وذكر المصدر."
+                            }
+                        ]
+                    },
+                    "value": null,
+                    "unit": null,
+                    "currency": null,
+                    "parts": [],
+                    "place": "OM",
+                    "happened_from": null,
+                    "happened_to": null,
+                    "published_on": null,
+                    "observed_at": "2026-12-10T00:00:00+00:00",
+                    "fresh_until": null,
+                    "limitations": [],
+                    "stale": null
+                }
+            ],
+            "withheld": false
+        }
+    }
+}

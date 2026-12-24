@@ -120,7 +120,7 @@ final class PresenceController extends Controller
 
         return [
             ...PresenceAnswer::place($site), 'pages_read' => $this->sites->lastWalk($site)->count(), 'is_walk_whole' => (array) $site->walked !== [] && array_all((array) $site->walked, static fn (array $one): bool => $one['is_all']),
-            'answered' => ['percent' => $seen['percent'], 'visits' => $seen['visits'], 'last_on' => $seen['last_on'], 'said' => $seen['said']], 'open_findings' => $worst->count(), 'worst' => $worst->first()?->severity,
+            'answered' => ['percent' => $seen['percent'], 'visits' => $seen['visits'], 'known' => $seen['known'], 'last_on' => $seen['last_on'], 'said' => $seen['said']], 'open_findings' => $worst->count(), 'worst' => $worst->first()?->severity,
         ];
     }
 }

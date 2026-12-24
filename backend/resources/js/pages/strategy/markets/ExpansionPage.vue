@@ -1,0 +1,122 @@
+<script setup>
+/*
+ * Where the company could go: markets held against each other by what is known of all of them, their numbers
+ * as they were written down, and the papers on going into one. A place in the order is no recommendation.
+ */
+import { computed } from 'vue';
+import CenterRegion from '../../../components/strategy/CenterRegion.vue';
+import FilterBar from '../../../components/legal/FilterBar.vue';
+import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import MarketEntryList from '../../../components/strategy/markets/MarketEntryList.vue';
+import MarketRanking from '../../../components/strategy/markets/MarketRanking.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import RawBeside from '../../../components/strategy/markets/RawBeside.vue';
+import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import TablePager from '../../../components/TablePager.vue';
+import UiButton from '../../../components/UiButton.vue';
+import UiField from '../../../components/UiField.vue';
+import UiSelect from '../../../components/UiSelect.vue';
+import { formatNumber } from '../../../lib/format.js';
+import { inLocale } from '../../../lib/bilingual.js';
+import { isolateFigures } from '../../../components/figureText.js';
+import { pagerOf } from '../../../lib/strategy/markets.js';
+import { useAuthStore } from '../../../stores/auth.js';
+import { useDialog } from '../../../composables/useDialog.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useMarketChoices, useMarketForms } from '../../../composables/useMarketForms.js';
+import { useRouter } from 'vue-router';
+import { useStrategyApi } from '../../../composables/useStrategyView.js';
+import { useStrategyList } from '../../../composables/useStrategyList.js';
+
+/** More columns than this are not read beside each other. */
+const BESIDE = 4;
+
+const { t, locale } = useI18n();
+const auth = useAuthStore();
+const router = useRouter();
+const center = useStrategyApi();
+const choices = useMarketChoices();
+const forms = useMarketForms(choices);
+const word = (key, values) => t(`strategy.markets.expansion.${key}`, values);
+const count = (value) => formatNumber(value, { locale: locale.value });
+const mayPrepare = computed(() => auth.can('strategy.prepare'));
+
+const compared = useStrategyList((ask, { among, ...params }) => ask('/market-comparison', { ...params, ...(among ? { markets: among.split(',') } : {}) }), ['relation', 'kind', 'region', 'offer', 'buyers', 'model', 'among']);
+const { filters, set, clear, isNarrowed } = compared;
+const answer = computed(() => compared.resource.data.value?.data ?? null);
+const papers = useStrategyList((ask, params) => ask('/market-entries', params), ['state'], { under: 'papers' });
+const dialog = useDialog((made) => (made?.data?.id ? router.push(`/strategy/expansion/${made.data.id}`) : papers.resource.load()));
+
+/** Those with a place first, in their order; the others as they came. */
+const ranked = computed(() => {
+    const place = (id) => { const at = answer.value.order.indexOf(id); return at < 0 ? answer.value.markets.length : at; };
+
+    return answer.value === null ? [] : [...answer.value.markets].sort((one, other) => place(one.market.id) - place(other.market.id));
+});
+const withNumbers = computed(() => ranked.value.filter(({ raw }) => raw.length > 0));
+const beside = computed(() => (filters.value.among ? ranked.value : withNumbers.value).slice(0, filters.value.among ? undefined : BESIDE));
+
+const any = computed(() => ({ value: '', label: t('strategy.markets.any') }));
+const regions = computed(() => [...new Map([...(answer.value?.markets ?? [])].map(({ market }) => market.place?.region).filter(Boolean).map((one) => [one.code, { value: one.code, label: inLocale(one, 'name', locale.value) }])).values()]);
+const narrowed = computed(() => [filters.value.region, filters.value.kind, filters.value.buyers, filters.value.model].filter(Boolean).length);
+
+const choose = () => dialog.ask({
+    title: word('choose'), body: word('chooseBody'), action: word('chooseDo'), held: { among: beside.value.map(({ market }) => market.id) }, after: () => {},
+    fields: [{ key: 'among', type: 'several', label: word('chosen'), options: choices.markets.value, wide: true, required: true }],
+    send: async ({ among }) => set({ among: (among ?? []).slice(0, 12).join(',') || undefined }),
+});
+const write = () => dialog.ask(forms.writeEntry((body) => center.post('/market-entries', body)));
+</script>
+
+<template>
+  <StrategyPage :title="t('strategy.markets.pages.expansion')" :subtitle="word('subtitle')">
+    <template #actions>
+      <OpenableLink class="way" to="/strategy/markets">{{ word('allMarkets') }}</OpenableLink>
+      <UiButton v-if="mayPrepare" variant="primary" :disabled="choices.resource.data.value === null" @click="write">{{ word('write') }}</UiButton>
+    </template>
+
+    <CenterRegion :title="word('ranking')" :subtitle="word('rankingNote')" :resource="compared.resource">
+      <FilterBar :hidden="narrowed">
+        <UiField :label="word('forOffer')" for-id="exp-offer"><UiSelect id="exp-offer" :options="[{ value: '', label: word('anyOffer') }, ...choices.offers.value]" :model-value="filters.offer" @update:model-value="set({ offer: $event })" /></UiField>
+        <UiField :label="t('strategy.markets.ranking.relation')" for-id="exp-relation"><UiSelect id="exp-relation" :options="[any, ...choices.options('relations')]" :model-value="filters.relation" @update:model-value="set({ relation: $event })" /></UiField>
+        <template #more>
+          <UiField :label="t('strategy.markets.list.region')" for-id="exp-region"><UiSelect id="exp-region" :options="[any, ...regions]" :model-value="filters.region" @update:model-value="set({ region: $event })" /></UiField>
+          <UiField :label="t('strategy.markets.form.kind')" for-id="exp-kind"><UiSelect id="exp-kind" :options="[any, ...choices.options('kinds')]" :model-value="filters.kind" @update:model-value="set({ kind: $event })" /></UiField>
+          <UiField :label="t('strategy.markets.form.buyers')" for-id="exp-buyers"><UiSelect id="exp-buyers" :options="[any, ...choices.options('buyers', ['consumers', 'businesses'])]" :model-value="filters.buyers" @update:model-value="set({ buyers: $event })" /></UiField>
+          <UiField :label="t('strategy.markets.form.models')" for-id="exp-model"><UiSelect id="exp-model" :options="[any, ...choices.options('models')]" :model-value="filters.model" @update:model-value="set({ model: $event })" /></UiField>
+        </template>
+      </FilterBar>
+      <template v-if="ranked.length > 0">
+        <p v-if="compared.meta.value?.total > compared.meta.value?.shown" class="note">{{ isolateFigures(word('firstOnes', { n: count(compared.meta.value.shown), total: count(compared.meta.value.total) })) }}</p>
+        <MarketRanking :markets="ranked" :day="answer.on" />
+      </template>
+      <NothingYet v-else :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')">
+        <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.markets.showAll') }}</UiButton>
+        <OpenableLink v-else class="way" to="/strategy/markets">{{ word('allMarkets') }}</OpenableLink>
+      </NothingYet>
+    </CenterRegion>
+
+    <CenterRegion v-if="ranked.length > 0" :title="word('numbers')" :subtitle="word('numbersNote')">
+      <template #actions>
+        <UiButton v-if="filters.among" size="sm" variant="ghost" @click="set({ among: undefined })">{{ t('strategy.markets.showAll') }}</UiButton>
+        <UiButton size="sm" :disabled="choices.resource.data.value === null" @click="choose">{{ word('choose') }}</UiButton>
+      </template>
+      <p v-if="!filters.among && withNumbers.length > beside.length" class="note">{{ isolateFigures(word('besideOnes', { n: count(beside.length), total: count(withNumbers.length) })) }}</p>
+      <RawBeside :markets="beside" :currency="answer.currency" />
+    </CenterRegion>
+
+    <CenterRegion :title="word('papers')" :subtitle="word('papersNote')" :resource="papers.resource">
+      <template #actions><UiField :label="t('strategy.markets.entries.state')" for-id="exp-state"><UiSelect id="exp-state" :options="[any, ...choices.options('entry_states')]" :model-value="papers.filters.value.state" @update:model-value="papers.set({ state: $event })" /></UiField></template>
+      <MarketEntryList v-if="papers.rows.value.length > 0" :entries="papers.rows.value" />
+      <NothingYet v-else :text="papers.isNarrowed.value ? t('strategy.parts.region.narrowed') : word('noPapers')"><UiButton v-if="mayPrepare && !papers.isNarrowed.value" size="sm" :disabled="choices.resource.data.value === null" @click="write">{{ word('write') }}</UiButton></NothingYet>
+      <TablePager v-if="pagerOf(papers.meta.value, 50)" :meta="pagerOf(papers.meta.value, 50)" :per-page-options="[50]" @page="papers.set({ page: $event })" />
+    </CenterRegion>
+    <LegalDialog :dialog="dialog" />
+  </StrategyPage>
+</template>
+
+<style scoped>
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.note { margin: 0 0 10px; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+</style>

@@ -28,6 +28,7 @@ const { busy, refusals, run, forget } = useAct();
 
 const about = (list) => {
     const lines = [t(`strategy.fetch.lists.kinds.${list.kind}`), list.address];
+    if (list.finds === 'official') lines.push(t('strategy.fetch.lists.found.official'));
     if (list.read_at) lines.push(t('strategy.fetch.lists.readAt', { date: formatDateTime(list.read_at, locale.value) }));
     if (list.reason) lines.push({ text: said(list.reason, locale.value), tone: 'danger' });
 
@@ -41,7 +42,7 @@ const fields = computed(() => [
     { key: 'kind', type: 'choice', label: t('strategy.fetch.lists.kind'), required: true, options: choice('kinds', ['feed', 'site_map', 'page', 'open_search']) },
     { key: 'name', type: 'text', label: t('strategy.fetch.lists.name'), required: true },
     { key: 'address', type: 'text', label: t('strategy.fetch.lists.address'), hint: t('strategy.fetch.lists.addressHint'), required: true, wide: true },
-    { key: 'finds', type: 'choice', label: t('strategy.fetch.lists.finds'), required: true, options: choice('found', ['pages', 'news', 'shops']) },
+    { key: 'finds', type: 'choice', label: t('strategy.fetch.lists.finds'), required: true, options: choice('found', ['pages', 'news', 'shops', 'official']) },
     { key: 'language', type: 'text', label: t('strategy.fetch.lists.language'), hint: t('strategy.fetch.lists.languageHint') },
     { key: 'country', type: 'text', label: t('strategy.fetch.lists.country'), hint: t('strategy.fetch.lists.countryHint') },
 ]);

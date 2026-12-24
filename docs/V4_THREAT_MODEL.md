@@ -136,9 +136,8 @@ An address is given that makes the server read something inside its own network 
 it found.
 
 **Controls**
-- `backend/app/Domain/Legal/Fetch/SourceFetcher.php` reads only an address somebody authorised, resolves the name itself, refuses any private address, and follows a redirect only inside the same authorised host.
+- `backend/app/Domain/Legal/Fetch/SourceFetcher.php` reads an address somebody authorised, or one found on the site of a public body and kept as observed. It reads through the one reader of public pages, which judges the name itself and refuses any private address, and it follows a redirect only inside the same host.
 - `backend/app/Domain/Support/PublicAddress.php` holds the one list of what is not public, in every spelling, and `backend/app/Domain/Support/PublicRequest.php` ties a request to the addresses that were judged. Monitoring, push and sign-in go through it.
-- `backend/app/Domain/Legal/Fetch/HostResolver.php` is the one place a name becomes an address.
 - `backend/app/Domain/Legal/Fetch/ReadOnRequest.php` puts a source somebody asks to have read into the same queue as the scheduled look. Asking takes no address and skips none of the checks.
 - `backend/app/Domain/Odoo/Support/HostGuard.php` is asked before every request to an Odoo: https only, a host and a port somebody allowed, and no private address but one opened for this account.
 - `backend/app/Domain/Odoo/PrivateNetwork/PrivateDestinations.php` opens one private address for one Odoo account, only where the server's own file allows it, and closes it with the next request. `NeverReached.php` beside it holds what no approval opens.

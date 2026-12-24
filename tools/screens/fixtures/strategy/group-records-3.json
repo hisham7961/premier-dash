@@ -1,0 +1,665 @@
+{
+ "data": {
+  "id": 3,
+  "kind": "scenario",
+  "name": "إذا تأخر الخليج سنة",
+  "language": "ar",
+  "state": "draft",
+  "state_said": {
+   "key": "strategy_group.records.states.draft",
+   "text": "Draft",
+   "text_ar": "مسودة"
+  },
+  "version": 1,
+  "companies": [
+   {
+    "id": 7,
+    "name": "Rosalie Trading",
+    "name_ar": "روزالي للتجارة"
+   },
+   {
+    "id": 11,
+    "name": "Harbour Distribution",
+    "name_ar": "توزيع الميناء"
+   },
+   {
+    "id": 9,
+    "name": "Quiet Studio",
+    "name_ar": "الاستوديو الهادئ"
+   },
+   {
+    "id": 12,
+    "name": "Muscat Distribution",
+    "name_ar": "توزيع مسقط"
+   }
+  ],
+  "written_by": "Mariam Al Saleh",
+  "written_at": "2026-07-10T09:00:00+00:00",
+  "changed_at": "2026-07-10T09:00:00+00:00",
+  "next": [
+   "set_aside"
+  ],
+  "may_be_written": true,
+  "content": {
+   "note": null,
+   "choices": [
+    {
+     "case": "worst",
+     "option_id": 1,
+     "later_months": 0
+    },
+    {
+     "case": "base",
+     "option_id": 3,
+     "later_months": 12
+    },
+    {
+     "case": "base",
+     "option_id": 2,
+     "later_months": 0
+    }
+   ]
+  },
+  "companies_then": [
+   {
+    "company_id": 7,
+    "cash_now": {
+     "company_id": 7,
+     "state": "told",
+     "figure": {
+      "id": "cash",
+      "kind": null,
+      "metric": {
+       "state": "ok",
+       "value": "429000.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "records": 50,
+        "currencies": [
+         "KWD"
+        ]
+       }
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2026-07-09",
+       "end": "2026-07-09",
+       "days": 1,
+       "granularity": "hour"
+      },
+      "parts": []
+     }
+    },
+    "options": [
+     {
+      "option": {
+       "id": 1,
+       "title": "متجر ثانٍ في السالمية",
+       "act": "grow",
+       "state": "went_ahead"
+      },
+      "chosen": "worst",
+      "later_months": 0,
+      "need": {
+       "state": "estimated",
+       "value": "25550.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+       "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+       "meta": {
+        "number": 3,
+        "month": "2026-11-01"
+       }
+      },
+      "why_none": null,
+      "figures": {
+       "outlay": {
+        "state": "estimated",
+        "value": "20350.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+        "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+       },
+       "net_cash": {
+        "state": "estimated",
+        "value": "9875.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+        "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+       },
+       "profit": {
+        "state": "estimated",
+        "value": "22085.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+        "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+       },
+       "payback": {
+        "state": "estimated",
+        "value": "18.72",
+        "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+        "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+        "meta": {
+         "number": 19,
+         "month": "2028-03-01",
+         "first_back_in": 19
+        }
+       },
+       "return_on_investment": {
+        "state": "estimated",
+        "value": "48.53",
+        "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+        "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+       },
+       "npv": {
+        "state": "estimated",
+        "value": "6489.808",
+        "currency": "KWD",
+        "decimals": 3,
+        "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+        "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+        "meta": {
+         "discount_rate": {
+          "percent": "9",
+          "source": "Bank offer of June",
+          "on": "2026-06-20"
+         }
+        }
+       },
+       "irr": {
+        "state": "estimated",
+        "value": "33.41",
+        "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+        "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+        "meta": {
+         "sign_changes": 1,
+         "precision": "0.01",
+         "rates": [
+          "33.41"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "option": {
+       "id": 2,
+       "title": "Open in Oman through a distributor",
+       "act": "start",
+       "state": "asked"
+      },
+      "chosen": "base",
+      "later_months": 0,
+      "need": {
+       "state": "estimated",
+       "value": "9000.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Stated by a person and not worked out from a plan. How it is known: assumed. Where it is from: Estimate of the sales manager",
+       "basis_ar": "ذكره شخص ولم يُحسب من خطة. كيف عُرف: مفترض. مصدره: Estimate of the sales manager"
+      },
+      "why_none": {
+       "key": "strategy_group.capital.no_plan",
+       "text": "There is no plan by months, only an amount.",
+       "text_ar": "لا توجد خطة شهرية، بل مبلغ فقط."
+      },
+      "figures": null
+     }
+    ],
+    "together": [],
+    "left_out": 2,
+    "together_none": null,
+    "left_out_because": [
+     {
+      "option_id": 1,
+      "reason": "went_ahead",
+      "said": {
+       "key": "strategy_group.scenario.left_out.went_ahead",
+       "text": "“متجر ثانٍ في السالمية” already went ahead. What was paid for it may be out of the cash already.",
+       "text_ar": "مضى «متجر ثانٍ في السالمية» بالفعل، وقد يكون ما دُفع له قد خرج من النقد."
+      }
+     },
+     {
+      "option_id": 2,
+      "reason": "no_plan",
+      "said": {
+       "key": "strategy_group.scenario.left_out.no_plan",
+       "text": "“Open in Oman through a distributor” has only an amount and no plan by months.",
+       "text_ar": "لخيار «Open in Oman through a distributor» مبلغ فقط بلا خطة شهرية."
+      }
+     }
+    ]
+   },
+   {
+    "company_id": 11,
+    "cash_now": {
+     "company_id": 11,
+     "state": "told",
+     "figure": {
+      "id": "cash",
+      "kind": null,
+      "metric": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "books_in_several_accounts",
+       "detail": "These books are kept in 2 Odoo accounts, and amounts from different accounts are not added together. Read each company's books by themselves, and have an accountant say what they come to together.",
+       "detail_ar": "هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً. اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً."
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2026-07-09",
+       "end": "2026-07-09",
+       "days": 1,
+       "granularity": "hour"
+      },
+      "parts": [
+       {
+        "company_id": 11,
+        "name": "Harbour Dubai",
+        "metric": {
+         "state": "ok",
+         "value": "351750.00",
+         "currency": "AED",
+         "decimals": 2,
+         "meta": {
+          "records": 25,
+          "currencies": [
+           "AED"
+          ]
+         }
+        }
+       },
+       {
+        "company_id": 9,
+        "name": "Harbour Riyadh",
+        "metric": {
+         "state": "ok",
+         "value": "200500.00",
+         "currency": "SAR",
+         "decimals": 2,
+         "meta": {
+          "records": 25,
+          "currencies": [
+           "SAR"
+          ]
+         }
+        }
+       }
+      ]
+     }
+    },
+    "options": [
+     {
+      "option": {
+       "id": 3,
+       "title": "مستودع في جبل علي",
+       "act": "grow",
+       "state": "asked"
+      },
+      "chosen": "base",
+      "later_months": 12,
+      "need": {
+       "state": "estimated",
+       "value": "250333.00",
+       "currency": "AED",
+       "decimals": 2,
+       "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+       "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+       "meta": {
+        "number": 0,
+        "month": null
+       }
+      },
+      "why_none": null,
+      "figures": {
+       "outlay": {
+        "state": "estimated",
+        "value": "240000.00",
+        "currency": "AED",
+        "decimals": 2,
+        "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+        "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+       },
+       "net_cash": {
+        "state": "estimated",
+        "value": "225008.00",
+        "currency": "AED",
+        "decimals": 2,
+        "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+        "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+       },
+       "profit": {
+        "state": "estimated",
+        "value": "369008.00",
+        "currency": "AED",
+        "decimals": 2,
+        "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+        "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+       },
+       "payback": {
+        "state": "estimated",
+        "value": "12.11",
+        "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+        "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+        "meta": {
+         "number": 13,
+         "month": "2028-09-01",
+         "first_back_in": 13
+        }
+       },
+       "return_on_investment": {
+        "state": "estimated",
+        "value": "93.75",
+        "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+        "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+       },
+       "npv": {
+        "state": "estimated",
+        "value": "186254.63",
+        "currency": "AED",
+        "decimals": 2,
+        "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+        "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+        "meta": {
+         "discount_rate": {
+          "percent": "9",
+          "source": "Bank offer of June",
+          "on": "2026-06-20"
+         }
+        }
+       },
+       "irr": {
+        "state": "estimated",
+        "value": "105.24",
+        "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+        "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+        "meta": {
+         "sign_changes": 1,
+         "precision": "0.01",
+         "rates": [
+          "105.24"
+         ]
+        }
+       }
+      }
+     }
+    ],
+    "together": [
+     {
+      "currency": "AED",
+      "months": [
+       {
+        "month": "",
+        "cash": "-250333.00",
+        "cash_so_far": "-250333.00"
+       },
+       {
+        "month": "2027-09-01",
+        "cash": "20667.00",
+        "cash_so_far": "-229666.00"
+       },
+       {
+        "month": "2027-10-01",
+        "cash": "20667.00",
+        "cash_so_far": "-208999.00"
+       },
+       {
+        "month": "2027-11-01",
+        "cash": "20667.00",
+        "cash_so_far": "-188332.00"
+       },
+       {
+        "month": "2027-12-01",
+        "cash": "20667.00",
+        "cash_so_far": "-167665.00"
+       },
+       {
+        "month": "2028-01-01",
+        "cash": "20667.00",
+        "cash_so_far": "-146998.00"
+       },
+       {
+        "month": "2028-02-01",
+        "cash": "20667.00",
+        "cash_so_far": "-126331.00"
+       },
+       {
+        "month": "2028-03-01",
+        "cash": "20667.00",
+        "cash_so_far": "-105664.00"
+       },
+       {
+        "month": "2028-04-01",
+        "cash": "20667.00",
+        "cash_so_far": "-84997.00"
+       },
+       {
+        "month": "2028-05-01",
+        "cash": "20667.00",
+        "cash_so_far": "-64330.00"
+       },
+       {
+        "month": "2028-06-01",
+        "cash": "20667.00",
+        "cash_so_far": "-43663.00"
+       },
+       {
+        "month": "2028-07-01",
+        "cash": "20667.00",
+        "cash_so_far": "-22996.00"
+       },
+       {
+        "month": "2028-08-01",
+        "cash": "20667.00",
+        "cash_so_far": "-2329.00"
+       },
+       {
+        "month": "2028-09-01",
+        "cash": "20667.00",
+        "cash_so_far": "18338.00"
+       },
+       {
+        "month": "2028-10-01",
+        "cash": "20667.00",
+        "cash_so_far": "39005.00"
+       },
+       {
+        "month": "2028-11-01",
+        "cash": "20667.00",
+        "cash_so_far": "59672.00"
+       },
+       {
+        "month": "2028-12-01",
+        "cash": "20667.00",
+        "cash_so_far": "80339.00"
+       },
+       {
+        "month": "2029-01-01",
+        "cash": "20667.00",
+        "cash_so_far": "101006.00"
+       },
+       {
+        "month": "2029-02-01",
+        "cash": "20667.00",
+        "cash_so_far": "121673.00"
+       },
+       {
+        "month": "2029-03-01",
+        "cash": "20667.00",
+        "cash_so_far": "142340.00"
+       },
+       {
+        "month": "2029-04-01",
+        "cash": "20667.00",
+        "cash_so_far": "163007.00"
+       },
+       {
+        "month": "2029-05-01",
+        "cash": "20667.00",
+        "cash_so_far": "183674.00"
+       },
+       {
+        "month": "2029-06-01",
+        "cash": "20667.00",
+        "cash_so_far": "204341.00"
+       },
+       {
+        "month": "2029-07-01",
+        "cash": "20667.00",
+        "cash_so_far": "225008.00"
+       },
+       {
+        "month": "2029-08-01",
+        "cash": "0.00",
+        "cash_so_far": "225008.00"
+       }
+      ],
+      "need": {
+       "state": "estimated",
+       "value": "250333.00",
+       "currency": "AED",
+       "decimals": 2,
+       "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+       "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1).",
+       "meta": {
+        "month": ""
+       }
+      },
+      "net_cash": {
+       "state": "estimated",
+       "value": "225008.00",
+       "currency": "AED",
+       "decimals": 2,
+       "basis": "Worked out from the lines of the plan (quoted: 1, observed in public: 1, assumed: 1).",
+       "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 1، مرصود علناً: 1، مفترض: 1)."
+      }
+     }
+    ],
+    "left_out": 0,
+    "together_none": null,
+    "left_out_because": []
+   },
+   {
+    "company_id": 9,
+    "cash_now": {
+     "company_id": 9,
+     "state": "told",
+     "figure": {
+      "id": "cash",
+      "kind": null,
+      "metric": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2026-07-09",
+       "end": "2026-07-09",
+       "days": 1,
+       "granularity": "hour"
+      },
+      "parts": []
+     }
+    },
+    "options": [],
+    "together": [],
+    "left_out": 0,
+    "together_none": null,
+    "left_out_because": []
+   },
+   {
+    "company_id": 12,
+    "cash_now": {
+     "company_id": 12,
+     "state": "told",
+     "figure": {
+      "id": "cash",
+      "kind": null,
+      "metric": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "data_not_available",
+       "detail": "No company on Odoo is confirmed as this company, and no entries of its own books were brought in.",
+       "detail_ar": "لم تُؤكَّد أي شركة على أودو بأنها هذه الشركة، ولم تُدخل قيود لدفاترها الخاصة."
+      },
+      "days": {
+       "preset": "custom",
+       "start": "2026-07-09",
+       "end": "2026-07-09",
+       "days": 1,
+       "granularity": "hour"
+      },
+      "parts": []
+     }
+    },
+    "options": [],
+    "together": [],
+    "left_out": 0,
+    "together_none": null,
+    "left_out_because": []
+   }
+  ],
+  "said": {
+   "key": "strategy_group.scenario.beside",
+   "text": "Each company is shown by itself. What would come of a choice in one company is never added to another.",
+   "text_ar": "تُعرض كل شركة وحدها. وما ينتج عن اختيار في شركة لا يُضاف إلى أخرى."
+  }
+ },
+ "scope": {
+  "companies": [
+   {
+    "id": 7,
+    "name": "Rosalie Trading",
+    "name_ar": "روزالي للتجارة"
+   },
+   {
+    "id": 11,
+    "name": "Harbour Distribution",
+    "name_ar": "توزيع الميناء"
+   },
+   {
+    "id": 9,
+    "name": "Quiet Studio",
+    "name_ar": "الاستوديو الهادئ"
+   },
+   {
+    "id": 12,
+    "name": "Muscat Distribution",
+    "name_ar": "توزيع مسقط"
+   }
+  ],
+  "left_out": [
+   {
+    "id": 10,
+    "name": "Northern Lights Foods",
+    "name_ar": "أضواء الشمال للأغذية",
+    "why": "part_of_the_books",
+    "said": {
+     "key": "strategy_group.left_out.part_of_the_books",
+     "text": "Northern Lights Foods is not in this view because you hold only some of its books.",
+     "text_ar": "«أضواء الشمال للأغذية» ليست ضمن هذا العرض لأن بعض دفاترها فقط متاح لك."
+    }
+   }
+  ],
+  "said": [
+   {
+    "key": "strategy_group.nothing_is_added",
+    "text": "Each company stands by itself and in its own currency. Nothing is added over companies.",
+    "text_ar": "كل شركة قائمة بذاتها وبعملتها، ولا يُجمع شيء بين الشركات."
+   },
+   {
+    "key": "strategy_group.not_statutory",
+    "text": "This is a view for management. It is no consolidated statement and replaces none.",
+    "text_ar": "هذا عرض للإدارة، وليس قوائم مالية موحدة ولا يحل محلها."
+   }
+  ]
+ }
+}

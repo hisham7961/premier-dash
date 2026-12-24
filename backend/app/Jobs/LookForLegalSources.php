@@ -28,7 +28,7 @@ final class LookForLegalSources implements LegalWork, ShouldBeUnique, ShouldQueu
     /** The model is waited for no longer than its own limit, which is shorter than this. */
     public int $timeout = 420;
 
-    public function __construct(public readonly int $searchId)
+    public function __construct(public readonly int $searchId, public readonly ?int $companyId = null)
     {
         $this->onQueue('legal');
         $this->afterCommit();
@@ -46,11 +46,11 @@ final class LookForLegalSources implements LegalWork, ShouldBeUnique, ShouldQueu
 
     public function handle(SourceSearches $searches): void
     {
-        $searches->carryOut($this->searchId);
+        $searches->carryOut($this->searchId, $this->companyId);
     }
 
     public function failed(?Throwable $e): void
     {
-        app(SourceSearches::class)->wasCutOff($this->searchId);
+        app(SourceSearches::class)->wasCutOff($this->searchId, $this->companyId);
     }
 }

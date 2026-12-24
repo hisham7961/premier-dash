@@ -34,6 +34,9 @@ final class ReportPackages
     /** What an outside accountant or lawyer needs to start on one legal person, over a period. */
     public const ADVISOR = 'advisor_pack';
 
+    /** A version of a feasibility paper of the strategic center. Whoever may not read the law reads the rest. */
+    public const FEASIBILITY = 'feasibility_paper';
+
     /**
      * What one file of a kind can hold and another need not, beside the reports it carries. Named among
      * those, so that whoever may not have it is refused that file and not every one of its kind.
@@ -43,7 +46,7 @@ final class ReportPackages
     private const PARTS = [self::TAX_NUMBERS => Permissions::TAX_VIEW_REGISTRATIONS];
 
     /** @var list<string> */
-    public const ALL = [self::AUDIT, self::ANNUAL, self::FILING, self::TAX_WORKPAPER, self::EVIDENCE, self::ADVISOR];
+    public const ALL = [self::AUDIT, self::ANNUAL, self::FILING, self::TAX_WORKPAPER, self::EVIDENCE, self::ADVISOR, self::FEASIBILITY];
 
     public static function has(string $key): bool
     {
@@ -60,6 +63,7 @@ final class ReportPackages
             self::TAX_WORKPAPER => ['en' => 'Tax workpaper', 'ar' => 'ورقة عمل ضريبية'],
             self::EVIDENCE => ['en' => 'Evidence package', 'ar' => 'حزمة الأدلة'],
             self::ADVISOR => ['en' => 'Pack for an adviser', 'ar' => 'ملف عمل لمستشار'],
+            self::FEASIBILITY => ['en' => 'Feasibility paper', 'ar' => 'دراسة جدوى'],
         };
     }
 
@@ -207,6 +211,7 @@ final class ReportPackages
             self::EVIDENCE => [...$always, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE],
             // The tax of the period and the names of the papers are both in it.
             self::ADVISOR => [...$always, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::FINANCE_VIEW_TAX],
+            self::FEASIBILITY => [Permissions::STRATEGY_VIEW, Permissions::STRATEGY_VIEW_FINANCE, Permissions::STRATEGY_EXPORT],
         };
     }
 
@@ -216,7 +221,7 @@ final class ReportPackages
         return match ($key) {
             self::AUDIT => ['trial_balance', 'balance_sheet', 'profit_and_loss', 'cash_flow_statement'],
             self::ANNUAL => ['balance_sheet', 'profit_and_loss', 'cash_flow_statement'],
-            self::FILING, self::TAX_WORKPAPER, self::EVIDENCE, self::ADVISOR => [],
+            self::FILING, self::TAX_WORKPAPER, self::EVIDENCE, self::ADVISOR, self::FEASIBILITY => [],
         };
     }
 }

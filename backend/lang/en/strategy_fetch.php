@@ -38,6 +38,8 @@ return [
         'site_reserves_its_text' => 'The site reserves its text and does not allow it to be evaluated by machine.',
         'too_large' => 'The page is too large.',
         'offered_as_a_download' => 'The address offers a file to download and no page.',
+        'paper_holds_pictures_of_text' => 'The paper is made of pictures of a text, and its words cannot be taken from it.',
+        'paper_could_not_be_read' => 'The document could not be opened or read.',
         'kind_of_file_not_read' => 'Files of this kind are not read.',
         'not_the_kind_it_says' => 'The file is something other than what the site says it is.',
         'login' => 'The page is open only to those who sign in.',
@@ -156,6 +158,7 @@ return [
         'page_shows_another_price' => 'The page shows visitors another price',
         'far_from_the_last_reading' => 'Far from the price at the last reading',
         'page_says_two_things' => 'The page gives two values for it',
+        'page_leaves_the_tax_out' => 'The page gives it without tax',
     ],
 
     // How a site stands with us.
@@ -229,6 +232,7 @@ return [
     // What a fact was read from.
     'methods' => [
         'json_ld' => 'Structured data',
+        'series' => 'A series of an official interface',
         'microdata' => 'Marks in the text',
         'open_graph' => 'Head of the page',
         'feed' => 'Feed',

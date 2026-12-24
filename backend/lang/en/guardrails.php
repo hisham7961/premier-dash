@@ -127,6 +127,7 @@ return [
         'closing_package' => 'Closing package',
         'filing_document' => 'Document of a filing',
         'tax_workpaper' => 'Tax workpaper',
+        'feasibility_paper' => 'Feasibility paper',
         'evidence_package' => 'Evidence package',
         'advisor_pack' => 'Pack for an adviser',
         'consolidation' => 'Report of a group of companies',

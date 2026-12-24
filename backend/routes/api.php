@@ -76,6 +76,7 @@ use App\Http\Controllers\Api\V1\Legal\ClosingDocumentController;
 use App\Http\Controllers\Api\V1\Legal\ClosingFiguresController;
 use App\Http\Controllers\Api\V1\Legal\ClosingPackageController;
 use App\Http\Controllers\Api\V1\Legal\ClosingRecordController;
+use App\Http\Controllers\Api\V1\Legal\CompanyLawResearchController;
 use App\Http\Controllers\Api\V1\Legal\CompanyMailboxController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceEntityController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceModuleController;
@@ -120,6 +121,8 @@ use App\Http\Controllers\Api\V1\Legal\GuardrailPolicyController;
 use App\Http\Controllers\Api\V1\Legal\GuardrailReleaseController;
 use App\Http\Controllers\Api\V1\Legal\InternalControlController;
 use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
+use App\Http\Controllers\Api\V1\Legal\LawDiscoveryController;
+use App\Http\Controllers\Api\V1\Legal\LawResearchController;
 use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
 use App\Http\Controllers\Api\V1\Legal\LegalArrangementController;
 use App\Http\Controllers\Api\V1\Legal\LegalAuditController;
@@ -196,6 +199,7 @@ use App\Http\Controllers\Api\V1\Legal\ObligationEvidenceController;
 use App\Http\Controllers\Api\V1\Legal\ObligationOverrideController;
 use App\Http\Controllers\Api\V1\Legal\ObligationStatusController;
 use App\Http\Controllers\Api\V1\Legal\ObligationWorkController;
+use App\Http\Controllers\Api\V1\Legal\ObservedSourceController;
 use App\Http\Controllers\Api\V1\Legal\OfficerController;
 use App\Http\Controllers\Api\V1\Legal\OfficerSuggestionController;
 use App\Http\Controllers\Api\V1\Legal\OutwardController;
@@ -2428,6 +2432,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('jurisdiction')->name('rule-research.index');
                     Route::get('{jurisdiction}/rule-research/{run}', [RuleResearchController::class, 'show'])
                         ->whereNumber('jurisdiction')->whereNumber('run')->name('rule-research.show');
+                    // The drafts of one reading beside the rules that are approved today.
+                    Route::get('{jurisdiction}/rule-research/{run}/comparison', [RuleResearchController::class, 'compare'])
+                        ->whereNumber('jurisdiction')->whereNumber('run')->name('rule-research.compare');
+                    // The sites of its public bodies, walked for texts nobody entered.
+                    Route::get('{jurisdiction}/discoveries', [LawDiscoveryController::class, 'index'])
+                        ->whereNumber('jurisdiction')->name('discoveries.index');
+                    Route::get('{jurisdiction}/discoveries/{discovery}', [LawDiscoveryController::class, 'show'])
+                        ->whereNumber('jurisdiction')->whereNumber('discovery')->name('discoveries.show');
                     // Where its law is published: what the web was searched for, and what turned up.
                     Route::get('{jurisdiction}/source-searches', [SourceSearchController::class, 'index'])
                         ->whereNumber('jurisdiction')->name('source-searches.index');
@@ -2447,6 +2459,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         // It is a use of the assistant as well, and is paid for by whoever asks.
                         Route::post('{jurisdiction}/rule-research', [RuleResearchController::class, 'store'])
                             ->whereNumber('jurisdiction')->middleware('permission:ai.use')->name('rule-research.store');
+
+                        // A walk costs nothing and leaves only what somebody has to take up.
+                        Route::post('{jurisdiction}/discoveries', [LawDiscoveryController::class, 'store'])
+                            ->whereNumber('jurisdiction')->name('discoveries.store');
 
                         // The same for looking on the web for where the law of the place is published. What turns
                         // up is proposed, and is put aside here or entered as a source or an authority below.
@@ -2958,6 +2974,33 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     // so it asks for the password as the signature did.
                     Route::post('{approval}/taking-back', [LegalApprovalController::class, 'takeBack'])
                         ->whereNumber('approval')->middleware('reauth')->name('take-back');
+                });
+
+                // Research into the law: its limits, the sites of public bodies, and the texts found by themselves,
+                // which are only observed until somebody takes them up.
+                Route::prefix('law-research')->name('law-research.')->group(function (): void {
+                    Route::get('/', [LawResearchController::class, 'show'])->name('show');
+
+                    Route::middleware('permission:legal.manage_settings')->group(function (): void {
+                        Route::put('/', [LawResearchController::class, 'update'])->middleware('reauth')->name('update');
+                        Route::post('sites', [LawResearchController::class, 'listSite'])->middleware('reauth')->name('sites.store');
+                        Route::delete('sites/{site}', [LawResearchController::class, 'removeSite'])->whereNumber('site')->name('sites.destroy');
+                    });
+                });
+                Route::prefix('observed-sources')->name('observed-sources.')->group(function (): void {
+                    Route::get('/', [ObservedSourceController::class, 'index'])->name('index');
+                    Route::get('{source}', [ObservedSourceController::class, 'show'])->whereNumber('source')->name('show');
+
+                    Route::middleware('permission:legal.manage_jurisdictions')->whereNumber('source')->group(function (): void {
+                        Route::post('{source}/take-up', [ObservedSourceController::class, 'takeUp'])->name('take-up');
+                        Route::post('{source}/set-aside', [ObservedSourceController::class, 'setAside'])->name('set-aside');
+                        Route::post('{source}/put-back', [ObservedSourceController::class, 'putBack'])->name('put-back');
+                    });
+                });
+                Route::prefix('entities/{entity}/law-research')->name('entities.law-research.')->whereNumber('entity')->group(function (): void {
+                    Route::get('/', [CompanyLawResearchController::class, 'show'])->name('show');
+                    Route::put('/', [CompanyLawResearchController::class, 'update'])->middleware('permission:legal.manage_settings')->name('update');
+                    Route::post('walks', [CompanyLawResearchController::class, 'look'])->middleware('permission:legal.manage_jurisdictions')->name('walks.store');
                 });
 
                 // The legal officer: what it may do by itself, on whose authority and when, what each

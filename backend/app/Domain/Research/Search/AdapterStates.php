@@ -7,6 +7,7 @@ namespace App\Domain\Research\Search;
 use App\Domain\Research\Extraction\Extractor;
 use App\Domain\Research\PageRead;
 use App\Domain\Research\Rules\KillSwitch;
+use App\Domain\Research\Statistics\WorldBank;
 use App\Domain\Research\Way\BrowserService;
 use App\Domain\Research\Why;
 use App\Models\ResearchAdapter;
@@ -39,7 +40,7 @@ final class AdapterStates
     public function all(): array
     {
         $off = $this->switch->whyNot();
-        $all = [$this->reader(), $this->browser(), ...array_map($this->search(...), $this->searches)];
+        $all = [$this->reader(), $this->browser(), ...array_map($this->search(...), $this->searches), $this->statistics()];
 
         // The state of each stays readable beside the pause, so that it is seen what will run again.
         return array_map(static fn (array $one): array => [...$one, 'is_held' => $off !== null], $all);
@@ -96,6 +97,16 @@ final class AdapterStates
             'searches_a_day' => $one->searches_a_day,
             'asked_today' => $one->day?->toDateString() === now()->toDateString() ? $one->asked_that_day : 0,
             'answers_for_it' => $one->payer?->name,
+        ], $one);
+    }
+
+    /** @return array<string, mixed> */
+    private function statistics(): array
+    {
+        $one = $this->desk->of(ResearchAdapter::STATISTICS);
+
+        return $this->row($one->key, 'statistics', WorldBank::NAME, $one->is_on ? null : SearchWhy::TURNED_OFF, [
+            'terms' => WorldBank::TERMS, 'limits' => ['series' => count(WorldBank::SERIES), 'seconds_between' => (int) config('premier.research.seconds_between')],
         ], $one);
     }
 

@@ -32,7 +32,6 @@ use App\Models\StrategyPresenceFinding as Finding;
 use App\Models\StrategyPresencePlace;
 use App\Models\StrategyScore;
 use App\Models\User;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
 /** What our sites, channels and name put on the pages that all parts of the center share. */
@@ -57,20 +56,19 @@ final readonly class PresenceTold implements IsFoundBySearch, SaysWhatWaits, Spe
             return [new TowerCard('presence.sites', $title, TowerCard::UNKNOWN, Said::of('strategy_presence.tower.no_site'), link: PresenceLinks::ALL), $this->scoreCard($ask->who->company)];
         }
 
-        [$readOn, $coverage] = $this->reading($ask->who->company);
-
-        if ($readOn === null) {
-            return [new TowerCard('presence.sites', $title, TowerCard::UNKNOWN, Said::of('strategy_presence.tower.nothing_read'), coverage: $coverage, link: PresenceLinks::ALL), $this->scoreCard($ask->who->company)];
-        }
-
+        [$readOn, $coverage, $lately] = $this->reading($ask->who->company);
         $open = $this->open()->selectRaw("count(*) filter (where severity = 'critical') as critical, count(*) filter (where severity = 'high') as high")->toBase()->first();
         [$state, $said, $count] = match (true) {
             $open->critical > 0 => [TowerCard::ACT, 'critical', (int) $open->critical],
             $open->high > 0 => [TowerCard::WATCH, 'high', (int) $open->high],
-            default => [TowerCard::GOOD, 'nothing_urgent', 0],
+            // Quiet says something only where somebody went through the pages lately.
+            $lately > 0 => [TowerCard::GOOD, 'nothing_urgent', 0],
+            default => [TowerCard::UNKNOWN, match (true) {
+                $readOn !== null => 'not_read_lately', $sites->contains(static fn (StrategyPresencePlace $one): bool => $one->state === PageRead::BLOCKED) => 'shut_to_us', default => 'nothing_read',
+            }, null],
         };
 
-        return [new TowerCard('presence.sites', $title, $state, Said::of('strategy_presence.tower.'.$said, ['count' => $count]), count: $count, asOf: $readOn, coverage: $coverage, link: PresenceLinks::ALL), $this->scoreCard($ask->who->company)];
+        return [new TowerCard('presence.sites', $title, $state, Said::of('strategy_presence.tower.'.$said, ['count' => (int) $count]), count: $count, asOf: $readOn, coverage: $coverage, link: PresenceLinks::ALL), $this->scoreCard($ask->who->company)];
     }
 
     public function waiting(LegalEntity $company, User $reader): array
@@ -154,7 +152,8 @@ final readonly class PresenceTold implements IsFoundBySearch, SaysWhatWaits, Spe
         [$readOn, $coverage] = $this->reading($company);
         $score = $this->newestScore($company);
         $value = $score?->value;
-        $open = $readOn === null ? null : $this->open()->whereIn('severity', [Severity::CRITICAL, Severity::HIGH])->count();
+        $many = $this->open()->whereIn('severity', [Severity::CRITICAL, Severity::HIGH])->count();
+        $open = $readOn === null && $many === 0 ? null : $many;
         $all = PresencePlaces::ours()->where('kind', StrategyPresencePlace::SITE);
 
         return new PortfolioRow($company, [
@@ -188,12 +187,15 @@ final readonly class PresenceTold implements IsFoundBySearch, SaysWhatWaits, Spe
         return Finding::query()->where('state', Finding::OPEN)->whereHas('place', static fn (Builder $place): Builder => $place->whereNull('strategy_party_id')->where('is_followed', true));
     }
 
-    /** @return array{?string, ?string} the last day one of ours was read, and how many of a hundred were read lately */
+    /** @return array{?string, ?string, int} the last day the pages of a site of ours were gone through, how many sites of a hundred lately, and how many that is. A channel that is read says nothing of a site */
     private function reading(LegalEntity $company): array
     {
-        $since = CarbonImmutable::parse($this->clock->today($company)->toDateString())->subDays(self::READ_WITHIN_DAYS)->toDateString();
-        $told = PresencePlaces::ours()->selectRaw('max(read_at)::date as last, count(*) as everything, count(*) filter (where state in (?, ?) and read_at >= ?) as lately', [PageRead::READ, PageRead::UNCHANGED, $since])->toBase()->first();
+        $all = PresencePlaces::ours()->where('kind', StrategyPresencePlace::SITE)->get();
+        $zone = $this->clock->today($company)->getTimezone();
+        $since = $this->clock->today($company)->subDays(self::READ_WITHIN_DAYS);
+        $lately = $all->filter(static fn (StrategyPresencePlace $one): bool => $one->walked_at?->greaterThanOrEqualTo($since) === true)->count();
+        $last = $all->max('walked_at');
 
-        return [$told->last, (int) $told->everything === 0 ? null : (string) intdiv(100 * (int) $told->lately, (int) $told->everything)];
+        return [$last?->setTimezone($zone)->toDateString(), $all->isEmpty() ? null : (string) intdiv(100 * $lately, $all->count()), $lately];
     }
 }

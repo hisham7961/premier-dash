@@ -1,0 +1,302 @@
+{
+    "data": [
+        {
+            "id": 37,
+            "topic": {
+                "value": "uncertainty",
+                "label": {
+                    "key": "strategy_markets.topics.uncertainty",
+                    "text": "What is uncertain",
+                    "text_ar": "ما هو غير مؤكد"
+                }
+            },
+            "measure": null,
+            "offer_key": null,
+            "definition": null,
+            "text": "Nobody knows yet how much is bought online.",
+            "language": null,
+            "names": [],
+            "value": null,
+            "value_to": null,
+            "unit": null,
+            "currency": null,
+            "basis": {
+                "value": "assumed",
+                "label": {
+                    "key": "strategy_markets.bases.assumed",
+                    "text": "Assumed",
+                    "text_ar": "افتراض"
+                }
+            },
+            "nature": {
+                "value": "statement",
+                "label": {
+                    "key": "strategy_markets.natures.statement",
+                    "text": "Statement",
+                    "text_ar": "تصريح"
+                }
+            },
+            "about_from": null,
+            "about_to": null,
+            "published_on": null,
+            "seen_on": "2026-12-10",
+            "source_name": null,
+            "is_official": false,
+            "address": null,
+            "entered_by": "Dana Example",
+            "instead_of": null,
+            "replaced_by": null
+        },
+        {
+            "id": 36,
+            "topic": {
+                "value": "distribution",
+                "label": {
+                    "key": "strategy_markets.topics.distribution",
+                    "text": "Distribution",
+                    "text_ar": "التوزيع"
+                }
+            },
+            "measure": null,
+            "offer_key": null,
+            "definition": null,
+            "text": "Most shops buy from two importers.",
+            "language": null,
+            "names": [],
+            "value": null,
+            "value_to": null,
+            "unit": null,
+            "currency": null,
+            "basis": {
+                "value": "stated",
+                "label": {
+                    "key": "strategy_markets.bases.stated",
+                    "text": "Said by a person",
+                    "text_ar": "صرّح به شخص"
+                }
+            },
+            "nature": {
+                "value": "statement",
+                "label": {
+                    "key": "strategy_markets.natures.statement",
+                    "text": "Statement",
+                    "text_ar": "تصريح"
+                }
+            },
+            "about_from": null,
+            "about_to": null,
+            "published_on": null,
+            "seen_on": "2026-12-10",
+            "source_name": "Shop owner",
+            "is_official": false,
+            "address": null,
+            "entered_by": "Dana Example",
+            "instead_of": null,
+            "replaced_by": null
+        },
+        {
+            "id": 35,
+            "topic": {
+                "value": "channels",
+                "label": {
+                    "key": "strategy_markets.topics.channels",
+                    "text": "Channels",
+                    "text_ar": "القنوات"
+                }
+            },
+            "measure": null,
+            "offer_key": null,
+            "definition": null,
+            "text": "Sold at both.",
+            "language": null,
+            "names": [
+                "Beauty shops",
+                "Pharmacies"
+            ],
+            "value": null,
+            "value_to": null,
+            "unit": null,
+            "currency": null,
+            "basis": {
+                "value": "observed",
+                "label": {
+                    "key": "strategy_markets.bases.observed",
+                    "text": "Seen in public",
+                    "text_ar": "ملاحظ علناً"
+                }
+            },
+            "nature": {
+                "value": "statement",
+                "label": {
+                    "key": "strategy_markets.natures.statement",
+                    "text": "Statement",
+                    "text_ar": "تصريح"
+                }
+            },
+            "about_from": null,
+            "about_to": null,
+            "published_on": null,
+            "seen_on": "2026-12-10",
+            "source_name": "Own look",
+            "is_official": false,
+            "address": null,
+            "entered_by": "Dana Example",
+            "instead_of": null,
+            "replaced_by": null
+        },
+        {
+            "id": 34,
+            "topic": {
+                "value": "problems",
+                "label": {
+                    "key": "strategy_markets.topics.problems",
+                    "text": "Problems of buyers",
+                    "text_ar": "مشكلات المشترين"
+                }
+            },
+            "measure": null,
+            "offer_key": null,
+            "definition": null,
+            "text": "Buyers write that it is sold out for weeks.",
+            "language": null,
+            "names": [
+                "Rose cream 50 ml"
+            ],
+            "value": null,
+            "value_to": null,
+            "unit": null,
+            "currency": null,
+            "basis": {
+                "value": "observed",
+                "label": {
+                    "key": "strategy_markets.bases.observed",
+                    "text": "Seen in public",
+                    "text_ar": "ملاحظ علناً"
+                }
+            },
+            "nature": {
+                "value": "statement",
+                "label": {
+                    "key": "strategy_markets.natures.statement",
+                    "text": "Statement",
+                    "text_ar": "تصريح"
+                }
+            },
+            "about_from": null,
+            "about_to": null,
+            "published_on": null,
+            "seen_on": "2026-12-10",
+            "source_name": "Public reviews",
+            "is_official": false,
+            "address": null,
+            "entered_by": "Dana Example",
+            "instead_of": null,
+            "replaced_by": null
+        },
+        {
+            "id": 33,
+            "topic": {
+                "value": "demand",
+                "label": {
+                    "key": "strategy_markets.topics.demand",
+                    "text": "Demand",
+                    "text_ar": "الطلب"
+                }
+            },
+            "measure": null,
+            "offer_key": null,
+            "definition": null,
+            "text": "يسأل عنه الزبائن كل أسبوع.",
+            "language": "ar",
+            "names": [
+                "Beard oil"
+            ],
+            "value": null,
+            "value_to": null,
+            "unit": null,
+            "currency": null,
+            "basis": {
+                "value": "stated",
+                "label": {
+                    "key": "strategy_markets.bases.stated",
+                    "text": "Said by a person",
+                    "text_ar": "صرّح به شخص"
+                }
+            },
+            "nature": {
+                "value": "statement",
+                "label": {
+                    "key": "strategy_markets.natures.statement",
+                    "text": "Statement",
+                    "text_ar": "تصريح"
+                }
+            },
+            "about_from": null,
+            "about_to": null,
+            "published_on": null,
+            "seen_on": "2026-12-10",
+            "source_name": "Shop owner",
+            "is_official": false,
+            "address": null,
+            "entered_by": "Dana Example",
+            "instead_of": null,
+            "replaced_by": null
+        },
+        {
+            "id": 32,
+            "topic": {
+                "value": "demand",
+                "label": {
+                    "key": "strategy_markets.topics.demand",
+                    "text": "Demand",
+                    "text_ar": "الطلب"
+                }
+            },
+            "measure": null,
+            "offer_key": null,
+            "definition": null,
+            "text": "Asked for at three stands of the autumn fair.",
+            "language": null,
+            "names": [
+                "Rose cream",
+                "Beard oil"
+            ],
+            "value": null,
+            "value_to": null,
+            "unit": null,
+            "currency": null,
+            "basis": {
+                "value": "observed",
+                "label": {
+                    "key": "strategy_markets.bases.observed",
+                    "text": "Seen in public",
+                    "text_ar": "ملاحظ علناً"
+                }
+            },
+            "nature": {
+                "value": "statement",
+                "label": {
+                    "key": "strategy_markets.natures.statement",
+                    "text": "Statement",
+                    "text_ar": "تصريح"
+                }
+            },
+            "about_from": null,
+            "about_to": null,
+            "published_on": null,
+            "seen_on": "2026-12-10",
+            "source_name": "Autumn fair",
+            "is_official": false,
+            "address": null,
+            "entered_by": "Dana Example",
+            "instead_of": null,
+            "replaced_by": null
+        }
+    ],
+    "meta": {
+        "withheld": false,
+        "total": 6,
+        "page": 1,
+        "pages": 1
+    }
+}

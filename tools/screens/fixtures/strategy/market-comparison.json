@@ -1,0 +1,3339 @@
+{
+    "data": {
+        "currency": "KWD",
+        "on": "2026-12-20",
+        "offer_key": null,
+        "order": [
+            1,
+            3
+        ],
+        "markets": [
+            {
+                "market": {
+                    "id": 1,
+                    "kind": {
+                        "value": "country",
+                        "label": {
+                            "key": "strategy_markets.kinds.country",
+                            "text": "Country",
+                            "text_ar": "بلد"
+                        }
+                    },
+                    "name": "Kuwait",
+                    "name_ar": "الكويت",
+                    "country": "KW",
+                    "relation": {
+                        "value": "present",
+                        "label": {
+                            "key": "strategy_markets.relations.present",
+                            "text": "The company sells there",
+                            "text_ar": "تبيع الشركة هناك"
+                        }
+                    },
+                    "state": {
+                        "value": "followed",
+                        "label": {
+                            "key": "strategy_markets.states.followed",
+                            "text": "Followed",
+                            "text_ar": "متابَع"
+                        }
+                    },
+                    "about": null,
+                    "place": {
+                        "code": "KW",
+                        "name": "Kuwait",
+                        "name_ar": "الكويت",
+                        "currency": "KWD",
+                        "is_on_register": true,
+                        "region": {
+                            "code": "4BC5C1A1",
+                            "name": "Gulf region",
+                            "name_ar": "منطقة الخليج"
+                        }
+                    },
+                    "countries": [],
+                    "parent": null,
+                    "buyers": null,
+                    "models": [],
+                    "offer_keys": [],
+                    "found_by": {
+                        "value": "profile",
+                        "label": {
+                            "key": "strategy_markets.found_by.profile",
+                            "text": "The profile of the company",
+                            "text_ar": "ملف الشركة"
+                        }
+                    },
+                    "because": [
+                        {
+                            "key": "strategy_markets.because.in_the_profile",
+                            "text": "The profile of the company names it.",
+                            "text_ar": "مذكور في ملف الشركة."
+                        }
+                    ],
+                    "is_left_out_by_the_profile": false,
+                    "official": {
+                        "state": null,
+                        "at": null,
+                        "reason": null
+                    },
+                    "decided_by": null,
+                    "decided_at": null,
+                    "decided_because": null
+                },
+                "score": {
+                    "model": "markets.comparison",
+                    "model_version": 1,
+                    "value": "63.60",
+                    "coverage": "50.00",
+                    "parts": [
+                        {
+                            "key": "size",
+                            "weight": "20",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.counted_otherwise",
+                                "text": "It counts something else, or is of another time than in the other markets.",
+                                "text_ar": "يحتسب أمراً آخر أو يخص فترة مختلفة عن الأسواق الأخرى."
+                            }
+                        },
+                        {
+                            "key": "growth",
+                            "weight": "10",
+                            "value": "0.00",
+                            "contribution": "0.0000",
+                            "missing": null
+                        },
+                        {
+                            "key": "buying_power",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "prices",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "competition",
+                            "weight": "10",
+                            "value": "68.00",
+                            "contribution": "13.6000",
+                            "missing": null
+                        },
+                        {
+                            "key": "digital",
+                            "weight": "5",
+                            "value": "100.00",
+                            "contribution": "10.0000",
+                            "missing": null
+                        },
+                        {
+                            "key": "logistics",
+                            "weight": "10",
+                            "value": "100.00",
+                            "contribution": "20.0000",
+                            "missing": null
+                        },
+                        {
+                            "key": "entry",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "fit",
+                            "weight": "15",
+                            "value": "66.67",
+                            "contribution": "20.0010",
+                            "missing": null
+                        }
+                    ],
+                    "blockers": [],
+                    "why_none": null
+                },
+                "law": {
+                    "state": "clear",
+                    "said": {
+                        "key": "strategy_core.law.clear",
+                        "text": "It was looked into, and nothing on record stands in the way.",
+                        "text_ar": "بُحث في الأمر، وليس في السجلات ما يمنع."
+                    },
+                    "blockers": [],
+                    "conditions": [],
+                    "costs": [],
+                    "references": [],
+                    "as_of": "2026-12-20",
+                    "oldest_on": null
+                },
+                "has_to_hold": [
+                    {
+                        "key": "strategy_markets.has_to_hold.price_covers_the_cost",
+                        "text": "The price that can be asked there covers what one piece costs with everything on the way.",
+                        "text_ar": "أن يغطي السعر الممكن هناك كلفة الوحدة مع كل ما يلزم لإيصالها."
+                    }
+                ],
+                "raw": [
+                    {
+                        "measure": {
+                            "value": "market_size",
+                            "label": {
+                                "key": "strategy_markets.measures.market_size",
+                                "text": "Market size",
+                                "text_ar": "حجم السوق"
+                            }
+                        },
+                        "year": 2025,
+                        "facts": [
+                            {
+                                "id": 1,
+                                "topic": {
+                                    "value": "size",
+                                    "label": {
+                                        "key": "strategy_markets.topics.size",
+                                        "text": "Size",
+                                        "text_ar": "الحجم"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "market_size",
+                                    "label": {
+                                        "key": "strategy_markets.measures.market_size",
+                                        "text": "Market size",
+                                        "text_ar": "حجم السوق"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": "Care products sold in shops and online, at shop prices",
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "4200000",
+                                "value_to": null,
+                                "unit": "money",
+                                "currency": "KWD",
+                                "basis": {
+                                    "value": "observed",
+                                    "label": {
+                                        "key": "strategy_markets.bases.observed",
+                                        "text": "Seen in public",
+                                        "text_ar": "ملاحظ علناً"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "estimate",
+                                    "label": {
+                                        "key": "strategy_markets.natures.estimate",
+                                        "text": "Estimate",
+                                        "text_ar": "تقدير"
+                                    }
+                                },
+                                "about_from": "2025-01-01",
+                                "about_to": "2025-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "National statistics office",
+                                "is_official": false,
+                                "address": "https://statistics.example.test/yearbook",
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": {
+                            "amount": "4200000.000000",
+                            "currency": "KWD",
+                            "on": "2026-12-20",
+                            "rate_age_days": null
+                        },
+                        "sources_disagree": false,
+                        "why_not": null,
+                        "is_a_guess": false
+                    },
+                    {
+                        "measure": {
+                            "value": "market_growth",
+                            "label": {
+                                "key": "strategy_markets.measures.market_growth",
+                                "text": "Growth of the market",
+                                "text_ar": "نمو السوق"
+                            }
+                        },
+                        "year": 2025,
+                        "facts": [
+                            {
+                                "id": 2,
+                                "topic": {
+                                    "value": "demand",
+                                    "label": {
+                                        "key": "strategy_markets.topics.demand",
+                                        "text": "Demand",
+                                        "text_ar": "الطلب"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "market_growth",
+                                    "label": {
+                                        "key": "strategy_markets.measures.market_growth",
+                                        "text": "Growth of the market",
+                                        "text_ar": "نمو السوق"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": "Change of the size over the year before",
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "3.5",
+                                "value_to": null,
+                                "unit": "percent",
+                                "currency": null,
+                                "basis": {
+                                    "value": "observed",
+                                    "label": {
+                                        "key": "strategy_markets.bases.observed",
+                                        "text": "Seen in public",
+                                        "text_ar": "ملاحظ علناً"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2025-01-01",
+                                "about_to": "2025-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "National statistics office",
+                                "is_official": false,
+                                "address": "https://statistics.example.test/yearbook",
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": null,
+                        "is_a_guess": false
+                    },
+                    {
+                        "measure": {
+                            "value": "internet_users",
+                            "label": {
+                                "key": "strategy_markets.measures.internet_users",
+                                "text": "People who use the internet",
+                                "text_ar": "مستخدمو الإنترنت"
+                            }
+                        },
+                        "year": 2025,
+                        "facts": [
+                            {
+                                "id": 3,
+                                "topic": {
+                                    "value": "digital",
+                                    "label": {
+                                        "key": "strategy_markets.topics.digital",
+                                        "text": "Digital habits",
+                                        "text_ar": "العادات الرقمية"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "internet_users",
+                                    "label": {
+                                        "key": "strategy_markets.measures.internet_users",
+                                        "text": "People who use the internet",
+                                        "text_ar": "مستخدمو الإنترنت"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": null,
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "99.1",
+                                "value_to": null,
+                                "unit": "percent",
+                                "currency": null,
+                                "basis": {
+                                    "value": "observed",
+                                    "label": {
+                                        "key": "strategy_markets.bases.observed",
+                                        "text": "Seen in public",
+                                        "text_ar": "ملاحظ علناً"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2025-01-01",
+                                "about_to": "2025-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "National statistics office",
+                                "is_official": false,
+                                "address": "https://statistics.example.test/yearbook",
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": null,
+                        "is_a_guess": false
+                    },
+                    {
+                        "measure": {
+                            "value": "competitors_seen",
+                            "label": {
+                                "key": "strategy_markets.measures.competitors_seen",
+                                "text": "Competitors seen",
+                                "text_ar": "المنافسون المرصودون"
+                            }
+                        },
+                        "year": 2026,
+                        "facts": [
+                            {
+                                "id": 4,
+                                "topic": {
+                                    "value": "competition",
+                                    "label": {
+                                        "key": "strategy_markets.topics.competition",
+                                        "text": "Competition",
+                                        "text_ar": "المنافسة"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "competitors_seen",
+                                    "label": {
+                                        "key": "strategy_markets.measures.competitors_seen",
+                                        "text": "Competitors seen",
+                                        "text_ar": "المنافسون المرصودون"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": "First three pages of one search and two market places",
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "14",
+                                "value_to": null,
+                                "unit": "count",
+                                "currency": null,
+                                "basis": {
+                                    "value": "observed",
+                                    "label": {
+                                        "key": "strategy_markets.bases.observed",
+                                        "text": "Seen in public",
+                                        "text_ar": "ملاحظ علناً"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2026-01-01",
+                                "about_to": "2026-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "Own look",
+                                "is_official": false,
+                                "address": null,
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": null,
+                        "is_a_guess": false
+                    },
+                    {
+                        "measure": {
+                            "value": "delivery_days",
+                            "label": {
+                                "key": "strategy_markets.measures.delivery_days",
+                                "text": "Days of delivery",
+                                "text_ar": "أيام التوصيل"
+                            }
+                        },
+                        "year": 2026,
+                        "facts": [
+                            {
+                                "id": 5,
+                                "topic": {
+                                    "value": "logistics",
+                                    "label": {
+                                        "key": "strategy_markets.topics.logistics",
+                                        "text": "Logistics",
+                                        "text_ar": "الخدمات اللوجستية"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "delivery_days",
+                                    "label": {
+                                        "key": "strategy_markets.measures.delivery_days",
+                                        "text": "Days of delivery",
+                                        "text_ar": "أيام التوصيل"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": null,
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "2",
+                                "value_to": null,
+                                "unit": "days",
+                                "currency": null,
+                                "basis": {
+                                    "value": "quoted",
+                                    "label": {
+                                        "key": "strategy_markets.bases.quoted",
+                                        "text": "Quoted",
+                                        "text_ar": "عرض سعر"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2026-01-01",
+                                "about_to": "2026-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "Offer of a carrier",
+                                "is_official": false,
+                                "address": null,
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": null,
+                        "is_a_guess": false
+                    },
+                    {
+                        "measure": {
+                            "value": "delivery_cost",
+                            "label": {
+                                "key": "strategy_markets.measures.delivery_cost",
+                                "text": "Cost of delivery",
+                                "text_ar": "كلفة التوصيل"
+                            }
+                        },
+                        "year": 2026,
+                        "facts": [
+                            {
+                                "id": 6,
+                                "topic": {
+                                    "value": "logistics",
+                                    "label": {
+                                        "key": "strategy_markets.topics.logistics",
+                                        "text": "Logistics",
+                                        "text_ar": "الخدمات اللوجستية"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "delivery_cost",
+                                    "label": {
+                                        "key": "strategy_markets.measures.delivery_cost",
+                                        "text": "Cost of delivery",
+                                        "text_ar": "كلفة التوصيل"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": "One parcel up to one kilogram",
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "1.25",
+                                "value_to": null,
+                                "unit": "money",
+                                "currency": "KWD",
+                                "basis": {
+                                    "value": "quoted",
+                                    "label": {
+                                        "key": "strategy_markets.bases.quoted",
+                                        "text": "Quoted",
+                                        "text_ar": "عرض سعر"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2026-01-01",
+                                "about_to": "2026-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "Offer of a carrier",
+                                "is_official": false,
+                                "address": null,
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": {
+                            "amount": "1.250000",
+                            "currency": "KWD",
+                            "on": "2026-12-20",
+                            "rate_age_days": null
+                        },
+                        "sources_disagree": false,
+                        "why_not": null,
+                        "is_a_guess": false
+                    }
+                ],
+                "sure": {
+                    "least": "31.80",
+                    "most": "81.80"
+                },
+                "assumed_parts": []
+            },
+            {
+                "market": {
+                    "id": 2,
+                    "kind": {
+                        "value": "country",
+                        "label": {
+                            "key": "strategy_markets.kinds.country",
+                            "text": "Country",
+                            "text_ar": "بلد"
+                        }
+                    },
+                    "name": "Bahrain",
+                    "name_ar": "البحرين",
+                    "country": "BH",
+                    "relation": {
+                        "value": "present",
+                        "label": {
+                            "key": "strategy_markets.relations.present",
+                            "text": "The company sells there",
+                            "text_ar": "تبيع الشركة هناك"
+                        }
+                    },
+                    "state": {
+                        "value": "followed",
+                        "label": {
+                            "key": "strategy_markets.states.followed",
+                            "text": "Followed",
+                            "text_ar": "متابَع"
+                        }
+                    },
+                    "about": null,
+                    "place": {
+                        "code": "BH",
+                        "name": "Bahrain",
+                        "name_ar": "البحرين",
+                        "currency": "BHD",
+                        "is_on_register": true,
+                        "region": {
+                            "code": "4BC5C1A1",
+                            "name": "Gulf region",
+                            "name_ar": "منطقة الخليج"
+                        }
+                    },
+                    "countries": [],
+                    "parent": null,
+                    "buyers": null,
+                    "models": [],
+                    "offer_keys": [],
+                    "found_by": {
+                        "value": "profile",
+                        "label": {
+                            "key": "strategy_markets.found_by.profile",
+                            "text": "The profile of the company",
+                            "text_ar": "ملف الشركة"
+                        }
+                    },
+                    "because": [
+                        {
+                            "key": "strategy_markets.because.in_the_profile",
+                            "text": "The profile of the company names it.",
+                            "text_ar": "مذكور في ملف الشركة."
+                        }
+                    ],
+                    "is_left_out_by_the_profile": false,
+                    "official": {
+                        "state": null,
+                        "at": null,
+                        "reason": null
+                    },
+                    "decided_by": null,
+                    "decided_at": null,
+                    "decided_because": null
+                },
+                "score": {
+                    "model": "markets.comparison",
+                    "model_version": 1,
+                    "value": null,
+                    "coverage": "15.00",
+                    "parts": [
+                        {
+                            "key": "size",
+                            "weight": "20",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.no_rate",
+                                "text": "There is no exchange rate for BHD.",
+                                "text_ar": "لا يوجد سعر صرف لعملة BHD."
+                            }
+                        },
+                        {
+                            "key": "growth",
+                            "weight": "10",
+                            "value": "19.23",
+                            "contribution": null,
+                            "missing": null
+                        },
+                        {
+                            "key": "buying_power",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "prices",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "competition",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "digital",
+                            "weight": "5",
+                            "value": "97.44",
+                            "contribution": null,
+                            "missing": null
+                        },
+                        {
+                            "key": "logistics",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "entry",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "fit",
+                            "weight": "15",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.no_demand_seen",
+                                "text": "Nobody wrote down yet what people there ask for.",
+                                "text_ar": "لم يسجل أحد بعد ما يطلبه الناس هناك."
+                            }
+                        }
+                    ],
+                    "blockers": [],
+                    "why_none": {
+                        "key": "strategy_core.score.too_little_known",
+                        "text": "Only 15% of what counts is known, and at least 40% is needed for a score.",
+                        "text_ar": "لا يُعرف من الأوزان سوى 15%، ولا تُحسب درجة بأقل من 40%."
+                    }
+                },
+                "law": {
+                    "state": "not_researched",
+                    "said": {
+                        "key": "strategy_core.law.not_researched",
+                        "text": "Nobody has looked into this in the compliance center.",
+                        "text_ar": "لم يبحث أحد في هذا في مركز الامتثال."
+                    },
+                    "blockers": [],
+                    "conditions": [],
+                    "costs": [],
+                    "references": [],
+                    "as_of": null,
+                    "oldest_on": null
+                },
+                "has_to_hold": [
+                    {
+                        "key": "strategy_markets.has_to_hold.somebody_asks_for_it",
+                        "text": "Somebody there asks for what the company offers.",
+                        "text_ar": "وجود من يطلب هناك ما تقدمه الشركة."
+                    },
+                    {
+                        "key": "strategy_markets.has_to_hold.price_covers_the_cost",
+                        "text": "The price that can be asked there covers what one piece costs with everything on the way.",
+                        "text_ar": "أن يغطي السعر الممكن هناك كلفة الوحدة مع كل ما يلزم لإيصالها."
+                    },
+                    {
+                        "key": "strategy_markets.has_to_hold.goods_get_there",
+                        "text": "It gets there in a time and at a cost buyers accept.",
+                        "text_ar": "أن يصل خلال مدة وبكلفة يقبلها المشترون."
+                    },
+                    {
+                        "key": "strategy_markets.has_to_hold.law_allows_it",
+                        "text": "The law of the place allows it. The compliance center does not know it in full yet.",
+                        "text_ar": "أن يسمح قانون المكان بذلك. لا يعرفه مركز الامتثال بالكامل بعد."
+                    },
+                    {
+                        "key": "strategy_markets.has_to_hold.there_is_room",
+                        "text": "There is room beside those who sell there. Nobody has counted them yet.",
+                        "text_ar": "أن توجد مساحة إلى جانب من يبيعون هناك. لم يحصهم أحد بعد."
+                    }
+                ],
+                "raw": [
+                    {
+                        "measure": {
+                            "value": "market_size",
+                            "label": {
+                                "key": "strategy_markets.measures.market_size",
+                                "text": "Market size",
+                                "text_ar": "حجم السوق"
+                            }
+                        },
+                        "year": 2025,
+                        "facts": [
+                            {
+                                "id": 13,
+                                "topic": {
+                                    "value": "size",
+                                    "label": {
+                                        "key": "strategy_markets.topics.size",
+                                        "text": "Size",
+                                        "text_ar": "الحجم"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "market_size",
+                                    "label": {
+                                        "key": "strategy_markets.measures.market_size",
+                                        "text": "Market size",
+                                        "text_ar": "حجم السوق"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": "Care products sold in shops and online, at shop prices",
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "1900000",
+                                "value_to": null,
+                                "unit": "money",
+                                "currency": "BHD",
+                                "basis": {
+                                    "value": "observed",
+                                    "label": {
+                                        "key": "strategy_markets.bases.observed",
+                                        "text": "Seen in public",
+                                        "text_ar": "ملاحظ علناً"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "estimate",
+                                    "label": {
+                                        "key": "strategy_markets.natures.estimate",
+                                        "text": "Estimate",
+                                        "text_ar": "تقدير"
+                                    }
+                                },
+                                "about_from": "2025-01-01",
+                                "about_to": "2025-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "National statistics office",
+                                "is_official": false,
+                                "address": "https://statistics.example.test/yearbook",
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": {
+                            "key": "strategy_markets.not_compared.no_rate",
+                            "text": "There is no exchange rate for BHD.",
+                            "text_ar": "لا يوجد سعر صرف لعملة BHD."
+                        },
+                        "is_a_guess": false
+                    },
+                    {
+                        "measure": {
+                            "value": "market_growth",
+                            "label": {
+                                "key": "strategy_markets.measures.market_growth",
+                                "text": "Growth of the market",
+                                "text_ar": "نمو السوق"
+                            }
+                        },
+                        "year": 2025,
+                        "facts": [
+                            {
+                                "id": 14,
+                                "topic": {
+                                    "value": "demand",
+                                    "label": {
+                                        "key": "strategy_markets.topics.demand",
+                                        "text": "Demand",
+                                        "text_ar": "الطلب"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "market_growth",
+                                    "label": {
+                                        "key": "strategy_markets.measures.market_growth",
+                                        "text": "Growth of the market",
+                                        "text_ar": "نمو السوق"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": "Change of the size over the year before",
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "4",
+                                "value_to": null,
+                                "unit": "percent",
+                                "currency": null,
+                                "basis": {
+                                    "value": "observed",
+                                    "label": {
+                                        "key": "strategy_markets.bases.observed",
+                                        "text": "Seen in public",
+                                        "text_ar": "ملاحظ علناً"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2025-01-01",
+                                "about_to": "2025-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "National statistics office",
+                                "is_official": false,
+                                "address": "https://statistics.example.test/yearbook",
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": null,
+                        "is_a_guess": false
+                    },
+                    {
+                        "measure": {
+                            "value": "internet_users",
+                            "label": {
+                                "key": "strategy_markets.measures.internet_users",
+                                "text": "People who use the internet",
+                                "text_ar": "مستخدمو الإنترنت"
+                            }
+                        },
+                        "year": 2025,
+                        "facts": [
+                            {
+                                "id": 15,
+                                "topic": {
+                                    "value": "digital",
+                                    "label": {
+                                        "key": "strategy_markets.topics.digital",
+                                        "text": "Digital habits",
+                                        "text_ar": "العادات الرقمية"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "internet_users",
+                                    "label": {
+                                        "key": "strategy_markets.measures.internet_users",
+                                        "text": "People who use the internet",
+                                        "text_ar": "مستخدمو الإنترنت"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": null,
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "99",
+                                "value_to": null,
+                                "unit": "percent",
+                                "currency": null,
+                                "basis": {
+                                    "value": "observed",
+                                    "label": {
+                                        "key": "strategy_markets.bases.observed",
+                                        "text": "Seen in public",
+                                        "text_ar": "ملاحظ علناً"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2025-01-01",
+                                "about_to": "2025-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "National statistics office",
+                                "is_official": false,
+                                "address": "https://statistics.example.test/yearbook",
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": null,
+                        "is_a_guess": false
+                    }
+                ],
+                "sure": null,
+                "assumed_parts": []
+            },
+            {
+                "market": {
+                    "id": 3,
+                    "kind": {
+                        "value": "country",
+                        "label": {
+                            "key": "strategy_markets.kinds.country",
+                            "text": "Country",
+                            "text_ar": "بلد"
+                        }
+                    },
+                    "name": "Oman",
+                    "name_ar": "عُمان",
+                    "country": "OM",
+                    "relation": {
+                        "value": "planned",
+                        "label": {
+                            "key": "strategy_markets.relations.planned",
+                            "text": "The company wants to go there",
+                            "text_ar": "تنوي الشركة الدخول إليه"
+                        }
+                    },
+                    "state": {
+                        "value": "followed",
+                        "label": {
+                            "key": "strategy_markets.states.followed",
+                            "text": "Followed",
+                            "text_ar": "متابَع"
+                        }
+                    },
+                    "about": null,
+                    "place": {
+                        "code": "OM",
+                        "name": "Oman",
+                        "name_ar": "عُمان",
+                        "currency": "OMR",
+                        "is_on_register": true,
+                        "region": {
+                            "code": "4BC5C1A1",
+                            "name": "Gulf region",
+                            "name_ar": "منطقة الخليج"
+                        }
+                    },
+                    "countries": [],
+                    "parent": null,
+                    "buyers": null,
+                    "models": [],
+                    "offer_keys": [],
+                    "found_by": {
+                        "value": "profile",
+                        "label": {
+                            "key": "strategy_markets.found_by.profile",
+                            "text": "The profile of the company",
+                            "text_ar": "ملف الشركة"
+                        }
+                    },
+                    "because": [
+                        {
+                            "key": "strategy_markets.because.in_the_profile",
+                            "text": "The profile of the company names it.",
+                            "text_ar": "مذكور في ملف الشركة."
+                        }
+                    ],
+                    "is_left_out_by_the_profile": false,
+                    "official": {
+                        "state": null,
+                        "at": null,
+                        "reason": null
+                    },
+                    "decided_by": null,
+                    "decided_at": null,
+                    "decided_because": null
+                },
+                "score": {
+                    "model": "markets.comparison",
+                    "model_version": 1,
+                    "value": "37.50",
+                    "coverage": "40.00",
+                    "parts": [
+                        {
+                            "key": "size",
+                            "weight": "20",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.no_rate",
+                                "text": "There is no exchange rate for OMR.",
+                                "text_ar": "لا يوجد سعر صرف لعملة OMR."
+                            }
+                        },
+                        {
+                            "key": "growth",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.sources_disagree",
+                                "text": "Two sources say different things about the same year.",
+                                "text_ar": "يذكر مصدران أمرين مختلفين عن السنة نفسها."
+                            }
+                        },
+                        {
+                            "key": "buying_power",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "prices",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "competition",
+                            "weight": "10",
+                            "value": "100.00",
+                            "contribution": "25.0000",
+                            "missing": null
+                        },
+                        {
+                            "key": "digital",
+                            "weight": "5",
+                            "value": "0.00",
+                            "contribution": "0.0000",
+                            "missing": null
+                        },
+                        {
+                            "key": "logistics",
+                            "weight": "10",
+                            "value": "0.00",
+                            "contribution": "0.0000",
+                            "missing": null
+                        },
+                        {
+                            "key": "entry",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.no_rate",
+                                "text": "There is no exchange rate for OMR.",
+                                "text_ar": "لا يوجد سعر صرف لعملة OMR."
+                            }
+                        },
+                        {
+                            "key": "fit",
+                            "weight": "15",
+                            "value": "33.33",
+                            "contribution": "12.4988",
+                            "missing": null
+                        }
+                    ],
+                    "blockers": [],
+                    "why_none": null
+                },
+                "law": {
+                    "state": "partly_known",
+                    "said": {
+                        "key": "strategy_core.law.partly_known",
+                        "text": "Part of it is on record, and part is still open.",
+                        "text_ar": "بعضه مسجّل وبعضه ما زال مفتوحاً."
+                    },
+                    "blockers": [],
+                    "conditions": [
+                        {
+                            "key": "strategy_markets.in_words",
+                            "text": "تسجيل منتج العناية قبل البيع",
+                            "text_ar": "تسجيل منتج العناية قبل البيع"
+                        }
+                    ],
+                    "costs": [
+                        {
+                            "what": {
+                                "key": "strategy_markets.in_words",
+                                "text": "رسوم التسجيل",
+                                "text_ar": "رسوم التسجيل"
+                            },
+                            "metric": {
+                                "state": "ok",
+                                "value": "150.000",
+                                "currency": "OMR",
+                                "decimals": 3
+                            }
+                        }
+                    ],
+                    "references": [],
+                    "as_of": "2026-12-20",
+                    "oldest_on": null
+                },
+                "has_to_hold": [
+                    {
+                        "key": "strategy_markets.has_to_hold.price_covers_the_cost",
+                        "text": "The price that can be asked there covers what one piece costs with everything on the way.",
+                        "text_ar": "أن يغطي السعر الممكن هناك كلفة الوحدة مع كل ما يلزم لإيصالها."
+                    },
+                    {
+                        "key": "strategy_markets.has_to_hold.law_allows_it",
+                        "text": "The law of the place allows it. The compliance center does not know it in full yet.",
+                        "text_ar": "أن يسمح قانون المكان بذلك. لا يعرفه مركز الامتثال بالكامل بعد."
+                    }
+                ],
+                "raw": [
+                    {
+                        "measure": {
+                            "value": "market_size",
+                            "label": {
+                                "key": "strategy_markets.measures.market_size",
+                                "text": "Market size",
+                                "text_ar": "حجم السوق"
+                            }
+                        },
+                        "year": 2025,
+                        "facts": [
+                            {
+                                "id": 7,
+                                "topic": {
+                                    "value": "size",
+                                    "label": {
+                                        "key": "strategy_markets.topics.size",
+                                        "text": "Size",
+                                        "text_ar": "الحجم"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "market_size",
+                                    "label": {
+                                        "key": "strategy_markets.measures.market_size",
+                                        "text": "Market size",
+                                        "text_ar": "حجم السوق"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": "Care products sold in shops and online, at shop prices",
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "6100000",
+                                "value_to": null,
+                                "unit": "money",
+                                "currency": "OMR",
+                                "basis": {
+                                    "value": "observed",
+                                    "label": {
+                                        "key": "strategy_markets.bases.observed",
+                                        "text": "Seen in public",
+                                        "text_ar": "ملاحظ علناً"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "estimate",
+                                    "label": {
+                                        "key": "strategy_markets.natures.estimate",
+                                        "text": "Estimate",
+                                        "text_ar": "تقدير"
+                                    }
+                                },
+                                "about_from": "2025-01-01",
+                                "about_to": "2025-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "National statistics office",
+                                "is_official": false,
+                                "address": "https://statistics.example.test/yearbook",
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": {
+                            "key": "strategy_markets.not_compared.no_rate",
+                            "text": "There is no exchange rate for OMR.",
+                            "text_ar": "لا يوجد سعر صرف لعملة OMR."
+                        },
+                        "is_a_guess": false
+                    },
+                    {
+                        "measure": {
+                            "value": "market_growth",
+                            "label": {
+                                "key": "strategy_markets.measures.market_growth",
+                                "text": "Growth of the market",
+                                "text_ar": "نمو السوق"
+                            }
+                        },
+                        "year": 2025,
+                        "facts": [
+                            {
+                                "id": 8,
+                                "topic": {
+                                    "value": "demand",
+                                    "label": {
+                                        "key": "strategy_markets.topics.demand",
+                                        "text": "Demand",
+                                        "text_ar": "الطلب"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "market_growth",
+                                    "label": {
+                                        "key": "strategy_markets.measures.market_growth",
+                                        "text": "Growth of the market",
+                                        "text_ar": "نمو السوق"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": "Change of the size over the year before",
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "7.2",
+                                "value_to": null,
+                                "unit": "percent",
+                                "currency": null,
+                                "basis": {
+                                    "value": "observed",
+                                    "label": {
+                                        "key": "strategy_markets.bases.observed",
+                                        "text": "Seen in public",
+                                        "text_ar": "ملاحظ علناً"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2025-01-01",
+                                "about_to": "2025-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "National statistics office",
+                                "is_official": false,
+                                "address": "https://statistics.example.test/yearbook",
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            },
+                            {
+                                "id": 27,
+                                "topic": {
+                                    "value": "demand",
+                                    "label": {
+                                        "key": "strategy_markets.topics.demand",
+                                        "text": "Demand",
+                                        "text_ar": "الطلب"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "market_growth",
+                                    "label": {
+                                        "key": "strategy_markets.measures.market_growth",
+                                        "text": "Growth of the market",
+                                        "text_ar": "نمو السوق"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": "Change of the size over the year before",
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "9",
+                                "value_to": null,
+                                "unit": "percent",
+                                "currency": null,
+                                "basis": {
+                                    "value": "observed",
+                                    "label": {
+                                        "key": "strategy_markets.bases.observed",
+                                        "text": "Seen in public",
+                                        "text_ar": "ملاحظ علناً"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2025-01-01",
+                                "about_to": "2025-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "Trade magazine",
+                                "is_official": false,
+                                "address": null,
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": true,
+                        "why_not": {
+                            "key": "strategy_markets.not_compared.sources_disagree",
+                            "text": "Two sources say different things about the same year.",
+                            "text_ar": "يذكر مصدران أمرين مختلفين عن السنة نفسها."
+                        },
+                        "is_a_guess": false
+                    },
+                    {
+                        "measure": {
+                            "value": "internet_users",
+                            "label": {
+                                "key": "strategy_markets.measures.internet_users",
+                                "text": "People who use the internet",
+                                "text_ar": "مستخدمو الإنترنت"
+                            }
+                        },
+                        "year": 2025,
+                        "facts": [
+                            {
+                                "id": 9,
+                                "topic": {
+                                    "value": "digital",
+                                    "label": {
+                                        "key": "strategy_markets.topics.digital",
+                                        "text": "Digital habits",
+                                        "text_ar": "العادات الرقمية"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "internet_users",
+                                    "label": {
+                                        "key": "strategy_markets.measures.internet_users",
+                                        "text": "People who use the internet",
+                                        "text_ar": "مستخدمو الإنترنت"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": null,
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "95.2",
+                                "value_to": null,
+                                "unit": "percent",
+                                "currency": null,
+                                "basis": {
+                                    "value": "observed",
+                                    "label": {
+                                        "key": "strategy_markets.bases.observed",
+                                        "text": "Seen in public",
+                                        "text_ar": "ملاحظ علناً"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2025-01-01",
+                                "about_to": "2025-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "National statistics office",
+                                "is_official": false,
+                                "address": "https://statistics.example.test/yearbook",
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": null,
+                        "is_a_guess": false
+                    },
+                    {
+                        "measure": {
+                            "value": "competitors_seen",
+                            "label": {
+                                "key": "strategy_markets.measures.competitors_seen",
+                                "text": "Competitors seen",
+                                "text_ar": "المنافسون المرصودون"
+                            }
+                        },
+                        "year": 2026,
+                        "facts": [
+                            {
+                                "id": 10,
+                                "topic": {
+                                    "value": "competition",
+                                    "label": {
+                                        "key": "strategy_markets.topics.competition",
+                                        "text": "Competition",
+                                        "text_ar": "المنافسة"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "competitors_seen",
+                                    "label": {
+                                        "key": "strategy_markets.measures.competitors_seen",
+                                        "text": "Competitors seen",
+                                        "text_ar": "المنافسون المرصودون"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": "First three pages of one search and two market places",
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "6",
+                                "value_to": null,
+                                "unit": "count",
+                                "currency": null,
+                                "basis": {
+                                    "value": "observed",
+                                    "label": {
+                                        "key": "strategy_markets.bases.observed",
+                                        "text": "Seen in public",
+                                        "text_ar": "ملاحظ علناً"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2026-01-01",
+                                "about_to": "2026-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "Own look",
+                                "is_official": false,
+                                "address": null,
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": null,
+                        "is_a_guess": false
+                    },
+                    {
+                        "measure": {
+                            "value": "delivery_days",
+                            "label": {
+                                "key": "strategy_markets.measures.delivery_days",
+                                "text": "Days of delivery",
+                                "text_ar": "أيام التوصيل"
+                            }
+                        },
+                        "year": 2026,
+                        "facts": [
+                            {
+                                "id": 11,
+                                "topic": {
+                                    "value": "logistics",
+                                    "label": {
+                                        "key": "strategy_markets.topics.logistics",
+                                        "text": "Logistics",
+                                        "text_ar": "الخدمات اللوجستية"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "delivery_days",
+                                    "label": {
+                                        "key": "strategy_markets.measures.delivery_days",
+                                        "text": "Days of delivery",
+                                        "text_ar": "أيام التوصيل"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": null,
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "4",
+                                "value_to": null,
+                                "unit": "days",
+                                "currency": null,
+                                "basis": {
+                                    "value": "quoted",
+                                    "label": {
+                                        "key": "strategy_markets.bases.quoted",
+                                        "text": "Quoted",
+                                        "text_ar": "عرض سعر"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2026-01-01",
+                                "about_to": "2026-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "Offer of a carrier",
+                                "is_official": false,
+                                "address": null,
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": null,
+                        "is_a_guess": false
+                    },
+                    {
+                        "measure": {
+                            "value": "delivery_cost",
+                            "label": {
+                                "key": "strategy_markets.measures.delivery_cost",
+                                "text": "Cost of delivery",
+                                "text_ar": "كلفة التوصيل"
+                            }
+                        },
+                        "year": 2026,
+                        "facts": [
+                            {
+                                "id": 12,
+                                "topic": {
+                                    "value": "logistics",
+                                    "label": {
+                                        "key": "strategy_markets.topics.logistics",
+                                        "text": "Logistics",
+                                        "text_ar": "الخدمات اللوجستية"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "delivery_cost",
+                                    "label": {
+                                        "key": "strategy_markets.measures.delivery_cost",
+                                        "text": "Cost of delivery",
+                                        "text_ar": "كلفة التوصيل"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": "One parcel up to one kilogram",
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "2.1",
+                                "value_to": null,
+                                "unit": "money",
+                                "currency": "OMR",
+                                "basis": {
+                                    "value": "quoted",
+                                    "label": {
+                                        "key": "strategy_markets.bases.quoted",
+                                        "text": "Quoted",
+                                        "text_ar": "عرض سعر"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2026-01-01",
+                                "about_to": "2026-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "Offer of a carrier",
+                                "is_official": false,
+                                "address": null,
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": {
+                            "key": "strategy_markets.not_compared.no_rate",
+                            "text": "There is no exchange rate for OMR.",
+                            "text_ar": "لا يوجد سعر صرف لعملة OMR."
+                        },
+                        "is_a_guess": false
+                    },
+                    {
+                        "measure": {
+                            "value": "population",
+                            "label": {
+                                "key": "strategy_markets.measures.population",
+                                "text": "Population",
+                                "text_ar": "عدد السكان"
+                            }
+                        },
+                        "year": 2025,
+                        "facts": [
+                            {
+                                "id": 26,
+                                "topic": {
+                                    "value": "economy",
+                                    "label": {
+                                        "key": "strategy_markets.topics.economy",
+                                        "text": "Economy",
+                                        "text_ar": "الاقتصاد"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "population",
+                                    "label": {
+                                        "key": "strategy_markets.measures.population",
+                                        "text": "Population",
+                                        "text_ar": "عدد السكان"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": "Residents in the middle of the year",
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "4720000",
+                                "value_to": null,
+                                "unit": "count",
+                                "currency": null,
+                                "basis": {
+                                    "value": "observed",
+                                    "label": {
+                                        "key": "strategy_markets.bases.observed",
+                                        "text": "Seen in public",
+                                        "text_ar": "ملاحظ علناً"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2025-01-01",
+                                "about_to": "2025-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "National statistics office",
+                                "is_official": false,
+                                "address": "https://statistics.example.test/yearbook",
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": null,
+                        "is_a_guess": false
+                    },
+                    {
+                        "measure": {
+                            "value": "entry_cost",
+                            "label": {
+                                "key": "strategy_markets.measures.entry_cost",
+                                "text": "Cost of going in",
+                                "text_ar": "كلفة الدخول"
+                            }
+                        },
+                        "year": 2026,
+                        "facts": [
+                            {
+                                "id": 28,
+                                "topic": {
+                                    "value": "costs",
+                                    "label": {
+                                        "key": "strategy_markets.topics.costs",
+                                        "text": "Costs",
+                                        "text_ar": "التكاليف"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "entry_cost",
+                                    "label": {
+                                        "key": "strategy_markets.measures.entry_cost",
+                                        "text": "Cost of going in",
+                                        "text_ar": "كلفة الدخول"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": "First shop, before the first sale",
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "9000",
+                                "value_to": "14000",
+                                "unit": "money",
+                                "currency": "OMR",
+                                "basis": {
+                                    "value": "assumed",
+                                    "label": {
+                                        "key": "strategy_markets.bases.assumed",
+                                        "text": "Assumed",
+                                        "text_ar": "افتراض"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2026-01-01",
+                                "about_to": "2026-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": null,
+                                "is_official": false,
+                                "address": null,
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": {
+                            "key": "strategy_markets.not_compared.no_rate",
+                            "text": "There is no exchange rate for OMR.",
+                            "text_ar": "لا يوجد سعر صرف لعملة OMR."
+                        },
+                        "is_a_guess": true
+                    }
+                ],
+                "sure": {
+                    "least": "15.00",
+                    "most": "75.00"
+                },
+                "assumed_parts": [
+                    "entry"
+                ]
+            },
+            {
+                "market": {
+                    "id": 6,
+                    "kind": {
+                        "value": "segment",
+                        "label": {
+                            "key": "strategy_markets.kinds.segment",
+                            "text": "Segment",
+                            "text_ar": "شريحة"
+                        }
+                    },
+                    "name": "Salons that buy for their clients",
+                    "name_ar": "صالونات تشتري لزبائنها",
+                    "country": null,
+                    "relation": {
+                        "value": "new",
+                        "label": {
+                            "key": "strategy_markets.relations.new",
+                            "text": "New to the company",
+                            "text_ar": "جديد على الشركة"
+                        }
+                    },
+                    "state": {
+                        "value": "followed",
+                        "label": {
+                            "key": "strategy_markets.states.followed",
+                            "text": "Followed",
+                            "text_ar": "متابَع"
+                        }
+                    },
+                    "about": "Salons with their own chairs. No shops and no hotels.",
+                    "place": null,
+                    "countries": [],
+                    "parent": {
+                        "id": 1,
+                        "kind": {
+                            "value": "country",
+                            "label": {
+                                "key": "strategy_markets.kinds.country",
+                                "text": "Country",
+                                "text_ar": "بلد"
+                            }
+                        },
+                        "name": "Kuwait",
+                        "name_ar": "الكويت",
+                        "country": "KW"
+                    },
+                    "buyers": {
+                        "value": "businesses",
+                        "label": {
+                            "key": "strategy_markets.buyers.businesses",
+                            "text": "Businesses",
+                            "text_ar": "الشركات"
+                        }
+                    },
+                    "models": [
+                        {
+                            "value": "sells_goods",
+                            "label": {
+                                "key": "strategy_markets.models.sells_goods",
+                                "text": "Selling goods",
+                                "text_ar": "بيع السلع"
+                            }
+                        },
+                        {
+                            "value": "subscriptions",
+                            "label": {
+                                "key": "strategy_markets.models.subscriptions",
+                                "text": "Subscriptions",
+                                "text_ar": "الاشتراكات"
+                            }
+                        }
+                    ],
+                    "offer_keys": [
+                        "offer:box"
+                    ],
+                    "found_by": {
+                        "value": "person",
+                        "label": {
+                            "key": "strategy_markets.found_by.person",
+                            "text": "A person",
+                            "text_ar": "شخص"
+                        }
+                    },
+                    "because": [
+                        {
+                            "key": "strategy_markets.because.named_by_a_person",
+                            "text": "Somebody of the company named it.",
+                            "text_ar": "أضافه شخص من الشركة."
+                        }
+                    ],
+                    "is_left_out_by_the_profile": false,
+                    "official": {
+                        "state": null,
+                        "at": null,
+                        "reason": null
+                    },
+                    "decided_by": "Dana Example",
+                    "decided_at": "2026-12-20T08:00:00+00:00",
+                    "decided_because": null
+                },
+                "score": {
+                    "model": "markets.comparison",
+                    "model_version": 1,
+                    "value": null,
+                    "coverage": "0.00",
+                    "parts": [
+                        {
+                            "key": "size",
+                            "weight": "20",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "growth",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "buying_power",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "prices",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "competition",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "digital",
+                            "weight": "5",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "logistics",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "entry",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "fit",
+                            "weight": "15",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.no_demand_seen",
+                                "text": "Nobody wrote down yet what people there ask for.",
+                                "text_ar": "لم يسجل أحد بعد ما يطلبه الناس هناك."
+                            }
+                        }
+                    ],
+                    "blockers": [],
+                    "why_none": {
+                        "key": "strategy_core.score.too_little_known",
+                        "text": "Only 0% of what counts is known, and at least 40% is needed for a score.",
+                        "text_ar": "لا يُعرف من الأوزان سوى 0%، ولا تُحسب درجة بأقل من 40%."
+                    }
+                },
+                "law": {
+                    "state": "not_researched",
+                    "said": {
+                        "key": "strategy_core.law.not_researched",
+                        "text": "Nobody has looked into this in the compliance center.",
+                        "text_ar": "لم يبحث أحد في هذا في مركز الامتثال."
+                    },
+                    "blockers": [],
+                    "conditions": [
+                        {
+                            "key": "strategy_markets.law.no_country",
+                            "text": "No country is named for this market.",
+                            "text_ar": "لا يحدد هذا السوق أي بلد."
+                        }
+                    ],
+                    "costs": [],
+                    "references": [],
+                    "as_of": null,
+                    "oldest_on": null
+                },
+                "has_to_hold": [
+                    {
+                        "key": "strategy_markets.has_to_hold.somebody_asks_for_it",
+                        "text": "Somebody there asks for what the company offers.",
+                        "text_ar": "وجود من يطلب هناك ما تقدمه الشركة."
+                    },
+                    {
+                        "key": "strategy_markets.has_to_hold.price_covers_the_cost",
+                        "text": "The price that can be asked there covers what one piece costs with everything on the way.",
+                        "text_ar": "أن يغطي السعر الممكن هناك كلفة الوحدة مع كل ما يلزم لإيصالها."
+                    },
+                    {
+                        "key": "strategy_markets.has_to_hold.goods_get_there",
+                        "text": "It gets there in a time and at a cost buyers accept.",
+                        "text_ar": "أن يصل خلال مدة وبكلفة يقبلها المشترون."
+                    },
+                    {
+                        "key": "strategy_markets.has_to_hold.there_is_room",
+                        "text": "There is room beside those who sell there. Nobody has counted them yet.",
+                        "text_ar": "أن توجد مساحة إلى جانب من يبيعون هناك. لم يحصهم أحد بعد."
+                    }
+                ],
+                "raw": [],
+                "sure": null,
+                "assumed_parts": []
+            },
+            {
+                "market": {
+                    "id": 7,
+                    "kind": {
+                        "value": "area",
+                        "label": {
+                            "key": "strategy_markets.kinds.area",
+                            "text": "Part of a country",
+                            "text_ar": "جزء من بلد"
+                        }
+                    },
+                    "name": "Muscat",
+                    "name_ar": "مسقط",
+                    "country": "OM",
+                    "relation": {
+                        "value": "planned",
+                        "label": {
+                            "key": "strategy_markets.relations.planned",
+                            "text": "The company wants to go there",
+                            "text_ar": "تنوي الشركة الدخول إليه"
+                        }
+                    },
+                    "state": {
+                        "value": "followed",
+                        "label": {
+                            "key": "strategy_markets.states.followed",
+                            "text": "Followed",
+                            "text_ar": "متابَع"
+                        }
+                    },
+                    "about": null,
+                    "place": {
+                        "code": "OM",
+                        "name": "Oman",
+                        "name_ar": "عُمان",
+                        "currency": "OMR",
+                        "is_on_register": true,
+                        "region": {
+                            "code": "4BC5C1A1",
+                            "name": "Gulf region",
+                            "name_ar": "منطقة الخليج"
+                        }
+                    },
+                    "countries": [],
+                    "parent": null,
+                    "buyers": {
+                        "value": "consumers",
+                        "label": {
+                            "key": "strategy_markets.buyers.consumers",
+                            "text": "People at home",
+                            "text_ar": "الأفراد"
+                        }
+                    },
+                    "models": [],
+                    "offer_keys": [],
+                    "found_by": {
+                        "value": "person",
+                        "label": {
+                            "key": "strategy_markets.found_by.person",
+                            "text": "A person",
+                            "text_ar": "شخص"
+                        }
+                    },
+                    "because": [
+                        {
+                            "key": "strategy_markets.because.named_by_a_person",
+                            "text": "Somebody of the company named it.",
+                            "text_ar": "أضافه شخص من الشركة."
+                        }
+                    ],
+                    "is_left_out_by_the_profile": false,
+                    "official": {
+                        "state": null,
+                        "at": null,
+                        "reason": null
+                    },
+                    "decided_by": "Dana Example",
+                    "decided_at": "2026-12-20T08:00:00+00:00",
+                    "decided_because": null
+                },
+                "score": {
+                    "model": "markets.comparison",
+                    "model_version": 1,
+                    "value": null,
+                    "coverage": "0.00",
+                    "parts": [
+                        {
+                            "key": "size",
+                            "weight": "20",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "growth",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "buying_power",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "prices",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "competition",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "digital",
+                            "weight": "5",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "logistics",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "entry",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "fit",
+                            "weight": "15",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.no_demand_seen",
+                                "text": "Nobody wrote down yet what people there ask for.",
+                                "text_ar": "لم يسجل أحد بعد ما يطلبه الناس هناك."
+                            }
+                        }
+                    ],
+                    "blockers": [],
+                    "why_none": {
+                        "key": "strategy_core.score.too_little_known",
+                        "text": "Only 0% of what counts is known, and at least 40% is needed for a score.",
+                        "text_ar": "لا يُعرف من الأوزان سوى 0%، ولا تُحسب درجة بأقل من 40%."
+                    }
+                },
+                "law": {
+                    "state": "partly_known",
+                    "said": {
+                        "key": "strategy_core.law.partly_known",
+                        "text": "Part of it is on record, and part is still open.",
+                        "text_ar": "بعضه مسجّل وبعضه ما زال مفتوحاً."
+                    },
+                    "blockers": [],
+                    "conditions": [
+                        {
+                            "key": "strategy_markets.in_words",
+                            "text": "تسجيل منتج العناية قبل البيع",
+                            "text_ar": "تسجيل منتج العناية قبل البيع"
+                        }
+                    ],
+                    "costs": [
+                        {
+                            "what": {
+                                "key": "strategy_markets.in_words",
+                                "text": "رسوم التسجيل",
+                                "text_ar": "رسوم التسجيل"
+                            },
+                            "metric": {
+                                "state": "ok",
+                                "value": "150.000",
+                                "currency": "OMR",
+                                "decimals": 3
+                            }
+                        }
+                    ],
+                    "references": [],
+                    "as_of": "2026-12-20",
+                    "oldest_on": null
+                },
+                "has_to_hold": [
+                    {
+                        "key": "strategy_markets.has_to_hold.somebody_asks_for_it",
+                        "text": "Somebody there asks for what the company offers.",
+                        "text_ar": "وجود من يطلب هناك ما تقدمه الشركة."
+                    },
+                    {
+                        "key": "strategy_markets.has_to_hold.price_covers_the_cost",
+                        "text": "The price that can be asked there covers what one piece costs with everything on the way.",
+                        "text_ar": "أن يغطي السعر الممكن هناك كلفة الوحدة مع كل ما يلزم لإيصالها."
+                    },
+                    {
+                        "key": "strategy_markets.has_to_hold.goods_get_there",
+                        "text": "It gets there in a time and at a cost buyers accept.",
+                        "text_ar": "أن يصل خلال مدة وبكلفة يقبلها المشترون."
+                    },
+                    {
+                        "key": "strategy_markets.has_to_hold.law_allows_it",
+                        "text": "The law of the place allows it. The compliance center does not know it in full yet.",
+                        "text_ar": "أن يسمح قانون المكان بذلك. لا يعرفه مركز الامتثال بالكامل بعد."
+                    },
+                    {
+                        "key": "strategy_markets.has_to_hold.there_is_room",
+                        "text": "There is room beside those who sell there. Nobody has counted them yet.",
+                        "text_ar": "أن توجد مساحة إلى جانب من يبيعون هناك. لم يحصهم أحد بعد."
+                    }
+                ],
+                "raw": [],
+                "sure": null,
+                "assumed_parts": []
+            },
+            {
+                "market": {
+                    "id": 4,
+                    "kind": {
+                        "value": "country",
+                        "label": {
+                            "key": "strategy_markets.kinds.country",
+                            "text": "Country",
+                            "text_ar": "بلد"
+                        }
+                    },
+                    "name": "United Arab Emirates",
+                    "name_ar": "الإمارات العربية المتحدة",
+                    "country": "AE",
+                    "relation": {
+                        "value": "new",
+                        "label": {
+                            "key": "strategy_markets.relations.new",
+                            "text": "New to the company",
+                            "text_ar": "جديد على الشركة"
+                        }
+                    },
+                    "state": {
+                        "value": "suggested",
+                        "label": {
+                            "key": "strategy_markets.states.suggested",
+                            "text": "Suggested",
+                            "text_ar": "مقترح"
+                        }
+                    },
+                    "about": null,
+                    "place": {
+                        "code": "AE",
+                        "name": "United Arab Emirates",
+                        "name_ar": "الإمارات العربية المتحدة",
+                        "currency": "AED",
+                        "is_on_register": true,
+                        "region": {
+                            "code": "4BC5C1A1",
+                            "name": "Gulf region",
+                            "name_ar": "منطقة الخليج"
+                        }
+                    },
+                    "countries": [],
+                    "parent": null,
+                    "buyers": null,
+                    "models": [],
+                    "offer_keys": [],
+                    "found_by": {
+                        "value": "reckoning",
+                        "label": {
+                            "key": "strategy_markets.found_by.reckoning",
+                            "text": "Worked out from what is on record",
+                            "text_ar": "مستنتج مما هو مسجل"
+                        }
+                    },
+                    "because": [
+                        {
+                            "key": "strategy_markets.because.same_region",
+                            "text": "It belongs to Gulf region like Oman, where the company is or wants to be.",
+                            "text_ar": "ينتمي إلى منطقة الخليج مثل عُمان حيث توجد الشركة أو تريد أن تكون."
+                        }
+                    ],
+                    "is_left_out_by_the_profile": false,
+                    "official": {
+                        "state": null,
+                        "at": null,
+                        "reason": null
+                    },
+                    "decided_by": null,
+                    "decided_at": null,
+                    "decided_because": null
+                },
+                "score": {
+                    "model": "markets.comparison",
+                    "model_version": 1,
+                    "value": null,
+                    "coverage": "35.00",
+                    "parts": [
+                        {
+                            "key": "size",
+                            "weight": "20",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.no_rate",
+                                "text": "There is no exchange rate for AED.",
+                                "text_ar": "لا يوجد سعر صرف لعملة AED."
+                            }
+                        },
+                        {
+                            "key": "growth",
+                            "weight": "10",
+                            "value": "100.00",
+                            "contribution": null,
+                            "missing": null
+                        },
+                        {
+                            "key": "buying_power",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "prices",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "competition",
+                            "weight": "10",
+                            "value": "0.00",
+                            "contribution": null,
+                            "missing": null
+                        },
+                        {
+                            "key": "digital",
+                            "weight": "5",
+                            "value": "97.44",
+                            "contribution": null,
+                            "missing": null
+                        },
+                        {
+                            "key": "logistics",
+                            "weight": "10",
+                            "value": "50.00",
+                            "contribution": null,
+                            "missing": null
+                        },
+                        {
+                            "key": "entry",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "fit",
+                            "weight": "15",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.no_demand_seen",
+                                "text": "Nobody wrote down yet what people there ask for.",
+                                "text_ar": "لم يسجل أحد بعد ما يطلبه الناس هناك."
+                            }
+                        }
+                    ],
+                    "blockers": [
+                        {
+                            "key": "strategy_markets.in_words",
+                            "text": "لا توجد رخصة للاستيراد",
+                            "text_ar": "لا توجد رخصة للاستيراد"
+                        }
+                    ],
+                    "why_none": {
+                        "key": "strategy_core.score.too_little_known",
+                        "text": "Only 35% of what counts is known, and at least 40% is needed for a score.",
+                        "text_ar": "لا يُعرف من الأوزان سوى 35%، ولا تُحسب درجة بأقل من 40%."
+                    }
+                },
+                "law": {
+                    "state": "blocked",
+                    "said": {
+                        "key": "strategy_core.law.blocked",
+                        "text": "Something on record stands in the way.",
+                        "text_ar": "في السجلات ما يمنع."
+                    },
+                    "blockers": [
+                        {
+                            "key": "strategy_markets.in_words",
+                            "text": "لا توجد رخصة للاستيراد",
+                            "text_ar": "لا توجد رخصة للاستيراد"
+                        }
+                    ],
+                    "conditions": [],
+                    "costs": [],
+                    "references": [],
+                    "as_of": "2026-12-20",
+                    "oldest_on": null
+                },
+                "has_to_hold": [
+                    {
+                        "key": "strategy_markets.has_to_hold.somebody_asks_for_it",
+                        "text": "Somebody there asks for what the company offers.",
+                        "text_ar": "وجود من يطلب هناك ما تقدمه الشركة."
+                    },
+                    {
+                        "key": "strategy_markets.has_to_hold.price_covers_the_cost",
+                        "text": "The price that can be asked there covers what one piece costs with everything on the way.",
+                        "text_ar": "أن يغطي السعر الممكن هناك كلفة الوحدة مع كل ما يلزم لإيصالها."
+                    },
+                    {
+                        "key": "strategy_markets.has_to_hold.law_blocker_is_settled",
+                        "text": "What blocks it in the compliance center is settled.",
+                        "text_ar": "أن يُسوَّى ما يمنعه في مركز الامتثال."
+                    }
+                ],
+                "raw": [
+                    {
+                        "measure": {
+                            "value": "market_size",
+                            "label": {
+                                "key": "strategy_markets.measures.market_size",
+                                "text": "Market size",
+                                "text_ar": "حجم السوق"
+                            }
+                        },
+                        "year": 2025,
+                        "facts": [
+                            {
+                                "id": 16,
+                                "topic": {
+                                    "value": "size",
+                                    "label": {
+                                        "key": "strategy_markets.topics.size",
+                                        "text": "Size",
+                                        "text_ar": "الحجم"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "market_size",
+                                    "label": {
+                                        "key": "strategy_markets.measures.market_size",
+                                        "text": "Market size",
+                                        "text_ar": "حجم السوق"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": "Care products sold in shops and online, at shop prices",
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "145000000",
+                                "value_to": null,
+                                "unit": "money",
+                                "currency": "AED",
+                                "basis": {
+                                    "value": "observed",
+                                    "label": {
+                                        "key": "strategy_markets.bases.observed",
+                                        "text": "Seen in public",
+                                        "text_ar": "ملاحظ علناً"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "estimate",
+                                    "label": {
+                                        "key": "strategy_markets.natures.estimate",
+                                        "text": "Estimate",
+                                        "text_ar": "تقدير"
+                                    }
+                                },
+                                "about_from": "2025-01-01",
+                                "about_to": "2025-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "National statistics office",
+                                "is_official": false,
+                                "address": "https://statistics.example.test/yearbook",
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": {
+                            "key": "strategy_markets.not_compared.no_rate",
+                            "text": "There is no exchange rate for AED.",
+                            "text_ar": "لا يوجد سعر صرف لعملة AED."
+                        },
+                        "is_a_guess": false
+                    },
+                    {
+                        "measure": {
+                            "value": "market_growth",
+                            "label": {
+                                "key": "strategy_markets.measures.market_growth",
+                                "text": "Growth of the market",
+                                "text_ar": "نمو السوق"
+                            }
+                        },
+                        "year": 2025,
+                        "facts": [
+                            {
+                                "id": 17,
+                                "topic": {
+                                    "value": "demand",
+                                    "label": {
+                                        "key": "strategy_markets.topics.demand",
+                                        "text": "Demand",
+                                        "text_ar": "الطلب"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "market_growth",
+                                    "label": {
+                                        "key": "strategy_markets.measures.market_growth",
+                                        "text": "Growth of the market",
+                                        "text_ar": "نمو السوق"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": "Change of the size over the year before",
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "6.1",
+                                "value_to": null,
+                                "unit": "percent",
+                                "currency": null,
+                                "basis": {
+                                    "value": "observed",
+                                    "label": {
+                                        "key": "strategy_markets.bases.observed",
+                                        "text": "Seen in public",
+                                        "text_ar": "ملاحظ علناً"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2025-01-01",
+                                "about_to": "2025-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "National statistics office",
+                                "is_official": false,
+                                "address": "https://statistics.example.test/yearbook",
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": null,
+                        "is_a_guess": false
+                    },
+                    {
+                        "measure": {
+                            "value": "internet_users",
+                            "label": {
+                                "key": "strategy_markets.measures.internet_users",
+                                "text": "People who use the internet",
+                                "text_ar": "مستخدمو الإنترنت"
+                            }
+                        },
+                        "year": 2025,
+                        "facts": [
+                            {
+                                "id": 18,
+                                "topic": {
+                                    "value": "digital",
+                                    "label": {
+                                        "key": "strategy_markets.topics.digital",
+                                        "text": "Digital habits",
+                                        "text_ar": "العادات الرقمية"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "internet_users",
+                                    "label": {
+                                        "key": "strategy_markets.measures.internet_users",
+                                        "text": "People who use the internet",
+                                        "text_ar": "مستخدمو الإنترنت"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": null,
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "99",
+                                "value_to": null,
+                                "unit": "percent",
+                                "currency": null,
+                                "basis": {
+                                    "value": "observed",
+                                    "label": {
+                                        "key": "strategy_markets.bases.observed",
+                                        "text": "Seen in public",
+                                        "text_ar": "ملاحظ علناً"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2025-01-01",
+                                "about_to": "2025-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "National statistics office",
+                                "is_official": false,
+                                "address": "https://statistics.example.test/yearbook",
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": null,
+                        "is_a_guess": false
+                    },
+                    {
+                        "measure": {
+                            "value": "competitors_seen",
+                            "label": {
+                                "key": "strategy_markets.measures.competitors_seen",
+                                "text": "Competitors seen",
+                                "text_ar": "المنافسون المرصودون"
+                            }
+                        },
+                        "year": 2026,
+                        "facts": [
+                            {
+                                "id": 19,
+                                "topic": {
+                                    "value": "competition",
+                                    "label": {
+                                        "key": "strategy_markets.topics.competition",
+                                        "text": "Competition",
+                                        "text_ar": "المنافسة"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "competitors_seen",
+                                    "label": {
+                                        "key": "strategy_markets.measures.competitors_seen",
+                                        "text": "Competitors seen",
+                                        "text_ar": "المنافسون المرصودون"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": "First three pages of one search and two market places",
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "31",
+                                "value_to": null,
+                                "unit": "count",
+                                "currency": null,
+                                "basis": {
+                                    "value": "observed",
+                                    "label": {
+                                        "key": "strategy_markets.bases.observed",
+                                        "text": "Seen in public",
+                                        "text_ar": "ملاحظ علناً"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2026-01-01",
+                                "about_to": "2026-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "Own look",
+                                "is_official": false,
+                                "address": null,
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": null,
+                        "is_a_guess": false
+                    },
+                    {
+                        "measure": {
+                            "value": "delivery_days",
+                            "label": {
+                                "key": "strategy_markets.measures.delivery_days",
+                                "text": "Days of delivery",
+                                "text_ar": "أيام التوصيل"
+                            }
+                        },
+                        "year": 2026,
+                        "facts": [
+                            {
+                                "id": 20,
+                                "topic": {
+                                    "value": "logistics",
+                                    "label": {
+                                        "key": "strategy_markets.topics.logistics",
+                                        "text": "Logistics",
+                                        "text_ar": "الخدمات اللوجستية"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "delivery_days",
+                                    "label": {
+                                        "key": "strategy_markets.measures.delivery_days",
+                                        "text": "Days of delivery",
+                                        "text_ar": "أيام التوصيل"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": null,
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "3",
+                                "value_to": null,
+                                "unit": "days",
+                                "currency": null,
+                                "basis": {
+                                    "value": "quoted",
+                                    "label": {
+                                        "key": "strategy_markets.bases.quoted",
+                                        "text": "Quoted",
+                                        "text_ar": "عرض سعر"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2026-01-01",
+                                "about_to": "2026-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "Offer of a carrier",
+                                "is_official": false,
+                                "address": null,
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": null,
+                        "is_a_guess": false
+                    },
+                    {
+                        "measure": {
+                            "value": "delivery_cost",
+                            "label": {
+                                "key": "strategy_markets.measures.delivery_cost",
+                                "text": "Cost of delivery",
+                                "text_ar": "كلفة التوصيل"
+                            }
+                        },
+                        "year": 2026,
+                        "facts": [
+                            {
+                                "id": 21,
+                                "topic": {
+                                    "value": "logistics",
+                                    "label": {
+                                        "key": "strategy_markets.topics.logistics",
+                                        "text": "Logistics",
+                                        "text_ar": "الخدمات اللوجستية"
+                                    }
+                                },
+                                "measure": {
+                                    "value": "delivery_cost",
+                                    "label": {
+                                        "key": "strategy_markets.measures.delivery_cost",
+                                        "text": "Cost of delivery",
+                                        "text_ar": "كلفة التوصيل"
+                                    }
+                                },
+                                "offer_key": null,
+                                "definition": "One parcel up to one kilogram",
+                                "text": null,
+                                "language": null,
+                                "names": [],
+                                "value": "12",
+                                "value_to": null,
+                                "unit": "money",
+                                "currency": "AED",
+                                "basis": {
+                                    "value": "quoted",
+                                    "label": {
+                                        "key": "strategy_markets.bases.quoted",
+                                        "text": "Quoted",
+                                        "text_ar": "عرض سعر"
+                                    }
+                                },
+                                "nature": {
+                                    "value": "statement",
+                                    "label": {
+                                        "key": "strategy_markets.natures.statement",
+                                        "text": "Statement",
+                                        "text_ar": "تصريح"
+                                    }
+                                },
+                                "about_from": "2026-01-01",
+                                "about_to": "2026-12-31",
+                                "published_on": null,
+                                "seen_on": "2026-12-10",
+                                "source_name": "Offer of a carrier",
+                                "is_official": false,
+                                "address": null,
+                                "entered_by": "Dana Example",
+                                "instead_of": null
+                            }
+                        ],
+                        "in_one_currency": null,
+                        "sources_disagree": false,
+                        "why_not": {
+                            "key": "strategy_markets.not_compared.no_rate",
+                            "text": "There is no exchange rate for AED.",
+                            "text_ar": "لا يوجد سعر صرف لعملة AED."
+                        },
+                        "is_a_guess": false
+                    }
+                ],
+                "sure": null,
+                "assumed_parts": []
+            },
+            {
+                "market": {
+                    "id": 5,
+                    "kind": {
+                        "value": "country",
+                        "label": {
+                            "key": "strategy_markets.kinds.country",
+                            "text": "Country",
+                            "text_ar": "بلد"
+                        }
+                    },
+                    "name": "Qatar",
+                    "name_ar": "قطر",
+                    "country": "QA",
+                    "relation": {
+                        "value": "new",
+                        "label": {
+                            "key": "strategy_markets.relations.new",
+                            "text": "New to the company",
+                            "text_ar": "جديد على الشركة"
+                        }
+                    },
+                    "state": {
+                        "value": "suggested",
+                        "label": {
+                            "key": "strategy_markets.states.suggested",
+                            "text": "Suggested",
+                            "text_ar": "مقترح"
+                        }
+                    },
+                    "about": null,
+                    "place": {
+                        "code": "QA",
+                        "name": "Qatar",
+                        "name_ar": "قطر",
+                        "currency": "QAR",
+                        "is_on_register": true,
+                        "region": {
+                            "code": "4BC5C1A1",
+                            "name": "Gulf region",
+                            "name_ar": "منطقة الخليج"
+                        }
+                    },
+                    "countries": [],
+                    "parent": null,
+                    "buyers": null,
+                    "models": [],
+                    "offer_keys": [],
+                    "found_by": {
+                        "value": "reckoning",
+                        "label": {
+                            "key": "strategy_markets.found_by.reckoning",
+                            "text": "Worked out from what is on record",
+                            "text_ar": "مستنتج مما هو مسجل"
+                        }
+                    },
+                    "because": [
+                        {
+                            "key": "strategy_markets.because.same_region",
+                            "text": "It belongs to Gulf region like Oman, where the company is or wants to be.",
+                            "text_ar": "ينتمي إلى منطقة الخليج مثل عُمان حيث توجد الشركة أو تريد أن تكون."
+                        }
+                    ],
+                    "is_left_out_by_the_profile": false,
+                    "official": {
+                        "state": null,
+                        "at": null,
+                        "reason": null
+                    },
+                    "decided_by": null,
+                    "decided_at": null,
+                    "decided_because": null
+                },
+                "score": {
+                    "model": "markets.comparison",
+                    "model_version": 1,
+                    "value": null,
+                    "coverage": "0.00",
+                    "parts": [
+                        {
+                            "key": "size",
+                            "weight": "20",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "growth",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "buying_power",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "prices",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "competition",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "digital",
+                            "weight": "5",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "logistics",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "entry",
+                            "weight": "10",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.nobody_wrote_it",
+                                "text": "Nobody wrote it down for this market yet.",
+                                "text_ar": "لم يسجله أحد لهذا السوق بعد."
+                            }
+                        },
+                        {
+                            "key": "fit",
+                            "weight": "15",
+                            "value": null,
+                            "contribution": null,
+                            "missing": {
+                                "key": "strategy_markets.not_compared.no_demand_seen",
+                                "text": "Nobody wrote down yet what people there ask for.",
+                                "text_ar": "لم يسجل أحد بعد ما يطلبه الناس هناك."
+                            }
+                        }
+                    ],
+                    "blockers": [],
+                    "why_none": {
+                        "key": "strategy_core.score.too_little_known",
+                        "text": "Only 0% of what counts is known, and at least 40% is needed for a score.",
+                        "text_ar": "لا يُعرف من الأوزان سوى 0%، ولا تُحسب درجة بأقل من 40%."
+                    }
+                },
+                "law": {
+                    "state": "not_researched",
+                    "said": {
+                        "key": "strategy_core.law.not_researched",
+                        "text": "Nobody has looked into this in the compliance center.",
+                        "text_ar": "لم يبحث أحد في هذا في مركز الامتثال."
+                    },
+                    "blockers": [],
+                    "conditions": [],
+                    "costs": [],
+                    "references": [],
+                    "as_of": null,
+                    "oldest_on": null
+                },
+                "has_to_hold": [
+                    {
+                        "key": "strategy_markets.has_to_hold.somebody_asks_for_it",
+                        "text": "Somebody there asks for what the company offers.",
+                        "text_ar": "وجود من يطلب هناك ما تقدمه الشركة."
+                    },
+                    {
+                        "key": "strategy_markets.has_to_hold.price_covers_the_cost",
+                        "text": "The price that can be asked there covers what one piece costs with everything on the way.",
+                        "text_ar": "أن يغطي السعر الممكن هناك كلفة الوحدة مع كل ما يلزم لإيصالها."
+                    },
+                    {
+                        "key": "strategy_markets.has_to_hold.goods_get_there",
+                        "text": "It gets there in a time and at a cost buyers accept.",
+                        "text_ar": "أن يصل خلال مدة وبكلفة يقبلها المشترون."
+                    },
+                    {
+                        "key": "strategy_markets.has_to_hold.law_allows_it",
+                        "text": "The law of the place allows it. The compliance center does not know it in full yet.",
+                        "text_ar": "أن يسمح قانون المكان بذلك. لا يعرفه مركز الامتثال بالكامل بعد."
+                    },
+                    {
+                        "key": "strategy_markets.has_to_hold.there_is_room",
+                        "text": "There is room beside those who sell there. Nobody has counted them yet.",
+                        "text_ar": "أن توجد مساحة إلى جانب من يبيعون هناك. لم يحصهم أحد بعد."
+                    }
+                ],
+                "raw": [],
+                "sure": null,
+                "assumed_parts": []
+            }
+        ]
+    },
+    "meta": {
+        "total": 7,
+        "shown": 7,
+        "most": 12,
+        "readiness": {
+            "purpose": "market",
+            "state": "exploratory",
+            "gaps": [
+                {
+                    "section": "goals",
+                    "kind": "missing",
+                    "statement": null,
+                    "said": {
+                        "key": "strategy_core.gaps.missing",
+                        "text": "Nothing is written yet under “Goals”.",
+                        "text_ar": "لم يُكتب شيء بعد في «الأهداف»."
+                    }
+                }
+            ]
+        }
+    }
+}

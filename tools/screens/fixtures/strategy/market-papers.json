@@ -1,0 +1,65 @@
+{
+    "data": [
+        {
+            "id": 42,
+            "kind": "document",
+            "role": "supports",
+            "said": {
+                "key": "strategy_markets.in_words",
+                "text": "Extract of the trade register",
+                "text_ar": "Extract of the trade register"
+            },
+            "source": null,
+            "quote": null,
+            "page": null,
+            "address": null,
+            "standing": "owner_stated",
+            "confidence": null,
+            "value": null,
+            "unit": null,
+            "currency": null,
+            "parts": [],
+            "place": null,
+            "happened_from": null,
+            "happened_to": null,
+            "published_on": null,
+            "observed_at": "2026-12-20T08:00:00+00:00",
+            "fresh_until": null,
+            "limitations": [],
+            "stale": null
+        },
+        {
+            "id": 41,
+            "kind": "document",
+            "role": "supports",
+            "said": {
+                "key": "strategy_markets.in_words",
+                "text": "Distribution agreement of the maker, page 2",
+                "text_ar": "Distribution agreement of the maker, page 2"
+            },
+            "source": null,
+            "quote": null,
+            "page": null,
+            "address": null,
+            "standing": "owner_stated",
+            "confidence": null,
+            "value": null,
+            "unit": null,
+            "currency": null,
+            "parts": [],
+            "place": null,
+            "happened_from": null,
+            "happened_to": null,
+            "published_on": null,
+            "observed_at": "2026-12-20T08:00:00+00:00",
+            "fresh_until": null,
+            "limitations": [],
+            "stale": null
+        }
+    ],
+    "meta": {
+        "total": 2,
+        "page": 1,
+        "pages": 1
+    }
+}

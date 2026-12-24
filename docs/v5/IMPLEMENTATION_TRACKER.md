@@ -35,12 +35,12 @@ Decision 2 (legal research) is built on the shared research service of V5 (piece
 |---|---|---|
 | M0 baseline | requirements as rows, architecture, briefs | written: rows, design, 25 briefs, eight sheets of what exists |
 | M1 foundation and profile | `core`, `bridges`, `web`, `phone1`, `know` | joined: `core`, `bridges`, `web`, `phone1`, `know` (with what its reading led to) |
-| M2 research and cost | `fetch`, `spend`, `look`, `lawfind` | joined: `fetch`, `spend`, `look` (with what its reading led to); running: `lawfind` |
-| M3 digital presence | `presence` | joined with its pages; being read by somebody who did not build it |
-| M4 competitors and markets | `rivals`, `markets` | joined: `rivals` (with what its reading led to); running: `markets` |
-| M5 expansion and opportunities | `markets`, `chances` | running: `markets`, `chances` |
+| M2 research and cost | `fetch`, `spend`, `look`, `lawfind` | joined: `fetch`, `spend`, `look` (with what its reading led to), `lawfind` with its pages; what its reading found is being repaired |
+| M3 digital presence | `presence` | joined with what its reading led to |
+| M4 competitors and markets | `rivals`, `markets` | joined: `rivals` (with what its reading led to), `markets` with its pages; what its reading found is being repaired |
+| M5 expansion and opportunities | `markets`, `chances` | joined with their pages: `markets`, `chances`; the reading of `chances` runs |
 | M6 autopilot | `guard` | joined with what its reading led to |
-| M7 strategy and portfolio | `plans`, `group` | joined: `plans` (with what its reading led to); running: `group` |
+| M7 strategy and portfolio | `plans`, `group` | joined: `plans` (with what its reading led to), `group` with its pages; its reading runs |
 | M8 board and memory | `board` | running |
 | M9 office and one interface | `office`, `cso`, `phone2`, `phone3` (built as seven groups, `phonesa` to `phonesg`) | running: `office`, `phonesa` |
 | M10 final verification | `proof`, `fast5`, lead | open |

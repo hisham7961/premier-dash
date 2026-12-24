@@ -1,0 +1,557 @@
+{
+    "data": {
+        "types": [
+            {
+                "value": "market",
+                "label": {
+                    "key": "strategy_chances.types.market",
+                    "text": "Market",
+                    "text_ar": "سوق"
+                }
+            },
+            {
+                "value": "product",
+                "label": {
+                    "key": "strategy_chances.types.product",
+                    "text": "Product",
+                    "text_ar": "منتج"
+                }
+            },
+            {
+                "value": "service",
+                "label": {
+                    "key": "strategy_chances.types.service",
+                    "text": "Service",
+                    "text_ar": "خدمة"
+                }
+            },
+            {
+                "value": "distribution",
+                "label": {
+                    "key": "strategy_chances.types.distribution",
+                    "text": "Distribution",
+                    "text_ar": "توزيع"
+                }
+            },
+            {
+                "value": "partner",
+                "label": {
+                    "key": "strategy_chances.types.partner",
+                    "text": "Partner",
+                    "text_ar": "شريك"
+                }
+            },
+            {
+                "value": "supplier",
+                "label": {
+                    "key": "strategy_chances.types.supplier",
+                    "text": "Supplier",
+                    "text_ar": "مورد"
+                }
+            },
+            {
+                "value": "digital",
+                "label": {
+                    "key": "strategy_chances.types.digital",
+                    "text": "Online",
+                    "text_ar": "حضور على الإنترنت"
+                }
+            },
+            {
+                "value": "efficiency",
+                "label": {
+                    "key": "strategy_chances.types.efficiency",
+                    "text": "Efficiency",
+                    "text_ar": "كفاءة"
+                }
+            },
+            {
+                "value": "customer_growth",
+                "label": {
+                    "key": "strategy_chances.types.customer_growth",
+                    "text": "Customers",
+                    "text_ar": "عملاء"
+                }
+            },
+            {
+                "value": "competitive_gap",
+                "label": {
+                    "key": "strategy_chances.types.competitive_gap",
+                    "text": "Gap beside competitors",
+                    "text_ar": "فجوة بين المنافسين"
+                }
+            }
+        ],
+        "scopes": [
+            {
+                "value": "company",
+                "label": {
+                    "key": "strategy_chances.scopes.company",
+                    "text": "The whole company",
+                    "text_ar": "الشركة كلها"
+                }
+            },
+            {
+                "value": "market",
+                "label": {
+                    "key": "strategy_chances.scopes.market",
+                    "text": "A market",
+                    "text_ar": "سوق"
+                }
+            },
+            {
+                "value": "brand",
+                "label": {
+                    "key": "strategy_chances.scopes.brand",
+                    "text": "A brand",
+                    "text_ar": "علامة تجارية"
+                }
+            },
+            {
+                "value": "offer",
+                "label": {
+                    "key": "strategy_chances.scopes.offer",
+                    "text": "A product or service",
+                    "text_ar": "منتج أو خدمة"
+                }
+            },
+            {
+                "value": "segment",
+                "label": {
+                    "key": "strategy_chances.scopes.segment",
+                    "text": "A group of customers",
+                    "text_ar": "شريحة عملاء"
+                }
+            },
+            {
+                "value": "customer",
+                "label": {
+                    "key": "strategy_chances.scopes.customer",
+                    "text": "A customer",
+                    "text_ar": "عميل"
+                }
+            },
+            {
+                "value": "supplier",
+                "label": {
+                    "key": "strategy_chances.scopes.supplier",
+                    "text": "A supplier",
+                    "text_ar": "مورد"
+                }
+            },
+            {
+                "value": "channel",
+                "label": {
+                    "key": "strategy_chances.scopes.channel",
+                    "text": "A sales channel",
+                    "text_ar": "قناة بيع"
+                }
+            }
+        ],
+        "stages": [
+            {
+                "value": "discover",
+                "label": {
+                    "key": "strategy_chances.stages.discover",
+                    "text": "Found",
+                    "text_ar": "مكتشفة"
+                }
+            },
+            {
+                "value": "qualify",
+                "label": {
+                    "key": "strategy_chances.stages.qualify",
+                    "text": "First look",
+                    "text_ar": "نظرة أولى"
+                }
+            },
+            {
+                "value": "research",
+                "label": {
+                    "key": "strategy_chances.stages.research",
+                    "text": "Research",
+                    "text_ar": "بحث"
+                }
+            },
+            {
+                "value": "evaluate",
+                "label": {
+                    "key": "strategy_chances.stages.evaluate",
+                    "text": "Assessment",
+                    "text_ar": "تقييم"
+                }
+            },
+            {
+                "value": "simulate",
+                "label": {
+                    "key": "strategy_chances.stages.simulate",
+                    "text": "Figures",
+                    "text_ar": "أرقام"
+                }
+            },
+            {
+                "value": "plan",
+                "label": {
+                    "key": "strategy_chances.stages.plan",
+                    "text": "Plan",
+                    "text_ar": "خطة"
+                }
+            },
+            {
+                "value": "awaiting_approval",
+                "label": {
+                    "key": "strategy_chances.stages.awaiting_approval",
+                    "text": "Waiting for approval",
+                    "text_ar": "بانتظار الموافقة"
+                }
+            },
+            {
+                "value": "approved",
+                "label": {
+                    "key": "strategy_chances.stages.approved",
+                    "text": "Approved",
+                    "text_ar": "موافق عليها"
+                }
+            },
+            {
+                "value": "rejected",
+                "label": {
+                    "key": "strategy_chances.stages.rejected",
+                    "text": "Turned down",
+                    "text_ar": "مرفوضة"
+                }
+            },
+            {
+                "value": "deferred",
+                "label": {
+                    "key": "strategy_chances.stages.deferred",
+                    "text": "Put off",
+                    "text_ar": "مؤجلة"
+                }
+            },
+            {
+                "value": "in_progress",
+                "label": {
+                    "key": "strategy_chances.stages.in_progress",
+                    "text": "Under way",
+                    "text_ar": "قيد التنفيذ"
+                }
+            },
+            {
+                "value": "completed",
+                "label": {
+                    "key": "strategy_chances.stages.completed",
+                    "text": "Completed",
+                    "text_ar": "مكتملة"
+                }
+            },
+            {
+                "value": "abandoned",
+                "label": {
+                    "key": "strategy_chances.stages.abandoned",
+                    "text": "Given up",
+                    "text_ar": "متروكة"
+                }
+            },
+            {
+                "value": "outcome_review",
+                "label": {
+                    "key": "strategy_chances.stages.outcome_review",
+                    "text": "Looking back",
+                    "text_ar": "مراجعة النتيجة"
+                }
+            },
+            {
+                "value": "learned",
+                "label": {
+                    "key": "strategy_chances.stages.learned",
+                    "text": "Learned from",
+                    "text_ar": "استُفيد منها"
+                }
+            }
+        ],
+        "fields": [
+            {
+                "value": "fit",
+                "label": {
+                    "key": "strategy_chances.fields.fit",
+                    "text": "Why it fits",
+                    "text_ar": "لماذا تناسبنا"
+                }
+            },
+            {
+                "value": "demand",
+                "label": {
+                    "key": "strategy_chances.fields.demand",
+                    "text": "Demand",
+                    "text_ar": "الطلب"
+                }
+            },
+            {
+                "value": "competition",
+                "label": {
+                    "key": "strategy_chances.fields.competition",
+                    "text": "Competition",
+                    "text_ar": "المنافسة"
+                }
+            },
+            {
+                "value": "capability",
+                "label": {
+                    "key": "strategy_chances.fields.capability",
+                    "text": "Ability",
+                    "text_ar": "القدرة"
+                }
+            },
+            {
+                "value": "effort",
+                "label": {
+                    "key": "strategy_chances.fields.effort",
+                    "text": "Effort",
+                    "text_ar": "الجهد"
+                }
+            },
+            {
+                "value": "value",
+                "label": {
+                    "key": "strategy_chances.fields.value",
+                    "text": "Expected value",
+                    "text_ar": "القيمة المتوقعة"
+                }
+            },
+            {
+                "value": "cost",
+                "label": {
+                    "key": "strategy_chances.fields.cost",
+                    "text": "Expected cost",
+                    "text_ar": "التكلفة المتوقعة"
+                }
+            },
+            {
+                "value": "financing",
+                "label": {
+                    "key": "strategy_chances.fields.financing",
+                    "text": "Cash and financing",
+                    "text_ar": "النقد والتمويل"
+                }
+            },
+            {
+                "value": "constraints",
+                "label": {
+                    "key": "strategy_chances.fields.constraints",
+                    "text": "Limits",
+                    "text_ar": "القيود"
+                }
+            },
+            {
+                "value": "risks",
+                "label": {
+                    "key": "strategy_chances.fields.risks",
+                    "text": "Risks",
+                    "text_ar": "المخاطر"
+                }
+            },
+            {
+                "value": "timing",
+                "label": {
+                    "key": "strategy_chances.fields.timing",
+                    "text": "When it can be used",
+                    "text_ar": "متى يمكن الاستفادة منها"
+                }
+            },
+            {
+                "value": "alternatives",
+                "label": {
+                    "key": "strategy_chances.fields.alternatives",
+                    "text": "Other ways",
+                    "text_ar": "الطرق الأخرى"
+                }
+            }
+        ],
+        "levels": [
+            {
+                "value": "none",
+                "label": {
+                    "key": "strategy_chances.levels.none",
+                    "text": "None",
+                    "text_ar": "لا يوجد"
+                }
+            },
+            {
+                "value": "low",
+                "label": {
+                    "key": "strategy_chances.levels.low",
+                    "text": "Low",
+                    "text_ar": "منخفض"
+                }
+            },
+            {
+                "value": "medium",
+                "label": {
+                    "key": "strategy_chances.levels.medium",
+                    "text": "Medium",
+                    "text_ar": "متوسط"
+                }
+            },
+            {
+                "value": "high",
+                "label": {
+                    "key": "strategy_chances.levels.high",
+                    "text": "High",
+                    "text_ar": "مرتفع"
+                }
+            }
+        ],
+        "abilities": [
+            {
+                "value": "none",
+                "label": {
+                    "key": "strategy_chances.levels.none",
+                    "text": "None",
+                    "text_ar": "لا يوجد"
+                }
+            },
+            {
+                "value": "partly",
+                "label": {
+                    "key": "strategy_chances.levels.partly",
+                    "text": "In part",
+                    "text_ar": "جزئية"
+                }
+            },
+            {
+                "value": "enough",
+                "label": {
+                    "key": "strategy_chances.levels.enough",
+                    "text": "Enough",
+                    "text_ar": "كافية"
+                }
+            }
+        ],
+        "basis": [
+            {
+                "value": "verified",
+                "label": {
+                    "key": "strategy_chances.basis.verified",
+                    "text": "From records",
+                    "text_ar": "من السجلات"
+                }
+            },
+            {
+                "value": "quoted",
+                "label": {
+                    "key": "strategy_chances.basis.quoted",
+                    "text": "From an offer",
+                    "text_ar": "من عرض سعر"
+                }
+            },
+            {
+                "value": "observed",
+                "label": {
+                    "key": "strategy_chances.basis.observed",
+                    "text": "Seen in public",
+                    "text_ar": "شوهد علناً"
+                }
+            },
+            {
+                "value": "assumed",
+                "label": {
+                    "key": "strategy_chances.basis.assumed",
+                    "text": "Assumed",
+                    "text_ar": "افتراض"
+                }
+            }
+        ],
+        "ways": [
+            {
+                "value": "continue",
+                "label": {
+                    "key": "strategy_chances.ways.continue",
+                    "text": "Go on as it is",
+                    "text_ar": "المضي كما هو"
+                }
+            },
+            {
+                "value": "repair",
+                "label": {
+                    "key": "strategy_chances.ways.repair",
+                    "text": "Put one thing right",
+                    "text_ar": "إصلاح أمر واحد"
+                }
+            },
+            {
+                "value": "change_the_plan",
+                "label": {
+                    "key": "strategy_chances.ways.change_the_plan",
+                    "text": "Write a new version of the paper",
+                    "text_ar": "كتابة نسخة جديدة من الدراسة"
+                }
+            },
+            {
+                "value": "stop",
+                "label": {
+                    "key": "strategy_chances.ways.stop",
+                    "text": "Stop",
+                    "text_ar": "التوقف"
+                }
+            },
+            {
+                "value": "do_more",
+                "label": {
+                    "key": "strategy_chances.ways.do_more",
+                    "text": "Do more of it",
+                    "text_ar": "التوسع فيها"
+                }
+            }
+        ],
+        "outcomes": [
+            {
+                "value": "reached",
+                "label": {
+                    "key": "strategy_chances.outcomes.reached",
+                    "text": "Reached",
+                    "text_ar": "تحقق"
+                }
+            },
+            {
+                "value": "partly",
+                "label": {
+                    "key": "strategy_chances.outcomes.partly",
+                    "text": "Reached in part",
+                    "text_ar": "تحقق جزئياً"
+                }
+            },
+            {
+                "value": "missed",
+                "label": {
+                    "key": "strategy_chances.outcomes.missed",
+                    "text": "Missed",
+                    "text_ar": "لم يتحقق"
+                }
+            },
+            {
+                "value": "not_known",
+                "label": {
+                    "key": "strategy_chances.outcomes.not_known",
+                    "text": "Cannot be said",
+                    "text_ar": "لا يمكن الجزم"
+                }
+            }
+        ],
+        "people": [
+            {
+                "id": 31,
+                "name": "Test User 31"
+            },
+            {
+                "id": 91,
+                "name": "Mariam Al-Sabah"
+            },
+            {
+                "id": 33,
+                "name": "Yousef Haddad"
+            }
+        ],
+        "offers": []
+    }
+}

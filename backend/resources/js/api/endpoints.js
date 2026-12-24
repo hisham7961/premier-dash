@@ -1277,6 +1277,26 @@ export const legalPlaces = {
     decideOnFind: (place, search, find, body) => api.put(`/legal/jurisdictions/${place}/source-searches/${search}/finds/${find}`, body),
 };
 
+/** The law as it is looked for by itself: the sites it is read from, the walks through them, and what turned up. */
+export const lawSearch = {
+    rules: (signal) => api.get('/legal/law-research', { signal }),
+    setRules: (body) => api.put('/legal/law-research', body),
+    listSite: (body) => api.post('/legal/law-research/sites', body),
+    removeSite: (site) => api.delete(`/legal/law-research/sites/${site}`),
+    found: (params, signal) => api.get('/legal/observed-sources', { params, signal }),
+    one: (source, signal) => api.get(`/legal/observed-sources/${source}`, { signal }),
+    /** `take-up`, `set-aside` or `put-back`. */
+    decide: (source, act, body) => api.post(`/legal/observed-sources/${source}/${act}`, body),
+    walks: (place, params, signal) => api.get(`/legal/jurisdictions/${place}/discoveries`, { params, signal }),
+    walk: (place, walk, signal) => api.get(`/legal/jurisdictions/${place}/discoveries/${walk}`, { signal }),
+    askForWalk: (place, body) => api.post(`/legal/jurisdictions/${place}/discoveries`, body),
+    /** What a model drafted, each beside the approved rule it would replace. */
+    besideTheLaw: (place, run, signal) => api.get(`/legal/jurisdictions/${place}/rule-research/${run}/comparison`, { signal }),
+    ofCompany: (entity, params, signal) => api.get(`/legal/entities/${entity}/law-research`, { params, signal }),
+    prefer: (entity, body) => api.put(`/legal/entities/${entity}/law-research`, body),
+    askForCompany: (entity, body) => api.post(`/legal/entities/${entity}/law-research/walks`, body),
+};
+
 /** One subject of one place's law, version by version. */
 export const legalPacks = {
     list: (params, signal) => api.get('/legal/packs', { params, signal }),

@@ -1,0 +1,124 @@
+{
+ "data": [
+  {
+   "version": 2,
+   "name": "توزيع رأس المال للنصف الثاني",
+   "state": "proposed",
+   "state_said": {
+    "key": "strategy_group.records.states.proposed",
+    "text": "Proposed",
+    "text_ar": "مقترح"
+   },
+   "content": {
+    "note": null,
+    "weights": [],
+    "currency": "KWD",
+    "proposal": {
+     "at": "2026-07-10T09:00:00Z",
+     "by": 3,
+     "order": [
+      {
+       "need": "19800.000",
+       "place": 1,
+       "score": "90.28",
+       "state": "fits",
+       "title": "متجر ثانٍ في السالمية",
+       "digest": "c15bc9a5145c60ed1c7dea1bc98e4fd63f0d1a569befded630f0cac6a4cf8f37",
+       "because": [],
+       "version": 2,
+       "coverage": "90.00",
+       "option_id": 1,
+       "company_id": 7
+      },
+      {
+       "need": null,
+       "place": 2,
+       "score": "84.61",
+       "state": "need_not_known",
+       "title": "مستودع في جبل علي",
+       "digest": "1c23e6b6120023ba6f91af4ca6132970f747bb754241987afff8532331a13f4f",
+       "because": [],
+       "version": 2,
+       "coverage": "90.00",
+       "option_id": 3,
+       "company_id": 11
+      },
+      {
+       "need": "22000.000",
+       "place": 3,
+       "score": null,
+       "state": "fits",
+       "title": "تأسيس شركة توزيع في مسقط",
+       "digest": "af3a634015ccd6b37987063f883498ef3ce5d794aff06825633bee5b5765454a",
+       "because": [],
+       "version": 2,
+       "coverage": "15.00",
+       "option_id": 4,
+       "company_id": 12
+      },
+      {
+       "need": "9000.000",
+       "place": 4,
+       "score": null,
+       "state": "too_much",
+       "title": "Open in Oman through a distributor",
+       "digest": "b44681d7311afd10a9108fe7bc8d136da2fa168e1f7d1c51e09f1dcb5aea6438",
+       "because": [],
+       "version": 2,
+       "coverage": "15.00",
+       "option_id": 2,
+       "company_id": 7
+      }
+     ],
+     "weights": {
+      "law": "10",
+      "worth": "30",
+      "payback": "20",
+      "certainty": "15",
+      "worst_case": "25"
+     },
+     "currency": "KWD",
+     "rates_on": "2026-07-10",
+     "available": "45000"
+    },
+    "rates_on": null,
+    "available": "45000",
+    "option_ids": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "because": "جاهز للنقاش",
+   "by": "Mariam Al Saleh",
+   "at": "2026-07-10T09:00:00+00:00"
+  },
+  {
+   "version": 1,
+   "name": "توزيع رأس المال للنصف الثاني",
+   "state": "draft",
+   "state_said": {
+    "key": "strategy_group.records.states.draft",
+    "text": "Draft",
+    "text_ar": "مسودة"
+   },
+   "content": {
+    "note": null,
+    "weights": [],
+    "currency": "KWD",
+    "rates_on": null,
+    "available": "45000",
+    "option_ids": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "because": null,
+   "by": "Mariam Al Saleh",
+   "at": "2026-07-10T09:00:00+00:00"
+  }
+ ]
+}

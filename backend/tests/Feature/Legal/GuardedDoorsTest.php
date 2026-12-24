@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
@@ -15,6 +16,7 @@ use App\Domain\Reporting\Definition\ReportPackages;
 use App\Http\Guardrails\GuardedExport;
 use App\Http\Guardrails\GuardrailAnswer;
 use App\Models\Approval;
+use App\Models\AppSetting;
 use App\Models\CalculationArtifact;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
@@ -31,6 +33,8 @@ use App\Models\LegalObligationOverride;
 use App\Models\RelatedParty;
 use App\Models\ReportExport;
 use App\Models\SavedAnalysis;
+use App\Models\StrategyCompany;
+use App\Models\StrategyPaper;
 use App\Models\TransferPricingWorkpaper;
 use App\Models\User;
 use App\Providers\Legal\TaxWorkingRecords;
@@ -41,6 +45,7 @@ use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\GuardrailWorld;
+use Tests\Support\StrategyRecords\Chances;
 use Tests\TestCase;
 
 /**
@@ -79,6 +84,7 @@ final class GuardedDoorsTest extends TestCase
             'the pack for an advisor' => [GuardedExport::ADVISOR_PACK, ['report' => 'advisor_pack', 'format' => 'zip', 'from' => '2026-11-01', 'to' => '2026-11-30']],
             'the report of a group' => [GuardedExport::CONSOLIDATION, ['report' => 'consolidation', 'format' => 'csv', 'from' => '2026-11-01', 'to' => '2026-11-30']],
             'a statement out of the books kept here' => [GuardedExport::OWN_BOOKS, ['report' => 'own_books', 'format' => 'csv', 'from' => '2026-11-01', 'to' => '2026-11-30']],
+            'a feasibility paper' => [GuardedExport::FEASIBILITY_PAPER, ['report' => 'feasibility_paper', 'format' => 'xlsx']],
         ];
     }
 
@@ -314,6 +320,7 @@ final class GuardedDoorsTest extends TestCase
             Permissions::FINANCE_VIEW_CONSOLIDATION, Permissions::INVENTORY_VIEW_VALUATION, ...Permissions::overJournals(),
             Permissions::BOOKS_VIEW_STATEMENTS, Permissions::BOOKS_EXPORT,
             Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_EXPORT, Permissions::TAX_PREPARE_RETURNS,
+            Permissions::STRATEGY_VIEW, Permissions::STRATEGY_VIEW_FINANCE, Permissions::STRATEGY_EXPORT,
         ], [$this->company->id]);
     }
 
@@ -338,6 +345,7 @@ final class GuardedDoorsTest extends TestCase
             GuardedExport::EVIDENCE_PACKAGE => [$entity.'/compliance-reports/evidence-package'],
             GuardedExport::ADVISOR_PACK => [$entity.'/advisor-packs', ['purpose' => 'audit', 'from' => '2026-11-01', 'to' => '2026-11-30']],
             GuardedExport::CONSOLIDATION => [$this->reportOfAGroup($clerk), ['format' => 'csv']],
+            GuardedExport::FEASIBILITY_PAPER => ['/api/v1/strategy/companies/'.$this->entity->id.'/opportunities/papers/'.$this->feasibilityPaper()->id.'/versions/1/export', ['format' => 'xlsx']],
             GuardedExport::OWN_BOOKS => [$entity.'/books/statements/profit_and_loss/export', ['format' => 'csv', 'from' => '2026-11-01', 'to' => '2026-11-30']],
         };
     }
@@ -459,6 +467,18 @@ final class GuardedDoorsTest extends TestCase
     }
 
     /** November's sales tax as it was worked out and kept. */
+    private function feasibilityPaper(): StrategyPaper
+    {
+        AppSetting::set('strategy.center', ['on' => true, 'since' => now()->toIso8601String(), 'by' => (int) $this->owner->id, 'reason' => null], 'strategy');
+
+        return app(LegalEntityContext::class)->runOnly((int) $this->entity->id, function (): StrategyPaper {
+            StrategyCompany::query()->updateOrCreate(['legal_entity_id' => $this->entity->id], ['is_on' => true, 'turned_at' => now(), 'turned_by' => $this->owner->id]);
+            (new Chances)->makeFor($this->entity, $this->owner);
+
+            return StrategyPaper::query()->latest('id')->firstOrFail();
+        });
+    }
+
     private function taxWorking(): CalculationArtifact
     {
         return app(TaxWorkingRecords::class)->keep(

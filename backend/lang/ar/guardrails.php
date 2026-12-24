@@ -120,6 +120,7 @@ return [
         'closing_package' => 'حزمة الإغلاق',
         'filing_document' => 'مستند من إقرار',
         'tax_workpaper' => 'ورقة عمل ضريبية',
+        'feasibility_paper' => 'دراسة جدوى',
         'evidence_package' => 'حزمة الأدلة',
         'advisor_pack' => 'ملف عمل لمستشار',
         'consolidation' => 'تقرير مجموعة شركات',

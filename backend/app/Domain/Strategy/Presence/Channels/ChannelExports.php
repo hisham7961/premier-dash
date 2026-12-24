@@ -12,6 +12,7 @@ use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Presence\PublicWords;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
+use App\Domain\Support\Reading\AmountsInText;
 use App\Models\StrategyChannelFigure as Figure;
 use App\Models\StrategyChannelImport as Import;
 use App\Models\StrategyFeedbackSum;
@@ -151,7 +152,7 @@ final readonly class ChannelExports
 
                 if ($number === null) {
                     $wrong($metric, 'no_number');
-                } elseif ($metric === 'spend' && preg_match('/^[A-Z]{3}$/', $currency) !== 1) {
+                } elseif ($metric === 'spend' && ! in_array($currency, AmountsInText::inUse(), true)) {
                     $wrong('currency', 'amount_needs_a_currency');
                 } else {
                     $values[$metric] = $number;

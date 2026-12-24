@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Officer\Steps;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Discovery\CompanyLawResearch;
+use App\Domain\Legal\Discovery\Discoveries;
 use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Fetch\Search\SourceSearches;
 use App\Domain\Legal\Officer\AutonomyCatalogue;
@@ -37,6 +39,8 @@ final class LawCoverage implements OfficerStep
         private readonly TextsToRead $texts,
         private readonly PlaceResearch $research,
         private readonly SourceSearches $searches,
+        private readonly Discoveries $discoveries,
+        private readonly CompanyLawResearch $wishes,
     ) {}
 
     public function key(): string
@@ -140,7 +144,23 @@ final class LawCoverage implements OfficerStep
      */
     private function lookFor(OfficerTurn $turn, array $wanted): void
     {
-        $wanted = SourceSearches::notLookedFor($wanted);
+        $wanted = array_values(array_filter($wanted, fn (array $one): bool => $this->wishes->wants($turn->entity, (int) $one['place']->id, $one['subject'])));
+        $walked = $this->discoveries->notWalked($wanted);
+        $turn->saw('official_sites_being_walked', $walked['under_way']);
+        $turn->couldNot('official_sites_not_read_lately', $walked['later']);
+
+        // The sites of public bodies first, because they are the law's own and cost nothing.
+        foreach (array_slice($walked['new'], 0, self::BEGUN_AT_ONCE) as ['place' => $place, 'subject' => $subject]) {
+            $turn->make('law_discovery', LegalOfficerItem::AS_A_PROPOSAL, function () use ($turn, $place, $subject): ?int {
+                [$walk] = $this->discoveries->ask($place, $subject, $turn->by, $turn->entity, true);
+
+                return $walk === null ? null : (int) $walk->id;
+            });
+        }
+
+        $turn->saw('official_sites_left_for_the_next_run', max(0, count($walked['new']) - self::BEGUN_AT_ONCE));
+        $language = $this->wishes->languageOf($turn->entity);
+        $wanted = SourceSearches::notLookedFor($walked['rest'], $language);
         $turn->saw('subject_looked_for_before', $wanted['before']);
         $turn->saw('search_under_way', $wanted['under_way']);
         $turn->couldNot('search_stopped_lately', $wanted['stopped']);
@@ -156,16 +176,20 @@ final class LawCoverage implements OfficerStep
             return;
         }
 
-        if ($payer === null || $this->searches->missing($payer) !== []) {
+        if (! $this->wishes->of($turn->entity)->may_pay) {
+            return;
+        }
+
+        if ($payer === null || $this->searches->missing($payer, $turn->entity) !== []) {
             $turn->couldNot($payer === null ? 'nobody_asks_for_a_search' : 'nothing_to_search_with', count($wanted['new']));
 
             return;
         }
 
         foreach (array_slice($wanted['new'], 0, self::BEGUN_AT_ONCE) as ['place' => $place, 'subject' => $subject]) {
-            $turn->make('source_search', LegalOfficerItem::AS_A_PROPOSAL, function () use ($turn, $place, $subject, $payer): ?int {
+            $turn->make('source_search', LegalOfficerItem::AS_A_PROPOSAL, function () use ($turn, $place, $subject, $language, $payer): ?int {
                 // Somebody asking for the same thing at this moment gets there first, and that is one search.
-                [$search] = $this->searches->ask($place, $subject, null, $payer, $turn->by);
+                [$search] = $this->searches->ask($place, $subject, $language, $payer, $turn->by, $turn->entity);
 
                 return $search === null ? null : (int) $search->id;
             });

@@ -1,0 +1,85 @@
+{
+    "data": {
+        "offer": {
+            "key": "offer:cream",
+            "name": "Rose cream",
+            "name_ar": "كريم الورد",
+            "kind": "product"
+        },
+        "seen": {
+            "low": "4.5",
+            "middle": "5.2",
+            "high": "8.9",
+            "currency": "OMR",
+            "seen": 3,
+            "not_added": 0,
+            "oldest_on": "2026-12-10"
+        },
+        "tried": [
+            {
+                "name": "low",
+                "price": "4.5",
+                "currency": "OMR",
+                "left": {
+                    "state": "estimated",
+                    "value": "-0.500",
+                    "currency": "OMR",
+                    "decimals": 3,
+                    "basis": "Worked out from the lines of the plan (verified: 1, assumed: 2).",
+                    "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، مفترض: 2)."
+                },
+                "left_percent": {
+                    "state": "estimated",
+                    "value": "-11.11",
+                    "basis": "Worked out from the lines of the plan (verified: 1, assumed: 2).",
+                    "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، مفترض: 2)."
+                },
+                "covers_the_cost": false
+            },
+            {
+                "name": "middle",
+                "price": "5.2",
+                "currency": "OMR",
+                "left": {
+                    "state": "estimated",
+                    "value": "0.200",
+                    "currency": "OMR",
+                    "decimals": 3,
+                    "basis": "Worked out from the lines of the plan (verified: 1, assumed: 2).",
+                    "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، مفترض: 2)."
+                },
+                "left_percent": {
+                    "state": "estimated",
+                    "value": "3.85",
+                    "basis": "Worked out from the lines of the plan (verified: 1, assumed: 2).",
+                    "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، مفترض: 2)."
+                },
+                "covers_the_cost": true
+            },
+            {
+                "name": "high",
+                "price": "8.9",
+                "currency": "OMR",
+                "left": {
+                    "state": "estimated",
+                    "value": "3.900",
+                    "currency": "OMR",
+                    "decimals": 3,
+                    "basis": "Worked out from the lines of the plan (verified: 1, assumed: 2).",
+                    "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، مفترض: 2)."
+                },
+                "left_percent": {
+                    "state": "estimated",
+                    "value": "43.82",
+                    "basis": "Worked out from the lines of the plan (verified: 1, assumed: 2).",
+                    "basis_ar": "محسوب من بنود الخطة (مؤكد: 1، مفترض: 2)."
+                },
+                "covers_the_cost": true
+            }
+        ],
+        "rests_on": {
+            "verified": 1,
+            "assumed": 1
+        }
+    }
+}

@@ -32,6 +32,11 @@ final class ReleaseBeforeTest extends TestCase
      * @var array<string, list<string>>
      */
     private const ON_PURPOSE = [
+        // docs/v5/OWNER_DIRECTIVE.md, section 7, decision 2. RESEARCH_TIMEOUT_SECONDS says it now, and a source is followed inside its own host.
+        'The owner had one reader made for all public pages, so the reading of law has no waiting time and no count of hops of its own.' => [
+            'environment, read: LEGAL_FETCH_MAX_REDIRECTS no longer',
+            'environment, read: LEGAL_FETCH_TIMEOUT_SECONDS no longer',
+        ],
         // docs/v5/OWNER_DIRECTIVE.md, section 10. SensitiveJournalsTest holds what each of them opens.
         'The owner set journal lines behind permissions of their own, which nobody has until they are given.' => [
             'addresses, GET v1/ledger/entry-lines, asks: permission:finance.view no longer',

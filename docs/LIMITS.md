@@ -49,6 +49,8 @@ ceiling is deleted and reported as failed.
 | Plans compared side by side | 5 | `ScenarioLibrary::COMPARISON_LIMIT` | Refused with 422 |
 | Widgets on one dashboard | 24 | `DashboardLayout::MAX_WIDGETS` | Refused with a sentence |
 | Months in one comparison with Odoo | 36 months | `FinancialReconciler::MAX_MONTHS` | The first month is moved, and the run shows the period it covered |
+| Opportunities put in order by their score | 1,000 | `OpportunityController::RANKED_AT_MOST` | The newest are put in order. The rest is found with the filters, the search or by day |
+| Opportunities of one stage on the board | 12 | `OpportunityController::ON_A_BOARD` | The first by score are shown with how many there are; the list shows all of them |
 
 Some answers take seconds to work out, and a dozen readers may ask in the same second. One of them
 works it out, the others wait for it.
@@ -270,8 +272,18 @@ withheld. The reader keeps it; a question that builds on such an answer is best 
 | Rules in one file of a law pack | 300 | `PackFile::MOST_RULES` | The file is refused |
 | Test cases of one rule | 40 | `RuleCases::MOST` | The rule cannot be saved |
 | An official page that is fetched | 8 MB | `premier.legal.fetch.max_bytes`, `LEGAL_FETCH_MAX_BYTES` | It is not kept, and the source shows that it could not be read |
-| Waiting for such a page | 20 seconds | `premier.legal.fetch.timeout_seconds`, `LEGAL_FETCH_TIMEOUT_SECONDS` | The same |
-| Redirections it follows | 3 | `premier.legal.fetch.max_redirects`, `LEGAL_FETCH_MAX_REDIRECTS` | The same |
+| Pages read in a day where law is looked for and no company asked | 400, at most 5,000 | `LawLimits::PAGES_A_DAY`, until it is set under Legal | The walks stop and go on the next day |
+| What such pages may weigh in a day | 300 megabytes, at most 5,000 | `LawLimits::MEGABYTES_A_DAY`, until it is set under Legal | The same |
+| Pages opened in the browser on such a day | 40, at most 500 | `LawLimits::RENDERS_A_DAY`, until it is set under Legal | The page is noted as one that needs a browser |
+| Free searches on such a day | 30, at most 300 | `LawLimits::SEARCHES_A_DAY`, until it is set under Legal | No further search that day |
+| Pages of one walk for one place and one subject | 40, at most 200 | `LawLimits::PAGES_A_WALK`, until it is set under Legal | The walk ends and says how far it came |
+| Sites of public bodies read in one walk | 5 | `Discoveries::SITES` | The others are named as not reached, and come first in the next walk |
+| New pages read in one walk | 12 | `Discoveries::READ_AT_ONCE` | The walk says how many it left, and the next one goes on with those nobody tried |
+| Steps by which a page that could not be kept is left alone for longer: 3, 7, 14, 30 and 60 days | 5 | `Discoveries::LEFT_ALONE` | It is tried again behind those nobody tried, and every 60 days in the end |
+| Tries after which a site that gives nothing counts as walked for a subject | 3 in 30 days | `Discoveries::TRIES` | The legal officer goes on to a search, where one is allowed |
+| Days before a place is walked again | 7, at most 90 | `LawLimits::DAYS_BETWEEN_WALKS`, until it is set under Legal | It is not walked before |
+| Places walked in one night | 5, at most 50 | `LawLimits::PLACES_A_DAY`, until it is set under Legal | The next ones come the next night |
+| Days between two looks at a page kept as observed | 3, at most 60 | `LawLimits::DAYS_BETWEEN_LOOKS`, until it is set under Legal | It is not looked at before |
 | Sources looked at in one hour | 25 | `premier.legal.monitoring.batch_size`, `LEGAL_MONITORING_BATCH_SIZE` | The rest comes in the next hour, the one that waited longest first |
 | How often one source is looked at | 24 hours | `premier.legal.monitoring.recheck_hours`, `LEGAL_MONITORING_RECHECK_HOURS` | It is due again |
 | Reviewed research about a country that the strategic center calls something clear on | 365 days | `premier.legal.research_current_days`, `LEGAL_RESEARCH_CURRENT_DAYS` | It is told with its day, as partly known, and nothing is called clear on it |
@@ -280,7 +292,7 @@ withheld. The reader keeps it; a question that builds on such an answer is best 
 | Between two readings of one source when somebody asks for it | 2 minutes | `ReadOnRequest::MINUTES_BETWEEN` | Refused with a sentence |
 | Readings of official texts the legal officer begins in one run, and searches for where a law is published | 2 of each | `LawCoverage::BEGUN_AT_ONCE` | The rest is left for its next run, which says how many |
 | Pages kept from one search for where a law is published | 20 | `KeptPages::AT_MOST` | The rest is counted and not kept |
-| Searches of the web a spending limit has to cover before one question is asked | 5 | `SourceFinder::SEARCHES` | The question is not asked. What the provider charges is what counts afterwards |
+| Searches of the web a spending limit has to cover before one question is asked | 5 | `PublicWebSearch::SEARCHES_FOR_OFFICIAL` | The question is not asked. What the provider charges is what counts afterwards |
 | Rows in one file of records | 500 | `RecordsFile::MOST_ROWS` | The whole file is refused and nothing is written |
 | Size of such a file | 5 MB | `EntityIntakeController::LARGEST_KILOBYTES` | Refused with a sentence |
 | Lines in one file of ledger entries | 20,000 | `EntriesFile::MOST_LINES` | The whole file is refused and nothing is written |
@@ -349,6 +361,7 @@ not fit is not made, and says so.
 | What | Limit | Set by | When it is reached |
 |---|---|---|---|
 | A public page that is read | 4 MB | `premier.research.max_bytes`, `RESEARCH_MAX_BYTES` | The connection is closed and the page is refused as too large |
+| A public paper that is read, where the reader was told to look for one | 8 MB | `premier.research.max_document_bytes`, `RESEARCH_MAX_DOCUMENT_BYTES` | It is not read, and the page that names it says why |
 | Waiting for such a page, all its redirections together | 20 seconds | `premier.research.timeout_seconds`, `RESEARCH_TIMEOUT_SECONDS` | The reading failed, and says so |
 | Redirections it follows | 5 | `premier.research.max_redirects` | The same |
 | Tries after a connection that broke or an error of the server | 1 | `premier.research.retries` | The reading failed, and the host is left alone for a while |

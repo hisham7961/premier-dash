@@ -108,6 +108,7 @@ return [
         'page_shows_another_price' => 'The page shows another price beside this one.',
         'far_from_the_last_reading' => 'This is far from what was read last time.',
         'page_says_two_things' => 'The page says two different things.',
+        'page_leaves_the_tax_out' => 'The page gives the price without tax.',
     ],
     'corrected' => [
         'by_a_person' => 'Corrected by a person: :value',

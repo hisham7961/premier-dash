@@ -13,6 +13,7 @@ use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Strategy\Center\StrategySwitch;
+use App\Domain\Strategy\Group\PortfolioFile;
 use App\Domain\Strategy\Office\BriefFile;
 use App\Http\Controllers\Api\V1\ExportController;
 use App\Http\Support\Consolidation\GroupAccess;
@@ -48,6 +49,7 @@ final class ExportContents
         'compliance_report' => [Permissions::LEGAL_VIEW],
         'own_books' => [Permissions::LEGAL_VIEW],
         BriefFile::VIEW => [Permissions::STRATEGY_VIEW, Permissions::STRATEGY_EXPORT],
+        PortfolioFile::VIEW => [Permissions::STRATEGY_VIEW_PORTFOLIO, Permissions::REPORTS_VIEW_COMBINED, Permissions::STRATEGY_VIEW_FINANCE, Permissions::STRATEGY_EXPORT],
     ];
 
     /** The two reports of a group. Beside their own key they take every figure a balance sheet takes. */
@@ -208,7 +210,8 @@ final class ExportContents
 
         return $asks !== null && $user->firstMissing($asks) === null && self::holdsWhatItReliesOn($export, $user) && self::readsTheseBooks($export, $user)
             // Where the center is turned off for a company, what it wrote about that company is closed as well.
-            && ($export->filters['view'] !== BriefFile::VIEW || app(StrategySwitch::class)->isOnFor((int) ($export->filters['legal_entity_id'] ?? 0)));
+            && ($export->filters['view'] !== BriefFile::VIEW || app(StrategySwitch::class)->isOnFor((int) ($export->filters['legal_entity_id'] ?? 0)))
+            && ($export->filters['view'] !== PortfolioFile::VIEW || PortfolioFile::stillOpensFor($user, (array) ($export->filters['opened_by'] ?? [])));
     }
 
     /** A package of a period says what the books of that company say, so it opens to whoever may read those. */

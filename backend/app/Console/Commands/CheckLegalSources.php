@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Domain\Legal\Discovery\ObservedReading;
 use App\Domain\Legal\Fetch\SourceFetcher;
 use App\Jobs\CheckLegalSource;
 use App\Models\LegalSource;
@@ -53,7 +54,7 @@ class CheckLegalSources extends Command
             return $this->queueOne((int) $one);
         }
 
-        $sources = $this->due()->get();
+        $sources = $this->due()->get()->concat($this->observed()->get());
 
         if ($sources->isEmpty()) {
             $this->info('No legal source is due for a check.');
@@ -107,7 +108,7 @@ class CheckLegalSources extends Command
             return self::FAILURE;
         }
 
-        if (! $source->fetch_allowed) {
+        if (! $source->fetch_allowed && ! ObservedReading::watches($source)) {
             // Said here rather than letting the job return quietly, because somebody asked for this
             // one by id and the answer to "why did nothing happen" should be on their screen.
             $this->error(sprintf(
@@ -144,6 +145,17 @@ class CheckLegalSources extends Command
                 ->orWhere('last_checked_at', '<=', $cutoff))
             // Never-checked first, then longest-unchecked. See the class docblock on why the order
             // carries more weight than the ceiling.
+            ->orderByRaw('last_checked_at ASC NULLS FIRST')
+            ->limit($this->batchSize());
+    }
+
+    /** What was found by itself and whose day has come, looked at with the shared reader. */
+    private function observed(): Builder
+    {
+        return LegalSource::query()
+            ->where('fetch_allowed', false)
+            ->whereIn('review_state', ObservedReading::WATCHED)
+            ->whereHas('observation', static fn (Builder $seen) => $seen->where('next_look_at', '<=', now())->whereNull('reading_decided_at'))
             ->orderByRaw('last_checked_at ASC NULLS FIRST')
             ->limit($this->batchSize());
     }

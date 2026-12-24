@@ -86,18 +86,23 @@ const sitemap = <StrategyGroup, List<String>>{
     'objectives',
     'initiatives',
     'analyses',
+    'capitalOptions',
   ],
   StrategyGroup.autopilot: ['guardians', 'incidents', 'forecasts', 'remediation'],
   StrategyGroup.executive: ['warRoom', 'decisions', 'office', 'briefings', 'accountability'],
   StrategyGroup.administration: ['workspace', 'officer', 'sources', 'budget', 'settings'],
 };
 
-/// Makes the screen of a page. [at] is what its address leaves open, by name: `{'brand': '12'}`.
+/// Makes the screen of a page. [at] is what its address leaves open and what a link asks for besides, by
+/// name: `{'brand': '12', 'tab': 'offers'}`. Opened out of the menu it holds nothing.
 typedef OpensAPage = Widget Function(
   AuthController auth,
   FiltersController filters,
   Map<String, String> at,
 );
+
+/// The number of a record a link names. Null where it names none.
+int? numberIn(Map<String, String> at, String name) => int.tryParse(at[name] ?? '');
 
 class StrategyModule implements CenterPage<StrategyGroup> {
   const StrategyModule(

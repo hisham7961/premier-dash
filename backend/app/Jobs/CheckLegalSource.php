@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Domain\Legal\Discovery\ObservedReading;
 use App\Domain\Legal\Fetch\FetchOutcome;
 use App\Domain\Legal\Fetch\SourceFetcher;
 use App\Domain\Legal\SourceRegistry;
@@ -78,12 +79,18 @@ class CheckLegalSource implements LegalWork, ShouldBeUnique, ShouldQueue
         return 180;
     }
 
-    public function handle(SourceFetcher $fetcher, SourceRegistry $registry): void
+    public function handle(SourceFetcher $fetcher, SourceRegistry $registry, ObservedReading $observed): void
     {
         $source = LegalSource::find($this->sourceId);
 
         if ($source === null) {
             // Registered by mistake and removed while this sat in the queue.
+            return;
+        }
+
+        if (ObservedReading::watches($source)) {
+            $observed->again($source);
+
             return;
         }
 
@@ -108,7 +115,16 @@ class CheckLegalSource implements LegalWork, ShouldBeUnique, ShouldQueue
             return;
         }
 
-        [$check] = $registry->recordFetch($source, $fetcher->fetch($source));
+        $outcome = $fetcher->fetch($source);
+
+        if ($outcome->wasPutOff()) {
+            // Nobody was asked, so there is no look to write down. The source stays due and the next pass asks again.
+            Log::channel('security')->info('legal.fetch_put_off', ['source_id' => $source->id, 'reason' => $outcome->detail]);
+
+            return;
+        }
+
+        [$check] = $registry->recordFetch($source, $outcome);
 
         if ($check !== null && $check->needsReview()) {
             /*
