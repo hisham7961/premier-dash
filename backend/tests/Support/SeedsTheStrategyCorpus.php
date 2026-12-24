@@ -14,7 +14,11 @@ use App\Domain\Strategy\Rivals\RivalBook;
 use App\Domain\Strategy\Standing;
 use App\Models\AppSetting;
 use App\Models\Jurisdiction;
+use App\Models\StrategyBoardSession;
+use App\Models\StrategyBoardVoice;
 use App\Models\StrategyCompany;
+use App\Models\StrategyDecision;
+use App\Models\StrategyDecisionVersion;
 use App\Models\StrategyInitiative;
 use App\Models\StrategyKeyResult;
 use App\Models\StrategyObjective;
@@ -41,6 +45,7 @@ trait SeedsTheStrategyCorpus
         app(LegalEntityContext::class)->runOnly((int) $this->legalPersons['plan']->id, function () use ($by): void {
             $this->whatIsKnown($by);
             $this->thePlan($by);
+            $this->theDecision($by);
         });
     }
 
@@ -86,5 +91,20 @@ trait SeedsTheStrategyCorpus
         StrategyPlanStep::query()->create($on + ['initiative_key' => 'work-0', 'state' => 'underway', 'on_day' => now()->toDateString()]);
         $version->forceFill(['state' => 'in_force', 'digest' => str_repeat('a', 64), 'submitted_at' => now(), 'submitted_by' => $by->id, 'decided_at' => now(), 'decided_by' => $by->id])->save();
         $plan->forceFill(['state' => StrategyPlan::IN_FORCE, 'in_force_version_id' => $version->id])->save();
+    }
+
+    private function theDecision(User $by): void
+    {
+        $its = ['legal_entity_id' => $this->legalPersons['plan']->id];
+        $decision = StrategyDecision::query()->create($its + ['kind' => 'other', 'question' => StrategyEvaluationCases::QUESTION, 'language' => 'en', 'state' => StrategyDecision::UNDER_REVIEW, 'asked_by' => $by->id]);
+        $of = $its + ['decision_id' => $decision->id];
+        $version = StrategyDecisionVersion::query()->create($of + ['version' => 1, 'question' => StrategyEvaluationCases::QUESTION, 'writers' => [$by->id], 'options' => [
+            ['key' => 'north', 'name' => 'A shop in the north'], ['key' => 'leave', 'name' => 'Leave things as they are'],
+        ]]);
+        $session = StrategyBoardSession::query()->create($of + ['decision_version_id' => $version->id, 'because' => 'person', 'state' => StrategyBoardSession::HEARD, 'finished_at' => now(), 'asked_digest' => str_repeat('a', 64)]);
+
+        foreach ([['market', 'north', []], ['finance', 'leave', ['north']]] as [$voice, $for, $against]) {
+            StrategyBoardVoice::query()->create($its + ['session_id' => $session->id, 'voice' => $voice, 'position' => StrategyBoardVoice::FOR, 'option_key' => $for, 'against' => $against]);
+        }
     }
 }

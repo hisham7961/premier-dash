@@ -102,11 +102,17 @@ return [
     // What the tools of the assistant say around what they read.
     'tools' => [
         'only_some' => 'المعروض :shown من :all شركات.',
+        'option' => 'خيار',
+        'option_chosen' => 'الخيار الذي وقع عليه الاختيار',
+        'voices_differ' => 'أصوات المجلس غير متفقة.',
+        'voice_against' => 'ضد: :options',
+        'voice_for' => 'مع: :option',
+        'voice_open' => 'لا يؤيد طرفًا.',
         'held_an_order' => 'كُتبت هذه الكلمات لتوجيه أمر إلى مساعد آلي، فتُركت هنا. ويمكن قراءتها في الصفحة.',
         'nothing_changed' => 'لا جديد.',
         'needs_a_person' => 'بعد موافقة شخص فقط',
         'market_entry' => 'خطة لدخول سوق',
-        'titles' => [
+        'titles' => ['decisions' => 'القرارات',
             'overview' => 'وضع الشركة', 'waiting' => 'ما ينتظر ردًا', 'changes' => 'ما حدث', 'find' => 'نتائج البحث', 'profile' => 'المعروف عن الشركة',
             'competitors' => 'المنافسون', 'markets' => 'الأسواق', 'opportunities' => 'الفرص', 'incidents' => 'الحوادث والمعالجات', 'plans' => 'الخطط والأهداف',
             'costs' => 'تكاليف البحث', 'adviser' => 'مستشار الاستراتيجية', 'portfolio' => 'مقارنة الشركات', 'draft' => 'مسودة',
@@ -116,7 +122,7 @@ return [
         ],
         'states' => ['good' => 'جيد', 'watch' => 'يحتاج متابعة', 'act' => 'يحتاج إجراءً الآن', 'plain' => 'للاطلاع', 'unknown' => 'غير معروف'],
         'budget_states' => ['in_force' => 'سارية', 'waiting' => 'بانتظار الموافقة'],
-        'counts' => ['waiting' => 'ما ينتظر ردًا', 'waiting_for_you' => 'ما ينتظر ردك', 'competitors' => 'المنافسون المتابَعون', 'opportunities' => 'الفرص', 'incidents' => 'الحوادث المفتوحة'],
+        'counts' => ['decisions' => 'القرارات', 'waiting' => 'ما ينتظر ردًا', 'waiting_for_you' => 'ما ينتظر ردك', 'competitors' => 'المنافسون المتابَعون', 'opportunities' => 'الفرص', 'incidents' => 'الحوادث المفتوحة'],
         'notes' => [
             'held_back' => 'جزء من هذا محجوب لأنه يستند إلى سجلات لا يحق لك الاطلاع عليها.',
             'did_not_answer' => 'لم يستجب جزء من المركز الاستراتيجي، فهذه الصورة غير مكتملة.',
@@ -124,7 +130,7 @@ return [
             'nothing' => 'لا شيء مسجّل هنا بعد، وهذا لا يعني عدم وجود شيء.',
         ],
         'offer' => [
-            'label' => ['plan' => 'مسودة خطة', 'opportunity' => 'فرصة للدراسة'],
+            'label' => ['decision' => 'سؤال لمجلس القرار', 'plan' => 'مسودة خطة', 'opportunity' => 'فرصة للدراسة'],
             'holds_name' => 'الاسم: :name', 'holds_because' => 'السبب: :because', 'holds_nothing_else' => 'تُنشأ كمسودة باسمك، ولا يُعتمد شيء ولا يُنفَّذ.',
             'may_not' => 'لا يحق لك إعداد مسودات لهذه الشركة.',
         ],
@@ -135,6 +141,14 @@ return [
         'plan' => 'أنت تصوغ خطة استراتيجية لمن ينفّذونها.',
         'advice' => 'أنت تكتب مسودة نص عام قصير لإحدى قنوات الشركة وفق النصيحة أدناه، ويقرؤها شخص قبل نشر أي شيء.',
         'record' => 'أنت تصوغ سجلًا مكتملًا للشركة لمديريها، والأكثر إلحاحًا أولًا، وإن تضمّن أسبابًا مؤيدة ومعارضة فامنحها المساحة نفسها.',
+        'of_a_meeting' => [
+            'for' => ':voice يؤيد: :option.',
+            'against' => ':voice يعارض: :option.',
+            'no_side' => ':voice لا يؤيد طرفًا.',
+            'says' => ':voice: :text',
+            'first' => 'الخيار المتقدم: :option. وهو اقتراح غير معتمد.',
+            'no_first' => 'لا خيار متقدمًا.',
+        ],
         'of_a_plan' => [
             'plan' => 'اسم الخطة :name، وتمتد من :from إلى :to.',
             'objective' => 'الهدف: :name. السبب: :why. الموعد: :due.',

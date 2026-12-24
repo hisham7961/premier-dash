@@ -13,6 +13,7 @@ use App\Domain\Strategy\Chances\ChanceType;
 use App\Domain\Strategy\Officer\Kinds;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
+use App\Models\StrategyDecision;
 use App\Models\User;
 
 /**
@@ -25,6 +26,8 @@ final class StrategyDraftTool extends StrategyTool
 
     private const OPPORTUNITY = 'opportunity';
 
+    private const DECISION = 'decision';
+
     public function key(): string
     {
         return 'strategy_draft';
@@ -32,24 +35,26 @@ final class StrategyDraftTool extends StrategyTool
 
     public function purpose(): string
     {
-        return 'Offers the reader a draft of a plan or of an opportunity to look into. It saves nothing: say that it is an offer they can follow. '
+        return 'Offers the reader a draft of a plan, of an opportunity to look into, or of a question for the decision board. The name of a decision is the question. It saves nothing: say that it is an offer they can follow. '
             .'Give a short name and one or two sentences of reason that rest on what you read. Put no amounts or percentages in them.';
     }
 
     protected function takes(): array
     {
         return [
-            'draft' => ['type' => 'string', 'enum' => [self::PLAN, self::OPPORTUNITY], 'description' => 'What it is a draft of.'],
+            'draft' => ['type' => 'string', 'enum' => [self::PLAN, self::OPPORTUNITY, self::DECISION], 'description' => 'What it is a draft of.'],
             'name' => ['type' => 'string', 'description' => 'A short name, up to 200 letters.'],
             'because' => ['type' => 'string', 'description' => 'Why, in one or two sentences.'],
             'type' => ['type' => 'string', 'enum' => ChanceType::ALL, 'description' => 'For an opportunity: what it is about.'],
+            'kind' => ['type' => 'string', 'enum' => StrategyDecision::KINDS, 'description' => 'For a decision: what it is about.'],
         ];
     }
 
     protected function read(Knowledge $who, User $reader, StrategyLines $lines, array $arguments): void
     {
-        $what = self::choice($arguments, 'draft', [self::PLAN, self::OPPORTUNITY]) ?? self::OPPORTUNITY;
+        $what = self::choice($arguments, 'draft', [self::PLAN, self::OPPORTUNITY, self::DECISION]) ?? self::OPPORTUNITY;
         $type = self::choice($arguments, 'type', ChanceType::ALL) ?? ChanceType::MARKET;
+        $kind = self::choice($arguments, 'kind', StrategyDecision::KINDS) ?? 'other';
         $name = self::text($arguments, 'name', 200);
         $because = self::text($arguments, 'because', 1000);
 
@@ -70,10 +75,16 @@ final class StrategyDraftTool extends StrategyTool
             'label' => $both('label.'.$what),
             'about' => $who->company->displayName(app()->getLocale()),
             'holds' => [$both('holds_name', ['name' => $name]), $both('holds_because', ['because' => $because]), $both('holds_nothing_else')],
-            'path' => "/strategy/companies/{$company}/".($what === self::PLAN ? 'plans' : 'opportunities'),
-            'parameters' => $what === self::PLAN
-                ? ['name' => $name, 'language' => $language, 'summary' => $because]
-                : ['type' => $type, 'scope' => 'company', $language === 'ar' ? 'title_ar' : 'title' => $name, 'because' => $because],
+            'path' => "/strategy/companies/{$company}/".match ($what) {
+                self::PLAN => 'plans',
+                self::DECISION => 'decisions',
+                default => 'opportunities',
+            },
+            'parameters' => match ($what) {
+                self::PLAN => ['name' => $name, 'language' => $language, 'summary' => $because],
+                self::DECISION => ['kind' => $kind, 'language' => $language, 'question' => $name, 'why' => $because],
+                default => ['type' => $type, 'scope' => 'company', $language === 'ar' ? 'title_ar' : 'title' => $name, 'because' => $because],
+            },
             'can_make' => $may,
             'why_not' => $may ? null : $both('may_not'),
         ]);

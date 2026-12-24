@@ -11,6 +11,7 @@ use App\Domain\Ai\Tools\Strategy\StrategyLines;
 use App\Domain\Ai\Wording\StrategyWriter;
 use App\Domain\Research\Limits\Errand;
 use App\Domain\Research\Limits\ResearchModule;
+use App\Domain\Strategy\Board\BoardPaper;
 use App\Domain\Strategy\Ports\CanBeWorded;
 use App\Domain\Strategy\Ports\PutsIntoWords;
 use App\Domain\Strategy\Ports\ToWord;
@@ -36,7 +37,8 @@ final readonly class WordsFromAModel implements PutsIntoWords
             $finished instanceof CanBeWorded => [$finished->toWord(), []],
             $finished instanceof StrategyPlanVersion => self::plan($finished),
             $finished instanceof StrategyPresenceAdvice => [self::advice($finished), $finished->needs ?? []],
-            // A meeting or a brief comes as this reader may read it, so nothing in it is more than they may see.
+            $finished instanceof BoardPaper => [self::meeting($finished), []],
+            // A brief comes as this reader may read it, so nothing in it is more than they may see.
             $finished instanceof JsonSerializable => [self::record($finished), []],
             default => [null, []],
         };
@@ -80,6 +82,36 @@ final readonly class WordsFromAModel implements PutsIntoWords
     private static function advice(StrategyPresenceAdvice $one): ToWord
     {
         return new ToWord((int) $one->legal_entity_id, 'advice', array_values(array_filter([$one->said, ...($one->why ?? []), ...($one->steps ?? [])])), [], 'words:advice:'.$one->id);
+    }
+
+    /** A meeting as its reader may hear it: the question, what lay before it, and each voice with the option it stands by. */
+    private static function meeting(BoardPaper $paper): ToWord
+    {
+        $options = array_column($paper->result->matrix ?? [], 'name', 'key');
+        $of = static fn (string $key, array $with): Said => Said::of('strategy_cso.words.of_a_meeting.'.$key, $with);
+        $told = [$paper->question, ...self::sentences($paper->packet->facts)];
+
+        foreach ($paper->voices as $one) {
+            $name = Said::of('strategy_board.voices.'.$one->voice.'.name');
+            $told = [...$told, ...match (true) {
+                $one->option_key !== null && isset($options[$one->option_key]) => [$of('for', ['voice' => $name, 'option' => $options[$one->option_key]])],
+                $one->option_key === null => [$of('no_side', ['voice' => $name])],
+                default => [],
+            }];
+
+            foreach (array_intersect_key($options, array_flip($one->against)) as $option) {
+                $told[] = $of('against', ['voice' => $name, 'option' => $option]);
+            }
+
+            $told = [...$told, ...array_map(static fn (Said $why): Said => $of('says', ['voice' => $name, 'text' => $why]), Said::allFromKept([...($one->reasons ?? []), ...($one->challenges ?? [])]))];
+        }
+
+        if ($paper->result !== null) {
+            $first = $options[$paper->result->recommended ?? ''] ?? null;
+            $told = [...$told, $first === null ? $of('no_first', []) : $of('first', ['option' => $first]), ...Said::allFromKept($paper->result->why)];
+        }
+
+        return new ToWord($paper->companyId, 'record', $told, array_values($options), 'words:meeting:'.$paper->sessionId);
     }
 
     private static function record(JsonSerializable $finished): ?ToWord

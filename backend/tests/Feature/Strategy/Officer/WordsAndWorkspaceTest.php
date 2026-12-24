@@ -9,12 +9,16 @@ use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Gateway\AiChat;
 use App\Domain\Ai\Tools\Strategy\StrategyGround;
 use App\Domain\Ai\Tools\ToolRegistry;
+use App\Domain\Strategy\Board\BoardPaper;
+use App\Domain\Strategy\Board\Packet;
 use App\Domain\Strategy\Ports\CanBeWorded;
 use App\Domain\Strategy\Ports\PutsIntoWords;
 use App\Domain\Strategy\Ports\ToWord;
 use App\Domain\Strategy\Said;
 use App\Models\AiSpend;
 use App\Models\LegalEntity;
+use App\Models\StrategyBoardResult;
+use App\Models\StrategyBoardVoice;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -150,6 +154,26 @@ final class WordsAndWorkspaceTest extends TestCase
 
         self::assertNull(app(PutsIntoWords::class)->about(new \stdClass, $this->asker, 'en'));
         self::assertSame(0, AiSpend::query()->count());
+    }
+
+    #[Test]
+    public function a_meeting_is_told_with_every_voice_and_the_side_it_takes(): void
+    {
+        $this->switchTheAssistantOn();
+        $this->budgetFor($this->ours, ['paid_sources' => ['scripted']]);
+        $this->bindTheScript(['Finance objects.']);
+        $voice = static fn (string $which, string $for, array $against): StrategyBoardVoice => new StrategyBoardVoice(['voice' => $which, 'position' => 'for', 'option_key' => $for, 'against' => $against, 'reasons' => [], 'challenges' => []]);
+        $result = new StrategyBoardResult(['matrix' => [['key' => 'north', 'name' => 'A shop in the north'], ['key' => 'leave', 'name' => 'Leave it']], 'recommended' => null, 'why' => []]);
+        $paper = new BoardPaper(1, (int) $this->ours->id, 'Shall we open a shop?', new Packet([]), [$voice('market', 'north', []), $voice('finance', 'leave', ['north'])], $result);
+
+        self::assertSame('Finance objects.', app(PutsIntoWords::class)->about($paper, $this->asker, 'en')?->text);
+        $sent = $this->wordsSentToTheModel();
+
+        foreach (['Shall we open a shop?', 'Finance is against: ', 'Market is for: ', 'No option leads.'] as $told) {
+            self::assertStringContainsString($told, $sent);
+        }
+
+        self::assertStringNotContainsString('A shop in the north', $sent, 'an option left under its name');
     }
 
     /** @param list<string> $texts */

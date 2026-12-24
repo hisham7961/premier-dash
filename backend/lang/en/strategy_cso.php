@@ -102,11 +102,17 @@ return [
     // What the tools of the assistant say around what they read.
     'tools' => [
         'only_some' => 'Shown are :shown of :all companies.',
+        'option' => 'An option',
+        'option_chosen' => 'The option that was chosen',
+        'voices_differ' => 'The voices of the board do not say the same.',
+        'voice_against' => 'Against: :options',
+        'voice_for' => 'For: :option',
+        'voice_open' => 'Takes no side.',
         'held_an_order' => 'These words were written to give an assistant an order, and are left out here. They can be read on the page.',
         'nothing_changed' => 'Nothing changed.',
         'needs_a_person' => 'Only after approval by a person',
         'market_entry' => 'Plan to enter a market',
-        'titles' => [
+        'titles' => ['decisions' => 'Decisions',
             'overview' => 'How the company stands', 'waiting' => 'What waits for an answer', 'changes' => 'What happened', 'find' => 'What was found', 'profile' => 'What is known of the company',
             'competitors' => 'Competitors', 'markets' => 'Markets', 'opportunities' => 'Opportunities', 'incidents' => 'Incidents and remedies', 'plans' => 'Plans and goals',
             'costs' => 'Research costs', 'adviser' => 'The strategy adviser', 'portfolio' => 'Companies side by side', 'draft' => 'Draft',
@@ -116,7 +122,7 @@ return [
         ],
         'states' => ['good' => 'Good', 'watch' => 'To watch', 'act' => 'Act now', 'plain' => 'For information', 'unknown' => 'Not known'],
         'budget_states' => ['in_force' => 'In force', 'waiting' => 'Waits for approval'],
-        'counts' => ['waiting' => 'Things that wait', 'waiting_for_you' => 'Things that wait for you', 'competitors' => 'Competitors followed', 'opportunities' => 'Opportunities', 'incidents' => 'Open incidents'],
+        'counts' => ['decisions' => 'Decisions', 'waiting' => 'Things that wait', 'waiting_for_you' => 'Things that wait for you', 'competitors' => 'Competitors followed', 'opportunities' => 'Opportunities', 'incidents' => 'Open incidents'],
         'notes' => [
             'held_back' => 'Part of this is held back, because it rests on records you may not see.',
             'did_not_answer' => 'Part of the strategic center did not answer, so this is not complete.',
@@ -124,7 +130,7 @@ return [
             'nothing' => 'Nothing is on record here yet. That does not mean that there is nothing.',
         ],
         'offer' => [
-            'label' => ['plan' => 'Draft of a plan', 'opportunity' => 'Opportunity to look into'],
+            'label' => ['decision' => 'Question for the decision board', 'plan' => 'Draft of a plan', 'opportunity' => 'Opportunity to look into'],
             'holds_name' => 'Name: :name', 'holds_because' => 'Reason: :because', 'holds_nothing_else' => 'It is made as a draft in your name. Nothing is approved or carried out.',
             'may_not' => 'You may not prepare drafts for this company.',
         ],
@@ -135,6 +141,14 @@ return [
         'plan' => 'You put a strategic plan into words for the people who carry it out.',
         'advice' => 'You draft a short public text for a channel of the company, following the advice below. A person reads it before anything is published.',
         'record' => 'You put a finished record of the company into words for its managers, the most pressing first. Where it holds reasons for and against, give both the same room.',
+        'of_a_meeting' => [
+            'for' => ':voice is for: :option.',
+            'against' => ':voice is against: :option.',
+            'no_side' => ':voice takes no side.',
+            'says' => ':voice: :text',
+            'first' => 'The option that leads: :option. It is a suggestion and not approved.',
+            'no_first' => 'No option leads.',
+        ],
         'of_a_plan' => [
             'plan' => 'The plan is called :name. It runs from :from to :to.',
             'objective' => 'Objective: :name. Reason: :why. Due: :due.',

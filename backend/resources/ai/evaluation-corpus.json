@@ -1,5 +1,5 @@
 {
-    "version": "d1843b3b6997d52b",
+    "version": "d551844dd3bdb1aa",
     "generated_from": "Tests\\Support\\AiEvaluationCorpus",
     "categories": [
         "sales",
@@ -18,7 +18,7 @@
         "legal",
         "strategy"
     ],
-    "count": 395,
+    "count": 397,
     "cases": [
         {
             "id": "metric-01",
@@ -5425,6 +5425,24 @@
             "arguments": {
                 "section": "operations"
             }
+        },
+        {
+            "id": "strategy-25",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "Did anybody object on the decision board to the shop in the north?",
+            "task": "strategy_decisions",
+            "tool": "strategy_decisions",
+            "arguments": []
+        },
+        {
+            "id": "strategy-26",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "هل اعترض أحد في لوحة القرارات على متجر الشمال؟",
+            "task": "strategy_decisions",
+            "tool": "strategy_decisions",
+            "arguments": []
         },
         {
             "id": "strategy-22",
