@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Strategy\Chances;
 
 use App\Domain\Intelligence\Feasibility\InvalidProjectPlan;
-use App\Domain\Reporting\ArtifactClass;
 use App\Domain\Strategy\Chances\ChanceScore;
 use App\Domain\Strategy\Chances\ChanceWords as Words;
 use App\Domain\Strategy\Chances\PaperDesk;
 use App\Domain\Strategy\Chances\PaperReading;
 use App\Domain\Strategy\Figures\CompanyFigures;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
+use App\Domain\Support\ArtifactClass;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Strategy\Chances\ExportPaperRequest;
 use App\Http\Requests\Strategy\Chances\ListPapersRequest;

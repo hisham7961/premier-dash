@@ -13,7 +13,7 @@ return [
             'group' => ['figures' => 'The group’s figures'],
             'reports' => ['figures' => 'The group’s figures'],
         ],
-        'strategy' => ['guardian' => ['settings' => 'How the guardian watches'], 'incident' => ['acts' => 'What may be done about it'], 'knowledge' => ['imports' => 'Tables and papers of the company'], 'sources' => ['sites' => 'The sites that were read']],
+        'strategy' => ['opportunities' => ['acts' => 'Writing and changing opportunities'], 'opportunity' => ['acts' => 'What may be done about it', 'money' => 'Money and feasibility papers'], 'paper' => ['acts' => 'Writing a new version', 'files' => 'Taking it as a file'], 'guardian' => ['settings' => 'How the guardian watches'], 'incident' => ['acts' => 'What may be done about it'], 'knowledge' => ['imports' => 'Tables and papers of the company'], 'sources' => ['sites' => 'The sites that were read']],
         'legal' => [
             'thresholds' => ['forecast' => 'The forecast of when a limit is reached'],
             'tax' => ['consistency' => 'The check of what was charged against these settings'],

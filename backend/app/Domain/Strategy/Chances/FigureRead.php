@@ -8,7 +8,6 @@ use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\Insights\Watch\SourcesStand;
 use App\Domain\Intelligence\Insights\Watch\SourceStanding;
-use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Figures\CompanyFigures;
 use App\Domain\Strategy\Figures\Figure;
@@ -40,9 +39,11 @@ final readonly class FigureRead
             return [null, $books->whyNotRead];
         }
 
-        if (! $books->keptHere && MetricRegistry::has($metric)) {
-            $source = MetricRegistry::get($metric)->source;
-            $stands = array_values($this->sources->of([$source], $books->companyIds()))[0] ?? null;
+        $source = CompanyFigures::restsOn($metric);
+
+        if (! $books->keptHere) {
+            // Where nobody can say when it was read, it counts as not read.
+            $stands = $source === null ? null : array_values($this->sources->of([$source], $books->companyIds()))[0] ?? null;
 
             if ($stands === null || $stands->lastRead === null || in_array($stands->state, SourceStanding::CANNOT_BE_TRUSTED, true)
                 || CarbonImmutable::instance($stands->lastRead)->setTimezone($today->getTimezone())->toDateString() <= $days->endDate()

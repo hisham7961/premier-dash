@@ -72,7 +72,7 @@ final readonly class Sign
     public function digest(): string
     {
         return hash('sha256', implode('|', [
-            $this->finder, $this->strength, $this->size === null ? json_encode($this->titled, JSON_THROW_ON_ERROR) : bcdiv($this->size, '10', 0),
+            $this->finder, $this->strength, $this->size === null ? json_encode($this->titled, JSON_THROW_ON_ERROR) : (bccomp($this->size, '10', 4) < 0 ? 'of one: '.bcdiv($this->size, '1', 0) : bcdiv($this->size, '10', 0)),
         ]));
     }
 }

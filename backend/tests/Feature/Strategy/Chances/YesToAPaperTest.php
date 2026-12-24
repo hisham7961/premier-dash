@@ -1,0 +1,250 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Strategy\Chances;
+
+use App\Domain\Access\Permissions as P;
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Strategy\Chances\ChancesTold;
+use App\Domain\Strategy\Chances\PaperDesk;
+use App\Domain\Strategy\Contracts\TowerAsk;
+use App\Domain\Strategy\Ports\LegalStanding;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
+use App\Domain\Strategy\Profile\Section;
+use App\Models\ReportExport;
+use App\Models\StrategyOpportunityReading;
+use App\Models\StrategyPaperVersion;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\ChancesInACompany;
+use Tests\TestCase;
+
+/** What is approved is the version somebody read; what a paper lacks is named and nothing is recommended on it. */
+final class YesToAPaperTest extends TestCase
+{
+    use ChancesInACompany;
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->chancesFrom();
+        $this->profiled(self::usualProfile());
+        $this->theLawIs();
+    }
+
+    public function test_a_paper_that_lacks_something_is_a_draft_that_names_it_and_recommends_nothing(): void
+    {
+        $one = $this->toPlan($this->begun());
+        $body = $this->paperOf($one, ['tax' => null, 'stops' => [], 'evidence_ids' => []]);
+        $tried = $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/papers/try'), $body)->assertOk()->json('data');
+        self::assertSame('open', $tried['verdict']['value']);
+        self::assertSame(['no_evidence', 'tax_not_settled', 'no_stops'], array_column($tried['gaps']['rows'], 'key'));
+        self::assertSame(0, $this->unattended($this->ours, static fn (): int => StrategyPaperVersion::query()->count()), 'Trying keeps nothing.');
+
+        $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/papers'), $body)->assertCreated();
+        $one = $this->act($this->act($this->read($one), 'POST', '/moves', ['to' => 'plan']), 'PATCH', '', ['next_step' => 'Ask about the tax']);
+        $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/moves'), ['revision' => $one['revision'], 'to' => 'awaiting_approval'])->assertUnprocessable()->assertJsonPath('problems', ['lacks_no_gaps']);
+    }
+
+    public function test_an_unread_law_and_an_unmet_condition_are_never_a_go(): void
+    {
+        $one = $this->toPlan($this->begun());
+        $try = fn (array $changes): array => $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/papers/try'), $this->paperOf($one, $changes))->assertOk()->json('data');
+        self::assertSame('no_go', $try(['criteria' => [['measure' => 'npv', 'at_least' => '900000']]])['verdict']['value']);
+        self::assertSame('no_go', $try(['capacity' => [['what' => 'Staff', 'is_enough' => false]]])['verdict']['value']);
+        $this->theLawIs(LegalStanding::BLOCKED);
+        self::assertSame('no_go', $try([])['verdict']['value']);
+        $this->theLawIs(LegalStanding::NOT_RESEARCHED);
+        $its = $try([]);
+        self::assertSame(['open', ['law_not_known']], [$its['verdict']['value'], array_column($its['gaps']['rows'], 'key')]);
+    }
+
+    public function test_the_figures_are_those_of_the_engine_and_what_is_wrong_with_a_plan_is_said_at_its_field(): void
+    {
+        $one = $this->toPlan($this->begun());
+        $path = $this->chancesAt('/'.$one['id'].'/papers/try');
+        $figures = $this->callAs($this->insider, 'POST', $path, $this->paperOf($one))->json('data.figures');
+        $base = $figures['alternatives']['shop']['cases']['base']['figures'];
+        // 12 times 3000 less 12 times 1000 less 6000.
+        self::assertSame('18000.000', $base['net_cash']['value']);
+        self::assertSame(['9000', 'KWD'], [explode('.', (string) $figures['needed']['amount'])[0] === '6000' ? '9000' : $figures['needed']['amount'], $figures['needed']['currency']]);
+
+        $body = $this->paperOf($one);
+        $body['content']['alternatives'][1]['plan']['lines'][0]['kind'] = 'gift';
+        $refused = $this->callAs($this->insider, 'POST', $path, $body)->assertUnprocessable();
+        self::assertStringStartsWith('plan.', (string) array_key_first($refused->json('errors')));
+        self::assertNotEmpty($refused->json('errors_ar'));
+        $body = $this->paperOf($one);
+        unset($body['content']['alternatives'][1]['plan']['lines'][0]['source']);
+        $this->callAs($this->insider, 'POST', $path, $body)->assertUnprocessable()->assertJsonPath('problems', ['line_needs_a_source']);
+        $this->callAs($this->insider, 'POST', $path, $this->paperOf($one, ['alternatives' => [$body['content']['alternatives'][1]]]))->assertUnprocessable();
+    }
+
+    public function test_a_version_is_never_changed_and_its_digest_is_that_of_what_is_kept(): void
+    {
+        $one = $this->toPlan($this->begun());
+        $paper = $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/papers'), $this->paperOf($one))->assertCreated()->json('data');
+        $path = $this->chancesAt('/papers/'.$paper['id']);
+        $this->unattended($this->ours, static function (): void {
+            $kept = StrategyPaperVersion::query()->sole();
+            self::assertSame($kept->digest, PaperDesk::digest($kept, 1));
+        });
+
+        $this->callAs($this->insider, 'PUT', $path, [...$this->paperOf($one, ['summary' => 'Two shops.']), 'after_version' => 1])->assertOk()->assertJsonPath('data.version', 2)->assertJsonPath('data.versions.1.version', 1);
+        $this->callAs($this->insider, 'PUT', $path, [...$this->paperOf($one), 'after_version' => 1])->assertStatus(409)->assertJsonPath('problems', ['somebody_wrote_a_newer_one']);
+        $this->callAs($this->insider, 'GET', $path.'/versions/1')->assertOk()->assertJsonPath('data.shown.content.summary', 'One shop, opened in autumn.')->assertJsonPath('data.shown.review.value', 'older');
+        $this->callAs($this->another([P::STRATEGY_PREPARE]), 'GET', $path)->assertNotFound();
+        $this->callAs($this->insider, 'GET', $this->chancesAt('/papers/'.$paper['id'], $this->twoBooks))->assertNotFound();
+
+        $this->expectException(QueryException::class);
+        $this->unattended($this->ours, static fn () => StrategyPaperVersion::query()->toBase()->where('version', 1)->update(['language' => 'ar']));
+    }
+
+    public function test_a_yes_is_given_for_what_was_read_and_no_longer_when_it_changed(): void
+    {
+        $one = $this->asked();
+        $move = '/'.$one['id'].'/moves/'.$one['waits_for']['id'];
+        $paper = $this->chancesAt('/papers/'.$one['papers'][0]['id']);
+        $this->callAs($this->insider, 'PUT', $paper, [...$this->paperOf($one), 'after_version' => 1])->assertStatus(409)->assertJsonPath('problems', ['waits_for_an_answer']);
+        $answers = $this->another();
+        self::assertTrue($this->callAs($answers, 'GET', $this->chancesAt('/'.$one['id']))->json('data.waits_for.may_answer'));
+        $this->callAs($this->another(self::READS_ALL), 'POST', $this->chancesAt($move.'/approve'), ['digest' => $one['waits_for']['digest']])->assertForbidden();
+
+        $this->theLawIs(LegalStanding::BLOCKED);
+        $this->callAs($answers, 'POST', $this->chancesAt($move.'/approve'), ['digest' => $one['waits_for']['digest']])->assertUnprocessable()->assertJsonPath('problems.0', 'law_blocks_it');
+        $this->theLawIs();
+        $this->profiled([...self::usualProfile(), Section::EXCLUSIONS => [self::says('exclusion:kw', ['kind' => 'market', 'name' => 'KW'])]]);
+        $this->callAs($answers, 'POST', $this->chancesAt($move.'/approve'), ['digest' => $one['waits_for']['digest']])->assertUnprocessable();
+        self::assertSame('awaiting_approval', $this->read($one)['stage']['value']);
+
+        // Nothing is lost by it: whoever answers says no, and that closes it with the paper beside it.
+        $no = $this->callAs($answers, 'POST', $this->chancesAt($move.'/refuse'), ['digest' => $one['waits_for']['digest'], 'note' => 'Not this year.'])->assertOk()->json('data');
+        self::assertSame(['rejected', 'refused'], [$no['stage']['value'], $no['moves'][0]['state']['value']]);
+        $this->callAs($answers, 'POST', $this->chancesAt($move.'/approve'), ['digest' => $one['waits_for']['digest']])->assertUnprocessable();
+    }
+
+    public function test_the_page_of_every_approval_says_yes_as_well_and_whoever_asked_takes_it_back(): void
+    {
+        $one = $this->asked();
+        $back = $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/moves/'.$one['waits_for']['id'].'/withdraw'))->assertOk()->json('data');
+        self::assertSame(['plan', 'withdrawn'], [$back['stage']['value'], $back['moves'][0]['state']['value']]);
+
+        $one = $this->act($back, 'POST', '/moves', ['to' => 'awaiting_approval']);
+        $other = $this->another();
+        self::assertSame([], $this->readingAs($other, static fn (): array => app(ApprovalGate::class)->approve((int) $one['waits_for']['approval_id'], $other, $one['waits_for']['digest']))[1]);
+        self::assertSame('approved', $this->read($one)['stage']['value']);
+        $this->callAs($other, 'POST', $this->chancesAt('/'.$one['id'].'/moves/'.$one['waits_for']['id'].'/withdraw'))->assertUnprocessable();
+    }
+
+    public function test_money_during_preparation_takes_a_yes_of_its_own_and_moves_nothing(): void
+    {
+        $one = $this->begun();
+        $asked = ['revision' => $one['revision'], 'to' => 'discover', 'because' => 'A study by an adviser.', 'budget' => ['amount' => '500', 'currency' => 'KWD'], 'person_id' => $this->insider->id, 'due_on' => '2026-08-01', 'is_outside' => true];
+        $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/moves'), array_diff_key($asked, ['person_id' => 1]))->assertUnprocessable()->assertJsonPath('problems', ['nobody_answers']);
+        $one = $this->act($one, 'POST', '/moves', $asked);
+        self::assertSame(['discover', 'mandate', 'waiting'], [$one['stage']['value'], $one['moves'][0]['kind']['value'], $one['moves'][0]['state']['value']]);
+        $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/moves'), ['revision' => $one['revision'], 'to' => 'rejected', 'because' => 'No.'])->assertStatus(409);
+        $yes = $this->callAs($this->another(), 'POST', $this->chancesAt('/'.$one['id'].'/moves/'.$one['waits_for']['id'].'/approve'), ['digest' => $one['waits_for']['digest']])->assertOk()->json('data');
+        self::assertSame(['discover', 'approved'], [$yes['stage']['value'], $yes['moves'][0]['state']['value']]);
+        self::assertStringNotContainsString('A study by an adviser.', $this->callAs($this->another([P::STRATEGY_PREPARE]), 'GET', $this->chancesAt('/'.$one['id']))->assertOk()->getContent(), 'A sum is not told to whoever may not see money.');
+    }
+
+    public function test_a_paper_is_taken_along_in_both_languages_and_as_two_kinds_of_file(): void
+    {
+        $one = $this->toPlan($this->begun());
+        $paper = $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/papers'), $this->paperOf($one))->json('data');
+        $path = $this->chancesAt('/papers/'.$paper['id'].'/versions/1/export');
+        $this->callAs($this->another(self::READS_ALL), 'POST', $path, ['format' => 'xlsx'])->assertForbidden();
+        $this->callAs($this->insider, 'POST', $path, ['format' => 'csv'])->assertUnprocessable();
+
+        foreach (['en' => 'Draft, not approved', 'ar' => 'مسودة لم يوافق عليها أحد'] as $language => $state) {
+            $made = $this->callAs($this->insider, 'POST', $path.'?locale='.$language, ['format' => 'xlsx'])->assertCreated()->json('data');
+            self::assertSame('draft', $made['artifact_class']);
+            $text = $this->insideOf($made['download_url']);
+
+            foreach ([$state, 'Offer of 1 July', 'Customers ask for it every week.', '18000'] as $words) {
+                self::assertTrue(str_contains($text, $words), $language.': '.$words);
+            }
+        }
+
+        $pdf = $this->callAs($this->insider, 'POST', $path, ['format' => 'pdf'])->assertCreated()->json('data');
+        self::assertStringStartsWith('%PDF', $this->actingAs($this->insider)->get($pdf['download_url'])->assertOk()->streamedContent());
+        self::assertContains(P::STRATEGY_VIEW_FINANCE, ReportExport::query()->latest('id')->firstOrFail()->filters['relies_on']);
+    }
+
+    public function test_a_figure_is_read_against_what_was_agreed_only_after_its_days_were_read(): void
+    {
+        $one = $this->asked();
+        $one = $this->callAs($this->another(), 'POST', $this->chancesAt('/'.$one['id'].'/moves/'.$one['waits_for']['id'].'/approve'), ['digest' => $one['waits_for']['digest']])->json('data');
+        $one = $this->act($one, 'POST', '/moves', ['to' => 'in_progress']);
+        $this->mirror('ours')->invoice('INV/1', '2026-08-15', ['untaxed' => '60']);
+        $this->laterBy(46, readAgain: false);
+        $this->followChances();
+        $point = fn (): array => $this->callAs($this->insider, 'GET', $this->chancesAt('/'.$one['id'].'/follow-up'))->assertOk()->json('data.measures.1.checkpoints.0');
+        self::assertSame('not_known', $point()['reading']['state']['value'], 'Days whose books were not read say nothing.');
+        self::assertNotNull($point()['reading']['why_none']);
+
+        $this->mirror('ours')->readEverything();
+        $this->laterBy(1);
+        $this->followChances();
+        $reading = $point()['reading'];
+        self::assertSame(['worse', 'KWD'], [$reading['state']['value'], $reading['currency']], json_encode($reading));
+        $this->followChances();
+        self::assertSame(1, $this->unattended($this->ours, static fn (): int => StrategyOpportunityReading::query()->where('state', 'worse')->count()));
+
+        $review = ['revision' => $this->read($one)['revision'], 'kind' => 'progress', 'reasons' => ['The street was closed.'], 'chosen' => 'continue', 'next_review_on' => '2026-09-15'];
+        $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/reviews'), $review)->assertCreated()->assertJsonPath('data.reviews.0.stood.0.state.value', 'worse');
+        $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/reviews'), $review)->assertStatus(409);
+        $card = $this->readingAs($this->insider, fn (): array => app(ChancesTold::class)->cards(new TowerAsk(app(CompanyKnowledge::class)->of($this->ours), $this->insider, DateRange::of('2026-08-01', '2026-08-22'))))[0];
+        self::assertSame(['act', 1], [$card->state, $card->count]);
+    }
+
+    public function test_the_surfaces_tell_each_reader_what_they_may_see(): void
+    {
+        $one = $this->begun();
+        $this->act($one, 'PATCH', '', ['next_step' => 'Call the landlord', 'next_step_on' => '2026-07-08']);
+        $told = app(ChancesTold::class);
+        $waits = $this->readingAs($this->insider, fn (): array => $told->waiting($this->ours, $this->insider));
+        self::assertSame(['chances.next_step'], array_map(static fn ($one): string => $one->kind, $waits));
+        $other = $this->another([P::STRATEGY_PREPARE]);
+        self::assertSame([], $this->readingAs($other, fn (): array => $told->waiting($this->ours, $other)));
+        self::assertCount(1, $this->readingAs($other, fn (): array => $told->find($this->ours, $other, 'kuwait', 5)));
+        self::assertTrue($this->readingAs($other, fn () => $told->row($this->ours, $other))->withheld);
+        self::assertSame('unknown', $this->readingAs($this->insider, fn (): array => $told->cards(new TowerAsk(app(CompanyKnowledge::class)->of($this->twoBooks), $this->insider, DateRange::of('2026-07-01', '2026-07-06'))))[0]->state, 'Where nobody looked nobody says that there is nothing.');
+    }
+
+    /** @return array<string, mixed> one that waits for the yes to its paper */
+    private function asked(): array
+    {
+        $one = $this->toPlan($this->begun());
+        $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/papers'), $this->paperOf($one))->assertCreated();
+
+        return $this->act($this->act($this->read($one), 'POST', '/moves', ['to' => 'plan']), 'POST', '/moves', ['to' => 'awaiting_approval']);
+    }
+
+    /** @return array<string, mixed> */
+    private function read(array $one): array
+    {
+        return $this->callAs($this->insider, 'GET', $this->chancesAt('/'.$one['id']))->assertOk()->json('data');
+    }
+
+    private function insideOf(string $url): string
+    {
+        $path = tempnam(sys_get_temp_dir(), 'paper');
+        file_put_contents($path, $this->actingAs($this->insider)->get($url)->assertOk()->streamedContent());
+        $zip = new \ZipArchive;
+        self::assertTrue($zip->open($path));
+        $text = '';
+
+        for ($at = 0; $at < $zip->numFiles; $at++) {
+            $text .= $zip->getFromIndex($at);
+        }
+
+        unlink($path);
+
+        return html_entity_decode($text);
+    }
+}

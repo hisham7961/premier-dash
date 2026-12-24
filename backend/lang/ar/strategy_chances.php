@@ -130,7 +130,7 @@ return [
         ],
         'cases' => ['base' => 'المتوقع', 'best' => 'الأفضل', 'worst' => 'الأسوأ'],
         'version' => 'النسخة', 'opportunity' => 'الفرصة', 'written' => 'كُتبت', 'review' => 'حالة المراجعة', 'reviewed' => ['draft' => 'مسودة لم يوافق عليها أحد', 'waiting' => 'بانتظار الموافقة', 'approved' => 'هذه النسخة موافق عليها', 'older' => 'توجد نسخة أحدث'], 'chosen' => 'المختار',
-        'tax_settled' => 'نُظر في الضريبة', 'tax_open' => 'الضريبة ما زالت مفتوحة', 'not_shown' => 'لا يظهر', 'answers' => 'المسؤول', 'budget' => 'الميزانية', 'until' => 'حتى',
+        'not_known' => 'غير معروف', 'at_the_start' => 'عند البدء', 'tax_settled' => 'نُظر في الضريبة', 'tax_open' => 'الضريبة ما زالت مفتوحة', 'not_shown' => 'لا يظهر', 'answers' => 'المسؤول', 'budget' => 'الميزانية', 'until' => 'حتى',
     ],
     'figures' => [
         'revenue' => 'المبيعات', 'variable_cost' => 'التكاليف التي تزيد مع المبيعات', 'contribution' => 'هامش المساهمة', 'contribution_margin' => 'نسبة هامش المساهمة', 'fixed_cost' => 'التكاليف الثابتة', 'profit' => 'الربح', 'outlay' => 'المال الموضوع', 'net_cash' => 'النقد في النهاية', 'lowest_cash' => 'أدنى نقد',

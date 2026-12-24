@@ -19,6 +19,7 @@ use App\Domain\Strategy\Standing;
 use App\Domain\Strategy\Watching\WhoCanOwn;
 use App\Models\StrategyEvidence;
 use App\Models\StrategyOpportunity as One;
+use App\Models\StrategyOpportunityLook as Look;
 use App\Models\StrategyOpportunityMove as Move;
 use App\Models\User;
 use Closure;
@@ -45,6 +46,28 @@ final readonly class ChanceDesk
     public function __construct(
         private Stages $stages, private StageApproval $approval, private ChanceBook $book, private ChanceScore $score, private EvidenceDesk $evidence, private StrategyTasks $tasks, private EntityClock $clock, private AuditLogger $audit,
     ) {}
+
+    /**
+     * That it is looked at again with the next turn.
+     *
+     * @return Look|list<string>
+     */
+    public function askForALook(Knowledge $who, User $by): Look|array
+    {
+        $today = $this->clock->today($who->company)->toDateString();
+
+        // A look of an earlier day that never came to its end is not taken up any more, and holds nobody up.
+        if (Look::query()->where('legal_entity_id', $who->company->id)->where('state', '!=', Look::DONE)->where(static fn ($its) => $its->where('slot', $today)->orWhere('slot', 'like', 'asked.%'))->exists()) {
+            return ['look_is_under_way'];
+        }
+
+        $look = Look::query()->createOrFirst(['legal_entity_id' => $who->company->id, 'slot' => 'asked.'.$today.'.'.now()->format('Hi')], [
+            'state' => Look::PARTLY, 'started_at' => now(), 'asked_by' => $by->id, 'profile_version_id' => $who->versionId,
+        ]);
+        $this->audit->log('strategy.opportunity.look_asked', $look, [], actor: $by);
+
+        return $look;
+    }
 
     /**
      * @param  array{type: string, scope: string, title: string, title_ar: string|null, country: string|null, offer_keys: list<string>, because: string, owner_id: int|null}  $says
@@ -94,9 +117,9 @@ final readonly class ChanceDesk
         ];
 
         return $problems !== [] ? $problems : $this->hold($one, $revision, function (One $held) use ($says, $by): array {
-            $before = $held->only(array_keys($says));
             $held->forceFill([...$says, 'revision' => $held->revision + 1])->save();
-            $this->audit->logChange('strategy.opportunity.changed', $held, $before, $by);
+            // Which of them, and not what somebody wrote: the trail has other readers than the opportunity.
+            $this->audit->log('strategy.opportunity.changed', $held, ['fields' => array_keys($says)], actor: $by);
 
             return [];
         });
@@ -212,7 +235,7 @@ final readonly class ChanceDesk
             'no_yes_for_this' => $takesAYes && in_array($to, [One::REJECTED, One::DEFERRED, One::ABANDONED], true),
             'money_not_yours' => ($sum !== null || $to === One::AWAITING) && ! $this->score->mayRead($by, $who->company, [Permissions::STRATEGY_VIEW_FINANCE]),
         ]));
-        $problems = [...$problems, ...$this->notHere($who, $asked['person_id'] ?? null, $one)];
+        $problems = in_array('no_such_step', $problems, true) ? ['no_such_step'] : [...$problems, ...$this->notHere($who, $asked['person_id'] ?? null, $one)];
 
         if ($problems !== []) {
             return $problems;

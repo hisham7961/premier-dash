@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Providers\Strategy;
 
 use App\Domain\Access\EntityClock;
-use App\Domain\Reporting\ArtifactClass;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Strategy\Said;
+use App\Domain\Support\ArtifactClass;
 use App\Http\Resources\Strategy\ChanceAnswer;
 use App\Models\LegalEntity;
 use App\Models\ReportExport;
@@ -55,6 +55,7 @@ final readonly class FeasibilityFile
     {
         $text = $locale === 'ar' ? 'text_ar' : 'text';
         $row = static fn (string $section, ?string $item, ?string $detail = null, ?string $amount = null, ?string $currency = null, ?string $basis = null, ?string $source = null): array => [$line('sections.'.$section), $item, $detail, $amount, $currency, $basis, $source];
+        $isPercent = static fn (string $name): bool => in_array($name, ['irr', 'roi', 'contribution_margin'], true);
         $word = static fn (string $key): string => (string) __('strategy_chances.'.$key, [], $locale);
         $content = $told['content'];
         $people = array_column($told['people'], 'name', 'id');
@@ -98,14 +99,16 @@ final readonly class FeasibilityFile
             foreach (['base', 'best', 'worst'] as $case) {
                 foreach (array_intersect_key($figures['cases'][$case]['figures'] ?? [], (array) __('strategy_chances.figures', [], $locale)) as $name => $metric) {
                     $isMoney = isset($metric['currency']);
-                    yield $row('cases', $title.', '.$line('cases.'.$case).': '.$word('figures.'.$name), $isMoney ? null : ($metric['value'] === null ? ($metric[$locale === 'ar' ? 'detail_ar' : 'detail'] ?? null) : (string) $metric['value']), $isMoney && $metric['value'] !== null ? (string) $metric['value'] : null, $metric['currency'] ?? null);
+                    yield $row('cases', $title.', '.$line('cases.'.$case).': '.$word('figures.'.$name), $isMoney ? null : ($metric['value'] === null ? ($metric[$locale === 'ar' ? 'detail_ar' : 'detail'] ?? null) : $metric['value'].($isPercent($name) ? '%' : '')), $isMoney && $metric['value'] !== null ? (string) $metric['value'] : null, $metric['currency'] ?? null);
                 }
             }
         }
 
-        foreach ($told['figures']['alternatives'][$told['figures']['chosen'] ?? '']['cases']['base']['months'] ?? [] as $month) {
-            $cash = $month['net_cash'] ?? $month['cash'] ?? null;
-            $cash !== null && yield $row('months', (string) ($month['month'] ?? $month['on'] ?? $month['number'] ?? ''), null, is_array($cash) ? ($cash['value'] ?? null) : (string) $cash, $told['figures']['alternatives'][$told['figures']['chosen']]['currency']);
+        $chosen = $told['figures']['alternatives'][$told['figures']['chosen'] ?? ''] ?? null;
+
+        foreach ($chosen['cases']['base']['months'] ?? [] as $month) {
+            // A month nobody can work out says so, and never shows nought.
+            yield $row('months', $month['month'] === null ? $line('at_the_start') : substr((string) $month['month'], 0, 7), $month['cash'] === null ? $line('not_known') : null, $month['cash'], $chosen['currency']);
         }
 
         foreach ($content['capacity'] ?? [] as $one) {
@@ -129,7 +132,7 @@ final readonly class FeasibilityFile
         }
 
         foreach ($told['criteria'] as $one) {
-            yield $row('criteria', $one['label'][$text], implode(' / ', array_filter([$one['at_least'] ?? null, $one['at_most'] ?? null], static fn (?string $value): bool => $value !== null)), source: $one['came_to']);
+            yield $row('criteria', $one['label'][$text], implode(' / ', array_filter([$one['at_least'] ?? null, $one['at_most'] ?? null], static fn (?string $value): bool => $value !== null)), source: $one['came_to'] === null ? null : $one['came_to'].($isPercent($one['measure']) ? '%' : ''));
         }
 
         foreach ($content['risks'] ?? [] as $one) {

@@ -43,6 +43,10 @@ final class StrategyPages
             new Page('strategy.incident', '/strategy/incidents/:incident', [P::STRATEGY_VIEW], ['strategy.companies.guard.incidents.show'], parts: ['acts' => [P::STRATEGY_PREPARE]]),
             new Page('strategy.remedies', '/strategy/remediation', [P::STRATEGY_VIEW], ['strategy.companies.guard.remedies.index']),
             new Page('strategy.forecasts', '/strategy/forecasts', [P::STRATEGY_VIEW], ['strategy.companies.guard.forecasts.index']),
+            new Page('strategy.opportunities', '/strategy/opportunities', [P::STRATEGY_VIEW], ['strategy.companies.opportunities.index', 'strategy.companies.opportunities.board'], parts: ['acts' => [P::STRATEGY_PREPARE]]),
+            new Page('strategy.opportunity', '/strategy/opportunities/:opportunity', [P::STRATEGY_VIEW], ['strategy.companies.opportunities.show'], parts: ['acts' => [P::STRATEGY_PREPARE], 'money' => [P::STRATEGY_VIEW_FINANCE]]),
+            new Page('strategy.papers', '/strategy/feasibility', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_FINANCE], ['strategy.companies.opportunities.papers.index']),
+            new Page('strategy.paper', '/strategy/feasibility/:paper', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_FINANCE], ['strategy.companies.opportunities.papers.show'], parts: ['acts' => [P::STRATEGY_PREPARE], 'files' => [P::STRATEGY_EXPORT]]),
             new Page('strategy.budget', '/strategy/budget', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_SOURCES], ['strategy.companies.budget.show']),
             new Page('strategy.settings', '/strategy/settings', [P::STRATEGY_VIEW, P::STRATEGY_ADMINISTER], ['strategy.center.switch.show', 'strategy.center.settings.show']),
         ];

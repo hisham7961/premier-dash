@@ -54,7 +54,7 @@ return [
         'no_last_day' => 'No last day is named.', 'law_not_known' => 'The law of the country was not looked at.',
     ],
     'against' => ['criterion' => 'What was asked of this is not met: :measure', 'capacity' => 'The capacity is not enough.'],
-    'for' => ['criteria' => 'All :count conditions are met by the figures given. That is no promise that they come true.'],
+    'for' => ['criteria' => 'Every condition that was set (:count) is met by the figures given. That is no promise that they come true.'],
     'measures' => ['npv' => 'Value today', 'irr' => 'Yearly return', 'roi' => 'Return on the money put in', 'payback_months' => 'Months until the money is back', 'break_even_month' => 'Month in which it carries itself', 'lowest_cash' => 'Lowest cash', 'net_cash' => 'Cash at the end', 'profit' => 'Profit'],
     'conditions' => [
         'owner' => 'Somebody answers for it.', 'evidence' => 'Something stands behind it.', 'fit' => 'It is said why it fits the company.', 'review_day' => 'A day to look at it again is set.', 'nothing_left_out' => 'The profile does not leave it out.',
@@ -130,7 +130,7 @@ return [
         ],
         'cases' => ['base' => 'Expected', 'best' => 'Better', 'worst' => 'Worse'],
         'version' => 'Version', 'opportunity' => 'Opportunity', 'written' => 'Written', 'review' => 'State of review', 'reviewed' => ['draft' => 'Draft, not approved', 'waiting' => 'Waiting for approval', 'approved' => 'This version is approved', 'older' => 'A newer version exists'], 'chosen' => 'chosen',
-        'tax_settled' => 'Tax was looked at', 'tax_open' => 'Tax is still open', 'not_shown' => 'Not shown', 'answers' => 'Answers for it', 'budget' => 'Budget', 'until' => 'Until',
+        'not_known' => 'Not known', 'at_the_start' => 'At the start', 'tax_settled' => 'Tax was looked at', 'tax_open' => 'Tax is still open', 'not_shown' => 'Not shown', 'answers' => 'Answers for it', 'budget' => 'Budget', 'until' => 'Until',
     ],
     'figures' => [
         'revenue' => 'Sales', 'variable_cost' => 'Costs that rise with sales', 'contribution' => 'Contribution', 'contribution_margin' => 'Contribution margin', 'fixed_cost' => 'Fixed costs', 'profit' => 'Profit', 'outlay' => 'Money put in', 'net_cash' => 'Cash at the end', 'lowest_cash' => 'Lowest cash',

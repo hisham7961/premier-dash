@@ -10,6 +10,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Strategy\Chances\ChanceDesk;
 use App\Domain\Strategy\Chances\ChancePages;
 use App\Domain\Strategy\Chances\ChanceScore;
+use App\Domain\Strategy\Chances\ChancesTold;
 use App\Domain\Strategy\Chances\ChanceWords as Words;
 use App\Domain\Strategy\Chances\Finders\Answer;
 use App\Domain\Strategy\Chances\FollowUp;
@@ -36,7 +37,7 @@ use App\Models\User;
 final readonly class ChanceAnswer
 {
     public function __construct(
-        private ChanceScore $score, private ScoreDesk $scores, private Stages $stages, private EvidenceDesk $evidence, private ReadsTheLaw $law, private StrategyTasks $tasks, private ApprovalGate $gate,
+        private ChanceScore $score, private ScoreDesk $scores, private Stages $stages, private EvidenceDesk $evidence, private ReadsTheLaw $law, private StrategyTasks $tasks, private ApprovalGate $gate, private ChancesTold $told,
     ) {}
 
     /** @return array<string, mixed> one of a list */
@@ -198,7 +199,7 @@ final readonly class ChanceAnswer
     /** Whoever holds less than all of it may miss some, whether there are any or not. */
     public function isWithheld(User $reader, LegalEntity $company): bool
     {
-        return ! $this->score->mayRead($reader, $company, [Permissions::STRATEGY_VIEW_FINANCE, Permissions::SALES_VIEW, Permissions::PURCHASES_VIEW, Permissions::INVENTORY_VIEW]);
+        return $this->told->seesOnlyAPart($reader, (int) $company->id);
     }
 
     /** @return array<string, mixed> */

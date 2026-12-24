@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Strategy\Chances;
 
-use App\Domain\Access\EntityClock;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Strategy\Chances\ChanceDesk;
 use App\Domain\Strategy\Chances\ChanceScore;
@@ -12,6 +11,7 @@ use App\Domain\Strategy\Chances\ChanceType;
 use App\Domain\Strategy\Chances\ChanceWords as Words;
 use App\Domain\Strategy\Chances\FollowUp;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
+use App\Domain\Strategy\Scoring\Score;
 use App\Domain\Strategy\Watching\WhoCanOwn;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Strategy\Chances\AddOpportunityEvidenceRequest;
@@ -205,17 +205,11 @@ final class OpportunityController extends Controller
     }
 
     /** It is looked at the next turn, among the others that wait. */
-    public function lookNow(Request $request, LegalEntity $entity, EntityClock $clock): JsonResponse
+    public function lookNow(Request $request, LegalEntity $entity): JsonResponse
     {
-        if (StrategyOpportunityLook::query()->where('state', '!=', StrategyOpportunityLook::DONE)->exists()) {
-            return $this->refused(['look_is_under_way']);
-        }
+        $look = $this->desk->askForALook($this->knowledge->of($entity), $request->user());
 
-        $look = StrategyOpportunityLook::query()->createOrFirst(['legal_entity_id' => $entity->id, 'slot' => 'asked.'.$clock->today($entity)->toDateString().'.'.now()->format('Hi')], [
-            'state' => StrategyOpportunityLook::PARTLY, 'started_at' => now(), 'asked_by' => $request->user()->id, 'profile_version_id' => $this->knowledge->of($entity)->versionId,
-        ]);
-
-        return response()->json(['data' => $this->answer->look($look, $entity, $request->user())], 202);
+        return is_array($look) ? $this->refused($look) : response()->json(['data' => $this->answer->look($look, $entity, $request->user())], 202);
     }
 
     private function answered(AnswerOpportunityMoveRequest $request, LegalEntity $entity, One $opportunity, Move $move, bool $isYes): JsonResponse
@@ -254,7 +248,7 @@ final class OpportunityController extends Controller
 
     /**
      * @param  list<One>  $all
-     * @return list<array{0: One, 1: \App\Domain\Strategy\Scoring\Score}> the highest first, and those nobody can score yet after them
+     * @return list<array{0: One, 1: Score}> the highest first, and those nobody can score yet after them
      */
     private function ranked(array $all, LegalEntity $entity, User $reader): array
     {

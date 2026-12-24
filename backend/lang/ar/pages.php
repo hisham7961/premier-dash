@@ -13,7 +13,7 @@ return [
             'group' => ['figures' => 'أرقام المجموعة'],
             'reports' => ['figures' => 'أرقام المجموعة'],
         ],
-        'strategy' => ['guardian' => ['settings' => 'كيف يراقب الحارس'], 'incident' => ['acts' => 'ما يمكن فعله حيالها'], 'knowledge' => ['imports' => 'جداول الشركة وأوراقها'], 'sources' => ['sites' => 'المواقع التي قُرئت']],
+        'strategy' => ['opportunities' => ['acts' => 'كتابة الفرص وتعديلها'], 'opportunity' => ['acts' => 'ما يمكن فعله بشأنها', 'money' => 'المبالغ ودراسات الجدوى'], 'paper' => ['acts' => 'كتابة نسخة جديدة', 'files' => 'أخذها ملفًا'], 'guardian' => ['settings' => 'كيف يراقب الحارس'], 'incident' => ['acts' => 'ما يمكن فعله حيالها'], 'knowledge' => ['imports' => 'جداول الشركة وأوراقها'], 'sources' => ['sites' => 'المواقع التي قُرئت']],
         'legal' => [
             'thresholds' => ['forecast' => 'توقّع موعد بلوغ الحدّ'],
             'tax' => ['consistency' => 'مطابقة ما احتُسب مع هذه الإعدادات'],
