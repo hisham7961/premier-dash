@@ -84,6 +84,12 @@
         "why": "A field holds what is on record, each language in a field of its own."
     },
     {
+        "file": "mobile/lib/ui/screens/legal/paper_pieces.dart",
+        "kinds": ["language"],
+        "what": "for \"[^\"]*\" \\(/legal/entities\\.data\\.name\\)",
+        "why": "The identity of a company holds its name in each language, on a line of its own that says which."
+    },
+    {
         "file": "mobile/lib/ui/screens/legal/act_sheet.dart",
         "kinds": ["code"],
         "what": "quarterly_vat_return",

@@ -67,15 +67,16 @@ List<String> _closed(Strings strings, Json meta) => [
       }),
 ];
 
+/// A sum is worked out, so it has every decimal of its currency.
+String? _inWords(Metric sum) => amountText(sum.raw, sum.currency, decimals: sum.decimals);
+
 /// What came in and what went out, or why neither can be added up. Null where nothing was booked.
 String? _came(Strings strings, Json month) {
   if (month['income'] == null) return null;
 
   final (income, expenses) = (Metric.from(month['income']), Metric.from(month['expenses']));
   if (income.isAvailable && mapOf(month['expenses'])['reason'] == 'not_permitted') {
-    return strings('legal.books.months.incomeOnly', {
-      'income': amountText(income.raw, income.currency),
-    });
+    return strings('legal.books.months.incomeOnly', {'income': _inWords(income)});
   }
   for (final one in [income, expenses]) {
     if (!one.isAvailable) {
@@ -84,8 +85,8 @@ String? _came(Strings strings, Json month) {
   }
 
   return strings('legal.books.months.came', {
-    'income': amountText(income.raw, income.currency),
-    'expenses': amountText(expenses.raw, expenses.currency),
+    'income': _inWords(income),
+    'expenses': _inWords(expenses),
   });
 }
 
