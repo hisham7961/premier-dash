@@ -180,16 +180,19 @@ final readonly class Turns
 
     /**
      * Work a person or a change has asked for, in the same room as a turn: one company, on nobody's behalf, and
-     * nothing at all where the center does not work for it any more. A job calls it with what it was given.
+     * nothing at all where the center does not work for it any more, or whoever asked may not ask for it any
+     * more. A job calls it with what it was given.
      *
      * @param  \Closure(LegalEntity): mixed  $work
+     * @param  int|null  $askedBy  a person, or null where it follows from a change
+     * @param  string  $permission  what it took to ask for it
      */
-    public function workFor(int $companyId, \Closure $work): void
+    public function workFor(int $companyId, \Closure $work, ?int $askedBy = null, string $permission = WhoAsked::LOOKING): void
     {
-        $this->inside->run($companyId, function () use ($companyId, $work): void {
+        $this->inside->run($companyId, function () use ($companyId, $work, $askedBy, $permission): void {
             $company = LegalEntity::query()->find($companyId);
 
-            if ($company !== null && $this->switch->worksFor($company)) {
+            if ($company !== null && $this->switch->worksFor($company) && WhoAsked::stillMay($askedBy, $companyId, $permission)) {
                 $work($company);
             }
         });

@@ -52,8 +52,8 @@ final class Chances implements OneOfEach
             StrategyOpportunityMove::query()->create($of + ['kind' => 'step', 'from_stage' => 'discover', 'to_stage' => 'qualify', 'state' => 'made', 'made_by' => $by->id]);
             $paper = StrategyPaper::query()->create($of + ['name' => 'Invented', 'started_by' => $by->id]);
             $version = StrategyPaperVersion::query()->create($its + [
-                'strategy_paper_id' => $paper->id, 'version' => 1, 'language' => 'en', 'content' => ['alternatives' => []], 'figures' => ['chosen' => 'do_nothing', 'alternatives' => [], 'needed' => null], 'gaps' => [],
-                'verdict' => ['state' => 'open', 'because' => [], 'criteria' => []], 'law' => ['state' => 'not_researched'], 'digest' => str_repeat('a', 64), 'made_by' => $by->id,
+                'strategy_paper_id' => $paper->id, 'version' => 1, 'language' => 'en', 'content' => ['summary' => 'Invented', 'alternatives' => [], 'budget' => null, 'until' => null, 'responsible_id' => null], 'figures' => ['chosen' => 'do_nothing', 'alternatives' => [], 'needed' => null], 'gaps' => [],
+                'verdict' => ['state' => 'open', 'because' => [], 'criteria' => []], 'law' => ['state' => 'not_researched', 'country' => 'KW'], 'digest' => str_repeat('a', 64), 'made_by' => $by->id,
             ]);
             StrategyOpportunityReading::query()->create($of + $days + [
                 'paper_version_id' => $version->id, 'measure' => 'invented', 'agreed' => ['name' => 'Invented', 'expected' => '1', 'low' => '1', 'high' => '1'], 'actual' => ['value' => null, 'currency' => null, 'why' => null],

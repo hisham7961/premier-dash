@@ -61,10 +61,30 @@ final class ExportContents
 
         // A permission given for named companies has to cover the ones in the file, whichever their
         // reader is looking at by now. And everything in it is asked for as something that leaves.
-        return $authority->about(
+        return self::strategyIsOpen($export, $user) && $authority->about(
             self::companiesOf($export),
             static fn (): bool => $authority->forAFile(static fn (): bool => self::opens($export, $user)),
         );
+    }
+
+    /**
+     * What the strategy center wrote is handed out while its pages are open: the center is on for each company
+     * of the file, and the reader holds every set of books of it. Of any other file nothing is asked here.
+     */
+    private static function strategyIsOpen(ReportExport $export, User $user): bool
+    {
+        $isOfTheCenter = $export->report_key === ReportRunner::AD_HOC
+            ? array_any(self::askedOnItsPage($export) ?? [], CompanyAuthority::isAboutTheWhole(...))
+            : ReportPackages::takes((string) $export->report_key, Permissions::STRATEGY_VIEW);
+
+        if (! $isOfTheCenter) {
+            return true;
+        }
+
+        $about = $export->legalEntityIds();
+
+        return $about !== [] && count(app(StrategySwitch::class)->among($about)) === count($about)
+            && array_all($about, static fn (int $id): bool => CompanyAuthority::holdsTheWhole($user, $id));
     }
 
     /** The first permission its reader lacks for it, asked the same way, so that a refusal can name it. */
@@ -209,8 +229,6 @@ final class ExportContents
         $asks = self::askedOnItsPage($export);
 
         return $asks !== null && $user->firstMissing($asks) === null && self::holdsWhatItReliesOn($export, $user) && self::readsTheseBooks($export, $user)
-            // Where the center is turned off for a company, what it wrote about that company is closed as well.
-            && ($export->filters['view'] !== ResearchReport::VIEW || app(StrategySwitch::class)->isOnFor((int) ($export->filters['legal_entity_id'] ?? 0)))
             && ($export->filters['view'] !== PortfolioFile::VIEW || PortfolioFile::stillOpensFor($user, (array) ($export->filters['opened_by'] ?? [])));
     }
 

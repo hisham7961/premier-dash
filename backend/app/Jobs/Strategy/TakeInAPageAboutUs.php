@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Jobs\Strategy;
 
-use App\Domain\Access\LegalEntityContext;
 use App\Domain\Research\Limits\Errand;
 use App\Domain\Research\Limits\ResearchAllowances;
 use App\Domain\Research\Limits\ResearchModule;
 use App\Domain\Research\PageReader;
 use App\Domain\Research\PageRequest;
-use App\Domain\Strategy\Center\StrategySwitch;
+use App\Domain\Strategy\Center\Turns;
 use App\Domain\Strategy\Presence\Reputation\Mentions;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Models\LegalEntity;
@@ -50,15 +49,9 @@ final class TakeInAPageAboutUs implements ShouldBeUnique, ShouldQueue
         return 900;
     }
 
-    public function handle(LegalEntityContext $entities, StrategySwitch $switch, CompanyKnowledge $knowledge, Mentions $mentions, PageReader $pages, ResearchAllowances $allowances): void
+    public function handle(Turns $turns, CompanyKnowledge $knowledge, Mentions $mentions, PageReader $pages, ResearchAllowances $allowances): void
     {
-        $entities->runOnly($this->legalEntityId, function () use ($switch, $knowledge, $mentions, $pages, $allowances): void {
-            $company = LegalEntity::query()->find($this->legalEntityId);
-
-            if ($company === null || ! $switch->worksFor($company)) {
-                return;
-            }
-
+        $turns->workFor($this->legalEntityId, function (LegalEntity $company) use ($knowledge, $mentions, $pages, $allowances): void {
             $who = $knowledge->of($company);
             $version = $this->versionId === null ? null : ResearchPageVersion::query()->find($this->versionId);
 
@@ -70,7 +63,7 @@ final class TakeInAPageAboutUs implements ShouldBeUnique, ShouldQueue
             }
 
             $version !== null && $mentions->take($who, $version, $this->address === null ? 'research' : 'person', $this->askedBy);
-        });
+        }, $this->askedBy);
     }
 
     public function failed(?Throwable $e): void
