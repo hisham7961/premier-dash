@@ -6,21 +6,21 @@ namespace App\Domain\Intelligence\Insights\Detectors;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\Insights\AnswersNobody;
 use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
+use App\Domain\Intelligence\Insights\MixedUnits;
 use App\Domain\Intelligence\Insights\Reading;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\ResultRow;
 use App\Domain\Support\Figures;
-use App\Models\PurchaseOrder;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
-use Illuminate\Support\Facades\DB;
 
 /**
  * What the business is paying per unit, against what it paid last period.
@@ -378,26 +378,7 @@ final class SupplierPriceIncrease implements AnswersNobody
             ...array_column($before, 'product_key'),
         ]));
 
-        if ($products === [] || $context->companyIds === []) {
-            return [];
-        }
-
-        $previous = $context->range->previous();
-
-        $rows = DB::table('purchase_order_items as f')
-            ->join('purchase_orders as h', 'h.id', '=', 'f.purchase_order_id')
-            ->whereNull('f.removed_at')
-            ->whereNull('h.removed_at')
-            ->whereIn('h.state', PurchaseOrder::ELIGIBLE_STATES)
-            ->whereIn('f.company_id', $context->companyIds)
-            ->whereIn('f.product_id', $products)
-            ->where('f.order_date', '>=', $previous->utcStart())
-            ->where('f.order_date', '<', $context->range->utcEndExclusive())
-            ->groupBy('f.product_id')
-            ->havingRaw('count(distinct coalesce(f.uom_odoo_id, -1)) > 1')
-            ->pluck('f.product_id');
-
-        return array_fill_keys($rows->all(), true);
+        return MixedUnits::among($products, $context, DateRange::of($context->range->previous()->start, $context->range->end));
     }
 
     /** One metric off a row as a decimal, or null where it has none to give. */

@@ -92,6 +92,11 @@ final class ExcessInventory implements AnswersNobody
         return 'excess_inventory';
     }
 
+    public function alsoNeeds(Insight $found): array
+    {
+        return [Permissions::SALES_VIEW];
+    }
+
     public function permission(): ?string
     {
         return Permissions::INVENTORY_VIEW;

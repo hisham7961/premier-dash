@@ -53,6 +53,11 @@ final class Concentration implements AnswersNobody
         return 'customer_concentration';
     }
 
+    public function alsoNeeds(Insight $found): array
+    {
+        return [Permissions::SALES_VIEW];
+    }
+
     public function permission(): ?string
     {
         return Permissions::SALES_VIEW_CUSTOMERS;

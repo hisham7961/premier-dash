@@ -72,6 +72,11 @@ final class CashShortage implements AnswersNobody
         return 'forecast_cash_shortage';
     }
 
+    public function alsoNeeds(Insight $found): array
+    {
+        return [Permissions::FINANCE_VIEW_BANK_BALANCES, Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_EXPENSES, Permissions::PURCHASES_VIEW];
+    }
+
     public function permission(): ?string
     {
         // The same grant the cash-flow screen opens on. The narrower permissions - bank balances,

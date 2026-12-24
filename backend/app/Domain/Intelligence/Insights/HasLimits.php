@@ -8,7 +8,7 @@ namespace App\Domain\Intelligence\Insights;
 trait HasLimits
 {
     /** @var array<string, string> */
-    private array $set = [];
+    protected array $set = [];
 
     public function usual(): array
     {
@@ -33,7 +33,7 @@ trait HasLimits
         return [];
     }
 
-    private function at(string $limit): string
+    protected function at(string $limit): string
     {
         return $this->set[$limit] ?? $this->usual()[$limit];
     }
