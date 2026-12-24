@@ -403,6 +403,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Legal/Workspace/LegalSearch.php::legal_obligations' => 'What a filing is called, by the duty it answers, asked of filings the search already found through their model. It puts the nearest name first.',
         'app/Domain/Legal/Workspace/Search/GroupKinds.php::intercompany_arrangements' => 'The same for a pricing file, by the agreement it is about.',
         'app/Domain/Legal/Workspace/Search/LawKinds.php::legal_guardrail_policy_versions' => 'The same for a guardrail policy, by the title of its latest version.',
+        'app/Domain/Platform/Upgrade/WorkSetAside.php::tasks' => 'A command run on the server, putting away the work of every company that an older release cannot open, and back again whole. Only how many come out.',
         'app/Domain/Ai/Tools/Definitions/LegalContractReviewTool.php::legal_documents' => 'Not a statement. It tells the model the name of another tool, which reads through the model.',
     ];
 

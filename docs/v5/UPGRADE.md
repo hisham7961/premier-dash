@@ -58,7 +58,7 @@ the ordinary `worker` container, whose memory has to have room for them: 4 worke
 
 ## 5. The browser for pages a script writes
 
-It is optional. Without it such a page is told as one that needs a browser, and all others are read.
+It is optional, and in the profile `browser` of the compose file. Without it such a page is told as one that needs a browser, and all others are read.
 
 ```bash
 compose --profile browser up -d          # renderer and gate, two containers that publish no port
@@ -138,7 +138,7 @@ Look in this order. The first that is not as it should be is the reason.
 | `php artisan horizon:status` and `horizon:supervisors` | Whether the workers run, and the two lanes with them | Start `worker`; after a change of settings `horizon:terminate` |
 | Settings and permissions | Whether the center is on, and the company | Turn it on |
 | `php artisan premier:strategy-turns` | "0 turns queued" means nothing is due now: turns are for a day or a week on the clock of the company | Nothing. Wait for the day |
-| The query below | What came of the last turns of each company | `refused` has its reason in `why`. `failed` is tried again after ten minutes, and its error is under Administration, Faults |
+| The query below | What came of the last turns of each company | `refused` has its reason in `why`. `failed` is tried again after ten minutes, and its error is under Administration, Errors (`/admin/errors`) |
 | Research budget and use | Whether research is paused, by whom, or a budget is used up | Let it go on, or approve the next version |
 | Sources and research | Whether reading is stopped, whether a site refuses, rests after errors or wants more time, and whether the browser answers | What it names. A site that refuses is not asked in another way |
 | `php artisan premier:research-look https://…` | The answer for one page, by all the rules, with the reason | What it says |

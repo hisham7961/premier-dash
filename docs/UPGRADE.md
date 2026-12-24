@@ -760,6 +760,8 @@ Between 22 and 24 December 2026, on PostgreSQL 16, on one development machine wh
 | A backup of that database, at an earlier state of this release | `scripts/backup.sh`, `scripts/restore.sh` | 2 minutes 39 seconds and 254 MB, and the drill 1 minute 46 seconds |
 | What everybody could do before, asked again afterwards: each of the 370 addresses of `main` at `d61d8c7`, by the owner, by one person of each role, by one who holds every permission, by one who holds none and by one who holds only what the address asks | `tools/release/walk.sh` | Nobody is shut out of an address or refused what they were given before, and nothing they were told is gone, but for 43 differences that were decided. Each stands in `tools/release/on_purpose.json` with its reason. One table of the older release held no record to ask for: what an authority registered of a decision |
 
+The way to the strategic center, back and forward again has its own table: [v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md](v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md) §4.
+
 [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §8 has every rehearsal from `main`, and
 what of it could not be tried.
 
