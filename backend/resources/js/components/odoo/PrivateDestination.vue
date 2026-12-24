@@ -12,7 +12,7 @@ import { useResource } from '../../composables/useResource.js';
 import { useStrongAct } from '../../composables/useStrongAct.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatDateTime } from '../../lib/format.js';
-import { inLocale } from '../../lib/bilingual.js';
+import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { linesOf, refusalsOf } from '../../lib/refusals.js';
 import AlertBanner from '../AlertBanner.vue';
 import StateBlock from '../StateBlock.vue';
@@ -63,7 +63,7 @@ const steps = computed(() => {
         return {
             step,
             done: Boolean(done),
-            who: one[step]?.at ? said('by', { name: one[step].by ?? said('somebody'), when: at(one[step].at) }) : null,
+            who: one[step]?.at ? said('by', { name: one[step].by ? asWritten(one[step].by) : said('somebody'), when: at(one[step].at) }) : null,
             note: step === 'tested' && one.tested?.at ? inLocale(one.tested, 'said', locale.value) : null,
             fix: step === 'tested' && one.tested?.at && !one.tested.passed ? inLocale(one.tested, 'fix', locale.value) : null,
         };
@@ -188,7 +188,7 @@ function close() {
             </template>
 
             <p v-else-if="request?.closed?.at" class="t-body-sm inside__quiet">
-                {{ said('closedBy', { name: request.closed.by ?? said('somebody'), when: at(request.closed.at) }) }}
+                {{ said('closedBy', { name: request.closed.by ? asWritten(request.closed.by) : said('somebody'), when: at(request.closed.at) }) }}
             </p>
 
             <form v-if="asking" class="inside__form" novalidate @submit.prevent="ask">
@@ -215,7 +215,7 @@ function close() {
                 <UiButton v-if="now.may.open" variant="primary" :loading="busy === 'open'" :disabled="busy !== null" @click="open">{{ said('open') }}</UiButton>
                 <UiButton v-if="now.may.test" :loading="busy === 'test'" :disabled="busy !== null" @click="test">{{ said('test') }}</UiButton>
                 <UiButton v-if="now.may.ask && (ended ? now.account.is_inside : state !== 'requested')" :disabled="busy !== null" @click="startAsking">{{ said(ended ? 'ask' : 'askAgain') }}</UiButton>
-                <UiButton v-if="now.may.close" variant="danger" :loading="busy === 'close'" @click="close">{{ said(isOpen ? 'close' : 'withdraw') }}</UiButton>
+                <UiButton v-if="now.may.close" :variant="isOpen ? 'danger' : 'ghost'" :loading="busy === 'close'" @click="close">{{ said(isOpen ? 'close' : 'withdraw') }}</UiButton>
             </div>
         </template>
     </UiCard>

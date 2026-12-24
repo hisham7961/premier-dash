@@ -61,8 +61,10 @@ class BooksRightsPart extends StatelessWidget {
                         ? said('owner')
                         : listOf(one['holds']).isEmpty
                         ? said('none')
-                        : formatsOf(context)
-                              .list([for (final key in listOf(one['holds'])) right(key)]),
+                        : formatsOf(context).list([
+                            for (final key in listOf(one['holds']))
+                              said('does.${'$key'.replaceFirst('books.', '')}'),
+                          ]),
                   ),
                 ],
               ),

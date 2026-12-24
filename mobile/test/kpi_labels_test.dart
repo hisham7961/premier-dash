@@ -36,7 +36,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fonts.dart';
 
 /// The keys of every metric envelope in the payload, however deeply it sits.
-const _shapes = {'current', 'previous', 'change', 'percent', 'freshness'};
+const _shapes = {'current', 'previous', 'change', 'percent', 'points', 'freshness'};
 
 Set<String> _metricKeys(Object? node) {
   final found = <String>{};

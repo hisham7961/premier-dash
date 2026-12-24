@@ -60,6 +60,18 @@ return static function (LegalDemoWorld $world): void {
         $spent($calibration, 0, '275.5');
         $spent($calibration, 3, '262');
 
+        // The entry of the newest invoice also takes the goods out of stock: two lines that not everybody may read.
+        $line = AccountingEntryLine::query()->withoutGlobalScopes()->where('company_id', $company->id)->where('move_type', 'out_invoice')
+            ->where('move_state', 'posted')->where('move_odoo_id', '<', 880_000)->orderByDesc('date')->orderByDesc('move_odoo_id')->firstOrFail();
+        foreach ([['5000', '320.000', '0', '320.000'], ['1200', '0', '320.000', '-320.000']] as $side => [$code, $debit, $credit, $balance]) {
+            $to = AccountingAccount::query()->withoutGlobalScopes()->where('company_id', $company->id)->where('code', $code)->firstOrFail();
+            $line->replicate()->fill([
+                'odoo_id' => 879_990 + $side, 'accounting_account_id' => $to->id, 'account_odoo_id' => $to->odoo_id, 'account_code' => $to->code, 'account_type' => $to->account_type,
+                'internal_group' => $to->internal_group, 'name' => $to->name, 'debit' => $debit, 'credit' => $credit, 'balance' => $balance,
+                'amount_currency' => null, 'amount_residual' => '0', 'date_maturity' => null, 'reconciled' => false,
+            ])->save();
+        }
+
         $names = $world->person('Example Accountant', 'ledger@example.test', [
             Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_CLASSIFY_ACCOUNTS, Permissions::REPORTS_VIEW_COMBINED,
         ]);

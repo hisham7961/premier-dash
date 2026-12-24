@@ -145,7 +145,7 @@ class _Server extends http.BaseClient {
 }
 
 /// The gross margin in the recorded answer.
-const _margin = '68.69%';
+const _margin = '85.27%';
 
 void main() {
   late _Server server;

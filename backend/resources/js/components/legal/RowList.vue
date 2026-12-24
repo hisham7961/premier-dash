@@ -76,6 +76,8 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
 }
 .rows__mark--done { background: var(--positive-text); border-color: var(--positive-text); }
 .rows__text { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+/* Beside its mark, on a phone too. */
+.rows__mark + .rows__text { flex-basis: 11rem; }
 .rows__text p { margin: 0; line-height: 1.7; }
 .rows__name { font-size: 14px; font-weight: 600; color: var(--text); }
 .rows__name a { color: var(--brand-ink); text-decoration: none; }

@@ -144,6 +144,12 @@ curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8099/api/v1/dashboard
   | python3 -m json.tool > tools/screens/fixtures/dashboard.json
 ```
 
+`finance.json` and `reports.json` are taken from the demonstration world of `demo/`, which holds expenses of a
+kind nobody has said yet: the first as the owner over the companies 1 and 2, the second as somebody who may do
+everything but read the journal lines of tax, so that it names the statements that are closed to them.
+`invoice.json` keeps an invoice no world holds (a line with a discount, one without a unit, and an entry with
+two lines left out): what an answer gains is added to it from an invoice of that world.
+
 Nothing in `fixtures/` is reachable from the application. The interception lives entirely in
 `shoot.mjs`, so there is no path by which one of these files can be served as real data —
 which is the only reason captured payloads are safe to keep in the repository at all.

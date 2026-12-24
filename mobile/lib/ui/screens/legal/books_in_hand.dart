@@ -188,6 +188,7 @@ class HandPanel extends StatelessWidget {
     final theme = Theme.of(context);
     final may = mapOf(one['may']);
     final amount = one['amount'] == null ? null : amountText(one['amount'], one['currency']);
+    final (contents, way) = (_contentsOf(context, one), wayOf(context, one));
 
     return PanelRow(
       children: [
@@ -202,9 +203,18 @@ class HandPanel extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: StandingChip(bookStanding(strings, one)),
           ),
-        for (final line in _contentsOf(context, one))
-          ProseText(line, style: theme.textTheme.bodySmall),
-        for (final line in wayOf(context, one)) WayLine(line),
+        // What it is, then its day and what it rests on, then who had it in hand.
+        for (final line in [
+          ?contents.firstOrNull,
+          contents.skip(1).join('. '),
+          [
+            for (final line in way)
+              if (line.tone == null) line.text,
+          ].join('. '),
+        ])
+          if (line.isNotEmpty) ProseText(line, style: theme.textTheme.bodySmall),
+        for (final line in way)
+          if (line.tone != null) WayLine(line),
         ActRow([
           // What is approved is what was on the screen, and not what somebody made of it since.
           if (may['approve'] == true)
