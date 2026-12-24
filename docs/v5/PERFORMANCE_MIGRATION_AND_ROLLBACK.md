@@ -64,6 +64,7 @@ commit and is the one that wrote the first records. "The same" means: each recor
 | Forward out of A | The 11 are back, with their numbers. Every record the same |
 | B: `migrate:rollback --batch=<n>` with all those records in place | Answered 0. Every record of the older release the same, the schema the older one but for the wording of one index that means the same, and all 201 addresses answer as before |
 | Forward out of B | Answered 0. Every record the same |
+| The whole way again from `fb44e9e6` with trading of six years and its legal center in use: 8,254,491 records | The same in every step, there and back and forward again |
 | A backup with 112 of the 113 tables of the center filled, and the drill | Restore verified: 476 tables and 49 stored files |
 | C: a backup of the older release over a database of this one, then `premier:upgrade` and `premier:after-restore --write` | None of the center's tables was left after the restore, every table had the count of the manifest, and the upgrade brought it back to this release |
 | `premier:reencrypt` with a new key, and the old one taken away | Every sealed column opens under the new key, that of the search services among them |
