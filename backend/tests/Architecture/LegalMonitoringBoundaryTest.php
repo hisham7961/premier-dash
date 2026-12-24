@@ -127,6 +127,7 @@ final class LegalMonitoringBoundaryTest extends TestCase
         'Providers/Legal/LegalCostsInCash.php' => 'The legal costs in a plan of cash, of the entities the reader was given and no other. Without the legal permissions only the day comes out.',
         'Providers/Audit/ProductFilesOnRecord.php' => 'The files a company keeps of its products, for the audit of that company\'s books. What the audit finds is given only to whoever may read both.',
         'Providers/Consolidation/RegistersOfCompanies.php' => 'Asks one entity when its financial year ends, for whoever holds the company whose books are being read. Only the day comes out.',
+        'Domain/Strategy/Center/StrategySwitch.php' => 'Asks one company whether the strategic center is on for it, after the door found that the reader holds it, or for a job. On or off comes out.',
         'Domain/Legal/DataRooms/RoomGuests.php' => 'Somebody with a link has no account to be asked about. The link names the entity, and is itself asked about on every request.',
     ];
 

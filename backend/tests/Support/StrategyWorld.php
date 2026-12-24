@@ -6,6 +6,8 @@ namespace Tests\Support;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions as P;
+use App\Domain\Strategy\Ports\BooksOfACompany;
+use App\Domain\Strategy\Ports\NobodyAnswers;
 use App\Models\AppSetting;
 use App\Models\Company;
 use App\Models\LegalEntity;
@@ -44,6 +46,9 @@ trait StrategyWorld
     /** @var array<string, Company> `ours`, `gulf`, `riyadh`, `theirs` */
     private array $books = [];
 
+    /** @var array<string, MirroredBooks> */
+    private array $mirrors = [];
+
     private User $owner;
 
     private User $insider;
@@ -62,6 +67,10 @@ trait StrategyWorld
         $this->planned = $this->legalEntity(null, ['name' => 'Not Founded Yet', 'name_ar' => 'لم تؤسس بعد', 'kind' => LegalEntity::KIND_PLANNED, 'status' => 'draft']);
         $this->theirs = $this->legalEntity($theirs, ['name' => 'Rosalie Trading', 'name_ar' => 'روزالي للتجارة']);
 
+        if (app(BooksOfACompany::class) instanceof NobodyAnswers) {
+            $this->app->bind(BooksOfACompany::class, BooksOfTheWorld::class);
+        }
+
         $this->owner = $this->userWith([], [], true);
         $this->insider = $this->letInto(
             $this->userWith([P::STRATEGY_VIEW, ...$permissions], [$ours->id, $gulf->id, $riyadh->id]),
@@ -74,6 +83,16 @@ trait StrategyWorld
         foreach ([$this->ours, $this->twoBooks, $this->ownBooks, $this->planned, $this->theirs] as $company) {
             $this->turnFor($company, true);
         }
+    }
+
+    /**
+     * The books of one company in Odoo, `ours`, `gulf`, `riyadh` or `theirs`, to write documents and orders in, said to be
+     * read from beginning to end. The two accounts give their records the same numbers: what ours has in the first
+     * is riyadh's in the second, and what gulf has is theirs.
+     */
+    private function mirror(string $which): MirroredBooks
+    {
+        return $this->mirrors[$which] ??= (new MirroredBooks($this->books[$which], in_array($which, ['ours', 'riyadh'], true) ? 1000 : 5000))->readEverything();
     }
 
     /** Give somebody companies that no company in Odoo leads to. */

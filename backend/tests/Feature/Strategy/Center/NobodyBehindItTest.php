@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Strategy\Center;
 
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Research\Allowance;
 use App\Domain\Research\PageReader;
+use App\Domain\Research\SearchRequest;
 use App\Domain\Research\WebSearch;
 use App\Domain\Strategy\Center\StrategySwitch;
 use App\Domain\Strategy\Contracts\TellsTheTower;
+use App\Domain\Strategy\Figures\CompanyFigures;
 use App\Domain\Strategy\Ports\BooksOfACompany;
 use App\Domain\Strategy\Ports\OwnBooksFigures;
 use App\Domain\Strategy\Ports\PutsIntoWords;

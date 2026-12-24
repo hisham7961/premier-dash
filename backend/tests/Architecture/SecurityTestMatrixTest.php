@@ -140,7 +140,14 @@ final class SecurityTestMatrixTest extends TestCase
     {
         $named = [];
 
-        foreach ([self::MATRIX, 'docs/V4_ISOLATION_MATRIX.md', 'docs/V4_THREAT_MODEL.md'] as $document) {
+        // And the page each part of the strategic center has about its records and who may open them.
+        $ofTheCenter = array_map(static fn (string $page): string => 'docs/v5/data/'.basename($page), glob(base_path('../docs/v5/data/*.md')) ?: []);
+
+        foreach ($ofTheCenter as $page) {
+            $this->assertEveryTestIsThere($this->document($page), $page);
+        }
+
+        foreach ([self::MATRIX, 'docs/V4_ISOLATION_MATRIX.md', 'docs/V4_THREAT_MODEL.md', ...$ofTheCenter] as $document) {
             foreach (self::testsNamedIn($this->document($document)) as [$file]) {
                 $named[$file] = true;
             }
