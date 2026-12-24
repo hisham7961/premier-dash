@@ -122,6 +122,10 @@ final readonly class PlaceResearch
             return [null, ['no_model_to_ask']];
         }
 
+        if (! $this->model->canBePaidForBy($by)) {
+            return [null, ['no_spending_limit']];
+        }
+
         $texts = self::textsOf($place);
 
         if ($only !== null && array_diff($only, $texts->modelKeys()) !== []) {

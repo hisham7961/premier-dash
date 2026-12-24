@@ -35,6 +35,7 @@ return [
 
     'problems' => [
         'no_model_to_ask' => 'No model can be asked at the moment. A rule can be written by hand.',
+        'no_spending_limit' => 'No spending limit of the assistant applies to you. A model is only asked under one. A rule can be written by hand.',
         'no_text_to_read' => 'There is no accepted official text of this place to read. Add one first.',
         'not_a_text_to_read' => 'One of the texts chosen is not an accepted official text of this place.',
         'already_asked' => 'This subject is being read already. Its drafts appear here when it is finished.',

@@ -15178,6 +15178,88 @@ export default {
                     party: {
                         decided: 'Outside party confirmed or turned down',
                     },
+                    research: {
+                        started: 'Research on the web asked for',
+                        stopped: 'Research on the web stopped',
+                        again: 'Research on the web resumed',
+                    },
+                    exclusion: {
+                        added: 'Something left out of research',
+                        lifted: 'Exclusion from research lifted',
+                    },
+                    find: {
+                        decided: 'Something found by research confirmed or refused',
+                    },
+                    evidence: {
+                        corrected: 'Evidence corrected',
+                    },
+                    watchlist: {
+                        made: 'Watchlist created',
+                        changed: 'Watchlist changed',
+                        turned: 'Watchlist paused, stopped or resumed',
+                    },
+                    watch_item: {
+                        looked: 'Asked to look at something followed ahead of time',
+                        added: 'Something added to a watchlist',
+                        changed: 'How something is followed changed',
+                        turned: 'Following something paused, stopped or resumed',
+                    },
+                    guardian: {
+                        changed: 'How a guardian watches was changed',
+                        asked_to_look: 'Guardian asked to look now',
+                        suggestion_dismissed: 'Suggested limits of a guardian turned down',
+                    },
+                    incident: {
+                        taken: 'Incident taken',
+                        snoozed: 'Incident put off',
+                        muted: 'Incident silenced',
+                        woken: 'Incident opened again',
+                        closed: 'Incident closed',
+                        judged: 'Said whether an alarm was right',
+                    },
+                    remedy: {
+                        started: 'Remedy begun',
+                        done: 'Remedy done',
+                        dropped: 'Remedy given up',
+                    },
+                    profile: {
+                        version_made: 'New version of the company profile made',
+                        books_asked: 'Books asked who the company is',
+                        fact_stated: 'Statement about the company entered',
+                        fact_confirmed: 'Statement about the company confirmed',
+                        fact_refused: 'Statement about the company refused',
+                        fact_withdrawn: 'Statement about the company withdrawn',
+                        fact_opened: 'Statement about the company allowed in public searches',
+                        fact_closed: 'Statement about the company kept out of public searches',
+                    },
+                    brand: {
+                        entered: 'Brand of the company entered',
+                        changed: 'Brand of the company changed',
+                        decided: 'Brands confirmed, refused or archived',
+                        role_given: 'Role towards a brand entered',
+                        role_mended: 'Role towards a brand changed',
+                        role_taken_back: 'Role towards a brand ended',
+                    },
+                    offer: {
+                        entered: 'Product or service entered',
+                        changed: 'Product or service changed',
+                        decided: 'Products and services confirmed, refused or archived',
+                    },
+                    asset: {
+                        entered: 'Digital asset entered',
+                        changed: 'Digital asset changed',
+                        decided: 'Digital assets confirmed, refused or archived',
+                        looked_at: 'Reading of a digital asset asked for',
+                    },
+                    evidence_import: {
+                        brought: 'Table of the company brought in',
+                        mapped: 'Columns of a table named',
+                        taken: 'Rows of a table taken in',
+                        dropped: 'Table of the company dropped',
+                    },
+                    paper: {
+                        brought: 'Paper of the company brought in',
+                    },
                 },
                 finance: {
                     expense_kind: {

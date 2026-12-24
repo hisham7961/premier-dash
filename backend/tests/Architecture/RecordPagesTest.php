@@ -34,6 +34,8 @@ use App\Models\LegalStandingTask;
 use App\Models\LegalTaxonomy;
 use App\Models\Product;
 use App\Models\Role;
+use App\Models\StrategyGuardian;
+use App\Models\StrategyGuardianProposal;
 use App\Models\User;
 use App\Providers\Legal\WaitingNotices;
 use Illuminate\Database\Eloquent\Model;
@@ -178,6 +180,10 @@ final class RecordPagesTest extends TestCase
         // A notice is read with its record, and a step with whatever its workflow is run for.
         if ($record instanceof ComplianceNotice) {
             $record->setRelation('record', (new ComplianceRecord)->forceFill(['id' => 5, 'module_key' => $area]));
+        }
+
+        if ($record instanceof StrategyGuardianProposal) {
+            $record->setRelation('watcher', (new StrategyGuardian)->forceFill(['guardian' => 'revenue']));
         }
 
         if ($record instanceof ComplianceWorkflowRunStep) {

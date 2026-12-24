@@ -34,6 +34,7 @@ use App\Domain\Notifications\Detectors\MalwareScanDetector;
 use App\Domain\Notifications\Detectors\OverdueInvoiceDetector;
 use App\Domain\Notifications\Detectors\ProductPaperExpiryDetector;
 use App\Domain\Notifications\Detectors\SecurityEventDetector;
+use App\Domain\Notifications\Detectors\StrategyNoticeDetector;
 use App\Domain\Notifications\Detectors\SyncFailingDetector;
 use App\Domain\Notifications\Detectors\TargetDetector;
 use App\Domain\Notifications\LegalNotices;
@@ -52,6 +53,7 @@ use App\Models\ProductSiteCertificate;
 use App\Providers\Legal\ClosingDeadlineDetector;
 use App\Providers\Legal\GuardrailDetector;
 use App\Providers\Legal\WorkWatch;
+use App\Providers\Strategy\WatchNotices;
 use Illuminate\Support\ServiceProvider;
 
 class NotificationServiceProvider extends ServiceProvider
@@ -126,6 +128,7 @@ class NotificationServiceProvider extends ServiceProvider
                     ],
                     $app->make(DueNotices::class)->worthSaying($now),
                 )),
+                new StrategyNoticeDetector(NotificationTypes::STRATEGY_WATCH_CHANGE, static fn ($window): iterable => $app->make(WatchNotices::class)->candidates($window)),
                 $app->make(ClosingDeadlineDetector::class),
                 $app->make(GuardrailDetector::class),
                 new TargetDetector($app->make(TargetMetrics::class)),

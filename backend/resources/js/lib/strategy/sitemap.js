@@ -7,7 +7,7 @@ export const SITEMAP = {
     overview: ['tower', 'portfolio', 'health', 'coverage', 'briefing'],
     business: ['onboarding', 'knowledge', 'assets', 'brands'],
     market: [
-        'research', 'expansion', 'markets', 'gaps', 'competitors', 'comparisons', 'changes',
+        'research', 'finds', 'expansion', 'markets', 'gaps', 'competitors', 'comparisons', 'changes',
         'presence', 'channels', 'reputation', 'brandScore', 'watchlists',
     ],
     opportunities: ['pipeline', 'papers', 'partners', 'plans', 'objectives', 'initiatives', 'analyses'],

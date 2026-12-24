@@ -1,0 +1,281 @@
+{
+ "data": [
+  {
+   "id": 2,
+   "section": "identity",
+   "key": "currency",
+   "market": null,
+   "value": "KWD",
+   "language": null,
+   "standing": "verified_internal",
+   "origin": "register",
+   "found_as": {
+    "key": "strategy_know.found.register",
+    "text": "Read from the company’s record",
+    "text_ar": "من سجل الشركة"
+   },
+   "said_on": "2026-12-20",
+   "last_found_on": "2026-12-20",
+   "state": "proposed",
+   "is_public": false,
+   "stated_by": null,
+   "decided_by": null,
+   "decided_at": null,
+   "because": null,
+   "superseded_by_id": null,
+   "is_disputed": false
+  },
+  {
+   "id": 1,
+   "section": "identity",
+   "key": "legal_name",
+   "market": null,
+   "value": {
+    "name": "Rosalie Trading",
+    "name_ar": "روزالي للتجارة"
+   },
+   "language": null,
+   "standing": "verified_internal",
+   "origin": "register",
+   "found_as": {
+    "key": "strategy_know.found.register",
+    "text": "Read from the company’s record",
+    "text_ar": "من سجل الشركة"
+   },
+   "said_on": "2026-12-20",
+   "last_found_on": "2026-12-20",
+   "state": "proposed",
+   "is_public": false,
+   "stated_by": null,
+   "decided_by": null,
+   "decided_at": null,
+   "because": null,
+   "superseded_by_id": null,
+   "is_disputed": false
+  },
+  {
+   "id": 3,
+   "section": "operations",
+   "key": "operation:best_sellers",
+   "market": null,
+   "value": {
+    "kind": "best_sellers",
+    "items": [
+     {
+      "id": 1,
+      "name": "Night cream",
+      "share": "60.0"
+     },
+     {
+      "id": 2,
+      "name": "Day cream",
+      "share": "30.0"
+     },
+     {
+      "id": 3,
+      "name": "Soap",
+      "share": "10.0"
+     }
+    ]
+   },
+   "language": null,
+   "standing": "verified_internal",
+   "origin": "books",
+   "found_as": {
+    "key": "strategy_know.found.best_sellers",
+    "text": "The products that brought the most revenue in twelve months. Listed: 3",
+    "text_ar": "المنتجات الأعلى إيرادا خلال اثني عشر شهرا. عددها في القائمة: 3"
+   },
+   "said_on": "2026-12-20",
+   "last_found_on": "2026-12-20",
+   "state": "proposed",
+   "is_public": false,
+   "stated_by": null,
+   "decided_by": null,
+   "decided_at": null,
+   "because": null,
+   "superseded_by_id": null,
+   "is_disputed": false
+  },
+  {
+   "id": 4,
+   "section": "operations",
+   "key": "operation:price_band",
+   "market": null,
+   "value": {
+    "kind": "price_band",
+    "as_of": "2026-12-20",
+    "figures": {
+     "low": "100.000",
+     "high": "600.000",
+     "middle": "300.000",
+     "currency": "KWD",
+     "products": 3
+    }
+   },
+   "language": null,
+   "standing": "inferred",
+   "origin": "derived",
+   "found_as": {
+    "key": "strategy_know.found.price_band",
+    "text": "The lowest, middle and highest average selling price. Products compared: 3",
+    "text_ar": "أدنى متوسط لسعر البيع وأوسطه وأعلاه. عدد المنتجات المقارنة: 3"
+   },
+   "said_on": "2026-12-20",
+   "last_found_on": "2026-12-20",
+   "state": "proposed",
+   "is_public": false,
+   "stated_by": null,
+   "decided_by": null,
+   "decided_at": null,
+   "because": null,
+   "superseded_by_id": null,
+   "is_disputed": false
+  },
+  {
+   "id": 7,
+   "section": "operations",
+   "key": "operation:stock",
+   "market": null,
+   "value": {
+    "kind": "stock",
+    "as_of": "2026-12-20",
+    "figures": [
+     {
+      "value": "0.000",
+      "metric": "inventory_value",
+      "currency": "KWD"
+     }
+    ]
+   },
+   "language": null,
+   "standing": "verified_internal",
+   "origin": "books",
+   "found_as": {
+    "key": "strategy_know.found.stock",
+    "text": "Read from the stock in the books",
+    "text_ar": "من المخزون في الدفاتر"
+   },
+   "said_on": "2026-12-20",
+   "last_found_on": "2026-12-20",
+   "state": "proposed",
+   "is_public": false,
+   "stated_by": null,
+   "decided_by": null,
+   "decided_at": null,
+   "because": null,
+   "superseded_by_id": null,
+   "is_disputed": false
+  },
+  {
+   "id": 15,
+   "section": "positioning",
+   "key": "position",
+   "market": null,
+   "value": {
+    "kind": "position",
+    "text": "Care made for hot weather"
+   },
+   "language": null,
+   "standing": "inferred",
+   "origin": "model",
+   "found_as": null,
+   "said_on": "2026-12-14",
+   "last_found_on": "2026-12-14",
+   "state": "proposed",
+   "is_public": false,
+   "stated_by": null,
+   "decided_by": null,
+   "decided_at": null,
+   "because": null,
+   "superseded_by_id": null,
+   "is_disputed": false
+  },
+  {
+   "id": 14,
+   "section": "positioning",
+   "key": "position",
+   "market": null,
+   "value": {
+    "kind": "position",
+    "text": "Best before noon"
+   },
+   "language": null,
+   "standing": "observed_public",
+   "origin": "public",
+   "found_as": null,
+   "said_on": "2026-12-14",
+   "last_found_on": "2026-12-14",
+   "state": "proposed",
+   "is_public": false,
+   "stated_by": null,
+   "decided_by": null,
+   "decided_at": null,
+   "because": null,
+   "superseded_by_id": null,
+   "is_disputed": false
+  },
+  {
+   "id": 16,
+   "section": "positioning",
+   "key": "position:price_level",
+   "market": null,
+   "value": {
+    "kind": "price_level",
+    "level": "middle"
+   },
+   "language": null,
+   "standing": "observed_public",
+   "origin": "public",
+   "found_as": null,
+   "said_on": "2026-12-18",
+   "last_found_on": "2026-12-18",
+   "state": "proposed",
+   "is_public": false,
+   "stated_by": null,
+   "decided_by": null,
+   "decided_at": null,
+   "because": null,
+   "superseded_by_id": null,
+   "is_disputed": true
+  },
+  {
+   "id": 6,
+   "section": "segments",
+   "key": "segment:business",
+   "market": null,
+   "value": {
+    "kind": "business",
+    "name": "Businesses",
+    "name_ar": "الشركات"
+   },
+   "language": null,
+   "standing": "inferred",
+   "origin": "derived",
+   "found_as": {
+    "key": "strategy_know.found.segment",
+    "text": "Concluded from how customers are marked in the books",
+    "text_ar": "استُنتج من تصنيف العملاء في الدفاتر"
+   },
+   "said_on": "2026-12-20",
+   "last_found_on": "2026-12-20",
+   "state": "proposed",
+   "is_public": false,
+   "stated_by": null,
+   "decided_by": null,
+   "decided_at": null,
+   "because": null,
+   "superseded_by_id": null,
+   "is_disputed": false
+  }
+ ],
+ "meta": {
+  "total": 9,
+  "page": 1,
+  "pages": 1,
+  "last_page": 1,
+  "per_page": 50,
+  "conflicts": 1,
+  "waiting": 9
+ }
+}

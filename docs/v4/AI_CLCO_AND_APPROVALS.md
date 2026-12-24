@@ -350,6 +350,8 @@ for their own permission as well.
 | `strategy.score_model.change` | Change what each part of a score weighs | `strategy.administer` | no | once | 14 days | no |
 | `strategy.officer.mandate` | Set what the strategic officer may do | `strategy.administer` | no | once | 14 days | no |
 | `research.budget.approve` | Approve a budget for research | `strategy.manage_research` | no | once | 14 days | no |
+| `strategy.guardian.change` | Change what a guardian looks for | `strategy.administer` | no | once | 14 days | no |
+| `strategy.remedy.approve` | Go ahead with a remedy | `strategy.approve`, `strategy.view_finance` | no | once | 14 days | no |
 
 - **A second person** is the least that is asked. A business can name more operations for itself with
   the setting `legal.second_person_operations`. Nothing it can set asks for less.

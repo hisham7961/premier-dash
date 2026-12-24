@@ -1,0 +1,139 @@
+{
+ "data": [
+  {
+   "id": 1,
+   "item_id": 4,
+   "item": "Velvet Lipstick at Lamia",
+   "watched": {
+    "code": "price",
+    "en": "Price",
+    "ar": "سعر"
+   },
+   "kind": {
+    "code": "price",
+    "en": "Price",
+    "ar": "السعر"
+   },
+   "weight": {
+    "code": "major",
+    "en": "Major",
+    "ar": "كبير"
+   },
+   "said": {
+    "key": "strategy_look.changed.price_fell",
+    "text": "Velvet Lipstick went from 5.000 to 4.000 KWD, down 20%.",
+    "text_ar": "انخفض سعر Velvet Lipstick من 5.000 إلى 4.000 KWD، بنقص 20%."
+   },
+   "about": "Velvet Lipstick",
+   "before": "5",
+   "now": "4",
+   "unit": null,
+   "currency": "KWD",
+   "place": null,
+   "percent": "-20.00",
+   "how_many": 1,
+   "names": [],
+   "doubts": [],
+   "happened_on": null,
+   "published_on": null,
+   "seen_before_at": "2026-12-24T09:25:27+00:00",
+   "observed_at": "2026-12-25T09:25:28+00:00",
+   "address": "https://shop.example.test/",
+   "decimals": 3
+  }
+ ],
+ "meta": {
+  "total": 1,
+  "per_page": 25,
+  "current_page": 1,
+  "last_page": 1,
+  "from": 1,
+  "to": 1,
+  "sort": "observed_at",
+  "direction": "desc",
+  "sortable": [
+   "observed_at",
+   "id"
+  ],
+  "sort_fallback": null,
+  "kinds": [
+   {
+    "code": "price",
+    "en": "Price",
+    "ar": "السعر"
+   },
+   {
+    "code": "offer",
+    "en": "Offer",
+    "ar": "عرض"
+   },
+   {
+    "code": "availability",
+    "en": "Availability",
+    "ar": "التوفر"
+   },
+   {
+    "code": "new_item",
+    "en": "New on the page",
+    "ar": "جديد في الصفحة"
+   },
+   {
+    "code": "item_not_shown",
+    "en": "No longer shown",
+    "ar": "لم يعد معروضًا"
+   },
+   {
+    "code": "published",
+    "en": "Published",
+    "ar": "منشور جديد"
+   },
+   {
+    "code": "reviews",
+    "en": "Reviews",
+    "ar": "التقييمات"
+   },
+   {
+    "code": "about_them",
+    "en": "About them",
+    "ar": "معلومات عنه"
+   },
+   {
+    "code": "wording",
+    "en": "Wording",
+    "ar": "الصياغة"
+   },
+   {
+    "code": "gone",
+    "en": "Page is gone",
+    "ar": "اختفت الصفحة"
+   },
+   {
+    "code": "new_find",
+    "en": "New on the web",
+    "ar": "جديد على الويب"
+   },
+   {
+    "code": "law",
+    "en": "Law",
+    "ar": "القانون"
+   }
+  ],
+  "weights": [
+   {
+    "code": "minor",
+    "en": "Small",
+    "ar": "بسيط"
+   },
+   {
+    "code": "notable",
+    "en": "Worth knowing",
+    "ar": "مهم"
+   },
+   {
+    "code": "major",
+    "en": "Major",
+    "ar": "كبير"
+   }
+  ]
+ }
+}

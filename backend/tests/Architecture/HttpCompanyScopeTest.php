@@ -184,6 +184,12 @@ final class HttpCompanyScopeTest extends TestCase
         // Named one by one. Whatever joins this list holds figures nobody's permission was checked
         // for, and has to say who decides what a reader is shown.
         $allowed = [
+            // Whether words that are to leave name a customer or supplier in any book of the one company. A yes stops
+            // the question, and the refusal says neither which name it was nor in which book it stands.
+            'Domain/Strategy/Discovery/QuerySanitiser.php',
+            // What a product is called, its numbers and its unit, for the numbers a question was answered with
+            // and in the books it was asked of. No figure is in it.
+            'Domain/Business/ProductCards.php',
             // Hands back findings; `ClosingReadiness::readFor()` withholds them.
             'Domain/Intelligence/Audit/BooksAudit.php',
             // Stores what a close was signed on. A package is written only for a reader who may
@@ -240,6 +246,9 @@ final class HttpCompanyScopeTest extends TestCase
             'Domain/Strategy/Figures/CompanyFigures.php',
             // Gives that work, and whoever is told of a change, the companies of the one legal entity it is about, and hands back no figure.
             'Domain/Strategy/Center/InsideOneCompany.php',
+            // Asks the detectors for that work, over the companies of the one legal entity its turn is for. Each
+            // finding is kept with every permission its figures cost, and is read only by whoever holds them all.
+            'Domain/Strategy/Guard/LookEngine.php',
         ];
 
         $this->assertNotSame([], $callers, 'nothing calls it — this guard is vacuous');

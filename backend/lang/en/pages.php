@@ -13,13 +13,7 @@ return [
             'group' => ['figures' => 'The group’s figures'],
             'reports' => ['figures' => 'The group’s figures'],
         ],
-        'strategy' => [
-            'sources' => ['sites' => 'The sites that were read'],
-            'rivals' => ['manage' => 'Naming competitors and choosing what is read', 'judge' => 'Judging what was found and adding to it'],
-            'rivalsCompare' => ['judge' => 'Judging what was found and adding to it'],
-            'rivalsChanges' => ['answer' => 'Answers and who does what'],
-            'rival' => ['manage' => 'Naming competitors and choosing what is read', 'judge' => 'Judging what was found and adding to it', 'answer' => 'Answers and who does what'],
-        ],
+        'strategy' => ['guardian' => ['settings' => 'How the guardian watches'], 'incident' => ['acts' => 'What may be done about it'], 'knowledge' => ['imports' => 'Tables and papers of the company'], 'sources' => ['sites' => 'The sites that were read'], 'rivals' => ['manage' => 'Naming competitors and choosing what is read', 'judge' => 'Judging what was found and adding to it'], 'rivalsCompare' => ['judge' => 'Judging what was found and adding to it'], 'rivalsChanges' => ['answer' => 'Answers and who does what'], 'rival' => ['manage' => 'Naming competitors and choosing what is read', 'judge' => 'Judging what was found and adding to it', 'answer' => 'Answers and who does what']],
         'legal' => [
             'thresholds' => ['forecast' => 'The forecast of when a limit is reached'],
             'tax' => ['consistency' => 'The check of what was charged against these settings'],

@@ -56,6 +56,11 @@ final class RuleDrafter implements DraftsFromLaw
         }
     }
 
+    public function canBePaidForBy(User $payer): bool
+    {
+        return $this->budgets->budgetsFor($payer) !== [];
+    }
+
     public function from(PartOfALaw $part, User $payer, string $purpose): DraftsRead
     {
         [$sent, $heldBack] = self::withoutOrders($part->words);
@@ -78,7 +83,7 @@ final class RuleDrafter implements DraftsFromLaw
             }
 
             // Whoever carries it out asked before the first part. A limit can be taken away between two of them.
-            if ($this->budgets->budgetsFor($payer) === []) {
+            if (! $this->canBePaidForBy($payer)) {
                 return DraftsRead::nothing(DraftsRead::AT_THE_LIMIT);
             }
 

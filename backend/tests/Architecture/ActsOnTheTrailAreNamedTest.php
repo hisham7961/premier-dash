@@ -40,8 +40,11 @@ use App\Domain\Legal\Tax\FinesOnTaxes;
 use App\Domain\Legal\Tax\PlaceFigures;
 use App\Domain\Legal\Tax\TaxLedger;
 use App\Domain\Legal\Work\TaskTrail;
+use App\Domain\Strategy\Guard\IncidentDesk;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
+use App\Http\Controllers\Api\V1\Strategy\Know\DecidesRows;
+use App\Http\Controllers\Api\V1\Strategy\Know\FactController;
 use App\Providers\OdooServiceProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -66,6 +69,10 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
      * @var array<class-string, list<string>>
      */
     private const PUT_TOGETHER = [
+        FactController::class => [
+            'strategy.profile.fact_stated', 'strategy.profile.fact_confirmed', 'strategy.profile.fact_refused', 'strategy.profile.fact_withdrawn', 'strategy.profile.fact_opened', 'strategy.profile.fact_closed',
+        ],
+        DecidesRows::class => ['strategy.brand.decided', 'strategy.offer.decided', 'strategy.asset.decided'],
         OdooServiceProvider::class => [
             'admin.odoo_private_requested', 'admin.odoo_private_approved', 'admin.odoo_private_tested', 'admin.odoo_private_activated', 'admin.odoo_private_closed',
         ],
@@ -92,6 +99,9 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
             'legal.contract_text.approval_requested', 'legal.contract_text.put_aside', 'legal.contract_text.signed_paper_named',
         ],
         DocumentPrivilege::class => [DocumentPrivilege::MARKED, DocumentPrivilege::LIFTED, DocumentPrivilege::READ],
+        IncidentDesk::class => [
+            'strategy.incident.taken', 'strategy.incident.snoozed', 'strategy.incident.muted', 'strategy.incident.woken', 'strategy.incident.closed', 'strategy.incident.judged',
+        ],
         SourceChanges::class => ['legal.source_change.accepted', 'legal.source_change.refused'],
         EngagementDecision::class => [EngagementDesk::GIVEN],
         AdviceRequests::class => [AdviceRequests::OPENED, AdviceRequests::ANSWERED, AdviceRequests::CLOSED, AdviceRequests::WITHDRAWN],

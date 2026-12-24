@@ -1,0 +1,416 @@
+{
+ "data": [
+  {
+   "id": 7,
+   "words": "Face cream provider Kuwait",
+   "origin": [
+    {
+     "text": "Face cream",
+     "from": {
+      "code": "profile",
+      "en": "Marked as public in the profile",
+      "ar": "معلّم كمعلومة عامة في ملف الشركة"
+     },
+     "key": "offer:2"
+    },
+    {
+     "text": "provider",
+     "from": {
+      "code": "vocabulary",
+      "en": "A common word for what is looked for",
+      "ar": "كلمة شائعة لما يجري البحث عنه"
+     },
+     "key": null
+    },
+    {
+     "text": "Kuwait",
+     "from": {
+      "code": "place",
+      "en": "The name of a country",
+      "ar": "اسم دولة"
+     },
+     "key": "KW"
+    }
+   ],
+   "language": "en",
+   "country": "KW",
+   "state": {
+    "code": "answered",
+    "en": "Answered",
+    "ar": "وصلت الإجابة"
+   },
+   "reason": null,
+   "adapter": "lists",
+   "adapters_asked": [],
+   "hits": [
+    {
+     "title": "https://shop.example.test/",
+     "address": "https://shop.example.test/"
+    },
+    {
+     "title": "https://lamps.example.test/",
+     "address": "https://lamps.example.test/"
+    }
+   ],
+   "cost": null,
+   "currency": null,
+   "asked_at": "2026-12-24T09:25:28+00:00",
+   "run_id": 1,
+   "item_id": null
+  },
+  {
+   "id": 6,
+   "words": "كريم الوجه مزود الكويت",
+   "origin": [
+    {
+     "text": "كريم الوجه",
+     "from": {
+      "code": "profile",
+      "en": "Marked as public in the profile",
+      "ar": "معلّم كمعلومة عامة في ملف الشركة"
+     },
+     "key": "offer:2"
+    },
+    {
+     "text": "مزود",
+     "from": {
+      "code": "vocabulary",
+      "en": "A common word for what is looked for",
+      "ar": "كلمة شائعة لما يجري البحث عنه"
+     },
+     "key": null
+    },
+    {
+     "text": "الكويت",
+     "from": {
+      "code": "place",
+      "en": "The name of a country",
+      "ar": "اسم دولة"
+     },
+     "key": "KW"
+    }
+   ],
+   "language": "ar",
+   "country": "KW",
+   "state": {
+    "code": "answered",
+    "en": "Answered",
+    "ar": "وصلت الإجابة"
+   },
+   "reason": null,
+   "adapter": "lists",
+   "adapters_asked": [],
+   "hits": [
+    {
+     "title": "https://shop.example.test/",
+     "address": "https://shop.example.test/"
+    },
+    {
+     "title": "https://lamps.example.test/",
+     "address": "https://lamps.example.test/"
+    }
+   ],
+   "cost": null,
+   "currency": null,
+   "asked_at": "2026-12-24T09:25:28+00:00",
+   "run_id": 1,
+   "item_id": null
+  },
+  {
+   "id": 5,
+   "words": "Lipstick company Kuwait",
+   "origin": [
+    {
+     "text": "Lipstick",
+     "from": {
+      "code": "profile",
+      "en": "Marked as public in the profile",
+      "ar": "معلّم كمعلومة عامة في ملف الشركة"
+     },
+     "key": "offer:1"
+    },
+    {
+     "text": "company",
+     "from": {
+      "code": "vocabulary",
+      "en": "A common word for what is looked for",
+      "ar": "كلمة شائعة لما يجري البحث عنه"
+     },
+     "key": null
+    },
+    {
+     "text": "Kuwait",
+     "from": {
+      "code": "place",
+      "en": "The name of a country",
+      "ar": "اسم دولة"
+     },
+     "key": "KW"
+    }
+   ],
+   "language": "en",
+   "country": "KW",
+   "state": {
+    "code": "answered",
+    "en": "Answered",
+    "ar": "وصلت الإجابة"
+   },
+   "reason": null,
+   "adapter": "lists",
+   "adapters_asked": [],
+   "hits": [
+    {
+     "title": "https://shop.example.test/",
+     "address": "https://shop.example.test/"
+    },
+    {
+     "title": "https://lamps.example.test/",
+     "address": "https://lamps.example.test/"
+    }
+   ],
+   "cost": null,
+   "currency": null,
+   "asked_at": "2026-12-24T09:25:28+00:00",
+   "run_id": 1,
+   "item_id": null
+  },
+  {
+   "id": 4,
+   "words": "أحمر شفاه شركة الكويت",
+   "origin": [
+    {
+     "text": "أحمر شفاه",
+     "from": {
+      "code": "profile",
+      "en": "Marked as public in the profile",
+      "ar": "معلّم كمعلومة عامة في ملف الشركة"
+     },
+     "key": "offer:1"
+    },
+    {
+     "text": "شركة",
+     "from": {
+      "code": "vocabulary",
+      "en": "A common word for what is looked for",
+      "ar": "كلمة شائعة لما يجري البحث عنه"
+     },
+     "key": null
+    },
+    {
+     "text": "الكويت",
+     "from": {
+      "code": "place",
+      "en": "The name of a country",
+      "ar": "اسم دولة"
+     },
+     "key": "KW"
+    }
+   ],
+   "language": "ar",
+   "country": "KW",
+   "state": {
+    "code": "answered",
+    "en": "Answered",
+    "ar": "وصلت الإجابة"
+   },
+   "reason": null,
+   "adapter": "lists",
+   "adapters_asked": [],
+   "hits": [
+    {
+     "title": "https://shop.example.test/",
+     "address": "https://shop.example.test/"
+    },
+    {
+     "title": "https://lamps.example.test/",
+     "address": "https://lamps.example.test/"
+    }
+   ],
+   "cost": null,
+   "currency": null,
+   "asked_at": "2026-12-24T09:25:28+00:00",
+   "run_id": 1,
+   "item_id": null
+  },
+  {
+   "id": 3,
+   "words": "Cosmetics retail online store Kuwait",
+   "origin": [
+    {
+     "text": "Cosmetics retail",
+     "from": {
+      "code": "profile",
+      "en": "Marked as public in the profile",
+      "ar": "معلّم كمعلومة عامة في ملف الشركة"
+     },
+     "key": "activity:1"
+    },
+    {
+     "text": "online store",
+     "from": {
+      "code": "vocabulary",
+      "en": "A common word for what is looked for",
+      "ar": "كلمة شائعة لما يجري البحث عنه"
+     },
+     "key": null
+    },
+    {
+     "text": "Kuwait",
+     "from": {
+      "code": "place",
+      "en": "The name of a country",
+      "ar": "اسم دولة"
+     },
+     "key": "KW"
+    }
+   ],
+   "language": "en",
+   "country": "KW",
+   "state": {
+    "code": "answered",
+    "en": "Answered",
+    "ar": "وصلت الإجابة"
+   },
+   "reason": null,
+   "adapter": "lists",
+   "adapters_asked": [],
+   "hits": [
+    {
+     "title": "https://shop.example.test/",
+     "address": "https://shop.example.test/"
+    },
+    {
+     "title": "https://lamps.example.test/",
+     "address": "https://lamps.example.test/"
+    }
+   ],
+   "cost": null,
+   "currency": null,
+   "asked_at": "2026-12-24T09:25:28+00:00",
+   "run_id": 1,
+   "item_id": null
+  },
+  {
+   "id": 2,
+   "words": "بيع مستحضرات التجميل متجر إلكتروني الكويت",
+   "origin": [
+    {
+     "text": "بيع مستحضرات التجميل",
+     "from": {
+      "code": "profile",
+      "en": "Marked as public in the profile",
+      "ar": "معلّم كمعلومة عامة في ملف الشركة"
+     },
+     "key": "activity:1"
+    },
+    {
+     "text": "متجر إلكتروني",
+     "from": {
+      "code": "vocabulary",
+      "en": "A common word for what is looked for",
+      "ar": "كلمة شائعة لما يجري البحث عنه"
+     },
+     "key": null
+    },
+    {
+     "text": "الكويت",
+     "from": {
+      "code": "place",
+      "en": "The name of a country",
+      "ar": "اسم دولة"
+     },
+     "key": "KW"
+    }
+   ],
+   "language": "ar",
+   "country": "KW",
+   "state": {
+    "code": "answered",
+    "en": "Answered",
+    "ar": "وصلت الإجابة"
+   },
+   "reason": null,
+   "adapter": "lists",
+   "adapters_asked": [],
+   "hits": [
+    {
+     "title": "https://shop.example.test/",
+     "address": "https://shop.example.test/"
+    },
+    {
+     "title": "https://lamps.example.test/",
+     "address": "https://lamps.example.test/"
+    }
+   ],
+   "cost": null,
+   "currency": null,
+   "asked_at": "2026-12-24T09:25:28+00:00",
+   "run_id": 1,
+   "item_id": null
+  },
+  {
+   "id": 1,
+   "words": "cosmetics Kuwait",
+   "origin": [
+    {
+     "text": "cosmetics",
+     "from": {
+      "code": "typed",
+      "en": "Typed by a person",
+      "ar": "كتبه شخص"
+     },
+     "key": null
+    },
+    {
+     "text": "Kuwait",
+     "from": {
+      "code": "place",
+      "en": "The name of a country",
+      "ar": "اسم دولة"
+     },
+     "key": "KW"
+    }
+   ],
+   "language": "en",
+   "country": "KW",
+   "state": {
+    "code": "answered",
+    "en": "Answered",
+    "ar": "وصلت الإجابة"
+   },
+   "reason": null,
+   "adapter": "lists",
+   "adapters_asked": [],
+   "hits": [
+    {
+     "title": "https://shop.example.test/",
+     "address": "https://shop.example.test/"
+    },
+    {
+     "title": "https://lamps.example.test/",
+     "address": "https://lamps.example.test/"
+    }
+   ],
+   "cost": null,
+   "currency": null,
+   "asked_at": "2026-12-24T09:25:27+00:00",
+   "run_id": 1,
+   "item_id": null
+  }
+ ],
+ "meta": {
+  "total": 7,
+  "per_page": 25,
+  "current_page": 1,
+  "last_page": 1,
+  "from": 1,
+  "to": 7,
+  "sort": "id",
+  "direction": "desc",
+  "sortable": [
+   "asked_at",
+   "id"
+  ],
+  "sort_fallback": null
+ }
+}

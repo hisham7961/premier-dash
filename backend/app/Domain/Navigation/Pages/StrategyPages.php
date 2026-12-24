@@ -20,6 +20,20 @@ final class StrategyPages
     public static function all(): array
     {
         return [
+            new Page('strategy.research', '/strategy/research', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_SOURCES], ['strategy.companies.research.show', 'strategy.companies.research.runs.index']),
+            new Page('strategy.run', '/strategy/research/runs/:run', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_SOURCES], ['strategy.companies.research.runs.show']),
+            new Page('strategy.finds', '/strategy/finds', [P::STRATEGY_VIEW], ['strategy.companies.finds.index']),
+            new Page('strategy.find', '/strategy/finds/:find', [P::STRATEGY_VIEW], ['strategy.companies.finds.show']),
+            new Page('strategy.watchlists', '/strategy/watchlists', [P::STRATEGY_VIEW], ['strategy.companies.watchlists.index']),
+            new Page('strategy.watchlist', '/strategy/watchlists/:watchlist', [P::STRATEGY_VIEW], ['strategy.companies.watchlists.show']),
+            new Page('strategy.watched', '/strategy/watched/:item', [P::STRATEGY_VIEW], ['strategy.companies.watched.show']),
+            new Page('strategy.coverage', '/strategy/coverage', [P::STRATEGY_VIEW], ['strategy.companies.coverage.show']),
+            new Page('strategy.exclusions', '/strategy/exclusions', [P::STRATEGY_VIEW], ['strategy.companies.exclusions.index']),
+            new Page('strategy.onboarding', '/strategy/onboarding', [P::STRATEGY_VIEW], ['strategy.companies.know.profile.questions', 'strategy.companies.know.profile.choices']),
+            new Page('strategy.knowledge', '/strategy/knowledge', [P::STRATEGY_VIEW], ['strategy.companies.know.profile.show', 'strategy.companies.know.facts.index', 'strategy.companies.know.profile.choices'], parts: ['imports' => [P::STRATEGY_MANAGE_PROFILE]]),
+            new Page('strategy.assets', '/strategy/assets', [P::STRATEGY_VIEW], ['strategy.companies.know.assets.index', 'strategy.companies.know.profile.choices']),
+            new Page('strategy.brands', '/strategy/brands', [P::STRATEGY_VIEW], ['strategy.companies.know.brands.index', 'strategy.companies.know.profile.choices']),
+            new Page('strategy.brand', '/strategy/brands/:brand', [P::STRATEGY_VIEW], ['strategy.companies.know.brands.show', 'strategy.companies.know.profile.choices']),
             new Page('strategy.sources', '/strategy/sources', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_SOURCES], ['strategy.center.sources.show'], parts: ['sites' => [P::STRATEGY_MANAGE_RESEARCH]]),
             new Page('strategy.site', '/strategy/sources/sites/:host', [P::STRATEGY_VIEW, P::STRATEGY_MANAGE_RESEARCH], ['strategy.center.sources.sites.show']),
             new Page('strategy.readPage', '/strategy/sources/pages/:page', [P::STRATEGY_VIEW, P::STRATEGY_MANAGE_RESEARCH], ['strategy.center.sources.pages.show']),
@@ -27,6 +41,12 @@ final class StrategyPages
             new Page('strategy.rivalsCompare', '/strategy/comparisons', [P::STRATEGY_VIEW], ['strategy.companies.rivals.comparisons.show', 'strategy.companies.rivals.matches.index'], parts: ['judge' => [P::STRATEGY_EVALUATE_SOURCES]]),
             new Page('strategy.rivalsChanges', '/strategy/changes', [P::STRATEGY_VIEW], ['strategy.companies.rivals.changes.index', 'strategy.companies.rivals.outlooks.index', 'strategy.companies.rivals.responses.index'], parts: ['answer' => [P::STRATEGY_PREPARE]]),
             new Page('strategy.rival', '/strategy/competitors/:party', [P::STRATEGY_VIEW], ['strategy.companies.rivals.show'], parts: ['manage' => [P::STRATEGY_MANAGE_WATCHLISTS], 'judge' => [P::STRATEGY_EVALUATE_SOURCES], 'answer' => [P::STRATEGY_PREPARE]]),
+            new Page('strategy.guard', '/strategy/guardians', [P::STRATEGY_VIEW], ['strategy.companies.guard.index']),
+            new Page('strategy.guardian', '/strategy/guardians/:guardian', [P::STRATEGY_VIEW], ['strategy.companies.guard.guardians.show'], parts: ['settings' => [P::STRATEGY_ADMINISTER]]),
+            new Page('strategy.incidents', '/strategy/incidents', [P::STRATEGY_VIEW], ['strategy.companies.guard.incidents.index']),
+            new Page('strategy.incident', '/strategy/incidents/:incident', [P::STRATEGY_VIEW], ['strategy.companies.guard.incidents.show'], parts: ['acts' => [P::STRATEGY_PREPARE]]),
+            new Page('strategy.remedies', '/strategy/remediation', [P::STRATEGY_VIEW], ['strategy.companies.guard.remedies.index']),
+            new Page('strategy.forecasts', '/strategy/forecasts', [P::STRATEGY_VIEW], ['strategy.companies.guard.forecasts.index']),
             new Page('strategy.budget', '/strategy/budget', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_SOURCES], ['strategy.companies.budget.show']),
             new Page('strategy.settings', '/strategy/settings', [P::STRATEGY_VIEW, P::STRATEGY_ADMINISTER], ['strategy.center.switch.show', 'strategy.center.settings.show']),
         ];

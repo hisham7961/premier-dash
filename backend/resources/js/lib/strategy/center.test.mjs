@@ -66,6 +66,12 @@ test('what somebody may not open is not in their navigation, and without a page 
     assert.equal(strategyPageAt('/sales') ?? null, null);
 });
 
+test('a page within another is marked in the navigation at the entry it stands behind, whatever its address', () => {
+    for (const [path, id] of [['/strategy/watched/4', 'strategy.watchlists'], ['/strategy/exclusions', 'strategy.finds'], ['/strategy/research/runs/1', 'strategy.research']]) {
+        assert.equal(strategyPageAt(path)?.id, id, path);
+    }
+});
+
 test('the document of the navigation names every page of the map at the address it has', () => {
     const document = readFileSync(new URL('../../../../../docs/v5/NAVIGATION_AND_PARITY.md', import.meta.url), 'utf8');
     const written = [...document.matchAll(/^\|[^|]*\|[^|]+\| `(\/strategy[^`]*)` \|/gm)].map(([, to]) => to);
