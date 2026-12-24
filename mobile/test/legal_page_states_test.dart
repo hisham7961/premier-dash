@@ -47,11 +47,12 @@ final _strings = const Strings(Locale('en'));
 
 /// Every sentence of the dictionary, and what these tests answer with.
 final _sentences = <String>{
-  for (final key in RegExp(
-    r"^  '([^']+)':",
-    multiLine: true,
-  ).allMatches(File('lib/l10n/strings.dart').readAsStringSync()))
-    _strings(key[1]!),
+  for (final file in ['lib/l10n/strings.dart', 'lib/l10n/strategy/lawfind.dart'])
+    for (final key in RegExp(
+      r"^  '([^']+)':",
+      multiLine: true,
+    ).allMatches(File(file).readAsStringSync()))
+      _strings(key[1]!),
   ..._everyWord(_directory),
   countryNames['KW']!.$1,
   ..._everyWord(engagement()),
