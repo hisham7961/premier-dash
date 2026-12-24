@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Presence\Reputation;
 
 use App\Domain\Research\Limits\RunAllowance;
-use App\Domain\Research\PageRead;
 use App\Domain\Research\PageReader;
 use App\Domain\Research\PageRequest;
 use App\Domain\Research\SearchAnswer;
 use App\Domain\Research\SearchRequest;
 use App\Domain\Research\WebSearch;
 use App\Domain\Strategy\Presence\OurSide;
+use App\Domain\Strategy\Presence\Stops;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Profile\PublicTerm;
 use App\Domain\Strategy\Profile\Section;
@@ -31,6 +31,8 @@ final readonly class MentionScout
     /** Mentions that are looked at again, the oldest look first, so that what changed there is seen. */
     private const MOST_AGAIN = 10;
 
+    private const AGAIN_AFTER_DAYS = 6;
+
     private const PURPOSE = 'presence';
 
     public function __construct(private WebSearch $search, private PageReader $pages, private Mentions $mentions) {}
@@ -42,8 +44,9 @@ final readonly class MentionScout
         $terms = self::terms($who);
         $terms === [] && $told['could_not'][] = Said::of('strategy_presence.turn.no_public_name');
         $ours = OurSide::of($who);
-        $addresses = StrategyMention::query()->whateverItNeeds()->where('last_seen_on', '<', now()->subDays(6)->toDateString())->where('state', '!=', StrategyMention::SET_ASIDE)
-            ->orderBy('last_seen_on')->orderBy('id')->limit(self::MOST_AGAIN)->pluck('address')->all();
+        $addresses = StrategyMention::query()->whateverItNeeds()->where('last_seen_on', '<', now()->subDays(self::AGAIN_AFTER_DAYS)->toDateString())->where('state', '!=', StrategyMention::SET_ASIDE)
+            ->where(static fn ($any) => $any->whereNull('looked_at')->orWhere('looked_at', '<', now()->subDays(self::AGAIN_AFTER_DAYS)))
+            ->orderByRaw('greatest(looked_at, last_seen_on::timestamptz)')->orderBy('id')->limit(self::MOST_AGAIN)->pluck('address')->all();
 
         foreach (array_slice(self::asks($terms, $ours->markets), 0, self::MOST_SEARCHES) as $ask) {
             $answer = $this->search->find(new SearchRequest(...$ask, mayPay: $allowance->mayPay(RunAllowance::PAID_SEARCH)), $allowance);
@@ -70,11 +73,14 @@ final readonly class MentionScout
             $read = $this->pages->read(new PageRequest($address, self::PURPOSE), $allowance);
             $allowance->heard($read);
 
-            if ($read->state === PageRead::OVER_BUDGET) {
+            if (Stops::theRound($read)) {
                 $told['is_over'] = true;
 
                 break;
             }
+
+            // Also a page that is gone, or a site that rests, has had its look, and the next ones come before it.
+            StrategyMention::query()->whateverItNeeds()->where('address_digest', hash('sha256', $address))->update(['looked_at' => now()]);
 
             $told['pages'] += $read->hasAPage() ? 1 : 0;
             $mention = $read->version === null ? null : $this->mentions->take($who, $read->version, 'search');

@@ -61,7 +61,7 @@ final readonly class MentionReader
         $mine = array_find($listed, static fn (array $one): bool => $one['price'] !== null) ?? $listed[0] ?? null;
         $rated = array_find($listed, static fn (array $one): bool => $one['rating'] !== null);
         $concerns = $kind === 'shop' ? [] : self::concerns($wording, $ours);
-        [$issue, $strength, $signs] = $this->whatToAsk($who, $ours, $address, $version, $facts, $listed, $rated, $concerns);
+        [$issue, $strength, $signs, $needs] = $this->whatToAsk($who, $ours, $address, $version, $facts, $listed, $rated, $concerns);
 
         return [
             'address' => $address, 'address_digest' => hash('sha256', $address), 'host' => (string) PublicPlace::of($address)?->host,
@@ -71,6 +71,8 @@ final readonly class MentionReader
             'rating' => $rated['rating'] ?? null, 'rating_of' => $rated['rating_of'] ?? null, 'rating_count' => $rated['count'] ?? null,
             'price' => $mine['price'] ?? null, 'price_currency' => isset($mine['price']) ? $mine['currency'] : null,
             'country' => $page->market, 'language' => $version->language, 'published_on' => $version->published_on?->toDateString(),
+            'gist' => $issue === null ? null : hash('sha256', implode("\n", [$issue, ...$issue === 'price_far_below' ? [$signs[0]->toKept()['with']['theirs'] ?? ''] : [], ...$issue === 'concern' ? [$rated['rating'] ?? '', ...$concerns] : []])),
+            'needs' => $needs,
             'observations' => array_values(array_unique(array_filter([...$mine['seen'] ?? [], ...$rated['seen'] ?? []]))),
         ];
     }
@@ -80,7 +82,7 @@ final readonly class MentionReader
      * @param  list<array<string, mixed>>  $listed
      * @param  array<string, mixed>|null  $rated
      * @param  list<string>  $concerns
-     * @return array{0: string|null, 1: string, 2: list<Said>}
+     * @return array{0: string|null, 1: string, 2: list<Said>, 3: list<string>} what is asked, how much speaks for it, its signs, and what a reader has to hold because of what of ours stands in them
      */
     private function whatToAsk(Knowledge $who, OurSide $ours, string $address, ResearchPageVersion $version, array $facts, array $listed, ?array $rated, array $concerns): array
     {
@@ -95,38 +97,41 @@ final readonly class MentionReader
         if ($like !== null) {
             return ['looks_like_our_site', match (count($signs)) {
                 1 => 'weak', 2 => 'moderate', default => 'strong'
-            }, $signs];
+            }, $signs, []];
         }
 
         if ($calls !== null) {
-            return ['uses_our_name', count($signs) > 1 ? 'moderate' : 'weak', $signs];
+            return ['uses_our_name', count($signs) > 1 ? 'moderate' : 'weak', $signs, []];
         }
 
         foreach ($listed as $one) {
             $lowest = $one['offer'] === null || $one['price'] === null ? null : self::lowest($ours->offers[$one['offer']]['prices'], $one['currency']);
 
             if ($lowest !== null && BigDecimal::of($one['price'])->multipliedBy(100)->isLessThan(BigDecimal::of($lowest)->multipliedBy(self::FAR_BELOW))) {
-                return ['price_far_below', $one['by_number'] ? 'moderate' : 'weak', [
+                return ['price_far_below', $one['by_number'] && ! $one['is_without_tax'] ? 'moderate' : 'weak', [
                     Said::of('strategy_presence.signs.price_far_below', ['theirs' => Written::money($one['price'], $one['currency']), 'ours' => Written::money($lowest, $one['currency'])]),
                     Said::of('strategy_presence.signs.'.($one['by_number'] ? 'same_number' : 'same_name_only')),
-                ]];
+                    ...$one['is_without_tax'] ? [Said::of('strategy_presence.signs.without_tax')] : [],
+                ], $ours->offers[$one['offer']]['needs']];
             }
         }
 
         if ($rated !== null && $rated['rating_of'] !== null && $rated['count'] >= self::ENOUGH_RATINGS
             && BigDecimal::of($rated['rating'])->multipliedBy(5)->isLessThanOrEqualTo(BigDecimal::of(self::LOW_RATING)->multipliedBy($rated['rating_of']))) {
-            return ['concern', 'moderate', [Said::of('strategy_presence.signs.rated_low', ['rating' => $rated['rating'], 'of' => $rated['rating_of'], 'count' => $rated['count']])]];
+            return ['concern', 'moderate', [Said::of('strategy_presence.signs.rated_low', ['rating' => $rated['rating'], 'of' => $rated['rating_of'], 'count' => $rated['count']])], []];
         }
 
         if ($concerns !== []) {
-            return ['concern', 'weak', array_map(static fn (string $one): Said => Said::of('strategy_presence.signs.written_beside_our_name', ['theme' => Said::of('strategy_presence.themes.'.$one)]), $concerns)];
+            return ['concern', 'weak', array_map(static fn (string $one): Said => Said::of('strategy_presence.signs.written_beside_our_name', ['theme' => Said::of('strategy_presence.themes.'.$one)]), $concerns), []];
         }
 
-        if ($listed !== [] && self::soldByUsAlone($who, array_filter(array_column($listed, 'brand_key')))) {
-            return ['unknown_seller', 'weak', [Said::of('strategy_presence.signs.sells_what_we_alone_bring')]];
+        $alone = self::broughtByUsAlone($who, array_filter(array_column($listed, 'brand_key')));
+
+        if ($alone !== null) {
+            return ['unknown_seller', 'weak', [Said::of('strategy_presence.signs.sells_what_we_alone_bring')], $alone->needs];
         }
 
-        return [null, $listed !== [] || $version->wording !== null ? 'strong' : 'moderate', []];
+        return [null, $listed !== [] || $version->wording !== null ? 'strong' : 'moderate', [], []];
     }
 
     /**
@@ -142,12 +147,13 @@ final readonly class MentionReader
                 continue;
             }
 
-            $all[$one->item] ??= ['name' => $one->about, 'brand' => null, 'gtin' => null, 'sku' => null, 'price' => null, 'currency' => null, 'rating' => null, 'rating_of' => null, 'count' => 0, 'seen' => []];
+            $all[$one->item] ??= ['name' => $one->about, 'brand' => null, 'gtin' => null, 'sku' => null, 'price' => null, 'currency' => null, 'is_without_tax' => false, 'rating' => null, 'rating_of' => null, 'count' => 0, 'seen' => []];
             $row = &$all[$one->item];
 
             match ($one->kind) {
                 'brand', 'gtin' => $row[$one->kind] ??= $one->value,
-                'price', 'low_price' => $row['price'] === null && $one->value !== null && $one->isSure() ? [$row['price'], $row['currency'], $row['seen'][]] = [$one->value, $one->currency, $one->id] : null,
+                'price', 'low_price' => $row['price'] === null && $one->value !== null && array_diff($one->doubts, [Observation::WITHOUT_TAX]) === []
+                    ? [$row['price'], $row['currency'], $row['is_without_tax'], $row['seen'][]] = [$one->value, $one->currency, ! $one->isSure(), $one->id] : null,
                 'rating' => $row['rating'] === null && $one->value !== null ? [$row['rating'], $row['rating_of'], $row['seen'][]] = [$one->value, preg_match('/([\d.]+)$/', (string) $one->unit, $of) === 1 ? $of[1] : null, $one->id] : null,
                 'ratings', 'reviews' => $row['count'] = max($row['count'], (int) $one->value),
                 default => null,
@@ -251,9 +257,9 @@ final readonly class MentionReader
     }
 
     /** @param  array<string>  $brands */
-    private static function soldByUsAlone(Knowledge $who, array $brands): bool
+    private static function broughtByUsAlone(Knowledge $who, array $brands): ?Statement
     {
-        return array_any($who->brands(), static fn (Statement $one): bool => in_array($one->key, $brands, true) && is_array($one->value)
+        return array_find($who->brands(), static fn (Statement $one): bool => in_array($one->key, $brands, true) && is_array($one->value)
             && array_intersect(['exclusive_distributor', 'own_label'], [$one->value['role'] ?? null, ...array_column((array) ($one->value['roles'] ?? []), 'role')]) !== []);
     }
 }

@@ -15160,6 +15160,7 @@ export default {
                         set_aside: 'Finding on a site set aside',
                         opened_again: 'Finding on a site opened again',
                         law_linked: 'Finding on a site linked to the compliance center',
+                        became_another: 'Something else found where a finding on a site was decided or linked',
                     },
                     channel_export: {
                         brought: 'Statistics of a channel brought in',
@@ -15170,6 +15171,7 @@ export default {
                         looked_at: 'Mention dealt with',
                         set_aside: 'Mention set aside',
                         law_linked: 'Mention linked to the compliance center',
+                        became_another: 'Something else to ask about a mention that was decided or linked',
                         party_suggested: 'Shop put on the list of outside companies',
                     },
                     presence_advice: {

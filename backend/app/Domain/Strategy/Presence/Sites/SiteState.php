@@ -20,30 +20,54 @@ final readonly class SiteState
     /** What says nothing about the site: it asked not to be read, or our own way out was closed. */
     private const NOT_KNOWN = [PageRead::REFUSED, PageRead::PAUSED, PageRead::OVER_BUDGET];
 
+    /** What was read longer ago says little of today. */
+    public const FRESH_DAYS = 14;
+
+    public static function wasAsked(StrategySiteCheck $one): bool
+    {
+        return ! in_array($one->state, [PageRead::PAUSED, PageRead::OVER_BUDGET], true);
+    }
+
+    /** Nothing was learned of the site: nobody was let ask, or our own way out was closed. */
+    public static function isNotKnown(StrategySiteCheck $one): bool
+    {
+        return in_array($one->state, self::NOT_KNOWN, true) || in_array($one->reason, [Why::WAY_OUT, Why::TOO_OFTEN], true);
+    }
+
+    /** It answered and showed nothing to a program. Whether people find it open is not known. */
+    public static function isShutToUs(StrategySiteCheck $one): bool
+    {
+        return in_array($one->state, [PageRead::BLOCKED, PageRead::NEEDS_A_BROWSER], true);
+    }
+
     public static function isDown(StrategySiteCheck $one): bool
     {
-        return ($one->state === PageRead::FAILED && ! in_array($one->reason, [Why::WAY_OUT, Why::LETTERS_UNKNOWN, Why::TOO_OFTEN], true)) || ($one->state === PageRead::GONE && $one->kind === PageKinds::HOME);
+        return ($one->state === PageRead::FAILED && $one->reason !== Why::LETTERS_UNKNOWN && ! self::isNotKnown($one)) || ($one->state === PageRead::GONE && $one->kind === PageKinds::HOME);
     }
 
     /**
-     * Of the visits to the first page, how many were answered.
+     * Of the visits to the first page, how many were answered. One that learned nothing is in no share: nobody was let
+     * ask, or the site answered and shut out programs, which says nothing of what people find. They are told beside it.
      *
-     * @return array{visits: int, answered: int, not_known: int, percent: string|null, since: string|null, last_on: string|null, said: Said, days: list<array{on: string, visits: int, answered: int, not_known: int}>, last_failures: list<array{at: string, state: string, reason: Said|null}>}
+     * @return array{visits: int, answered: int, not_known: int, shut_out: int, known: int, percent: string|null, since: string|null, last_on: string|null, said: Said, days: list<array{on: string, visits: int, answered: int, not_known: int, shut_out: int}>, last_failures: list<array{at: string, state: string, reason: Said|null}>}
      */
     public function availability(StrategyPresencePlace $place, int $days = 90): array
     {
         $all = StrategySiteCheck::query()->where('strategy_presence_place_id', $place->id)->where('kind', PageKinds::HOME)
             ->where('checked_at', '>=', now()->subDays($days))->orderBy('checked_at')->get(['id', 'kind', 'state', 'reason', 'checked_on', 'checked_at']);
-        $isUnknown = static fn (StrategySiteCheck $one): bool => in_array($one->state, self::NOT_KNOWN, true) || in_array($one->reason, [Why::WAY_OUT, Why::TOO_OFTEN], true);
+        $isUnknown = static fn (StrategySiteCheck $one): bool => self::isNotKnown($one) || self::isShutToUs($one);
         $count = static fn (Collection $some): array => [
-            'visits' => $some->count(), 'answered' => $some->reject(static fn (StrategySiteCheck $one): bool => $isUnknown($one) || self::isDown($one))->count(), 'not_known' => $some->filter($isUnknown)->count(),
+            'visits' => $some->count(), 'answered' => $some->reject(static fn (StrategySiteCheck $one): bool => $isUnknown($one) || self::isDown($one))->count(),
+            'not_known' => $some->filter($isUnknown)->count(), 'shut_out' => $some->filter(self::isShutToUs(...))->count(),
         ];
         $told = $count($all);
         $known = $told['visits'] - $told['not_known'];
 
         return [
-            ...$told, 'percent' => Written::share($told['answered'], $known), 'since' => $all->first()?->checked_on->toDateString(), 'last_on' => $all->last()?->checked_on->toDateString(),
-            'said' => Said::of('strategy_presence.availability.'.($known === 0 ? 'none' : 'only_our_visits'), ['count' => $known]),
+            ...$told, 'known' => $known, 'percent' => Written::share($told['answered'], $known), 'since' => $all->first()?->checked_on->toDateString(), 'last_on' => $all->last()?->checked_on->toDateString(),
+            'said' => Said::of('strategy_presence.availability.'.match (true) {
+                $told['visits'] === 0 => 'none', $known === 0 => $told['shut_out'] > 0 ? 'shut_out' : 'nothing_learned', $told['not_known'] > 0 => 'and_some_unknown', default => 'only_our_visits',
+            }, ['count' => $known, 'unknown' => $told['not_known']]),
             'days' => $all->groupBy(static fn (StrategySiteCheck $one): string => $one->checked_on->toDateString())->map(static fn (Collection $some, string $on): array => ['on' => $on, ...$count($some)])->values()->all(),
             'last_failures' => $all->filter(self::isDown(...))->reverse()->take(5)->map(static fn (StrategySiteCheck $one): array => [
                 'at' => $one->checked_at->toIso8601String(), 'state' => $one->state, 'reason' => $one->reason === null ? null : Said::of('strategy_fetch.why.'.$one->reason),
@@ -55,6 +79,11 @@ final readonly class SiteState
     public function lastWalk(StrategyPresencePlace $place): Collection
     {
         return $place->round === null ? collect() : StrategySiteCheck::query()->where('strategy_presence_place_id', $place->id)->where('round', $place->round)->orderBy('id')->get();
+    }
+
+    public static function wasWalkedLately(StrategyPresencePlace $place): bool
+    {
+        return $place->walked_at?->isAfter(now()->subDays(self::FRESH_DAYS)) === true;
     }
 
     /**
@@ -75,16 +104,17 @@ final readonly class SiteState
     }
 
     /**
-     * What the pages of a site come to, each as so many of so many. Null where nothing was read to say it of.
+     * What the pages of a site come to, each as so many of so many. Null where nothing was read lately to say it of.
      *
      * @return array<string, array{value: string|null, some: int|null, of: int|null, more_is_better: bool|null}>
      */
     public function measures(StrategyPresencePlace $place): array
     {
-        $walk = $this->lastWalk($place);
+        $isFresh = self::wasWalkedLately($place);
+        $walk = $isFresh ? $this->lastWalk($place) : collect();
         $read = $walk->filter(static fn (StrategySiteCheck $one): bool => $one->found !== []);
         $products = $read->where('kind', PageKinds::PRODUCT);
-        $speed = $this->speed($place);
+        $speed = $isFresh ? $this->speed($place) : ['middle_ms' => null, 'pages' => 0];
         $of = static fn (Collection $all, \Closure $has): array => ['value' => Written::share($all->filter(static fn (StrategySiteCheck $one): bool => $has($one->found))->count(), $all->count()), 'some' => $all->filter(static fn (StrategySiteCheck $one): bool => $has($one->found))->count(), 'of' => $all->count(), 'more_is_better' => true];
         $images = (int) $read->sum('found.build.images');
         $said = $images - (int) $read->sum('found.build.images_without_words');
@@ -112,7 +142,7 @@ final readonly class SiteState
      */
     public function besidePeers(Knowledge $who, StrategyPresencePlace $ours): array
     {
-        $peers = PresencePlaces::ofPeers()->with('party')->where('legal_entity_id', $who->company->id)->where('kind', StrategyPresencePlace::SITE)->whereHas('party')->orderBy('id')->get();
+        $peers = PresencePlaces::ofPeers()->with('party')->where('legal_entity_id', $who->company->id)->where('kind', StrategyPresencePlace::SITE)->orderBy('id')->get();
         $theirs = $peers->mapWithKeys(fn (StrategyPresencePlace $one): array => [(int) $one->id => $this->measures($one)]);
         $rows = [];
 
@@ -138,6 +168,7 @@ final readonly class SiteState
             'said' => match (true) {
                 $peers->isEmpty() => Said::of('strategy_presence.peers.none_confirmed'),
                 $peers->every(static fn (StrategyPresencePlace $one): bool => $one->walked_at === null) => Said::of('strategy_presence.peers.none_read'),
+                ! $peers->contains(self::wasWalkedLately(...)) => Said::of('strategy_presence.peers.none_lately'),
                 default => null,
             },
         ];
