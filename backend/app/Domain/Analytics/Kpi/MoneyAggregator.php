@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Analytics\Kpi;
 
+use App\Domain\Analytics\Support\AccountsApart;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\CurrencyConverter;
@@ -42,6 +43,9 @@ class MoneyAggregator
     private array $sums = [];
 
     private int $memoVersion = -1;
+
+    /** @var array<string, ?Metric> companies => why their amounts are not added */
+    private array $apart = [];
 
     public function __construct(
         private readonly CurrencyConverter $converter,
@@ -249,6 +253,7 @@ class MoneyAggregator
         $records = DatabaseConversion::join(DB::query()->fromSub($cells, 'c'), $reportingCurrency)
             ->selectRaw(implode(', ', [
                 'c.agg_key as agg_key',
+                'count(distinct c.agg_connection) as agg_accounts',
                 DatabaseConversion::convertedSum('c.agg_amount').' as agg_total',
                 ...DatabaseConversion::diagnostics('c.agg_amount', 'total'),
             ]), [$reportingCurrency, $reportingCurrency])
@@ -291,11 +296,16 @@ class MoneyAggregator
         $sum = new MoneySum($reportingCurrency, $this->converter);
         $records = 0;
         $currencies = [];
+        $companies = [];
 
         foreach ($rows as $row) {
             $currency = strtoupper((string) $row->agg_currency);
             $currencies[$currency] = true;
             $records += (int) ($row->agg_count ?? 1);
+
+            if (isset($row->agg_company)) {
+                $companies[(int) $row->agg_company] = true;
+            }
 
             $sum->add(
                 // A decimal string from PostgreSQL's numeric type: never cast to float.
@@ -304,6 +314,10 @@ class MoneyAggregator
                 CarbonImmutable::parse((string) $row->agg_date),
                 isset($row->agg_company) ? (int) $row->agg_company : null,
             );
+        }
+
+        if (($apart = $this->apart(array_keys($companies))) !== null) {
+            return $apart;
         }
 
         $meta = [
@@ -353,6 +367,10 @@ class MoneyAggregator
             $sum->addMoney($item['money'], $item['date'], $item['company_id'] ?? null);
         }
 
+        if (($apart = $this->apart(array_values(array_filter(array_column($items, 'company_id'))))) !== null) {
+            return $apart;
+        }
+
         if (! $sum->isComplete()) {
             return Metric::unavailable(
                 Unavailable::MISSING_EXCHANGE_RATE,
@@ -363,5 +381,19 @@ class MoneyAggregator
         }
 
         return Metric::ok($sum->total(), ['records' => count($items)]);
+    }
+
+    /**
+     * Why amounts of these companies are not added: see {@see AccountsApart}. A list folds one group
+     * after another over the same few companies, so what was found is kept.
+     *
+     * @param  list<int>  $companies
+     */
+    private function apart(array $companies): ?Metric
+    {
+        sort($companies);
+        $key = implode(',', $companies);
+
+        return array_key_exists($key, $this->apart) ? $this->apart[$key] : $this->apart[$key] = AccountsApart::among($companies);
     }
 }

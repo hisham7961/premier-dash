@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\Insights;
 
+use App\Domain\Analytics\Support\Unavailable as Reason;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Support\PeriodName;
 use JsonSerializable;
@@ -154,6 +155,18 @@ final class Unavailable implements JsonSerializable
             'en' => 'A figure this needs is not available for the companies in scope: '.($known->label ?? $metric).'.',
             'ar' => 'رقم يلزم لهذا غير متاح للشركات ضمن النطاق: '.($known->labelAr ?? $metricAr ?? $metric).'.',
         ]);
+    }
+
+    /**
+     * The value of subscriptions kept in several Odoo accounts, in the words the figure itself is refused in.
+     *
+     * @param  array<string, mixed>  $answer  what `SubscriptionMovement` said
+     */
+    public static function keptApart(array $answer): ?self
+    {
+        return ($answer['reason'] ?? null) !== Reason::BOOKS_IN_SEVERAL_ACCOUNTS
+            ? null
+            : new self(self::METRIC_UNAVAILABLE, ['en' => (string) $answer['basis'], 'ar' => (string) $answer['basis_ar']]);
     }
 
     /** @return array<string, mixed> */

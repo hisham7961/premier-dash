@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Consolidation;
 
+use App\Domain\Business\ExpenseKinds\KindsApplied;
+use App\Domain\Business\ExpenseKinds\KindsSaid;
 use App\Domain\Consolidation\Working\Part;
+use App\Models\AccountingAccount;
 use App\Models\AccountingEntryLine;
 use App\Models\ConsolidationMatch;
 use App\Models\ConsolidationMember;
@@ -182,6 +185,33 @@ final class ConsolidationStatedTest extends TestCase
         $this->behind($run, $this->partOf($run, 'own:translation'))->assertUnprocessable()->assertJsonPath('problems', ['part_has_no_entries']);
     }
 
+    /** The kind of an expense that Odoo says none of may be approved here, and another one later. */
+    #[Test]
+    public function the_entries_of_an_older_report_are_found_by_the_kind_their_account_had_then(): void
+    {
+        $this->booked($this->headBooks, '2026-03-20', ['expense', 'Rent'], ['asset_cash', 'Bank'], '100');
+        $line = AccountingEntryLine::query()->withoutGlobalScopes()->where('company_id', $this->head->id)->where('date', '2026-03-20')->where('debit', '>', 0)->firstOrFail();
+        $account = AccountingAccount::query()->withoutGlobalScopes()->where('odoo_connection_id', $line->odoo_connection_id)->where('odoo_id', $line->account_odoo_id)->firstOrFail();
+        DB::table('accounting_accounts')->where('id', $account->id)->update(['account_type' => null, 'internal_group' => 'expense']);
+        DB::table('accounting_entry_lines')->where('account_odoo_id', $account->odoo_id)->where('odoo_connection_id', $account->odoo_connection_id)
+            ->update(['account_type' => null, 'internal_group' => 'expense', 'accounting_account_id' => $account->id]);
+        $this->saidToBe('expense', $account);
+
+        $this->travel(1)->minutes();
+        $this->approveTheBasis();
+        $run = $this->report();
+        $part = ConsolidationRunPart::query()->where('consolidation_run_id', $run->id)->where('company_id', $this->head->id)->where('account_odoo_id', $account->odoo_id)->firstOrFail();
+        self::assertSame('expense', $part->account_type);
+        $this->behind($run, $part)->assertOk()->assertJsonPath('meta.agrees', true);
+
+        $this->travel(1)->minutes();
+        foreach (['expense_depreciation', 'not_known'] as $later) {
+            $this->saidToBe($later, $account);
+            self::assertSame($later === 'not_known' ? null : $later, $line->refresh()->classified_kind);
+            $this->behind($run, $part)->assertOk()->assertJsonPath('meta.agrees', true)->assertJsonPath('meta.net.value', '300.000')->assertJsonPath('meta.total', 2);
+        }
+    }
+
     // -------------------------------------------------------------- the day of a rate
 
     /** The last rate of the dollar is of 1 March. It holds until the next one, and the report says which day it is of. */
@@ -202,6 +232,13 @@ final class ConsolidationStatedTest extends TestCase
     }
 
     // -------------------------------------------------------------- helpers
+
+    private function saidToBe(string $kind, AccountingAccount $account): void
+    {
+        $said = app(KindsSaid::class);
+        $said->stands($said->propose((int) $this->head->id, (int) $account->id, $kind, '2026-01-01', null, 'What the papers say', null, $this->preparer), $this->preparer);
+        app(KindsApplied::class)->to((int) $this->head->id);
+    }
 
     /** @return array<int, array<string, mixed>> */
     private function influenced(): array

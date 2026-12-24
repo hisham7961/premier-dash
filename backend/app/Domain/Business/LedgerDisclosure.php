@@ -322,6 +322,16 @@ final class LedgerDisclosure
         return isset($segments[$kind]) ? [$segments[$kind]['permission']] : array_column($segments, 'permission');
     }
 
+    /** The kind an account is of by the role somebody gave it, or null where the role says nothing of who reads it. */
+    public static function kindOfRole(string $role): ?string
+    {
+        return match (true) {
+            in_array($role, [...AccountRoles::OF_OWNERS, ...AccountRoles::OF_LOANS_AND_DISTRIBUTIONS], true) => 'owners',
+            $role === AccountRoles::STOCK_VALUATION => 'stock',
+            default => null,
+        };
+    }
+
     /**
      * What makes a line one of each kind. The first that holds is the one it is.
      *

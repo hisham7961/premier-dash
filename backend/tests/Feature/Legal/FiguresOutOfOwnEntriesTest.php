@@ -12,6 +12,7 @@ use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Simulation\LegalScenarioType;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalAccountingImport;
@@ -20,7 +21,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\Support\BuildsAnApprovedRule;
+use Tests\Support\AsksAScenario;
 use Tests\Support\KeepsBooksByHand;
 use Tests\Support\RecordsALegalEntity;
 use Tests\TestCase;
@@ -33,7 +34,7 @@ use Tests\TestCase;
  */
 final class FiguresOutOfOwnEntriesTest extends TestCase
 {
-    use BuildsAnApprovedRule;
+    use AsksAScenario;
     use KeepsBooksByHand;
     use RecordsALegalEntity;
     use RefreshDatabase;
@@ -198,6 +199,35 @@ final class FiguresOutOfOwnEntriesTest extends TestCase
         $this->assertSame(['2026-04-10', true, null], [$known['on'], $known['is_exact'], $known['because']]);
     }
 
+    /** A plan counts on from what was sold, so a month it gives is as sure as the books that say it. */
+    #[Test]
+    public function a_plan_that_dates_a_limit_out_of_own_books_says_how_complete_they_are(): void
+    {
+        $this->entity->update(['formation_date' => '2026-01-01', 'functional_currency' => 'AED']);
+        $this->limit('1000', 'calendar_year');
+        $this->sold('2026-01-10', '500.00');
+        $this->sold('2026-05-10', '200.00');
+        array_map($this->quiet(...), ['2026-02', '2026-03', '2026-04']);
+        $planner = $this->granted([
+            Permissions::DASHBOARD_VIEW, Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_SIMULATIONS,
+        ], $this->entity, $this->company);
+        $ask = fn (): array => $this->answered($planner, LegalScenarioType::THRESHOLD_CROSSING, [
+            'jurisdiction_ids' => [$this->place->id], 'supposed_turnover' => '1200', 'supposed_monthly_turnover' => '100', 'currency' => 'AED', 'as_of' => self::TODAY,
+        ], ['legal_entity_id' => $this->entity->id]);
+
+        $open = $ask();
+        $this->assertSame('2026-08', collect($open['legal_impact'])->firstWhere('kind', RuleOutcome::REGISTRATION_THRESHOLD)['crossing']['month']);
+        $this->assertContains(['en' => __('legal_books.completeness.said.unverified', [], 'en'), 'ar' => __('legal_books.completeness.said.unverified', [], 'ar')], $open['taken_as']);
+
+        foreach (['2026-01' => '500.00', '2026-02' => '500.00', '2026-03' => '500.00', '2026-04' => '500.00', '2026-05' => '700.00'] as $month => $held) {
+            $this->agreesWithItsPapers($this->entity, $month, 'Bank', $held, 'AED');
+            $this->saidToBeComplete($this->entity, $month);
+        }
+
+        $this->assertStringNotContainsString('these books are complete', (string) json_encode($ask()['taken_as']));
+    }
+
     private function sold(string $on, string $amount, ?LegalEntity $entity = null): void
     {
         $this->counted($this->actingAs($this->clerk)->postJson($this->entityUrl($entity ?? $this->entity, 'books/entries'), [
@@ -210,7 +240,7 @@ final class FiguresOutOfOwnEntriesTest extends TestCase
     private function quiet(string $month): void
     {
         $this->counted($this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/quiet-months'), ['from' => $month, 'source_note' => 'The owner said so']), $this->clerk);
-        $this->assertSame(1, LegalAccountingImport::query()->withoutGlobalScopes()->where('kind', LegalAccountingImport::NOTHING_BOOKED)->count());
+        $this->assertTrue(LegalAccountingImport::query()->withoutGlobalScopes()->where('kind', LegalAccountingImport::NOTHING_BOOKED)->whereDate('covers_from', $month.'-01')->exists());
         $this->actingIn($this->clerk);
     }
 
@@ -219,10 +249,10 @@ final class FiguresOutOfOwnEntriesTest extends TestCase
         return (new DerivedFigures)->for($entity ?? $this->entity, DerivedFigure::TURNOVER, 'rolling_12_months', CarbonImmutable::parse(self::TODAY))['metric'];
     }
 
-    private function limit(string $amount): void
+    private function limit(string $amount, string $over = 'rolling_12_months'): void
     {
         $this->approvedRule($this->place, RuleOutcome::REGISTRATION_THRESHOLD, [
-            'amount' => $amount, 'unit' => 'currency:AED', 'measured_over' => 'rolling_12_months', 'measures' => DerivedFigure::TURNOVER,
+            'amount' => $amount, 'unit' => 'currency:AED', 'measured_over' => $over, 'measures' => DerivedFigure::TURNOVER,
         ], key: 'vat.registration', packCode: 'AE.vat');
         $this->actingIn($this->clerk);
     }

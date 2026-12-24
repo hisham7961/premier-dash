@@ -959,7 +959,7 @@ final class SourceRegistry
 
         // What is on record was kept by an earlier reader, and this one would have kept the same: the page
         // is as it was. Only until a copy is on file in the words of today, which is then what is compared.
-        if ($changed === true && $reading?->asBefore !== null && $recorded === SourceDigest::normalised($reading->asBefore)
+        if ($changed === true && in_array($recorded, array_map(SourceDigest::normalised(...), $reading->asBefore ?? []), true)
             && ($copy === null || in_array($copy->normalised_digest, [$recorded, $digest], true))) {
             $changed = false;
         }

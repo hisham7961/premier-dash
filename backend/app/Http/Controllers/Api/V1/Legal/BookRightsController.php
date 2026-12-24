@@ -13,8 +13,8 @@ use App\Domain\Access\Permissions;
 use App\Domain\Legal\Books\AccountsClosed;
 use App\Domain\Legal\Books\BooksInTurn;
 use App\Http\Support\OwnBooksDoor;
+use App\Http\Support\SensitiveAccounts;
 use App\Models\LegalBookRule;
-use App\Models\LegalBookSensitiveAccount;
 use App\Models\LegalEntity;
 use App\Models\User;
 use App\Models\UserEntityPermission;
@@ -67,12 +67,7 @@ final class BookRightsController extends EntityRecordController
                     'one_person_reviews_and_approves' => $rule?->one_person_reviews_and_approves === true,
                     'because' => $rule?->because, 'said_by' => $rule?->saidBy?->name, 'said_at' => $rule?->said_at?->toIso8601String(),
                 ],
-                'closed_accounts' => ! OwnBooksDoor::seesTheClosed($reader, $entity) ? null
-                    : LegalBookSensitiveAccount::query()->with('markedBy')->where('legal_entity_id', $entity)->whereNull('unmarked_at')->orderBy('name')->get()
-                        ->map(static fn (LegalBookSensitiveAccount $one): array => [
-                            'id' => (int) $one->id, 'code' => $one->by_code ? $one->account : null, 'name' => $one->name,
-                            'marked_by' => $one->markedBy?->name, 'marked_at' => $one->marked_at?->toIso8601String(),
-                        ])->all(),
+                'closed_accounts' => SensitiveAccounts::markedIn($reader, $entity),
             ],
             'meta' => [
                 'permissions' => array_map(static fn (string $one): array => [

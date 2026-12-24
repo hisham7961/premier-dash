@@ -86,6 +86,8 @@ const sendTo = (account, said) => (how, body) => api[{ approved: 'approve', refu
 
 function propose(account) {
     const closed = byId.value.get(account.company_id)?.closed?.[0];
+    // "Not known" takes an approved kind back, so it is offered where one stands.
+    const kinds = (data.value.kinds ?? []).filter((kind) => !kind.takes_back || account.has_a_kind);
 
     dialog.ask({
         title: t('accountKinds.propose'),
@@ -94,8 +96,8 @@ function propose(account) {
         fields: [
             {
                 key: 'kind', type: 'choice', label: t('accountKinds.kind'), required: true, wide: true,
-                options: (data.value.kinds ?? []).map((kind) => ({ value: kind.code, label: saidIn(kind, locale.value) })),
-                hint: (data.value.kinds ?? []).map((kind) => `${saidIn(kind, locale.value)}: ${locale.value === 'ar' ? kind.means_ar : kind.means_en}`).join('\n'),
+                options: kinds.map((kind) => ({ value: kind.code, label: saidIn(kind, locale.value) })),
+                hint: kinds.map((kind) => `${saidIn(kind, locale.value)}: ${locale.value === 'ar' ? kind.means_ar : kind.means_en}`).join('\n'),
             },
             { key: 'valid_from', type: 'date', label: t('accountKinds.from'), required: true, start: account.open_from ?? '', hint: closed ? t('accountKinds.closedUntil', { on: day(closed.to) }) : t('accountKinds.firstPosted', { on: day(account.first_on) }) },
             { key: 'valid_to', type: 'date', label: t('accountKinds.to'), hint: t('accountKinds.toHint') },

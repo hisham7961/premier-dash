@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    /*
+    | Named here only where this server reaches the internet through a proxy and has no other way out.
+    | Odoo, official sources, monitoring, push and sign-in then go through it. See docs/UPGRADE.md.
+    */
+    'way_out' => [
+        'proxy' => env('OUTGOING_PROXY'),
+    ],
+
 ];

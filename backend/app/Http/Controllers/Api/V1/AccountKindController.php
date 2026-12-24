@@ -75,6 +75,11 @@ final class AccountKindController extends Controller
                     // From this day on nothing is closed, so a kind can be said without an end.
                     'open_from' => max((string) $one['first_on'], isset($closed[$one['company_id']][0]) ? CarbonImmutable::parse($closed[$one['company_id']][0]['to'])->addDay()->toDateString() : '') ?: null,
                     'said' => array_map(static fn (ExpenseKindClassification $said): array => self::present($said, $waiting[$said->id] ?? null), $history[$one['company_id'].':'.$one['account_id']] ?? []),
+                    // An approved kind stands somewhere, so there is one that can be taken back.
+                    'has_a_kind' => array_filter(
+                        $history[$one['company_id'].':'.$one['account_id']] ?? [],
+                        static fn (ExpenseKindClassification $said): bool => $said->state === ExpenseKindClassification::APPROVED && $said->kind !== ExpenseKind::NOT_KNOWN,
+                    ) !== [],
                 ], $this->unknown->accounts($ids, $reader)),
                 'kinds' => ExpenseKind::catalogue(),
             ],

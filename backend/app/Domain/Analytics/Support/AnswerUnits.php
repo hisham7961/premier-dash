@@ -42,13 +42,13 @@ final class AnswerUnits
      */
     public function note(string $row, string $figure, array $companions, ?BigDecimal $raw): void
     {
-        $category = $companions['uom_group'] ?? null;
+        $kinds = UnitBasis::kinds($companions);
 
-        if ($category === null || (int) ($companions['uom_categories'] ?? 0) !== 1) {
+        if (count($kinds) !== 1) {
             return;
         }
 
-        $category = (string) $category;
+        $category = $kinds[0];
         $this->categories[$row][$figure] = $category;
         $this->names[$category] ??= (string) ($companions['uom_reference'] ?? '');
 

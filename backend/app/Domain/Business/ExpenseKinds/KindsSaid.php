@@ -99,6 +99,15 @@ final class KindsSaid
         });
     }
 
+    /** Whether an approved kind stands on any of these days, which saying "not known" would take back. */
+    public static function standsOn(int $companyId, int $accountId, string $from, ?string $to): bool
+    {
+        return ExpenseKindClassification::query()->withoutGlobalScopes()
+            ->where('company_id', $companyId)->where('accounting_account_id', $accountId)
+            ->where('state', ExpenseKindClassification::APPROVED)->where('kind', '<>', ExpenseKind::NOT_KNOWN)
+            ->whereRaw("daterange(valid_from, valid_to, '[]') && daterange(?::date, ?::date, '[]')", [$from, $to])->exists();
+    }
+
     /** Whether Odoo says the kind of this account by now. */
     public static function odooSaysIt(int $accountId): bool
     {

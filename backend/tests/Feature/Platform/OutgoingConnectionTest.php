@@ -46,6 +46,32 @@ final class OutgoingConnectionTest extends TestCase
         self::assertSame('straight', $answer->body());
     }
 
+    /** The operator's own way out is asked for the address that was judged. The name travels inside the tunnel. */
+    #[Test]
+    public function the_way_out_the_operator_named_is_asked_for_the_judged_address_and_never_for_the_name(): void
+    {
+        $note = (string) tempnam(sys_get_temp_dir(), 'asked');
+        $port = $this->tunnelThatNotes($note);
+        config(['services.way_out.proxy' => "http://127.0.0.1:{$port}"]);
+        $address = 'http://no-such-name.example.test:8080/vat';
+
+        $answer = Http::withOptions(PublicAddress::pinnedTo($address, ['2606:4700::1111', '93.184.216.34']))->timeout(5)->get($address);
+
+        self::assertSame('through', $answer->body());
+        self::assertStringStartsWith('CONNECT 93.184.216.34:8080 ', (string) file_get_contents($note));
+        self::assertStringContainsString("GET /vat HTTP/1.1\r\nHost: no-such-name.example.test:8080", (string) file_get_contents($note));
+        unlink($note);
+
+        // An Odoo that was opened inside the operator's network is not the proxy's to reach.
+        $inside = PublicAddress::pinnedTo('https://odoo.example.test/', ['10.20.30.15']);
+        self::assertSame(['', [CURLOPT_RESOLVE => ['odoo.example.test:443:10.20.30.15']]], [$inside['proxy'], $inside['curl']]);
+
+        // What cannot be read is refused, and does not go straight out instead.
+        config(['services.way_out.proxy' => 'the proxy next door']);
+        $this->expectExceptionMessage('OUTGOING_PROXY');
+        PublicAddress::pinnedTo($address, ['93.184.216.34']);
+    }
+
     #[Test]
     public function an_endless_page_is_cut_off_at_the_ceiling_while_it_arrives(): void
     {
@@ -77,6 +103,15 @@ final class OutgoingConnectionTest extends TestCase
 
         self::assertFalse($page->overflowed());
         self::assertSame(str_repeat('b', 100_000), $page->of($answer));
+    }
+
+    /** A proxy for one request, which writes down what it was asked and answers for whoever is behind it. */
+    private function tunnelThatNotes(string $note): int
+    {
+        return $this->program('$at = stream_socket_server("tcp://127.0.0.1:'.'%PORT%'.'"); while (($one = stream_socket_accept($at, 20)) !== false) {'
+            .'$read = static function () use ($one) { $all = ""; while (! str_contains($all, "\r\n\r\n")) { $more = fread($one, 8192); if ($more === "" || $more === false) { break; } $all .= $more; } return $all; };'
+            .'if (($asked = $read()) === "") { fclose($one); continue; } fwrite($one, "HTTP/1.1 200 Connection established\r\n\r\n");'
+            .'file_put_contents('.var_export($note, true).', $asked.$read()); fwrite($one, "HTTP/1.1 200 OK\r\nContent-Length: 7\r\nConnection: close\r\n\r\nthrough"); fclose($one); }');
     }
 
     private function assertCutOff(int $port): void
