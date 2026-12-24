@@ -17,7 +17,7 @@ States: open, running, joined (merged and checked), gate passed. Figures of rows
 | Lane `journal`: decision 5 (sensitive journals) | joined |
 | Lane `gateway`: one judge of addresses, decision 6 (Odoo on a private network) | joined |
 | Lane `aifix`: what leaves for a model, what was spent | joined |
-| Lane `menu`: decision 9 (navigation by right, web and phone) | web and server done, phone running |
+| Lane `menu`: decision 9 (navigation by right, web and phone) | joined |
 | Speed of the named slow answers: `fastlaw` (law) and `fastbiz` (business) | running |
 | Independent readers of the joined tree: figures; work, gateway and upgrade; rights | two running, the third after `menu` |
 | What the lanes left open | open, one engineer after the join |
