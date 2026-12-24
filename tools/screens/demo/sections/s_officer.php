@@ -37,9 +37,12 @@ return static function (LegalDemoWorld $world): void {
     });
 
     $center->on(3, static function () use ($center, $owner): void {
-        $waiting = array_values(array_filter($center->say($owner, 'GET', 'officer')['today']['steps'] ?? [], static fn (array $one): bool => $one['state']['key'] === 'waits_for_a_yes'));
-        isset($waiting[0]) && $center->say($owner, 'POST', "officer/steps/{$waiting[0]['id']}/answer", ['yes' => true]);
-        isset($waiting[1]) && $center->say($owner, 'POST', "officer/steps/{$waiting[1]['id']}/answer", ['yes' => false]);
+        // A step that is answered with yes is taken at once, and what it does can put a newer one in the place of
+        // another: so the no is given first, and what waits is read again before each answer.
+        foreach ([false, true] as $yes) {
+            $waiting = array_values(array_filter($center->say($owner, 'GET', 'officer')['today']['steps'] ?? [], static fn (array $one): bool => $one['state']['key'] === 'waits_for_a_yes'));
+            isset($waiting[0]) && $center->say($owner, 'POST', "officer/steps/{$waiting[0]['id']}/answer", ['yes' => $yes]);
+        }
     });
 
     $center->on(0, static fn (): array => $propose(['public_research' => 'alone'], 'Two weeks of asking have shown that nothing goes wrong.'));
