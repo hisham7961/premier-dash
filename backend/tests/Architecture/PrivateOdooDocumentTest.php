@@ -14,6 +14,9 @@ final class PrivateOdooDocumentTest extends TestCase
 {
     private const EXAMPLE = 'docker-compose.private-odoo.yml';
 
+    /** The table of requirements names the files that prove each one, and starts none of them. */
+    private const EVIDENCE = 'REQUIREMENT_COMPLETION_MATRIX.md';
+
     #[Test]
     public function nothing_starts_the_gateway(): void
     {
@@ -26,7 +29,7 @@ final class PrivateOdooDocumentTest extends TestCase
 
         $places = array_filter(array_map(static fn (string $one): string => base_path('../'.$one), ['.github', 'scripts', 'infrastructure', 'docs']), is_dir(...));
 
-        foreach (Finder::create()->files()->ignoreDotFiles(false)->in($places)->notName(self::EXAMPLE)->size('< 1M') as $file) {
+        foreach (Finder::create()->files()->ignoreDotFiles(false)->in($places)->notName([self::EXAMPLE, self::EVIDENCE])->size('< 1M') as $file) {
             if (str_contains($file->getContents(), self::EXAMPLE)) {
                 $named[] = $file->getFilename();
             }

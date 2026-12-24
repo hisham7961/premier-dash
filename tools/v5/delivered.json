@@ -1,38 +1,51 @@
 {
  "P5.2": {
   "state": "partial",
-  "evidence": "app/Domain/Support/PublicAddress.php, app/Domain/Support/PublicRequest.php, app/Domain/Support/HostNames.php, app/Domain/Support/CappedBody.php, app/Domain/Legal/Fetch/SourceFetcher.php, app/Domain/Odoo/Support/HostGuard.php, app/Domain/Access/FederatedToken.php, app/Domain/Notifications/Push/FcmPushTransport.php, app/Domain/Notifications/Push/GoogleServiceAccount.php, app/Domain/Platform/SentryForwarder.php, app/Domain/Platform/SentryVerifier.php",
+  "evidence": "app/Domain/Access/Escalation.php, app/Domain/Access/TrailReaders.php, app/Domain/Approvals/ApprovalGate.php, app/Http/Controllers/Api/V1/Admin/CompanyAdminController.php, app/Http/Controllers/Api/V1/Admin/TargetController.php, app/Providers/AppServiceProvider.php",
   "tests": [
-   "the_request_goes_to_the_address_that_was_judged_and_the_name_is_looked_up_once",
-   "each_hop_is_looked_up_and_judged_for_itself",
-   "a_name_that_leads_inside_is_refused_however_the_address_is_written",
-   "a_page_that_declares_no_length_is_not_read_past_the_ceiling",
-   "an_endless_page_is_cut_off_at_the_ceiling_while_it_arrives",
-   "a_page_that_unpacks_into_a_large_one_is_cut_off_at_the_same_ceiling",
-   "a_proxy_the_server_names_is_not_asked",
-   "an_address_that_is_not_of_the_open_internet_is_refused_however_it_is_written"
+   "they_do_not_open_it_to_a_colleague_and_an_unknown_number_is_answered_in_the_same_words",
+   "a_company_the_administrator_cannot_see_is_kept_counted_and_not_named",
+   "a_company_nobody_gave_them_is_not_listed_changed_classified_or_taken_out",
+   "a_file_of_several_is_told_to_whoever_holds_all_of_them_and_to_the_owner",
+   "another_companys_goal_answers_like_a_goal_nobody_has",
+   "a_list_where_a_name_or_a_challenge_belongs_is_refused_with_its_field_and_counted",
+   "it_ends_when_the_permission_to_give_it_is_taken_away",
+   "the_first_of_two_names_counts_only_while_whoever_gave_it_may_still_give_it",
+   "a_return_does_not_go_out_on_the_word_of_somebody_who_was_shut_out_since"
   ],
-  "remaining": "The three findings about addresses and the way out (ODOO-8, AI-5, AI-9) are corrected and tested. The other lanes hand in theirs."
+  "remaining": "The six findings about access are corrected and tested. The other lanes hand in theirs."
  },
  "P15.1": {
-  "state": "tested",
-  "evidence": "The figures of invoices and sales stand on the same tests, unchanged: backend/tests/Feature/Intelligence/CommercialQuantityTest.php and the CommercialBasis tests. A quantity is brought to the unit of its product with the factors of the source, and refused with a reason where two units do not convert: backend/app/Domain/Analytics/Support/UnitBasis.php",
+  "state": "partial",
+  "evidence": "The honest states: a figure worked out from an estimate is an estimate (backend/app/Domain/Budgeting/BudgetProgress.php, backend/app/Domain/Intelligence/CashFlow/BalanceChain.php, backend/app/Domain/Intelligence/WhatIf/SimulationEngine.php), and a total says what it is short of (backend/app/Domain/Business/Subscriptions/RenewalSchedule.php, SubscriptionMovement.php)",
   "tests": [
-   "a_history_of_pieces_and_then_dozens_is_one_history",
-   "a_month_of_litres_beside_a_month_of_pieces_is_not_compared",
-   "an_order_bought_in_a_unit_that_does_not_convert_has_no_cost_and_says_why"
-  ]
+   "what_is_left_of_a_budget_is_no_surer_than_what_was_spent",
+   "the_report_prints_an_estimated_variance_with_what_it_rests_on",
+   "an_alert_on_an_estimate_says_that_it_is_one",
+   "the_targets_of_two_companies_on_one_figure_are_added_and_measured_over_both",
+   "what_a_measured_figure_is_doubted_for_is_said_of_the_figures_simulated_from_it",
+   "a_cost_whose_kind_is_not_known_stays_in_the_forecast_and_marks_it",
+   "a_balance_that_rests_on_assumptions_is_not_stated_as_a_fact",
+   "a_balance_is_as_sure_as_the_records_until_an_assumption_falls_due",
+   "an_amount_to_come_that_no_rate_converts_is_named_and_the_total_says_it_is_incomplete",
+   "a_bridge_short_of_a_contract_no_rate_converts_says_so_beside_its_rates"
+  ],
+  "remaining": "Quantities, refunds, down payments and units of measure are the evidence of the other pieces"
  },
  "P15.2": {
-  "state": "tested",
-  "evidence": "backend/app/Domain/Intelligence/QueryEngine.php reads one unit for each product, and the comparison, the ranking, the forecast, the page of a product, the advice to reorder, the history of a shelf and the assistant's tool read it there; nothing is divided by a factor of ours",
+  "state": "partial",
+  "evidence": "Financial reports and forecasts: backend/app/Domain/Analytics/Kpi/FinanceMetrics.php (net profit is income less every expense), backend/app/Domain/Reporting/Definition/EngineRows.php (budget, cash and subscription rows carry how sure they are), backend/app/Domain/Intelligence/CashFlow/RecurringCostReader.php (depreciation is no payment)",
   "tests": [
-   "what_sold_by_the_dozen_is_ranked_beside_what_sold_by_the_piece",
-   "a_month_of_dozens_beside_a_month_of_pieces_is_no_fall",
-   "a_shelf_kept_in_dozens_is_walked_back_in_dozens",
-   "an_order_of_quantities_that_do_not_convert_says_what_it_is_worth",
-   "what_the_order_costs_is_the_price_after_the_suppliers_discount"
-  ]
+   "the_result_of_a_company_that_sells_services_stands_in_both_statements",
+   "the_result_of_a_company_that_sells_services_is_certain",
+   "the_result_is_doubted_where_goods_were_invoiced_and_no_cost_of_them_is_posted",
+   "depreciation_is_no_payment_and_is_not_forecast_as_one",
+   "an_account_somebody_here_gave_to_depreciation_is_not_forecast_either",
+   "a_cost_whose_kind_is_not_known_stays_in_the_forecast_and_marks_it",
+   "a_balance_that_rests_on_assumptions_is_not_stated_as_a_fact",
+   "a_balance_is_as_sure_as_the_records_until_an_assumption_falls_due"
+  ],
+  "remaining": "Customer 360, Product 360, smart reorder and quantities are the evidence of the other pieces"
  },
  "N1.1": {
   "state": "tested",
@@ -158,6 +171,67 @@
    "standing_engagements_come_over_with_the_open_questions_and_the_papers_handed_over_and_one_task_each",
    "what_stood_goes_on_under_the_next_engagement_as_far_as_that_one_names_it",
    "a_room_is_given_to_somebody_signed_in_and_closes_with_the_assignment"
+  ]
+ },
+ "N4.1": {
+  "state": "tested",
+  "evidence": "Piece expense: backend/app/Models/AccountingEntryLine.php (kindSql, ofUnknownKind: Odoo's type, then what was approved here, and nothing otherwise), backend/app/Domain/Analytics/Support/ExpenseBasis.php; both engines, statements, budgets, forecast and simulator read the kind there; what Odoo says later arrives by itself (backend/app/Domain/Business/ExpenseKinds/KindsApplied.php)",
+  "tests": [
+   "every_figure_of_the_books_is_right_and_names_what_it_lacks",
+   "an_expense_whose_kind_is_not_known_stands_beside_all_three_and_each_says_how_much_it_is",
+   "what_odoo_says_stands_over_what_was_approved_here",
+   "a_proposal_is_not_approved_once_odoo_says_the_kind"
+  ]
+ },
+ "N4.2": {
+  "state": "tested",
+  "evidence": "Piece expense: Table expense_kind_classifications (backend/database/migrations/2027_05_02_090000 and following): account, kind, days, reason, what it rests on, who proposed and decided; backend/app/Domain/Business/ExpenseKinds/KindsSaid.php; Odoo's own column is never written; GET /api/v1/finance/account-kinds and the pages of web and phone",
+  "tests": [
+   "the_accounts_without_a_kind_are_listed_with_what_stands_on_them",
+   "one_account_is_never_of_two_kinds_on_one_day",
+   "another_company_on_the_same_account_keeps_its_own_answer",
+   "a_posting_that_arrives_later_gets_the_kind_that_stands_for_its_day"
+  ]
+ },
+ "N4.3": {
+  "state": "tested",
+  "evidence": "Piece expense: backend/app/Http/Controllers/Api/V1/AccountKindController.php, backend/app/Providers/Intelligence/ExpenseKindDecisions.php, operation finance.expense_kind.approve at the one gate: two people, company by company, password, digest of what was read; closed days are reopened first; backend/resources/js/pages/AccountKindsPage.vue, mobile/lib/ui/screens/account_kinds_screen.dart",
+  "tests": [
+   "a_kind_counts_once_somebody_else_has_approved_it_and_on_the_days_it_says",
+   "nobody_approves_what_they_proposed_whatever_they_hold",
+   "an_approval_asks_for_the_password_again",
+   "what_is_refused_or_taken_back_counts_for_nothing_and_is_kept",
+   "a_later_kind_takes_its_own_days_and_leaves_the_others_as_they_were",
+   "no_day_of_a_closed_period_is_said_anything_of_before_it_is_reopened",
+   "the_right_is_given_company_by_company"
+  ]
+ },
+ "N4.4": {
+  "state": "tested",
+  "evidence": "Piece expense: backend/app/Domain/Quality/Checks/ExpensesOfUnknownKind.php and backend/app/Domain/Intelligence/Audit/Checks/ExpensesWithoutAKind.php, both from backend/app/Domain/Analytics/UnknownExpenses.php: amount, share, accounts and postings for each company and currency, with the way to the page that settles it",
+  "tests": [
+   "the_data_quality_center_says_how_much_for_each_company",
+   "the_accounts_without_a_kind_are_listed_with_what_stands_on_them"
+  ]
+ },
+ "N4.5": {
+  "state": "tested",
+  "evidence": "Piece expense: operating_profit in backend/app/Domain/Intelligence/MetricRegistry.php and backend/app/Domain/Analytics/Kpi/FinanceMetrics.php, defined in docs/KPI_DEFINITIONS.md; gross profit, operating expenses, break-even, forecast, simulator and the insight on unusual expenses are estimates that name the amount",
+  "tests": [
+   "every_figure_of_the_books_is_right_and_names_what_it_lacks",
+   "the_dashboard_and_the_reports_say_the_same_operating_profit",
+   "without_a_known_cost_of_what_was_sold_there_is_no_operating_profit",
+   "a_supposed_change_of_the_expenses_leaves_them_alone_and_takes_them_off",
+   "a_cost_whose_kind_is_not_known_stays_in_the_forecast_and_marks_it"
+  ]
+ },
+ "N4.6": {
+  "state": "tested",
+  "evidence": "Piece expense: Net profit and total expenses keep the amount; unclassified_expenses is a figure of both engines, a section of the profit and loss (backend/app/Domain/Reporting/Statements/ProfitAndLoss.php) and a filter of the ledger",
+  "tests": [
+   "a_kind_that_was_approved_moves_the_amount_and_leaves_the_net_profit",
+   "the_statement_gives_them_a_section_of_their_own_until_their_kind_is_approved",
+   "the_postings_behind_the_amount_open"
   ]
  },
  "N6.1": {

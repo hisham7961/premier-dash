@@ -257,9 +257,12 @@ final class DrilldownFilterTest extends TestCase
     #[Test]
     public function the_contact_level_filters_still_mean_the_contact(): void
     {
-        $names = $this->names('/api/v1/purchase-orders?partner_odoo_id='.self::SUPPLIER_BRANCH, 'number');
+        $names = $this->names('/api/v1/purchase-orders?partner_odoo_id='.$this->identity(self::SUPPLIER_BRANCH), 'number');
 
         self::assertSame(['PO-BRANCH'], $names);
+
+        // Two connected accounts can both have a contact of this number, so a number alone names nobody.
+        $this->actingAs($this->user)->getJson('/api/v1/purchase-orders?partner_odoo_id='.self::SUPPLIER_BRANCH)->assertUnprocessable();
     }
 
     #[Test]
