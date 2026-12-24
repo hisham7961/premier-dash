@@ -126,7 +126,8 @@ final class WebPageReader implements PageReader
         }
 
         $last = $page->newestVersion();
-        $marks = $last?->extraction === Extractor::VERSION ? array_filter(['If-None-Match' => (string) $page->etag, 'If-Modified-Since' => (string) $page->last_modified]) : [];
+        // The marks of a page that was read in the browser are those of its empty shell.
+        $marks = $last?->extraction === Extractor::VERSION && $page->access === 'plain' ? array_filter(['If-None-Match' => (string) $page->etag, 'If-Modified-Since' => (string) $page->last_modified]) : [];
         $arrival = $this->approach->ask($address, $host, $marks, $allowance);
 
         // What the request took is known only now, and may end the allowance.
@@ -147,7 +148,7 @@ final class WebPageReader implements PageReader
             $host = $there;
         }
 
-        if ($arrival->status === 304 && $last !== null && $page->id === $last->research_page_id) {
+        if ($arrival->status === 304 && $marks !== [] && $last !== null && $page->id === $last->research_page_id) {
             $this->pace->wentWell($host);
             $this->keeper->seenAgain($page);
             $this->keeper->note($host, $page, ResearchVisit::PAGE, [PageRead::UNCHANGED, null], $arrival);
@@ -158,17 +159,13 @@ final class WebPageReader implements PageReader
         $no = $arrival->no ?? Barrier::byStatus($arrival);
 
         if ($no !== null) {
-            if ($no[0] === PageRead::FAILED && $no[1] !== Why::WAY_OUT) {
-                $this->pace->wentWrong($host, $no[1], $arrival->wait());
-            } elseif ($arrival->status > 0) {
-                $this->pace->wentWell($host);
-            }
+            $this->approach->tellPace($arrival, $no);
 
             return $this->left($page, $host, $no, $arrival);
         }
 
-        $this->pace->wentWell($host);
-        $read = $this->approach->extracted($arrival, $host);
+        $read = $this->approach->extracted($arrival, $host, $allowance);
+        $this->approach->tellPace($arrival, $read);
         $access = 'plain';
 
         if ($read instanceof Extracted && $read->needsAScript) {
@@ -200,7 +197,7 @@ final class WebPageReader implements PageReader
         }
 
         // It is one more visit to the same site, and waits for its turn like the first.
-        $no = $this->pace->turnAt($host, $this->robots->kept($host)?->secondsBetween, $allowance);
+        $no = $this->approach->turnAt($arrival->address, $host, $allowance);
 
         if ($no !== null) {
             return [$no, $arrival, 'plain'];
@@ -209,7 +206,13 @@ final class WebPageReader implements PageReader
         $shown = $this->browser->render($arrival->address);
         $allowance->take(Allowance::BYTES, $shown->bytes);
         $allowance->take(Allowance::SECONDS, (int) ceil($shown->milliseconds / 1_000));
-        $read = $shown->no ?? Barrier::byStatus($shown) ?? $this->movedByItsScript($shown, $arrival, $host, $allowance) ?? $this->approach->extracted($shown, $host);
+        $read = $shown->no ?? Barrier::byStatus($shown) ?? $this->movedByItsScript($shown, $arrival, $host, $allowance) ?? $this->approach->extracted($shown, $host, $allowance);
+
+        // What the browser itself could not do has nothing to do with the site.
+        if ($shown->no === null) {
+            $this->approach->tellPace($shown, $read);
+        }
+
         $told = is_array($read) ? $read : ($read->needsAScript ? $needs : [PageRead::READ, null]);
         $this->keeper->note($host, $page, ResearchVisit::RENDER, $told, $shown);
 

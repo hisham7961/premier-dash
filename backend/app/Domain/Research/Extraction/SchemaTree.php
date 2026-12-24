@@ -20,6 +20,11 @@ final class SchemaTree
 
     private const MOST_THINGS = 2_000;
 
+    /** Of one thing, and of all things of a page together. */
+    private const MOST_PROPERTIES = 500;
+
+    private const MOST_MARKED = 20_000;
+
     /** @return list<array<string, mixed>> */
     public static function jsonLd(DOMXPath $page): array
     {
@@ -37,20 +42,44 @@ final class SchemaTree
         return array_map(static fn (array $thing): array => self::joined($thing, $byId), $things);
     }
 
-    /** @return list<array<string, mixed>> */
+    /**
+     * The page is gone through once, and each property handed to the nearest thing round it.
+     *
+     * @return array{list<array<string, mixed>>, bool} the things, and whether the page had more than are read
+     */
     public static function microdata(DOMXPath $page): array
     {
-        $things = [];
+        $all = $page->query('//*[@itemscope or @itemprop]');
+        $marked = [];
+        $scopes = [];
+        $of = [];
 
-        foreach (self::elements($page, '//*[@itemscope and not(@itemprop)]') as $scope) {
-            if (count($things) >= self::MOST_THINGS) {
+        foreach ($all === false ? [] : $all as $one) {
+            if (count($marked) >= self::MOST_MARKED || count($scopes) >= self::MOST_THINGS) {
                 break;
             }
 
-            $things[] = self::scoped($page, $scope, 0);
+            if (! $one instanceof DOMElement) {
+                continue;
+            }
+
+            // Kept, so that an element is the same object when it is met again as the one round another.
+            $marked[] = $one;
+            $isScope = $one->hasAttribute('itemscope');
+
+            if ($one->hasAttribute('itemprop')) {
+                for ($round = $one->parentNode; $round !== null && ! isset($scopes[spl_object_id($round)]); $round = $round->parentNode);
+                $round !== null && $of[spl_object_id($round)][] = $one;
+            }
+
+            if ($isScope) {
+                $scopes[spl_object_id($one)] = $one;
+            }
         }
 
-        return array_values(array_filter($things, static fn (array $thing): bool => $thing['@type'] !== []));
+        $things = array_map(static fn (DOMElement $one): array => self::scoped($one, $of, 0), array_filter($scopes, static fn (DOMElement $one): bool => ! $one->hasAttribute('itemprop')));
+
+        return [array_values(array_filter($things, static fn (array $thing): bool => $thing['@type'] !== [])), $all !== false && count($marked) < $all->length];
     }
 
     /**
@@ -136,8 +165,11 @@ final class SchemaTree
         return array_map(static fn (mixed $one): mixed => is_array($one) && array_is_list($one) ? array_map($lookUp, $one) : $lookUp($one), $thing);
     }
 
-    /** @return array<string, mixed> */
-    private static function scoped(DOMXPath $page, DOMElement $scope, int $depth): array
+    /**
+     * @param  array<int, list<DOMElement>>  $of  the properties of each thing, by the number of its element
+     * @return array<string, mixed>
+     */
+    private static function scoped(DOMElement $scope, array $of, int $depth): array
     {
         $thing = ['@type' => self::types($scope->getAttribute('itemtype'))];
 
@@ -145,11 +177,8 @@ final class SchemaTree
             return $thing;
         }
 
-        // The properties of this thing, and not those of a thing inside it.
-        $own = './/*[@itemprop][count(ancestor::*[@itemscope]) = '.((int) $page->evaluate('count(ancestor-or-self::*[@itemscope])', $scope)).']';
-
-        foreach (array_slice(self::elements($page, $own, $scope), 0, 500) as $one) {
-            $value = $one->hasAttribute('itemscope') ? self::scoped($page, $one, $depth + 1) : self::valueOf($one);
+        foreach (array_slice($of[spl_object_id($scope)] ?? [], 0, self::MOST_PROPERTIES) as $one) {
+            $value = $one->hasAttribute('itemscope') ? self::scoped($one, $of, $depth + 1) : self::valueOf($one);
 
             foreach (preg_split('/\s+/', trim($one->getAttribute('itemprop'))) ?: [] as $name) {
                 if (! isset($thing[$name])) {

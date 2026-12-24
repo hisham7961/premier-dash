@@ -84,10 +84,12 @@ return [
         'service_allows_no_more' => 'لا تسمح الخدمة بمزيد من البحث الآن.',
         'no_model_with_search' => 'لا يوجد نموذج متصل يستطيع البحث في الويب.',
         'no_budget' => 'لا توجد ميزانية تسمح بذلك.',
-        'nobody_answers_for_the_cost' => 'لم يعد لمن شغّله حساب هنا، ويلزم أن يشغّله شخص آخر من جديد.',
+        'nobody_answers_for_the_cost' => 'لم يعد لمن شغّله حساب هنا أو لم يعد القرار في ذلك إليه، ويلزم أن يشغّله من جديد من له هذه الصلاحية.',
         'words_may_not_go_out' => 'لا يجوز أن تخرج هذه الكلمات: فهي فارغة أو طويلة جداً أو فيها عنوان أو رقم طويل.',
         'only_free_ways_were_asked' => 'طُلب البحث بالطرق المجانية وحدها.',
         'only_known_places_were_searched' => 'بُحث في القوائم والعناوين المعروفة وحدها، لا في الويب كله.',
+        'searched_without_the_country' => 'سُئلت الخدمة من دون البلد لأنها لا تقبله، فقد تكون النتائج من أي مكان.',
+        'searched_without_language_and_country' => 'سُئلت الخدمة من دون اللغة والبلد لأنهما لا يُرسلان إليها، فقد تكون النتائج من أي مكان.',
         'no_model_to_translate' => 'لا يوجد نموذج متصل يستطيع الترجمة.',
         'nothing_left_to_translate' => 'لم يبق هنا ما يُترجم.',
         'translation_changed_figures' => 'لم تحافظ الترجمة على أرقام الأصل، فلم تُحفظ.',
@@ -145,6 +147,7 @@ return [
         'links_without_end' => 'تؤدي إلى عناوين لا تنتهي',
         'longer_than_is_kept' => 'أطول مما يُحفظ منها',
         'part_of_it_not_readable' => 'تعذّرت قراءة جزء منها',
+        'still_loading_when_read' => 'كانت ما تزال تُحمَّل حين انتهى وقتها',
     ],
 
     // Why a fact is not taken for sure.

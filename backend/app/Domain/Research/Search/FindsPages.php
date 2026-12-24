@@ -17,6 +17,9 @@ interface FindsPages
     /** Whom it asks, by name, or null where it asks nobody outside of the lists and sites themselves. */
     public function provider(): ?string;
 
+    /** Whether it looks for this kind of page, one of those of `SearchRequest`. */
+    public function finds(string $kind): bool;
+
     /** Why it cannot be asked now, or null. A code with its words in `strategy_fetch`. */
     public function whyNot(): ?string;
 

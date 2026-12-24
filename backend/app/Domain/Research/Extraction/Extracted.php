@@ -22,6 +22,8 @@ final readonly class Extracted
 
     public const NOT_ALL_READ = 'part_of_it_not_readable';
 
+    public const STILL_LOADING = 'still_loading_when_read';
+
     /**
      * @param  list<Fact>  $observations
      * @param  list<array{to: string, text: ?string, rel: string, on?: ?string}>  $links
@@ -44,4 +46,10 @@ final readonly class Extracted
         public bool $isReserved = false,
         public bool $needsAScript = false,
     ) {}
+
+    /** The same, with one more sign beside it. */
+    public function with(string $sign): self
+    {
+        return new self(...[...get_object_vars($this), 'signs' => array_values(array_unique([...$this->signs, $sign]))]);
+    }
 }

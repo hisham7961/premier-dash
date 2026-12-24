@@ -50,6 +50,23 @@ final class Barrier
         };
     }
 
+    /**
+     * Whether a site wants to be left alone, or could not answer: then the wait it named holds, and the
+     * errors in a row count one more. A riddle on a page that was given out is about that page alone.
+     *
+     * @param  array{string, string|null}|null  $no  how the reading ended where it brought no page
+     */
+    public static function isASetback(Arrival $arrival, ?array $no): bool
+    {
+        // Our own way out says nothing about the site, and what no page came for is told by its reason.
+        $brought = $arrival->no ?? self::byStatus($arrival);
+
+        return ($brought !== null && $brought[0] === PageRead::FAILED && $brought[1] !== Why::WAY_OUT)
+            || in_array($arrival->status, [429, 503], true)
+            || ($brought[1] ?? null) === Why::CAPTCHA
+            || ($no[1] ?? null) === Why::GUARDED;
+    }
+
     /** Whether a site sends the reader from a page to its sign-in. */
     public static function isASignIn(Address $next, Address $asked): bool
     {

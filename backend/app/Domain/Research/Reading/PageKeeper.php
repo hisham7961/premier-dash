@@ -80,7 +80,9 @@ final class PageKeeper
             $page->update([
                 'state' => $isSame || $isAnew ? PageRead::UNCHANGED : PageRead::READ, 'reason' => null, 'access' => $access, 'moved_to_id' => null,
                 'title' => $read->title, 'language' => $read->language, 'market' => $read->market, 'canonical_address' => $read->canonical,
-                'etag' => self::mark($arrival->header('etag'), 255), 'last_modified' => self::mark($arrival->header('last-modified'), 64),
+                // What a script wrote can change while the document it wrote it into stays the same.
+                'etag' => $access === 'plain' ? self::mark($arrival->header('etag'), 255) : null,
+                'last_modified' => $access === 'plain' ? self::mark($arrival->header('last-modified'), 64) : null,
                 'visited_at' => now(), 'read_at' => now(), ...($isSame || $isAnew ? [] : ['changed_at' => now()]),
             ]);
 

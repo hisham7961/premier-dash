@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace App\Domain\Research\Search;
 
 use App\Domain\Research\Allowance;
+use App\Domain\Research\Extraction\Extracted;
 use App\Domain\Research\PageRead;
 use App\Domain\Research\PageReader;
 use App\Domain\Research\PageRequest;
+use App\Domain\Research\Reading\KindOfFile;
 use App\Domain\Research\Reading\PassingLook;
 use App\Domain\Research\SearchAnswer;
 use App\Domain\Research\SearchHit;
 use App\Domain\Research\SearchRequest;
 use App\Domain\Research\Way\Address;
+use App\Domain\Research\Why;
 use App\Models\ResearchAdapter;
 use App\Models\ResearchList;
 use Illuminate\Database\Eloquent\Collection;
@@ -30,6 +33,9 @@ final class PublicLists implements FindsPages
 
     private const MOST_LISTS = 12;
 
+    /** What a list has to be to be one. Of a page of links any page will do. */
+    private const KIND_OF_FILE = [ResearchList::FEED => KindOfFile::FEED, ResearchList::SITE_MAP => KindOfFile::SITE_MAP];
+
     public function __construct(
         private readonly AdapterDesk $desk,
         private readonly PageReader $reader,
@@ -44,6 +50,11 @@ final class PublicLists implements FindsPages
     public function provider(): ?string
     {
         return null;
+    }
+
+    public function finds(string $kind): bool
+    {
+        return true;
     }
 
     public function whyNot(): ?string
@@ -113,6 +124,11 @@ final class PublicLists implements FindsPages
             return [[], [$read->state, $read->reason]];
         }
 
+        // A site that answers with its front page, or with a word of regret, has not given its list.
+        if ($version->kind !== (self::KIND_OF_FILE[$list->kind] ?? $version->kind)) {
+            return [[], [PageRead::FAILED, Why::NOT_WHAT_IT_SAYS]];
+        }
+
         $hits = [];
 
         foreach ((array) $version->links as $link) {
@@ -133,6 +149,10 @@ final class PublicLists implements FindsPages
             '{words}' => rawurlencode($request->words), '{language}' => $request->language, '{country}' => strtolower((string) $request->country),
         ]));
         $read = $address === null ? [PageRead::REFUSED, SearchWhy::LIST_ADDRESS] : $this->look->at($address, $allowance);
+
+        if ($read instanceof Extracted && $read->kind !== KindOfFile::FEED) {
+            $read = $read->needsAScript ? [PageRead::NEEDS_A_BROWSER, Why::A_SCRIPT] : [PageRead::FAILED, Why::NOT_WHAT_IT_SAYS];
+        }
 
         // Its own search has weighed the words already, so what it gives back counts as it stands.
         return is_array($read) ? [[], $read] : [array_values(array_map(
