@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Watching;
 
+use App\Domain\Money\Money;
+use App\Domain\Research\Observation;
 use App\Domain\Strategy\Discovery\Vocabulary;
 use App\Domain\Strategy\Said;
 use App\Models\StrategyWatchChange;
+use Brick\Math\BigDecimal;
 
 /** One change that was seen, as one sentence with what was before and what is now. */
 final class ChangeInASentence
@@ -19,10 +22,10 @@ final class ChangeInASentence
 
         return match (true) {
             $one->kind === 'price' && $one->before !== null && $one->now !== null => Said::of('strategy_look.changed.price_'.($one->percent === null ? 'moved' : (str_starts_with((string) $one->percent, '-') ? 'fell' : 'rose')), [
-                'about' => $about, 'before' => $one->before, 'now' => $one->now, 'currency' => (string) $one->currency, 'percent' => rtrim(rtrim(ltrim((string) $one->percent, '-'), '0'), '.'),
+                'about' => $about, 'before' => self::amount($one->before, $one->currency), 'now' => self::amount($one->now, $one->currency), 'currency' => (string) $one->currency, 'percent' => rtrim(rtrim(ltrim((string) $one->percent, '-'), '0'), '.'),
             ]),
             $one->kind === 'availability' => Said::of('strategy_look.changed.availability', ['about' => $about, 'before' => self::available($one->before), 'now' => self::available($one->now)]),
-            $one->kind === 'offer' && $one->weight !== StrategyWatchChange::MINOR => Said::of('strategy_look.changed.offer', ['about' => $about, 'now' => (string) $one->now, 'currency' => (string) $one->currency]),
+            $one->kind === 'offer' && $one->weight !== StrategyWatchChange::MINOR => Said::of('strategy_look.changed.offer', ['about' => $about, 'now' => self::amount($one->now, $one->currency), 'currency' => (string) $one->currency]),
             $one->kind === 'offer' => Said::of('strategy_look.changed.offer_until', ['about' => $about, 'now' => (string) $one->now]),
             in_array($one->kind, ['new_item', 'item_not_shown', 'published', 'new_find'], true) => Said::of('strategy_look.changed.'.$one->kind.($one->how_many === 1 ? '' : '_several'), ['about' => $about, 'count' => $one->how_many]),
             $one->kind === 'law' => Said::of('strategy_look.changed.law', [
@@ -32,6 +35,31 @@ final class ChangeInASentence
             in_array($one->kind, ['reviews', 'about_them'], true) => Said::of('strategy_look.changed.'.$one->kind, ['about' => $about, 'before' => (string) $one->before, 'now' => (string) $one->now]),
             default => Said::of('strategy_look.changed.'.$one->kind),
         };
+    }
+
+    /** What a page says in a word of a program and not of a reader, such as `in_stock`. Of anything else its own words are enough. */
+    public static function seen(Observation $one): ?Said
+    {
+        return $one->kind === 'availability' && in_array($one->value, self::AVAILABLE, true) ? Said::of('strategy_look.is_given_as', ['about' => $one->about, 'now' => self::available($one->value)]) : null;
+    }
+
+    /** The same for a value beside others. @return array{code: string, en: string, ar: string}|null */
+    public static function wordFor(string $what, ?string $value): ?array
+    {
+        return $what === 'availability' && in_array($value, self::AVAILABLE, true)
+            ? ['code' => $value, 'en' => (string) __('strategy_look.availability.'.$value, locale: 'en'), 'ar' => (string) __('strategy_look.availability.'.$value, locale: 'ar')] : null;
+    }
+
+    /** With the decimals its currency is written with, and never fewer than the page gave. */
+    private static function amount(?string $value, ?string $currency): string
+    {
+        if ($value === null || $currency === null || preg_match('/^-?\d+(\.\d+)?$/', $value) !== 1) {
+            return (string) $value;
+        }
+
+        $written = Money::of($value, $currency)->toResponseString();
+
+        return BigDecimal::of($written)->isEqualTo($value) ? $written : $value;
     }
 
     private static function available(?string $code): string|Said

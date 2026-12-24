@@ -295,6 +295,7 @@ return [
         'notable' => 'مهم',
         'major' => 'كبير',
     ],
+    'is_given_as' => 'توفر :about: «:now».',
     'changed' => [
         'price_rose' => 'ارتفع سعر :about من :before إلى :now :currency، بزيادة :percent%.',
         'price_fell' => 'انخفض سعر :about من :before إلى :now :currency، بنقص :percent%.',

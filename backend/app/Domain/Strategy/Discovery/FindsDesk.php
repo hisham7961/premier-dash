@@ -20,6 +20,7 @@ use App\Domain\Strategy\Profile\Section;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Scoring\ScoreDesk;
 use App\Domain\Strategy\Standing;
+use App\Domain\Strategy\Watching\ChangeInASentence;
 use App\Models\ResearchPageVersion;
 use App\Models\StrategyEvidence;
 use App\Models\StrategyFind;
@@ -281,7 +282,7 @@ final readonly class FindsDesk
         usort($facts, static fn (Observation $a, Observation $b): int => array_search($a->kind, self::TELLS_MOST, true) <=> array_search($b->kind, self::TELLS_MOST, true));
 
         foreach (array_slice($facts, 0, self::MOST_EVIDENCE) as $one) {
-            $this->evidence->attach($find, $this->evidence->keep($who->company, EvidenceDraft::ofObservation($one, freshUntil: $until, limitations: array_map(
+            $this->evidence->attach($find, $this->evidence->keep($who->company, EvidenceDraft::ofObservation($one, ChangeInASentence::seen($one), freshUntil: $until, limitations: array_map(
                 static fn (string $doubt): Said => Said::of('strategy_look.doubts.'.$doubt), $one->doubts,
             ))), EvidenceKind::SUPPORTS);
         }

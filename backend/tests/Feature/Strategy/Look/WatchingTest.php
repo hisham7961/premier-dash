@@ -72,6 +72,7 @@ final class WatchingTest extends TestCase
         [$one] = $this->changesOf($item);
 
         $this->assertSame(['price', '5', rtrim(rtrim($now, '0'), '.'), 'KWD', $percent, $weight], [$one->kind, $one->before, rtrim(rtrim($one->now, '0'), '.'), $one->currency, $one->percent, $one->weight]);
+        $this->assertStringContainsString('from 5.000 to '.$now.' KWD', ChangeInASentence::of($one)->jsonSerialize()['text']);
         $item->refresh();
         $this->assertSame([1, 2, 12], [$item->changes, $item->visits, $item->every_hours], 'What moves is looked at twice as often.');
         $this->assertSame('5', self::priceIn($item->before));

@@ -299,6 +299,7 @@ return [
         'notable' => 'Worth knowing',
         'major' => 'Major',
     ],
+    'is_given_as' => ':about is given as “:now”.',
     'changed' => [
         'price_rose' => ':about went from :before to :now :currency, up :percent%.',
         'price_fell' => ':about went from :before to :now :currency, down :percent%.',

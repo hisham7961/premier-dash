@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Domain\Strategy\Confidence;
+use App\Domain\Strategy\Profile\Knowledge;
+use App\Domain\Strategy\Profile\Statement;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Watching\ChangeInASentence;
 use App\Domain\Strategy\Watching\HowItStands;
@@ -111,7 +113,7 @@ final class LookView
     {
         return array_map(static fn (array $one): array => [
             ...$one, 'what' => self::attribute($one['what']), 'state' => self::said('claims', $one['state']),
-            'values' => array_map(static fn (array $value): array => [...$value, 'sources' => array_map(static fn (array $source): array => [...$source, 'kind' => ResearchView::said('kinds', $source['kind'])], $value['sources'])], $one['values']),
+            'values' => array_map(static fn (array $value): array => [...$value, 'said' => ChangeInASentence::wordFor((string) $one['what'], $value['value'] === null ? null : (string) $value['value']), 'sources' => array_map(static fn (array $source): array => [...$source, 'kind' => ResearchView::said('kinds', $source['kind'])], $value['sources'])], $one['values']),
         ], $claims);
     }
 
@@ -137,16 +139,17 @@ final class LookView
 
     /**
      * @param  list<StrategyWatchItem>  $items  of the list, as far as this reader may know of them
+     * @param  Knowledge  $who  whose list it is, for the name of what it is about
      * @return array<string, mixed>
      */
-    public static function list(StrategyWatchlist $one, array $items): array
+    public static function list(StrategyWatchlist $one, array $items, Knowledge $who): array
     {
         $now = CarbonImmutable::now();
         $lively = array_filter($items, static fn (StrategyWatchItem $item): bool => in_array($item->state, [StrategyWatchItem::WATCHED, StrategyWatchItem::SNOOZED], true));
 
         return [
-            'id' => (int) $one->id, 'name' => $one->isTheCenters() ? (string) __('strategy_look.list_of_the_center', locale: 'en') : $one->name, 'name_ar' => $one->isTheCenters() ? (string) __('strategy_look.list_of_the_center', locale: 'ar') : null,
-            'is_the_centers' => $one->isTheCenters(), 'about' => self::said('list_about', $one->about), 'about_key' => $one->about_key, 'party' => $one->party === null ? null : ['id' => (int) $one->party->id, 'name' => $one->party->name],
+            'id' => (int) $one->id, ...self::named($one),
+            'is_the_centers' => $one->isTheCenters(), 'about' => self::said('list_about', $one->about), 'about_key' => $one->about_key, ...self::subject($one, $who), 'party' => $one->party === null ? null : ['id' => (int) $one->party->id, 'name' => $one->party->name],
             'state' => self::said('list_states', $one->state), 'paused_because' => $one->paused_because, 'priority' => self::said('priorities', $one->priority), 'tells_from' => self::said('tells_from', $one->tells_from),
             'threshold' => $one->threshold, 'pages_a_month' => $one->pages_a_month, 'pages_this_month' => array_sum(array_map(static fn (StrategyWatchItem $item): int => ($item->cost['month'] ?? null) === $now->format('Y-m') ? (int) ($item->cost['month_pages'] ?? 0) : 0, $items)),
             'pages_expected' => array_sum(array_map(HowItStands::pagesAMonth(...), $lively)), 'countries' => $one->countries, 'languages' => $one->languages, 'left_out' => $one->left_out, 'follows_suggestions' => $one->follows_suggestions,
@@ -162,7 +165,8 @@ final class LookView
         $list = $one->watchlist;
 
         return [
-            'id' => (int) $one->id, 'watchlist_id' => (int) $list->id, 'kind' => self::said('watched', $one->kind), 'way' => self::said('ways', $one->way), 'name' => $one->name, 'address' => $one->address, 'words' => $one->words, 'country' => $one->country, 'language' => $one->language, 'only' => $one->only,
+            'id' => (int) $one->id, 'watchlist_id' => (int) $list->id, 'list' => ['id' => (int) $list->id, ...self::named($list), 'state' => self::said('list_states', $list->state)],
+            'kind' => self::said('watched', $one->kind), 'way' => self::said('ways', $one->way), 'name' => $one->name, 'address' => $one->address, 'words' => $one->words, 'country' => $one->country, 'language' => $one->language, 'only' => $one->only,
             'party_id' => $one->strategy_party_id, 'find_id' => $one->strategy_find_id, 'origin' => self::said('origins', $one->origin), 'because' => Said::allFromKept($one->because), 'state' => self::said('item_states', $one->state), 'snoozed_until' => $one->snoozed_until?->toDateString(), 'paused_because' => $one->paused_because,
             'stands' => self::said('stands', HowItStands::of($one, $list, CarbonImmutable::now())), 'last' => ['came_to' => self::said('came_to', self::known('came_to', $one->last_state)), 'reason' => self::why($one->last_reason), 'asked_at' => $one->asked_at?->toIso8601String(), 'failures' => $one->failures],
             'seen_at' => $one->seen_at?->toIso8601String(), 'changed_at' => $one->changed_at?->toIso8601String(), 'next_at' => $one->state === StrategyWatchItem::WATCHED && $list->state === StrategyWatchlist::WATCHED ? $one->next_at?->toIso8601String() : null, 'every_hours' => $one->every_hours, 'asked_hours' => $one->asked_hours,
@@ -185,7 +189,7 @@ final class LookView
 
         return match ($one->way) {
             StrategyWatchItem::PAGE => ['title' => $value['title'], 'unclear' => $value['unclear'], 'facts' => array_map(static fn (array $fact): array => [
-                'attribute' => self::attribute($fact['what']), 'about' => $fact['about'], 'value' => $fact['value'], 'unit' => $fact['unit'], 'currency' => $fact['currency'], 'place' => $fact['place'], 'valid_until' => $fact['until'],
+                'attribute' => self::attribute($fact['what']), 'about' => $fact['about'], 'value' => $fact['value'], 'said' => ChangeInASentence::wordFor((string) $fact['what'], $fact['value'] === null ? null : (string) $fact['value']), 'unit' => $fact['unit'], 'currency' => $fact['currency'], 'place' => $fact['place'], 'valid_until' => $fact['until'],
                 'published_on' => $fact['published'], 'doubts' => ResearchView::all('doubts', $fact['doubts']),
             ], array_values($value['facts']))],
             StrategyWatchItem::SEARCH => ['found' => $value['found'], 'new' => $value['new'], 'read' => $value['read'], 'pages' => array_slice(array_values($value['addresses']), 0, 30)],
@@ -203,6 +207,20 @@ final class LookView
         ];
     }
 
+    /**
+     * Everything the forms of a watchlist and of what stands on it let somebody choose from.
+     *
+     * @param  list<array{id: int, name: string}>  $owners
+     * @return array<string, list<array<string, mixed>>>
+     */
+    public static function choices(array $owners): array
+    {
+        return [
+            'owners' => $owners, 'about' => self::all('list_about', StrategyWatchlist::ABOUT), 'kinds' => self::all('watched', StrategyWatchItem::KINDS), 'states' => self::all('list_states', StrategyWatchlist::STATES),
+            'priorities' => self::all('priorities', StrategyWatchlist::PRIORITIES), 'tells_from' => self::all('tells_from', StrategyWatchlist::TELLS_FROM), 'stands' => self::all('stands', HowItStands::ALL),
+        ];
+    }
+
     /** @return array{id: int, name: string}|null */
     public static function person(?User $one): ?array
     {
@@ -213,6 +231,29 @@ final class LookView
     private static function attribute(string $code): array
     {
         return trans()->has('strategy_fetch.attributes.'.$code, 'en', false) ? (array) ResearchView::said('attributes', $code) : ['code' => $code, 'en' => Str::headline($code), 'ar' => Str::headline($code)];
+    }
+
+    /** The list the center keeps for itself has no name of its own. @return array{name: string, name_ar: string|null} */
+    private static function named(StrategyWatchlist $one): array
+    {
+        return $one->isTheCenters()
+            ? ['name' => (string) __('strategy_look.list_of_the_center', locale: 'en'), 'name_ar' => (string) __('strategy_look.list_of_the_center', locale: 'ar')]
+            : ['name' => (string) $one->name, 'name_ar' => null];
+    }
+
+    /** What a list is about, by its name. A category is its own name, and what the profile holds no more has none. @return array{about_name: string|null, about_name_ar: string|null} */
+    private static function subject(StrategyWatchlist $one, Knowledge $who): array
+    {
+        $its = match ($one->about) {
+            'brand' => $who->brands(), 'product' => $who->offers(), 'market' => $who->markets(), default => [],
+        };
+        $its = array_values(array_filter($its, static fn (Statement $any): bool => $any->key === $one->about_key));
+
+        return match (true) {
+            $one->about === 'category' => ['about_name' => $one->about_key, 'about_name_ar' => null],
+            $its === [] => ['about_name' => null, 'about_name_ar' => null],
+            default => ['about_name' => $its[0]->name('en') ?? $its[0]->name('ar'), 'about_name_ar' => $its[0]->name('ar')],
+        };
     }
 
     private static function known(string $group, ?string $code): ?string

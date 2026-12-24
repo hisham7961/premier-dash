@@ -94,6 +94,8 @@ final class LookAddressesTest extends TestCase
         $this->assertNotSame([], $one['evidence']['rows']);
         $this->assertSame('https://shop.example.test/', $one['evidence']['rows'][0]['address']);
         $this->assertNotNull($one['score']['parts'][0]['title']);
+        $this->assertContains('Lipstick is given as “in stock”.', array_column(array_filter(array_column($one['evidence']['rows'], 'said')), 'text'), 'What a page says to programs is told to a reader in words.');
+        $this->assertContains('in stock', array_column(array_filter(array_column(array_merge(...array_column($one['claims'], 'values')), 'said')), 'en'));
 
         $this->postJson($this->at("finds/{$id}/corrections"), ['evidence_id' => $one['evidence']['rows'][0]['id'], 'right' => '4.500', 'because' => 'Seen in the shop'])->assertOk();
         $this->postJson($this->at("finds/{$id}/corrections"), ['evidence_id' => 999999, 'because' => 'No such thing'])->assertStatus(422)->assertJsonPath('problems.0', 'evidence_not_of_this');
@@ -131,6 +133,28 @@ final class LookAddressesTest extends TestCase
         $this->postJson($this->at("watchlists/{$list['id']}/state"), ['state' => 'stopped'])->assertOk()->assertJsonPath('data.state.code', 'stopped');
         $this->postJson($items, ['kind' => 'word', 'name' => 'cosmetics'])->assertStatus(409);
         $this->getJson($this->at('watchlists'))->assertOk()->assertJsonPath('data.0.name', 'Rivals in Kuwait')->assertJsonFragment(['id' => $this->owner->id, 'name' => $this->owner->name]);
+    }
+
+    #[Test]
+    public function every_page_is_given_what_its_forms_choose_from_and_the_name_of_what_a_list_is_about(): void
+    {
+        $this->look($this->ours, new Aim('competitor', words: ['cosmetics']));
+        $this->actingAs($this->owner);
+        $found = $this->getJson($this->at('finds'))->assertOk()->json('meta');
+        $this->assertSame([12, 4, 4], [count($found['kinds']), count($found['decisions']), count($found['closeness'])]);
+        $this->getJson($this->at('research/runs'))->assertOk()->assertJsonCount(12, 'meta.kinds')->assertJsonCount(6, 'meta.states');
+
+        $brand = $this->getJson($this->at('choices'))->assertOk()->json('data.brand.0');
+        $list = $this->postJson($this->at('watchlists'), [...self::LIST, 'about' => 'brand', 'about_key' => $brand['value']])->assertCreated()->assertJsonPath('data.about_name', $brand['name'])->json('data.id');
+        $this->getJson($this->at('watchlists/'.$list))->assertOk()->assertJsonPath('data.about_name', $brand['name'])->assertJsonCount(13, 'meta.kinds')->assertJsonFragment(['id' => $this->owner->id, 'name' => $this->owner->name]);
+        $item = $this->postJson($this->at("watchlists/{$list}/items"), ['kind' => 'site', 'name' => 'Lamia', 'address' => 'https://shop.example.test/lamia'])->assertCreated()->json('data.id');
+        $this->getJson($this->at('watched/'.$item))->assertOk()->assertJsonPath('data.list.name', 'Rivals')->assertJsonCount(3, 'meta.priorities');
+
+        // What the center suggested stands on a list without a name of its own, and is called something all the same.
+        $its = array_values(array_filter($this->getJson($this->at('coverage'))->assertOk()->json('data.items'), static fn (array $one): bool => $one['origin']['code'] === 'suggestion'));
+        $this->assertNotSame([], $its);
+        $this->assertSame('Suggested by the center', $its[0]['list']['name']);
+        $this->getJson($this->at('watched/'.$its[0]['id']))->assertOk()->assertJsonPath('data.list.name_ar', $its[0]['list']['name_ar'])->assertJsonPath('data.list.name', 'Suggested by the center');
     }
 
     #[Test]

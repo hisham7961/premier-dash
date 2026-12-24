@@ -49,11 +49,11 @@ final class WatchedController extends Controller
         }
 
         return response()->json(['data' => [
-            ...LookView::item($one), 'list' => ['id' => (int) $one->watchlist->id, 'name' => $one->watchlist->name, 'state' => LookView::said('list_states', $one->watchlist->state)],
+            ...LookView::item($one),
             'now' => LookView::value($one, $one->now), 'before' => LookView::value($one, $one->before), 'link' => $one->way === StrategyWatchItem::LAW ? self::LINKS_OF_LAW.$one->country : null,
             'history' => $one->seenChanges()->orderByDesc('observed_at')->orderByDesc('id')->limit(50)->get()->map(static fn (StrategyWatchChange $change): array => LookView::change($change, $one->address))->all(),
             'searches' => $one->searches()->orderByDesc('id')->limit(10)->get()->map(static fn (StrategySearch $search): array => LookView::search($search))->all(),
-        ]]);
+        ], 'meta' => LookView::choices(WhoCanOwn::of($this->knowledge->of($entity)))]);
     }
 
     public function update(FollowRequest $request, LegalEntity $entity, int $item): JsonResponse

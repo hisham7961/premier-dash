@@ -77,7 +77,9 @@ final class ResearchController extends Controller
             ->when($said['state'] ?? null, static fn (Builder $any, string $one): Builder => $any->where('state', $one));
         $found = ListQuery::apply($runs, $request, self::SORTABLE, 'asked_on');
 
-        return response()->json(['data' => array_map(LookView::run(...), $found->items()), 'meta' => ListQuery::meta($found, $request, self::SORTABLE, 'asked_on')]);
+        return response()->json(['data' => array_map(LookView::run(...), $found->items()), 'meta' => [
+            ...ListQuery::meta($found, $request, self::SORTABLE, 'asked_on'), 'kinds' => LookView::all('kinds', AimKind::ALL), 'states' => LookView::all('run_states', StrategyResearchRun::STATES),
+        ]]);
     }
 
     public function store(AskForResearchRequest $request, LegalEntity $entity): JsonResponse

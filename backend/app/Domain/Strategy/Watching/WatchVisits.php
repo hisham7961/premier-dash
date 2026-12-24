@@ -244,7 +244,7 @@ final readonly class WatchVisits
         foreach ($facts as $one) {
             if ($one->id === $change->research_observation_id) {
                 $this->evidence->attach($change, $this->evidence->keep($who->company, EvidenceDraft::ofObservation(
-                    $one, freshUntil: $this->clock->today($who->company)->addHours($every * 2)->toDateString(),
+                    $one, ChangeInASentence::seen($one), freshUntil: $this->clock->today($who->company)->addHours($every * 2)->toDateString(),
                     limitations: array_map(static fn (string $doubt): Said => Said::of('strategy_look.doubts.'.$doubt), $one->doubts),
                 )), EvidenceKind::SUPPORTS);
             }

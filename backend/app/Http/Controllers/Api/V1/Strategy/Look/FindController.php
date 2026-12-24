@@ -59,7 +59,8 @@ final class FindController extends Controller
         $found = ListQuery::apply($any, $request, self::SORTABLE, 'found_on');
 
         return response()->json(['data' => array_map(LookView::find(...), $found->items()), 'meta' => [
-            ...ListQuery::meta($found, $request, self::SORTABLE, 'found_on'), 'strengths' => array_map(static fn (string $one): array => [...(array) LookView::said('strengths', $one), 'count' => (int) ($counts[$one] ?? 0)], StrategyFind::STRENGTHS),
+            ...ListQuery::meta($found, $request, self::SORTABLE, 'found_on'), 'kinds' => LookView::all('kinds', AimKind::ALL), 'decisions' => LookView::all('decisions', StrategyFind::STATES), 'closeness' => LookView::all('closeness', StrategyFind::CLOSENESS),
+            'strengths' => array_map(static fn (string $one): array => [...(array) LookView::said('strengths', $one), 'count' => (int) ($counts[$one] ?? 0)], StrategyFind::STRENGTHS),
         ]]);
     }
 
