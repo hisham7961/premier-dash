@@ -8,6 +8,7 @@ use App\Domain\Ai\Agents\AgentRegistry;
 use App\Domain\Ai\Answer\Answerer;
 use App\Domain\Ai\Benchmark\BenchmarkRunner;
 use App\Domain\Ai\Chat\Conversations;
+use App\Domain\Ai\Chat\Threads;
 use App\Domain\Ai\Executives\SpecialistWords;
 use App\Domain\Ai\Research\ChangeExplainer;
 use App\Domain\Ai\Research\ClauseWriter;
@@ -48,7 +49,9 @@ final class OneAssistantTest extends TestCase
         self::assertSame(['POST api/v1/ai/conversations/ask'], $addresses);
 
         // The other one is a review of the executives, whose specialists say something in the same conversation store.
-        self::assertSame([SpecialistWords::class, AiChatController::class], self::whereCodeSays('/\bConversations \$/'));
+        // `Threads` holds back a question until the one before it is answered, and hands it on.
+        self::assertSame([Threads::class, SpecialistWords::class, AiChatController::class], self::whereCodeSays('/\bConversations \$/'));
+        self::assertSame([AiChatController::class], self::whereCodeSays('/\bThreads \$/'));
 
         foreach (['backend/resources/js/api' => 'js', 'mobile/lib' => 'dart'] as $client => $kind) {
             $asking = 0;
