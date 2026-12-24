@@ -223,14 +223,14 @@ final class ReorderEngine
         }
 
         try {
-            $query = AnalyticsQuery::fromArray([
+            $query = AnalyticsQuery::asked([
                 'metrics' => ['qty_ordered'],
                 'dimensions' => ['company', 'product'],
                 'grain' => Grain::MONTH,
                 'filters' => ['product' => $productIds],
                 'totals' => false,
                 // In the unit of the shelf it is set against.
-            ], $history->user, $history->range)->overWholeSet()->inUnitOfProduct();
+            ], $history->user, $history)->overWholeSet()->inUnitOfProduct();
         } catch (InvalidAnalyticsQuery $refused) {
             return $this->everyPairRefused(
                 $productIds,

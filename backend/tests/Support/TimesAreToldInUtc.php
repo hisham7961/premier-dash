@@ -58,7 +58,9 @@ trait TimesAreToldInUtc
     #[PostCondition]
     protected function everyMomentWasToldInUtc(): void
     {
-        self::assertSame([], array_keys($this->localTimes), 'The database keeps moments in UTC, and was given these by another clock. Say ->utc() where it is handed over.');
+        if ($this->localTimes !== []) {
+            self::fail("The database keeps moments in UTC, and was given these by another clock. Say ->utc() where it is handed over:\n - ".implode("\n - ", array_keys($this->localTimes)));
+        }
     }
 
     private function lookWhetherItIsKept(CarbonInterface $made): void

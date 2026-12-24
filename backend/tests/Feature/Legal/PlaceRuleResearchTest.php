@@ -13,6 +13,7 @@ use App\Domain\Legal\Packs\NextVersion;
 use App\Domain\Legal\Packs\Research\DraftWriter;
 use App\Domain\Legal\Packs\Research\PlaceResearch;
 use App\Jobs\ResearchPlaceRules;
+use App\Models\AiBudget;
 use App\Models\AiModel;
 use App\Models\AiProvider;
 use App\Models\AiRoutingProfile;
@@ -71,7 +72,7 @@ final class PlaceRuleResearchTest extends TestCase
         $this->withAModel();
     }
 
-    /** A gateway with one model behind it that is open to what these texts are. */
+    /** A gateway with one model behind it that is open to what these texts are, and a limit over what it may cost. */
     private function withAModel(): void
     {
         AiSettings::put(AiSettings::URL, 'http://127.0.0.1:4000');
@@ -91,6 +92,7 @@ final class PlaceRuleResearchTest extends TestCase
             'max_classification' => Classification::CONFIDENTIAL, 'is_enabled' => true,
         ]);
         AiRoutingStep::query()->create(['ai_routing_profile_id' => $profile->id, 'ai_model_id' => $model->id, 'position' => 1]);
+        AiBudget::query()->create(['scope' => AiBudget::GLOBAL, 'period' => AiBudget::MONTHLY, 'limit_usd' => '5', 'is_enabled' => true]);
     }
 
     /** @param  list<array<string, mixed>>  $rules */
@@ -314,6 +316,20 @@ final class PlaceRuleResearchTest extends TestCase
         $this->actingAs($this->asker)->postJson("/api/v1/legal/jurisdictions/{$this->place->id}/rule-research", ['topic' => 'value_added_tax'])
             ->assertStatus(422)->assertJsonPath('problems', ['no_model_to_ask']);
         self::assertSame(0, LegalRuleResearchRun::query()->count());
+    }
+
+    #[Test]
+    public function no_model_is_asked_for_somebody_no_limit_covers_and_they_hear_it_at_once(): void
+    {
+        $this->heldText(self::RATE);
+        $this->theModelAnswers([self::aRate()]);
+        AiBudget::query()->update(['is_enabled' => false]);
+
+        $this->actingAs($this->asker)->postJson("/api/v1/legal/jurisdictions/{$this->place->id}/rule-research", ['topic' => 'value_added_tax'])
+            ->assertStatus(422)->assertJsonPath('problems', ['no_spending_limit'])
+            ->assertJsonPath('details.0.en', 'No spending limit of the assistant applies to you. A model is only asked under one. A rule can be written by hand.');
+        self::assertSame(0, LegalRuleResearchRun::query()->count());
+        Http::assertNothingSent();
     }
 
     #[Test]

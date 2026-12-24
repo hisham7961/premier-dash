@@ -7,7 +7,9 @@ namespace App\Domain\Intelligence\Insights\Detectors;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Business\Subscriptions\SubscriptionMovement;
+use App\Domain\Intelligence\Insights\AnswersNobody;
 use App\Domain\Intelligence\Insights\Detector;
+use App\Domain\Intelligence\Insights\HasLimits;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Support\Figures;
@@ -43,13 +45,18 @@ use Brick\Math\RoundingMode;
  * floor, and the floor is a share of the opening book rather than an amount, so it travels across
  * accounts of any size.
  */
-final class RecurringRevenueShift implements Detector
+final class RecurringRevenueShift implements AnswersNobody, Detector
 {
-    /** A fall smaller than this share of the opening book is noise, not news. */
-    private const MATERIAL_PERCENT = '2';
+    use HasLimits;
 
-    /** At or past this share of the opening book, the fall leads the page. */
-    private const URGENT_PERCENT = '10';
+    private const USUAL = [
+        // A fall smaller than this share of the opening book is noise, not news.
+        'percent' => '2',
+        // At or past this share of the opening book, the fall leads the page.
+        'urgent' => '10',
+    ];
+
+    private const SCALES = ['percent', 'urgent'];
 
     public function __construct(private readonly SubscriptionMovement $movement) {}
 
@@ -69,7 +76,7 @@ final class RecurringRevenueShift implements Detector
         return Permissions::SALES_VIEW_SUBSCRIPTIONS;
     }
 
-    public function detect(MetricContext $context, User $user): array|Unavailable
+    public function detect(MetricContext $context, ?User $user): array|Unavailable
     {
         $bridge = $this->movement->bridge($context, $context->range);
 
@@ -109,7 +116,7 @@ final class RecurringRevenueShift implements Detector
         $fall = $change->abs();
         $percent = $fall->multipliedBy(100)->dividedBy($opening, 1, RoundingMode::HalfUp);
 
-        if ($percent->isLessThan(BigDecimal::of(self::MATERIAL_PERCENT))) {
+        if ($percent->isLessThan(BigDecimal::of($this->at('percent')))) {
             return [];
         }
 
@@ -175,7 +182,7 @@ final class RecurringRevenueShift implements Detector
 
         return new Insight(
             kind: $this->key(),
-            severity: $percent->isGreaterThanOrEqualTo(BigDecimal::of(self::URGENT_PERCENT))
+            severity: $percent->isGreaterThanOrEqualTo(BigDecimal::of($this->at('urgent')))
                 ? Insight::URGENT
                 : Insight::NOTABLE,
             title: [
@@ -221,8 +228,8 @@ final class RecurringRevenueShift implements Detector
                     .'contraction and churn reconcile the two ends exactly, which is how the '
                     .'largest component is identified — the card says what the movement was made '
                     .'of and never why it happened. Reported from a fall of '
-                    .self::MATERIAL_PERCENT.'% of the opening book, and led as urgent from '
-                    .self::URGENT_PERCENT.'%.',
+                    .$this->at('percent').'% of the opening book, and led as urgent from '
+                    .$this->at('urgent').'%.',
                 'ar' => 'دفتر الاشتراكات المتكرر عند الافتتاح والإقفال، مقيساً مما لاحظته هذه '
                     .'المنصة في '.Figures::inline((string) $bridge['measured_from']).' وفي '
                     .Figures::inline((string) $bridge['measured_to']).'. وأودو لا يحتفظ بتاريخ ما '
@@ -231,8 +238,8 @@ final class RecurringRevenueShift implements Detector
                     .'الطرفان بسعر الصرف في تاريخ الإقفال حتى لا يُعرض تحرّك العملة انخفاضاً. '
                     .'والجديد والتوسّع والانكماش والانتهاء تطابق الطرفين تماماً، وبذلك يُعرف أكبر '
                     .'مكوّن — فالبطاقة تقول ممّ تألّف التحرّك ولا تقول لماذا وقع. ويُعرض من انخفاض '
-                    .Figures::inline(self::MATERIAL_PERCENT).'% من دفتر الافتتاح، ويتصدّر عاجلاً من '
-                    .Figures::inline(self::URGENT_PERCENT).'%.',
+                    .Figures::inline($this->at('percent')).'% من دفتر الافتتاح، ويتصدّر عاجلاً من '
+                    .Figures::inline($this->at('urgent')).'%.',
             ],
             direction: Insight::DOWN,
             companyIds: [],

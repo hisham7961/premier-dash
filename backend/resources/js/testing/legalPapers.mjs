@@ -165,7 +165,7 @@ export const letterRow = (over = {}) => ({
     authority_reference: 'EX/2026/0412', masked: false, received_on: '2026-12-19', issued_on: '2026-12-16',
     requested_action: 'Please provide the audited statements.', requested_action_ar: null,
     requested_action_places: [{ page: 2, line: 1 }], requested_action_reviewed_at: '2026-12-20T09:00:00+00:00', demand_actionable: true,
-    response_due_state: 'computed_from_receipt', response_due_at: '2027-01-09T00:00:00+00:00', response_due_zone: 'Asia/Kuwait',
+    response_due_state: 'computed_from_receipt', response_due_at: '2027-01-08T21:00:00+00:00', response_due_zone: 'Asia/Kuwait',
     response_due_places: [{ page: 2, line: 3 }], response_due_reviewed_at: '2026-12-20T09:00:00+00:00', deadline_actionable: true,
     deadline: due('2027-01-09', 18, 'due', { counted: { days: 21, day_type: 'unstated', runs_from: 'receipt', from: '2026-12-19' } }),
     answered: false, stated_amount: null, stated_amount_withheld: false,

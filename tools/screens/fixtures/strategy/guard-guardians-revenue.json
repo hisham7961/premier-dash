@@ -1,0 +1,1009 @@
+{
+ "data": {
+  "key": "revenue",
+  "name": {
+   "key": "strategy_guard.guardians.revenue.name",
+   "text": "Revenue guardian",
+   "text_ar": "حارس الإيرادات"
+  },
+  "objective": {
+   "key": "strategy_guard.guardians.revenue.objective",
+   "text": "Sales do not fall without somebody knowing why.",
+   "text_ar": "ألا تتراجع المبيعات دون أن يُعرف السبب."
+  },
+  "version": 2,
+  "is_on": true,
+  "priority": 1,
+  "cadence": "daily",
+  "looked_at": "2026-08-05T05:00:00+00:00",
+  "next_look_at": "2026-08-06T06:00:00+03:00",
+  "is_waiting_to_look": false,
+  "heard_since": null,
+  "is_late": false,
+  "last_run": {
+   "id": 9,
+   "guardian": "revenue",
+   "state": "done",
+   "state_said": {
+    "key": "strategy_guard.runs.done",
+    "text": "Done",
+    "text_ar": "انتهى"
+   },
+   "because": "schedule",
+   "because_said": {
+    "key": "strategy_guard.because.schedule",
+    "text": "By its schedule",
+    "text_ar": "حسب موعده"
+   },
+   "heard": [],
+   "guardian_version": 2,
+   "days": [
+    "2026-07-06",
+    "2026-08-04"
+   ],
+   "ahead_to": "2026-11-03",
+   "data_as_of": "2026-08-05T04:50:00+00:00",
+   "counts": {
+    "good": 1,
+    "nothing": 1,
+    "settled": 0,
+    "incidents": 0,
+    "unavailable": 7,
+    "does_not_apply": 1
+   },
+   "started_at": "2026-08-05T05:00:00+00:00",
+   "finished_at": "2026-08-05T05:00:00+00:00"
+  },
+  "settings": {
+   "is_on": true,
+   "cadence": "daily",
+   "hour": 6,
+   "weekday": 0,
+   "month_day": 1,
+   "hears_changes": true,
+   "rest_hours": 12,
+   "opens_tasks": false,
+   "tells_from": "medium",
+   "told_to": [
+    2,
+    3
+   ],
+   "quiet_days": 7,
+   "priority": 1,
+   "sensitivity": "normal",
+   "limits": {
+    "revenue_shift": {
+     "percent": "15"
+    }
+   },
+   "left_out": [
+    "falling_product"
+   ],
+   "look_back_days": 30,
+   "horizon_days": 90,
+   "questions": [
+    {
+     "key": "revenue_shift",
+     "name": {
+      "key": "strategy_guard.questions.revenue_shift.name",
+      "text": "Sales against the days before",
+      "text_ar": "المبيعات مقارنة بالأيام السابقة"
+     },
+     "engine": "RevenueShift",
+     "is_asked": true,
+     "set_aside": false,
+     "limits": [
+      {
+       "key": "percent",
+       "name": {
+        "key": "strategy_guard.limits.percent",
+        "text": "by percent",
+        "text_ar": "بالنسبة المئوية"
+       },
+       "value": "15",
+       "usual": "10",
+       "is_set_here": true
+      }
+     ]
+    },
+    {
+     "key": "slowing_sales",
+     "name": {
+      "key": "strategy_guard.questions.slowing_sales.name",
+      "text": "Sales falling month after month",
+      "text_ar": "مبيعات تتراجع شهراً بعد شهر"
+     },
+     "engine": "SlowingSales",
+     "is_asked": true,
+     "set_aside": false,
+     "limits": [
+      {
+       "key": "steps",
+       "name": {
+        "key": "strategy_guard.limits.steps",
+        "text": "steps in a row",
+        "text_ar": "خطوات متتالية"
+       },
+       "value": "3",
+       "usual": "3",
+       "is_set_here": false
+      },
+      {
+       "key": "percent",
+       "name": {
+        "key": "strategy_guard.limits.percent",
+        "text": "by percent",
+        "text_ar": "بالنسبة المئوية"
+       },
+       "value": "10",
+       "usual": "10",
+       "is_set_here": false
+      },
+      {
+       "key": "urgent",
+       "name": {
+        "key": "strategy_guard.limits.urgent",
+        "text": "urgent from",
+        "text_ar": "عاجل ابتداءً من"
+       },
+       "value": "30",
+       "usual": "30",
+       "is_set_here": false
+      }
+     ]
+    },
+    {
+     "key": "anomalous_period",
+     "name": {
+      "key": "strategy_guard.questions.anomalous_period.name",
+      "text": "Days that stand out",
+      "text_ar": "أيام خارجة عن المعتاد"
+     },
+     "engine": "AnomalousPeriod",
+     "is_asked": true,
+     "set_aside": false,
+     "limits": []
+    },
+    {
+     "key": "falling_product",
+     "name": {
+      "key": "strategy_guard.questions.falling_product.name",
+      "text": "Products that sell less",
+      "text_ar": "منتجات تراجع بيعها"
+     },
+     "engine": "LinesOfSales",
+     "is_asked": false,
+     "set_aside": false,
+     "limits": [
+      {
+       "key": "percent",
+       "name": {
+        "key": "strategy_guard.limits.percent",
+        "text": "by percent",
+        "text_ar": "بالنسبة المئوية"
+       },
+       "value": "25",
+       "usual": "25",
+       "is_set_here": false
+      },
+      {
+       "key": "share",
+       "name": {
+        "key": "strategy_guard.limits.share",
+        "text": "share of the whole",
+        "text_ar": "الحصة من الكل"
+       },
+       "value": "10",
+       "usual": "10",
+       "is_set_here": false
+      },
+      {
+       "key": "at_most",
+       "name": {
+        "key": "strategy_guard.limits.at_most",
+        "text": "told at most",
+        "text_ar": "أقصى ما يُعرض"
+       },
+       "value": "3",
+       "usual": "3",
+       "is_set_here": false
+      }
+     ]
+    },
+    {
+     "key": "falling_category",
+     "name": {
+      "key": "strategy_guard.questions.falling_category.name",
+      "text": "Categories that sell less",
+      "text_ar": "فئات تراجع بيعها"
+     },
+     "engine": "LinesOfSales",
+     "is_asked": true,
+     "set_aside": false,
+     "limits": [
+      {
+       "key": "percent",
+       "name": {
+        "key": "strategy_guard.limits.percent",
+        "text": "by percent",
+        "text_ar": "بالنسبة المئوية"
+       },
+       "value": "25",
+       "usual": "25",
+       "is_set_here": false
+      },
+      {
+       "key": "share",
+       "name": {
+        "key": "strategy_guard.limits.share",
+        "text": "share of the whole",
+        "text_ar": "الحصة من الكل"
+       },
+       "value": "10",
+       "usual": "10",
+       "is_set_here": false
+      },
+      {
+       "key": "at_most",
+       "name": {
+        "key": "strategy_guard.limits.at_most",
+        "text": "told at most",
+        "text_ar": "أقصى ما يُعرض"
+       },
+       "value": "3",
+       "usual": "3",
+       "is_set_here": false
+      }
+     ]
+    },
+    {
+     "key": "falling_country",
+     "name": {
+      "key": "strategy_guard.questions.falling_country.name",
+      "text": "Markets that buy less",
+      "text_ar": "أسواق تراجع شراؤها"
+     },
+     "engine": "LinesOfSales",
+     "is_asked": true,
+     "set_aside": false,
+     "limits": [
+      {
+       "key": "percent",
+       "name": {
+        "key": "strategy_guard.limits.percent",
+        "text": "by percent",
+        "text_ar": "بالنسبة المئوية"
+       },
+       "value": "25",
+       "usual": "25",
+       "is_set_here": false
+      },
+      {
+       "key": "share",
+       "name": {
+        "key": "strategy_guard.limits.share",
+        "text": "share of the whole",
+        "text_ar": "الحصة من الكل"
+       },
+       "value": "10",
+       "usual": "10",
+       "is_set_here": false
+      },
+      {
+       "key": "at_most",
+       "name": {
+        "key": "strategy_guard.limits.at_most",
+        "text": "told at most",
+        "text_ar": "أقصى ما يُعرض"
+       },
+       "value": "3",
+       "usual": "3",
+       "is_set_here": false
+      }
+     ]
+    },
+    {
+     "key": "falling_sales_team",
+     "name": {
+      "key": "strategy_guard.questions.falling_sales_team.name",
+      "text": "Sales teams that sell less",
+      "text_ar": "فرق تراجعت مبيعاتها"
+     },
+     "engine": "LinesOfSales",
+     "is_asked": true,
+     "set_aside": false,
+     "limits": [
+      {
+       "key": "percent",
+       "name": {
+        "key": "strategy_guard.limits.percent",
+        "text": "by percent",
+        "text_ar": "بالنسبة المئوية"
+       },
+       "value": "25",
+       "usual": "25",
+       "is_set_here": false
+      },
+      {
+       "key": "share",
+       "name": {
+        "key": "strategy_guard.limits.share",
+        "text": "share of the whole",
+        "text_ar": "الحصة من الكل"
+       },
+       "value": "10",
+       "usual": "10",
+       "is_set_here": false
+      },
+      {
+       "key": "at_most",
+       "name": {
+        "key": "strategy_guard.limits.at_most",
+        "text": "told at most",
+        "text_ar": "أقصى ما يُعرض"
+       },
+       "value": "3",
+       "usual": "3",
+       "is_set_here": false
+      }
+     ]
+    },
+    {
+     "key": "recurring_revenue_shift",
+     "name": {
+      "key": "strategy_guard.questions.recurring_revenue_shift.name",
+      "text": "Subscription income",
+      "text_ar": "دخل الاشتراكات"
+     },
+     "engine": "RecurringRevenueShift",
+     "is_asked": true,
+     "set_aside": false,
+     "limits": [
+      {
+       "key": "percent",
+       "name": {
+        "key": "strategy_guard.limits.percent",
+        "text": "by percent",
+        "text_ar": "بالنسبة المئوية"
+       },
+       "value": "2",
+       "usual": "2",
+       "is_set_here": false
+      },
+      {
+       "key": "urgent",
+       "name": {
+        "key": "strategy_guard.limits.urgent",
+        "text": "urgent from",
+        "text_ar": "عاجل ابتداءً من"
+       },
+       "value": "10",
+       "usual": "10",
+       "is_set_here": false
+      }
+     ]
+    },
+    {
+     "key": "sales_ahead",
+     "name": {
+      "key": "strategy_guard.questions.sales_ahead.name",
+      "text": "Sales of the months ahead",
+      "text_ar": "مبيعات الأشهر القادمة"
+     },
+     "engine": "SalesAhead",
+     "is_asked": true,
+     "set_aside": false,
+     "limits": [
+      {
+       "key": "days",
+       "name": {
+        "key": "strategy_guard.limits.days",
+        "text": "days",
+        "text_ar": "الأيام"
+       },
+       "value": "90",
+       "usual": "90",
+       "is_set_here": false
+      },
+      {
+       "key": "percent",
+       "name": {
+        "key": "strategy_guard.limits.percent",
+        "text": "by percent",
+        "text_ar": "بالنسبة المئوية"
+       },
+       "value": "15",
+       "usual": "15",
+       "is_set_here": false
+      },
+      {
+       "key": "urgent",
+       "name": {
+        "key": "strategy_guard.limits.urgent",
+        "text": "urgent from",
+        "text_ar": "عاجل ابتداءً من"
+       },
+       "value": "35",
+       "usual": "35",
+       "is_set_here": false
+      },
+      {
+       "key": "worst_error",
+       "name": {
+        "key": "strategy_guard.limits.worst_error",
+        "text": "largest forecast error",
+        "text_ar": "أكبر خطأ مقبول في التوقع"
+       },
+       "value": "40",
+       "usual": "40",
+       "is_set_here": false
+      }
+     ]
+    },
+    {
+     "key": "behind_target",
+     "name": {
+      "key": "strategy_guard.questions.behind_target.name",
+      "text": "Targets that are behind",
+      "text_ar": "أهداف متأخرة"
+     },
+     "engine": "BehindTarget",
+     "is_asked": true,
+     "set_aside": false,
+     "limits": [
+      {
+       "key": "points",
+       "name": {
+        "key": "strategy_guard.limits.points",
+        "text": "by points",
+        "text_ar": "بالنقاط"
+       },
+       "value": "15",
+       "usual": "15",
+       "is_set_here": false
+      },
+      {
+       "key": "urgent",
+       "name": {
+        "key": "strategy_guard.limits.urgent",
+        "text": "urgent from",
+        "text_ar": "عاجل ابتداءً من"
+       },
+       "value": "35",
+       "usual": "35",
+       "is_set_here": false
+      },
+      {
+       "key": "gone",
+       "name": {
+        "key": "strategy_guard.limits.gone",
+        "text": "time gone from",
+        "text_ar": "ما مضى من الوقت ابتداءً من"
+       },
+       "value": "30",
+       "usual": "30",
+       "is_set_here": false
+      }
+     ]
+    },
+    {
+     "key": "own_income_falls",
+     "name": {
+      "key": "strategy_guard.questions.own_income_falls.name",
+      "text": "Income by month",
+      "text_ar": "الدخل شهراً بشهر"
+     },
+     "engine": "OwnBooksMonths",
+     "is_asked": true,
+     "set_aside": false,
+     "limits": [
+      {
+       "key": "months",
+       "name": {
+        "key": "strategy_guard.limits.months",
+        "text": "months",
+        "text_ar": "الأشهر"
+       },
+       "value": "3",
+       "usual": "3",
+       "is_set_here": false
+      },
+      {
+       "key": "percent",
+       "name": {
+        "key": "strategy_guard.limits.percent",
+        "text": "by percent",
+        "text_ar": "بالنسبة المئوية"
+       },
+       "value": "10",
+       "usual": "10",
+       "is_set_here": false
+      },
+      {
+       "key": "urgent",
+       "name": {
+        "key": "strategy_guard.limits.urgent",
+        "text": "urgent from",
+        "text_ar": "عاجل ابتداءً من"
+       },
+       "value": "30",
+       "usual": "30",
+       "is_set_here": false
+      }
+     ]
+    }
+   ]
+  },
+  "told_to": [
+   {
+    "id": 2,
+    "name": "Nadia Karim"
+   },
+   {
+    "id": 3,
+    "name": "سعد العتيبي"
+   }
+  ],
+  "latest": {
+   "id": 9,
+   "guardian": "revenue",
+   "state": "done",
+   "state_said": {
+    "key": "strategy_guard.runs.done",
+    "text": "Done",
+    "text_ar": "انتهى"
+   },
+   "because": "schedule",
+   "because_said": {
+    "key": "strategy_guard.because.schedule",
+    "text": "By its schedule",
+    "text_ar": "حسب موعده"
+   },
+   "heard": [],
+   "guardian_version": 2,
+   "days": [
+    "2026-07-06",
+    "2026-08-04"
+   ],
+   "ahead_to": "2026-11-03",
+   "data_as_of": "2026-08-05T04:50:00+00:00",
+   "counts": {
+    "good": 1,
+    "nothing": 1,
+    "settled": 0,
+    "incidents": 0,
+    "unavailable": 7,
+    "does_not_apply": 1
+   },
+   "started_at": "2026-08-05T05:00:00+00:00",
+   "finished_at": "2026-08-05T05:00:00+00:00",
+   "sources": [
+    {
+     "state": "read",
+     "source": "sales_lines",
+     "last_read": "2026-08-05T04:50:00+00:00",
+     "read_back_to": null,
+     "name": {
+      "key": "strategy_guard.sources.sales_lines",
+      "text": "sales",
+      "text_ar": "المبيعات"
+     },
+     "state_said": {
+      "key": "strategy_guard.standing.read",
+      "text": "up to date",
+      "text_ar": "محدّثة"
+     }
+    },
+    {
+     "state": "read",
+     "source": "operating_expense_lines",
+     "last_read": "2026-08-05T04:50:00+00:00",
+     "read_back_to": null,
+     "name": {
+      "key": "strategy_guard.sources.operating_expense_lines",
+      "text": "expenses",
+      "text_ar": "المصروفات"
+     },
+     "state_said": {
+      "key": "strategy_guard.standing.read",
+      "text": "up to date",
+      "text_ar": "محدّثة"
+     }
+    },
+    {
+     "state": "read",
+     "source": "income_lines",
+     "last_read": "2026-08-05T04:50:00+00:00",
+     "read_back_to": null,
+     "name": {
+      "key": "strategy_guard.sources.income_lines",
+      "text": "income entries",
+      "text_ar": "قيود الدخل"
+     },
+     "state_said": {
+      "key": "strategy_guard.standing.read",
+      "text": "up to date",
+      "text_ar": "محدّثة"
+     }
+    },
+    {
+     "state": "read",
+     "source": "invoices",
+     "last_read": "2026-08-05T04:50:00+00:00",
+     "read_back_to": null,
+     "name": {
+      "key": "strategy_guard.sources.invoices",
+      "text": "invoices",
+      "text_ar": "الفواتير"
+     },
+     "state_said": {
+      "key": "strategy_guard.standing.read",
+      "text": "up to date",
+      "text_ar": "محدّثة"
+     }
+    }
+   ],
+   "checks": [
+    {
+     "question": "revenue_shift",
+     "name": {
+      "key": "strategy_guard.questions.revenue_shift.name",
+      "text": "Sales against the days before",
+      "text_ar": "المبيعات مقارنة بالأيام السابقة"
+     },
+     "state": "good",
+     "state_said": {
+      "key": "strategy_guard.checks.good",
+      "text": "Good news",
+      "text_ar": "خبر سار"
+     },
+     "count": 0,
+     "why": null
+    },
+    {
+     "question": "slowing_sales",
+     "name": {
+      "key": "strategy_guard.questions.slowing_sales.name",
+      "text": "Sales falling month after month",
+      "text_ar": "مبيعات تتراجع شهراً بعد شهر"
+     },
+     "state": "nothing",
+     "state_said": {
+      "key": "strategy_guard.checks.nothing",
+      "text": "Nothing found",
+      "text_ar": "لم يوجد شيء"
+     },
+     "count": 0,
+     "why": null
+    },
+    {
+     "question": "anomalous_period",
+     "name": {
+      "key": "strategy_guard.questions.anomalous_period.name",
+      "text": "Days that stand out",
+      "text_ar": "أيام خارجة عن المعتاد"
+     },
+     "state": "unavailable",
+     "state_said": {
+      "key": "strategy_guard.checks.unavailable",
+      "text": "Cannot be answered yet",
+      "text_ar": "لا يمكن الإجابة بعد"
+     },
+     "count": 0,
+     "why": {
+      "text": "Not enough history: 8 day buckets with sales are needed and 3 are available.",
+      "text_ar": "التاريخ غير كافٍ: المطلوب 8 والمتاح 3 (يوم فيه مبيعات)."
+     }
+    },
+    {
+     "question": "falling_product",
+     "name": {
+      "key": "strategy_guard.questions.falling_product.name",
+      "text": "Products that sell less",
+      "text_ar": "منتجات تراجع بيعها"
+     },
+     "state": "unavailable",
+     "state_said": {
+      "key": "strategy_guard.checks.unavailable",
+      "text": "Cannot be answered yet",
+      "text_ar": "لا يمكن الإجابة بعد"
+     },
+     "count": 0,
+     "why": {
+      "text": "Not enough history: 2 comparable periods are needed and 1 are available.",
+      "text_ar": "التاريخ غير كافٍ: المطلوب 2 والمتاح 1 (فترة قابلة للمقارنة)."
+     }
+    },
+    {
+     "question": "falling_category",
+     "name": {
+      "key": "strategy_guard.questions.falling_category.name",
+      "text": "Categories that sell less",
+      "text_ar": "فئات تراجع بيعها"
+     },
+     "state": "unavailable",
+     "state_said": {
+      "key": "strategy_guard.checks.unavailable",
+      "text": "Cannot be answered yet",
+      "text_ar": "لا يمكن الإجابة بعد"
+     },
+     "count": 0,
+     "why": {
+      "text": "Not enough history: 2 comparable periods are needed and 1 are available.",
+      "text_ar": "التاريخ غير كافٍ: المطلوب 2 والمتاح 1 (فترة قابلة للمقارنة)."
+     }
+    },
+    {
+     "question": "falling_country",
+     "name": {
+      "key": "strategy_guard.questions.falling_country.name",
+      "text": "Markets that buy less",
+      "text_ar": "أسواق تراجع شراؤها"
+     },
+     "state": "unavailable",
+     "state_said": {
+      "key": "strategy_guard.checks.unavailable",
+      "text": "Cannot be answered yet",
+      "text_ar": "لا يمكن الإجابة بعد"
+     },
+     "count": 0,
+     "why": {
+      "text": "Not enough history: 2 comparable periods are needed and 1 are available.",
+      "text_ar": "التاريخ غير كافٍ: المطلوب 2 والمتاح 1 (فترة قابلة للمقارنة)."
+     }
+    },
+    {
+     "question": "falling_sales_team",
+     "name": {
+      "key": "strategy_guard.questions.falling_sales_team.name",
+      "text": "Sales teams that sell less",
+      "text_ar": "فرق تراجعت مبيعاتها"
+     },
+     "state": "unavailable",
+     "state_said": {
+      "key": "strategy_guard.checks.unavailable",
+      "text": "Cannot be answered yet",
+      "text_ar": "لا يمكن الإجابة بعد"
+     },
+     "count": 0,
+     "why": {
+      "text": "Not enough history: 2 comparable periods are needed and 1 are available.",
+      "text_ar": "التاريخ غير كافٍ: المطلوب 2 والمتاح 1 (فترة قابلة للمقارنة)."
+     }
+    },
+    {
+     "question": "recurring_revenue_shift",
+     "name": {
+      "key": "strategy_guard.questions.recurring_revenue_shift.name",
+      "text": "Subscription income",
+      "text_ar": "دخل الاشتراكات"
+     },
+     "state": "does_not_apply",
+     "state_said": {
+      "key": "strategy_guard.checks.does_not_apply",
+      "text": "Not part of this business",
+      "text_ar": "ليس من هذا العمل"
+     },
+     "count": 0,
+     "why": null
+    },
+    {
+     "question": "sales_ahead",
+     "name": {
+      "key": "strategy_guard.questions.sales_ahead.name",
+      "text": "Sales of the months ahead",
+      "text_ar": "مبيعات الأشهر القادمة"
+     },
+     "state": "unavailable",
+     "state_said": {
+      "key": "strategy_guard.checks.unavailable",
+      "text": "Cannot be answered yet",
+      "text_ar": "لا يمكن الإجابة بعد"
+     },
+     "count": 0,
+     "why": {
+      "text": "On the months that are known the forecast was off by 100.0% on average, so it raises no alarm.",
+      "text_ar": "أخطأ التوقع في الأشهر المعروفة بمتوسط ⁦100.0%⁩، فلا يصدر عنه تنبيه."
+     }
+    },
+    {
+     "question": "behind_target",
+     "name": {
+      "key": "strategy_guard.questions.behind_target.name",
+      "text": "Targets that are behind",
+      "text_ar": "أهداف متأخرة"
+     },
+     "state": "unavailable",
+     "state_said": {
+      "key": "strategy_guard.checks.unavailable",
+      "text": "Cannot be answered yet",
+      "text_ar": "لا يمكن الإجابة بعد"
+     },
+     "count": 0,
+     "why": {
+      "text": "No target is set for these days.",
+      "text_ar": "لا هدف محدد لهذه الأيام."
+     }
+    }
+   ]
+  },
+  "runs": [
+   {
+    "id": 9,
+    "guardian": "revenue",
+    "state": "done",
+    "state_said": {
+     "key": "strategy_guard.runs.done",
+     "text": "Done",
+     "text_ar": "انتهى"
+    },
+    "because": "schedule",
+    "because_said": {
+     "key": "strategy_guard.because.schedule",
+     "text": "By its schedule",
+     "text_ar": "حسب موعده"
+    },
+    "heard": [],
+    "guardian_version": 2,
+    "days": [
+     "2026-07-06",
+     "2026-08-04"
+    ],
+    "ahead_to": "2026-11-03",
+    "data_as_of": "2026-08-05T04:50:00+00:00",
+    "counts": {
+     "good": 1,
+     "nothing": 1,
+     "settled": 0,
+     "incidents": 0,
+     "unavailable": 7,
+     "does_not_apply": 1
+    },
+    "started_at": "2026-08-05T05:00:00+00:00",
+    "finished_at": "2026-08-05T05:00:00+00:00"
+   },
+   {
+    "id": 1,
+    "guardian": "revenue",
+    "state": "done",
+    "state_said": {
+     "key": "strategy_guard.runs.done",
+     "text": "Done",
+     "text_ar": "انتهى"
+    },
+    "because": "schedule",
+    "because_said": {
+     "key": "strategy_guard.because.schedule",
+     "text": "By its schedule",
+     "text_ar": "حسب موعده"
+    },
+    "heard": [],
+    "guardian_version": 1,
+    "days": [
+     "2026-06-05",
+     "2026-07-04"
+    ],
+    "ahead_to": "2026-10-03",
+    "data_as_of": "2026-07-05T04:50:00+00:00",
+    "counts": {
+     "found": 2,
+     "settled": 0,
+     "incidents": 1,
+     "unavailable": 7,
+     "does_not_apply": 1
+    },
+    "started_at": "2026-07-05T05:00:00+00:00",
+    "finished_at": "2026-07-05T05:00:00+00:00"
+   }
+  ],
+  "learned": {
+   "judged": 9,
+   "right": 5,
+   "false_alarms": 3,
+   "known": 1,
+   "right_percent": "55.5",
+   "remedies": {
+    "reached": 2,
+    "partly": 1,
+    "missed": 1,
+    "worse": 0,
+    "unknown": 1
+   },
+   "questions": []
+  },
+  "forecasts": {
+   "metric": "revenue",
+   "checked": 5,
+   "within": 4,
+   "off_on_average": "8.4"
+  },
+  "proposals": [
+   {
+    "id": 9,
+    "state": "suggested",
+    "state_said": {
+     "key": "strategy_guard.proposal_states.proposed",
+     "text": "Waits for approval",
+     "text_ar": "تنتظر الموافقة"
+    },
+    "instead_of": 1,
+    "settings": {
+     "limits": {
+      "revenue_shift": {
+       "percent": "25"
+      }
+     }
+    },
+    "changes": [
+     {
+      "setting": "limits",
+      "text": "Limits: as usual, now Sales falling month after month: by percent 15",
+      "text_ar": "الحدود: كالمعتاد، والآن مبيعات تتراجع شهراً بعد شهر: بالنسبة المئوية 15"
+     }
+    ],
+    "learned": {
+     "question": "slowing_sales",
+     "judged": 5,
+     "false_alarms": 4
+    },
+    "because": null,
+    "by": null,
+    "approval_id": null,
+    "at": "2026-07-05T05:00:00+00:00"
+   },
+   {
+    "id": 1,
+    "state": "proposed",
+    "state_said": {
+     "key": "strategy_guard.proposal_states.proposed",
+     "text": "Waits for approval",
+     "text_ar": "تنتظر الموافقة"
+    },
+    "instead_of": 1,
+    "settings": {
+     "limits": {
+      "revenue_shift": {
+       "percent": "25"
+      }
+     }
+    },
+    "changes": [
+     {
+      "now": {
+       "revenue_shift": {
+        "percent": "25"
+       }
+      },
+      "was": [],
+      "setting": "limits",
+      "text": "Limits: as usual, now Sales against the days before: by percent 25",
+      "text_ar": "الحدود: كالمعتاد، والآن المبيعات مقارنة بالأيام السابقة: بالنسبة المئوية 25"
+     }
+    ],
+    "learned": null,
+    "because": "Ten percent is nothing here",
+    "by": "Nadia Karim",
+    "approval_id": 2,
+    "at": "2026-07-05T05:00:00+00:00"
+   }
+  ],
+  "versions": [
+   {
+    "version": 2,
+    "changes": [
+     {
+      "now": "medium",
+      "was": "high",
+      "setting": "tells_from",
+      "text": "Tells from: high, now medium",
+      "text_ar": "التنبيه ابتداءً من: عالية، والآن متوسطة"
+     }
+    ],
+    "because": "Tell us sooner",
+    "by": "Nadia Karim",
+    "approval_id": null,
+    "at": "2026-07-05T05:00:00+00:00"
+   }
+  ]
+ }
+}

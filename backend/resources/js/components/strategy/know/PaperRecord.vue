@@ -1,0 +1,47 @@
+<script setup>
+/* One paper: the words that were read in it, and the barcodes in them with the product that has each here. */
+import { computed } from 'vue';
+import DataTable from '../../DataTable.vue';
+import NothingYet from '../../legal/NothingYet.vue';
+import OpenedRecord from './OpenedRecord.vue';
+import PageSection from '../../PageSection.vue';
+import UiButton from '../../UiButton.vue';
+import { formatDateTime, formatFacts } from '../../../lib/format.js';
+import { asWritten } from '../../../lib/bilingual.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useStrategyResource } from '../../../composables/useStrategyView.js';
+
+const props = defineProps({ id: { type: Number, required: true } });
+defineEmits(['back']);
+const { t, locale } = useI18n();
+const word = (key, more) => t(`strategy.know.papers.${key}`, more);
+const paper = useStrategyResource((ask) => ask(`/papers/${props.id}`), { also: () => props.id });
+const columns = computed(() => [{ key: 'gtin', label: word('gtin'), mono: true, nowrap: true }, { key: 'line', label: word('line'), primary: true, prose: true }, { key: 'offer_id', label: t('strategy.know.papers.offer') }]);
+</script>
+
+<template>
+  <OpenedRecord v-slot="{ one }" :resource="paper" :back="word('back')" @back="$emit('back')">
+    <header>
+      <h2><bdi>{{ one.title ?? one.file_name }}</bdi></h2>
+      <p>{{ formatFacts([asWritten(one.file_name), formatDateTime(one.brought_at, locale)], locale) }}</p>
+    </header>
+    <NothingYet v-if="!one.has_been_read" :text="word('notReadYet')"><UiButton size="sm" @click="paper.load()">{{ word('again') }}</UiButton></NothingYet>
+    <template v-else>
+      <PageSection v-if="one.numbers.length > 0" :title="word('numbers')" :subtitle="word('numbersNote')">
+        <DataTable :columns="columns" :rows="one.numbers" row-key="gtin" :most="10">
+          <template #cell-offer_id="{ row }"><router-link v-if="row.offer_id" :to="`/strategy/brands?tab=offers&offer=${row.offer_id}`">{{ word('openOffer') }}</router-link><template v-else>{{ word('notHere') }}</template></template>
+        </DataTable>
+      </PageSection>
+      <PageSection :title="word('words')" :subtitle="one.is_cut ? word('isCut') : null">
+        <pre v-if="one.text" class="words" dir="auto" tabindex="0">{{ one.text }}</pre>
+        <NothingYet v-else :text="word('noWords')" />
+      </PageSection>
+    </template>
+  </OpenedRecord>
+</template>
+
+<style scoped>
+header h2 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+header p { margin: 4px 0 0; font-size: 14px; color: var(--text-muted); }
+.words { max-height: 32rem; margin: 0; padding: 16px; overflow: auto; font: inherit; font-size: 14px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+</style>

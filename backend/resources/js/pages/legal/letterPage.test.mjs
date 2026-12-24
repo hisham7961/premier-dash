@@ -60,14 +60,14 @@ test('a confirmed day leads with how long is left, and says how it was counted',
 });
 
 test('a day nobody confirmed is not counted from, and confirming it sends the day that was shown', async () => {
-    const unread = letter({ deadline: due('2026-12-31', null, 'unconfirmed'), response_due_state: 'stated', response_due_at: '2026-12-31T00:00:00+00:00', response_due_reviewed_at: null, deadline_actionable: false });
+    const unread = letter({ deadline: due('2026-12-31', null, 'unconfirmed'), response_due_state: 'stated', response_due_at: '2026-12-30T21:00:00+00:00', response_due_reviewed_at: null, deadline_actionable: false });
 
     await theirs(unread, {}, async (page) => {
         assert.match(page.text(), /Day to answer by\nDec 31, 2026\nRead from the letter, not confirmed/);
         assert.ok(!page.text().includes('Days left'));
 
         await page.click('Confirm this day');
-        assert.deepEqual(last(page, `${THEIRS}/extraction-review`).body, { field: 'response_due_at', saw_value: '2026-12-31T00:00:00+00:00' });
+        assert.deepEqual(last(page, `${THEIRS}/extraction-review`).body, { field: 'response_due_at', saw_value: '2026-12-30T21:00:00+00:00' });
         assert.match(page.text(), /Days left to answer\n18/);
     }, { [`POST ${THEIRS}/extraction-review`]: letter() });
 });

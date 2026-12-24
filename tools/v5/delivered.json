@@ -907,6 +907,182 @@
   ],
   "notes": "The frame, the search, the saved views and the settings are there. Nothing stays on the web alone at present; pages appear when their piece lists them."
  },
+ "S6.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/OpenQuestions.php, app/Domain/Strategy/Profile/Books/FactsFromTheBooks.php, app/Http/Controllers/Api/V1/Strategy/Know/ProfileController.php, resources/js/pages/strategy/know/OnboardingPage.vue, resources/js/components/strategy/know/QuestionPanel.vue",
+  "tests": [
+   "questions_begin_with_what_is_needed_and_go_on_where_somebody_stopped",
+   "asked_again_the_books_say_nothing_new",
+   "the first open question is asked, what was found is one press, and nobody knows is an answer",
+   "once everything is settled the way leads to the version"
+  ]
+ },
+ "S6.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Facts/FactShape.php, app/Domain/Strategy/Profile/Books/FactsFromTheBooks.php, resources/js/pages/strategy/know/OnboardingPage.vue, resources/js/components/strategy/know/QuestionPanel.vue",
+  "tests": [
+   "a_value_is_read_before_it_is_kept",
+   "brands_products_countries_and_best_sellers_are_proposed_and_nothing_is_decided",
+   "the first open question is asked, what was found is one press, and nobody knows is an answer",
+   "once everything is settled the way leads to the version"
+  ]
+ },
+ "S6.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Registers/BrandBook.php, app/Models/StrategyBrandRole.php, resources/js/pages/strategy/know/BrandPage.vue",
+  "tests": [
+   "a_role_is_said_by_a_person_and_shown_by_a_paper",
+   "the_same_brand_has_another_role_in_another_company",
+   "a role of a brand is said with its country and its proof, and a role without one says so"
+  ]
+ },
+ "S6.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Registers/BrandBook.php, app/Domain/Strategy/Profile/Books/FactsFromTheBooks.php",
+  "tests": [
+   "the_same_brand_has_another_role_in_another_company",
+   "two_companies_with_the_same_brand_and_code_each_have_their_own",
+   "another_company_is_not_there_whatever_is_sent"
+  ]
+ },
+ "S6.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Facts/FactShape.php, app/Domain/Strategy/Profile/Books/FactsFromTheBooks.php, resources/js/pages/strategy/know/OnboardingPage.vue, resources/js/components/strategy/know/QuestionPanel.vue, resources/js/pages/strategy/know/KnowledgePage.vue, resources/js/components/strategy/know/SectionStatements.vue",
+  "tests": [
+   "brands_products_countries_and_best_sellers_are_proposed_and_nothing_is_decided",
+   "a_value_is_read_before_it_is_kept",
+   "the first open question is asked, what was found is one press, and nobody knows is an answer",
+   "once everything is settled the way leads to the version",
+   "what the profile knows stands with how it is known, and a part with nothing in it says so"
+  ]
+ },
+ "S6.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Registers/OfferBook.php, app/Domain/Strategy/Profile/Facts/FactShape.php, app/Domain/Business/ProductCards.php, resources/js/pages/strategy/know/BrandsPage.vue, resources/js/components/strategy/know/OfferRecord.vue",
+  "tests": [
+   "what_we_ask_is_said_and_a_page_that_asks_something_else_is_a_conflict",
+   "a_company_with_two_accounts_has_one_list_and_two_readings",
+   "what is asked for and what was paid stand apart, and no average is made up"
+  ],
+  "notes": "Variants are offers of one family."
+ },
+ "S6.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Books/FactsFromTheBooks.php, app/Domain/Strategy/Profile/Facts/FactShape.php, resources/js/pages/strategy/know/KnowledgePage.vue, resources/js/components/strategy/know/SectionStatements.vue",
+  "tests": [
+   "brands_products_countries_and_best_sellers_are_proposed_and_nothing_is_decided",
+   "who_may_not_read_purchases_is_not_shown_that_suppliers_were_found",
+   "what the profile knows stands with how it is known, and a part with nothing in it says so"
+  ],
+  "notes": "Manufacturing, capacity, logistics and present marketing are what a person says; the books hold no fact for them."
+ },
+ "S6.8": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Facts/FactShape.php, app/Domain/Strategy/Profile/OpenQuestions.php, resources/js/pages/strategy/know/OnboardingPage.vue, resources/js/components/strategy/know/QuestionPanel.vue",
+  "tests": [
+   "limits_are_read_only_by_whoever_may_read_finance",
+   "a_value_is_read_before_it_is_kept",
+   "the first open question is asked, what was found is one press, and nobody knows is an answer",
+   "once everything is settled the way leads to the version"
+  ]
+ },
+ "S6.9": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Registers/AssetBook.php, app/Http/Controllers/Api/V1/Strategy/Know/AssetController.php, resources/js/pages/strategy/know/AssetsPage.vue, resources/js/components/strategy/know/AssetList.vue, resources/js/components/strategy/know/AssetRecord.vue",
+  "tests": [
+   "an_address_is_put_away_and_taken_back_and_is_read_when_somebody_asks",
+   "a_word_is_entered_without_an_address_and_is_no_address",
+   "an address is ours by the word of the company, and one of a reseller is never counted as ours"
+  ]
+ },
+ "S6.10": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Imports/EvidenceImports.php, app/Http/Controllers/Api/V1/Strategy/Know/PaperController.php, resources/js/components/strategy/know/PaperRecord.vue",
+  "tests": [
+   "a_paper_is_kept_and_named_as_what_a_statement_rests_on",
+   "a paper that is not read yet is never shown as an empty one"
+  ]
+ },
+ "S6.11": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/ProfileVersions.php, app/Domain/Strategy/Profile/WorkingProfile.php, resources/js/pages/strategy/know/KnowledgePage.vue, resources/js/components/strategy/know/SectionStatements.vue, resources/js/components/strategy/know/ProfileVersions.vue, resources/js/components/strategy/know/VersionRecord.vue",
+  "tests": [
+   "what_was_said_becomes_a_version_that_others_are_told_of",
+   "a_seal_of_what_was_seen_before_makes_no_version",
+   "a version is made by the seal of what was read, and a seal that is late is said"
+  ]
+ },
+ "S6.12": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/WorkingProfile.php, app/Domain/Strategy/Profile/Facts/FactBook.php, app/Domain/Strategy/Profile/Facts/Origin.php",
+  "tests": [
+   "brands_products_countries_and_best_sellers_are_proposed_and_nothing_is_decided",
+   "what_a_page_says_stands_beside_what_the_books_say_until_somebody_decides",
+   "questions_begin_with_what_is_needed_and_go_on_where_somebody_stopped"
+  ]
+ },
+ "S6.13": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Facts/FactBook.php, app/Models/StrategyProfileFact.php",
+  "tests": [
+   "what_a_page_says_stands_beside_what_the_books_say_until_somebody_decides",
+   "what_was_said_is_not_changed_in_the_database_either"
+  ],
+  "notes": "A model reads nothing in this piece."
+ },
+ "S6.14": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Facts/FactBook.php, app/Http/Controllers/Api/V1/Strategy/Know/FactController.php, resources/js/components/strategy/know/FactRecord.vue",
+  "tests": [
+   "a_correction_names_what_it_replaces_and_keeps_the_history",
+   "a statement has its evidence, its history and a way to ask somebody"
+  ]
+ },
+ "S6.15": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/WorkingProfile.php, app/Domain/Strategy/Profile/Facts/FactBook.php, app/Providers/Strategy/KnowProvider.php, resources/js/components/strategy/know/ConflictPairs.vue, resources/js/components/strategy/know/FactRecord.vue",
+  "tests": [
+   "what_a_page_says_stands_beside_what_the_books_say_until_somebody_decides",
+   "what_we_ask_is_said_and_a_page_that_asks_something_else_is_a_conflict",
+   "finding_out_what_is_right_can_be_given_to_somebody",
+   "two sources that disagree stand beside one another, and one press decides between them"
+  ]
+ },
+ "S6.16": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Facts/FactBook.php, app/Domain/Strategy/Profile/Registers/RegisterDesk.php, resources/js/components/strategy/know/FactRecord.vue, resources/js/pages/strategy/know/AssetsPage.vue, resources/js/components/strategy/know/AssetList.vue, resources/js/components/strategy/know/AssetRecord.vue, resources/js/pages/strategy/know/BrandsPage.vue, resources/js/components/strategy/know/OfferRecord.vue",
+  "tests": [
+   "a_company_that_is_only_planned_is_described_like_any_other",
+   "a_planned_company_has_its_record_and_is_told_why_there_is_no_more",
+   "what_a_person_refused_is_not_proposed_again",
+   "whoever may only read sees all of it and nothing to press",
+   "two sources that disagree stand beside one another, and one press decides between them",
+   "what was found waits, and many are decided in one press"
+  ]
+ },
+ "S6.17": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/HowComplete.php, app/Domain/Strategy/Profile/Surfaces/ProfileOnTheSurfaces.php, resources/js/components/strategy/know/ProfileStanding.vue",
+  "tests": [
+   "the_card_says_that_nothing_is_written_and_then_how_much_is",
+   "what_waits_is_one_line_for_each_sort_and_says_who_can_decide",
+   "what the profile knows stands with how it is known, and a part with nothing in it says so"
+  ]
+ },
+ "S6.18": {
+  "state": "partial",
+  "evidence": "app/Domain/Strategy/Profile/CompanyKnowledge.php, tests/Architecture/StrategyBoundaryTest.php",
+  "tests": [],
+  "remaining": "Every engine takes the resolved knowledge as an argument, which a guard asks for. The engines themselves come with the later pieces."
+ },
+ "S6.23": {
+  "state": "partial",
+  "evidence": "app/Domain/Strategy/Profile/ProfileVersions.php, app/Domain/Strategy/Center/Changes.php",
+  "tests": [
+   "what_was_said_becomes_a_version_that_others_are_told_of"
+  ],
+  "remaining": "The parts are told of a new version and of its sections. Recommendations and decisions that carry its number, and the fresh look at them, come with the later pieces."
+ },
  "S7.2": {
   "state": "tested",
   "evidence": "app/Domain/Strategy/Evidence/EvidenceDesk.php, app/Domain/Strategy/Evidence/EvidenceDraft.php, app/Models/StrategyEvidence.php",
@@ -1145,6 +1321,57 @@
   ],
   "remaining": "Pages and what is read off them come with piece fetch and budgets with spend. The rule that holds them apart reads their tables once they are merged."
  },
+ "S10.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Registers/AssetBook.php, app/Models/StrategyAsset.php, resources/js/pages/strategy/know/AssetsPage.vue, resources/js/components/strategy/know/AssetList.vue, resources/js/components/strategy/know/AssetRecord.vue",
+  "tests": [
+   "an_address_is_put_away_and_taken_back_and_is_read_when_somebody_asks",
+   "addresses_and_statements_come_by_a_table_too",
+   "an address is ours by the word of the company, and one of a reseller is never counted as ours"
+  ]
+ },
+ "S10.2": {
+  "state": "tested",
+  "evidence": "app/Http/Controllers/Api/V1/Strategy/Know/AssetController.php, resources/js/pages/strategy/know/AssetsPage.vue, resources/js/components/strategy/know/AssetList.vue, resources/js/components/strategy/know/AssetRecord.vue",
+  "tests": [
+   "the_page_of_a_reseller_is_followed_and_is_not_ours",
+   "addresses stand together by what is asked for, and what has none of it says so"
+  ]
+ },
+ "S10.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Registers/AssetBook.php, app/Domain/Strategy/Profile/Registers/AssetScout.php",
+  "tests": [
+   "what_our_site_links_to_is_offered_and_never_taken_for_ours_by_itself",
+   "the_page_of_a_reseller_is_followed_and_is_not_ours"
+  ]
+ },
+ "S10.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Registers/AssetScout.php, app/Jobs/Strategy/LookAtAnAsset.php, resources/js/pages/strategy/know/AssetsPage.vue, resources/js/components/strategy/know/AssetList.vue, resources/js/components/strategy/know/AssetRecord.vue",
+  "tests": [
+   "what_our_site_links_to_is_offered_and_never_taken_for_ours_by_itself",
+   "an address asks for no password, and is put away with a reason that its history keeps",
+   "what was found waits, and many are decided in one press"
+  ]
+ },
+ "S10.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Registers/AssetBook.php, app/Domain/Strategy/Profile/Registers/LooksAtTheAssets.php, app/Domain/Strategy/Profile/Registers/RegisterDesk.php, resources/js/pages/strategy/know/AssetsPage.vue, resources/js/components/strategy/know/AssetList.vue, resources/js/components/strategy/know/AssetRecord.vue",
+  "tests": [
+   "an_address_is_put_away_and_taken_back_and_is_read_when_somebody_asks",
+   "the_books_are_asked_once_a_week_and_an_address_as_often_as_somebody_said",
+   "an address asks for no password, and is put away with a reason that its history keeps"
+  ]
+ },
+ "S10.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Registers/AssetBook.php, app/Providers/Strategy/RegisterForTheProfile.php, resources/js/pages/strategy/know/AssetsPage.vue, resources/js/components/strategy/know/AssetList.vue, resources/js/components/strategy/know/AssetRecord.vue",
+  "tests": [
+   "a_role_is_said_by_a_person_and_shown_by_a_paper",
+   "an address asks for no password, and is put away with a reason that its history keeps"
+  ]
+ },
  "S23.1": {
   "state": "tested",
   "evidence": "app/Domain/Research/Limits/ResearchBudgets.php, app/Domain/Strategy/Spend/BudgetDesk.php, app/Domain/Strategy/Spend/CeilingDesk.php, tests/Feature/Strategy/Spend/WhatResearchMayTakeTest.php, tests/Feature/Strategy/Spend/CeilingOverSeveralTest.php",
@@ -1322,6 +1549,16 @@
   ],
   "notes": "Tried beside two accounts with the same numbers and two companies of one name. Migrations of later pieces are taken in by their names."
  },
+ "S29.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Imports/EvidenceImports.php, app/Http/Controllers/Api/V1/Strategy/Know/EvidenceImportController.php, resources/js/components/strategy/know/ImportRecord.vue",
+  "tests": [
+   "a_table_is_shown_row_by_row_and_taken_in_once",
+   "columns_are_named_by_a_person_where_their_headings_are_not_known",
+   "what_is_no_table_and_what_is_of_another_company_is_refused",
+   "rows of a table are seen before they are taken, and columns are named by a person"
+  ]
+ },
  "S30.15": {
   "state": "tested",
   "evidence": "app/Domain/Strategy/Center/StrategySwitch.php, app/Domain/Strategy/Center/Turns.php",
@@ -1330,6 +1567,11 @@
    "while_the_center_is_off_nothing_is_queued_and_a_turn_that_waits_does_nothing"
   ],
   "notes": "Paid research has a switch of its own in piece spend."
+ },
+ "S32.3": {
+  "state": "implemented",
+  "evidence": "docs/v5/STRATEGIC_PROFILE_AND_BRAND_KNOWLEDGE.md, docs/v5/data/know.md",
+  "tests": []
  },
  "S32.4": {
   "state": "implemented",
@@ -1372,6 +1614,35 @@
   "evidence": "backend/resources/js/i18n/en.js, backend/resources/js/i18n/ar.js, backend/resources/js/components/SideNav.vue",
   "tests": [
    "what somebody may not open is not in their navigation, and without a page there is no way in"
+  ]
+ },
+ "A3.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Facts/FactShape.php, app/Domain/Strategy/Profile/ProfileVersions.php, resources/js/pages/strategy/know/OnboardingPage.vue, resources/js/components/strategy/know/QuestionPanel.vue, resources/js/pages/strategy/know/KnowledgePage.vue, resources/js/components/strategy/know/SectionStatements.vue",
+  "tests": [
+   "what_was_said_becomes_a_version_that_others_are_told_of",
+   "the first open question is asked, what was found is one press, and nobody knows is an answer",
+   "once everything is settled the way leads to the version",
+   "what the profile knows stands with how it is known, and a part with nothing in it says so"
+  ]
+ },
+ "A3.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Registers/AssetBook.php, app/Domain/Strategy/Profile/Registers/AssetScout.php, resources/js/pages/strategy/know/AssetsPage.vue, resources/js/components/strategy/know/AssetList.vue, resources/js/components/strategy/know/AssetRecord.vue",
+  "tests": [
+   "what_our_site_links_to_is_offered_and_never_taken_for_ours_by_itself",
+   "an address is ours by the word of the company, and one of a reseller is never counted as ours",
+   "what was found waits, and many are decided in one press"
+  ]
+ },
+ "A3.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile/Facts/FactBook.php, app/Domain/Strategy/Profile/HowComplete.php, resources/js/pages/strategy/know/KnowledgePage.vue, resources/js/components/strategy/know/SectionStatements.vue, resources/js/components/strategy/know/FactRecord.vue",
+  "tests": [
+   "a_correction_names_what_it_replaces_and_keeps_the_history",
+   "the_same_brand_has_another_role_in_another_company",
+   "a statement has its evidence, its history and a way to ask somebody",
+   "what the profile knows stands with how it is known, and a part with nothing in it says so"
   ]
  },
  "A4.5": {

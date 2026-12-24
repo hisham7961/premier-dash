@@ -57,6 +57,8 @@ final class NotificationTypes
 
     public const LEGAL_RENEWAL_DUE = 'legal_renewal_due';
 
+    public const STRATEGY_INCIDENT = 'strategy_incident';
+
     public const LEGAL_REGULATION_CHANGED = 'legal_regulation_changed';
 
     public const LEGAL_APPROVAL_PENDING = 'legal_approval_pending';
@@ -241,6 +243,19 @@ final class NotificationTypes
                 'description_ar' => 'دفعة تنتهي صلاحيتها خلال عدد الأيام الذي تحدده.',
                 'push_body' => 'A lot is approaching its expiry date.',
                 'push_body_ar' => 'اقتربت دفعة من تاريخ انتهائها.',
+            ],
+            // Its sentence rests on figures, so each notice names what its reader has to hold beside this.
+            self::STRATEGY_INCIDENT => [
+                'name' => 'Incident found by a guardian',
+                'name_ar' => 'حادثة وجدها أحد الحراس',
+                'permission' => Permissions::STRATEGY_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'A guardian of the strategic center found something that is new, got worse or came back. How grave it has to be is set for each guardian.',
+                'description_ar' => 'وجد أحد حراس المركز الاستراتيجي أمراً جديداً أو ازداد سوءاً أو عاد من جديد. ويُضبط لكل حارس ابتداءً من أي درجة يُنبَّه.',
+                'push_body' => 'A guardian found something that needs a look.',
+                'push_body_ar' => 'وجد أحد الحراس ما يحتاج إلى نظر.',
+                'about' => 'legal_entity',
             ],
             /*
              * The compliance centre's own. Each costs `legal.view` or something narrower, none

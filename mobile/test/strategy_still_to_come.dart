@@ -3,6 +3,11 @@
 library;
 
 const strategyStillToCome = <String>{
+  'strategy.onboarding',
+  'strategy.knowledge',
+  'strategy.assets',
+  'strategy.brands',
+  'strategy.brand',
   'strategy.sources',
   'strategy.site',
   'strategy.readPage',
