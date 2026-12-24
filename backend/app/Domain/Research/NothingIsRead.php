@@ -20,9 +20,9 @@ final readonly class NothingIsRead implements Observations, PageReader, SiteRead
         return [];
     }
 
-    public function named(Model $from, LinkRule $rule, Allowance $allowance): array
+    public function named(Model $from, LinkRule $rule, Allowance $allowance): NamedLinks
     {
-        return [];
+        return new NamedLinks([], false);
     }
 
     public function find(SearchRequest $request, Allowance $allowance): SearchAnswer

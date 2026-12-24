@@ -6,7 +6,7 @@ import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
 import GroupHead from '../../../components/strategy/group/GroupHead.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
-import NothingYet from '../../../components/legal/NothingYet.vue';
+import NothingHere from '../../../components/strategy/NothingHere.vue';
 import RowList from '../../../components/legal/RowList.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import TablePager from '../../../components/TablePager.vue';
@@ -26,7 +26,7 @@ const { t, locale } = useI18n();
 const auth = useAuthStore();
 const router = useRouter();
 const word = (key, values) => t(`strategy.group.records.${key}`, values);
-const list = useStrategyList((ask, params) => ask('/records', params), ['kind', 'set_aside']);
+const list = useStrategyList((ask, params) => ask('/records', params), ['kind', 'set_aside'], { opens: { set_aside: 1 } });
 const scope = computed(() => list.resource.data.value?.scope ?? null);
 const forms = useGroupForms(() => scope.value, (answer) => router.push(`/strategy/portfolio/records/${answer.data.id}`));
 /** A choice of companies takes the right to write alone; what holds figures takes the right to them as well. */
@@ -52,7 +52,7 @@ const aside = computed(() => [{ value: '', label: word('inUse') }, { value: '1',
         <UiField :label="word('which')" for-id="records-aside"><UiSelect id="records-aside" :options="aside" :model-value="list.filters.value.set_aside" @update:model-value="list.set({ set_aside: $event })" /></UiField>
       </FilterBar>
       <RowList v-if="rows.length > 0" :rows="rows" />
-      <NothingYet v-else :text="word(list.isNarrowed.value ? 'noneFound' : 'none')" />
+      <NothingHere v-else :list="list" :none="word('none')" :none-so="word('noneFound')" :opens-with="word('inUse')" />
       <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" :per-page-options="[list.meta.value.per_page]" @page="list.set({ page: $event })" />
     </CenterRegion>
     <p class="note">{{ word('whoSees') }}</p>

@@ -59,6 +59,7 @@ export default {
     region: {
         empty: 'Nothing is on record here yet.',
         narrowed: 'Nothing fits what is chosen above.',
+        everything: 'All',
         withheld: 'Part of this is not open to you.',
     },
     stage: { at: '{stage}, step {n} of {of}', label: 'Where it stands', stopped: 'Stopped at: {stage}' },

@@ -62,7 +62,7 @@ class StrategyOpportunity extends Model
     public const OPEN = [...self::IN_PREPARATION, self::AWAITING, self::APPROVED, self::IN_PROGRESS, self::OUTCOME_REVIEW];
 
     protected $attributes = [
-        'offer_keys' => '[]', 'why_us' => '[]', 'says' => '{}', 'inputs' => '{}', 'blockers' => '[]', 'stage' => self::DISCOVER, 'round' => 1, 'seen_times' => 1, 'reopened_times' => 0, 'revision' => 1,
+        'offer_keys' => '[]', 'why_us' => '[]', 'says' => '{}', 'inputs' => '{}', 'blockers' => '[]', 'newest_signs' => '{}', 'stage' => self::DISCOVER, 'round' => 1, 'seen_times' => 1, 'reopened_times' => 0, 'revision' => 1,
     ];
 
     protected $guarded = ['id'];
@@ -72,7 +72,7 @@ class StrategyOpportunity extends Model
         return [
             'titled' => 'array', 'offer_keys' => 'array', 'why_us' => 'array', 'says' => 'array', 'inputs' => 'array', 'blockers' => 'array', 'confidence' => 'array',
             'next_step_on' => 'immutable_date', 'next_review_on' => 'immutable_date', 'deferred_until' => 'immutable_date', 'found_on' => 'immutable_date', 'last_seen_on' => 'immutable_date',
-            'started_on' => 'immutable_date', 'closed_at' => 'immutable_datetime', 'worked_at' => 'immutable_datetime', 'party_joined_at' => 'immutable_datetime',
+            'newest_signs' => 'array', 'started_on' => 'immutable_date', 'closed_at' => 'immutable_datetime', 'worked_at' => 'immutable_datetime', 'party_joined_at' => 'immutable_datetime',
         ];
     }
 

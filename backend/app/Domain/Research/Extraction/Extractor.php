@@ -105,7 +105,7 @@ final class Extractor
 
         $says = $address->to(trim((string) $page->evaluate('string(//link[translate(@rel, "CANOIL", "canoil") = "canonical"]/@href)')));
 
-        if ($says !== null && ! self::isSameSite($says, $address)) {
+        if ($says !== null && ! $says->isOfOneSiteWith($address)) {
             $signs[] = Extracted::CANONICAL_ELSEWHERE;
         }
 
@@ -239,15 +239,7 @@ final class Extractor
     {
         $says = $said === null ? null : $address->to($said);
 
-        return $says !== null && ! self::isSameSite($says, $address);
-    }
-
-    /** `www.` and the name without it are one site; so is a part of it under its name. */
-    private static function isSameSite(Address $one, Address $other): bool
-    {
-        [$a, $b] = array_map(static fn (string $host): string => (string) preg_replace('/^www\./', '', $host), [$one->host, $other->host]);
-
-        return $a === $b || str_ends_with($a, '.'.$b) || str_ends_with($b, '.'.$a);
+        return $says !== null && ! $says->isOfOneSiteWith($address);
     }
 
     /** A page whose words a script would have to write first. */

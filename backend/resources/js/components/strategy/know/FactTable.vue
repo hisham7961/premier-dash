@@ -5,12 +5,11 @@ import ConflictPairs from './ConflictPairs.vue';
 import DataTable from '../../DataTable.vue';
 import DecideChosen from './DecideChosen.vue';
 import FilterBar from '../../legal/FilterBar.vue';
-import NothingYet from '../../legal/NothingYet.vue';
+import NothingHere from '../NothingHere.vue';
 import ResourceState from '../../ResourceState.vue';
 import StandingChip from '../StandingChip.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
-import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import { NEVER_OUTSIDE, WRITTEN } from '../../../lib/strategy/know.js';
@@ -27,7 +26,7 @@ const { t, locale } = useI18n();
 const know = useKnow();
 const ids = useId();
 const opened = useOpened('fact');
-const list = useStrategyList((ask, params) => ask('/facts', params), ['state', 'section', 'origin']);
+const list = useStrategyList((ask, params) => ask('/facts', params), ['state', 'section', 'origin'], { opens: { state: 'all' } });
 const { busy, refusals, decide } = useDecisions(() => { list.resource.load(); emit('changed'); });
 
 const word = (key) => t(`strategy.know.waiting.${key}`);
@@ -58,14 +57,12 @@ const TONES = { proposed: 'warning', confirmed: 'positive' };
 <template>
   <div class="list">
     <FilterBar :hidden="list.filters.value.origin ? 1 : 0">
-      <UiField :label="word('state')" :for-id="`${ids}-state`"><UiSelect :id="`${ids}-state`" :options="states" :model-value="state" @update:model-value="list.set({ state: $event })" /></UiField>
+      <UiField :label="word('state')" :for-id="`${ids}-state`"><UiSelect :id="`${ids}-state`" :options="states" :model-value="state" @update:model-value="list.set({ state: $event === 'proposed' ? '' : $event })" /></UiField>
       <UiField :label="word('section')" :for-id="`${ids}-section`"><UiSelect :id="`${ids}-section`" :options="sections" :model-value="list.filters.value.section" @update:model-value="list.set({ section: $event })" /></UiField>
       <template #more><UiField :label="word('origin')" :for-id="`${ids}-origin`"><UiSelect :id="`${ids}-origin`" :options="origins" :model-value="list.filters.value.origin" @update:model-value="list.set({ origin: $event })" /></UiField></template>
     </FilterBar>
     <ResourceState :resource="list.resource">
-      <NothingYet v-if="list.rows.value.length === 0" :text="word(state === 'conflicts' ? 'noConflicts' : state === 'proposed' && !list.filters.value.section && !list.filters.value.origin ? 'nothing' : 'noneSo')">
-        <UiButton v-if="list.isNarrowed.value" size="sm" @click="list.clear()">{{ word('clear') }}</UiButton>
-      </NothingYet>
+      <NothingHere v-if="list.rows.value.length === 0" :list="list" :none="word('nothing')" :none-so="word(state === 'conflicts' ? 'noConflicts' : state === 'proposed' && !list.filters.value.section && !list.filters.value.origin ? 'nothing' : 'noneSo')" :opens-with="know.nameOf('fact_states', 'proposed')" />
       <ConflictPairs v-else-if="state === 'conflicts'" :facts="list.rows.value" @changed="list.resource.load(); emit('changed')" />
       <template v-else>
         <DecideChosen v-if="mayDecide" :count="chosen.length" :is-all="isAll" :may-be-public="mayBePublic" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/facts', chosen, 'confirm', { is_public: $event })" @refuse="decide('/facts', chosen, 'refuse')" />

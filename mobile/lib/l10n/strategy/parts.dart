@@ -276,6 +276,7 @@ const Map<String, String> partsAr = {
   'strategy.parts.chart.unplacedTwo':
       'اثنان غير ظاهرين في الرسم، لأن إحدى القيمتين غير معروفة لكل منهما.',
   'strategy.parts.chart.unplaced': '{n} غير ظاهرة في الرسم، لأن إحدى القيمتين غير معروفة لكل منها.',
+  'strategy.parts.chart.unplacedZero': 'لا يوجد ما هو خارج الرسم.',
   'strategy.parts.chart.scatterSays': 'العدد {count} على محورين: {across} أفقياً، و{up} من الأسفل إلى الأعلى. وتعطي القائمة أدناه القيمتين لكل منها.',
   'strategy.parts.chart.cell': '{up}، {across}',
   'strategy.parts.chart.cellSays': '{up}، {across}: {count}',
@@ -295,7 +296,8 @@ const Map<String, String> partsAr = {
   'strategy.parts.project.figures.profit': 'الربح',
   'strategy.parts.project.figures.break_even_revenue': 'المبيعات اللازمة للتعادل',
   'strategy.parts.project.runsOne': 'لمدة شهر واحد من {from}.',
-  'strategy.parts.project.runs': 'لمدة {n} شهراً من {from}.',
+  'strategy.parts.project.runs': 'لمدة {n} شهر من {from}.',
+  'strategy.parts.project.runsMany': 'لمدة {n} شهراً من {from}.',
   'strategy.parts.project.bases.verified': 'مؤكد',
   'strategy.parts.project.bases.quoted': 'بعرض سعر',
   'strategy.parts.project.bases.observed': 'مرصود',

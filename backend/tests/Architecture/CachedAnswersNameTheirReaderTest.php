@@ -28,8 +28,10 @@ final class CachedAnswersNameTheirReaderTest extends TestCase
         'Domain/Quality/QualityCache.php' => ["':c'.implode('.', \$companies)", "':n'.implode('.', \$connections)", '$permissions'],
         // Whoever keeps an answer says what it rests on through `Legal\Tower\RestsOn::behind()`, which names the
         // reader with their rights and view: `KeptCashFlowTest` holds every caller to it.
-        'Domain/Strategy/Office/BriefWork.php' => 'the brief, who asked, for whom and the words of it, so that one request sent twice is one task',
-        'Domain/Strategy/Office/Tower.php' => 'the reader with every permission and company of theirs, the company, its day, its profile and what was written of it last',
+        // The brief, who asked, for whom and the words of it, so that one request sent twice is one task.
+        'Domain/Strategy/Office/BriefWork.php' => ['[$brief->id, $by->id, $for?->id, $ask->title, $ask->detail, $ask->targetOn]'],
+        // The reader with every permission and company of theirs, beside the company, its day, its profile and what was written of it last.
+        'Domain/Strategy/Office/Tower.php' => ['$company, $days->key()', '(int) $reader->id', '$reader->grantedPermissionKeys()', '$reader->companyPermissions()', 'CompanyAuthority::standingAtEntities($reader)'],
         'Domain/Support/KeptAnswer.php' => ['hash(\'sha256\', $rests)'],
     ];
 

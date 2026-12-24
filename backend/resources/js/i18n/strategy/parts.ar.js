@@ -59,6 +59,7 @@ export default {
     region: {
         empty: 'لا يوجد هنا شيء مسجل بعد.',
         narrowed: 'لا يوجد ما يطابق المحدد أعلاه.',
+        everything: 'الكل',
         withheld: 'بعض ما هنا غير متاح لك.',
     },
     stage: { at: '{stage}، الخطوة {n} من {of}', label: 'المرحلة الحالية', stopped: 'توقف عند: {stage}' },

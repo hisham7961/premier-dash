@@ -206,6 +206,14 @@ test('money is compared with the cash there is, and nothing is paid here', async
     has((await open('analyses/7')).text(), ['Nothing is decided or paid here.', 'Whether the cash covers it cannot be said', '12,000 BHD']);
 });
 
+test('whether an amount keeps to a ceiling in another currency is said to be not known', async () => {
+    const drawn = fixture('analyses-7');
+    drawn.data.drawn.options = drawn.data.drawn.options.map((one) => ({ ...one, is_more_than_a_limit: null }));
+    const text = (await open('analyses/7', { answers: { '/analyses/7': drawn } })).text();
+    has(text, ['Whether it keeps to every ceiling of the company profile cannot be said, because one is in another currency.']);
+    assert.ok(!text.includes('It is above a ceiling'));
+});
+
 test('health says what it is made of, what is missing, and nothing at all to whoever may not see its parts', async () => {
     has((await open('health')).text(), ['Health of the company', 'What each part is made of', 'never as nought']);
     const hidden = structuredClone(fixture('strategic-health'));

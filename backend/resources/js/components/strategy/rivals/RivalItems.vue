@@ -8,7 +8,7 @@ import CenterRegion from '../CenterRegion.vue';
 import DataTable from '../../DataTable.vue';
 import FilterBar from '../../legal/FilterBar.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
-import NothingYet from '../../legal/NothingYet.vue';
+import NothingHere from '../NothingHere.vue';
 import RivalPrice from './RivalPrice.vue';
 import SearchField from '../../legal/SearchField.vue';
 import TablePager from '../../TablePager.vue';
@@ -38,8 +38,8 @@ const center = useStrategyApi();
 const { choices, fields, itemBody } = useRivalForms();
 const word = (key, values) => t(`strategy.rivals.items.${key}`, values);
 
-const list = useStrategyList((ask, params) => ask(`/rivals/${props.rival.id}/items`, { ...params, ...(props.shows === 'offers' ? { offers: 1 } : {}) }), ['kind', 'words', 'gone', 'beside_ours'], { also: () => [props.rival.id, props.shows] });
-const { resource, meta, filters, set, clear, isNarrowed } = list;
+const list = useStrategyList((ask, params) => ask(`/rivals/${props.rival.id}/items`, { ...params, ...(props.shows === 'offers' ? { offers: 1 } : {}) }), ['kind', 'words', 'gone', 'beside_ours'], { also: () => [props.rival.id, props.shows], opens: () => (props.shows === 'offers' ? null : { gone: 1 }) });
+const { resource, meta, filters, set } = list;
 const dialog = useDialog(() => { list.resource.load(); emit('changed'); });
 
 const day = (value) => (value ? formatDate(value, locale.value) : null);
@@ -78,7 +78,7 @@ const add = () => dialog.ask(() => ({ title: word('add'), body: word('addNote'),
         <span v-else class="about">{{ word('noRange') }}</span>
       </template>
     </DataTable>
-    <NothingYet v-else :text="isNarrowed ? t('strategy.parts.region.narrowed') : word(`none.${shows}`)"><UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.rivals.showAll') }}</UiButton></NothingYet>
+    <NothingHere v-else :list="list" :none="word(`none.${shows}`)" :opens-with="t('strategy.rivals.stillThere')" />
     <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
     <LegalDialog :dialog="dialog" />
   </CenterRegion>

@@ -77,7 +77,7 @@ const give = () => dialog.ask(async () => {
     <section class="advice">
       <h2>{{ isolateFigures(sentenceOf(one.said, locale)) }}</h2>
       <div class="chips"><StatusChip :tone="RECORD_TONES[state]" :label="labelOf(one.state, locale)" /><span>{{ isolateFigures(word('priority', { n: formatNumber(one.priority, { locale }) })) }}</span></div>
-      <p v-if="one.decided_by" class="said">{{ t('strategy.presence.decidedBy', { state: labelOf(one.state, locale), name: one.decided_by, day: day(one.decided_at) }) }}</p>
+      <p v-if="one.decided_by && ['taken', 'done', 'dropped'].includes(state)" class="said">{{ t('strategy.presence.decidedBy', { state: labelOf(one.state, locale), name: one.decided_by, day: day(one.decided_at) }) }}</p>
       <p v-if="one.because" class="said"><bdi>{{ one.because }}</bdi></p>
       <SaidLines :said="one.why" :title="word('why')" />
       <ConfidenceNote :confidence="one.confidence" />

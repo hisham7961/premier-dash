@@ -48,6 +48,8 @@ final class Duties
     private const PARTS = [
         'strategy.guard.look' => [self::MONITORING, 1],
         'strategy.office.events' => [self::MONITORING, 1],
+        // Before anything is written about either of two that a person joined.
+        'strategy.parties.follow' => [self::FOLLOW_UP, 1],
         'strategy.guard.follow' => [self::FOLLOW_UP, 2],
         'strategy.board.follow' => [self::FOLLOW_UP, 2],
         'strategy.officer.remind' => [self::FOLLOW_UP, 2],

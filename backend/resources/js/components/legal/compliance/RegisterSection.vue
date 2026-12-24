@@ -11,6 +11,7 @@
  */
 import { computed, watch } from 'vue';
 import DataTable from '../../DataTable.vue';
+import HiddenByOpening from '../HiddenByOpening.vue';
 import EntryDates from './EntryDates.vue';
 import FilterBar from '../FilterBar.vue';
 import LeftOut from '../LeftOut.vue';
@@ -66,7 +67,7 @@ function question({ ended, ...asked }) {
 
 const register = useLegalList(
     (whose, asked, signal) => api.records(whose, question(asked), signal),
-    ['search', 'ended', ...NARROWS], ['place', 'activity', 'form'], { several: true, under: props.kind.key },
+    ['search', 'ended', ...NARROWS], ['place', 'activity', 'form'], { several: true, under: props.kind.key, opens: { ended: 1 } },
 );
 const { resource: entries, rows, filters, every, viewed } = register;
 watch(() => props.version, () => entries.load());
@@ -122,7 +123,8 @@ function wrong(record) {
         </FilterBar>
       </div>
       <ResourceState :resource="entries" :rows="3">
-        <DataTable :columns="columns" :rows="rows" :empty-text="t(narrowed ? 'legal.compliance.noMatch' : viewed ? 'legal.view.nothing' : 'legal.compliance.noEntries')">
+        <HiddenByOpening v-if="register.hidden.value > 0" :list="register" :opens-with="t('legal.view.notEnded')" />
+        <DataTable v-else :columns="columns" :rows="rows" :empty-text="t(narrowed ? 'legal.compliance.noMatch' : viewed ? 'legal.view.nothing' : 'legal.compliance.noEntries')">
           <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>
           <template #cell-label="{ row }">
             <router-link :to="recordPlace(workspace, row.module, row.id, every ? row.legal_entity_id : entityId)" class="name">{{ entryName(kind, row, words) }}</router-link>
@@ -142,7 +144,7 @@ function wrong(record) {
         </DataTable>
         <TablePager v-if="(pager.last_page ?? 1) > 1" :meta="pager" @page="register.set({ page: $event })" @per-page="register.set({ per_page: $event })" />
       </ResourceState>
-      <div v-if="showEnded && filters.status === ''" class="ended">
+      <div v-if="showEnded && filters.status === '' && register.hidden.value === 0" class="ended">
         <UiButton size="sm" variant="ghost" @click="register.set({ ended: filters.ended ? undefined : 1 })">{{ filters.ended ? t('legal.compliance.hideEnded') : showEnded }}</UiButton>
       </div>
     </PageSection>

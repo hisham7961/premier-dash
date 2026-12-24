@@ -172,24 +172,43 @@ final readonly class WatchVisits
         }
 
         $known = $item->now['addresses'] ?? [];
+        $seen = now()->format('Y-m-d H:i:s');
         // What was named before and could not be read yet comes first.
         $new = $item->now['waiting'] ?? [];
 
         foreach ($answer->hits as $hit) {
             $address = Address::of($hit->address);
 
-            if ($address !== null && ! isset($known[$address->digest()])) {
+            if ($address !== null && isset($known[$address->digest()])) {
+                $known[$address->digest()]['seen'] = $seen;
+            } elseif ($address !== null) {
                 $new[$address->digest()] ??= ['address' => $address->url, 'title' => mb_substr($hit->title, 0, 200), 'tries' => 0];
             }
         }
 
         $new = array_filter($new, fn (array $one): bool => ($this->exclusions->whyLeftOut($who, $one['address'], $one['title']) ?? self::whyLeftOutOf($list, $one['address'])) === null);
+        // The table keeps them in an order of its own, so those that were tried stand behind the others again.
+        uasort($new, static fn (array $one, array $other): int => $one['tries'] <=> $other['tries']);
         // The first time only learns what is there.
         [$changes, $facts, $read, $waiting] = $item->now === null ? [[], [], 0, []] : $this->news($new, $allowance, $budget);
-        $over = array_map(static fn (array $one): array => ['address' => $one['address'], 'title' => $one['title']], array_diff_key($new, $waiting));
-        $now = ['addresses' => array_slice($over + $known, 0, self::KNOWN_ADDRESSES), 'waiting' => $waiting, 'found' => count($answer->hits), 'new' => count($new), 'read' => $read];
+        $over = array_map(static fn (array $one): array => ['address' => $one['address'], 'title' => $one['title'], 'seen' => $seen], array_diff_key($new, $waiting));
+        $now = ['addresses' => array_slice(self::seenLastFirst($over + $known), 0, self::KNOWN_ADDRESSES), 'waiting' => $waiting, 'found' => count($answer->hits), 'new' => count($new), 'read' => $read];
 
         return $this->look($item, $list, $who, $now, $answer->state, $waiting === [] ? $answer->reason : 'named_and_not_read', $changes, $facts);
+    }
+
+    /**
+     * The addresses a followed word is known by, the one seen last first. The table that keeps them gives
+     * them back in the order of their keys, which says nothing. One kept before this was noted has no time.
+     *
+     * @param  array<string, array{address: string, title: string, seen?: string}>  $addresses
+     * @return array<string, array{address: string, title: string, seen?: string}>
+     */
+    public static function seenLastFirst(array $addresses): array
+    {
+        uasort($addresses, static fn (array $one, array $other): int => ($other['seen'] ?? '') <=> ($one['seen'] ?? ''));
+
+        return $addresses;
     }
 
     /**

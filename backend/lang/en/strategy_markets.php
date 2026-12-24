@@ -323,6 +323,7 @@ return [
         'left_out_by_the_profile' => 'The profile of the company leaves this market out.',
         'no_worse_case' => 'There is no worse case, so nobody knows what a bad year would cost.',
         'ask_open' => 'Not settled yet: :ask.',
+        'more_than_the_limit_in_one_case' => 'As expected it stays within :limit in the profile. In another of the cases more money is out at its lowest point.',
         'more_than_the_limit' => 'At its lowest point more money is out than :limit in the profile allows.',
         'money_does_not_come_back' => 'The money does not come back within the plan.',
         'worth_less_than_it_costs' => 'Counted in the money of today it is worth less than it costs.',

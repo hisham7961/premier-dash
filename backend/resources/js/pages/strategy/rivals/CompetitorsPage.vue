@@ -8,7 +8,7 @@ import FilterBar from '../../../components/legal/FilterBar.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import GapsNote from '../../../components/strategy/GapsNote.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
-import NothingYet from '../../../components/legal/NothingYet.vue';
+import NothingHere from '../../../components/strategy/NothingHere.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import SearchField from '../../../components/legal/SearchField.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
@@ -28,7 +28,7 @@ import { useAuthStore } from '../../../stores/auth.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useRivalForms } from '../../../composables/useRivalForms.js';
-import { useStrategyApi, useStrategyView } from '../../../composables/useStrategyView.js';
+import { useStrategyApi } from '../../../composables/useStrategyView.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 
 const { t, locale } = useI18n();
@@ -36,18 +36,16 @@ const auth = useAuthStore();
 const center = useStrategyApi();
 const router = useRouter();
 const { choices, fields } = useRivalForms();
-const { isNarrowed: isOneCountry } = useStrategyView();
 const word = (key, values) => t(`strategy.rivals.directory.${key}`, values);
 const count = (value) => formatNumber(value, { locale: locale.value });
 
-const list = useStrategyList((ask, params) => ask('/rivals', params), ['state', 'kind', 'words']);
-const { resource, meta, filters, set, clear } = list;
-const isNarrowed = computed(() => list.isNarrowed.value || isOneCountry.value);
+const list = useStrategyList((ask, params) => ask('/rivals', params), ['state', 'kind', 'words'], { opens: { state: 'all' } });
+const { resource, meta, filters, set } = list;
 const dialog = useDialog((answer) => { if (answer?.data) router.push(`/strategy/competitors/${answer.data.id}`); });
 const name = () => dialog.ask(() => ({ title: word('name'), body: word('nameNote'), size: 'lg', action: word('name'), said: word('named'), fields: fields.rival.value, send: (body) => center.post('/rivals', body) }));
 const mayName = computed(() => auth.can('strategy.manage_watchlists'));
 
-const tabs = computed(() => [{ value: '', label: word('live') }, ...choices('states', ['suggested', 'confirmed', 'excluded', 'rejected']).slice(1)]);
+const tabs = computed(() => [{ value: '', label: word('live') }, ...choices('states', ['suggested', 'confirmed', 'excluded', 'rejected']).slice(1), { value: 'all', label: t('strategy.parts.region.everything') }]);
 const columns = computed(() => [['name', { primary: true }], ['kind'], ['fit', { numeric: true, sentence: true }], ['markets'], ['items', { numeric: true }], ['changes', { numeric: true, sentence: true }], ['read']].map(([key, more]) => ({ key, label: word(`columns.${key}`), ...more })));
 const rows = computed(() => list.rows.value.map((one) => ({
     id: one.id, one, name: inLocale(one, 'name', locale.value), kind: labelOf(one.kind, locale.value),
@@ -81,10 +79,7 @@ const rows = computed(() => list.rows.value.map((one) => ({
         </template>
         <template #cell-read="{ row }">{{ row.read }}<span v-if="row.one.pages_not_read > 0" class="line">{{ word('notRead', { n: count(row.one.pages_not_read), of: count(row.one.pages) }) }}</span></template>
       </DataTable>
-      <NothingYet v-else :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')">
-        <UiButton v-if="list.isNarrowed.value" size="sm" @click="clear()">{{ t('strategy.rivals.showAll') }}</UiButton>
-        <UiButton v-else-if="mayName" size="sm" @click="name">{{ word('name') }}</UiButton>
-      </NothingYet>
+      <NothingHere v-else :list="list" :none="word('none')" :opens-with="word('live')"><UiButton v-if="mayName" size="sm" @click="name">{{ word('name') }}</UiButton></NothingHere>
       <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
       <FoldedPart v-if="meta?.readiness.gaps.length > 0" class="gaps" :label="word('gaps', { n: count(meta.readiness.gaps.length) })"><p class="note">{{ word('gapsNote') }}</p><GapsNote :gaps="meta.readiness.gaps" /><OpenableLink class="way" to="/strategy/knowledge">{{ word('toProfile') }}</OpenableLink></FoldedPart>
     </CenterRegion>
