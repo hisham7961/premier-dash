@@ -122,8 +122,8 @@ final class PlansAreWrittenAndApprovedTest extends TestCase
         $this->yes($plan, 1, $digest)->assertStatus(422)->assertJsonPath('problems.0', 'law_blocks_it');
         $this->assertSame('waiting', $this->stateOf($plan, 1));
         $open = array_column($this->say('GET', "plans/{$plan}")->assertDontSee('Invented hindrance')->json('data.version.open'), 'said', 'what');
-        $this->assertDoesNotMatchRegularExpression('/^[A-Z]{2}:/', $open['law_blocked']['text'], 'A country is called by its name.');
-        $this->assertDoesNotMatchRegularExpression('/^[A-Z]{2}:/', $open['law_blocked']['text_ar']);
+        $this->assertDoesNotMatchRegularExpression('/^[A-Z]{2}:/', $open['law_not_permitted']['text'], 'A country is called by its name.');
+        $this->assertDoesNotMatchRegularExpression('/^[A-Z]{2}:/', $open['law_not_permitted']['text_ar']);
     }
 
     #[Test]
