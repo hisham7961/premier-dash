@@ -9,9 +9,12 @@ import { readFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { closedBy } from './closed.mjs';
 
 const program = process.env.RENDERER_BROWSER ?? '/usr/bin/chromium';
 const gate = process.env.RENDERER_GATE ?? 'http://gate:3128';
+
+const TIMED_OUT = 'timed_out';
 
 /** What a page of words needs. Pictures, films, letters, icons, pings and lasting connections are left out. */
 const ASKED_FOR = new Set(['Document', 'Script', 'Stylesheet', 'XHR', 'Fetch', 'Preflight']);
@@ -25,6 +28,9 @@ const BEFORE_EACH_PAGE = `(() => {
     HTMLFormElement.prototype.requestSubmit = nothing;
     window.addEventListener('submit', (event) => { event.preventDefault(); event.stopImmediatePropagation(); }, true);
 })();`;
+
+/** How long after its time a page may still be handed over, in milliseconds. Then its browser is ended, whatever it is doing. */
+export const GRACE = 3_000;
 
 // The authority of a proxy that opens what passes through it, and no other certificate that fails.
 const trusted = process.env.RENDERER_AUTHORITY
@@ -52,7 +58,8 @@ function flags(profile) {
         all.push('--no-sandbox');
     }
 
-    return all;
+    // Without a page to begin with it opens its own first one, which asks its maker for news.
+    return [...all, 'about:blank'];
 }
 
 /** The browser's own language, over two pipes, so that it listens on no port. */
@@ -92,8 +99,8 @@ function speakTo(child) {
 }
 
 /**
- * @param {{address: string, agent: string, seconds: number, bytes: number, requests: number}} asked
- * @returns {Promise<object>} the page, or `no` with a word that says why there is none
+ * @param {{address: string, agent: string, seconds: number, bytes: number, requests: number, closed: object}} asked
+ * @returns {Promise<object>} the page, `complete` where nothing of it was still on its way, or `no` with a word that says why there is none
  */
 export async function render(asked) {
     const began = Date.now();
@@ -106,13 +113,19 @@ export async function render(asked) {
         child.once('close', () => reject(new Error('the browser ended')));
     });
     ended.catch(() => {});
+    // A page can keep its own thread busy for ever, and then nothing that is asked about it is answered.
+    let last = null;
+    const tooLong = new Promise((_, reject) => { last = setTimeout(() => reject(new Error(TIMED_OUT)), asked.seconds * 1_000 + GRACE); });
+    tooLong.catch(() => {});
     const gone = new Promise((resolve) => { child.once('exit', resolve).once('error', resolve); });
 
     try {
-        return told(await Promise.race([look(speakTo(child), asked, counts, began), ended]));
+        return told(await Promise.race([look(speakTo(child), asked, counts, began), ended, tooLong]));
     } catch (error) {
-        return told({ no: 'broken_off', because: String(error.message).slice(0, 200) });
+        return told({ no: error.message === TIMED_OUT ? TIMED_OUT : 'broken_off', because: String(error.message).slice(0, 200) });
     } finally {
+        clearTimeout(last);
+
         try {
             process.kill(-child.pid, 'SIGKILL');
         } catch { /* it is gone already */ }
@@ -128,7 +141,7 @@ async function look({ ask, hear }, asked, counts, began) {
     const until = began + asked.seconds * 1_000;
     const page = { status: 0, headers: {}, address: asked.address };
     const open = new Set();
-    let [main, frame, no, loaded, moves, quietSince] = [null, null, null, false, 0, Date.now()];
+    let [main, frame, no, loaded, moves, quietSince, complete] = [null, null, null, false, 0, Date.now(), false];
     let finish = () => {};
     const over = new Promise((resolve) => { finish = resolve; });
     const end = (why) => {
@@ -151,8 +164,23 @@ async function look({ ask, hear }, asked, counts, began) {
             return false;
         }
 
+        const closed = closedBy(to, new URL(asked.address).hostname, asked.closed);
+
+        if (closed !== null) {
+            // A page may ask for more than it may have. One that goes there itself is no longer this page.
+            isPage && end(closed);
+
+            return false;
+        }
+
         // A page that goes on sending the reader round.
-        return !(isPage && (moves += 1) > 6);
+        if (isPage && (moves += 1) > 6) {
+            end('goes_round');
+
+            return false;
+        }
+
+        return true;
     };
 
     const prepare = async (session) => {
@@ -232,17 +260,18 @@ async function look({ ask, hear }, asked, counts, began) {
         const isQuiet = loaded && open.size === 0 && Date.now() - quietSince > 700;
         // Some pages never fall quiet. What stands after a while without anything new is the page.
         const isEnough = loaded && Date.now() - quietSince > 3_000;
+        complete = isQuiet;
         (isQuiet || isEnough || Date.now() > until) && finish();
     }, 100);
     await over;
     clearInterval(clock);
 
     if (no !== null || page.status === 0) {
-        return { no: no ?? 'timed_out' };
+        return { no: no ?? TIMED_OUT };
     }
 
     const { root } = await ask('DOM.getDocument', { depth: 0 }, main);
     const { outerHTML } = await ask('DOM.getOuterHTML', { nodeId: root.nodeId }, main);
 
-    return Buffer.byteLength(outerHTML) > asked.bytes ? { no: 'too_large' } : { ...page, html: outerHTML, complete: loaded };
+    return Buffer.byteLength(outerHTML) > asked.bytes ? { no: 'too_large' } : { ...page, html: outerHTML, complete };
 }

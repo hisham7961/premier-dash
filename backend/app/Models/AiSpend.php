@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Research\Limits\Errand;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -29,6 +30,11 @@ class AiSpend extends Model
 
     public const RELEASED = 'released';
 
+    /** What a row counts against a budget, as {@see self::charge()} has it, and the words it took or may take. */
+    public const CHARGE = 'case when cost_known then coalesce(actual_cost, estimated_cost) else estimated_cost end';
+
+    public const TOKENS = 'case when state = \'settled\' and num_nonnulls(prompt_tokens, completion_tokens) > 0 then coalesce(prompt_tokens, 0) + coalesce(completion_tokens, 0) else coalesce(tokens_held, 0) end';
+
     /** The table is `ai_spend`: spend is already a mass noun, and `ai_spends` reads as a verb. */
     protected $table = 'ai_spend';
 
@@ -42,6 +48,7 @@ class AiSpend extends Model
             'cost_known' => 'boolean',
             'reserved_at' => 'datetime',
             'settled_at' => 'datetime',
+            'units' => 'array',
         ];
     }
 
@@ -55,6 +62,13 @@ class AiSpend extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** Whom it was paid for, or null for a question somebody asked the assistant. */
+    public function errand(): ?Errand
+    {
+        return $this->legal_entity_id === null ? null
+            : Errand::ofRow((int) $this->legal_entity_id, (string) $this->module, (string) $this->run_key, $this->watchlist_id === null ? null : (int) $this->watchlist_id);
     }
 
     /** What this row counts against a budget: the real cost if there is one, else the estimate. */

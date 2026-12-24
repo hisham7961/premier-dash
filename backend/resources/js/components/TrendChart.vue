@@ -185,7 +185,7 @@ function buildOption() {
                 // Canvas text, so no CSS reaches it: without the isolate a negative tick is
                 // painted with its minus sign at the far end of the digits.
                 formatter: (value) =>
-                    isolate(formatDecimal(String(value), { decimals: 0, locale: locale.value, compact: true })),
+                    isolate(formatDecimal(String(value), { decimals: Number.isInteger(value) || Math.abs(value) >= 10 ? 0 : 1, locale: locale.value, compact: true })),
             },
         },
         series: series(dark),

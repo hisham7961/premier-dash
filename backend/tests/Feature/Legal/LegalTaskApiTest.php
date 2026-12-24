@@ -354,6 +354,22 @@ final class LegalTaskApiTest extends TestCase
     }
 
     #[Test]
+    public function a_change_in_several_parts_is_made_whole_or_not_at_all(): void
+    {
+        [$reader, $obligation] = $this->readerWithObligation(write: true);
+        $task = $this->openTask($reader, $obligation);
+        $url = '/api/v1/legal/tasks/'.$task;
+
+        $refused = $this->actingAs($reader)->patchJson($url, ['state' => Task::BLOCKED, 'progress_percent' => 40, 'target_on' => '2027-01-20'])->assertStatus(422)->json('data');
+        self::assertSame([Task::OPEN, null], [$refused['state'], $refused['target_on']]);
+        self::assertSame(0, (int) Task::query()->withoutGlobalScopes()->findOrFail($task)->progress_percent);
+
+        // The day goes with the work that is finished in the same breath.
+        $done = $this->actingAs($reader)->patchJson($url, ['state' => Task::DONE, 'target_on' => '2027-01-20', 'completion_note' => 'Filed.'])->assertOk()->json('data');
+        self::assertSame([Task::DONE, '2027-01-20'], [$done['state'], $done['target_on']]);
+    }
+
+    #[Test]
     public function finishing_a_task_records_the_person_and_reads_a_hundred_per_cent(): void
     {
         [$reader, $obligation] = $this->readerWithObligation(write: true);

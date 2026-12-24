@@ -37,7 +37,8 @@ final class Approach
     ) {}
 
     /**
-     * Whether an address may be asked for now: its robots file, and a turn at its host.
+     * Whether an address may be asked for now: its robots file, a turn at its host, and once the wait for
+     * that is over the switch and the rules again. Whoever stopped something meanwhile has stopped it.
      *
      * @return array{string, string}|null
      */
@@ -52,8 +53,39 @@ final class Approach
         return match (true) {
             is_array($robots) => $robots,
             ! $robots->allows($address->path) => [PageRead::REFUSED, Why::ROBOTS],
-            default => $this->pace->turnAt($host, $robots->secondsBetween, $allowance),
+            default => $this->turnAt($address, $host, $allowance),
         };
+    }
+
+    /**
+     * The last thing before a request, also one of the browser.
+     *
+     * @return array{string, string}|null
+     */
+    public function turnAt(Address $address, ResearchHost $host, Allowance $allowance): ?array
+    {
+        $no = $this->pace->turnAt($host, $this->robots->kept($host)?->secondsBetween, $allowance);
+        $off = $no === null ? $this->switch->whyNot() : null;
+
+        return match (true) {
+            $no !== null => $no,
+            $off !== null => [PageRead::PAUSED, $off],
+            default => $this->rules->whyNot($address),
+        };
+    }
+
+    /** What the answer of a site means for asking it again. An answer that is neither a page nor an error changes nothing. */
+    public function tellPace(Arrival $arrival, Extracted|array $read): void
+    {
+        $no = is_array($read) ? $read : null;
+        $host = $this->rules->of($arrival->address->host);
+        $brought = $arrival->no ?? Barrier::byStatus($arrival);
+
+        if (Barrier::isASetback($arrival, $no)) {
+            $this->pace->wentWrong($host, (string) ($no[1] ?? Why::TOO_OFTEN), $arrival->wait());
+        } elseif ($brought === null ? ! in_array($no[1] ?? null, [Why::CAPTCHA, Why::LOGIN, Why::PAY_WALL], true) : $brought[0] === PageRead::GONE) {
+            $this->pace->wentWell($host);
+        }
     }
 
     /** @param  array<string, string>  $marks */
@@ -65,8 +97,7 @@ final class Approach
             $arrival = $this->door->get($address, max(1, (int) config('premier.research.max_bytes')), fn (Address $next): ?array => $this->mayGoOn($next, $address, $host, $allowance), $marks);
             $why = ($arrival->no ?? Barrier::byStatus($arrival))[1] ?? null;
 
-            if (--$tries < 1 || ! in_array($why, self::PASSES, true) || $arrival->wait() !== null || $this->switch->whyNot() !== null
-                || $this->pace->turnAt($host, $this->robots->kept($host)?->secondsBetween, $allowance) !== null) {
+            if (--$tries < 1 || ! in_array($why, self::PASSES, true) || $arrival->wait() !== null || $this->turnAt($address, $host, $allowance) !== null) {
                 return $arrival;
             }
         }
@@ -97,8 +128,25 @@ final class Approach
             : $this->mayAsk($next, $this->rules->of($next->host), $allowance);
     }
 
+    /**
+     * What stands on it. The time this takes is taken from the allowance like the time of the request.
+     *
+     * @return Extracted|array{string, string}
+     */
+    public function extracted(Arrival $arrival, ResearchHost $host, Allowance $allowance): Extracted|array
+    {
+        $began = hrtime(true);
+
+        try {
+            return $this->read($arrival, $host);
+        } finally {
+            $seconds = intdiv(hrtime(true) - $began, 1_000_000_000);
+            $seconds > 0 && $allowance->take(Allowance::SECONDS, $seconds);
+        }
+    }
+
     /** @return Extracted|array{string, string} */
-    public function extracted(Arrival $arrival, ResearchHost $host): Extracted|array
+    private function read(Arrival $arrival, ResearchHost $host): Extracted|array
     {
         $file = KindOfFile::of($arrival->body, $arrival->header('content-type'), $arrival->header('content-disposition'), max(1, (int) config('premier.research.max_bytes')));
         $text = $file->kind === null ? null : PlainWords::of($file->body, $arrival->header('content-type'));
@@ -112,6 +160,8 @@ final class Approach
         if ($read === null) {
             return [PageRead::FAILED, Why::NOT_UNDERSTOOD];
         }
+
+        $read = $arrival->isWhole ? $read : $read->with(Extracted::STILL_LOADING);
 
         return $read->isReserved ? [PageRead::REFUSED, Why::RESERVED]
             : ($file->kind === KindOfFile::HTML ? Barrier::onPage($text, $read->wording, $read->isFree) : null) ?? $read;

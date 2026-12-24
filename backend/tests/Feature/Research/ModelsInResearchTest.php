@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Research;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Ai\Gateway\AiSettings;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Research\Allowance;
@@ -46,7 +47,7 @@ final class ModelsInResearchTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->payer = User::factory()->create();
+        $this->payer = $this->userWith([Permissions::STRATEGY_VIEW, Permissions::STRATEGY_MANAGE_RESEARCH]);
     }
 
     #[Test]
@@ -86,6 +87,11 @@ final class ModelsInResearchTest extends TestCase
 
         $budget->update(['is_enabled' => true]);
         $this->payer->update(['is_active' => false]);
+        self::assertSame(SearchWhy::NO_PAYER, $this->search()->reason);
+
+        // Nor for somebody who is still here and no longer decides on it.
+        $this->payer->update(['is_active' => true]);
+        $this->payer->permissionOverrides()->detach();
         self::assertSame(SearchWhy::NO_PAYER, $this->search()->reason);
         Http::assertNothingSent();
     }

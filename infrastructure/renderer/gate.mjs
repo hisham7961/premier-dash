@@ -18,6 +18,13 @@ const idle = 1_000 * Number(process.env.GATE_IDLE_SECONDS ?? 20);
 const upstream = process.env.GATE_UPSTREAM ? new URL(process.env.GATE_UPSTREAM) : null;
 const byName = process.env.GATE_UPSTREAM_BY_NAME === 'true';
 
+// Never opened, whatever a page asks and whatever came with it: the application itself, and what the
+// operator keeps out with everything under its name.
+const named = (list) => (list ?? '').toLowerCase().split(',').map((one) => one.trim()).filter((one) => one !== '');
+const application = URL.canParse(process.env.GATE_APPLICATION ?? '') ? new URL(process.env.GATE_APPLICATION).hostname : null;
+const never = named(process.env.GATE_NEVER_HOSTS);
+const isClosed = (host) => host === application || never.some((one) => host === one || host.endsWith(`.${one}`));
+
 const resolver = new Resolver({ timeout: 3_000, tries: 2 });
 if (process.env.GATE_DNS) {
     resolver.setServers([process.env.GATE_DNS]);
@@ -96,6 +103,10 @@ gate.on('connect', async (request, near) => {
 
     if (at !== '443' || !isPublicName(host)) {
         return refuse(403, 'not_a_public_name', host.slice(0, 253));
+    }
+
+    if (isClosed(host)) {
+        return refuse(403, 'never_opened', host);
     }
 
     if (open >= mostTunnels) {

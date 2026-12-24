@@ -34,13 +34,17 @@ Decision 2 (legal research) is built on the shared research service of V5 (piece
 | Milestone | Pieces | State |
 |---|---|---|
 | M0 baseline | requirements as rows, architecture, briefs | written: rows, design, 25 briefs, eight sheets of what exists |
-| M1 foundation and profile | `core`, `bridges`, `web`, `phone1`, `know` | running: `core`, `bridges`, `web`, `phone1`; open: `know` |
-| M2 research and cost | `fetch`, `spend`, `look`, `lawfind` | running: `fetch`, `spend`; open: `look`, `lawfind` |
+| M1 foundation and profile | `core`, `bridges`, `web`, `phone1`, `know` | joined: `core`, `bridges`, `web`, `phone1`; running: `know` |
+| M2 research and cost | `fetch`, `spend`, `look`, `lawfind` | joined: `fetch`; running: `spend`, `look`; open: `lawfind` |
 | M3 digital presence | `presence` | open |
-| M4 competitors and markets | `rivals`, `markets` | open |
+| M4 competitors and markets | `rivals`, `markets` | running: `rivals`; open: `markets` |
 | M5 expansion and opportunities | `markets`, `chances` | open |
-| M6 autopilot | `guard` | open |
+| M6 autopilot | `guard` | running |
 | M7 strategy and portfolio | `plans`, `group` | open |
 | M8 board and memory | `board` | open |
 | M9 office and one interface | `office`, `cso`, `phone2`, `phone3` | open |
 | M10 final verification | `proof`, `fast5`, lead | open |
+
+Every piece goes the same way: the server half, its pages, **one** independent reading by somebody who did not build it, each finding with a probe,
+what was found repaired with a test, then it is joined. `fetch` and `bridges` are joined; what their independent reading found is being repaired
+on their branches and is joined next. Nothing of the center is on unless the owner turns it on.

@@ -26,18 +26,49 @@ final class NeedsScope implements Scope
         $context = app(LegalEntityContext::class);
         $reader = $context->user();
 
-        if ($context->isUnscoped() || $reader === null || $reader->is_owner) {
-            return;
+        if (! $context->isUnscoped() && $reader !== null && ! $reader->is_owner) {
+            self::onlyWhatIsHeld($builder, $reader, $context->ids());
         }
+    }
 
-        $table = $model->getTable();
+    /**
+     * The records of these companies that this person may read, whoever is asking: to hand somebody work about
+     * one of them, or to tell them that there is some.
+     *
+     * @template T of Model
+     *
+     * @param  Builder<T>  $records
+     * @param  list<int>  $entityIds
+     * @return Builder<T>
+     */
+    public static function openTo(Builder $records, ?User $reader, array $entityIds): Builder
+    {
+        $records->withoutGlobalScopes([LegalEntityScope::class, self::class]);
+
+        return match (true) {
+            $reader === null => $records->whereRaw('1 = 0'),
+            (bool) $reader->is_owner => $records->whereIn($records->getModel()->getTable().'.legal_entity_id', $entityIds),
+            default => self::onlyWhatIsHeld($records, $reader, $entityIds),
+        };
+    }
+
+    /**
+     * @template T of Model
+     *
+     * @param  Builder<T>  $builder
+     * @param  list<int>  $entityIds
+     * @return Builder<T>
+     */
+    private static function onlyWhatIsHeld(Builder $builder, User $reader, array $entityIds): Builder
+    {
+        $table = $builder->getModel()->getTable();
         $held = [];
 
-        foreach ($context->ids() as $entityId) {
+        foreach ($entityIds as $entityId) {
             $held[json_encode(self::heldAt($reader, $entityId), JSON_THROW_ON_ERROR)][] = $entityId;
         }
 
-        $builder->where(static function (Builder $any) use ($held, $table): void {
+        return $builder->where(static function (Builder $any) use ($held, $table): void {
             $any->whereRaw('1 = 0');
 
             foreach ($held as $keys => $entityIds) {

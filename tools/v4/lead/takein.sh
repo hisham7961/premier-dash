@@ -9,6 +9,8 @@ for b in "$@"; do
   grep -q '^<<<<<<<' backend/tests/TestCase.php && [ "$(sed -n '/^=======/,/^>>>>>>>/p' backend/tests/TestCase.php | sed '1d;$d' | tr -d ' \n')" = 'useKeepsTheSchema;' ] && git checkout -q --ours backend/tests/TestCase.php && git add backend/tests/TestCase.php
   python3 $S/tools/mergephp.py > $S/merge-$b-php.txt 2>&1
   python3 $S/tools/mergejs.py >> $S/merge-$b-php.txt 2>&1
+  # The table of pages is written out of the registry: a piece that adds a page always meets another one there.
+  grep -q '^<<<<<<<' backend/resources/js/testing/pages.json && php tools/navigation/table.php > /dev/null && git add backend/resources/js/testing/pages.json
   left=$(git diff --name-only --diff-filter=U | while read f; do grep -l '^<<<<<<<' "$f"; done)
   if [ -n "$left" ]; then echo "$b ($n commits): by hand"; cat $S/merge-$b-php.txt; echo "$left"; exit 0; fi
   out=$(bash $S/tools/lintchanged.sh; cd $S/wt/int/backend; for f in resources/js/i18n/en.js resources/js/i18n/ar.js resources/js/router.js resources/js/lib/legalModules.js; do node --check $f 2>&1 | head -4; done; node $S/tools/dupkeys.mjs resources/js/i18n/en.js resources/js/i18n/ar.js); [ -n "$out" ] && { echo "$b ($n commits): joins, and does not lint"; echo "$out"; exit 0; }

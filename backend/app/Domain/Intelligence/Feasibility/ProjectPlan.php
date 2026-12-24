@@ -39,6 +39,7 @@ final class ProjectPlan implements JsonSerializable
     /** @param array<string, mixed> $given */
     public static function of(array $given): self
     {
+        PlanLine::onlyNames($given, ['currency', 'starts_on', 'months', 'rates_on', 'discount_rate', 'lines', 'cases']);
         $currency = strtoupper(trim((string) ($given['currency'] ?? '')));
 
         if (preg_match('/^[A-Z]{3}$/', $currency) !== 1) {
@@ -48,12 +49,17 @@ final class ProjectPlan implements JsonSerializable
         $months = PlanLine::whole($given['months'] ?? null, 'months', 1, self::LONGEST);
         $starts = self::day($given['starts_on'] ?? null, 'starts_on')
             ?? throw new InvalidProjectPlan('starts_on', 'Say in which month the plan begins.', 'حدّد الشهر الذي تبدأ فيه الخطة.');
-        $rate = $given['discount_rate'] ?? null;
+        $rate = self::parts($given['discount_rate'] ?? null, 'discount_rate');
+        $described = self::parts($given['cases'] ?? null, 'cases') ?? [];
+        PlanLine::onlyNames($rate ?? [], ['percent', 'source', 'on'], 'discount_rate');
+        PlanLine::onlyNames($described, [PlanCase::BEST, PlanCase::WORST], 'cases');
         $cases = [];
 
         foreach ([PlanCase::BEST, PlanCase::WORST] as $name) {
-            if (is_array($given['cases'][$name] ?? null)) {
-                $cases[$name] = PlanCase::of($given['cases'][$name], "cases.{$name}");
+            $case = self::parts($described[$name] ?? null, "cases.{$name}");
+
+            if ($case !== null) {
+                $cases[$name] = PlanCase::of($case, "cases.{$name}");
             }
         }
 
@@ -63,7 +69,7 @@ final class ProjectPlan implements JsonSerializable
             $months,
             self::lines((array) ($given['lines'] ?? []), $months),
             self::day($given['rates_on'] ?? null, 'rates_on'),
-            is_array($rate)
+            $rate !== null
                 ? DiscountRate::of(
                     self::plain($rate['percent'] ?? ''), (string) ($rate['source'] ?? ''), self::day($rate['on'] ?? null, 'discount_rate.on'),
                 )
@@ -128,7 +134,32 @@ final class ProjectPlan implements JsonSerializable
             $lines[$line->key] = $line;
         }
 
+        foreach (array_values($lines) as $place => $line) {
+            if ($line->sells !== null && ($lines[$line->sells] ?? null)?->kind !== LineKind::OUTLAY) {
+                throw new InvalidProjectPlan(
+                    "lines.{$place}.sells", 'The plan has no outlay by this key.', 'لا يوجد في الخطة إنفاق استثماري بهذا الرمز.',
+                );
+            }
+        }
+
         return array_values($lines);
+    }
+
+    /**
+     * What was sent in parts, by name. Anything else that was sent there is refused and not passed over.
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function parts(mixed $value, string $field): ?array
+    {
+        $value = $value instanceof JsonSerializable ? $value->jsonSerialize() : $value;
+
+        return match (true) {
+            $value === null, $value === '' => null,
+            is_object($value) => get_object_vars($value),
+            is_array($value) => $value,
+            default => throw new InvalidProjectPlan($field, 'This is sent in named parts.', 'يُرسل هذا بأجزاء لكل منها اسمه.'),
+        };
     }
 
     private static function plain(mixed $value): string|int

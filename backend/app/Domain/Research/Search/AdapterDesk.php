@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Research\Search;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Permissions;
 use App\Models\ResearchAdapter;
 use App\Models\User;
 
@@ -34,7 +35,7 @@ final class AdapterDesk
 
         $one->fill($said);
 
-        if (! in_array($key, self::FREE, true) && $one->is_on && ($one->isDirty() || $one->payer_id === null)) {
+        if (! in_array($key, self::FREE, true) && $one->is_on && ($one->isDirty() || $this->payerOf($key) === null)) {
             $one->payer_id = $by->id;
         }
 
@@ -47,6 +48,18 @@ final class AdapterDesk
         }
 
         return $one;
+    }
+
+    /**
+     * Whose money a paid way spends: whoever turned it on, for as long as that person decides on it.
+     *
+     * Asked before each search, so a permission taken away ends the spending too.
+     */
+    public function payerOf(string $key): ?User
+    {
+        $payer = $this->of($key)->payer;
+
+        return $payer !== null && ! $payer->trashed() && $payer->is_active && $payer->hasPermission(Permissions::STRATEGY_MANAGE_RESEARCH) ? $payer : null;
     }
 
     /** Counts one asking towards the day, and says no when the day has had as many as are allowed. */

@@ -161,6 +161,8 @@ final class ReadingAPageTest extends TestCase
         self::assertSame(Why::OWN_SYSTEM, $this->readPage('https://dash.example.test/up')->reason);
         self::assertSame(Why::OWN_SYSTEM, $this->readPage('https://shop.example.test/web/login')->reason);
         self::assertSame(Why::OWN_SYSTEM, $this->readPage('https://shop.example.test/%77eb')->reason);
+        self::assertSame(Why::OWN_SYSTEM, $this->readPage('https://shop.example.test/ar/web/login')->reason);
+        self::assertSame(Why::OWN_SYSTEM, $this->readPage('https://shop.example.test/en_US/my')->reason);
         self::assertSame(PageRead::READ, $this->readPage('https://shop.example.test/shop')->state);
     }
 
@@ -298,6 +300,75 @@ final class ReadingAPageTest extends TestCase
         self::assertSame(Why::HOST_WAITS, $this->readPage('https://shop.example.test/lamp')->reason);
     }
 
+    /** @return iterable<string, array{array<string, mixed>, array{string, string}, bool, bool}> what is served, how it is told, whether the wait holds, whether it was a success */
+    public static function answersToTheirPace(): iterable
+    {
+        $wait = ['Retry-After' => '7200'];
+        $riddle = '<html><body>Too many requests. <div class="g-recaptcha"></div></body></html>';
+        yield 'a riddle with a wait' => [['status' => 429, 'headers' => $wait, 'body' => $riddle], [PageRead::BLOCKED, Why::CAPTCHA], true, false];
+        yield 'a guard with a wait' => [['status' => 503, 'headers' => $wait, 'body' => 'Just a moment...'], [PageRead::BLOCKED, Why::GUARDED], true, false];
+        yield 'a wait alone' => [['status' => 429, 'headers' => $wait], [PageRead::FAILED, Why::TOO_OFTEN], true, false];
+        yield 'a closed page' => [['status' => 403, 'headers' => $wait], [PageRead::BLOCKED, Why::FORBIDDEN], false, false];
+        yield 'a riddle on a page that was given out' => [['body' => $riddle], [PageRead::BLOCKED, Why::CAPTCHA], false, false];
+        yield 'no page there' => [['status' => 404], [PageRead::GONE, Why::NOT_FOUND], false, true];
+    }
+
+    /**
+     * @param  array<string, mixed>  $page
+     * @param  array{string, string}  $told
+     */
+    #[Test]
+    #[DataProvider('answersToTheirPace')]
+    public function a_site_that_turns_us_away_is_left_alone_and_is_no_success(array $page, array $told, bool $waits, bool $isASuccess): void
+    {
+        $this->web(['shop.example.test/lamp' => $page]);
+        $this->freezeSecond();
+
+        self::assertSame($told, [($read = $this->readPage('https://shop.example.test/lamp'))->state, $read->reason]);
+
+        $host = ResearchHost::query()->sole();
+        self::assertSame([$waits ? 1 : 0, $waits ? 7_200 : 0, $isASuccess], [$host->failures, (int) max(0, now()->diffInSeconds($host->next_at)), $host->last_success_at !== null]);
+    }
+
+    #[Test]
+    public function who_stops_research_while_a_page_waits_for_its_turn_has_stopped_that_page(): void
+    {
+        $owner = $this->userWith([], isOwner: true);
+        $shell = ['body' => '<title>Plans</title><div id="app"></div><script src="/app.js"></script>'];
+        $rendered = 0;
+        config(['premier.research.renderer_url' => 'http://renderer.test']);
+        Http::fake(['renderer.test/*' => static function () use (&$rendered) {
+            $rendered++;
+
+            return Http::response(['no' => 'busy']);
+        }]);
+        $stops = [
+            Why::ALL_PAUSED => [static fn () => app(KillSwitch::class)->pause($owner), static fn () => app(KillSwitch::class)->resume($owner)],
+            Why::EXCLUDED => [static fn () => app(HostRules::class)->exclude(ResearchHost::query()->where('host', 'app.example.test')->sole(), 'its_terms', $owner), static fn () => app(HostRules::class)->open(ResearchHost::query()->where('host', 'app.example.test')->sole(), $owner)],
+        ];
+
+        Sleep::fake(syncWithCarbon: true);
+        $this->freezeTime();
+        $this->web(['app.example.test/plans' => $shell]);
+        $this->readPage('https://app.example.test/robots-only');
+
+        foreach ($stops as $why => [$stop, $goOn]) {
+            // Once before the page itself, and once between the page and the browser.
+            foreach ([0, 1] as $requests) {
+                config(['premier.research.seconds_between' => 5]);
+                ResearchHost::query()->update(['next_at' => $requests === 0 ? now()->addSeconds(5) : null]);
+                Sleep::whenFakingSleep($stop);
+                $before = count($this->asked());
+
+                $read = $this->readPage('https://app.example.test/plans', renders: 1);
+
+                self::assertSame([$why, $requests, 0], [$read->reason, count($this->asked()) - $before, $rendered], $why.' after '.$requests);
+                Sleep::fake(syncWithCarbon: true);
+                $goOn();
+            }
+        }
+    }
+
     #[Test]
     public function a_connection_that_broke_is_tried_once_more(): void
     {
@@ -353,6 +424,31 @@ final class ReadingAPageTest extends TestCase
 
         self::assertSame(PageRead::NEEDS_A_BROWSER, $this->readPage('https://app.example.test/plans')->state, 'nobody asked for the browser');
         self::assertSame([PageRead::READ, 'rendered'], [($read = $this->readPage('https://app.example.test/plans', renders: 1))->state, $read->version?->access]);
+    }
+
+    #[Test]
+    public function what_a_script_writes_is_read_anew_although_the_document_round_it_is_unchanged(): void
+    {
+        $shell = '<title>Lamp</title><div id="app"></div><script src="/app.js"></script>';
+        $this->web(['shop.example.test/lamp' => ['php' => 'if (stripos($request, "If-None-Match") !== false) { $send("HTTP/1.1 304 Not Modified\r\nConnection: close\r\n\r\n"); } else { $b = '.var_export($shell, true).'; $send("HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/html\r\nETag: \"shell-1\"\r\nContent-Length: ".strlen($b)."\r\n\r\n".$b); }']]);
+        $price = '100.00';
+        $this->app->instance(RendersPages::class, new class($price) implements RendersPages
+        {
+            public function __construct(private string &$price) {}
+
+            public function render(Address $address): Arrival
+            {
+                return new Arrival($address, null, 200, '<title>Lamp</title><script type="application/ld+json">{"@type":"Product","name":"Lamp","offers":{"@type":"Offer","price":"'.$this->price.'","priceCurrency":"AED"}}</script><main>'.str_repeat('A lamp for the desk. ', 10).'</main>', ['content-type' => 'text/html', 'etag' => '"shell-1"']);
+            }
+        });
+        $said = fn (): array => [($read = $this->readPage('https://shop.example.test/lamp', renders: 1))->state, $read->version?->observations()->where('attribute', 'price')->value('number')];
+
+        self::assertSame([PageRead::READ, '100.000000'], $said());
+        self::assertNull(ResearchPage::query()->sole()->etag);
+        // A mark that was kept before is not sent either.
+        ResearchPage::query()->update(['etag' => '"shell-1"']);
+        $price = '60.00';
+        self::assertSame([PageRead::READ, '60.000000'], $said());
     }
 
     /** Other parts of the platform stand on the fakes of the client, and are answered through them as well. */

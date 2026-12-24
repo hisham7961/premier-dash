@@ -29,6 +29,7 @@ final class StrategyPages
             new Page('strategy.guard.incident', '/strategy/guard/incidents/:incident', [P::STRATEGY_VIEW], ['strategy.companies.guard.incidents.show'], parts: ['acts' => [P::STRATEGY_PREPARE]]),
             new Page('strategy.guard.remedies', '/strategy/guard/remedies', [P::STRATEGY_VIEW], ['strategy.companies.guard.remedies.index']),
             new Page('strategy.guard.forecasts', '/strategy/guard/forecasts', [P::STRATEGY_VIEW], ['strategy.companies.guard.forecasts.index']),
+            new Page('strategy.budget', '/strategy/budget', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_SOURCES], ['strategy.companies.budget.show']),
             new Page('strategy.settings', '/strategy/settings', [P::STRATEGY_VIEW, P::STRATEGY_ADMINISTER], ['strategy.center.switch.show', 'strategy.center.settings.show']),
         ];
     }

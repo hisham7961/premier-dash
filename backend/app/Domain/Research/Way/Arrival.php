@@ -20,6 +20,8 @@ final readonly class Arrival
         public int $hops = 0,
         public int $bytes = 0,
         public int $milliseconds = 0,
+        /** Whether nothing of it was still on its way when it was handed over. */
+        public bool $isWhole = true,
     ) {}
 
     public function header(string $name): string
