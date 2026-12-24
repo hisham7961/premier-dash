@@ -12,6 +12,7 @@ import 'package:premier_dashboard/models/papers.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/legal/change_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/paper_pieces.dart';
+import 'package:premier_dashboard/ui/screens/legal/company_law_search_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/found_pages_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/jurisdiction_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/law_search_screen.dart';

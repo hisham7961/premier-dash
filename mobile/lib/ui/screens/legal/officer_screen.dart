@@ -24,7 +24,7 @@ import 'compliance_pieces.dart' show StateChip;
 import 'duty_pieces.dart' show linkerOf;
 import 'form_asks.dart' show partOfOne;
 import 'legal_links.dart';
-import 'law_search_screen.dart';
+import 'company_law_search_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart' show StandingLead, WaysOn;
