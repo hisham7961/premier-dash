@@ -38,7 +38,6 @@ class NoticesCard extends StatelessWidget {
       head: [
         if (desk.mayWrite && drafts.isNotEmpty)
           ActBar(
-            desk,
             others: [
               for (final purpose in drafts)
                 PageAct.asking(
@@ -171,7 +170,6 @@ class _Notice extends StatelessWidget {
     String word(String key) => strings('legal.compliance.notice.$key');
 
     return ActBar(
-      desk,
       first: switch (notice['state']) {
         'approved' => PageAct.asking(
           word('recordGiven'),

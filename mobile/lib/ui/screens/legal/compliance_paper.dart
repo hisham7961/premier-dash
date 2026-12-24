@@ -242,7 +242,6 @@ class ReadInItsPaper extends StatelessWidget {
           });
 
     return ActBar(
-      desk,
       firm: false,
       first: takes ? take : null,
       others: [

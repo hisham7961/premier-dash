@@ -101,7 +101,6 @@ class _CostBudgetState extends State<CostBudget> {
             ]),
             if (_maySet)
               ActBar(
-                _desk,
                 first: PageAct.asking(
                   _word(strings, 'set'),
                   (context) => _write(context, answer, book),
@@ -157,7 +156,6 @@ class _CostBudgetState extends State<CostBudget> {
       ]),
       if (_maySet && set != null)
         ActBar(
-          _desk,
           first: PageAct.asking(
             _word(strings, 'change'),
             (context) => _write(context, answer, book, set),

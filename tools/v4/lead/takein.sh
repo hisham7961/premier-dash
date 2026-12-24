@@ -11,6 +11,8 @@ for b in "$@"; do
   python3 $S/tools/mergejs.py >> $S/merge-$b-php.txt 2>&1
   # The table of pages is written out of the registry: a piece that adds a page always meets another one there.
   grep -q '^<<<<<<<' backend/resources/js/testing/pages.json && php tools/navigation/table.php > /dev/null && git add backend/resources/js/testing/pages.json
+  # What the phone still lacks is written out of the two lists of pages.
+  grep -q '^<<<<<<<' mobile/test/strategy_still_to_come.dart && python3 tools/v5/phone_waits.py > /dev/null && git add mobile/test/strategy_still_to_come.dart
   # The words of the parts of a page: every piece adds its pages at the same place.
   for l in ar en; do grep -q '^<<<<<<<' backend/lang/$l/pages.php && php $S/tools/pagesunion.php backend/lang/$l/pages.php > /dev/null && php -l backend/lang/$l/pages.php > /dev/null && git add backend/lang/$l/pages.php; done
   left=$(git diff --name-only --diff-filter=U | while read f; do grep -l '^<<<<<<<' "$f"; done)

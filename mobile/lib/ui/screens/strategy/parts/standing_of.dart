@@ -8,25 +8,31 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
+import '../../../../models/papers.dart' show inLanguage;
 import '../../../../theme/app_theme.dart';
+import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
+import 'facts.dart';
 import 'figures.dart';
 import 'said.dart';
 
-/// The steps of a record with the one it stands at. Those before it are done.
+/// The steps of a record with the one it stands at. Those before it are done; where it was stopped, it says so.
+/// Nothing is drawn for a step that is none of them.
 class StageBar extends StatelessWidget {
-  const StageBar({super.key, required this.steps, required this.at});
+  const StageBar({super.key, required this.steps, required this.at, this.isStopped = false});
 
   /// What the steps are called, in their order.
   final List<String> steps;
 
   /// Counted from nought.
   final int at;
+  final bool isStopped;
 
   @override
   Widget build(BuildContext context) {
+    if (at < 0 || at >= steps.length) return const SizedBox.shrink();
     final strings = Strings.of(context);
     final colors = PremierColors.of(context);
     final formats = Formats(strings.locale.languageCode);
@@ -44,7 +50,11 @@ class StageBar extends StatelessWidget {
                   child: Container(
                     height: 6,
                     decoration: BoxDecoration(
-                      color: index <= at ? colors.brand : colors.subtle.withValues(alpha: 0.3),
+                      color: index > at
+                          ? colors.subtle.withValues(alpha: 0.3)
+                          : isStopped
+                          ? colors.muted
+                          : colors.brand,
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
@@ -53,11 +63,13 @@ class StageBar extends StatelessWidget {
           ),
         ),
         Text(
-          strings('strategy.parts.stage.at', {
-            'stage': steps[at],
-            'n': formats.count(at + 1),
-            'of': formats.count(steps.length),
-          }),
+          isStopped
+              ? strings('strategy.parts.stage.stopped', {'stage': steps[at]})
+              : strings('strategy.parts.stage.at', {
+                  'stage': steps[at],
+                  'n': formats.count(at + 1),
+                  'of': formats.count(steps.length),
+                }),
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
@@ -65,15 +77,20 @@ class StageBar extends StatelessWidget {
   }
 }
 
-/// What the compliance center says about a plan: `{state, said, blockers, conditions, costs, as_of}`. It is
+/// What the compliance center says about a plan: `{state, said, blockers, conditions, costs, references, as_of}`. It is
 /// read there, and never decided here.
 class LawCard extends StatelessWidget {
-  const LawCard(this.standing, {super.key, this.onTap});
+  const LawCard(this.standing, {super.key, this.title, this.onTap, this.opens});
 
   final Map<String, dynamic> standing;
 
+  final String? title;
+
   /// Opens it in the compliance center, where it is theirs.
   final VoidCallback? onTap;
+
+  /// Opens what a reference names, or null where it is not theirs. Such a one is named and is no link.
+  final VoidCallback? Function(String? link)? opens;
 
   static Signal _signal(Object? state) => switch (state) {
     'clear' => Signal.positive,
@@ -88,22 +105,34 @@ class LawCard extends StatelessWidget {
     String t(String key) => strings('strategy.parts.law.$key');
     final state = '${standing['state'] ?? 'not_researched'}';
     final costs = [for (final cost in listOf(standing['costs'])) mapOf(cost)];
+    final references = [for (final one in listOf(standing['references'])) mapOf(one)];
 
     return SectionCard(
-      title: t('title'),
+      title: title ?? t('title'),
       trailing: StateChip(t('states.$state'), _signal(state)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
           if (sentenceOf(strings, standing['said']) case final said?) ProseText(said),
-          SaidLines(standing['blockers'], title: t('blockers')),
+          SaidLines(standing['blockers'], title: t('blockers'), isInTheWay: true),
           SaidLines(standing['conditions'], title: t('conditions')),
+          if (costs.isNotEmpty) Text(t('costs'), style: Theme.of(context).textTheme.titleSmall),
           for (final cost in costs)
-            FigureRow(
-              start: Text(sentenceOf(strings, cost['what']) ?? isolated('${cost['what'] ?? ''}')),
-              end: MetricText(Metric.from(cost['metric'])),
+            CenterFigure(
+              label: sentenceOf(strings, cost['what']) ?? '',
+              figure: {'metric': cost['metric']},
+              kind: MetricKind.money,
             ),
+          if (references.isNotEmpty) ...[
+            Text(t('references'), style: Theme.of(context).textTheme.titleSmall),
+            for (final one in references)
+              if (inLanguage(strings, one['title'], one['title_ar']) case final name?)
+                if (opens?.call(one['link'] as String?) case final open?)
+                  LinkLine(isolated(name), open)
+                else
+                  ProseText(isolated(name)),
+          ],
           if (standing['as_of'] case final String day) Freshness(asOf: day),
           if (onTap case final open?)
             Align(
@@ -124,40 +153,48 @@ class TowerTile extends StatelessWidget {
   final Map<String, dynamic> card;
   final VoidCallback? onTap;
 
-  static Signal _signal(Object? state) => switch (state) {
-    'good' => Signal.positive,
-    'act' => Signal.danger,
-    'watch' => Signal.warning,
-    _ => Signal.none,
+  static const _signals = {
+    'good': Signal.positive,
+    'act': Signal.danger,
+    'watch': Signal.warning,
+    'unknown': Signal.none,
   };
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final state = '${card['state'] ?? 'unknown'}';
+    final state = card['state'] ?? 'unknown';
     final figure = mapOrNull(card['figure']);
-    final count = card['count'];
+    final metric = Metric.from(figure?['metric']);
+    final count = shareOf(card['count']);
 
     return RowTile(
-      title: sentenceOf(strings, card['title']) ?? '${card['title'] ?? ''}',
+      title: sentenceOf(strings, card['title']) ?? '',
       figure: figure != null
-          ? MetricText(Metric.from(figure['metric']), strong: true)
-          : count is num
+          ? MetricText(metric, kind: kindOf(figure, metric), strong: true)
+          : count != null
           ? Text(
               Formats(strings.locale.languageCode).count(count),
               style: Theme.of(context).textTheme.titleMedium,
             )
           : null,
       chips: [
-        // What only tells something carries no judgement.
-        if (state != 'plain') StateChip(strings('strategy.parts.tower.$state'), _signal(state)),
+        // One that only tells something carries no judgement.
+        if (_signals[state] case final signal?)
+          StateChip(strings('strategy.parts.tower.$state'), signal),
       ],
       lines: [
-        sentenceOf(strings, card['said']),
-        if (figure != null) daysTold(strings, mapOf(figure['days'])),
+        ...sentencesOf(strings, card['said']),
+        if (figure != null) ...[
+          for (final note in figureNotes([('', metric)], strings, basis: true)) note.text,
+          daysTold(strings, figure['days']),
+        ],
       ],
       onTap: onTap,
-      children: [if (card['as_of'] case final String day) Freshness(asOf: day)],
+      children: [
+        if (card['coverage'] != null) Coverage(card['coverage'], isPlain: true),
+        if (card['as_of'] case final String day) Freshness(asOf: day),
+      ],
     );
   }
 }

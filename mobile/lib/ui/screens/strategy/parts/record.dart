@@ -1,0 +1,38 @@
+/// One record that was opened: asked for by its number, or not there. Another company's reads the same as
+/// one that was removed.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/api_client.dart';
+import '../../../../l10n/strings.dart';
+import '../../../../models/papers.dart' show Json;
+import '../../../widgets/states.dart';
+
+class RecordSection extends StatelessWidget {
+  const RecordSection({super.key, required this.load, required this.builder});
+
+  final Future<Json> Function() load;
+  final Widget Function(BuildContext context, Json one) builder;
+
+  @override
+  Widget build(BuildContext context) => AsyncSection<Json?>(
+    rows: 6,
+    panel: true,
+    load: () async {
+      try {
+        return await load();
+      } on ApiException catch (cause) {
+        if (cause.status == 404) return null;
+        rethrow;
+      }
+    },
+    builder: (context, one) => one == null
+        ? StateBlock(
+            state: LoadState.empty,
+            title: Strings.of(context)('strategy.parts.missing.title'),
+            body: Strings.of(context)('strategy.parts.missing.body'),
+          )
+        : builder(context, one),
+  );
+}

@@ -2,6 +2,9 @@
 /// any page of it stands there.
 library;
 
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/state/app_state.dart';
@@ -35,6 +38,12 @@ Map<String, dynamic> strategyCompanies({
   },
 };
 
+/// What the server answered when the pictures were taken: `centerAnswer('facts-one')`. A test that needs
+/// another state changes what it is about and leaves the shape as it is.
+Map<String, dynamic> centerAnswer(String name) =>
+    jsonDecode(File('../tools/screens/fixtures/strategy/$name.json').readAsStringSync())
+        as Map<String, dynamic>;
+
 /// Opens [page] for a reader whose pages are [pages], by id: `open` or `off`.
 Future<LegalScreen> openStrategy(
   WidgetTester tester, {
@@ -46,6 +55,7 @@ Future<LegalScreen> openStrategy(
   String locale = 'en',
   Size size = const Size(390, 3000),
   double textScale = 1,
+  Brightness brightness = Brightness.light,
   Object? otherwise,
 }) => openLegalScreen(
   tester,
@@ -68,4 +78,5 @@ Future<LegalScreen> openStrategy(
   locale: locale,
   size: size,
   textScale: textScale,
+  brightness: brightness,
 );
