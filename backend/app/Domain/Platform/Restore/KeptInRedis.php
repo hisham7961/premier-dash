@@ -28,6 +28,8 @@ final class KeptInRedis
         'laravel-queue-overlap:' => 'jobs that run one at a time',
         'framework/schedule-' => 'scheduled work',
         'legal-change-suggestion:' => 'suggestions about a changed text',
+        'strategy.look.run.' => 'research for a company',
+        'research-page:' => 'public pages being read',
     ];
 
     /** @return array<string, int> by what is held back */
