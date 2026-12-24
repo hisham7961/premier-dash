@@ -38,7 +38,7 @@ final class SessionsController extends Controller
 
     public function index(ListSessionsRequest $request, LegalEntity $entity): JsonResponse
     {
-        $found = StrategyBoardSession::query()->where('legal_entity_id', $entity->id)->with(['calledBy', 'decision'])
+        $found = StrategyBoardSession::query()->where('legal_entity_id', $entity->id)->with(['calledBy', 'decision.holder', 'decision.askedBy'])
             ->when($request->validated('state'), static fn ($all, string $state) => $all->where('state', $state))
             ->orderByDesc('id')->paginate((int) $request->validated('per_page', self::PER_PAGE));
 

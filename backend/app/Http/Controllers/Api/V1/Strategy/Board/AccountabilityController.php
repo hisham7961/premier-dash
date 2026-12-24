@@ -38,7 +38,7 @@ final class AccountabilityController extends Controller
     {
         $reader = $request->user();
         $of = static fn (string $class) => $class::query()->where('legal_entity_id', $entity->id);
-        $outcomes = $of(StrategyOutcome::class)->with(['toldBy', 'decision'])->orderByDesc('id')->limit(self::MOST)->get();
+        $outcomes = $of(StrategyOutcome::class)->with(['toldBy', 'decision.holder', 'decision.askedBy'])->orderByDesc('id')->limit(self::MOST)->get();
         $all = $of(StrategyOutcome::class)->toBase()->selectRaw('outcome, count(*) as many')->groupBy('outcome')->pluck('many', 'outcome');
         [$accounts, $failed] = [[], 0];
 
@@ -53,7 +53,7 @@ final class AccountabilityController extends Controller
 
         // One figure moved by two decisions is no measure of either, so those are counted apart.
         $alone = $outcomes->filter(static fn (StrategyOutcome $one): bool => $one->beside === [])->count();
-        $waiting = $of(StrategyDecision::class)->where('state', StrategyDecision::CLOSED)->whereNotNull('began_on')->with('holder')->orderBy('id')->get();
+        $waiting = $of(StrategyDecision::class)->where('state', StrategyDecision::CLOSED)->whereNotNull('began_on')->with(['holder', 'askedBy'])->orderBy('id')->get();
         $marks = $of(StrategyRecommendationMark::class)->whereNull('taken_back_at')->toBase()->selectRaw('mark, count(*) as many')->groupBy('mark')->pluck('many', 'mark');
 
         return response()->json(['data' => [

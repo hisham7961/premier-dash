@@ -91,7 +91,7 @@ final class DecisionsController extends Controller
 
         return response()->json(['data' => [
             'kinds' => $named('strategy_board.kinds', StrategyDecision::KINDS), 'states' => $named('strategy_board.states', StrategyDecision::STATES),
-            'goals' => array_values(array_map(static fn (Statement $one): array => ['key' => $one->key, 'name' => ['en' => $one->name('en') ?? $one->key, 'ar' => $one->name('ar') ?? $one->key]], array_filter($who->goals(), static fn (Statement $one): bool => $one->saysSomething()))),
+            'goals' => array_values(array_map(static fn (Statement $one): array => ['key' => $one->key, 'name' => ['en' => $one->name('en') ?? $one->name('ar') ?? $one->key, 'ar' => $one->name('ar') ?? $one->name('en') ?? $one->key]], array_filter($who->goals(), static fn (Statement $one): bool => $one->saysSomething()))),
             'criteria' => array_map(static fn (string $one): array => ['key' => $one, 'name' => Said::of('strategy_board.criteria.'.$one), 'weight' => $model->weights[$one] ?? null], Criteria::ALL), 'weights_version' => $version,
             'levers' => array_map(static fn (string $one): array => ['key' => $one, 'name' => ['en' => (string) __('strategy_board.levers.'.$one, [], 'en'), 'ar' => (string) __('strategy_board.levers.'.$one, [], 'ar')]], Lever::MODELLED),
             'measures' => array_map(static fn (string $one): array => ['key' => $one, 'name' => $one === Measures::OWN ? Said::of('strategy_board.outcome.own_figure') : PacketMaker::nameOf($one)],
