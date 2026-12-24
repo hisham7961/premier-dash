@@ -5,6 +5,7 @@
  * Nothing in it is added up or put in order. A line that means different things for two of them says so
  * under its name. On a phone each line is a card that names whose every answer is.
  */
+import { isolateFigures } from '../figureText.js';
 import FactValue from './FactValue.vue';
 import OpenableName from '../OpenableName.vue';
 import { useI18n } from '../../i18n/index.js';
@@ -30,7 +31,7 @@ const { t } = useI18n();
           <th scope="col" class="compare__line"><span class="sr-only">{{ t('strategy.parts.compare.line') }}</span></th>
           <th v-for="thing in things" :key="thing.key" scope="col">
             <OpenableName :to="thing.to ?? null"><bdi>{{ thing.name }}</bdi></OpenableName>
-            <span v-if="thing.note" class="compare__note">{{ thing.note }}</span>
+            <span v-if="thing.note" class="compare__note">{{ isolateFigures(thing.note) }}</span>
           </th>
         </tr>
       </thead>
@@ -38,7 +39,7 @@ const { t } = useI18n();
         <tr v-for="line in lines" :key="line.key">
           <th scope="row" class="compare__line">
             {{ line.label }}
-            <span v-if="line.note" class="compare__note">{{ line.note }}</span>
+            <span v-if="line.note" class="compare__note">{{ isolateFigures(line.note) }}</span>
           </th>
           <td v-for="thing in things" :key="thing.key">
             <p class="compare__whose" aria-hidden="true"><bdi>{{ thing.name }}</bdi></p>

@@ -30,7 +30,7 @@ const props = defineProps({
     act: { type: Function, required: true },
     /** The request that stands, `{ id, status, may_decide }`, or null. */
     approval: { type: Object, default: null },
-    /** Where the request is read and decided: `{ approval, approveRequest, rejectRequest, withdrawRequest }`. Without it a link leads to the decision center. */
+    /** Where the request is read and decided: `{ approval, approveRequest, rejectRequest, withdrawRequest }`. Without it a link leads to its page in the decision center. */
     desk: { type: Object, default: null },
 });
 /** Something was done or decided, and the page asks again. */
@@ -77,7 +77,7 @@ async function press(one) {
     <div v-if="isOpen" class="decide__waits">
       <StatusChip :tone="approval.status === 'pending' ? 'info' : 'positive'" :label="word(approval.status === 'pending' ? 'waits' : 'approved')" />
       <UiButton v-if="desk" size="sm" :variant="approval.may_decide ? 'primary' : 'secondary'" @click="opened = approval.id">{{ word(approval.may_decide ? 'decide' : 'look') }}</UiButton>
-      <OpenableLink v-else class="decide__way" to="/strategy/decisions">{{ word('toDecisions') }}</OpenableLink>
+      <OpenableLink v-else class="decide__way" :to="`/strategy/decisions/requests/${approval.id}`">{{ word(approval.status === 'pending' ? 'toRequest' : 'look') }}</OpenableLink>
     </div>
     <div v-if="offered.length > 0" class="decide__acts">
       <UiButton
