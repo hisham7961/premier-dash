@@ -175,7 +175,7 @@ final readonly class RivalsGoOver implements KeepsRowsOfAParty
     /** One series. A price both had on one day at one seller stands in it once, on what either of them rested. */
     private function prices(StrategyRivalItem $item, StrategyRivalItem $own): void
     {
-        $twice = static fn (Rows $same): Rows => $same->from('strategy_rival_prices as own')->selectRaw('1')->where('own.strategy_rival_item_id', $own->id)
+        $twice = static fn (Rows $same): Rows => $same->from('strategy_rival_prices as own')->selectRaw('1')->where('own.legal_entity_id', $own->legal_entity_id)->where('own.strategy_rival_item_id', $own->id)
             ->whereColumn('own.kind', 'strategy_rival_prices.kind')->whereColumn('own.seen_on', 'strategy_rival_prices.seen_on')
             ->whereColumn('own.currency', 'strategy_rival_prices.currency')->whereColumn('own.amount', 'strategy_rival_prices.amount')
             ->whereRaw('(own.place is not distinct from strategy_rival_prices.place and own.seller is not distinct from strategy_rival_prices.seller)');

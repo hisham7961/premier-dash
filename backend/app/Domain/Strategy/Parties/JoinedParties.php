@@ -6,7 +6,9 @@ namespace App\Domain\Strategy\Parties;
 
 use App\Domain\Strategy\Center\Changes;
 use App\Domain\Strategy\Contracts\Change;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Knowledge;
+use App\Models\LegalEntity;
 use App\Models\StrategyParty;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +18,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class JoinedParties
 {
-    public function __construct(private Container $parts, private Changes $changes) {}
+    public function __construct(private Container $parts, private Changes $changes, private CompanyKnowledge $knowledge) {}
 
     /**
      * Whoever went and has not been followed yet comes along, so that nothing is left behind by a try that failed.
@@ -38,6 +40,12 @@ final readonly class JoinedParties
 
             return $rows;
         });
+    }
+
+    /** The same for work that knows the company by its number alone. */
+    public function followIn(int $entityId, int $went): int
+    {
+        return $this->follow($this->knowledge->of(LegalEntity::query()->findOrFail($entityId)), $went);
     }
 
     private function one(Knowledge $who, StrategyParty $went): int

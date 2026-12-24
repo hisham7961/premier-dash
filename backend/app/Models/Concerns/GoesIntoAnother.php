@@ -20,7 +20,8 @@ trait GoesIntoAnother
 {
     public static function bootGoesIntoAnother(): void
     {
-        static::addGlobalScope(new CountsStillScope);
+        // Last of all: whose a row is, is asked before whether it counts.
+        static::whenBooted(static fn () => static::addGlobalScope(new CountsStillScope));
     }
 
     /** With those that went into another. For the history of one of them, and to find what an old address meant. */

@@ -6,8 +6,6 @@ namespace App\Jobs\Strategy;
 
 use App\Domain\Strategy\Center\InsideOneCompany;
 use App\Domain\Strategy\Parties\JoinedParties;
-use App\Domain\Strategy\Profile\CompanyKnowledge;
-use App\Models\LegalEntity;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
@@ -35,9 +33,9 @@ final class FollowJoinedParty implements ShouldQueue
         $this->afterCommit();
     }
 
-    public function handle(InsideOneCompany $inside, JoinedParties $parties, CompanyKnowledge $knowledge): void
+    public function handle(InsideOneCompany $inside, JoinedParties $parties): void
     {
-        $inside->run($this->entityId, fn (): int => $parties->follow($knowledge->of(LegalEntity::query()->findOrFail($this->entityId)), $this->went));
+        $inside->run($this->entityId, fn (): int => $parties->followIn($this->entityId, $this->went));
     }
 
     /** All of them went over or none did, so nothing is left half done. The next that is joined in this company takes this one along. */
