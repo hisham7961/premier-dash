@@ -16,6 +16,7 @@
 ///     no due date to schedule it on, and the screen says where dated cash lives instead.
 library;
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
@@ -64,6 +65,7 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
   @override
   void initState() {
     super.initState();
+    _companies = {...widget.filters.companyIds};
     widget.filters.addListener(_onFilters);
     _loadLevers();
   }
@@ -74,19 +76,43 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
     super.dispose();
   }
 
-  /// A new period is a new baseline, so the old answer is wrong rather than stale: it goes.
+  /// Which simulation, and which list of assumptions, is current. An older one is dropped.
+  int _simulated = 0;
+  int _listed = 0;
+  Set<int> _companies = const {};
+
+  /// A new period is a new baseline, so the old answer is wrong rather than stale: it goes. What
+  /// may be assumed is each company's own.
   void _onFilters() {
     if (!mounted) return;
-    setState(() => _result = null);
+    final others = !setEquals(_companies, widget.filters.companyIds);
+    setState(() {
+      _letGo();
+      if (others) {
+        _companies = {...widget.filters.companyIds};
+        _catalogue = null;
+        _catalogueFailure = null;
+      }
+    });
+    if (others) _loadLevers();
+  }
+
+  /// The simulation on the screen, and one still on its way.
+  void _letGo() {
+    _simulated++;
+    _result = null;
+    _failure = null;
+    _running = false;
   }
 
   Future<void> _loadLevers() async {
+    final asked = ++_listed;
     try {
       final catalogue = await widget.auth.planning.levers(widget.filters.analyticsQuery);
-      if (!mounted) return;
+      if (!mounted || asked != _listed) return;
       setState(() => _catalogue = catalogue);
     } catch (cause) {
-      if (!mounted) return;
+      if (!mounted || asked != _listed) return;
       setState(() => _catalogueFailure = cause);
     }
   }
@@ -100,7 +126,7 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
         _chosen[lever.id] = 0;
       }
       _pairVolume();
-      _result = null;
+      _letGo();
     });
   }
 
@@ -109,7 +135,7 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
       _chosen[lever] = percent;
       // A reader who moves the volume themselves owns it: the badge goes.
       _addedForYou.remove(lever);
-      _result = null;
+      _letGo();
     });
   }
 
@@ -131,6 +157,7 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
   Future<void> _run() async {
     if (_chosen.isEmpty) return;
 
+    final asked = ++_simulated;
     setState(() {
       _running = true;
       _failure = null;
@@ -141,19 +168,19 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
         for (final entry in _chosen.entries)
           {'lever': entry.key, 'change_percent': '${entry.value}'},
       ]);
-      if (!mounted) return;
+      if (!mounted || asked != _simulated) return;
       setState(() {
         _result = result;
         _running = false;
       });
     } on ApiException catch (cause) {
-      if (!mounted) return;
+      if (!mounted || asked != _simulated) return;
       setState(() {
         _failure = cause.message;
         _running = false;
       });
     } catch (cause) {
-      if (!mounted) return;
+      if (!mounted || asked != _simulated) return;
       setState(() {
         _failure = '$cause';
         _running = false;

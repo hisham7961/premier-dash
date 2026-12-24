@@ -13,6 +13,7 @@
 /// and the sentence saying why they differ is on the screen, not in a tooltip.
 library;
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/money.dart';
@@ -51,27 +52,39 @@ class _ConcentrationScreenState extends State<ConcentrationScreen> {
   @override
   void initState() {
     super.initState();
-    widget.filters.addListener(_reload);
+    _companies = {...widget.filters.companyIds};
+    widget.filters.addListener(_onFilters);
     _loadOptions();
   }
 
   @override
   void dispose() {
-    widget.filters.removeListener(_reload);
+    widget.filters.removeListener(_onFilters);
     super.dispose();
   }
 
   void _reload() => _view.currentState?.refresh();
 
+  Set<int> _companies = const {};
+
+  /// What can be ranked is each company's own.
+  void _onFilters() {
+    _reload();
+    if (setEquals(_companies, widget.filters.companyIds)) return;
+    _companies = {...widget.filters.companyIds};
+    _loadOptions();
+  }
+
   /// The choices come from the server, which is the only thing that knows which of the
   /// ninety-two figures have parts that add to a whole — and which breakdowns each of those
   /// figures can actually be cut by.
   Future<void> _loadOptions() async {
+    final asked = _companies;
     try {
       final options = await widget.auth.intelligence.concentrationOptions(
         widget.filters.analyticsQuery,
       );
-      if (!mounted) return;
+      if (!mounted || asked != _companies) return;
 
       setState(() {
         _options = options;
@@ -80,7 +93,7 @@ class _ConcentrationScreenState extends State<ConcentrationScreen> {
         _dimension ??= entities.isEmpty ? null : entities.first.id;
       });
     } catch (cause) {
-      if (!mounted) return;
+      if (!mounted || asked != _companies) return;
       setState(() => _optionsFailure = cause);
     }
   }
@@ -140,6 +153,7 @@ class _ConcentrationScreenState extends State<ConcentrationScreen> {
             Expanded(
               child: AsyncView<Concentration>(
                 key: _view,
+                also: () => (_metric, _dimension),
                 load: () => widget.auth.intelligence.concentration(
                   widget.filters.analyticsQuery,
                   metric: _metric!,

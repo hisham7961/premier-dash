@@ -31,6 +31,7 @@ import '../screens/record_detail_screens.dart';
 import 'analysis.dart';
 import 'figures.dart' show RowNotes;
 import 'primitives.dart';
+import 'reading.dart';
 import 'states.dart';
 
 /// An order is a sort key and a direction together: "largest rise" and "steepest fall" are
@@ -102,7 +103,7 @@ class RankingPanel extends StatefulWidget {
   State<RankingPanel> createState() => _RankingPanelState();
 }
 
-class _RankingPanelState extends State<RankingPanel> {
+class _RankingPanelState extends State<RankingPanel> with FollowsReading<RankingPanel> {
   late String _dimension = widget.dimensions.first;
   late String _metric = widget.metrics.first;
   String _order = 'highest';
@@ -177,7 +178,7 @@ class _RankingPanelState extends State<RankingPanel> {
         _metricInfo = metrics;
         _dimensionInfo = dimensions;
       });
-    } on ApiException {
+    } catch (_) {
       // The panel still works from the identifiers it was given; only the names are the
       // server's, and those arrive with the answer as well.
     }
@@ -185,6 +186,20 @@ class _RankingPanelState extends State<RankingPanel> {
 
   void _reload() {
     unawaited(_run());
+  }
+
+  /// What may be ranked, and by what, is a company's own as well.
+  @override
+  Future<void> refresh() async {
+    await Future.wait([_catalogues(), _run()]);
+  }
+
+  @override
+  void forgetAnswer() {
+    _asked++;
+    _result = null;
+    _error = null;
+    _loading = true;
   }
 
   /*
@@ -311,8 +326,10 @@ class _RankingPanelState extends State<RankingPanel> {
   Future<void> _run() async {
     // The page may have been closed while its choices were on their way.
     if (!mounted) return;
+    final another = asksAnother();
     final ticket = ++_asked;
     setState(() {
+      if (another) _result = null;
       _loading = true;
       _error = null;
     });
@@ -324,10 +341,12 @@ class _RankingPanelState extends State<RankingPanel> {
         _result = result;
         _loading = false;
       });
-    } on ApiException catch (cause) {
+    } catch (cause) {
       if (!mounted || ticket != _asked) return;
       setState(() {
-        _error = cause;
+        _error = cause is ApiException
+            ? cause
+            : ApiException(status: 500, code: 'client', message: '$cause');
         _loading = false;
       });
     }

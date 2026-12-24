@@ -265,7 +265,7 @@ class ApiClient {
     if (streamed.statusCode >= 400) {
       final response = await http.Response.fromStream(streamed);
       final failure = _failure(response);
-      if (response.statusCode == 401) onUnauthenticated?.call();
+      if (response.statusCode == 401) await _ended(token);
       if (failure.isContractMismatch) onContractMismatch?.call(failure);
       throw failure;
     }
@@ -340,7 +340,7 @@ class ApiClient {
     final reported = int.tryParse(response.headers[contractHeader.toLowerCase()] ?? '');
     if (reported != null) serverContract = reported;
 
-    return _check(response);
+    return _check(response, token);
   }
 
   Future<Map<String, dynamic>> _send(
@@ -351,7 +351,11 @@ class ApiClient {
   }) async {
     return _guarded(
       path,
-      () => _withReauth(() async => _check(await _raw(method, path, query: query, body: body))),
+      () => _withReauth(() async {
+        final (response, token) = await _raw(method, path, query: query, body: body);
+
+        return _check(response, token);
+      }),
     );
   }
 
@@ -411,11 +415,16 @@ class ApiClient {
     }
   }
 
+  /// The session [token] belonged to is over. One that was opened since then is not.
+  Future<void> _ended(String? token) async {
+    if ((await readToken() ?? '') == (token ?? '')) onUnauthenticated?.call();
+  }
+
   /// Everything an answer is put through before a caller sees it, whatever sent it: the
   /// contract comparison, the sign-out hook, the refusal. An upload goes through the same
   /// door as a JSON call, or a 401 on an upload would leave the reader signed in with a
   /// token the server has stopped honouring.
-  Map<String, dynamic> _check(http.Response response) {
+  Future<Map<String, dynamic>> _check(http.Response response, String? token) async {
     if (response.statusCode == 426 || response.statusCode == 409) {
       final failure = _failure(response);
       if (failure.isContractMismatch) {
@@ -435,7 +444,7 @@ class ApiClient {
     // is reached from either branch, and a token the server has stopped honouring must go
     // from the handset whatever else the answer says.
     if (response.statusCode == 401) {
-      onUnauthenticated?.call();
+      await _ended(token);
       throw _failure(response);
     }
 
@@ -485,7 +494,8 @@ class ApiClient {
     }
   }
 
-  Future<http.Response> _raw(
+  /// The answer, and the token it was asked for with.
+  Future<(http.Response, String?)> _raw(
     String method,
     String path, {
     Map<String, dynamic>? query,
@@ -521,7 +531,7 @@ class ApiClient {
 
       final reported = int.tryParse(response.headers[contractHeader.toLowerCase()] ?? '');
       if (reported != null) serverContract = reported;
-      return response;
+      return (response, token);
     } on TimeoutException {
       throw ApiException(status: 0, code: 'timeout', message: 'timeout');
     } catch (_) {

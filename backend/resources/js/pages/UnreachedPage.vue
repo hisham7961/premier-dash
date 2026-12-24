@@ -65,7 +65,7 @@ onBeforeUnmount(() => {
         <StateBlock
             page
             :state="isOffline ? 'offline' : 'error'"
-            :title="t('session.unreachedTitle')"
+            :title="t('nav.unreached')"
             :body="t(isOffline ? 'session.unreachedOffline' : 'session.unreachedBody')"
             @retry="tryAgain"
         />

@@ -87,6 +87,8 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
   void _filtersMoved() {
     if (!mounted) return;
     setState(() {
+      _asked++;
+      _running = false;
       _result = null;
       _ran = null;
       _error = null;
@@ -119,8 +121,13 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
     'visualisation': _view,
   };
 
+  /// Which question is current. The answer to an older one is dropped.
+  int _asked = 0;
+
   Future<void> _run() async {
     if (_metrics.isEmpty) return;
+
+    final asked = ++_asked;
 
     setState(() {
       _running = true;
@@ -131,14 +138,14 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
 
     try {
       final result = await widget.auth.intelligence.explore({'definition': definition});
-      if (!mounted) return;
+      if (!mounted || asked != _asked) return;
       setState(() {
         _result = result;
         _ran = definition;
         _running = false;
       });
     } on ApiException catch (cause) {
-      if (!mounted) return;
+      if (!mounted || asked != _asked) return;
       setState(() {
         _error = cause;
         _running = false;

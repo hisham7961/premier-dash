@@ -57,6 +57,9 @@ either language.
   figures never stand under another's name, not even while the next answer is on its way.
 - `AsyncSection` draws its own waiting, refusal and stale states. What else its question depends on
   goes into its `key`: `AsyncSection(key: ValueKey(status), …)`.
+- The reader and the chosen companies are part of every question by themselves (`reading.dart`): when
+  they change, `AsyncSection`, `AsyncView` and `PagedList` let go of what they hold and ask again. A
+  state that loads by hand takes `FollowsReading` and says how it forgets and how it asks.
 - **A list that can be read over every company the reader may open says so with `several: true`.** The
   frame then offers "All companies I may open" to whoever may read several at once, and every other
   page goes on showing one company and says which. See "A list of several companies" below.

@@ -92,6 +92,105 @@ for (const path of paths) {
     });
 }
 
+test('a list begins again from its first page, and out of a warehouse of the company that was left', async () => {
+    const page = await openPage('/stock?page=3&warehouse_id=7', { companies, selected: [1], otherwise: { data: [], meta } });
+    const last = () => page.asked.findLast((one) => one.path === '/inventory/by-item').query;
+    assert.equal(last().get('page'), '3');
+    assert.equal(last().get('warehouse_id'), '7');
+    const soFar = page.asked.length;
+
+    await page.choose([2]);
+
+    assert.equal(last().get('page'), '1');
+    assert.equal(last().get('warehouse_id'), null);
+    assert.equal(page.asked.slice(soFar).filter((one) => one.path === '/inventory/by-item').length, 1, 'asked once');
+    page.close();
+});
+
+test('an answer about the company that was left is dropped when it comes late', async () => {
+    let late;
+    const order = (number) => ({ data: [{ ...row, number }], meta });
+    const page = await openPage('/orders', {
+        companies, selected: [1], otherwise: { data: [], meta },
+        answers: { '/orders': (asked) => (chosenFor(asked) === '1' && asked.query.get('page') === '2'
+            ? new Promise((resolve) => { late = () => resolve(order('LATE-1')); })
+            : order(`OF-${chosenFor(asked)}`)) },
+    });
+    assert.match(page.text(), /OF-1/);
+    const turning = page.click('Next').catch(() => null);
+    await new Promise((resolve) => { setTimeout(resolve, 20); });
+    const choosing = page.choose([2]);
+    late();
+    await Promise.all([turning, choosing]);
+    assert.match(page.text(), /OF-2/);
+    assert.doesNotMatch(page.text(), /LATE-1|OF-1/);
+    page.close();
+});
+
+test('the same question asked again leaves its answer where it is, and one that failed is not shown as if it had not', async () => {
+    const page = await openPage('/finance', { companies, selected: [1], otherwise: { data: [], meta } });
+    page.close();
+    const { effectScope } = await import('vue');
+    const { useResource } = await import('../composables/useResource.js');
+    const { ApiError } = await import('../api/client.js');
+    const scope = effectScope();
+    await scope.run(async () => {
+        const answers = [];
+        const resource = useResource(() => new Promise((resolve, reject) => { answers.push({ resolve, reject }); }));
+        const first = resource.load();
+        answers[0].resolve('the first');
+        await first;
+        const second = resource.load();
+        assert.equal(resource.data.value, 'the first');
+        answers[1].reject(new ApiError(503, {}));
+        await second;
+        assert.equal(resource.state.value, 'error');
+        const third = resource.load();
+        assert.equal(resource.data.value, null, 'what could not be refreshed is not drawn as if it had been');
+        answers[2].resolve('the third');
+        await third;
+        const fourth = resource.load();
+        answers[3].reject(new ApiError(403, {}));
+        await fourth;
+        assert.equal(resource.data.value, null, 'what may no longer be read is gone');
+    });
+    scope.stop();
+});
+
+test('an answer to the narrowing before stands dimmed until its own comes, and goes when the new one fails', async () => {
+    const { createSSRApp, effectScope, h, ref } = await import('vue');
+    const { renderToString } = await import('vue/server-renderer');
+    const { createPinia, setActivePinia } = await import('pinia');
+    const { useResource } = await import('../composables/useResource.js');
+    const { default: ResourceState } = await import('../components/ResourceState.vue');
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const drawn = (resource) => renderToString(
+        createSSRApp({ render: () => h(ResourceState, { resource }, () => h('p', resource.data.value)) }).use(pinia),
+    );
+    const scope = effectScope();
+    await scope.run(async () => {
+        const answers = [];
+        const status = ref('open');
+        const resource = useResource(
+            () => new Promise((resolve, reject) => { answers.push({ resolve, reject }); }),
+            { also: () => status.value },
+        );
+        const first = resource.load();
+        answers[0].resolve('the open ones');
+        await first;
+        assert.doesNotMatch(await drawn(resource), /aria-busy/);
+
+        status.value = 'closed';
+        const second = resource.load();
+        assert.match(await drawn(resource), /aria-busy="true"[^]*the open ones/);
+        answers[1].reject(new Error('down'));
+        await second;
+        assert.doesNotMatch(await drawn(resource), /the open ones/);
+    });
+    scope.stop();
+});
+
 test('enough of the pages had something of the first company to show', () => {
     assert.ok(paths.length > 100, `${paths.length} pages`);
     assert.ok(marked > 40, `${marked} pages showed the first company's record`);

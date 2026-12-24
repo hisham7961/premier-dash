@@ -76,7 +76,8 @@ export function useResource(loader, { immediate = false, ready = () => true, als
         const question = JSON.stringify([whose(), which(), asked]);
         const narrowed = JSON.stringify(also() ?? null);
 
-        if (data.value !== null && answers?.question !== question) data.value = null;
+        // One that could not be refreshed would be drawn as if it had been.
+        if (data.value !== null && (answers?.question !== question || error.value !== null)) data.value = null;
         isEarlier.value = data.value !== null && answers.narrowed !== narrowed;
         state.value = 'loading';
         error.value = null;

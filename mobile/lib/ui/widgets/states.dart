@@ -19,6 +19,7 @@ import '../../core/api_client.dart';
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
 import 'primitives.dart' show UprightIcon;
+import 'reading.dart';
 
 enum LoadState {
   idle,
@@ -37,11 +38,14 @@ enum LoadState {
 
 /// Holds one request's result and the state it ended in.
 class Loadable<T> {
-  const Loadable({this.state = LoadState.idle, this.value, this.error});
+  const Loadable({this.state = LoadState.idle, this.value, this.error, this.notRefreshed});
 
   final LoadState state;
   final T? value;
   final ApiException? error;
+
+  /// How the last attempt to refresh [value] ended, for as long as no later one has succeeded.
+  final LoadState? notRefreshed;
 
   bool get isLoading => state == LoadState.loading;
   bool get isReady => state == LoadState.ready && value != null;
@@ -49,46 +53,47 @@ class Loadable<T> {
 
   /// There is something on the screen and the last request to finish did not produce it.
   ///
-  /// The half of [failed]'s contract that was never implemented. Keeping the figures is
-  /// right — a reader mid-sentence does not want the page emptied — but a figure from a
-  /// scope the reader has left, drawn under the scope's new label with nothing to say the
-  /// refresh never happened, is the dashboard asserting something untrue. Only four of the
-  /// twenty-eight AsyncView call sites read the state they are handed; the other
-  /// twenty-four drew the previous answer silently. This is what [AsyncView] now labels for
-  /// all of them.
-  bool get isStale =>
-      hasValue &&
-      switch (state) {
-        LoadState.error || LoadState.forbidden || LoadState.off || LoadState.offline => true,
-        _ => false,
-      };
+  /// Keeping the figures is right: a reader mid-sentence does not want the page emptied. They
+  /// say so for as long as it is true, which includes the time in which it is tried again, and
+  /// they are only ever kept within one question ([FollowsReading]).
+  bool get isStale => hasValue && notRefreshed != null;
 
-  Loadable<T> loading() => Loadable(state: LoadState.loading, value: value);
+  Loadable<T> loading() => Loadable(
+    state: LoadState.loading,
+    value: value,
+    error: value == null ? null : error,
+    notRefreshed: value == null ? null : notRefreshed,
+  );
 
   Loadable<T> ready(T next) => Loadable(state: LoadState.ready, value: next);
 
   /// Keeps whatever was already loaded. A failed refresh should not wipe the figures a
   /// reader is looking at; it should say the refresh failed.
   ///
-  /// An adviser from outside whose engagement has ended is the exception: what it opened to them
-  /// goes with it.
-  Loadable<T> failed(ApiException cause) => Loadable(
-    state: switch (cause) {
+  /// A refusal is the exception: what somebody may no longer read, or what was turned off, goes.
+  Loadable<T> failed(ApiException cause) {
+    final ended = switch (cause) {
       _ when cause.isTurnedOff => LoadState.off,
       _ when cause.isForbidden || cause.saidAtTheDoor != null => LoadState.forbidden,
       _ when cause.isOffline => LoadState.offline,
       _ => LoadState.error,
-    },
-    value: cause.saidAtTheDoor == null ? value : null,
-    error: cause,
-  );
+    };
+    final kept = ended.canBeAskedAgain ? value : null;
+
+    return Loadable(
+      state: ended,
+      value: kept,
+      error: cause,
+      notRefreshed: kept == null ? null : ended,
+    );
+  }
 }
 
 /// Asking the server one question and keeping its last answer.
 ///
 /// Shared by a screen that is one answer ([AsyncView]) and by a page made of several
 /// ([AsyncSection]).
-mixin _Asks<T, W extends StatefulWidget> on State<W> {
+mixin _Asks<T, W extends StatefulWidget> on State<W>, FollowsReading<W> {
   /// Not `const Loadable()`. A constant cannot be generic over this state's `T`, so Dart
   /// inferred `Loadable<Never>` — which is a subtype of `Loadable<T>`, so it compiled — and
   /// then `ready(value)` on it took a `Never` and threw for every value that ever arrived.
@@ -107,6 +112,13 @@ mixin _Asks<T, W extends StatefulWidget> on State<W> {
   /// end state was the previous company's revenue under the new company's name.
   int _generation = 0;
 
+  /// What the page narrows it by, and what it was narrowed by when it was last asked.
+  Object? get narrowing => null;
+  Object? _narrowed;
+
+  /// What is on the screen answers the choice before the present one.
+  bool _isEarlier = false;
+
   Future<T> ask();
 
   void answered(T value) {}
@@ -115,26 +127,46 @@ mixin _Asks<T, W extends StatefulWidget> on State<W> {
   /// to be able to ask whether it has.
   T? get value => _result.hasValue ? _result.value as T : null;
 
-  /// Asks again and leaves the last answer on screen meanwhile.
+  @override
+  void forgetAnswer() {
+    _generation++;
+    _result = Loadable<T>();
+  }
+
+  /// Asks again. The last answer stays on screen meanwhile where it answers the same question.
+  @override
   Future<void> refresh() async {
     final generation = ++_generation;
-    setState(() => _result = _result.loading());
+    final another = asksAnother();
+    final narrowed = narrowing;
+    setState(() {
+      _result = (another ? Loadable<T>() : _result).loading();
+      _isEarlier = _result.hasValue && (_isEarlier || narrowed != _narrowed);
+      _narrowed = narrowed;
+    });
     try {
       final value = await ask();
       if (!mounted || generation != _generation) return;
-      setState(() => _result = _result.ready(value));
+      setState(() {
+        _result = _result.ready(value);
+        _isEarlier = false;
+      });
       answered(value);
     } on ApiException catch (cause) {
       if (!mounted || generation != _generation) return;
-      setState(() => _result = _result.failed(cause));
+      _hasFailed(cause);
     } catch (cause) {
       if (!mounted || generation != _generation) return;
-      setState(
-        () =>
-            _result = _result.failed(ApiException(status: 500, code: 'client', message: '$cause')),
-      );
+      _hasFailed(ApiException(status: 500, code: 'client', message: '$cause'));
     }
   }
+
+  /// An answer to the same question is kept and marked. One to the choice before is not what was
+  /// asked for, and goes.
+  void _hasFailed(ApiException cause) => setState(() {
+    _result = (_isEarlier ? Loadable<T>() : _result).failed(cause);
+    _isEarlier = false;
+  });
 }
 
 /// Loads something once and rebuilds through its states.
@@ -145,6 +177,7 @@ class AsyncView<T> extends StatefulWidget {
     required this.builder,
     this.skeleton,
     this.onLoaded,
+    this.also,
   });
 
   final Future<T> Function() load;
@@ -152,16 +185,30 @@ class AsyncView<T> extends StatefulWidget {
   final Widget? skeleton;
   final void Function(T value)? onLoaded;
 
+  /// What the page itself narrows the question by: `() => (_metric, _horizon)`. Another choice
+  /// asks again, and the answer to the one before is seen to be waiting until the new one comes.
+  final Object? Function()? also;
+
   @override
   State<AsyncView<T>> createState() => AsyncViewState<T>();
 }
 
-class AsyncViewState<T> extends State<AsyncView<T>> with _Asks<T, AsyncView<T>> {
+class AsyncViewState<T> extends State<AsyncView<T>>
+    with FollowsReading<AsyncView<T>>, _Asks<T, AsyncView<T>> {
   @override
   void initState() {
     super.initState();
     refresh();
   }
+
+  @override
+  void didUpdateWidget(AsyncView<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (narrowing != _narrowed) refresh();
+  }
+
+  @override
+  Object? get narrowing => widget.also?.call();
 
   @override
   Future<T> ask() => widget.load();
@@ -174,7 +221,8 @@ class AsyncViewState<T> extends State<AsyncView<T>> with _Asks<T, AsyncView<T>> 
     final result = _result;
 
     if (result.hasValue) {
-      final content = widget.builder(context, result.value as T, result.state);
+      final built = widget.builder(context, result.value as T, result.state);
+      final content = Opacity(opacity: _isEarlier ? 0.55 : 1, child: built);
 
       return RefreshIndicator(
         onRefresh: refresh,
@@ -187,8 +235,8 @@ class AsyncViewState<T> extends State<AsyncView<T>> with _Asks<T, AsyncView<T>> 
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   StaleNotice(
-                    state: result.state,
-                    onRetry: result.state.canBeAskedAgain ? refresh : null,
+                    state: result.notRefreshed!,
+                    onRetry: result.isLoading ? null : refresh,
                   ),
                   Flexible(child: content),
                 ],
@@ -300,7 +348,8 @@ class AsyncSection<T> extends StatefulWidget {
   State<AsyncSection<T>> createState() => AsyncSectionState<T>();
 }
 
-class AsyncSectionState<T> extends State<AsyncSection<T>> with _Asks<T, AsyncSection<T>> {
+class AsyncSectionState<T> extends State<AsyncSection<T>>
+    with FollowsReading<AsyncSection<T>>, _Asks<T, AsyncSection<T>> {
   late final SectionedPageState? _page = context.findAncestorStateOfType<SectionedPageState>();
 
   @override
@@ -310,6 +359,8 @@ class AsyncSectionState<T> extends State<AsyncSection<T>> with _Asks<T, AsyncSec
 
     if (widget.initial case final known?) {
       _result = Loadable<T>().ready(known);
+      // It was asked for by the page, for whoever is being read now.
+      asksAnother();
     } else {
       refresh();
     }
@@ -335,8 +386,8 @@ class AsyncSectionState<T> extends State<AsyncSection<T>> with _Asks<T, AsyncSec
         children: [
           if (result.isStale) ...[
             StaleNotice(
-              state: result.state,
-              onRetry: result.state.canBeAskedAgain ? refresh : null,
+              state: result.notRefreshed!,
+              onRetry: result.isLoading ? null : refresh,
               margin: EdgeInsets.zero,
             ),
             const SizedBox(height: 12),

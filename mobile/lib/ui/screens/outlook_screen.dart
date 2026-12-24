@@ -97,6 +97,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
       ),
       body: AsyncView<_Answer>(
         key: _view,
+        also: () => '$_question',
         load: () async {
           final query = widget.filters.analyticsQuery;
           final metrics = await widget.auth.intelligence.metrics(query);

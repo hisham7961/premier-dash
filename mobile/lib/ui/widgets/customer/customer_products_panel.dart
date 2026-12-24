@@ -51,6 +51,7 @@ import '../../../theme/app_theme.dart';
 import '../company_chip.dart';
 import '../metrics.dart';
 import '../primitives.dart';
+import '../reading.dart';
 import '../states.dart';
 
 class CustomerProductsPanel extends StatefulWidget {
@@ -74,7 +75,8 @@ class CustomerProductsPanel extends StatefulWidget {
   State<CustomerProductsPanel> createState() => _CustomerProductsPanelState();
 }
 
-class _CustomerProductsPanelState extends State<CustomerProductsPanel> {
+class _CustomerProductsPanelState extends State<CustomerProductsPanel>
+    with FollowsReading<CustomerProductsPanel> {
   /// Whether the reader has ever opened the card. The request is made on the first tap and the
   /// subtree is kept afterwards; see the note at the top of this file.
   bool _opened = false;
@@ -118,9 +120,19 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel> {
     if (_opened) _load();
   }
 
+  @override
+  Future<void> refresh() => _load();
+
+  @override
+  void forgetAnswer() {
+    _generation++;
+    _result = Loadable<CustomerProducts>();
+  }
+
   Future<void> _load() async {
     final generation = ++_generation;
-    setState(() => _result = _result.loading());
+    final another = asksAnother();
+    setState(() => _result = (another ? Loadable<CustomerProducts>() : _result).loading());
 
     try {
       final answer = await widget.auth.records.customerProducts(widget.customerId, {
@@ -204,10 +216,7 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel> {
         // Figures that are real and are the previous question's. Drawn above them and never
         // instead of them, which is the rule `AsyncView` applies on every screen that fetches.
         if (result.isStale) ...[
-          StaleNotice(
-            state: result.state,
-            onRetry: result.state == LoadState.forbidden ? null : _load,
-          ),
+          StaleNotice(state: result.notRefreshed!, onRetry: result.isLoading ? null : _load),
           const SizedBox(height: 10),
         ],
         _basisControl(context),

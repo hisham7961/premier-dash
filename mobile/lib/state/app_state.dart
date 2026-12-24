@@ -32,6 +32,9 @@ enum AuthStage {
   locked,
   ready,
 
+  /// The server did not answer, and there is a session that it may still know.
+  unreached,
+
   /// This build and the server disagree on the shape of a response. Nothing is shown but the
   /// reason, because every figure past this point would be a guess.
   contractMismatch,
@@ -291,7 +294,8 @@ class AuthController extends ChangeNotifier {
       } else if (error.isUnauthenticated) {
         // A session that ran out is a session that ended, and ends the same way a deliberate
         // sign-out does — the exports, the business words, the scope and the view
-        // preferences. This branch used to clear the token and the words and stop there.
+        // preferences. The client has ended it by now, unless another one was opened since.
+        if (user != null) return;
         await _endSession();
         stage = AuthStage.signedOut;
         // Without this the login screen shows nothing at all, and the owner is left to guess
@@ -300,7 +304,7 @@ class AuthController extends ChangeNotifier {
       } else if (error.isOffline) {
         // Offline with a token is not signed out. Staying on the dashboard with whatever is
         // cached is right; pushing someone to a login screen they cannot complete is not.
-        stage = user == null ? AuthStage.signedOut : AuthStage.ready;
+        stage = _whereItStands;
         lastError = 'offline';
       } else if (error.isUnreadable) {
         // The server answered, and the answer was not one this build could read. Saying
@@ -313,7 +317,7 @@ class AuthController extends ChangeNotifier {
         // A 500 or a 503 here used to put the server's own message into `lastError`, which
         // the login screen did not recognise and therefore rendered as "those details were
         // not accepted" — blaming the owner for the server being down.
-        stage = AuthStage.signedOut;
+        stage = error.status >= 500 || error.status == 429 ? _whereItStands : AuthStage.signedOut;
         lastError = 'unavailable';
       }
     } catch (cause) {
@@ -325,6 +329,20 @@ class AuthController extends ChangeNotifier {
       stage = AuthStage.signedOut;
       lastError = 'malformed';
     }
+    notifyListeners();
+  }
+
+  /// Where a reader is while the server says nothing about their session.
+  AuthStage get _whereItStands => switch (user) {
+    null => AuthStage.unreached,
+    final reader => reader.mustChangePassword ? AuthStage.mustChangePassword : AuthStage.ready,
+  };
+
+  /// Somebody would sooner sign in than wait for the server to know them.
+  Future<void> signInAgain() async {
+    await _endSession();
+    lastError = null;
+    stage = AuthStage.signedOut;
     notifyListeners();
   }
 

@@ -343,8 +343,14 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
         await router.push(path);
         app.use(router);
     }
-    app.mount(root);
-    await settle();
+    try {
+        app.mount(root);
+        await settle();
+    } catch (fault) {
+        // Nobody will close a page that never opened, and it would go on asking.
+        app.unmount();
+        throw fault;
+    }
 
     /** Its name as it is read out, without the marks that keep a figure or a name where it stands. */
     const named = (piece) => (piece.props['aria-label'] ?? piece.text()).replace(/[\u2060\u2066-\u2069]/g, '').trim();
