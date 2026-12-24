@@ -687,6 +687,8 @@ final class WordsOfCodesTest extends TestCase
 
         // A count keeps its forms under the key, and the last of them serves every number.
         return collect(Arr::dot((array) json_decode($json, true, flags: JSON_THROW_ON_ERROR)))
+            // A part of the strategic center that says nothing yet is an empty group, which is no word.
+            ->reject(static fn (mixed $words): bool => $words === [])
             ->mapWithKeys(static fn (mixed $words, string $key): array => [(string) preg_replace('/\.other$/', '', $key) => (string) $words, $key => (string) $words])
             ->all();
     }

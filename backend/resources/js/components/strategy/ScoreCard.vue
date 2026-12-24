@@ -1,0 +1,76 @@
+<script setup>
+/*
+ * A score, how much of what counts is known, what stands in the way whatever it came to, and the parts
+ * it is made of. One that cannot be worked out is no nought: the reason stands in its place.
+ */
+import { computed } from 'vue';
+import ConfidenceNote from './ConfidenceNote.vue';
+import CoverageNote from './CoverageNote.vue';
+import DataTable from '../DataTable.vue';
+import ExplainNotes from '../ExplainNotes.vue';
+import FreshNote from './FreshNote.vue';
+import SaidLines from './SaidLines.vue';
+import { isolateFigures } from '../figureText.js';
+import { pointsOf, sentenceOf } from '../../lib/strategy/words.js';
+import { useI18n } from '../../i18n/index.js';
+
+const props = defineProps({
+    title: { type: String, required: true },
+    /** `{ value, coverage, parts: [{ key, weight, value, contribution, missing }], blockers, why_none }`, as `ScoreDesk` works it out. */
+    score: { type: Object, required: true },
+    /** What a part of this score is called, by its key. */
+    nameOf: { type: Function, required: true },
+    confidence: { type: Object, default: null },
+    asOf: { type: String, default: null },
+    stale: { type: [String, Boolean], default: null },
+});
+
+const { t, locale } = useI18n();
+const word = (key, values) => t(`strategy.parts.score.${key}`, values);
+const value = computed(() => pointsOf(props.score.value, locale.value));
+const columns = computed(() => [
+    { key: 'name', label: word('part'), primary: true },
+    { key: 'value', label: word('value'), numeric: true },
+    { key: 'weight', label: word('weightIs'), numeric: true },
+    { key: 'contribution', label: word('gives'), numeric: true },
+]);
+const rows = computed(() => (props.score.parts ?? []).map((part) => ({ ...part, id: part.key, name: props.nameOf(part.key), why: sentenceOf(part.missing, locale.value) })));
+</script>
+
+<template>
+  <section class="score">
+    <div class="score__answer">
+      <h3>{{ title }}</h3>
+      <p v-if="value !== null" class="score__value">{{ isolateFigures(word('of', { value })) }}</p>
+      <p v-else class="score__none">{{ isolateFigures(sentenceOf(score.why_none, locale) ?? word('none')) }}</p>
+      <CoverageNote :percent="score.coverage" />
+      <FreshNote v-if="asOf || stale" :as-of="asOf" :stale="stale" />
+      <ConfidenceNote v-if="confidence" :confidence="confidence" />
+      <slot />
+    </div>
+    <SaidLines :said="score.blockers ?? []" :title="word('blockers')" tone="danger" />
+    <ExplainNotes v-if="rows.length > 0" class="score__parts" :title="word('parts')" :notes="[word('note')]">
+      <DataTable :columns="columns" :rows="rows">
+        <template #cell-name="{ row }">
+          {{ row.name }}
+          <span v-if="row.why" class="score__why">{{ isolateFigures(row.why) }}</span>
+        </template>
+        <template #cell-value="{ row }">{{ pointsOf(row.value, locale) ?? word('notKnown') }}</template>
+        <template #cell-weight="{ row }">{{ pointsOf(row.weight, locale) }}</template>
+        <template #cell-contribution="{ row }">{{ pointsOf(row.contribution, locale) ?? word('notKnown') }}</template>
+      </DataTable>
+    </ExplainNotes>
+  </section>
+</template>
+
+<style scoped>
+.score { display: grid; gap: 14px; min-width: 0; padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.score__answer { display: grid; gap: 6px; justify-items: start; }
+.score__answer > .cover { width: 100%; }
+.score h3 { margin: 0; font-size: 13.5px; line-height: 20px; font-weight: 600; color: var(--text-muted); }
+.score__value { margin: 0; font-size: 26px; line-height: 1.3; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.score__none { margin: 0; max-width: 60ch; font-size: 15px; line-height: 1.6; font-weight: 600; color: var(--text); }
+.score__why { display: block; font-size: 13px; line-height: 1.6; font-weight: 400; color: var(--text-muted); }
+.score__parts { border-block-end: 0; }
+.score__parts :deep(.explain__body) { max-width: none; padding-inline: 0; padding-block-end: 0; }
+</style>
