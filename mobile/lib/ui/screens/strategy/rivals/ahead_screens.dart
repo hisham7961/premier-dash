@@ -185,9 +185,7 @@ class OutlookList extends StatelessWidget {
       ListNote(t('note')),
       CenterList(
         title: t('title'),
-        // What was replaced or has come is no part of what may follow. Asked for no state, the server leaves
-        // it out as well, so the list says which state it shows from the start.
-        start: {'state': 'current', ...start},
+        start: start,
         ask: (filters, page) => reader.repository.outlooks(filters, page, rival: rival),
         filters: [
           FormAsk.choice(
@@ -204,13 +202,13 @@ class OutlookList extends StatelessWidget {
           FormAsk.choice(
             'state',
             t('state'),
-            choicesOf(strings, 'outlook_states', ['current', 'settled', 'replaced']),
+            choicesOf(strings, 'outlook_states', ['settled', 'replaced']),
           ),
         ],
-        none: (filters, {required isNarrowed}) =>
-            filters.entries.any((one) => one.key != 'state' || one.value != 'current')
-            ? strings('strategy.parts.region.narrowed')
-            : t('none'),
+        none: (_, {required isNarrowed}) =>
+            isNarrowed ? strings('strategy.parts.region.narrowed') : t('none'),
+        // Asked for no state, the server leaves those out that came or were replaced.
+        notes: (_) => [rivalSays(context, 'phone.settledApart')],
         row: (one) {
           final kind = mapOf(one['kind'])['value'];
           final isCurrent = mapOf(one['state'])['value'] == 'current';

@@ -69,7 +69,6 @@ const Map<String, String> rivalsEn = {
   'strategy.rivals.words.response_states.carried_out': 'Carried out',
   'strategy.rivals.words.response_states.looked_at': 'Looked at afterwards',
   'strategy.rivals.words.response_states.dropped': 'Not done after all',
-  'strategy.rivals.words.outlook_states.current': 'Stands now',
   'strategy.rivals.words.outlook_states.replaced': 'Replaced by a later one',
   'strategy.rivals.words.outlook_states.settled': 'Its days have come',
   'strategy.rivals.directory.subtitle':
@@ -491,6 +490,8 @@ const Map<String, String> rivalsEn = {
   'strategy.rivals.phone.usual': 'Back to the usual cases',
   'strategy.rivals.phone.openItem': 'Open their item',
   'strategy.rivals.phone.ours': 'Our side',
+  'strategy.rivals.phone.settledApart':
+      'What has come or was replaced is listed apart, under the filter State.',
 };
 
 const Map<String, String> rivalsAr = {
@@ -561,7 +562,6 @@ const Map<String, String> rivalsAr = {
   'strategy.rivals.words.response_states.carried_out': 'نُفّذ',
   'strategy.rivals.words.response_states.looked_at': 'رُوجع بعد التنفيذ',
   'strategy.rivals.words.response_states.dropped': 'لم يُنفَّذ',
-  'strategy.rivals.words.outlook_states.current': 'قائم الآن',
   'strategy.rivals.words.outlook_states.replaced': 'حلّ محله أحدث',
   'strategy.rivals.words.outlook_states.settled': 'حان موعده',
   'strategy.rivals.directory.subtitle': 'من ينافس الشركة، وما الذي تغيّر لديهم مؤخراً.',
@@ -959,4 +959,6 @@ const Map<String, String> rivalsAr = {
   'strategy.rivals.phone.usual': 'العودة إلى الحالات المعتادة',
   'strategy.rivals.phone.openItem': 'فتح صنفهم',
   'strategy.rivals.phone.ours': 'جانبنا',
+  'strategy.rivals.phone.settledApart':
+      'ما تحقّق أو حلّ غيره محله يظهر على حدة، من عامل التصفية «الحالة».',
 };

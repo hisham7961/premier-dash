@@ -423,11 +423,11 @@ void main() {
       expect(screen.says('1 Jun 2027'), isTrue);
     });
 
-    testWidgets('what may follow says in which voice, and shows what holds from the start', (
+    testWidgets('what may follow says in which voice, and says what is listed apart', (
       tester,
     ) async {
       final screen = await _open(tester, 'strategy.rivalsChanges', at: const {'view': 'ahead'});
-      expect(screen.asked.last.query, containsPair('state', 'current'));
+      expect(screen.says('What has come or was replaced is listed apart'), isTrue);
       expect(screen.lines, containsAll(['Forecast', 'Assumption', 'To watch']));
       // What is not known enough yet carries no confidence of its own.
       expect(screen.times('Confidence:'), 3);
