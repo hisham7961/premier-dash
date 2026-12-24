@@ -21,6 +21,7 @@ use App\Domain\Notifications\Channels\Channels;
 use App\Domain\Notifications\Channels\DeliveryAttempt;
 use App\Domain\Notifications\NotificationTypes;
 use App\Jobs\SendNoticeByChannel;
+use App\Models\AdviserAssignment;
 use App\Models\AdvisorInvitation;
 use App\Models\Approval;
 use App\Models\AppSetting;
@@ -420,6 +421,7 @@ final class AdviserEngagementTest extends TestCase
             'areas' => Engagement::AREAS, 'may_take_copies' => true, 'granted_by' => $manager->id, 'expires_at' => now()->addHour(),
         ]);
         $this->dutyOf($this->cedar);
+        $this->assign($engagement, AdviserAssignment::REGISTER, 'report:registers');
         $session = $adviser->createToken('Phone', ['*'])->plainTextToken;
 
         $file = (string) $this->onTheirPhone($session, 'POST', '/api/v1/legal/entities/'.$this->cedar->id.'/compliance-reports/exports', ['dataset' => 'registers', 'format' => 'csv'])
@@ -458,8 +460,9 @@ final class AdviserEngagementTest extends TestCase
     public function an_adviser_of_one_business_reaches_nothing_of_the_next(): void
     {
         $adviser = $this->adviserFromOutside();
-        $this->engage($adviser, $this->cedar, ['areas' => Engagement::AREAS, 'opens_owners' => true, 'granted_by' => $this->person(self::RUNS_THE_ADVISERS)->id]);
+        $engagement = $this->engage($adviser, $this->cedar, ['areas' => Engagement::AREAS, 'opens_owners' => true, 'granted_by' => $this->person(self::RUNS_THE_ADVISERS)->id]);
         $theirs = $this->file($this->licencePaper(), 'cedar.pdf', ['title' => 'Cedarline licence']);
+        $this->assign($engagement, 'document', (int) $theirs['id']);
         $duty = $this->dutyOf($this->harbour);
         $paper = $this->paperOf($this->harbour, 'Harbour licence');
         $this->noteOf($this->harbour, 'Harbour asks about its lease');
@@ -510,11 +513,13 @@ final class AdviserEngagementTest extends TestCase
     public function an_adviser_of_two_businesses_is_held_to_one_at_a_time(): void
     {
         $adviser = $this->adviserFromOutside();
-        $this->engage($adviser, $this->cedar, ['opens_owners' => true]);
-        $this->engage($adviser, $this->harbour);
+        $first = $this->engage($adviser, $this->cedar, ['opens_owners' => true]);
+        $second = $this->engage($adviser, $this->harbour);
         [$here, $there] = [$this->dutyOf($this->cedar), $this->dutyOf($this->harbour)];
-        $this->paperOf($this->cedar, 'Agreement with Cobble', DocumentCategory::CONTRACT);
-        $this->paperOf($this->harbour, 'Agreement with Reed', DocumentCategory::CONTRACT);
+        $this->assign($first, 'obligation', (int) $here->id);
+        $this->assign($second, 'obligation', (int) $there->id);
+        $this->assign($first, 'document', (int) $this->paperOf($this->cedar, 'Agreement with Cobble', DocumentCategory::CONTRACT)->id);
+        $this->assign($second, 'document', (int) $this->paperOf($this->harbour, 'Agreement with Reed', DocumentCategory::CONTRACT)->id);
 
         // Two have what is asked for, and nothing says which.
         $this->callAs($adviser, 'GET', '/api/v1/legal/obligations')->assertUnprocessable()->assertJsonPath('error', 'which_engagement');
@@ -541,7 +546,11 @@ final class AdviserEngagementTest extends TestCase
 
         foreach (Engagement::CATEGORIES as $part => ['column' => $column, 'keys' => $keys]) {
             $adviser = $this->adviserFromOutside();
-            $this->engage($adviser, $this->cedar, ['areas' => Engagement::AREAS, 'may_take_copies' => true, $column => true]);
+            $given = $this->engage($adviser, $this->cedar, ['areas' => Engagement::AREAS, 'may_take_copies' => true, $column => true]);
+            // Given by name, and what the engagement leaves closed about them stays closed.
+            $this->assign($given, 'document', (int) $contract['id']);
+            $this->assign($given, 'document', (int) $advice['id']);
+            $this->assign($given, AdviserAssignment::REGISTER, 'tax_position');
             // Beside its own, what the pages and the copies come with.
             $always = [Permissions::LEGAL_VIEW, Permissions::TAX_VIEW_REGISTRATIONS, Permissions::REPORTS_EXPORT, Permissions::TAX_EXPORT];
             self::assertEqualsCanonicalizing([...$always, ...$keys], $adviser->fresh()->permissionKeys(), $part);
@@ -570,6 +579,7 @@ final class AdviserEngagementTest extends TestCase
         // With all of it open the same file is theirs, unless copies were left out.
         $trusted = $this->adviserFromOutside();
         $engagement = $this->engage($trusted, $this->cedar, ['opens_owners' => true, 'opens_privileged' => true, 'may_take_copies' => true]);
+        $this->assign($engagement, 'document', (int) $advice['id']);
         $this->callAs($trusted, 'GET', $this->copyOf((int) $advice['id']))->assertOk();
         self::assertSame((int) $engagement->id, AuditLog::query()->where('action', 'legal.document.downloaded')->where('user_id', $trusted->id)->sole()->context['engagement_id']);
 
@@ -582,7 +592,7 @@ final class AdviserEngagementTest extends TestCase
     public function the_law_of_a_place_comes_without_what_this_business_files_on(): void
     {
         $adviser = $this->adviserFromOutside();
-        $this->engage($adviser, $this->cedar, ['areas' => ['rules']]);
+        $this->assign($this->engage($adviser, $this->cedar, ['areas' => ['rules']]), AdviserAssignment::REGISTER, 'law');
         $url = '/api/v1/legal/jurisdictions/'.self::aPlaceThatIsNowhere()->id.'/coverage';
 
         self::assertSame('none', $this->callAs($this->clerk(), 'GET', $url)->assertOk()->json('data.published.forms.code'));

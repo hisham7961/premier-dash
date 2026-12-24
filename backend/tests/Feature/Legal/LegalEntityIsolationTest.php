@@ -42,6 +42,7 @@ use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Legal\Tower\MadeOf;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Statements\FinancialStatements;
+use App\Models\AdviserAssignment;
 use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\BooksAuditFinding;
@@ -415,6 +416,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'something done outside' => [LegalOutwardOutcome::class, 'legal_entity_id'];
 
         yield 'question to an adviser' => [LegalAdviceReview::class, 'legal_entity_id'];
+        yield 'what an adviser was given to see' => [AdviserAssignment::class, 'legal_entity_id'];
         yield 'what an adviser asks for' => [LegalAdviceRequest::class, 'legal_entity_id'];
         yield 'note between a business and its adviser' => [LegalAdviceNote::class, 'legal_entity_id'];
         yield 'room of papers' => [LegalDataRoom::class, 'legal_entity_id'];
@@ -2188,6 +2190,9 @@ final class LegalEntityIsolationTest extends TestCase
 
         return [
             'engagement' => (int) $engagement->id,
+            'report' => $export,
+            'room' => $theirs[LegalDataRoom::class],
+            'paper' => $theirs[LegalDataRoomDocument::class],
             'advisor' => (int) $engagement->user_id,
             'credential' => (int) DB::table('advisor_standings')->where('user_id', $engagement->user_id)->value('id'),
             ClosingDocument::class => DB::table('legal_closing_documents')->insertGetId($books + ['closing_period_id' => $period, 'ai_attachment_id' => $upload, 'attached_at' => now()]),
@@ -2330,6 +2335,7 @@ final class LegalEntityIsolationTest extends TestCase
             'created_at' => now(), 'updated_at' => now(),
         ];
 
+        DB::table('adviser_assignments')->insert($under + ['origin' => 'given', 'purpose' => 'Fixture', 'starts_at' => now()->subDay(), 'expires_at' => now()->addWeek()]);
         DB::table('legal_advice_reviews')->insert($under + ['reviewer_id' => $adviser->id, 'asked_at' => now(), 'subject_facts' => '{}', 'asked_digest' => str_repeat('a', 64)]);
         DB::table('legal_advice_requests')->insert($under + [
             'asked_by' => $adviser->id, 'kind' => 'missing_data', 'title' => 'Fixture', 'dedupe_key' => str_repeat('d', 64),

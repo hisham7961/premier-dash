@@ -170,6 +170,10 @@ final class AdviserPortalController extends Controller
         [$adviser] = $this->standing($request);
         $this->standsHere($review, $review->reviewer_id, $adviser, $entity);
 
+        if (! $review->isOpen()) {
+            return Refusal::because(['review_is_settled'], self::WORDS);
+        }
+
         $said = $request->validate([
             'verdict' => ['required', Rule::in(LegalAdviceReview::VERDICTS)],
             'remarks' => ['nullable', 'string', 'max:8000'],
@@ -302,6 +306,12 @@ final class AdviserPortalController extends Controller
             'closing_period_id' => ['nullable', 'integer', 'min:1'],
         ]);
         $about = isset($asked['subject_kind']) ? AdviceSubject::find($asked['subject_kind'], (int) $asked['subject_id'], (int) $entity->id) : null;
+
+        $area = isset($asked['subject_kind']) ? AdviceSubject::AREA[$asked['subject_kind']] : null;
+
+        if ($area !== null && ! in_array($area, $engagement->areas ?? [], true)) {
+            return Refusal::because(['area_not_opened:'.$area], self::WORDS);
+        }
 
         // One they were not given is as unknown as one that does not exist.
         if (isset($asked['subject_kind']) && ($about === null || ! $about->mayBeAskedAboutBy($adviser))) {

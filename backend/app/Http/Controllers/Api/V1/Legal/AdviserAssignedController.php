@@ -68,11 +68,11 @@ final class AdviserAssignedController extends Controller
 
     public function room(Request $request, LegalEntity $entity, int $room, RoomView $view): Response
     {
-        return $this->inside($request, $room, function (LegalDataRoomLink $link) use ($view): JsonResponse {
+        return $this->inside($request, $room, function (LegalDataRoomLink $link, AdviserAssignment $given, bool $takes) use ($view): JsonResponse {
             $this->guests->entered($link);
 
             return response()->json([
-                'data' => $view->forGuest($link),
+                'data' => $view->forGuest($link) + ['may_take_copies' => $takes],
                 'meta' => ['limits' => RoomView::limits(forGuest: true), 'recorded' => Words::text(RoomView::WORDS.'.note.every_opening_is_recorded')],
             ]);
         });
@@ -87,17 +87,17 @@ final class AdviserAssignedController extends Controller
     /** One to keep, where the room, the assignment and the engagement all allow it. */
     public function take(Request $request, LegalEntity $entity, int $room, int $paper, RoomDelivery $delivery): Response
     {
-        return $this->inside($request, $room, static fn (LegalDataRoomLink $link, AdviserAssignment $given): Response => $given->may_take_copy
+        return $this->inside($request, $room, static fn (LegalDataRoomLink $link, AdviserAssignment $given, bool $takes): Response => $takes
             ? $delivery->hand($link, $paper, true)
             : Refusal::because(['copy_not_allowed'], 'legal_advisers', 403));
     }
 
-    /** @param  Closure(LegalDataRoomLink, AdviserAssignment): Response  $then */
+    /** @param  Closure(LegalDataRoomLink, AdviserAssignment, bool): Response  $then  the last is whether a copy may be taken */
     private function inside(Request $request, int $room, Closure $then): Response
     {
         [, $engagement] = $this->standing($request);
         $assignment = $this->assigned($engagement, 'data_room', $room);
-        $answer = $this->guests->enterAssigned($assignment, static fn (LegalDataRoomLink $link): Response => $then($link, $assignment)) ?? RoomDelivery::opensNothing();
+        $answer = $this->guests->enterAssigned($assignment, static fn (LegalDataRoomLink $link): Response => $then($link, $assignment, $assignment->may_take_copy && $engagement->may_take_copies)) ?? RoomDelivery::opensNothing();
         $answer->headers->add(['Cache-Control' => 'no-store, private', 'Referrer-Policy' => 'no-referrer']);
 
         return $answer;

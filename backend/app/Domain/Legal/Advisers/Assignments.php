@@ -71,7 +71,7 @@ final readonly class Assignments
     /** End one now. The link a room was opened with goes with it. */
     public function end(?User $by, AdviserAssignment $assignment, ?string $reason = null): void
     {
-        $assignment->update(['revoked_at' => now(), 'revoked_by' => $by?->id, 'revoked_reason' => filled($reason) ? mb_substr(trim((string) $reason), 0, 500) : null]);
+        $assignment->loadMissing('engagement.user')->update(['revoked_at' => now(), 'revoked_by' => $by?->id, 'revoked_reason' => filled($reason) ? mb_substr(trim((string) $reason), 0, 500) : null]);
         $assignment->roomLink()->whereNull('revoked_at')->update(['revoked_at' => now(), 'revoked_by' => $by?->id]);
         $this->audit->log(self::ENDED, $assignment->engagement?->user, [], self::said($assignment), $by);
     }

@@ -5,10 +5,12 @@
  */
 import { computed } from 'vue';
 import AlertBanner from '../../components/AlertBanner.vue';
+import AssignedRows from '../../components/legal/advisors/AssignedRows.vue';
 import DaysAway from '../../components/legal/DaysAway.vue';
 import EngagementScope from '../../components/legal/advisors/EngagementScope.vue';
 import FactList from '../../components/legal/FactList.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
+import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
 import PortalFrame from '../../components/legal/portal/PortalFrame.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
@@ -19,10 +21,11 @@ import UiButton from '../../components/UiButton.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatList } from '../../lib/format.js';
 import { myEngagement as api } from '../../api/endpoints.js';
-import { PAGES } from '../../lib/outsider.js';
+import { opensPage, PAGES } from '../../lib/outsider.js';
 import { raising } from '../../components/legal/portal/raising.js';
 import { today } from '../../lib/legalRisk.js';
 import { useAct } from '../../composables/useAct.js';
+import { useDownload } from '../../composables/useDownload.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useMyEngagement } from '../../composables/useMyEngagement.js';
 import { useI18n } from '../../i18n/index.js';
@@ -34,6 +37,13 @@ const held = computed(() => start.data.value?.data ?? null);
 const meta = computed(() => start.data.value?.meta ?? null);
 const dialog = useDialog(() => start.load());
 const act = useAct();
+const { fetching, download } = useDownload();
+
+/** The pages that list something. The others are about one record, and are followed to from it. */
+const LISTS = new Set([
+    'legal.status', 'legal.calendar', 'legal.filings', 'legal.taxPosition', 'legal.taxRegistrations', 'legal.thresholds', 'legal.documents', 'legal.correspondence',
+    'legal.entities', 'legal.governance', 'legal.risks', 'legal.cases', 'legal.rules', 'legal.portal.reports',
+]);
 
 const name = (row) => inLocale(row, 'name', locale.value);
 const day = (value) => formatDate(value, locale.value);
@@ -54,9 +64,11 @@ const facts = computed(() => [
 const requests = computed(() => [...held.value.requests].sort((a, b) => (b.state === 'answered') - (a.state === 'answered')));
 const close = async (request) => { if (await act.run(() => api.close(mine.entityId.value, request.id))) start.load(); };
 
-/** The page of the center each part leads to, for the parts that have one. */
-const pages = computed(() => Object.fromEntries(Object.entries(PAGES).filter(([, names]) => names.length > 0)
-    .map(([area, [page]]) => [area, { name: page, query: { entity: mine.entityId.value } }])));
+/** The page of the center each part leads to: the first of it that is open to them. */
+const pages = computed(() => Object.fromEntries(Object.entries(PAGES)
+    .map(([area, names]) => [area, names.find((page) => LISTS.has(page) && opensPage(mine.engagement.value, page))])
+    .filter(([, page]) => page !== undefined)
+    .map(([area, page]) => [area, { name: page, query: { entity: mine.entityId.value } }])));
 
 /** What a signature waits for all the same, where they have a licence on record. */
 const cannotSign = computed(() => held.value.cannot_sign.map((one) => inLocale(one, 'text', locale.value)));
@@ -104,7 +116,16 @@ const signature = computed(() => {
       <RefusalNote :reasons="act.refusals.value" />
     </PageSection>
 
-    <PageSection :title="t('legal.portal.scope')">
+    <PageSection :title="t('legal.portal.assigned.title')" :subtitle="t('legal.portal.assigned.body')">
+      <NothingYet v-if="held.assigned.length === 0" :text="t('legal.portal.assigned.nothing')" />
+      <AssignedRows v-else :given="held.assigned" own>
+        <template #acts="{ given }">
+          <UiButton v-if="given.kind === 'report' && given.copies" size="sm" variant="secondary" :loading="fetching === given.id" @click="download(() => api.reportFile(mine.entityId.value, given.subject_id), inLocale(given, 'title', locale), given.id)">{{ t('legal.portal.papers.take') }}</UiButton>
+        </template>
+      </AssignedRows>
+    </PageSection>
+
+    <PageSection :title="t('legal.portal.scope')" :subtitle="t('legal.portal.scopeBody')">
       <EngagementScope :terms="held" :choices="meta.choices" :pages="pages" />
     </PageSection>
 

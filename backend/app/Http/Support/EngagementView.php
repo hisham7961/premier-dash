@@ -57,6 +57,7 @@ final class EngagementView
             'permissions' => $one->stands() ? Engagement::keysOf($one) : [],
             // The pages about the whole entity that were given by name. The others hold what was given one by one.
             'pages' => $one->stands() ? app(AdviserAssignments::class)->registers($adviser, $one) : [],
+            'pages_to_take' => $one->stands() ? app(AdviserAssignments::class)->registers($adviser, $one, toTake: true) : [],
         ])->all();
     }
 

@@ -203,15 +203,15 @@ function added(letter) {
     <StateBlock
       v-if="resource.isReady.value && meta && !hasAny && !narrowed && rows.length === 0"
       state="empty"
-      :title="t('legal.letter.emptyTitle')"
-      :body="t('legal.letter.emptyBody')"
+      :title="auth.isFromOutside ? null : t('legal.letter.emptyTitle')"
+      :body="t(auth.isFromOutside ? 'legal.portal.assigned.none' : 'legal.letter.emptyBody')"
     />
     <PageSection v-else :title="heading" framed>
       <template #actions>
         <router-link v-if="narrowed" :to="list.address({}, { alone: true })" class="all">{{ t('legal.letter.showAll') }}</router-link>
       </template>
       <ResourceState :resource="resource" :rows="6">
-        <StateBlock v-if="rows.length === 0" state="empty" :title="t('legal.letter.noMatchTitle')" :body="t('legal.letter.noMatchBody')" />
+        <StateBlock v-if="rows.length === 0" state="empty" :title="t('legal.letter.noMatchTitle')" :body="t(auth.isFromOutside && !narrowed ? 'legal.portal.assigned.none' : 'legal.letter.noMatchBody')" />
         <LetterRows v-else :rows="rows" :several="every" />
       </ResourceState>
     </PageSection>

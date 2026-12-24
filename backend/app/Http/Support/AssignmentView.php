@@ -11,7 +11,7 @@ use App\Models\AdviserAssignment;
 use App\Models\ReportExport;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * What was given to an adviser, as either side of the engagement reads it.
@@ -71,7 +71,7 @@ final readonly class AssignmentView
             $kind = (string) $one->subject_kind;
             $name = $kind === AdviserAssignment::REGISTER
                 ? $this->page((string) $one->register_key, (int) $one->legal_entity_id)
-                : ($named[$kind][(int) $one->subject_id] ?? ['title' => null, 'title_ar' => null, 'to' => null]);
+                : self::onTheirPages($one, $named[$kind][(int) $one->subject_id] ?? ['title' => null, 'title_ar' => null, 'to' => null], $reader);
             $state = $one->state();
 
             return [
@@ -98,6 +98,28 @@ final readonly class AssignmentView
                 'ended_because' => $one->revoked_reason,
             ]);
         })->values()->all();
+    }
+
+    /**
+     * Where an adviser reads it. A room is entered from their own pages, and so is a paper where the
+     * register is not theirs to open.
+     *
+     * @param  array{title: ?string, title_ar: ?string, to: ?string}  $name
+     * @return array{title: ?string, title_ar: ?string, to: ?string}
+     */
+    private static function onTheirPages(AdviserAssignment $one, array $name, User $reader): array
+    {
+        if (! $reader->isFromOutside()) {
+            return $name;
+        }
+
+        $at = match (true) {
+            $one->subject_kind === 'data_room' => '/legal/portal/rooms/'.$one->subject_id,
+            $one->origin === AdviserAssignment::HANDED_OVER => '/legal/portal/papers',
+            default => null,
+        };
+
+        return $at === null ? $name : ['to' => RecordPage::of($at, (int) $one->legal_entity_id)] + $name;
     }
 
     /**

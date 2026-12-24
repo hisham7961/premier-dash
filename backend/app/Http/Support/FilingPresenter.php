@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Access\AdviserAssignments;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
@@ -228,6 +229,7 @@ final class FilingPresenter
                 'schema_label_ar' => $schema['ar'] ?? null,
             ],
             'download_url' => $may && $export?->isDownloadable() === true
+                && (! $reader->isFromOutside() || app(AdviserAssignments::class)->mayTakeACopyOf($reader, 'filing', (int) $document->legal_filing_id))
                 ? '/api/v1/legal/filings/documents/'.$document->id.'/download'
                 : null,
             'withheld' => ! $may,

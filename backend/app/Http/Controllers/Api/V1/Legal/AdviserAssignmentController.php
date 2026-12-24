@@ -17,6 +17,7 @@ use App\Models\LegalEntity;
 use App\Models\ReportExport;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -109,7 +110,7 @@ final class AdviserAssignmentController extends Controller
                 ->each(static fn (ReportExport $file) => app(ReportRunner::class)->hold($file, ReportExport::HELD_FOR_REVIEW));
         }
 
-        return response()->json(['data' => $this->view->rows(collect($given), $by)], 201);
+        return response()->json(['data' => $this->view->rows(new Collection($given), $by)], 201);
     }
 
     public function end(Request $request, LegalEntity $entity, int $engagement, AdviserAssignment $assignment): JsonResponse
@@ -124,7 +125,7 @@ final class AdviserAssignmentController extends Controller
 
         return $problems !== []
             ? Refusal::because($problems, self::WORDS)
-            : response()->json(['data' => $this->view->rows(collect([$assignment->refresh()]), $by)[0]]);
+            : response()->json(['data' => $this->view->rows(new Collection([$assignment->refresh()]), $by)[0]]);
     }
 
     private function of(LegalEntity $entity, int $engagement): UserLegalEntityAccess

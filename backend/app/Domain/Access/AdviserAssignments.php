@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Access;
 
 use App\Models\AdviserAssignment;
+use App\Models\LegalDocument;
 use App\Models\Scopes\AdviserScope;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
@@ -189,10 +190,12 @@ final readonly class AdviserAssignments
     }
 
     /** @return list<string> the pages about the whole entity that are open to this person now, under one engagement where it is named */
-    public function registers(User $reader, ?UserLegalEntityAccess $under = null): array
+    public function registers(User $reader, ?UserLegalEntityAccess $under = null, bool $toTake = false): array
     {
         return $this->standing($reader, AdviserAssignment::REGISTER, null)
-            ->when($under !== null, static fn (Rows $rows) => $rows->where('given.engagement_id', $under->id))->distinct()->orderBy('given.register_key')
+            ->when($under !== null, static fn (Rows $rows) => $rows->where('given.engagement_id', $under->id))
+            ->when($toTake, static fn (Rows $rows) => $rows->where('given.may_take_copy', true)->where('engagement.may_take_copies', true))
+            ->distinct()->orderBy('given.register_key')
             ->get(['given.register_key', 'engagement.areas'])
             ->filter(static fn (object $line): bool => in_array(self::areaOfRegister((string) $line->register_key), (array) json_decode((string) $line->areas, true), true))
             ->pluck('register_key')->map(strval(...))->unique()->values()->all();
@@ -203,6 +206,13 @@ final readonly class AdviserAssignments
     {
         return $this->standing($reader, $kind, AdviserAssignment::AREA_OF[$kind])
             ->where('given.subject_id', $id)->where('given.may_take_copy', true)->where('engagement.may_take_copies', true)->exists();
+    }
+
+    /** The same of a paper, which is also theirs to take where they brought it in themselves. */
+    public function mayTakeThePaper(User $reader, LegalDocument $paper): bool
+    {
+        return ($paper->engagement_id !== null && (int) $paper->recorded_by === (int) $reader->id)
+            || $this->mayTakeACopyOf($reader, 'document', (int) $paper->id);
     }
 
     /** @see self::mayTakeACopyOf() for a page about the whole entity */
@@ -289,7 +299,9 @@ final readonly class AdviserAssignments
             ->where('given.starts_at', '<=', $now)
             ->where('given.expires_at', '>', $now)
             ->when($kind !== null, static fn (Rows $rows) => $rows->where('given.subject_kind', $kind))
-            ->when($area !== null, static fn (Rows $rows) => $rows->whereJsonContains('engagement.areas', $area));
+            // Handing a paper over in answer to a request is a decision about that paper, whatever the engagement names.
+            ->when($area !== null, static fn (Rows $rows) => $rows->where(static fn (Rows $open): Rows => $open
+                ->whereJsonContains('engagement.areas', $area)->orWhere('given.origin', AdviserAssignment::HANDED_OVER)));
 
         // Held to none, nothing was given at all.
         return $this->engagements->isHeld($reader) ? $lines->where('given.engagement_id', $this->engagements->heldId($reader) ?? 0) : $lines;

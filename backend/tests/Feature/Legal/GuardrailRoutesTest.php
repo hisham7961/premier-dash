@@ -13,6 +13,7 @@ use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Guardrails\IntegrationSignal;
 use App\Http\Guardrails\GuardrailAnswer;
 use App\Jobs\RunReportExport;
+use App\Models\AdviserAssignment;
 use App\Models\Approval;
 use App\Models\ClosingPeriod;
 use App\Models\LegalCorrespondence;
@@ -316,7 +317,8 @@ final class GuardrailRoutesTest extends TestCase
     private function askFromOutside(): TestResponse
     {
         $adviser = $this->adviserFromOutside();
-        $this->engage($adviser, $this->entity, ['areas' => ['obligations', 'reports'], 'may_take_copies' => true]);
+        $engagement = $this->engage($adviser, $this->entity, ['areas' => ['obligations', 'reports'], 'may_take_copies' => true]);
+        $this->assign($engagement, AdviserAssignment::REGISTER, 'report:requirements');
 
         return $this->actingAs($adviser->fresh() ?? $adviser)->withHeaders(['X-Locale' => 'en'])
             ->postJson('/api/v1/legal/entities/'.$this->entity->id.'/compliance-reports/exports', ['dataset' => 'requirements', 'format' => 'csv']);
