@@ -8,6 +8,7 @@ use App\Domain\Intelligence\WhatIf\Lever;
 use App\Domain\Strategy\Board\Criteria;
 use App\Domain\Strategy\Board\DecisionWriting;
 use App\Domain\Strategy\Board\Measures;
+use App\Http\Requests\Strategy\CurrencyInUse;
 use Illuminate\Validation\Rule;
 
 /** What a version of a decision may hold, the same for one that is opened and one that is written on. */
@@ -54,7 +55,7 @@ final class ContentOfADecision
             'options.*.levers.*.percent' => ['required', 'string', 'regex:/^-?\d{1,3}(\.\d{1,2})?$/'],
             'options.*.cost' => ['sometimes', 'nullable', 'array:amount,currency,basis'],
             'options.*.cost.amount' => ['required_with:options.*.cost', 'string', self::A_NUMBER],
-            'options.*.cost.currency' => ['required_with:options.*.cost', 'string', 'regex:/^[A-Z]{3}$/'],
+            'options.*.cost.currency' => ['required_with:options.*.cost', 'string', new CurrencyInUse],
             'options.*.cost.basis' => ['required_with:options.*.cost', Rule::in(['quoted', 'assumed'])],
             // The engine of projects checks its own plan, and names the field that is wrong.
             'options.*.project' => ['sometimes', 'nullable', 'array:currency,starts_on,months,rates_on,discount_rate,lines,cases'],
