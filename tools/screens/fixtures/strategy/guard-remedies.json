@@ -1,0 +1,984 @@
+{
+ "data": [
+  {
+   "id": 77,
+   "incident_id": 1,
+   "way": "call_who_buys_less",
+   "name": {
+    "key": "strategy_guard.ways.call_who_buys_less.name",
+    "text": "Call the customers who buy less",
+    "text_ar": "الاتصال بمن قلّ شراؤهم"
+   },
+   "what": {
+    "key": "strategy_guard.ways.call_who_buys_less.what",
+    "text": "Take those who ordered less than before and ask each of them why.",
+    "text_ar": "خذ من طلبوا أقل من قبل واسأل كلاً منهم عن السبب."
+   },
+   "expected": {
+    "key": "strategy_guard.ways.call_who_buys_less.expected",
+    "text": "Some of the orders come back. How many is an assumption.",
+    "text_ar": "يعود بعض الطلبات، وكم منها افتراض."
+   },
+   "state": "underway",
+   "state_said": {
+    "text": "Under way",
+    "text_ar": "قيد التنفيذ"
+   },
+   "weight": "light",
+   "weight_said": {
+    "key": "strategy_guard.weights.light",
+    "text": "Work inside the house",
+    "text_ar": "عمل داخلي"
+   },
+   "needs_approval": false,
+   "risk": "low",
+   "effort": "low",
+   "role": "sales",
+   "role_said": {
+    "key": "strategy_guard.roles.sales",
+    "text": "Sales",
+    "text_ar": "المبيعات"
+   },
+   "rank": 1,
+   "assumptions": [
+    {
+     "lever": "sales_volume",
+     "percent": "5",
+     "name": {
+      "key": "strategy_guard.levers.sales_volume",
+      "text": "Quantity sold",
+      "text_ar": "الكمية المباعة"
+     }
+    }
+   ],
+   "simulated": {
+    "days": [
+     "2026-06-05",
+     "2026-07-04"
+    ],
+    "lines": [
+     {
+      "figure": "revenue",
+      "now": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "records": 0,
+        "currencies": []
+       }
+      },
+      "then": {
+       "state": "estimated",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "factor": "1.05000000",
+        "measured": "0.000"
+       }
+      },
+      "change": {
+       "state": "estimated",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "to": "0.000",
+        "from": "0.000"
+       }
+      }
+     },
+     {
+      "figure": "cost_of_sales",
+      "now": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "then": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "change": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      }
+     },
+     {
+      "figure": "gross_profit",
+      "now": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "then": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "change": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      }
+     },
+     {
+      "figure": "operating_expenses",
+      "now": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "records": 0,
+        "currencies": []
+       }
+      },
+      "then": {
+       "state": "estimated",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "factor": "1",
+        "measured": "0.000"
+       }
+      },
+      "change": {
+       "state": "estimated",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "to": "0.000",
+        "from": "0.000"
+       }
+      }
+     },
+     {
+      "figure": "net_profit",
+      "now": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "operating_expenses": "0.000",
+        "cost_of_sales_posted": false
+       }
+      },
+      "then": {
+       "state": "estimated",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "minuend": "0.000",
+        "subtrahend": "0.000"
+       }
+      },
+      "change": {
+       "state": "estimated",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "to": "0.000",
+        "from": "0.000"
+       }
+      }
+     }
+    ]
+   },
+   "simulated_withheld": false,
+   "measure": {
+    "metric": "revenue",
+    "kind": "money",
+    "name": "Revenue (orders)",
+    "name_ar": "الإيراد (حسب أوامر البيع)",
+    "better": "up",
+    "days": 30,
+    "expected_change": "5"
+   },
+   "because": "They know us",
+   "holder": {
+    "id": 3,
+    "name": "سعد العتيبي"
+   },
+   "asked_by": "Nadia Karim",
+   "approval_id": null,
+   "task_id": 1,
+   "due_on": "2026-07-01",
+   "is_late": true,
+   "started_on": "2026-07-05",
+   "done_on": null,
+   "done_note": "All called",
+   "measure_on": "2026-08-05",
+   "result": null,
+   "incident": {
+    "id": 1,
+    "guardian": "revenue",
+    "guardian_name": {
+     "key": "strategy_guard.guardians.revenue.name",
+     "text": "Revenue guardian",
+     "text_ar": "حارس الإيرادات"
+    },
+    "cause": "sales_fall",
+    "cause_name": {
+     "key": "strategy_guard.causes.sales_fall",
+     "text": "Sales are falling",
+     "text_ar": "المبيعات تتراجع"
+    },
+    "title": {
+     "text": "Revenue is down 12.5%",
+     "text_ar": "الإيراد منخفض ⁦12.5%⁩"
+    },
+    "said": {
+     "text": "This period: ⁦700.000 KWD⁩. The period before: ⁦800.000 KWD⁩.",
+     "text_ar": "هذه الفترة: ⁦700.000 KWD⁩. الفترة السابقة: ⁦800.000 KWD⁩."
+    },
+    "state": "open",
+    "state_said": {
+     "key": "strategy_guard.states.open",
+     "text": "Open",
+     "text_ar": "مفتوحة"
+    },
+    "severity": "high",
+    "severity_said": {
+     "key": "strategy_guard.severity.high",
+     "text": "high",
+     "text_ar": "عالية"
+    },
+    "urgency": "now",
+    "urgency_said": {
+     "key": "strategy_guard.urgency.now",
+     "text": "Now",
+     "text_ar": "الآن"
+    },
+    "direction": "down",
+    "confidence": {
+     "level": "medium",
+     "because": [
+      {
+       "key": "strategy_guard.sure.several_questions",
+       "text": "Questions that found it independently: 2.",
+       "text_ar": "أسئلة وجدته كل منها على حدة: 2."
+      },
+      {
+       "key": "strategy_guard.sure.for",
+       "text": "Figures beside it that speak for it: 1.",
+       "text_ar": "أرقام إلى جانبه تؤيده: 1."
+      },
+      {
+       "key": "strategy_guard.sure.unknown",
+       "text": "Figures beside it that are not known: 3.",
+       "text_ar": "أرقام إلى جانبه غير معروفة: 3."
+      },
+      {
+       "key": "strategy_guard.sure.limited",
+       "text": "The data behind it have a limitation that is named with it.",
+       "text_ar": "في البيانات التي يقوم عليها قيد مذكور معه."
+      }
+     ]
+    },
+    "on": "2026-07-04",
+    "data_as_of": "2026-07-05T04:50:00+00:00",
+    "opened_at": "2026-07-05T05:00:00+00:00",
+    "last_seen_at": "2026-07-05T05:00:00+00:00",
+    "seen_times": 1,
+    "reopened_times": 0,
+    "quiet_until": null,
+    "escalated_at": null,
+    "holder": null,
+    "book": null,
+    "verdict": null,
+    "verdict_said": null
+   }
+  },
+  {
+   "id": 1,
+   "incident_id": 1,
+   "way": "call_who_buys_less",
+   "name": {
+    "key": "strategy_guard.ways.call_who_buys_less.name",
+    "text": "Call the customers who buy less",
+    "text_ar": "الاتصال بمن قلّ شراؤهم"
+   },
+   "what": {
+    "key": "strategy_guard.ways.call_who_buys_less.what",
+    "text": "Take those who ordered less than before and ask each of them why.",
+    "text_ar": "خذ من طلبوا أقل من قبل واسأل كلاً منهم عن السبب."
+   },
+   "expected": {
+    "key": "strategy_guard.ways.call_who_buys_less.expected",
+    "text": "Some of the orders come back. How many is an assumption.",
+    "text_ar": "يعود بعض الطلبات، وكم منها افتراض."
+   },
+   "state": "done",
+   "state_said": {
+    "key": "strategy_guard.remedy_states.done",
+    "text": "Done, not measured yet",
+    "text_ar": "نُفذت ولم يُقَس أثرها بعد"
+   },
+   "weight": "light",
+   "weight_said": {
+    "key": "strategy_guard.weights.light",
+    "text": "Work inside the house",
+    "text_ar": "عمل داخلي"
+   },
+   "needs_approval": false,
+   "risk": "low",
+   "effort": "low",
+   "role": "sales",
+   "role_said": {
+    "key": "strategy_guard.roles.sales",
+    "text": "Sales",
+    "text_ar": "المبيعات"
+   },
+   "rank": 1,
+   "assumptions": [
+    {
+     "lever": "sales_volume",
+     "percent": "5",
+     "name": {
+      "key": "strategy_guard.levers.sales_volume",
+      "text": "Quantity sold",
+      "text_ar": "الكمية المباعة"
+     }
+    }
+   ],
+   "simulated": {
+    "days": [
+     "2026-06-05",
+     "2026-07-04"
+    ],
+    "lines": [
+     {
+      "figure": "revenue",
+      "now": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "records": 0,
+        "currencies": []
+       }
+      },
+      "then": {
+       "state": "estimated",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "factor": "1.05000000",
+        "measured": "0.000"
+       }
+      },
+      "change": {
+       "state": "estimated",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "to": "0.000",
+        "from": "0.000"
+       }
+      }
+     },
+     {
+      "figure": "cost_of_sales",
+      "now": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "then": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "change": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      }
+     },
+     {
+      "figure": "gross_profit",
+      "now": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "then": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "change": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      }
+     },
+     {
+      "figure": "operating_expenses",
+      "now": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "records": 0,
+        "currencies": []
+       }
+      },
+      "then": {
+       "state": "estimated",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "factor": "1",
+        "measured": "0.000"
+       }
+      },
+      "change": {
+       "state": "estimated",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "to": "0.000",
+        "from": "0.000"
+       }
+      }
+     },
+     {
+      "figure": "net_profit",
+      "now": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "operating_expenses": "0.000",
+        "cost_of_sales_posted": false
+       }
+      },
+      "then": {
+       "state": "estimated",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "minuend": "0.000",
+        "subtrahend": "0.000"
+       }
+      },
+      "change": {
+       "state": "estimated",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "to": "0.000",
+        "from": "0.000"
+       }
+      }
+     }
+    ]
+   },
+   "simulated_withheld": false,
+   "measure": {
+    "metric": "revenue",
+    "kind": "money",
+    "name": "Revenue (orders)",
+    "name_ar": "الإيراد (حسب أوامر البيع)",
+    "better": "up",
+    "days": 30,
+    "expected_change": "5"
+   },
+   "because": "They know us",
+   "holder": null,
+   "asked_by": "Nadia Karim",
+   "approval_id": null,
+   "task_id": 1,
+   "due_on": "2026-07-12",
+   "is_late": false,
+   "started_on": "2026-07-05",
+   "done_on": "2026-07-05",
+   "done_note": "All called",
+   "measure_on": "2026-08-05",
+   "result": null,
+   "incident": {
+    "id": 1,
+    "guardian": "revenue",
+    "guardian_name": {
+     "key": "strategy_guard.guardians.revenue.name",
+     "text": "Revenue guardian",
+     "text_ar": "حارس الإيرادات"
+    },
+    "cause": "sales_fall",
+    "cause_name": {
+     "key": "strategy_guard.causes.sales_fall",
+     "text": "Sales are falling",
+     "text_ar": "المبيعات تتراجع"
+    },
+    "title": {
+     "text": "Revenue is down 12.5%",
+     "text_ar": "الإيراد منخفض ⁦12.5%⁩"
+    },
+    "said": {
+     "text": "This period: ⁦700.000 KWD⁩. The period before: ⁦800.000 KWD⁩.",
+     "text_ar": "هذه الفترة: ⁦700.000 KWD⁩. الفترة السابقة: ⁦800.000 KWD⁩."
+    },
+    "state": "open",
+    "state_said": {
+     "key": "strategy_guard.states.open",
+     "text": "Open",
+     "text_ar": "مفتوحة"
+    },
+    "severity": "high",
+    "severity_said": {
+     "key": "strategy_guard.severity.high",
+     "text": "high",
+     "text_ar": "عالية"
+    },
+    "urgency": "now",
+    "urgency_said": {
+     "key": "strategy_guard.urgency.now",
+     "text": "Now",
+     "text_ar": "الآن"
+    },
+    "direction": "down",
+    "confidence": {
+     "level": "medium",
+     "because": [
+      {
+       "key": "strategy_guard.sure.several_questions",
+       "text": "Questions that found it independently: 2.",
+       "text_ar": "أسئلة وجدته كل منها على حدة: 2."
+      },
+      {
+       "key": "strategy_guard.sure.for",
+       "text": "Figures beside it that speak for it: 1.",
+       "text_ar": "أرقام إلى جانبه تؤيده: 1."
+      },
+      {
+       "key": "strategy_guard.sure.unknown",
+       "text": "Figures beside it that are not known: 3.",
+       "text_ar": "أرقام إلى جانبه غير معروفة: 3."
+      },
+      {
+       "key": "strategy_guard.sure.limited",
+       "text": "The data behind it have a limitation that is named with it.",
+       "text_ar": "في البيانات التي يقوم عليها قيد مذكور معه."
+      }
+     ]
+    },
+    "on": "2026-07-04",
+    "data_as_of": "2026-07-05T04:50:00+00:00",
+    "opened_at": "2026-07-05T05:00:00+00:00",
+    "last_seen_at": "2026-07-05T05:00:00+00:00",
+    "seen_times": 1,
+    "reopened_times": 0,
+    "quiet_until": null,
+    "escalated_at": null,
+    "holder": null,
+    "book": null,
+    "verdict": null,
+    "verdict_said": null
+   }
+  },
+  {
+   "id": 2,
+   "incident_id": 1,
+   "way": "run_an_offer",
+   "name": {
+    "key": "strategy_guard.ways.run_an_offer.name",
+    "text": "Run an offer for a time",
+    "text_ar": "عرض لمدة محددة"
+   },
+   "what": {
+    "key": "strategy_guard.ways.run_an_offer.what",
+    "text": "A lower price on chosen products for a named number of days.",
+    "text_ar": "سعر أقل لمنتجات مختارة لعدد محدد من الأيام."
+   },
+   "expected": {
+    "key": "strategy_guard.ways.run_an_offer.expected",
+    "text": "More is sold at a lower price. Whether that earns more is shown below under the assumption.",
+    "text_ar": "يُباع أكثر بسعر أقل. وهل يزيد الربح؟ يظهر أدناه حسب الافتراض."
+   },
+   "state": "waiting",
+   "state_said": {
+    "key": "strategy_guard.remedy_states.waiting",
+    "text": "Waiting for approval",
+    "text_ar": "تنتظر الاعتماد"
+   },
+   "weight": "material",
+   "weight_said": {
+    "key": "strategy_guard.weights.material",
+    "text": "Needs approval",
+    "text_ar": "تحتاج إلى اعتماد"
+   },
+   "needs_approval": true,
+   "risk": "medium",
+   "effort": "medium",
+   "role": "sales",
+   "role_said": {
+    "key": "strategy_guard.roles.sales",
+    "text": "Sales",
+    "text_ar": "المبيعات"
+   },
+   "rank": 2,
+   "assumptions": [
+    {
+     "lever": "selling_price",
+     "percent": "-5",
+     "name": {
+      "key": "strategy_guard.levers.selling_price",
+      "text": "Selling prices",
+      "text_ar": "أسعار البيع"
+     }
+    },
+    {
+     "lever": "sales_volume",
+     "percent": "10",
+     "name": {
+      "key": "strategy_guard.levers.sales_volume",
+      "text": "Quantity sold",
+      "text_ar": "الكمية المباعة"
+     }
+    }
+   ],
+   "simulated": {
+    "days": [
+     "2026-06-05",
+     "2026-07-04"
+    ],
+    "lines": [
+     {
+      "figure": "revenue",
+      "now": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "records": 0,
+        "currencies": []
+       }
+      },
+      "then": {
+       "state": "estimated",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "factor": "1.0450000000000000",
+        "measured": "0.000"
+       }
+      },
+      "change": {
+       "state": "estimated",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "to": "0.000",
+        "from": "0.000"
+       }
+      }
+     },
+     {
+      "figure": "cost_of_sales",
+      "now": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "then": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "change": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      }
+     },
+     {
+      "figure": "gross_profit",
+      "now": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "then": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      },
+      "change": {
+       "state": "unavailable",
+       "value": null,
+       "reason": "no_cost_basis",
+       "detail": "No product cost is recorded, so profit cannot be calculated. No cost-of-revenue entries were posted in this period.",
+       "detail_ar": "لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح. لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد."
+      }
+     },
+     {
+      "figure": "operating_expenses",
+      "now": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "records": 0,
+        "currencies": []
+       }
+      },
+      "then": {
+       "state": "estimated",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "factor": "1",
+        "measured": "0.000"
+       }
+      },
+      "change": {
+       "state": "estimated",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "to": "0.000",
+        "from": "0.000"
+       }
+      }
+     },
+     {
+      "figure": "net_profit",
+      "now": {
+       "state": "ok",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "meta": {
+        "operating_expenses": "0.000",
+        "cost_of_sales_posted": false
+       }
+      },
+      "then": {
+       "state": "estimated",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "minuend": "0.000",
+        "subtrahend": "0.000"
+       }
+      },
+      "change": {
+       "state": "estimated",
+       "value": "0.000",
+       "currency": "KWD",
+       "decimals": 3,
+       "basis": "Simulated: this period's measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.",
+       "basis_ar": "محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.",
+       "meta": {
+        "to": "0.000",
+        "from": "0.000"
+       }
+      }
+     }
+    ]
+   },
+   "simulated_withheld": false,
+   "measure": {
+    "metric": "revenue",
+    "kind": "money",
+    "name": "Revenue (orders)",
+    "name_ar": "الإيراد (حسب أوامر البيع)",
+    "better": "up",
+    "days": 30,
+    "expected_change": "4.5"
+   },
+   "because": "July is quiet",
+   "holder": null,
+   "asked_by": "Nadia Karim",
+   "approval_id": 1,
+   "task_id": null,
+   "due_on": "2026-07-19",
+   "is_late": false,
+   "started_on": null,
+   "done_on": null,
+   "done_note": null,
+   "measure_on": null,
+   "result": null,
+   "incident": {
+    "id": 1,
+    "guardian": "revenue",
+    "guardian_name": {
+     "key": "strategy_guard.guardians.revenue.name",
+     "text": "Revenue guardian",
+     "text_ar": "حارس الإيرادات"
+    },
+    "cause": "sales_fall",
+    "cause_name": {
+     "key": "strategy_guard.causes.sales_fall",
+     "text": "Sales are falling",
+     "text_ar": "المبيعات تتراجع"
+    },
+    "title": {
+     "text": "Revenue is down 12.5%",
+     "text_ar": "الإيراد منخفض ⁦12.5%⁩"
+    },
+    "said": {
+     "text": "This period: ⁦700.000 KWD⁩. The period before: ⁦800.000 KWD⁩.",
+     "text_ar": "هذه الفترة: ⁦700.000 KWD⁩. الفترة السابقة: ⁦800.000 KWD⁩."
+    },
+    "state": "open",
+    "state_said": {
+     "key": "strategy_guard.states.open",
+     "text": "Open",
+     "text_ar": "مفتوحة"
+    },
+    "severity": "high",
+    "severity_said": {
+     "key": "strategy_guard.severity.high",
+     "text": "high",
+     "text_ar": "عالية"
+    },
+    "urgency": "now",
+    "urgency_said": {
+     "key": "strategy_guard.urgency.now",
+     "text": "Now",
+     "text_ar": "الآن"
+    },
+    "direction": "down",
+    "confidence": {
+     "level": "medium",
+     "because": [
+      {
+       "key": "strategy_guard.sure.several_questions",
+       "text": "Questions that found it independently: 2.",
+       "text_ar": "أسئلة وجدته كل منها على حدة: 2."
+      },
+      {
+       "key": "strategy_guard.sure.for",
+       "text": "Figures beside it that speak for it: 1.",
+       "text_ar": "أرقام إلى جانبه تؤيده: 1."
+      },
+      {
+       "key": "strategy_guard.sure.unknown",
+       "text": "Figures beside it that are not known: 3.",
+       "text_ar": "أرقام إلى جانبه غير معروفة: 3."
+      },
+      {
+       "key": "strategy_guard.sure.limited",
+       "text": "The data behind it have a limitation that is named with it.",
+       "text_ar": "في البيانات التي يقوم عليها قيد مذكور معه."
+      }
+     ]
+    },
+    "on": "2026-07-04",
+    "data_as_of": "2026-07-05T04:50:00+00:00",
+    "opened_at": "2026-07-05T05:00:00+00:00",
+    "last_seen_at": "2026-07-05T05:00:00+00:00",
+    "seen_times": 1,
+    "reopened_times": 0,
+    "quiet_until": null,
+    "escalated_at": null,
+    "holder": null,
+    "book": null,
+    "verdict": null,
+    "verdict_said": null
+   }
+  }
+ ],
+ "meta": {
+  "total": 3,
+  "current_page": 1,
+  "per_page": 25,
+  "last_page": 1
+ }
+}

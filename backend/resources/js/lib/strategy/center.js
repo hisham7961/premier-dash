@@ -46,9 +46,20 @@ export const STRATEGY_CENTER = {
     search: { name: 'strategy-search', label: 'strategy.web.search.label', hint: 'strategy.web.search.hint' },
 };
 
-export const strategyPageAt = (path) => pageAt(STRATEGY_CENTER, path);
+/**
+ * The address the navigation marks for a path. A page within another, such as a record that has an
+ * address of its own kind, is read from the entry it stands behind.
+ */
+function entryOf(path) {
+    let page = EVERY_PAGE.find(({ to }) => new RegExp(`^${to.replace(/:\w+\(([^)]*)\)/g, '$1').replace(/:\w+/g, '[^/]+')}/?$`).test(path));
+    while (page && page.group === undefined && page.within) page = EVERY_PAGE.find(({ id }) => id === page.within);
 
-export const strategyNavigation = (opens, path) => navigationOf(STRATEGY_CENTER, opens, path);
+    return page?.to ?? path;
+}
+
+export const strategyPageAt = (path) => pageAt(STRATEGY_CENTER, entryOf(path));
+
+export const strategyNavigation = (opens, path) => navigationOf(STRATEGY_CENTER, opens, entryOf(path));
 
 /** The control tower where it is theirs, or else the first page of the center that is. Null for whoever may open none. */
 export const wayIntoStrategy = (opens) => wayInto(STRATEGY_CENTER, opens);

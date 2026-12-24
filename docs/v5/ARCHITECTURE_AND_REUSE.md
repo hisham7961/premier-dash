@@ -110,16 +110,16 @@ Text of a page is data: it goes to a model only through `Quoted`, never as an in
 
 | Piece | Tables |
 |---|---|
-| `core` | `strategy_companies`, `strategy_profile_versions`, `strategy_evidence`, `strategy_evidence_links`, `strategy_evidence_sightings`, `strategy_score_models`, `strategy_scores`, `strategy_parties`, `strategy_party_roles` |
+| `core` | `strategy_companies`, `strategy_profile_versions`, `strategy_evidence`, `strategy_evidence_links`, `strategy_evidence_sightings`, `strategy_score_models`, `strategy_score_proposals`, `strategy_scores`, `strategy_parties`, `strategy_party_roles`, `strategy_saved_views` |
 | `fetch` | `research_hosts`, `research_pages`, `research_page_versions`, `research_observations`, `research_visits`, `research_adapters`, `research_lists`, `research_translations` |
-| `spend` | `research_budgets`, `research_usage`, `research_pauses`; columns on `ai_budgets` and `ai_spend` (company, module, units) |
-| `know` | `strategy_profile_facts`, `strategy_brands`, `strategy_brand_roles`, `strategy_offers`, `strategy_assets`, `strategy_evidence_imports` |
-| `look` | `strategy_research_runs`, `strategy_research_steps`, `strategy_searches`, `strategy_watchlists`, `strategy_watch_items`, `strategy_watch_changes` |
+| `spend` | `research_budgets`, `research_ceilings`, `research_ceiling_companies`, `research_usage`, `research_pauses`; columns on `ai_budgets` and `ai_spend` (company, module, units) |
+| `know` | `strategy_profile_facts`, `strategy_brands`, `strategy_brand_roles`, `strategy_offers`, `strategy_assets`, `strategy_evidence_imports`, `strategy_register_changes` |
+| `look` | `strategy_research_runs`, `strategy_research_steps`, `strategy_research_exclusions`, `strategy_searches`, `strategy_finds`, `strategy_watchlists`, `strategy_watch_items`, `strategy_watch_changes` |
 | `presence` | `strategy_site_checks`, `strategy_social_posts`, `strategy_channel_figures`, `strategy_mentions`, `strategy_presence_advice` |
 | `rivals` | `strategy_rival_items`, `strategy_rival_prices`, `strategy_item_matches`, `strategy_rival_changes`, `strategy_rival_outlooks` |
 | `markets` | `strategy_markets`, `strategy_market_facts`, `strategy_market_entries`, `strategy_market_entry_versions`, `strategy_market_gaps`, `strategy_partners`, `strategy_partner_checks` |
 | `chances` | `strategy_opportunities`, `strategy_opportunity_moves`, `strategy_papers`, `strategy_paper_versions` |
-| `guard` | `strategy_guardians`, `strategy_guard_runs`, `strategy_findings`, `strategy_incidents`, `strategy_remedies` |
+| `guard` | `strategy_guardians`, `strategy_guardian_versions`, `strategy_guardian_proposals`, `strategy_guard_runs`, `strategy_findings`, `strategy_incidents`, `strategy_incident_steps`, `strategy_remedies`, `strategy_forecasts` |
 | `plans` | `strategy_plans`, `strategy_plan_versions`, `strategy_objectives`, `strategy_key_results`, `strategy_initiatives`, `strategy_analyses` |
 | `group` | `strategy_group_views`, `strategy_group_view_members`, `strategy_capital_options` |
 | `board` | `strategy_decisions`, `strategy_decision_versions`, `strategy_board_sessions`, `strategy_board_voices`, `strategy_outcomes`, `strategy_lessons` |

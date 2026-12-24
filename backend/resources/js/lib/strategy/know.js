@@ -48,9 +48,9 @@ function figureOf({ metric, value, currency, is_estimated: isEstimated }, { t, l
 function ofTheBooks(value, words) {
     const { t, locale } = words;
     if (value.kind === 'price_band' && value.figures) {
-        const { low, middle, high, currency } = value.figures;
+        const { low, middle, high, currency, products, of } = value.figures;
 
-        return t('strategy.know.says.band', { low: amountOf(low, currency, locale), middle: amountOf(middle, currency, locale), high: amountOf(high, currency, locale) });
+        return t(`strategy.know.says.${of ? 'bandInPart' : 'band'}`, { products: formatNumber(products, { locale }), of: of ? formatNumber(of, { locale }) : null, low: amountOf(low, currency, locale), middle: amountOf(middle, currency, locale), high: amountOf(high, currency, locale) });
     }
     if (value.items) return formatList(value.items.map(({ name, share }) => asWritten(share ? `${name} (${shareIn(share, locale)})` : name)), locale);
 
@@ -81,7 +81,7 @@ export function periodText(period, { t, locale, nameOf }) {
 
 /** What the company is to a brand in one country, and whether a paper proves it. */
 const roleText = (one, { t, locale, nameOf }) => formatFacts([
-    nameOf('roles', one.role), one.country ? countryName(one.country, locale) : t('strategy.know.says.everywhere'), t(`strategy.know.says.${one.is_proven ? 'proven' : 'notProven'}`),
+    nameOf('roles', one.role), one.country ? countryName(one.country, locale) : t('strategy.know.says.everywhere'), t(`strategy.know.says.${one.is_proven ? 'proven' : one.has_lapsed ? 'hasLapsed' : 'notProven'}`),
 ], locale);
 
 function saidIn(section, key, value, market, words) {

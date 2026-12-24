@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Profile\Imports;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EntityClock;
+use App\Domain\Access\Permissions;
 use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Profile\Facts\CountryCodes;
@@ -21,8 +23,10 @@ use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Standing;
 use App\Models\LegalEntity;
 use App\Models\StrategyAsset;
+use App\Models\StrategyBrand;
 use App\Models\StrategyEvidenceImport;
 use App\Models\StrategyOffer;
+use App\Models\StrategyProfileFact;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -46,6 +50,11 @@ final readonly class EvidenceImports
 
     public const PROBLEM = 'problem';
 
+    /** Something is on record here that this reader may not see. Whether the row agrees with it is not said. */
+    public const WITHHELD = 'withheld';
+
+    public const STATES = [self::NEW, self::KNOWN, self::DIFFERS, self::PROBLEM, self::WITHHELD];
+
     public function __construct(private OfferBook $offers, private AssetBook $assets, private BrandBook $brands, private FactBook $facts, private EntityClock $clock) {}
 
     /** Whether this file was brought already as this kind, and not dropped since. */
@@ -68,7 +77,7 @@ final readonly class EvidenceImports
             'legal_entity_id' => $company->id, 'kind' => $kind, 'ai_attachment_id' => $attachmentId, 'file_name' => mb_substr($fileName, 0, 255), 'file_sha256' => $sha256,
             'columns' => $headings, 'rows' => $rows, 'mapping' => $mapping, 'brought_by' => $by->id,
         ]);
-        $this->count($company, $import);
+        $this->count($company, $import, $by);
 
         return $import;
     }
@@ -77,9 +86,9 @@ final readonly class EvidenceImports
      * @param  array<string, int>  $mapping  our column => where it stands in the file
      * @return list<string>
      */
-    public function map(LegalEntity $company, StrategyEvidenceImport $import, array $mapping): array
+    public function map(LegalEntity $company, StrategyEvidenceImport $import, array $mapping, User $by): array
     {
-        return $this->alone($import, function (StrategyEvidenceImport $import) use ($company, $mapping): array {
+        return $this->alone($import, function (StrategyEvidenceImport $import) use ($company, $mapping, $by): array {
             if ($import->state !== StrategyEvidenceImport::READ) {
                 return ['already_decided'];
             }
@@ -91,33 +100,57 @@ final readonly class EvidenceImports
             }
 
             $import->update(['mapping' => $mapping]);
-            $this->count($company, $import);
+            $this->count($company, $import, $import->broughtBy ?? $by);
 
             return [];
         });
     }
 
     /**
-     * What each row says and what would become of it today.
+     * What each row says and what would become of it today, for this reader: beside the record, and beside the
+     * rows above it in the same file.
      *
      * @return list<array{line: int, said: array<string, string>, state: string, problems: list<string>, known_id: int|null}>
      */
-    public function looked(LegalEntity $company, StrategyEvidenceImport $import): array
+    public function looked(LegalEntity $company, StrategyEvidenceImport $import, User $reader): array
     {
         $rows = [];
+        $above = [];
         $isReady = Columns::missing($import->kind, $import->mapping) === [];
         $known = $isReady && $import->kind === 'offers' ? $this->offersOf($company) : [];
+        // A table with limits in it was brought by somebody who knew them. It tells them to nobody else.
+        $isTheirs = (int) $import->brought_by === (int) $reader->id;
+        $mayReadLimits = CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_VIEW_FINANCE, (int) $company->id);
         $addresses = $isReady && $import->kind === 'assets'
             ? StrategyAsset::query()->whateverItNeeds()->where('legal_entity_id', $company->id)->pluck('id', 'digest')->all() : [];
 
         foreach ($import->rows as $row) {
             $said = $this->said($row['cells'], $import->mapping);
+
+            if ($import->kind === 'statements' && ! $isTheirs && ! $mayReadLimits && ($said['section'] ?? null) === Section::LIMITS) {
+                $rows[] = ['line' => (int) $row['line'], 'said' => ['section' => Section::LIMITS], 'state' => self::WITHHELD, 'problems' => ['holds_out_of_sight'], 'known_id' => null];
+
+                continue;
+            }
+
             [$state, $problems, $id] = match (true) {
                 ! $isReady => [self::PROBLEM, ['column_missing'], null],
-                $import->kind === 'offers' => self::offer($said, $known),
+                $import->kind === 'offers' => self::offer($said, $known, $reader),
                 $import->kind === 'assets' => self::asset($said, $addresses),
-                default => $this->statement($company, $said),
+                default => $this->statement($company, $said, $reader),
             };
+
+            if ($import->kind !== 'offers' && in_array($state, [self::NEW, self::KNOWN], true)) {
+                [$what, $says] = self::about($import->kind, $said);
+                $isAbove = array_key_exists($what, $above);
+                $above[$what] ??= $says;
+
+                if ($isAbove) {
+                    // Neither of two rows takes the place of the other.
+                    [$state, $problems, $id] = $above[$what] == $says ? [self::KNOWN, [], $id] : [self::DIFFERS, ['row_above_says_otherwise'], null];
+                }
+            }
+
             $rows[] = ['line' => (int) $row['line'], 'said' => $said, 'state' => $state, 'problems' => $problems, 'known_id' => $id];
         }
 
@@ -142,15 +175,14 @@ final readonly class EvidenceImports
                 return ['column_missing'];
             }
 
-            foreach ($this->looked($company, $import) as $row) {
+            foreach ($this->looked($company, $import, $by) as $row) {
                 if (! in_array($row['state'], [self::NEW, self::KNOWN], true)) {
                     $counts['left']++;
 
                     continue;
                 }
 
-                $isNew = $this->enter($company, $import, $row['said'], $row['line']);
-                $counts[$isNew ? 'new' : 'known']++;
+                $counts[$this->enter($company, $import, $row['said'], $row['line'])]++;
             }
 
             $import->update(['state' => StrategyEvidenceImport::TAKEN, 'taken_by' => $by->id, 'taken_at' => now(), 'counts' => $counts]);
@@ -176,8 +208,11 @@ final readonly class EvidenceImports
         });
     }
 
-    /** @param  array<string, string>  $said */
-    private function enter(LegalEntity $company, StrategyEvidenceImport $import, array $said, int $line): bool
+    /**
+     * @param  array<string, string>  $said
+     * @return string which of the counts it goes to
+     */
+    private function enter(LegalEntity $company, StrategyEvidenceImport $import, array $said, int $line): string
     {
         $today = $this->clock->today($company)->toDateString();
         $rests = [new EvidenceDraft(
@@ -187,6 +222,13 @@ final readonly class EvidenceImports
         $why = Said::of('strategy_know.found.import', ['file' => $import->file_name]);
 
         if ($import->kind === 'offers') {
+            $known = $this->offers->known($company, ['kind' => $said['kind'] ?? 'product'] + $said);
+
+            // Entered by somebody since the rows were looked at. What a number belongs to is never written over.
+            if ($known !== null && $known->folded !== BrandBook::folded($said['name'])) {
+                return 'left';
+            }
+
             [$row, $isNew] = $this->offers->enter($company, [
                 ...array_intersect_key($said, array_flip(['name', 'name_ar', 'family', 'category', 'sku', 'gtin', 'unit', 'pack'])),
                 'kind' => $said['kind'] ?? 'product', 'strategy_brand_id' => $this->brand($company, $said, $rests, $why),
@@ -198,18 +240,18 @@ final readonly class EvidenceImports
                 ));
             }
 
-            return $isNew;
+            return $isNew ? self::NEW : self::KNOWN;
         }
 
         if ($import->kind === 'assets') {
             return $this->assets->enter($company, [
                 ...array_diff_key($said, ['brand' => null]), 'strategy_brand_id' => $this->brand($company, $said, $rests, $why),
-            ], Origin::IMPORT, null, $rests, [$why])[1];
+            ], Origin::IMPORT, null, $rests, [$why])[1] ? self::NEW : self::KNOWN;
         }
 
         [$key, $value] = self::meant($said);
 
-        return $this->facts->propose($company, new FactDraft($said['section'], $key, $value, Origin::IMPORT, 'file:'.$import->file_sha256, $today, $rests, $why, needs: FactShape::needsOnceConfirmed($said['section'], [])))[1] === FactBook::NEW;
+        return $this->facts->propose($company, new FactDraft($said['section'], $key, $value, Origin::IMPORT, 'file:'.$import->file_sha256, $today, $rests, $why, needs: FactShape::needsOnceConfirmed($said['section'], [])))[1] === FactBook::NEW ? self::NEW : self::KNOWN;
     }
 
     /**
@@ -245,28 +287,35 @@ final readonly class EvidenceImports
         return $said;
     }
 
-    /** @return array{gtin: array<string, StrategyOffer>, sku: array<string, StrategyOffer>, folded: array<string, StrategyOffer>} */
+    /** @return array<string, array<int|string, mixed>> the offers of the company by what they are found by, to which the rows of a file are added as they are looked at */
     private function offersOf(LegalEntity $company): array
     {
-        $by = ['gtin' => [], 'sku' => [], 'folded' => []];
+        $known = ['gtin' => [], 'sku' => [], 'folded' => [], 'prices' => []];
+        $known['brands'] = StrategyBrand::query()->whateverItNeeds()->where('legal_entity_id', $company->id)->orderByDesc('id')->pluck('id', 'folded')->all();
 
-        foreach (StrategyOffer::query()->whateverItNeeds()->where('legal_entity_id', $company->id)->orderByDesc('id')->get() as $one) {
-            foreach (array_keys($by) as $column) {
-                if ($one->{$column} !== null) {
-                    $by[$column][(string) $one->{$column}] = $one;
-                }
-            }
+        foreach (StrategyOffer::query()->whateverItNeeds()->where('legal_entity_id', $company->id)->orderBy('id')->get() as $one) {
+            self::add($known, $one);
         }
 
-        return $by;
+        return $known;
+    }
+
+    /** @param  array<string, array<int|string, mixed>>  $known */
+    private static function add(array &$known, StrategyOffer $one): void
+    {
+        foreach (['gtin', 'sku'] as $number) {
+            $one->{$number} === null ? null : $known[$number][(string) $one->{$number}] ??= $one;
+        }
+
+        $known['folded'][$one->folded][] = $one;
     }
 
     /**
      * @param  array<string, string>  $said
-     * @param  array<string, array<string, StrategyOffer>>  $known
+     * @param  array<string, array<int|string, mixed>>  $known
      * @return array{0: string, 1: list<string>, 2: int|null}
      */
-    private static function offer(array $said, array $known): array
+    private static function offer(array $said, array &$known, User $reader): array
     {
         $gtin = isset($said['gtin']) ? Gtin::of($said['gtin']) : null;
         $problems = array_keys(array_filter([
@@ -284,14 +333,36 @@ final readonly class EvidenceImports
         }
 
         $folded = BrandBook::folded($said['name']);
+        // A brand nobody has entered yet is another one than each of those that are there.
+        $brand = isset($said['brand']) ? $known['brands'][BrandBook::folded($said['brand'])] ??= -1 - count($known['brands']) : null;
+        $meant = ['kind' => $said['kind'] ?? 'product', 'sku' => $said['sku'] ?? null, 'strategy_brand_id' => $brand];
         $same = $known['gtin'][$gtin ?? ''] ?? $known['sku'][$said['sku'] ?? ''] ?? null;
+        $same ??= array_values(array_filter($known['folded'][$folded] ?? [], static fn (StrategyOffer $one): bool => $one->kind === $meant['kind'] && ! OfferBook::isAnother($one, $meant, $gtin)))[0] ?? null;
 
-        return match (true) {
-            $same !== null && $same->folded !== $folded => [self::DIFFERS, ['number_is_of_another'], (int) $same->id],
-            $same !== null => [self::KNOWN, [], (int) $same->id],
-            isset($known['folded'][$folded]) && $known['folded'][$folded]->sku === null && $known['folded'][$folded]->gtin === null => [self::KNOWN, [], (int) $known['folded'][$folded]->id],
-            default => [self::NEW, [], null],
-        };
+        if ($same?->exists && ! $same->mayBeReadBy($reader)) {
+            return [self::WITHHELD, ['holds_out_of_sight'], null];
+        }
+
+        $id = $same?->exists ? (int) $same->id : null;
+
+        if ($same !== null && $same->folded !== $folded) {
+            return [self::DIFFERS, [$id === null ? 'row_above_says_otherwise' : 'number_is_of_another'], $id];
+        }
+
+        $isNew = $same === null;
+        $isNew ? self::add($known, $same = new StrategyOffer([...$meant, 'folded' => $folded, 'gtin' => $gtin])) : null;
+
+        if (isset($said['price'])) {
+            $asked = OfferBook::amount($said['price']).' '.$said['currency'];
+            $above = $known['prices'][spl_object_id($same).($said['country'] ?? '')] ??= $asked;
+
+            // Which of two prices of one file is right, the file does not say.
+            if ($above !== $asked) {
+                return [self::DIFFERS, ['row_above_says_otherwise'], $id];
+            }
+        }
+
+        return [$isNew ? self::NEW : self::KNOWN, [], $id];
     }
 
     /**
@@ -303,7 +374,7 @@ final readonly class EvidenceImports
     {
         $kind = $said['kind'] ?? null;
         $isAWord = in_array($kind, StrategyAsset::WORDS, true);
-        [$place, $problems] = $isAWord ? [null, isset($said['name']) || isset($said['name_ar']) ? [] : ['name_missing']] : AssetBook::read($said['address'] ?? '', $kind);
+        [$place, $problems] = $isAWord ? AssetBook::word($said) : AssetBook::read($said['address'] ?? '', $kind);
         $problems = [...$problems, ...array_keys(array_filter([
             'kind_unknown' => $kind !== null && ! in_array($kind, StrategyAsset::KINDS, true),
             'country_unknown' => isset($said['country']) && ! CountryCodes::known($said['country']),
@@ -322,7 +393,7 @@ final readonly class EvidenceImports
      * @param  array<string, string>  $said
      * @return array{0: string, 1: list<string>, 2: int|null}
      */
-    private function statement(LegalEntity $company, array $said): array
+    private function statement(LegalEntity $company, array $said, User $reader): array
     {
         if (! in_array($said['section'] ?? '', FactShape::SECTIONS, true)) {
             return [self::PROBLEM, ['no_such_section'], null];
@@ -334,13 +405,34 @@ final readonly class EvidenceImports
             return [self::PROBLEM, $problems, null];
         }
 
-        $holds = $this->facts->at($company, $said['section'], (string) $key, null)->firstWhere('state', 'confirmed');
+        $there = $this->facts->at($company, $said['section'], (string) $key, null)->whereIn('state', [StrategyProfileFact::CONFIRMED, StrategyProfileFact::PROPOSED]);
+        $holds = $there->firstWhere('state', StrategyProfileFact::CONFIRMED);
 
         return match (true) {
+            $there->contains(static fn (StrategyProfileFact $one): bool => ! $one->mayBeReadBy($reader)) => [self::WITHHELD, ['holds_out_of_sight'], null],
             $holds === null => [self::NEW, [], null],
             $holds->fingerprint === FactShape::fingerprint($value) => [self::KNOWN, [], (int) $holds->id],
             default => [self::DIFFERS, ['something_holds_there'], (int) $holds->id],
         };
+    }
+
+    /**
+     * What a row of a table of addresses or statements is about, and what it says of that.
+     *
+     * @param  array<string, string>  $said
+     * @return array{0: string, 1: mixed}
+     */
+    private static function about(string $kind, array $said): array
+    {
+        if ($kind === 'assets') {
+            [$place] = in_array($said['kind'] ?? null, StrategyAsset::WORDS, true) ? AssetBook::word($said) : AssetBook::read($said['address'], $said['kind'] ?? null);
+
+            return [$place['digest'], array_diff_key($said, ['address' => null])];
+        }
+
+        [$key, $value] = self::meant($said);
+
+        return [$said['section'].'|'.$key, FactShape::fingerprint($value)];
     }
 
     /**
@@ -349,6 +441,10 @@ final readonly class EvidenceImports
      */
     private static function meant(array $said): array
     {
+        if (isset($said['country']) && $said['section'] !== Section::MARKETS && ($said['key'] ?? null) !== 'country') {
+            return [null, null, ['said_of_no_country']];
+        }
+
         $names = array_intersect_key($said, array_flip(['name', 'name_ar']));
         $value = match (true) {
             $said['section'] === Section::IDENTITY && in_array($said['key'] ?? '', ['country', 'currency', 'form'], true) => $said['text'] ?? $said[$said['key']] ?? '',
@@ -360,9 +456,9 @@ final readonly class EvidenceImports
         return FactShape::read($said['section'], $value, $said['section'] === Section::IDENTITY ? $said['key'] ?? null : null);
     }
 
-    private function count(LegalEntity $company, StrategyEvidenceImport $import): void
+    private function count(LegalEntity $company, StrategyEvidenceImport $import, User $reader): void
     {
-        $import->update(['counts' => [...array_fill_keys([self::NEW, self::KNOWN, self::DIFFERS, self::PROBLEM], 0), ...array_count_values(array_column($this->looked($company, $import), 'state'))]]);
+        $import->update(['counts' => [...array_fill_keys([self::NEW, self::KNOWN, self::DIFFERS, self::PROBLEM], 0), ...array_count_values(array_column($this->looked($company, $import, $reader), 'state'))]]);
     }
 
     /** @param  \Closure(StrategyEvidenceImport): list<string>  $work */

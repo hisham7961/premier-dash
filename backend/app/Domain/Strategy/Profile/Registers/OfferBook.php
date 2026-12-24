@@ -117,13 +117,17 @@ final readonly class OfferBook
     }
 
     /** 12.50 and 12.5 are one price. */
-    private static function amount(string $price): string
+    public static function amount(string $price): string
     {
         return str_contains($price, '.') ? rtrim(rtrim($price, '0'), '.') : $price;
     }
 
-    /** @param  array<string, mixed>  $said */
-    private static function isAnother(StrategyOffer $one, array $said, ?string $gtin): bool
+    /**
+     * Whether something of the same name is another thing, because a number or the brand of it is another.
+     *
+     * @param  array<string, mixed>  $said
+     */
+    public static function isAnother(StrategyOffer $one, array $said, ?string $gtin): bool
     {
         $differs = static fn (mixed $held, mixed $new): bool => $held !== null && $new !== null && (string) $held !== (string) $new;
 

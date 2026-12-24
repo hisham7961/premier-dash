@@ -70,7 +70,7 @@ final class OfferController extends Controller
         [$offer, $isNew] = $offers->enter($entity, $said, Origin::PERSON, $request->user(), [self::theirWord($request->user(), $said['name'])], isPublic: (bool) ($said['is_public'] ?? false));
 
         if (! $isNew) {
-            return Refusal::because(['said_already'], 'strategy_know');
+            return Refusal::because([$offer->mayBeReadBy($request->user()) ? 'said_already' : 'holds_out_of_sight'], 'strategy_know');
         }
 
         $this->audit->log('strategy.offer.entered', $offer, context: ['legal_entity_id' => (int) $entity->id, 'kind' => $offer->kind], actor: $request->user());

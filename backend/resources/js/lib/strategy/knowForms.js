@@ -57,9 +57,9 @@ export function statementFields({ t, locale, optionsOf }, { section = null, key 
     ];
 }
 
-/** What the boxes open with where a statement is corrected. */
-export function heldOf({ section, key, value, language, is_public: isPublic }) {
-    const held = { language, is_public: isPublic };
+/** What the boxes open with where a statement is corrected. That it may be named outside was said of the old words, and is said again of the new ones. */
+export function heldOf({ section, key, value, language }) {
+    const held = { language };
     if (value === null || value === undefined) return held;
     if (typeof value === 'string') return { ...held, [key === 'currency' ? 'books' : key]: value };
 

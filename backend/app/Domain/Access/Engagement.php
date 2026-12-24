@@ -120,6 +120,7 @@ final class Engagement
     public const NEVER_TOLD = [
         'daily_summary',
         'executive_brief',
+        'strategy_incident',
         'scheduled_report',
         'large_order',
         'large_payment',
@@ -142,6 +143,7 @@ final class Engagement
         'legal_product_case',
         'legal_sanctions_match',
         'legal_filing_answered',
+        'strategy_watch_change',
         'legal_work_health',
         'odoo_key_expiring',
         'odoo_key_expired',

@@ -252,6 +252,7 @@ for the reason under the table:
 | `search.groups.order`, `search.groups.customer`, `search.groups.product` | `SearchBox.vue` | a search result group's type — *the order and the product are mapped and substituted, the customer is not, see below* |
 | `admin.sync.steps.products` | `SyncPage.vue` | a sync step's key |
 | `permissions.group.products` | `PermissionCenterPage.vue`, `RolesPage.vue` | a permission group's name |
+| `strategy.guard.names.customer` | `strategy/guard/IncidentsPage.vue` | the key of the guardian that watches the customers; its name is a plural |
 
 An earlier draft of this section said `dimension.customer` and `insights.figure.customer` had no
 call site at all and were spare entries. Both render: the first heads the grouped column of any

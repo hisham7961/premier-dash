@@ -1,0 +1,1385 @@
+{
+ "data": {
+  "id": 1,
+  "guardian": "revenue",
+  "guardian_name": {
+   "key": "strategy_guard.guardians.revenue.name",
+   "text": "Revenue guardian",
+   "text_ar": "حارس الإيرادات"
+  },
+  "cause": "sales_fall",
+  "cause_name": {
+   "key": "strategy_guard.causes.sales_fall",
+   "text": "Sales are falling",
+   "text_ar": "المبيعات تتراجع"
+  },
+  "title": {
+   "text": "Revenue is down 12.5%",
+   "text_ar": "الإيراد منخفض ⁦12.5%⁩"
+  },
+  "said": {
+   "text": "This period: ⁦700.000 KWD⁩. The period before: ⁦800.000 KWD⁩.",
+   "text_ar": "هذه الفترة: ⁦700.000 KWD⁩. الفترة السابقة: ⁦800.000 KWD⁩."
+  },
+  "state": "taken",
+  "state_said": {
+   "text": "Somebody has it",
+   "text_ar": "لدى أحد يتولاها"
+  },
+  "severity": "high",
+  "severity_said": {
+   "key": "strategy_guard.severity.high",
+   "text": "high",
+   "text_ar": "عالية"
+  },
+  "urgency": "now",
+  "urgency_said": {
+   "key": "strategy_guard.urgency.now",
+   "text": "Now",
+   "text_ar": "الآن"
+  },
+  "direction": "down",
+  "confidence": {
+   "level": "medium",
+   "because": [
+    {
+     "key": "strategy_guard.sure.several_questions",
+     "text": "Questions that found it independently: 2.",
+     "text_ar": "أسئلة وجدته كل منها على حدة: 2."
+    },
+    {
+     "key": "strategy_guard.sure.for",
+     "text": "Figures beside it that speak for it: 1.",
+     "text_ar": "أرقام إلى جانبه تؤيده: 1."
+    },
+    {
+     "key": "strategy_guard.sure.unknown",
+     "text": "Figures beside it that are not known: 3.",
+     "text_ar": "أرقام إلى جانبه غير معروفة: 3."
+    },
+    {
+     "key": "strategy_guard.sure.limited",
+     "text": "The data behind it have a limitation that is named with it.",
+     "text_ar": "في البيانات التي يقوم عليها قيد مذكور معه."
+    }
+   ]
+  },
+  "on": "2026-07-04",
+  "data_as_of": "2026-07-05T04:50:00+00:00",
+  "opened_at": "2026-07-05T05:00:00+00:00",
+  "last_seen_at": "2026-07-05T05:00:00+00:00",
+  "seen_times": 3,
+  "reopened_times": 0,
+  "quiet_until": null,
+  "escalated_at": "2026-08-05T05:00:00+00:00",
+  "holder": {
+   "id": 2,
+   "name": "Nadia Karim"
+  },
+  "book": null,
+  "verdict": null,
+  "verdict_said": null,
+  "objective": {
+   "key": "strategy_guard.guardians.revenue.objective",
+   "text": "Sales do not fall without somebody knowing why.",
+   "text_ar": "ألا تتراجع المبيعات دون أن يُعرف السبب."
+  },
+  "about": {
+   "of": null,
+   "key": null,
+   "book": null,
+   "figures": {
+    "current": "700.000 KWD",
+    "previous": "800.000 KWD",
+    "change_percent": "12.5%"
+   }
+  },
+  "missing": [
+   {
+    "text": "Measured on confirmed sales orders rather than invoices, so a change here need not have reached the ledger yet.",
+    "text_ar": "مقيس على أوامر البيع المؤكّدة لا على الفواتير، فالتغيّر هنا قد لا يكون قد بلغ دفتر الأستاذ بعد."
+   },
+   {
+    "text": "Compared against the preceding period of the same length, which is not a seasonal comparison: a period that is always quieter reads as a fall.",
+    "text_ar": "المقارنة مع الفترة السابقة بالطول نفسه، وهي ليست مقارنة موسمية: فالفترة الأهدأ دائماً تُقرأ انخفاضاً."
+   }
+  ],
+  "diagnosis": {
+   "note": {
+    "key": "strategy_guard.not_a_cause",
+    "text": "What moved in the same days is shown beside it. That is no proof that one caused the other.",
+    "text_ar": "يُعرض إلى جانبه ما تحرك في الأيام نفسها، وليس ذلك دليلاً على أن أحدهما سبب الآخر."
+   },
+   "withheld": 1,
+   "clues": [
+    {
+     "key": "order_count",
+     "kind": "count",
+     "name": {
+      "key": "strategy_guard.why.order_count.name",
+      "text": "Number of orders",
+      "text_ar": "عدد الأوامر"
+     },
+     "role": "supports",
+     "role_said": {
+      "key": "strategy_guard.clues.supports",
+      "text": "Speaks for it",
+      "text_ar": "يؤيده"
+     },
+     "said": {
+      "key": "strategy_guard.why.order_count.for",
+      "text": "There were fewer orders.",
+      "text_ar": "كان عدد الأوامر أقل."
+     },
+     "now": {
+      "state": "ok",
+      "value": 7
+     },
+     "before": {
+      "state": "ok",
+      "value": 8
+     },
+     "change": "-12.5",
+     "in_points": false,
+     "days": [
+      "2026-06-05",
+      "2026-07-04"
+     ],
+     "days_before": [
+      "2026-05-06",
+      "2026-06-04"
+     ]
+    },
+    {
+     "key": "average_order_value",
+     "kind": "money",
+     "name": {
+      "key": "strategy_guard.why.average_order_value.name",
+      "text": "Average order",
+      "text_ar": "متوسط الأمر"
+     },
+     "role": "still",
+     "role_said": {
+      "key": "strategy_guard.clues.still",
+      "text": "Hardly moved",
+      "text_ar": "بالكاد تحرك"
+     },
+     "said": null,
+     "now": {
+      "state": "ok",
+      "value": "100.000",
+      "currency": "KWD",
+      "decimals": 3
+     },
+     "before": {
+      "state": "ok",
+      "value": "100.000",
+      "currency": "KWD",
+      "decimals": 3
+     },
+     "change": "0.0",
+     "in_points": false,
+     "days": [
+      "2026-06-05",
+      "2026-07-04"
+     ],
+     "days_before": [
+      "2026-05-06",
+      "2026-06-04"
+     ]
+    },
+    {
+     "key": "discount_rate",
+     "kind": "percent",
+     "name": {
+      "key": "strategy_guard.why.discount_rate.name",
+      "text": "Discount",
+      "text_ar": "الخصم"
+     },
+     "role": "alternative",
+     "role_said": {
+      "text": "Another explanation",
+      "text_ar": "تفسير آخر"
+     },
+     "said": {
+      "text": "More was given away than before.",
+      "text_ar": "مُنحت خصومات أكثر من قبل."
+     },
+     "now": {
+      "state": "ok",
+      "value": "6.40"
+     },
+     "before": {
+      "state": "ok",
+      "value": "3.10"
+     },
+     "change": "3.3",
+     "in_points": true,
+     "days": [
+      "2026-06-05",
+      "2026-07-04"
+     ],
+     "days_before": [
+      "2026-05-06",
+      "2026-06-04"
+     ]
+    },
+    {
+     "key": "customer_count",
+     "kind": "count",
+     "name": {
+      "key": "strategy_guard.why.customer_count.name",
+      "text": "Customers who bought",
+      "text_ar": "العملاء المشترون"
+     },
+     "role": "unknown",
+     "role_said": {
+      "key": "strategy_guard.clues.unknown",
+      "text": "Not known",
+      "text_ar": "غير معروف"
+     },
+     "said": null,
+     "now": {
+      "state": "ok",
+      "value": 0
+     },
+     "before": {
+      "state": "ok",
+      "value": 0
+     },
+     "change": null,
+     "in_points": false,
+     "days": [
+      "2026-06-05",
+      "2026-07-04"
+     ],
+     "days_before": [
+      "2026-05-06",
+      "2026-06-04"
+     ]
+    },
+    {
+     "key": "invoiced_revenue",
+     "kind": "money",
+     "name": {
+      "key": "strategy_guard.why.invoiced_revenue.name",
+      "text": "Invoices",
+      "text_ar": "الفواتير"
+     },
+     "role": "contradicts",
+     "role_said": {
+      "text": "Speaks against it",
+      "text_ar": "يخالفه"
+     },
+     "said": {
+      "text": "Invoices did not fall.",
+      "text_ar": "لم تنخفض الفواتير."
+     },
+     "now": {
+      "state": "ok",
+      "value": "812.500",
+      "currency": "KWD",
+      "decimals": 3
+     },
+     "before": {
+      "state": "ok",
+      "value": "798.000",
+      "currency": "KWD",
+      "decimals": 3
+     },
+     "change": "1.8",
+     "in_points": false,
+     "days": [
+      "2026-06-05",
+      "2026-07-04"
+     ],
+     "days_before": [
+      "2026-05-06",
+      "2026-06-04"
+     ]
+    },
+    {
+     "key": "returned_value",
+     "kind": "money",
+     "name": {
+      "key": "strategy_guard.why.returned_value.name",
+      "text": "Returns",
+      "text_ar": "المرتجعات"
+     },
+     "role": "unknown",
+     "role_said": {
+      "key": "strategy_guard.clues.unknown",
+      "text": "Not known",
+      "text_ar": "غير معروف"
+     },
+     "said": null,
+     "now": {
+      "state": "ok",
+      "value": "0.000",
+      "currency": "KWD",
+      "decimals": 3,
+      "meta": {
+       "records": 0
+      }
+     },
+     "before": {
+      "state": "ok",
+      "value": "0.000",
+      "currency": "KWD",
+      "decimals": 3,
+      "meta": {
+       "records": 0
+      }
+     },
+     "change": null,
+     "in_points": false,
+     "days": [
+      "2026-06-05",
+      "2026-07-04"
+     ],
+     "days_before": [
+      "2026-05-06",
+      "2026-06-04"
+     ]
+    }
+   ]
+  },
+  "findings": [
+   {
+    "id": 2,
+    "question": "slowing_sales",
+    "question_name": {
+     "key": "strategy_guard.questions.slowing_sales.name",
+     "text": "Sales falling month after month",
+     "text_ar": "مبيعات تتراجع شهراً بعد شهر"
+    },
+    "engine": "SlowingSales",
+    "severity": "high",
+    "direction": "down",
+    "title": {
+     "text": "Sales have come down 3 months in a row",
+     "text_ar": "تراجعت المبيعات شهراً بعد شهر، ⁦3⁩ مرات متتالية"
+    },
+    "said": {
+     "text": "From 1,000.000 KWD in 2026-03 to 700.000 KWD in 2026-06, 30.0% less.",
+     "text_ar": "من ⁦1,000.000 KWD⁩ في ⁦2026-03⁩ إلى ⁦700.000 KWD⁩ في ⁦2026-06⁩، أي أقل بنسبة ⁦30.0%⁩."
+    },
+    "method": {
+     "text": "Confirmed orders without tax by whole month, up to 2026-06-30. Told where at least 3 steps in a row went down and came to 10% or more. The month under way is left out.",
+     "text_ar": "أوامر البيع المؤكدة دون ضريبة لكل شهر كامل حتى ⁦2026-06-30⁩. يُعرض عند ⁦3⁩ تراجعات متتالية على الأقل بلغت ⁦10%⁩ فأكثر. ولا يدخل فيه الشهر الجاري."
+    },
+    "look_at": {
+     "said": {
+      "text": "Look at the sales by product and by customer over the same months: a slow fall usually sits in a few of them.",
+      "text_ar": "انظر في المبيعات حسب المنتج وحسب العميل في الأشهر نفسها، فالتراجع البطيء يجتمع عادة في قلة منها."
+     },
+     "where": {
+      "query": {
+       "grain": "month",
+       "metric": "revenue"
+      },
+      "route": "/statistics"
+     }
+    },
+    "figures": {
+     "months": [
+      {
+       "on": "2025-07-01",
+       "value": "0.00"
+      },
+      {
+       "on": "2025-08-01",
+       "value": "0.00"
+      },
+      {
+       "on": "2025-09-01",
+       "value": "0.00"
+      },
+      {
+       "on": "2025-10-01",
+       "value": "0.00"
+      },
+      {
+       "on": "2025-11-01",
+       "value": "0.00"
+      },
+      {
+       "on": "2025-12-01",
+       "value": "0.00"
+      },
+      {
+       "on": "2026-01-01",
+       "value": "0.00"
+      },
+      {
+       "on": "2026-02-01",
+       "value": "0.00"
+      },
+      {
+       "on": "2026-03-01",
+       "value": "1000.00"
+      },
+      {
+       "on": "2026-04-01",
+       "value": "900.00"
+      },
+      {
+       "on": "2026-05-01",
+       "value": "800.00"
+      },
+      {
+       "on": "2026-06-01",
+       "value": "700.00"
+      }
+     ],
+     "current": "700.000 KWD",
+     "previous": "1,000.000 KWD",
+     "change_percent": "-30.0%",
+     "months_falling": 3
+    },
+    "limits": {
+     "steps": "3",
+     "urgent": "30",
+     "percent": "10"
+    },
+    "limitations": [],
+    "days": [
+     "2025-07-01",
+     "2026-06-30"
+    ],
+    "data_as_of": "2026-07-05T04:50:00+00:00",
+    "run_id": 1,
+    "at": "2026-07-05T05:00:00+00:00"
+   },
+   {
+    "id": 1,
+    "question": "revenue_shift",
+    "question_name": {
+     "key": "strategy_guard.questions.revenue_shift.name",
+     "text": "Sales against the days before",
+     "text_ar": "المبيعات مقارنة بالأيام السابقة"
+    },
+    "engine": "RevenueShift",
+    "severity": "high",
+    "direction": "down",
+    "title": {
+     "text": "Revenue is down 12.5%",
+     "text_ar": "الإيراد منخفض ⁦12.5%⁩"
+    },
+    "said": {
+     "text": "This period: ⁦700.000 KWD⁩. The period before: ⁦800.000 KWD⁩.",
+     "text_ar": "هذه الفترة: ⁦700.000 KWD⁩. الفترة السابقة: ⁦800.000 KWD⁩."
+    },
+    "method": {
+     "text": "Revenue for 2026-06-05 to 2026-07-04, against the preceding period of the same length. Reported when the change is at least 10%.",
+     "text_ar": "الإيراد من ⁦2026-06-05⁩ إلى ⁦2026-07-04⁩ مقابل الفترة السابقة بالطول نفسه. يُعرض عندما يبلغ التغيّر ⁦10%⁩ فأكثر."
+    },
+    "look_at": {
+     "said": {
+      "text": "Open sales over time for both periods and look at which customers and products moved, before reading a cause into the change.",
+      "text_ar": "افتح المبيعات عبر الزمن للفترتين وانظر أي العملاء والمنتجات تحرّك، قبل أن تنسب سبباً لهذا التغيّر."
+     },
+     "where": {
+      "query": {
+       "metric": "revenue",
+       "compare": "previous_period"
+      },
+      "route": "/statistics"
+     }
+    },
+    "figures": {
+     "current": "700.000 KWD",
+     "previous": "800.000 KWD",
+     "change_percent": "12.5%"
+    },
+    "limits": {
+     "percent": "10"
+    },
+    "limitations": [
+     {
+      "text": "Measured on confirmed sales orders rather than invoices, so a change here need not have reached the ledger yet.",
+      "text_ar": "مقيس على أوامر البيع المؤكّدة لا على الفواتير، فالتغيّر هنا قد لا يكون قد بلغ دفتر الأستاذ بعد."
+     },
+     {
+      "text": "Compared against the preceding period of the same length, which is not a seasonal comparison: a period that is always quieter reads as a fall.",
+      "text_ar": "المقارنة مع الفترة السابقة بالطول نفسه، وهي ليست مقارنة موسمية: فالفترة الأهدأ دائماً تُقرأ انخفاضاً."
+     }
+    ],
+    "days": [
+     "2026-06-05",
+     "2026-07-04"
+    ],
+    "data_as_of": "2026-07-05T04:50:00+00:00",
+    "run_id": 1,
+    "at": "2026-07-05T05:00:00+00:00"
+   }
+  ],
+  "connected": [
+   {
+    "id": 2,
+    "title": {
+     "text": "100.0% of revenue comes from one customer",
+     "text_ar": "⁦100.0%⁩ من الإيراد من عميل واحد"
+    },
+    "severity": "high",
+    "how": "may_lead_here"
+   }
+  ],
+  "remedies": [
+   {
+    "id": 1,
+    "incident_id": 1,
+    "way": "call_who_buys_less",
+    "name": {
+     "key": "strategy_guard.ways.call_who_buys_less.name",
+     "text": "Call the customers who buy less",
+     "text_ar": "الاتصال بمن قلّ شراؤهم"
+    },
+    "what": {
+     "key": "strategy_guard.ways.call_who_buys_less.what",
+     "text": "Take those who ordered less than before and ask each of them why.",
+     "text_ar": "خذ من طلبوا أقل من قبل واسأل كلاً منهم عن السبب."
+    },
+    "expected": {
+     "key": "strategy_guard.ways.call_who_buys_less.expected",
+     "text": "Some of the orders come back. How many is an assumption.",
+     "text_ar": "يعود بعض الطلبات، وكم منها افتراض."
+    },
+    "state": "measured",
+    "state_said": {
+     "key": "strategy_guard.remedy_states.measured",
+     "text": "Measured",
+     "text_ar": "قيس أثرها"
+    },
+    "weight": "light",
+    "weight_said": {
+     "key": "strategy_guard.weights.light",
+     "text": "Work inside the house",
+     "text_ar": "عمل داخلي"
+    },
+    "needs_approval": false,
+    "risk": "low",
+    "effort": "low",
+    "role": "sales",
+    "role_said": {
+     "key": "strategy_guard.roles.sales",
+     "text": "Sales",
+     "text_ar": "المبيعات"
+    },
+    "rank": 1,
+    "assumptions": [
+     {
+      "lever": "sales_volume",
+      "percent": "5",
+      "name": {
+       "key": "strategy_guard.levers.sales_volume",
+       "text": "Quantity sold",
+       "text_ar": "الكمية المباعة"
+      }
+     }
+    ],
+    "simulated": {
+     "days": [
+      "2026-06-05",
+      "2026-07-04"
+     ],
+     "lines": [
+      {
+       "figure": "revenue",
+       "now": {
+        "state": "ok",
+        "value": "48200.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "50610.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "2410.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      },
+      {
+       "figure": "cost_of_sales",
+       "now": {
+        "state": "ok",
+        "value": "31100.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "32655.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "1555.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      },
+      {
+       "figure": "gross_profit",
+       "now": {
+        "state": "ok",
+        "value": "17100.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "17955.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "855.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      },
+      {
+       "figure": "operating_expenses",
+       "now": {
+        "state": "ok",
+        "value": "9400.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "9400.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      },
+      {
+       "figure": "net_profit",
+       "now": {
+        "state": "ok",
+        "value": "7700.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "8555.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "855.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      }
+     ]
+    },
+    "simulated_withheld": false,
+    "measure": {
+     "metric": "revenue",
+     "kind": "money",
+     "name": "Revenue (orders)",
+     "name_ar": "الإيراد (حسب أوامر البيع)",
+     "better": "up",
+     "days": 30,
+     "expected_change": "5"
+    },
+    "because": "They know us",
+    "holder": null,
+    "asked_by": "Nadia Karim",
+    "approval_id": null,
+    "task_id": 1,
+    "due_on": "2026-07-12",
+    "is_late": false,
+    "started_on": "2026-07-05",
+    "done_on": "2026-07-05",
+    "done_note": "All called",
+    "measure_on": "2026-08-05",
+    "result": {
+     "outcome": "reached",
+     "outcome_said": {
+      "key": "strategy_guard.outcomes.reached",
+      "text": "It worked",
+      "text_ar": "نجحت"
+     },
+     "before": {
+      "state": "ok",
+      "value": "700.000",
+      "currency": "KWD",
+      "decimals": 3
+     },
+     "after": {
+      "state": "ok",
+      "value": "1500.000",
+      "currency": "KWD",
+      "decimals": 3
+     },
+     "change": "114.3",
+     "in_points": false,
+     "measured_at": "2026-08-05T05:00:00+00:00",
+     "beside": [
+      {
+       "kind": "incident",
+       "incident_id": 2,
+       "title": {
+        "text": "100.0% of revenue comes from one customer",
+        "text_ar": "⁦100.0%⁩ من الإيراد من عميل واحد"
+       },
+       "on": "2026-07-05"
+      }
+     ]
+    }
+   },
+   {
+    "id": 2,
+    "incident_id": 1,
+    "way": "run_an_offer",
+    "name": {
+     "key": "strategy_guard.ways.run_an_offer.name",
+     "text": "Run an offer for a time",
+     "text_ar": "عرض لمدة محددة"
+    },
+    "what": {
+     "key": "strategy_guard.ways.run_an_offer.what",
+     "text": "A lower price on chosen products for a named number of days.",
+     "text_ar": "سعر أقل لمنتجات مختارة لعدد محدد من الأيام."
+    },
+    "expected": {
+     "key": "strategy_guard.ways.run_an_offer.expected",
+     "text": "More is sold at a lower price. Whether that earns more is shown below under the assumption.",
+     "text_ar": "يُباع أكثر بسعر أقل. وهل يزيد الربح؟ يظهر أدناه حسب الافتراض."
+    },
+    "state": "waiting",
+    "state_said": {
+     "key": "strategy_guard.remedy_states.waiting",
+     "text": "Waiting for approval",
+     "text_ar": "تنتظر الاعتماد"
+    },
+    "weight": "material",
+    "weight_said": {
+     "key": "strategy_guard.weights.material",
+     "text": "Needs approval",
+     "text_ar": "تحتاج إلى اعتماد"
+    },
+    "needs_approval": true,
+    "risk": "medium",
+    "effort": "medium",
+    "role": "sales",
+    "role_said": {
+     "key": "strategy_guard.roles.sales",
+     "text": "Sales",
+     "text_ar": "المبيعات"
+    },
+    "rank": 2,
+    "assumptions": [
+     {
+      "lever": "selling_price",
+      "percent": "-5",
+      "name": {
+       "key": "strategy_guard.levers.selling_price",
+       "text": "Selling prices",
+       "text_ar": "أسعار البيع"
+      }
+     },
+     {
+      "lever": "sales_volume",
+      "percent": "10",
+      "name": {
+       "key": "strategy_guard.levers.sales_volume",
+       "text": "Quantity sold",
+       "text_ar": "الكمية المباعة"
+      }
+     }
+    ],
+    "simulated": {
+     "days": [
+      "2026-06-05",
+      "2026-07-04"
+     ],
+     "lines": [
+      {
+       "figure": "revenue",
+       "now": {
+        "state": "ok",
+        "value": "48200.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "50369.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "2169.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      },
+      {
+       "figure": "cost_of_sales",
+       "now": {
+        "state": "ok",
+        "value": "31100.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "34210.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "3110.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      },
+      {
+       "figure": "gross_profit",
+       "now": {
+        "state": "ok",
+        "value": "17100.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "16159.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "-941.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      },
+      {
+       "figure": "operating_expenses",
+       "now": {
+        "state": "ok",
+        "value": "9400.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "9400.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      },
+      {
+       "figure": "net_profit",
+       "now": {
+        "state": "ok",
+        "value": "7700.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "6759.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "-941.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      }
+     ]
+    },
+    "simulated_withheld": false,
+    "measure": {
+     "metric": "revenue",
+     "kind": "money",
+     "name": "Revenue (orders)",
+     "name_ar": "الإيراد (حسب أوامر البيع)",
+     "better": "up",
+     "days": 30,
+     "expected_change": "4.5"
+    },
+    "because": "July is quiet",
+    "holder": null,
+    "asked_by": "Nadia Karim",
+    "approval_id": 1,
+    "task_id": null,
+    "due_on": "2026-07-19",
+    "is_late": false,
+    "started_on": null,
+    "done_on": null,
+    "done_note": null,
+    "measure_on": null,
+    "result": null
+   },
+   {
+    "id": 3,
+    "incident_id": 1,
+    "way": "raise_prices",
+    "name": {
+     "key": "strategy_guard.ways.raise_prices.name",
+     "text": "Raise selling prices",
+     "text_ar": "رفع أسعار البيع"
+    },
+    "what": {
+     "key": "strategy_guard.ways.raise_prices.what",
+     "text": "Raise the prices of products whose cost went up or that nobody else offers.",
+     "text_ar": "ارفع أسعار ما زادت تكلفته أو ما لا يقدمه غيركم."
+    },
+    "expected": {
+     "key": "strategy_guard.ways.raise_prices.expected",
+     "text": "More is earned on each sale, and some customers may buy less, which the figures below leave out.",
+     "text_ar": "يزيد المكسب من كل بيع، وقد يقل شراء بعض العملاء، والأرقام أدناه لا تحسب ذلك."
+    },
+    "state": "offered",
+    "state_said": {
+     "key": "strategy_guard.remedy_states.offered",
+     "text": "Suggested",
+     "text_ar": "مقترحة"
+    },
+    "weight": "material",
+    "weight_said": {
+     "key": "strategy_guard.weights.material",
+     "text": "Needs approval",
+     "text_ar": "تحتاج إلى اعتماد"
+    },
+    "needs_approval": true,
+    "risk": "high",
+    "effort": "low",
+    "role": "owner",
+    "role_said": {
+     "key": "strategy_guard.roles.owner",
+     "text": "Management",
+     "text_ar": "الإدارة"
+    },
+    "rank": 3,
+    "assumptions": [
+     {
+      "lever": "selling_price",
+      "percent": "3",
+      "name": {
+       "key": "strategy_guard.levers.selling_price",
+       "text": "Selling prices",
+       "text_ar": "أسعار البيع"
+      }
+     }
+    ],
+    "simulated": {
+     "days": [
+      "2026-06-05",
+      "2026-07-04"
+     ],
+     "lines": [
+      {
+       "figure": "revenue",
+       "now": {
+        "state": "ok",
+        "value": "48200.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "49646.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "1446.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      },
+      {
+       "figure": "cost_of_sales",
+       "now": {
+        "state": "ok",
+        "value": "31100.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "31100.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      },
+      {
+       "figure": "gross_profit",
+       "now": {
+        "state": "ok",
+        "value": "17100.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "18546.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "1446.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      },
+      {
+       "figure": "operating_expenses",
+       "now": {
+        "state": "ok",
+        "value": "9400.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "9400.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      },
+      {
+       "figure": "net_profit",
+       "now": {
+        "state": "ok",
+        "value": "7700.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "9146.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "1446.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      }
+     ]
+    },
+    "simulated_withheld": false,
+    "measure": {
+     "metric": "margin_percent",
+     "kind": "percent",
+     "name": "Gross margin (orders)",
+     "name_ar": "هامش الربح (حسب أوامر البيع)",
+     "better": "up",
+     "days": 60,
+     "expected_change": null
+    },
+    "because": null,
+    "holder": null,
+    "asked_by": null,
+    "approval_id": null,
+    "task_id": null,
+    "due_on": null,
+    "is_late": false,
+    "started_on": null,
+    "done_on": null,
+    "done_note": null,
+    "measure_on": null,
+    "result": null
+   },
+   {
+    "id": 4,
+    "incident_id": 1,
+    "way": "do_nothing",
+    "name": {
+     "key": "strategy_guard.ways.do_nothing.name",
+     "text": "Leave it as it is",
+     "text_ar": "ترك الأمر كما هو"
+    },
+    "what": {
+     "key": "strategy_guard.ways.do_nothing.what",
+     "text": "Nothing is done, and that is written down with its reason.",
+     "text_ar": "لا يُعمل شيء، ويُكتب ذلك مع سببه."
+    },
+    "expected": {
+     "key": "strategy_guard.ways.do_nothing.expected",
+     "text": "If it goes on as it did, the same change comes once more. It may also pass by itself.",
+     "text_ar": "إن استمر الحال كما كان تكرر التغير نفسه مرة أخرى، وقد يزول من نفسه."
+    },
+    "state": "offered",
+    "state_said": {
+     "key": "strategy_guard.remedy_states.offered",
+     "text": "Suggested",
+     "text_ar": "مقترحة"
+    },
+    "weight": "nothing",
+    "weight_said": {
+     "key": "strategy_guard.weights.nothing",
+     "text": "No work",
+     "text_ar": "بلا عمل"
+    },
+    "needs_approval": false,
+    "risk": "high",
+    "effort": "none",
+    "role": "nobody",
+    "role_said": {
+     "key": "strategy_guard.roles.nobody",
+     "text": "Nobody",
+     "text_ar": "لا أحد"
+    },
+    "rank": 4,
+    "assumptions": [
+     {
+      "lever": "sales_volume",
+      "percent": "12.5",
+      "name": {
+       "key": "strategy_guard.levers.sales_volume",
+       "text": "Quantity sold",
+       "text_ar": "الكمية المباعة"
+      }
+     }
+    ],
+    "simulated": {
+     "days": [
+      "2026-06-05",
+      "2026-07-04"
+     ],
+     "lines": [
+      {
+       "figure": "revenue",
+       "now": {
+        "state": "ok",
+        "value": "48200.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "45308.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "-2892.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      },
+      {
+       "figure": "cost_of_sales",
+       "now": {
+        "state": "ok",
+        "value": "31100.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "29234.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "-1866.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      },
+      {
+       "figure": "gross_profit",
+       "now": {
+        "state": "ok",
+        "value": "17100.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "16074.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "-1026.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      },
+      {
+       "figure": "operating_expenses",
+       "now": {
+        "state": "ok",
+        "value": "9400.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "9400.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "0.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      },
+      {
+       "figure": "net_profit",
+       "now": {
+        "state": "ok",
+        "value": "7700.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "then": {
+        "state": "estimated",
+        "value": "6674.000",
+        "currency": "KWD",
+        "decimals": 3
+       },
+       "change": {
+        "state": "estimated",
+        "value": "-1026.000",
+        "currency": "KWD",
+        "decimals": 3
+       }
+      }
+     ]
+    },
+    "simulated_withheld": false,
+    "measure": null,
+    "because": null,
+    "holder": null,
+    "asked_by": null,
+    "approval_id": null,
+    "task_id": null,
+    "due_on": null,
+    "is_late": false,
+    "started_on": null,
+    "done_on": null,
+    "done_note": null,
+    "measure_on": null,
+    "result": null
+   }
+  ],
+  "history": [
+   {
+    "step": "nobody_took_it",
+    "said": {
+     "key": "strategy_guard.steps.nobody_took_it",
+     "text": "Nobody took it within 3 days. Whoever runs the center was told.",
+     "text_ar": "لم يتولها أحد خلال 3 أيام، وأُبلغ من يدير المركز."
+    },
+    "note": null,
+    "by": null,
+    "at": "2026-08-05T05:00:00+00:00"
+   },
+   {
+    "step": "remedy_measured",
+    "said": {
+     "key": "strategy_guard.steps.remedy_measured",
+     "text": "Measured: Call the customers who buy less. It worked.",
+     "text_ar": "قيس أثرها: الاتصال بمن قلّ شراؤهم. نجحت."
+    },
+    "note": null,
+    "by": null,
+    "at": "2026-08-05T05:00:00+00:00"
+   },
+   {
+    "step": "remedy_asked",
+    "said": {
+     "key": "strategy_guard.steps.remedy_asked",
+     "text": "Approval asked for: Run an offer for a time.",
+     "text_ar": "طُلب الاعتماد: عرض لمدة محددة."
+    },
+    "note": "July is quiet",
+    "by": "Nadia Karim",
+    "at": "2026-07-05T05:00:00+00:00"
+   },
+   {
+    "step": "remedy_done",
+    "said": {
+     "key": "strategy_guard.steps.remedy_done",
+     "text": "Done: Call the customers who buy less.",
+     "text_ar": "نُفذت: الاتصال بمن قلّ شراؤهم."
+    },
+    "note": "All called",
+    "by": "Nadia Karim",
+    "at": "2026-07-05T05:00:00+00:00"
+   },
+   {
+    "step": "remedy_started",
+    "said": {
+     "key": "strategy_guard.steps.remedy_started",
+     "text": "Begun: Call the customers who buy less.",
+     "text_ar": "بدأت: الاتصال بمن قلّ شراؤهم."
+    },
+    "note": "They know us",
+    "by": "Nadia Karim",
+    "at": "2026-07-05T05:00:00+00:00"
+   },
+   {
+    "step": "opened",
+    "said": {
+     "key": "strategy_guard.steps.opened",
+     "text": "Found for the first time.",
+     "text_ar": "وُجدت للمرة الأولى."
+    },
+    "note": null,
+    "by": null,
+    "at": "2026-07-05T05:00:00+00:00"
+   }
+  ]
+ }
+}

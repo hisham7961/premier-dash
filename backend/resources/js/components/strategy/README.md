@@ -41,8 +41,8 @@ What is null is shown as not known. Texts of a page are handed over translated.
 | `ScoreCard` | `title, score, name-of(key), confidence, as-of, stale` | A score with its parts, and the reason when there is none |
 | `StatementList` | `rows` of `{ key, title, says, note }`, `evidence-at(row, fact)` (the address that answers); slot `acts` | What is known about something, line by line; two sayings that disagree stand side by side |
 | `FactValue` | `fact` | One value of a statement in a cell of one's own |
-| `EvidenceList` | `evidence, most` | What an answer rests on, for and against, inside a page |
-| `EvidenceDialog` | `path, what`; emits `close` | The same in a sheet, asked for when it is opened. `StatementList` opens it by itself |
+| `EvidenceList` | `evidence, most`; slot `acts="{ one }"` | What an answer rests on, for and against, inside a page |
+| `EvidenceDialog` | `path, what`; emits `close` | The same in a sheet, asked for when it is opened: the evidence itself, or a record with `evidence` in it. `StatementList` opens it by itself |
 | `LawCard` | `standing, title` | What the legal center says. Never a sentence of our own about law |
 | `CompareTable` | `things, lines, caption`; slots `cell-<line>` | Two or more things beside one another; on a phone a card for each line |
 | `StageBar` | `steps, at, stopped` | The step something is at |

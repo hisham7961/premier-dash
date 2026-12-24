@@ -65,6 +65,7 @@ const sitemap = <StrategyGroup, List<String>>{
   StrategyGroup.business: ['onboarding', 'knowledge', 'assets', 'brands'],
   StrategyGroup.market: [
     'research',
+    'finds',
     'expansion',
     'markets',
     'gaps',

@@ -25,6 +25,9 @@ final class ScoreModels
     /** @return array<string, ScoreModel> */
     public function all(): array
     {
+        // In the same order whichever piece was loaded first.
+        ksort($this->models);
+
         return $this->models;
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Profile\Registers;
 
+use App\Domain\Access\EntityClock;
 use App\Domain\Research\Allowance;
 use App\Domain\Research\LinkRule;
 use App\Domain\Research\Observation;
@@ -52,6 +53,7 @@ final readonly class AssetScout
         private AssetBook $assets,
         private RegisterDesk $desk,
         private FactBook $facts,
+        private EntityClock $clock,
     ) {}
 
     /** @return array{state: string, reason: string|null, found: int, supported: int, prices: int} */
@@ -74,7 +76,7 @@ final readonly class AssetScout
         }
 
         if ($asset->role === StrategyAsset::OFFICIAL && $this->namesUs($who, $versions)) {
-            $this->assets->support($asset, Said::of('strategy_know.supported.number_on_page'));
+            $this->assets->support($asset, Said::of('strategy_know.supported.number_on_page'), $asset, $this->today($who));
             $told['supported']++;
         }
 
@@ -114,13 +116,18 @@ final readonly class AssetScout
 
                 // The site of a reseller leads to the accounts of the reseller.
                 if ($row->id !== $site->id && $site->role === StrategyAsset::OFFICIAL && $row->role === StrategyAsset::OFFICIAL) {
-                    $this->assets->support($row, $why);
+                    $this->assets->support($row, $why, $site, $this->today($who));
                     $told['supported']++;
                 }
             }
         }
 
         return $told;
+    }
+
+    private function today(Knowledge $who): string
+    {
+        return $this->clock->today($who->company)->toDateString();
     }
 
     /**
