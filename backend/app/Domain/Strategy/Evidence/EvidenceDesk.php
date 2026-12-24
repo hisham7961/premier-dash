@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Evidence;
 
 use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\EntityClock;
+use App\Domain\Strategy\Center\Changes;
+use App\Domain\Strategy\Contracts\Change;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use App\Models\StrategyEvidence;
 use App\Models\StrategyEvidenceLink;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
 use LogicException;
@@ -22,6 +26,14 @@ use LogicException;
  */
 final readonly class EvidenceDesk
 {
+    /** Something newer says what it said differently. */
+    public const CORRECTED = 'corrected';
+
+    /** The day until which it was thought to hold has passed for the company. */
+    public const OUT_OF_DATE = 'out_of_date';
+
+    public function __construct(private EntityClock $clock, private Changes $changes) {}
+
     /** The same evidence kept twice is one row: the second time gives the first one back. */
     public function keep(LegalEntity $company, EvidenceDraft $draft): StrategyEvidence
     {
@@ -31,7 +43,7 @@ final readonly class EvidenceDesk
             throw new InvalidArgumentException('What it corrects is no evidence of this company.');
         }
 
-        return $this->ofThisCompany($company)->createOrFirst(
+        $kept = $this->ofThisCompany($company)->createOrFirst(
             ['legal_entity_id' => $company->id, 'digest' => $draft->digest()],
             [
                 'kind' => $draft->kind,
@@ -53,6 +65,12 @@ final readonly class EvidenceDesk
                 'supersedes_id' => $corrects,
             ],
         );
+
+        if ($corrects !== null && $kept->wasRecentlyCreated) {
+            $this->changes->tell($company, new Change(Change::EVIDENCE, now()->toDateTimeImmutable(), $kept->getTable(), $corrects, $this->kindsOfRecordOn($company, $corrects)));
+        }
+
+        return $kept;
     }
 
     /** Say what a piece of evidence is to a record of the same company. */
@@ -85,10 +103,64 @@ final readonly class EvidenceDesk
             ->pluck('role', 'strategy_evidence_id');
 
         $all = StrategyEvidence::query()->whateverItNeeds()->whereKey($roles->keys())->orderByDesc('observed_at')->orderByDesc('id')->get();
+        $stale = $this->whyStale($all);
         $rows = $all->filter(static fn (StrategyEvidence $one): bool => self::mayRead($reader, $one))
-            ->each(static fn (StrategyEvidence $one) => $one->setAttribute('role', $roles[$one->id]))->values();
+            ->each(static fn (StrategyEvidence $one) => $one->setAttribute('role', $roles[$one->id])->setAttribute('stale', $stale[$one->id] ?? null))->values();
 
         return new EvidenceRead($rows, $rows->count() !== $all->count());
+    }
+
+    /**
+     * What a record rests on that no longer holds, and why: then its conclusion has to be looked at again.
+     * It says how it stands and nothing of what it says, so it is told to whoever may see the record.
+     *
+     * @return array<int, string> `corrected` or `out_of_date`, by the number of the evidence
+     */
+    public function staleUnder(Model $record): array
+    {
+        return $this->whyStale(StrategyEvidence::query()->whateverItNeeds()
+            ->where('legal_entity_id', $record->getAttribute('legal_entity_id'))
+            ->whereIn('id', StrategyEvidenceLink::query()->where('record_type', $record->getTable())->where('record_id', $record->getKey())->select('strategy_evidence_id'))
+            ->get());
+    }
+
+    /**
+     * The records of one kind that rest on a piece of evidence, for whoever has to work them out again.
+     *
+     * @return list<int>
+     */
+    public function restingOn(LegalEntity $company, int $evidenceId, string $recordType): array
+    {
+        return StrategyEvidenceLink::query()->where('legal_entity_id', $company->id)->where('strategy_evidence_id', $evidenceId)
+            ->where('record_type', $recordType)->distinct()->orderBy('record_id')->pluck('record_id')->map(intval(...))->all();
+    }
+
+    /** @return list<string> */
+    private function kindsOfRecordOn(LegalEntity $company, int $evidenceId): array
+    {
+        return StrategyEvidenceLink::query()->where('legal_entity_id', $company->id)->where('strategy_evidence_id', $evidenceId)
+            ->distinct()->orderBy('record_type')->pluck('record_type')->all();
+    }
+
+    /**
+     * @param  Collection<int, StrategyEvidence>  $rows  of one company
+     * @return array<int, string>
+     */
+    private function whyStale(Collection $rows): array
+    {
+        if ($rows->isEmpty()) {
+            return [];
+        }
+
+        $company = $rows->first()->legalEntity()->firstOrFail();
+        $today = $this->clock->today($company)->toDateString();
+        $corrected = $this->ofThisCompany($company)->whereIn('supersedes_id', $rows->modelKeys())->pluck('supersedes_id')->flip();
+
+        return array_filter($rows->mapWithKeys(static fn (StrategyEvidence $one): array => [(int) $one->id => match (true) {
+            $corrected->has($one->id) => self::CORRECTED,
+            $one->fresh_until !== null && $one->fresh_until->toDateString() < $today => self::OUT_OF_DATE,
+            default => null,
+        }])->all());
     }
 
     /** @return Builder<StrategyEvidence> */
