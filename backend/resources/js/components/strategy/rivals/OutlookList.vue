@@ -1,0 +1,72 @@
+<script setup>
+/*
+ * What may follow. Four kinds with four words, and a fifth for what is not known enough yet: a change that
+ * was seen, a reading that does not fit, an assumption and a forecast are never told in one voice.
+ */
+import { computed } from 'vue';
+import CenterRegion from '../CenterRegion.vue';
+import ConfidenceNote from '../ConfidenceNote.vue';
+import FilterBar from '../../legal/FilterBar.vue';
+import NothingYet from '../../legal/NothingYet.vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
+import RowList from '../../legal/RowList.vue';
+import StatusChip from '../../StatusChip.vue';
+import TablePager from '../../TablePager.vue';
+import UiButton from '../../UiButton.vue';
+import UiField from '../../UiField.vue';
+import UiSelect from '../../UiSelect.vue';
+import WatchOutlook from './WatchOutlook.vue';
+import { formatDate } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { daysOf, sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
+import { labelOf, NATURE_TONES } from '../../../lib/strategy/rivals.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useRivalForms } from '../../../composables/useRivalForms.js';
+import { useStrategyList } from '../../../composables/useStrategyList.js';
+
+const props = defineProps({ rival: { type: Number, default: null } });
+const { t, locale } = useI18n();
+const { choices } = useRivalForms();
+const word = (key, values) => t(`strategy.rivals.ahead.${key}`, values);
+const list = useStrategyList((ask, params) => ask('/rival-outlooks', { ...params, ...(props.rival ? { rival: props.rival } : {}) }), ['kind', 'state'], { also: () => props.rival, under: 'ahead' });
+const { resource, meta, filters, set, clear, isNarrowed } = list;
+const lines = (all) => sentencesOf(all, locale.value).join(' ');
+
+const rows = computed(() => list.rows.value.map((one) => ({
+    key: one.id, one, name: isolateFigures(sentenceOf(one.said, locale.value)), to: `/strategy/changes?outlook=${one.id}`,
+    about: [
+        t(`strategy.rivals.ahead.means.${one.kind.value}`),
+        one.expected_from ? word('expected', { days: daysOf({ start: one.expected_from, end: one.expected_to ?? one.expected_from }, locale.value) }) : null,
+        one.instead.length > 0 ? word('instead', { why: lines(one.instead) }) : null,
+        one.kind.value === 'to_watch' ? lines(one.limits) : null,
+        one.state.value === 'current' ? null : `${labelOf(one.state, locale.value)}. ${one.settled_on ? formatDate(one.settled_on, locale.value) : ''}`.trim(),
+    ],
+})));
+</script>
+
+<template>
+  <CenterRegion :title="word('title')" :subtitle="word('note')" :resource="resource" :rows="6">
+    <FilterBar class="narrow">
+      <UiField :label="word('kind')" for-id="ahead-kind"><UiSelect id="ahead-kind" :options="choices('natures', ['forecast', 'observed_change', 'hypothesis', 'anomaly', 'to_watch'])" :model-value="filters.kind" @update:model-value="set({ kind: $event })" /></UiField>
+      <UiField :label="word('state')" for-id="ahead-state"><UiSelect id="ahead-state" :options="[{ value: '', label: t('strategy.rivals.words.outlook_states.current') }, ...choices('outlook_states', ['settled', 'replaced']).slice(1)]" :model-value="filters.state" @update:model-value="set({ state: $event })" /></UiField>
+    </FilterBar>
+    <RowList v-if="rows.length > 0" :rows="rows">
+      <template #within="{ row }">
+        <div class="chips"><StatusChip :tone="NATURE_TONES[row.one.kind.value]" :dot="row.one.kind.value === 'to_watch'" :label="labelOf(row.one.kind, locale)" /></div>
+        <ConfidenceNote v-if="row.one.kind.value !== 'to_watch'" :confidence="row.one.confidence" />
+      </template>
+      <template #acts="{ row }">
+        <WatchOutlook v-if="row.one.kind.value === 'to_watch' && row.one.state.value === 'current'" :outlook="row.one" />
+        <OpenableLink v-else class="way" :to="row.to" :aria-label="`${t('strategy.rivals.changes.effect')}: ${row.name}`">{{ t('strategy.rivals.changes.effect') }}</OpenableLink>
+      </template>
+    </RowList>
+    <NothingYet v-else :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')"><UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.rivals.showAll') }}</UiButton></NothingYet>
+    <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
+  </CenterRegion>
+</template>
+
+<style scoped>
+.narrow { margin-block-end: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 6px 2px; }
+.way { display: inline-flex; align-items: center; min-height: 36px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+</style>
