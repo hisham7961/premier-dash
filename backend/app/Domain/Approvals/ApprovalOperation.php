@@ -134,12 +134,17 @@ final class ApprovalOperation
 
     public const STRATEGY_OFFICER_MANDATE = 'strategy.officer.mandate';
 
+    public const STRATEGY_GUARDIAN_CHANGE = 'strategy.guardian.change';
+
+    public const STRATEGY_REMEDY_APPROVE = 'strategy.remedy.approve';
+
     public const RESEARCH_BUDGET_APPROVE = 'research.budget.approve';
 
     /** @var list<string> */
     public const OF_STRATEGY = [
         self::STRATEGY_PLAN_APPROVE, self::STRATEGY_DECISION_APPROVE, self::STRATEGY_OPPORTUNITY_ADVANCE,
         self::STRATEGY_SCORE_MODEL_CHANGE, self::STRATEGY_OFFICER_MANDATE, self::RESEARCH_BUDGET_APPROVE,
+        self::STRATEGY_GUARDIAN_CHANGE, self::STRATEGY_REMEDY_APPROVE,
     ];
 
     /**
@@ -1042,6 +1047,8 @@ final class ApprovalOperation
             self::STRATEGY_SCORE_MODEL_CHANGE => self::ofStrategy(Permissions::STRATEGY_ADMINISTER),
             self::STRATEGY_OFFICER_MANDATE => self::ofStrategy(Permissions::STRATEGY_ADMINISTER),
             self::RESEARCH_BUDGET_APPROVE => self::ofStrategy(Permissions::STRATEGY_MANAGE_RESEARCH),
+            self::STRATEGY_GUARDIAN_CHANGE => self::ofStrategy(Permissions::STRATEGY_ADMINISTER),
+            self::STRATEGY_REMEDY_APPROVE => self::ofStrategy(Permissions::STRATEGY_APPROVE),
         ];
     }
 
@@ -1124,6 +1131,7 @@ final class ApprovalOperation
         self::STRATEGY_PLAN_APPROVE => [Permissions::STRATEGY_VIEW_FINANCE],
         self::STRATEGY_DECISION_APPROVE => [Permissions::STRATEGY_VIEW_FINANCE],
         self::STRATEGY_OPPORTUNITY_ADVANCE => [Permissions::STRATEGY_VIEW_FINANCE],
+        self::STRATEGY_REMEDY_APPROVE => [Permissions::STRATEGY_VIEW_FINANCE],
         self::CONSOLIDATION_ADJUSTMENT_APPROVE => [
             Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES, Permissions::FINANCE_VIEW_PROFIT,
             Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES,

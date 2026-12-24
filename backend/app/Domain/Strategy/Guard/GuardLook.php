@@ -1,0 +1,148 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Strategy\Guard;
+
+use App\Domain\Access\EntityClock;
+use App\Domain\Strategy\Contracts\TakesATurn;
+use App\Domain\Strategy\Contracts\Turn;
+use App\Domain\Strategy\Contracts\TurnTold;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
+use App\Domain\Strategy\Said;
+use App\Models\LegalEntity;
+use App\Models\StrategyGuardian;
+use App\Models\StrategyGuardRun;
+use Carbon\CarbonImmutable;
+
+/** The turn in which the guardians of a company look: all that are due, over one reading of the books. */
+final readonly class GuardLook implements TakesATurn
+{
+    public const NAME = 'strategy.guard.look';
+
+    public function __construct(
+        private GuardianDesk $desk,
+        private CompanyKnowledge $knowledge,
+        private EntityClock $clock,
+        private Due $due,
+        private LookEngine $engine,
+        private RemedyDesk $remedies,
+        private Telling $telling,
+    ) {}
+
+    public function name(): string
+    {
+        return self::NAME;
+    }
+
+    public function queue(): string
+    {
+        return 'strategy';
+    }
+
+    /** What is due names itself: the same guardians for the same reasons are the same turn, however often it is asked. */
+    public function dueSlot(LegalEntity $company, CarbonImmutable $now): ?string
+    {
+        $guardians = StrategyGuardian::query()->where('legal_entity_id', $company->id)->get();
+
+        if ($guardians->isEmpty()) {
+            return $now->format('Y-m-d').'.first';
+        }
+
+        $due = $this->due->of($guardians, $now);
+
+        if ($due === []) {
+            return null;
+        }
+
+        $progress = StrategyGuardRun::query()->whateverItNeeds()->whereIn('guardian_id', array_keys($due))->whereIn('slot', array_column($due, 'slot'))->get()
+            ->mapWithKeys(static fn (StrategyGuardRun $one): array => [$one->guardian_id.$one->slot => count($one->checks)])->all();
+        ksort($due);
+
+        return $now->format('Y-m-d').'.'.substr(hash('sha256', json_encode([array_map(static fn (array $one): string => $one['slot'], $due), $progress], JSON_THROW_ON_ERROR)), 0, 16);
+    }
+
+    public function take(Turn $turn): TurnTold
+    {
+        $who = $this->knowledge->of($turn->company);
+        $now = CarbonImmutable::now($this->clock->zoneOf($turn->company)['zone']);
+        $today = $now->startOfDay();
+        $guardians = $this->desk->of($who);
+        $due = $this->due->of($guardians, $now);
+
+        if ($due === []) {
+            return new TurnTold(TurnTold::NOTHING);
+        }
+
+        $its = $guardians->filter(static fn (StrategyGuardian $one): bool => isset($due[(int) $one->id]))->values();
+        $runs = [];
+
+        foreach ($its as $guardian) {
+            $runs[$guardian->id] = $this->open($guardian, $due[(int) $guardian->id], $today);
+        }
+
+        $this->engine->begin();
+        $first = $its->first();
+        $news = $this->engine->gate($who, $guardians->firstOrFail('guardian', Guardians::OPERATIONAL), $runs[$first->id], $today);
+        [$did, $left, $unfinished] = [[], [], []];
+
+        foreach ($its as $guardian) {
+            $run = $runs[$guardian->id];
+
+            if (! $turn->hasTimeLeft()) {
+                $run->forceFill(['state' => StrategyGuardRun::PARTLY])->save();
+                $left[] = Said::of('strategy_guard.turn.no_time', ['guardian' => GuardWords::guardian($guardian->guardian)]);
+
+                continue;
+            }
+
+            $found = $this->engine->look($who, $guardian, $run, $today, $turn->hasTimeLeft(...));
+
+            foreach ($found as $one) {
+                $this->remedies->openByItself($guardian, $one['incident']);
+            }
+
+            $news = [...$news, ...$found];
+
+            if ($run->state === StrategyGuardRun::PARTLY) {
+                $left[] = Said::of('strategy_guard.turn.no_time', ['guardian' => GuardWords::guardian($guardian->guardian)]);
+
+                continue;
+            }
+
+            $this->looked($guardian, $due[(int) $guardian->id]);
+            $did[] = Said::of('strategy_guard.turn.looked', ['guardian' => GuardWords::guardian($guardian->guardian)]);
+        }
+
+        return new TurnTold($left === [] ? TurnTold::DONE : TurnTold::PARTLY, $did, $left, ['guardians' => count($did), 'news' => count($news), 'notices' => $this->telling->news($who, $news)]);
+    }
+
+    /** @param  array{slot: string, because: string, heard: list<string>, schedule: string|null}  $why */
+    private function open(StrategyGuardian $guardian, array $why, CarbonImmutable $today): StrategyGuardRun
+    {
+        $days = Watching::days($guardian, $today);
+        $run = StrategyGuardRun::query()->whateverItNeeds()->firstOrNew(['guardian_id' => $guardian->id, 'slot' => $why['slot']]);
+        $run->forceFill([
+            'state' => StrategyGuardRun::RUNNING, 'updated_at' => now(),
+            ...($run->exists ? [] : [
+                'legal_entity_id' => $guardian->legal_entity_id, 'guardian' => $guardian->guardian, 'guardian_version' => $guardian->version, 'because' => $why['because'], 'heard' => $why['heard'],
+                'days_from' => $days->startDate(), 'days_to' => $days->endDate(), 'ahead_to' => $today->addDays($guardian->horizon_days)->toDateString(), 'started_at' => now(), 'checks' => [], 'counts' => [], 'coverage' => [],
+            ]),
+        ])->save();
+
+        return $run;
+    }
+
+    /** @param  array{slot: string, because: string, heard: list<string>, schedule: string|null}  $why */
+    private function looked(StrategyGuardian $guardian, array $why): void
+    {
+        // What was heard while it looked has not been looked at.
+        $heardSince = StrategyGuardian::query()->whereKey($guardian->id)->value('heard_last');
+        $isHeard = $heardSince !== null && ($guardian->heard_last === null || $heardSince->greaterThan($guardian->heard_last));
+        $guardian->forceFill([
+            'looked_at' => now(), 'asked_at' => null, 'asked_by' => null,
+            ...($why['schedule'] === null ? [] : ['last_slot' => $why['schedule']]),
+            ...($isHeard ? [] : ['heard' => ['kinds' => [], 'figures' => $this->due->figures($guardian)], 'heard_since' => null, 'heard_last' => null]),
+        ])->save();
+    }
+}

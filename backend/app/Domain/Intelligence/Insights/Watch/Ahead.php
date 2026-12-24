@@ -55,6 +55,7 @@ final class Ahead
             'low' => $lows === [] || in_array(null, $lows, true) ? null : self::sum($lows),
             'high' => $highs === [] || in_array(null, $highs, true) ? null : self::sum($highs),
             'past' => count($past) === $months ? self::sum(array_map(static fn (array $one): BigDecimal => BigDecimal::of($one['value']), $past)) : null,
+            'known' => count(array_filter($told['history'], static fn (array $one): bool => isset($one['value']))),
             'past_from' => $past === [] ? null : substr((string) $past[0]['bucket'], 0, 10), 'past_to' => $over->range->endDate(),
         ];
     }

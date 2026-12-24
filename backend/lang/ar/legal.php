@@ -454,6 +454,8 @@ return [
         'strategy.plan.approve' => 'اعتماد خطة استراتيجية',
         'strategy.decision.approve' => 'اعتماد قرار استراتيجي',
         'strategy.opportunity.advance' => 'نقل فرصة إلى مرحلتها التالية',
+        'strategy.guardian.change' => 'تغيير ما يبحث عنه حارس',
+        'strategy.remedy.approve' => 'المضي في معالجة',
         'strategy.score_model.change' => 'تغيير أوزان أجزاء درجة',
         'strategy.officer.mandate' => 'تحديد ما يجوز للمسؤول الاستراتيجي',
         'research.budget.approve' => 'اعتماد ميزانية للبحث',
