@@ -35,7 +35,7 @@ final class ModelAdviceController extends Controller
      */
     private static function told(array $advice): array
     {
-        $said = static fn (string $locale): string => (string) __('strategy_spend.advice.'.($advice['reason'] ?? $advice['state']), ['least' => $advice['least_answers'], 'answers' => $advice['answers']], $locale);
+        $said = static fn (string $locale): string => (string) __('strategy_spend.advice.'.($advice['reason'] ?? $advice['state']), ['least' => $advice['least_answers'], 'days' => ModelAdvice::MOST_DAYS, 'answers' => $advice['answers']], $locale);
 
         foreach (['now', 'proposed'] as $side) {
             if ($advice[$side] !== null) {

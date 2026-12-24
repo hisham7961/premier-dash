@@ -14,19 +14,23 @@ holds for each company by itself. A missing key or a missing budget stops the pa
 platform subscribes to nothing, signs up for nothing and buys nothing: a person who wants a paid source has an
 account with it and enters its key where the sources are set.
 
-A budget for the assistant does not pay for research, and one of research does not pay for the assistant. A limit
-over the whole installation binds both.
+A budget for the assistant does not pay for research, and one of research does not pay for the assistant. That
+holds for the personal limit of whoever approved a budget as well. A limit over the whole installation binds both.
+
+The search for where a law is published, the drafts from a law, the wording of a clause and the translation of a
+page are asked for no company. A paid model does them only under a limit of the installation or of the person who
+pays, and the search and the translation not while all research on the web is paused.
 
 ## A budget
 
 | What it says | How it is held to |
 |---|---|
-| For whom: one company, and in it all research, one kind of work, one watchlist or one provider | Every budget that fits a call binds it, and the narrowest one says which sources are paid |
-| Money for a month, and at most in a day and in one run | In the currency it was given in, and in US dollars at the rate of that day, rounded down, because providers charge in dollars |
+| For whom: one company, and in it all research, one kind of work, one watchlist or one provider | Every budget that fits a call binds it, and the narrowest one says which sources are paid. Where that one holds no money, nothing is paid |
+| Money for a month, and at most in a day and in one run | In the currency it was given in, and in US dollars at the rate of that day, rounded down, because providers charge in dollars. Where none was published on that day, the last one before it holds, and its date is shown |
 | Tokens, pages, searches and the other units, for a run, a day and a month | A unit it does not name keeps the common limit |
 | Which sources are paid | Any other is refused, also where it is set up and has a key |
-| How old a kept copy may be, the hours it may work in, its turn, its last day | The day and the hour are those of the company |
-| What follows when it is used up | Stop, go on with free sources, leave the rest for the next day, or stop and ask |
+| How old a kept copy may be, the hours it may work in, its turn, its last day | The day and the hour are those of the company. Hours are for work nobody waits for: outside them it reads no further page and begins no paid call, and goes on when they begin again. A question to a model that has begun may end |
+| What follows when it is used up | Stop, go on with free sources, leave the rest for the next day, or stop and ask. It is the same whether a search or a model used it up |
 
 Whoever may manage research asks for it, and somebody else who may do so says yes to exactly what was asked, with
 their password. An owner may do both in one step. Nothing in a budget is changed afterwards: another one is the
@@ -47,8 +51,11 @@ All of it is one ledger, `ai_spend`, whether a model was paid or a search.
 3. A search is paid when it is asked for, whatever becomes of the work after it.
 4. A model that answered counts although what followed failed. A hold for a call that never came back ends after
    a quarter of an hour.
-5. Each call counts in the month it began in, by the calendar of the company. A run that goes on over midnight on
+5. Each call counts in the day and the month it began in, by the calendar of the company, from the first minute on. A run that goes on over midnight on
    the last day spends of the next month from there on.
+
+6. Every further call of a question is held like the first: while the budget still holds and names the provider,
+   and while nothing stands still.
 
 Pages and searches are held in the same way: added up behind a lock of the company, then taken or refused.
 
@@ -62,6 +69,10 @@ Three things can stand still: the reading of public pages, all research on the w
 used up. The first two are set for one company by whoever manages its research, or for all of them by whoever
 administers the center. Both say since when, by whom and why. The daily monitoring, the plans and the adviser go
 on over the company's own records, and pay for models only where a budget allows it.
+
+What a used up budget stops is the work it is for: all research, one kind of it, one watchlist, or the one paid
+source it names, while free reading and the other sources go on. It stands still until somebody lets it go on,
+approves the next version of that budget or ends it, and at most until the last day of the budget.
 
 ## What the page shows
 
@@ -83,10 +94,12 @@ The router asks the models of a kind of work in the order the owner gave, leaves
 go to, and never chooses by itself because of a price.
 
 Beside it stands a proposal from the benchmark. Two models are compared on the answers they gave to the same
-version of the questions, and only on questions that are like the work.
+version of the questions, and only on questions that are like the work and that both of them were asked.
 
 | Question | Rule |
 |---|---|
+| Were they asked in the same way? | Under the same instructions, in the same language, and as the model that answers under that name now |
+| Is it recent? | Measured in the last 180 days. The day stands beside each |
 | Are there enough answers? | At least 30 of each. Under that it proposes nothing and says so |
 | Does it keep data as safe? | A model that is behind by a single answer is not proposed |
 | Is it behind in Arabic, in English or in all? | More than two points of a hundred behind, and it is not proposed |
@@ -104,5 +117,5 @@ several companies share is only what anybody can read in public, and never who l
 
 ## Where it is held to
 
-`PaidResearchOfACompanyTest`, `WhatResearchMayTakeTest`, `BudgetIsAskedForTest`, `CeilingOverSeveralTest`,
+`WhatABudgetHoldsTest`, `PaidResearchOfACompanyTest`, `WhatResearchMayTakeTest`, `BudgetIsAskedForTest`, `CeilingOverSeveralTest`,
 `BudgetPageTest`, `ModelAdviceTest`, and `BudgetKeeperTest` for the ledger itself.

@@ -31,6 +31,7 @@ final readonly class UsedUp
      * @param  string|null  $window  `run`, `day` or `month`, for a limit
      * @param  string  $then  one of `ResearchBudget::WHEN_USED_UP`
      * @param  CarbonImmutable|null  $again  when there is something left once more, where that comes by itself
+     * @param  string|null  $source  the one paid source this is about, where everything else goes on
      */
     public function __construct(
         public string $unit,
@@ -39,5 +40,6 @@ final readonly class UsedUp
         public ?int $budgetId = null,
         public string $then = ResearchBudget::PAUSE,
         public ?CarbonImmutable $again = null,
+        public ?string $source = null,
     ) {}
 }
