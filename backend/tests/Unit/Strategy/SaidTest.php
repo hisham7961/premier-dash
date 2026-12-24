@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Strategy;
 
+use App\Domain\Strategy\Board\BoardTold;
 use App\Domain\Strategy\Said;
+use App\Models\StrategyDecision;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -31,5 +33,15 @@ final class SaidTest extends TestCase
         foreach (['2026-13-45', 'A-2026-08-26', '2026-08-26 to 2026-09-01', '1200'] as $written) {
             $this->assertStringContainsString($written, Said::of('strategy_bridges.law.read_long_ago', ['day' => $written, 'days' => '1'])->read('en'));
         }
+    }
+
+    #[Test]
+    public function the_name_of_a_decision_the_center_asked_for_has_its_day_in_words(): void
+    {
+        $asked = Said::of('strategy_guard.incident', ['title' => Said::of('strategy_bridges.law.read_long_ago', ['day' => '2026-08-26', 'days' => '365'])]);
+        $title = BoardTold::titleOf((new StrategyDecision)->forceFill(['asked' => $asked->toKept()]));
+
+        $this->assertStringContainsString('26 August 2026', $title['en']);
+        $this->assertStringContainsString('26 أغسطس 2026', $title['ar']);
     }
 }

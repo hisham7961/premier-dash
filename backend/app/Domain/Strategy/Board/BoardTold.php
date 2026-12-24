@@ -160,7 +160,7 @@ final readonly class BoardTold implements IsFoundBySearch, SaysWhatWaits, Speaks
     public static function titleOf(StrategyDecision $decision): array
     {
         return $decision->question !== null ? ['en' => $decision->question, 'ar' => $decision->question]
-            : ['en' => Said::fromKept($decision->asked)->in('en'), 'ar' => Said::fromKept($decision->asked)->in('ar')];
+            : ['en' => Said::fromKept($decision->asked)->read('en'), 'ar' => Said::fromKept($decision->asked)->read('ar')];
     }
 
     /** A figure no book holds is told by a person, once its days are over. */
