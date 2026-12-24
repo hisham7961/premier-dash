@@ -32,16 +32,18 @@ final class MarketFitController extends Controller
         $who = $this->desk->knows($entity, $request);
         $by = $request->validated();
         // The offer is what they are compared for here, and not what they are narrowed by.
-        $all = $this->desk->narrowed($who, array_diff_key($by, ['offer' => true]))->reject(static fn (StrategyMarket $one): bool => $one->state === StrategyMarket::SET_ASIDE && ! isset($by['state']) && ! isset($by['markets']))->values();
+        $all = $this->desk->narrowed($who, array_diff_key($by, ['offer' => true]))->reject(static fn (StrategyMarket $one): bool => $one->state !== StrategyMarket::FOLLOWED && $one->state !== StrategyMarket::SUGGESTED && ! isset($by['state']) && ! isset($by['markets']))->values();
         $markets = $all->take(MarketComparison::MOST);
-        $told = $comparison->of($who, $markets, $markets->mapWithKeys(fn (StrategyMarket $one): array => [(int) $one->id => $this->desk->lawOf($entity, $one)])->all(), $by['offer'] ?? null);
+        $read = new \ArrayObject;
+        $told = $comparison->of($who, $markets, $markets->mapWithKeys(fn (StrategyMarket $one): array => [(int) $one->id => $this->desk->lawOf($who, $one, read: $read)->whole])->all(), $by['offer'] ?? null);
 
         return response()->json(['data' => [
             'currency' => $told['currency'], 'on' => $told['on'], 'offer_key' => $told['offer_key'], 'order' => $told['order'],
             'markets' => array_map(fn (array $one): array => [
-                'market' => $this->answer->market($one['market'], $who, MarketDesk::reader($request)), 'score' => $one['score'], 'law' => $one['market']->country === null ? null : $one['law'], 'has_to_hold' => $one['has_to_hold'],
+                'market' => $this->answer->market($one['market'], $who, MarketDesk::reader($request)), 'score' => $one['score'], 'law' => $one['law'], 'has_to_hold' => $one['has_to_hold'],
+                'sure' => $one['sure'], 'assumed_parts' => $one['assumed_parts'],
                 'raw' => array_map(static fn (array $raw): array => [
-                    'measure' => MarketAnswer::coded('measures', $raw['measure']), 'year' => $raw['year'], 'facts' => array_map(MarketAnswer::fact(...), $raw['facts']), 'in_one_currency' => $raw['in_one_currency'], 'sources_disagree' => $raw['disagree'], 'why_not' => $raw['why_not'],
+                    'measure' => MarketAnswer::coded('measures', $raw['measure']), 'year' => $raw['year'], 'facts' => array_map(MarketAnswer::fact(...), $raw['facts']), 'in_one_currency' => $raw['in_one_currency'], 'sources_disagree' => $raw['disagree'], 'is_a_guess' => $raw['is_a_guess'], 'why_not' => $raw['why_not'],
                 ], $one['raw']),
             ], $told['markets']),
         ], 'meta' => ['total' => $all->count(), 'shown' => $markets->count(), 'most' => MarketComparison::MOST, 'readiness' => $who->isReadyFor(Purpose::MARKET)]]);
@@ -72,7 +74,7 @@ final class MarketFitController extends Controller
             return Refusal::because(['offer_not_found'], 'strategy_markets');
         }
 
-        $band = $this->fit->band($who, $found, $facts->current()->where('strategy_market_id', $market)->where('topic', MarketTopic::PRICES)->where('offer_key', $offer->key)->get());
+        $band = $this->fit->band($who, $found, $offer, $facts->current()->where('strategy_market_id', $market)->where('topic', MarketTopic::PRICES)->get());
         $prices = isset($says['prices']) && $says['prices'] !== []
             ? array_map(static fn (string $one): array => ['name' => $one, 'amount' => $one], $says['prices'])
             : ($band === null ? [] : array_map(static fn (string $one): array => ['name' => $one, 'amount' => $band[$one]], ['low', 'middle', 'high']));

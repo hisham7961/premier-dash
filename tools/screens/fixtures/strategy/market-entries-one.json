@@ -3702,6 +3702,7 @@
             "key": "strategy_markets.approves_nothing",
             "text": "A paper that is ready is one somebody can decide on. It approves nothing, opens nothing and spends nothing.",
             "text_ar": "الورقة الجاهزة هي ورقة يمكن اتخاذ قرار بشأنها. لا تعتمد شيئاً ولا تفتح شيئاً ولا تنفق شيئاً."
-        }
+        },
+        "in_the_way": []
     }
 }

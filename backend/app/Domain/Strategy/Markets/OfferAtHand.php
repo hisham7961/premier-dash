@@ -10,8 +10,11 @@ use App\Domain\Strategy\Profile\Statement;
 /** One offer of the company as its profile tells it, read for a market. */
 final readonly class OfferAtHand
 {
-    /** @param  array<string, mixed>  $says */
-    private function __construct(public string $key, public string $name, public ?string $nameAr, public ?string $kind, private array $says) {}
+    /**
+     * @param  array<string, mixed>  $says
+     * @param  list<string>  $needs  what whoever is told of it has to hold
+     */
+    private function __construct(public string $key, public string $name, public ?string $nameAr, public ?string $kind, private array $says, public array $needs = []) {}
 
     /** @return array<string, self> by the key of the statement */
     public static function of(Knowledge $who): array
@@ -31,7 +34,7 @@ final readonly class OfferAtHand
     {
         $says = is_array($one->value) ? $one->value : [];
 
-        return new self($one->key, $name, $one->name('ar'), is_string($says['kind'] ?? null) ? $says['kind'] : null, $says);
+        return new self($one->key, $name, $one->name('ar'), is_string($says['kind'] ?? null) ? $says['kind'] : null, $says, $one->needs);
     }
 
     /** @return list<string|null> what it goes by: its names and its category */

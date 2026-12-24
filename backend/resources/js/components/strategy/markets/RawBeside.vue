@@ -23,6 +23,7 @@ const word = (key, values) => t(`strategy.markets.beside.${key}`, values);
 const things = computed(() => props.markets.map(({ market }) => ({ key: market.id, name: inLocale(market, 'name', locale.value), to: `/strategy/markets/${market.id}` })));
 
 const cellOf = (raw) => ({
+    key: raw.facts[0]?.id,
     disagrees: raw.sources_disagree,
     each: raw.facts.map((fact) => ({
         key: fact.id, value: numberOf(fact, { t, tn, locale: locale.value }), about: formatFacts([timeOf(fact, locale.value), labelOf(fact.basis, locale.value), fact.source_name ? asWritten(fact.source_name) : null], locale.value), definition: fact.definition,
@@ -37,7 +38,7 @@ const lines = computed(() => {
         for (const one of raw) {
             const key = one.measure.value;
             if (!all.has(key)) all.set(key, { key, label: labelOf(one.measure, locale.value), facts: {} });
-            all.get(key).facts[market.id] = cellOf(one);
+            all.get(key).facts[market.id] = [...(all.get(key).facts[market.id] ?? []), cellOf(one)];
         }
     }
 
@@ -48,15 +49,17 @@ const lines = computed(() => {
 <template>
   <CompareTable v-if="lines.length > 0" :things="things" :lines="lines" :caption="word('caption')">
     <template v-for="line in lines" :key="line.key" #[`cell-${line.key}`]="{ fact }">
-      <div v-if="fact" class="cell">
-        <p v-if="fact.disagrees" class="cell__apart">{{ t('strategy.markets.disagree') }}</p>
-        <div v-for="one in fact.each" :key="one.key">
-          <p class="cell__value">{{ isolateFigures(one.value) }}</p>
-          <p class="cell__about">{{ isolateFigures(one.about) }}</p>
-          <p v-if="one.definition" class="cell__about"><bdi>{{ one.definition }}</bdi></p>
+      <div v-if="fact" class="cells">
+        <div v-for="thing in fact" :key="thing.key" class="cell">
+          <p v-if="thing.disagrees" class="cell__apart">{{ t('strategy.markets.disagree') }}</p>
+          <div v-for="one in thing.each" :key="one.key">
+            <p class="cell__value">{{ isolateFigures(one.value) }}</p>
+            <p class="cell__about">{{ isolateFigures(one.about) }}</p>
+            <p v-if="one.definition" class="cell__about"><bdi>{{ one.definition }}</bdi></p>
+          </div>
+          <p v-if="thing.same" class="cell__same">{{ isolateFigures(thing.same) }}</p>
+          <p v-if="thing.why" class="cell__about">{{ isolateFigures(thing.why) }}</p>
         </div>
-        <p v-if="fact.same" class="cell__same">{{ isolateFigures(fact.same) }}</p>
-        <p v-if="fact.why" class="cell__about">{{ isolateFigures(fact.why) }}</p>
       </div>
       <span v-else class="cell__none">{{ line.key === 'competitors_seen' ? word('nobodyLooked') : t('strategy.parts.notKnown') }}</span>
     </template>
@@ -65,6 +68,7 @@ const lines = computed(() => {
 </template>
 
 <style scoped>
+.cells { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .cell { display: grid; gap: 6px; min-width: 0; }
 .cell p { margin: 0; }
 .cell__value { font-size: 15px; font-weight: 600; }

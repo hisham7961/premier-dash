@@ -114,6 +114,7 @@
                 "high": "8.9",
                 "currency": "OMR",
                 "seen": 3,
+                "assumed": 0,
                 "not_added": 0,
                 "oldest_on": "2026-12-10"
             },

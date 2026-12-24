@@ -66,6 +66,14 @@
                     "text": "Set aside",
                     "text_ar": "مستبعد"
                 }
+            },
+            {
+                "value": "gone",
+                "label": {
+                    "key": "strategy_markets.states.gone",
+                    "text": "No longer suggested",
+                    "text_ar": "لم يعد مقترحاً"
+                }
             }
         ],
         "relations": [
@@ -521,6 +529,14 @@
                     "key": "strategy_markets.gap_states.set_aside",
                     "text": "Set aside",
                     "text_ar": "مستبعدة"
+                }
+            },
+            {
+                "value": "gone",
+                "label": {
+                    "key": "strategy_markets.gap_states.gone",
+                    "text": "No longer seen",
+                    "text_ar": "لم تعد ظاهرة"
                 }
             }
         ],
