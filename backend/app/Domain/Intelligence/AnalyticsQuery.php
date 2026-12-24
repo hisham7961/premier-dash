@@ -119,8 +119,24 @@ final class AnalyticsQuery implements JsonSerializable
     }
 
     /**
+     * A question asked for no reader, in unattended work, with everything a reader's own may hold.
+     *
+     * What comes of it says which permissions its reader has to hold ({@see MetricRegistry::permissionsBehind()}).
+     *
+     * @param  array<string, mixed>  $input  as for {@see self::fromArray()}
+     */
+    public static function forNobody(array $input, MetricContext $context): self
+    {
+        if (! $context->answersOnNobodysBehalf()) {
+            throw new LogicException('Only unattended work may ask without a reader.');
+        }
+
+        return self::build($input, null, $context->range);
+    }
+
+    /**
      * @param  array<string, mixed>  $input
-     * @param  ?User  $user  null only from {@see self::forTheBooks()}
+     * @param  ?User  $user  null only from the two above
      */
     private static function build(array $input, ?User $user, DateRange $range): self
     {

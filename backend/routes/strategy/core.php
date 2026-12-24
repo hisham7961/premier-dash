@@ -3,11 +3,17 @@
 declare(strict_types=1);
 
 use App\Domain\Access\Permissions;
+use App\Http\Controllers\Api\V1\Strategy\Center\ScoreModelController;
 use App\Http\Controllers\Api\V1\Strategy\Center\SwitchController;
 use App\Http\Middleware\EnterStrategyCompany;
 use Illuminate\Support\Facades\Route;
 
 return [
+    'company' => static function (): void {
+        Route::get('score-models', [ScoreModelController::class, 'index'])->name('score_models.index');
+        Route::post('score-models/{model}/proposals', [ScoreModelController::class, 'propose'])->where('model', '[a-z0-9_.]+')
+            ->middleware(['permission:'.Permissions::STRATEGY_ADMINISTER, 'reauth'])->name('score_models.propose');
+    },
     'center' => static function (): void {
         $administer = ['permission:'.Permissions::STRATEGY_ADMINISTER, 'reauth'];
 

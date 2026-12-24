@@ -24,6 +24,7 @@ use App\Models\StrategyPartyRole;
 use App\Models\StrategyProfileVersion;
 use App\Models\StrategyScore;
 use App\Models\StrategyScoreModel;
+use App\Models\StrategyScoreProposal;
 use App\Models\User;
 
 final class Core implements OneOfEach
@@ -36,6 +37,7 @@ final class Core implements OneOfEach
             'evidence of the strategic center' => StrategyEvidence::class,
             'what that evidence is to a record' => StrategyEvidenceLink::class,
             'weights of a score' => StrategyScoreModel::class,
+            'weights somebody proposed' => StrategyScoreProposal::class,
             'score' => StrategyScore::class,
             'party outside a company' => StrategyParty::class,
             'what that party is' => StrategyPartyRole::class,
@@ -56,6 +58,9 @@ final class Core implements OneOfEach
 
             StrategyScoreModel::query()->create($its + [
                 'model' => 'invented.score', 'version' => 2, 'weights' => ['part' => '1'], 'least_coverage' => '50', 'because' => 'Invented', 'changed_by' => $by->id,
+            ]);
+            StrategyScoreProposal::query()->create($its + [
+                'model' => 'invented.score', 'instead_of' => 2, 'weights' => ['part' => '2'], 'least_coverage' => '50', 'title' => 'Invented', 'changes' => [], 'because' => 'Invented', 'proposed_by' => $by->id,
             ]);
             StrategyScore::query()->create($its + [
                 'model' => 'invented.score', 'model_version' => 2, 'coverage' => '0', 'parts' => [], 'blockers' => [], 'digest' => str_repeat('a', 64), 'worked_on' => '2027-01-31',

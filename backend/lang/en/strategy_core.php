@@ -17,6 +17,11 @@ return [
     ],
 
     'problems' => [
+        'nothing_changes' => 'These are the weights that hold already.',
+        'every_part_a_weight' => 'Give every part of the score one weight, and no other.',
+        'weight_out_of_range' => 'A weight is more than 0 and at most 1000.',
+        'coverage_out_of_range' => 'The share that has to be known is between 0 and 100.',
+        'other_weights_hold' => 'Other weights were approved in the meantime. Propose the change again on top of them.',
         'not_permitted' => 'You may not do this for this company.',
         'center_is_off' => 'The strategic center is off for everybody. Turn it on first, and then for each company.',
         'strategy_is_off' => 'The strategic center is off for this company, so nothing is approved in it now.',
@@ -57,8 +62,8 @@ return [
     'party' => [
         'suggested' => 'Suggested',
         'confirmed' => 'Confirmed',
-        'excluded' => 'Not one of ours',
-        'rejected' => 'Turned down',
+        'excluded' => 'Not followed',
+        'rejected' => 'Not what it was taken for',
         'merged' => 'The same as another',
     ],
 
@@ -92,16 +97,33 @@ return [
     ],
 
     'figures' => [
-        'not_read_yet' => 'The strategic center does not read this figure.',
+        'as_told' => ':text',
+        'no_such_figure' => 'There is no figure of this name.',
+        'only_now' => 'This is known only as it stands today, and not for days that have passed.',
+        'read_back_to' => 'The books have been read back to :day only, so part of this period is missing.',
+        'balance_since' => 'The books have been read back to :day only. What was open before then is missing here.',
+        'not_cut_by_own_books' => 'These books are kept here as plain entries, which say nothing by product, customer or place.',
     ],
 
     'books' => [
         'not_connected' => 'The strategic center does not read the books of this company.',
+        'not_added' => 'Its books stand in more than one Odoo account, so there is one figure for each and none for all of them.',
     ],
 
     'score' => [
+        'a_score' => 'Score',
         'nobody_said' => 'Nothing is known about this part.',
-        'not_weighed_yet' => 'This has not been scored.',
+        'too_little_known' => 'Only :coverage% of what counts is known, and at least :least% is needed for a score.',
+        'not_compared' => [
+            'only_one' => 'There is one score so far, so nothing to compare it with.',
+            'one_has_no_value' => 'One of the last two scores has no value, because too little was known.',
+            'other_weights' => 'The weights changed between the last two scores, so the two are not compared.',
+            'other_parts' => 'Different parts were known at the last two times, so the two are not compared.',
+        ],
+        'changes' => [
+            'weight' => ':part: weight :now instead of :was',
+            'coverage' => 'Share that has to be known: :now% instead of :was%',
+        ],
     ],
 
     'law' => [

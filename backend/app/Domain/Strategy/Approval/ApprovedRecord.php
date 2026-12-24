@@ -22,7 +22,7 @@ interface ApprovedRecord
      */
     public function whatIsApproved(Model $record): WhatIsApproved;
 
-    /** @return list<int> everybody who wrote any of it */
+    /** @return list<int> everybody who wrote any of it. None of them may approve it where the business wants two people */
     public function preparers(Model $record): array;
 
     /**
