@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Budget;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Ai\Gateway\AiFailure;
 use App\Domain\Ai\Gateway\AiGatewayException;
 use App\Domain\Ai\Gateway\Charged;
 use App\Domain\Research\Limits\Ceilings;
 use App\Domain\Research\Limits\Errand;
+use App\Domain\Research\Limits\ResearchPauses;
 use App\Models\AiBudget;
 use App\Models\AiModel;
 use App\Models\AiSpend;
@@ -58,6 +60,12 @@ final class BudgetKeeper
         'ar' => 'لا توجد ميزانية بحث معتمدة لهذه الشركة تسمح بهذا المصدر المدفوع.',
     ];
 
+    /** Said while somebody has the research standing still, which only somebody ends. */
+    public const RESEARCH_IS_PAUSED = [
+        'en' => 'Research is paused for this company, so nothing is paid for it until somebody lets it go on.',
+        'ar' => 'البحث متوقف مؤقتًا لهذه الشركة، فلا يُدفع عنه شيء إلى أن يُستأنف.',
+    ];
+
     /** Said where the ceiling for one request is what refused, and not a budget that is spent. */
     public const MORE_THAN_ONE_MAY_COST = [
         'en' => 'This would cost more than one request to the assistant may. Waiting will not help; ask for less, or have the ceiling raised.',
@@ -66,9 +74,12 @@ final class BudgetKeeper
 
     private readonly Ceilings $ceilings;
 
-    public function __construct(?Ceilings $ceilings = null)
+    private readonly ResearchPauses $pauses;
+
+    public function __construct(?Ceilings $ceilings = null, ?ResearchPauses $pauses = null)
     {
         $this->ceilings = $ceilings ?? new Ceilings;
+        $this->pauses = $pauses ?? app(ResearchPauses::class);
     }
 
     /**
@@ -91,6 +102,10 @@ final class BudgetKeeper
         ?string $ceiling = null,
         ?Errand $for = null,
     ): Reservation {
+        if ($for !== null) {
+            $this->mustNotStandStill($for);
+        }
+
         $row = [
             'ai_model_id' => $model->id, 'user_id' => $user->id, 'state' => AiSpend::RESERVED, 'purpose' => $purpose,
             ...$for === null ? [] : [...self::whose($for), 'provider' => $model->provider?->key, 'tokens_held' => $promptTokens + $completionTokens],
@@ -189,6 +204,14 @@ final class BudgetKeeper
         usort($theirs, static fn (AiBudget $a, AiBudget $b): int => $b->narrowness() <=> $a->narrowness());
 
         return in_array($provider, $theirs[0]->paid_sources ?? [], true);
+    }
+
+    /** Work over the company's own records goes on. @throws AiGatewayException */
+    private function mustNotStandStill(Errand $for): void
+    {
+        if (! $for->isInternal() && app(LegalEntityContext::class)->runOnly($for->companyId, fn () => $this->pauses->holding($for, isReading: false)) !== null) {
+            throw new AiGatewayException(AiFailure::BUDGET_EXCEEDED, 'Research is paused for this company.', said: self::RESEARCH_IS_PAUSED);
+        }
     }
 
     /** @throws AiGatewayException */
