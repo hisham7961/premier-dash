@@ -75,6 +75,24 @@ final class InventedShop
     }
 
     /**
+     * The same numbers in another account: another shop, its own words and, where it is said, no credit note.
+     *
+     * @param  array<string, string>  $words  what is called otherwise there
+     * @return array<string, list<array<string, mixed>>>
+     */
+    public static function another(string $release, array $words, bool $credited = true): array
+    {
+        $tables = json_decode(strtr((string) json_encode(self::june($release), JSON_PRESERVE_ZERO_FRACTION), $words), true);
+
+        if (! $credited) {
+            $tables['account.move'] = array_values(array_filter($tables['account.move'], static fn (array $entry): bool => $entry['id'] !== self::CREDIT_NOTE[0]));
+            $tables['account.move.line'] = array_values(array_filter($tables['account.move.line'], static fn (array $line): bool => $line['move_id'][0] !== self::CREDIT_NOTE[0]));
+        }
+
+        return $tables;
+    }
+
+    /**
      * @param  array<string, mixed>  $record
      * @return array<string, mixed>
      */
@@ -98,6 +116,7 @@ final class InventedShop
     {
         return [
             'res.company' => [['id' => 1, 'name' => 'First Company', 'currency_id' => self::DINAR, 'country_id' => [118, 'Kuwait'], ...self::written('2026-06-01')]],
+            'res.currency' => [['id' => 1, 'name' => 'KWD', 'symbol' => 'KWD', 'full_name' => 'Dinar', 'decimal_places' => 3, 'rounding' => 0.001, 'active' => true, 'position' => 'after', ...self::written('2026-06-01')]],
             'res.partner' => [[
                 'id' => self::CUSTOMER[0], 'name' => self::CUSTOMER[1], 'display_name' => self::CUSTOMER[1], 'is_company' => true, 'active' => true,
                 'company_id' => false, 'commercial_partner_id' => self::CUSTOMER, 'customer_rank' => 1, 'supplier_rank' => 0,
