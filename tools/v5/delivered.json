@@ -1162,8 +1162,8 @@
   "remaining": ""
  },
  "D11": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/BriefMaker.php, app/Domain/Strategy/Office/MeetingDesk.php, app/Domain/Strategy/Office/BriefWork.php, app/Domain/Strategy/Office/BriefTelling.php, tests/Feature/Strategy/Office/WhatABriefSaysTest.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/OfficePage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/briefing_screen.dart, mobile/lib/ui/screens/strategy/office/meeting_screen.dart, mobile/lib/ui/screens/strategy/office/brief_work.dart, mobile/lib/ui/screens/strategy/office/telling_part.dart, mobile/test/strategy_office_test.dart",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/BriefMaker.php, app/Domain/Strategy/Office/MeetingDesk.php, app/Domain/Strategy/Office/BriefWork.php, app/Domain/Strategy/Office/BriefTelling.php, tests/Feature/Strategy/Office/WhatABriefSaysTest.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/OfficePage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/briefing_screen.dart, mobile/lib/ui/screens/strategy/office/meeting_screen.dart, mobile/lib/ui/screens/strategy/office/brief_work.dart, mobile/lib/ui/screens/strategy/office/telling_part.dart, mobile/test/strategy_office_test.dart, app/Domain/Ai/Tools/Strategy/StrategyTools.php, tests/Feature/Strategy/Officer/WhatTheAdviserReadsTest.php, resources/js/pages/strategy/cso/csoPages.test.mjs",
   "tests": [
    "the_meeting_answers_out_of_the_brief_and_is_nobody_elses",
    "a_brief_becomes_work_once_and_a_question_for_the_board_where_there_is_one",
@@ -1174,14 +1174,16 @@
    "a brief says what was told, what did not change, what is closed and what is not known",
    "asking on is in the reader’s own conversation about the days of the brief",
    "a point of a brief becomes a question for a decision, or work for somebody",
-   "a stand-in who may no longer see it is told, and what is taken back goes as nothing"
+   "a stand-in who may no longer see it is told, and what is taken back goes as nothing",
+   "every_tool_answers_in_both_languages_and_writes_nothing",
+   "the main assistant leads to the workspace with the same conversation"
   ],
-  "notes": "Server, web and phone are tested.",
-  "remaining": "Answers of the assistant out of the briefs come with the tools of the strategy officer."
+  "notes": "The adviser reads the briefs through its tools.",
+  "remaining": ""
  },
  "D12": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Presence/PresenceAtWork.php, app/Domain/Strategy/Presence/PresenceTold.php, routes/strategy/presence.php, resources/js/pages/strategy/presence/PresencePage.vue",
+  "evidence": "app/Domain/Strategy/Presence/PresenceAtWork.php, app/Domain/Strategy/Presence/PresenceTold.php, routes/strategy/presence.php, resources/js/pages/strategy/presence/PresencePage.vue, app/Domain/Strategy/Profile/CompanyKnowledge.php, tests/Feature/Research/HostilePageTest.php",
   "tests": [
    "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
    "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
@@ -1191,8 +1193,8 @@
    "what_was_said_becomes_a_version_that_others_are_told_of",
    "an_order_written_into_a_page_is_a_sentence_on_a_page_and_changes_nothing"
   ],
-  "remaining": "",
-  "notes": "The browser and the profile it leans on stand and are tested as rows of their own."
+  "notes": "The browser, the profile and the presence are joined.",
+  "remaining": ""
  },
  "S3.1": {
   "state": "tested",
@@ -1901,12 +1903,16 @@
   ]
  },
  "S8.8": {
-  "state": "partial",
-  "evidence": "app/Domain/Research/Reading/Barrier.php, lang/en/strategy_fetch.php, lang/ar/strategy_fetch.php",
+  "state": "tested",
+  "evidence": "app/Domain/Research/Reading/Barrier.php, lang/en/strategy_fetch.php, lang/ar/strategy_fetch.php, app/Domain/Strategy/Presence/Channels/ChannelExports.php, tests/Feature/Strategy/Presence/ChannelsTest.php, tests/Feature/Strategy/Know/EvidenceOfACompanyTest.php",
   "tests": [
-   "a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known"
+   "a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known",
+   "a_door_is_told_as_a_door_and_nobody_tries_it",
+   "statistics_that_were_exported_keep_their_origin_and_an_amount_is_there_for_whom_figures_are",
+   "a_table_is_shown_row_by_row_and_taken_in_once"
   ],
-  "remaining": "Such a source is called one that cannot be read. Taking in lawful exports of the owner is no part of this piece."
+  "notes": "A source behind a door is called that and nobody tries it; what its owner exported is taken in as a file, with its origin.",
+  "remaining": ""
  },
  "S8.9": {
   "state": "tested",
@@ -4098,8 +4104,8 @@
   "notes": "Server, web and phone are tested."
  },
  "S26.11": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/MeetingDesk.php, app/Domain/Ai/Chat/Subjects.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/OfficePage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/meeting_screen.dart, mobile/lib/ui/screens/assistant_screen.dart, mobile/test/strategy_office_test.dart",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/MeetingDesk.php, app/Domain/Ai/Chat/Subjects.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/OfficePage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/meeting_screen.dart, mobile/lib/ui/screens/assistant_screen.dart, mobile/test/strategy_office_test.dart, app/Domain/Ai/Tools/Strategy/StrategyTools.php, tests/Feature/Strategy/Officer/WhatTheAdviserReadsTest.php, resources/js/pages/strategy/cso/csoPages.test.mjs",
   "tests": [
    "the_meeting_answers_out_of_the_brief_and_is_nobody_elses",
    "it_is_held_in_a_conversation_of_ones_own_about_this_company_alone",
@@ -4107,10 +4113,14 @@
    "the meeting answers six questions under their names, and asks on about this company and these days",
    "where the assistant is closed, not set up or without a voice the meeting says which, and still answers",
    "asking on is in the reader’s own conversation about the days of the brief",
-   "asking says why it is closed, and the answers of the brief stand all the same"
+   "asking says why it is closed, and the answers of the brief stand all the same",
+   "every_tool_answers_in_both_languages_and_writes_nothing",
+   "a_question_on_strategy_goes_to_the_adviser_and_one_of_law_or_sales_does_not",
+   "a_meeting_or_a_brief_is_worded_from_the_sentences_its_reader_was_given",
+   "a question of the workspace names the company and whose records are read, whatever was chosen elsewhere"
   ],
-  "notes": "Server, web and phone are tested.",
-  "remaining": "What the officer and the specialists answer from comes with their tools."
+  "notes": "A question asked on goes to the adviser, who reads the briefs, plans, decisions and findings of the company through its tools.",
+  "remaining": ""
  },
  "S26.12": {
   "state": "tested",
@@ -4433,6 +4443,160 @@
    "what_waits_out_of_sight_is_told_as_out_of_sight_and_not_as_what_it_is"
   ]
  },
+ "S30.1": {
+  "state": "tested",
+  "evidence": "docs/v5/data/tests-of-section-30.md, backend/tests/Architecture/TestsOfSection30Test.php, backend/tests/Feature/Strategy/Know/WhatTheBooksSayTest.php, backend/tests/Feature/Strategy/Know/RegistersOfACompanyTest.php, backend/tests/Feature/Strategy/Profile/WhatTheProfileChangesTest.php, backend/tests/Feature/Strategy/Chances/WhatIsFoundTest.php, backend/tests/Feature/Strategy/Rivals/SideBySideTest.php, backend/tests/Unit/Intelligence/Comparable/ComparablePricesTest.php",
+  "tests": [
+   "every_case_of_the_paragraph_is_named_with_the_tests_that_hold_it",
+   "brands_products_countries_and_best_sellers_are_proposed_and_nothing_is_decided",
+   "the_same_brand_has_another_role_in_another_company",
+   "the_page_of_a_reseller_is_followed_and_is_not_ours",
+   "another_profile_leads_to_another_answer",
+   "test_a_shop_a_house_of_plans_and_one_that_is_both_each_hear_of_their_own_kind",
+   "a_plan_for_five_stands_beside_one_for_fifty_by_what_each_user_costs",
+   "plans_for_unlike_numbers_of_users_are_compared_by_the_user_and_the_month",
+   "what_the_profile_says_of_a_price_is_read_for_what_it_is",
+   "the_same_article_is_found_by_its_number_and_compared_at_its_list_price",
+   "another_size_is_compared_by_what_a_hundred_cost",
+   "the_same_words_find_other_peers_for_a_shop_for_a_host_and_for_an_app",
+   "a_fit_says_what_speaks_for_it_and_what_against_and_how_much_is_known",
+   "with_a_thin_profile_everything_is_a_lead_and_the_missing_facts_are_named"
+  ],
+  "notes": "Each case of the paragraph stands with its tests in docs/v5/data/tests-of-section-30.md.",
+  "remaining": ""
+ },
+ "S30.2": {
+  "state": "tested",
+  "evidence": "docs/v5/data/tests-of-section-30.md, backend/tests/Architecture/TestsOfSection30Test.php, backend/tests/Feature/Research/ReadingAPageTest.php, backend/tests/Feature/Research/RenderedPageTest.php, backend/tests/Feature/Research/ReadingFactsTest.php, backend/tests/Feature/Research/FollowingASiteTest.php, backend/tests/Feature/Strategy/Look/ResearchRunsTest.php, backend/tests/Feature/Strategy/Look/WatchingTest.php",
+  "tests": [
+   "every_case_of_the_paragraph_is_named_with_the_tests_that_hold_it",
+   "a_public_page_is_read_after_its_robots_file_and_under_our_own_name",
+   "a_page_that_its_script_writes_is_read_as_a_visitor_sees_it",
+   "a_product_is_read_with_its_offer_its_rating_and_the_words_each_was_read_from",
+   "the_site_map_comes_first_with_its_newest_page_and_nothing_else_is_opened",
+   "the_browser_sends_nothing_opens_nothing_and_stays_on_the_site",
+   "a_host_and_a_part_of_a_host_are_closed_by_a_person_and_a_kept_copy_with_them",
+   "what_is_left_out_is_neither_read_nor_kept",
+   "a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known",
+   "what_cannot_be_seen_says_so_and_keeps_what_was_seen_last",
+   "the_robots_file_decides_by_our_name_and_by_its_longest_line",
+   "a_robots_file_that_cannot_be_read_means_no_reading_and_a_missing_one_does_not",
+   "our_own_application_and_the_doors_of_a_connected_odoo_are_never_read_and_its_shop_is",
+   "a_door_is_told_as_a_door_and_nobody_tries_it"
+  ],
+  "notes": "Each case of the paragraph stands with its tests in docs/v5/data/tests-of-section-30.md.",
+  "remaining": ""
+ },
+ "S30.3": {
+  "state": "tested",
+  "evidence": "docs/v5/data/tests-of-section-30.md, backend/tests/Architecture/TestsOfSection30Test.php, backend/tests/Feature/Strategy/Know/RegistersOfACompanyTest.php, backend/tests/Feature/Strategy/Know/WhatHasEndedTest.php, backend/tests/Feature/Strategy/Look/ResearchRunsTest.php, backend/tests/Feature/Strategy/Presence/OurNameElsewhereTest.php, backend/tests/Feature/Strategy/Presence/ReadingOurSitesTest.php, backend/tests/Feature/Strategy/Presence/WhatADecisionCoversTest.php",
+  "tests": [
+   "every_case_of_the_paragraph_is_named_with_the_tests_that_hold_it",
+   "what_our_site_links_to_is_offered_and_never_taken_for_ours_by_itself",
+   "a_site_shows_that_an_account_is_ours_as_long_as_it_is_ours_itself",
+   "what_is_found_is_a_candidate_with_its_evidence_and_never_more_than_that",
+   "what_a_person_made_of_it_stays_and_the_law_is_only_a_link",
+   "a_site_that_does_not_answer_is_counted_over_our_own_visits_and_becomes_urgent_the_second_time",
+   "pages_that_are_gone_take_their_turn_and_the_others_are_looked_at_again",
+   "a_price_that_moved_is_told_with_what_it_was_and_weighed_by_its_share",
+   "a_channel_is_told_by_its_rhythm_and_a_hidden_count_stays_unknown",
+   "a_draft_stays_a_draft_whoever_writes_it_and_no_address_publishes_one",
+   "every_class_that_opens_a_connection_sends_or_starts_a_program_is_named_with_whom_it_speaks_to",
+   "statistics_that_were_exported_keep_their_origin_and_an_amount_is_there_for_whom_figures_are",
+   "a_change_on_a_page_is_told_to_every_piece_with_the_fact_it_was_read_from",
+   "a_page_somebody_else_read_goes_into_the_history_of_the_competitor_whose_it_is"
+  ],
+  "notes": "Each case of the paragraph stands with its tests in docs/v5/data/tests-of-section-30.md.",
+  "remaining": ""
+ },
+ "S30.4": {
+  "state": "tested",
+  "evidence": "docs/v5/data/tests-of-section-30.md, backend/tests/Architecture/TestsOfSection30Test.php, backend/tests/Feature/Strategy/Rivals/SideBySideTest.php, backend/tests/Unit/Intelligence/Comparable/ComparablePricesTest.php, backend/tests/Feature/Strategy/Look/ResearchRunsTest.php, backend/tests/Feature/Strategy/Markets/WhatANumberSaysTest.php, backend/tests/Feature/Strategy/Rivals/ReadingRivalsTest.php, backend/tests/Feature/Strategy/Markets/WhatASuggestionRestsOnTest.php",
+  "tests": [
+   "every_case_of_the_paragraph_is_named_with_the_tests_that_hold_it",
+   "the_same_article_is_found_by_its_number_and_compared_at_its_list_price",
+   "one_letter_tells_two_articles_of_a_brand_apart",
+   "a_person_says_what_belongs_together_and_the_reckoning_does_not_take_it_back",
+   "a_price_in_other_money_is_converted_at_the_rate_of_its_day_and_kept_as_it_was",
+   "a_size_that_is_stated_apart_is_read_together_with_what_the_name_sells",
+   "a_plan_is_compared_by_the_month",
+   "weight_and_volume_do_not_compare",
+   "what_nobody_states_weakens_a_comparison_and_is_said",
+   "a_price_that_falls_as_its_tax_becomes_known_is_told_with_that_and_other_terms_are_told_as_such",
+   "only_what_holds_today_is_on_offer_and_what_is_no_longer_shown_does_not_compare",
+   "two_sources_that_disagree_both_stand_there_and_a_copy_is_no_second_source",
+   "two_things_that_were_counted_are_two_numbers_and_one_source_that_says_something_new_has_corrected_itself",
+   "a_figure_about_their_business_is_only_ever_their_own_claim"
+  ],
+  "notes": "Each case of the paragraph stands with its tests in docs/v5/data/tests-of-section-30.md.",
+  "remaining": ""
+ },
+ "S30.5": {
+  "state": "tested",
+  "evidence": "docs/v5/data/tests-of-section-30.md, backend/tests/Architecture/TestsOfSection30Test.php, backend/tests/Feature/Strategy/Guard/GuardAddressesTest.php, backend/tests/Feature/Strategy/Guard/GuardiansLookTest.php, backend/tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php, backend/tests/Unit/Intelligence/AnomalyDetectorTest.php, backend/tests/Feature/Strategy/Guard/WhatWasNotAnsweredTest.php, backend/tests/Feature/Strategy/Office/BriefsAreToldTest.php",
+  "tests": [
+   "every_case_of_the_paragraph_is_named_with_the_tests_that_hold_it",
+   "before_anything_looked_the_eight_guardians_stand_there_and_say_so",
+   "every_guardian_has_its_questions_and_every_question_somebody_who_answers",
+   "sales_that_fall_a_little_each_month_are_found_and_the_month_under_way_is_not_one_of_them",
+   "sales_that_fall_become_one_incident_with_what_speaks_for_it_and_ways_to_go_on",
+   "a_collapse_is_reported_as_readily_as_a_spike",
+   "a_cost_that_creeps_is_found_and_an_unknown_cost_stays_unknown",
+   "costs_that_grow_while_income_does_not_are_found_and_costs_that_grow_with_it_are_not",
+   "an_important_customer_who_buys_less_is_named_and_a_small_one_is_not",
+   "fewer_customers_who_come_back_are_counted_over_two_spans",
+   "a_shelf_that_empties_before_its_days_are_over_is_found_and_a_full_one_is_not",
+   "what_falls_due_is_laid_against_what_is_there_and_nothing_is_said_without_a_balance",
+   "deliveries_that_got_later_are_found_and_ones_that_always_were_are_not",
+   "nothing_is_concluded_from_books_that_were_not_read_and_that_is_said_once"
+  ],
+  "notes": "Each case of the paragraph stands with its tests in docs/v5/data/tests-of-section-30.md.",
+  "remaining": ""
+ },
+ "S30.6": {
+  "state": "tested",
+  "evidence": "docs/v5/data/tests-of-section-30.md, backend/tests/Architecture/TestsOfSection30Test.php, backend/tests/Feature/Strategy/Planning/PlansAreWrittenAndApprovedTest.php, backend/tests/Feature/Strategy/Planning/PlansLiveOnTest.php, backend/tests/Feature/Strategy/Planning/PlansStayTrueTest.php, backend/tests/Feature/Strategy/Scoring/ScoreDeskTest.php, backend/tests/Feature/Strategy/Planning/WhatPlansTellTest.php, backend/tests/Feature/Strategy/Group/PortfolioTest.php",
+  "tests": [
+   "every_case_of_the_paragraph_is_named_with_the_tests_that_hold_it",
+   "a_change_of_a_plan_in_force_is_a_new_version_that_says_why_and_what_is_given_up",
+   "a_goal_is_measured_from_the_books_and_a_target_is_never_told_as_a_forecast",
+   "a_goal_is_judged_by_its_own_month_whatever_came_later",
+   "a_refusal_says_why_and_a_new_draft_can_be_written_on_what_was_refused",
+   "a_yes_is_given_by_somebody_else_with_a_password_to_exactly_what_was_read",
+   "under_the_least_coverage_there_is_no_value_and_the_score_says_how_much_is_known",
+   "a_part_that_is_not_known_takes_its_weight_out_and_is_never_a_nought",
+   "what_stands_in_the_way_is_told_beside_a_high_value_and_does_not_lower_it",
+   "where_the_law_stands_in_the_way_nobody_can_say_yes",
+   "what_stands_in_the_way_is_told_beside_any_value_and_only_to_whoever_may_see_it",
+   "each_company_stands_by_itself_and_two_accounts_are_not_added",
+   "what_a_part_says_of_one_company_is_not_filled_in_for_another_and_a_part_that_fails_stops_none",
+   "without_the_right_to_combine_or_to_figures_the_door_stays_shut"
+  ],
+  "notes": "Each case of the paragraph stands with its tests in docs/v5/data/tests-of-section-30.md.",
+  "remaining": ""
+ },
+ "S30.8": {
+  "state": "tested",
+  "evidence": "docs/v5/data/tests-of-section-30.md, backend/tests/Architecture/TestsOfSection30Test.php, backend/tests/Feature/Strategy/Board/ADecisionLivesTest.php, backend/tests/Feature/Strategy/Isolation/WhatWaitsInTheQueueTest.php, backend/tests/Feature/Strategy/Office/BriefsAreToldTest.php, backend/tests/Feature/Strategy/Chances/YesToAPaperTest.php, backend/tests/Feature/Strategy/Board/WhatWaitsForSomebodyTest.php, backend/tests/Architecture/ActsOfTheCenterTest.php",
+  "tests": [
+   "every_case_of_the_paragraph_is_named_with_the_tests_that_hold_it",
+   "where_the_business_wants_two_people_whoever_wrote_it_does_not_approve_it_and_a_yes_is_for_what_was_read",
+   "what_changes_after_the_request_or_the_yes_takes_both_away",
+   "what_somebody_asked_for_is_done_only_while_they_may_still_ask_for_it",
+   "a_yes_ends_with_the_right_of_whoever_gave_it",
+   "whoever_lost_the_company_or_paused_is_told_nothing",
+   "a_question_goes_from_the_board_over_the_gate_to_its_outcome_and_its_lesson",
+   "test_the_page_of_every_approval_says_yes_as_well_and_whoever_asked_takes_it_back",
+   "what_was_put_off_comes_back_on_its_day_or_once_it_is_graver_and_only_for_whoever_put_it_off",
+   "what_the_books_hold_is_read_there_and_only_once_those_days_were_read",
+   "a_decision_is_judged_by_days_that_come_after_it",
+   "an_outcome_is_that_of_the_version_that_was_begun",
+   "what_cannot_be_read_now_is_no_change_and_lets_nothing_begin",
+   "test_money_during_preparation_takes_a_yes_of_its_own_and_moves_nothing"
+  ],
+  "notes": "Each case of the paragraph stands with its tests in docs/v5/data/tests-of-section-30.md.",
+  "remaining": ""
+ },
  "S30.9": {
   "state": "tested",
   "evidence": "app/Domain/Access/CompanyAuthority.php, app/Http/Middleware/EnterStrategyCompany.php, app/Http/Middleware/EnterStrategyGroup.php, tests/Feature/Strategy/Isolation, app/Domain/Ai/Chat/ReadScope.php",
@@ -4464,6 +4628,27 @@
    "what_one_company_spent_is_missing_for_the_others_under_the_same_ceiling",
    "a_limit_holds_from_the_first_minute_of_the_day_and_the_month_of_the_company"
   ]
+ },
+ "S30.11": {
+  "state": "tested",
+  "evidence": "docs/v5/data/tests-of-section-30.md, backend/tests/Architecture/TestsOfSection30Test.php, backend/resources/js/lib/strategy/center.test.mjs, mobile/test/legal_frame_test.dart, mobile/test/strategy_frame_test.dart, backend/resources/js/router.test.mjs, mobile/test/navigation_test.dart, backend/resources/js/releaseBefore.test.mjs",
+  "tests": [
+   "every_case_of_the_paragraph_is_named_with_the_tests_that_hold_it",
+   "the main menu has one entry for the law and one for strategy, and every page of either stands behind it",
+   "the one entry of the main menu leads to the first page its reader may open",
+   "is one entry of the app, and where somebody starts who has nothing else",
+   "a reader reaches every route whose permissions they do hold",
+   "is grouped under the same four headings the web uses, in order",
+   "every entry of the menu is offered to the same readers",
+   "every row of the menu is offered to the same readers and opens the same screen",
+   "every page has its name in both languages, and the server knows it at the same address",
+   "has the pages of the web, in its order, or says why one stays there",
+   "every address a notice can carry opens a page of this client",
+   "another company is asked for anew, and a brand of the first does not come along",
+   "an answer about the company that was left is dropped when it comes late"
+  ],
+  "notes": "Each case of the paragraph stands with its tests in docs/v5/data/tests-of-section-30.md.",
+  "remaining": ""
  },
  "S30.12": {
   "state": "tested",
@@ -4648,6 +4833,19 @@
   ],
   "remaining": "",
   "notes": "The books and our own pages make the profile, and the profile makes who is a fitting competitor."
+ },
+ "A3.4": {
+  "state": "tested",
+  "evidence": "backend/tests/Feature/Strategy/Profile/WhatTheProfileChangesTest.php, backend/tests/Support/StandsBehindAProfile.php, backend/tests/Feature/Strategy/Rivals/WhatTheRegistersSayTest.php, backend/tests/Feature/Strategy/Board/TheBoardKeepsToTheProfileTest.php",
+  "tests": [
+   "another_profile_leads_to_another_answer",
+   "whoever_reads_the_profile_is_tried_with_another_one",
+   "a_price_entered_in_the_register_is_the_one_a_competitor_is_compared_with",
+   "the_advice_follows_the_budget_of_the_company",
+   "a_plan_is_held_against_the_budget_the_company_named_for_as_long_as_it_names_it"
+  ],
+  "notes": "Every reader of the profile is named there with the question that tries it.",
+  "remaining": ""
  },
  "A3.5": {
   "state": "tested",
