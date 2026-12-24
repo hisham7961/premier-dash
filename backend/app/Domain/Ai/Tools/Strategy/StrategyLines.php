@@ -23,7 +23,7 @@ final class StrategyLines
 {
     public const MOST = 40;
 
-    private const COLUMNS = ['company', 'what', 'says', 'kind', 'state', 'on'];
+    private const COLUMNS = ['company', 'what', 'kind', 'says', 'state', 'on'];
 
     /** The keys of a sentence whose value is of that kind of name. Any other word in one is a name of its own. */
     private const NAMES = ['customer' => 'customer', 'supplier' => 'supplier', 'product' => 'product', 'offer' => 'product', 'person' => 'person', 'brand' => 'brand', 'category' => 'category'];
@@ -136,7 +136,9 @@ final class StrategyLines
     {
         $used = array_merge(...array_map(static fn (array $row): array => array_keys($row['group']), $this->rows ?: [['group' => []]]));
         $columns = array_map(static fn (string $key): array => [
-            'key' => $key, 'label' => Said::of('strategy_cso.tools.columns.'.$key)->in('en'), 'label_ar' => Said::of('strategy_cso.tools.columns.'.$key)->in('ar'), 'kind' => 'dimension',
+            'key' => $key, 'label' => Said::of('strategy_cso.tools.columns.'.$key)->in('en'), 'label_ar' => Said::of('strategy_cso.tools.columns.'.$key)->in('ar'),
+            // What kind of statement a line is stands as a mark of its own, so that a suggestion is not read as a decision.
+            'kind' => $key === 'kind' ? 'mark' : 'dimension',
         ], array_values(array_intersect(self::COLUMNS, $used)));
         $notes = array_values(array_filter([
             $this->isHeldBack ? 'held_back' : null,

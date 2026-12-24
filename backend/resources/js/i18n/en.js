@@ -14004,6 +14004,7 @@ export default {
             kicker: 'Can be made for you',
             period: 'For {from} to {to}',
             make: 'Make the file',
+            draft: 'Create the draft',
             made: 'The file is ready.',
             failed: 'The file could not be made.',
         },

@@ -9,7 +9,7 @@ final class OfficerPages
 {
     public const OFFICER = '/strategy/officer';
 
-    public const WORKSPACE = '/strategy/assistant';
+    public const WORKSPACE = '/strategy/workspace';
 
     public static function officer(int $companyId): string
     {

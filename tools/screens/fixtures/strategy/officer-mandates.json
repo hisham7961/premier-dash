@@ -1,0 +1,352 @@
+{
+ "data": [
+  {
+   "id": 5,
+   "version": 4,
+   "state": {
+    "key": "proposed",
+    "text": "Waits for approval",
+    "text_ar": "ينتظر الاعتماد"
+   },
+   "terms": {
+    "duties": {
+     "internal_analysis": "alone",
+     "data_checks": "alone",
+     "public_research": "asks",
+     "change_detection": "alone",
+     "monitoring": "alone",
+     "opportunity_discovery": "alone",
+     "drafts": "alone",
+     "scorecards": "alone",
+     "local_tasks": "asks",
+     "follow_up": "alone",
+     "briefs": "alone"
+    },
+    "limits": {
+     "steps_a_day": 400,
+     "minutes_a_day": 300,
+     "tasks_a_day": 20,
+     "remind_after_days": 3
+    },
+    "quiet": {
+     "from": "20:00",
+     "to": "07:00"
+    },
+    "hears": [
+     3,
+     5
+    ]
+   },
+   "in_words": {
+    "text": [
+     "Does by itself: Analysis of the company, Checks of the data, Finding changes, Watching the business, Finding opportunities, Drafts, Scorecards, Following up, Briefs",
+     "Asks before each time: Public research, Tasks in this platform",
+     "At most 400 pieces of work a day",
+     "At most 300 minutes of work a day",
+     "At most 20 tasks opened by itself a day",
+     "Reminds of what has waited for 3 days",
+     "Sends no reminders between 20:00 and 07:00",
+     "Reminds: Khaled Al Mutairi, Noura Al Sabah"
+    ],
+    "text_ar": [
+     "يقوم وحده بما يلي: تحليل الشركة، فحص البيانات، رصد التغيّرات، متابعة الأعمال، البحث عن الفرص، المسودات، بطاقات الأداء، المتابعة، الموجزات",
+     "يسأل قبل كل مرة: البحث في المصادر العامة، المهام داخل المنصة",
+     "الحد الأعلى للأعمال في اليوم: 400",
+     "الحد الأعلى لدقائق العمل في اليوم: 300",
+     "الحد الأعلى للمهام التي يفتحها وحده في اليوم: 20",
+     "عدد أيام الانتظار قبل التذكير: 3",
+     "لا يرسل تذكيرًا بين 20:00 و07:00",
+     "يذكّر: Khaled Al Mutairi، Noura Al Sabah"
+    ]
+   },
+   "hears": [
+    {
+     "id": 3,
+     "name": "Khaled Al Mutairi"
+    },
+    {
+     "id": 5,
+     "name": "Noura Al Sabah"
+    }
+   ],
+   "because": "It may open tasks when somebody says yes, and works half as long.",
+   "until": "2027-12-31",
+   "responsible": {
+    "id": 3,
+    "name": "Khaled Al Mutairi",
+    "may_answer_for_it": true
+   },
+   "proposed_by": "Noura Al Sabah",
+   "proposed_at": "2026-12-21T16:05:00+03:00",
+   "decided_by": null,
+   "decided_at": null,
+   "ended_by": null,
+   "ended_at": null,
+   "approval": {
+    "id": 91,
+    "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "until": "2026-12-28T16:05:00+03:00",
+    "may_answer": true,
+    "may_take_back": false
+   }
+  },
+  {
+   "id": 4,
+   "version": 3,
+   "state": {
+    "key": "in_force",
+    "text": "In force",
+    "text_ar": "ساري"
+   },
+   "terms": {
+    "duties": {
+     "internal_analysis": "alone",
+     "data_checks": "alone",
+     "public_research": "asks",
+     "change_detection": "alone",
+     "monitoring": "alone",
+     "opportunity_discovery": "alone",
+     "drafts": "alone",
+     "scorecards": "alone",
+     "local_tasks": "off",
+     "follow_up": "alone",
+     "briefs": "alone"
+    },
+    "limits": {
+     "steps_a_day": 400,
+     "minutes_a_day": 600,
+     "tasks_a_day": 20,
+     "remind_after_days": 3
+    },
+    "quiet": {
+     "from": "20:00",
+     "to": "07:00"
+    },
+    "hears": [
+     3,
+     5
+    ]
+   },
+   "in_words": {
+    "text": [
+     "Does by itself: Analysis of the company, Checks of the data, Finding changes, Watching the business, Finding opportunities, Drafts, Scorecards, Following up, Briefs",
+     "Asks before each time: Public research",
+     "Does not do: Tasks in this platform",
+     "At most 400 pieces of work a day",
+     "At most 600 minutes of work a day",
+     "At most 20 tasks opened by itself a day",
+     "Reminds of what has waited for 3 days",
+     "Sends no reminders between 20:00 and 07:00",
+     "Reminds: Khaled Al Mutairi, Noura Al Sabah"
+    ],
+    "text_ar": [
+     "يقوم وحده بما يلي: تحليل الشركة، فحص البيانات، رصد التغيّرات، متابعة الأعمال، البحث عن الفرص، المسودات، بطاقات الأداء، المتابعة، الموجزات",
+     "يسأل قبل كل مرة: البحث في المصادر العامة",
+     "لا يقوم بما يلي: المهام داخل المنصة",
+     "الحد الأعلى للأعمال في اليوم: 400",
+     "الحد الأعلى لدقائق العمل في اليوم: 600",
+     "الحد الأعلى للمهام التي يفتحها وحده في اليوم: 20",
+     "عدد أيام الانتظار قبل التذكير: 3",
+     "لا يرسل تذكيرًا بين 20:00 و07:00",
+     "يذكّر: Khaled Al Mutairi، Noura Al Sabah"
+    ]
+   },
+   "hears": [
+    {
+     "id": 3,
+     "name": "Khaled Al Mutairi"
+    },
+    {
+     "id": 5,
+     "name": "Noura Al Sabah"
+    }
+   ],
+   "because": "We want it to look at rivals every day, and to ask before it reads public pages.",
+   "until": "2027-12-31",
+   "responsible": {
+    "id": 3,
+    "name": "Khaled Al Mutairi",
+    "may_answer_for_it": true
+   },
+   "proposed_by": "Noura Al Sabah",
+   "proposed_at": "2026-12-01T09:10:00+03:00",
+   "decided_by": "Khaled Al Mutairi",
+   "decided_at": "2026-12-01T11:30:00+03:00",
+   "ended_by": null,
+   "ended_at": null,
+   "approval": null
+  },
+  {
+   "id": 3,
+   "version": 2,
+   "state": {
+    "key": "replaced",
+    "text": "Replaced",
+    "text_ar": "حلّ غيره محله"
+   },
+   "terms": {
+    "duties": {
+     "internal_analysis": "alone",
+     "data_checks": "alone",
+     "public_research": "asks",
+     "change_detection": "alone",
+     "monitoring": "alone",
+     "opportunity_discovery": "alone",
+     "drafts": "alone",
+     "scorecards": "alone",
+     "local_tasks": "off",
+     "follow_up": "alone",
+     "briefs": "alone"
+    },
+    "limits": {
+     "steps_a_day": 400,
+     "minutes_a_day": 600,
+     "tasks_a_day": 20,
+     "remind_after_days": 3
+    },
+    "quiet": {
+     "from": "20:00",
+     "to": "07:00"
+    },
+    "hears": [
+     3,
+     5
+    ]
+   },
+   "in_words": {
+    "text": [
+     "Does by itself: Analysis of the company, Checks of the data, Finding changes, Watching the business, Finding opportunities, Drafts, Scorecards, Following up, Briefs",
+     "Asks before each time: Public research",
+     "Does not do: Tasks in this platform",
+     "At most 400 pieces of work a day",
+     "At most 600 minutes of work a day",
+     "At most 20 tasks opened by itself a day",
+     "Reminds of what has waited for 3 days",
+     "Sends no reminders between 20:00 and 07:00",
+     "Reminds: Khaled Al Mutairi, Noura Al Sabah"
+    ],
+    "text_ar": [
+     "يقوم وحده بما يلي: تحليل الشركة، فحص البيانات، رصد التغيّرات، متابعة الأعمال، البحث عن الفرص، المسودات، بطاقات الأداء، المتابعة، الموجزات",
+     "يسأل قبل كل مرة: البحث في المصادر العامة",
+     "لا يقوم بما يلي: المهام داخل المنصة",
+     "الحد الأعلى للأعمال في اليوم: 400",
+     "الحد الأعلى لدقائق العمل في اليوم: 600",
+     "الحد الأعلى للمهام التي يفتحها وحده في اليوم: 20",
+     "عدد أيام الانتظار قبل التذكير: 3",
+     "لا يرسل تذكيرًا بين 20:00 و07:00",
+     "يذكّر: Khaled Al Mutairi، Noura Al Sabah"
+    ]
+   },
+   "hears": [
+    {
+     "id": 3,
+     "name": "Khaled Al Mutairi"
+    },
+    {
+     "id": 5,
+     "name": "Noura Al Sabah"
+    }
+   ],
+   "because": "We want it to look at rivals every day, and to ask before it reads public pages.",
+   "until": null,
+   "responsible": {
+    "id": 3,
+    "name": "Khaled Al Mutairi",
+    "may_answer_for_it": true
+   },
+   "proposed_by": "Noura Al Sabah",
+   "proposed_at": "2026-12-01T09:10:00+03:00",
+   "decided_by": "Khaled Al Mutairi",
+   "decided_at": "2026-12-01T11:30:00+03:00",
+   "ended_by": null,
+   "ended_at": null,
+   "approval": null
+  },
+  {
+   "id": 2,
+   "version": 1,
+   "state": {
+    "key": "refused",
+    "text": "Refused",
+    "text_ar": "مرفوض"
+   },
+   "terms": {
+    "duties": {
+     "internal_analysis": "alone",
+     "data_checks": "alone",
+     "public_research": "asks",
+     "change_detection": "alone",
+     "monitoring": "alone",
+     "opportunity_discovery": "alone",
+     "drafts": "alone",
+     "scorecards": "alone",
+     "local_tasks": "off",
+     "follow_up": "alone",
+     "briefs": "alone"
+    },
+    "limits": {
+     "steps_a_day": 400,
+     "minutes_a_day": 600,
+     "tasks_a_day": 20,
+     "remind_after_days": 3
+    },
+    "quiet": {
+     "from": "20:00",
+     "to": "07:00"
+    },
+    "hears": [
+     3,
+     5
+    ]
+   },
+   "in_words": {
+    "text": [
+     "Does by itself: Analysis of the company, Checks of the data, Finding changes, Watching the business, Finding opportunities, Drafts, Scorecards, Following up, Briefs",
+     "Asks before each time: Public research",
+     "Does not do: Tasks in this platform",
+     "At most 400 pieces of work a day",
+     "At most 600 minutes of work a day",
+     "At most 20 tasks opened by itself a day",
+     "Reminds of what has waited for 3 days",
+     "Sends no reminders between 20:00 and 07:00",
+     "Reminds: Khaled Al Mutairi, Noura Al Sabah"
+    ],
+    "text_ar": [
+     "يقوم وحده بما يلي: تحليل الشركة، فحص البيانات، رصد التغيّرات، متابعة الأعمال، البحث عن الفرص، المسودات، بطاقات الأداء، المتابعة، الموجزات",
+     "يسأل قبل كل مرة: البحث في المصادر العامة",
+     "لا يقوم بما يلي: المهام داخل المنصة",
+     "الحد الأعلى للأعمال في اليوم: 400",
+     "الحد الأعلى لدقائق العمل في اليوم: 600",
+     "الحد الأعلى للمهام التي يفتحها وحده في اليوم: 20",
+     "عدد أيام الانتظار قبل التذكير: 3",
+     "لا يرسل تذكيرًا بين 20:00 و07:00",
+     "يذكّر: Khaled Al Mutairi، Noura Al Sabah"
+    ]
+   },
+   "hears": [
+    {
+     "id": 3,
+     "name": "Khaled Al Mutairi"
+    },
+    {
+     "id": 5,
+     "name": "Noura Al Sabah"
+    }
+   ],
+   "because": "First attempt.",
+   "until": "2027-12-31",
+   "responsible": {
+    "id": 3,
+    "name": "Khaled Al Mutairi",
+    "may_answer_for_it": true
+   },
+   "proposed_by": "Noura Al Sabah",
+   "proposed_at": "2026-12-01T09:10:00+03:00",
+   "decided_by": "Khaled Al Mutairi",
+   "decided_at": "2026-12-01T11:30:00+03:00",
+   "ended_by": null,
+   "ended_at": null,
+   "approval": null
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+<script setup>
+/*
+ * The strategy adviser of one company: how it stands, what it did and what asks for an answer, what it may do by
+ * itself and on whose authority. `?run=` opens another day, and `?mandate=` names one of the mandates.
+ */
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
+import CenterRegion from '../../../components/strategy/CenterRegion.vue';
+import MandateWaiting from '../../../components/strategy/officer/MandateWaiting.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
+import OfficerDay from '../../../components/strategy/officer/OfficerDay.vue';
+import OfficerDays from '../../../components/strategy/officer/OfficerDays.vue';
+import OfficerLists from '../../../components/strategy/officer/OfficerLists.vue';
+import OfficerMandate from '../../../components/strategy/officer/OfficerMandate.vue';
+import OfficerStands from '../../../components/strategy/officer/OfficerStands.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import ResourceState from '../../../components/ResourceState.vue';
+import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import UiButton from '../../../components/UiButton.vue';
+import { useAddressFilters } from '../../../composables/useAddressFilters.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useStrategyResource } from '../../../composables/useStrategyView.js';
+
+const { t } = useI18n();
+const word = (key) => t(`strategy.cso.officer.${key}`);
+const { filters, address, set } = useAddressFilters(['run']);
+
+const read = useStrategyResource((ask) => ask('/officer'));
+const officer = computed(() => read.data.value?.data ?? null);
+
+const run = computed(() => (/^[1-9]\d*$/.test(filters.value.run) ? Number(filters.value.run) : null));
+const isAnother = computed(() => run.value !== null && run.value !== officer.value?.today?.id);
+const day = useStrategyResource((ask) => ask(`/officer/runs/${run.value}`), { also: () => run.value, ready: () => isAnother.value });
+const shown = computed(() => (isAnother.value ? day.data.value?.data ?? null : officer.value?.today ?? null));
+
+const place = useTemplateRef('place');
+watch(run, async () => { await nextTick(); place.value?.scrollIntoView?.({ block: 'start' }); });
+
+/** Goes up with everything that is done, and the lists beneath read again. */
+const turn = ref(0);
+function changed() {
+    turn.value += 1;
+    read.load();
+    if (isAnother.value) day.load();
+}
+</script>
+
+<template>
+  <StrategyPage :title="t('strategy.cso.pages.officer')" :subtitle="word('subtitle')">
+    <template #actions><OpenableLink class="way" to="/strategy/workspace">{{ word('ask') }}</OpenableLink></template>
+    <ResourceState :resource="read" :rows="8">
+      <div v-if="officer" class="officer">
+        <OfficerStands :officer="officer" @changed="changed" />
+        <MandateWaiting v-if="officer.proposed" :key="officer.proposed.id" :mandate="officer.proposed" @changed="changed" />
+        <div ref="place" class="officer__day">
+          <NothingYet v-if="isAnother && day.error.value?.status === 404" :text="word('day.missing')"><UiButton size="sm" @click="set({ run: null })">{{ word('day.back') }}</UiButton></NothingYet>
+          <component :is="isAnother ? ResourceState : 'div'" v-else v-bind="isAnother ? { resource: day, rows: 5 } : {}">
+            <OfficerDay v-if="shown" :run="shown" :may-answer="officer.may.answer_steps" @changed="changed">
+              <template v-if="isAnother" #actions><UiButton size="sm" @click="set({ run: null })">{{ word('day.back') }}</UiButton></template>
+            </OfficerDay>
+            <CenterRegion v-else :title="word('day.noneTitle')" :is-empty="() => true" :empty="word('day.none')" />
+          </component>
+        </div>
+        <OfficerDays v-if="officer.today" :at="(id) => address({ run: id })" :turn="turn" />
+        <OfficerLists :lists="officer.lists" :duties="officer.choices.duties.map(({ key }) => key)" />
+        <OfficerMandate :officer="officer" :turn="turn" @changed="changed" />
+      </div>
+    </ResourceState>
+  </StrategyPage>
+</template>
+
+<style scoped>
+.officer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.officer__day { scroll-margin-block: 80px; min-width: 0; }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+</style>

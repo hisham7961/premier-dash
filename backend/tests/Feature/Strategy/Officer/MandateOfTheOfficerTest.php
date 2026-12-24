@@ -207,6 +207,8 @@ final class MandateOfTheOfficerTest extends TestCase
         // What was being done says itself that it was done; what waited is left out.
         $this->assertSame(['strategy.guard.look' => 'done', 'strategy.chances.look' => 'left_out'], $this->states());
         $this->assertSame(['laid_down'], $this->unattended($this->ours, fn (): array => StrategyOfficerMandate::query()->pluck('state')->all()));
+        // Nor does the usual mandate take the place of the one that ended.
+        $this->callAs($this->insider, 'GET', $this->officer())->assertOk()->assertJsonPath('data.lists.alone', []);
         $this->callAs($this->insider, 'POST', $this->officer('resume'))->assertUnprocessable()->assertJsonPath('problems', ['it_is_stopped']);
         $this->callAs($this->insider, 'POST', $this->officer('pause'))->assertUnprocessable()->assertJsonPath('problems', ['it_is_stopped']);
 

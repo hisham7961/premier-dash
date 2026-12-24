@@ -59,7 +59,8 @@ final readonly class OfficerAnswer
             'is_usual' => $mandate->approved === null,
             'terms' => $mandate->terms->toKept(),
             'proposed' => $proposed === null ? null : $this->mandate($proposed, $reader),
-            'lists' => $this->lists($mandate->hasEnded ? null : $mandate->terms),
+            // Stopped, it has no mandate at all: nothing of the usual one is said to be done.
+            'lists' => $this->lists($mandate->hasEnded || $row?->is_stopped === true ? null : $mandate->terms),
             'today' => $run === null ? null : [...$this->runs(collect([$run]))[0], 'steps' => $this->steps($run, $reader)],
             'may' => [
                 'administer' => $administers,

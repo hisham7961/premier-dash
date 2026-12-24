@@ -106,6 +106,8 @@ final class WhatTheAdviserReadsTest extends TestCase
     public function every_line_says_what_it_is_and_names_what_it_names(): void
     {
         $told = $this->read('strategy_competitors', $this->asker, $this->ours);
+        // Both clients draw it as a mark, beside the name and not after the details.
+        self::assertSame(['what' => 'dimension', 'kind' => 'mark'], array_slice(array_column($told->data['columns'], 'kind', 'key'), 0, 2));
         $rival = $told->data['rows'][0]['group'];
 
         self::assertSame(['Karizma Rival', trans('strategy_cso.kinds.'.Kinds::RECORDED)], [$rival['what'], $rival['kind']]);
