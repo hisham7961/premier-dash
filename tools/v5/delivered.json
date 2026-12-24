@@ -811,6 +811,19 @@
   "notes": "Server and web are tested.",
   "remaining": "The same pages on the phone."
  },
+ "D07": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/PlanDesk.php, app/Domain/Strategy/Planning/PlanReviewing.php, app/Domain/Strategy/Planning/PlanApproval.php, resources/js/pages/strategy/plans/PlanPage.vue, resources/js/components/strategy/plans/PlanReviews.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "what_changed_becomes_a_draft_with_the_old_and_the_new_and_the_plan_and_its_targets_stay",
+   "a_yes_is_given_by_somebody_else_with_a_password_to_exactly_what_was_read",
+   "what_was_approved_cannot_be_changed_in_the_database_either",
+   "a review shows what was assumed beside what is so, what it touches and the way to the draft",
+   "a version that waits is approved as it was read, with the target it makes easier said first",
+   "what_was_set_aside_stays_aside_until_it_is_worse_or_another_change"
+  ],
+  "notes": "Server and web are tested."
+ },
  "D09": {
   "state": "tested",
   "evidence": "app/Domain/Research/Limits/RunAllowance.php, app/Domain/Ai/Budget/BudgetKeeper.php, tests/Feature/Strategy/Spend/PaidResearchOfACompanyTest.php",
@@ -820,6 +833,18 @@
    "one_company_never_spends_the_budget_of_another"
   ],
   "notes": "Limits by company, kind of work, watchlist and provider. The phone page is wave C."
+ },
+ "D12": {
+  "state": "partial",
+  "evidence": "app/Domain/Strategy/Presence/PresenceAtWork.php, app/Domain/Strategy/Presence/PresenceTold.php, routes/strategy/presence.php, resources/js/pages/strategy/presence/PresencePage.vue",
+  "tests": [
+   "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
+   "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
+   "a_draft_stays_a_draft_whoever_writes_it_and_no_address_publishes_one",
+   "at one glance: how each site answers over how many visits, the worst of it, and why a channel is not read",
+   "no act of these pages publishes, sends, answers, follows or schedules anything outside"
+  ],
+  "remaining": "Sites, channels, reputation, score and advice stand from the database to the screen. The browser and the profile it leans on are rows of their own pieces."
  },
  "S4.1": {
   "state": "tested",
@@ -1626,6 +1651,255 @@
    "a_paper_that_is_taken_out_of_force_proves_nothing_from_then_on"
   ]
  },
+ "S11.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Sites/SiteState.php, app/Domain/Strategy/Presence/Sites/SiteJudge.php, app/Domain/Strategy/Presence/Turns/KnocksAtOurSites.php, resources/js/pages/strategy/presence/SitePage.vue, resources/js/components/strategy/presence/SiteStanding.vue",
+  "tests": [
+   "a_site_that_does_not_answer_is_counted_over_our_own_visits_and_becomes_urgent_the_second_time",
+   "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
+   "a_site_stands_beside_confirmed_competitors_with_what_was_read_of_theirs",
+   "at one glance: how each site answers over how many visits, the worst of it, and why a channel is not read",
+   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors",
+   "a site nobody visited yet claims nothing"
+  ]
+ },
+ "S11.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Sites/PageFound.php, app/Domain/Strategy/Presence/Sites/SiteJudge.php, resources/js/components/strategy/presence/SitePages.vue",
+  "tests": [
+   "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
+   "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
+   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors"
+  ]
+ },
+ "S11.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Research/Extraction/PageBuild.php, app/Domain/Strategy/Presence/Sites/SiteJudge.php, resources/js/components/strategy/presence/SitePages.vue",
+  "tests": [
+   "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
+   "a_site_stands_beside_confirmed_competitors_with_what_was_read_of_theirs",
+   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors"
+  ]
+ },
+ "S11.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Sites/SiteState.php, resources/js/components/strategy/presence/SiteStanding.vue",
+  "tests": [
+   "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
+   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors",
+   "a site nobody visited yet claims nothing"
+  ]
+ },
+ "S11.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Sites/PageKinds.php, app/Domain/Strategy/Presence/Sites/SiteWords.php, app/Domain/Strategy/Presence/Sites/SiteJudge.php, resources/js/pages/strategy/presence/SitePage.vue",
+  "tests": [
+   "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
+   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors"
+  ]
+ },
+ "S11.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Sites/SiteWalk.php, app/Domain/Strategy/Presence/Sites/PageKinds.php",
+  "tests": [
+   "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account"
+  ],
+  "notes": "Every request goes through the shared reader with its pace and limits, and at most 47 pages of a site are asked for."
+ },
+ "S11.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/BrandScore.php, app/Domain/Strategy/Presence/Channels/ChannelState.php",
+  "tests": [
+   "a_channel_is_told_by_its_rhythm_and_a_hidden_count_stays_unknown",
+   "with_too_little_known_there_is_no_score_and_each_part_says_what_is_missing"
+  ],
+  "notes": "No address answers a rank, traffic, conversion or behaviour; what is not known is named."
+ },
+ "S11.8": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Sites/SiteJudge.php, app/Domain/Strategy/Presence/OurSide.php, resources/js/components/strategy/presence/FindingList.vue, resources/js/components/strategy/presence/FindingRecord.vue",
+  "tests": [
+   "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
+   "at one glance: how each site answers over how many visits, the worst of it, and why a channel is not read",
+   "a finding is opened with what it rests on, and is set aside only with a reason"
+  ]
+ },
+ "S11.9": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Sites/SiteState.php, app/Domain/Strategy/Presence/PresencePlaces.php, resources/js/components/strategy/presence/SiteBeside.vue",
+  "tests": [
+   "a_site_stands_beside_confirmed_competitors_with_what_was_read_of_theirs",
+   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors",
+   "a site nobody visited yet claims nothing"
+  ]
+ },
+ "S11.10": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Advice/Adviser.php, app/Domain/Strategy/Presence/Advice/AdviceDesk.php, resources/js/pages/strategy/presence/PresenceAdvicePage.vue, resources/js/components/strategy/presence/AdviceRecord.vue, resources/js/components/strategy/presence/AdviceDraft.vue",
+  "tests": [
+   "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
+   "a_draft_stays_a_draft_whoever_writes_it_and_no_address_publishes_one",
+   "each_thing_takes_the_permission_that_is_named_for_it",
+   "advice names its effect as supposed, is taken up by a person, and its draft is written and copied, never published"
+  ]
+ },
+ "S11.11": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Sites/SiteWords.php, app/Domain/Strategy/Presence/Sites/SiteJudge.php, app/Domain/Strategy/Presence/Findings.php, resources/js/components/strategy/LawLink.vue, resources/js/components/strategy/presence/FindingRecord.vue",
+  "tests": [
+   "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
+   "a_draft_stays_a_draft_whoever_writes_it_and_no_address_publishes_one",
+   "what_a_person_made_of_it_stays_and_the_law_is_only_a_link",
+   "a page of others leads with what kind of statement it is and what to do, never with an accusation",
+   "at one glance: how each site answers over how many visits, the worst of it, and why a channel is not read"
+  ]
+ },
+ "S12.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Channels/ChannelReader.php, app/Domain/Strategy/Presence/Channels/ChannelState.php, app/Domain/Strategy/Presence/Channels/ChannelExports.php, resources/js/pages/strategy/presence/ChannelsPage.vue, resources/js/components/strategy/presence/ChannelRecord.vue, resources/js/components/strategy/presence/ChannelPosts.vue, resources/js/components/strategy/presence/ChannelVoices.vue",
+  "tests": [
+   "a_channel_is_told_by_its_rhythm_and_a_hidden_count_stays_unknown",
+   "of_what_people_wrote_only_the_sum_is_kept_with_its_language_its_sample_and_how_sure_it_is",
+   "a channel tells its rhythm, on how many posts a reaction was shown, and what nobody can see",
+   "statistics that were brought keep their origin and their days, and comments are there in sum with how sure that is"
+  ]
+ },
+ "S12.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Channels/ChannelState.php, app/Models/StrategyChannelFigure.php, resources/js/components/strategy/presence/ChannelStatistics.vue",
+  "tests": [
+   "a_channel_is_told_by_its_rhythm_and_a_hidden_count_stays_unknown",
+   "statistics_that_were_exported_keep_their_origin_and_an_amount_is_there_for_whom_figures_are",
+   "a channel tells its rhythm, on how many posts a reaction was shown, and what nobody can see",
+   "statistics that were brought keep their origin and their days, and comments are there in sum with how sure that is"
+  ]
+ },
+ "S12.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Channels/ChannelState.php, resources/js/components/strategy/presence/ChannelBeside.vue, resources/js/components/strategy/presence/ChannelRecord.vue",
+  "tests": [
+   "a_channel_is_told_by_its_rhythm_and_a_hidden_count_stays_unknown",
+   "a_channel_stands_beside_one_of_a_competitor_only_with_enough_posts_of_one_form",
+   "a channel tells its rhythm, on how many posts a reaction was shown, and what nobody can see",
+   "a reaction of a competitor stands beside ours only where the server says that it compares"
+  ]
+ },
+ "S12.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Channels/ChannelExports.php, app/Domain/Strategy/Presence/Channels/ChannelReader.php, resources/js/components/strategy/presence/ChannelVoices.vue",
+  "tests": [
+   "of_what_people_wrote_only_the_sum_is_kept_with_its_language_its_sample_and_how_sure_it_is",
+   "statistics_that_were_exported_keep_their_origin_and_an_amount_is_there_for_whom_figures_are",
+   "statistics that were brought keep their origin and their days, and comments are there in sum with how sure that is"
+  ],
+  "notes": "Only public feeds and pages are read; names in a brought table are not read and the file with comments is not kept."
+ },
+ "S12.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Advice/Adviser.php, resources/js/components/strategy/presence/AdviceRecord.vue, resources/js/components/strategy/presence/AdviceDraft.vue",
+  "tests": [
+   "a_channel_stands_beside_one_of_a_competitor_only_with_enough_posts_of_one_form",
+   "of_what_people_wrote_only_the_sum_is_kept_with_its_language_its_sample_and_how_sure_it_is",
+   "a_draft_stays_a_draft_whoever_writes_it_and_no_address_publishes_one",
+   "advice names its effect as supposed, is taken up by a person, and its draft is written and copied, never published"
+  ]
+ },
+ "S12.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Channels/ChannelState.php, app/Domain/Strategy/Presence/Advice/Adviser.php, resources/js/components/strategy/presence/ChannelBeside.vue",
+  "tests": [
+   "a_channel_stands_beside_one_of_a_competitor_only_with_enough_posts_of_one_form",
+   "a reaction of a competitor stands beside ours only where the server says that it compares"
+  ]
+ },
+ "S12.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Advice/AdviceDesk.php, routes/strategy/presence.php, resources/js/components/strategy/presence/AdviceDraft.vue",
+  "tests": [
+   "a_draft_stays_a_draft_whoever_writes_it_and_no_address_publishes_one",
+   "no act of these pages publishes, sends, answers, follows or schedules anything outside",
+   "advice names its effect as supposed, is taken up by a person, and its draft is written and copied, never published"
+  ],
+  "notes": "No code and no address publishes, answers, follows or schedules."
+ },
+ "S12.8": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Channels/ChannelExports.php, resources/js/components/strategy/presence/ChannelStatistics.vue",
+  "tests": [
+   "statistics_that_were_exported_keep_their_origin_and_an_amount_is_there_for_whom_figures_are",
+   "of_what_people_wrote_only_the_sum_is_kept_with_its_language_its_sample_and_how_sure_it_is",
+   "statistics that were brought keep their origin and their days, and comments are there in sum with how sure that is"
+  ]
+ },
+ "S13.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Reputation/MentionScout.php, app/Domain/Strategy/Presence/Reputation/MentionReader.php, resources/js/pages/strategy/presence/ReputationPage.vue, resources/js/components/strategy/presence/MentionList.vue",
+  "tests": [
+   "a_page_named_by_hand_is_kept_where_it_names_us_and_says_how_strong_its_signs_are",
+   "an_address_written_like_ours_is_a_possible_issue_with_its_signs",
+   "only_names_that_were_marked_public_are_searched_for_and_a_page_somebody_read_is_heard_of",
+   "a page of others leads with what kind of statement it is and what to do, never with an accusation"
+  ]
+ },
+ "S13.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Reputation/MentionReader.php, app/Domain/Strategy/Presence/Reputation/Mentions.php, resources/js/components/strategy/presence/MentionRecord.vue, resources/js/components/strategy/LawLink.vue",
+  "tests": [
+   "a_page_named_by_hand_is_kept_where_it_names_us_and_says_how_strong_its_signs_are",
+   "an_address_written_like_ours_is_a_possible_issue_with_its_signs",
+   "what_a_person_made_of_it_stays_and_the_law_is_only_a_link",
+   "a page of others leads with what kind of statement it is and what to do, never with an accusation"
+  ]
+ },
+ "S13.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Reputation/Mentions.php, docs/v5/data/presence.md",
+  "tests": [
+   "a_page_named_by_hand_is_kept_where_it_names_us_and_says_how_strong_its_signs_are",
+   "of_what_people_wrote_only_the_sum_is_kept_with_its_language_its_sample_and_how_sure_it_is"
+  ],
+  "notes": "No person is kept, ranked or written to, and no address asks anybody to take something down."
+ },
+ "S13.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/BrandScore.php, resources/js/pages/strategy/presence/BrandScorePage.vue, resources/js/components/strategy/presence/ScoreParts.vue",
+  "tests": [
+   "the_score_is_the_weighted_middle_of_the_parts_that_are_known",
+   "with_too_little_known_there_is_no_score_and_each_part_says_what_is_missing",
+   "the score has every part with its weight and what it rests on, and its course breaks where more was known",
+   "one brand is asked for with the brand in view, and says that it has no course"
+  ]
+ },
+ "S13.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/BrandScore.php, resources/js/pages/strategy/presence/BrandScorePage.vue, resources/js/components/strategy/presence/ScoreParts.vue",
+  "tests": [
+   "with_too_little_known_there_is_no_score_and_each_part_says_what_is_missing",
+   "the_score_is_the_weighted_middle_of_the_parts_that_are_known",
+   "the score has every part with its weight and what it rests on, and its course breaks where more was known"
+  ]
+ },
+ "S13.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/BrandScore.php, app/Domain/Strategy/Scoring/ScoreTrend.php, resources/js/components/strategy/presence/ScoreCourse.vue, resources/js/lib/strategy/presence.js",
+  "tests": [
+   "the_score_is_the_weighted_middle_of_the_parts_that_are_known",
+   "the score has every part with its weight and what it rests on, and its course breaks where more was known",
+   "days of another method or of other coverage are on no line together"
+  ]
+ },
+ "S13.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/BrandScore.php, app/Http/Controllers/Api/V1/Strategy/Presence/PresenceController.php, resources/js/components/strategy/presence/ScoreParts.vue, resources/js/components/strategy/presence/MentionRecord.vue",
+  "tests": [
+   "the_score_is_the_weighted_middle_of_the_parts_that_are_known",
+   "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
+   "what_was_found_for_one_company_is_not_there_for_another",
+   "one brand is asked for with the brand in view, and says that it has no course",
+   "the score has every part with its weight and what it rests on, and its course breaks where more was known",
+   "a page of others leads with what kind of statement it is and what to do, never with an accusation"
+  ]
+ },
  "S14.1": {
   "state": "tested",
   "evidence": "app/Domain/Strategy/Rivals/RivalBook.php, app/Http/Controllers/Api/V1/Strategy/Rivals/RivalController.php, resources/js/pages/strategy/rivals/CompetitorPage.vue, resources/js/components/strategy/rivals/RivalOverview.vue",
@@ -2098,6 +2372,207 @@
    "that_a_question_found_something_is_told_only_to_who_may_see_its_figures"
   ]
  },
+ "S21.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/PlanDesk.php, app/Domain/Strategy/Planning/PlanWriting.php, app/Domain/Strategy/Planning/PlanProgress.php, resources/js/pages/strategy/plans/PlansPage.vue, resources/js/pages/strategy/plans/PlanPage.vue, resources/js/components/strategy/plans/PlanFrame.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "a_plan_starts_from_the_figure_of_the_books_and_that_start_does_not_move_with_a_later_save",
+   "what_was_approved_cannot_be_changed_in_the_database_either",
+   "every page is whole in both languages, and no figure drifts in an Arabic sentence",
+   "a version goes back as it was read, and a changed line takes the whole of its part with it"
+  ],
+  "notes": "Server and web are tested."
+ },
+ "S21.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/AnalysisDesk.php, app/Domain/Strategy/Planning/AnalysisLook.php, app/Domain/Strategy/Planning/AnalysisDrawn.php, resources/js/pages/strategy/plans/AnalysisPage.vue, resources/js/components/strategy/plans/PlacedPoints.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "an_empty_place_says_what_is_missing_and_a_point_of_a_person_carries_their_name_and_day",
+   "the_books_suggest_a_weakness_with_the_figures_behind_it_and_a_person_keeps_it_or_not",
+   "suggestions stand apart until somebody keeps one, and a point left out takes a reason",
+   "a new point says where it belongs and what it rests on"
+  ],
+  "notes": "Server and web are tested."
+ },
+ "S21.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/AnalysisDesk.php, app/Domain/Strategy/Planning/AnalysisDrawn.php, resources/js/pages/strategy/plans/AnalysisPage.vue, resources/js/components/strategy/plans/PlacedPoints.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "law_and_tax_are_read_from_the_compliance_center_and_kept_nowhere_here",
+   "a_point_is_replaced_and_never_changed_and_what_was_left_out_keeps_its_reason",
+   "a new point says where it belongs and what it rests on"
+  ],
+  "notes": "The legal place is read from the compliance center. Server and web are tested."
+ },
+ "S21.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/AnalysisDesk.php, app/Domain/Strategy/Planning/AnalysisLook.php, resources/js/pages/strategy/plans/AnalysisPage.vue, resources/js/components/strategy/plans/PlacedPoints.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "rivals_somebody_confirmed_are_what_is_known_of_rivalry",
+   "suggestions stand apart until somebody keeps one, and a point left out takes a reason"
+  ],
+  "notes": "Server and web are tested."
+ },
+ "S21.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/AnalysisDrawn.php, resources/js/components/strategy/plans/MarketFields.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "the_matrix_is_refused_without_growth_and_share_and_says_what_can_be_told_instead",
+   "a share nobody published is drawn as standing in for one, and without any share it says why",
+   "a_published_share_takes_a_source_that_holds_and_the_picture_says_what_it_rests_on"
+  ],
+  "notes": "Server and web are tested."
+ },
+ "S21.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/AnalysisDrawn.php, resources/js/components/strategy/plans/PlaceMap.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "a_map_is_drawn_between_two_named_things_and_says_who_is_not_on_it",
+   "every page is whole in both languages, and no figure drifts in an Arabic sentence"
+  ],
+  "notes": "Server and web are tested."
+ },
+ "S21.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/Roadmap.php, resources/js/pages/strategy/plans/InitiativesPage.vue, resources/js/components/strategy/plans/RoadmapBars.vue, resources/js/components/strategy/plans/WorkLines.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "work_that_is_past_its_day_is_late_until_somebody_says_how_it_stands",
+   "work that is late says so with its day, and its calculation shows the worse case beside the plan"
+  ],
+  "notes": "Server and web are tested."
+ },
+ "S21.8": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/GoalsMeasured.php, app/Domain/Strategy/Planning/PlanProgress.php, resources/js/pages/strategy/plans/ObjectivesPage.vue, resources/js/components/strategy/plans/GoalLines.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "a_goal_is_measured_from_the_books_and_a_target_is_never_told_as_a_forecast",
+   "what_no_engine_measures_is_counted_by_a_person_who_is_named",
+   "where a goal began, what is wanted and where it is heading are three things, and sums of two currencies stay apart",
+   "a_count_nobody_took_again_is_not_known_everywhere_and_a_review_asks_for_it"
+  ],
+  "notes": "Server and web are tested."
+ },
+ "S21.9": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/AnalysisDrawn.php, resources/js/components/strategy/plans/ScenarioCases.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "cases_stand_side_by_side_on_the_year_that_was_measured",
+   "a line no case can fill is named once with the reason, and every worked-out figure is an estimate"
+  ],
+  "notes": "Uses the scenario engine of the product. Server and web are tested."
+ },
+ "S21.10": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/AnalysisDrawn.php, resources/js/components/strategy/plans/CapitalOptions.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "uses_of_money_are_worked_out_side_by_side_and_nothing_is_paid",
+   "money is compared with the cash there is, and nothing is paid here",
+   "money_is_approved_only_with_the_work_of_its_own_plan_and_up_to_what_was_approved"
+  ],
+  "notes": "Within one company; the group is another piece. Server and web are tested."
+ },
+ "S21.11": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/PlanDesk.php, app/Domain/Strategy/Planning/AlternativesCompared.php, app/Domain/Strategy/Planning/PlanDifference.php, resources/js/components/strategy/plans/PlansCompared.vue, resources/js/components/strategy/plans/PlanVersions.vue, resources/js/components/strategy/plans/DifferenceLines.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "of_two_ways_to_one_end_one_is_followed_and_both_stand_side_by_side",
+   "a_change_of_a_plan_in_force_is_a_new_version_that_says_why_and_what_is_given_up",
+   "ways beside one another are not ranked, and the choice stands in the address",
+   "a_goal_that_begins_elsewhere_or_is_measured_otherwise_is_a_weighty_change_and_named"
+  ],
+  "notes": "Server and web are tested."
+ },
+ "S21.12": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/MeasuredBy.php, app/Domain/Strategy/Planning/GoalsMeasured.php, resources/js/components/strategy/plans/GoalLines.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "a_goal_is_measured_from_the_books_and_a_target_is_never_told_as_a_forecast",
+   "halfway_in_time_and_a_quarter_of_the_way_is_behind_and_says_by_how_much",
+   "where a goal began, what is wanted and where it is heading are three things, and sums of two currencies stay apart",
+   "what_a_goal_began_with_is_read_back_from_the_books_for_that_goal_alone",
+   "a_goal_is_judged_by_its_own_month_whatever_came_later",
+   "a goal whose day has passed shows how it stood then and what came later, and a milestone its even way"
+  ],
+  "notes": "Server and web are tested."
+ },
+ "S21.13": {
+  "state": "partial",
+  "evidence": "app/Domain/Strategy/Planning/PlanFromQuestion.php, resources/js/pages/strategy/plans/PlansPage.vue, resources/js/components/strategy/plans/PlanFrame.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "twice_the_sales_in_a_year_becomes_a_draft_step_by_step",
+   "without_a_base_no_target_is_made_up_and_a_figure_one_may_not_see_is_not_asked_for",
+   "a question makes a draft and opens it",
+   "a_plan_from_a_question_tells_no_figure_to_whoever_may_not_see_it_and_assumes_nothing_of_it"
+  ],
+  "notes": "Seven of the eight steps are filled from records. Server and web are tested.",
+  "remaining": "The outcome of the plan as the last step: it waits for the decision board, and says so."
+ },
+ "S21.14": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/GoalsMeasured.php, resources/js/components/strategy/plans/GoalLines.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "a_forecast_goes_on_from_the_past_and_is_not_there_without_one",
+   "where a goal began, what is wanted and where it is heading are three things, and sums of two currencies stay apart",
+   "what_may_come_takes_its_own_permission_on_the_scorecard_and_in_a_review"
+  ],
+  "notes": "Server and web are tested."
+ },
+ "S21.15": {
+  "state": "partial",
+  "evidence": "app/Domain/Strategy/Planning/PlanLinks.php, app/Domain/Strategy/Planning/HangsOnAPlan.php, resources/js/components/strategy/plans/PlanLinks.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "a_record_of_another_piece_hangs_on_the_plan_through_every_version_of_it"
+  ],
+  "notes": "The way stands on the server and on the page, and is tested with a stand-in.",
+  "remaining": "Opportunities, findings and decisions have to name themselves (HangsOnAPlan); each of their pieces does so for its own record."
+ },
+ "S21.16": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/PlanReviewing.php, app/Domain/Strategy/Planning/PlanApproval.php, resources/js/components/strategy/plans/PlanTop.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "a_yes_is_given_by_somebody_else_with_a_password_to_exactly_what_was_read",
+   "what_changed_becomes_a_draft_with_the_old_and_the_new_and_the_plan_and_its_targets_stay",
+   "whoever wrote on a version does not approve it, and whoever may only look has nothing to press",
+   "a version that waits is approved as it was read, with the target it makes easier said first",
+   "a goal measured in another way is told before the yes, beside the targets that became easier"
+  ],
+  "notes": "Server and web are tested."
+ },
+ "S21.17": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/PlanReviewing.php, app/Domain/Strategy/Planning/PlansAtWork.php, resources/js/components/strategy/plans/PlanReviews.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "what_changed_becomes_a_draft_with_the_old_and_the_new_and_the_plan_and_its_targets_stay",
+   "a_changed_profile_or_law_has_the_plans_looked_at_and_the_work_asks_whether_the_center_is_on",
+   "a review shows what was assumed beside what is so, what it touches and the way to the draft",
+   "a_draft_nobody_took_up_says_what_its_open_review_says_today",
+   "a_watched_figure_says_what_is_expected_and_a_plan_that_cannot_be_looked_at_holds_up_no_other",
+   "where_less_is_better_a_review_asks_for_less"
+  ],
+  "notes": "Server and web are tested."
+ },
+ "S21.18": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/AlternativesCompared.php, app/Domain/Strategy/Planning/AnalysisDrawn.php, resources/js/components/strategy/plans/PlansCompared.vue, resources/js/components/strategy/plans/ScenarioCases.vue, resources/js/components/strategy/ProjectFigures.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "work_with_a_calculation_shows_every_case_of_the_engine_and_a_bad_one_names_its_field",
+   "cases_stand_side_by_side_on_the_year_that_was_measured",
+   "a line no case can fill is named once with the reason, and every worked-out figure is an estimate",
+   "work that is late says so with its day, and its calculation shows the worse case beside the plan"
+  ],
+  "notes": "Server and web are tested."
+ },
+ "S21.19": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/StrategicHealth.php, resources/js/pages/strategy/plans/HealthPage.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "health_is_worked_out_of_what_is_known_and_a_missing_part_is_no_nought",
+   "what_stands_in_the_way_is_told_beside_any_value_and_only_to_whoever_may_see_it",
+   "health says what it is made of, what is missing, and nothing at all to whoever may not see its parts",
+   "a_count_nobody_took_again_is_not_known_everywhere_and_a_review_asks_for_it"
+  ],
+  "notes": "Server and web are tested."
+ },
  "S23.1": {
   "state": "tested",
   "evidence": "app/Domain/Research/Limits/ResearchBudgets.php, app/Domain/Strategy/Spend/BudgetDesk.php, app/Domain/Strategy/Spend/CeilingDesk.php, tests/Feature/Strategy/Spend/WhatResearchMayTakeTest.php, tests/Feature/Strategy/Spend/CeilingOverSeveralTest.php",
@@ -2448,6 +2923,45 @@
    "what the profile knows stands with how it is known, and a part with nothing in it says so"
   ]
  },
+ "A4.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Turns/ReadsPresenceDaily.php, app/Domain/Strategy/Presence/Turns/KnocksAtOurSites.php, resources/js/pages/strategy/presence/PresencePage.vue, resources/js/pages/strategy/presence/SitePage.vue",
+  "tests": [
+   "the_turns_of_the_day_look_and_tell_what_they_did",
+   "a_site_that_does_not_answer_is_counted_over_our_own_visits_and_becomes_urgent_the_second_time",
+   "at one glance: how each site answers over how many visits, the worst of it, and why a channel is not read",
+   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors"
+  ]
+ },
+ "A4.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Turns/ReadsPresenceDaily.php, app/Domain/Strategy/Presence/Channels/ChannelReader.php, resources/js/pages/strategy/presence/ChannelsPage.vue, resources/js/pages/strategy/presence/PresenceAdvicePage.vue",
+  "tests": [
+   "a_channel_is_told_by_its_rhythm_and_a_hidden_count_stays_unknown",
+   "a_channel_stands_beside_one_of_a_competitor_only_with_enough_posts_of_one_form",
+   "a channel tells its rhythm, on how many posts a reaction was shown, and what nobody can see",
+   "advice names its effect as supposed, is taken up by a person, and its draft is written and copied, never published"
+  ]
+ },
+ "A4.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/Turns/LooksForMentionsWeekly.php, app/Domain/Strategy/Presence/Reputation/Mentions.php, resources/js/pages/strategy/presence/ReputationPage.vue",
+  "tests": [
+   "a_page_named_by_hand_is_kept_where_it_names_us_and_says_how_strong_its_signs_are",
+   "what_a_person_made_of_it_stays_and_the_law_is_only_a_link",
+   "only_names_that_were_marked_public_are_searched_for_and_a_page_somebody_read_is_heard_of",
+   "a page of others leads with what kind of statement it is and what to do, never with an accusation"
+  ]
+ },
+ "A4.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence/BrandScore.php, resources/js/pages/strategy/presence/BrandScorePage.vue",
+  "tests": [
+   "the_score_is_the_weighted_middle_of_the_parts_that_are_known",
+   "with_too_little_known_there_is_no_score_and_each_part_says_what_is_missing",
+   "the score has every part with its weight and what it rests on, and its course breaks where more was known"
+  ]
+ },
  "A4.5": {
   "state": "partial",
   "evidence": "app/Domain/Research/Reading/WebPageReader.php, app/Domain/Research/Search/Searches.php, app/Domain/Research/Reading/SiteFollower.php, docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md",
@@ -2476,6 +2990,18 @@
   ],
   "notes": "Server and web are tested.",
   "remaining": "The pages on the phone, and the place of the incidents on the decision board."
+ },
+ "A5.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/PlanDesk.php, app/Domain/Strategy/Planning/AnalysisDesk.php, resources/js/pages/strategy/plans/PlansPage.vue, resources/js/pages/strategy/plans/AnalysesPage.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "tests": [
+   "a_plan_starts_from_the_figure_of_the_books_and_that_start_does_not_move_with_a_later_save",
+   "an_empty_place_says_what_is_missing_and_a_point_of_a_person_carries_their_name_and_day",
+   "what_changed_becomes_a_draft_with_the_old_and_the_new_and_the_plan_and_its_targets_stay",
+   "every page is whole in both languages, and no figure drifts in an Arabic sentence",
+   "a new point says where it belongs and what it rests on"
+  ],
+  "notes": "Server and web are tested."
  },
  "A5.6": {
   "state": "partial",

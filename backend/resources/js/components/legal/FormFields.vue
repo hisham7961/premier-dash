@@ -24,7 +24,7 @@ const values = defineModel({ type: Object, required: true });
 const { t } = useI18n();
 const id = useId();
 
-const shown = computed(() => shownFields(props.fields, values.value));
+const shown = computed(() => shownFields(props.fields, values.value).filter(({ type }) => type !== 'kept'));
 const yesNo = computed(() => [{ value: 'yes', label: t('app.yes') }, { value: 'no', label: t('app.no') }]);
 
 const WIDE = ['long', 'both', 'bothLong', 'several', 'words', 'pick', 'file'];

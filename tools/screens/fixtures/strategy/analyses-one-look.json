@@ -1,0 +1,259 @@
+{
+ "data": {
+  "suggested": 1,
+  "looked_at": 5,
+  "not_known": [
+   {
+    "key": "strategy_plans.found.not_known",
+    "text": "Gross margin (orders) is not known: No product cost is recorded, so profit cannot be calculated.",
+    "text_ar": "هامش الربح (حسب أوامر البيع) غير معروف: لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح."
+   },
+   {
+    "key": "strategy_plans.found.not_known",
+    "text": "Operating profit (books) is not known: You do not have permission to see this figure.",
+    "text_ar": "الربح التشغيلي (حسب الدفاتر) غير معروف: ليس لديك صلاحية لعرض هذا الرقم."
+   },
+   {
+    "key": "strategy_plans.found.not_known",
+    "text": "On-time delivery rate is not known: This data has not been synchronised from Odoo yet.",
+    "text_ar": "نسبة التسليم في الموعد غير معروف: لم تتم مزامنة هذه البيانات من أودو بعد."
+   }
+  ],
+  "analysis": {
+   "id": 1,
+   "kind": {
+    "value": "swot",
+    "label": {
+     "key": "strategy_plans.analyses.swot",
+     "text": "Strengths, weaknesses, opportunities and threats",
+     "text_ar": "نقاط القوة والضعف والفرص والتهديدات"
+    }
+   },
+   "name": "Where we stand",
+   "state": {
+    "value": "live",
+    "label": {
+     "key": "strategy_plans.analysis_states.live",
+     "text": "In use",
+     "text_ar": "مستخدم"
+    }
+   },
+   "frame": [],
+   "plan": {
+    "id": 1,
+    "name": "Two countries in a year"
+   },
+   "points": 2,
+   "suggested": 1,
+   "made_by": "Dana Salem",
+   "made_at": "2026-10-15T09:00:00+00:00",
+   "looked_at": "2026-10-15T09:00:00+00:00",
+   "items": [
+    {
+     "id": 1,
+     "place": {
+      "value": "strength",
+      "label": {
+       "key": "strategy_plans.places.strength",
+       "text": "Strengths",
+       "text_ar": "نقاط القوة"
+      }
+     },
+     "state": {
+      "value": "kept",
+      "label": {
+       "key": "strategy_plans.point_states.kept",
+       "text": "Kept",
+       "text_ar": "معتمدة في التحليل"
+      }
+     },
+     "found_by": "person",
+     "text": "Customers come back within three months",
+     "language": "en",
+     "said": null,
+     "says": null,
+     "figures": null,
+     "weight": "high",
+     "standing": "owner_stated",
+     "on": "2026-09-01",
+     "replaced_by": null,
+     "decided_by": "Dana Salem",
+     "decided_at": "2026-10-15T09:00:00+00:00",
+     "decided_because": null
+    },
+    {
+     "id": 2,
+     "place": {
+      "value": "opportunity",
+      "label": {
+       "key": "strategy_plans.places.opportunity",
+       "text": "Opportunities",
+       "text_ar": "الفرص"
+      }
+     },
+     "state": {
+      "value": "kept",
+      "label": {
+       "key": "strategy_plans.point_states.kept",
+       "text": "Kept",
+       "text_ar": "معتمدة في التحليل"
+      }
+     },
+     "found_by": "person",
+     "text": "No shop sells rose cream in Bahrain yet",
+     "language": "en",
+     "said": null,
+     "says": null,
+     "figures": null,
+     "weight": "medium",
+     "standing": "observed_public",
+     "on": "2026-10-15",
+     "replaced_by": null,
+     "decided_by": "Dana Salem",
+     "decided_at": "2026-10-15T09:00:00+00:00",
+     "decided_because": null
+    }
+   ],
+   "suggestions": [
+    {
+     "id": 3,
+     "place": {
+      "value": "weakness",
+      "label": {
+       "key": "strategy_plans.places.weakness",
+       "text": "Weaknesses",
+       "text_ar": "نقاط الضعف"
+      }
+     },
+     "state": {
+      "value": "suggested",
+      "label": {
+       "key": "strategy_plans.point_states.suggested",
+       "text": "Suggested",
+       "text_ar": "مقترحة"
+      }
+     },
+     "found_by": "engine",
+     "text": null,
+     "language": null,
+     "said": {
+      "key": "strategy_plans.found.fell",
+      "text": "Invoiced sales after credit notes fell by 12.3% in the twelve months from Oct 1, 2025 to Sep 30, 2026.",
+      "text_ar": "انخفض مؤشر «المبيعات المفوترة بعد إشعارات الخصم» بنسبة 12.3% خلال الاثني عشر شهراً من 1 أكتوبر 2025 إلى 30 سبتمبر 2026."
+     },
+     "says": null,
+     "figures": null,
+     "weight": null,
+     "standing": "verified_internal",
+     "on": "2026-09-30",
+     "replaced_by": null,
+     "decided_by": null,
+     "decided_at": null,
+     "decided_because": null
+    }
+   ],
+   "withheld": 0,
+   "drawn": {
+    "places": [
+     {
+      "key": "strength",
+      "name": {
+       "key": "strategy_plans.places.strength",
+       "text": "Strengths",
+       "text_ar": "نقاط القوة"
+      },
+      "count": 1,
+      "missing": null
+     },
+     {
+      "key": "weakness",
+      "name": {
+       "key": "strategy_plans.places.weakness",
+       "text": "Weaknesses",
+       "text_ar": "نقاط الضعف"
+      },
+      "count": 0,
+      "missing": {
+       "key": "strategy_plans.missing.weakness",
+       "text": "No weakness has been written down with something behind it.",
+       "text_ar": "لم تُسجَّل نقطة ضعف تستند إلى دليل."
+      }
+     },
+     {
+      "key": "opportunity",
+      "name": {
+       "key": "strategy_plans.places.opportunity",
+       "text": "Opportunities",
+       "text_ar": "الفرص"
+      },
+      "count": 1,
+      "missing": null
+     },
+     {
+      "key": "threat",
+      "name": {
+       "key": "strategy_plans.places.threat",
+       "text": "Threats",
+       "text_ar": "التهديدات"
+      },
+      "count": 0,
+      "missing": {
+       "key": "strategy_plans.missing.threat",
+       "text": "No threat has been written down.",
+       "text_ar": "لم يُسجَّل تهديد."
+      }
+     }
+    ],
+    "law": [
+     {
+      "country": "KW",
+      "standing": {
+       "state": "partly_known",
+       "said": {
+        "key": "strategy_core.law.partly_known",
+        "text": "Part of it is on record, and part is still open.",
+        "text_ar": "بعضه مسجّل وبعضه ما زال مفتوحاً."
+       },
+       "blockers": [],
+       "conditions": [
+        {
+         "key": "strategy_plans.in_words",
+         "text": "Invented condition a",
+         "text_ar": "Invented condition a"
+        }
+       ],
+       "costs": [],
+       "references": [],
+       "as_of": null,
+       "oldest_on": null
+      }
+     },
+     {
+      "country": "BH",
+      "standing": {
+       "state": "partly_known",
+       "said": {
+        "key": "strategy_core.law.partly_known",
+        "text": "Part of it is on record, and part is still open.",
+        "text_ar": "بعضه مسجّل وبعضه ما زال مفتوحاً."
+       },
+       "blockers": [],
+       "conditions": [
+        {
+         "key": "strategy_plans.in_words",
+         "text": "Invented condition a",
+         "text_ar": "Invented condition a"
+        }
+       ],
+       "costs": [],
+       "references": [],
+       "as_of": null,
+       "oldest_on": null
+      }
+     }
+    ],
+    "law_place": "threat"
+   }
+  }
+ }
+}
