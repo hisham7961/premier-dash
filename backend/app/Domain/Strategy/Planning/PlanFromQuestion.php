@@ -162,7 +162,7 @@ final readonly class PlanFromQuestion
         $said = $needs = [];
 
         foreach ($who->limits() as $one) {
-            $text = is_array($one->value) ? ($one->value['text'] ?? (isset($one->value['amount'], $one->value['currency']) ? $one->value['amount'].' '.$one->value['currency'] : $one->value['level'] ?? null)) : $one->value;
+            $text = is_array($one->value) ? ($one->value['text'] ?? (isset($one->value['amount'], $one->value['currency']) ? InSentence::amount($one->value['amount'].' '.$one->value['currency']) : $one->value['level'] ?? null)) : $one->value;
 
             if (is_string($text) && $text !== '') {
                 $said[] = Said::of('strategy_plans.steps.limit', ['text' => $text]);

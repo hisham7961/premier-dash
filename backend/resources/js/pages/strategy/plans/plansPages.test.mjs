@@ -159,6 +159,12 @@ test('a new point says where it belongs and what it rests on', async () => {
     assert.deepEqual(sent(page), [['POST', '/analyses/6/items', { language: 'en', text: 'Cheaper', says: { levers: [{ lever: 'selling_price', percent: '-5' }] }, place: 'case' }]]);
 });
 
+test('a line no case can fill is named once with the reason, and every worked-out figure is an estimate', async () => {
+    const text = (await open('analyses/6')).text();
+    has(text, ['Not known for any case: Cost of sales', 'Estimate', '107,217.000', 'You do not have permission to see this figure.']);
+    assert.equal(text.split('Gross margin').length, 2);
+});
+
 test('money is compared with the cash there is, and nothing is paid here', async () => {
     has((await open('analyses/7')).text(), ['Nothing is decided or paid here.', 'Whether the cash covers it cannot be said', '12,000 BHD']);
 });
