@@ -149,6 +149,8 @@ column by column. The page on the phone says so where somebody would look for it
 | --- | --- | --- |
 | Knowledge | Files that are brought: their columns, their rows, the papers read into statements | Columns are matched against a table beside them, and the file is on a computer |
 | Brands, brand, products | Entering and changing a brand, a product, a price, a role and its proof | Long forms that are filled in from papers |
+| Sources and research | Setting up a search service with its key, price and limits; entering a list of one's own | A key is copied out of the contract with the service, and an address out of a browser |
+| One site | Its rules: pace, days its words are kept, closed parts | A dozen fields that are weighed against the terms of the site |
 | Digital assets | Entering and changing an address or a name | The address is copied out of a browser |
 
 A statement is added, corrected, confirmed, refused, withdrawn and asked about on both, and brands, products and

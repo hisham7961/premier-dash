@@ -8,5 +8,8 @@ const strategyAddresses = <String, String>{
   'strategy.assets': '/strategy/assets',
   'strategy.brands': '/strategy/brands',
   'strategy.brand': '/strategy/brands/:brand',
+  'strategy.sources': '/strategy/sources',
+  'strategy.site': '/strategy/sources/sites/:host',
+  'strategy.readPage': '/strategy/sources/pages/:page',
   'strategy.settings': '/strategy/settings',
 };

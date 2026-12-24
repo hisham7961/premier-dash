@@ -175,12 +175,7 @@ class ProfileVersions extends StatelessWidget {
             ],
             foot: [
               if (draft['may_make'] == true)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                  child: ActBar(
-                    first: PageAct.asking(t('make'), (context) => _make(context, draft)),
-                  ),
-                ),
+                ActBar(first: PageAct.asking(t('make'), (context) => _make(context, draft))),
             ],
           ),
         ),
