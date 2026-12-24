@@ -1660,7 +1660,12 @@
    "a_site_stands_beside_confirmed_competitors_with_what_was_read_of_theirs",
    "at one glance: how each site answers over how many visits, the worst of it, and why a channel is not read",
    "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors",
-   "a site nobody visited yet claims nothing"
+   "a site nobody visited yet claims nothing",
+   "a_site_is_gone_through_every_week_while_somebody_knocks_four_times_a_day",
+   "a_site_that_is_down_stays_told_as_down_and_its_old_pages_are_not_those_of_today",
+   "visits_that_learned_nothing_are_in_no_share_and_are_told_beside_it",
+   "a_shop_that_shuts_us_out_is_not_known_to_be_open_and_the_tower_calls_nothing_good",
+   "an_outage_that_was_set_aside_is_over_with_it_and_the_next_one_is_told"
   ]
  },
  "S11.2": {
@@ -1721,7 +1726,10 @@
   "tests": [
    "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
    "at one glance: how each site answers over how many visits, the worst of it, and why a channel is not read",
-   "a finding is opened with what it rests on, and is set aside only with a reason"
+   "a finding is opened with what it rests on, and is set aside only with a reason",
+   "a_price_without_tax_is_a_possible_issue_and_no_sure_difference",
+   "what_is_held_against_a_withheld_article_is_told_to_nobody_who_may_not_read_that_article",
+   "what_stood_on_a_page_that_did_not_come_is_still_open_and_is_over_once_the_page_shows_it_no_more"
   ]
  },
  "S11.9": {
@@ -1730,7 +1738,8 @@
   "tests": [
    "a_site_stands_beside_confirmed_competitors_with_what_was_read_of_theirs",
    "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors",
-   "a site nobody visited yet claims nothing"
+   "a site nobody visited yet claims nothing",
+   "a_competitor_counts_for_as_long_as_somebody_confirms_it"
   ]
  },
  "S11.10": {
@@ -1740,7 +1749,8 @@
    "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
    "a_draft_stays_a_draft_whoever_writes_it_and_no_address_publishes_one",
    "each_thing_takes_the_permission_that_is_named_for_it",
-   "advice names its effect as supposed, is taken up by a person, and its draft is written and copied, never published"
+   "advice names its effect as supposed, is taken up by a person, and its draft is written and copied, never published",
+   "the_mark_for_the_law_stays_on_words_that_need_it_and_somebody_works_from"
   ]
  },
  "S11.11": {
@@ -1751,7 +1761,9 @@
    "a_draft_stays_a_draft_whoever_writes_it_and_no_address_publishes_one",
    "what_a_person_made_of_it_stays_and_the_law_is_only_a_link",
    "a page of others leads with what kind of statement it is and what to do, never with an accusation",
-   "at one glance: how each site answers over how many visits, the worst of it, and why a channel is not read"
+   "at one glance: how each site answers over how many visits, the worst of it, and why a channel is not read",
+   "a_claim_is_quoted_in_its_own_words_and_never_in_those_of_a_customer",
+   "the_answer_of_the_law_to_one_claim_is_no_answer_to_another"
   ]
  },
  "S12.1": {
@@ -1761,7 +1773,8 @@
    "a_channel_is_told_by_its_rhythm_and_a_hidden_count_stays_unknown",
    "of_what_people_wrote_only_the_sum_is_kept_with_its_language_its_sample_and_how_sure_it_is",
    "a channel tells its rhythm, on how many posts a reaction was shown, and what nobody can see",
-   "statistics that were brought keep their origin and their days, and comments are there in sum with how sure that is"
+   "statistics that were brought keep their origin and their days, and comments are there in sum with how sure that is",
+   "an_old_post_from_an_export_says_nothing_of_the_weeks_nobody_saw"
   ]
  },
  "S12.2": {
@@ -1838,7 +1851,8 @@
    "a_page_named_by_hand_is_kept_where_it_names_us_and_says_how_strong_its_signs_are",
    "an_address_written_like_ours_is_a_possible_issue_with_its_signs",
    "only_names_that_were_marked_public_are_searched_for_and_a_page_somebody_read_is_heard_of",
-   "a page of others leads with what kind of statement it is and what to do, never with an accusation"
+   "a page of others leads with what kind of statement it is and what to do, never with an accusation",
+   "pages_that_are_gone_take_their_turn_and_the_others_are_looked_at_again"
   ]
  },
  "S13.2": {
@@ -1848,7 +1862,8 @@
    "a_page_named_by_hand_is_kept_where_it_names_us_and_says_how_strong_its_signs_are",
    "an_address_written_like_ours_is_a_possible_issue_with_its_signs",
    "what_a_person_made_of_it_stays_and_the_law_is_only_a_link",
-   "a page of others leads with what kind of statement it is and what to do, never with an accusation"
+   "a page of others leads with what kind of statement it is and what to do, never with an accusation",
+   "a_listing_that_was_dealt_with_is_looked_at_again_at_another_price"
   ]
  },
  "S13.3": {
@@ -1867,7 +1882,9 @@
    "the_score_is_the_weighted_middle_of_the_parts_that_are_known",
    "with_too_little_known_there_is_no_score_and_each_part_says_what_is_missing",
    "the score has every part with its weight and what it rests on, and its course breaks where more was known",
-   "one brand is asked for with the brand in view, and says that it has no course"
+   "one brand is asked for with the brand in view, and says that it has no course",
+   "pages_that_nobody_could_read_are_neither_sound_nor_wrong_and_their_number_is_told",
+   "ratings_are_those_of_lately_once_a_shop_and_without_a_listing_under_question"
   ]
  },
  "S13.5": {
@@ -1885,7 +1902,9 @@
   "tests": [
    "the_score_is_the_weighted_middle_of_the_parts_that_are_known",
    "the score has every part with its weight and what it rests on, and its course breaks where more was known",
-   "days of another method or of other coverage are on no line together"
+   "days of another method or of other coverage are on no line together",
+   "each_day_of_the_score_names_the_parts_that_were_known",
+   "two days on which other parts were known are on no line together, also at the same coverage"
   ]
  },
  "S13.7": {
@@ -2930,7 +2949,9 @@
    "the_turns_of_the_day_look_and_tell_what_they_did",
    "a_site_that_does_not_answer_is_counted_over_our_own_visits_and_becomes_urgent_the_second_time",
    "at one glance: how each site answers over how many visits, the worst of it, and why a channel is not read",
-   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors"
+   "a site has its findings first, then its visits, a measurement that is ours and its place, its pages, and competitors",
+   "a_site_is_gone_through_every_week_while_somebody_knocks_four_times_a_day",
+   "a_site_that_rests_or_is_paused_keeps_no_other_site_and_no_channel_waiting"
   ]
  },
  "A4.2": {

@@ -38,6 +38,9 @@ const NO_MORE_THAN_ITSELF = {
     'components/strategy/know/BrandList.vue': ['strategy.brands', ['strategy.brand']],
     'components/strategy/know/OfferList.vue': ['strategy.brands', ['strategy.brands']],
     'components/strategy/know/OfferRecord.vue': ['strategy.brands', ['strategy.brand', 'strategy.knowledge']],
+    'components/strategy/plans/PlanVersions.vue': ['strategy.plan', ['strategy.plan']],
+    'pages/strategy/plans/AnalysesPage.vue': ['strategy.analyses', ['strategy.analysis']],
+    'pages/strategy/plans/PlansPage.vue': ['strategy.plans', ['strategy.plan']],
 };
 
 /** What is drawn or followed only after somebody was asked. */
