@@ -209,6 +209,7 @@ return [
         'put_off' => 'لا شيء مفتوح. المؤجلة أو الصامتة: :count. وأشدها :worst.', 'open' => 'المفتوح: :count. وأشدها :worst.',
     ],
     'turn' => ['looked' => 'نظر :guardian.', 'no_time' => 'يكمل :guardian في الدور القادم.', 'broke' => 'توقف :guardian وتُعاد محاولته.', 'followed' => 'رُوجع ما نُفذ وما كان متوقعاً.'],
+    'found' => ['guard' => ['incident' => 'الحوادث']],
     'incident' => ':title', 'over' => 'انتهت: :title', 'came_of' => ':way. :outcome.', 'brief' => 'ما وجده الحراس',
     'not_saved' => 'لم يتم.',
     'problems' => [

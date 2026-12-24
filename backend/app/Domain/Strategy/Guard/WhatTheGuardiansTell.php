@@ -36,6 +36,9 @@ final class WhatTheGuardiansTell implements IsFoundBySearch, SaysWhatWaits, Spea
 {
     public const SECTION = 'guard';
 
+    /** What an incident is called where the search finds it and where it hangs on a plan. */
+    public const INCIDENT = 'guard.incident';
+
     private const AT_MOST = 50;
 
     private const IN_A_BRIEF = 6;
@@ -108,8 +111,12 @@ final class WhatTheGuardiansTell implements IsFoundBySearch, SaysWhatWaits, Spea
         return trim($words) === '' ? [] : StrategyIncident::query()->where('legal_entity_id', $company->id)
             ->where(static fn (Builder $either): Builder => $either->whereRaw("lower(titled->>'en') like ?", [$like])->orWhereRaw("lower(titled->>'ar') like ?", [$like]))
             ->orderByDesc('last_seen_at')->limit($limit)->get()
-            ->map(static fn (StrategyIncident $one): Found => new Found('guard.incident', (int) $one->id, $one->titled[app()->getLocale()] ?? $one->titled['en'], GuardPages::incident($one), Said::of('strategy_guard.states.'.$one->state)))
-            ->all();
+            ->map(self::found(...))->all();
+    }
+
+    public static function found(StrategyIncident $one): Found
+    {
+        return new Found(self::INCIDENT, (int) $one->id, $one->titled[app()->getLocale()] ?? $one->titled['en'], GuardPages::incident($one), Said::of('strategy_guard.states.'.$one->state));
     }
 
     public function part(BriefAsk $ask): ?BriefPart

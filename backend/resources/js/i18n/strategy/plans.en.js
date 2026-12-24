@@ -260,6 +260,15 @@ export default {
         shown: 'Version {n}, shown now',
         notYet: 'Not yet',
     },
+    hangs: {
+        title: 'Plans it led to',
+        none: 'No plan came out of it yet.',
+        noPlan: 'No plan has a part this could belong to yet.',
+        add: 'Put it on a plan',
+        planIs: 'The plan: {state}',
+        saidOn: 'Last word on {day}',
+        dueOn: 'Due {day}',
+    },
     links: {
         title: 'What hangs on the plan',
         subtitle: 'Opportunities, findings and decisions, each by the part of the plan it belongs to.',

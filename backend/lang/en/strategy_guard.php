@@ -209,6 +209,7 @@ return [
         'put_off' => 'Nothing is open. Put off or muted: :count. The gravest is :worst.', 'open' => 'Open: :count. The gravest is :worst.',
     ],
     'turn' => ['looked' => ':guardian looked.', 'no_time' => ':guardian goes on in the next turn.', 'broke' => ':guardian broke off and is tried again.', 'followed' => 'What was done and what was forecast was checked.'],
+    'found' => ['guard' => ['incident' => 'Incidents']],
     'incident' => ':title', 'over' => 'Over: :title', 'came_of' => ':way. :outcome.', 'brief' => 'What the guardians found',
     'not_saved' => 'Not done.',
     'problems' => [

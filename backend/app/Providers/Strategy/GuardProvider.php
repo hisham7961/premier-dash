@@ -22,9 +22,11 @@ use App\Domain\Strategy\Guard\GuardFollow;
 use App\Domain\Strategy\Guard\GuardHears;
 use App\Domain\Strategy\Guard\GuardLook;
 use App\Domain\Strategy\Guard\HowTheGuardiansDid;
+use App\Domain\Strategy\Guard\IncidentOnAPlan;
 use App\Domain\Strategy\Guard\OtherParts;
 use App\Domain\Strategy\Guard\RemedyDesk;
 use App\Domain\Strategy\Guard\WhatTheGuardiansTell;
+use App\Domain\Strategy\Planning\HangsOnAPlan;
 use App\Domain\Strategy\Work\KindOfWork;
 use App\Domain\Strategy\Work\KindsOfWork;
 use App\Models\StrategyRemedy;
@@ -42,6 +44,7 @@ final class GuardProvider extends ServiceProvider
         $this->app->tag([GuardLook::class, GuardFollow::class], TakesATurn::class);
         $this->app->tag(GuardHears::class, HearsOfAChange::class);
         $this->app->tag(HowTheGuardiansDid::class, AnswersForItself::class);
+        $this->app->tag(IncidentOnAPlan::class, HangsOnAPlan::class);
 
         foreach ([SaysWhatWaits::class, TellsTheTower::class, IsFoundBySearch::class, SpeaksInABrief::class, StandsInThePortfolio::class] as $surface) {
             $this->app->tag(WhatTheGuardiansTell::class, $surface);
