@@ -159,7 +159,12 @@ final readonly class ResearchPlanner
             }
         }
 
-        return $places === [] ? [null] : array_slice(array_values(array_unique(array_map(strtoupper(...), $places))), 0, self::MOST_COUNTRIES);
+        $leftOut = array_map(static fn (Statement $one): string => is_array($one->value) && ($one->value['kind'] ?? null) === 'market' ? ReadWords::of((string) ($one->value['name'] ?? ''))->text : '', $who->exclusions());
+        $places = array_filter(array_unique(array_map(strtoupper(...), $places)), static fn (string $one): bool => array_intersect(
+            array_filter($leftOut), array_map(static fn (string $name): string => ReadWords::of($name)->text, [$one, Vocabulary::place($one, 'en'), Vocabulary::place($one, 'ar')]),
+        ) === []);
+
+        return $places === [] ? [null] : array_slice(array_values($places), 0, self::MOST_COUNTRIES);
     }
 
     /** @return list<AskedWord> */

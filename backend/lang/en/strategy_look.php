@@ -194,6 +194,8 @@ return [
         'domain' => 'A site',
         'party' => 'A company by its name',
         'word' => 'A word',
+        'activity' => 'An activity',
+        'market' => 'A market',
     ],
 
     'watched' => [

@@ -88,7 +88,7 @@ trait LooksAround
             Section::ACTIVITIES => [self::said('activity:1', ['name' => 'Cosmetics retail', 'name_ar' => 'بيع مستحضرات التجميل'])],
             Section::BRANDS => [self::said('brand:1', ['name' => 'Rosalie', 'role' => 'owner'])],
             Section::OFFERS => [
-                self::said('offer:1', ['name' => 'Lipstick', 'name_ar' => 'أحمر شفاه', 'kind' => 'product', 'price' => '4.000', 'currency' => 'KWD']),
+                self::said('offer:1', ['name' => 'Lipstick', 'name_ar' => 'أحمر شفاه', 'kind' => 'product', 'published' => [['price' => '4.000', 'currency' => 'KWD', 'country' => 'KW']]]),
                 self::said('offer:2', ['name' => 'Face cream', 'name_ar' => 'كريم الوجه', 'kind' => 'product']),
                 self::said('offer:3', ['name' => 'Winter serum', 'kind' => 'product'], isPublic: false),
             ],

@@ -120,6 +120,15 @@ final class WordsThatLeaveTest extends TestCase
         $this->assertSame(['profile_says_too_little'], $this->unattended($this->twoBooks, fn () => app(ResearchPlanner::class)->plan($this->known($this->twoBooks), new Aim('competitor')))->problems);
     }
 
+    #[Test]
+    public function a_market_the_profile_leaves_out_is_not_looked_in(): void
+    {
+        $this->profile($this->ours, [...self::aShop(), Section::EXCLUSIONS => [self::said('exclusion:1', ['kind' => 'market', 'name' => 'Qatar'])]]);
+        $places = static fn (ResearchPlan $plan): array => array_values(array_unique(array_map(static fn (Question $one): ?string => $one->country, $plan->questions)));
+
+        $this->assertSame(['KW'], $places($this->plan(new Aim('supplier', countries: ['QA', 'KW']))));
+    }
+
     private function plan(Aim $aim): ResearchPlan
     {
         return $this->unattended($this->ours, fn () => app(ResearchPlanner::class)->plan($this->known($this->ours), $aim));

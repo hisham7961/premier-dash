@@ -33,6 +33,9 @@ final readonly class Relevance
 
     private const KNOWN_FOR_STRONG = 50;
 
+    /** How something of ours is sold. A package can be sold either way and says nothing. */
+    private const SOLD_AS = ['product' => 'product', 'family' => 'product', 'service' => 'service', 'plan' => 'plan', 'app' => 'plan'];
+
     /** Half and twice the price of ours is the same shelf. */
     private const SAME_SHELF = ['0.5', '2'];
 
@@ -185,7 +188,7 @@ final readonly class Relevance
 
     private function sameWayOfSelling(Knowledge $who, SiteSeen $site): string|Said
     {
-        $ours = array_unique(array_filter(array_map(static fn (Statement $one): mixed => is_array($one->value) ? ($one->value['kind'] ?? null) : null, self::open($who, Section::OFFERS))));
+        $ours = array_unique(array_filter(array_map(static fn (Statement $one): ?string => is_array($one->value) ? (self::SOLD_AS[$one->value['kind'] ?? ''] ?? null) : null, self::open($who, Section::OFFERS))));
         $theirs = $site->sells();
 
         return match (true) {
@@ -237,9 +240,7 @@ final readonly class Relevance
     /** @return array{0: string|Said, 1: bool|null} */
     private function price(Knowledge $who, SiteSeen $site): array
     {
-        foreach (self::open($who, Section::OFFERS) as $one) {
-            [$price, $currency] = is_array($one->value) ? [$one->value['price'] ?? null, $one->value['currency'] ?? null] : [null, null];
-
+        foreach (self::pricesOf($who) as [$price, $currency]) {
             if (! is_string($currency) || ! (is_string($price) || is_int($price)) || preg_match('/^\d+(\.\d+)?$/', (string) $price) !== 1 || BigDecimal::of($price)->isZero()) {
                 continue;
             }
@@ -257,6 +258,20 @@ final readonly class Relevance
         }
 
         return [self::notKnown('no_price_to_compare'), null];
+    }
+
+    /** @return list<array{0: mixed, 1: mixed}> what the company itself asks for its offers in public */
+    private static function pricesOf(Knowledge $who): array
+    {
+        $prices = [];
+
+        foreach (self::open($who, Section::OFFERS) as $one) {
+            foreach (is_array($one->value) ? [$one->value, ...is_array($one->value['published'] ?? null) ? $one->value['published'] : []] : [] as $said) {
+                $prices[] = is_array($said) ? [$said['price'] ?? null, $said['currency'] ?? null] : [null, null];
+            }
+        }
+
+        return $prices;
     }
 
     private function hasOurName(Knowledge $who, SiteSeen $site): bool

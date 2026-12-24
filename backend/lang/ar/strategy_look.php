@@ -190,6 +190,8 @@ return [
         'domain' => 'موقع',
         'party' => 'شركة باسمها',
         'word' => 'كلمة',
+        'activity' => 'نشاط',
+        'market' => 'سوق',
     ],
 
     'watched' => [

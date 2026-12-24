@@ -78,7 +78,10 @@ final readonly class Exclusions
         foreach ($who->exclusions() as $one) {
             [$kind, $name] = is_array($one->value) ? [$one->value['kind'] ?? null, (string) ($one->value['name'] ?? '')] : [null, ''];
 
-            if (in_array($kind, [StrategyResearchExclusion::DOMAIN, StrategyResearchExclusion::PARTY], true) && self::compared($kind, $name) !== '') {
+            // An activity is left out by the word for it. A market is no place to look in, which the planner sees to.
+            $kind = $kind === 'activity' ? StrategyResearchExclusion::WORD : $kind;
+
+            if (in_array($kind, StrategyResearchExclusion::KINDS, true) && self::compared($kind, $name) !== '') {
                 $kept[] = [$kind, self::compared($kind, $name)];
             }
         }

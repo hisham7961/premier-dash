@@ -19,6 +19,8 @@ use Illuminate\Http\Request;
 /** What research and watchlists leave alone, and why. */
 final class ExclusionController extends Controller
 {
+    private const OF_THE_PROFILE = ['domain', 'party', 'activity', 'market'];
+
     public function __construct(private readonly Exclusions $exclusions, private readonly CompanyKnowledge $knowledge) {}
 
     public function index(LegalEntity $entity): JsonResponse
@@ -27,7 +29,7 @@ final class ExclusionController extends Controller
         // What the profile leaves out holds here as well, and is changed there.
         $ofTheProfile = array_values(array_map(static fn (Statement $one): array => [
             'id' => null, 'key' => $one->key, 'kind' => LookView::said('exclusions', $one->value['kind']), 'name' => (string) ($one->value['name'] ?? ''), 'from' => 'profile',
-        ], array_filter($this->knowledge->of($entity)->exclusions(), static fn (Statement $one): bool => is_array($one->value) && in_array($one->value['kind'] ?? null, StrategyResearchExclusion::KINDS, true))));
+        ], array_filter($this->knowledge->of($entity)->exclusions(), static fn (Statement $one): bool => is_array($one->value) && in_array($one->value['kind'] ?? null, self::OF_THE_PROFILE, true))));
 
         return response()->json(['data' => [
             'in_force' => [...$kept->whereNull('lifted_at')->map(LookView::exclusion(...))->values()->all(), ...$ofTheProfile],

@@ -20,6 +20,15 @@ final class StrategyPages
     public static function all(): array
     {
         return [
+            new Page('strategy.research', '/strategy/research', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_SOURCES], ['strategy.companies.research.show', 'strategy.companies.research.runs.index']),
+            new Page('strategy.run', '/strategy/research/runs/:run', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_SOURCES], ['strategy.companies.research.runs.show']),
+            new Page('strategy.finds', '/strategy/finds', [P::STRATEGY_VIEW], ['strategy.companies.finds.index']),
+            new Page('strategy.find', '/strategy/finds/:find', [P::STRATEGY_VIEW], ['strategy.companies.finds.show']),
+            new Page('strategy.watchlists', '/strategy/watchlists', [P::STRATEGY_VIEW], ['strategy.companies.watchlists.index']),
+            new Page('strategy.watchlist', '/strategy/watchlists/:watchlist', [P::STRATEGY_VIEW], ['strategy.companies.watchlists.show']),
+            new Page('strategy.watched', '/strategy/watched/:item', [P::STRATEGY_VIEW], ['strategy.companies.watched.show']),
+            new Page('strategy.coverage', '/strategy/coverage', [P::STRATEGY_VIEW], ['strategy.companies.coverage.show']),
+            new Page('strategy.exclusions', '/strategy/exclusions', [P::STRATEGY_VIEW], ['strategy.companies.exclusions.index']),
             new Page('strategy.sources', '/strategy/sources', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_SOURCES], ['strategy.center.sources.show'], parts: ['sites' => [P::STRATEGY_MANAGE_RESEARCH]]),
             new Page('strategy.site', '/strategy/sources/sites/:host', [P::STRATEGY_VIEW, P::STRATEGY_MANAGE_RESEARCH], ['strategy.center.sources.sites.show']),
             new Page('strategy.readPage', '/strategy/sources/pages/:page', [P::STRATEGY_VIEW, P::STRATEGY_MANAGE_RESEARCH], ['strategy.center.sources.pages.show']),
