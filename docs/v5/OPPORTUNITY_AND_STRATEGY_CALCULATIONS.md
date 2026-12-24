@@ -102,9 +102,14 @@ A condition on the months until the money is back is met where no money was ever
 changes direction more than once or comes in before it goes out: several rates can then be right, or it is what the money costs.
 
 Whoever may not read the law is told of a paper what follows without it. Where nothing else speaks against it they
-see no outcome, whether the law allows it, forbids it or was never read, so that the paper says nothing of it. A paper
+see no outcome, whether the law allows it, forbids it or was never read, so that the paper says nothing of it. What does speak against
+it without the law is told in all three cases. A paper
 written by somebody who may not read the law is a draft that says so. The part of the score on the law is read with
 nobody in between, and stays as it was when somebody without that right changes an opportunity.
+
+A paper whose last day is over, by the clock of the company, is out of date: it comes to nothing any more, no yes is
+asked for on it, work does not begin on it, and after a yes no sum or outside act is asked for on it. A yes is asked
+for only while the law does not forbid it and reads as it did in the paper.
 
 Writing again makes a new version. The digest covers its number, language, content, figures, gaps, outcome, law
 and the version of the engine, and is what a yes is given to.

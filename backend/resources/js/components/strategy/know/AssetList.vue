@@ -4,12 +4,11 @@ import { computed, useId } from 'vue';
 import DataTable from '../../DataTable.vue';
 import DecideChosen from './DecideChosen.vue';
 import FilterBar from '../../legal/FilterBar.vue';
-import NothingYet from '../../legal/NothingYet.vue';
+import NothingHere from '../NothingHere.vue';
 import ResourceState from '../../ResourceState.vue';
 import SearchField from '../../legal/SearchField.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
-import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import { countryName, languageName, languageOptions } from '../../../lib/countries.js';
@@ -21,14 +20,12 @@ import { useChosen, useDecisions } from '../../../composables/useDecisions.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useKnow, useOpened } from '../../../composables/useKnow.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
-import { useStrategyView } from '../../../composables/useStrategyView.js';
 
 const { t, locale } = useI18n();
 const know = useKnow();
 const ids = useId();
 const opened = useOpened('asset');
-const { isNarrowed } = useStrategyView();
-const list = useStrategyList((ask, params) => ask('/assets', params), ['state', 'q', 'kind', 'role', 'language', 'audience', 'by']);
+const list = useStrategyList((ask, params) => ask('/assets', params), ['state', 'q', 'kind', 'role', 'language', 'audience', 'by'], { opens: { state: 'all' } });
 const { busy, refusals, decide } = useDecisions(() => list.resource.load());
 const word = (key, more) => t(`strategy.know.assets.${key}`, more);
 
@@ -45,7 +42,8 @@ const more = computed(() => [
     { key: 'language', label: word('language'), options: [any('everyLanguage'), ...languageOptions(locale.value)] },
     { key: 'audience', label: word('audience'), options: [any('everyAudience'), ...know.optionsOf('audiences')] },
 ]);
-const isFiltered = computed(() => isNarrowed.value || Object.entries(list.filters.value).some(([name, value]) => value && name !== 'by'));
+// What they are put side by side by leaves none of them out.
+const shownBy = { ...list, isNarrowed: computed(() => Object.entries(list.filters.value).some(([name, value]) => value && name !== 'by')) };
 
 const { chosen, isAll, all, tick } = useChosen(() => list.rows.value, (one) => one.state === 'proposed');
 const mayDecide = computed(() => know.may.value.assets && list.rows.value.some((one) => one.state === 'proposed'));
@@ -82,7 +80,7 @@ defineExpose({ reload: () => list.resource.load() });
       </template>
     </FilterBar>
     <ResourceState :resource="list.resource">
-      <NothingYet v-if="list.rows.value.length === 0" :text="word(isFiltered ? 'noneSo' : 'none')"><UiButton v-if="list.isNarrowed.value" size="sm" @click="list.clear()">{{ word('clear') }}</UiButton></NothingYet>
+      <NothingHere v-if="list.rows.value.length === 0" :list="shownBy" :none="word('none')" :none-so="word('noneSo')" :opens-with="word('alive')" />
       <template v-else>
         <DecideChosen v-if="mayDecide" :count="chosen.length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/assets', chosen, 'confirm', { is_public: $event })" @refuse="decide('/assets', chosen, 'refuse')" />
         <section v-for="group in groups" :key="group.key ?? 'none'" class="group">

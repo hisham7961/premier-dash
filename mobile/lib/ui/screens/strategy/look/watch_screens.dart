@@ -164,6 +164,7 @@ class _WatchlistsScreenState extends State<WatchlistsScreen> with NamedByItsList
       title: words('watch.changes'),
       ask: (filters, page) => naming(subject.desk, repository.changes(filters, page)),
       start: widget.at,
+      opening: Opening('days', all: '365', said: words('watch.days', {'n': words.count(30)})),
       filters: [
         FormAsk.choice('days', words('watch.period'), [
           for (final n in const [7, 90, 365])

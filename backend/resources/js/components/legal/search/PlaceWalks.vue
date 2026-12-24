@@ -54,6 +54,7 @@ const nameOf = (one) => inOneLine([topicOf(one), formatDate(one.asked_at, locale
 /** What a search did not come to, which its state alone does not say. */
 const notWhole = (one) => inOneLine([
     one.sites_not_read > 0 && tn('legal.lawSearch.walks.sitesNotRead', one.sites_known, { n: count(one.sites_not_read), of: count(one.sites_known) }),
+    one.lists_not_read > 0 && tn('legal.lawSearch.walks.listsNotRead', one.lists_not_read, { n: count(one.lists_not_read) }),
     one.left_over > 0 && tn('legal.lawSearch.walks.leftOver', one.left_over, { n: count(one.left_over) }),
 ].filter(Boolean), locale.value);
 const about = computed(() => [

@@ -290,7 +290,6 @@ class _ExportsScreenState extends State<ExportsScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
 
     return Scaffold(
       appBar: AppBar(
@@ -315,9 +314,7 @@ class _ExportsScreenState extends State<ExportsScreen> {
               ],
               SectionCard(
                 title: strings('exports.history'),
-                subtitle: strings('exports.retention', {
-                  'hours': formats.count(data.retentionHours),
-                }),
+                subtitle: strings.plural('exports.retention', data.retentionHours),
                 child: data.recent.isEmpty
                     ? Text(strings('exports.noRuns'), style: Theme.of(context).textTheme.bodySmall)
                     : Column(

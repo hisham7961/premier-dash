@@ -400,6 +400,7 @@ export default {
     capital: {
         caption: 'Where money could go, side by side', cash: 'Cash there is', amount: 'Asks for', beside: 'Beside what there is', approved: 'How far it is', worstBelow: 'Beneath it, the worse case',
         cashNotKnown: 'Whether the cash covers it cannot be said, because the currencies differ or one of the two is not known.', moreThanCash: 'It is more than the cash there is.', withinCash: 'The cash there is covers it.',
+        limitNotKnown: 'Whether it keeps to every ceiling of the company profile cannot be said, because one is in another currency.',
         moreThanLimit: 'It is above a ceiling the company profile sets.', notWorkedOut: 'Not calculated',
     },
     form: {

@@ -90,6 +90,8 @@ final class LawResearchShown
             'observed' => $became[LegalDiscoveryFind::OBSERVED] ?? 0, 'known' => $became[LegalDiscoveryFind::KNOWN] ?? 0, 'refused' => $became[LegalDiscoveryFind::REFUSED] ?? 0,
             // What a finished walk did not come to: sites it knows of and could not read, and pages that were named and not opened.
             'sites_known' => $sites->count(), 'sites_not_read' => $sites->whereNotIn('state', ['read', 'unchanged'])->count(), 'left_over' => $walk->left_over,
+            // Sites whose page was read and whose own lists were not, so that nobody knows what else they publish.
+            'lists_not_read' => $sites->whereIn('state', ['read', 'unchanged'])->where('is_listed_whole', '===', false)->count(),
         ];
     }
 
@@ -101,7 +103,7 @@ final class LawResearchShown
         return [
             ...self::walk($walk),
             'sites' => array_map(static fn (array $site): array => [
-                'host' => $site['host'], 'known_by' => self::say('known_by', $site['known_by']), 'pages' => $site['pages'],
+                'host' => $site['host'], 'known_by' => self::say('known_by', $site['known_by']), 'pages' => $site['pages'], 'is_listed_whole' => $site['is_listed_whole'] ?? null,
                 // Null where the site was read. Otherwise why it was not, and what was read elsewhere still stands.
                 'not_read' => in_array($site['state'], ['read', 'unchanged'], true) ? null : self::why($site['state']),
             ], $walk->sites ?? []),

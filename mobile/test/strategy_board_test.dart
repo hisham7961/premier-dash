@@ -367,8 +367,10 @@ void main() {
           await screen.tap(word);
           await screen.tap(word);
 
-          expect(screen.lastQuery('$_at/inbox')['kind'], kind);
-          expect(screen.timesRead('$_at/inbox'), 2);
+          // Nothing is left of the kind, so it is asked as well what of it was put off.
+          expect(screen.lastQuery('$_at/inbox'), containsPair('kind', kind));
+          expect(screen.lastQuery('$_at/inbox'), containsPair('shown', 'all'));
+          expect(screen.timesRead('$_at/inbox'), 3);
           expect(screen.says('$name (0)'), isTrue);
           expect(screen.says(kind), isFalse);
         },

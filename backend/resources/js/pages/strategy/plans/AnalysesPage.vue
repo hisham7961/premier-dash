@@ -4,7 +4,7 @@ import { computed } from 'vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
-import NothingYet from '../../../components/legal/NothingYet.vue';
+import NothingHere from '../../../components/strategy/NothingHere.vue';
 import RowList from '../../../components/legal/RowList.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import TablePager from '../../../components/TablePager.vue';
@@ -28,10 +28,10 @@ const router = useRouter();
 const word = (key, values) => t(`strategy.plans.studies.${key}`, values);
 const mayPrepare = computed(() => auth.can('strategy.prepare'));
 
-const list = useStrategyList((ask, params) => ask('/analyses', params), ['kind', 'state']);
+const list = useStrategyList((ask, params) => ask('/analyses', params), ['kind', 'state'], { opens: { state: 'all' } });
 const plans = useStrategyResource((ask) => ask('/plans'), { ready: () => mayPrepare.value });
 const kinds = computed(() => [{ value: '', label: word('anyKind') }, ...KINDS.map((value) => ({ value, label: t(`strategy.plans.kinds.${value}.name`) }))]);
-const states = computed(() => [{ value: '', label: word('live') }, { value: 'ended', label: word('ended') }]);
+const states = computed(() => [{ value: '', label: word('live') }, { value: 'ended', label: word('ended') }, { value: 'all', label: t('strategy.parts.region.everything') }]);
 const forms = useAnalysisForms(() => list.resource.load());
 const begin = () => forms.open((plans.data.value?.data ?? []).filter(({ state }) => ['draft', 'in_force'].includes(state.value)), (answer) => router.push(analysisAt(answer.data.id)), { kind: list.filters.value.kind });
 
@@ -54,7 +54,7 @@ const rows = computed(() => list.rows.value.map((one) => ({
         <UiField :label="word('state')" for-id="analyses-state"><UiSelect id="analyses-state" :options="states" :model-value="list.filters.value.state" @update:model-value="list.set({ state: $event })" /></UiField>
       </FilterBar>
       <RowList v-if="rows.length > 0" :rows="rows" />
-      <NothingYet v-else :text="word(list.isNarrowed.value ? 'noneFound' : 'none')" />
+      <NothingHere v-else :list="list" :none="word('none')" :none-so="word('noneFound')" :opens-with="word('live')" />
       <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" :per-page-options="[list.meta.value.per_page]" @page="list.set({ page: $event })" />
     </CenterRegion>
     <CenterRegion :title="word('which')">

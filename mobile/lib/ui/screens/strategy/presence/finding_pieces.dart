@@ -39,6 +39,7 @@ class FindingList extends StatelessWidget {
       CenterList(
         title: t('title'),
         start: {'state': 'open', ...start},
+        opening: Opening('state', value: 'open', all: 'all', said: t('open')),
         ask: (filters, page) =>
             reader.repository.findings({'state': 'all', ...filters}, page, site: site),
         filters: [

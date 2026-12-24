@@ -11,6 +11,7 @@ import { computed, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { followed, fromTheFirstPage, useEveryEntity, useLegalEntity, useLegalView } from './useLegalScope.js';
 import { EVERY } from '../lib/everyCompany.js';
+import { withWhatIsHidden } from '../lib/opening.js';
 
 /**
  * @param {(entity: number|'all', params: object, signal: AbortSignal) => Promise<object>} loader
@@ -20,8 +21,10 @@ import { EVERY } from '../lib/everyCompany.js';
  * @param {boolean} [more.several] it can be read over every company at once, as `LegalPage` is told with the same word
  * @param {() => unknown} [more.also] whatever else its answer depends on, such as the filing period
  * @param {string} [more.under] what its filters stand under in the address of a page with several lists
+ * @param {object} [more.opens] for a list that opens narrowed: the filters that bring the rest too,
+ *        `{ show: 'all' }`. `HiddenByOpening` says then what the opening hides, and leads there
  */
-export function useLegalList(loader, names, follows = [], { several = false, also = () => null, under = '' } = {}) {
+export function useLegalList(loader, names, follows = [], { several = false, also = () => null, under = '', opens = null } = {}) {
     const route = useRoute();
     const router = useRouter();
     const { entityId } = useLegalEntity();
@@ -40,9 +43,10 @@ export function useLegalList(loader, names, follows = [], { several = false, als
         ? before
         : Object.fromEntries(known.filter((name) => route.query[called(name)]).map((name) => [name, String(route.query[called(name)])]))));
 
+    const told = withWhatIsHidden(loader, opens);
     const resource = followed(
         () => whose.value !== null,
-        (signal) => loader(whose.value, { ...view.value, ...asked.value }, signal),
+        (signal) => told(whose.value, { ...view.value, ...asked.value }, signal),
         [whose, () => JSON.stringify([view.value, asked.value]), also],
     );
 
@@ -82,6 +86,9 @@ export function useLegalList(loader, names, follows = [], { several = false, als
         rows: computed(() => resource.data.value?.data ?? []),
         /** How many filters narrow the list, among these or among all of them. */
         narrowed: (among = null) => (among ?? names).filter((name) => asked.value[name]).length + (among === null ? Object.keys(view.value).length : 0),
+        /** How many the way it opens leaves out, where it finds nothing. */
+        hidden: computed(() => resource.data.value?.meta?.hidden ?? 0),
+        showHidden: () => router.replace(address(opens)),
         address,
         set: (changes) => router.replace(address(changes)),
         clear() {

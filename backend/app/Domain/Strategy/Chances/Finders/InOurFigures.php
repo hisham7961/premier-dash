@@ -153,7 +153,9 @@ final class InOurFigures implements Finder
      */
     private function sign(string $question, array $one, Insight $found, array $part, DateRange $days, CarbonImmutable $asOf, array $needs): Sign
     {
-        $names = array_column($found->named, 'name');
+        // Who stands behind growth is no part of what is said: their name goes to whoever may read customers.
+        $behind = isset($found->figures[Watch\LinesOfSales::BEHIND]) ? array_values(array_filter($found->named, static fn (array $its): bool => $its['kind'] === 'customer'))[0] ?? null : null;
+        $names = array_column(array_filter($found->named, static fn (array $its): bool => $its !== $behind), 'name');
         $name = (string) ($names[0] ?? $found->figures['member'] ?? '');
         $subject = match ($one['subject'] ?? null) {
             null => (string) $found->subject,
@@ -167,12 +169,17 @@ final class InOurFigures implements Finder
             $question, $one['type'], $one['scope'], $one['idea'], $part['id'] === null ? $subject : $part['id'].'/'.$subject,
             ['en' => $title->in('en'), 'ar' => $title->in('ar')], $found->title, $found->body, $found->method, $found->figures,
             self::size($found, $one['size'] ?? null),
-            $found->severity === Insight::URGENT ? StrategyOpportunitySign::STRONG : ($found->severity === Insight::NOTABLE ? StrategyOpportunitySign::FAIR : StrategyOpportunitySign::FAINT),
+            match (true) {
+                $found->figures[Watch\LinesOfSales::OF_ONE] ?? false => StrategyOpportunitySign::THIN,
+                $found->severity === Insight::URGENT => StrategyOpportunitySign::STRONG,
+                $found->severity === Insight::NOTABLE => StrategyOpportunitySign::FAIR,
+                default => StrategyOpportunitySign::FAINT,
+            },
             array_values(array_filter($found->limitations, is_array(...))),
             isset($found->period['start'], $found->period['end']) ? [$found->period['start'], $found->period['end']] : [$days->startDate(), $days->endDate()],
             $asOf, self::link($found), preg_match('/^[A-Z]{2}$/', $key) === 1 ? $key : null,
             array_values(array_map(static fn (array $who): int => (int) $who['id'], array_filter($found->named, static fn (array $who): bool => $who['kind'] === 'product' && is_numeric($who['id'])))),
-            companyIds: $part['companies'], needs: $needs, firstStep: Said::of('strategy_chances.first_steps.'.$one['idea']),
+            companyIds: $part['companies'], needs: $needs, firstStep: Said::of('strategy_chances.first_steps.'.$one['idea']), largestCustomer: $behind === null ? null : ['id' => (string) $behind['id'], 'name' => $behind['name']],
         );
     }
 

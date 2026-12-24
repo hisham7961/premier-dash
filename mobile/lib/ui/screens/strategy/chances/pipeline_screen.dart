@@ -108,6 +108,7 @@ class _PipelineScreenState extends State<PipelineScreen> {
       isNarrowed: desk.isNarrowed,
       // Those that are settled are left out until somebody asks for them, and the list says so.
       start: {'stage': 'open', ...widget.start},
+      opening: Opening('stage', value: 'open', said: t('stages.open')),
       ask: (filters, page) =>
           desk.repository.list({...filters, 'stage': filters['stage'] ?? 'all'}, page),
       filters: [
