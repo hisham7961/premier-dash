@@ -19,7 +19,7 @@ final class LettingGo
         $wordings = ResearchPageVersion::query()->whereNotNull('wording')->where('wording_until', '<', now()->toDateString())
             ->whereNotExists(static fn ($query) => $query->select(DB::raw(1))->from('research_pages')
                 ->whereColumn('research_pages.id', 'research_page_versions.research_page_id')
-                ->whereRaw('research_pages.read_at + (research_page_versions.wording_until - research_page_versions.observed_at::date) * interval \'1 day\' >= now()')
+                ->whereRaw('research_pages.read_at + (research_page_versions.wording_until - research_page_versions.observed_at::date) * interval \'1 day\' >= ?', [now()->utc()])
                 ->whereRaw('not exists (select 1 from research_page_versions later where later.research_page_id = research_pages.id and later.number > research_page_versions.number)'))
             ->update(['wording' => null, 'links' => '[]']);
 

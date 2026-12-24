@@ -20,7 +20,8 @@
 # It takes some ten minutes, seven of them for the demonstration of the older release, which FROM spares. It
 # needs git and psql. PGHOST, PGPORT, PGUSER and PGPASSWORD name an
 # account that may create databases: `postgres` at 127.0.0.1 where nothing is said. The one database it
-# makes is called premier_rehearsal and is gone afterwards. KEEP=1 leaves it, and the folder with the logs.
+# makes is called premier_rehearsal and is gone afterwards. REHEARSAL_DB gives it another name with that word
+# in it, so that two people can rehearse on one server. KEEP=1 leaves it, and the folder with the logs.
 #
 # It can be run beside an installation people work with. Nothing is sent to anybody, no Odoo is asked, the
 # workers there are not told to start again, and where the platform would work on any other database it
@@ -31,7 +32,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 OLD="${1:-d61d8c7}"
-DB=premier_rehearsal
+DB="${REHEARSAL_DB:-premier_rehearsal}"
 WORK="$(mktemp -d)"
 WAS="$WORK/backend"
 
@@ -122,14 +123,24 @@ must again new premier:upgrade
 
 step 'Records in the tables that are new'
 php "$ROOT/tools/upgrade/fill.php" "$DB"
+php "$ROOT/tools/upgrade/words.php" "$DB"
+TASKS="$(ask 'select count(*) from tasks')"
 
-step "The release at $OLD on the new schema"
+step "The release at $OLD on the new schema, once the work it cannot open is set aside"
+must aside new premier:before-older-release --write
+echo "   $(ask 'select count(*) from tasks_set_aside') pieces of work"
 php "$ROOT/tools/upgrade/addresses.php" "$WAS" "$DB" "$WORK/addresses.json"
+
+step 'premier:upgrade once more, which brings that work back'
+must returned new premier:upgrade
+[ "$(ask 'select count(*) from tasks')" -ge "$TASKS" ] || { echo '   some of it is missing'; exit 1; }
+rows
 
 step 'Back'
 must back new migrate:rollback --batch="$BATCH" --force
 rows
 schema
+php "$ROOT/tools/upgrade/addresses.php" "$WAS" "$DB" "$WORK/addresses.json"
 
 step 'Forward again'
 must forward new premier:upgrade

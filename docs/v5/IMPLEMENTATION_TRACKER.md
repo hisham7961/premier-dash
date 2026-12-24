@@ -44,7 +44,7 @@ Decision 2 (legal research) is built on the shared research service of V5 (piece
 | M8 board and memory | `board` | joined with what its reading led to |
 | M9 office and one interface | `office`, `cso`, `phone2`, `phone3` (built as eight groups, `phonesa` to `phonesh`, and one for `cso`) | joined with what their readings led to: `phonesa` to `phonesh`, `office`; joined: the server half of `cso`; running: the web pages of `cso`; still to come: its pages on the phone |
 | Where the pieces meet | `seamsa` (a joined party everywhere), `seamsb` (contracts), `seamsc` (what the readings left open) | running: `seamsa`, `seamsb`, `seamsc` |
-| M10 final verification | `proof`, `fast5`, lead | running: `proofa` (isolation), `proofb` (threats, no way out, the decisions of the owner), `speedb` (migration there and back) |
+| M10 final verification | `proof`, `fast5`, lead | joined: `speedb` (migration there and back); running: `proofa` (isolation), `proofb` (threats, no way out, the decisions of the owner), `proofc` (what a profile changes, and the list of tests of §30), `world` (invented records behind every page, for the visual round); still to come: the four designers of the visual round, `speeda` (speed, alone on a quiet machine), the last verification |
 
 Every piece goes the same way: the server half, its pages, **one** independent reading by somebody who did not build it, each finding with a probe,
 what was found repaired with a test, then it is joined. `core`, `bridges`, `fetch` and `spend` are joined with what their reading led to. `web` and

@@ -16,6 +16,7 @@ use App\Domain\Platform\Upgrade\DatabaseNeeds;
 use App\Domain\Platform\Upgrade\Finding;
 use App\Domain\Platform\Upgrade\InstallationNeeds;
 use App\Domain\Platform\Upgrade\ReleaseMigrations;
+use App\Domain\Platform\Upgrade\WorkSetAside;
 use App\Domain\Reconciliation\InvoiceLineRefresh;
 use App\Domain\Support\Redactor;
 use App\Models\Jurisdiction;
@@ -64,6 +65,7 @@ final class UpgradeInstallation extends Command
         CatalogueOnRecord $catalogue,
         CapabilityStates $parts,
         AuditLogger $audit,
+        WorkSetAside $work,
     ): int {
         if (($unreachable = HealthServiceProvider::probe()) !== []) {
             $this->error('Cannot be reached: '.implode('; ', $unreachable).'. Nothing was changed.');
@@ -99,6 +101,7 @@ final class UpgradeInstallation extends Command
             }
 
             $brought = $catalogue->bring();
+            $back = $work->bringBack();
         } catch (Throwable $e) {
             $this->newLine();
             $this->error('It stopped: '.class_basename($e).': '.Redactor::string($e->getMessage()));
@@ -115,6 +118,10 @@ final class UpgradeInstallation extends Command
             $this->info('Roles added, with the permissions they ship with: '.implode(', ', $brought['roles']).'.');
         }
 
+        if ($back > 0) {
+            $this->info("Pieces of work that were set aside for the older release and are back: {$back}.");
+        }
+
         // Read again by every process, since what a part is called may have changed with the release.
         $parts->forget();
 
@@ -126,8 +133,8 @@ final class UpgradeInstallation extends Command
         $this->callSilently('horizon:terminate');
         $this->info('The workers were told to finish what they are doing and start again.');
 
-        if ($pending !== [] || $brought['permissions'] !== [] || $brought['roles'] !== []) {
-            $audit->log(self::DONE, context: ['migrations' => count($pending), 'permissions' => $brought['permissions'], 'roles' => $brought['roles']]);
+        if ($pending !== [] || $brought['permissions'] !== [] || $brought['roles'] !== [] || $back > 0) {
+            $audit->log(self::DONE, context: ['migrations' => count($pending), 'permissions' => $brought['permissions'], 'roles' => $brought['roles'], 'tasks_brought_back' => $back]);
         }
 
         $this->left();
