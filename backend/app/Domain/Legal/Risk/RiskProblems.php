@@ -67,6 +67,7 @@ final class RiskProblems
         'not_approved' => ['Nobody has agreed to this yet.', 'لم يوافق أحد على هذا بعد.'],
         'expired' => ['The approval has run out. Ask for it again.', 'انتهت مدة الموافقة. اطلبها من جديد.'],
         'already_consumed' => ['This approval has already been used.', 'استُخدمت هذه الموافقة من قبل.'],
+        'approver_may_not_any_more' => ['Whoever approved this may not approve it any more. Ask for the approval again.', 'من منح هذه الموافقة لم يعد مخوّلاً بمنحها. اطلب الموافقة من جديد.'],
         'unknown:approval' => ['The approval could not be found.', 'لم يُعثر على الموافقة.'],
         'the_evidence_has_moved' => ['The evidence has changed since this was approved, so the approval no longer covers it. Ask again.', 'تغيّر الدليل منذ الموافقة، فلم تعد تشمله. اطلبها من جديد.'],
         'the_risk_has_moved' => ['The risk itself has changed since this was approved, so the approval no longer covers it. Ask again.', 'تغيّرت المخاطرة نفسها منذ الموافقة، فلم تعد تشملها. اطلبها من جديد.'],

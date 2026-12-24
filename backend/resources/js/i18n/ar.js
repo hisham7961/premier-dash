@@ -7510,6 +7510,7 @@ export default {
             'approval:digest_mismatch': 'الرسالة ليست هي التي اعتُمدت.',
             'approval:expired': 'انتهت صلاحية الاعتماد. اطلبه من جديد.',
             'approval:already_consumed': 'استُعمل هذا الاعتماد من قبل.',
+            'approval:approver_may_not_any_more': 'من منح هذا الاعتماد لم يعد مخوّلاً بمنحه. اطلب الاعتماد من جديد.',
             'approval:unknown:approval': 'ذلك الاعتماد لا يخص هذه الرسالة.',
             not_a_draft: 'لا يمكن تغيير غير المسودة.',
             'unfinished:text': 'توجد مواضع لم تُكتب بعد. أكملها أولاً.',

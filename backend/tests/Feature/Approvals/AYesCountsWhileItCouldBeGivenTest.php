@@ -17,6 +17,7 @@ use App\Models\Company;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Finder\Finder;
 use Tests\TestCase;
 
 /** An approval authorises an act only while whoever gave it could still give it. */
@@ -129,6 +130,23 @@ final class AYesCountsWhileItCouldBeGivenTest extends TestCase
         foreach (['en', 'ar'] as $language) {
             self::assertNotSame('officer.problems.approval_giver_may_not_any_more', __('officer.problems.approval_giver_may_not_any_more', locale: $language));
         }
+    }
+
+    /** Each part has its own words for a refusal, and both clients theirs. One without this would show a code. */
+    #[Test]
+    public function every_page_that_says_an_approval_was_used_can_say_that_its_approver_may_not_give_it_any_more(): void
+    {
+        $say = 0;
+
+        foreach ((new Finder)->files()->in([app_path(), lang_path(), resource_path('js/i18n'), base_path('../mobile/lib/l10n')])->name(['*.php', '*.js', '*.dart']) as $file) {
+            // Beside the one word stands its sentence. What only passes the code on is not meant.
+            $used = preg_match_all("/already_consumed' ?(?:=>|:) \\[?'[^']* /", $file->getContents());
+            $gone = preg_match_all("/approver_may_not_any_more' ?(?:=>|:) \\[?'[^']* /", $file->getContents());
+            self::assertSame($used, $gone, $file->getRelativePathname());
+            $say += $used;
+        }
+
+        self::assertGreaterThan(15, $say);
     }
 
     private function given(): Approval
