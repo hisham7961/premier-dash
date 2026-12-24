@@ -6,6 +6,7 @@ namespace App\Http\Requests\Strategy\Chances;
 
 use App\Domain\Intelligence\Feasibility\AmountBasis;
 use App\Domain\Strategy\Chances\WhatAPaperShows;
+use App\Http\Requests\Strategy\CurrencyInUse;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -76,7 +77,7 @@ final class WritePaperRequest extends FormRequest
             'content.measures.*.key' => ['required', 'string', 'distinct', 'regex:/^[a-z0-9_]{1,40}$/D'],
             'content.measures.*.name' => ['required', 'string', 'min:2', 'max:200'],
             'content.measures.*.metric' => ['sometimes', 'nullable', 'string', 'max:80'],
-            'content.measures.*.currency' => ['sometimes', 'nullable', 'string', 'regex:/^[A-Z]{3}$/D'],
+            'content.measures.*.currency' => ['sometimes', 'nullable', 'string', new CurrencyInUse],
             'content.measures.*.over_days' => ['required', 'integer', 'min:1', 'max:366'],
             'content.measures.*.is_better' => ['required', Rule::in(['up', 'down'])],
             'content.measures.*.checkpoints' => ['required', 'array', 'min:1', 'max:24'],
@@ -88,7 +89,7 @@ final class WritePaperRequest extends FormRequest
             'content.responsible_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'content.budget' => ['sometimes', 'nullable', 'array:amount,currency'],
             'content.budget.amount' => ['required_with:content.budget', 'string', 'regex:/^\d{1,15}(\.\d{1,3})?$/D'],
-            'content.budget.currency' => ['required_with:content.budget', 'string', 'regex:/^[A-Z]{3}$/D'],
+            'content.budget.currency' => ['required_with:content.budget', 'string', new CurrencyInUse],
             'content.until' => ['sometimes', 'nullable', 'string', 'date_format:Y-m-d'],
         ];
     }

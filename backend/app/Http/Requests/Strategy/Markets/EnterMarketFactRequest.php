@@ -6,7 +6,7 @@ namespace App\Http\Requests\Strategy\Markets;
 
 use App\Domain\Strategy\Markets\MarketFacts;
 use App\Domain\Strategy\Markets\MarketTopic;
-use App\Domain\Support\Reading\AmountsInText;
+use App\Http\Requests\Strategy\CurrencyInUse;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -28,7 +28,7 @@ final class EnterMarketFactRequest extends FormRequest
             'value' => ['nullable', 'string', 'regex:/^-?\d{1,20}(\.\d{1,6})?$/'],
             'value_to' => ['nullable', 'string', 'regex:/^-?\d{1,20}(\.\d{1,6})?$/'],
             'unit' => ['nullable', 'string', 'regex:/^[a-z_]{1,24}$/'],
-            'currency' => ['nullable', 'string', 'size:3', Rule::in(AmountsInText::inUse())],
+            'currency' => ['nullable', 'string', new CurrencyInUse],
             'basis' => ['required', Rule::in(MarketFacts::BASES)],
             'nature' => ['nullable', Rule::in(MarketFacts::NATURES)],
             'about_from' => ['nullable', 'date_format:Y-m-d'],

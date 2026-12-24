@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Strategy\Chances;
 
+use App\Http\Requests\Strategy\CurrencyInUse;
 use App\Models\StrategyOpportunity as One;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,7 +28,7 @@ final class MoveOpportunityRequest extends FormRequest
             'due_on' => ['sometimes', 'nullable', 'string', 'date_format:Y-m-d'],
             'budget' => ['sometimes', 'nullable', 'array:amount,currency'],
             'budget.amount' => ['required_with:budget', 'string', 'regex:/^\d{1,15}(\.\d{1,3})?$/D'],
-            'budget.currency' => ['required_with:budget', 'string', 'regex:/^[A-Z]{3}$/D'],
+            'budget.currency' => ['required_with:budget', 'string', new CurrencyInUse],
             'is_outside' => ['sometimes', 'boolean'],
             'deferred_until' => ['sometimes', 'nullable', 'string', 'date_format:Y-m-d'],
             'evidence' => ['sometimes', 'nullable', 'string', 'min:3', 'max:2000'],

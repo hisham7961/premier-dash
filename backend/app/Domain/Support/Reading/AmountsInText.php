@@ -263,6 +263,13 @@ final class AmountsInText
     /** @return list<string> the codes some country pays in today */
     public static function inUse(): array
     {
+        // A table with thousands of prices asks for each of them, and the list does not change while the program runs.
+        static $known = null;
+
+        if ($known !== null) {
+            return $known;
+        }
+
         $codes = [];
 
         foreach (\ResourceBundle::create('supplementalData', 'ICUDATA-curr', false)?->get('CurrencyMap') ?? [] as $periods) {
@@ -281,7 +288,7 @@ final class AmountsInText
 
         ksort($codes);
 
-        return array_keys($codes);
+        return $known = array_keys($codes);
     }
 
     /** @return array<string, array<int|string, mixed>> code to its sign and its name, and under `plurals` its counted names */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Strategy\Chances;
 
 use App\Domain\Strategy\Chances\ChanceScore;
+use App\Http\Requests\Strategy\CurrencyInUse;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,7 +27,7 @@ final class SayOfOpportunityRequest extends FormRequest
             'value', 'cost', 'financing' => [
                 'low' => ['required', 'string', 'regex:/^\d{1,15}(\.\d{1,3})?$/D'],
                 'high' => ['sometimes', 'nullable', 'string', 'regex:/^\d{1,15}(\.\d{1,3})?$/D'],
-                'currency' => ['required', 'string', 'regex:/^[A-Z]{3}$/D'],
+                'currency' => ['required', 'string', new CurrencyInUse],
                 'over_months' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:120'],
             ],
             'timing' => [

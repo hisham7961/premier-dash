@@ -8,6 +8,7 @@ use App\Domain\Intelligence\Feasibility\AmountBasis;
 use App\Domain\Intelligence\Feasibility\PlanCase;
 use App\Domain\Strategy\Group\CapitalBeside;
 use App\Domain\Strategy\Group\Scenario;
+use App\Http\Requests\Strategy\CurrencyInUse;
 use App\Models\StrategyGroupView;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -65,7 +66,7 @@ final class GroupRecordRequest extends FormRequest
                     'dealings.*.to' => ['required', 'integer', 'min:1'],
                     'dealings.*.what' => ['required', 'string', 'max:500'],
                     'dealings.*.amount' => ['nullable', 'string', CapitalOptionRequest::AMOUNT],
-                    'dealings.*.currency' => ['nullable', 'required_with:dealings.*.amount', 'string', CapitalOptionRequest::CURRENCY],
+                    'dealings.*.currency' => ['nullable', 'required_with:dealings.*.amount', 'string', new CurrencyInUse],
                     'dealings.*.every' => ['nullable', 'required_with:dealings.*.amount', Rule::in(['once', 'month', 'year'])],
                     'dealings.*.basis' => ['nullable', 'required_with:dealings.*.amount', Rule::in(AmountBasis::ALL)],
                 ],

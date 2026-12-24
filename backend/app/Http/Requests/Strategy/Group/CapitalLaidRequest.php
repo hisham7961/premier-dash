@@ -6,6 +6,7 @@ namespace App\Http\Requests\Strategy\Group;
 
 use App\Domain\Strategy\Group\CapitalBeside;
 use App\Domain\Strategy\Group\CapitalScore;
+use App\Http\Requests\Strategy\CurrencyInUse;
 use Illuminate\Foundation\Http\FormRequest;
 
 /** By what options of several companies are laid beside one another. */
@@ -17,7 +18,7 @@ final class CapitalLaidRequest extends FormRequest
         $rules = [
             'option_ids' => ['sometimes', 'array', 'max:'.CapitalBeside::MOST],
             'option_ids.*' => ['integer', 'min:1', 'distinct'],
-            'currency' => [$currency, 'string', CapitalOptionRequest::CURRENCY],
+            'currency' => [$currency, 'string', new CurrencyInUse],
             'available' => ['sometimes', 'nullable', 'string', CapitalOptionRequest::AMOUNT],
             // A company east of the server is a day ahead of it.
             'rates_on' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:tomorrow'],

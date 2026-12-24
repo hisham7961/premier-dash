@@ -7,6 +7,7 @@ namespace App\Http\Requests\Strategy\Group;
 use App\Domain\Intelligence\Feasibility\AmountBasis;
 use App\Domain\Intelligence\Feasibility\InvalidProjectPlan;
 use App\Domain\Intelligence\Feasibility\ProjectPlan;
+use App\Http\Requests\Strategy\CurrencyInUse;
 use App\Models\StrategyCapitalOption;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -16,8 +17,6 @@ use Illuminate\Validation\Validator;
 final class CapitalOptionRequest extends FormRequest
 {
     public const AMOUNT = 'regex:/^\d{1,15}(\.\d{1,6})?$/';
-
-    public const CURRENCY = 'regex:/^[A-Z]{3}$/';
 
     private const LINES = 60;
 
@@ -38,7 +37,7 @@ final class CapitalOptionRequest extends FormRequest
             'amount' => ['nullable', 'string', self::AMOUNT, 'required_with:amount_low,amount_high'],
             'amount_low' => ['nullable', 'string', self::AMOUNT],
             'amount_high' => ['nullable', 'string', self::AMOUNT],
-            'currency' => ['nullable', 'required_with:amount', 'string', self::CURRENCY],
+            'currency' => ['nullable', 'required_with:amount', 'string', new CurrencyInUse],
             'amount_basis' => ['nullable', 'required_with:amount', Rule::in(AmountBasis::ALL)],
             'amount_source' => ['nullable', 'required_with:amount', 'string', 'max:500'],
             'evidence_ids' => ['sometimes', 'array', 'max:20'],

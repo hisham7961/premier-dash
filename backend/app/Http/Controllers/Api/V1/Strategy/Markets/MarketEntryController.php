@@ -28,6 +28,9 @@ use Illuminate\Validation\Rule;
 /** Papers on going into a market: what it takes, what it costs, when it pays back and what holds it back. */
 final class MarketEntryController extends Controller
 {
+    /** As long as the name of a task may be. */
+    private const LONGEST_NAME = 200;
+
     public function __construct(private readonly MarketDesk $desk, private readonly EntryDesk $entries, private readonly MarketAnswer $answer, private readonly StrategyTasks $tasks) {}
 
     public function index(Request $request, LegalEntity $entity): JsonResponse
@@ -98,7 +101,7 @@ final class MarketEntryController extends Controller
         $found = $this->desk->entry($entry);
         $by = MarketDesk::reader($request);
         $title = Said::of('strategy_markets.task', ['ask' => Said::of('strategy_markets.asks.'.$request->validated('ask')), 'entry' => $found->name])->in($by->locale ?? 'ar');
-        [$id, $problems] = $this->tasks->open($found, EntryDesk::TASK, new TaskAsk(mb_substr($title, 0, 200), $request->validated('detail'), $request->validated('target_on')), $by);
+        [$id, $problems] = $this->tasks->open($found, EntryDesk::TASK, new TaskAsk(mb_substr($title, 0, self::LONGEST_NAME), $request->validated('detail'), $request->validated('target_on')), $by);
 
         return $id === null ? Refusal::because($problems, 'strategy_core') : response()->json(['data' => ['tasks' => $this->tasks->about($found, $by)]], 201);
     }
