@@ -12,6 +12,7 @@ use App\Domain\Intelligence\Audit\CompanyCheck;
 use App\Domain\Intelligence\Audit\DeclaredDividend;
 use App\Domain\Intelligence\Audit\DeclaredDividends;
 use App\Domain\Intelligence\Audit\FigureTable;
+use App\Domain\Intelligence\Audit\NamesSensitiveEntries;
 use App\Domain\Intelligence\Audit\Suspects;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Quality\Finding;
@@ -25,7 +26,7 @@ use Illuminate\Database\Query\Builder;
  * owners decided. Whether a limit was passed or a tax was due on any of them is a question for the
  * rules in force and not for the ledger.
  */
-final class LoansAndDistributions extends CompanyCheck
+final class LoansAndDistributions extends CompanyCheck implements NamesSensitiveEntries
 {
     /** role, side (1 debit, -1 credit) → condition, en, ar */
     private const MOVEMENTS = [

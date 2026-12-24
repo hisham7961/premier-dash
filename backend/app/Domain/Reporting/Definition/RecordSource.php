@@ -6,6 +6,7 @@ namespace App\Domain\Reporting\Definition;
 
 use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\ComparedWithOdoo;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\KpiDefinitions;
@@ -14,8 +15,6 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\CommercialBasis;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Money\CurrencyConverter;
-use App\Domain\Reconciliation\ComparisonNote;
-use App\Domain\Reconciliation\FinancialMeasure;
 use App\Domain\Reporting\Statements\FinancialStatements;
 use App\Domain\Reporting\Statements\StatementBooks;
 use App\Domain\Reporting\Statements\StatementLine;
@@ -338,12 +337,12 @@ final class RecordSource
      */
     private function comparedWithOdoo(User $user): array
     {
-        $lacks = FinancialMeasure::lacks($user, app(AuthorityInView::class)->isForAFile());
+        $lacks = ComparedWithOdoo::lacks($user, app(AuthorityInView::class)->isForAFile());
         // The order of the differences would tell which is the larger, so it is asked for where all are open.
         $everyAmount = true;
 
         foreach ($this->companies->ids() as $company) {
-            foreach (FinancialMeasure::ALL as $measure) {
+            foreach (ComparedWithOdoo::measures() as $measure) {
                 $everyAmount = $everyAmount && $lacks($measure, $company) === null;
             }
         }
@@ -353,7 +352,7 @@ final class RecordSource
             static function (ReconciliationCheck $c) use ($lacks, $user): array {
                 $needs = MissingPermission::field($lacks((string) $c->measure, (int) $c->company_id), $user);
                 $amount = static fn (mixed $value): ?string => $value === null || $needs !== null ? null : (string) $value;
-                $said = ComparisonNote::said((array) ($c->note_keys ?? [])) ?? ['en' => $c->note, 'ar' => $c->note];
+                $said = $c->saidInWords();
 
                 return [
                     'id' => $c->id,

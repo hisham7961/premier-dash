@@ -22,6 +22,7 @@ import '../../core/money.dart';
 import '../../data/repositories.dart';
 import '../../l10n/strings.dart';
 import '../../models/ask_about.dart';
+import '../../models/duties.dart' show saidOf;
 import '../../models/json.dart';
 import '../../models/papers.dart' show Json, inLanguage;
 import '../../models/reports.dart';
@@ -249,7 +250,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   // ---------------------------------------------------------------- the catalogue
 
-  Future<void> _pickReport(List<ReportCategory> categories) async {
+  Future<void> _pickReport(ReportsCatalogue catalogue) async {
     final strings = Strings.of(context);
     final arabic = strings.isArabic;
     final colors = PremierColors.of(context);
@@ -268,7 +269,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           children: [
             Text(strings('reports.catalogue'), style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 14),
-            for (final category in categories) ...[
+            for (final category in catalogue.categories) ...[
               Text(category.name(arabic), style: Theme.of(context).textTheme.labelSmall),
               if (category.said(arabic) case final note?)
                 ProseText(note, style: Theme.of(context).textTheme.bodySmall),
@@ -297,6 +298,18 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 ),
               const SizedBox(height: 14),
             ],
+            if (catalogue.closed.isNotEmpty)
+              Text(strings('reports.notOpen'), style: Theme.of(context).textTheme.labelSmall),
+            for (final entry in catalogue.closed)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                title: Text('${arabic ? entry['label_ar'] : entry['label']}'),
+                subtitle: ProseText(
+                  saidOf(strings, entry['needs']) ?? '',
+                  style: TextStyle(fontSize: 11.5, color: colors.muted),
+                ),
+              ),
           ],
         ),
       ),
@@ -820,7 +833,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       label: strings('reports.catalogue'),
                       value: report?.name(arabic) ?? strings('reports.pickTitle'),
                       empty: report == null,
-                      onTap: () => _pickReport(catalogue.categories),
+                      onTap: () => _pickReport(catalogue),
                     ),
                   ),
                   const SizedBox(width: 8),

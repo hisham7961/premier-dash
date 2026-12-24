@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Reconciliation\ComparisonNote;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -27,5 +28,15 @@ class ReconciliationCheck extends Model
             'note_keys' => 'array',
             'checked_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Its note in both languages, and what was written for a file where there is no reason to say it with.
+     *
+     * @return array{en: ?string, ar: ?string}
+     */
+    public function saidInWords(): array
+    {
+        return ComparisonNote::said((array) ($this->note_keys ?? [])) ?? ['en' => $this->note, 'ar' => $this->note];
     }
 }

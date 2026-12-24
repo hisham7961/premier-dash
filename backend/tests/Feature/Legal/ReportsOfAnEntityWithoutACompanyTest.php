@@ -272,6 +272,7 @@ final class ReportsOfAnEntityWithoutACompanyTest extends TestCase
             Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT, Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES, Permissions::FINANCE_VIEW_PROFIT,
             Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES,
+            Permissions::FINANCE_VIEW_TAX, Permissions::INVENTORY_VIEW_VALUATION, ...Permissions::overJournals(),
             Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
         ]);
         $this->let($reader, $entity);

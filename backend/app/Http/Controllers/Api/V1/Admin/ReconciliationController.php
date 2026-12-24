@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\ComparedWithOdoo;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Reconciliation\ComparisonNote;
@@ -151,7 +152,7 @@ final class ReconciliationController extends Controller
         $names = Company::query()->whereIn('id', $companyIds)->pluck('name', 'id');
         $ended = ComparisonNote::endedBecause($run->note);
         // That the two agree or differ is for whoever watches over the reading. What they come to is not.
-        $lacks = FinancialMeasure::lacks($request->user());
+        $lacks = ComparedWithOdoo::lacks($request->user());
         $because = static fn (ReconciliationCheck $row): ?string => $lacks((string) $row->measure, (int) $row->company_id);
         $amount = static fn (ReconciliationCheck $row, mixed $value): mixed => $because($row) === null ? $value : null;
 
@@ -253,12 +254,14 @@ final class ReconciliationController extends Controller
         ]);
 
         $filename = 'reconciliation-'.$connection->id.'-'.$run->id.'.csv';
-        $lacks = FinancialMeasure::lacks($request->user(), inAFile: true);
+        $lacks = ComparedWithOdoo::lacks($request->user(), inAFile: true);
+        $withheld = static fn (string $measure, int $company): ?string => ($needs = $lacks($measure, $company)) === null
+            ? null : MissingPermission::leftOut($needs, 'amounts_left_out')[0];
 
-        return response()->streamDownload(function () use ($run, $companyIds, $lacks): void {
+        return response()->streamDownload(function () use ($run, $companyIds, $withheld): void {
             $handle = fopen('php://output', 'w');
 
-            foreach (DiscrepancyReport::rows($run, $companyIds, $lacks) as $row) {
+            foreach (DiscrepancyReport::rows($run, $companyIds, $withheld) as $row) {
                 fputcsv($handle, $row, escape: '');
             }
 

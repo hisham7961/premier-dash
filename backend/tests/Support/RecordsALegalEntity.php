@@ -38,6 +38,8 @@ trait RecordsALegalEntity
     private const READS_OWN_BOOKS = [
         Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES, Permissions::FINANCE_VIEW_PROFIT,
         Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES,
+        Permissions::FINANCE_VIEW_TAX, Permissions::INVENTORY_VIEW_VALUATION, Permissions::FINANCE_VIEW_COST_OF_SALES, Permissions::FINANCE_VIEW_TAX_JOURNALS,
+        Permissions::FINANCE_VIEW_STOCK_JOURNALS, Permissions::FINANCE_VIEW_SENSITIVE_ACCOUNTS, Permissions::FINANCE_VIEW_JOURNAL_DETAILS,
     ];
 
     private int $numbers = 0;

@@ -32,6 +32,12 @@ final class ReleaseBeforeTest extends TestCase
      * @var array<string, list<string>>
      */
     private const ON_PURPOSE = [
+        // docs/v5/OWNER_DIRECTIVE.md, section 10. SensitiveJournalsTest holds what each of them opens.
+        'The owner set journal lines behind permissions of their own, which nobody has until they are given.' => [
+            'addresses, GET v1/ledger/entry-lines, asks: permission:finance.view no longer',
+            'addresses, GET v1/ledger/entry-lines, asks: permission:finance.view_journal_details as well',
+            'drilldowns, ledger-lines: "finance.view_journal_details" in place of "finance.view"',
+        ],
         // docs/UPGRADE.md, "Who may do what with tax". TaxPermissionMappingTest holds the migration.
         'The owner divided tax into permissions of its own, and whoever could do the same before was given them.' => [
             'addresses, GET v1/tax/consistency, asks: permission:tax.view_exposure as well',
@@ -116,6 +122,9 @@ final class ReleaseBeforeTest extends TestCase
                 }
             }
         }
+
+        // The owner took journal lines out of every role, and gives them to a person or for a company.
+        $shut = array_values(array_diff($shut, ['accountant: GET v1/ledger/entry-lines', 'manager: GET v1/ledger/entry-lines']));
 
         self::assertSame([], $shut, 'A role could open this in the release before and no longer can.');
     }

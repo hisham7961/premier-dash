@@ -107,6 +107,8 @@ const savedSetups = useResource((signal) => savedApi.list(null, signal));
 const schedules = useResource((signal) => schedulesApi.list(null, signal));
 
 const categories = computed(() => catalogue.data.value?.data ?? []);
+/** The reports that rest on permissions over journals this reader was not given, each with what it takes. */
+const closed = computed(() => catalogue.data.value?.meta?.closed ?? []);
 const everyReport = computed(() => categories.value.flatMap((category) => category.reports));
 const report = computed(() => everyReport.value.find((entry) => entry.id === chosen.value) ?? null);
 const result = computed(() => answer.data.value?.data ?? null);
@@ -713,6 +715,16 @@ watch(() => filters.analyticsQuery, () => {
                         </li>
                     </ul>
                 </section>
+
+                <section v-if="closed.length" class="rail__group">
+                    <h2 class="t-overline rail__heading">{{ t('reports.notOpen') }}</h2>
+                    <dl class="rail__closed">
+                        <template v-for="entry in closed" :key="entry.id">
+                            <dt>{{ inLocale(entry, 'label') }}</dt>
+                            <dd>{{ entry.needs[locale] }}</dd>
+                        </template>
+                    </dl>
+                </section>
             </nav>
 
             <!-- The report. -->
@@ -1070,6 +1082,9 @@ watch(() => filters.analyticsQuery, () => {
     font-weight: 600;
 }
 .rail__item--off:not(.rail__item--on) .rail__name { color: var(--text-muted); }
+.rail__closed { margin: 0; padding: 0 10px; }
+.rail__closed dt { font-size: 13px; color: var(--text); }
+.rail__closed dd { margin: 0 0 8px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
 .rail__flag {
     flex: none;
     font-size: 0.72rem;

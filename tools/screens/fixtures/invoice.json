@@ -155,9 +155,27 @@
             ],
             "lines_in_entry": 5,
             "lines_shown": 3,
-            "balance_shown": "6938.464000",
+            "balance_shown": null,
             "currency": "KWD",
-            "partial": true
+            "partial": true,
+            "withheld": [
+                {
+                    "segment": "tax",
+                    "lines": 1,
+                    "label": "Tax",
+                    "label_ar": "الضريبة"
+                },
+                {
+                    "segment": "unclassified",
+                    "lines": 1,
+                    "label": "Accounts nobody has classified",
+                    "label_ar": "حسابات لم يصنّفها أحد"
+                }
+            ],
+            "incomplete": {
+                "en": "This view may be incomplete. Journal lines not shown: 2. You do not have the permission for these kinds of account: tax.",
+                "ar": "قد يكون هذا العرض ناقصاً. قيود غير معروضة: 2. لا تملك صلاحية هذه الأنواع من الحسابات: الضريبة."
+            }
         }
     }
 }

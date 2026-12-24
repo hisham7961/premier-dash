@@ -8,6 +8,7 @@ import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show countOf;
 import '../../../models/consolidation.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
@@ -60,6 +61,11 @@ class GroupLineScreen extends StatelessWidget {
                   AmountRow(strings('consolidation.statement.$side'), metric),
               ],
             ),
+            if (saidOf(Strings.of(context), mapOf(answer['meta'])['entries_need']) case final why?)
+              SectionCard(
+                title: Strings.of(context)('consolidation.line.entriesClosed'),
+                child: ProseText(why, style: Theme.of(context).textTheme.bodySmall),
+              ),
             _Parts(desk, report: report, line: line, first: answer),
           ];
         },

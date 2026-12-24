@@ -274,7 +274,7 @@ final class OdooReconciliationDiscrepancies extends MirrorCheck
         $periods = [];
         // That a figure differs is for whoever keeps the mirror. How much it is takes the permission for
         // such amounts and the one for the figure.
-        $lacks = FinancialMeasure::lacks($scope->user);
+        $lacks = $scope->user->missingForComparedAmounts();
 
         foreach (array_slice($differs, 0, 10) as $row) {
             $isOpen = $lacks((string) $measure, (int) $row->company_id) === null;
