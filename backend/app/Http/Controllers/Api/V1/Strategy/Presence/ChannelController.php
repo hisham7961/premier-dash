@@ -94,13 +94,6 @@ final class ChannelController extends Controller
             return Refusal::because(['brought_before'], PresenceDesk::WORDS, 409);
         }
 
-        [$headings, $rows, $problem] = self::read((string) $file->getRealPath(), $format);
-        $mapping = $problem === null ? TableFile::headings($headings, ChannelExports::COLUMNS[$kind]) : [];
-
-        if ($problem !== null) {
-            return Refusal::because([$problem], PresenceDesk::WORDS);
-        }
-
         $kept = null;
 
         try {
@@ -109,6 +102,17 @@ final class ChannelController extends Controller
             if (! $kept->hasBeenRead()) {
                 throw $kept->isQuarantined() ? AttachmentRefused::infected() : AttachmentRefused::scannerSilent();
             }
+
+            // Nothing opens the table before it was scanned.
+            [$headings, $rows, $problem] = self::read((string) $file->getRealPath(), $format);
+
+            if ($problem !== null) {
+                $kept->delete();
+
+                return Refusal::because([$problem], PresenceDesk::WORDS);
+            }
+
+            $mapping = TableFile::headings($headings, ChannelExports::COLUMNS[$kind]);
 
             if ($kind === StrategyChannelImport::FEEDBACK) {
                 // It was looked at for something harmful. What people wrote, and who, does not stay here.
