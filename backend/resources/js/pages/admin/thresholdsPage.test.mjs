@@ -69,3 +69,18 @@ test('only the owner is offered a threshold for every company, and everybody els
         assert.equal(sent(page), null);
     });
 });
+
+test('a figure typed in either set of digits is the same figure, and never none', async () => {
+    await open({}, async (page) => {
+        await page.click('Add a threshold');
+        const type = (nth, words) => page.fire(Object.assign(page.all('input')[nth], { value: words }), 'input');
+        await type(1, '٦٠٠٫٥');
+        await type(2, '۳۰');
+        await type(3, '٧٠');
+        assert.deepEqual(page.all('input').slice(1, 4).map((box) => box.value), ['600.5', '30', '70']);
+        await page.click('Save');
+
+        const { low_stock_qty: least, expiry_warning_days: days, priority } = page.asked.find(({ method }) => method === 'POST').body;
+        assert.deepEqual([least, days, priority], [600.5, 30, 70]);
+    });
+});

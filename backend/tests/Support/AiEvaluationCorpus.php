@@ -196,6 +196,7 @@ final class AiEvaluationCorpus
             self::whatIfCases(),
             self::legalCases(),
             LegalEvaluationCases::all(),
+            StrategyEvaluationCases::all(),
         );
     }
 

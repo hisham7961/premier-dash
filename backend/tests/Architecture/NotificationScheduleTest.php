@@ -30,6 +30,7 @@ final class NotificationScheduleTest extends TestCase
         NotificationTypes::ACCOUNT_RECOVERY => 'premier:expire-account-recoveries',
         // Told by the turn that finds an incident, that sees it wait, or that sees a remedy late.
         NotificationTypes::STRATEGY_INCIDENT => 'premier:strategy-turns',
+        NotificationTypes::STRATEGY_REMINDER => 'premier:strategy-turns',
         NotificationTypes::STRATEGY_BRIEF => 'premier:strategy-turns',
         NotificationTypes::STRATEGY_BRIEF_CRITICAL => 'premier:strategy-turns',
         NotificationTypes::SCHEDULED_REPORT => 'premier:deliver-scheduled-reports',
