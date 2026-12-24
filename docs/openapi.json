@@ -43914,7 +43914,8 @@
                     "legal.view",
                     "legal.manage_settings"
                 ],
-                "description": "Requires: legal.view, legal.manage_settings. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.manage_settings. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -59260,7 +59261,8 @@
                     "legal.view",
                     "legal.manage_settings"
                 ],
-                "description": "Requires: legal.view, legal.manage_settings. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.manage_settings. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
                 "x-rate-limit": "api"
             }
         },
