@@ -11,5 +11,11 @@ const strategyStillToCome = <String>{
   'strategy.sources',
   'strategy.site',
   'strategy.readPage',
+  'strategy.guard',
+  'strategy.guardian',
+  'strategy.incidents',
+  'strategy.incident',
+  'strategy.remedies',
+  'strategy.forecasts',
   'strategy.budget',
 };

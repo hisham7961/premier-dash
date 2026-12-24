@@ -748,6 +748,28 @@
    "nothing_in_the_center_writes_to_anybody_outside"
   ]
  },
+ "S1.3": {
+  "state": "partial",
+  "evidence": "app/Domain/Strategy/Guard/LookEngine.php, app/Domain/Strategy/Guard/RemedyDesk.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php, resources/js/pages/strategy/guard/GuardiansPage.vue, resources/js/pages/strategy/guard/IncidentPage.vue, resources/js/pages/strategy/guard/RemediesPage.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "tests": [
+   "sales_that_fall_become_one_incident_with_what_speaks_for_it_and_ways_to_go_on",
+   "a_light_way_becomes_a_task_and_is_measured_once_its_days_are_over",
+   "the ways stand beside leaving it as it is, and one that is material is sent for approval with its reason"
+  ],
+  "notes": "Server and web are tested.",
+  "remaining": "The same pages on the phone."
+ },
+ "D06": {
+  "state": "partial",
+  "evidence": "app/Domain/Strategy/Guard/Due.php, app/Domain/Strategy/Guard/GuardLook.php, app/Domain/Strategy/Guard/FollowUp.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php, resources/js/pages/strategy/guard/GuardiansPage.vue, resources/js/pages/strategy/guard/ForecastsPage.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "tests": [
+   "new_figures_make_a_guardian_look_once_they_have_rested_and_not_at_every_reading",
+   "the_same_thing_found_again_stays_one_incident_and_one_that_is_over_comes_back_as_itself",
+   "late work stands with the day it was due"
+  ],
+  "notes": "Server and web are tested.",
+  "remaining": "The same pages on the phone."
+ },
  "D09": {
   "state": "tested",
   "evidence": "app/Domain/Research/Limits/RunAllowance.php, app/Domain/Ai/Budget/BudgetKeeper.php, tests/Feature/Strategy/Spend/PaidResearchOfACompanyTest.php",
@@ -1372,6 +1394,243 @@
    "an address asks for no password, and is put away with a reason that its history keeps"
   ]
  },
+ "S19.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Guard/Guardians.php, app/Domain/Strategy/Guard/Questions.php, app/Domain/Intelligence/Insights/AnswersNobody.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php",
+  "tests": [
+   "every_guardian_has_its_questions_and_every_question_somebody_who_answers",
+   "every_detector_a_guardian_asks_takes_nobody_as_its_reader"
+  ]
+ },
+ "S19.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Guard/Finding.php, app/Models/StrategyFinding.php, tests/Feature/Strategy/Guard/GuardAddressesTest.php",
+  "tests": [
+   "an_incident_is_told_whole_with_how_it_was_found_and_what_can_be_done"
+  ]
+ },
+ "S19.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Guard/Watching.php, app/Domain/Intelligence/Insights/Watch/ShapeOfBusiness.php, app/Domain/Strategy/Guard/ChangeOfAGuardian.php, tests/Feature/Strategy/Guard/GuardAddressesTest.php, resources/js/components/strategy/guard/GuardianQuestions.vue, resources/js/lib/strategy/guardForms.js, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "tests": [
+   "what_a_guardian_looks_for_is_asked_for_and_holds_from_the_yes_on",
+   "a limit whose box was emptied goes back to the usual one"
+  ]
+ },
+ "S19.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Intelligence/Insights/Watch/SlowingSales.php, app/Domain/Intelligence/Insights/Watch/LinesOfSales.php, app/Domain/Intelligence/Insights/Detectors/RevenueShift.php, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php",
+  "tests": [
+   "sales_that_fall_become_one_incident_with_what_speaks_for_it_and_ways_to_go_on",
+   "a_line_that_falls_is_found_while_the_total_grows",
+   "sales_that_fall_a_little_each_month_are_found_and_the_month_under_way_is_not_one_of_them"
+  ],
+  "notes": "A channel is the sales team: the mirror holds no other. Lost sales are not told by any record that is read; what growth is held back by stock is asked by the Inventory Guardian."
+ },
+ "S19.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Intelligence/Insights/Watch/CreepingCost.php, app/Domain/Intelligence/Insights/Watch/CostsOutgrowRevenue.php, app/Domain/Intelligence/Insights/Watch/UnfavourableMix.php, app/Domain/Intelligence/Insights/Detectors/BudgetVariance.php, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php",
+  "tests": [
+   "costs_that_grow_while_income_does_not_are_found_and_costs_that_grow_with_it_are_not",
+   "the_mix_takes_margin_although_no_price_and_no_cost_has_moved",
+   "a_cost_that_creeps_is_found_and_an_unknown_cost_stays_unknown"
+  ]
+ },
+ "S19.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Intelligence/Insights/Watch/ImportantCustomersBuyLess.php, app/Domain/Intelligence/Insights/Watch/FewerCustomersReturn.php, app/Domain/Intelligence/Insights/Detectors/ChurnRising.php, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php",
+  "tests": [
+   "two_questions_about_the_same_customer_come_to_one_incident",
+   "an_important_customer_who_buys_less_is_named_and_a_small_one_is_not",
+   "fewer_customers_who_come_back_are_counted_over_two_spans"
+  ]
+ },
+ "S19.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Intelligence/Insights/Watch/ShelvesAhead.php, app/Domain/Intelligence/Insights/Detectors/ExcessInventory.php, app/Domain/Intelligence/Insights/Detectors/InventoryShortage.php, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php",
+  "tests": [
+   "a_shelf_that_empties_before_its_days_are_over_is_found_and_a_full_one_is_not"
+  ]
+ },
+ "S19.8": {
+  "state": "tested",
+  "evidence": "app/Domain/Intelligence/Insights/Watch/CreepingSupplierPrices.php, app/Domain/Intelligence/Insights/Watch/SupplyInTrouble.php, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php",
+  "tests": [
+   "a_price_that_creeps_with_one_supplier_is_found_although_no_step_was_large",
+   "what_a_supplier_left_open_is_looked_for_among_orders_that_had_time_to_arrive"
+  ]
+ },
+ "S19.9": {
+  "state": "tested",
+  "evidence": "app/Domain/Intelligence/Insights/Watch/CommitmentsAhead.php, app/Domain/Intelligence/Insights/Detectors/CashShortage.php, app/Domain/Intelligence/Insights/Detectors/Receivables.php, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php",
+  "tests": [
+   "what_falls_due_is_laid_against_what_is_there_and_nothing_is_said_without_a_balance"
+  ],
+  "notes": "Approved legal costs count where they stand in the forecast of cash, which this reads as it is."
+ },
+ "S19.10": {
+  "state": "partial",
+  "evidence": "app/Domain/Strategy/Guard/OtherParts.php, app/Domain/Intelligence/Insights/Watch/LinesOfSales.php, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php",
+  "tests": [
+   "a_line_that_falls_is_found_while_the_total_grows"
+  ],
+  "notes": "Growth that is small and rising is asked of the books.",
+  "remaining": "What competitors, their prices and offers, and reputation tell: the Market Guardian reads it as soon as rivals, markets and presence speak in a brief."
+ },
+ "S19.11": {
+  "state": "tested",
+  "evidence": "app/Domain/Intelligence/Insights/Watch/WorkInTrouble.php, app/Domain/Intelligence/Insights/Watch/BehindTarget.php, app/Domain/Intelligence/Insights/Detectors/DataQualityIssues.php, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php",
+  "tests": [
+   "nothing_is_concluded_from_books_that_were_not_read_and_that_is_said_once",
+   "deliveries_that_got_later_are_found_and_ones_that_always_were_are_not"
+  ]
+ },
+ "S19.12": {
+  "state": "tested",
+  "evidence": "app/Domain/Intelligence/Insights/Watch/WhyItMoved.php, app/Domain/Intelligence/Insights/Watch/SourcesStand.php, app/Domain/Intelligence/Insights/Watch/MonthByMonth.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php",
+  "tests": [
+   "nothing_is_concluded_from_books_that_were_not_read_and_that_is_said_once",
+   "two_books_in_two_currencies_are_watched_one_by_one_and_never_added",
+   "a_fall_after_one_large_day_and_one_that_comes_every_year_are_said_beside_it"
+  ]
+ },
+ "S19.13": {
+  "state": "tested",
+  "evidence": "app/Domain/Intelligence/Insights/MixedUnits.php, app/Domain/Intelligence/Insights/Watch/ShapeOfBusiness.php, docs/v5/AUTOPILOT_DETECTOR_MATRIX.md, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php",
+  "tests": [
+   "a_cost_that_creeps_is_found_and_an_unknown_cost_stays_unknown",
+   "a_shelf_that_empties_before_its_days_are_over_is_found_and_a_full_one_is_not"
+  ]
+ },
+ "S19.14": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Guard/ForecastBook.php, app/Domain/Intelligence/Insights/Watch/SalesAhead.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php, resources/js/pages/strategy/guard/ForecastsPage.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "tests": [
+   "a_forecast_is_kept_as_it_was_first_said_and_compared_when_the_month_is_over",
+   "forecasts under three are not judged, and one without a range says so"
+  ]
+ },
+ "S20.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Guard/Due.php, tests/Feature/Strategy/Guard/GuardAddressesTest.php",
+  "tests": [
+   "how_a_guardian_watches_takes_the_permission_a_password_and_a_reason"
+  ]
+ },
+ "S20.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Guard/GuardHears.php, app/Domain/Strategy/Guard/Due.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php",
+  "tests": [
+   "new_figures_make_a_guardian_look_once_they_have_rested_and_not_at_every_reading",
+   "a_look_that_ran_out_of_time_goes_on_where_it_stopped"
+  ]
+ },
+ "S20.3": {
+  "state": "tested",
+  "evidence": "app/Http/Resources/Strategy/GuardAnswer.php, tests/Feature/Strategy/Guard/GuardAddressesTest.php, resources/js/pages/strategy/guard/GuardiansPage.vue, resources/js/components/strategy/guard/SourceTable.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "tests": [
+   "before_anything_looked_the_eight_guardians_stand_there_and_say_so",
+   "a late guardian, one that is off, late data and what is withheld are each said in words",
+   "a company nobody looked at is not told that all is well"
+  ]
+ },
+ "S20.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Guard/LookEngine.php, docs/v5/AUTOPILOT_DETECTOR_MATRIX.md, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php",
+  "tests": [
+   "sales_that_fall_a_little_each_month_are_found_and_the_month_under_way_is_not_one_of_them",
+   "what_falls_due_is_laid_against_what_is_there_and_nothing_is_said_without_a_balance"
+  ]
+ },
+ "S20.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Guard/Diagnosis.php, app/Domain/Intelligence/Insights/Watch/WhyItMoved.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php, resources/js/components/strategy/guard/IncidentWhy.vue, resources/js/components/strategy/guard/IncidentCourse.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "tests": [
+   "sales_that_fall_become_one_incident_with_what_speaks_for_it_and_ways_to_go_on",
+   "a_fall_after_one_large_day_and_one_that_comes_every_year_are_said_beside_it",
+   "an incident says what speaks against it and what is not known, and that together is not because",
+   "the_figure_behind_an_incident_is_told_month_after_month"
+  ]
+ },
+ "S20.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Guard/Ways.php, app/Domain/Intelligence/WhatIf/SimulationEngine.php, tests/Feature/Strategy/Guard/GuardAddressesTest.php, resources/js/components/strategy/guard/IncidentWays.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "tests": [
+   "an_incident_is_told_whole_with_how_it_was_found_and_what_can_be_done",
+   "a figure that cannot be worked out has its reason, and one that is withheld says so and not that it is unknown"
+  ]
+ },
+ "S20.7": {
+  "state": "partial",
+  "evidence": "app/Domain/Strategy/Guard/Ways.php, tests/Feature/Strategy/Guard/GuardAddressesTest.php, resources/js/components/strategy/guard/IncidentWays.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "tests": [
+   "an_incident_is_told_whole_with_how_it_was_found_and_what_can_be_done",
+   "the ways stand beside leaving it as it is, and one that is material is sent for approval with its reason"
+  ],
+  "notes": "Priority, effort, risk, role, assumptions and expected outcome are compared on the page, with what the engine works out of them.",
+  "remaining": "What a way itself costs, which nobody knows here. It is said to be unknown and is not made up."
+ },
+ "S20.8": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Guard/ApprovalOfARemedy.php, app/Domain/Strategy/Guard/RemedyDesk.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php",
+  "tests": [
+   "a_way_that_touches_prices_waits_for_a_yes_which_holds_for_what_was_asked_and_once",
+   "a_yes_does_not_hold_for_something_that_was_changed_after_it",
+   "a_guardian_opens_a_task_by_itself_only_where_the_company_said_so"
+  ]
+ },
+ "S20.9": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Guard/FollowUp.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php, resources/js/pages/strategy/guard/RemediesPage.vue, resources/js/components/strategy/guard/RemedyWork.vue, resources/js/components/strategy/guard/RemedyResult.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "tests": [
+   "work_nobody_gives_up_keeps_its_incident_open_and_a_late_one_is_said_once",
+   "a_light_way_becomes_a_task_and_is_measured_once_its_days_are_over",
+   "late work stands with the day it was due"
+  ]
+ },
+ "S20.10": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Guard/Learning.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php, resources/js/components/strategy/guard/GuardianLearned.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "tests": [
+   "alarms_that_were_mostly_false_lead_to_a_suggestion_that_changes_nothing_by_itself",
+   "limits that nobody touched are not sent, and a new one goes with those that were set before"
+  ]
+ },
+ "S20.11": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Guard/IncidentBook.php, app/Domain/Strategy/Guard/IncidentDesk.php, app/Domain/Strategy/Guard/Telling.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, tests/Feature/Strategy/Guard/GuardAddressesTest.php, resources/js/components/strategy/guard/IncidentFacts.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "tests": [
+   "the_same_thing_found_again_stays_one_incident_and_one_that_is_over_comes_back_as_itself",
+   "what_somebody_muted_or_called_a_false_alarm_stays_silent",
+   "an_incident_that_was_put_off_comes_back_on_its_day",
+   "an_incident_is_taken_given_put_off_silenced_opened_judged_and_closed",
+   "closing asks what it was, and the answer is sent with its note"
+  ]
+ },
+ "S20.12": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Guard/IncidentBook.php, app/Domain/Strategy/Guard/Ways.php, app/Domain/Strategy/Guard/Telling.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php",
+  "tests": [
+   "who_may_see_every_figure_is_told_once_and_nobody_else"
+  ]
+ },
+ "S20.13": {
+  "state": "tested",
+  "evidence": "app/Http/Resources/Strategy/GuardAnswer.php, tests/Feature/Strategy/Guard/GuardAddressesTest.php, resources/js/pages/strategy/guard/IncidentPage.vue, resources/js/pages/strategy/guard/GuardianPage.vue, resources/js/components/strategy/guard/IncidentFindings.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "tests": [
+   "an_incident_is_told_whole_with_how_it_was_found_and_what_can_be_done",
+   "what_the_guardians_found_stands_where_everybody_looks",
+   "how a guardian watches is sent as what was changed and why, and nothing beside it",
+   "who only reads is offered no act, and asks for nobody to give it to"
+  ]
+ },
+ "S20.14": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Guard/Telling.php, app/Domain/Notifications/NotificationTypes.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php",
+  "tests": [
+   "who_may_see_every_figure_is_told_once_and_nobody_else"
+  ]
+ },
  "S23.1": {
   "state": "tested",
   "evidence": "app/Domain/Research/Limits/ResearchBudgets.php, app/Domain/Strategy/Spend/BudgetDesk.php, app/Domain/Strategy/Spend/CeilingDesk.php, tests/Feature/Strategy/Spend/WhatResearchMayTakeTest.php, tests/Feature/Strategy/Spend/CeilingOverSeveralTest.php",
@@ -1559,6 +1818,15 @@
    "rows of a table are seen before they are taken, and columns are named by a person"
   ]
  },
+ "S30.12": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Guard/GuardLook.php, app/Domain/Strategy/Guard/LookEngine.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, resources/js/pages/strategy/guard/GuardiansPage.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "tests": [
+   "a_look_that_ran_out_of_time_goes_on_where_it_stopped",
+   "a_question_that_breaks_takes_nothing_else_with_it",
+   "a late guardian, one that is off, late data and what is withheld are each said in words"
+  ]
+ },
  "S30.15": {
   "state": "tested",
   "evidence": "app/Domain/Strategy/Center/StrategySwitch.php, app/Domain/Strategy/Center/Turns.php",
@@ -1582,6 +1850,13 @@
   "state": "implemented",
   "evidence": "docs/v5/SOURCE_AND_MARKET_COVERAGE.md",
   "tests": []
+ },
+ "S32.8": {
+  "state": "tested",
+  "evidence": "docs/v5/AUTOPILOT_DETECTOR_MATRIX.md",
+  "tests": [
+   "every_guardian_has_its_questions_and_every_question_somebody_who_answers"
+  ]
  },
  "S32.9": {
   "state": "partial",
@@ -1653,6 +1928,16 @@
    "a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known"
   ],
   "remaining": "Finding changes by itself needs the watchlists (piece look). Brave Search and Tavily were not asked for real: no key was at hand."
+ },
+ "A5.3": {
+  "state": "partial",
+  "evidence": "app/Domain/Strategy/Guard/Guardians.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php, tests/Feature/Strategy/Guard/GuardAddressesTest.php, resources/js/pages/strategy/guard/GuardiansPage.vue, resources/js/pages/strategy/guard/IncidentPage.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "tests": [
+   "the_same_thing_found_again_stays_one_incident_and_one_that_is_over_comes_back_as_itself",
+   "an incident says what speaks against it and what is not known, and that together is not because"
+  ],
+  "notes": "Server and web are tested.",
+  "remaining": "The pages on the phone, and the place of the incidents on the decision board."
  },
  "A6.1": {
   "state": "partial",

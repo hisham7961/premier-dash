@@ -39,7 +39,7 @@ Decision 2 (legal research) is built on the shared research service of V5 (piece
 | M3 digital presence | `presence` | running |
 | M4 competitors and markets | `rivals`, `markets` | running: `rivals`, `markets` |
 | M5 expansion and opportunities | `markets`, `chances` | running: `markets`; open: `chances` |
-| M6 autopilot | `guard` | running |
+| M6 autopilot | `guard` | joined; its independent reading is running |
 | M7 strategy and portfolio | `plans`, `group` | running: `plans`; open: `group` |
 | M8 board and memory | `board` | open |
 | M9 office and one interface | `office`, `cso`, `phone2`, `phone3` | open |
