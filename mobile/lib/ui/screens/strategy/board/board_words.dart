@@ -74,6 +74,9 @@ const _signals = <String, Map<String, Signal>>{
 Widget stateChip(String of, Object? state, String words) =>
     StateChip(words, _signals[of]![state] ?? Signal.none);
 
+/// Where a meeting can stand, in the order it goes through them.
+const sessionStates = ['asked', 'sitting', 'heard', 'failed'];
+
 bool isUnderWay(Json session) => const {'asked', 'sitting'}.contains(session['state']);
 
 /// While the board sits or somebody is asked, nothing is written on it.

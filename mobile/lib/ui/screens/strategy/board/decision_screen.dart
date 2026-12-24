@@ -456,9 +456,9 @@ class _Versions extends StatefulWidget {
 }
 
 class _VersionsState extends State<_Versions> {
-  late final List<Json> _all = rowsOf(widget.one['versions']);
-  late String _from = '${_all.elementAtOrNull(1)?['version'] ?? ''}';
-  late String _to = '${_all.firstOrNull?['version'] ?? ''}';
+  /// What somebody chose. Until then the two newest stand beside one another.
+  String? _from;
+  String? _to;
 
   /// It reads the books and the law again, so somebody asks for it.
   bool _wants = false;
@@ -468,6 +468,11 @@ class _VersionsState extends State<_Versions> {
     final words = BoardWords(context);
     String word(String key, [Json? args]) => words('versions.$key', args);
     String of(Object? version) => word('of', {'n': words.count(version)});
+    final all = rowsOf(widget.one['versions']);
+    final numbers = [for (final one in all) '${one['version']}'];
+    String standing(String? chosen, int otherwise) =>
+        numbers.contains(chosen) ? chosen! : numbers.elementAtOrNull(otherwise) ?? '';
+    final (from, to) = (standing(_from, 1), standing(_to, 0));
 
     return BoardParts([
       RowsCard(
@@ -475,7 +480,7 @@ class _VersionsState extends State<_Versions> {
         note: word('subtitle'),
         empty: words('version.nothingWritten'),
         rows: [
-          for (final one in rowsOf(widget.one['versions']))
+          for (final one in all)
             RowTile(
               title: of(one['version']),
               chips: [stateChip('version', one['state'], words('versionStates.${one['state']}'))],
@@ -493,13 +498,13 @@ class _VersionsState extends State<_Versions> {
             ),
         ],
       ),
-      if (_all.length > 1)
+      if (all.length > 1)
         BoardCard(
           title: word('compare'),
           children: [
             for (final (label, value, onChanged) in [
-              ('from', _from, (String to) => _from = to),
-              ('to', _to, (String to) => _to = to),
+              ('from', from, (String to) => _from = to),
+              ('to', to, (String to) => _to = to),
             ])
               DropdownButtonFormField<String>(
                 key: ValueKey(label),
@@ -507,15 +512,14 @@ class _VersionsState extends State<_Versions> {
                 isExpanded: true,
                 decoration: InputDecoration(labelText: word(label)),
                 items: [
-                  for (final one in _all)
-                    DropdownMenuItem(value: '${one['version']}', child: Text(of(one['version']))),
+                  for (final one in numbers) DropdownMenuItem(value: one, child: Text(of(one))),
                 ],
                 onChanged: (to) => setState(() => onChanged(to ?? value)),
               ),
-            if (_from == _to)
+            if (from == to)
               ProseText(word('same'))
             else
-              VersionDifferences(desk: widget.desk, one: widget.one, from: _from, to: _to),
+              VersionDifferences(desk: widget.desk, one: widget.one, from: from, to: to),
           ],
         ),
       if (rowsOf(widget.one['sessions']).any((session) => session['state'] == 'heard'))

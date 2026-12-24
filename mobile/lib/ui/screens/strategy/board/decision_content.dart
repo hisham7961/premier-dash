@@ -212,12 +212,30 @@ class DecisionContent extends StatefulWidget {
 class _DecisionContentState extends State<DecisionContent> {
   Map<String, String> _goals = const {};
 
+  /// The goals whose names were asked for.
+  final _asked = <String>{};
+
   @override
   void initState() {
     super.initState();
-    if (rowsOf(widget.version?['options']).any((one) => listOf(one['serves']).isNotEmpty)) {
-      _name();
-    }
+    _nameWhatIsNew();
+  }
+
+  @override
+  void didUpdateWidget(DecisionContent old) {
+    super.didUpdateWidget(old);
+    _nameWhatIsNew();
+  }
+
+  /// The page is read again, and an option can serve a goal then that none served before.
+  void _nameWhatIsNew() {
+    final served = {
+      for (final option in rowsOf(widget.version?['options']))
+        for (final goal in listOf(option['serves'])) '$goal',
+    };
+    if (_asked.containsAll(served)) return;
+    _asked.addAll(served);
+    _name();
   }
 
   /// The names of the goals. Without them each is called a goal of the company, and the page stands.

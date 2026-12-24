@@ -47,14 +47,21 @@ class WarRoomScreen extends StatelessWidget {
           title: words('room.list'),
           ask: desk.repository.sessions,
           start: at,
+          filters: [
+            FormAsk.choice('state', words('room.state'), [
+              for (final one in sessionStates) (one, words('sessions.$one'), null),
+            ]),
+          ],
           head: (rows, _) => WhileUnderWay(isOn: rows.any(isUnderWay)),
           row: (one) => RowTile(
             title: isolated(words.title(one['decision'])),
             chips: [stateChip('session', one['state'], words.named(one['state_name']))],
             onTap: desk.tap(context, '/strategy/war-room/${one['id']}'),
             lines: [
+              words.said(mapOf(one['decision'])['kind_name']),
               '${words('room.why')}: ${words.named(one['because_name'])}',
-              '${words('room.called')}: ${words.moment(one['called_at']) ?? words.notKnown}',
+              '${words('room.called')}: '
+                  '${words.line([words.person(one['called_by']), words.moment(one['called_at']) ?? words.notKnown])}',
               if (mapOrNull(one['decision'])?['state_name'] case final state?)
                 '${words('room.decision')}: ${words.named(state)}',
             ],
@@ -85,7 +92,7 @@ class SessionScreen extends StatefulWidget {
   final FiltersController filters;
   final int id;
 
-  /// `tab`, where a link leads to one part of it.
+  /// `tab`, where a link leads to one part of it. It counts once the board was heard.
   final Map<String, String> at;
 
   @override
@@ -160,12 +167,15 @@ class _SessionScreenState extends State<SessionScreen> {
             ActBar(first: convokes(desk, words, idOf(one['decision_id']), 'convokeAgain')),
         ],
       ),
-      CenterTabs(
-        tabs: [for (final part in _parts) (part, words('session.tabs.$part'))],
-        value: _part,
-        onChanged: (part) => setState(() => _part = part),
-      ),
-      ...switch (_part) {
+      if (isHeard)
+        CenterTabs(
+          tabs: [for (final part in _parts) (part, words('session.tabs.$part'))],
+          value: _part,
+          onChanged: (part) => setState(() => _part = part),
+        ),
+      // What lay before the board, its voices and its answer are written once it was heard. Until then
+      // there is only the question.
+      ...switch (isHeard ? _part : 'question') {
         'voices' => _voices(desk, words, one),
         'facts' => _facts(context, desk, words, one),
         'open' => _open(context, desk, words, one),
@@ -241,7 +251,7 @@ class _SessionScreenState extends State<SessionScreen> {
         note: words('words.subtitle'),
         children: [InWords(desk: desk, session: one)],
       ),
-      if (one['state'] == 'heard' && !isWithheld) _marks(desk, words, one),
+      if (!isWithheld) _marks(desk, words, one),
     ];
   }
 
@@ -382,58 +392,54 @@ class _SessionScreenState extends State<SessionScreen> {
       SectionCard(
         title: word('title'),
         subtitle: word('subtitle'),
-        child: one['state'] != 'heard'
-            ? ProseText(word('notHeard'))
-            : BoardParts([
-                if (isWithheld) const RegionNotes(isWithheld: true),
-                Wrap(
-                  children: [
-                    // Of voices this reader may not hear, nobody can say that they agree.
-                    StateChip(
-                      word(switch (one['do_they_disagree']) {
-                        true => 'disagree',
-                        false when !isWithheld => 'agree',
-                        _ => 'cannotTell',
-                      }),
-                      disagree ? Signal.warning : Signal.none,
-                    ),
-                  ],
-                ),
-                SaidLines(one['agreement_note']),
-              ], spacing: 10),
-      ),
-      if (one['state'] == 'heard')
-        for (final voice in rowsOf(one['voices']))
-          BoardCard(
-            title: words.named(voice['name']),
-            note: words.named(voice['answers_for']),
+        child: BoardParts([
+          if (isWithheld) const RegionNotes(isWithheld: true),
+          Wrap(
             children: [
-              if (voice['withheld'] == true)
-                ProseText(word('withheld'))
-              else ...[
-                if (voice['position'] != null)
-                  ProseText(switch (voice['position']) {
-                    'for' => word('for', {'what': named(voice['option'])}),
-                    'failed' => word('failed'),
-                    _ => word('abstains'),
-                  }),
-                if (listOf(voice['against']) case final against when against.isNotEmpty)
-                  ProseText(word('against', {'what': words.list(against.map(named))})),
-                SaidLines(voice['reasons'], title: word('reasons')),
-                SaidLines(voice['challenges'], title: word('challenges')),
-                SaidLines(voice['alternatives'], title: word('alternatives')),
-                if (mapOrNull(voice['confidence']) case final confidence?)
-                  ConfidenceNote(confidence),
-                if ([for (final key in listOf(voice['rests_on'])) ?facts[key]] case final rests
-                    when rests.isNotEmpty)
-                  Folded(bare: true, title: word('rests'), children: [SaidLines(rests)]),
-                if (voice['position'] != null && voice['position'] != 'failed')
-                  InWords(desk: desk, session: one, voice: '${voice['voice']}'),
-              ],
-              if (words.named(mapOf(voice['seat'])['name']) case final seat when seat.isNotEmpty)
-                BoardNote(word('seat', {'name': isolated(seat)})),
+              // Of voices this reader may not hear, nobody can say that they agree.
+              StateChip(
+                word(switch (one['do_they_disagree']) {
+                  true => 'disagree',
+                  false when !isWithheld => 'agree',
+                  _ => 'cannotTell',
+                }),
+                disagree ? Signal.warning : Signal.none,
+              ),
             ],
           ),
+          SaidLines(one['agreement_note']),
+        ], spacing: 10),
+      ),
+      for (final voice in rowsOf(one['voices']))
+        BoardCard(
+          title: words.named(voice['name']),
+          note: words.named(voice['answers_for']),
+          children: [
+            if (voice['withheld'] == true)
+              ProseText(word('withheld'))
+            else ...[
+              if (voice['position'] != null)
+                ProseText(switch (voice['position']) {
+                  'for' => word('for', {'what': named(voice['option'])}),
+                  'failed' => word('failed'),
+                  _ => word('abstains'),
+                }),
+              if (listOf(voice['against']) case final against when against.isNotEmpty)
+                ProseText(word('against', {'what': words.list(against.map(named))})),
+              SaidLines(voice['reasons'], title: word('reasons')),
+              SaidLines(voice['challenges'], title: word('challenges')),
+              SaidLines(voice['alternatives'], title: word('alternatives')),
+              if (mapOrNull(voice['confidence']) case final confidence?) ConfidenceNote(confidence),
+              if ([for (final key in listOf(voice['rests_on'])) ?facts[key]] case final rests
+                  when rests.isNotEmpty)
+                Folded(bare: true, title: word('rests'), children: [SaidLines(rests)]),
+              if (voice['position'] != null && voice['position'] != 'failed')
+                InWords(desk: desk, session: one, voice: '${voice['voice']}'),
+            ],
+            if (words.named(mapOf(voice['seat'])['name']) case final seat when seat.isNotEmpty)
+              BoardNote(word('seat', {'name': isolated(seat)})),
+          ],
+        ),
     ];
   }
 

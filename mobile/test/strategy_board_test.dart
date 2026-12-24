@@ -4,11 +4,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/strategy/board_repository.dart';
 import 'package:premier_dashboard/data/strategy/strategy_desk.dart';
+import 'package:premier_dashboard/models/json.dart';
+import 'package:premier_dashboard/models/papers.dart';
 import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart';
 import 'package:premier_dashboard/ui/screens/strategy/board/board_words.dart';
+import 'package:premier_dashboard/ui/screens/strategy/board/decision_content.dart';
+import 'package:premier_dashboard/ui/screens/strategy/parts/listing.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/said.dart';
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 import 'package:premier_dashboard/ui/screens/strategy/strategy_page.dart';
+import 'package:premier_dashboard/ui/widgets/states.dart';
 
 import 'legal_screen.dart';
 import 'strategy_screen.dart';
@@ -160,6 +165,12 @@ Map<String, String> _said(String en, [String ar = 'كلمة']) => {
 );
 
 extension on LegalScreen {
+  /// The page is pulled down.
+  Future<void> readAgain() async {
+    await tester.state<SectionedPageState>(find.byType(SectionedPage).first).refresh();
+    await settle();
+  }
+
   /// What was sent and changes something, as `METHOD path`.
   List<String> get sent => [
     for (final one in asked)
@@ -173,6 +184,9 @@ extension on LegalScreen {
 
   Map<String, String> lastQuery(String path) =>
       asked.lastWhere((one) => one.method == 'GET' && one.path == path).query;
+
+  /// A word of the board, as this page says it.
+  String wordOf(String key) => BoardWords(tester.element(find.byType(ActBar).first))(key);
 
   /// Whether something can be pressed for it, on the page or in the list behind a bar of acts.
   bool offers(String label) =>
@@ -312,6 +326,66 @@ void main() {
       answered.complete(const {'data': <String, Object>{}});
       await screen.settle();
       expect(screen.timesRead('$_at/inbox'), 2);
+    });
+
+    for (final (locale, name) in const [
+      ('en', 'Incidents nobody took'),
+      ('ar', 'حوادث لم يتولّها أحد'),
+    ]) {
+      testWidgets(
+        'a list narrowed to a kind keeps its name when the last of it is taken, $locale',
+        (tester) async {
+          const kind = 'guard.incident_nobody_took';
+          final counts = mapOf(mapOf(centerAnswer('inbox')['meta'])['counts']);
+          var isTaken = false;
+          final screen = await _open(
+            tester,
+            'decisions',
+            locale: locale,
+            at: const {'kind': kind},
+            answers: {
+              '$_at/inbox': (Asked _) async => isTaken
+                  ? _nothing('inbox', {
+                      'counts': {
+                        ...counts,
+                        'by_kind': [
+                          for (final one in rowsOf(counts['by_kind']))
+                            if (one['kind'] != kind) one,
+                        ],
+                      },
+                    })
+                  : _waiting(1),
+              'POST $_at/guard/incidents/3/take': (Asked _) async {
+                isTaken = true;
+
+                return const {'data': <String, Object>{}};
+              },
+            },
+          );
+          final word = screen.wordOf('inbox.acts.take');
+          expect(screen.says('$name (1)'), isTrue);
+          await screen.tap(word);
+          await screen.tap(word);
+
+          expect(screen.lastQuery('$_at/inbox')['kind'], kind);
+          expect(screen.timesRead('$_at/inbox'), 2);
+          expect(screen.says('$name (0)'), isTrue);
+          expect(screen.says(kind), isFalse);
+        },
+      );
+    }
+
+    testWidgets('a kind that was never named is not told by its key', (tester) async {
+      final screen = await _open(
+        tester,
+        'decisions',
+        at: const {'kind': 'board.of_another_day'},
+        answers: {'$_at/inbox': _waiting(0)},
+      );
+
+      expect(screen.lastQuery('$_at/inbox')['kind'], 'board.of_another_day');
+      expect(screen.says('of_another_day'), isFalse);
+      expect(screen.says('…'), isTrue);
     });
 
     testWidgets('leaves what has to be read first to its own page', (tester) async {
@@ -680,6 +754,112 @@ void main() {
     });
   });
 
+  group('the versions of a question', () {
+    Map<String, dynamic> version(int number) => {
+      ...rowsOf(_data('decisions-4')['versions']).first,
+      'version': number,
+    };
+    Map<String, dynamic> of(List<int> numbers) => _but('decisions-4', {
+      'versions': [for (final one in numbers) version(one)],
+    });
+    Future<LegalScreen> open(WidgetTester tester, List<List<int>> answers) {
+      var read = 0;
+
+      return _open(
+        tester,
+        'decision',
+        at: const {'decision': '4', 'tab': 'versions'},
+        answers: {'$_at/decisions/4': (Asked _) async => of(answers[read++])},
+      );
+    }
+
+    testWidgets('are compared as the page was last read, the two newest first', (tester) async {
+      final screen = await open(tester, const [
+        [1],
+        [2, 1],
+        [3, 2, 1],
+      ]);
+      const differences = '$_at/decisions/4/differences';
+      expect(screen.says('Two versions beside one another'), isFalse);
+
+      await screen.readAgain();
+      expect(screen.says('Two versions beside one another'), isTrue);
+      expect(screen.lastQuery(differences), {'from': '1', 'to': '2'});
+
+      await screen.readAgain();
+      expect(screen.lastQuery(differences), {'from': '2', 'to': '3'});
+    });
+
+    testWidgets('keep what somebody chose to compare when the page is read again', (tester) async {
+      final screen = await open(tester, const [
+        [3, 2, 1],
+        [4, 3, 2, 1],
+      ]);
+      const differences = '$_at/decisions/4/differences';
+      await tester.tap(find.byKey(const ValueKey('from')));
+      await screen.settle();
+      await tester.tap(find.textContaining(RegExp('^Version .*1')).last);
+      await screen.settle();
+      expect(screen.lastQuery(differences), {'from': '1', 'to': '3'});
+
+      await screen.readAgain();
+      expect(screen.lastQuery(differences), {'from': '1', 'to': '4'});
+    });
+  });
+
+  testWidgets('a goal that an option serves since the page was read again has its name', (
+    tester,
+  ) async {
+    final written = mapOf(_data('decisions-4')['version']);
+    var read = 0;
+    final screen = await _open(
+      tester,
+      'decision',
+      at: const {'decision': '4'},
+      answers: {
+        '$_at/decisions/4': (Asked _) async => read++ > 0
+            ? centerAnswer('decisions-4')
+            : _but('decisions-4', {
+                'version': {
+                  ...written,
+                  'options': [
+                    for (final one in rowsOf(written['options'])) {...one, 'serves': null},
+                  ],
+                },
+              }),
+      },
+    );
+    expect(screen.says('More shops'), isFalse);
+
+    await screen.readAgain();
+    expect(screen.says('More shops'), isTrue);
+    expect(screen.says('A goal of the company'), isFalse);
+  });
+
+  group('the meetings', () {
+    testWidgets('are narrowed by where they stand, from a link and from the list', (tester) async {
+      final screen = await _open(tester, 'warRoom', at: const {'state': 'failed'});
+
+      expect(screen.lastQuery('$_at/board-sessions'), {'state': 'failed', 'page': '1'});
+      expect(screen.says('Meeting: Could not be held'), isTrue);
+
+      final list = tester.widget<CenterList>(find.byType(CenterList));
+      expect(
+        [for (final one in list.filters.single.choices) one.$1],
+        ['asked', 'sitting', 'heard', 'failed'],
+      );
+    });
+
+    testWidgets('say who called each', (tester) async {
+      final screen = await _open(tester, 'warRoom');
+
+      expect(
+        screen.lines.any((line) => line.startsWith('Called: ') && line.contains('Noura Al Salem')),
+        isTrue,
+      );
+    });
+  });
+
   group('a meeting', () {
     testWidgets('says what it came to, how far that is known and what is in the way', (
       tester,
@@ -747,6 +927,40 @@ void main() {
 
       expect(find.byType(RegionNotes), findsOneWidget);
       expect(screen.says('Nothing of the options is unknown.'), isTrue);
+    });
+
+    for (final (id, state) in const [('5', 'waits'), ('6', 'failed')]) {
+      for (final tab in const ['answer', 'voices', 'facts', 'open']) {
+        testWidgets('that $state shows its question and no part of an answer, $tab', (
+          tester,
+        ) async {
+          final screen = await _open(tester, 'boardSession', at: {'session': id, 'tab': tab});
+
+          expect(find.byType(CenterTabs), findsNothing);
+          expect(find.byType(DecisionContent), findsOneWidget);
+          expect(screen.says('Nothing lay before it.'), isFalse);
+          expect(screen.says('There is no answer.'), isFalse);
+        });
+      }
+    }
+
+    testWidgets('opens at the part a link named once it was heard', (tester) async {
+      var read = 0;
+      final screen = await _open(
+        tester,
+        'boardSession',
+        at: const {'session': '1', 'tab': 'facts'},
+        answers: {
+          '$_at/board-sessions/1': (Asked _) async =>
+              centerAnswer(read++ == 0 ? 'board-sessions-5' : 'board-sessions-one'),
+        },
+      );
+      expect(screen.says('What lay before the board'), isFalse);
+
+      await screen.readAgain();
+      expect(find.byType(CenterTabs), findsOneWidget);
+      expect(tester.widget<CenterTabs>(find.byType(CenterTabs)).value, 'facts');
+      expect(find.byType(DecisionContent), findsNothing);
     });
 
     testWidgets('that failed says that nothing was concluded', (tester) async {

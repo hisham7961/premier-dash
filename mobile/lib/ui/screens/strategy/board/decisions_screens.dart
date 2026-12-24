@@ -43,6 +43,10 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
   /// What a link narrowed one list to means nothing in another.
   Map<String, String> get _start => _view == _first ? widget.at : const {};
 
+  /// Every kind that was named at a desk. The list counts only what waits now: a kind whose last entry
+  /// was taken keeps its name, with none of it.
+  final _kindsNamed = <String, Map<String, Object?>>{};
+
   /// The filters of a list whose choices the list itself names. What a link narrowed it to holds until then.
   FormAsk _named(BoardWords words, String name, String label, List<Choice> choices) =>
       FormAsk.choice(name, label, [
@@ -90,9 +94,12 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
   Widget _inbox(BuildContext context, BoardDesk desk, BoardWords words, StrategySubject subject) {
     final named = namesOf(subject.desk, 'waits');
     final counts = mapOf(named['counts']);
+    final now = {for (final one in rowsOf(counts['by_kind'])) '${one['kind']}': one};
+    final known = _kindsNamed.putIfAbsent('${subject.desk}', () => {})
+      ..addAll({for (final MapEntry(:key, :value) in now.entries) key: value['name']});
     final kinds = {
-      for (final one in rowsOf(counts['by_kind']))
-        '${one['kind']}': (name: words.named(one['name']), count: one['count']),
+      for (final MapEntry(:key, :value) in known.entries)
+        key: (name: words.named(value), count: now[key]?['count'] ?? 0),
     };
     final isWhole = named['is_whole'] != false;
     final overdue = shareOf(counts['overdue']) ?? 0;
