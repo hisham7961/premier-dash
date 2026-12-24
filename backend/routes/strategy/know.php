@@ -86,10 +86,13 @@ return [
             Route::post('{import}/drop', [EvidenceImportController::class, 'drop'])->name('drop');
         });
 
-        Route::prefix('papers')->name('know.papers.')->middleware($profile)->whereNumber('paper')->group(static function (): void {
-            Route::get('/', [PaperController::class, 'index'])->name('index');
-            Route::post('/', [PaperController::class, 'store'])->middleware('throttle:20,1')->name('store');
-            Route::get('{paper}', [PaperController::class, 'show'])->name('show');
+        // A yes to a partner asks for a paper, so whoever judges one can bring it and see what is there. What stands in it is for the profile.
+        Route::prefix('papers')->name('know.papers.')->whereNumber('paper')->group(static function () use ($profile): void {
+            $either = $profile.'|'.Permissions::STRATEGY_EVALUATE_SOURCES;
+
+            Route::get('/', [PaperController::class, 'index'])->middleware($either)->name('index');
+            Route::post('/', [PaperController::class, 'store'])->middleware([$either, 'throttle:20,1'])->name('store');
+            Route::get('{paper}', [PaperController::class, 'show'])->middleware($profile)->name('show');
         });
     },
 ];
