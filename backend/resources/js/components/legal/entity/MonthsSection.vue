@@ -35,7 +35,8 @@ const meta = computed(() => months.data.value?.meta ?? null);
 /** A company read from Odoo has no entries to keep here, unless some of its own were booked before. */
 const keeps = computed(() => meta.value === null || meta.value.books.read_from !== 'odoo' || meta.value.has_entries === true || meta.value.accounts.length > 0);
 
-const TONES = { booked: 'positive', quiet: 'neutral', running: 'info', unknown: 'warning' };
+/* That something is booked in a month says nothing of whether all of it is, so it is no good news by itself. */
+const TONES = { booked: 'neutral', quiet: 'neutral', running: 'info', unknown: 'warning' };
 const named = (month) => formatBucket(`${month}-01`, 'month', locale.value, { long: true });
 const inWords = (metric) => `${formatDecimal(metric.value, { decimals: metric.decimals, locale: locale.value })} ${metric.currency}`;
 /** What came in and what went out, or why neither can be added up. What is closed to the reader is said once, above the months. */

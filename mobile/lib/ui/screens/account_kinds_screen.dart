@@ -68,11 +68,11 @@ class _AccountKindsScreenState extends State<AccountKindsScreen> {
         for (final part in rowsOf(company['expenses']))
           if (_countOf(part['postings']) > 0) (company, part),
     ];
+    bool waits(Json one) => rowsOf(one['said']).any((said) => said['waiting'] != null);
+    // What waits for somebody's answer comes first.
     final open = [
-      for (final one in accounts)
-        if (_countOf(one['unknown']) > 0 ||
-            rowsOf(one['said']).any((said) => said['waiting'] != null))
-          one,
+      ...accounts.where(waits),
+      ...accounts.where((one) => !waits(one) && _countOf(one['unknown']) > 0),
     ];
     final settled = [
       for (final one in accounts)

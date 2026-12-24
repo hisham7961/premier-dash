@@ -11,6 +11,7 @@ declare(strict_types=1);
  */
 
 use App\Domain\Access\Permissions;
+use App\Jobs\ApplyExpenseKinds;
 use App\Models\AccountingAccount;
 use App\Models\AccountingEntryLine;
 use App\Models\ClosingPeriod;
@@ -77,6 +78,8 @@ return static function (LegalDemoWorld $world): void {
 
         $settled = $said($packing, 'expense_direct_cost', 'The boxes go out with the goods, one for each order.', 'Three invoices of the supplier, July to September');
         $as($world->second(), "/{$settled['id']}/approval", ['seen_digest' => $settled['waiting']['payload_digest']]);
+        // No worker runs here, and what one does after the approval is part of what is shown.
+        ApplyExpenseKinds::dispatchSync((int) $company->id, (int) $packing->id);
         $refused = $said($calibration, 'expense_depreciation', 'It is about equipment.');
         $as($world->second(), "/{$refused['id']}/refusal", ['seen_digest' => $refused['waiting']['payload_digest'], 'note' => 'The equipment is written off elsewhere. This is a service we buy every quarter.']);
         $said($courier, 'expense', 'Paid each month to the carrier, whatever was sold.', 'The contract with the carrier');

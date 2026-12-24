@@ -37,6 +37,8 @@ watch(() => filters.companies, () => sheet.load());
 
 const data = computed(() => sheet.data.value?.data ?? {});
 const companies = computed(() => data.value.companies ?? []);
+/** Whose account it is, where more than one company is in view. */
+const isOfSeveral = computed(() => companies.value.length > 1);
 const byId = computed(() => new Map(companies.value.map((one) => [one.id, one])));
 const day = (on) => formatDate(on, locale.value);
 
@@ -79,7 +81,9 @@ const accounts = computed(() => (data.value.accounts ?? []).map((account) => {
         mayPropose: byId.value.get(account.company_id)?.may_propose === true && !waits && account.source_says === null,
     };
 }));
-const open = computed(() => accounts.value.filter((one) => one.unknown > 0 || one.said.some(({ waiting }) => waiting)));
+const isWaiting = (one) => one.said.some(({ waiting }) => waiting);
+/** What waits for somebody's answer comes first, and then what nobody has said anything of. */
+const open = computed(() => accounts.value.filter((one) => one.unknown > 0 || isWaiting(one)).sort((a, b) => isWaiting(b) - isWaiting(a)));
 const settled = computed(() => accounts.value.filter((one) => !open.value.includes(one)));
 
 const sendTo = (account, said) => (how, body) => api[{ approved: 'approve', refused: 'refuse', withdrawn: 'withdraw' }[how]](account.company_id, said.id, body);
@@ -109,7 +113,7 @@ function propose(account) {
 
 <template>
   <PageBody>
-    <PageHeader :title="t('accountKinds.title')" :subtitle="t('accountKinds.subtitle')" />
+    <PageHeader :title="t('accountKinds.title')" :subtitle="inLocale(sheet.data.value?.meta?.note, 'text', locale) ?? t('accountKinds.subtitle')" />
 
     <ResourceState :resource="sheet" :rows="4">
       <StateBlock v-if="accounts.length === 0 && parts.length === 0" state="empty" :title="t('accountKinds.none')" :body="t('accountKinds.noneBody')" />
@@ -124,38 +128,39 @@ function propose(account) {
               <p v-if="part.without_an_account > 0">{{ tn('accountKinds.withoutAccount', part.without_an_account) }}</p>
             </li>
           </ul>
-          <p class="note">{{ inLocale(sheet.data.value?.meta?.note, 'text', locale) }}</p>
         </UiCard>
 
         <PageSection v-for="group in [{ key: 'open', rows: open }, { key: 'settled', rows: settled }].filter(({ rows }) => rows.length > 0)" :key="group.key" :title="t(`accountKinds.${group.key}`)">
-          <UiCard v-for="account in group.rows" :key="account.key" padded class="account">
-            <header>
-              <div>
-                <h3><bdi>{{ account.code }}</bdi> <bdi>{{ account.name }}</bdi></h3>
-                <CompanyChip :company-id="account.company_id" size="sm" />
-                <p v-if="account.postings > 0">{{ t('accountKinds.posted', { postings: tn('accountKinds.postings', account.postings), from: day(account.first_on), to: day(account.last_on) }) }}</p>
-                <p v-if="account.source_says !== null">{{ t('accountKinds.odooSays') }}</p>
-              </div>
-              <div v-if="account.amount" class="account__amount">
-                <MoneyText :value="account.amount.amount" :currency="account.currency" :decimals="account.amount.decimals" />
-                <p v-if="account.unknown > 0 && account.unknown < account.postings">
-                  {{ t('accountKinds.ofWhichUnknown') }} <MoneyText :value="account.unknown_amount.amount" :currency="account.currency" :decimals="account.unknown_amount.decimals" />
-                </p>
-              </div>
-            </header>
+          <UiCard :padded="false">
+            <article v-for="account in group.rows" :key="account.key" class="account">
+              <header>
+                <div>
+                  <h3><bdi>{{ account.code }}</bdi> <bdi>{{ account.name }}</bdi></h3>
+                  <CompanyChip v-if="isOfSeveral" :company-id="account.company_id" size="sm" />
+                  <p v-if="account.postings > 0">{{ t('accountKinds.posted', { postings: tn('accountKinds.postings', account.postings), from: day(account.first_on), to: day(account.last_on) }) }}</p>
+                  <p v-if="account.source_says !== null">{{ t('accountKinds.odooSays') }}</p>
+                </div>
+                <div v-if="account.amount" class="account__amount">
+                  <MoneyText :value="account.amount.amount" :currency="account.currency" :decimals="account.amount.decimals" />
+                  <p v-if="account.unknown > 0 && account.unknown < account.postings">
+                    {{ t('accountKinds.ofWhichUnknown') }} <MoneyText :value="account.unknown_amount.amount" :currency="account.currency" :decimals="account.unknown_amount.decimals" />
+                  </p>
+                </div>
+              </header>
 
-            <RowList v-if="account.now.length > 0" bare :rows="account.now">
-              <template #within="{ row }">
-                <WaitingRequest v-if="row.said.waiting" :waiting="row.said.waiting" :send="sendTo(account, row.said)" :dialog="dialog" @changed="sheet.load()" />
-              </template>
-            </RowList>
+              <RowList v-if="account.now.length > 0" bare :rows="account.now">
+                <template #within="{ row }">
+                  <WaitingRequest v-if="row.said.waiting" :waiting="row.said.waiting" :send="sendTo(account, row.said)" :dialog="dialog" @changed="sheet.load()" />
+                </template>
+              </RowList>
 
-            <UiButton v-if="account.mayPropose" size="sm" :aria-label="t('accountKinds.proposeFor', { account: `${account.code} ${account.name}` })" @click="propose(account)">{{ t('accountKinds.propose') }}</UiButton>
+              <UiButton v-if="account.mayPropose" size="sm" :aria-label="t('accountKinds.proposeFor', { account: `${account.code} ${account.name}` })" @click="propose(account)">{{ t('accountKinds.propose') }}</UiButton>
 
-            <details v-if="account.before.length > 0">
-              <summary>{{ t('accountKinds.before', { n: account.before.length }) }}</summary>
-              <RowList bare :rows="account.before" />
-            </details>
+              <details v-if="account.before.length > 0">
+                <summary>{{ t('accountKinds.before', { n: account.before.length }) }}</summary>
+                <RowList bare :rows="account.before" />
+              </details>
+            </article>
           </UiCard>
         </PageSection>
       </template>
@@ -168,10 +173,11 @@ function propose(account) {
 <style scoped>
 .cover { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 16px 28px; margin: 0; padding: 0; list-style: none; }
 .cover li { display: grid; gap: 4px; justify-items: start; }
-.cover p, .account p, .note { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.cover p, .account p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .cover__amount { font-size: 22px; font-weight: 600; color: var(--text); }
-.note { max-width: 78ch; margin-block-start: 14px; }
-.account + .account { margin-block-start: 12px; }
+.account { padding: 16px 18px; }
+.account + .account { border-block-start: 1px solid var(--border); }
+.account > :deep(.rows) { margin-block-start: 6px; }
 .account header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; }
 .account h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; line-height: 1.6; color: var(--text); }
 .account__amount { font-size: 15px; font-weight: 600; color: var(--text); text-align: end; }

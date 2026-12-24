@@ -3,6 +3,7 @@
  * it is on its way, and how far a month is known to be complete. A colour only repeats the word beside it.
  */
 import { formatBucket, formatDate, formatDateRange, formatNumber } from './format.js';
+import { asWritten } from './bilingual.js';
 import { inLanguage, nameIn } from './legalRisk.js';
 
 export const TONES = {
@@ -33,7 +34,7 @@ export function wayOf(one, { t, locale }) {
         said('reviewedBy', one.reviewed_by, one.reviewed_at),
         said('approvedBy', one.approved_by, one.approved_at),
         one.before_the_rule ? t('legal.books.hand.beforeTheRule') : null,
-        one.sent_back ? { text: said('sentBackBy', one.sent_back.by, one.sent_back.at, { why: one.sent_back.reason }), tone: 'danger' } : null,
+        one.sent_back ? { text: said('sentBackBy', one.sent_back.by, one.sent_back.at, { why: asWritten(one.sent_back.reason) }), tone: 'danger' } : null,
         one.is_there_already ? { text: t('legal.books.hand.thereAlready'), tone: 'danger' } : null,
     ].filter(Boolean);
 }

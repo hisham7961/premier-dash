@@ -162,7 +162,7 @@ function close() {
                     <div><dt>{{ said('leadsTo') }}</dt><dd><bdi v-for="one in request.addresses" :key="one" dir="ltr">{{ one }}</bdi></dd></div>
                     <div>
                         <dt>{{ said('trusts') }}</dt>
-                        <dd>{{ said(`certificate.${request.certificate ?? 'none'}`) }}</dd>
+                        <dd>{{ said(`certificate.${(request.certificate ?? 'public') === 'public' ? 'none' : request.certificate}`) }}</dd>
                     </div>
                     <div v-if="request.expires_at"><dt>{{ said('ends') }}</dt><dd>{{ formatDate(request.expires_at, locale) }}</dd></div>
                     <div><dt>{{ said('reason') }}</dt><dd dir="auto">{{ request.reason }}</dd></div>
@@ -228,7 +228,7 @@ function close() {
 .inside__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 20px; margin: 0; }
 .inside__facts dt { color: var(--text-muted); font-size: 12px; }
 .inside__facts dd { margin: 0; overflow-wrap: anywhere; }
-.inside__facts bdi { display: block; }
+.inside__facts bdi { display: block; width: fit-content; }
 .inside__steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px 20px; margin: 16px 0 0; padding: 0; list-style-position: inside; }
 .inside__steps li { padding-block-start: 8px; border-block-start: 2px solid var(--border-strong); }
 .inside__steps li.is-done { border-block-start-color: var(--positive); }

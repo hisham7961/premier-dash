@@ -312,6 +312,7 @@ return static function (LegalDemoWorld $world): void {
             if ($index < 3) {
                 $post("entities/{$trading}/crossings/documents/{$invoice}/description", [
                     'supply_kind' => 'goods', 'supplier_country' => 'KW', 'customer_country' => 'AE', 'dispatch_country' => 'KW', 'destination_country' => $index === 2 ? null : 'AE', 'customer_is_a_business' => true,
+                    ...($index === 0 ? ['place_of_supply_country' => 'AE'] : []),
                 ]);
             }
             $post("entities/{$trading}/crossings/documents/{$invoice}/determination");

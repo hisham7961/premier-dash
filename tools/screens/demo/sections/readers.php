@@ -37,6 +37,9 @@ return static function (LegalDemoWorld $world): void {
         $analyst = $world->person('Example Analyst', 'analyst@example.test', [
             Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW, Permissions::SALES_VIEW_ORDER_DETAIL, Permissions::SALES_VIEW_CUSTOMERS, Permissions::PRODUCTS_VIEW,
             Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_RECEIVABLES,
+            Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
+            // Reads entries line by line, but for tax, stock and the accounts kept apart.
+            Permissions::FINANCE_VIEW_JOURNAL_DETAILS,
             Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT, Permissions::REPORTS_VIEW_COMBINED,
         ]);
         $few = $world->person('Example Sales Assistant', 'sales.assistant@example.test', [Permissions::SALES_VIEW]);

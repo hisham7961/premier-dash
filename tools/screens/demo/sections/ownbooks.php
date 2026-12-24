@@ -44,7 +44,7 @@ return static function (LegalDemoWorld $world): void {
 
     $wrote = static fn (string $on, string $amount, array $to, array $from, string $why, array $more = []): array => $as($clerk, '/entries', [
         'entry_date' => $on, 'amount' => $amount, 'currency' => 'KWD', 'description' => $why,
-        'debit_name' => $to[0], 'debit_type' => $to[1], 'credit_name' => $from[0], 'credit_type' => $from[1], 'source_note' => 'From the bank’s own statement', ...$more,
+        'debit_code' => $to[0], 'debit_name' => $to[1], 'debit_type' => $to[2], 'credit_code' => $from[0], 'credit_name' => $from[1], 'credit_type' => $from[2], 'source_note' => 'From the bank’s own statement', ...$more,
     ]);
     $handedIn = static fn (array $record): array => $as($clerk, "/{$record['id']}/hand-in");
     $reviewed = static fn (array $record): array => $as($reviewer, "/{$record['id']}/review");
@@ -57,23 +57,23 @@ return static function (LegalDemoWorld $world): void {
 
     $file = (string) tempnam(sys_get_temp_dir(), 'books');
     $sheet = static function (string $name, array $lines) use ($file, $as, $clerk): array {
-        file_put_contents($file, implode("\n", ['date,account,account_type,description,debit,credit,currency', ...$lines]));
+        file_put_contents($file, implode("\n", ['date,account code,account type,account name,debit,credit,currency', ...$lines]));
 
         return $as($clerk, '', ['file' => new UploadedFile($file, $name, 'text/csv', null, true), 'source_note' => 'Sent by the accountant']);
     };
-    $bank = ['Bank', 'asset'];
-    $rent = ['Office rent', 'expense'];
+    $bank = ['1000', 'Bank', 'asset'];
+    $rent = ['5100', 'Office rent', 'expense'];
 
     // ── A quarter that came as a file, and one that was typed ───────────────────────────────
+    $counted($wrote('2026-02-28', '1800.000', $rent, $bank, 'Rent for February', ['source_note' => null, 'evidence_document_id' => $paper('Rent receipt, February 2026', 'إيصال الإيجار، فبراير 2026')]));
     $counted($sheet('holding-2026-q1.csv', [
         '2026-01-31,4100,income,Management fees,,12500.000,KWD', '2026-01-31,1000,asset,Bank,12500.000,,KWD',
-        '2026-02-28,5100,expense,Office rent,1800.000,,KWD', '2026-02-28,1000,asset,Bank,,1800.000,KWD',
         '2026-03-31,5200,expense,Audit fee,2400.000,,KWD', '2026-03-31,1000,asset,Bank,,2400.000,KWD',
     ]));
     // One line of it has a day nobody can read, so none of it was taken.
     $sheet('holding-2026-q2.csv', ['2026-04-30,4100,income,Management fees,,12500.000,KWD', '30/04/2026,1000,asset,Bank,12500.000,,KWD']);
     $april = ['source_note' => 'The statement of April'];
-    $counted($wrote('2026-04-28', '12500.000', $bank, ['Management fees', 'income'], 'Fees of the second quarter', $april));
+    $counted($wrote('2026-04-28', '12500.000', $bank, ['4100', 'Management fees', 'income'], 'Fees of the second quarter', $april));
     $counted($wrote('2026-04-30', '1800.000', $rent, $bank, 'Rent for April', $april));
 
     // ── What the business leaves in its books, and what the papers say ──────────────────────
@@ -86,8 +86,10 @@ return static function (LegalDemoWorld $world): void {
     $shows('2026-01', '12500.000', 'Bank statement, January 2026', 'كشف حساب البنك، يناير 2026');
     $shows('2026-02', '10700.000', 'Bank statement, February 2026', 'كشف حساب البنك، فبراير 2026');
     $shows('2026-03', '6500.000', 'Bank statement, March 2026', 'كشف حساب البنك، مارس 2026');
+    $shows('2026-04', '17200.000', 'Bank statement, April 2026', 'كشف حساب البنك، أبريل 2026');
 
-    // January is said to be complete by two people. February agrees and waits for the second of them.
+    // January is said to be complete by two people. February agrees with its papers and waits for the second of them.
+    // What April holds is all that is expected, and it rests on what somebody said.
     foreach (['2026-01', '2026-02'] as $month) {
         $as($reviewer, "/completeness/{$month}/put-forward");
     }
@@ -96,12 +98,12 @@ return static function (LegalDemoWorld $world): void {
     $as($clerk, '/gaps', ['month' => '2026-03', 'what' => 'The rent for March was paid and is not written down. The receipt is with the landlord.']);
 
     // ── What is still in hand ───────────────────────────────────────────────────────────────
-    $wrote('2026-06-30', '950.000', ['Bank charges and card fees', 'expense'], $bank, 'Charges of the half year, to be split by card');
+    $wrote('2026-06-30', '950.000', ['5300', 'Bank charges and card fees', 'expense'], $bank, 'Charges of the half year, to be split by card');
     $handedIn($wrote('2026-05-31', '1800.000', $rent, $bank, 'Rent for May'));
-    $waits = $wrote('2026-05-20', '640.000', ['Licences and government fees', 'expense'], $bank, 'Renewal of the commercial licence');
+    $waits = $wrote('2026-05-20', '640.000', ['5400', 'Licences and government fees', 'expense'], $bank, 'Renewal of the commercial licence');
     $handedIn($waits);
     $reviewed($waits);
-    $refused = $wrote('2026-05-12', '4200.000', ['Furniture', 'expense'], $bank, 'Desks and chairs for the new office');
+    $refused = $wrote('2026-05-12', '4200.000', ['5500', 'Furniture', 'expense'], $bank, 'Desks and chairs for the new office');
     $handedIn($refused);
     $as($reviewer, "/{$refused['id']}/return", ['reason' => 'Furniture stays with us for years. Write it as something we own, and add the invoice of the shop.']);
 

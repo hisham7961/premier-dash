@@ -32,7 +32,8 @@ import 'form_asks.dart' show amountAsk, amountOf;
 import 'own_books.dart' show StatementsPanel;
 import 'paper_pieces.dart';
 
-const _marks = <String, Mark>{'booked': Mark.good, 'running': Mark.info, 'unknown': Mark.warning};
+// That something is booked in a month does not say that all of it is.
+const _marks = <String, Mark>{'running': Mark.info, 'unknown': Mark.warning};
 
 Standing _standing(Strings strings, Json month) => (
   label: nameOf(strings, month['state_name']) ?? '${month['state']}',
@@ -738,9 +739,10 @@ class _Quiet extends StatelessWidget {
 List<Widget> booksOf(CompanyDesk desk, {required Future<void> Function() onWritten}) => [
   if (desk.opensBooks) ...[
     if (!desk.auth.fromOutside) ...[
-      MonthsPanel(desk, onWritten: onWritten),
+      // What waits for a person, then how far the books can be relied on, then what they hold.
       HandPanel(desk, onWritten: onWritten),
       if (isNotOnOdoo(desk.company)) CompletePanel(desk, onWritten: onWritten),
+      MonthsPanel(desk, onWritten: onWritten),
       if (readsOwnEntries(desk.company)) StatementsPanel(desk),
     ],
     BooksPanel(desk, onWritten: onWritten),

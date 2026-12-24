@@ -154,5 +154,11 @@
         "kinds": ["language"],
         "what": "\"أبدِ رأيك في",
         "why": "What an adviser is asked is written once, in the adviser's own language."
+    },
+    {
+        "file": "backend/resources/js/components/UiModal.vue",
+        "kinds": ["keyboard"],
+        "what": "\"(?:تعديل المسودة|Edit the draft|Change the draft)\" opens does not close by Escape",
+        "why": "What was changed in the draft is not saved yet, so it asks before it goes, and the tour answers no."
     }
 ]

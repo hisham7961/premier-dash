@@ -7354,8 +7354,8 @@ export default {
                 label: 'بانتظار إجابتك',
                 nothing: 'لا شيء ينتظرك',
                 questions: { one: 'سؤال واحد', two: 'سؤالان', few: '{n} أسئلة', many: '{n} سؤالاً', other: '{n} سؤال' },
-                first: 'أولها مطلوب حتى {date}.',
-                late: 'كان أولها مطلوباً حتى {date}.',
+                first: 'أقرب موعد للرد {date}.',
+                late: 'فات موعد الرد الأول في {date}.',
                 ends: 'نهاية تكليفك:',
             },
             sign: {

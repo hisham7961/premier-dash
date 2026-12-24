@@ -36,19 +36,21 @@ List<String?> _about(BuildContext context, Json one, {bool own = false}) {
     [
       nameOf(strings, one['kind_label']) ?? '',
       strings('legal.adviser.assign.${one['copies'] == true ? 'mayTake' : 'toRead'}'),
+      if (one['state'] == 'taken_back')
+        byAndAt(context, one['ended_by'], one['ended_at'])
+      else
+        strings('legal.adviser.assign.until', {'date': day(one['until'])}),
     ].join('. '),
     if (one['purpose'] case final String purpose) isolated(purpose),
-    saidIn(strings, one['because']),
-    if (one['state'] == 'taken_back')
-      byAndAt(context, one['ended_by'], one['ended_at'])
-    else
-      strings('legal.adviser.assign.until', {'date': day(one['until'])}),
+    [
+      ?saidIn(strings, one['because']),
+      if (!own && one['given_by'] != null)
+        strings('legal.adviser.assign.by', {
+          'who': named(one['given_by']),
+          'date': day(one['given_at']),
+        }),
+    ].join(' '),
     if (one['ended_because'] case final String why) isolated(why),
-    if (!own && one['given_by'] != null)
-      strings('legal.adviser.assign.by', {
-        'who': named(one['given_by']),
-        'date': day(one['given_at']),
-      }),
   ];
 }
 

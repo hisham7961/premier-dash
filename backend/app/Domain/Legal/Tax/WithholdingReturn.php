@@ -67,7 +67,7 @@ final readonly class WithholdingReturn
 
         if ($open !== null) {
             $lines[] = new TaxComputationLine(
-                'documents:open', TaxComputationLine::LINE, 'Suppliers\' documents not settled to fall under '.$name, 'مستندات موردين لم يُحسم خضوعها لـ'.$nameAr,
+                'documents:open', TaxComputationLine::LINE, 'Suppliers\' documents not settled to fall under '.$name, 'مستندات موردين لم يُحسم خضوعها للضريبة في '.$nameAr,
                 Metric::missing(Unavailable::RULES_DO_NOT_SETTLE_IT, $open[0], $open[1], ['documents' => count($there->openPurchases)]),
             );
         }

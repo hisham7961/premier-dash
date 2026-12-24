@@ -51,7 +51,7 @@ final class EntityBooksController extends EntityRecordController
         $records = $this->records($request);
 
         // Whoever only writes sees the files they brought, and those that wait for them.
-        $rows = LegalAccountingImport::query()->with(BookRecordShown::WITH)
+        $rows = LegalAccountingImport::query()->with([...BookRecordShown::WITH, 'readBy'])
             ->where('legal_entity_id', $entity)->where('kind', LegalAccountingImport::FILE)->orderByDesc('id')->limit(100)->get()
             ->filter(static fn (LegalAccountingImport $row): bool => self::isListedFor($reader, $row));
         $needed = EntriesFile::needed();

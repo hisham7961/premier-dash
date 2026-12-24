@@ -76,7 +76,12 @@ function subjectLabel(subject) {
 }
 
 /** What the budget is for within the figure, where it does not cover all of it. */
-const memberLabel = ({ member_label: en, member_label_ar: ar }) => (locale.value === 'ar' ? (ar ?? en) : en);
+const memberLabel = ({ member_label: en, member_label_ar: ar, company }) => {
+    const label = locale.value === 'ar' ? (ar ?? en) : en;
+
+    // A budget for the whole company names it twice.
+    return label === company ? null : label;
+};
 
 /** The page on which the budget for legal and compliance costs is set and changed. */
 const opens = useOpenable();
