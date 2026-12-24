@@ -15856,6 +15856,24 @@ export default {
                     party: {
                         decided: 'أُكّد طرف خارجي أو رُفض',
                     },
+                    guardian: {
+                        changed: 'تغيّرت طريقة مراقبة حارس',
+                        asked_to_look: 'طُلب من حارس أن ينظر الآن',
+                        suggestion_dismissed: 'رُفضت حدود مقترحة لحارس',
+                    },
+                    incident: {
+                        taken: 'تولّى أحدهم الحالة',
+                        snoozed: 'أُجّلت الحالة',
+                        muted: 'أُسكتت الحالة',
+                        woken: 'أُعيد فتح الحالة',
+                        closed: 'أُغلقت الحالة',
+                        judged: 'قيل هل كان التنبيه صحيحاً',
+                    },
+                    remedy: {
+                        started: 'بدأ العمل بالمعالجة',
+                        done: 'أُنجزت المعالجة',
+                        dropped: 'تُركت المعالجة',
+                    },
                     profile: {
                         version_made: 'أُصدرت نسخة جديدة من ملف الشركة',
                         books_asked: 'سُئلت الدفاتر عن الشركة',

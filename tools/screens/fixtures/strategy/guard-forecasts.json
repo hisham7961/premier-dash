@@ -1,0 +1,390 @@
+{
+ "data": {
+  "figures": [
+   {
+    "metric": "operating_expenses",
+    "checked": 0,
+    "within": 0,
+    "off_on_average": null
+   },
+   {
+    "metric": "revenue",
+    "checked": 5,
+    "within": 4,
+    "off_on_average": "8.4"
+   }
+  ],
+  "forecasts": [
+   {
+    "id": 7,
+    "metric": "operating_expenses",
+    "kind": "money",
+    "name": "Operating expenses",
+    "name_ar": "المصروفات التشغيلية",
+    "days": [
+     "2026-08-01",
+     "2026-08-31"
+    ],
+    "made_on": "2026-08-05",
+    "expected": {
+     "state": "ok",
+     "value": "9400.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "low": null,
+    "high": null,
+    "past": {
+     "state": "ok",
+     "value": "0.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "method": "moving_average",
+    "months_known": 24,
+    "times_checked_before": 4,
+    "error_percent": null,
+    "state": "waiting",
+    "state_said": {
+     "key": "strategy_guard.forecast_states.waiting",
+     "text": "The days are not over",
+     "text_ar": "لم تنتهِ الأيام بعد"
+    },
+    "actual": null,
+    "off_percent": null,
+    "was_within": null,
+    "checked_at": null
+   },
+   {
+    "id": 8,
+    "metric": "operating_expenses",
+    "kind": "money",
+    "name": "Operating expenses",
+    "name_ar": "المصروفات التشغيلية",
+    "days": [
+     "2026-08-01",
+     "2026-10-31"
+    ],
+    "made_on": "2026-08-05",
+    "expected": {
+     "state": "ok",
+     "value": "9400.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "low": null,
+    "high": null,
+    "past": {
+     "state": "ok",
+     "value": "0.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "method": "moving_average",
+    "months_known": 24,
+    "times_checked_before": 4,
+    "error_percent": null,
+    "state": "waiting",
+    "state_said": {
+     "key": "strategy_guard.forecast_states.waiting",
+     "text": "The days are not over",
+     "text_ar": "لم تنتهِ الأيام بعد"
+    },
+    "actual": null,
+    "off_percent": null,
+    "was_within": null,
+    "checked_at": null
+   },
+   {
+    "id": 5,
+    "metric": "revenue",
+    "kind": "money",
+    "name": "Revenue (orders)",
+    "name_ar": "الإيراد (حسب أوامر البيع)",
+    "days": [
+     "2026-08-01",
+     "2026-08-31"
+    ],
+    "made_on": "2026-08-05",
+    "expected": {
+     "state": "ok",
+     "value": "50400.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "low": {
+     "state": "ok",
+     "value": "45200.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "high": {
+     "state": "ok",
+     "value": "54100.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "past": {
+     "state": "ok",
+     "value": "1500.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "method": "moving_average",
+    "months_known": 24,
+    "times_checked_before": 4,
+    "error_percent": "100",
+    "state": "waiting",
+    "state_said": {
+     "key": "strategy_guard.forecast_states.waiting",
+     "text": "The days are not over",
+     "text_ar": "لم تنتهِ الأيام بعد"
+    },
+    "actual": null,
+    "off_percent": null,
+    "was_within": null,
+    "checked_at": null
+   },
+   {
+    "id": 6,
+    "metric": "revenue",
+    "kind": "money",
+    "name": "Revenue (orders)",
+    "name_ar": "الإيراد (حسب أوامر البيع)",
+    "days": [
+     "2026-08-01",
+     "2026-10-31"
+    ],
+    "made_on": "2026-08-05",
+    "expected": {
+     "state": "ok",
+     "value": "50700.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "low": {
+     "state": "ok",
+     "value": "45200.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "high": {
+     "state": "ok",
+     "value": "54100.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "past": {
+     "state": "ok",
+     "value": "3000.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "method": "moving_average",
+    "months_known": 24,
+    "times_checked_before": 4,
+    "error_percent": "100",
+    "state": "waiting",
+    "state_said": {
+     "key": "strategy_guard.forecast_states.waiting",
+     "text": "The days are not over",
+     "text_ar": "لم تنتهِ الأيام بعد"
+    },
+    "actual": null,
+    "off_percent": null,
+    "was_within": null,
+    "checked_at": null
+   },
+   {
+    "id": 3,
+    "metric": "operating_expenses",
+    "kind": "money",
+    "name": "Operating expenses",
+    "name_ar": "المصروفات التشغيلية",
+    "days": [
+     "2026-07-01",
+     "2026-07-31"
+    ],
+    "made_on": "2026-07-05",
+    "expected": {
+     "state": "ok",
+     "value": "9400.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "low": null,
+    "high": null,
+    "past": {
+     "state": "ok",
+     "value": "0.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "method": "moving_average",
+    "months_known": 24,
+    "times_checked_before": 4,
+    "error_percent": null,
+    "state": "checked",
+    "state_said": {
+     "key": "strategy_guard.forecast_states.checked",
+     "text": "Compared with what came in",
+     "text_ar": "قورنت بما تحقق فعلاً"
+    },
+    "actual": {
+     "state": "ok",
+     "value": "9580.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "off_percent": "1.9",
+    "was_within": true,
+    "checked_at": "2026-08-05T05:00:00+00:00"
+   },
+   {
+    "id": 4,
+    "metric": "operating_expenses",
+    "kind": "money",
+    "name": "Operating expenses",
+    "name_ar": "المصروفات التشغيلية",
+    "days": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "made_on": "2026-07-05",
+    "expected": {
+     "state": "ok",
+     "value": "9400.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "low": null,
+    "high": null,
+    "past": {
+     "state": "ok",
+     "value": "0.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "method": "moving_average",
+    "months_known": 24,
+    "times_checked_before": 4,
+    "error_percent": null,
+    "state": "waiting",
+    "state_said": {
+     "key": "strategy_guard.forecast_states.waiting",
+     "text": "The days are not over",
+     "text_ar": "لم تنتهِ الأيام بعد"
+    },
+    "actual": null,
+    "off_percent": null,
+    "was_within": null,
+    "checked_at": null
+   },
+   {
+    "id": 1,
+    "metric": "revenue",
+    "kind": "money",
+    "name": "Revenue (orders)",
+    "name_ar": "الإيراد (حسب أوامر البيع)",
+    "days": [
+     "2026-07-01",
+     "2026-07-31"
+    ],
+    "made_on": "2026-07-05",
+    "expected": {
+     "state": "ok",
+     "value": "51600.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "low": {
+     "state": "ok",
+     "value": "45200.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "high": {
+     "state": "ok",
+     "value": "54100.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "past": {
+     "state": "ok",
+     "value": "700.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "method": "moving_average",
+    "months_known": 24,
+    "times_checked_before": 3,
+    "error_percent": "100",
+    "state": "checked",
+    "state_said": {
+     "key": "strategy_guard.forecast_states.checked",
+     "text": "Compared with what came in",
+     "text_ar": "قورنت بما تحقق فعلاً"
+    },
+    "actual": {
+     "state": "ok",
+     "value": "48900.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "off_percent": "-1.9",
+    "was_within": true,
+    "checked_at": "2026-08-05T05:00:00+00:00"
+   },
+   {
+    "id": 2,
+    "metric": "revenue",
+    "kind": "money",
+    "name": "Revenue (orders)",
+    "name_ar": "الإيراد (حسب أوامر البيع)",
+    "days": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "made_on": "2026-07-05",
+    "expected": {
+     "state": "ok",
+     "value": "51900.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "low": {
+     "state": "ok",
+     "value": "45200.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "high": {
+     "state": "ok",
+     "value": "54100.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "past": {
+     "state": "ok",
+     "value": "2400.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "method": "moving_average",
+    "months_known": 24,
+    "times_checked_before": 3,
+    "error_percent": "100",
+    "state": "waiting",
+    "state_said": {
+     "key": "strategy_guard.forecast_states.waiting",
+     "text": "The days are not over",
+     "text_ar": "لم تنتهِ الأيام بعد"
+    },
+    "actual": null,
+    "off_percent": null,
+    "was_within": null,
+    "checked_at": null
+   }
+  ]
+ }
+}

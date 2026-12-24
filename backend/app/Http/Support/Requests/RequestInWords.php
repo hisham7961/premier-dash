@@ -103,6 +103,8 @@ final readonly class RequestInWords
         ApprovalOperation::STRATEGY_OPPORTUNITY_ADVANCE => AboutTheStrategy::class,
         ApprovalOperation::STRATEGY_SCORE_MODEL_CHANGE => AboutTheStrategy::class,
         ApprovalOperation::STRATEGY_OFFICER_MANDATE => AboutTheStrategy::class,
+        ApprovalOperation::STRATEGY_GUARDIAN_CHANGE => AboutTheStrategy::class,
+        ApprovalOperation::STRATEGY_REMEDY_APPROVE => AboutTheStrategy::class,
         ApprovalOperation::RESEARCH_BUDGET_APPROVE => AboutTheStrategy::class,
     ];
 
