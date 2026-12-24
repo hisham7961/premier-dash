@@ -1,0 +1,78 @@
+<script setup>
+/*
+ * Things side by side, line by line: companies, brands, competitors, markets, versions of a plan.
+ *
+ * Nothing in it is added up or put in order. A line that means different things for two of them says so
+ * under its name. On a phone each line is a card that names whose every answer is.
+ */
+import FactValue from './FactValue.vue';
+import OpenableName from '../OpenableName.vue';
+import { useI18n } from '../../i18n/index.js';
+
+defineProps({
+    /** `[{ key, name, to?, note? }]`, the columns. */
+    things: { type: Array, required: true },
+    /** `[{ key, label, note?, facts: { [key of the thing]: fact } }]`. A fact is what `FactValue` takes; one that is missing is not known. */
+    lines: { type: Array, required: true },
+    /** What is compared, for whoever hears the table. */
+    caption: { type: String, required: true },
+});
+
+const { t } = useI18n();
+</script>
+
+<template>
+  <div class="compare" tabindex="0" role="region" :aria-label="caption">
+    <table :style="{ '--things': things.length }">
+      <caption class="sr-only">{{ caption }}</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="compare__line"><span class="sr-only">{{ t('strategy.parts.compare.line') }}</span></th>
+          <th v-for="thing in things" :key="thing.key" scope="col">
+            <OpenableName :to="thing.to ?? null"><bdi>{{ thing.name }}</bdi></OpenableName>
+            <span v-if="thing.note" class="compare__note">{{ thing.note }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="line in lines" :key="line.key">
+          <th scope="row" class="compare__line">
+            {{ line.label }}
+            <span v-if="line.note" class="compare__note">{{ line.note }}</span>
+          </th>
+          <td v-for="thing in things" :key="thing.key">
+            <p class="compare__whose" aria-hidden="true"><bdi>{{ thing.name }}</bdi></p>
+            <slot :name="`cell-${line.key}`" :fact="line.facts?.[thing.key] ?? null" :thing="thing" :line="line">
+              <FactValue :fact="line.facts?.[thing.key] ?? null" />
+            </slot>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</template>
+
+<style scoped>
+.compare { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.compare:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+table { width: 100%; min-width: calc(11rem + var(--things) * 11rem); border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+th, td { padding: 12px 14px; text-align: start; vertical-align: top; }
+thead th { font-size: 14px; line-height: 1.6; font-weight: 650; color: var(--text); border-block-end: 1px solid var(--border); overflow-wrap: anywhere; }
+tbody tr + tr > * { border-block-start: 1px solid var(--border); }
+/* What a line is about stays in view while the columns are moved. */
+.compare__line { position: sticky; inset-inline-start: 0; z-index: 1; width: 11rem; font-size: 14px; line-height: 1.6; font-weight: 600; color: var(--text); background: var(--surface); }
+.compare__note { display: block; margin-block-start: 2px; font-size: 13px; line-height: 1.6; font-weight: 400; color: var(--text-muted); }
+.compare__whose { display: none; }
+@media (max-width: 640px) {
+    .compare { overflow: visible; background: none; border: 0; border-radius: 0; }
+    table { min-width: 0; }
+    table, tbody, tr, th, td { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tbody tr { margin-block-end: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    tbody tr + tr > * { border-block-start: 0; }
+    .compare__line { position: static; width: auto; padding: 12px 14px 2px; font-size: 15px; background: none; }
+    td { padding: 10px 14px 12px; }
+    td + td { border-block-start: 1px solid var(--border); }
+    .compare__whose { display: block; margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+}
+</style>
