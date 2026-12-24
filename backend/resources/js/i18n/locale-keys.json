@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 17591,
-    "web_count": 15605,
-    "handset_count": 13263,
+    "count": 17593,
+    "web_count": 15607,
+    "handset_count": 13265,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -2794,6 +2794,7 @@
         "consolidation.inAccount",
         "consolidation.line.amount",
         "consolidation.line.company",
+        "consolidation.line.entriesClosed",
         "consolidation.line.everyCompany",
         "consolidation.line.everySide",
         "consolidation.line.how",
@@ -16750,6 +16751,7 @@
         "reports.noRows",
         "reports.noSaved",
         "reports.noSavedBody",
+        "reports.notOpen",
         "reports.notRun",
         "reports.pause",
         "reports.pickBody",
