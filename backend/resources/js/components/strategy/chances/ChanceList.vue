@@ -34,7 +34,7 @@ const rows = computed(() => list.rows.value.map((one) => ({
     id: one.id, one, name: inLocale(one, 'title', locale.value), stage: labelOf(one.stage, locale.value), priority: priorityOf(one.score, { t, locale: locale.value }),
     about: formatFacts([labelOf(one.type, locale.value), one.country ? countryName(one.country, locale.value) : null, one.reopened ? word('reopened') : null].filter(Boolean), locale.value),
     blockers: sentencesOf(one.blockers, locale.value), owner: one.owner?.name ?? word('nobodyYet'),
-    next: one.next_step ? asWritten(one.next_step) : word('noStep'), on: day(one.next_step_on ?? one.deferred_until ?? one.next_review_on),
+    next: one.next_step ? asWritten(one.next_step) : word('noStep'), on: one.deferred_until ? word('deferred', { day: day(one.deferred_until) }) : one.next_step ? day(one.next_step_on) : null,
 })));
 </script>
 

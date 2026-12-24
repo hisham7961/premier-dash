@@ -46,7 +46,7 @@ const shown = computed(() => TABS.filter((name) => name !== 'money' || one.value
 const tab = computed(() => (shown.value.includes(route.query.tab) ? route.query.tab : 'picture'));
 const tabs = computed(() => shown.value.map((value) => ({ value, label: word(`tabs.${value}`) })));
 const at = (name) => ({ query: { ...(route.query.entity ? { entity: route.query.entity } : {}), ...(name === 'picture' ? {} : { tab: name }) } });
-const about = computed(() => formatFacts([labelOf(one.value.type, locale.value), labelOf(one.value.scope, locale.value), one.value.country ? countryName(one.value.country, locale.value) : null].filter(Boolean), locale.value));
+const about = computed(() => formatFacts([...new Set([labelOf(one.value.type, locale.value), labelOf(one.value.scope, locale.value), one.value.country ? countryName(one.value.country, locale.value) : null].filter(Boolean))], locale.value));
 </script>
 
 <template>

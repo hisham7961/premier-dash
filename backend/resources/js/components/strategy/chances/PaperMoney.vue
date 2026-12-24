@@ -49,6 +49,8 @@ function spanOf({ amounts, amount, from, to, currency }) {
     const [value, first, last] = amounts ? [at[0][1], Number(at[0][0]), Number(at.at(-1)[0])] : [amount, Number(from), Number(to)];
     const said = value === null || value === undefined ? t('strategy.parts.notKnown') : sumOf({ amount: value, currency }, locale.value);
 
+    if (first === 0 && last === 0) return word('lines.atOnce', { sum: said });
+
     return first === last ? word('lines.once', { sum: said, n: number(first) }) : word('lines.each', { sum: said, from: number(first), to: number(last) });
 }
 const lineColumns = computed(() => [['name', { primary: true, prose: true }], ['amount', { prose: true }], ['basis'], ['source', { prose: true }]].map(([key, more]) => ({ key, label: word(`lines.${key}`), ...more })));

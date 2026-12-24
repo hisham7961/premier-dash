@@ -6,8 +6,8 @@ import DataTable from '../../DataTable.vue';
 import FactList from '../../legal/FactList.vue';
 import SaidLines from '../SaidLines.vue';
 import StatusChip from '../../StatusChip.vue';
-import { criterionOf, labelOf, nameOf, REVIEW_TONES, sumOf, VERDICT_TONES, written } from '../../../lib/strategy/chances.js';
-import { formatDate, formatNumber, quantityDecimals } from '../../../lib/format.js';
+import { comesTo, criterionOf, labelOf, nameOf, REVIEW_TONES, sumOf, VERDICT_TONES, written } from '../../../lib/strategy/chances.js';
+import { formatDate } from '../../../lib/format.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -22,9 +22,10 @@ const facts = computed(() => [
     { key: 'until', label: word('until'), value: content.value.until ? formatDate(content.value.until, locale.value) : null, sentence: true },
 ]);
 const columns = computed(() => [['measure', { primary: true }], ['asked', { numeric: true, sentence: true }], ['came', { numeric: true }], ['met']].map(([key, more]) => ({ key, label: word(`criteria.${key}`), ...more })));
+const currency = computed(() => { const way = content.value.alternatives.find((one) => one.is_chosen); return props.shown.figures.alternatives?.[way?.key]?.currency ?? null; });
 const criteria = computed(() => props.shown.criteria.map((one) => ({
-    id: one.measure, measure: sentenceOf(one.label, locale.value), asked: criterionOf(one, { t, locale: locale.value }), one,
-    came: one.came_to === null ? word(one.is_met === false ? 'never' : 'notWorkedOut') : formatNumber(one.came_to, { locale: locale.value, decimals: Math.min(2, quantityDecimals(one.came_to)) }),
+    id: one.measure, measure: sentenceOf(one.label, locale.value), asked: criterionOf(one, currency.value, { t, locale: locale.value }), one,
+    came: one.came_to === null ? word(one.is_met === false ? 'never' : 'notWorkedOut') : comesTo(one.measure, one.came_to, currency.value, locale.value),
 })));
 const met = (one) => (one.is_met === null ? ['neutral', word('metUnknown')] : one.is_met ? ['positive', word('isMet')] : ['danger', word('isNotMet')]);
 </script>

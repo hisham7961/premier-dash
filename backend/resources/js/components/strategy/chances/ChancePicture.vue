@@ -9,7 +9,7 @@ import ScoreCard from '../ScoreCard.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatList } from '../../../lib/format.js';
-import { judgementOf, labelOf, SAID_TONES } from '../../../lib/strategy/chances.js';
+import { judgementOf, labelOf, saidTone } from '../../../lib/strategy/chances.js';
 import { pointsOf, sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -31,7 +31,7 @@ const before = computed(() => {
 
 const known = (its) => ['known', 'unknown'].includes(its.state);
 const rows = computed(() => props.one.says.map((its) => ({
-    key: its.field, its, name: sentenceOf(its.label, locale.value), tone: SAID_TONES[its.state], state: its.state === 'known' && its.basis ? labelOf(its.basis, locale.value) : word(`states.${its.state}`), quote: its.text ?? null,
+    key: its.field, its, name: sentenceOf(its.label, locale.value), tone: saidTone(its), state: its.state === 'known' && its.basis ? labelOf(its.basis, locale.value) : word(`states.${its.state}`), quote: its.text ?? null,
     about: [
         judgementOf(its, tools.value), known(its) ? null : sentenceOf(its.why, locale.value),
         its.evidence_ids?.length > 0 ? word('rests') : null,
@@ -56,7 +56,7 @@ const levelOf = (level) => word(`risk.${level}`);
     <RowList :rows="rows">
       <template #within="{ row }">
         <ul v-if="row.its.items?.length > 0" class="items">
-          <li v-for="(item, at) in row.its.items" :key="at"><bdi>{{ item.what }}</bdi><span v-if="item.level"> {{ levelOf(item.level) }}</span><span v-if="item.answer ?? item.because" class="items__more"><bdi>{{ item.answer ?? item.because }}</bdi></span></li>
+          <li v-for="(item, at) in row.its.items" :key="at"><bdi>{{ item.what }}</bdi>{{ item.level ? ` (${levelOf(item.level)})` : '' }}<span v-if="item.answer ?? item.because" class="items__more"><bdi>{{ item.answer ?? item.because }}</bdi></span></li>
         </ul>
       </template>
       <template v-if="one.may.prepare" #acts="{ row }">

@@ -4,7 +4,7 @@
  */
 import { asWritten } from '../bilingual.js';
 import { daysOf, pointsOf, sentenceOf, shareOf } from './words.js';
-import { decimalsOf, formatDecimal } from '../money.js';
+import { decimalsOf, formatDecimal, formatPercent } from '../money.js';
 import { figure } from '../../components/figureText.js';
 import { formatDate, formatNumber } from '../format.js';
 
@@ -21,6 +21,9 @@ export const STRENGTH_TONES = { strong: 'positive', fair: 'info', faint: 'neutra
 export const MOVE_TONES = { made: 'neutral', waiting: 'info', approved: 'positive', refused: 'danger', withdrawn: 'neutral' };
 export const SAID_TONES = { known: 'positive', unknown: 'warning', nobody_said: 'neutral', withheld: 'neutral' };
 
+/** What is only supposed is never drawn like what is known. */
+export const saidTone = (its) => (its.state === 'known' && its.basis?.value === 'assumed' ? 'warning' : SAID_TONES[its.state]);
+
 /** A coded value in the language of its reader. */
 export const labelOf = (coded, locale) => sentenceOf(coded?.label, locale);
 export const optionsOf = (coded, locale) => (coded ?? []).map((one) => ({ value: one.value, label: labelOf(one, locale) }));
@@ -31,7 +34,7 @@ export const sumOf = (sum, locale) => (sum?.amount === null || sum?.amount === u
 
 /** What was measured, in money or in pieces. */
 export const measuredOf = (value, currency, locale) => (value === null || value === undefined ? null
-    : currency ? sumOf({ amount: value, currency }, locale) : formatNumber(value, { locale, decimals: plainDecimals(String(value)) }));
+    : currency ? sumOf({ amount: value, currency }, locale) : figure(formatNumber(value, { locale, decimals: plainDecimals(String(value)) })));
 
 /** The place in the order with how much is known, or why there is none. Never one without the other. */
 export function priorityOf(score, { t, locale }) {
@@ -67,9 +70,16 @@ export function journeyOf(one, stages, locale) {
     return { steps, at: left, stopped: ENDED.includes(at) };
 }
 
+const IN_MONEY = ['npv', 'lowest_cash', 'net_cash', 'profit'];
+
+/** A figure a condition is about, in its own measure: money, a share of what was put in, or months. */
+export const comesTo = (measure, value, currency, locale) => (['irr', 'roi'].includes(measure)
+    ? formatPercent(String(value), { locale, decimals: plainDecimals(String(value)) })
+    : measuredOf(value, IN_MONEY.includes(measure) ? currency : null, locale));
+
 /** What a condition of a paper asks, as somebody would say it: at least so much, at most so many. */
-export function criterionOf(one, { t, locale }) {
-    const bound = (key) => (one[key] === null || one[key] === undefined ? null : t(`strategy.chances.paper.${key}`, { value: formatNumber(one[key], { locale, decimals: plainDecimals(String(one[key])) }) }));
+export function criterionOf(one, currency, { t, locale }) {
+    const bound = (key) => (one[key] === null || one[key] === undefined ? null : t(`strategy.chances.paper.${key}`, { value: comesTo(one.measure, one[key], currency, locale) }));
 
     return [bound('at_least'), bound('at_most')].filter(Boolean).join(locale === 'ar' ? '، ' : ', ');
 }
