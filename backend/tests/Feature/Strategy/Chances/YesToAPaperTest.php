@@ -128,6 +128,37 @@ final class YesToAPaperTest extends TestCase
         $this->callAs($answers, 'POST', $this->chancesAt($move.'/approve'), ['digest' => $one['waits_for']['digest']])->assertUnprocessable();
     }
 
+    public function test_whoever_may_not_read_the_law_changes_nothing_of_it_and_learns_nothing_of_it(): void
+    {
+        $one = $this->toPlan($this->begun());
+        $reader = $this->another([...self::READS_ALL, P::STRATEGY_APPROVE]);
+        $law = fn (): mixed => array_column($this->read($one)['score']['parts'], null, 'key')['law']['value'] ?? null;
+        $before = $law();
+        self::assertNotNull($before);
+        $one = $this->act($one, 'PUT', '/says/effort', ['state' => 'known', 'level' => 'low', 'basis' => 'assumed'], $reader);
+        self::assertSame($before, $law(), 'What is on record of the law stands as it was.');
+        $tried = $this->callAs($reader, 'POST', $this->chancesAt('/'.$one['id'].'/papers/try'), $this->paperOf($this->read($one)))->assertOk()->json('data');
+        self::assertSame(['law_not_the_writers'], array_column($tried['gaps']['rows'], 'key'));
+
+        $told = [];
+
+        foreach ([LegalStanding::CLEAR, LegalStanding::BLOCKED, LegalStanding::NOT_RESEARCHED] as $at => $state) {
+            $this->theLawIs($state);
+            $body = $this->paperOf($this->read($one));
+            $paper = $at === 0 ? $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/papers'), $body)->assertCreated()->json('data')
+                : $this->callAs($this->insider, 'PUT', $this->chancesAt('/papers/'.$paper['id']), [...$body, 'after_version' => $at])->assertOk()->json('data');
+            $shown = $this->callAs($reader, 'GET', $this->chancesAt('/papers/'.$paper['id']))->assertOk()->json('data');
+            $told[] = [$shown['verdict'], $shown['gaps'], $shown['shown']['verdict'], $shown['shown']['gaps'], $shown['shown']['law']];
+        }
+
+        self::assertSame('open', $told[0][0]['value']);
+        self::assertSame([$told[0], $told[0]], [$told[1], $told[2]], 'Clear, forbidden or never looked at: it reads the same.');
+
+        $this->theLawIs();
+        $one = $this->act($this->read($one), 'POST', '/moves', ['to' => 'simulate', 'because' => 'Ask an adviser.', 'budget' => ['amount' => '100', 'currency' => 'KWD'], 'person_id' => $this->insider->id]);
+        $this->callAs($reader, 'POST', $this->chancesAt('/'.$one['id'].'/moves/'.$one['waits_for']['id'].'/approve'), ['digest' => $one['waits_for']['digest']])->assertUnprocessable()->assertJsonPath('problems.0', 'part_not_shown');
+    }
+
     public function test_the_page_of_every_approval_says_yes_as_well_and_whoever_asked_takes_it_back(): void
     {
         $one = $this->asked();

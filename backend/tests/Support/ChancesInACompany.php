@@ -18,6 +18,7 @@ use App\Models\StrategyOpportunityLook;
 use App\Models\StrategyProfileVersion;
 use App\Models\User;
 use App\Models\WorkTurn;
+use App\Providers\Strategy\WhoAsks;
 use Illuminate\Support\Facades\DB;
 
 /** A company whose books and profile leave something to be done about. */
@@ -99,7 +100,9 @@ trait ChancesInACompany
 
             public function standing(LegalEntity $company, string $country, ?string $activity = null): LegalStanding
             {
-                return $this->says;
+                $reader = WhoAsks::now();
+
+                return $reader !== null && ! $reader->hasPermission(P::LEGAL_VIEW) ? new LegalStanding(LegalStanding::NOT_PERMITTED) : $this->says;
             }
 
             public function between(LegalEntity $one, LegalEntity $other): LegalStanding

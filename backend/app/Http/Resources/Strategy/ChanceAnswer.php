@@ -16,6 +16,7 @@ use App\Domain\Strategy\Chances\Finders\Answer;
 use App\Domain\Strategy\Chances\FollowUp;
 use App\Domain\Strategy\Chances\LawOfThePlace;
 use App\Domain\Strategy\Chances\StagesOfAnOpportunity;
+use App\Domain\Strategy\Chances\WhatAPaperShows;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Ports\StrategyTasks;
 use App\Domain\Strategy\Profile\Knowledge;
@@ -79,7 +80,7 @@ final readonly class ChanceAnswer
             'evidence' => EvidenceAnswer::of($this->evidence->of($one, $reader)),
             'moves' => $one->moves()->with(['person', 'madeBy', 'decidedBy', 'sign'])->orderByDesc('id')->limit(100)->get()->map(self::move(...))->all(),
             'waits_for' => $waiting === null ? null : $this->asked($waiting, $one, $reader),
-            'papers' => $one->papers()->orderByDesc('id')->get()->map(fn (StrategyPaper $paper): array => $this->paperRow($paper))->all(),
+            'papers' => $one->papers()->orderByDesc('id')->get()->map(fn (StrategyPaper $paper): array => $this->paperRow($paper, $company, $reader))->all(),
             'tasks' => $this->tasks->about($one, $reader),
             'next' => $one->joined_to_id !== null ? [] : array_map(fn (string $to): array => [
                 'to' => Words::coded('stages', $to), 'conditions' => $this->stages->conditions($one, $to, $who, $reader), 'takes_a_reason' => StagesOfAnOpportunity::takesAReason($one->stage, $to), 'takes_a_yes' => $to === One::AWAITING,
@@ -113,14 +114,14 @@ final readonly class ChanceAnswer
     }
 
     /** @return array<string, mixed> one of a list of papers */
-    public function paperRow(StrategyPaper $paper): array
+    public function paperRow(StrategyPaper $paper, LegalEntity $company, User $reader): array
     {
         $newest = $paper->versions()->orderByDesc('version')->first();
         $opportunity = $paper->opportunity;
 
         return [
             'id' => (int) $paper->id, 'name' => $paper->name, 'round' => $paper->round, 'version' => $newest === null ? null : (int) $newest->version, 'written_on' => $newest?->created_at->toIso8601String(), 'by' => $newest?->madeBy?->name,
-            'verdict' => $newest === null ? null : Words::coded('verdicts', $newest->verdict['state']), 'gaps' => $newest === null ? null : count($newest->gaps), 'review' => $newest === null ? null : self::reviewed($newest, $paper),
+            'verdict' => $newest === null ? null : $this->outcome($newest, $company, $reader), 'gaps' => $newest === null ? null : $this->gaps($newest, $company, $reader), 'review' => $newest === null ? null : self::reviewed($newest, $paper),
             'needed' => $newest?->figures['needed'] ?? null, 'opportunity' => $opportunity === null ? null : ['id' => (int) $opportunity->id, 'title' => $opportunity->titled['en'], 'title_ar' => $opportunity->titled['ar'], 'stage' => Words::coded('stages', $opportunity->stage)],
             'link' => ChancePages::paper($paper),
         ];
@@ -132,19 +133,52 @@ final readonly class ChanceAnswer
         $isShown = fn (array $its): bool => $this->score->mayRead($reader, (int) $company->id, $its['needs']);
         $content = $version->content;
         $people = User::query()->whereKey(array_filter([$content['responsible_id'] ?? null, ...array_column($content['roadmap'] ?? [], 'person_id')]))->pluck('name', 'id');
-        $verdict = $version->verdict;
-        $gaps = array_filter($version->gaps, $isShown);
 
         return [
             'id' => $version->exists ? (int) $version->id : null, 'version' => $version->exists ? (int) $version->version : null, 'language' => $version->language, 'digest' => $version->digest, 'written_on' => $version->created_at?->toIso8601String(), 'by' => $version->madeBy?->name,
             'content' => $content, 'people' => $people->map(static fn (string $name, int $id): array => ['id' => $id, 'name' => $name])->values()->all(),
-            'figures' => $version->figures, 'criteria' => array_map(static fn (array $its): array => [...$its, 'label' => Words::of('measures', $its['measure'])], $verdict['criteria']),
-            'gaps' => ['rows' => array_values(array_map(static fn (array $its): array => ['key' => $its['key'], 'said' => Said::fromKept($its['said'])], $gaps)), 'withheld' => count($gaps) !== count($version->gaps)],
-            'verdict' => [...Words::coded('verdicts', $verdict['state']), 'because' => array_values(array_map(static fn (array $its): Said => Said::fromKept($its['said']), array_filter($verdict['because'], $isShown))), 'withheld' => array_filter($verdict['because'], $isShown) !== $verdict['because']],
+            'figures' => $version->figures, 'criteria' => array_map(static fn (array $its): array => [...$its, 'label' => Words::of('measures', $its['measure'])], $version->verdict['criteria']),
+            'gaps' => $this->gaps($version, $company, $reader), 'verdict' => $this->outcome($version, $company, $reader),
             'law' => $isShown(['needs' => [Permissions::LEGAL_VIEW]]) ? ['withheld' => false, ...array_diff_key($version->law ?? [], ['digest' => 1])] : ['withheld' => true],
             'evidence' => EvidenceAnswer::of($this->evidence->among($company, array_map(intval(...), $content['evidence_ids'] ?? []), $reader)),
             'engine_version' => $version->engine_version, 'about' => Said::of('strategy_chances.about_paper'), 'review' => $version->exists && $paper !== null ? self::reviewed($version, $paper) : null,
         ];
+    }
+
+    /**
+     * What a paper lacks, as far as this reader may be told. That something may be left out follows from their rights.
+     *
+     * @return array{rows: list<array{key: string, said: Said}>, withheld: bool}
+     */
+    private function gaps(StrategyPaperVersion $version, LegalEntity $company, User $reader): array
+    {
+        return [
+            'rows' => array_values(array_map(static fn (array $its): array => ['key' => $its['key'], 'said' => Said::fromKept($its['said'])], array_filter($version->gaps, fn (array $its): bool => $this->score->mayRead($reader, (int) $company->id, $its['needs'])))),
+            'withheld' => ! $this->score->mayRead($reader, (int) $company->id, [Permissions::LEGAL_VIEW]),
+        ];
+    }
+
+    /**
+     * What a paper comes to. Whoever may not read the law is told what follows without it, and where nothing else
+     * speaks against it, that they see no outcome, whether the law allows it or not.
+     *
+     * @return array<string, mixed>
+     */
+    private function outcome(StrategyPaperVersion $version, LegalEntity $company, User $reader): array
+    {
+        $gaps = $this->gaps($version, $company, $reader);
+        $because = array_values(array_filter($version->verdict['because'], fn (array $its): bool => $this->score->mayRead($reader, (int) $company->id, $its['needs'])));
+        $speaksAgainst = array_filter($because, static fn (array $its): bool => $its['said']['key'] !== 'strategy_chances.for.criteria');
+        $state = match (true) {
+            ! $gaps['withheld'] => $version->verdict['state'],
+            $gaps['rows'] !== [] => WhatAPaperShows::OPEN,
+            $speaksAgainst !== [] => WhatAPaperShows::NO_GO,
+            default => null,
+        };
+
+        return $state === null
+            ? [...Words::coded('verdicts', WhatAPaperShows::OPEN), 'because' => [Said::of('strategy_chances.against.law_not_shown')], 'withheld' => true]
+            : [...Words::coded('verdicts', $state), 'because' => array_map(static fn (array $its): Said => Said::fromKept($its['said']), $because), 'withheld' => $gaps['withheld']];
     }
 
     /** @return array{value: string, label: Said} whether anybody said yes to this very version */

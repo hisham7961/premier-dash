@@ -18,6 +18,7 @@ use App\Domain\Strategy\Chances\Finders\WhatThePartsFound;
 use App\Domain\Strategy\Chances\Finders\WhereWePlanToBe;
 use App\Domain\Strategy\Chances\FindsChances;
 use App\Domain\Strategy\Chances\FollowsChances;
+use App\Domain\Strategy\Chances\LawOfThePlace;
 use App\Domain\Strategy\Chances\LookForChances;
 use App\Domain\Strategy\Chances\OpportunityOnAPlan;
 use App\Domain\Strategy\Chances\StageApproval;
@@ -28,7 +29,9 @@ use App\Domain\Strategy\Contracts\SpeaksInABrief;
 use App\Domain\Strategy\Contracts\StandsInThePortfolio;
 use App\Domain\Strategy\Contracts\TakesATurn;
 use App\Domain\Strategy\Contracts\TellsTheTower;
+use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Planning\HangsOnAPlan;
+use App\Domain\Strategy\Scoring\ScoreDesk;
 use App\Domain\Strategy\Scoring\ScoreModels;
 use App\Domain\Strategy\Work\KindOfWork;
 use App\Domain\Strategy\Work\KindsOfWork;
@@ -45,6 +48,9 @@ final class ChancesProvider extends ServiceProvider
         $this->app->bind(WhatThePartsFound::class, static fn (Application $app): WhatThePartsFound => new WhatThePartsFound($app->tagged(SpeaksInABrief::class)));
         $this->app->bind(LookForChances::class, static fn (Application $app): LookForChances => new LookForChances(
             array_map($app->make(...), [InOurFigures::class, WhereWePlanToBe::class, AmongTheParties::class, WhatThePartsFound::class]), $app->make(ChanceBook::class), $app->make(ChanceScore::class),
+        ));
+        $this->app->bind(ChanceScore::class, static fn (Application $app): ChanceScore => new ChanceScore(
+            $app->make(ScoreDesk::class), $app->make(LawOfThePlace::class), $app->make(EvidenceDesk::class), static fn (int $company) => WorkOutChancesAgain::dispatch($company),
         ));
         $this->app->bind(ChancesHear::class, static fn (): ChancesHear => new ChancesHear(static fn (int $company) => WorkOutChancesAgain::dispatch($company)));
 

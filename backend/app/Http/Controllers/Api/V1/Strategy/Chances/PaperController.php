@@ -47,7 +47,7 @@ final class PaperController extends Controller
             ->when($state === 'draft', static fn (Builder $all): Builder => $all->whereDoesntHave('versions', static fn (Builder $its): Builder => $its->whereIn('id', $steps('waiting'))->orWhereIn('id', $steps('approved'))))
             ->orderByDesc('updated_at')->orderByDesc('id')->paginate(self::PER_PAGE);
 
-        return response()->json(['data' => array_map($this->answer->paperRow(...), $page->items()), 'meta' => ['total' => $page->total(), 'current_page' => $page->currentPage(), 'per_page' => $page->perPage(), 'last_page' => $page->lastPage(), 'withheld' => $this->answer->isWithheld($request->user(), $entity)]]);
+        return response()->json(['data' => array_map(fn (StrategyPaper $one): array => $this->answer->paperRow($one, $entity, $request->user()), $page->items()), 'meta' => ['total' => $page->total(), 'current_page' => $page->currentPage(), 'per_page' => $page->perPage(), 'last_page' => $page->lastPage(), 'withheld' => $this->answer->isWithheld($request->user(), $entity)]]);
     }
 
     /** The measures and the figures a paper may name. */
@@ -121,8 +121,8 @@ final class PaperController extends Controller
     private function told(StrategyPaperVersion $version, StrategyPaper $paper, LegalEntity $entity, Request $request, int $status = 200): JsonResponse
     {
         return response()->json(['data' => [
-            ...$this->answer->paperRow($paper->refresh()), 'shown' => $this->answer->version($version, $entity, $request->user(), $paper),
-            'versions' => $paper->versions()->with('madeBy')->orderByDesc('version')->get()->map(static fn (StrategyPaperVersion $one): array => ['version' => (int) $one->version, 'written_on' => $one->created_at->toIso8601String(), 'by' => $one->madeBy?->name, 'verdict' => Words::coded('verdicts', $one->verdict['state']), 'review' => ChanceAnswer::reviewed($one, $paper)])->all(),
+            ...$this->answer->paperRow($paper->refresh(), $entity, $request->user()), 'shown' => $this->answer->version($version, $entity, $request->user(), $paper),
+            'versions' => $paper->versions()->with('madeBy')->orderByDesc('version')->get()->map(static fn (StrategyPaperVersion $one): array => ['version' => (int) $one->version, 'written_on' => $one->created_at->toIso8601String(), 'by' => $one->madeBy?->name, 'review' => ChanceAnswer::reviewed($one, $paper)])->all(),
         ]], $status);
     }
 }

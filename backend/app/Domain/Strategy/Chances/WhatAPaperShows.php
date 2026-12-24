@@ -127,8 +127,13 @@ final readonly class WhatAPaperShows
         ];
         $gaps = array_map(static fn (string $key): array => self::said($key), array_keys(array_filter($lacks)));
 
+        // Whoever wrote it may not read the law, which says nothing of whether somebody looked into it.
+        if ($law->state === LegalStanding::NOT_PERMITTED) {
+            return [...$gaps, self::said('law_not_the_writers')];
+        }
+
         // Nobody can say that a thing may be done where the law was not read.
-        return in_array($law->state, [LegalStanding::NOT_RESEARCHED, LegalStanding::OFF, LegalStanding::NOT_PERMITTED], true)
+        return in_array($law->state, [LegalStanding::NOT_RESEARCHED, LegalStanding::OFF], true)
             ? [...$gaps, ['key' => 'law_not_known', 'said' => Said::of('strategy_chances.gaps.law_not_known')->toKept(), 'needs' => [Permissions::LEGAL_VIEW]]] : $gaps;
     }
 

@@ -94,7 +94,7 @@ final readonly class StagesOfAnOpportunity
             One::LEARNED => ['lesson' => $one->reviews()->whateverItNeeds()->where('round', $one->round)->where('kind', StrategyOpportunityReview::OUTCOME)->exists()],
             default => [],
         };
-        $needs = ['law' => [Permissions::LEGAL_VIEW]] + array_fill_keys(self::OF_THE_PAPER, $version?->needs ?? [Permissions::STRATEGY_VIEW_FINANCE]) + ['money' => [Permissions::STRATEGY_VIEW_FINANCE], 'nothing_left_out' => array_values(array_unique(array_merge([], ...array_map(static fn ($left): array => $left->needs, $who->exclusions()))))];
+        $needs = ['law' => [Permissions::LEGAL_VIEW], 'no_gaps' => [Permissions::LEGAL_VIEW, ...$version?->needs ?? [Permissions::STRATEGY_VIEW_FINANCE]]] + array_fill_keys(self::OF_THE_PAPER, $version?->needs ?? [Permissions::STRATEGY_VIEW_FINANCE]) + ['money' => [Permissions::STRATEGY_VIEW_FINANCE], 'nothing_left_out' => array_values(array_unique(array_merge([], ...array_map(static fn ($left): array => $left->needs, $who->exclusions()))))];
 
         return array_map(function (string $key, bool $isMet) use ($needs, $reader, $who): array {
             $isWithheld = $reader !== null && ! $this->score->mayRead($reader, (int) $who->company->id, $needs[$key] ?? []);
@@ -137,7 +137,10 @@ final readonly class StagesOfAnOpportunity
 
     private function lawWasRead(One $one, Knowledge $who): bool
     {
-        return ! in_array($this->law->standing($one)->state, [LegalStanding::NOT_RESEARCHED, LegalStanding::OFF, LegalStanding::NOT_PERMITTED], true);
+        $state = $this->law->standing($one)->state;
+
+        // For whoever may not read the law it counts what was last read of it with nobody in between.
+        return $state === LegalStanding::NOT_PERMITTED ? isset($one->inputs['law']['value']) : ! in_array($state, [LegalStanding::NOT_RESEARCHED, LegalStanding::OFF], true);
     }
 
     /** At least one figure came in, or somebody wrote down that none will. */

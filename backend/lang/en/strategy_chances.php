@@ -51,9 +51,9 @@ return [
         'nothing_but_assumptions' => 'Every amount is an assumption.', 'no_evidence' => 'No evidence is named.', 'capacity_not_known' => 'It is not known whether the capacity is enough.', 'tax_not_settled' => 'Nobody has said whether tax was looked at.',
         'no_criteria' => 'Nobody has said what has to be met to go ahead.', 'criterion_without_figure' => 'Something asked for has no figure to be measured by.', 'no_risks' => 'No risks are named.', 'no_stops' => 'Nobody has said when to stop.',
         'no_roadmap' => 'There are no steps.', 'no_measures' => 'Nobody has said how the outcome is measured.', 'nobody_answers' => 'Nobody answers for it.', 'no_budget' => 'No budget is named.', 'budget_below_need' => 'The budget is less than the most that is out at once.',
-        'no_last_day' => 'No last day is named.', 'law_not_known' => 'The law of the country was not looked at.',
+        'no_last_day' => 'No last day is named.', 'law_not_the_writers' => 'Whoever wrote this version may not read the legal records, so the law is not in it. Somebody who may read them writes the next one.', 'law_not_known' => 'The law of the country was not looked at.',
     ],
-    'against' => ['criterion' => 'What was asked of this is not met: :measure', 'capacity' => 'The capacity is not enough.'],
+    'against' => ['law_not_shown' => 'Whether the law allows it is not shown to you, so you see no outcome.', 'criterion' => 'What was asked of this is not met: :measure', 'capacity' => 'The capacity is not enough.'],
     'for' => ['criteria' => 'Every condition that was set (:count) is met by the figures given. That is no promise that they come true.'],
     'measures' => ['npv' => 'Value today', 'irr' => 'Yearly return', 'roi' => 'Return on the money put in', 'payback_months' => 'Months until the money is back', 'break_even_month' => 'Month in which it carries itself', 'lowest_cash' => 'Lowest cash', 'net_cash' => 'Cash at the end', 'profit' => 'Profit'],
     'conditions' => [

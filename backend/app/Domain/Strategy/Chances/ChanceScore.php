@@ -19,6 +19,7 @@ use App\Models\StrategyOpportunitySign;
 use App\Models\StrategyPaperVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Closure;
 
 /**
  * How early an opportunity should be looked at, from 0 to 100, with every part of it open.
@@ -52,7 +53,7 @@ final class ChanceScore
     /** @var array<string, array<string, ScoreModel|int>> */
     private array $inForce = [];
 
-    public function __construct(private readonly ScoreDesk $scores, private readonly LawOfThePlace $law, private readonly EvidenceDesk $evidence) {}
+    public function __construct(private readonly ScoreDesk $scores, private readonly LawOfThePlace $law, private readonly EvidenceDesk $evidence, private readonly ?Closure $workOutAgain = null) {}
 
     public static function model(): ScoreModel
     {
@@ -73,6 +74,8 @@ final class ChanceScore
             ->whereHas('paper', static fn ($paper) => $paper->whateverItNeeds()->where('opportunity_id', $one->id)->where('round', $one->round))->orderByDesc('id')->first();
         $says = $one->says;
         $law = $this->law->standing($one);
+        // Somebody who may not read the law changed something: what is on record of it stands as it was.
+        $isHidden = $law->state === LegalStanding::NOT_PERMITTED;
         $stale = $this->evidence->staleUnder($one);
         [$finance, $tooDear] = self::finance($who, $says['cost'] ?? null, $paper);
         $inputs = [
@@ -85,6 +88,7 @@ final class ChanceScore
                 LegalStanding::CLEAR => self::known('100', [Permissions::LEGAL_VIEW]),
                 LegalStanding::PARTLY_KNOWN => self::known('50', [Permissions::LEGAL_VIEW]),
                 LegalStanding::BLOCKED => self::known('0', [Permissions::LEGAL_VIEW]),
+                LegalStanding::NOT_PERMITTED => $one->inputs['law'] ?? self::missing('not_worked_out', [Permissions::LEGAL_VIEW]),
                 default => self::missing('law_'.$law->state, [Permissions::LEGAL_VIEW]),
             },
             'competition' => self::reversed($says['competition'] ?? null),
@@ -96,6 +100,7 @@ final class ChanceScore
         $blockers = array_values(array_filter([
             $leftOut === null ? null : self::blocker('left_out', $leftOut->needs, ['name' => array_map(strval(...), WhyUs::named($leftOut))]),
             $law->state === LegalStanding::BLOCKED ? self::blocker('law', [Permissions::LEGAL_VIEW]) : null,
+            ...($isHidden ? array_filter($one->blockers, static fn (array $its): bool => $its['said']['key'] === 'strategy_chances.blockers.law') : []),
             $tooDear,
             ($says['capability']['level'] ?? null) === 'none' ? self::blocker('no_capability', $says['capability']['needs'] ?? []) : null,
             isset($says['timing']['until']) && $says['timing']['until'] < $today->toDateString() ? self::blocker('too_late', $says['timing']['needs'] ?? [], ['on' => $says['timing']['until']]) : null,
@@ -110,6 +115,12 @@ final class ChanceScore
 
         $needs = array_values(array_unique([...$one->needs, ...array_merge([], ...array_column($inputs, 'needs'), ...array_column($blockers, 'needs'))]));
         $this->scores->keep($this->scores->work(self::MODEL, self::told($inputs), $who->company, self::said($blockers)), $who, $one, $needs);
+
+        // Nobody asked for the law yet, and it is asked for where no reader stands in between.
+        if ($isHidden && ($one->inputs['law']['value'] ?? null) === null && $this->workOutAgain !== null) {
+            $one->newQueryWithoutScopes()->whereKey($one->id)->update(['worked_at' => null]);
+            ($this->workOutAgain)((int) $one->legal_entity_id);
+        }
     }
 
     /** The score as one reader may see it. A part they may not see is told as such and counts as not known to them. */
