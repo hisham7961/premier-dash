@@ -72,7 +72,7 @@ const mayAdvise = computed(() => auth.can('ai.manage'));
         <ResearchUse :now="now" />
 
         <PageSection v-if="wasSpent" framed :title="t('strategy.spend.days.title')">
-          <TrendChart :points="days" currency="USD" :decimals="2" :label="t('strategy.spend.days.label')" grain="day" :partial-from="days.length - 1" />
+          <TrendChart :points="days" currency="USD" :decimals="money.spent.decimals" :label="t('strategy.spend.days.label')" grain="day" :partial-from="days.length - 1" />
         </PageSection>
       </template>
     </ResourceState>

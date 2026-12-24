@@ -33,7 +33,8 @@ const amount = computed(() => (props.budget.month_money === null ? say('noMoney'
 
 const lines = computed(() => {
     const one = props.budget;
-    const named = one.paid_sources.map((key) => asWritten(inLocale(props.sources.find((source) => source.key === key), 'name', locale.value) ?? key));
+    const sourceNamed = (key) => asWritten(inLocale(props.sources.find((source) => source.key === key), 'name', locale.value) ?? key);
+    const named = one.paid_sources.map(sourceNamed);
     const inWindow = (window) => t(`strategy.spend.windows.${window}`);
     const inUnit = (unit) => (unit === 'tokens' ? say('tokens') : t(`strategy.spend.units.${unit}`));
     const most = (unit, limit) => (unit === 'tokens' ? formatNumber(limit, { locale: locale.value }) : amountIn(unit, limit, t, locale.value));
@@ -44,6 +45,9 @@ const lines = computed(() => {
         ...['day', 'run'].map((window) => (one[`${window}_money`] ? `${written(one[`${window}_money`], one.currency)} ${inWindow(window)}` : null)),
         ...Object.entries(one.limits).flatMap(([unit, windows]) => Object.entries(windows).map(([window, limit]) => say('limit', { unit: inUnit(unit), most: most(unit, limit), window: inWindow(window) }))),
         named.length > 0 ? say('paid', { sources: formatList(named, locale.value) }) : null,
+        one.provider ? say('onlyFor', { source: sourceNamed(one.provider) }) : null,
+        one.priority !== 5 ? t(`strategy.spend.priorities.${one.priority < 5 ? 2 : 8}`) : null,
+        one.max_age_seconds ? say('maxAge', { count: formatNumber(Math.round(one.max_age_seconds / 86_400), { locale: locale.value }) }) : null,
         one.from_hour !== null ? say('hours', { from: String(one.from_hour).padStart(2, '0'), to: String(one.until_hour).padStart(2, '0') }) : null,
         one.until ? say('until', { date: formatDate(one.until, locale.value) }) : null,
         t(`strategy.spend.whenUsedUp.${one.when_used_up}`),

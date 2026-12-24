@@ -59,6 +59,7 @@ export default {
         none: 'No budget was approved. Research reads free sources within the limits above.',
         all: 'All research', watchlist: 'One watchlist', month: '{amount} a month', noMoney: 'No money', left: '{amount} left',
         until: 'until {date}', hours: '{from}:00 to {to}:00', askedBy: 'Asked for by {name} on {date}', decidedBy: 'Decided by {name} on {date}',
+        onlyFor: 'Only for {source}', maxAge: 'Copies up to {count} days old',
         limit: '{unit}: at most {most} {window}', tokens: 'Tokens', paid: 'Pays for {sources}', inUsd: '{amount} at the rate of {date}',
         states: { waiting: 'Waits for an answer', in_force: 'Holds', refused: 'Refused', withdrawn: 'Taken back', replaced: 'Replaced', ended: 'Ended' },
         approve: 'Approve', refuse: 'Refuse', takeBack: 'Take back', end: 'End this budget',
@@ -71,8 +72,10 @@ export default {
     whenUsedUp: {
         free: 'Go on with free sources when it is used up', pause: 'Stop when it is used up', queue: 'Leave the rest for the next day when it is used up', ask: 'Stop and ask when it is used up',
     },
+    priorities: { 2: 'Before other research', 5: 'As any other', 8: 'After other research' },
     ask: {
         module: 'For which work', moduleHint: 'Leave it empty for all research.', sources: 'What may be paid', sourcesHint: 'Leave it empty for free sources only.',
+        provider: 'Only for this source', providerHint: 'Leave it empty where the amount is for all of them together.', priority: 'Its turn', maxAge: 'Days a kept copy may be old', maxAgeHint: 'Leave it empty for what each source asks.',
         monthMoney: 'Amount for a month', currency: 'Currency', dayMoney: 'At most in a day', runMoney: 'At most in one run',
         pagesMonth: 'Pages in a month', searchesMonth: 'Searches in a month', tokensMonth: 'Tokens in a month', emptyIsFree: 'Leave it empty for the common limit.',
         whenUsedUp: 'When it is used up', until: 'Last day', fromHour: 'Only from', untilHour: 'Only until', because: 'Why it is needed',

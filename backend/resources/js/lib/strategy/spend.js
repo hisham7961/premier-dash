@@ -41,10 +41,13 @@ export function budgetFields(choices, t, nameOf) {
         { key: 'currency', type: 'choice', label: say('currency'), when: paid, required: true, start: choices.currencies[0], options: choices.currencies.map((one) => ({ value: one, label: one })) },
         { key: 'day_money', type: 'number', label: say('dayMoney'), when: paid },
         { key: 'run_money', type: 'number', label: say('runMoney'), when: paid },
+        { key: 'provider', type: 'choice', label: say('provider'), hint: say('providerHint'), when: paid, options: (values) => choices.sources.filter(({ key }) => values.paid_sources?.includes(key)).map((one) => ({ value: one.key, label: nameOf(one) })) },
         ...BOUNDED.map((unit) => ({
             key: unit, type: 'number', label: say(`${unit}Month`), hint: unit === 'tokens' ? null : say('emptyIsFree'), ...(unit === 'tokens' ? { when: paid } : {}),
         })),
         { key: 'when_used_up', type: 'choice', label: say('whenUsedUp'), required: true, wide: true, start: 'free', options: ['free', 'pause', 'queue', 'ask'].map((value) => ({ value, label: t(`strategy.spend.whenUsedUp.${value}`) })) },
+        { key: 'priority', type: 'choice', label: say('priority'), required: true, start: '5', options: ['2', '5', '8'].map((value) => ({ value, label: t(`strategy.spend.priorities.${value}`) })) },
+        { key: 'max_age', type: 'number', label: say('maxAge'), hint: say('maxAgeHint') },
         { key: 'until', type: 'date', label: say('until') },
         { key: 'from_hour', type: 'choice', label: say('fromHour'), options: hours() },
         { key: 'until_hour', type: 'choice', label: say('untilHour'), options: hours(), when: (values) => values.from_hour !== '' && values.from_hour !== null },
@@ -55,11 +58,11 @@ export function budgetFields(choices, t, nameOf) {
 const hours = () => Array.from({ length: 24 }, (_, hour) => ({ value: String(hour), label: `${String(hour).padStart(2, '0')}:00` }));
 
 /** What the form holds, as the server reads it. */
-export function budgetSays({ pages, searches, tokens, paid_sources: sources, from_hour: from, until_hour: until, ...rest }) {
+export function budgetSays({ pages, searches, tokens, paid_sources: sources, from_hour: from, until_hour: until, max_age: days, priority, ...rest }) {
     const typed = { pages, searches, tokens };
     const limits = Object.fromEntries(BOUNDED.filter((unit) => typed[unit]).map((unit) => [unit, { month: outOfABox(unit, typed[unit]) }]));
 
-    return { ...rest, paid_sources: sources ?? [], limits, ...(from ? { from_hour: Number(from), until_hour: until ? Number(until) : null } : {}) };
+    return { ...rest, paid_sources: sources ?? [], limits, priority: Number(priority ?? 5), ...(days ? { max_age_seconds: Math.round(Number(days) * 86_400) } : {}), ...(from ? { from_hour: Number(from), until_hour: until ? Number(until) : null } : {}) };
 }
 
 /** Every limit of free reading as one flat form, and back. */
