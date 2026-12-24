@@ -227,6 +227,9 @@ test('what a walk did not come to is said, and one that read no site does not cl
 
     const part = { sites_known: 6, sites_not_read: 1, left_over: 8 };
     assert.match(await onPlace({ [WALKS]: walkList([walk(part)]), [`${WALKS}/7`]: wholeWalk(part) }), /1 of 6 sites were not read, 8 pages it knows of were left for a later search/);
+
+    const unlisted = { sites_known: 6, sites_not_read: 0, lists_not_read: 2, left_over: 0 };
+    assert.match(await onPlace({ [WALKS]: walkList([walk(unlisted)]), [`${WALKS}/7`]: wholeWalk(unlisted) }), /The site maps of 2 sites could not be read whole, so they may publish pages this search does not know of/);
 });
 
 test('where no public body has a site nothing can be asked for, and the page says what is missing', async () => {

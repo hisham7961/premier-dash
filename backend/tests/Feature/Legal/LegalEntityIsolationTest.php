@@ -1859,9 +1859,9 @@ final class LegalEntityIsolationTest extends TestCase
         $kept = array_diff_key($before, EntityRestore::LEFT_ALONE);
         $after = $this->rowsOf($lost->id);
         $different = array_keys(array_filter($kept, static fn (array $rows, string $table): bool => $rows !== $after[$table], ARRAY_FILTER_USE_BOTH));
-        self::assertSame([], array_diff($different, ['approval_events', 'approvals', 'legal_data_room_links', 'legal_guardrail_releases']));
+        self::assertSame([], array_diff($different, ['approval_events', 'approvals', 'legal_data_room_links', 'legal_guardrail_releases', 'strategy_companies']));
 
-        foreach (['approvals', 'legal_data_room_links', 'legal_guardrail_releases'] as $closed) {
+        foreach (['approvals', 'legal_data_room_links', 'legal_guardrail_releases', 'strategy_companies'] as $closed) {
             self::assertContains($closed, $different);
             self::assertCount(count($before[$closed]), $after[$closed], $closed.' are part of the record they were made for');
         }

@@ -112,6 +112,7 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
         NoteBox(tone: Urgency.warning, lines: [words.counted('inbox.overdue', overdue)]),
       CenterList(
         title: words('inbox.title'),
+        opening: Opening('shown', all: 'all', said: words('inbox.now')),
         ask: (filters, page) async => {
           ...await naming(subject.desk, desk.repository.inbox(filters, page), 'waits'),
           'is_usual': !filters.containsKey('shown'),
@@ -268,6 +269,7 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
 
   Widget _questions(BuildContext context, BoardDesk desk, BoardWords words) => CenterList(
     title: words('list.heading'),
+    opening: Opening('state', all: 'all', said: words('list.live')),
     ask: (filters, page) async => {
       ...await desk.repository.decisions(filters, page),
       'is_usual': !filters.containsKey('state'),

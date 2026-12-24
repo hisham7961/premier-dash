@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' hide valueText;
@@ -43,14 +44,18 @@ class AnalysesScreen extends StatelessWidget {
           ask: desk.repository.analyses,
           start: {
             if (analysisKinds.contains(at['kind'])) 'kind': at['kind']!,
-            if (at['state'] == 'ended') 'state': 'ended',
+            if (at['state'] == 'ended' || at['state'] == 'all') 'state': at['state']!,
           },
           filters: [
             FormAsk.choice('kind', _t(context, 'kind'), [
               for (final kind in analysisKinds) (kind, say(context, 'kinds.$kind.name'), null),
             ]),
-            FormAsk.choice('state', _t(context, 'state'), [('ended', _t(context, 'ended'), null)]),
+            FormAsk.choice('state', _t(context, 'state'), [
+              ('ended', _t(context, 'ended'), null),
+              ('all', Strings.of(context)('app.all'), null),
+            ]),
           ],
+          opening: Opening('state', all: 'all', said: _t(context, 'live')),
           // Without a state the server gives those in use, and the others are not among them.
           head: (rows, filters) => filters['state'] == null
               ? PageNote(_t(context, 'inUseOnly'))

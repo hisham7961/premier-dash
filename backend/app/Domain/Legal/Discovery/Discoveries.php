@@ -171,8 +171,8 @@ final readonly class Discoveries
         $found = collect();
 
         foreach ($sites as $at => $site) {
-            [$links, $state] = $at < self::SITES ? $this->linksOf($site, $walk->jurisdiction, $allowance) : [[], self::NOT_REACHED];
-            $walked[] = ['host' => $site->host, 'known_by' => $site->knownBy, 'state' => $state, 'pages' => count($links)];
+            [$links, $state, $isWhole] = $at < self::SITES ? $this->linksOf($site, $walk->jurisdiction, $allowance) : [[], self::NOT_REACHED, false];
+            $walked[] = ['host' => $site->host, 'known_by' => $site->knownBy, 'state' => $state, 'pages' => count($links), 'is_listed_whole' => $isWhole];
             $found = $found->merge($links);
         }
 
@@ -312,22 +312,24 @@ final readonly class Discoveries
         return $been;
     }
 
-    /** @return array{0: list<array{address: string, title: ?string, how: string, on: ?string}>, 1: string}  the links of a site and how its reading went */
+    /** @return array{0: list<array{address: string, title: ?string, how: string, on: ?string}>, 1: string, 2: bool}  the links of a site, how its reading went, and whether its own lists were read whole */
     private function linksOf(OfficialHost $site, Jurisdiction $place, Allowance $allowance): array
     {
         $against = $this->reading->against($place);
         $start = $this->reader->read(new PageRequest($site->start ?? 'https://'.$site->host.'/', ObservedReading::PURPOSE, 86_400, true, against: $against), $allowance);
 
         if ($start->version === null) {
-            return [[], (string) FetchOutcome::ofTheReader($start->state, $start->reason, null, $site->host, 0)->reason];
+            return [[], (string) FetchOutcome::ofTheReader($start->state, $start->reason, null, $site->host, 0)->reason, false];
         }
+
+        $named = $this->sites->named($start->version, new LinkRule([], ObservedReading::PURPOSE, 1, self::READ_AT_ONCE, against: $against), $allowance);
 
         return [array_map(static fn (array $link): array => [
             'address' => (string) $link['to'],
             'title' => isset($link['text']) ? (string) $link['text'] : null,
             'how' => ($link['rel'] ?? null) === 'entry' ? 'feed' : (filled($link['text'] ?? null) ? 'page' : 'site_map'),
             'on' => $link['on'] ?? null,
-        ], $this->sites->named($start->version, new LinkRule([], ObservedReading::PURPOSE, 1, self::READ_AT_ONCE, against: $against), $allowance)), $start->state];
+        ], $named->links), $start->state, $named->isWhole];
     }
 
     /**

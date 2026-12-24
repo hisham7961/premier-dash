@@ -17,6 +17,7 @@ import FigureValue from '../../components/FigureValue.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import OpenableName from '../../components/OpenableName.vue';
+import HiddenByOpening from '../../components/legal/HiddenByOpening.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import PageSection from '../../components/PageSection.vue';
 import PenaltyForecast from '../../components/legal/risk/PenaltyForecast.vue';
@@ -52,7 +53,7 @@ const register = useLegalList(
     }, signal),
     ['found', 'show', 'severity', 'likelihood', 'determination', 'passed'],
     ['place', 'form'],
-    { several: true },
+    { several: true, opens: { show: 'all' } },
 );
 
 const { filters, view, viewed, every } = register;
@@ -233,7 +234,8 @@ function recorded() {
         </template>
       </FilterBar>
       <ResourceState :resource="register.resource">
-        <StateBlock v-if="rows.length === 0" state="empty" :body="t(narrowed || viewed || found !== 'any' ? 'legal.risk.noneMatch' : auth.isFromOutside ? 'legal.portal.assigned.none' : 'legal.risk.noneRecorded')" :retryable="false" />
+        <HiddenByOpening v-if="register.hidden.value > 0" :list="register" :opens-with="t('legal.risk.show.open')" />
+        <StateBlock v-else-if="rows.length === 0" state="empty" :body="t(narrowed || viewed || found !== 'any' ? 'legal.risk.noneMatch' : auth.isFromOutside ? 'legal.portal.assigned.none' : 'legal.risk.noneRecorded')" :retryable="false" />
         <RiskTable v-else :rows="rows" :every="every" />
         <TablePager v-if="meta?.last_page > 1" :meta="meta" @page="register.set({ page: $event })" @per-page="register.set({ per_page: $event })" />
       </ResourceState>

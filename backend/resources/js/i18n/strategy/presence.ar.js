@@ -1,7 +1,6 @@
 export default {
     pages: { presence: 'الحضور الرقمي', presenceSite: 'الموقع', channels: 'القنوات', reputation: 'السمعة', brandScore: 'درجة العلامة', presenceAdvice: 'نصائح لحضورنا الرقمي' },
     any: 'الكل',
-    clear: 'امسح عوامل التصفية',
     called: 'عن: {names}',
     notKnown: 'غير معروف',
     missing: 'هذا غير موجود هنا',

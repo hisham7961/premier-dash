@@ -4,11 +4,10 @@ import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
 import DataTable from '../../DataTable.vue';
 import FilterBar from '../../legal/FilterBar.vue';
-import NothingYet from '../../legal/NothingYet.vue';
+import NothingHere from '../NothingHere.vue';
 import SeverityChip from '../SeverityChip.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
-import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import { decisionAt, DECISION_STATES, DECISION_TONES, SEVERITIES, titleOf } from '../../../lib/strategy/board.js';
@@ -22,7 +21,8 @@ import { useStrategyList } from '../../../composables/useStrategyList.js';
 defineProps({ kinds: { type: Array, default: () => [] } });
 const { t, locale } = useI18n();
 const word = (key) => t(`strategy.board.list.${key}`);
-const { resource, rows: found, meta, filters, set, clear, isNarrowed } = useStrategyList((ask, params) => ask('/decisions', params), ['state', 'kind', 'severity', 'whose']);
+const list = useStrategyList((ask, params) => ask('/decisions', params), ['state', 'kind', 'severity', 'whose'], { opens: { state: 'all' } });
+const { resource, rows: found, meta, filters, set } = list;
 
 const every = computed(() => ({ value: '', label: t('strategy.board.all') }));
 const states = computed(() => [{ value: '', label: word('live') }, { value: 'all', label: word('everything') }, ...DECISION_STATES.map((value) => ({ value, label: t(`strategy.board.states.${value}`) }))]);
@@ -43,9 +43,7 @@ const rows = computed(() => found.value.map((one) => ({
       <UiField :label="word('severity')" for-id="list-severity"><UiSelect id="list-severity" :options="severities" :model-value="filters.severity" @update:model-value="set({ severity: $event })" /></UiField>
       <UiField :label="word('whose')" for-id="list-whose"><UiSelect id="list-whose" :options="whose" :model-value="filters.whose" @update:model-value="set({ whose: $event })" /></UiField>
     </FilterBar>
-    <NothingYet v-if="rows.length === 0" :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')">
-      <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.board.showAll') }}</UiButton>
-    </NothingYet>
+    <NothingHere v-if="rows.length === 0" :list="list" :none="word('none')" :opens-with="word('live')" />
     <DataTable v-else :columns="columns" :rows="rows" :row-to="(row) => decisionAt(row.id)">
       <template #cell-title="{ row }"><span class="what"><strong>{{ isolateFigures(row.title) }}</strong><span>{{ row.kind }}</span><span v-if="row.one.has_to_be_looked_at" class="what__again">{{ word('again') }}</span></span></template>
       <template #cell-severity="{ row }"><SeverityChip :severity="row.one.severity" /></template>

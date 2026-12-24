@@ -5,11 +5,10 @@ import CenterRegion from '../CenterRegion.vue';
 import ChanceFilters from './ChanceFilters.vue';
 import ChanceLook from './ChanceLook.vue';
 import DataTable from '../../DataTable.vue';
-import NothingYet from '../../legal/NothingYet.vue';
+import NothingHere from '../NothingHere.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
-import UiButton from '../../UiButton.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { countryName } from '../../../lib/countries.js';
 import { formatDate, formatFacts } from '../../../lib/format.js';
@@ -18,17 +17,14 @@ import { labelOf, priorityOf, STAGE_TONES } from '../../../lib/strategy/chances.
 import { sentencesOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
-import { useStrategyView } from '../../../composables/useStrategyView.js';
 
 defineProps({ mayWrite: { type: Boolean, default: false } });
 const { t, locale } = useI18n();
-const { isNarrowed: isOneCountry } = useStrategyView();
 const word = (key, values) => t(`strategy.chances.pipeline.${key}`, values);
 const day = (value) => (value ? formatDate(value, locale.value) : null);
 
-const list = useStrategyList((ask, params) => ask('/opportunities', params), ['stage', 'type', 'whose', 'words', 'sort']);
-const { resource, meta, set, clear } = list;
-const isNarrowed = computed(() => list.isNarrowed.value || isOneCountry.value);
+const list = useStrategyList((ask, params) => ask('/opportunities', params), ['stage', 'type', 'whose', 'words', 'sort'], { opens: { stage: 'all' } });
+const { resource, meta, set } = list;
 const columns = computed(() => [['name', { primary: true, prose: true }], ['stage'], ['priority', { prose: true }], ['next', { prose: true }], ['owner']].map(([key, more]) => ({ key, label: word(`columns.${key}`), ...more })));
 const rows = computed(() => list.rows.value.map((one) => ({
     id: one.id, one, name: inLocale(one, 'title', locale.value), stage: labelOf(one.stage, locale.value), priority: priorityOf(one.score, { t, locale: locale.value }),
@@ -48,7 +44,7 @@ const rows = computed(() => list.rows.value.map((one) => ({
       <template #cell-priority="{ row }"><span class="wide">{{ isolateFigures(row.priority) }}</span><span v-for="line in row.blockers" :key="line" class="line line--bad">{{ isolateFigures(line) }}</span></template>
       <template #cell-next="{ row }"><span class="wide">{{ isolateFigures(row.next) }}</span><span v-if="row.on" class="line">{{ row.on }}</span></template>
     </DataTable>
-    <NothingYet v-else :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')"><UiButton v-if="list.isNarrowed.value" size="sm" @click="clear()">{{ word('showAll') }}</UiButton></NothingYet>
+    <NothingHere v-else :list="list" :none="word('none')" :opens-with="word('stages.open')" />
     <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
   </CenterRegion>
 </template>

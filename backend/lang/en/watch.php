@@ -28,9 +28,20 @@ return [
     ],
     'growing_line' => [
         'title' => ':what :name grows by :percent and is still small',
-        'body' => ':is against :was in the days before. It carried :share of the sales then.',
+        'body' => ':is against :was in the days before. It carried :share of the sales then. :behind',
         'method' => 'Confirmed orders without tax from :from to :to against the same number of days before. Told of lines that grew by :limit or more while they are still a small part of the sales, and that grew so without their largest order as well.',
         'action' => 'Decide whether this growth is worth stock, attention or money, before it is served by somebody else.',
+    ],
+    'growing_line_of_one' => [
+        'title' => ':what :name grows by :percent, and :part of what was added came out of one customer',
+        'body' => ':is against :was in the days before. It carried :share of the sales then. :behind',
+        'method' => 'Confirmed orders without tax from :from to :to against the same number of days before. Told of lines that grew by :limit or more while they are still a small part of the sales, and that grew so without their largest order as well.',
+        'action' => 'Decide whether this growth is worth stock, attention or money, before it is served by somebody else.',
+    ],
+    'behind_growth' => [
+        'several' => 'Customers who bought more of it: :count. The largest of them brought :part of what was added.',
+        'not_without_the_largest' => 'Customers who bought more of it: :count. The largest of them brought :part of what was added, and without that customer it would not have grown.',
+        'not_known' => 'How many customers stand behind the growth is not known.',
     ],
     'bought_together' => [
         'title' => ':name and :other are bought together',
