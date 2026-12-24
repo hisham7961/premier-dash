@@ -33,7 +33,7 @@ final readonly class OfficerAnswer
     public function officer(LegalEntity $company, User $reader): array
     {
         $id = (int) $company->id;
-        $stands = HowItStands::of($company, $this->mandates, $this->clock);
+        $stands = HowItStands::of($id, $this->mandates, $this->clock);
         $row = $stands->row;
         $mandate = $stands->mandate;
         $proposed = StrategyOfficerMandate::query()->where('legal_entity_id', $id)->where('state', StrategyOfficerMandate::PROPOSED)->first();

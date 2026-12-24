@@ -137,10 +137,10 @@ final class TheBoardIsHeardTest extends TestCase
         $asked = $this->callAs($this->owner, 'POST', $this->at('officer/mandates'), [...$terms, 'duties' => ['follow_up' => 'off'] + $terms['duties'], 'responsible_id' => $this->owner->id, 'because' => 'We agreed.'])->assertCreated()->json('data');
         $this->callAs($this->owner, 'POST', $this->at('officer/mandates/'.$asked['id'].'/approve'), ['digest' => $asked['approval']['digest']])->assertOk();
 
-        HoldTheBoard::dispatchSync((int) $this->ours->id, $id);
+        app()->call([new HoldTheBoard((int) $this->ours->id, $id), 'handle']);
         $this->assertSame(['asked', 0], [$its()->state, (int) $its()->attempts]);
         $its()->update(['called_by' => $this->insider->id]);
-        HoldTheBoard::dispatchSync((int) $this->ours->id, $id);
+        app()->call([new HoldTheBoard((int) $this->ours->id, $id), 'handle']);
         $this->assertSame('heard', $its()->state);
     }
 

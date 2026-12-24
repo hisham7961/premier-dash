@@ -29,9 +29,8 @@ final readonly class HowItStands
     /** @param  Terms|null  $terms  what it goes by, or null where nothing lets it do anything now */
     private function __construct(public string $state, public ?StrategyCompany $row, public MandateToday $mandate, public ?Terms $terms, public ?string $pausedUntil) {}
 
-    public static function of(LegalEntity $company, Mandates $mandates, EntityClock $clock): self
+    public static function of(int $id, Mandates $mandates, EntityClock $clock): self
     {
-        $id = (int) $company->id;
         $row = StrategyCompany::query()->where('legal_entity_id', $id)->with('pausedBy')->first();
         $mandate = $mandates->of($id);
         $state = match (true) {
@@ -46,7 +45,7 @@ final readonly class HowItStands
         return new self(
             // Stopped, it has no mandate at all: nothing of the usual one is said to be done.
             $state, $row, $mandate, $state === self::STOPPED || $mandate->hasEnded ? null : $mandate->terms,
-            $state === self::PAUSED && $row->paused_until !== null ? self::lastDay($company, $row->paused_until, $clock) : null,
+            $state === self::PAUSED && $row->paused_until !== null ? self::lastDay(LegalEntity::query()->findOrFail($id), $row->paused_until, $clock) : null,
         );
     }
 

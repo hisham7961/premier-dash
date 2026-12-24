@@ -47,7 +47,7 @@ final class StrategyAdviserTool extends StrategyTool
     {
         $id = (int) $who->company->id;
         $link = OfficerPages::officer($id);
-        $stands = HowItStands::of($who->company, $this->mandates, $this->clock);
+        $stands = HowItStands::of($id, $this->mandates, $this->clock);
         $lines->add(Said::of('strategy_cso.tower.title'), match ($stands->state) {
             HowItStands::PAUSED => OfficerTells::paused($stands),
             HowItStands::STOPPED, HowItStands::MANDATE_ENDED, HowItStands::NEVER_WORKED => Said::of('strategy_cso.tower.'.$stands->state),

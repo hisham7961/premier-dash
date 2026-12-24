@@ -66,7 +66,7 @@ final readonly class OfficerTells implements IsFoundBySearch, SaysWhatWaits, Spe
     public function cards(TowerAsk $ask): array
     {
         $id = (int) $ask->who->company->id;
-        $stands = HowItStands::of($ask->who->company, $this->mandates, $this->clock);
+        $stands = HowItStands::of($id, $this->mandates, $this->clock);
         $run = StrategyOfficerRun::query()->where('legal_entity_id', $id)->orderByDesc('on_day')->first();
         $steps = $run === null ? collect() : StrategyOfficerStep::query()->where('run_id', $run->id)->where('state', '!=', StrategyOfficerStep::LEFT_OUT)->get(['state', 'ended_at']);
         $undone = $steps->whereIn('state', self::UNDONE)->count();
