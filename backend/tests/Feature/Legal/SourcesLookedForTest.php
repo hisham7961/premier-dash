@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Gateway\AiSettings;
@@ -429,10 +430,14 @@ final class SourcesLookedForTest extends TestCase
         $company = $this->entity();
         app(StrategySwitch::class)->turn(null, true, $owner);
         app(StrategySwitch::class)->turn($company, true, $owner);
+        // The owner is the one on the page: a request of the strategy center is not there for whoever keeps the law.
+        app(CompanyContext::class)->resolve($owner);
+        app(LegalEntityContext::class)->resolve($owner);
         [, $problems] = app(LegalEntityContext::class)->runOnly((int) $company->id, static fn (): array => app(BudgetDesk::class)->ask(app(CompanyKnowledge::class)->of($company), [
             'module' => ResearchModule::LAW, 'currency' => 'USD', 'month_money' => '10', 'paid_sources' => [RunAllowance::PAID_SEARCH, 'fixture'], 'limits' => [],
             'when_used_up' => ResearchBudget::GO_ON_FREE, 'because' => 'To look for the law',
         ], $owner, atOnce: true));
+        $this->resolveForCurator();
         self::assertSame([], $problems);
     }
 
