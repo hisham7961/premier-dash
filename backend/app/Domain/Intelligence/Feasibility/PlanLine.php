@@ -59,7 +59,7 @@ final class PlanLine implements JsonSerializable
             ! in_array($kind, LineKind::ALL, true) => throw new InvalidProjectPlan(
                 "{$field}.kind", 'This is no kind of line a plan has.', 'هذا ليس من أنواع بنود الخطة.',
             ),
-            ! in_array($basis, Basis::ALL, true) => throw new InvalidProjectPlan(
+            ! in_array($basis, AmountBasis::ALL, true) => throw new InvalidProjectPlan(
                 "{$field}.basis",
                 'Say how the amount is known: verified, quoted, observed or assumed.',
                 'اذكر كيف عُرف المبلغ: مؤكد أو بعرض سعر أو مرصود أو مفترض.',

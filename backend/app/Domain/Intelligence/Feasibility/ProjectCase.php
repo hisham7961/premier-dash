@@ -67,7 +67,7 @@ final class ProjectCase implements JsonSerializable
     public static function of(ProjectPlan $plan, PlanCase $case, array $ledger, bool $whole = true): self
     {
         $last = $plan->months;
-        $said = Basis::said($plan->lines);
+        $said = AmountBasis::said($plan->lines);
         $side = static function (string $which, string $kind) use ($ledger, $case): MonthlyAmounts {
             $later = in_array($kind, [LineKind::REVENUE, LineKind::VARIABLE_COST], true) ? $case->salesLater : 0;
 
@@ -383,6 +383,6 @@ final class ProjectCase implements JsonSerializable
     {
         $amount = $figure->money();
 
-        return $amount === null ? $figure : Metric::estimated($amount->negated(), ...PlanWords::basis($figure));
+        return $amount === null ? $figure : PlanWords::restingOn($figure, $amount->negated());
     }
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Feasibility;
 
 /** How an amount of a plan is known: seen on paper, offered, seen in public, or supposed. */
-final class Basis
+final class AmountBasis
 {
     public const VERIFIED = 'verified';
 

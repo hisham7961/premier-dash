@@ -220,6 +220,6 @@ final class ProjectEngine
             return PlanWords::missing('no_turning_point');
         }
 
-        return Metric::estimated($change, ...PlanWords::basis($asPlanned));
+        return PlanWords::restingOn($asPlanned, $change);
     }
 }

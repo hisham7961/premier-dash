@@ -6,6 +6,8 @@ namespace App\Domain\Intelligence\Feasibility;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Money\Money;
+use Brick\Math\BigDecimal;
 
 /** The sentences of a feasibility: why a figure is not there, and what one rests on. */
 final class PlanWords
@@ -114,10 +116,10 @@ final class PlanWords
         );
     }
 
-    /** @return array{0: string, 1: array<string, mixed>, 2: string} The rest of what `Metric::estimated()` takes. */
-    public static function basis(Metric $like): array
+    /** A figure worked out of another one, which rests on the same as that one does. */
+    public static function restingOn(Metric $other, Money|BigDecimal $value): Metric
     {
-        return [(string) $like->basis, [], (string) $like->basisAr];
+        return Metric::estimated($value, (string) $other->basis, basisAr: (string) $other->basisAr);
     }
 
     /** @return array{0: string, 1: string} */

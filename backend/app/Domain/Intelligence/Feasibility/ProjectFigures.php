@@ -72,7 +72,7 @@ final class ProjectFigures implements JsonSerializable
             'starts_on' => $this->plan->startsOn,
             'months' => $this->plan->months,
             'discount_rate' => $this->plan->discountRate,
-            'rests_on' => Basis::countedIn($this->plan->lines),
+            'rests_on' => AmountBasis::countedIn($this->plan->lines),
             'rates' => $this->rates,
             'cases' => [
                 PlanCase::BEST => $this->best(), PlanCase::BASE => $this->base(), PlanCase::WORST => $this->worst(),

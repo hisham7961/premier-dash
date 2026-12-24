@@ -47,8 +47,8 @@ final readonly class BetweenTwoCompanies
             return new LegalStanding(LegalStanding::NOT_PERMITTED);
         }
 
-        // The page stands on one of the two. Both are read as far as the reader's own grants go.
-        return $this->entities->runOverGranted($reader, function () use ($one, $other, $reader): LegalStanding {
+        // The page stands on one of the two. These two are read, as far as the reader's own grants go.
+        return $this->entities->runOverThese($reader, [(int) $one->id, (int) $other->id], function () use ($one, $other, $reader): LegalStanding {
             if ($this->sides->held((int) $one->id) === null || $this->sides->held((int) $other->id) === null) {
                 return new LegalStanding(LegalStanding::NOT_PERMITTED);
             }

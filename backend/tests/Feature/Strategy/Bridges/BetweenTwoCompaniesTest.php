@@ -15,6 +15,7 @@ use App\Models\LegalEntity;
 use App\Models\User;
 use App\Providers\Strategy\BridgesProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\HoldsAgreements;
 use Tests\TestCase;
@@ -112,6 +113,30 @@ final class BetweenTwoCompaniesTest extends TestCase
             (int) $this->entity->id, fn (): LegalStanding => app(ReadsTheLaw::class)->between($this->entity, $this->sister),
         ));
         $this->assertSame(LegalStanding::NOT_PERMITTED, $unattended->state);
+    }
+
+    #[Test]
+    public function two_companies_asked_for_together_are_read_and_no_third_and_the_page_stands_where_it_stood(): void
+    {
+        $this->startWithTwoEntities();
+        $third = LegalEntity::query()->withoutLegalEntityScope()->create(['name' => 'Synthetic Third', 'country_code' => 'KW']);
+        DB::table('user_legal_entity_access')->insert([
+            'user_id' => $this->both->id, 'legal_entity_id' => $third->id, 'granted_by' => $this->both->id, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->actingAs($this->both);
+        $scope = app(LegalEntityContext::class);
+        app(CompanyContext::class)->resolve($this->both, [(int) $this->company->id]);
+        $scope->resolve($this->both, [(int) $this->entity->id]);
+        $asked = [(int) $this->entity->id, (int) $this->sister->id];
+
+        $this->assertEqualsCanonicalizing($asked, $scope->runOverThese($this->both, $asked, $scope->ids(...)));
+        $this->assertSame([[(int) $this->entity->id], [(int) $this->company->id]], [$scope->ids(), app(CompanyContext::class)->ids()]);
+        $this->assertContains((int) $third->id, $scope->runOverGranted($this->both, $scope->ids(...)));
+
+        // One the reader was not given is left out, and never becomes another one they were given.
+        $half = $this->holderOf([$this->company]);
+        $this->assertSame([], $scope->runOverThese($half, [(int) $this->sister->id], $scope->ids(...)));
+        $this->assertSame([], $scope->runOverThese($half, [(int) $this->sister->id], app(CompanyContext::class)->ids(...)));
     }
 
     private function askedBy(User $reader, ?LegalEntity $one = null, ?LegalEntity $other = null): LegalStanding
