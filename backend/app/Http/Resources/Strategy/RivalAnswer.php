@@ -122,7 +122,7 @@ final class RivalAnswer
     /** @return array<string, mixed> */
     public static function offer(OurOffer $offer): array
     {
-        return ['key' => $offer->key, 'name' => $offer->name, 'name_ar' => $offer->nameAr, 'kind' => $offer->kind, 'brand' => $offer->brand, 'category' => $offer->category, 'period' => $offer->period, 'price' => self::stated($offer->price)];
+        return ['key' => $offer->key, 'name' => $offer->name, 'name_ar' => $offer->nameAr, 'kind' => $offer->kind, 'brand' => $offer->brand, 'category' => $offer->category, 'period' => $offer->period, 'features' => $offer->features, 'limits' => $offer->limits, 'price' => self::stated($offer->price)];
     }
 
     /** @return array<string, mixed>|null */

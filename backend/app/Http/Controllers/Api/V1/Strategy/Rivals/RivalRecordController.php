@@ -28,6 +28,7 @@ use App\Http\Support\Refusal;
 use App\Http\Support\RivalDesk;
 use App\Models\LegalEntity;
 use App\Models\ResearchPageVersion;
+use App\Models\StrategyItemMatch;
 use App\Models\StrategyParty;
 use App\Models\StrategyRivalChange;
 use App\Models\StrategyRivalItem;
@@ -50,15 +51,17 @@ final class RivalRecordController extends Controller
     public function items(Request $request, LegalEntity $entity, int $party): JsonResponse
     {
         $asked = $request->validate([
-            'kind' => ['sometimes', Rule::in(StrategyRivalItem::KINDS)], 'words' => ['sometimes', 'string', 'max:100'], 'gone' => ['sometimes', 'boolean'], 'offers' => ['sometimes', 'boolean'],
+            'kind' => ['sometimes', Rule::in(StrategyRivalItem::KINDS)], 'words' => ['sometimes', 'string', 'max:100'], 'gone' => ['sometimes', 'boolean'], 'offers' => ['sometimes', 'boolean'], 'beside_ours' => ['sometimes', 'boolean'],
         ]);
         $page = StrategyRivalItem::query()->where('strategy_party_id', $this->desk->party($party)->id)
             ->when(isset($asked['kind']), static fn (Builder $some): Builder => $some->where('kind', $asked['kind']))
             ->when(isset($asked['words']), static fn (Builder $some): Builder => $some->where('name', 'ilike', '%'.addcslashes($asked['words'], '%_\\').'%'))
             ->when(! $request->boolean('gone'), static fn (Builder $some): Builder => $some->whereNull('gone_since'))
+            // What they have and we do not, or the other way round.
+            ->when(isset($asked['beside_ours']), static fn (Builder $some): Builder => $some->has('matches', $request->boolean('beside_ours') ? '>=' : '<', 1, 'and', static fn (Builder $match): Builder => $match->where('verdict', '!=', StrategyItemMatch::REFUSED)))
             // What is on offer at the moment: on the last day a price of it was seen.
             ->when($request->boolean('offers'), static fn (Builder $some): Builder => $some->whereHas('prices', static fn (Builder $price): Builder => $price->where('kind', StrategyRivalPrice::OFFER)
-                ->whereRaw('seen_on = (select max(l.seen_on) from strategy_rival_prices l where l.strategy_rival_item_id = strategy_rival_prices.strategy_rival_item_id)')))
+                ->ofTheLastDay()))
             ->orderBy('name')->orderBy('id')->paginate(50);
         $ids = array_map(static fn (StrategyRivalItem $one): int => (int) $one->id, $page->items());
         $latest = Comparison::latest($ids);

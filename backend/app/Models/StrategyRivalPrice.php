@@ -6,8 +6,11 @@ namespace App\Models;
 
 use App\Models\Concerns\LegalEntityScoped;
 use App\Models\Concerns\ReadWithItsNeeds;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /** A price of a competitor as it stood on one day. The database refuses a change. */
 class StrategyRivalPrice extends Model
@@ -44,5 +47,18 @@ class StrategyRivalPrice extends Model
     public function enteredBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'entered_by')->withTrashed();
+    }
+
+    /**
+     * What was seen of each item on the last day a price of it was seen. Those of one look belong together,
+     * so an offer older than the last list price is over.
+     *
+     * @param  Builder<StrategyRivalPrice>  $prices
+     */
+    #[Scope]
+    protected function ofTheLastDay(Builder $prices): void
+    {
+        $prices->where('strategy_rival_prices.seen_on', static fn (QueryBuilder $last): QueryBuilder => $last->from('strategy_rival_prices as later')->selectRaw('max(later.seen_on)')
+            ->whereColumn('later.legal_entity_id', 'strategy_rival_prices.legal_entity_id')->whereColumn('later.strategy_rival_item_id', 'strategy_rival_prices.strategy_rival_item_id'));
     }
 }

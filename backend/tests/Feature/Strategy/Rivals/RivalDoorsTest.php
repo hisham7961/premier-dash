@@ -143,6 +143,8 @@ final class RivalDoorsTest extends TestCase
             ...array_map(static fn ($one): array => [$one->kind, $one->id], $in(fn () => $told->find($this->ours, $this->insider, 'Quay', 5))),
             ...array_map(static fn ($one): array => [$one->kind, $one->id], $in(fn () => $told->find($this->ours, $this->insider, 'rose', 5))),
         ]);
+        $this->say('GET', "rivals/{$quay}/items?beside_ours=0")->assertOk()->assertJsonCount(0, 'data');
+        $this->say('GET', "rivals/{$quay}/items?beside_ours=1&offers=0")->assertOk()->assertJsonCount(1, 'data');
         $this->assertSame('1', $in(fn () => $told->row($this->ours, $this->insider))->facts[0]->value);
         $this->assertSame(1, $this->unattended($this->ours, static fn (): int => StrategyParty::query()->count()));
     }

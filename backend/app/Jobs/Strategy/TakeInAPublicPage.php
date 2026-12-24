@@ -37,7 +37,7 @@ final class TakeInAPublicPage implements ShouldBeUnique, ShouldQueue
 
     public int $timeout = 120;
 
-    public function __construct(public readonly int $entityId, public readonly string $recordType, public readonly int $recordId)
+    public function __construct(public readonly int $legalEntityId, public readonly string $recordType, public readonly int $recordId)
     {
         $this->onQueue('strategy');
         $this->afterCommit();
@@ -45,7 +45,7 @@ final class TakeInAPublicPage implements ShouldBeUnique, ShouldQueue
 
     public function uniqueId(): string
     {
-        return "strategy-rivals-page:{$this->entityId}:{$this->recordType}:{$this->recordId}";
+        return "strategy-rivals-page:{$this->legalEntityId}:{$this->recordType}:{$this->recordId}";
     }
 
     public function uniqueFor(): int
@@ -61,8 +61,8 @@ final class TakeInAPublicPage implements ShouldBeUnique, ShouldQueue
             return;
         }
 
-        $entities->runOnly($this->entityId, function () use ($switch, $knowledge, $reading, $book, $news, $version): void {
-            $company = LegalEntity::query()->find($this->entityId);
+        $entities->runOnly($this->legalEntityId, function () use ($switch, $knowledge, $reading, $book, $news, $version): void {
+            $company = LegalEntity::query()->find($this->legalEntityId);
 
             if ($company === null || ! $switch->worksFor($company)) {
                 return;
@@ -89,7 +89,7 @@ final class TakeInAPublicPage implements ShouldBeUnique, ShouldQueue
 
     public function failed(?Throwable $e): void
     {
-        Log::warning('strategy.rivals.page_not_taken_in', ['entity' => $this->entityId, 'why' => $e === null ? null : $e::class]);
+        Log::warning('strategy.rivals.page_not_taken_in', ['entity' => $this->legalEntityId, 'why' => $e === null ? null : $e::class]);
     }
 
     private function version(): ?ResearchPageVersion

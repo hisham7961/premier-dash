@@ -29,7 +29,7 @@ final class LookAtRivals implements ShouldBeUnique, ShouldQueue
 
     public int $timeout = 600;
 
-    public function __construct(public readonly int $entityId, public readonly ?int $partyId = null, public readonly ?int $askedBy = null)
+    public function __construct(public readonly int $legalEntityId, public readonly ?int $partyId = null, public readonly ?int $askedBy = null)
     {
         $this->onQueue($partyId === null ? 'strategy' : 'research');
         $this->afterCommit();
@@ -37,7 +37,7 @@ final class LookAtRivals implements ShouldBeUnique, ShouldQueue
 
     public function uniqueId(): string
     {
-        return "strategy-rivals:{$this->entityId}:".($this->partyId ?? 'all');
+        return "strategy-rivals:{$this->legalEntityId}:".($this->partyId ?? 'all');
     }
 
     public function uniqueFor(): int
@@ -47,8 +47,8 @@ final class LookAtRivals implements ShouldBeUnique, ShouldQueue
 
     public function handle(LegalEntityContext $entities, StrategySwitch $switch, CompanyKnowledge $knowledge, RivalsAtWork $work): void
     {
-        $entities->runOnly($this->entityId, function () use ($switch, $knowledge, $work): void {
-            $company = LegalEntity::query()->find($this->entityId);
+        $entities->runOnly($this->legalEntityId, function () use ($switch, $knowledge, $work): void {
+            $company = LegalEntity::query()->find($this->legalEntityId);
 
             if ($company === null || ! $switch->worksFor($company)) {
                 return;
@@ -69,6 +69,6 @@ final class LookAtRivals implements ShouldBeUnique, ShouldQueue
 
     public function failed(?Throwable $e): void
     {
-        Log::warning('strategy.rivals.not_looked_at', ['entity' => $this->entityId, 'party' => $this->partyId, 'why' => $e === null ? null : $e::class]);
+        Log::warning('strategy.rivals.not_looked_at', ['entity' => $this->legalEntityId, 'party' => $this->partyId, 'why' => $e === null ? null : $e::class]);
     }
 }

@@ -100,7 +100,7 @@ final readonly class Comparison
 
         // Those of one look belong together, so an offer older than the last list price is over.
         $rows = StrategyRivalPrice::query()->whereIn('strategy_rival_item_id', $itemIds)
-            ->whereRaw('seen_on = (select max(later.seen_on) from strategy_rival_prices as later where later.strategy_rival_item_id = strategy_rival_prices.strategy_rival_item_id and later.legal_entity_id = strategy_rival_prices.legal_entity_id)')
+            ->ofTheLastDay()
             ->orderBy('id')->get();
 
         foreach ($rows as $row) {
