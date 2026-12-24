@@ -95,6 +95,7 @@ return [
         'exclusions' => 'Exclusions',
         'assets' => 'Digital assets',
         'aliases' => 'Other names',
+        'operations' => 'How the company works',
     ],
 
     'gaps' => [

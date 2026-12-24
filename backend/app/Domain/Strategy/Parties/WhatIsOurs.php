@@ -38,7 +38,7 @@ final readonly class WhatIsOurs
     {
         $own = [
             ...array_filter($who->identity(), static fn (Statement $one): bool => str_ends_with($one->key, 'legal_name') || $one->key === 'name'),
-            ...array_filter($who->brands(), static fn (Statement $one): bool => is_array($one->value) && ($one->value['role'] ?? null) === 'owner'),
+            ...array_filter($who->brands(), static fn (Statement $one): bool => is_array($one->value) && in_array($one->value['role'] ?? null, ['owner', 'own_label'], true)),
         ];
         $keys = array_map(static fn (Statement $one): string => $one->key, $own);
         $own = [...$own, ...array_filter($who->aliases(), static fn (Statement $one): bool => is_array($one->value) && in_array($one->value['of'] ?? null, $keys, true))];
