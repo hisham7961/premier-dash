@@ -84,7 +84,8 @@ final class BudgetYearTest extends TestCase
         $group = $this->group('2026-09-01', '2026-09-30');
         $states = static fn (array $figures, string ...$keys): array => array_map(static fn (string $key): string => $figures[$key]['state'], $keys);
 
-        self::assertSame('4900.000', $group['periods'][0]['actual']['value']);
+        // The 1,000 of a kind not known stand beside what was used of the budget, and make it an estimate.
+        self::assertSame('3900.000', $group['periods'][0]['actual']['value']);
         self::assertSame(array_fill(0, 5, 'estimated'), $states($group['periods'][0], 'actual', 'variance', 'variance_percent', 'remaining', 'consumption_percent'));
         self::assertSame(array_fill(0, 5, 'estimated'), $states($group['year'], 'actual_to_date', 'remaining', 'consumption_percent', 'forecast', 'forecast_variance'));
         self::assertSame('ok', $group['periods'][0]['budget']['state'], 'the plan is a record of this platform');
@@ -100,8 +101,8 @@ final class BudgetYearTest extends TestCase
         $row = $this->getJson("/api/v1/reports/budget_variance?range=custom&start=2026-09-01&end=2026-09-30&companies[]={$this->companyId}")
             ->assertOk()->json('data.rows.0');
 
-        // 4,900 spent of 5,000.
-        self::assertSame(['4900.000', '-100.000'], [$row['actual'], $row['variance']], json_encode($row));
+        // 3,900 of 5,000 are known to be running costs, and 1,000 more were spent on something.
+        self::assertSame(['3900.000', '-1100.000'], [$row['actual'], $row['variance']], json_encode($row));
         self::assertStringContainsString('what kind of expense', (string) $row['reservation']);
         self::assertStringContainsString('ما نوع المصروف', (string) $row['reservation_ar']);
     }
@@ -109,7 +110,7 @@ final class BudgetYearTest extends TestCase
     #[Test]
     public function an_alert_on_an_estimate_says_that_it_is_one(): void
     {
-        $this->budget(9, amount: '4900.000');
+        $this->budget(9, amount: '3900.000');
         $detect = fn (): Candidate => [...(new BudgetDetector(app(BudgetProgress::class)))->detect(new DetectionWindow(
             CarbonImmutable::parse('2026-09-17 08:50', 'UTC'),
             CarbonImmutable::parse('2026-09-17 09:00', 'UTC'),
