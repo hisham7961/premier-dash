@@ -132,8 +132,8 @@ test('what being late could cost is called potential, a rule at a time, and an i
     const charged = [{ risk_id: 9, label: 'Late payment penalty', label_ar: 'غرامة تأخير', penalty_basis: 'imposed', figure: money('75.000') }];
     const text = await ledger({}, { answers: { '/legal/entities/1/tax-lateness': lateness([[lateRule(), lateRule({ rule_version_id: 882, title: 'A flat charge (example)', figure: estimate('50.000') })]], charged) } });
 
-    assert.match(text, /Tax paid late \(example\)\nPaying the tax late: 53 days, from Oct 30, 2026 to Dec 22, 2026\.\n2% of the tax not paid for each month, no more than 10%\n26\.000 ?KWD Potential/);
-    assert.match(text, /Late payment penalty\n75\.000 ?KWD Imposed by an authority/);
+    assert.match(text, /Tax paid late \(example\)\nPaying the tax late: 53 days, from Oct 30, 2026 to Dec 22, 2026\.\n2% of the tax not paid for each month, no more than 10%\n?\s?Potential\n?\s?26\.000 ?KWD/);
+    assert.match(text, /Late payment penalty\n?\s?Imposed by an authority\n?\s?75\.000 ?KWD/);
     assert.ok(!text.includes('76.000'), 'two rules on one delay are not added up');
     assert.ok(!text.includes('151.000'), 'nor is an estimate added to a charge');
 });

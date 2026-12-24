@@ -374,11 +374,11 @@ class TaxReports extends StatelessWidget {
     if (reports.isEmpty) return const SizedBox.shrink();
 
     final strings = Strings.of(context);
-    // Each reason once: several reports are usually short of one thing.
-    final short = {
+    // Each sentence once: several reports are usually short of one thing, and some of one more.
+    final short = eachSentenceOnce([
       for (final report in reports)
         if (!report.available) report.why(strings.isArabic),
-    };
+    ]);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -404,7 +404,7 @@ class TaxReports extends StatelessWidget {
                   to: desk.period.to,
                 ),
               ),
-            if (short.nonNulls.isNotEmpty) PanelRow(children: remarksOf(context, short)),
+            if (short.isNotEmpty) PanelRow(children: remarksOf(context, short)),
           ],
         ),
       ],
