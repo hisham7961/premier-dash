@@ -88,6 +88,35 @@ final class WordsAndReportsTest extends TestCase
         }
     }
 
+    /** Each text beside a record that does not hold its number, and beside one that does. */
+    #[Test]
+    public function thousands_parts_multiples_and_numbers_of_several_words_are_read_as_the_one_number_they_are(): void
+    {
+        foreach ([
+            // Thousands and millions as they are written after a number, and two of them.
+            ['50 orders', '50,000 dinars', 'ستجلب خمسين ألفًا من الدنانير'], ['50 orders', '50,000,000 dinars', '50 مليونًا من الدنانير'], ['50 orders', '50,000 dinars', 'ستجلب 50 الفا'],
+            ['2 orders', '2,000 dinars', 'ألفا دينار'], ['2 orders', '200 orders', 'مئتا طلب'], ['200 and 50', '250,000', 'مئتين وخمسين ألفا'], ['2,000 cans', '1,000 cans', 'بعنا ألفًا من العلب'],
+            // Tens with their ones, and what is said with "and a half".
+            ['5 orders in 20 days', '25 customers', 'خمسة وعشرون عميلا'], ['5 orders in 20 days', '25 customers', 'twenty-five customers'], ['10 orders', '11 customers', 'أحد عشر عميلا'], ['100, 20 and 3', '123', 'مئة وثلاثة وعشرون'],
+            ['1,000,000', '1,500,000', 'مليون ونصف'], ['25,000 and 500', '25,500', '25 ألفا و500'],
+            // Parts, multiples, nought and two of a time.
+            ['5 orders', '33.3% of the customers', 'خسرنا ثلث العملاء.'], ['3 orders', '33.3% of the customers', 'We lost a third of the customers.'], ['3 of 4', '75%', 'three quarters of them'], ['4 orders', '25% less', 'انخفضت بالربع'],
+            ['2 orders', 'up 100%', 'تضاعفت المبيعات'], ['2 orders', 'doubled', 'sales doubled'], ['5 orders', '0 orders', 'zero orders'], ['5 orders', '0 orders', 'صفر طلبات'], ['5 orders', '2 months', 'خلال شهرين'],
+            // Told shorter, as long as little is lost by it.
+            ['500,000 dinars', '1,020,000 dinars', 'يبلغ مليون دينار'], ['0.4%', '0%', 'الهامش 0%'], ['1,434,567', '1,234,567', '1.2 million'],
+            // Out of a hundred is said of what was told out of a hundred.
+            ['500 lamps', '5%', 'ترتفع المبيعات 5 بالمئة.'], ['12 orders', '12%', 'ارتفعت المبيعات 12 في المئة'], ['12 orders', 'between 10 and 12%', 'من 10 إلى 12 بالمئة'], ['10 orders', '10–12%', '10%'],
+        ] as [$without, $with, $text]) {
+            $this->assertNotSame([], NumbersInWords::strange($text, [$without]), "{$text} | {$without}");
+            $this->assertSame([], NumbersInWords::strange($text, [$with]), "{$text} | {$with}");
+        }
+
+        // Words that are written like a number and are none.
+        foreach (['خلال الربع الثالث والنصف الأول من السنة', 'نقاط الضعف وضعف الطلب وإضعاف المنافس', 'يبدأ من الصفر', 'أحد العملاء', 'in the second half of the year, a third option, one of them', 'a double-check'] as $text) {
+            $this->assertSame([], NumbersInWords::strange($text, ['no number']), $text);
+        }
+    }
+
     #[Test]
     public function what_research_found_leaves_as_a_file_with_what_it_does_not_say_and_asks_for_its_rights_again(): void
     {

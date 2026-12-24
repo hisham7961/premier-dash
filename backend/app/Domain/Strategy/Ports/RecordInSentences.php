@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Ports;
 
+use App\Domain\Intelligence\MetricRegistry;
+use App\Domain\Intelligence\ValueType;
 use App\Domain\Strategy\Board\BoardPaper;
 use App\Domain\Strategy\Office\BriefRead;
 use App\Domain\Strategy\Office\OfficeTold;
@@ -60,12 +62,18 @@ final class RecordInSentences
             $version->summary, $version->because, $version->trade_off,
             ...array_column($version->themes ?? [], 'name'),
             ...$objectives->map(static fn ($one): Said => $said('objective', ['name' => $one->name, 'why' => (string) $one->why, 'due' => $day($one->due_on)]))->all(),
-            ...$results->map(static fn ($one): Said => $said('result', ['name' => $one->name, 'target' => trim((string) $one->target.' '.$one->currency), 'on' => $day($one->target_on)]))->all(),
+            ...$results->map(static fn ($one): Said => $said('result', ['name' => $one->name, 'target' => trim((string) $one->target.(self::isShare($one->metric) ? '%' : ' '.$one->currency)), 'on' => $day($one->target_on)]))->all(),
             ...$work->map(static fn ($one): Said => $said('work', ['name' => $one->name, 'from' => $day($one->starts_on), 'to' => $day($one->due_on)]))->all(),
             ...array_column($version->assumptions ?? [], 'text'), ...array_column($version->risks ?? [], 'text'),
         ]), [$version->name, ...$objectives->pluck('name'), ...$results->pluck('name'), ...$work->pluck('name')], 'words:plan:'.$version->id),
             array_values(array_unique(array_merge($version->needs, ...$objectives->pluck('needs'), ...$results->pluck('needs'), ...$work->pluck('needs')))),
         ];
+    }
+
+    /** Out of a hundred: a target without its sign would be a number like any other. */
+    private static function isShare(?string $metric): bool
+    {
+        return $metric !== null && MetricRegistry::has($metric) && MetricRegistry::get($metric)->valueType === ValueType::PERCENT;
     }
 
     private static function advice(StrategyPresenceAdvice $one): ToWord
