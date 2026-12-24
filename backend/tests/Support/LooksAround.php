@@ -25,6 +25,7 @@ use App\Models\StrategyResearchRun;
 trait LooksAround
 {
     use InventedWeb;
+    use StandsBehindAProfile;
     use StrategyWorld;
 
     /** @var \ArrayObject<int, string> the words that left, in their order */
@@ -71,7 +72,7 @@ trait LooksAround
     /** @param  array<string, list<Statement>>  $sections */
     private function profile(LegalEntity $company, array $sections): Knowledge
     {
-        $this->unattended($company, fn () => StrategyProfileVersion::make($company, $sections, $this->owner));
+        $this->unattended($company, fn () => StrategyProfileVersion::make($company, $this->standBehind($company, $sections, $this->owner), $this->owner));
 
         return $this->known($company);
     }
