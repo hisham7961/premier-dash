@@ -33,7 +33,7 @@ final class WordsOfTheReaderTest extends TestCase
         $codes = [
             'states' => [...$constants(PageRead::class), ResearchPage::MOVED],
             'why' => $constants(Why::class),
-            'search' => [...$constants(SearchWhy::class), Translations::NOTHING_LEFT, Translations::FIGURES_CHANGED],
+            'search' => [...$constants(SearchWhy::class), Translations::NO_MODEL, Translations::NOTHING_LEFT, Translations::FIGURES_CHANGED],
             'used_up' => $constants(Allowance::class),
             'kinds' => SourceKind::all(),
             'limits' => array_values(array_unique(array_merge(...array_map(SourceKind::limitsOf(...), SourceKind::all())))),

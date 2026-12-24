@@ -24,6 +24,8 @@ final class Translations
 
     private const NOT_WORDS = ['address', 'published', 'also_in', 'gtin', 'sku', 'mpn', 'availability', 'kind'];
 
+    public const NO_MODEL = 'no_model_to_translate';
+
     public const NOTHING_LEFT = 'nothing_left_to_translate';
 
     public const FIGURES_CHANGED = 'translation_changed_figures';

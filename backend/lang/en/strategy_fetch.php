@@ -87,6 +87,7 @@ return [
         'words_may_not_go_out' => 'These words may not leave: they are empty, too long, or hold an address or a long number.',
         'only_free_ways_were_asked' => 'Only the ways that cost nothing were to be asked.',
         'only_known_places_were_searched' => 'Only known lists and addresses were looked through, not the whole web.',
+        'no_model_to_translate' => 'No model that could translate is connected.',
         'nothing_left_to_translate' => 'There is nothing left to translate here.',
         'translation_changed_figures' => 'The translation did not keep the figures of the original, so it was thrown away.',
     ],

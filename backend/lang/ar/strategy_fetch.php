@@ -87,6 +87,7 @@ return [
         'words_may_not_go_out' => 'لا يجوز أن تخرج هذه الكلمات: فهي فارغة أو طويلة جداً أو فيها عنوان أو رقم طويل.',
         'only_free_ways_were_asked' => 'طُلب البحث بالطرق المجانية وحدها.',
         'only_known_places_were_searched' => 'بُحث في القوائم والعناوين المعروفة وحدها، لا في الويب كله.',
+        'no_model_to_translate' => 'لا يوجد نموذج متصل يستطيع الترجمة.',
         'nothing_left_to_translate' => 'لم يبق هنا ما يُترجم.',
         'translation_changed_figures' => 'لم تحافظ الترجمة على أرقام الأصل، فلم تُحفظ.',
     ],

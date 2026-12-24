@@ -13,6 +13,7 @@ use App\Domain\Ai\Gateway\AiGatewayException;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Routing\Router;
 use App\Domain\Research\Languages\Translates;
+use App\Domain\Research\Languages\Translations;
 use App\Domain\Research\Search\SearchWhy;
 use App\Models\User;
 
@@ -35,7 +36,7 @@ final class PublicPageTranslator implements Translates
             $choice = AiGateway::enabled() ? $this->router->choose('chat', Classification::PUBLIC, tokensIn: $read, tokensOut: $back) : null;
 
             if ($choice === null || $choice->isMock()) {
-                return SearchWhy::NO_MODEL;
+                return Translations::NO_MODEL;
             }
 
             // Research costs nothing without a budget that somebody set.
@@ -45,7 +46,7 @@ final class PublicPageTranslator implements Translates
 
             $held = $this->budgets->reserve($choice->model, $payer, $read, $back, 'research_translation', ceiling: $choice->profile->per_request_ceiling);
         } catch (AiGatewayException $e) {
-            return $e->failure === AiFailure::BUDGET_EXCEEDED ? SearchWhy::NO_BUDGET : SearchWhy::NO_MODEL;
+            return $e->failure === AiFailure::BUDGET_EXCEEDED ? SearchWhy::NO_BUDGET : Translations::NO_MODEL;
         }
 
         try {
