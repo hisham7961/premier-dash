@@ -14,6 +14,7 @@ import ResourceState from '../../ResourceState.vue';
 import TablePager from '../../TablePager.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
+import OpenableLink from '../OpenableLink.vue';
 import { changeRow, dayBefore, nameOf } from '../../../lib/entityWords.js';
 import { entityRecord as api } from '../../../api/endpoints.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
@@ -51,8 +52,8 @@ const parts = computed(() => [
       <OpeningRows v-else v-slot="{ row }" :rows="rows">
         <FactList :facts="row.facts" />
         <p v-if="row.act || row.before" class="changes__go">
-          <router-link v-if="row.act" :to="{ name: 'legal.decision', params: { act: row.act }, query: { entity: entityId } }">{{ t('legal.changes.decision') }}</router-link>
-          <router-link v-if="row.before" :to="{ name: 'legal.entity-day', params: { entity: entityId, day: row.before } }">{{ t('legal.changes.dayBefore', { on: formatDate(row.before, locale) }) }}</router-link>
+          <OpenableLink v-if="row.act" :to="{ name: 'legal.decision', params: { act: row.act }, query: { entity: entityId } }">{{ t('legal.changes.decision') }}</OpenableLink>
+          <OpenableLink v-if="row.before" :to="{ name: 'legal.entity-day', params: { entity: entityId, day: row.before } }">{{ t('legal.changes.dayBefore', { on: formatDate(row.before, locale) }) }}</OpenableLink>
         </p>
       </OpeningRows>
       <TablePager v-if="meta.last_page > 1" :meta="meta" @page="asked = { ...asked, page: $event }" @per-page="asked = { ...asked, page: 1, per_page: $event }" />

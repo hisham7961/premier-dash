@@ -1,6 +1,7 @@
 <script setup>
 /* Every version of one paper, newest first. An older one keeps its file and its page. */
 import { computed } from 'vue';
+import OpenableName from '../../OpenableName.vue';
 import PageSection from '../../PageSection.vue';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
@@ -18,7 +19,7 @@ const nameOf = (version) => isolateFigures(t('legal.document.versions.name', { n
     <ul class="versions">
       <li v-for="version in versions" :key="version.id">
         <span v-if="version.id === document.id" class="versions__here" aria-current="page">{{ nameOf(version) }}</span>
-        <router-link v-else :to="{ name: 'legal.document', params: { document: version.id }, query: { entity: document.legal_entity_id } }">{{ nameOf(version) }}</router-link>
+        <OpenableName v-else :to="{ name: 'legal.document', params: { document: version.id }, query: { entity: document.legal_entity_id } }">{{ nameOf(version) }}</OpenableName>
         <div class="versions__when">
           <div>{{ isolateFigures(t('legal.document.versions.added', { date: formatDate(version.recorded_at, locale) })) }}</div>
           <div v-if="version.id === document.id">{{ t('legal.document.versions.open') }}</div>

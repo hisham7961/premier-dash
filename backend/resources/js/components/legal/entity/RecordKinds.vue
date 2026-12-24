@@ -13,6 +13,7 @@ import { saidIn } from '../../../lib/bilingual.js';
 import { useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useAuthStore } from '../../../stores/auth.js';
+import OpenableName from '../../OpenableName.vue';
 
 const props = defineProps({
     /** `records` of the company's overview: the rows of each kind. */
@@ -61,7 +62,7 @@ const kinds = computed(() => Object.entries(SAYS).filter(([kind]) => told(kind))
       <dd>
         <ul v-if="kind.rows.length > 0">
           <li v-for="row in kind.rows" :key="row.id">
-            <router-link v-if="row.to" :to="row.to"><bdi>{{ row.name }}</bdi></router-link><bdi v-else>{{ row.name }}</bdi>
+            <OpenableName v-if="row.to" :to="row.to"><bdi>{{ row.name }}</bdi></OpenableName><bdi v-else>{{ row.name }}</bdi>
             <span v-if="row.about" class="kinds__about"><bdi>{{ row.about }}</bdi></span>
           </li>
         </ul>

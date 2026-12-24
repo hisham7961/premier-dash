@@ -69,7 +69,7 @@ const says = computed(() => (company.value === null ? null : [
       <StatusChip v-if="company.kind !== 'planned' && company.status !== 'active'" tone="warning" :label="t(`legal.governance.entityStatus.${company.status}`)" />
       <StatusChip :tone="SOURCE_TONES[company.source] ?? 'neutral'" :label="t(`legal.entities.source.${company.source}`)" />
       <span class="company__links">
-        <router-link v-if="!auth.isFromOutside && company.kind !== 'planned'" :to="{ name: 'legal.entity-day', params: { entity: company.id } }">{{ t('legal.onADay.link') }}</router-link>
+        <OpenableLink v-if="!auth.isFromOutside && company.kind !== 'planned'" :to="{ name: 'legal.entity-day', params: { entity: company.id } }">{{ t('legal.onADay.link') }}</OpenableLink>
         <OpenableLink v-for="[name, words] in WAYS" :key="name" :to="{ name, ...(name.startsWith('legal.entity-') ? { params: { entity: company.id } } : { query: { entity: company.id } }) }">{{ t(words) }}</OpenableLink>
       </span>
     </div>

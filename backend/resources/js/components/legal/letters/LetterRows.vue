@@ -3,6 +3,7 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import DataTable from '../../DataTable.vue';
+import OpenableName from '../../OpenableName.vue';
 import StatusChip from '../../StatusChip.vue';
 import { answerBy, inLanguage, nameOf, subjectOf } from '../../../lib/legalWords.js';
 import { companyOf, withCompany } from '../../../lib/everyCompany.js';
@@ -47,10 +48,10 @@ const foundIn = (row) => t('legal.document.matched', {
     <template #cell-subject="{ row }">
       <p v-if="row.withheld" class="withheld">{{ inLanguage(locale, row.reason, row.reason_ar) }}</p>
       <template v-else>
-        <router-link :to="open(row)" class="name" @click.stop>
+        <OpenableName :to="open(row)" class="name" @click.stop>
           <bdi v-if="subjectOf(row, locale)">{{ subjectOf(row, locale) }}</bdi>
           <template v-else>{{ t('legal.letter.subjectWithheld') }}</template>
-        </router-link>
+        </OpenableName>
         <div class="about">
           <div v-if="row.direction === 'outgoing'">{{ t('legal.letter.direction.outgoing') }}</div>
           <div>{{ kindOf(row) }}</div>

@@ -18,6 +18,7 @@ import 'package:premier_dashboard/ui/screens/shell_screen.dart';
 
 import 'legal_advice.dart';
 import 'legal_company.dart' show companyOf, recordOf, sectionOf;
+import 'legal_duties.dart' show dutyRow, statusReport;
 import 'legal_papers.dart' show Reading, aroundPapers, paper, paperRow, papers, place;
 import 'legal_screen.dart';
 import 'reader_pages.dart';
@@ -546,5 +547,92 @@ void main() {
 
     expect(page.says(en('legal.frame.outOfReach')), isTrue);
     expect(page.asked.where((one) => one.path.contains('/documents')), isEmpty);
+  });
+
+  testWidgets(
+    'a link to one record opens where that record was given to them, business by business',
+    (tester) async {
+      final (_, open) = await _links(tester, [
+        engagement({
+          'areas': ['obligations', 'filings', 'documents', 'rules', 'tax'],
+          'pages': ['compliance_standing', 'tax_position'],
+          'open_records': {
+            'obligation': [7],
+            'document': [5],
+            'rule_version': [3],
+            'data_room': [2],
+          },
+        }),
+        engagement({
+          'id': 5,
+          'areas': ['obligations', 'rules'],
+          'pages': ['law'],
+          'open_records': <String, Object>{},
+          'entity': {'id': 2, 'name': 'Second Trading', 'name_ar': 'الثانية للتجارة'},
+        }),
+      ]);
+
+      for (final address in const [
+        '/legal/status/7?entity=1',
+        '/legal/documents/5?entity=1',
+        '/legal/rules/versions/3?entity=1',
+        '/legal/portal/rooms/2?entity=1',
+        // A working is a part of the tax position, and the law holds every rule of it.
+        '/legal/tax-position/workings/9?entity=1',
+        '/legal/rules/versions/8?entity=2',
+        '/legal/sources/4?entity=2',
+      ]) {
+        expect(open(address), isNotNull, reason: address);
+      }
+      for (final address in const [
+        '/legal/status/8?entity=1',
+        '/legal/filings/7?entity=1',
+        '/legal/documents/6?entity=1',
+        '/legal/rules/versions/8?entity=1',
+        '/legal/sources/4?entity=1',
+        '/legal/portal/rooms/3?entity=1',
+        '/legal/status/7?entity=2',
+      ]) {
+        expect(open(address), isNull, reason: address);
+      }
+    },
+  );
+
+  testWidgets('a duty in the standing of the whole entity leads on only where it was given too', (
+    tester,
+  ) async {
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.status,
+      answers: {
+        '/legal/status/1': statusReport([dutyRow(1, 'at_risk'), dutyRow(2, 'at_risk')]),
+      },
+      engagements: [
+        engagement({
+          'areas': ['obligations'],
+          'pages': ['compliance_standing'],
+          'open_records': {
+            'obligation': [2],
+          },
+        }),
+      ],
+    );
+
+    VoidCallback? press(String duty) => tester
+        .widget<InkWell>(
+          find.ancestor(of: find.textContaining(duty), matching: find.byType(InkWell)).first,
+        )
+        .onTap;
+
+    expect(page.says('Example return 1'), isTrue);
+    expect(
+      find
+              .ancestor(of: find.textContaining('Example return 1'), matching: find.byType(InkWell))
+              .evaluate()
+              .isEmpty ||
+          press('Example return 1') == null,
+      isTrue,
+    );
+    expect(press('Example return 2'), isNotNull);
   });
 }

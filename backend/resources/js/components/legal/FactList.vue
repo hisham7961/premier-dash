@@ -1,6 +1,7 @@
 <script setup>
 /* What is known about one thing, a line each: a label, and what stands beside it. */
 import { isolateFigures } from '../figureText.js';
+import OpenableName from '../OpenableName.vue';
 
 defineProps({
     /**
@@ -24,7 +25,7 @@ const parts = (fact) => written(fact).split(/(?<=\S@)(?=\S)/);
         <dt>{{ fact.label }}</dt>
         <dd>
           <template v-if="fact.sentence">{{ isolateFigures(String(fact.value)) }}</template>
-          <router-link v-else-if="fact.to" :to="fact.to"><bdi>{{ written(fact) }}</bdi></router-link>
+          <OpenableName v-else-if="fact.to" :to="fact.to"><bdi>{{ written(fact) }}</bdi></OpenableName>
           <bdi v-else :class="{ mono: fact.mono }"><template v-for="(part, index) in parts(fact)" :key="index"><wbr v-if="index > 0" />{{ part }}</template></bdi>
           <div v-if="fact.note" class="facts__note">{{ fact.note }}</div>
         </dd>

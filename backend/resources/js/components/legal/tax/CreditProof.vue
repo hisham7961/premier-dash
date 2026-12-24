@@ -6,6 +6,7 @@
 import { computed } from 'vue';
 import FoldedPart from '../FoldedPart.vue';
 import MoneyText from '../../MoneyText.vue';
+import OpenableName from '../../OpenableName.vue';
 import RowList from '../RowList.vue';
 import { amountIn } from '../../../lib/taxCredits.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -26,7 +27,7 @@ const rows = computed(() => (props.credit.withheld_from ?? []).map((one) => ({
 
 <template>
   <p v-if="paper" class="paper">
-    <router-link :to="{ name: 'legal.document', params: { document: paper.id } }"><bdi>{{ inLocale(paper, 'title', locale) }}</bdi></router-link>
+    <OpenableName :to="{ name: 'legal.document', params: { document: paper.id } }"><bdi>{{ inLocale(paper, 'title', locale) }}</bdi></OpenableName>
   </p>
   <FoldedPart v-if="rows.length > 0" :label="tn('legal.taxEntry.credits.documents', rows.length, { n: formatNumber(rows.length, { locale }) })">
     <RowList bare :rows="rows"><template #aside="{ row }"><MoneyText :value="row.tax" :currency="credit.currency" /></template></RowList>

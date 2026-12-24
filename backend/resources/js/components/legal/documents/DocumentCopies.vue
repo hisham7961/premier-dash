@@ -5,8 +5,10 @@
  */
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import OpenableName from '../../OpenableName.vue';
 import PageSection from '../../PageSection.vue';
 import UiButton from '../../UiButton.vue';
+import OpenableLink from '../OpenableLink.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
@@ -41,7 +43,7 @@ const kinds = computed(() => formatList(source.value.kinds.map((kind) => inLocal
     <div v-if="source" class="from">
       <p>
         {{ t('legal.redaction.madeFrom') }}
-        <router-link v-if="source.document" :to="pageOf(source.document)"><bdi>{{ name(source.document) }}</bdi></router-link>
+        <OpenableName v-if="source.document" :to="pageOf(source.document)"><bdi>{{ name(source.document) }}</bdi></OpenableName>
         <template v-else>{{ t('legal.redaction.outOfReach') }}</template>
       </p>
       <p class="quiet">{{ isolateFigures(`${tn('legal.redaction.places', source.places)}: ${kinds}`) }}</p>
@@ -50,14 +52,14 @@ const kinds = computed(() => formatList(source.value.kinds.map((kind) => inLocal
 
     <ul v-if="copies.length > 0" class="copies">
       <li v-for="copy in copies" :key="copy.id">
-        <router-link :to="pageOf(copy)"><bdi>{{ name(copy) }}</bdi></router-link>
+        <OpenableName :to="pageOf(copy)"><bdi>{{ name(copy) }}</bdi></OpenableName>
         <span class="quiet">{{ isolateFigures(t('legal.redaction.madeOn', { date: formatDate(copy.made_at, locale) })) }}</span>
       </li>
     </ul>
     <p v-else-if="!source" class="quiet">{{ t('legal.redaction.noCopies') }}</p>
 
     <p v-if="maySeeRooms" class="rooms">
-      <router-link :to="{ name: 'legal.data-rooms', query: { entity: document.legal_entity_id, document: document.id } }">{{ t('legal.room.withThis') }}</router-link>
+      <OpenableLink :to="{ name: 'legal.data-rooms', query: { entity: document.legal_entity_id, document: document.id } }">{{ t('legal.room.withThis') }}</OpenableLink>
     </p>
   </PageSection>
 </template>

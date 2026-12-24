@@ -102,7 +102,7 @@ class LetterStanding extends LetterPart {
               subjectOf(strings, {...theirs, 'masked': open.masked}) ??
                   w(context, 'subjectWithheld'),
             ),
-            onTap: () => open.openLetter(context, idOf(theirs['id'])),
+            onTap: open.intoLetter(context, theirs['id']),
           ),
         ],
       ],
@@ -300,7 +300,7 @@ class _LetterReplyState extends State<LetterReply> {
               'title': named(titleOf(strings, paper) ?? strings('legal.document.nameWithheld')),
               'version': formatsOf(context).count(paper['version'] as num?),
             }),
-            onTap: () => open.openPaper(context, paper['id']),
+            onTap: open.desk.intoPaper(context, paper['id']),
           ),
         // In a letter about a report of harm, every enclosure is searched for what may not go out.
         if (letter['enclosures_not_read'] case final int unread when unread > 0)
@@ -383,7 +383,7 @@ class SourceRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (opens)
-          LinkText(name, onTap: () => open.openPaper(context, source['document_id']))
+          LinkText(name, onTap: open.desk.intoPaper(context, source['document_id']))
         else
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),

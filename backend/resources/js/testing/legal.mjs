@@ -41,6 +41,13 @@ export const fromOutside = (areas, ...may) => ({
     demo_mode: false, server_time: '2026-12-22T09:00:00Z',
 });
 
+/** The same, told which single records that engagement opens: `{ obligation: [16] }`. */
+export const givenRecords = (records, areas, ...may) => {
+    const me = fromOutside(areas, ...may);
+
+    return { ...me, user: { ...me.user, engagements: me.user.engagements.map((one) => ({ ...one, open_records: records })) } };
+};
+
 /** What a record the legal officer made says of that, as every kind of record carries it. */
 export const fromTheOfficer = (over = {}) => ({
     part: { code: 'made', en: 'Made', ar: 'أنشأه' }, stands_as: { code: 'draft', en: 'Draft', ar: 'مسودة' },

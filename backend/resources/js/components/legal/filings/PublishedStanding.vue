@@ -4,9 +4,11 @@
  * first, whether its authority ever accepted anything made with it, and what this reader may do.
  */
 import { computed } from 'vue';
+import OpenableName from '../../OpenableName.vue';
 import FactList from '../FactList.vue';
 import StandingLead from '../StandingLead.vue';
 import UiButton from '../../UiButton.vue';
+import OpenableLink from '../OpenableLink.vue';
 import { usePublishedActs } from '../../../composables/usePublishedActs.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { periodsOf } from '../../../lib/filings.js';
@@ -66,7 +68,7 @@ const address = computed(() => (/^https?:\/\/\S+$/i.test(props.one.published_at)
   <StandingLead :label="t('legal.filing.stage')" :standing="standing.word" :tone="standing.tone" :why="standing.why" :notes="lines">
     <template #answer>
       <div class="acts">
-        <router-link v-if="waiting" :to="{ name: 'legal.approvals' }" class="acts__link">{{ t('legal.filing.published.toApprovals') }}</router-link>
+        <OpenableLink v-if="waiting" :to="{ name: 'legal.approvals' }" class="acts__link">{{ t('legal.filing.published.toApprovals') }}</OpenableLink>
         <template v-if="mayWrite">
           <template v-if="one.may_change">
             <UiButton :variant="needs.length === 0 ? 'primary' : 'secondary'" :disabled="needs.length > 0" @click="dialog.ask(acts.ask())">{{ t('legal.filing.published.ask') }}</UiButton>
@@ -80,7 +82,7 @@ const address = computed(() => (/^https?:\/\/\S+$/i.test(props.one.published_at)
     </template>
     <FactList :facts="known" />
     <p v-for="filing in one.proven_by" :key="filing.id" class="source">
-      <router-link :to="{ name: 'legal.filing', params: { filing: filing.id } }">{{ t('legal.filing.published.provenFiling', { entity: asWritten(inLocale(filing, 'legal_entity', locale)), period: inLocale(filing, 'period', locale) }) }}</router-link>
+      <OpenableName :to="{ name: 'legal.filing', params: { filing: filing.id } }">{{ t('legal.filing.published.provenFiling', { entity: asWritten(inLocale(filing, 'legal_entity', locale)), period: inLocale(filing, 'period', locale) }) }}</OpenableName>
     </p>
     <p v-if="address" class="source"><a :href="address" target="_blank" rel="noopener noreferrer">{{ t('legal.filing.published.read') }}</a></p>
   </StandingLead>

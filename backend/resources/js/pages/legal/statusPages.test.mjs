@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../testing/openPage.mjs';
-import { legalEntities, unavailable } from '../../testing/legal.mjs';
+import { givenRecords, legalEntities, unavailable } from '../../testing/legal.mjs';
 import { movedOn, stays } from '../../testing/legalCalendar.mjs';
 import {
     counts, dutyRow, evaluation, everyEntity, evidence, finding, findings, piece, place, proof, statusReport, wholeDuty, worded,
@@ -52,6 +52,16 @@ test('what is confirmed wrong stands above the share, however good the share is'
     assert.ok(before(text, 'Confirmed breaches', 'Duties shown to be met'));
     assert.match(text, /Sales tax return \(example\)\nKuwait, Q3 2026\nAccepted evidence shows that the duty was not met\.\nDue: Oct 30, 2026/);
     assert.match(text, /98\.00%/);
+});
+
+test('an adviser given the standing of the whole entity is led on to the duties they were given, and reads the others by name', async () => {
+    const names = { user: givenRecords({ obligation: [3] }, ['obligations'], 'page:compliance_standing') };
+    const text = await status(statusReport({ rows: mixed(), confirmed_critical: findings(finding()) }), {}, (page) => {
+        const to = page.all('a').map((one) => one.props.href).filter((one) => /^\/legal\/status\/\d/.test(one ?? ''));
+        assert.deepEqual([...new Set(to.map((one) => one.split('?')[0]))], ['/legal/status/3']);
+    }, { '/auth/me': names.user });
+
+    assert.match(text, /Sales tax return \(example\)/);
 });
 
 test('the share says how many of how many, and leaves out what does not apply by name', async () => {

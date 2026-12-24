@@ -5,6 +5,7 @@
  * `kinds` keeps it to some of them, for a page about dividends or meetings.
  */
 import { computed, ref } from 'vue';
+import OpenableName from '../../OpenableName.vue';
 import FilterBar from '../FilterBar.vue';
 import ResourceState from '../../ResourceState.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -60,13 +61,13 @@ const narrowed = computed(() => kind.value !== '' || state.value !== '');
   <ResourceState :resource="acts" :rows="3">
     <ul v-if="rows.length > 0" class="register">
       <li v-for="row in rows" :key="row.id">
-        <router-link class="register__one" :to="{ name: 'legal.decision', params: { act: row.id }, query: { entity: entityId } }">
+        <OpenableName class="register__one" :to="{ name: 'legal.decision', params: { act: row.id }, query: { entity: entityId } }">
           <span class="register__what">
             <bdi class="register__title">{{ row.title }}</bdi>
             <span class="register__about">{{ isolateFigures(row.about) }}</span>
           </span>
           <StatusChip :tone="row.chip.tone" :label="row.chip.label" />
-        </router-link>
+        </OpenableName>
       </li>
     </ul>
     <p v-else class="register__none">{{ narrowed ? t('table.noResults') : empty }}</p>

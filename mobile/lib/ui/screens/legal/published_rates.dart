@@ -180,9 +180,13 @@ class _PublishedRatesState extends State<PublishedRates> {
                 ),
               LinkText(
                 strings('legal.place.rates.openText'),
-                onTap: () => openPage<void>(
-                  context,
-                  SourceScreen(desk: widget.desk, id: idOf(text['source_id'])),
+                onTap: widget.desk.intoRecord(
+                  'legal.source',
+                  text['source_id'],
+                  () => openPage<void>(
+                    context,
+                    SourceScreen(desk: widget.desk, id: idOf(text['source_id'])),
+                  ),
                 ),
               ),
             ],

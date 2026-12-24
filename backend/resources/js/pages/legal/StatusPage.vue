@@ -18,6 +18,7 @@ import ExplainNotes from '../../components/ExplainNotes.vue';
 import FigureStrip from '../../components/FigureStrip.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
+import OpenableName from '../../components/OpenableName.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import MissingPieces from '../../components/legal/duty/MissingPieces.vue';
@@ -176,7 +177,7 @@ function open(id) {
             <DataTable :columns="columns" :rows="rows" :row-to="addressOf">
               <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>
               <template #cell-title="{ row }">
-                <router-link :to="addressOf(row)" class="row__title" @click.stop>{{ said(row.title, locale) }}</router-link>
+                <OpenableName :to="addressOf(row)" class="row__title" @click.stop>{{ said(row.title, locale) }}</OpenableName>
                 <span class="row__under">{{ isolateFigures(where(row)) }}</span>
               </template>
               <template #cell-due_on="{ row }">

@@ -1,6 +1,7 @@
 <script setup>
 /* What happened to a company, the latest first. Nothing on it is ever taken off, and what was withdrawn says so. */
 import { computed, ref } from 'vue';
+import OpenableName from '../../OpenableName.vue';
 import FactList from '../FactList.vue';
 import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
@@ -49,7 +50,7 @@ const meta = computed(() => timeline.data.value.meta);
           <span class="timeline__what">
             {{ event.what }}
             <span v-if="event.about" class="timeline__about">
-              <router-link v-if="event.act" :to="{ name: 'legal.decision', params: { act: event.act }, query: { entity: entityId } }"><bdi>{{ event.about }}</bdi></router-link>
+              <OpenableName v-if="event.act" :to="{ name: 'legal.decision', params: { act: event.act }, query: { entity: entityId } }"><bdi>{{ event.about }}</bdi></OpenableName>
               <bdi v-else>{{ event.about }}</bdi>
             </span>
             <span v-if="event.over" class="timeline__about">{{ event.over }}</span>

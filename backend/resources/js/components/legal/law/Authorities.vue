@@ -6,6 +6,7 @@
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
 import FirstFew from '../../FirstFew.vue';
+import OpenableName from '../../OpenableName.vue';
 import NothingYet from '../NothingYet.vue';
 import PageSection from '../../PageSection.vue';
 import RowList from '../RowList.vue';
@@ -61,7 +62,7 @@ const form = computed(() => {
       <RowList :rows="shown">
         <template #within="{ row }">
           <p class="known">
-            <router-link v-if="row.text" :to="row.text.to"><bdi>{{ isolateFigures(row.one.source_locator ? t('legal.place.namedAt', { text: row.text.label, where: asWritten(row.one.source_locator) }) : t('legal.place.namedIn', { text: row.text.label })) }}</bdi></router-link>
+            <OpenableName v-if="row.text" :to="row.text.to"><bdi>{{ isolateFigures(row.one.source_locator ? t('legal.place.namedAt', { text: row.text.label, where: asWritten(row.one.source_locator) }) : t('legal.place.namedIn', { text: row.text.label })) }}</bdi></OpenableName>
             <template v-if="row.one.standing.code !== 'named_in_an_accepted_text'">{{ said(row.one.standing, locale) }}</template>
           </p>
         </template>

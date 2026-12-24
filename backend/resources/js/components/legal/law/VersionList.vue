@@ -2,6 +2,7 @@
 /* Every version of a pack: the days it covers, where it has got to, and what it waits for. */
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
+import OpenableName from '../../OpenableName.vue';
 import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatNumber } from '../../../lib/format.js';
@@ -32,7 +33,7 @@ const standing = (row) => (row.withdrawn_at ? t('legal.law.withdrawn') : said(ro
 <template>
   <DataTable :columns="columns" :rows="versions" :row-to="addressOf">
     <template #cell-version_label="{ row }">
-      <router-link v-if="addressOf" :to="addressOf(row)" class="name" :aria-current="row.id === shown ? 'true' : undefined" @click.stop><bdi>{{ row.version_label }}</bdi></router-link>
+      <OpenableName v-if="addressOf" :to="addressOf(row)" class="name" :aria-current="row.id === shown ? 'true' : undefined" @click.stop><bdi>{{ row.version_label }}</bdi></OpenableName>
       <bdi v-else>{{ row.version_label }}</bdi>
     </template>
     <template #cell-days="{ row }">{{ isolateFigures(daysCovered(row.effective_from, row.effective_to, { t, locale })) }}</template>

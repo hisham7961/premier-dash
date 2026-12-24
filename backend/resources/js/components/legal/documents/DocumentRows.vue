@@ -6,6 +6,7 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import DataTable from '../../DataTable.vue';
+import OpenableName from '../../OpenableName.vue';
 import StatusChip from '../../StatusChip.vue';
 import { endsIn, fileKey, inLanguage, isShut, kindText, nameOf, titleOf } from '../../../lib/legalWords.js';
 import { companyOf, withCompany } from '../../../lib/everyCompany.js';
@@ -53,10 +54,10 @@ const mayEnd = (row) => row.expiry?.expires_on || (row.state !== 'draft' && (wor
     <template #cell-title="{ row }">
       <p v-if="row.withheld" class="withheld">{{ inLanguage(locale, row.reason, row.reason_ar) }}</p>
       <template v-else>
-        <router-link :to="open(row)" class="name" @click.stop>
+        <OpenableName :to="open(row)" class="name" @click.stop>
           <bdi v-if="titleOf(row, locale)">{{ titleOf(row, locale) }}</bdi>
           <template v-else>{{ t('legal.document.nameWithheld') }}</template>
-        </router-link>
+        </OpenableName>
         <div class="about">
           <div>{{ kindOf(row) }}</div>
           <div v-if="row.reference && !row.masked"><bdi>{{ row.reference }}</bdi></div>

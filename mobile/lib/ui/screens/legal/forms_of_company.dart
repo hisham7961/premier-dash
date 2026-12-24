@@ -137,7 +137,7 @@ class FormOfCompany extends StatelessWidget {
         ),
       LinkText(
         isolated(inLanguage(strings, rule['title'], rule['title_ar']) ?? ''),
-        onTap: () => openRule(context, laws, rule['rule_version_id']),
+        onTap: intoRule(context, laws, rule['rule_version_id']),
       ),
     ];
   }
@@ -192,8 +192,7 @@ class _FormRow extends StatelessWidget {
     ];
 
     return PanelRow(
-      onTap: () =>
-          openRule(context, desk, mapOf(form['rule'])['rule_version_id'] ?? form['version_id']),
+      onTap: intoRule(context, desk, mapOf(form['rule'])['rule_version_id'] ?? form['version_id']),
       children: [
         Text(isolated(nameOf(strings, form) ?? ''), style: theme.titleMedium),
         if (!inForce)

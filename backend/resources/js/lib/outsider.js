@@ -5,7 +5,7 @@
  * The server answers an adviser from a list of its own (`AdviserDoors`) and writes down every address
  * it refused them, in a log the business reads. Which pages an engagement opens is part of the answer
  * that names it: `open_pages`, by area, and `closed_pages`, those of its areas that count over the whole entity
- * and were not given by their name.
+ * and were not given by their name. Which single records it opens is `open_records`, their numbers by kind.
  */
 
 /** The pages an engagement opens now, by the names of the routes, and every page of the areas it names. */
@@ -51,8 +51,21 @@ export const opensPage = (engagement, name) => engagement?.state === 'standing' 
 /** One that is theirs whatever the engagement opens: about their work, or about their account. */
 const isTheirs = ({ name, meta }) => !meta.ofAPart && (Boolean(meta.fromOutside) || ALWAYS.includes(name));
 
-/** Whether they can follow a link to it now. */
-export const mayFollow = (engagement, page) => isTheirs(page) || opensPage(engagement, page.name);
+/**
+ * Whether the record a page is about is one the engagement opens. A page about one record says in its `meta`
+ * of which kind, where in its address the number stands, and under which name all of the kind are given at once.
+ * An answer that names no records says nothing of them, and the server refuses by itself.
+ */
+export function opensRecord(engagement, { meta, params }) {
+    const about = meta?.record;
+    const open = engagement?.open_records;
+    if (!about || !open || (about.orAll && isGiven(engagement, about.orAll))) return true;
+
+    return open[about.kind]?.includes(numbered(params?.[about.in])) === true;
+}
+
+/** Whether they can follow a link to it now: the page is open to them, and so is the record it is about. */
+export const mayFollow = (engagement, page) => (isTheirs(page) || opensPage(engagement, page.name)) && opensRecord(engagement, page);
 
 /**
  * What becomes of a navigation of theirs: `true` to go on, another address, or null where it is not

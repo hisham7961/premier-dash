@@ -9,6 +9,7 @@ import { computed } from 'vue';
 import RefusalNote from '../RefusalNote.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
+import OpenableLink from '../OpenableLink.vue';
 import { said } from '../../../lib/legalDuty.js';
 import { stepRows } from '../../../lib/legalLaw.js';
 import { useAuthStore } from '../../../stores/auth.js';
@@ -39,7 +40,7 @@ const rows = computed(() => stepRows(props.path, { t, locale: locale.value }).ma
   <RowList :rows="rows">
     <template #acts="{ row }">
       <template v-if="row.key === next?.step && act">
-        <router-link v-if="act.to" :to="act.to" class="go">{{ act.label }}</router-link>
+        <OpenableLink v-if="act.to" :to="act.to" class="go">{{ act.label }}</OpenableLink>
         <UiButton v-else size="sm" variant="primary" :loading="busy" @click="$emit('act', row.key)">{{ act.label }}</UiButton>
       </template>
     </template>

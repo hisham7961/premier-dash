@@ -4,6 +4,7 @@
  *
  * Every step opens its own record except the one already on screen, which says so.
  */
+import OpenableName from '../../OpenableName.vue';
 import PenaltyAmount from '../risk/PenaltyAmount.vue';
 import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
@@ -52,11 +53,11 @@ const asRisk = (step) => ({ exposure_withheld: step.exposure_withheld, penalty: 
       <p class="step__kind">{{ kind(step) }}</p>
       <div class="step__what">
         <p v-if="step.is_this" class="step__title">{{ nameIn(titleOf(step, locale) ?? t('legal.risk.titleWithheld')) }} <span class="step__here">{{ t('legal.case.here') }}</span></p>
-        <router-link
+        <OpenableName
           v-else
           class="step__title step__title--link"
           :to="step.step === 'case' ? { name: 'legal.case', params: { case: step.id } } : { name: 'legal.risk', params: { risk: step.id } }"
-        >{{ nameIn(titleOf(step, locale) ?? t('legal.risk.titleWithheld')) }}</router-link>
+        >{{ nameIn(titleOf(step, locale) ?? t('legal.risk.titleWithheld')) }}</OpenableName>
         <template v-if="step.step === 'penalty' && linkOf(step)">
           <p class="step__quiet">{{ t(`legal.risk.caseRiskLink.${linkOf(step).link}`) }}</p>
           <p v-if="linkOf(step).note" class="step__quiet"><bdi>{{ linkOf(step).note }}</bdi></p>

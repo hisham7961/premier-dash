@@ -10,6 +10,7 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import ActForm from '../ActForm.vue';
 import UiButton from '../../UiButton.vue';
+import OpenableLink from '../OpenableLink.vue';
 import { duties as api } from '../../../api/endpoints.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -103,10 +104,10 @@ const start = () => ask(async () => {
 
 <template>
   <template v-if="mayAdd">
-    <router-link v-if="mayBringAList" class="list" :to="{ name: 'legal.entity-file', params: { entity, holds: 'duties' } }">{{ t('legal.duty.add.fromAList') }}</router-link>
+    <OpenableLink v-if="mayBringAList" class="list" :to="{ name: 'legal.entity-file', params: { entity, holds: 'duties' } }">{{ t('legal.duty.add.fromAList') }}</OpenableLink>
     <UiButton :loading="opening !== null" @click="start">{{ t('legal.duty.add.open') }}</UiButton>
     <ActForm v-if="spec" open v-bind="spec" @close="close" @done="done">
-      <template v-if="there" #aside><router-link class="list" :to="there">{{ t('legal.duty.add.openIt') }}</router-link></template>
+      <template v-if="there" #aside><OpenableLink class="list" :to="there">{{ t('legal.duty.add.openIt') }}</OpenableLink></template>
     </ActForm>
   </template>
 </template>

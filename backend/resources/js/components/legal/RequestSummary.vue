@@ -3,8 +3,8 @@
  * What a request for approval is about, in the server's own words: what, whose, for when, which version
  * and which figures. It is drawn from what was signed, so nothing here adds to it.
  */
-import { RouterLink } from 'vue-router';
 import MoneyText from '../MoneyText.vue';
+import OpenableName from '../OpenableName.vue';
 import { formatDate, formatNumber } from '../../lib/format.js';
 import { inLanguage } from '../../lib/legalRisk.js';
 import { isolateFigures } from '../figureText.js';
@@ -36,13 +36,13 @@ const span = ({ from, to }) => (from && to
         <span v-else-if="line.kind === 'days'" class="figures">{{ isolateFigures(span(line)) }}</span>
         <ul v-else-if="line.kind === 'list'">
           <li v-for="(one, index) in line.items" :key="index">
-            <RouterLink v-if="one.href" :to="one.href"><bdi>{{ isolateFigures(say(one)) }}</bdi></RouterLink>
+            <OpenableName v-if="one.href" :to="one.href"><bdi>{{ isolateFigures(say(one)) }}</bdi></OpenableName>
             <bdi v-else>{{ isolateFigures(say(one)) }}</bdi>
           </li>
           <li v-if="line.more" class="about__more">{{ isolateFigures(t('legal.approval.andMore', { n: formatNumber(line.more, { locale }) })) }}</li>
         </ul>
         <p v-else-if="line.kind === 'typed'"><bdi>{{ say(line.text) }}</bdi></p>
-        <RouterLink v-else-if="line.href" :to="line.href"><bdi>{{ isolateFigures(say(line.text)) }}</bdi></RouterLink>
+        <OpenableName v-else-if="line.href" :to="line.href"><bdi>{{ isolateFigures(say(line.text)) }}</bdi></OpenableName>
         <bdi v-else>{{ isolateFigures(say(line.text)) }}</bdi>
       </dd>
     </div>

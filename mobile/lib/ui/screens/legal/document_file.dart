@@ -13,7 +13,6 @@ import 'document_acts.dart';
 import 'document_rows.dart';
 import 'paper_pieces.dart';
 import 'document_part.dart';
-import 'document_screen.dart';
 import 'redacted_copy_screen.dart';
 
 class PaperFile extends PaperPart {
@@ -33,13 +32,7 @@ class PaperFile extends PaperPart {
             child: FigureRow(
               start: version['id'] == paper['id']
                   ? Text('${name(version)}. ${w('versions.open')}.', style: textTheme.titleMedium)
-                  : LinkText(
-                      name(version),
-                      onTap: () => openPage<void>(
-                        context,
-                        DocumentScreen(desk: desk, id: idOf(version['id'])),
-                      ),
-                    ),
+                  : LinkText(name(version), onTap: desk.intoPaper(context, version['id'])),
               end: ProseText(
                 w('versions.added', {'date': dayOf(version['recorded_at'])}),
                 style: textTheme.bodySmall,
@@ -67,8 +60,7 @@ class PaperFile extends PaperPart {
             children: [
               LinkText(
                 titleOf(strings, copy) ?? w('nameWithheld'),
-                onTap: () =>
-                    openPage<void>(context, DocumentScreen(desk: desk, id: idOf(copy['id']))),
+                onTap: desk.intoPaper(context, copy['id']),
               ),
               ProseText(
                 strings('legal.redaction.madeOn', {'date': dayOf(copy['made_at'])}),
@@ -276,8 +268,7 @@ class PaperFile extends PaperPart {
           for (final other in same)
             LinkText(
               titleOf(strings, other) ?? w('nameWithheld'),
-              onTap: () =>
-                  openPage<void>(context, DocumentScreen(desk: desk, id: idOf(other['id']))),
+              onTap: desk.intoPaper(context, other['id']),
             ),
         ],
         if (desk.mayFile &&

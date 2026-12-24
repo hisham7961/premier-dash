@@ -2,6 +2,7 @@
 /* The rows of the register: what a risk is, how it is marked, what it could cost, by when, and where its handling stands. */
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
+import OpenableName from '../../OpenableName.vue';
 import PenaltyAmount from './PenaltyAmount.vue';
 import RiskMarks from './RiskMarks.vue';
 import { companyOf, underItsCompany, withCompany } from '../../../lib/everyCompany.js';
@@ -41,7 +42,7 @@ function placeAndDay(risk) {
     <DataTable :columns="columns" :rows="rows" :row-to="page">
       <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>
       <template #cell-title="{ row }">
-        <router-link :to="page(row)" class="title" @click.stop>{{ nameIn(titleOf(row, locale) ?? t('legal.risk.titleWithheld')) }}</router-link>
+        <OpenableName :to="page(row)" class="title" @click.stop>{{ nameIn(titleOf(row, locale) ?? t('legal.risk.titleWithheld')) }}</OpenableName>
         <span class="under">{{ isolateFigures(placeAndDay(row)) }}</span>
       </template>
       <template #cell-marks="{ row }"><RiskMarks :risk="row" /></template>

@@ -16,6 +16,7 @@ import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
+import OpenableLink from '../OpenableLink.vue';
 import { isolateFigures } from '../../figureText.js';
 import { legalPacks, legalPlaces as api } from '../../../api/endpoints.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -160,7 +161,7 @@ async function done(answer) {
     </template>
 
     <ResourceState :resource="list" :rows="3">
-      <NothingYet v-if="why" :text="why.text"><router-link v-if="why.to" :to="why.to" class="go">{{ why.link }}</router-link></NothingYet>
+      <NothingYet v-if="why" :text="why.text"><OpenableLink v-if="why.to" :to="why.to" class="go">{{ why.link }}</OpenableLink></NothingYet>
       <NothingYet v-else-if="run === null && openId === null" :text="words('never')" />
 
       <ResourceState v-if="openId !== null" :resource="opened" :rows="3">

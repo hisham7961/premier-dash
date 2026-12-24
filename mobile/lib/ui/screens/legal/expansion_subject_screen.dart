@@ -19,7 +19,7 @@ import 'expansion_forms.dart';
 import 'expansion_next.dart' show TextOnFile;
 import 'expansion_words.dart';
 import 'form_asks.dart';
-import 'law_pieces.dart' show openRule;
+import 'law_pieces.dart' show intoRule;
 import 'paper_pieces.dart';
 import 'risk_words.dart';
 import 'scenario_tables.dart' show whyNot;
@@ -269,7 +269,7 @@ class _Place extends StatelessWidget {
       for (final form in forms) ...[
         LinkText(
           isolated(wordsOf(strings, form, 'name') ?? ''),
-          onTap: () => openRule(context, desk, mapOf(form['rule'])['rule_version_id']),
+          onTap: intoRule(context, desk, mapOf(form['rule'])['rule_version_id']),
         ),
         for (final limit in ownersLimits(strings, form)) ProseText(limit, style: theme.bodyLarge),
         ProseText(comesTo(strings, form), style: theme.bodySmall),

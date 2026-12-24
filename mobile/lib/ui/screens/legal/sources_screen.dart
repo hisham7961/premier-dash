@@ -274,7 +274,7 @@ class _Registry extends StatelessWidget {
                 for (final rule in rowsOf(text['rules']))
                   LinkText(
                     isolated(titleIn(strings, rule) ?? ''),
-                    onTap: () => openRule(context, desk, rule['version_id']),
+                    onTap: intoRule(context, desk, rule['version_id']),
                   ),
               ],
             ),

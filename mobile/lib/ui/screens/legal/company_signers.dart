@@ -86,14 +86,15 @@ class SignersPanel extends StatelessWidget {
         onWritten: onWritten,
         // An authority is given and taken back by a decision, so each of these leads to one.
         acts: (row) => [
-          RecordAct(strings('legal.decision.open'), () async {
-            await openPage<void>(
-              context,
-              DecisionScreen(desk: desk, id: idOf(row.record['act_id']), onWritten: onWritten),
-            );
+          if (desk.auth.opensPage('legal.decision'))
+            RecordAct(strings('legal.decision.open'), () async {
+              await openPage<void>(
+                context,
+                DecisionScreen(desk: desk, id: idOf(row.record['act_id']), onWritten: onWritten),
+              );
 
-            return null;
-          }),
+              return null;
+            }),
           if (desk.mayWrite)
             RecordAct(
               strings('legal.decision.endAuthority'),

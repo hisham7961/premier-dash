@@ -21,6 +21,7 @@ import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
 import StandingLead from '../../components/legal/StandingLead.vue';
 import UiButton from '../../components/UiButton.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import { taxAdjustments as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useEntityBooks } from '../../composables/useEntityBooks.js';
@@ -218,7 +219,7 @@ const takeOut = (row) => dialog.ask({
 
         <p v-if="auth.can('reports.view')" class="note">
           {{ t('legal.filing.adjustments.workedOut') }}
-          <router-link :to="{ name: 'reports', query: { report: 'corporate_tax' } }" @click="readInReports(period)">{{ t('legal.filing.adjustments.openReport') }}</router-link>
+          <OpenableLink :to="{ name: 'reports', query: { report: 'corporate_tax' } }" @click="readInReports(period)">{{ t('legal.filing.adjustments.openReport') }}</OpenableLink>
         </p>
       </template>
     </ResourceState>

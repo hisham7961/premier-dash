@@ -7,6 +7,7 @@
  */
 import { computed } from 'vue';
 import LeadFigure from '../../LeadFigure.vue';
+import OpenableName from '../../OpenableName.vue';
 import { answerBy, named, subjectOf } from '../../../lib/legalWords.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
@@ -61,10 +62,10 @@ const due = computed(() => waiting.value && answerBy(waiting.value.deadline, { t
       </template>
       <p v-if="theirs">
         {{ t('legal.letter.answers') }}
-        <router-link :to="{ name: 'legal.letter', params: { letter: theirs.id }, query: { entity: letter.legal_entity_id } }">
+        <OpenableName :to="{ name: 'legal.letter', params: { letter: theirs.id }, query: { entity: letter.legal_entity_id } }">
           <bdi v-if="subjectOf({ ...theirs, masked: letter.masked }, locale)">{{ subjectOf({ ...theirs, masked: letter.masked }, locale) }}</bdi>
           <template v-else>{{ t('legal.letter.subjectWithheld') }}</template>
-        </router-link>
+        </OpenableName>
       </p>
     </template>
   </LeadFigure>

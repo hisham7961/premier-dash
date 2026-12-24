@@ -59,6 +59,8 @@ final class EngagementView
             // The pages about the whole entity that were given by name. The others hold what was given one by one.
             'pages' => $one->stands() ? app(AdviserAssignments::class)->registers($adviser, $one) : [],
             'pages_to_take' => $one->stands() ? app(AdviserAssignments::class)->registers($adviser, $one, toTake: true) : [],
+            // The single records it opens now, by kind and number.
+            'open_records' => (object) app(AdviserAssignments::class)->records($adviser, $one),
             // The pages of the centre it opens now, by area, and those of its areas that stay closed under it.
             ...self::pagesUnder($adviser, $one),
         ])->all();

@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
+import OpenableName from '../../OpenableName.vue';
 import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { amidLine, asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -47,7 +48,7 @@ const sourcesOf = (row) => {
 <template>
   <DataTable :columns="columns" :rows="rows" :most="8" :row-to="addressOf">
     <template #cell-name="{ row }">
-      <router-link :to="addressOf(row)" class="name" @click.stop><bdi>{{ said(row.name, locale) }}</bdi></router-link>
+      <OpenableName :to="addressOf(row)" class="name" @click.stop><bdi>{{ said(row.name, locale) }}</bdi></OpenableName>
       <span v-if="row.test_only" class="under">{{ t('legal.law.invented') }}</span>
     </template>
     <template #cell-standing="{ row }">

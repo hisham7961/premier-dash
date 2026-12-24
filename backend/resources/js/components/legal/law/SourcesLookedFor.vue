@@ -7,6 +7,7 @@
  * a page is read only once a person has made a source of it, accepted that and allowed its site.
  */
 import { computed, ref, watch } from 'vue';
+import OpenableName from '../../OpenableName.vue';
 import ActForm from '../ActForm.vue';
 import ListNotes from '../ListNotes.vue';
 import NothingYet from '../NothingYet.vue';
@@ -17,6 +18,7 @@ import RowList from '../RowList.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
 import UiButton from '../../UiButton.vue';
+import OpenableLink from '../OpenableLink.vue';
 import { isolateFigures } from '../../figureText.js';
 import { legalPlaces as api, legalSources } from '../../../api/endpoints.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -225,7 +227,7 @@ function turn(to) {
     <template v-if="mayKeep && mayAsk" #actions><UiButton size="sm" @click="begin('ask')">{{ words('ask') }}</UiButton></template>
 
     <ResourceState :resource="list" :rows="3">
-      <NothingYet v-if="why" :text="why"><router-link :to="{ name: 'legal.sources', query: { jurisdiction_id: place.id } }" class="go">{{ t('legal.place.toSources') }}</router-link></NothingYet>
+      <NothingYet v-if="why" :text="why"><OpenableLink :to="{ name: 'legal.sources', query: { jurisdiction_id: place.id } }" class="go">{{ t('legal.place.toSources') }}</OpenableLink></NothingYet>
       <NothingYet v-else-if="openId === null" :text="words('never')" />
 
       <ResourceState v-if="openId !== null" :resource="opened" :rows="4">
@@ -242,7 +244,7 @@ function turn(to) {
               <template #within="{ row }">
                 <p class="where"><a :href="row.find.address" target="_blank" rel="noopener noreferrer" dir="ltr">{{ row.find.address }}</a></p>
                 <p v-if="row.known" class="where">
-                  <router-link v-if="row.known.to" :to="row.known.to">{{ words(row.known.key, { name: row.known.name }) }}</router-link>
+                  <OpenableName v-if="row.known.to" :to="row.known.to">{{ words(row.known.key, { name: row.known.name }) }}</OpenableName>
                   <template v-else>{{ words(row.known.key, { name: row.known.name }) }}</template>
                 </p>
               </template>

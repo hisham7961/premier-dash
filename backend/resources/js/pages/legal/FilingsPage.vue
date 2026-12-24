@@ -11,6 +11,7 @@ import EachCompany from '../../components/legal/EachCompany.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FilingsTabs from '../../components/legal/filings/FilingsTabs.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
+import OpenableName from '../../components/OpenableName.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
@@ -23,6 +24,7 @@ import StatusChip from '../../components/StatusChip.vue';
 import TablePager from '../../components/TablePager.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiSelect from '../../components/UiSelect.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import { filings as api } from '../../api/endpoints.js';
 import { useLegalEntity } from '../../composables/useLegalScope.js';
 import { useResting } from '../../composables/useResting.js';
@@ -135,8 +137,8 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
       <LeadFigure v-if="next" :label="t('legal.filing.next')" :statement="dated(next) ? formatDate(next.due_on, locale) : said(next, 'obligation')">
         <FactList :facts="facts" />
         <template #answer>
-          <p v-if="dated(next)" class="next"><router-link :to="page(next)"><bdi>{{ said(next, 'obligation') }}</bdi></router-link> <DaysAway :on="next.due_on" /></p>
-          <p v-else class="next"><router-link :to="page(next)">{{ t('legal.filing.see') }}</router-link> <span class="quiet">{{ t('legal.filing.noDate') }}</span></p>
+          <p v-if="dated(next)" class="next"><OpenableName :to="page(next)"><bdi>{{ said(next, 'obligation') }}</bdi></OpenableName> <DaysAway :on="next.due_on" /></p>
+          <p v-else class="next"><OpenableLink :to="page(next)">{{ t('legal.filing.see') }}</OpenableLink> <span class="quiet">{{ t('legal.filing.noDate') }}</span></p>
         </template>
       </LeadFigure>
       <LeadFigure v-else-if="meta.total > 0 || filters.status" :label="t('legal.filing.next')" :statement="t('legal.filing.nothingNext')" />
@@ -154,7 +156,7 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
         </template>
         <DataTable :columns="columns" :rows="rows" :row-to="page" :empty-text="t('legal.filing.noneLike')">
           <template #cell-what="{ row }">
-            <router-link :to="page(row)" class="what" @click.stop><bdi>{{ said(row, 'obligation') }}</bdi></router-link>
+            <OpenableName :to="page(row)" class="what" @click.stop><bdi>{{ said(row, 'obligation') }}</bdi></OpenableName>
             <span v-for="line in under(row)" :key="line" class="under"><bdi>{{ line }}</bdi></span>
           </template>
           <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>

@@ -11,6 +11,7 @@ import LeadFigure from '../../LeadFigure.vue';
 import QuoteText from '../QuoteText.vue';
 import RefusalNote from '../RefusalNote.vue';
 import UiButton from '../../UiButton.vue';
+import OpenableLink from '../OpenableLink.vue';
 import { answerBy, counted, daysTo, nameOf } from '../../../lib/legalWords.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
@@ -119,7 +120,7 @@ async function chosen(value) {
       <QuoteText v-for="passage in passages" :key="passage.id" class="passage" :passage="passage" />
       <p v-for="line in why" :key="line" class="line">{{ isolateFigures(line) }}</p>
       <p v-if="mayRecordDaysOff" class="line">
-        <router-link :to="{ name: 'legal.calendar', query: { entity: letter.legal_entity_id } }">{{ t('legal.letter.deadline.recordDaysOff') }}</router-link>
+        <OpenableLink :to="{ name: 'legal.calendar', query: { entity: letter.legal_entity_id } }">{{ t('legal.letter.deadline.recordDaysOff') }}</OpenableLink>
       </p>
     </template>
   </LeadFigure>

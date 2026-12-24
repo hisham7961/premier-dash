@@ -15,6 +15,7 @@ import ExplainNotes from '../../components/ExplainNotes.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FormsOfPlace from '../../components/legal/law/FormsOfPlace.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
+import OpenableName from '../../components/OpenableName.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
@@ -27,6 +28,7 @@ import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import SubjectTable from '../../components/legal/law/SubjectTable.vue';
 import UiButton from '../../components/UiButton.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import UntouchedSubjects from '../../components/legal/law/UntouchedSubjects.vue';
 import { legalPlaces as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
@@ -212,14 +214,14 @@ function done(answer) {
 
       <ResourceState :resource="record" :rows="4">
         <PageSection v-if="place.children.length > 0" :title="t('legal.place.partsOfIt')">
-          <p class="parts"><router-link v-for="part in place.children" :key="part.id" :to="{ name: 'legal.jurisdiction', params: { place: part.id } }"><bdi>{{ nameOf(part) }}</bdi></router-link></p>
+          <p class="parts"><OpenableName v-for="part in place.children" :key="part.id" :to="{ name: 'legal.jurisdiction', params: { place: part.id } }"><bdi>{{ nameOf(part) }}</bdi></OpenableName></p>
         </PageSection>
         <Authorities :place="place" :kinds="record.data.value.meta.authority_kinds" :may-keep="mayKeep" @changed="record.load()" />
         <PublishedRates :place-id="id" :may-keep="mayKeep" :may-decide="auth.can('legal.approve_rules')" />
         <PageSection :title="t('legal.place.about')"><div class="boxed"><FactList :facts="facts" /></div></PageSection>
         <p class="onward">
-          <router-link :to="{ name: 'legal.sources', query: { jurisdiction_id: id } }">{{ t('legal.place.toSources') }}</router-link>
-          <router-link :to="{ name: 'legal.calendar', query: { jurisdiction_id: id } }">{{ t('legal.place.toCalendar') }}</router-link>
+          <OpenableLink :to="{ name: 'legal.sources', query: { jurisdiction_id: id } }">{{ t('legal.place.toSources') }}</OpenableLink>
+          <OpenableLink :to="{ name: 'legal.calendar', query: { jurisdiction_id: id } }">{{ t('legal.place.toCalendar') }}</OpenableLink>
         </p>
       </ResourceState>
 

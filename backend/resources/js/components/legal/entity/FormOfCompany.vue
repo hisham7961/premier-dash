@@ -7,6 +7,7 @@
  * otherwise in the rules.
  */
 import { computed } from 'vue';
+import OpenableName from '../../OpenableName.vue';
 import FactList from '../FactList.vue';
 import ResourceState from '../../ResourceState.vue';
 import { entityRecord as api } from '../../../api/endpoints.js';
@@ -49,7 +50,7 @@ const nothing = computed(() => {
         <p v-if="form.unsaid.length > 0" class="form__more">{{ t('legal.place.form.noneSays', { fields: formatList(form.unsaid, locale) }) }}</p>
         <p class="form__more">
           <template v-if="form.onlySome">{{ t('legal.place.form.onlySome') }}{{ ' ' }}</template>
-          {{ t('legal.law.rule') }}: <router-link :to="form.to"><bdi>{{ form.title }}</bdi></router-link>
+          {{ t('legal.law.rule') }}: <OpenableName :to="form.to"><bdi>{{ form.title }}</bdi></OpenableName>
         </p>
       </div>
       <p v-if="nothing" class="form__more">{{ nothing }}</p>

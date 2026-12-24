@@ -452,14 +452,18 @@ class _Change {
         if (drafted != null)
           LinkText(
             _w('drafted', {'name': named(drafted['version_label'])}),
-            onTap: () => openRule(context, desk, drafted['id']),
+            onTap: intoRule(context, desk, drafted['id']),
           ),
         if (text && isAlive && !isRecorded && !isRead) _quiet(_w('afterReading')),
         if (text && isRecorded) ...[
           _quiet(_w('onRecord')),
           LinkText(
             _w('openSource'),
-            onTap: () => openPage<void>(context, SourceScreen(desk: desk, id: idOf(source['id']))),
+            onTap: desk.intoRecord(
+              'legal.source',
+              source['id'],
+              () => openPage<void>(context, SourceScreen(desk: desk, id: idOf(source['id']))),
+            ),
           ),
         ],
         if (isAlive && stepIsOpen(step, recorded: isRecorded)) ActRow(_actsOn(step), done: _done),

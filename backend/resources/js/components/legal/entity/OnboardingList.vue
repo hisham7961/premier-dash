@@ -3,6 +3,7 @@
 import { computed } from 'vue';
 import PageSection from '../../PageSection.vue';
 import StateBlock from '../../StateBlock.vue';
+import OpenableLink from '../OpenableLink.vue';
 import { entityRecord as api } from '../../../api/endpoints.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
@@ -40,7 +41,7 @@ const rows = computed(() => ((props.answer ?? own.data.value)?.data.unfinished ?
           <span class="begun__about">{{ isolateFigures(row.about) }}</span>
           <span v-if="row.last" class="begun__about">{{ isolateFigures(row.last) }}</span>
         </span>
-        <router-link class="begun__go" :to="{ name: 'legal.onboarding.steps', params: { entity: row.id } }" :aria-label="t('legal.onboarding.continueWith', { name: row.name })">{{ t('legal.onboarding.continue') }}</router-link>
+        <OpenableLink class="begun__go" :to="{ name: 'legal.onboarding.steps', params: { entity: row.id } }" :aria-label="t('legal.onboarding.continueWith', { name: row.name })">{{ t('legal.onboarding.continue') }}</OpenableLink>
       </li>
     </ul>
   </PageSection>

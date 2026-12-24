@@ -8,6 +8,7 @@
 import { computed } from 'vue';
 import ApprovalStep from '../ApprovalStep.vue';
 import MoneyText from '../../MoneyText.vue';
+import OpenableName from '../../OpenableName.vue';
 import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -56,7 +57,7 @@ const rows = computed(() => props.events.map((event) => ({
   <RowList :rows="rows">
     <template #within="{ row }">
       <p v-if="row.event.paper && !row.event.paper.withheld" class="proof">
-        <router-link :to="{ name: 'legal.document', params: { document: row.event.paper.id } }"><bdi>{{ inLocale(row.event.paper, 'title', locale) }}</bdi></router-link>
+        <OpenableName :to="{ name: 'legal.document', params: { document: row.event.paper.id } }"><bdi>{{ inLocale(row.event.paper, 'title', locale) }}</bdi></OpenableName>
       </p>
       <ApprovalStep v-if="row.event.approval?.status === 'pending'" class="proof" :approval="row.event.approval" :action="t('app.save')" />
     </template>

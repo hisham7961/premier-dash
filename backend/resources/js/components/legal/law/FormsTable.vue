@@ -7,6 +7,7 @@
  */
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
+import OpenableName from '../../OpenableName.vue';
 import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -58,7 +59,7 @@ const textName = (text) => [asWritten(inLocale(text, 'name', locale.value)), asW
 <template>
   <DataTable :columns="columns" :rows="rows">
     <template #cell-name="{ row }">
-      <router-link :to="addressOf(row)" class="name"><bdi>{{ inLocale(row, 'name', locale) }}</bdi></router-link>
+      <OpenableName :to="addressOf(row)" class="name"><bdi>{{ inLocale(row, 'name', locale) }}</bdi></OpenableName>
       <span v-if="row.place && placeId !== null && row.place.id !== placeId" class="under">{{ t('legal.place.form.lawOf', { place: inLocale(row.place, 'name', locale) }) }}</span>
       <span v-if="row.only_where" class="under">{{ t('legal.place.form.onlySome') }}</span>
       <StatusChip v-if="!inForce" :tone="VERSION_TONES[row.standing.code] ?? 'neutral'" :label="said(row.standing, locale)" />
@@ -69,7 +70,7 @@ const textName = (text) => [asWritten(inLocale(text, 'name', locale.value)), asW
     </template>
     <template #cell-texts="{ row }">
       <template v-if="row.sources">
-        <router-link v-for="text in row.sources" :key="text.source_version_id" :to="text.to" class="text"><bdi>{{ textName(text) }}</bdi></router-link>
+        <OpenableName v-for="text in row.sources" :key="text.source_version_id" :to="text.to" class="text"><bdi>{{ textName(text) }}</bdi></OpenableName>
       </template>
       <template v-else-if="row.cites > 0">{{ isolateFigures(tn('legal.place.form.cites', row.cites)) }}</template>
       <span v-if="row.sources?.length === 0 || row.cites === 0" class="unsaid">{{ t('legal.place.noSource') }}</span>

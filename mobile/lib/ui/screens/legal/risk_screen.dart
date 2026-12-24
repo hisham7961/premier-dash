@@ -293,10 +293,10 @@ class RiskScreen extends StatelessWidget {
       rows: [
         for (final one in cases)
           PanelRow(
-            onTap: () async {
+            onTap: desk.intoRecord('legal.case', one['id'], () async {
               await openPage<void>(context, CaseScreen(desk: desk, id: idOf(one['id'])));
               if (context.mounted) await RecordPage.of(context).again();
-            },
+            }),
             children: [
               Text(
                 caseName(strings, one),

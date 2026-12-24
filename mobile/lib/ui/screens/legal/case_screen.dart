@@ -260,16 +260,20 @@ class CaseScreen extends StatelessWidget {
                 : links.where((link) => link['risk_id'] == step['id']).firstOrNull,
             onOpen: step['is_this'] == true
                 ? null
-                : () async {
-                    final other = idOf(step['id']);
-                    await openPage<void>(
-                      context,
-                      step['step'] == 'case'
-                          ? CaseScreen(desk: desk, id: other)
-                          : RiskScreen(desk: desk, id: other),
-                    );
-                    if (context.mounted) await RecordPage.of(context).again();
-                  },
+                : desk.intoRecord(
+                    step['step'] == 'case' ? 'legal.case' : 'legal.risk',
+                    step['id'],
+                    () async {
+                      final other = idOf(step['id']);
+                      await openPage<void>(
+                        context,
+                        step['step'] == 'case'
+                            ? CaseScreen(desk: desk, id: other)
+                            : RiskScreen(desk: desk, id: other),
+                      );
+                      if (context.mounted) await RecordPage.of(context).again();
+                    },
+                  ),
           ),
       ],
       foot: desk.mayOblige

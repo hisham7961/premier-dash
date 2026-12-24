@@ -1,6 +1,7 @@
 <script setup>
 /* What an adviser asked the business for, and what they were answered. The same rows on both sides of it. */
 import { computed } from 'vue';
+import OpenableName from '../../OpenableName.vue';
 import RowList from '../RowList.vue';
 import WorkOn from '../work/WorkOn.vue';
 import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
@@ -63,14 +64,14 @@ const rows = computed(() => props.requests.map((request) => ({
   <RowList :rows="rows">
     <template #within="{ row: { of: request } }">
       <p v-if="request.is_for_a_closing" class="closing">
-        <router-link v-if="request.closing?.link" :to="request.closing.link">{{ isolateFigures(closing(request)) }}</router-link>
+        <OpenableName v-if="request.closing?.link" :to="request.closing.link">{{ isolateFigures(closing(request)) }}</OpenableName>
         <template v-else>{{ isolateFigures(closing(request)) }}</template>
       </p>
       <div v-if="request.answered_at" class="reply">
         <p class="reply__who">{{ isolateFigures(t('legal.adviser.answeredBy', { who: asWritten(request.answered_by), date: day(request.answered_at) })) }}</p>
         <p v-if="request.answer" class="reply__text"><bdi>{{ request.answer }}</bdi></p>
         <p v-if="request.document">
-          <router-link :to="paperPage(request.document)"><bdi>{{ titleOf(request.document, locale) ?? t('legal.document.nameWithheld') }}</bdi></router-link>
+          <OpenableName :to="paperPage(request.document)"><bdi>{{ titleOf(request.document, locale) ?? t('legal.document.nameWithheld') }}</bdi></OpenableName>
         </p>
       </div>
       <p v-else-if="request.taken_back_because" class="ended">{{ inLocale(request.taken_back_because, 'text', locale) }}</p>

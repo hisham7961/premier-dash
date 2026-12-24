@@ -4,6 +4,7 @@
  * what may be done about it. For what is read and acted on one by one, where a table is for what is
  * compared.
  */
+import OpenableName from '../OpenableName.vue';
 import StatusChip from '../StatusChip.vue';
 import UiIcon from '../UiIcon.vue';
 import { isolateFigures } from '../figureText.js';
@@ -34,7 +35,7 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
       </span>
       <div class="rows__text">
         <p v-if="row.name" class="rows__name">
-          <router-link v-if="row.to" :to="row.to" @click="row.followed?.()"><bdi>{{ row.name }}</bdi></router-link>
+          <OpenableName v-if="row.to" :to="row.to" @click="row.followed?.()"><bdi>{{ row.name }}</bdi></OpenableName>
           <bdi v-else>{{ row.name }}</bdi>
         </p>
         <p v-for="line in lines(row)" :key="line.text" class="rows__about" :class="{ 'rows__about--late': line.tone === 'danger' }">{{ isolateFigures(line.text) }}</p>

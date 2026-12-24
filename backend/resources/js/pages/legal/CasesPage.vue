@@ -11,6 +11,7 @@ import EachCompany from '../../components/legal/EachCompany.vue';
 import FigureStrip from '../../components/FigureStrip.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
+import OpenableName from '../../components/OpenableName.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import PageSection from '../../components/PageSection.vue';
 import ReportLink from '../../components/legal/ReportLink.vue';
@@ -124,7 +125,7 @@ const opened = (one) => router.push({ name: 'legal.case', params: { case: one.id
       <div class="first">
         <LeadFigure :label="t(first?.is_overdue ? 'legal.case.passedDeadline' : 'legal.case.nextDeadline')" :statement="lead">
           <template v-if="first">
-            <router-link :to="page(first)" class="first__title">{{ nameIn(titled(first)) }}</router-link>
+            <OpenableName :to="page(first)" class="first__title">{{ nameIn(titled(first)) }}</OpenableName>
             <p v-if="every"><bdi>{{ companyOf(first, locale) }}</bdi></p>
             <p>{{ t(`legal.risk.caseType.${first.type}`) }}: {{ t(`legal.risk.caseStage.${first.stage}`) }}</p>
             <p><bdi>{{ heardBy(first) }}</bdi></p>
@@ -156,7 +157,7 @@ const opened = (one) => router.push({ name: 'legal.case', params: { case: one.id
           <DataTable :columns="columns" :rows="rows" :row-to="page">
             <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>
             <template #cell-title="{ row }">
-              <router-link :to="page(row)" class="row__title" @click.stop>{{ nameIn(titled(row)) }}</router-link>
+              <OpenableName :to="page(row)" class="row__title" @click.stop>{{ nameIn(titled(row)) }}</OpenableName>
               <span class="row__under">{{ sideOf(row) }}</span>
             </template>
             <template #cell-stage="{ row }">

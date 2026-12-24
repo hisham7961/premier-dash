@@ -16,6 +16,7 @@ import FigureStrip from '../../components/FigureStrip.vue';
 import FigureValue from '../../components/FigureValue.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
+import OpenableName from '../../components/OpenableName.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import PageSection from '../../components/PageSection.vue';
 import PenaltyForecast from '../../components/legal/risk/PenaltyForecast.vue';
@@ -195,7 +196,7 @@ function recorded() {
       <PageSection v-for="group in alternatives" :key="group.group" :title="t('legal.risk.onlyOne')" :subtitle="t(`legal.risk.${group.because === 'undecided' ? 'undecided' : 'governed'}`)">
         <ul class="readings">
           <li v-for="reading in group.alternatives" :key="reading.risk_id">
-            <router-link :to="{ name: 'legal.risk', params: { risk: reading.risk_id } }">{{ nameIn(titleOf(reading, locale) ?? t('legal.risk.titleWithheld')) }}</router-link>
+            <OpenableName :to="{ name: 'legal.risk', params: { risk: reading.risk_id } }">{{ nameIn(titleOf(reading, locale) ?? t('legal.risk.titleWithheld')) }}</OpenableName>
             <FigureValue v-if="reading.penalty" :metric="reading.penalty" class="readings__figure" />
             <span v-else class="readings__quiet">{{ t('legal.risk.withheld') }}</span>
           </li>

@@ -896,6 +896,38 @@ class SessionUser {
   /// Whether a page can be offered: it is theirs, for one company at least, and it is turned on.
   bool opens(String id) => !(pageOf(id)?.isOff ?? true);
 
+  /// The pages about one record that is given by its number, and the kind it is given as.
+  static const _givenAs = {
+    'legal.duty': 'obligation',
+    'legal.filing': 'filing',
+    'legal.document': 'document',
+    'legal.letter': 'letter',
+    'legal.case': 'case',
+    'legal.risk': 'risk',
+    'legal.rule': 'rule_version',
+  };
+
+  /// Whether [page] can be opened on the record of this number. What an engagement opens one by one
+  /// comes with it.
+  bool opensRecord(String page, int id) {
+    if (!opens(page)) return false;
+    final kind = _givenAs[page];
+
+    // Whoever was given the law reads every rule of it.
+    return !fromOutside ||
+        kind == null ||
+        (page == 'legal.rule' && opensWhole('law')) ||
+        hasRecord(kind, id);
+  }
+
+  /// Whether the record of this kind and number is one their engagement opens. A server of the release
+  /// before names none, and refuses by itself.
+  bool hasRecord(String kind, int id) {
+    final given = engagement?['open_records'];
+
+    return given == null || listOf(mapOf(given)[kind]).contains(id);
+  }
+
   /// Whether a page is in a part they are engaged for, and was not given to them.
   bool isNotGiven(String id) => listOf(engagement?['closed_pages']).contains(id);
 

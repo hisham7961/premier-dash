@@ -38,12 +38,12 @@ Widget? _pageOf(Desk desk, Json about) {
   if (about['gone'] == true) return null;
 
   final id = idOf(about['id']);
-  bool opens(String area) => desk.auth.user?.engagedIn(area) ?? false;
+  bool opens(String page) => desk.auth.opensRecord(page, id);
 
   return switch (about['kind']) {
-    'obligation' when opens('obligations') => DutyScreen(desk: desk, id: id),
-    'filing' when opens('filings') => FilingScreen(desk: desk, id: id),
-    'rule_version' when opens('rules') => RuleVersionScreen(desk: desk, id: id),
+    'obligation' when opens('legal.duty') => DutyScreen(desk: desk, id: id),
+    'filing' when opens('legal.filing') => FilingScreen(desk: desk, id: id),
+    'rule_version' when opens('legal.rule') => RuleVersionScreen(desk: desk, id: id),
     _ => null,
   };
 }
@@ -484,7 +484,7 @@ class RequestScreen extends StatelessWidget {
         ),
       ]);
     }
-    if (reader?.engagedIn('documents') ?? false) {
+    if (desk.auth.opensRecord('legal.document', number)) {
       return ActRow([
         RecordAct(strings('legal.tower.paper'), () async {
           await openPage<void>(context, DocumentScreen(desk: desk, id: number));

@@ -12,6 +12,7 @@ import EachCompany from '../../components/legal/EachCompany.vue';
 import FigureStrip from '../../components/FigureStrip.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
+import OpenableName from '../../components/OpenableName.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import LetterDialog from '../../components/legal/letters/LetterDialog.vue';
 import LetterRows from '../../components/legal/letters/LetterRows.vue';
@@ -147,10 +148,10 @@ function added(letter) {
           <p v-if="lead.note" class="line">{{ lead.note }}</p>
         </template>
         <template v-if="next" #default>
-          <router-link :to="open(next)" class="next">
+          <OpenableName :to="open(next)" class="next">
             <bdi v-if="subjectOf(next, locale)">{{ subjectOf(next, locale) }}</bdi>
             <template v-else>{{ t('legal.letter.subjectWithheld') }}</template>
-          </router-link>
+          </OpenableName>
           <p v-if="every" class="line"><bdi>{{ companyOf(next, locale) }}</bdi></p>
           <p v-if="next.authority" class="line"><bdi>{{ nameOf(next.authority, locale) }}</bdi></p>
           <p class="line">{{ isolateFigures(t('legal.letter.deadline.by', { date: formatDate(next.deadline.on, locale) })) }}</p>

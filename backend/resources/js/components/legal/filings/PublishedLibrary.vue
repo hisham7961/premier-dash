@@ -6,6 +6,7 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import DataTable from '../../DataTable.vue';
+import OpenableName from '../../OpenableName.vue';
 import FilingsTabs from './FilingsTabs.vue';
 import LegalDialog from '../LegalDialog.vue';
 import LegalPage from '../LegalPage.vue';
@@ -62,7 +63,7 @@ const mayWrite = computed(() => auth.can('legal.manage_jurisdictions'));
       <div v-if="rows.length > 0" class="framed">
         <DataTable :columns="columns" :rows="rows" :row-to="(row) => acts.page(row.id)">
           <template #cell-title="{ row }">
-            <router-link :to="acts.page(row.id)" class="what" @click.stop><bdi>{{ said(row, 'title') }}</bdi></router-link>
+            <OpenableName :to="acts.page(row.id)" class="what" @click.stop><bdi>{{ said(row, 'title') }}</bdi></OpenableName>
             <span class="under"><bdi>{{ row.code }}</bdi></span>
             <span class="under">{{ t('legal.filing.versionOf', { n: row.version }) }}</span>
             <span v-if="row.test_only" class="under">{{ t('legal.filing.published.invented') }}</span>

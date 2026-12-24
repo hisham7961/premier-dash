@@ -227,7 +227,7 @@ class _Card extends StatelessWidget {
         toCompare(strings, stands),
         ...daysToSettle(strings, stands),
       ],
-      onTap: () => openRule(context, desk, one['version_id']),
+      onTap: intoRule(context, desk, one['version_id']),
       children: [QuoteText('${stands['passage']}')],
     );
   }

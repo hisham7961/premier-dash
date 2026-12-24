@@ -16,7 +16,6 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'compliance_pieces.dart' show StateChip;
-import 'document_screen.dart';
 import 'market_pieces.dart' show RecordRow;
 import 'paper_pieces.dart';
 import 'risk_words.dart' show amountIn;
@@ -66,13 +65,7 @@ List<Widget> proofOf(BuildContext context, TaxDesk desk, Json credit) {
 
   return [
     if (paper != null && paper['withheld'] != true)
-      LinkText(
-        titleOf(strings, paper) ?? '',
-        onTap: desk.desk.into(
-          'documents',
-          () => openPage<void>(context, DocumentScreen(desk: desk.desk, id: idOf(paper['id']))),
-        ),
-      ),
+      LinkText(titleOf(strings, paper) ?? '', onTap: desk.desk.intoPaper(context, paper['id'])),
     if (documents.isNotEmpty)
       FoldedPart(
         title: strings.plural('legal.taxEntry.credits.documents', documents.length),

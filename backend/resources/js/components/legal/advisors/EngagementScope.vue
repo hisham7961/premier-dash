@@ -4,6 +4,7 @@
  * says nothing about the rest, and the rest is what somebody who hands out access has to know.
  */
 import { computed } from 'vue';
+import OpenableName from '../../OpenableName.vue';
 import UiIcon from '../../UiIcon.vue';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -43,7 +44,7 @@ const sides = computed(() => [
       <ul v-if="side.parts.length > 0">
         <li v-for="part in side.parts" :key="part.key">
           <UiIcon :name="side.icon" :size="14" />
-          <router-link v-if="part.open && pages[part.key]" :to="pages[part.key]">{{ part.name }}</router-link>
+          <OpenableName v-if="part.open && pages[part.key]" :to="pages[part.key]">{{ part.name }}</OpenableName>
           <span v-else>{{ part.name }}</span>
         </li>
       </ul>

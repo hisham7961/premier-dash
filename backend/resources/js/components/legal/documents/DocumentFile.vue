@@ -4,6 +4,7 @@
  * copy they were handed is the one that was filed.
  */
 import { computed } from 'vue';
+import OpenableName from '../../OpenableName.vue';
 import FactList from '../FactList.vue';
 import PageCertainty from '../../PageCertainty.vue';
 import PageSection from '../../PageSection.vue';
@@ -65,11 +66,11 @@ const facts = computed(() => {
       <PageCertainty v-if="document.file.recognition" :recognition="document.file.recognition" />
       <div v-if="document.same_file_as.length > 0" class="same">
         <p class="line">{{ t('legal.document.about.same') }}</p>
-        <router-link
+        <OpenableName
           v-for="other in document.same_file_as"
           :key="other.id"
           :to="{ name: 'legal.document', params: { document: other.id }, query: { entity: document.legal_entity_id } }"
-        ><bdi>{{ titleOf(other, locale) ?? t('legal.document.nameWithheld') }}</bdi></router-link>
+        ><bdi>{{ titleOf(other, locale) ?? t('legal.document.nameWithheld') }}</bdi></OpenableName>
       </div>
       <UiButton v-if="mayFile && document.bytes_available && !isShut(document) && document.file.state !== 'waiting' && wasRead" class="again" size="sm" variant="ghost" :loading="busy" @click="act('readings')">{{ t('legal.document.about.again') }}</UiButton>
       <RefusalNote :reasons="refusals" />
