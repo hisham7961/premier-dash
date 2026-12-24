@@ -22,6 +22,7 @@ use App\Models\StrategyPlan;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\PlansWorld;
 use Tests\TestCase;
@@ -54,6 +55,21 @@ final class WhatPlansTellTest extends TestCase
         $this->assertNotNull($parts['competitive']['missing']['text_ar'] ?? $parts['competitive']['why_missing']['text_ar'] ?? null);
         $this->assertNotNull($told->json('data.comparable.text'));
         $this->assertLessThan(100, (float) $told->json('data.score.coverage'));
+    }
+
+    /** The page shows one decimal and cuts what follows it. The control tower says the same figure. */
+    #[Test]
+    public function the_tower_says_how_healthy_the_company_is_with_the_figure_of_its_page(): void
+    {
+        $this->theLawSays(LegalStanding::CLEAR);
+        $this->weSold('2024-07-01', '2025-06-30', '1000');
+        $this->weSold('2025-07-01', '2026-06-30', '1200');
+        $this->unattended($this->ours, fn (): bool => app(PlansAtWork::class)->weigh($this->who()));
+        $worked = (array) DB::table('strategy_scores')->latest('id')->first();
+        DB::table('strategy_scores')->insert(['value' => '57.98', 'coverage' => '80', 'worked_on' => '2026-07-16'] + array_diff_key($worked, ['id' => 0]));
+
+        $cards = $this->readingAs($this->insider, fn (): array => app(PlansTold::class)->cards(new TowerAsk($this->who()->without($this->insider), $this->insider, DateRange::of('2026-07-01', '2026-07-31'))));
+        $this->assertSame('It stands at 57.9 of 100.', $cards[0]->said->in('en'));
     }
 
     #[Test]

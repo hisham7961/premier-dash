@@ -35,6 +35,7 @@ use App\Models\StrategyPlanVersion;
 use App\Models\StrategyScore;
 use App\Models\User;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Illuminate\Database\Eloquent\Builder;
 
 /** What the plans say on the surfaces every piece shares. */
@@ -56,7 +57,7 @@ final readonly class PlansTold implements IsFoundBySearch, SaysWhatWaits, Speaks
             $cards[] = $health === null
                 ? new TowerCard('plans.health', Said::of('strategy_plans.health.name'), TowerCard::UNKNOWN, Said::of('strategy_plans.tower.no_health'), link: PlanPages::HEALTH)
                 : new TowerCard('plans.health', Said::of('strategy_plans.health.name'), $health->value === null ? TowerCard::UNKNOWN : ($health->blockers === [] ? TowerCard::PLAIN : TowerCard::WATCH), $health->value === null
-                    ? Said::of('strategy_plans.tower.too_little') : Said::of('strategy_plans.tower.health', ['value' => (string) BigDecimal::of((string) $health->value)->strippedOfTrailingZeros()]), asOf: $health->worked_on->toDateString(), coverage: $health->coverage, link: PlanPages::HEALTH);
+                    ? Said::of('strategy_plans.tower.too_little') : Said::of('strategy_plans.tower.health', ['value' => (string) BigDecimal::of((string) $health->value)->toScale(1, RoundingMode::Down)->strippedOfTrailingZeros()]), asOf: $health->worked_on->toDateString(), coverage: $health->coverage, link: PlanPages::HEALTH);
         }
 
         if ($plan->isEmpty()) {
