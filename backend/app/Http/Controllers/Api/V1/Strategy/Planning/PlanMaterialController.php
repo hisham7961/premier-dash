@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Strategy\Planning;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
 use App\Domain\Strategy\Center\CenterSearch;
+use App\Domain\Strategy\Contracts\IsFoundBySearch;
 use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Evidence\EvidenceRead;
 use App\Domain\Strategy\Figures\CompanyFigures;
@@ -31,6 +32,7 @@ use App\Models\StrategyParty;
 use App\Models\StrategyPlan;
 use App\Models\StrategyPlanLink;
 use App\Models\User;
+use App\Providers\StrategyServiceProvider;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -43,7 +45,7 @@ final class PlanMaterialController extends Controller
 
     public function __construct(private readonly PlanFinder $find, private readonly PlanLinks $links) {}
 
-    public function show(Request $request, LegalEntity $entity, CompanyFigures $figures, CenterSearch $search): JsonResponse
+    public function show(Request $request, LegalEntity $entity, CompanyFigures $figures): JsonResponse
     {
         $who = $this->find->knows($entity, $request);
         $reader = PlanFinder::reader($request);
@@ -61,7 +63,7 @@ final class PlanMaterialController extends Controller
                 'id' => (int) $one->id, 'measure' => $one->measure, 'scope' => $one->scope, 'member' => $one->member_label, 'from' => $one->period_start->toDateString(), 'to' => $one->period_end->toDateString(), 'amount' => $one->amount, 'currency' => $one->currency,
             ])->all(),
             'parties' => StrategyParty::query()->where('state', StrategyParty::CONFIRMED)->orderBy('name')->limit(200)->get()->map(static fn (StrategyParty $one): array => ['id' => (int) $one->id, 'name' => $one->name])->all(),
-            'can_hang' => array_map($search->called(...), $this->links->kindNames()),
+            'can_hang' => array_map((new CenterSearch(app()->tagged(IsFoundBySearch::class), StrategyServiceProvider::PARTS))->called(...), $this->links->kindNames()),
         ]]);
     }
 
