@@ -15250,9 +15250,19 @@ export default {
                         changed: 'How something is followed changed',
                         turned: 'Following something paused, stopped or resumed',
                     },
-                    brief_settings: { changed: 'Changed when and how briefs are told' },
-                    meeting: { opened: 'Opened a morning meeting', held_in: 'Kept the conversation of a morning meeting', report_added: 'Laid a report beside a morning meeting', ended: 'Ended a morning meeting' },
-                    brief: { acknowledged: 'Acknowledged a brief', decision_brought: 'Brought a decision forward from a brief' },
+                    brief_settings: {
+                        changed: 'Changed when and how briefs are told',
+                    },
+                    meeting: {
+                        opened: 'Opened a morning meeting',
+                        held_in: 'Kept the conversation of a morning meeting',
+                        report_added: 'Laid a report beside a morning meeting',
+                        ended: 'Ended a morning meeting',
+                    },
+                    brief: {
+                        acknowledged: 'Acknowledged a brief',
+                        decision_brought: 'Brought a decision forward from a brief',
+                    },
                     guardian: {
                         changed: 'How a guardian watches was changed',
                         asked_to_look: 'Guardian asked to look now',

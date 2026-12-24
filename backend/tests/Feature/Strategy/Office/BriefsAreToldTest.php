@@ -8,12 +8,14 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Notifications\NotificationTypes;
 use App\Domain\Strategy\Contracts\BriefPart;
 use App\Domain\Strategy\Contracts\Severity;
+use App\Domain\Strategy\Office\BriefKinds;
 use App\Models\LegalEntity;
 use App\Models\Notification;
 use App\Models\StrategyBrief;
 use App\Models\StrategyBriefMark;
 use App\Models\StrategyBriefSetting;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -55,6 +57,22 @@ final class BriefsAreToldTest extends TestCase
         $this->travelTo('2026-08-01 05:30:00 Asia/Kuwait');
         $this->turn(self::BRIEFS);
         $this->assertContains(['monthly', '2026-07-01_2026-07-31'], $this->written());
+    }
+
+    #[Test]
+    public function every_kind_is_about_the_days_that_ended_before_it(): void
+    {
+        $day = CarbonImmutable::parse('2027-01-04');
+        $about = static fn (string $kind): array => [BriefKinds::slot($days = BriefKinds::days($kind, $day)), BriefKinds::slot(BriefKinds::before($days))];
+
+        $this->assertSame([
+            'daily' => ['2027-01-03_2027-01-03', '2026-12-27_2026-12-27'], 'weekly' => ['2026-12-28_2027-01-03', '2026-12-21_2026-12-27'], 'monthly' => ['2026-12-01_2026-12-31', '2026-11-01_2026-11-30'],
+            'quarterly' => ['2026-10-01_2026-12-31', '2026-07-01_2026-09-30'], 'annual' => ['2026-01-01_2026-12-31', '2025-01-01_2025-12-31'],
+        ], array_combine(BriefKinds::WITH_A_RHYTHM, array_map($about, BriefKinds::WITH_A_RHYTHM)));
+
+        $this->travelTo('2027-01-01 05:30:00 Asia/Kuwait');
+        $this->turn(self::BRIEFS);
+        $this->assertSame([], array_diff(['daily', 'monthly', 'quarterly', 'annual'], array_column($this->written(), 0)), 'The first of January writes them all.');
     }
 
     #[Test]

@@ -30,7 +30,9 @@ final readonly class OfficeTold implements IsFoundBySearch, TellsTheTower
         $company = (int) $ask->who->company->id;
         $last = StrategyBrief::query()->where('legal_entity_id', $company)->where('kind', BriefKinds::DAILY)->orderByDesc('days_to')->orderByDesc('edition')->first();
 
-        return [$this->ofTheBrief($ask, $last), ...$last === null ? [] : [...$this->ofTheFigures($ask, $last), ...self::ofTheSources($last)]];
+        $read = $last === null ? null : $this->briefs->read($last, $ask->reader);
+
+        return [$this->ofTheBrief($ask, $read), ...$read === null ? [] : [...self::ofTheFigures($read), ...self::ofTheSources($read->brief)]];
     }
 
     public function find(LegalEntity $company, User $reader, string $words, int $limit): array
@@ -56,8 +58,9 @@ final readonly class OfficeTold implements IsFoundBySearch, TellsTheTower
         return Said::of('strategy_office.titled', ['kind' => BriefKinds::named($brief->kind), 'days' => BriefTelling::daysOf($brief)]);
     }
 
-    private function ofTheBrief(TowerAsk $ask, ?StrategyBrief $last): TowerCard
+    private function ofTheBrief(TowerAsk $ask, ?BriefRead $read): TowerCard
     {
+        $last = $read?->brief;
         $title = Said::of('strategy_office.tower.brief');
         $link = OfficePages::of(OfficePages::TODAY, (int) $ask->who->company->id);
 
@@ -69,15 +72,15 @@ final readonly class OfficeTold implements IsFoundBySearch, TellsTheTower
 
         return new TowerCard(
             'office.brief', $title, $isOld ? TowerCard::WATCH : TowerCard::PLAIN,
-            $isOld ? Said::of('strategy_office.tower.old_brief', ['days' => BriefTelling::daysOf($last)]) : $this->briefs->read($last, $ask->reader)->inOneSentence(),
+            $isOld ? Said::of('strategy_office.tower.old_brief', ['days' => BriefTelling::daysOf($last)]) : $read->inOneSentence(),
             asOf: $last->days_to->toDateString(), link: $link,
         );
     }
 
     /** @return list<TowerCard> as the last brief told them: nothing is worked out while somebody waits */
-    private function ofTheFigures(TowerAsk $ask, StrategyBrief $last): array
+    private static function ofTheFigures(BriefRead $read): array
     {
-        $its = array_values(array_filter($this->briefs->read($last, $ask->reader)->facts(), static fn (array $fact): bool => $fact['section'] === FiguresOfTheDays::SECTION));
+        $its = array_values(array_filter($read->facts(), static fn (array $fact): bool => $fact['section'] === FiguresOfTheDays::SECTION));
 
         return array_map(static fn (array $fact, int $at): TowerCard => new TowerCard(
             'office.figure_'.($at + 1), Said::of('strategy_office.tower.figure'), $fact['figure'] === null ? TowerCard::UNKNOWN : TowerCard::PLAIN, $fact['said'],

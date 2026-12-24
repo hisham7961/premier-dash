@@ -11,7 +11,6 @@ use App\Domain\Strategy\Contracts\TellsTheTower;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Profile\Knowledge;
-use App\Domain\Support\KeptAnswer;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +31,8 @@ final readonly class Tower
 
     public const DAYS = [7, 30, 90];
 
+    private const KEPT_SECONDS = 600;
+
     /** An answer in which a part failed is asked for again after this long, and not kept as long as a whole one. */
     private const FAILED_FOR_SECONDS = 60;
 
@@ -51,24 +52,25 @@ final readonly class Tower
         $mine = self::placeOf((int) $who->company->id).':'.$reader->id;
 
         if ($again) {
-            Cache::put($mine, now()->format('Uu'), KeptAnswer::SECONDS);
+            Cache::put($mine, now()->format('Uu'), self::KEPT_SECONDS);
         }
 
-        $ask = fn (): array => KeptAnswer::of('strategy-tower', $this->restsOn($who, $reader, $over).'|'.Cache::get($mine), fn (): array => $this->workOut($who, $reader, $over));
-        [$answer, $at] = $ask();
+        $place = 'strategy-tower:'.hash('sha256', $this->restsOn($who, $reader, $over).'|'.Cache::get($mine));
+        $kept = Cache::get($place);
 
-        if ($answer['failed'] > 0 && now()->diffInSeconds($at, true) > self::FAILED_FOR_SECONDS) {
-            Cache::put($mine, now()->format('Uu'), KeptAnswer::SECONDS);
-            [$answer, $at] = $ask();
+        if (! is_array($kept)) {
+            // Its key was read before it is worked out: what happens meanwhile makes the next one ask anew.
+            $kept = [...$this->workOut($who, $reader, $over), 'made_at' => now()->toIso8601String()];
+            Cache::put($place, $kept, $kept['failed'] > 0 ? self::FAILED_FOR_SECONDS : self::KEPT_SECONDS);
         }
 
-        return ['made_at' => $at, 'days' => ['from' => $over->startDate(), 'to' => $over->endDate()], ...$answer];
+        return [...$kept, 'days' => ['from' => $over->startDate(), 'to' => $over->endDate()]];
     }
 
     /** Something changed that a card may rest on, so nothing that was kept for this company holds any more. */
     public static function forget(int $company): void
     {
-        Cache::put(self::placeOf($company), now()->format('Uu'), KeptAnswer::SECONDS * 2);
+        Cache::put(self::placeOf($company), now()->format('Uu'), self::KEPT_SECONDS * 2);
     }
 
     /** What presses first within a question. */
