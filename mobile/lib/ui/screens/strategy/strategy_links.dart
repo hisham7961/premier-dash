@@ -3,12 +3,15 @@
 ///
 /// An address names whose page it is (`?entity=7`, or `?entities=3,7` for several beside one another)
 /// and what it is narrowed to. It is no permission: which companies are open is asked again before
-/// anything is drawn, and the server decides at every request.
+/// anything is drawn, and the server decides at every request. What else stands in its question, a tab or
+/// a record, reaches the page beside what its address leaves open.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../state/app_state.dart';
+import '../../widgets/states.dart' show SectionedPage;
+import '../legal/legal_links.dart';
 import 'strategy_modules.dart';
 
 /// Opens the page an address leads to, and is done when the reader has come back from it. Null where
@@ -40,12 +43,34 @@ Future<void> Function()? strategyLink(
     view.readAddress(address);
     _takeWhatIsTheApps(filters, address.queryParameters);
 
-    return Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => found.module.opens(auth, filters, found.at)));
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            found.module.opens(auth, filters, {...address.queryParameters, ...found.at}),
+      ),
+    );
   }
 
   // Out of a list of several companies only what the link opens is of the one it names.
   return entity != null && view.group.isNotEmpty ? () => view.reading(entity, open) : open;
+}
+
+/// The same for something to press on a page of the center, wherever in the app it leads. What was changed
+/// on the page that opens can be what this one shows, so this one asks again once its reader is back.
+VoidCallback? centerTap(
+  BuildContext context,
+  String? link, {
+  required AuthController auth,
+  required FiltersController filters,
+}) {
+  final open = legalLink(context, link, auth: auth, filters: filters);
+
+  return open == null
+      ? null
+      : () async {
+          await open();
+          if (context.mounted) await SectionedPage.refresh(context);
+        };
 }
 
 /// The days, the tax basis and the currency a link names become the app's, where somebody could have

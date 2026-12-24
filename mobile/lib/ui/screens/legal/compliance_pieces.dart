@@ -132,7 +132,7 @@ class ComplianceDesk {
     return answer;
   }
 
-  void settled(BuildContext context, [String? words]) => settledOn(context, words);
+  void settled(BuildContext context, [String? words]) => settledOn(context, words).ignore();
 
   /// Fetches a file of this entity and hands it to the phone's own sheet, to open or to keep. The
   /// copy on this phone goes with the session.
@@ -242,10 +242,10 @@ Future<PageAct?> _chosenOf(BuildContext context, List<PageAct> acts) async {
   return chosen == null || !context.mounted ? null : acts[chosen];
 }
 
-/// Says that something was done, and asks the page's questions again.
-void settledOn(BuildContext context, [String? words]) {
+/// Says that something was done, and asks the page's questions again. It is finished when they are answered.
+Future<void> settledOn(BuildContext context, [String? words]) async {
   sayDone(context, words ?? Strings.of(context)('legal.compliance.saved'));
-  SectionedPage.refresh(context);
+  await SectionedPage.refresh(context);
 }
 
 /// What may be done about one thing: the likeliest as a button and the rest behind one word, so
@@ -266,14 +266,18 @@ class ActBar extends StatefulWidget {
 
 class _ActBarState extends State<ActBar> with Acts {
   Future<void> _do(PageAct chosen) async {
-    setState(() => refusals = const []);
-    if (chosen.form case final ask?) return ask(context);
+    // Shut until its form is put away as well: opening it can ask the server something, and that can fail.
+    if (chosen.form case final ask?) {
+      await act(() async => ask(context));
 
-    Object? said;
-    final done = await act(() async => said = await chosen.press!(context));
-    if (done && chosen.changes && mounted) {
-      settledOn(context, said is String ? said! as String : null);
+      return;
     }
+
+    // The button stays shut until the page shows what came of it: what was done is not offered again.
+    await act(() async {
+      final said = await chosen.press!(context);
+      if (chosen.changes && mounted) await settledOn(context, said is String ? said : null);
+    });
   }
 
   Future<void> _choose() async {

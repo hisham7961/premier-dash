@@ -43,8 +43,11 @@ records are asked for, whether that is one company or several, and what the page
 regions anew when any of that changes, so an answer to what was in view before is dropped. A page never asks
 by a company or a filter it holds itself.
 
-A long list is a region with `PagedRows` in it (`legal/searched_list.dart`): the region loads the first page and the rows
-ask for the next with `subject.desk.read('brands', {'page': page})`. No page asks for everything at once.
+A long list is a `CenterList` (`parts/listing.dart`): it holds the search and the filters, loads the first page and
+asks for the next. No page asks for everything at once.
+
+What a link asks for besides its page, `?tab=offers` or `?fact=7`, reaches the page in `at` as its number does. A
+record that has no address of its own on the web, but opens in its list, is a screen of its own here on the same page id.
 
 What stays on the web is named in `strategyWebOnly` with its reason. Only a form of administration may.
 
@@ -62,6 +65,7 @@ that are open are asked for again before anything is drawn.
 | `parts/said.dart` | `SaidLines`, `StandingChip`, `SeverityChip`, `ConfidenceNote`, `Freshness` (`stale` as the server sends it), `Coverage`; `RegionNotes` and `nothingHere` for what is withheld, old or empty; `pointsText`, `shareText`, `valueText` |
 | `parts/facts.dart` | `FactValue`: one fact in one place, or that it is not known and why |
 | `parts/statement.dart` | `StatementTile` over facts, `EvidenceList` over `{rows, withheld}`, `showEvidence` asks for it in a sheet, `GapsNote` |
+| `parts/listing.dart` | `CenterList`: a list that is searched, narrowed and read by page; `CenterTabs` |
 | `parts/score.dart` | `ScoreCard`: the score, its share known, its parts, what stands in the way |
 | `parts/figures.dart` | `CenterFigure`: a figure with its days and its companies |
 | `parts/standing_of.dart` | `StageBar`, `LawCard`, `TowerTile` |

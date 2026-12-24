@@ -4,7 +4,6 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formats.dart';
-import '../../../../data/strategy/strategy_desk.dart';
 import '../../../../l10n/countries.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
@@ -27,6 +26,7 @@ class StatementTile extends StatelessWidget {
     required this.says,
     this.note,
     this.onEvidence,
+    this.onTap,
     this.acts = const [],
   });
 
@@ -39,6 +39,9 @@ class StatementTile extends StatelessWidget {
 
   /// Opens what one of them rests on. Offered only where there is some.
   final void Function(Map<String, dynamic> fact)? onEvidence;
+
+  /// Opens the statement itself.
+  final VoidCallback? onTap;
 
   /// What may be done about it.
   final List<PageAct> acts;
@@ -56,6 +59,7 @@ class StatementTile extends StatelessWidget {
       title: isolated(title),
       chips: [if (each.length > 1) const StandingChip('conflicting')],
       lines: [note],
+      onTap: onTap,
       acts: acts,
       children: [
         for (final (index, fact) in each.indexed) ...[
@@ -77,10 +81,9 @@ class StatementTile extends StatelessWidget {
 /// What something rests on, asked for when somebody opens it.
 Future<void> showEvidence(
   BuildContext context, {
-  required StrategyDesk desk,
 
-  /// Where the server answers with it.
-  required String path,
+  /// Gives `{rows, withheld}`.
+  required Future<Map<String, dynamic>> Function() load,
 
   /// What it is that rests on it.
   required String what,
@@ -97,7 +100,7 @@ Future<void> showEvidence(
           style: Theme.of(context).textTheme.titleLarge,
         ),
         AsyncSection<Map<String, dynamic>>(
-          load: () async => mapOf((await desk.read(path))['data']),
+          load: load,
           builder: (context, evidence) => EvidenceList(evidence),
         ),
       ],
