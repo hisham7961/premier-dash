@@ -1,0 +1,87 @@
+/*
+ * What the server says about a tower, a brief and a meeting, as the pages draw it.
+ */
+import { decimalsOf } from '../money.js';
+import { formatBucket, formatDate, formatList, formatNumber } from '../format.js';
+import { unavailableText } from '../metric.js';
+
+/** The rhythms, in the order the server keeps them. A critical event has none. */
+export const RHYTHMS = ['daily', 'weekly', 'monthly', 'quarterly', 'annual'];
+export const DECISIONS = ['market_entry', 'pricing', 'investment', 'new_offer', 'market_shift', 'discontinue', 'supplier_change', 'other'];
+export const TOWER_DAYS = [7, 30, 90];
+export const FILES = ['pdf', 'xlsx', 'csv'];
+/** The colour each outcome of a message has beside its word. One that waits for the morning is no fault. */
+export const OUTCOME_TONES = { accepted: 'positive', quiet_hours: 'info', failed: 'danger', dead_address: 'warning' };
+
+export const briefAt = (id) => `/strategy/briefings/${id}`;
+
+/**
+ * The cards of one question: what stands on a card of its own, and what is only named because nothing is
+ * known of it. A tower on its first day has little else, and a wall of empty cards would hide what there is.
+ */
+export const cardsOf = (cards) => ({
+    known: cards.filter(({ state }) => state !== 'unknown'),
+    unknown: cards.filter(({ state }) => state === 'unknown'),
+});
+
+/** What a point rests on, out of what the whole brief brings along. Null where it names nothing. */
+export function evidenceOf(evidence, fact) {
+    const named = fact.evidence_ids ?? [];
+    const rows = (evidence?.rows ?? []).filter(({ id }) => named.includes(id));
+
+    return named.length === 0 ? null : { rows, withheld: rows.length < named.length };
+}
+
+/** The sections of a brief by what they came to. One that is told in part stands with what it told. */
+export const sectionsOf = (sections) => ({
+    told: sections.filter(({ state, facts }) => state === 'told' && facts.length > 0),
+    unchanged: sections.filter(({ state }) => state === 'nothing_changed'),
+    withheld: sections.filter(({ state, facts, some_are_withheld: some }) => state === 'withheld' || (state === 'told' && facts.length === 0 && some)),
+});
+
+const MOST_DAYS = 3;
+
+/**
+ * One line of a brief for `TrendChart`, with its gaps in words. A point that is not known stays a gap in it:
+ * `gaps` names the first few days of each reason and how many there are.
+ */
+export function lineOf(points, grain, t, locale) {
+    const known = points.find(({ metric }) => metric?.value !== null && metric?.value !== undefined)?.metric ?? null;
+    const named = ({ from }) => (grain === 'day' ? formatDate(from, locale) : formatBucket(from, grain, locale, { long: true }));
+    const why = new Map();
+    points.filter(({ metric }) => (metric?.value ?? null) === null).forEach((point) => {
+        const reason = unavailableText(point.metric, t, locale);
+        why.set(reason, [...(why.get(reason) ?? []), point]);
+    });
+
+    return {
+        points: points.map(({ from, metric }) => ({ bucket: from, value: metric?.value ?? null })),
+        currency: known?.currency ?? null,
+        decimals: known === null ? 0 : known.decimals ?? decimalsOf(known.value),
+        isKnown: known !== null,
+        gaps: [...why].map(([reason, days]) => ({
+            why: reason,
+            count: days.length,
+            days: formatList([
+                ...days.slice(0, MOST_DAYS).map(named),
+                ...(days.length > MOST_DAYS ? [t('strategy.office.brief.more', { n: formatNumber(days.length - MOST_DAYS, { locale }) })] : []),
+            ], locale),
+        })),
+    };
+}
+
+/** Sunday is 0, as the server counts them. The first of January 2023 was one. */
+export const weekdayName = (day, locale, long = true) => new Intl.DateTimeFormat(locale, { weekday: long ? 'long' : 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2023, 0, 1 + day)));
+export const monthName = (month, locale) => new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2023, month - 1, 1)));
+/** An hour of a clock, as every clock of the application is written. */
+export const hourName = (hour) => `${String(hour).padStart(2, '0')}:00`;
+
+/** Whom the companies of a group are read in: by country, as they come. */
+export const linesOfTheGroup = (question, companies, titleOf) => {
+    const titles = new Map();
+    companies.forEach(({ cards }) => cards.filter((card) => card.question === question).forEach((card) => { if (!titles.has(card.key)) titles.set(card.key, titleOf(card)); }));
+
+    return [...titles].map(([key, label]) => ({
+        key, label, facts: Object.fromEntries(companies.map(({ company, cards }) => [String(company.id), cards.find((card) => card.key === key) ?? null])),
+    }));
+};

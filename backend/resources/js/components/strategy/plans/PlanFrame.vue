@@ -7,13 +7,13 @@ import { computed, ref } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
 import FactList from '../../legal/FactList.vue';
 import LawCard from '../LawCard.vue';
+import ModelWords from '../ModelWords.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
 import RowList from '../../legal/RowList.vue';
 import SaidLines from '../SaidLines.vue';
 import UiButton from '../../UiButton.vue';
 import { countryName } from '../../../lib/countries.js';
 import { formatDateTime, formatList } from '../../../lib/format.js';
-import { isolateFigures } from '../../figureText.js';
 import { lastsFrom, STEP_TONES, sumsOf } from '../../../lib/strategy/plans.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAct } from '../../../composables/useAct.js';
@@ -75,10 +75,7 @@ const putIntoWords = () => run(async () => {
         <UiButton v-if="forms" size="sm" :loading="forms.dialog.opening.value === 'frame'" @click="forms.frame()">{{ word('change') }}</UiButton>
       </template>
       <RefusalNote :reasons="refusals" />
-      <blockquote v-if="words?.text" class="frame__words" :lang="words.language" :dir="words.language === 'ar' ? 'rtl' : 'ltr'">
-        <p v-for="(line, index) in words.text.split('\n').filter(Boolean)" :key="index">{{ line }}</p>
-        <footer>{{ isolateFigures(word('wordsBy', { at: formatDateTime(words.writtenAt, locale) })) }}</footer>
-      </blockquote>
+      <ModelWords v-if="words?.text" :words="words" :by="word('wordsBy', { at: formatDateTime(words.writtenAt, locale) })" />
       <p v-else-if="words?.none" class="frame__none">{{ word('noWords') }}</p>
       <FactList :facts="facts" />
     </CenterRegion>
@@ -93,7 +90,5 @@ const putIntoWords = () => run(async () => {
 <style scoped>
 .frame { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
 .frame__law { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); align-items: start; gap: 14px; }
-.frame__words { margin: 0 0 14px; padding: 14px 18px; background: var(--surface-sunken); border-radius: var(--radius-lg); }
-.frame__words p { margin: 0 0 8px; max-width: 75ch; font-size: 14.5px; line-height: 1.8; color: var(--text); }
-.frame__words footer, .frame__none { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.frame__none { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 </style>
