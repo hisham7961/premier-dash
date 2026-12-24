@@ -65,6 +65,7 @@ final class WhatMayLeave
         'Domain/Business/Profiles/BusinessProfile.php' => 'what kind of business a company is, in a column of ours',
         'Domain/Business/AccountsThatCarryTax.php' => 'whether an account carries tax, in a column of ours',
         'Domain/Business/ExpenseKinds/KindsApplied.php' => 'the kind of an expense, in a column of ours',
+        'Http/Controllers/Api/V1/Admin/CompanyAdminController.php' => 'whether a company is counted here and how it is shown, in columns of ours',
         'Http/Controllers/Api/V1/Admin/BrandController.php' => 'the brand somebody gave a product, in a column of ours',
     ];
 }

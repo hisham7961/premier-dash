@@ -67,6 +67,7 @@ class _Register extends StatelessWidget {
         // What was refused or put away is no part of the register anybody works with. All of it is there
         // once that is taken away, and the server is told so: asked for no state, it leaves those out.
         start: {'state': _alive, ...start},
+        opening: Opening('state', value: _alive, said: t(_alive)),
         ask: (filters, page) =>
             desk.repository.list(register, {...filters, 'state': filters['state'] ?? 'all'}, page),
         filters: [

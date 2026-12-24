@@ -31,7 +31,7 @@ final readonly class StagesOfAnOpportunity
     ];
 
     /** Conditions that rest on the paper, which only those who may see money read. */
-    private const OF_THE_PAPER = ['paper', 'no_gaps', 'paper_budget', 'yes_stands', 'evidence_still_holds', 'written_of_today'];
+    private const OF_THE_PAPER = ['paper', 'no_gaps', 'paper_budget', 'paper_in_time', 'yes_stands', 'evidence_still_holds', 'written_of_today'];
 
     public function __construct(private LawOfThePlace $law, private EvidenceDesk $evidence, private EntityClock $clock, private ChanceScore $score) {}
 
@@ -87,7 +87,7 @@ final readonly class StagesOfAnOpportunity
             One::EVALUATE => ['demand' => $answered('demand'), 'competition' => $answered('competition')],
             One::SIMULATE => ['capability' => $answered('capability', 'effort'), 'money' => $answered('value', 'cost'), 'risks' => $answered('risks'), 'law' => $this->lawWasRead($one, $who)],
             One::PLAN => ['alternatives' => $answered('alternatives'), 'paper' => $version !== null && ($version->figures['alternatives'] ?? []) !== []],
-            One::AWAITING => ['paper' => $version !== null, 'no_gaps' => $version !== null && $version->gaps === [], 'paper_budget' => ($version?->content['budget'] ?? null) !== null, 'evidence_holds' => ! in_array(EvidenceDesk::CORRECTED, $this->evidence->staleUnder($one), true), ...self::ofBoth($one, $version)],
+            One::AWAITING => ['paper' => $version !== null, 'paper_in_time' => $version !== null && ! WhatAPaperShows::isOver($version, $today), 'law_stands' => $version !== null && $this->lawStands($one, $version), 'no_gaps' => $version !== null && $version->gaps === [], 'paper_budget' => ($version?->content['budget'] ?? null) !== null, 'evidence_holds' => ! in_array(EvidenceDesk::CORRECTED, $this->evidence->staleUnder($one), true), ...self::ofBoth($one, $version)],
             One::IN_PROGRESS => [
                 'yes_stands' => $this->yesStands($one, $today), 'law_stands' => $version !== null && $this->lawStands($one, $version),
                 'evidence_still_holds' => ! in_array(EvidenceDesk::CORRECTED, [...$this->evidence->staleUnder($one), ...$version === null ? [] : $this->evidence->staleUnder($version)], true), 'nothing_left_out' => $this->isNotLeftOut($one, $who), ...self::ofBoth($one, $version),

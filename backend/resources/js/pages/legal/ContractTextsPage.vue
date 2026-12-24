@@ -8,6 +8,7 @@
 import { computed } from 'vue';
 import ContractRows from '../../components/legal/contracts/ContractRows.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
+import HiddenByOpening from '../../components/legal/HiddenByOpening.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
@@ -28,7 +29,7 @@ const { dialog, draft, template } = useContractBeginning();
 const mayWrite = computed(() => auth.can('legal.manage_documents'));
 
 const listOf = (kind) => {
-    const list = useLegalList((entity, { over, ...params }, signal) => api.list(entity, { ...params, kind, ...(over ? { include_ended: 1 } : {}) }, signal), ['over'], [], { under: kind });
+    const list = useLegalList((entity, { over, ...params }, signal) => api.list(entity, { ...params, kind, ...(over ? { include_ended: 1 } : {}) }, signal), ['over'], [], { under: kind, opens: { over: 1 } });
 
     return { kind, list, over: computed(() => Boolean(list.filters.value.over)) };
 };
@@ -60,7 +61,8 @@ function nothing(kind) {
         <router-link :to="list.address({ over: over.value ? undefined : '1' })" class="over">{{ t(`legal.contractText.list.${over.value ? 'hideOver' : 'showOver'}`) }}</router-link>
       </template>
       <ResourceState :resource="list.resource" :rows="kind === 'draft' ? 5 : 3">
-        <NothingYet v-if="list.rows.value.length === 0" :text="nothing(kind)" />
+        <HiddenByOpening v-if="list.hidden.value > 0" :list="list" :opens-with="t('legal.view.notEnded')" />
+        <NothingYet v-else-if="list.rows.value.length === 0" :text="nothing(kind)" />
         <ContractRows v-else :rows="list.rows.value" :kind="kind" />
       </ResourceState>
       <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" @page="list.set({ page: $event })" @per-page="list.set({ per_page: $event })" />

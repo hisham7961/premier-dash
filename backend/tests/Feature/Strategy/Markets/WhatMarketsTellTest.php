@@ -89,6 +89,51 @@ final class WhatMarketsTellTest extends TestCase
     }
 
     #[Test]
+    public function a_gap_of_what_was_ordered_and_not_delivered_ends_when_the_books_show_it_delivered_and_comes_back_with_its_cause(): void
+    {
+        $books = $this->mirror('ours');
+        $buyer = $books->partner('Invented Buyer', ['country_code' => 'KW', 'country_name' => 'Kuwait']);
+        $orders = static fn (string $name) => $books->order($name, '2027-05-10', [['product' => $books->product('Rose cream'), 'ordered' => '10', 'moved' => '4', 'subtotal' => '40']], ['partner_odoo_id' => $buyer, 'commercial_partner_odoo_id' => $buyer]);
+        $named = static fn (): int => DB::table('sales_order_items')->update(['name' => 'Rose cream']);
+        $orders('S/1');
+        $named();
+        $books->readEverything();
+        $this->weAre($this->ours);
+        $this->insider = $this->owner;
+        $thinks = function (string $day): array {
+            $this->travelTo($day.' 08:00:00');
+            $this->unattended($this->ours, fn () => app(ThinksOfMarketsDaily::class)->take(new Turn($this->ours, $day, CarbonImmutable::now()->addMinutes(5))));
+
+            return array_map(static fn (array $one): array => [$one['kind']['value'], $one['subject'], $one['state']['value']], $this->say('GET', 'market-gaps')->json('data'));
+        };
+        $this->assertSame([['not_delivered', 'Rose cream', 'suggested']], $thinks('2027-06-15'));
+
+        // Books that say nothing of what is left over are no sign that it went out.
+        $kept = DB::table('sales_order_items')->get()->map(static fn (object $row): array => (array) $row)->all();
+        DB::table('sales_order_items')->delete();
+        DB::table('sync_checkpoints')->delete();
+        $this->assertSame([['not_delivered', 'Rose cream', 'suggested']], $thinks('2027-06-15'));
+        DB::table('sales_order_items')->insert($kept);
+
+        // The rest went out, and the books were read since.
+        DB::table('sales_order_items')->update(['qty_delivered' => '10']);
+        $books->readEverything();
+        $this->assertSame([['not_delivered', 'Rose cream', 'gone']], $thinks('2027-06-16'));
+        $this->assertSame(['What it was found in no longer shows it.'], array_column($this->say('GET', 'market-gaps')->json('data.0.against'), 'text'));
+
+        // Another order waits, and the gap with it. What a person decided on stays when it is delivered.
+        $orders('S/2');
+        $named();
+        $books->readEverything();
+        $this->assertSame([['not_delivered', 'Rose cream', 'suggested']], $thinks('2027-06-17'));
+        $gap = $this->say('GET', 'market-gaps')->json('data.0.id');
+        $this->say('POST', "market-gaps/{$gap}/decision", ['decision' => 'confirmed', 'because' => 'Packing is too slow'])->assertOk();
+        DB::table('sales_order_items')->update(['qty_delivered' => '10']);
+        $books->readEverything();
+        $this->assertSame([['not_delivered', 'Rose cream', 'confirmed']], $thinks('2027-06-18'));
+    }
+
+    #[Test]
     public function official_numbers_are_asked_only_when_somebody_turned_them_on_and_a_corrected_one_takes_the_place_of_the_earlier(): void
     {
         config(['premier.research.seconds_between' => 0]);

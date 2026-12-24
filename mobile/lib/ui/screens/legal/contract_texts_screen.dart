@@ -20,7 +20,7 @@ import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'main_button.dart';
 import 'paper_pieces.dart';
-import 'searched_list.dart' show PagedRows;
+import 'searched_list.dart' show HiddenByOpening, PagedRows, hiddenIn, withWhatIsHidden;
 
 class ContractTextsScreen extends StatefulWidget {
   const ContractTextsScreen({super.key, required this.auth, required this.filters});
@@ -102,10 +102,19 @@ class _ContractTextsScreenState extends State<ContractTextsScreen> {
     );
   }
 
-  Future<Json> _ask(Desk desk, String kind, [int page = 1]) => desk.papers.contractTexts({
-    'kind': kind,
-    if (_over.contains(kind)) 'include_ended': '1',
-  }, page: page);
+  Future<Json> _ask(Desk desk, String kind, [int page = 1]) async {
+    Future<Json> read({required bool withEnded}) =>
+        desk.papers.contractTexts({'kind': kind, if (withEnded) 'include_ended': '1'}, page: page);
+    final over = _over.contains(kind);
+    final answer = await read(withEnded: over);
+
+    return over ? answer : withWhatIsHidden(answer, () => read(withEnded: true));
+  }
+
+  Future<void> _turn(Desk desk, String kind) async {
+    _over.contains(kind) ? _over.remove(kind) : _over.add(kind);
+    await _listOf(desk, kind).currentState?.refresh();
+  }
 
   Widget _list(BuildContext context, Desk desk, String kind, Json first) {
     final strings = Strings.of(context);
@@ -140,10 +149,16 @@ class _ContractTextsScreenState extends State<ContractTextsScreen> {
             first: first,
             page: (page) => _ask(desk, kind, page),
             row: (row) => ContractRow(row, onTap: () => _open(desk, row)),
-            empty: ProseText(
-              w('none.${waitsForOne ? 'templateInUse' : kind}'),
-              style: theme.textTheme.bodyMedium,
-            ),
+            empty: hiddenIn(first) > 0
+                ? HiddenByOpening(
+                    hiddenIn(first),
+                    opensWith: strings('legal.view.notEnded'),
+                    onAll: () => _turn(desk, kind),
+                  )
+                : ProseText(
+                    w('none.${waitsForOne ? 'templateInUse' : kind}'),
+                    style: theme.textTheme.bodyMedium,
+                  ),
           ),
           const Divider(),
           Padding(
@@ -156,8 +171,7 @@ class _ContractTextsScreenState extends State<ContractTextsScreen> {
                   return null;
                 }),
               RecordAct(w(over ? 'list.hideOver' : 'list.showOver'), () async {
-                over ? _over.remove(kind) : _over.add(kind);
-                await _listOf(desk, kind).currentState?.refresh();
+                await _turn(desk, kind);
 
                 return null;
               }, quiet: true),

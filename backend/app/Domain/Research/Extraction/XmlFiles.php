@@ -33,19 +33,29 @@ final class XmlFiles
     {
         $all = SchemaTree::elements($page, '/*/*[local-name() = "url" or local-name() = "sitemap"]');
         $links = [];
+        $signs = [];
 
         foreach ($all as $one) {
             $to = $address->to((string) self::child($one, 'loc'));
+            $isMap = $one->localName === 'sitemap';
 
-            // A site map speaks for its own site.
-            if (count($links) < $mostLinks && $to !== null && $to->host === $address->host && ! $to->hasNoEnd()) {
-                $links[$to->url] = ['to' => $to->url, 'text' => null, 'rel' => $one->localName === 'sitemap' ? 'site_map' : 'page', 'on' => Facts::day(self::child($one, 'lastmod'))];
+            if ($to === null || $to->hasNoEnd()) {
+                continue;
+            }
+
+            // A site map speaks for its own site, and says so where it leads to another host of it.
+            if ($to->host !== $address->host) {
+                ($isMap || $to->isOfOneSiteWith($address)) && $signs[] = Extracted::LISTED_ELSEWHERE;
+            } elseif (isset($links[$to->url]) || count($links) < $mostLinks) {
+                $links[$to->url] = ['to' => $to->url, 'text' => null, 'rel' => $isMap ? 'site_map' : 'page', 'on' => Facts::day(self::child($one, 'lastmod'))];
+            } else {
+                $signs[] = Extracted::CUT_SHORT;
             }
         }
 
         $facts->say($facts->newItem(), 'site', $address->host, 'addresses_listed', null, Observation::SITE_MAP, ['number' => (string) count($all), 'nature' => Observation::MEASUREMENT]);
 
-        return new Extracted(KindOfFile::SITE_MAP, implode("\n", array_keys($links)), $facts->all(), array_values($links), count($all) > $mostLinks ? [Extracted::CUT_SHORT] : []);
+        return new Extracted(KindOfFile::SITE_MAP, implode("\n", array_keys($links)), $facts->all(), array_values($links), array_values(array_unique($signs)));
     }
 
     private static function feed(DOMXPath $page, Address $address, Facts $facts): Extracted

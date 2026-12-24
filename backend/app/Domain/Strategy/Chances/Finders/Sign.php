@@ -27,6 +27,7 @@ final readonly class Sign
      * @param  list<int>  $evidenceIds  of `strategy_evidence`, where another part keeps it already
      * @param  list<int>  $companyIds
      * @param  list<string>  $needs  permissions its reader has to hold
+     * @param  array{id: string, name: string}|null  $largestCustomer  who brought most of what grew, told only to whoever may read customers
      */
     public function __construct(
         public string $finder,
@@ -52,6 +53,7 @@ final readonly class Sign
         public array $companyIds = [],
         public array $needs = [],
         public ?Said $firstStep = null,
+        public ?array $largestCustomer = null,
     ) {}
 
     /** The same of whoever counts for its party by now, where that one was joined with another since this was found. */

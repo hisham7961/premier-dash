@@ -49,6 +49,7 @@ const _signals = {
   'go': Signal.positive,
   'no_go': Signal.danger,
   'open': Signal.warning,
+  'out_of_date': Signal.warning,
   // What was measured, and how one came out.
   'within': Signal.positive,
   'better': Signal.positive,

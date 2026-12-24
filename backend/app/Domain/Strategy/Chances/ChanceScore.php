@@ -20,6 +20,7 @@ use App\Models\StrategyPaperVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Support\Collection;
 
 /**
  * How early an opportunity should be looked at, from 0 to 100, with every part of it open.
@@ -45,7 +46,7 @@ final class ChanceScore
 
     private const ABILITY = ['none' => '0', 'partly' => '50', 'enough' => '100'];
 
-    private const STRENGTH = [StrategyOpportunitySign::FAINT => '33', StrategyOpportunitySign::FAIR => '67', StrategyOpportunitySign::STRONG => '100'];
+    private const STRENGTH = [StrategyOpportunitySign::THIN => '17', StrategyOpportunitySign::FAINT => '33', StrategyOpportunitySign::FAIR => '67', StrategyOpportunitySign::STRONG => '100'];
 
     /** A window that opens in so many days is near enough to prepare for. */
     private const SOON_DAYS = 90;
@@ -69,19 +70,23 @@ final class ChanceScore
     {
         $signs = $one->signs()->whateverItNeeds()->where('round', $one->round)->get();
         $signs = $signs->isEmpty() ? $one->signs()->whateverItNeeds()->get() : $signs;
+        $now = self::newestOf($one, $signs);
         $why = WhyUs::reasons($who, $one, WhyUs::productsOf($one));
         $paper = StrategyPaperVersion::query()->whateverItNeeds()->where('legal_entity_id', $one->legal_entity_id)
             ->whereHas('paper', static fn ($paper) => $paper->whateverItNeeds()->where('opportunity_id', $one->id)->where('round', $one->round))->orderByDesc('id')->first();
+        // What was counted for days that are over is counted no more; what people said of value and cost stands.
+        $isOver = $paper !== null && WhatAPaperShows::isOver($paper, $today->toDateString());
+        $paper = $isOver ? null : $paper;
         $says = $one->says;
         $law = $this->law->standing($one);
         // Somebody who may not read the law changed something: what is on record of it stands as it was.
         $isHidden = $law->state === LegalStanding::NOT_PERMITTED;
         $stale = $this->evidence->staleUnder($one);
-        [$finance, $tooDear] = self::finance($who, $says, $paper);
+        [$finance, $tooDear] = self::finance($who, $says, $paper, $isOver);
         $inputs = [
-            'demand' => self::demand($says['demand'] ?? null, $signs->all()),
+            'demand' => self::demand($says['demand'] ?? null, $now),
             'fit' => $why === [] ? self::missing($who->isWritten() ? 'no_fit' : 'no_profile') : self::known((string) min(100, 50 + 25 * (count($why) - 1)), array_merge(...array_column($why, 'needs'))),
-            'profitability' => self::profitability($says, $paper),
+            'profitability' => self::profitability($says, $paper, $isOver),
             'ability' => self::answered($says['capability'] ?? null, self::ABILITY, 'nobody_said'),
             'finance' => $finance,
             'law' => match ($law->state) {
@@ -92,7 +97,7 @@ final class ChanceScore
                 default => self::missing('law_'.$law->state, [Permissions::LEGAL_VIEW]),
             },
             'competition' => self::reversed($says['competition'] ?? null),
-            'timing' => self::timing($says['timing'] ?? null, $signs->all(), $today),
+            'timing' => self::timing($says['timing'] ?? null, $now, $today),
             'risk' => self::risk($says['risks'] ?? null),
             'evidence' => self::evidence($signs->all(), $one->reviews()->whateverItNeeds()->count(), $stale),
         ];
@@ -109,7 +114,7 @@ final class ChanceScore
         ]));
 
         $one->forceFill([
-            'why_us' => $why, 'inputs' => $inputs, 'blockers' => $blockers, 'confidence' => self::confidence($signs->all(), $stale)->toKept(),
+            'why_us' => $why, 'inputs' => $inputs, 'blockers' => $blockers, 'confidence' => self::confidence($now, $stale)->toKept(),
             'offer_keys' => array_values(array_unique([...$one->offer_keys, ...array_filter(array_merge([], ...array_column($why, 'keys')), static fn (string $key): bool => str_starts_with($key, 'offer:'))])),
             'profile_version_id' => $who->versionId, 'worked_at' => now(),
         ])->save();
@@ -147,6 +152,20 @@ final class ChanceScore
         return true;
     }
 
+    /**
+     * What each question says of it now. What it said before is kept to be read and counts no more.
+     *
+     * @param  Collection<int, StrategyOpportunitySign>  $signs
+     * @return list<StrategyOpportunitySign>
+     */
+    private static function newestOf(StrategyOpportunity $one, Collection $signs): array
+    {
+        $newest = $signs->whereIn('id', array_values($one->newest_signs));
+        $others = $signs->whereNotIn('finder', $newest->pluck('finder')->all())->sortByDesc('id')->unique('finder');
+
+        return $newest->concat($others)->sortBy('id')->values()->all();
+    }
+
     /** @param  list<StrategyOpportunitySign>  $signs */
     private static function demand(?array $said, array $signs): array
     {
@@ -162,7 +181,7 @@ final class ChanceScore
     }
 
     /** What comes back of what is put in: nothing or less is nought, twice the money is all of it. */
-    private static function profitability(array $says, ?StrategyPaperVersion $paper): array
+    private static function profitability(array $says, ?StrategyPaperVersion $paper, bool $isOver): array
     {
         $needs = [Permissions::STRATEGY_VIEW_FINANCE];
         $return = $paper === null ? null : WhatAPaperShows::value($paper->figures, 'roi');
@@ -174,7 +193,7 @@ final class ChanceScore
         [$value, $cost] = [$says['value'] ?? null, $says['cost'] ?? null];
 
         if (! isset($value['low'], $cost['low']) || $value['currency'] !== $cost['currency']) {
-            return self::missing(isset($value['low'], $cost['low']) ? 'two_currencies' : 'no_value_or_cost', $needs);
+            return self::missing(isset($value['low'], $cost['low']) ? 'two_currencies' : ($isOver ? 'paper_is_over' : 'no_value_or_cost'), $needs);
         }
 
         if (! self::overTheSameTime($value, $cost)) {
@@ -195,7 +214,7 @@ final class ChanceScore
     }
 
     /** @return array{0: array<string, mixed>, 1: array<string, mixed>|null} */
-    private static function finance(Knowledge $who, array $says, ?StrategyPaperVersion $paper): array
+    private static function finance(Knowledge $who, array $says, ?StrategyPaperVersion $paper, bool $isOver): array
     {
         $cost = $says['cost'] ?? null;
         $budget = array_values(array_filter($who->limits(), static fn ($one): bool => is_array($one->value) && $one->value['kind'] === 'budget' && isset($one->value['amount'])))[0] ?? null;
@@ -203,23 +222,23 @@ final class ChanceScore
         $needs = [Permissions::STRATEGY_VIEW_FINANCE, ...$budget?->needs ?? [], ...$cost['needs'] ?? [], ...$paper?->needs ?? []];
 
         if ($most === null || $budget === null) {
-            return [self::missing($most === null ? 'no_cost' : 'no_budget', $needs), null];
+            return [self::missing($most === null ? ($isOver ? 'paper_is_over' : 'no_cost') : 'no_budget', $needs), null];
         }
 
         if ($most['currency'] !== $budget->value['currency']) {
             return [self::missing('two_currencies', $needs), null];
         }
 
-        $isOver = bccomp($most['amount'], $budget->value['amount'], 3) > 0;
+        $isTooDear = bccomp($most['amount'], $budget->value['amount'], 3) > 0;
 
         // What a part of the time costs may be above the budget already, and is never shown to be within it.
-        if (! $isOver && ($paper?->figures['needed'] ?? null) === null && isset($says['value']['low']) && ! self::overTheSameTime($says['value'], $cost)) {
+        if (! $isTooDear && ($paper?->figures['needed'] ?? null) === null && isset($says['value']['low']) && ! self::overTheSameTime($says['value'], $cost)) {
             return [self::missing('two_periods', $needs), null];
         }
 
         return [
-            self::known($isOver ? '0' : (bccomp(bcmul($most['amount'], '2', 3), $budget->value['amount'], 3) > 0 ? '50' : '100'), $needs),
-            $isOver ? self::blocker('over_budget', $needs, ['needed' => $most['amount'].' '.$most['currency'], 'budget' => $budget->value['amount'].' '.$budget->value['currency']]) : null,
+            self::known($isTooDear ? '0' : (bccomp(bcmul($most['amount'], '2', 3), $budget->value['amount'], 3) > 0 ? '50' : '100'), $needs),
+            $isTooDear ? self::blocker('over_budget', $needs, ['needed' => $most['amount'].' '.$most['currency'], 'budget' => $budget->value['amount'].' '.$budget->value['currency']]) : null,
         ];
     }
 

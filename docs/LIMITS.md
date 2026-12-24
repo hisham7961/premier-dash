@@ -382,7 +382,7 @@ not fit is not made, and says so.
 | Errors in a row before a host rests | 5 | `premier.research.breaker_failures` | It rests, and one request is tried after the rest |
 | The first such rest | 60 minutes | `premier.research.breaker_minutes` | Each further error doubles it, up to a day |
 | Words kept of one page | 200,000 characters | `premier.research.max_wording` | The rest is left out, and the page says that it was longer |
-| Addresses kept of one page | 300 | `premier.research.max_links` | The rest is left out, those of its own site come first |
+| Addresses kept of one page | 300 | `premier.research.max_links` | The rest is left out, those of its own site come first. A walk through a site map or a feed that names more says that it was not read whole |
 | Words kept round one fact | 300 characters | `premier.research.excerpt_length` | They are cut. A page that asks for less gets less |
 | Facts read out of one page | 1,000 | `Facts::AT_MOST` | The rest is left out |
 | Marks read between the words of one page | 20,000 | `SchemaTree::MOST_MARKED` | The rest is left out, and the page says that a part of it was not read |
@@ -390,7 +390,7 @@ not fit is not made, and says so.
 | How long the words of a page are kept after it was last seen so | 180 days | `premier.research.keep_days`, `RESEARCH_KEEP_DAYS` | The words go. The facts, their short excerpts and the mark of the text stay |
 | Opening a page in the browser | 20 seconds | `premier.research.render_seconds`, `RESEARCH_RENDER_SECONDS` | What stands by then is the page, marked as still loading, and where nothing does the reading failed. A page that holds the browser is ended 3 seconds later |
 | Requests one page may make in the browser | 120 | `premier.research.render_requests` | The rest is refused, and the page is read as it stands |
-| Site maps and feeds looked into for one walk through a site | 5 | `SiteFollower::MOST_LISTS` | The walk goes on along the links of the pages |
+| Site maps and feeds looked into for one walk through a site | 5 | `SiteFollower::MOST_LISTS` | The walk goes on along the links of the pages, and says that the lists of the site were not read whole |
 | Words of one search | 200 characters | `Words::LONGEST` | The search is not made |
 | Public lists looked through for one search | 12 | `PublicLists::MOST_LISTS` | The rest is not looked through, those for the country and the language come first |
 | Lines translated of one page in one go | 60 | `Translations::MOST` | The rest is translated when it is asked again |

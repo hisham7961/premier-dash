@@ -93,12 +93,12 @@ class _DirectoryState extends State<_Directory> {
         start: {...widget.start, 'q': ?widget.start['words']},
         isNarrowed: _reader.subject.isNarrowed,
         ask: _ask,
+        opening: Opening('state', all: 'all', said: t('live')),
         filters: [
-          FormAsk.choice(
-            'state',
-            t('state'),
-            choicesOf(strings, 'states', ['suggested', 'confirmed', 'excluded', 'rejected']),
-          ),
+          FormAsk.choice('state', t('state'), [
+            ...choicesOf(strings, 'states', ['suggested', 'confirmed', 'excluded', 'rejected']),
+            ('all', strings('app.all'), null),
+          ]),
           FormAsk.choice(
             'kind',
             t('columns.kind'),

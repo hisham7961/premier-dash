@@ -20,6 +20,9 @@ final readonly class Extracted
 
     public const CUT_SHORT = 'longer_than_is_kept';
 
+    /** A list of a site that leads on to another host of it, where this reader does not follow. */
+    public const LISTED_ELSEWHERE = 'lists_what_stands_elsewhere';
+
     public const NOT_ALL_READ = 'part_of_it_not_readable';
 
     public const STILL_LOADING = 'still_loading_when_read';
