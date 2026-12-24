@@ -277,7 +277,7 @@ withheld. The reader keeps it; a question that builds on such an answer is best 
 | Pages of one walk for one place and one subject | 40, at most 200 | `LawLimits::PAGES_A_WALK`, until it is set under Legal | The walk ends and says how far it came |
 | Sites of public bodies read in one walk | 5 | `Discoveries::SITES` | The others are named as not reached, and come first in the next walk |
 | New pages read in one walk | 12 | `Discoveries::READ_AT_ONCE` | The walk says how many it left, and the next one goes on with those nobody tried |
-| Days a page that could not be kept is left alone | 3, 7, 14, 30, then 60 | `Discoveries::LEFT_ALONE` | It is tried again behind those nobody tried |
+| Steps by which a page that could not be kept is left alone for longer: 3, 7, 14, 30 and 60 days | 5 | `Discoveries::LEFT_ALONE` | It is tried again behind those nobody tried, and every 60 days in the end |
 | Tries after which a site that gives nothing counts as walked for a subject | 3 in 30 days | `Discoveries::TRIES` | The legal officer goes on to a search, where one is allowed |
 | Days before a place is walked again | 7, at most 90 | `LawLimits::DAYS_BETWEEN_WALKS`, until it is set under Legal | It is not walked before |
 | Places walked in one night | 5, at most 50 | `LawLimits::PLACES_A_DAY`, until it is set under Legal | The next ones come the next night |

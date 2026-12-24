@@ -80,12 +80,6 @@ final readonly class CompanyLawResearch
             ->with(['legalEntity', 'asker'])->where(self::columnOf($work), $work->id)->first());
     }
 
-    /** The errand it was made for, whichever company's. For what is written on the trail of that company alone. */
-    public function errandBehind(LegalDiscovery|LegalSourceSearch $work): ?LegalResearchErrand
-    {
-        return LegalResearchErrand::query()->withoutLegalEntityScope()->with('asker')->where(self::columnOf($work), $work->id)->first();
-    }
-
     /** @return list<int> the walks made for the company */
     public function walksOf(LegalEntity $company): array
     {

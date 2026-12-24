@@ -211,9 +211,9 @@ final class LawWalksComeRoundTest extends TestCase
         self::assertSame([(int) $mine->id], $entries->pluck('context.legal_entity_id')->unique()->values()->all(), 'both are filed under the company');
         self::assertSame((int) $asker->id, (int) $entries->firstWhere('action', 'legal.law_discovery.asked')->user_id);
 
-        $see = fn ($company): int => $this->actingAs($this->granted(['legal.view', 'admin.view_audit_log', 'admin.view'], $company))
-            ->getJson('/api/v1/admin/audit-log?action=legal.law_discovery.asked')->assertOk()->json('meta.total');
-        self::assertSame([1, 0], [$see($mine), $see($theirs)]);
+        $see = fn ($company): array => $this->actingAs($this->granted(['legal.view', 'admin.view_audit_log', 'admin.view'], $company))
+            ->getJson('/api/v1/admin/audit-log?action=legal.law_discovery.asked')->assertOk()->json('data.*.subject.called.en');
+        self::assertSame([['Research into the law for a company'], []], [$see($mine), $see($theirs)]);
     }
 
     #[Test]

@@ -57,7 +57,8 @@ final class SourceAddressTest extends TestCase
         self::assertNull(app(SourceFetcher::class)->fetch($source)->reason);
 
         self::assertSame(1, $this->lookUps);
-        self::assertSame([CURLOPT_RESOLVE => ['tax.example.gov:443:93.184.216.34']], $sent[0]['curl']);
+        // Beside it only that the site shows until when it can prove who it is.
+        self::assertSame([CURLOPT_RESOLVE => ['tax.example.gov:443:93.184.216.34'], CURLOPT_CERTINFO => true], $sent[0]['curl']);
         self::assertSame('', $sent[0]['proxy']);
         self::assertFalse($sent[0]['allow_redirects']);
     }

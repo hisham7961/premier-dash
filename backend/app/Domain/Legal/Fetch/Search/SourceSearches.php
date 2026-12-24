@@ -16,6 +16,7 @@ use App\Domain\Legal\Rules\RuleCitation;
 use App\Jobs\LookForLegalSources;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\LegalResearchErrand;
 use App\Models\LegalSourceFind;
 use App\Models\LegalSourceSearch;
 use App\Models\User;
@@ -169,21 +170,20 @@ final readonly class SourceSearches
 
         $search = LegalSourceSearch::query()->with(['jurisdiction', 'asker'])->findOrFail($searchId);
         $by = $search->asker;
+        $errand = $this->companies->errandOf($search, $company);
 
         // Either can have been taken back while this waited its turn.
         if ($by === null || ! PlaceResearch::mayAsk($by)) {
-            $this->end($search, self::NOT_ALLOWED);
+            $this->end($search, self::NOT_ALLOWED, errand: $errand);
 
             return;
         }
 
         if (! PaidResearch::isOn()) {
-            $this->end($search, self::PAID_RESEARCH_IS_OFF);
+            $this->end($search, self::PAID_RESEARCH_IS_OFF, errand: $errand);
 
             return;
         }
-
-        $errand = $this->companies->errandOf($search, $company);
 
         // What a company asked for is never paid for by anybody else.
         if ($errand === null && $this->companies->isACompanys($search)) {
@@ -200,7 +200,7 @@ final readonly class SourceSearches
         };
 
         if ($no !== null) {
-            $this->end($search, $no);
+            $this->end($search, $no, errand: $errand);
 
             return;
         }
@@ -218,7 +218,7 @@ final readonly class SourceSearches
         DB::transaction(function () use ($search, $answer, $kept, $errand): void {
             $search->finds()->createMany($kept->finds);
             $search->forceFill(['model' => $answer->model, 'cost_usd' => $errand === null ? $answer->cost : null]);
-            $this->end($search, $answer->why, count($kept->finds), $kept->leftOut);
+            $this->end($search, $answer->why, count($kept->finds), $kept->leftOut, $errand);
         });
 
         // What stands on the site of a public body is read at once, and is a source that is only observed.
@@ -229,17 +229,17 @@ final readonly class SourceSearches
         }
     }
 
-    public function wasCutOff(int $searchId): void
+    public function wasCutOff(int $searchId, ?int $company = null): void
     {
         $search = LegalSourceSearch::query()->find($searchId);
 
         if ($search !== null && $search->isUnderWay()) {
-            $this->end($search, self::CUT_OFF);
+            $this->end($search, self::CUT_OFF, errand: $this->companies->errandOf($search, $company));
         }
     }
 
     /** @param  array<string, int>  $leftOut  how many, by why they were not kept */
-    private function end(LegalSourceSearch $search, ?string $why, int $kept = 0, array $leftOut = []): void
+    private function end(LegalSourceSearch $search, ?string $why, int $kept = 0, array $leftOut = [], ?LegalResearchErrand $errand = null): void
     {
         $search->forceFill([
             'state' => $why === null ? LegalSourceSearch::DONE : LegalSourceSearch::STOPPED,
@@ -248,7 +248,6 @@ final readonly class SourceSearches
             'ended_at' => now(),
         ])->save();
 
-        $errand = $this->companies->errandBehind($search);
         $this->audit->log(self::ENDED, $errand ?? $search, [], ['state' => $search->state, 'why' => $why, 'found' => $kept, 'not_kept' => array_sum($leftOut)], $errand === null ? $search->asker : $errand->asker);
     }
 

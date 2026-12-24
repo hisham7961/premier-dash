@@ -161,7 +161,7 @@ final readonly class Discoveries
         $sites = $no === null ? $this->inTurn($walk) : [];
 
         if ($sites === []) {
-            $this->end($walk, $no ?? self::NO_OFFICIAL_SITE);
+            $this->end($walk, $no ?? self::NO_OFFICIAL_SITE, $errand);
 
             return;
         }
@@ -192,15 +192,15 @@ final readonly class Discoveries
             default => self::NO_SITE_READ,
         };
         $walk->forceFill(['sites' => $walked, 'left_over' => $left, ...$this->taken($allowance)]);
-        $this->end($walk, $why);
+        $this->end($walk, $why, $errand);
     }
 
-    public function wasCutOff(int $walkId): void
+    public function wasCutOff(int $walkId, ?int $company = null): void
     {
         $walk = LegalDiscovery::query()->find($walkId);
 
         if ($walk !== null && $walk->isUnderWay()) {
-            $this->end($walk, self::CUT_OFF);
+            $this->end($walk, self::CUT_OFF, $this->companies->errandOf($walk, $company));
         }
     }
 
@@ -467,10 +467,10 @@ final readonly class Discoveries
             : [];
     }
 
-    private function end(LegalDiscovery $walk, ?string $why): void
+    /** For a company, that it ended stands on that company's own trail like that it began. */
+    private function end(LegalDiscovery $walk, ?string $why, ?LegalResearchErrand $errand = null): void
     {
         $walk->forceFill(['state' => $why === null ? LegalDiscovery::DONE : LegalDiscovery::STOPPED, 'why' => $why, 'ended_at' => now()])->save();
-        $errand = $this->companies->errandBehind($walk);
         $this->audit->log(self::ENDED, $errand ?? $walk, [], ['state' => $walk->state, 'why' => $why, ...$walk->finds()->groupBy('state')->reorder()->selectRaw('state, count(*) as n')->pluck('n', 'state')->all()], $errand === null ? $walk->asker : $errand->asker);
     }
 
