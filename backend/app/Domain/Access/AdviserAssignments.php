@@ -286,8 +286,35 @@ final readonly class AdviserAssignments
     /** The lines that count now for this person, of one kind and one part of the centre where those are named. */
     private function standing(User $reader, ?string $kind, ?string $area): Rows
     {
+        $lines = self::allStanding($reader)
+            ->when($kind !== null, static fn (Rows $rows) => $rows->where('given.subject_kind', $kind))
+            // Handing a paper over in answer to a request is a decision about that paper, whatever the engagement names.
+            ->when($area !== null, static fn (Rows $rows) => $rows->where(static fn (Rows $open): Rows => $open
+                ->whereJsonContains('engagement.areas', $area)->orWhere('given.origin', AdviserAssignment::HANDED_OVER)));
+
+        // Held to none, nothing was given at all.
+        return $this->engagements->isHeld($reader) ? $lines->where('given.engagement_id', $this->engagements->heldId($reader) ?? 0) : $lines;
+    }
+
+    /**
+     * Everything given to this person that stands now, under whichever engagement, as one word for each: an
+     * answer drawn before one of them was given or taken back can be told from one drawn after.
+     *
+     * @return list<string>
+     */
+    public function given(User $reader): array
+    {
+        return self::allStanding($reader)->orderBy('given.id')
+            ->get(['given.id', 'given.may_take_copy'])
+            ->map(static fn (object $one): string => $one->id.($one->may_take_copy ? '+' : ''))->all();
+    }
+
+    /** What stands of everything that was given to somebody, whichever engagement the request is held to. */
+    private static function allStanding(User $reader): Rows
+    {
         $now = now();
-        $lines = DB::table('adviser_assignments as given')
+
+        return DB::table('adviser_assignments as given')
             ->join(StandingGrant::TABLE.' as engagement', 'engagement.id', '=', 'given.engagement_id')
             ->where('engagement.user_id', $reader->id)
             ->where('engagement.kind', UserLegalEntityAccess::ADVISOR)
@@ -297,13 +324,6 @@ final readonly class AdviserAssignments
             ->where(static fn (Rows $end): Rows => $end->whereNull('engagement.expires_at')->orWhere('engagement.expires_at', '>', $now))
             ->whereNull('given.revoked_at')
             ->where('given.starts_at', '<=', $now)
-            ->where('given.expires_at', '>', $now)
-            ->when($kind !== null, static fn (Rows $rows) => $rows->where('given.subject_kind', $kind))
-            // Handing a paper over in answer to a request is a decision about that paper, whatever the engagement names.
-            ->when($area !== null, static fn (Rows $rows) => $rows->where(static fn (Rows $open): Rows => $open
-                ->whereJsonContains('engagement.areas', $area)->orWhere('given.origin', AdviserAssignment::HANDED_OVER)));
-
-        // Held to none, nothing was given at all.
-        return $this->engagements->isHeld($reader) ? $lines->where('given.engagement_id', $this->engagements->heldId($reader) ?? 0) : $lines;
+            ->where('given.expires_at', '>', $now);
     }
 }

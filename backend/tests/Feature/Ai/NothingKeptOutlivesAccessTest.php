@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Ai;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\ComparedWithOdoo;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Agents\ExecutiveRoles;
 use App\Domain\Ai\Answer\Answers;
@@ -275,8 +276,12 @@ final class NothingKeptOutlivesAccessTest extends TestCase
             'run_report' => [['report' => 'sales_by_customer'], [Permissions::SALES_VIEW, Permissions::SALES_VIEW_CUSTOMERS]],
             'subscription_intelligence' => [['view' => 'cohorts'], [Permissions::SALES_VIEW_CUSTOMERS]],
             'business_insights' => [[], [Permissions::FINANCE_VIEW_PROFIT, Permissions::SALES_VIEW_CUSTOMERS]],
-            'data_quality' => [[], [Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE]],
+            'data_quality' => [[], [Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE, Permissions::FINANCE_VIEW_RECONCILIATIONS, Permissions::FINANCE_VIEW_RECEIVABLES]],
+            // What Odoo says of a figure, and the accounts behind the cost of what was sold.
+            'run_report ' => [['report' => 'odoo_reconciliation'], ComparedWithOdoo::everyPermission()],
+            'run_report  ' => [['report' => 'profit_and_loss'], [Permissions::FINANCE_VIEW_COST_OF_SALES]],
         ] as $lookup => [$with, $needs]) {
+            $lookup = trim($lookup);
             self::assertSame([], array_values(array_diff($needs, $registry->restedOn($lookup, $with, $reader))), $lookup);
         }
     }

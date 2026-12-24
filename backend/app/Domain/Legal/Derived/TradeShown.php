@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Derived;
 
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\Books\AccountsClosed;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\RuleWords;
 use App\Domain\Legal\Status\MissingFacts;
@@ -85,6 +86,7 @@ final readonly class TradeShown
         $isOpen = $reader->hasPermission(Traded::permissionFor($figure));
         $ofItsOwn = $companies === [] && $only === null && $figure === DerivedFigure::TURNOVER
             ? OwnBooks::over($entity, $from->toDateString(), $to->toDateString()) : null;
+        $closed = $ofItsOwn === null || ! $isOpen ? null : AccountsClosed::whyNotTheTurnoverTo($reader, $entity, $from->toDateString(), $to->toDateString());
 
         return [
             'key' => $only === null ? $figure : $figure.':'.$only->code(),
@@ -101,9 +103,9 @@ final readonly class TradeShown
             },
             'is_open' => $isOpen,
             ...($isOpen
-                ? $this->told($ofItsOwn === null
+                ? $this->told($closed ?? ($ofItsOwn === null
                     ? $this->read($figure, $only, $entity, $companies, $from, $to, $currency)
-                    : self::outOf($ofItsOwn), $entity)
+                    : self::outOf($ofItsOwn)), $entity)
                 : ['amount' => null, 'at_least' => false, 'because' => null, 'to_do' => null]),
         ];
     }

@@ -10,5 +10,6 @@ return [
     'no_kind' => 'Journal lines are shown by kind of account, and you hold the permission for none of the kinds.',
     'segments_refused' => 'You do not have the permission for these kinds of account: :kinds.',
     'cost_of_sales_closed' => 'The accounts behind this total are not shown.',
+    'sensitive_accounts_closed' => 'These accounts are part of the total and are not shown.',
     'whom_to_ask' => 'Ask an owner to give it to you.',
 ];

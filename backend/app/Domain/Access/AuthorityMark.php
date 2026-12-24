@@ -26,14 +26,14 @@ final readonly class AuthorityMark
 {
     public const HEADER = 'X-Authority';
 
-    public function __construct(private EngagementInForce $engagements) {}
+    public function __construct(private EngagementInForce $engagements, private AdviserAssignments $assignments) {}
 
     public function of(User $reader): string
     {
         return substr(hash_hmac('sha256', (string) json_encode([
             (int) $reader->id,
             (bool) $reader->is_owner,
-            $reader->isFromOutside() ? $this->engaged($reader) : [self::sorted($reader->permissionKeys()), self::given($reader)],
+            $reader->isFromOutside() ? [$this->engaged($reader), $this->assignments->given($reader)] : [self::sorted($reader->permissionKeys()), self::given($reader)],
         ]), (string) config('app.key')), 0, 20);
     }
 

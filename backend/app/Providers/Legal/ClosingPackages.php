@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\Books\AccountsClosed;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\Closing\ClosingScope;
@@ -78,11 +80,37 @@ final class ClosingPackages
     {
         return match (true) {
             ! in_array($kind, self::KINDS, true) => ['unknown:kind'],
-            ! ReportPackages::permits($kind, $by) => ['not_permitted'],
+            ! ReportPackages::permits($kind, $by), self::whatTheBooksLack($period, $by) !== null => ['not_permitted'],
             // Half a year's statements under the name of an annual report would be neither.
             $kind === ReportPackages::ANNUAL && $period->scope !== ClosingScope::YEAR => ['not_a_year'],
             default => [],
         };
+    }
+
+    /**
+     * What somebody lacks for the figures of a company whose books are kept here, beside what a package asks
+     * for of every company: it carries the statements of those books, with every account in them.
+     */
+    public static function whatTheBooksLack(ClosingPeriod $period, User $by): ?string
+    {
+        $entity = $period->legalEntity;
+
+        if ($period->book()->companyId !== null || $entity === null) {
+            return null;
+        }
+
+        $needs = [
+            Permissions::BOOKS_VIEW_STATEMENTS, Permissions::BOOKS_EXPORT,
+            ...AccountsClosed::areUsed($entity, null, $period->period_end?->toDateString()) ? [Permissions::BOOKS_VIEW_SENSITIVE] : [],
+        ];
+
+        foreach ($needs as $permission) {
+            if (! CompanyAuthority::holdsForEntity($by, $permission, (int) $entity->id)) {
+                return $permission;
+            }
+        }
+
+        return null;
     }
 
     /**
