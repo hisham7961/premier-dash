@@ -26,6 +26,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/analysis.dart';
 import '../widgets/metrics.dart';
+import '../widgets/own_page.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'analytics_screens.dart';
@@ -701,6 +702,9 @@ class WidgetCard extends StatelessWidget {
   final AuthController auth;
   final FiltersController filters;
 
+  /// A page of the app, for as long as it is this reader's.
+  OwnPage _own(String page, Widget screen) => OwnPage(auth: auth, page: page, child: screen);
+
   /// Where a panel widget's own screen is on the phone, when this app has one.
   ///
   /// Read from the `source` the SERVER sent, which comes from its widget registry and never
@@ -719,16 +723,25 @@ class WidgetCard extends StatelessWidget {
   /// against the registry and fails when a panel source is not mapped here, which is where
   /// that would be caught.
   Widget? _panelScreen() => switch (built.source) {
-    'insights' => InsightsScreen(auth: auth, filters: filters),
-    'analytics.forecast' => OutlookScreen(auth: auth, filters: filters),
-    'targets' => TargetsScreen(auth: auth, filters: filters),
-    'finance' || 'finance.expenses' => FinanceScreen(auth: auth, filters: filters),
-    'subscriptions.movement' => SubscriptionsScreen(auth: auth, filters: filters),
-    'cash-flow.statement' => CashFlowScreen(auth: auth, filters: filters),
-    'analytics.abc' => ConcentrationScreen(auth: auth, filters: filters),
-    'analytics.reorder' => ReorderScreen(auth: auth, filters: filters),
-    'admin.data-quality' => DataQualityScreen(auth: auth, filters: filters),
-    'legal.control-tower' => ControlTowerScreen(auth: auth, filters: filters),
+    'insights' => _own('insights', InsightsScreen(auth: auth, filters: filters)),
+    'analytics.forecast' => _own('outlook', OutlookScreen(auth: auth, filters: filters)),
+    'targets' => _own('targets', TargetsScreen(auth: auth, filters: filters)),
+    'finance' || 'finance.expenses' => _own('finance', FinanceScreen(auth: auth, filters: filters)),
+    'subscriptions.movement' => _own(
+      'subscriptions',
+      SubscriptionsScreen(auth: auth, filters: filters),
+    ),
+    'cash-flow.statement' => _own('cash-flow', CashFlowScreen(auth: auth, filters: filters)),
+    'analytics.abc' => _own('abc', ConcentrationScreen(auth: auth, filters: filters)),
+    'analytics.reorder' => _own('reorder', ReorderScreen(auth: auth, filters: filters)),
+    'admin.data-quality' => _own(
+      'admin.dataQuality',
+      DataQualityScreen(auth: auth, filters: filters),
+    ),
+    'legal.control-tower' => _own(
+      'legal.overview',
+      ControlTowerScreen(auth: auth, filters: filters),
+    ),
     _ => null,
   };
 
@@ -784,7 +797,12 @@ class WidgetCard extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
               ),
             const SizedBox(height: 8),
-            if (screen != null)
+            if (screen case OwnPage(:final page) when !auth.opensPage(page))
+              Text(
+                strings('state.forbidden'),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+              )
+            else if (screen != null)
               TextButton(
                 onPressed: () =>
                     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen)),

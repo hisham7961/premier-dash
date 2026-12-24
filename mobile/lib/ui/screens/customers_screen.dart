@@ -29,6 +29,7 @@ import '../../theme/app_theme.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/customer/customer_products_panel.dart';
 import '../widgets/metrics.dart';
+import '../widgets/own_page.dart';
 import '../widgets/primitives.dart';
 import '../widgets/standing.dart';
 import '../widgets/states.dart';
@@ -440,18 +441,13 @@ class CustomerDetailScreen extends StatelessWidget {
 
   /// Opens the document a row stands for, or nothing at all.
   ///
-  /// Null — and so a row that does not look tappable and is not — where this reader does not hold
-  /// the permission the destination itself is behind: `/orders/{id}` is served on `sales.view` and
-  /// `/invoices/{id}` on `finance.view`, while this screen opens on `sales.view_customers`. A
-  /// reader holding the customer permission and neither of the other two would otherwise tap a row
-  /// and land on a refusal, which reads as a broken app rather than as a permission they were
-  /// never given. The same rule, for the same reason, as the web's `rowTo` bindings.
+  /// Null, and so a row that does not look tappable and is not, where the page of that document is not
+  /// this reader's. This screen opens to somebody who may read neither orders nor invoices.
   ///
   /// A row whose `id` is missing is not opened either. The server sends one on every row; a tap
   /// that pushed a screen for record 0 would ask for a document that is not this customer's.
   void Function(Map<String, dynamic> row)? _opener(BuildContext context, RecordKind kind) {
-    final permission = kind == RecordKind.invoice ? 'finance.view' : 'sales.view';
-    if (!(auth.user?.can(permission) ?? false)) return null;
+    if (!auth.opensPage(kind.name)) return null;
 
     return (row) {
       final recordId = row['id'];
@@ -481,152 +477,156 @@ class CustomerDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        actions: [
-          AskAboutButton(
-            auth: auth,
-            filters: filters,
-            subject: AskSubject(kind: AskSubject.customer, id: id, label: title),
-            compact: true,
-          ),
-        ],
-      ),
-      body: AsyncView<Map<String, dynamic>>(
-        load: () => auth.records.customer(id, filters.query),
-        builder: (context, data, state) {
-          if (data.isEmpty) {
-            return StateBlock(state: LoadState.empty, body: strings('customers.empty'));
-          }
+    return OwnPage(
+      auth: auth,
+      page: 'customer',
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+          actions: [
+            AskAboutButton(
+              auth: auth,
+              filters: filters,
+              subject: AskSubject(kind: AskSubject.customer, id: id, label: title),
+              compact: true,
+            ),
+          ],
+        ),
+        body: AsyncView<Map<String, dynamic>>(
+          load: () => auth.records.customer(id, filters.query),
+          builder: (context, data, state) {
+            if (data.isEmpty) {
+              return StateBlock(state: LoadState.empty, body: strings('customers.empty'));
+            }
 
-          final lifetime = (data['lifetime'] as Map?)?.cast<String, dynamic>() ?? const {};
-          final window = (data['window'] as Map?)?.cast<String, dynamic>() ?? const {};
-          final aging = (data['aging'] as Map?)?.cast<String, dynamic>();
-          final formats = Formats(Localizations.localeOf(context).languageCode);
+            final lifetime = (data['lifetime'] as Map?)?.cast<String, dynamic>() ?? const {};
+            final window = (data['window'] as Map?)?.cast<String, dynamic>() ?? const {};
+            final aging = (data['aging'] as Map?)?.cast<String, dynamic>();
+            final formats = Formats(Localizations.localeOf(context).languageCode);
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
-            children: [
-              _Facts(data: data, lifetime: lifetime),
-              const SizedBox(height: 12),
-              MetricGrid(
-                children: [
-                  MetricTile(
-                    label: strings('customers.lifetimeRevenue'),
-                    metric: Metric.from(lifetime['revenue']),
-                    dense: true,
-                  ),
-                  MetricTile(
-                    label: strings('customers.periodRevenue'),
-                    metric: Metric.from(window['revenue']),
-                    dense: true,
-                  ),
-                  MetricTile(
-                    label: strings('customers.periodInvoiced'),
-                    metric: Metric.from(window['invoiced']),
-                    dense: true,
-                  ),
-                  MetricTile(
-                    label: strings('customers.periodCollected'),
-                    metric: Metric.from(window['collected']),
-                    dense: true,
-                  ),
-                  MetricTile(
-                    label: strings('customers.openBalance'),
-                    metric: Metric.from(data['open_balance']),
-                    dense: true,
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+              children: [
+                _Facts(data: data, lifetime: lifetime),
+                const SizedBox(height: 12),
+                MetricGrid(
+                  children: [
+                    MetricTile(
+                      label: strings('customers.lifetimeRevenue'),
+                      metric: Metric.from(lifetime['revenue']),
+                      dense: true,
+                    ),
+                    MetricTile(
+                      label: strings('customers.periodRevenue'),
+                      metric: Metric.from(window['revenue']),
+                      dense: true,
+                    ),
+                    MetricTile(
+                      label: strings('customers.periodInvoiced'),
+                      metric: Metric.from(window['invoiced']),
+                      dense: true,
+                    ),
+                    MetricTile(
+                      label: strings('customers.periodCollected'),
+                      metric: Metric.from(window['collected']),
+                      dense: true,
+                    ),
+                    MetricTile(
+                      label: strings('customers.openBalance'),
+                      metric: Metric.from(data['open_balance']),
+                      dense: true,
+                    ),
+                  ],
+                ),
+                if (data['segment'] != null) ...[
+                  const SizedBox(height: 12),
+                  SegmentCard(body: (data['segment'] as Map).cast<String, dynamic>()),
+                ],
+                if (data['payment_behaviour'] != null) ...[
+                  const SizedBox(height: 12),
+                  PaymentCard(
+                    body: (data['payment_behaviour'] as Map).cast<String, dynamic>(),
+                    rangeNote: strings('payment.rangeNote'),
                   ),
                 ],
-              ),
-              if (data['segment'] != null) ...[
-                const SizedBox(height: 12),
-                SegmentCard(body: (data['segment'] as Map).cast<String, dynamic>()),
-              ],
-              if (data['payment_behaviour'] != null) ...[
-                const SizedBox(height: 12),
-                PaymentCard(
-                  body: (data['payment_behaviour'] as Map).cast<String, dynamic>(),
-                  rangeNote: strings('payment.rangeNote'),
-                ),
-              ],
-              if (aging != null) ...[
-                const SizedBox(height: 12),
-                SectionCard(
-                  title: strings('customers.aging'),
-                  child: Column(
-                    children: [
-                      for (final key in _agingKeys)
-                        if (aging[key] != null)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 5),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    strings('aging.$key'),
-                                    style: Theme.of(context).textTheme.bodySmall,
+                if (aging != null) ...[
+                  const SizedBox(height: 12),
+                  SectionCard(
+                    title: strings('customers.aging'),
+                    child: Column(
+                      children: [
+                        for (final key in _agingKeys)
+                          if (aging[key] != null)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 5),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      strings('aging.$key'),
+                                      style: Theme.of(context).textTheme.bodySmall,
+                                    ),
                                   ),
-                                ),
-                                MetricText(Metric.from(aging[key])),
-                              ],
+                                  MetricText(Metric.from(aging[key])),
+                                ],
+                              ),
                             ),
-                          ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
-              const SizedBox(height: 12),
-              _Documents(
-                title: strings('customers.recentOrders'),
-                rows: (data['recent_orders'] as List?) ?? const [],
-                leading: (row) => '${row['number'] ?? ''}',
-                trailingAmount: (row) => row['amount_total'],
-                currency: (row) => row['currency'] as String?,
-                caption: (row) => formats.date(row['date'] as String?),
-                filters: filters,
-                onTap: _opener(context, RecordKind.order),
-              ),
-              _Documents(
-                title: strings('customers.recentInvoices'),
-                rows: (data['recent_invoices'] as List?) ?? const [],
-                leading: (row) => '${row['number'] ?? ''}',
-                // A credit note with the sign its kind gives it, and said in words beside it.
-                //
-                // Odoo reports a customer credit note's total as a positive magnitude, so an
-                // unapplied credit sat in this card looking exactly like an invoice of the same
-                // size — beside an open-balance tile on the same screen that had already netted
-                // it off. The handset's own invoice register has read `is_credit_note` since it
-                // shipped; this card was not brought along.
-                trailingAmount: (row) => row['is_credit_note'] == true
-                    ? _negated(row['amount_total'])
-                    : row['amount_total'],
-                currency: (row) => row['currency'] as String?,
-                caption: (row) => row['is_credit_note'] == true
-                    ? formats.facts([
-                        strings('invoices.creditNote'),
-                        formats.date(row['invoice_date'] as String?),
-                      ])
-                    : formats.date(row['invoice_date'] as String?),
-                filters: filters,
-                onTap: _opener(context, RecordKind.invoice),
-              ),
-              if (data['payments_unavailable_reason'] == null)
+                ],
+                const SizedBox(height: 12),
                 _Documents(
-                  title: strings('customers.recentPayments'),
-                  rows: (data['recent_payments'] as List?) ?? const [],
-                  leading: (row) => '${row['reference'] ?? ''}',
-                  trailingAmount: (row) => row['amount'],
+                  title: strings('customers.recentOrders'),
+                  rows: (data['recent_orders'] as List?) ?? const [],
+                  leading: (row) => '${row['number'] ?? ''}',
+                  trailingAmount: (row) => row['amount_total'],
                   currency: (row) => row['currency'] as String?,
                   caption: (row) => formats.date(row['date'] as String?),
                   filters: filters,
+                  onTap: _opener(context, RecordKind.order),
                 ),
-              // Note ٣'s products, last: the three cards above are documents and this one is a
-              // different kind of answer about the same customer.
-              CustomerProductsPanel(auth: auth, filters: filters, customerId: id),
-            ],
-          );
-        },
+                _Documents(
+                  title: strings('customers.recentInvoices'),
+                  rows: (data['recent_invoices'] as List?) ?? const [],
+                  leading: (row) => '${row['number'] ?? ''}',
+                  // A credit note with the sign its kind gives it, and said in words beside it.
+                  //
+                  // Odoo reports a customer credit note's total as a positive magnitude, so an
+                  // unapplied credit sat in this card looking exactly like an invoice of the same
+                  // size — beside an open-balance tile on the same screen that had already netted
+                  // it off. The handset's own invoice register has read `is_credit_note` since it
+                  // shipped; this card was not brought along.
+                  trailingAmount: (row) => row['is_credit_note'] == true
+                      ? _negated(row['amount_total'])
+                      : row['amount_total'],
+                  currency: (row) => row['currency'] as String?,
+                  caption: (row) => row['is_credit_note'] == true
+                      ? formats.facts([
+                          strings('invoices.creditNote'),
+                          formats.date(row['invoice_date'] as String?),
+                        ])
+                      : formats.date(row['invoice_date'] as String?),
+                  filters: filters,
+                  onTap: _opener(context, RecordKind.invoice),
+                ),
+                if (data['payments_unavailable_reason'] == null)
+                  _Documents(
+                    title: strings('customers.recentPayments'),
+                    rows: (data['recent_payments'] as List?) ?? const [],
+                    leading: (row) => '${row['reference'] ?? ''}',
+                    trailingAmount: (row) => row['amount'],
+                    currency: (row) => row['currency'] as String?,
+                    caption: (row) => formats.date(row['date'] as String?),
+                    filters: filters,
+                  ),
+                // Note ٣'s products, last: the three cards above are documents and this one is a
+                // different kind of answer about the same customer.
+                CustomerProductsPanel(auth: auth, filters: filters, customerId: id),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

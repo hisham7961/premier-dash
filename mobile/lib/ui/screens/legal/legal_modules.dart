@@ -7,6 +7,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../models/records.dart' show SessionUser;
 import '../../../state/app_state.dart';
 import 'advisers_screen.dart';
 import 'approvals_screen.dart';
@@ -66,114 +67,70 @@ enum LegalGroup {
 
 /// One page of the center. Its name is `legal.modules.<name>`, the same key as on the web.
 ///
-/// `permissions` is all the page behind it needs, so the navigation never offers a page that
-/// answers with a refusal.
+/// Whose each page is, the server says by its [page]. Nothing here asks for a permission.
 enum LegalModule {
-  overview(LegalGroup.overview, ['legal.view']),
-  status(LegalGroup.overview, ['legal.view']),
-  discovery(LegalGroup.overview, ['legal.view']),
+  overview(LegalGroup.overview),
+  status(LegalGroup.overview),
+  discovery(LegalGroup.overview),
 
-  entities(LegalGroup.companies, ['legal.view']),
-  governance(LegalGroup.companies, ['legal.view']),
-  onboarding(LegalGroup.companies, ['legal.view', 'legal.manage_entities']),
+  entities(LegalGroup.companies),
+  governance(LegalGroup.companies),
+  onboarding(LegalGroup.companies),
 
-  jurisdictions(LegalGroup.rules, ['legal.view']),
-  rules(LegalGroup.rules, ['legal.view']),
-  sources(LegalGroup.rules, ['legal.view']),
+  jurisdictions(LegalGroup.rules),
+  rules(LegalGroup.rules),
+  sources(LegalGroup.rules),
 
-  taxPosition(LegalGroup.tax, ['legal.view', 'tax.view_exposure']),
-  otherTaxes(LegalGroup.tax, ['legal.view', 'tax.view_exposure']),
-  taxLedger(LegalGroup.tax, ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure']),
-  taxRegistrations(LegalGroup.tax, ['legal.view', 'tax.view_registrations']),
-  thresholds(LegalGroup.tax, ['legal.view']),
-  filings(LegalGroup.tax, ['legal.view']),
-  tax(LegalGroup.tax, ['finance.view', 'finance.view_tax', 'tax.view_registrations']),
+  taxPosition(LegalGroup.tax),
+  otherTaxes(LegalGroup.tax),
+  taxLedger(LegalGroup.tax),
+  taxRegistrations(LegalGroup.tax),
+  thresholds(LegalGroup.tax),
+  filings(LegalGroup.tax),
+  tax(LegalGroup.tax),
 
-  audit(LegalGroup.audit, ['legal.view']),
-  closing(LegalGroup.audit, ['legal.view']),
+  audit(LegalGroup.audit),
+  closing(LegalGroup.audit),
 
-  industries(LegalGroup.industry, ['legal.view']),
-  products(LegalGroup.industry, ['legal.view']),
-  technology(LegalGroup.industry, ['legal.view']),
+  industries(LegalGroup.industry),
+  products(LegalGroup.industry),
+  technology(LegalGroup.industry),
 
-  crossBorder(LegalGroup.crossBorder, ['legal.view']),
-  expansion(LegalGroup.crossBorder, ['legal.view']),
-  simulator(LegalGroup.crossBorder, ['legal.view']),
+  crossBorder(LegalGroup.crossBorder),
+  expansion(LegalGroup.crossBorder),
+  simulator(LegalGroup.crossBorder),
 
-  risks(LegalGroup.risks, ['legal.view']),
-  cases(LegalGroup.risks, ['legal.view']),
-  controls(LegalGroup.risks, ['legal.view']),
+  risks(LegalGroup.risks),
+  cases(LegalGroup.risks),
+  controls(LegalGroup.risks),
 
-  documents(LegalGroup.documents, ['legal.view']),
-  correspondence(LegalGroup.documents, ['legal.view']),
+  documents(LegalGroup.documents),
+  correspondence(LegalGroup.documents),
 
-  calendar(LegalGroup.work, ['legal.view']),
-  inbox(LegalGroup.work, ['legal.view']),
-  approvals(LegalGroup.work, ['legal.view']),
-  monitoring(LegalGroup.work, ['legal.view']),
+  calendar(LegalGroup.work),
+  inbox(LegalGroup.work),
+  approvals(LegalGroup.work),
+  monitoring(LegalGroup.work),
 
-  advisors(LegalGroup.advisors, ['legal.view', 'legal.manage_advisors']),
-  dataRoom(LegalGroup.advisors, ['legal.view', 'legal.manage_advisors']),
+  advisors(LegalGroup.advisors),
+  dataRoom(LegalGroup.advisors),
 
-  workspace(LegalGroup.assistant, ['legal.view']),
-  officer(LegalGroup.assistant, ['legal.view']),
+  workspace(LegalGroup.assistant),
+  officer(LegalGroup.assistant),
 
-  settings(LegalGroup.settings, ['legal.view', 'legal.manage_settings']),
-  guardrails(LegalGroup.settings, ['legal.view']);
+  settings(LegalGroup.settings),
+  guardrails(LegalGroup.settings);
 
-  const LegalModule(this.group, this.permissions);
+  const LegalModule(this.group);
 
   final LegalGroup group;
-  final List<String> permissions;
 
-  /// The part of the center an engagement has to open before an adviser from outside may read this
-  /// page. Null for one that no engagement opens: the server refuses it to every one of them.
-  String? get engagedArea => switch (this) {
-    status || calendar => 'obligations',
-    filings => 'filings',
-    taxPosition || otherTaxes || taxLedger || taxRegistrations || thresholds => 'tax',
-    documents || correspondence => 'documents',
-    entities || governance => 'corporate',
-    risks || cases => 'cases',
-    rules || sources => 'rules',
-    _ => null,
+  /// The id the server and both clients know the page by.
+  String get page => switch (this) {
+    crossBorder => 'legal.cross-border',
+    dataRoom => 'legal.data-rooms',
+    _ => 'legal.$name',
   };
-
-  /// The name a page about the whole entity is given to an adviser under. It counts and adds up
-  /// everything, so being engaged for its part does not open it. Null for a list of records, which
-  /// shows the ones that were given.
-  String? get givenAs => switch (this) {
-    status => 'compliance_standing',
-    taxPosition || otherTaxes || taxLedger => 'tax_position',
-    taxRegistrations => 'tax_registrations',
-    thresholds => 'tax_thresholds',
-    entities => 'corporate_file',
-    governance => 'governance',
-    rules || sources => 'law',
-    _ => null,
-  };
-
-  /// What a page that is read in another part than its list is given under.
-  static const _wholeOf = {'tax': 'tax_position', 'corporate': 'corporate_file', 'rules': 'law'};
-
-  /// Whether it opens to somebody who holds what [can] says. [engagedFor] is what an adviser from
-  /// outside is engaged for, [given] the pages about the whole entity that were given to them by
-  /// name, and both are null for whoever works here. A page behind it can be read in another [area],
-  /// and [oneRecord] of a kind asks for no page: the server says whether that one was given.
-  bool opensTo(
-    bool Function(String permission) can,
-    List<String>? engagedFor, {
-    List<String>? given,
-    String? area,
-    bool oneRecord = false,
-  }) {
-    if (!permissions.every(can)) return false;
-    if (engagedFor == null) return true;
-    final name = area == null || area == engagedArea ? givenAs : _wholeOf[area];
-
-    return engagedFor.contains(area ?? engagedArea) &&
-        (oneRecord || name == null || (given ?? const []).contains(name));
-  }
 
   /// The page's address on the web, which is its name with hyphens. `legal_frame_test.dart` holds
   /// it to the web's own list.
@@ -245,23 +202,15 @@ const legalWebOnly = <String, String>{
       'follows them and ends them on this app.',
 };
 
-/// What this reader can open, group by group, without the pages that are turned [off] for every
-/// company they can open. [engagedFor] and [given] are as in [LegalModule.opensTo].
-Map<LegalGroup, List<LegalModule>> legalNavigation(
-  bool Function(String permission) can, {
-  List<String> off = const [],
-  List<String>? engagedFor,
-  List<String>? given,
-}) {
+/// What this reader can open, group by group, without the pages that are turned off for every company
+/// they can open.
+Map<LegalGroup, List<LegalModule>> legalNavigation(SessionUser? reader) {
   final groups = <LegalGroup, List<LegalModule>>{};
 
   for (final group in LegalGroup.values) {
     final pages = [
       for (final module in LegalModule.values)
-        if (module.group == group &&
-            !off.contains(module.name) &&
-            module.opensTo(can, engagedFor, given: given))
-          module,
+        if (module.group == group && (reader?.opens(module.page) ?? false)) module,
     ];
     if (pages.isNotEmpty) groups[group] = pages;
   }
@@ -272,7 +221,5 @@ Map<LegalGroup, List<LegalModule>> legalNavigation(
 /// The page the one entry of the main menu leads to: the overview, or for somebody who may not open
 /// that the first page of the center they may, as the tax settings are for whoever keeps those and
 /// nothing else of it. Null for whoever may open none.
-LegalModule? wayIntoTheCenter(
-  bool Function(String permission) can, {
-  List<String> off = const [],
-}) => legalNavigation(can, off: off).values.firstOrNull?.firstOrNull;
+LegalModule? wayIntoTheCenter(SessionUser? reader) =>
+    legalNavigation(reader).values.firstOrNull?.firstOrNull;

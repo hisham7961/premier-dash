@@ -11,7 +11,6 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\Money;
 use App\Models\AccountingEntryLine;
 use App\Models\Invoice;
-use App\Models\InvoiceItem;
 use App\Models\Scopes\CompanyScope;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -230,10 +229,10 @@ class FinanceMetrics
             return Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE);
         }
 
-        return Metric::ok($revenueMoney->minus($costMoney), [
+        return $this->withGoodsWeighed($context, Metric::ok($revenueMoney->minus($costMoney), [
             'revenue' => $revenueMoney->toResponseString(),
             'cost_of_sales' => $costMoney->toResponseString(),
-        ])->asSureAs($revenue, $cost);
+        ])->asSureAs($revenue, $cost));
     }
 
     /**
@@ -370,8 +369,8 @@ class FinanceMetrics
      * balance sheet carries. An expense of unknown kind is subtracted once whichever it is, so it
      * does not make this figure an estimate as it does the ones before it.
      *
-     * Where goods were invoiced and none of their cost is in the books, the books are short of an
-     * expense, and the figure says so.
+     * Where a company invoiced goods and none of their cost is in its books, the books are short of an
+     * expense, and the figure says so. {@see GoodsWithoutCost}
      */
     public function netProfit(MetricContext $context): Metric
     {
@@ -414,24 +413,19 @@ class FinanceMetrics
             ...($unknown === null ? [] : [ExpenseBasis::AMOUNT => $unknown->toResponseString()]),
         ])->asSureAs($revenue, $cost, $expenses);
 
-        return $isCosted || ! $this->goodsWereInvoiced($context) ? $net : $net->doubted(
-            'Goods were invoiced in this period and no entry is known to be their cost, so the result may be lower than this.',
-            'فُوترت بضائع في هذه الفترة ولا يُعرف قيد لتكلفتها، فقد تكون النتيجة أقل من هذا.',
-        );
+        return $this->withGoodsWeighed($context, $net);
     }
 
-    /** Whether anything but services was sold in the period. A product of unknown type proves nothing. */
-    private function goodsWereInvoiced(MetricContext $context): bool
+    /** A profit, doubted for each company that invoiced goods and has no cost of them in its books. */
+    private function withGoodsWeighed(MetricContext $context, Metric $profit): Metric
     {
-        return InvoiceItem::query()
-            ->withoutGlobalScope(CompanyScope::class)
-            ->whereIn('company_id', $context->companyIds)
-            ->posted()
-            ->customerDocuments()
-            ->commercialLines()
-            ->whereBetween('invoice_date', [$context->range->startDate(), $context->range->endDate()])
-            ->whereHas('product', static fn (Builder $product): Builder => $product->where('product_type', '<>', 'service'))
-            ->exists();
+        if (! $profit->isAvailable()) {
+            return $profit;
+        }
+
+        $costed = $this->ledgerQuery($context)->cogs()->distinct()->pluck('company_id')->map(intval(...))->all();
+
+        return GoodsWithoutCost::weigh($profit, array_values(array_diff($context->companyIds, $costed)), $context);
     }
 
     /**

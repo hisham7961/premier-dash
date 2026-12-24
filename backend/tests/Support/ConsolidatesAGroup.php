@@ -49,6 +49,13 @@ trait ConsolidatesAGroup
     protected const READS = [
         Permissions::FINANCE_VIEW_CONSOLIDATION, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
         Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES,
+        ...self::JOURNALS,
+    ];
+
+    /** What the accounts of cost of sales, tax, stock and the owners cost, and the two that some of these rest on. */
+    protected const JOURNALS = [
+        Permissions::FINANCE_VIEW_TAX, Permissions::INVENTORY_VIEW_VALUATION, Permissions::FINANCE_VIEW_COST_OF_SALES, Permissions::FINANCE_VIEW_TAX_JOURNALS,
+        Permissions::FINANCE_VIEW_STOCK_JOURNALS, Permissions::FINANCE_VIEW_SENSITIVE_ACCOUNTS,
     ];
 
     protected Company $head;
@@ -79,7 +86,7 @@ trait ConsolidatesAGroup
         $this->riyalBooks = (new MirroredBooks($this->riyals, 5000))->readEverything();
 
         $all = [$this->head->id, $this->dollars->id, $this->riyals->id];
-        $this->preparer = $this->userWith([...self::READS, Permissions::FINANCE_PREPARE_CONSOLIDATION], $all);
+        $this->preparer = $this->userWith([...self::READS, Permissions::FINANCE_VIEW_JOURNAL_DETAILS, Permissions::FINANCE_PREPARE_CONSOLIDATION], $all);
         $this->approver = $this->userWith([...self::READS, Permissions::FINANCE_APPROVE_CONSOLIDATION], $all);
 
         $this->contextFor($this->preparer);

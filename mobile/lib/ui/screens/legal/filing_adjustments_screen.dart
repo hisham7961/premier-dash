@@ -39,6 +39,7 @@ class FilingAdjustmentsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.filings,
+    page: 'legal.filing.adjustments',
     title: Strings.of(context)('legal.filing.tabs.adjustments'),
     auth: auth,
     filters: filters,
@@ -195,7 +196,7 @@ class _Adjustments extends StatelessWidget {
             currency: book.currency ?? '',
             mayRecord: mayRecord,
           ),
-        if (desk.auth.may('reports.view')) ...[
+        if (desk.auth.opensPage('reports')) ...[
           ProseText(said('workedOut'), style: small),
           LinkText(
             said('openReport'),

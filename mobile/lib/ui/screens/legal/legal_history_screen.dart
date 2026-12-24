@@ -35,6 +35,7 @@ class LegalHistoryScreen extends StatelessWidget {
 
     return LegalPage(
       module: LegalModule.workspace,
+      page: 'legal.legalHistory',
       title: strings('legal.workspace.tabs.history'),
       auth: auth,
       filters: filters,

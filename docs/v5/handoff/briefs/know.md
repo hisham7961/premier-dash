@@ -8,7 +8,7 @@ Migrations `2027_06_05_*`. Paragraphs §6, §10, §29 (import), Appendix A3. She
 - Offers: products and families by link to the mirror (account and number), services, plans (period, features, limits, price as published by us), apps. What we publish as price is a statement of its own beside what was realized.
 - Assets: sites, stores, product pages, channels, marketplaces, app stores, names, words. An address is made canonical and checked for form; "is ours" is the owner's statement until evidence confirms it (a link from a confirmed site of ours, the same identifier in structured data, a registration on record). Candidates come from `PageReader` over confirmed sites. An account of somebody else is never
   called ours by itself. No password, no token, no right to post is asked for anywhere.
-- Import of evidence (CSV, XLSX): preview, mapping, checks, origin, nothing twice, by the document pipeline that exists.
+- Import of evidence (CSV, XLSX): preview, mapping, checks, origin, nothing twice, by the document pipeline that exists (`arch` §8; it is in `Ai`: a controller and a job join it, and your piece takes the words as a plain value).
 - Every fact can be marked "may be used in public searches". Off by default for figures, customers, suppliers, plans and limits; proposed for brand names, product names and public addresses.
 - Pages: onboarding, business identity and knowledge (with completeness, freshness, conflicts, what waits, history of versions), digital assets, brands and markets, one brand.
 - Tests: conflict, correction, two companies with the same brand and SKU, a planned company, a refused candidate, an import twice, and that a changed profile makes a new version which others are told of.

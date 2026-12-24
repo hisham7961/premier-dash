@@ -157,13 +157,14 @@ trait SpeaksToGateway
      */
     private function cutOff(ConnectionException $e, AiGatewayException $failure): AiGatewayException
     {
-        $code = preg_match('/cURL error (\d+)/i', $e->getMessage(), $found) === 1 ? (int) $found[1] : null;
+        $said = Redactor::string($e->getMessage());
+        $code = preg_match('/cURL error (\d+)/i', $said, $found) === 1 ? (int) $found[1] : null;
 
         $neverStood = match (true) {
             // The proxy or the host could not be found, or would not take the connection.
             in_array($code, [CURLE_COULDNT_RESOLVE_PROXY, CURLE_COULDNT_RESOLVE_HOST, CURLE_COULDNT_CONNECT, CURLE_SSL_CONNECT_ERROR], true) => true,
             // One code for both kinds of waiting too long.
-            $code === null || $code === CURLE_OPERATION_TIMEDOUT => preg_match('/refused|resolv|connection time|failed to connect|could ?n[o\']t connect/i', $e->getMessage()) === 1,
+            $code === null || $code === CURLE_OPERATION_TIMEDOUT => preg_match('/refused|resolv|connection time|failed to connect|could ?n[o\']t connect/i', $said) === 1,
             default => false,
         };
 

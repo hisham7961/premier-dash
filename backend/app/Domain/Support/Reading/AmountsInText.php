@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Legal\Documents\Reading;
+namespace App\Domain\Support\Reading;
 
 use App\Domain\Money\CurrencyPrecision;
 use Brick\Math\BigDecimal;
@@ -79,8 +79,8 @@ final class AmountsInText
     /** Whether a figure that could not be read stands right beside this one, which may then be half of a longer one. */
     private static function isAPart(string $folded, int $at, int $length): bool
     {
-        return str_ends_with(rtrim(substr($folded, 0, $at)), DocumentText::LEFT_OUT)
-            || str_starts_with(ltrim(substr($folded, $at + $length)), DocumentText::LEFT_OUT);
+        return str_ends_with(rtrim(substr($folded, 0, $at)), Folded::LEFT_OUT)
+            || str_starts_with(ltrim(substr($folded, $at + $length)), Folded::LEFT_OUT);
     }
 
     /** @return array{amount: string, currency: string, at: int, length: int, sure: bool}|null */

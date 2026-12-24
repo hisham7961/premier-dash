@@ -56,7 +56,7 @@ class JurisdictionScreen extends StatelessWidget {
 
     return LegalPage(
       module: LegalModule.jurisdictions,
-      area: 'rules',
+      page: 'legal.jurisdiction',
       title: Strings.of(context)('legal.trail.place'),
       auth: auth,
       filters: filters,

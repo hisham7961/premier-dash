@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Documents\Reading;
 
+use App\Domain\Support\Reading\DatesInText;
+use App\Domain\Support\Reading\Folded;
 use Carbon\CarbonImmutable;
 
 /**

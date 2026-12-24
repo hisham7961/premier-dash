@@ -34,6 +34,7 @@ import '../../l10n/strings.dart';
 import '../../models/records.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/reading.dart';
 import '../widgets/states.dart';
 import 'customers_screen.dart';
 import 'legal/legal_links.dart';
@@ -72,7 +73,7 @@ class SearchScreen extends StatefulWidget {
   State<SearchScreen> createState() => _SearchScreenState();
 }
 
-class _SearchScreenState extends State<SearchScreen> {
+class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchScreen> {
   final TextEditingController _field = TextEditingController();
   final FocusNode _focus = FocusNode();
 
@@ -128,8 +129,21 @@ class _SearchScreenState extends State<SearchScreen> {
     _pending = Timer(SearchScreen.debounce, () => _run(term));
   }
 
+  /// What was found belongs to whoever was reading, and to what they might see then.
+  @override
+  void forgetAnswer() {
+    _issued++;
+    _answer = null;
+  }
+
+  @override
+  Future<void> refresh() async {
+    if (_term.length >= SearchScreen.minimumTerm) await _run(_term);
+  }
+
   Future<void> _run(String term) async {
     final mine = ++_issued;
+    asksAnother();
 
     try {
       final answer = widget.ofTheCenter
@@ -157,6 +171,13 @@ class _SearchScreenState extends State<SearchScreen> {
       });
     }
   }
+
+  /// Whether the page of what was found is this reader's. A record that leads by an address is asked of the
+  /// links, which know every page of the center.
+  bool _isOpen(String type, SearchHit hit) =>
+      hit.link != null ||
+      type == 'consolidation_group' ||
+      widget.auth.opensPage(type.replaceAll('_', '-'));
 
   /// Where a hit goes. Each detail screen already exists and already guards itself; search
   /// only has to hand it an id and a title.
@@ -317,7 +338,7 @@ class _SearchScreenState extends State<SearchScreen> {
         ],
       ),
     );
-    Widget row(String title, String? under, {String? on, required VoidCallback onTap}) => ListTile(
+    Widget row(String title, String? under, {String? on, VoidCallback? onTap}) => ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: under == null ? null : Text(under, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -373,7 +394,7 @@ class _SearchScreenState extends State<SearchScreen> {
               hit.title,
               hit.subtitle,
               on: hit.date == null ? null : formats.dateShort(hit.date),
-              onTap: () => _open(group.type, hit),
+              onTap: _isOpen(group.type, hit) ? () => _open(group.type, hit) : null,
             ),
           if (!group.isComplete) more(group.total - group.hits.length),
         ],

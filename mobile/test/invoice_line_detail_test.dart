@@ -293,17 +293,34 @@ void main() {
       expect(find.text('1210'), findsOneWidget);
     });
 
-    /// `LedgerDisclosure` discloses five account shapes and an invoice has legs in none of them —
-    /// the tax is a liability, the valuation half of the cost a current asset. A list that did not
-    /// say so would be a lie told by omission, because the rows it shows do not balance.
+    /// A line is shown to whoever may see its kind of account. A list that did not say what is left
+    /// out would be taken for the whole entry, and the balance of a part of one is what was left out.
     testWidgets('say how many rows of the entry they are not showing', (tester) async {
       await open(tester);
 
       final text = drawn(tester);
 
       expect(text.any((t) => t.contains('3 of the 5 lines of this entry are shown')), isTrue);
-      expect(text.any((t) => t.contains('does not balance and is not meant to')), isTrue);
-      expect(find.text('Balance of what is shown'), findsWidgets);
+      expect(text.any((t) => t.contains('This view may be incomplete')), isTrue);
+      expect(find.text('Balance'), findsNothing);
+    });
+
+    testWidgets('state their balance where every one of them is shown', (tester) async {
+      final whole = (_fixture('invoice')['data'] as Map)['ledger_items'] as Map<String, dynamic>;
+      await open(
+        tester,
+        ledger: {
+          ...whole,
+          'lines_in_entry': 3,
+          'balance_shown': '0.000000',
+          'partial': false,
+          'withheld': <dynamic>[],
+          'incomplete': null,
+        },
+      );
+
+      expect(find.text('Balance'), findsOneWidget);
+      expect(drawn(tester).any((t) => t.contains('may be incomplete')), isFalse);
     });
 
     testWidgets('name which side of the account each posting is', (tester) async {

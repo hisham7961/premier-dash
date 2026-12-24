@@ -488,4 +488,28 @@ final class LegalInboxTest extends TestCase
         $this->actingAs($this->person())->getJson('/api/v1/notifications')->assertOk();
         self::assertTrue(class_exists(NotificationDispatcher::class));
     }
+
+    #[Test]
+    public function fifty_decisions_more_that_wait_are_counted_and_ask_the_database_nothing_more(): void
+    {
+        $asking = $this->person();
+        $boss = $this->person([Permissions::LEGAL_APPROVE_ACTIONS]);
+        $statements = function (int $waiting) use ($asking, $boss): int {
+            while (DB::table('approvals')->count() < $waiting) {
+                $this->asking($asking);
+            }
+
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $page = $this->inbox($boss);
+            DB::disableQueryLog();
+            self::assertSame($waiting, $page['meta']['counts'][Inbox::DECISION] ?? null);
+            self::assertCount($waiting, $page['data']);
+
+            return count(DB::getQueryLog());
+        };
+
+        $statements(10);
+        self::assertSame($statements(10), $statements(60), 'each request that waits is looked up on its own');
+    }
 }

@@ -26,6 +26,7 @@ import '../../models/metric.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import 'primitives.dart';
+import 'reading.dart';
 import 'states.dart';
 
 /// One day of the period: the date, and the figure where there was one.
@@ -58,7 +59,7 @@ class TradingCalendar extends StatefulWidget {
   State<TradingCalendar> createState() => _TradingCalendarState();
 }
 
-class _TradingCalendarState extends State<TradingCalendar> {
+class _TradingCalendarState extends State<TradingCalendar> with FollowsReading<TradingCalendar> {
   AnalysisResult? _result;
   ApiException? _error;
   bool _loading = true;
@@ -79,9 +80,22 @@ class _TradingCalendarState extends State<TradingCalendar> {
 
   void _reload() => unawaited(_run());
 
+  @override
+  Future<void> refresh() => _run();
+
+  @override
+  void forgetAnswer() {
+    _asked++;
+    _result = null;
+    _error = null;
+    _loading = true;
+  }
+
   Future<void> _run() async {
+    final another = asksAnother();
     final ticket = ++_asked;
     setState(() {
+      if (another) _result = null;
       _loading = true;
       _error = null;
     });
@@ -102,10 +116,12 @@ class _TradingCalendarState extends State<TradingCalendar> {
         _result = result;
         _loading = false;
       });
-    } on ApiException catch (cause) {
+    } catch (cause) {
       if (!mounted || ticket != _asked) return;
       setState(() {
-        _error = cause;
+        _error = cause is ApiException
+            ? cause
+            : ApiException(status: 500, code: 'client', message: '$cause');
         _loading = false;
       });
     }

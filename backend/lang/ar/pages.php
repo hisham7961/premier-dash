@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+/** أقسام الصفحات التي تطلب أكثر مما تطلبه الصفحة نفسها، بحسب معرّف الصفحة ومعرّف القسم. */
+return [
+    'parts' => [
+        'sales' => ['analysis' => 'تحليل المبيعات'],
+        'finance' => ['latePayers' => 'المتأخرون في السداد'],
+        'reports' => ['schedules' => 'التقارير المجدولة'],
+        'admin' => ['thresholds' => ['brands' => 'قائمة العلامات التجارية']],
+        'consolidation' => [
+            'group' => ['figures' => 'أرقام المجموعة'],
+            'reports' => ['figures' => 'أرقام المجموعة'],
+        ],
+        'legal' => [
+            'thresholds' => ['forecast' => 'توقّع موعد بلوغ الحدّ'],
+            'tax' => ['consistency' => 'مطابقة ما احتُسب مع هذه الإعدادات'],
+        ],
+    ],
+];

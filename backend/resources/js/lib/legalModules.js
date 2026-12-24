@@ -1,14 +1,9 @@
 /*
  * The Legal & Compliance Center's pages and the groups they sit in — V4 §3 and the owner's §35.
  *
- * One list, read by the navigation and by the test that holds it to the router's permission table.
- * `permission` is the route's whole requirement, so the center never draws a link into
- * `/forbidden`. A page is added here together with its route and its label, and not before it
+ * It says where each page stands and what it is called there. Whether it is one of the reader's is the
+ * server's answer. A page is added here together with its route and its label, and not before it
  * exists: an entry that opens nothing is a worse answer than no entry.
- *
- * `/legal/tax` asks for what its answer asks for, with the permission to see tax registrations and
- * settings among it. Until the owner divided tax into permissions of its own it kept the
- * administration pair it had had at `/admin/tax`.
  */
 
 /** §3's groups, in the order the center draws them. A group with nothing to open is not drawn. */
@@ -29,58 +24,58 @@ export const LEGAL_GROUPS = [
 ];
 
 export const LEGAL_MODULES = [
-    { to: '/legal', key: 'overview', group: 'overview', permission: ['legal.view'] },
-    { to: '/legal/status', key: 'status', group: 'overview', permission: ['legal.view'] },
-    { to: '/legal/discovery', key: 'discovery', group: 'overview', permission: ['legal.view'] },
+    { to: '/legal', key: 'overview', group: 'overview' },
+    { to: '/legal/status', key: 'status', group: 'overview' },
+    { to: '/legal/discovery', key: 'discovery', group: 'overview' },
 
-    { to: '/legal/entities', key: 'entities', group: 'companies', permission: ['legal.view'] },
-    { to: '/legal/governance', key: 'governance', group: 'companies', permission: ['legal.view'] },
-    { to: '/legal/onboarding', key: 'onboarding', group: 'companies', permission: ['legal.view', 'legal.manage_entities'] },
+    { to: '/legal/entities', key: 'entities', group: 'companies' },
+    { to: '/legal/governance', key: 'governance', group: 'companies' },
+    { to: '/legal/onboarding', key: 'onboarding', group: 'companies' },
 
-    { to: '/legal/jurisdictions', key: 'jurisdictions', group: 'rules', permission: ['legal.view'] },
-    { to: '/legal/rules', key: 'rules', group: 'rules', permission: ['legal.view'] },
-    { to: '/legal/sources', key: 'sources', group: 'rules', permission: ['legal.view'] },
+    { to: '/legal/jurisdictions', key: 'jurisdictions', group: 'rules' },
+    { to: '/legal/rules', key: 'rules', group: 'rules' },
+    { to: '/legal/sources', key: 'sources', group: 'rules' },
 
-    { to: '/legal/tax-position', key: 'taxPosition', group: 'tax', permission: ['legal.view', 'tax.view_exposure'] },
-    { to: '/legal/other-taxes', key: 'otherTaxes', group: 'tax', permission: ['legal.view', 'tax.view_exposure'] },
-    { to: '/legal/tax-ledger', key: 'taxLedger', group: 'tax', permission: ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure'] },
-    { to: '/legal/tax-registrations', key: 'taxRegistrations', group: 'tax', permission: ['legal.view', 'tax.view_registrations'] },
-    { to: '/legal/thresholds', key: 'thresholds', group: 'tax', permission: ['legal.view'] },
-    { to: '/legal/filings', key: 'filings', group: 'tax', permission: ['legal.view'] },
-    { to: '/legal/tax', key: 'tax', group: 'tax', permission: ['finance.view', 'finance.view_tax', 'tax.view_registrations'] },
+    { to: '/legal/tax-position', key: 'taxPosition', group: 'tax' },
+    { to: '/legal/other-taxes', key: 'otherTaxes', group: 'tax' },
+    { to: '/legal/tax-ledger', key: 'taxLedger', group: 'tax' },
+    { to: '/legal/tax-registrations', key: 'taxRegistrations', group: 'tax' },
+    { to: '/legal/thresholds', key: 'thresholds', group: 'tax' },
+    { to: '/legal/filings', key: 'filings', group: 'tax' },
+    { to: '/legal/tax', key: 'tax', group: 'tax' },
 
-    { to: '/legal/audit', key: 'audit', group: 'audit', permission: ['legal.view'] },
-    { to: '/legal/closing', key: 'closing', group: 'audit', permission: ['legal.view'] },
+    { to: '/legal/audit', key: 'audit', group: 'audit' },
+    { to: '/legal/closing', key: 'closing', group: 'audit' },
 
-    { to: '/legal/industries', key: 'industries', group: 'industry', permission: ['legal.view'] },
-    { to: '/legal/products', key: 'products', group: 'industry', permission: ['legal.view'] },
-    { to: '/legal/technology', key: 'technology', group: 'industry', permission: ['legal.view'] },
+    { to: '/legal/industries', key: 'industries', group: 'industry' },
+    { to: '/legal/products', key: 'products', group: 'industry' },
+    { to: '/legal/technology', key: 'technology', group: 'industry' },
 
-    { to: '/legal/cross-border', key: 'crossBorder', group: 'crossBorder', permission: ['legal.view'] },
-    { to: '/legal/expansion', key: 'expansion', group: 'crossBorder', permission: ['legal.view'] },
-    { to: '/legal/simulator', key: 'simulator', group: 'crossBorder', permission: ['legal.view'] },
+    { to: '/legal/cross-border', key: 'crossBorder', group: 'crossBorder' },
+    { to: '/legal/expansion', key: 'expansion', group: 'crossBorder' },
+    { to: '/legal/simulator', key: 'simulator', group: 'crossBorder' },
 
-    { to: '/legal/risks', key: 'risks', group: 'risks', permission: ['legal.view'] },
-    { to: '/legal/cases', key: 'cases', group: 'risks', permission: ['legal.view'] },
-    { to: '/legal/controls', key: 'controls', group: 'risks', permission: ['legal.view'] },
+    { to: '/legal/risks', key: 'risks', group: 'risks' },
+    { to: '/legal/cases', key: 'cases', group: 'risks' },
+    { to: '/legal/controls', key: 'controls', group: 'risks' },
 
-    { to: '/legal/documents', key: 'documents', group: 'documents', permission: ['legal.view'] },
-    { to: '/legal/correspondence', key: 'correspondence', group: 'documents', permission: ['legal.view'] },
+    { to: '/legal/documents', key: 'documents', group: 'documents' },
+    { to: '/legal/correspondence', key: 'correspondence', group: 'documents' },
 
-    { to: '/legal/calendar', key: 'calendar', group: 'work', permission: ['legal.view'] },
-    { to: '/legal/inbox', key: 'inbox', group: 'work', permission: ['legal.view'] },
-    { to: '/legal/approvals', key: 'approvals', group: 'work', permission: ['legal.view'] },
-    { to: '/legal/monitoring', key: 'monitoring', group: 'work', permission: ['legal.view'] },
+    { to: '/legal/calendar', key: 'calendar', group: 'work' },
+    { to: '/legal/inbox', key: 'inbox', group: 'work' },
+    { to: '/legal/approvals', key: 'approvals', group: 'work' },
+    { to: '/legal/monitoring', key: 'monitoring', group: 'work' },
 
     // `also` is the same part seen from outside: what an adviser opens of their own engagement.
-    { to: '/legal/advisors', also: '/legal/portal', key: 'advisors', group: 'advisors', permission: ['legal.view', 'legal.manage_advisors'] },
-    { to: '/legal/data-room', key: 'dataRoom', group: 'advisors', permission: ['legal.view', 'legal.manage_advisors'] },
+    { to: '/legal/advisors', also: '/legal/portal', key: 'advisors', group: 'advisors' },
+    { to: '/legal/data-room', key: 'dataRoom', group: 'advisors' },
 
-    { to: '/legal/workspace', key: 'workspace', group: 'assistant', permission: ['legal.view'] },
-    { to: '/legal/officer', key: 'officer', group: 'assistant', permission: ['legal.view'] },
+    { to: '/legal/workspace', key: 'workspace', group: 'assistant' },
+    { to: '/legal/officer', key: 'officer', group: 'assistant' },
 
-    { to: '/legal/settings', key: 'settings', group: 'settings', permission: ['legal.view', 'legal.manage_settings'] },
-    { to: '/legal/guardrails', key: 'guardrails', group: 'settings', permission: ['legal.view'] },
+    { to: '/legal/settings', key: 'settings', group: 'settings' },
+    { to: '/legal/guardrails', key: 'guardrails', group: 'settings' },
 ];
 
 /**
@@ -148,20 +143,18 @@ export function legalModuleAt(path) {
 /**
  * What this reader can open, group by group, with the page they are on marked.
  *
- * @param {(permission: string) => boolean} can
+ * @param {(address: string) => unknown} opens whether a page is one of theirs: `useOpenable`
  * @param {string} path
- * @param {string[]} off the parts that are turned off for everything this reader can open
- * @param {string[]} resting the registers that are off for all of it and are still read
- * @param {(module: object) => boolean} offered what else decides, for somebody from outside
+ * @param {string[]} resting the registers that are turned off for everything they can open, and are still read
  * @returns {Array<{key: string, to: string, current: boolean, pages: Array<{to: string, key: string, current: boolean, rests: boolean}>}>}
  */
-export function legalNavigation(can, path, off = [], resting = [], offered = () => true) {
+export function legalNavigation(opens, path, resting = []) {
     const here = legalModuleAt(path);
 
     return LEGAL_GROUPS
         .map((key) => {
             const pages = LEGAL_MODULES
-                .filter((module) => module.group === key && !off.includes(module.key) && module.permission.every((held) => can(held)) && offered(module))
+                .filter((module) => module.group === key && opens(module.to))
                 .map((module) => ({ to: module.to, key: module.key, current: module === here, rests: resting.includes(module.key) }));
 
             return { key, to: pages[0]?.to ?? null, current: pages.some((page) => page.current), pages };
@@ -174,4 +167,4 @@ export function legalNavigation(can, path, off = [], resting = [], offered = () 
  * first page of the center they may, as the tax settings are for whoever keeps those and nothing else
  * of it. Null for whoever may open none.
  */
-export const wayIntoTheCenter = (can, off = [], resting = []) => legalNavigation(can, '/legal', off, resting)[0]?.to ?? null;
+export const wayIntoTheCenter = (opens) => legalNavigation(opens, '/legal')[0]?.to ?? null;

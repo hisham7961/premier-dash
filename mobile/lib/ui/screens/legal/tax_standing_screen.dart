@@ -35,6 +35,7 @@ class TaxStandingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.taxRegistrations,
+    page: 'legal.taxStanding',
     title: Strings.of(context)('legal.taxRegister.tabs.standing'),
     auth: auth,
     filters: filters,

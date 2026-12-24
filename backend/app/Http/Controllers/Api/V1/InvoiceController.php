@@ -306,10 +306,8 @@ final class InvoiceController extends Controller
          * where the rest of the move went, which is what the owner's report asks for and what
          * makes the correction legible rather than a disappearance.
          *
-         * It says how much of itself a reader is not being shown. An invoice's tax line posts to a
-         * liability account, which belongs to no segment `LedgerDisclosure` discloses, so it is
-         * withheld from everyone — and a list of journal items that quietly does not balance would
-         * be its own small lie.
+         * It costs more than the invoice does: the permission for journal lines and the one for each
+         * kind of account. What a reader is not being shown is counted and named beside it.
          */
         $detail['ledger_items'] = RelatedDocuments::ledgerItemsOf($invoice, $request->user());
 

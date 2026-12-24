@@ -79,8 +79,9 @@ final class ReportRunner
      * The row exists immediately, in `queued`, so the client has something to poll and
      * something to cancel before any work has started. Everything the worker needs is on the
      * row — report, format, filters, owner — which is why only declared reports can be
-     * queued: a view the reader assembled on screen is a closure, and a closure is not a row.
-     * Those stay inline, where `AnalyticsQuery::MAX_LIMIT` already bounds them.
+     * queued, and what a {@see MadeLater} can put together from its row: a view the reader
+     * assembled on screen is a closure, and a closure is not a row. Those stay inline, where
+     * `AnalyticsQuery::MAX_LIMIT` already bounds them.
      *
      * @param  array<string, mixed>  $filters
      */
@@ -95,6 +96,9 @@ final class ReportRunner
             'download_token' => Str::random(64),
             'queued_at' => CarbonImmutable::now(),
         ]);
+
+        // That a copy was asked for, whatever becomes of it: what is written is on the trail again.
+        $this->audit->log('export.requested', $export, context: ['report' => $key, 'format' => $format, 'filters' => $filters]);
 
         // After the row is there to be read. A guardrail that releases an export does so in one
         // transaction with it, and a worker that started sooner would find nothing.
@@ -112,10 +116,11 @@ final class ReportRunner
      *
      * @param  array<string, mixed>  $filters
      * @param  Closure(string): array{title: string, columns: list<string>, types: list<string>, headers: list<string>, rows: Generator, notes: list<string>}  $build
+     * @param  ReportExport|null  $export  the row it was asked for with, where it waited for a worker
      */
-    public function runView(User $user, string $format, array $filters, array $meta, Closure $build): ReportExport
+    public function runView(User $user, string $format, array $filters, array $meta, Closure $build, ?ReportExport $export = null): ReportExport
     {
-        return $this->record($user, self::AD_HOC, $format, $filters, $meta, $build);
+        return $this->record($user, self::AD_HOC, $format, $filters, $meta, $build, $export);
     }
 
     /**
@@ -124,15 +129,16 @@ final class ReportRunner
      *
      * @param  array<string, mixed>  $filters
      * @param  Closure(string): array{title: string, rows: Generator, class: string, columns?: list<string>, types?: list<string>, headers?: list<string>, notes?: list<string>, shape?: ?ReportShape, manifest?: array<string, mixed>, facts?: ?XbrlFacts}  $build
+     * @param  ReportExport|null  $export  the row it was asked for with, where it waited for a worker
      */
-    public function runPackage(User $user, string $key, string $format, array $filters, array $meta, Closure $build): ReportExport
+    public function runPackage(User $user, string $key, string $format, array $filters, array $meta, Closure $build, ?ReportExport $export = null): ReportExport
     {
         if (! ReportPackages::has($key)) {
             // Without a declared list of who may open it, nobody could be refused it later.
             throw new InvalidArgumentException("There is no package called '{$key}'.");
         }
 
-        return $this->record($user, $key, $format, $filters, $meta, $build);
+        return $this->record($user, $key, $format, $filters, $meta, $build, $export);
     }
 
     /**

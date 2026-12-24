@@ -23,7 +23,7 @@ import '../../widgets/states.dart';
 import '../legal/act_sheet.dart';
 import '../legal/compliance_pieces.dart' show RowTile, StateChip;
 import '../legal/legal_modules.dart';
-import '../legal/market_pieces.dart' show NothingYet, Rights, openAndReturn, recorded;
+import '../legal/market_pieces.dart' show NothingYet, openAndReturn, recorded;
 import '../legal/paper_pieces.dart' show ActRow, RecordAct;
 import '../legal/searched_list.dart' show PagedRows;
 import '../record_detail_screens.dart';
@@ -448,9 +448,9 @@ class Reasons extends StatelessWidget {
   final List<Json> reasons;
 
   (String, Widget)? _settledOn(Strings strings, Json reason) {
-    // The end of a company's financial year is on the legal record, which has a permission of its own.
+    // The end of a company's financial year is on the legal record, a page of the center.
     if (reason['code'] == 'year_end_not_known') {
-      return desk.auth.may('legal.view')
+      return desk.auth.opensPage(LegalModule.entities.page)
           ? (
               strings('consolidation.toEntities'),
               LegalModule.entities.screen(desk.auth, desk.filters),

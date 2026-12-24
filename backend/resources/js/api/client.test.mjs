@@ -18,7 +18,7 @@ globalThis.sessionStorage = {
 };
 
 const client = await import('./client.js');
-const { api, ApiError, setAdviceHandler, setForbiddenHandler, setReauthHandler, setRequestLocale, setUnauthenticatedHandler, setToken, getToken } = client;
+const { api, ApiError, setAdviceHandler, setAuthorityHandler, setForbiddenHandler, setReauthHandler, setRequestLocale, setUnauthenticatedHandler, setToken, getToken } = client;
 
 function respond(status, payload) {
     return {
@@ -199,4 +199,43 @@ test('a request that failed says why in the language on screen, and never in a m
     assert.equal(await saying(() => { throw new TypeError('Failed to fetch'); }, 'en'), 'No connection');
     assert.equal(await saying({ ok: false, status: 502, text: async () => '<html><title>502 Bad Gateway</title></html>' }, 'en'), 'The server could not answer.');
     assert.equal(await saying(respond(500), 'en'), 'The server could not answer.');
+});
+
+/* ── The rights an answer was given under ────────────────────────────────────────────────── */
+
+const under = (mark, status, payload) => ({ ...respond(status, payload), headers: new Headers({ 'X-Authority': mark }) });
+
+test('what was read under other rights is read once more, and what was written is not written twice', async (t) => {
+    const heard = [];
+    setAuthorityHandler(async (mark) => { heard.push(mark); return mark === 'new'; });
+    t.after(() => setAuthorityHandler(async () => false));
+
+    const reading = scriptFetch([under('new', 200, { data: 'before' }), under('new', 200, { data: 'after' })]);
+    assert.deepEqual(await api.get('/orders'), { data: 'after' });
+    assert.equal(reading.length, 2);
+
+    const writing = scriptFetch([under('new', 200, { data: 'saved' })]);
+    assert.deepEqual(await api.post('/targets', { name: 'EXAMPLE' }), { data: 'saved' });
+    assert.equal(writing.length, 1);
+
+    const same = scriptFetch([under('held', 200, { data: 'one' })]);
+    assert.deepEqual(await api.get('/orders'), { data: 'one' });
+    assert.equal(same.length, 1);
+
+    // Who somebody is is asked in order to know the mark, so it is never asked again for its sake.
+    const me = scriptFetch([under('new', 200, { user: { id: 1 } })]);
+    await api.get('/auth/me');
+    assert.equal(me.length, 1);
+    assert.deepEqual(heard, ['new', 'new', 'new', 'held']);
+});
+
+test('a refusal under other rights is heard as well, and stays a refusal', async (t) => {
+    const heard = [];
+    setAuthorityHandler(async (mark) => { heard.push(mark); return true; });
+    t.after(() => setAuthorityHandler(async () => false));
+
+    const calls = scriptFetch([under('new', 403, { error: 'forbidden' })]);
+    await assert.rejects(() => api.get('/orders'), (error) => error.status === 403);
+    assert.equal(calls.length, 1);
+    assert.deepEqual(heard, ['new']);
 });

@@ -17,6 +17,7 @@ import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
 import { byReason, inLanguage, outcomesOf, SEVERITY_TONES } from '../../../lib/legalAudit.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -33,6 +34,7 @@ const props = defineProps({
 });
 
 const { t, tn, locale } = useI18n();
+const opens = useOpenable();
 const outcomes = computed(() => outcomesOf(props.checks));
 
 const number = (value) => formatNumber(value ?? 0, { locale: locale.value });
@@ -69,7 +71,7 @@ const unread = computed(() => byReason(outcomes.value.notMade, locale.value).map
 })));
 
 /** Where somebody who may can settle what some of them wait for. */
-const settle = computed(() => (props.mayClassify && outcomes.value.notMade.some(({ code }) => code === 'accounts_not_named')
+const settle = computed(() => (props.mayClassify && opens('/admin/accounts') && outcomes.value.notMade.some(({ code }) => code === 'accounts_not_named')
     ? { name: 'admin.accounts', query: { side: 'roles', company: props.companyId } }
     : null));
 

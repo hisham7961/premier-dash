@@ -71,6 +71,7 @@ import 'package:premier_dashboard/ui/screens/statistics_screen.dart';
 import 'package:premier_dashboard/ui/screens/subscriptions_screen.dart';
 import 'package:premier_dashboard/ui/screens/suppliers_screen.dart';
 import 'package:premier_dashboard/ui/screens/targets_screen.dart';
+import 'package:premier_dashboard/ui/screens/unreached_screen.dart';
 import 'package:premier_dashboard/ui/screens/update_screen.dart';
 import 'package:premier_dashboard/ui/screens/what_if_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -181,6 +182,7 @@ final Map<AuthStage, Type> _expected = {
   AuthStage.twoFactor: TwoFactorScreen,
   AuthStage.mustChangePassword: ForcePasswordScreen,
   AuthStage.locked: LockScreen,
+  AuthStage.unreached: UnreachedScreen,
   AuthStage.ready: ShellScreen,
   AuthStage.contractMismatch: UpdateScreen,
 };

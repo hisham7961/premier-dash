@@ -9948,7 +9948,7 @@
         "/api/v1/auth/me": {
             "get": {
                 "operationId": "authMe",
-                "summary": "The signed-in account, its permissions and its companies.",
+                "summary": "The signed-in account, its permissions, its companies, and the pages that are open to it.",
                 "tags": [
                     "Authentication"
                 ],
@@ -9977,6 +9977,57 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/auth/pages/{page}": {
+            "get": {
+                "operationId": "authPagesShow",
+                "summary": "Why one page is closed to the signed-in account: the permissions it asks for, by name, and whom to ask. For an address somebody followed; the menus leave a closed page out.",
+                "tags": [
+                    "Authentication"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -14606,13 +14657,17 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
-                    "finance.view_bank_balances"
+                    "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             },
             "post": {
@@ -14662,14 +14717,18 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
                     "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts",
                     "finance.prepare_consolidation"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.prepare_consolidation. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts, finance.prepare_consolidation. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -14786,13 +14845,17 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
-                    "finance.view_bank_balances"
+                    "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             },
             "put": {
@@ -14850,14 +14913,18 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
                     "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts",
                     "finance.prepare_consolidation"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.prepare_consolidation. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts, finance.prepare_consolidation. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -14922,14 +14989,18 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
                     "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts",
                     "finance.prepare_consolidation"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.prepare_consolidation. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts, finance.prepare_consolidation. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -14995,14 +15066,18 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
                     "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts",
                     "finance.approve_consolidation"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.approve_consolidation. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts, finance.approve_consolidation. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api",
@@ -15074,14 +15149,18 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
                     "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts",
                     "finance.prepare_consolidation"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.prepare_consolidation. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts, finance.prepare_consolidation. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -15151,14 +15230,18 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
                     "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts",
                     "finance.approve_consolidation"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.approve_consolidation. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts, finance.approve_consolidation. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -15228,14 +15311,18 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
                     "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts",
                     "finance.prepare_consolidation"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.prepare_consolidation. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts, finance.prepare_consolidation. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -15305,14 +15392,18 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
                     "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts",
                     "finance.prepare_consolidation"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.prepare_consolidation. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts, finance.prepare_consolidation. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -15421,13 +15512,17 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
-                    "finance.view_bank_balances"
+                    "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             },
             "post": {
@@ -15487,14 +15582,18 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
                     "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts",
                     "finance.prepare_consolidation"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.prepare_consolidation. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts, finance.prepare_consolidation. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -15603,13 +15702,17 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
-                    "finance.view_bank_balances"
+                    "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             }
         },
@@ -15708,13 +15811,17 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
-                    "finance.view_bank_balances"
+                    "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             },
             "post": {
@@ -15764,14 +15871,18 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
                     "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts",
                     "finance.prepare_consolidation"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.prepare_consolidation. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts, finance.prepare_consolidation. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics",
                 "requestBody": {
                     "required": true,
@@ -15833,14 +15944,18 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
                     "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts",
                     "finance.prepare_consolidation"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.prepare_consolidation. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts, finance.prepare_consolidation. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -15902,14 +16017,18 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
                     "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts",
                     "finance.prepare_consolidation"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.prepare_consolidation. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts, finance.prepare_consolidation. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics",
                 "requestBody": {
                     "required": true,
@@ -16026,13 +16145,17 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
-                    "finance.view_bank_balances"
+                    "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -16092,14 +16215,18 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
                     "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts",
                     "finance.prepare_consolidation"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.prepare_consolidation. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts, finance.prepare_consolidation. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -16942,13 +17069,17 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
-                    "finance.view_bank_balances"
+                    "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics",
                 "requestBody": {
                     "required": true,
@@ -17065,13 +17196,17 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
-                    "finance.view_bank_balances"
+                    "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -17137,14 +17272,19 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
                     "finance.view_bank_balances",
-                    "reports.export"
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts",
+                    "reports.export",
+                    "finance.export_sensitive_journals"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts, reports.export, finance.export_sensitive_journals. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one and an established breach is on record, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
@@ -17270,13 +17410,17 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
-                    "finance.view_bank_balances"
+                    "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -17391,13 +17535,18 @@
                     "finance.view_consolidation",
                     "finance.view",
                     "finance.view_expenses",
+                    "finance.view_cost_of_sales",
                     "finance.view_payroll_expenses",
                     "finance.view_profit",
                     "finance.view_receivables",
                     "finance.view_payables",
-                    "finance.view_bank_balances"
+                    "finance.view_bank_balances",
+                    "finance.view_tax_journals",
+                    "finance.view_stock_journals",
+                    "finance.view_sensitive_accounts",
+                    "finance.view_journal_details"
                 ],
-                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_consolidation, finance.view, finance.view_expenses, finance.view_cost_of_sales, finance.view_payroll_expenses, finance.view_profit, finance.view_receivables, finance.view_payables, finance.view_bank_balances, finance.view_tax_journals, finance.view_stock_journals, finance.view_sensitive_accounts, finance.view_journal_details. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -19190,7 +19339,7 @@
         "/api/v1/ledger/entry-lines": {
             "get": {
                 "operationId": "ledgerEntryLines",
-                "summary": "Journal lines behind a financial figure, posted only by default. Rows are narrowed to the ledger segments the caller is permitted to read — expenses, income, receivables, payables, bank — so a total taken from this list totals those segments and not the whole ledger.",
+                "summary": "Journal lines behind a financial figure, posted only by default. Needs finance.view_journal_details. Rows are narrowed to the kinds of account the caller is permitted to read, for the company of each line: expenses, cost of sales, payroll, income, receivables, payables, bank, tax, stock valuation, owners and loans. meta.withheld counts what stays closed by kind and meta.incomplete says it in both languages, so a total taken from this list is not one of the whole ledger.",
                 "tags": [
                     "Analytics"
                 ],
@@ -19228,9 +19377,9 @@
                     }
                 },
                 "x-required-permissions": [
-                    "finance.view"
+                    "finance.view_journal_details"
                 ],
-                "description": "Requires: finance.view. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view_journal_details. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -23540,6 +23689,16 @@
                 "responses": {
                     "201": {
                         "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "Accepted: the work is under way, or waits for somebody to agree to it, and the body carries the row to watch",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -32331,7 +32490,7 @@
         "/api/v1/legal/entities/{entity}/compliance-reports/evidence-package": {
             "post": {
                 "operationId": "legalEntitiesComplianceReportsPackage",
-                "summary": "Everything the registers of one legal entity rest on, as one package: the requirements, the entries, the controls and the evidence as the page lists them, every assessment and every test of a control there has been, and who opened each original and when. The originals are not in it; each is named by its fingerprint. It costs `legal.view_sensitive_parties` and `legal.view_financial_exposure`, because it is given whole or not at all, and both are asked again at the download.",
+                "summary": "Everything the registers of one legal entity rest on, as one package: the requirements, the entries, the controls and the evidence as the page lists them, every assessment and every test of a control there has been, and who opened each original and when. The originals are not in it; each is named by its fingerprint. It costs `legal.view_sensitive_parties` and `legal.view_financial_exposure`, because it is given whole or not at all, and both are asked again at the download. A large one is written by a worker and answers 202, as a report does.",
                 "tags": [
                     "Analytics"
                 ],
@@ -32348,6 +32507,16 @@
                 "responses": {
                     "201": {
                         "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "Accepted: the work is under way, or waits for somebody to agree to it, and the body carries the row to watch",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -32400,7 +32569,7 @@
         "/api/v1/legal/entities/{entity}/compliance-reports/exports": {
             "post": {
                 "operationId": "legalEntitiesComplianceReportsExport",
-                "summary": "The same report as a file, with the same columns, through the one export path: its row, a link that ends with the retention period, and an audit entry on every download. The entity and every permission its rows needed are checked again at the download.",
+                "summary": "The same report as a file, with the same columns, through the one export path: its row, a link that ends with the retention period, and an audit entry on every download. The entity and every permission its rows needed are checked again at the download. Where there is more to read than a reader is made to wait for, 202 and a row to ask after at `/exports/{export}`: `queued`, `running`, `completed` with the link, or `failed` with the reason.",
                 "tags": [
                     "Exports"
                 ],
@@ -32417,6 +32586,16 @@
                 "responses": {
                     "201": {
                         "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "Accepted: the work is under way, or waits for somebody to agree to it, and the body carries the row to watch",
                         "content": {
                             "application/json": {
                                 "schema": {

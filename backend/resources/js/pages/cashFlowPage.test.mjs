@@ -163,7 +163,7 @@ test('the tax a statement counts is listed by period, with what a return says ap
 });
 
 test('a reader outside the legal centre sees the taxes and no way into it, and with none there is no table', async () => {
-    const outside = { permissions: ['finance.view', 'intelligence.view', 'analytics.view'] };
+    const outside = { permissions: ['finance.view', 'dashboard.view', 'intelligence.view', 'analytics.view'] };
     for (const [taxes, shown] of [[TAXES, true], [{ ...TAXES, items: [] }, false]]) {
         const page = await openPage('/cash-flow', { ...outside, answers: { ...answers(), '/analytics/cash-flow': withTaxes(taxes, shown ? TAX_SAID : []) } });
         try {

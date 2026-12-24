@@ -1374,14 +1374,14 @@
  },
  "R5.22": {
   "state": "tested",
-  "evidence": "A company says where its books are kept: in Odoo, by hand or in a file. app/Domain/Legal/Books/EntriesFile.php reads a CSV or a workbook, with headings in either language, and app/Domain/Legal/Books/EntriesImport.php shows every line and every reason first, takes a file in whole or not at all, and takes the same line once. The totals are for each currency by itself, for this company alone. Walked with a file that was refused, mended, taken in and taken back. An entry is typed one at a time as well, with what it rests on (app/Domain/Legal/Books/TypedEntries.php; on the web components/legal/entity/MonthsSection.vue with components/legal/entity/MonthEntries.vue, on the phone lib/ui/screens/legal/company_months.dart). It counts at once and is never changed: a mistake is reversed by a second entry, which the database holds to as well. A month in which nothing was booked can be said to be one, and until somebody says so it is not known. What the entries say is a second source behind app/Domain/Legal/Derived/DerivedFigures.php: limits, rules on turnover and the tax on profit read it through app/Domain/Legal/Derived/OwnBooks.php, each figure with its source and the days it covers. With a verified company on Odoo, Odoo alone is read and the answer says so. What an entry cannot say (the tax on a line, who the customer is) is missing with a reason of its own. Lists that only documents could fill (supplies across borders, related parties, the records behind a line) say that the company is not on Odoo and what an entry does not say, in place of an empty list (app/Domain/Legal/CrossBorder/ReadableBooks.php). Income by month opens with finance.view; expenses, the net, single entries and typing or taking in entries ask for what the same reports of a company on Odoo ask for, and the page says what is missing (app/Http/Support/OwnBooksDoor.php). Passed in the full round of 2026-12-23 at `9f99827e`.",
+  "evidence": "A company says where its books are kept: in Odoo, by hand or in a file. app/Domain/Legal/Books/EntriesFile.php reads a CSV or a workbook, with headings in either language, and app/Domain/Legal/Books/EntriesImport.php shows every line and every reason first, takes a file in whole or not at all, and takes the same line once. The totals are for each currency by itself, for this company alone. Walked with a file that was refused, mended, taken in and taken back. An entry is typed one at a time as well, with what it rests on (app/Domain/Legal/Books/TypedEntries.php; on the web components/legal/entity/MonthsSection.vue with components/legal/entity/MonthEntries.vue, on the phone lib/ui/screens/legal/company_months.dart). It counts once a second person has reviewed it and a third has approved it, and is never changed: a mistake is reversed by a second entry, which the database holds to as well. A month in which nothing was booked can be said to be one, and until somebody says so it is not known. What the entries say is a second source behind app/Domain/Legal/Derived/DerivedFigures.php: limits, rules on turnover and the tax on profit read it through app/Domain/Legal/Derived/OwnBooks.php, each figure with its source and the days it covers. With a verified company on Odoo, Odoo alone is read and the answer says so. What an entry cannot say (the tax on a line, who the customer is) is missing with a reason of its own. Lists that only documents could fill (supplies across borders, related parties, the records behind a line) say that the company is not on Odoo and what an entry does not say, in place of an empty list (app/Domain/Legal/CrossBorder/ReadableBooks.php). Income by month opens with finance.view; expenses, the net, single entries and typing or taking in entries ask for what the same reports of a company on Odoo ask for, and the page says what is missing (app/Http/Support/OwnBooksDoor.php). Passed in the full round of 2026-12-23 at `9f99827e`.",
   "tests": [
    "a_file_is_shown_first_and_counts_for_nothing_until_it_is_taken_in",
    "the_same_lines_are_taken_in_once_however_many_files_they_come_in",
    "currencies_are_never_added_and_an_entry_is_never_another_companys",
    "every_line_that_cannot_be_read_is_named_and_a_file_is_taken_in_whole_or_not_at_all",
    "a_workbook_says_the_same_as_a_file_and_arabic_headings_are_read",
-   "an_entry_counts_at_once_and_a_second_one_undoes_it",
+   "an_entry_counts_once_two_others_have_passed_it_and_a_second_one_undoes_it",
    "an_entry_that_does_not_stand_up_is_refused_with_every_reason",
    "books_are_written_by_whoever_may_and_never_across_companies",
    "a_month_is_nought_only_once_somebody_has_said_so",
@@ -2078,7 +2078,7 @@
  "R8.13": {
   "state": "tested",
   "landed": "reconciliation",
-  "evidence": "A look at a source compares the digest of what the page says, without its layout, with the text in force, and leaves a record whether anything differed or not (app/Jobs/CheckLegalSource.php, app/Domain/Legal/SourceDigest.php). A published page is now reduced to its words first (app/Domain/Legal/Monitoring/HtmlText.php), so a menu that moved is no longer a change of law.",
+  "evidence": "A look at a source compares the digest of what the page says, without its layout, with the text in force, and leaves a record whether anything differed or not (app/Jobs/CheckLegalSource.php, app/Domain/Support/Reading/SourceDigest.php). A published page is now reduced to its words first (app/Domain/Support/Reading/HtmlText.php), so a menu that moved is no longer a change of law.",
   "tests": [
    "an_unchanged_text_is_compared_against_the_version_in_force_and_says_so",
    "a_reformatted_page_is_not_reported_as_an_amendment",
@@ -2088,7 +2088,7 @@
  },
  "R8.14": {
   "state": "tested",
-  "evidence": "app/Domain/Legal/Monitoring/TextComparison.php compares two texts article by article, in Arabic and in English, and the comparison is kept with the change between two copies that nobody can edit. Seen on the running application on both clients: what was taken out and put in is said in words as well as drawn. A text recorded from a change is asked for with the same fields as any other, on the page of the change: components/legal/source/WhatToDo.vue, mobile/lib/ui/screens/legal/change_screen.dart. Passed in the full round of 2026-12-23 at `9f99827e`.",
+  "evidence": "app/Domain/Support/Reading/TextComparison.php compares two texts article by article, in Arabic and in English, and the comparison is kept with the change between two copies that nobody can edit. Seen on the running application on both clients: what was taken out and put in is said in words as well as drawn. A text recorded from a change is asked for with the same fields as any other, on the page of the change: components/legal/source/WhatToDo.vue, mobile/lib/ui/screens/legal/change_screen.dart. Passed in the full round of 2026-12-23 at `9f99827e`.",
   "tests": [
    "a_difference_is_kept_article_by_article_between_two_copies_that_never_change",
    "what was taken out and what was put in is said in words as well as drawn"
@@ -4044,7 +4044,7 @@
    "a filing says what it still needs, with a way to each thing, and then what it says",
    "the reports say what kind of document each is, and open in the report centre over these books",
    "every page the center lists is a route of the center, and every route of it is listed",
-   "every declared permission is one the server catalogue defines",
+   "both tables hold the same pages at the same addresses, and this one says of none what it asks for",
    "says what it needs with a way to each thing, and then what it says"
   ]
  },
@@ -6346,7 +6346,7 @@
  },
  "R22.6": {
   "state": "tested",
-  "evidence": "app/Domain/Legal/Documents/Reading/ValueReader.php proposes numbers, names, dates, end dates and amounts of money into the one fact table (`legal_entity_facts`), each with its page and line, the line itself, a certainty and the reading it came from; a check constraint refuses a value with no place. The document's page shows each beside its passage. An amount is proposed with its currency from every kind of paper but financial statements and audit reports (app/Domain/Legal/Documents/Reading/AmountsInText.php), and not where it is a limit, a rate for each day or written in words only; whoever may not see the amount of a letter is told that one waits and not which. The end of a contract is read in the words contracts use for it in both languages, and a year of accounts or a period of trial that ends in it is not taken for it. The reader of PDFs puts every letter where the page has it (app/Domain/Ai/Attachments/Readers/Pdf/ReadingOrder.php), so an Arabic paper is read in its order with its figures whole; a paper read before that keeps its old words until somebody has it read again. Passed in the full round of 2026-12-23 at `9f99827e`.",
+  "evidence": "app/Domain/Legal/Documents/Reading/ValueReader.php proposes numbers, names, dates, end dates and amounts of money into the one fact table (`legal_entity_facts`), each with its page and line, the line itself, a certainty and the reading it came from; a check constraint refuses a value with no place. The document's page shows each beside its passage. An amount is proposed with its currency from every kind of paper but financial statements and audit reports (app/Domain/Support/Reading/AmountsInText.php), and not where it is a limit, a rate for each day or written in words only; whoever may not see the amount of a letter is told that one waits and not which. The end of a contract is read in the words contracts use for it in both languages, and a year of accounts or a period of trial that ends in it is not taken for it. The reader of PDFs puts every letter where the page has it (app/Domain/Ai/Attachments/Readers/Pdf/ReadingOrder.php), so an Arabic paper is read in its order with its figures whole; a paper read before that keeps its old words until somebody has it read again. Passed in the full round of 2026-12-23 at `9f99827e`.",
   "tests": [
    "a_value_carries_the_page_and_line_it_was_read_from_and_the_line_itself",
    "a_value_with_no_place_in_the_document_is_refused_by_the_table",
@@ -10287,11 +10287,11 @@
  "R35.3": {
   "state": "tested",
   "landed": "M9",
-  "evidence": "backend/resources/js/router.js declares one parent record at `/legal` (`pages/legal/LegalCenter.vue`) and it is the only record of the array with `children:`; every page of the center is a child of it with its own `meta.permission`, and one `router.beforeEach(permissionGuard)` guards the whole table. backend/resources/js/router.test.mjs flattens the children into the permission table, so a deep child is refused, allowed and checked against Permissions.php like any other route.",
+  "evidence": "backend/resources/js/router.js declares one parent record at `/legal` (`pages/legal/LegalCenter.vue`) and it is the only record of the array with `children:`; every page of the center is a child of it with its own `meta.permission`, and one `router.beforeEach(permissionGuard)` guards the whole table. backend/resources/js/router.test.mjs flattens the children into the table of pages, so a deep child is refused and allowed like any other route. What a page asks for stands in one table on the server (app/Domain/Navigation), which this client reads.",
   "tests": [
    "every gated route refuses a reader who holds none of its permissions",
    "the owner reaches every gated route, holding no permission key at all",
-   "every declared permission is one the server catalogue defines",
+   "both tables hold the same pages at the same addresses, and this one says of none what it asks for",
    "the guard the router installs is the one under test",
    "every page the center lists is a route of the center, and every route of it is listed"
   ]
@@ -10540,7 +10540,7 @@
    "a column nobody here knows is asked about, and what is said of it goes with the file each time",
    "a_column_nobody_here_knows_is_read_as_what_somebody_says_it_is_and_the_file_is_filed_as_it_came",
    "what_is_said_of_a_column_is_a_heading_known_here_or_it_settles_nothing",
-   "a file shows what it holds, and counts from when somebody takes it in",
+   "a file shows what it holds, and is handed in for somebody else to review",
    "words marked once are taken out wherever they stand",
    "what is left is read once more, and then the copy is made of it",
    "an adviser from outside does not meet it",

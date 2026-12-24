@@ -33,6 +33,12 @@ const DECIDED_SINCE = {
     '/legal/tax': ['finance.view', 'finance.view_tax', 'tax.view_registrations'],
     // Amounts of tax. Given to whoever could read them, and what is not about tax asks for nothing more.
     '/legal/tax-position': ['legal.view', 'tax.view_exposure'],
+    // What the page's own answer asked for already: with less, it opened on a refusal.
+    '/outlook': ['dashboard.view', 'dashboard.view_forecasts'],
+    '/subscriptions': ['sales.view', 'dashboard.view', 'sales.view_subscriptions'],
+    '/cash-flow': ['finance.view', 'dashboard.view'],
+    '/what-if': ['finance.view', 'dashboard.view', 'finance.view_simulations'],
+    '/reorder': ['inventory.view', 'dashboard.view'],
 };
 
 /** What is not asked any more. Both were written down in `api/endpoints.js` and no page ever asked them. */
@@ -74,7 +80,9 @@ test('an address that leads elsewhere takes with it what stood behind it', async
 
 test('every entry of the menu is offered to the same readers', () => {
     assert.ok(Object.keys(before.menu).length > 40);
-    assert.deepEqual(still(now.menu, before.menu), before.menu);
+    // An entry is offered to whoever may open its page. The parts of the center have a menu of their own.
+    const decided = Object.fromEntries(Object.entries(DECIDED_SINCE).filter(([at]) => at in before.menu));
+    assert.deepEqual(still(now.menu, before.menu), { ...before.menu, ...decided });
 });
 
 test('whatever a page asked the server for is asked for still', () => {

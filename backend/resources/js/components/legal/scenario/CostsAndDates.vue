@@ -17,7 +17,7 @@ import { inLanguage, nameIn } from '../../../lib/legalRisk.js';
 import { isRange } from '../../../lib/metric.js';
 import { formatDecimal } from '../../../lib/money.js';
 import { sayOnce } from '../../../lib/scenarioTables.js';
-import { useAuthStore } from '../../../stores/auth.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -29,7 +29,7 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
-const auth = useAuthStore();
+const opens = useOpenable();
 
 const words = (row, key) => inLanguage(locale.value, row[key], row[`${key}_ar`]);
 const isACost = ({ key }) => key.startsWith('cost:');
@@ -110,7 +110,7 @@ const dated = computed(() => known.value.some(({ on, amount }) => on !== null &&
   <PageSection v-if="drawn.length > 0 || notes.length > 0" :title="t('legal.scenario.costs')">
     <FigureTable v-if="drawn.length > 0" :table="table" />
     <ListNotes :notes="notes" />
-    <p v-if="dated && !isPast && auth.can('finance.view')" class="cash">
+    <p v-if="dated && !isPast && opens('/cash-flow')" class="cash">
       <router-link :to="{ path: '/cash-flow', query: { scenario: scenario.id } }">{{ t('legal.scenario.onCashFlow') }}</router-link>
     </p>
   </PageSection>

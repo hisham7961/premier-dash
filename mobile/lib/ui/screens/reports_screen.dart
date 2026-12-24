@@ -22,6 +22,7 @@ import '../../core/money.dart';
 import '../../data/repositories.dart';
 import '../../l10n/strings.dart';
 import '../../models/ask_about.dart';
+import '../../models/duties.dart' show saidOf;
 import '../../models/json.dart';
 import '../../models/papers.dart' show Json, inLanguage;
 import '../../models/reports.dart';
@@ -55,6 +56,9 @@ class ReportsScreen extends StatefulWidget {
 }
 
 class _ReportsScreenState extends State<ReportsScreen> {
+  /// Whether a report can be sent out on a schedule by this reader.
+  bool get _mayDeliver => widget.auth.user?.closedPart('reports', 'schedules') == null;
+
   ReportInfo? _report;
   ReportAnswer? _answer;
   ApiException? _error;
@@ -231,7 +235,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         filters: widget.filters,
       );
     }
-    if (source['type'] != 'invoice' || !(widget.auth.user?.can('finance.view') ?? false)) {
+    if (source['type'] != 'invoice' || !widget.auth.opensPage('invoice')) {
       return null;
     }
 
@@ -249,7 +253,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   // ---------------------------------------------------------------- the catalogue
 
-  Future<void> _pickReport(List<ReportCategory> categories) async {
+  Future<void> _pickReport(ReportsCatalogue catalogue) async {
     final strings = Strings.of(context);
     final arabic = strings.isArabic;
     final colors = PremierColors.of(context);
@@ -268,7 +272,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           children: [
             Text(strings('reports.catalogue'), style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 14),
-            for (final category in categories) ...[
+            for (final category in catalogue.categories) ...[
               Text(category.name(arabic), style: Theme.of(context).textTheme.labelSmall),
               if (category.said(arabic) case final note?)
                 ProseText(note, style: Theme.of(context).textTheme.bodySmall),
@@ -297,6 +301,18 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 ),
               const SizedBox(height: 14),
             ],
+            if (catalogue.closed.isNotEmpty)
+              Text(strings('reports.notOpen'), style: Theme.of(context).textTheme.labelSmall),
+            for (final entry in catalogue.closed)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                title: Text('${arabic ? entry['label_ar'] : entry['label']}'),
+                subtitle: ProseText(
+                  saidOf(strings, entry['needs']) ?? '',
+                  style: TextStyle(fontSize: 11.5, color: colors.muted),
+                ),
+              ),
           ],
         ),
       ),
@@ -787,7 +803,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           IconButton(
             tooltip: strings('reports.deliveriesTitle'),
             icon: const Icon(Icons.schedule_send_outlined),
-            onPressed: (widget.auth.user?.can('reports.export') ?? false) ? _openSchedules : null,
+            onPressed: _mayDeliver ? _openSchedules : null,
           ),
           FilterButton(filters: widget.filters),
         ],
@@ -820,7 +836,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       label: strings('reports.catalogue'),
                       value: report?.name(arabic) ?? strings('reports.pickTitle'),
                       empty: report == null,
-                      onTap: () => _pickReport(catalogue.categories),
+                      onTap: () => _pickReport(catalogue),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -939,8 +955,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       icon: const Icon(Icons.bookmark_add_outlined, size: 18),
                       label: Text(strings('reports.saveSetup')),
                     ),
-                    if ((widget.auth.user?.can('reports.export') ?? false) &&
-                        report.fileNeeds == null)
+                    if (_mayDeliver && report.fileNeeds == null)
                       OutlinedButton.icon(
                         onPressed: answer?.available == false ? null : _schedule,
                         icon: const Icon(Icons.schedule_outlined, size: 18),

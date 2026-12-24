@@ -35,6 +35,7 @@ import { metricLabel, metricKind, decimalsFor, rowLabel } from '../lib/analysis.
 import { changeChannel, isAvailable, unavailableText } from '../lib/metric.js';
 import { formatNumber } from '../lib/format.js';
 import { formatPercent } from '../lib/money.js';
+import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -276,10 +277,11 @@ const canDrill = computed(() => {
 /** Whether rows on this dimension open a record page instead. */
 const opensRecord = computed(() => Boolean(RECORDS[dimension.value]));
 
+const opens = useOpenable();
 function recordLink(row) {
     const base = RECORDS[dimension.value];
     const key = row?.keys?.[dimension.value];
-    return base && key ? `${base}/${key}` : null;
+    return base && key ? opens(`${base}/${key}`) : null;
 }
 
 function drill(row) {

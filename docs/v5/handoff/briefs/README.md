@@ -1,7 +1,7 @@
 # The pieces of V5
 
 Each file is one engineer's work: worktree `/tmp/premier-v4/wt/<piece>`, database `pd_<piece>`, rows `python3 tools/v5/matrix.py --list <piece>`. Read `../RULES.md`, then
-`../../ARCHITECTURE_AND_REUSE.md`, then the brief, then the paragraphs of `docs/specifications/MASTER_V5.md` it names. The rows are the short form; the paragraph is what is asked.
+`../../ARCHITECTURE_AND_REUSE.md`, then the brief with the sheets it names (`../reuse/README.md`), then the paragraphs of `docs/specifications/MASTER_V5.md` it names. The rows are the short form; the paragraph is what is asked.
 
 | Wave | Pieces |
 |---|---|

@@ -1,6 +1,7 @@
 <script setup>
 /* Every report asked for on a group, the newest first, of one kind or of both. */
 import { computed, watch } from 'vue';
+import ClosedPart from '../../components/ClosedPart.vue';
 import GroupPage from '../../components/consolidation/GroupPage.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
@@ -36,6 +37,7 @@ const asks = computed(() => !group.value.archived_at && may.value.see_figures &&
       <UiButton v-if="asks" variant="primary" size="sm" :loading="asking.opening.value === 'report'" @click="askForReport">{{ t('consolidation.ask.title') }}</UiButton>
     </template>
 
+    <ClosedPart part="figures" />
     <SegmentedTabs :model-value="filters.kind" :options="kinds" :aria-label="t('consolidation.reports.kind')" class="kinds" @update:model-value="set({ kind: $event, page: null })" />
     <ResourceState :resource="listed" :rows="6">
       <template v-if="reports.length > 0">

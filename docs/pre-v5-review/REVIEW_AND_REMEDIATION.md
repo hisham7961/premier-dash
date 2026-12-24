@@ -39,3 +39,53 @@ probe that fails on the code of V4. Two readers who had found nothing themselves
 | Together | 20 | 34 | 18 |
 
 *Critical* means: a wrong figure shown as a right one, something of one company or person seen by another, a decision that counts without its authority, or something sent out that must stay. It says nothing about how often it happens; several need an unusual but possible situation.
+
+## 3. What holds now
+
+Each line is held by at least one test that failed on the code of V4. The files named are where to look first, under `backend/tests/Feature/` unless another place is named.
+
+**Finance and planning** (`Budgeting/BudgetYearTest`, `Analytics/TargetProgressTest`, `Intelligence/CashFlowCertaintyTest`, `Intelligence/WhatIfBreakEvenTest`, `Intelligence/SubscriptionPeriodsTest`, `Reporting/ResultWithoutCostOfSalesTest`)
+- The year and the run rate of a budget come from every budget of its subject in that year, whichever month is looked at.
+- Targets on different figures are never added together, and a company without a target counts towards nobody's.
+- Net profit is income less every expense, also where no cost of what was sold is posted; then only the gross profit is withheld.
+- Depreciation is no payment and is not forecast as one. A balance that rests on an assumption is an estimate and says so.
+- What is worked out from an estimate is an estimate in the page, the report, the file, the alert, the insight and the assistant.
+- A period of subscriptions opens with what the one before closed with; an amount that no rate converts is named in its own currency and its total says that it is incomplete.
+
+**Odoo, quantities and stock** (`Intelligence/OneUnitPerProductTest`, `Analytics/StockThatIsLeftTest`, `Sync/LinesFollowTheirDocumentTest`, `Admin/CategoryRuleNamesItsAccountTest`, `Api/PurchasesOfOneSupplierTest`)
+- A quantity is spoken of in the unit of its product, with the factors of the source. Where two units do not convert, none is given and the reason is.
+- What an order is advised to cost is reckoned in the unit that is bought, after the supplier's discount.
+- A product that is sold out is low on stock, for companies whose stock was read. An expiring lot counts what is still on the shelf.
+- Lines of a purchase follow the day, the company and the currency of their order. Headings and notes are no lines of goods.
+- A brand given by hand reaches what was sold and bought at once, and a rule about a category names the Odoo account it is about.
+- Quantities and amounts of invoices and sales (P1) are what they were: their tests stand unchanged.
+
+**Law and tax** (`Legal/PackComparisonTest`, `Legal/CostOfSeveralMarketsTest`, `Legal/DaysOfTheCompanyTest`, `Legal/SalesUnderARegistrationAbroadTest`)
+- Two versions of a rule are compared by what they decide, case by case, and a case that now expects the opposite is listed.
+- A cost of several markets is not given where only one of them has a stated cost. A crossed limit is dated, and the year of an entity starts and ends on its own calendar, in its own time zone.
+- A figure taken off a register is on the trail like one put on it.
+
+**Security and isolation** (`Access/NobodyHandsOnACompanyTheyDoNotHoldTest`, `Access/TrailReadersTest`, `Approvals/AYesCountsWhileItCouldBeGivenTest`, `Unit/Support/PublicAddressTest`, `Platform/OutgoingConnectionTest`)
+- Nobody but an owner opens a company they do not hold, to themselves, to a colleague or to a new account. What lies outside is counted and not named, and an unknown number is answered in the same words.
+- An entry on the trail about the figures of a company is read by whoever holds that company.
+- A yes counts only while the person who gave it could still give it, asked at the moment it is used.
+- Lines of the ledger open by kind and by company (`Finance/SensitiveJournalsTest`), over every door that reads them: list, statement, file, delivery, group, audit, comparison with Odoo. What is left out is counted and named, and a statement that would have a hole in it is not given.
+- One class says which addresses are not public, in every way of writing them. The address that was judged is the address that is spoken to, a name is looked up once for each step, and an answer is cut off at its ceiling while it arrives.
+
+**AI** (`Ai/FindingsCallNobodyByNameTest`, `Ai/NamesAreWithheldInEveryTurnTest`, `Ai/WhatAQuestionMaySpendTest`)
+- While names are withheld, no finding, result of a tool or earlier turn hands a name to a model; a tool nobody has listened to yet fails the test.
+- A limit on spending holds for all turns of one question together, a failed call that was paid for counts, and an answer has a longest length.
+- An amount in an answer is confirmed only by a measurement in its own currency.
+- The day a rule starts is taken from its passage or left empty.
+
+**Architecture and jobs** (`Approvals/ApprovalsAtTheSameMomentTest`, `Legal/FilingAtTheSameMomentTest`, `Legal/WorkAtTheSameMomentTest`, `Reporting/ReportsThatWereMissedTest`, `Platform/WorkTurnsTest`)
+- A return, a period, a task and a request are changed only on the row as it is at that moment, under one order of locks. The same request twice at once is one request.
+- A turn that was missed is made up for once, within a bound, and says which day it was due. A report that was cut off is made once more and then stands as failed.
+
+**Web and phone** (`backend/resources/js/pages/companySwitch.test.mjs`, `mobile/test/company_switch_test.dart` and the tests of the loaders beside them)
+- After another company is chosen, nothing of the first is left on any page, and a late answer is dropped. Both sweeps take their pages from the router, so a new page falls under them.
+- A refusal takes the figures away that may no longer be read. A server that does not answer does not sign anybody out. A form that holds something asks before it goes.
+
+**Speed**: `PERFORMANCE_RESULTS.md`.
+
+What reads differently for the owner because of this: `WHAT_READS_DIFFERENTLY.md` beside this page and, in plain Arabic, the final report.

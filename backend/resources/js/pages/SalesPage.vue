@@ -15,6 +15,7 @@
  * here adds anything up.
  */
 import { computed, onMounted, ref, watch, defineAsyncComponent } from 'vue';
+import ClosedPart from '../components/ClosedPart.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
@@ -168,15 +169,17 @@ watch(() => filters.query, () => load(), { deep: true });
                 <MetricNotes :metrics="['revenue']" />
             </UiCard>
 
+            <ClosedPart part="analysis" />
             <RankingPanel
+                v-if="!auth.closedPartOf('sales', 'analysis')"
                 :dimensions="GROUPINGS"
                 :metrics="RANKABLE"
                 storage-key="premier.sales.ranking"
             />
 
-            <CalendarHeatmap metric="revenue" />
+            <CalendarHeatmap v-if="!auth.closedPartOf('sales', 'analysis')" metric="revenue" />
 
-            <MetricNotes class="page__notes" :metrics="RANKABLE" />
+            <MetricNotes v-if="!auth.closedPartOf('sales', 'analysis')" class="page__notes" :metrics="RANKABLE" />
         </template>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />

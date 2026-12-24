@@ -291,7 +291,7 @@ final class ClosingPackageTest extends TestCase
             Permissions::FINANCE_VIEW_TAX, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
             Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_RECEIVABLES,
             Permissions::FINANCE_VIEW_BANK_BALANCES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
-            Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_EXPORT,
+            Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_EXPORT, Permissions::INVENTORY_VIEW_VALUATION, ...Permissions::overJournals(),
         ];
         $accountant = $this->userWith($grants, $here);
         $address = '/api/v1/legal/closing/packages/'.$package['id'].'/download';

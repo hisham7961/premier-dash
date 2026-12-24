@@ -42,7 +42,7 @@ const report = (group, row) => ({
 });
 
 test('each of the amounts is named, and the finding opens the page that shows both', async () => {
-    const page = await openPage('/admin/data-quality', { answers: report('warnings', finding()), permissions: READER });
+    const page = await openPage('/admin/data-quality', { answers: report('warnings', finding()), permissions: [...READER, 'legal.view', 'tax.view_exposure'] });
     await page.click('Warnings (1)');
 
     for (const pair of ['In the books\n70.000 KWD', 'By the approved rules\n60.000 KWD', 'Difference\n10.000 KWD', 'Periods that differ\n1']) {
@@ -51,6 +51,13 @@ test('each of the amounts is named, and the finding opens the page that shows bo
     assert.match(page.text(), /Tax figures/);
     assert.ok(page.all('a').some((link) => link.props.href === finding().link), 'the finding leads nowhere');
     page.close();
+
+    // Whoever may not open that page reads the finding all the same, and is shown no way to it.
+    const without = await openPage('/admin/data-quality', { answers: report('warnings', finding()), permissions: READER });
+    await without.click('Warnings (1)');
+    assert.match(without.text(), /Difference\n10\.000 KWD/);
+    assert.ok(!without.all('a').some((link) => link.props.href === finding().link));
+    without.close();
 });
 
 test('it is told in Arabic, with every figure kept where it stands', async () => {

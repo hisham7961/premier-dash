@@ -46,6 +46,7 @@ class EverybodysWorkScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.inbox,
+    page: 'legal.inbox.everybody',
     title: Strings.of(context)('legal.everybody.title'),
     auth: auth,
     filters: filters,

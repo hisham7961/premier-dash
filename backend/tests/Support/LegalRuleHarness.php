@@ -544,9 +544,19 @@ trait LegalRuleHarness
                 Permissions::LEGAL_MANAGE_OBLIGATIONS,
                 Permissions::LEGAL_APPROVE_ACTIONS,
             ]);
+
+            if ($this->entity instanceof LegalEntity) {
+                $this->opened($this->entity, $this->manager);
+            }
         }
 
         return $this->manager;
+    }
+
+    /** Nobody decides for a business that was not opened to them. */
+    private function opened(LegalEntity $entity, User $to): void
+    {
+        UserLegalEntityAccess::query()->create(['user_id' => $to->id, 'legal_entity_id' => $entity->id]);
     }
 
     private function entity(): LegalEntity
@@ -562,10 +572,11 @@ trait LegalRuleHarness
             'jurisdiction_id' => $this->jurisdiction()->id,
         ]);
 
-        UserLegalEntityAccess::query()->create([
-            'user_id' => $this->curator()->id,
-            'legal_entity_id' => $entity->id,
-        ]);
+        $this->opened($entity, $this->curator());
+
+        if ($this->manager !== null) {
+            $this->opened($entity, $this->manager);
+        }
 
         $this->entity = $entity;
         $this->resolveForCurator();

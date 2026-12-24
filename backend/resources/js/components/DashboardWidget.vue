@@ -22,6 +22,7 @@ import UiIcon from './UiIcon.vue';
 import { figureOf, isChart, isFigure, metricsOf, panelRoute, viewFor } from '../lib/widgets.js';
 import { definitionsOf, metricKind, metricLabel } from '../lib/analysis.js';
 import { formatList } from '../lib/format.js';
+import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 
 /* The one panel that says something of its own here. Fetched with the first dashboard that has it. */
@@ -90,7 +91,8 @@ const figures = computed(() =>
     }),
 );
 
-const route = computed(() => panelRoute(props.widget.source));
+const opens = useOpenable();
+const route = computed(() => opens(panelRoute(props.widget.source)));
 
 const panelBody = computed(() => {
     if (!props.spec) return '';

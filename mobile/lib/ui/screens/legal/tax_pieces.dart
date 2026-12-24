@@ -54,13 +54,6 @@ class TaxDesk {
 
   /// What somebody else put on record, taken into the figures or sent back.
   bool get mayDecide => auth.may('tax.review_calculations');
-
-  /// Figures worked out from rules, and the registers of them.
-  bool get mayReadModelled =>
-      auth.may('legal.view_financial_exposure') && auth.may('tax.view_exposure');
-
-  /// How such a figure was worked out, which states what the books say beside it.
-  bool get mayReadWorkings => mayReadModelled && auth.may('finance.view_tax');
 }
 
 /// The regions of a page about one set of books: whose they are, and what [regions] says of them.

@@ -32,7 +32,7 @@ defineExpose({ look });
 </script>
 
 <template>
-  <UiModal :open="open" :title="t('legal.title')" size="lg" @close="$emit('close')">
+  <UiModal lightly :open="open" :title="t('legal.title')" size="lg" @close="$emit('close')">
     <SearchBox
       v-if="maySearch" ref="finder" inline class="sheet__find" name="legal-search-sheet" :ask="choicesApi.search"
       :pages="ofTheCenter" :label="t('legal.search.label')" :placeholder="t('legal.search.hint')"

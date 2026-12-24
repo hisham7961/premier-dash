@@ -168,7 +168,13 @@ class ComplianceRecord extends Model
     /** What a machine read stays unusable until a person has confirmed it. */
     public function awaitsConfirmation(): bool
     {
-        return $this->provenance === RecordVocabulary::EXTRACTED && $this->confirmed_at === null;
+        return self::isASuggestion($this->provenance, $this->confirmed_at);
+    }
+
+    /** The same of a row that was read without the rest of its record. */
+    public static function isASuggestion(?string $provenance, mixed $confirmedAt): bool
+    {
+        return $provenance === RecordVocabulary::EXTRACTED && $confirmedAt === null;
     }
 
     /** The value of one declared field, wherever it is kept. Amounts and links are relations. */

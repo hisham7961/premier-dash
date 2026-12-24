@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Monitoring;
 
 use App\Domain\Legal\Fetch\FetchOutcome;
-use App\Domain\Legal\SourceDigest;
+use App\Domain\Support\Reading\SourceDigest;
 use App\Models\AiAttachment;
 use App\Models\LegalSource;
 use App\Models\LegalSourceCheck;

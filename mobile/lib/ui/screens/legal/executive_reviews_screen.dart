@@ -42,6 +42,7 @@ class _ExecutiveReviewsScreenState extends State<ExecutiveReviewsScreen> {
   @override
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.workspace,
+    page: 'legal.reviews',
     title: Strings.of(context)('legal.workspace.tabs.reviews'),
     auth: widget.auth,
     filters: widget.filters,

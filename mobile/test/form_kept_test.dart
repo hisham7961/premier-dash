@@ -1,0 +1,95 @@
+/// What somebody typed in a sheet is not put away with it without a question.
+library;
+
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart';
+
+void main() {
+  Object? answered = 'nothing yet';
+
+  Future<void> open(WidgetTester tester) async {
+    answered = 'nothing yet';
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        localizationsDelegates: const [
+          Strings.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async => answered = await showSheet<Object>(
+                context,
+                FormSheet(
+                  title: 'Open a case',
+                  action: 'Open it',
+                  asks: (_) => const [FormAsk.words('title', 'Title')],
+                  send: (answers) async => answers['title'],
+                ),
+              ),
+              child: const Text('begin'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('begin'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> beside(WidgetTester tester) async {
+    await tester.tapAt(const Offset(200, 10));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a sheet somebody wrote in asks before it goes', (tester) async {
+    await open(tester);
+    await tester.enterText(find.byType(TextField), 'What the letter says');
+    await tester.pump();
+    await beside(tester);
+    expect(find.text('Leave without saving what you changed?'), findsOneWidget);
+
+    await tester.tap(find.text('Cancel').last);
+    await tester.pumpAndSettle();
+    expect(find.text('What the letter says'), findsOneWidget);
+    expect(answered, 'nothing yet');
+  });
+
+  testWidgets('so it does when it is pulled down', (tester) async {
+    await open(tester);
+    await tester.enterText(find.byType(TextField), 'What the letter says');
+    await tester.pump();
+    final top = tester.getRect(find.byType(BottomSheet));
+    await tester.flingFrom(top.topCenter + const Offset(0, 12), const Offset(0, 500), 2000);
+    await tester.pumpAndSettle();
+    expect(find.text('Leave without saving what you changed?'), findsOneWidget);
+    expect(find.text('What the letter says'), findsOneWidget);
+  });
+
+  testWidgets('a sheet nobody wrote in goes at once, and one that was sent as well', (
+    tester,
+  ) async {
+    await open(tester);
+    await beside(tester);
+    expect(find.text('Open a case'), findsNothing);
+
+    await open(tester);
+    await tester.enterText(find.byType(TextField), 'What the letter says');
+    await tester.pump();
+    await tester.tap(find.text('Open it'));
+    await tester.pumpAndSettle();
+    expect(find.text('Open a case'), findsNothing);
+    expect(answered, 'What the letter says');
+    await tester.pump();
+  });
+}

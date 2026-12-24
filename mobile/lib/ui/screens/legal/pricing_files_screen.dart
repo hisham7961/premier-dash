@@ -33,6 +33,7 @@ class PricingFilesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.crossBorder,
+    page: 'legal.transfer-pricing',
     title: Strings.of(context)('legal.crossBorder.tabs.pricing'),
     auth: auth,
     filters: filters,

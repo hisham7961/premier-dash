@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Packs\Research;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Legal\Documents\Reading\DatesInText;
 use App\Domain\Legal\LegalRuleRegistry;
+use App\Domain\Support\Reading\DatesInText;
 use App\Models\CountryPackVersion;
 use App\Models\LegalRule;
 use App\Models\LegalRuleResearchProposal;

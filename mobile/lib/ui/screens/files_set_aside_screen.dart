@@ -20,8 +20,7 @@ import 'legal/compliance_pieces.dart' show FactRow, PageAct, RowTile, StateChip;
 import 'legal/searched_list.dart' show PagedRows;
 
 /// Both keys, in the order the routes nest them.
-bool mayDecideFiles(SessionUser? user) =>
-    user != null && user.can('admin.view') && user.can('admin.decide_files');
+bool mayDecideFiles(SessionUser? user) => user != null && user.opens('admin.files');
 
 class FilesSetAsideScreen extends StatefulWidget {
   const FilesSetAsideScreen({super.key, required this.auth});

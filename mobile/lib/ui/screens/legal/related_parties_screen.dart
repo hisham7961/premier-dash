@@ -37,6 +37,7 @@ class RelatedPartiesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.crossBorder,
+    page: 'legal.related-parties',
     title: Strings.of(context)('legal.crossBorder.tabs.parties'),
     auth: auth,
     filters: filters,

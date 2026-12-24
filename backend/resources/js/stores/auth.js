@@ -8,10 +8,11 @@
 
 import { defineStore } from 'pinia';
 import { auth as authApi } from '../api/endpoints.js';
-import { setToken, getToken, setForbiddenHandler, setRequestEntity, setUnauthenticatedHandler, tokenExpiresAt } from '../api/client.js';
+import { setAuthorityHandler, setToken, getToken, setForbiddenHandler, setRequestEntity, setUnauthenticatedHandler, tokenExpiresAt } from '../api/client.js';
 import { setLocale } from '../i18n/index.js';
 import { remainingMs } from '../lib/session.js';
 import { engagementFor, isGiven } from '../lib/outsider.js';
+import { closedPart, covers } from '../lib/pages.js';
 import { resetReaderScopedStores } from './readerScoped.js';
 import { useFilterStore } from './filters.js';
 import { useLegalEntityStore } from './legalEntities.js';
@@ -19,7 +20,10 @@ import { useLegalEntityStore } from './legalEntities.js';
 /** How old the number beside the legal center may grow before the way to another page asks for it again. */
 const WAITING_KEEPS_MS = 15 * 60_000;
 
-/** The reading of an adviser's engagements that is under way, if any. */
+/** After how long away a tab asks again what its reader may open. */
+const AWAY_FOR_LONG_MS = 5 * 60_000;
+
+/** The reading of who is signed in that is under way, if any. */
 let rereading = null;
 
 export const useAuthStore = defineStore('auth', {
@@ -38,6 +42,8 @@ export const useAuthStore = defineStore('auth', {
         status: 'unknown', // unknown | loading | authenticated | guest
         twoFactorChallenge: null, // { token, expiresIn }
         lastError: null,
+        /** Why the server could not be asked who is signed in, while the session is kept. */
+        unreached: null,
 
         /*
          * The session's own end, which the server told us at sign-in and nothing read (SEC-09).
@@ -52,6 +58,8 @@ export const useAuthStore = defineStore('auth', {
 
         /** When it was last heard how much waits in the legal center. */
         waitingHeardAt: Date.now(),
+        /** When it was last heard what they may open. */
+        readAt: Date.now(),
     }),
 
     getters: {
@@ -93,9 +101,8 @@ export const useAuthStore = defineStore('auth', {
                 if (this.user.is_owner || this.permissions.includes(permission)) return true;
 
                 const given = this.givenFor(permission);
-                const covers = (companies) => companies.length > 0 && companies.every((id) => given.includes(id));
 
-                return given.length > 0 && (covers(useFilterStore().companies) || covers(useLegalEntityStore().companies));
+                return given.length > 0 && (covers(given, useFilterStore().companies) || covers(given, useLegalEntityStore().companies));
             };
         },
         /** The same for the books one legal entity keeps here, which can be given for that entity alone. */
@@ -110,6 +117,13 @@ export const useAuthStore = defineStore('auth', {
             return (permission) => this.can(permission) || this.givenFor(permission).length > 0;
         },
 
+        /** What the server said of a page by its name, or null where it is not one of theirs. */
+        pageOf: (state) => (name) => state.user?.pages?.[name] ?? null,
+        /** The section of a page that stays closed for the companies being looked at, or null where it is open. */
+        closedPartOf() {
+            return (name, part) => closedPart(this.pageOf(name), part, useFilterStore().companies, useLegalEntityStore().companies);
+        },
+
         /** Milliseconds left in this session, or null when the server named no end. */
         sessionRemainingMs: (state) => remainingMs(state.endsAt, state.now),
     },
@@ -120,7 +134,8 @@ export const useAuthStore = defineStore('auth', {
             setUnauthenticatedHandler(() => this.forceSignOut('expired'));
             setRequestEntity(() => (this.engagement?.state === 'standing' ? this.engagement.entity.id : null));
             // Reading them can be refused too, and must not wait for its own end: no page would ever be told.
-            setForbiddenHandler((error, path) => (path === '/auth/me' ? null : this.rereadEngagements()));
+            setForbiddenHandler((error, path) => (path === '/auth/me' || !this.isFromOutside ? null : this.reread().catch(() => {})));
+            setAuthorityHandler((mark) => this.hearAuthority(mark));
             this.endsAt = tokenExpiresAt();
 
             if (!getToken()) {
@@ -131,8 +146,11 @@ export const useAuthStore = defineStore('auth', {
             this.status = 'loading';
             try {
                 await this.refresh();
-            } catch {
-                this.status = 'guest';
+                this.unreached = null;
+            } catch (error) {
+                // Only the server can end a session. One that does not answer has not done so.
+                this.unreached = error.isUnauthenticated ? null : error;
+                this.status = error.isUnauthenticated ? 'guest' : 'unreached';
             }
         },
 
@@ -142,25 +160,63 @@ export const useAuthStore = defineStore('auth', {
             this.demoMode = Boolean(payload.demo_mode);
             this.serverTime = payload.server_time;
             this.status = 'authenticated';
-            this.waitingHeardAt = Date.now();
+            this.waitingHeardAt = this.readAt = Date.now();
             if (this.user?.preferences?.locale) setLocale(this.user.preferences.locale);
             this.confineSelection();
             return this.user;
         },
 
         /**
-         * An engagement can end, or open less, while its adviser reads, and a refusal is how that is
-         * heard of. The requests of one page are refused together, so one reading answers for them all.
+         * Ask again who this is and what they may open.
+         *
+         * After another company was chosen, when a tab is looked at again, and whenever an answer says
+         * that the rights it was given under are not those this tab holds. What is asked for together is
+         * answered by one reading.
          */
-        rereadEngagements() {
-            if (!this.isFromOutside) return null;
+        reread() {
             rereading ??= authApi.me()
                 // Whoever signed out meanwhile is not brought back by an answer that was on its way.
-                .then(({ user }) => { if (user?.id === this.user?.id) this.user = user; })
-                .catch(() => {})
+                .then(({ user }) => { if (user?.id !== undefined && user.id === this.user?.id) this.take(user); })
                 .finally(() => { rereading = null; });
 
             return rereading;
+        },
+
+        /**
+         * What was read again, while somebody is at work.
+         *
+         * Their language and the companies they are looking at do not move under them. Where their rights
+         * are others now, every answer on the screen was given under the old ones and is asked for again:
+         * `useResource` has the mark in its question. What is being typed stays.
+         */
+        take(user) {
+            const changed = user.authority !== this.user.authority || user.authority === undefined;
+            this.readAt = this.waitingHeardAt = Date.now();
+            this.user = { ...user, preferences: this.user.preferences };
+            if (!changed) return;
+
+            const filters = useFilterStore();
+            this.confineSelection();
+            // Whatever follows the chosen companies drops what it holds, here as well.
+            filters.companies = this.companies.length === 0 && !this.isFromOutside ? [] : [...filters.companies];
+        },
+
+        /**
+         * An answer came under these rights.
+         *
+         * @returns {Promise<boolean>} whether they were not the ones this tab held, which it has read again by now
+         */
+        async hearAuthority(mark) {
+            const held = this.user?.authority;
+            if (held === undefined || held === mark) return false;
+            await this.reread();
+
+            return true;
+        },
+
+        /** A tab that was left alone for a while asks before its menus are believed. */
+        lookedAtAgain() {
+            return this.isAuthenticated && Date.now() - this.readAt >= AWAY_FOR_LONG_MS ? this.reread().catch(() => {}) : null;
         },
 
         /** The pages that list what waits are told how much it is, so the menu takes it from them. */
@@ -170,17 +226,11 @@ export const useAuthStore = defineStore('auth', {
             this.waitingHeardAt = Date.now();
         },
 
-        /**
-         * A tab can stay open all day, and the number beside the menu grows old in it.
-         *
-         * Only that number is taken from the answer: the reader's language and companies are not
-         * to move under them because they went to another page.
-         */
+        /** A tab can stay open all day, and the number beside the menu grows old in it. */
         async recountWaiting() {
             if (!this.isAuthenticated || !this.can('legal.view') || Date.now() - this.waitingHeardAt < WAITING_KEEPS_MS) return;
             this.waitingHeardAt = Date.now();
-            const payload = await authApi.me().catch(() => null);
-            if (payload?.user?.id === this.user?.id) this.heardWaiting(payload?.user?.legal_waiting);
+            await this.reread().catch(() => {});
         },
 
         async signIn({ email, password, deviceName }) {
@@ -214,7 +264,7 @@ export const useAuthStore = defineStore('auth', {
             setToken(payload.token, payload.expires_at ?? null);
             this.user = payload.user;
             this.status = 'authenticated';
-            this.waitingHeardAt = Date.now();
+            this.waitingHeardAt = this.readAt = Date.now();
             this.endsAt = payload.expires_at ?? null;
             this.endedReason = null;
             this.now = Date.now();
@@ -273,6 +323,7 @@ export const useAuthStore = defineStore('auth', {
             this.twoFactorChallenge = null;
             this.endsAt = null;
             this.endedReason = reason;
+            this.unreached = null;
 
             /*
              * Anything else this reader's session put in a store goes with them.

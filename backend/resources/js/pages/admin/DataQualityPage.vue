@@ -20,6 +20,7 @@
  * button carries no warning and no confirmation.
  */
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import SegmentedTabs from '../../components/SegmentedTabs.vue';
@@ -276,7 +277,7 @@ const metricIsNamed = (key) => Boolean(metrics.entry(key));
                         </details>
 
                         <p v-if="row.link" class="card__open">
-                            <router-link :to="row.link">{{ t('quality.open') }}</router-link>
+                            <OpenableLink :to="row.link">{{ t('quality.open') }}</OpenableLink>
                         </p>
 
                         <p v-if="row.last_verified_at" class="card__verified">

@@ -46,15 +46,12 @@ final readonly class ReadinessForAudit
 
     public function __construct(private ClosingReadiness $readiness, private CompanyContext $companies) {}
 
-    /** @return array{figure: Metric, companies: array<int, Metric>} */
-    public function of(TowerScope $scope): array
+    /**
+     * @param  array<int, array{inputs: list<array{id: string, weight: int, met: int, of: int, unknown: int}>, blocking: list<array<string, mixed>>, unknown: list<array<string, mixed>>}>  $read  each company's own, {@see ofOne()}
+     * @return array{figure: Metric, companies: array<int, Metric>}
+     */
+    public function of(TowerScope $scope, array $read): array
     {
-        $read = [];
-
-        foreach ($scope->entities as $id => $entity) {
-            $read[(int) $id] = $this->one($entity, $scope);
-        }
-
         $listed = static fn (string $which): array => array_merge(...array_values(array_column($read, $which)) ?: [[]]);
 
         return [
@@ -87,7 +84,7 @@ final readonly class ReadinessForAudit
     }
 
     /** @return array{inputs: list<array{id: string, weight: int, met: int, of: int, unknown: int}>, blocking: list<array<string, mixed>>, unknown: list<array<string, mixed>>} */
-    private function one(LegalEntity $entity, TowerScope $scope): array
+    public function ofOne(LegalEntity $entity, TowerScope $scope): array
     {
         $tally = array_map(static fn (int $weight): array => ['weight' => $weight, 'met' => 0, 'of' => 0, 'unknown' => 0], self::WEIGHTS);
         $lists = ['blocking' => [], 'unknown' => []];

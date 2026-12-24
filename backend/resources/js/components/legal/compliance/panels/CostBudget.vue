@@ -22,6 +22,7 @@ import { budgets, compliance as api } from '../../../../api/endpoints.js';
 import { isolateFigures } from '../../../figureText.js';
 import { useEntityResource } from '../../../../composables/useLegalScope.js';
 import { useAuthStore } from '../../../../stores/auth.js';
+import { useOpenable } from '../../../../composables/useOpenable.js';
 import { useI18n } from '../../../../i18n/index.js';
 import { budgetAmount, budgetFields, budgetHeld, budgetPayload } from '../../../../lib/complianceForms.js';
 import { formatBucket, formatDate } from '../../../../lib/format.js';
@@ -35,6 +36,7 @@ const props = defineProps({
 });
 
 const { t, tn, locale } = useI18n();
+const opens = useOpenable();
 const auth = useAuthStore();
 const word = (key, values) => t(`legal.compliance.cost.budget.${key}`, values);
 const maySet = computed(() => auth.can('targets.manage'));
@@ -155,7 +157,7 @@ const remove = (book, set) => props.actions.ask({
           </template>
 
           <p v-if="!book.has_accounts" class="budget__line">
-            <router-link v-if="auth.can('admin.manage_settings')" :to="{ path: '/admin/accounts', query: { side: 'expenses', company: book.company.id } }">{{ word('giveAccounts') }}</router-link>
+            <router-link v-if="opens('/admin/accounts')" :to="{ path: '/admin/accounts', query: { side: 'expenses', company: book.company.id } }">{{ word('giveAccounts') }}</router-link>
             <template v-else>{{ word('askForAccounts') }}</template>
           </p>
         </div>

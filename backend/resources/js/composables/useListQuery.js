@@ -9,6 +9,7 @@
 import { reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { adoptQuery } from '../lib/listState.js';
+import { useFilterStore } from '../stores/filters.js';
 
 export function useListQuery({ defaults = {}, onChange = null } = {}) {
     const route = useRoute();
@@ -60,6 +61,16 @@ export function useListQuery({ defaults = {}, onChange = null } = {}) {
         });
         return out;
     }
+
+    // The third page of one company's list is no page of another's, and neither is what stood in
+    // one of its warehouses.
+    const filters = useFilterStore();
+    watch(() => filters.companies, () => {
+        const itsOwn = Object.keys(query).filter((key) => key.endsWith('_id') && query[key] !== base[key]);
+        if (query.page === 1 && itsOwn.length === 0) return;
+        itsOwn.forEach((key) => { query[key] = base[key]; });
+        setPage(1);
+    });
 
     if (onChange) {
         watch(() => ({ ...query }), onChange, { deep: true });

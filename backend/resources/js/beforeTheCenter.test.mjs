@@ -11,7 +11,8 @@ import assert from 'node:assert/strict';
 import './testing/openPage.mjs';
 
 const { createMemoryHistory, createRouter } = await import('vue-router');
-const { requirementsOf, routes } = await import('./router.js');
+const { routes } = await import('./router.js');
+const { asksOf, PAGES } = await import('./testing/pages.mjs');
 
 const BEFORE = [
     ['/login', []],
@@ -83,7 +84,17 @@ const MOVED = { '/admin/tax': 'legal.tax' };
  * settings asks for the ones its answer asks for. Whoever could read that answer before was given the
  * new one (docs/UPGRADE.md, "Who may do what with tax").
  */
-const DECIDED_SINCE = { '/admin/tax': ['finance.view', 'finance.view_tax', 'tax.view_registrations'] };
+const DECIDED_SINCE = {
+    '/admin/tax': ['finance.view', 'finance.view_tax', 'tax.view_registrations'],
+    // The door says since V5 what the page's own answer always asked for: with less, it opened on a refusal.
+    '/outlook': ['dashboard.view', 'dashboard.view_forecasts'],
+    '/subscriptions': ['sales.view', 'dashboard.view', 'sales.view_subscriptions'],
+    '/cash-flow': ['finance.view', 'dashboard.view'],
+    '/what-if': ['finance.view', 'dashboard.view', 'finance.view_simulations'],
+    '/reorder': ['inventory.view', 'dashboard.view'],
+};
+/** One of these is asked for besides: a payment comes in or goes out. */
+const ONE_OF = { '/payments': ['finance.view_receivables', 'finance.view_payables'] };
 
 const router = createRouter({ history: createMemoryHistory(), routes });
 
@@ -113,9 +124,9 @@ test('each opens a page of its own, or the page it was moved to', () => {
 test('each asks for what it asked, and for no more, but for what the owner decided since', () => {
     for (const [address, before] of BEFORE) {
         const held = DECIDED_SINCE[address] ?? before;
-        const { matched } = opened(address);
+        const { name } = opened(address);
 
-        // A page inside a section answers for the section as well.
-        assert.deepEqual([...new Set(matched.flatMap(({ meta }) => requirementsOf(meta)))], held, address);
+        assert.deepEqual(asksOf(name), held, address);
+        assert.deepEqual(PAGES.get(name)?.any, ONE_OF[address], address);
     }
 });

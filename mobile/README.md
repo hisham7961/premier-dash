@@ -39,6 +39,22 @@ where a defect would show the owner a number that is not true. `test/compile_tes
 imports the widget tree so `flutter test` compiles every screen, not only the libraries the
 unit tests happen to touch.
 
+## Which pages a reader has
+
+The server names every page that is theirs with `/auth/me`, and no screen keeps a list of permissions
+for one: a menu, a search, a widget or a link asks `auth.opensPage(id)`, and `lib/models/reader_pages.dart`
+says at which address each page is. A permission is asked for an act on a page, never for the page.
+
+- `OwnPage` draws a page while it is its reader's, and says what is missing once it is not.
+- `closedPart(page, part)` is asked before a section is loaded, and `ClosedSection` stands in its place.
+- Every answer carries the rights it was given under. Under other rights than this app holds, `ApiClient`
+  drops a figure, has `/auth/me` read again and asks once more. What was written is never sent twice.
+- The rights are read again when the session comes back, when the app is looked at after five minutes and
+  when other companies are chosen.
+- A server of the release before names no pages. `askedBefore` holds what this app asked for then.
+
+`docs/API_CONTRACT.md` says what the server answers.
+
 ## Layout
 
 ```

@@ -5,6 +5,7 @@
  */
 import { computed, useId, watch } from 'vue';
 import AmountCell from '../../components/consolidation/AmountCell.vue';
+import AlertBanner from '../../components/AlertBanner.vue';
 import DataTable from '../../components/DataTable.vue';
 import FigureStrip from '../../components/FigureStrip.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
@@ -135,6 +136,7 @@ const subtitle = computed(() => (listed.data.value
           <template #cell-amount="{ value }"><AmountCell :metric="value" /></template>
         </DataTable>
       </div>
+      <AlertBanner v-if="meta.entries_need" tone="info" icon="i" :title="word('entriesClosed')" :body="said(meta.entries_need, locale)" />
       <TablePager v-if="meta.last_page > 1" :meta="meta" :per-page-options="[meta.per_page]" @page="set({ page: $event })" />
     </GroupRecord>
   </GroupPage>

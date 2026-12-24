@@ -28,7 +28,7 @@ import { useCompanyResource, useLegalView } from '../../composables/useLegalScop
 import { useI18n } from '../../i18n/index.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { amountsShown, figuresMissing, sharesShown } from '../../lib/controlTower.js';
-import { formatList } from '../../lib/format.js';
+import { formatDateTime, formatList } from '../../lib/format.js';
 import { said } from '../../lib/legalDuty.js';
 
 const { t, locale } = useI18n();
@@ -59,6 +59,13 @@ const duties = computed(() => DUTIES.filter(([key]) => figures.value[key]).map((
     tone,
     note: key === 'obligations_due_soon' ? isolateFigures(t('legal.tower.dueSoonWindow', { days: meta.value.due_soon_days ?? 30 })) : null,
 })));
+
+/* A year of every company's books is behind these, so they are kept until something they rest on changes. */
+const workedOut = computed(() => {
+    const at = figures.value.tax_recorded?.meta?.worked_out_at;
+
+    return at ? isolateFigures(t('legal.tower.workedOutAt', { when: formatDateTime(at, locale.value) })) : null;
+});
 
 const notes = computed(() => [
     meta.value.coverage_note,
@@ -103,7 +110,7 @@ const notes = computed(() => [
             </div>
           </PageSection>
 
-          <PageSection v-if="amountsShown(figures, companies).length > 0" :title="t('legal.tower.amounts')">
+          <PageSection v-if="amountsShown(figures, companies).length > 0" :title="t('legal.tower.amounts')" :subtitle="workedOut">
             <AmountRows :figures="figures" :companies="companies" :view="view" />
           </PageSection>
 

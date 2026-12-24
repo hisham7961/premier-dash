@@ -41,7 +41,7 @@ class FilingReportsScreen extends StatelessWidget {
 
   /// The reports with a layout of their own that a program can read too: what an authority takes.
   Future<List<ReportInfo>> _taken(Book book, LegalSubject subject) async {
-    final (:categories, ranges: _) = await ReportsRepository(auth.api).catalogue({
+    final (:categories, ranges: _, closed: _) = await ReportsRepository(auth.api).catalogue({
       'range': 'custom',
       'start': subject.period.from,
       'end': subject.period.to,
@@ -61,6 +61,7 @@ class FilingReportsScreen extends StatelessWidget {
 
     return LegalPage(
       module: LegalModule.filings,
+      page: 'legal.filing.reports',
       title: strings('legal.filing.tabs.reports'),
       auth: auth,
       filters: filters,

@@ -22,6 +22,7 @@ import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import '../../widgets/own_page.dart';
 import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -52,7 +53,10 @@ class ThresholdsScreen extends StatelessWidget {
         load: () => LegalRepository(auth.api).thresholds(entityId: subject.entityId),
         builder: (context, position) => _Forecast(
           position: position,
-          load: () => LegalRepository(auth.api).thresholdForecast(entityId: subject.entityId),
+          // It is read from the figures of the business, which the page itself does not ask for.
+          load: () => auth.user?.closedPart('legal.thresholds', 'forecast') == null
+              ? LegalRepository(auth.api).thresholdForecast(entityId: subject.entityId)
+              : Future.value(const {}),
           builder: (forecast, {required failed}) => _Limits(
             position: position,
             forecast: forecast,
@@ -61,6 +65,8 @@ class ThresholdsScreen extends StatelessWidget {
           ),
         ),
       ),
+      if (auth.user?.closedPart('legal.thresholds', 'forecast') != null)
+        ClosedSection(auth: auth, page: 'legal.thresholds', part: 'forecast'),
       WaysOn([
         if (auth.opens(LegalModule.taxRegistrations))
           (

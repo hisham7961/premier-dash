@@ -10,9 +10,11 @@ return [
     'missing' => [
         'altogether' => 'It needs the permission “:name”.',
         'for_all_of_these' => 'It needs the permission “:name” for every company shown here, and you hold it for some companies only.',
+        'several' => 'It needs these permissions, for every company shown here: :names.',
     ],
 
     'left_out_of_the_file' => 'Figures on tax are not in this file. They need the permission “:name”.',
+    'amounts_left_out' => 'The amounts are not in this file. They need the permission “:name”.',
     'tax_numbers_left_out' => 'Tax numbers and registrations with tax authorities are not in this file. They need the permission “:name”.',
 
     'reasons' => [

@@ -276,3 +276,27 @@ test('in Arabic both pages keep every figure whole and leave nothing in English'
         assert.ok(!/[a-z]{4,}/i.test(ours), `left in English: ${ours.match(/[a-z]{4,}[^\n]*/i)}`);
     }
 });
+
+test('a case half written is asked about before it is given up, and one nobody began is not', async () => {
+    const given = answers({
+        '/legal/jurisdictions': { data: [] },
+        '/legal/tasks/people': { data: [] },
+        '/legal/entities/1/risks': { data: [], meta: {} },
+    });
+    const asked = [];
+    globalThis.confirm = (words) => { asked.push(words); return false; };
+
+    await read('/legal/cases', given, {}, async (page) => {
+        await page.click('Open a case');
+        await page.click('Cancel');
+        assert.deepEqual(asked, []);
+
+        await page.click('Open a case');
+        const words = page.all('textarea')[0] ?? page.all('input')[0];
+        Object.assign(words, { value: 'What the letter says', _value: 'What the letter says' });
+        await page.fire(words, 'input');
+        await page.click('Cancel');
+        assert.equal(asked.length, 1);
+        assert.ok(page.all('form').length > 0, 'the form is still there');
+    });
+});

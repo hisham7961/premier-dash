@@ -16,6 +16,8 @@ final class DesignDocumentsTest extends TestCase
 
     private const DOCUMENT = '../docs/v4/DATA_MODEL_AND_MIGRATION.md';
 
+    private const PAGES = '../docs/v5/data/*.md';
+
     private const PORTS = '../docs/v4/JOINING_SURFACE.md';
 
     /** An interface with its one implementation in its own module, so nothing is joined through it. */
@@ -27,8 +29,8 @@ final class DesignDocumentsTest extends TestCase
         $named = $this->tablesNamed();
         $there = Schema::getTableListing(Schema::getCurrentSchemaName(), schemaQualified: false);
 
-        self::assertSame([], array_values(array_diff($there, $named)), 'These tables are in no row of sections 3 and 4.');
-        self::assertSame([], array_values(array_diff($named, $there)), 'Sections 3 and 4 name these, and there is no such table.');
+        self::assertSame([], array_values(array_diff($there, $named)), 'These tables are in no row of sections 3 and 4, and of no page in docs/v5/data.');
+        self::assertSame([], array_values(array_diff($named, $there)), 'These are named, and there is no such table.');
         self::assertSame([], array_keys(array_filter(array_count_values($named), static fn (int $times): bool => $times > 1)), 'These tables are named twice.');
     }
 
@@ -86,7 +88,9 @@ final class DesignDocumentsTest extends TestCase
     /** @return non-empty-list<string> what stands in the second column of every table headed "What | Tables" */
     private function tablesNamed(): array
     {
-        $text = (string) file_get_contents(base_path(self::DOCUMENT));
+        // The map of the release before, and one page of its own for each piece of the center.
+        $pages = [base_path(self::DOCUMENT), ...(glob(base_path(self::PAGES)) ?: [])];
+        $text = implode("\n", array_map(static fn (string $page): string => (string) file_get_contents($page), $pages));
         $named = [];
 
         foreach (array_slice(explode("| What | Tables |\n|---|---|\n", $text), 1) as $after) {

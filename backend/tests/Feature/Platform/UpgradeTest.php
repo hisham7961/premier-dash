@@ -61,6 +61,19 @@ final class UpgradeTest extends TestCase
         self::assertSame([Permissions::REPORTS_VIEW], AuditLog::query()->where('action', 'platform_installation.upgraded')->sole()->context['permissions']);
     }
 
+    /** The rights on books kept by hand go to who did that work, and the owner is told so before it happens. */
+    #[Test]
+    public function what_a_role_gets_by_itself_is_said_apart_from_what_waits_for_the_owner(): void
+    {
+        $this->seedPermissions();
+        Permission::query()->whereIn('key', [Permissions::BOOKS_PREPARE, Permissions::BOOKS_REVIEW, Permissions::REPORTS_VIEW])->delete();
+
+        $this->artisan('premier:upgrade --dry-run')
+            ->expectsOutputToContain('The role accountant gets here as well: books.prepare, books.review.')
+            ->expectsOutputToContain('A new installation gives the role accountant: reports.view. Here nobody gets them until the owner gives them.')
+            ->assertSuccessful();
+    }
+
     #[Test]
     public function a_key_that_opens_nothing_here_stops_it_before_anything_is_changed(): void
     {

@@ -38,6 +38,7 @@ class TaxReconciliationScreen extends StatelessWidget {
 
     return LegalPage(
       module: LegalModule.taxPosition,
+      page: 'legal.taxReconciliation',
       title: strings('legal.taxWork.tabs.compare'),
       auth: auth,
       filters: filters,

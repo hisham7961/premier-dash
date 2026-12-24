@@ -36,7 +36,8 @@ export async function theRouter() {
     await from('testing/openPage.mjs');
     // The tests live on one fixed day. Here it is today.
     mock.timers.reset();
-    const { router, routes, permissionGuard, requirementsOf } = await from('router.js');
+    const { router, routes, permissionGuard } = await from('router.js');
+    const { asksOf } = await from('testing/pages.mjs');
     const { createPinia, setActivePinia } = await import(pathToFileURL(join(BACKEND, 'node_modules/pinia/dist/pinia.mjs')).href);
     const { useAuthStore } = await from('stores/auth.js');
 
@@ -57,7 +58,7 @@ export async function theRouter() {
             file: files.get(name) ?? null,
             guest: Boolean(meta.guest),
             fromOutside: Boolean(meta.fromOutside),
-            asks: requirementsOf(meta),
+            asks: asksOf(name),
             within: typeof meta.within === 'object' && meta.within ? meta.within.name : meta.within ?? null,
             params: [...path.matchAll(/:(\w+)(?:\(((?:[^()\\]|\\.)*)\))?([?*+])?/g)].map(([, key, asked, many]) => ({ key, asked: asked ?? null, optional: many === '?' })),
         }));

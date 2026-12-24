@@ -23,6 +23,8 @@ defineProps({
     /** `busy` and `refusals` from `useAct()`. */
     busy: { type: Boolean, default: false },
     refusals: { type: Array, default: () => [] },
+    /** It holds what would be lost, where the dialog cannot see it typed. */
+    holds: { type: Boolean, default: false },
 });
 const emit = defineEmits(['close', 'done']);
 
@@ -31,15 +33,15 @@ const form = useId();
 </script>
 
 <template>
-  <UiModal :open="open" :title="title" :size="size" @close="emit('close')">
+  <UiModal :open="open" :title="title" :size="size" :holds="holds" @close="emit('close')">
     <form :id="form" class="act" @submit.prevent>
       <p v-if="body" class="act__body">{{ body }}</p>
       <slot />
       <RefusalNote :reasons="refusals" />
     </form>
-    <template #footer>
+    <template #footer="{ goAway }">
       <slot name="aside" />
-      <UiButton variant="secondary" @click="emit('close')">{{ t('app.cancel') }}</UiButton>
+      <UiButton variant="secondary" @click="goAway">{{ t('app.cancel') }}</UiButton>
       <UiButton
         type="submit"
         :form="form"

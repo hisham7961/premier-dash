@@ -27,7 +27,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['close', 'done', 'typed']);
 
-const { values, errors, busy, refusals, open: begin, submit } = useForm(props);
+const { values, errors, busy, refusals, changed, open: begin, submit } = useForm(props);
 
 watch(() => props.open, (open) => { if (open) begin(); }, { immediate: true });
 
@@ -44,7 +44,7 @@ async function done() {
 </script>
 
 <template>
-  <ActDialog :open="open" :title="title" :action="action" :body="body" :size="size" :danger="danger" :busy="busy" :refusals="refusals" @close="emit('close')" @done="done">
+  <ActDialog :open="open" :title="title" :action="action" :body="body" :size="size" :danger="danger" :busy="busy" :refusals="refusals" :holds="changed()" @close="emit('close')" @done="done">
     <slot :values="values" />
     <FormFields v-if="open" v-model="values" :fields="fields" :errors="errors" />
     <slot name="after" :values="values" />

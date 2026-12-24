@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Legal\Documents\Reading;
+namespace App\Domain\Support\Reading;
 
 /**
  * The dates written in a piece of folded text.

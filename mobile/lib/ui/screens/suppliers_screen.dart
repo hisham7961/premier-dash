@@ -24,6 +24,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/metrics.dart';
+import '../widgets/own_page.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'ask_sheet.dart';
@@ -241,158 +242,162 @@ class SupplierDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        actions: [
-          AskAboutButton(
-            auth: auth,
-            filters: filters,
-            subject: AskSubject(kind: AskSubject.supplier, id: id, label: title),
-            compact: true,
-          ),
-        ],
-      ),
-      body: AsyncView<Map<String, dynamic>>(
-        load: () => auth.records.supplier(id, filters.query),
-        builder: (context, data, state) {
-          if (data.isEmpty) {
-            return StateBlock(state: LoadState.empty, body: strings('suppliers.empty'));
-          }
+    return OwnPage(
+      auth: auth,
+      page: 'supplier',
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+          actions: [
+            AskAboutButton(
+              auth: auth,
+              filters: filters,
+              subject: AskSubject(kind: AskSubject.supplier, id: id, label: title),
+              compact: true,
+            ),
+          ],
+        ),
+        body: AsyncView<Map<String, dynamic>>(
+          load: () => auth.records.supplier(id, filters.query),
+          builder: (context, data, state) {
+            if (data.isEmpty) {
+              return StateBlock(state: LoadState.empty, body: strings('suppliers.empty'));
+            }
 
-          final lifetime = (data['lifetime'] as Map?)?.cast<String, dynamic>() ?? const {};
-          final window = (data['window'] as Map?)?.cast<String, dynamic>() ?? const {};
-          final aging = (data['aging'] as Map?)?.cast<String, dynamic>();
-          final open = (data['open_commitments'] as Map?)?.cast<String, dynamic>();
-          final formats = Formats(Localizations.localeOf(context).languageCode);
+            final lifetime = (data['lifetime'] as Map?)?.cast<String, dynamic>() ?? const {};
+            final window = (data['window'] as Map?)?.cast<String, dynamic>() ?? const {};
+            final aging = (data['aging'] as Map?)?.cast<String, dynamic>();
+            final open = (data['open_commitments'] as Map?)?.cast<String, dynamic>();
+            final formats = Formats(Localizations.localeOf(context).languageCode);
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
-            children: [
-              _Facts(data: data, lifetime: lifetime, filters: filters),
-              const SizedBox(height: 12),
-              MetricGrid(
-                children: [
-                  MetricTile(
-                    label: strings('suppliers.lifetimeCommitted'),
-                    metric: Metric.from(lifetime['committed']),
-                    dense: true,
-                  ),
-                  MetricTile(
-                    label: strings('suppliers.periodCommitted'),
-                    metric: Metric.from(window['committed']),
-                    dense: true,
-                  ),
-                  MetricTile(
-                    label: strings('suppliers.periodBilled'),
-                    metric: Metric.from(window['billed']),
-                    dense: true,
-                  ),
-                  MetricTile(
-                    label: strings('suppliers.periodPaid'),
-                    metric: Metric.from(window['paid']),
-                    dense: true,
-                  ),
-                  MetricTile(
-                    label: strings('suppliers.openPayable'),
-                    metric: Metric.from(data['open_payable']),
-                    dense: true,
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+              children: [
+                _Facts(data: data, lifetime: lifetime, filters: filters),
+                const SizedBox(height: 12),
+                MetricGrid(
+                  children: [
+                    MetricTile(
+                      label: strings('suppliers.lifetimeCommitted'),
+                      metric: Metric.from(lifetime['committed']),
+                      dense: true,
+                    ),
+                    MetricTile(
+                      label: strings('suppliers.periodCommitted'),
+                      metric: Metric.from(window['committed']),
+                      dense: true,
+                    ),
+                    MetricTile(
+                      label: strings('suppliers.periodBilled'),
+                      metric: Metric.from(window['billed']),
+                      dense: true,
+                    ),
+                    MetricTile(
+                      label: strings('suppliers.periodPaid'),
+                      metric: Metric.from(window['paid']),
+                      dense: true,
+                    ),
+                    MetricTile(
+                      label: strings('suppliers.openPayable'),
+                      metric: Metric.from(data['open_payable']),
+                      dense: true,
+                    ),
+                  ],
+                ),
+                if (open != null) ...[
+                  const SizedBox(height: 12),
+                  SectionCard(
+                    title: strings('suppliers.openCommitments'),
+                    subtitle: strings('suppliers.committedNote'),
+                    child: Column(
+                      children: [
+                        _OpenLine(
+                          label: strings('suppliers.awaitingReceipt'),
+                          caption: strings('suppliers.ordersCount', {
+                            'count': formats.count(open['orders_awaiting_receipt'] as int? ?? 0),
+                          }),
+                          metric: Metric.from(open['awaiting_receipt']),
+                        ),
+                        _OpenLine(
+                          label: strings('suppliers.awaitingBill'),
+                          caption: strings('suppliers.ordersCount', {
+                            'count': formats.count(open['orders_awaiting_bill'] as int? ?? 0),
+                          }),
+                          metric: Metric.from(open['awaiting_bill']),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
-              ),
-              if (open != null) ...[
-                const SizedBox(height: 12),
-                SectionCard(
-                  title: strings('suppliers.openCommitments'),
-                  subtitle: strings('suppliers.committedNote'),
-                  child: Column(
-                    children: [
-                      _OpenLine(
-                        label: strings('suppliers.awaitingReceipt'),
-                        caption: strings('suppliers.ordersCount', {
-                          'count': formats.count(open['orders_awaiting_receipt'] as int? ?? 0),
-                        }),
-                        metric: Metric.from(open['awaiting_receipt']),
-                      ),
-                      _OpenLine(
-                        label: strings('suppliers.awaitingBill'),
-                        caption: strings('suppliers.ordersCount', {
-                          'count': formats.count(open['orders_awaiting_bill'] as int? ?? 0),
-                        }),
-                        metric: Metric.from(open['awaiting_bill']),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              if (aging != null) ...[
-                const SizedBox(height: 12),
-                SectionCard(
-                  title: strings('suppliers.aging'),
-                  child: Column(
-                    children: [
-                      for (final key in _agingKeys)
-                        if (aging[key] != null)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 5),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    strings('aging.$key'),
-                                    style: Theme.of(context).textTheme.bodySmall,
+                if (aging != null) ...[
+                  const SizedBox(height: 12),
+                  SectionCard(
+                    title: strings('suppliers.aging'),
+                    child: Column(
+                      children: [
+                        for (final key in _agingKeys)
+                          if (aging[key] != null)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 5),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      strings('aging.$key'),
+                                      style: Theme.of(context).textTheme.bodySmall,
+                                    ),
                                   ),
-                                ),
-                                MetricText(Metric.from(aging[key])),
-                              ],
+                                  MetricText(Metric.from(aging[key])),
+                                ],
+                              ),
                             ),
-                          ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
-              const SizedBox(height: 12),
-              _Documents(
-                title: strings('suppliers.recentOrders'),
-                rows: (data['recent_orders'] as List?) ?? const [],
-                leading: (row) => '${row['number'] ?? ''}',
-                trailingAmount: (row) => row['amount_total'],
-                currency: (row) => row['currency'] as String?,
-                caption: (row) => formats.date(row['date'] as String?),
-                onTap: (row) => row['id'] is int
-                    ? () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => PurchaseOrderDetailScreen(
-                            auth: auth,
-                            id: row['id'] as int,
-                            title: '${row['number'] ?? ''}',
-                            // Only so the header knows whether a company label earns its place.
-                            filters: filters,
-                          ),
-                        ),
-                      )
-                    : null,
-              ),
-              _Documents(
-                title: strings('suppliers.recentBills'),
-                rows: (data['recent_bills'] as List?) ?? const [],
-                leading: (row) => '${row['number'] ?? ''}',
-                trailingAmount: (row) => row['amount_total'],
-                currency: (row) => row['currency'] as String?,
-                caption: (row) => formats.date(row['invoice_date'] as String?),
-              ),
-              if (data['payables_unavailable_reason'] == null)
+                ],
+                const SizedBox(height: 12),
                 _Documents(
-                  title: strings('suppliers.recentPayments'),
-                  rows: (data['recent_payments'] as List?) ?? const [],
-                  leading: (row) => '${row['reference'] ?? ''}',
-                  trailingAmount: (row) => row['amount'],
+                  title: strings('suppliers.recentOrders'),
+                  rows: (data['recent_orders'] as List?) ?? const [],
+                  leading: (row) => '${row['number'] ?? ''}',
+                  trailingAmount: (row) => row['amount_total'],
                   currency: (row) => row['currency'] as String?,
                   caption: (row) => formats.date(row['date'] as String?),
+                  onTap: (row) => row['id'] is int
+                      ? () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => PurchaseOrderDetailScreen(
+                              auth: auth,
+                              id: row['id'] as int,
+                              title: '${row['number'] ?? ''}',
+                              // Only so the header knows whether a company label earns its place.
+                              filters: filters,
+                            ),
+                          ),
+                        )
+                      : null,
                 ),
-            ],
-          );
-        },
+                _Documents(
+                  title: strings('suppliers.recentBills'),
+                  rows: (data['recent_bills'] as List?) ?? const [],
+                  leading: (row) => '${row['number'] ?? ''}',
+                  trailingAmount: (row) => row['amount_total'],
+                  currency: (row) => row['currency'] as String?,
+                  caption: (row) => formats.date(row['invoice_date'] as String?),
+                ),
+                if (data['payables_unavailable_reason'] == null)
+                  _Documents(
+                    title: strings('suppliers.recentPayments'),
+                    rows: (data['recent_payments'] as List?) ?? const [],
+                    leading: (row) => '${row['reference'] ?? ''}',
+                    trailingAmount: (row) => row['amount'],
+                    currency: (row) => row['currency'] as String?,
+                    caption: (row) => formats.date(row['date'] as String?),
+                  ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

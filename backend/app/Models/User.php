@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\ComparedWithOdoo;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
@@ -13,6 +14,7 @@ use App\Domain\Access\Roles;
 use App\Domain\Access\StandingGrant;
 use App\Domain\Access\TwoFactor;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -319,6 +321,17 @@ class User extends Authenticatable
         }
 
         return $lacks;
+    }
+
+    /**
+     * What this reader lacks for the amounts of a figure where it is compared with Odoo, by company.
+     * {@see ComparedWithOdoo::lacks()}
+     *
+     * @return Closure(string, int): ?string
+     */
+    public function missingForComparedAmounts(): Closure
+    {
+        return ComparedWithOdoo::lacks($this);
     }
 
     /** What this person lacks to read amounts of tax that are on record, or null. */

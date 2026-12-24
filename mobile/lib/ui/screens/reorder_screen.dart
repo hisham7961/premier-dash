@@ -93,6 +93,7 @@ class _ReorderScreenState extends State<ReorderScreen> {
         reader: '${widget.auth.user?.id}',
         child: AsyncView<ReorderList>(
           key: _view,
+          also: () => (_risk, _only),
           load: () => widget.auth.planning.reorder(
             widget.filters.analyticsQuery,
             risk: _risk == 'all' ? null : _risk,

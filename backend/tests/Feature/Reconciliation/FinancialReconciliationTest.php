@@ -622,15 +622,17 @@ final class FinancialReconciliationTest extends TestCase
             ]);
         }
 
-        $keeps = [Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_SYNC_HEALTH];
-        $sees = [...$keeps, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE];
+        // Both may see such amounts and the sales, so what is left between them is the tax.
+        $keeps = [Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_SYNC_HEALTH, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_RECONCILIATIONS, Permissions::SALES_VIEW];
+        $sees = [...$keeps, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE];
         $page = fn (array $permissions): string => (string) $this->actingAs($this->userWith($permissions, [$this->first->id]))->getJson('/api/v1/admin/reconciliation')->assertOk()->getContent();
         $file = fn (array $permissions): string => $this->actingAs($this->userWith($permissions, [$this->first->id]))->get('/api/v1/admin/reconciliation/export')->assertOk()->streamedContent();
 
         foreach ([
             [$page, $keeps, false], [$page, $sees, true],
             // Seeing it does not take it along.
-            [$file, $sees, false], [$file, [...$sees, Permissions::REPORTS_EXPORT, Permissions::TAX_EXPORT], true],
+            [$file, [...$sees, Permissions::REPORTS_EXPORT, Permissions::FINANCE_EXPORT_SENSITIVE_JOURNALS], false],
+            [$file, [...$sees, Permissions::REPORTS_EXPORT, Permissions::FINANCE_EXPORT_SENSITIVE_JOURNALS, Permissions::TAX_EXPORT], true],
         ] as [$read, $permissions, $shown]) {
             $said = $read($permissions);
             self::assertSame($shown, str_contains($said, '71.5'));

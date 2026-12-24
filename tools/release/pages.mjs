@@ -27,7 +27,7 @@ const written = (path) => path.replace(/:\w+(\([^)]*\))?[?*+]?/g, (name, only) =
  * Each page by the address in the bar: its name, and the permissions it and the section it is in ask for.
  * One that only leads elsewhere says where.
  */
-export function pagesOf(router, requirementsOf) {
+export function pagesOf(router, asks) {
     const pages = {};
 
     for (const { path, redirect } of router.getRoutes()) {
@@ -39,14 +39,27 @@ export function pagesOf(router, requirementsOf) {
 
         pages[at] = redirect
             ? { leads: router.resolve(typeof redirect === 'function' ? redirect(router.resolve(at)) : redirect).path }
-            : { name, asks: [...new Set(matched.flatMap(({ meta }) => requirementsOf(meta)))] };
+            : { name, asks: [...new Set(matched.flatMap(asks))] };
     }
 
     return pages;
 }
 
-/** Each entry of the menu, with the permission that offers it. */
-export function menuOf(js) {
+/**
+ * Each entry of the menu, with the permission that offers it.
+ *
+ * Until V5 the menu named it. Since then the server says whose a page is, and `asksAt` reads that of the
+ * address. The section of the administration goes without saying, as it did.
+ */
+export function menuOf(js, asksAt) {
+    if (asksAt) {
+        return Object.fromEntries([...code(`${js}/components/SideNav.vue`).matchAll(/\{ to: '([^']+)'/g)].map(([, to]) => {
+            const asks = asksAt(to).filter((key) => key !== 'admin.view');
+
+            return [to, asks.length > 1 ? asks : asks[0] ?? null];
+        }));
+    }
+
     const entries = code(`${js}/components/SideNav.vue`).matchAll(/\{ to: '([^']+)'.*?permission: (?:'([\w.]+)'|null)/g);
 
     return Object.fromEntries([...entries].map(([, to, permission]) => [to, permission ?? null]));
@@ -65,10 +78,12 @@ export async function offeredBy(backend) {
     const js = `${backend}/resources/js`;
     const { createMemoryHistory, createRouter } = await import('../../backend/node_modules/vue-router/dist/vue-router.mjs');
     const { requirementsOf, routes } = await import(pathToFileURL(`${js}/router.js`));
+    const router = createRouter({ history: createMemoryHistory(), routes });
+    const table = requirementsOf ? null : (await import(pathToFileURL(`${js}/testing/pages.mjs`))).asksOf;
 
     return {
-        pages: pagesOf(createRouter({ history: createMemoryHistory(), routes }), requirementsOf),
-        menu: menuOf(js),
+        pages: pagesOf(router, table ? ({ name }) => table(name) : ({ meta }) => requirementsOf(meta)),
+        menu: menuOf(js, table && ((to) => table(router.resolve(to).name))),
         asks: asksOf(js),
     };
 }

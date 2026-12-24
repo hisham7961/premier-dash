@@ -1,5 +1,6 @@
 <script setup>
 /* One of the two documents of a dealing: which it is, whose, with whom, its day and what it comes to before tax. */
+import OpenableName from '../OpenableName.vue';
 import AmountCell from './AmountCell.vue';
 import { formatDate } from '../../lib/format.js';
 import { said } from '../../lib/consolidation.js';
@@ -15,7 +16,7 @@ const { t, locale } = useI18n();
 
 <template>
   <div v-if="document" class="document">
-    <router-link :to="{ name: 'invoice', params: { id: document.id } }" class="document__name"><bdi>{{ document.name ?? t('consolidation.matches.noNumber') }}</bdi></router-link>
+    <OpenableName :to="{ name: 'invoice', params: { id: document.id } }" class="document__name"><bdi>{{ document.name ?? t('consolidation.matches.noNumber') }}</bdi></OpenableName>
     <span><bdi>{{ document.company?.name }}</bdi></span>
     <span v-if="document.partner">{{ t('consolidation.matches.contact') }} <bdi>{{ document.partner }}</bdi></span>
     <span class="figures">{{ said(document.kind, locale) }}, {{ formatDate(document.on, locale) }}</span>

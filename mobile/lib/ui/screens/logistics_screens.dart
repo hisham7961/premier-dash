@@ -10,6 +10,7 @@
 /// web does because both read it from the same `meta`.
 library;
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/money.dart';
@@ -491,6 +492,7 @@ class _StockScreenState extends State<StockScreen> {
   @override
   void initState() {
     super.initState();
+    _companies = {...?widget.filters?.companyIds};
     _loadWarehouses();
     widget.filters?.addListener(_filtersChanged);
   }
@@ -508,8 +510,20 @@ class _StockScreenState extends State<StockScreen> {
   /// part of that: appending a narrower scope's rows under a wider scope's would be two
   /// questions under one heading.
   void _filtersChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    final now = {...?widget.filters?.companyIds};
+    final others = !setEquals(now, _companies);
+    setState(() {
+      if (!others) return;
+      // A warehouse is one company's, and so is the list of them.
+      _companies = now;
+      _warehouses = const [];
+      _warehouseId = null;
+    });
+    if (others) _loadWarehouses();
   }
+
+  Set<int> _companies = const {};
 
   /// The companies the lists are narrowed to, as the API reads them.
   ///
@@ -535,9 +549,10 @@ class _StockScreenState extends State<StockScreen> {
   /// The picker is fed by the API, not by the rows on screen: a filter built from the
   /// current page could only ever offer what is already visible.
   Future<void> _loadWarehouses() async {
+    final asked = _companies;
     try {
       final rows = await widget.auth.records.warehouses();
-      if (mounted) setState(() => _warehouses = rows);
+      if (mounted && asked == _companies) setState(() => _warehouses = rows);
     } catch (_) {
       // A picker that could not be loaded is simply absent. The list itself still works,
       // unfiltered, and an error banner over a filter nobody asked for is noise.

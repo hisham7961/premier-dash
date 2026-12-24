@@ -227,7 +227,7 @@ final class PayrollDisclosureTest extends TestCase
         $this->line(20, $this->salaries, '800', company: $sibling);
 
         $blind = $this->userWith(
-            [Permissions::DASHBOARD_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES],
+            [Permissions::DASHBOARD_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_JOURNAL_DETAILS, Permissions::FINANCE_VIEW_EXPENSES],
             [$sibling->id],
         );
 
@@ -238,6 +238,7 @@ final class PayrollDisclosureTest extends TestCase
             [
                 Permissions::DASHBOARD_VIEW,
                 Permissions::FINANCE_VIEW,
+                Permissions::FINANCE_VIEW_JOURNAL_DETAILS,
                 Permissions::FINANCE_VIEW_EXPENSES,
                 Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
             ],
@@ -268,7 +269,7 @@ final class PayrollDisclosureTest extends TestCase
         $this->line(10, $theirSalaries, '3000', company: $other);
 
         $reader = $this->userWith(
-            [Permissions::DASHBOARD_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES],
+            [Permissions::DASHBOARD_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_JOURNAL_DETAILS, Permissions::FINANCE_VIEW_EXPENSES],
             [$other->id],
         );
 
@@ -280,7 +281,7 @@ final class PayrollDisclosureTest extends TestCase
     private function expensesReader(): User
     {
         return $this->userWith(
-            [Permissions::DASHBOARD_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES],
+            [Permissions::DASHBOARD_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_JOURNAL_DETAILS, Permissions::FINANCE_VIEW_EXPENSES],
             [$this->company->id],
         );
     }
@@ -291,6 +292,7 @@ final class PayrollDisclosureTest extends TestCase
             [
                 Permissions::DASHBOARD_VIEW,
                 Permissions::FINANCE_VIEW,
+                Permissions::FINANCE_VIEW_JOURNAL_DETAILS,
                 Permissions::FINANCE_VIEW_EXPENSES,
                 Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
             ],

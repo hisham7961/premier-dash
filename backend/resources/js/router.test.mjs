@@ -1,26 +1,12 @@
 /*
- * The navigation guard, and the permission each route declares.
+ * The navigation guard, held to the table of routes and to the server's table of pages.
  *
- * `meta.permission` was configuration that nothing read: 52 route records declared a
- * requirement, the guard checked `meta.guest`, `isAuthenticated` and `mustChangePassword` and
- * nothing else, and a reader without the permission was handed a fully drawn page that could
- * only 403 — `/exports` going as far as offering a New export form they could not submit. The
- * server was never in doubt, and still is not: `EnsurePermission` refuses every one of these
- * endpoints and that is where the decision lives. What was wrong was the interface, and the
- * two documents that describe a router gate as if it existed.
+ * Which pages a reader has is the server's answer. Here it is worked out from the server's own table
+ * (`testing/pages.mjs`), so that a page added tomorrow is covered by having been added:
  *
- * Three properties, asserted over the real table so that a route added tomorrow is covered by
- * having been added:
- *
- *  1. A route whose requirement the reader lacks does not resolve to that route.
- *  2. A route whose requirement the reader holds does.
- *  3. Every key declared is a key the server's catalogue actually defines — a requirement
- *     spelled `admin.manage_user` would be a gate that refuses everyone, silently.
- *
- * And one that is the reason the keys are a list rather than a string: `/admin/*` is gated
- * twice on the server, `admin.view` to reach the section at all and then the specific
- * permission, so a route that declares only the second is declaring less than the server asks
- * and a reader holding only the second would still meet a 403.
+ *  1. A page that is not the reader's does not open.
+ *  2. A page that is theirs does.
+ *  3. Both tables hold the same pages, at the same addresses, and only the server's says what each asks for.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -59,7 +45,12 @@ globalThis.document = {
 const { createApp } = await import('vue');
 const { createPinia, setActivePinia } = await import('pinia');
 const { createMemoryHistory, createRouter } = await import('vue-router');
-const { routes: table, permissionGuard, placeAfter, requirementsOf } = await import('./router.js');
+const { routes: table, permissionGuard, placeAfter } = await import('./router.js');
+const { asksOf, PAGES, withPages } = await import('./testing/pages.mjs');
+const { IN_NO_TABLE } = await import('./lib/pages.js');
+
+/** One page, with all it asks for: where one of two is enough, the first of them. */
+const requirementsOf = ({ name }) => [...asksOf(name), ...(PAGES.get(name)?.any ?? []).slice(0, 1)];
 
 /** Every record in the table, a section's own pages included. */
 const routes = table.flatMap((route) => [route, ...(route.children ?? [])]);
@@ -73,12 +64,12 @@ function reader(permissions) {
     setActivePinia(pinia);
 
     const auth = useAuthStore();
-    auth.user = {
+    auth.user = withPages({
         id: 4,
         is_owner: false,
         permissions: [...permissions],
         security: { must_change_password: false },
-    };
+    });
     auth.status = 'authenticated';
 
     return auth;
@@ -87,7 +78,7 @@ function reader(permissions) {
 /** Every route that declares a requirement, as `{ name, required }`. */
 function gatedRoutes() {
     return routes
-        .map((route) => ({ name: route.name, required: requirementsOf(route.meta) }))
+        .map((route) => ({ name: route.name, required: requirementsOf(route) }))
         .filter((route) => route.required.length > 0);
 }
 
@@ -102,7 +93,7 @@ test('every gated route refuses a reader who holds none of its permissions', asy
     const reached = [];
 
     for (const route of routes) {
-        if (requirementsOf(route.meta).length === 0) continue;
+        if (requirementsOf(route).length === 0) continue;
 
         const verdict = await permissionGuard(navigation(route));
         if (verdict === true) reached.push(route.name);
@@ -167,10 +158,10 @@ test('the owner reaches every gated route, holding no permission key at all', as
      * session rather than for a permission, and both redirect a signed-in reader by design.
      */
     const auth = reader([]);
-    auth.user = { ...auth.user, is_owner: true, permissions: [] };
+    auth.user = withPages({ ...auth.user, pages: undefined, is_owner: true, permissions: [] });
 
     for (const route of routes) {
-        if (requirementsOf(route.meta).length === 0) continue;
+        if (requirementsOf(route).length === 0) continue;
 
         assert.equal(
             await permissionGuard(navigation(route)),
@@ -194,7 +185,7 @@ test('every admin route declares the section permission the server gates it on',
          * to this same table; without that, a row could escape gating by becoming a redirect.
          */
         .filter((route) => route.redirect === undefined)
-        .filter((route) => !requirementsOf(route.meta).includes('admin.view'))
+        .filter((route) => !requirementsOf(route).includes('admin.view'))
         .map((route) => route.name);
 
     assert.deepEqual(missing, [], 'these admin routes declare less than the server requires');
@@ -228,7 +219,7 @@ test('every redirect lands on a route that exists and declares its own requireme
             continue;
         }
 
-        if (requirementsOf(destination.meta).length === 0) {
+        if (requirementsOf(destination).length === 0) {
             problems.push(`${route.path} redirects to '${target}', which declares no permission`);
         }
     }
@@ -250,32 +241,31 @@ test('nothing of the center stands under /admin, where the companies cannot be c
     assert.equal(center.find(({ name }) => name === 'legal.settings').path, '/legal/settings');
 });
 
-test('every declared permission is one the server catalogue defines', () => {
-    /*
-     * Read out of `Permissions.php` rather than restated here: a copy of the catalogue in a
-     * test is a second place for it to be wrong, and the point of this assertion is that the
-     * client and the server agree about the spelling.
-     */
-    const source = readFileSync(
-        fileURLToPath(new URL('../../app/Domain/Access/Permissions.php', import.meta.url)),
-        'utf8',
+test('both tables hold the same pages at the same addresses, and this one says of none what it asks for', () => {
+    const here = routes.filter(({ name, redirect }) => redirect === undefined && !IN_NO_TABLE.includes(name));
+
+    assert.deepEqual(
+        here.map(({ name, path }) => [name, path.replace(/\([^)]*\)\+?/g, '')]).sort(),
+        [...PAGES.values()].map(({ id, address }) => [id, address]).sort(),
     );
-    const catalogue = new Set(
-        [...source.matchAll(/public const [A-Z0-9_]+ = '([a-z_]+\.[a-z_]+)';/g)].map((m) => m[1]),
-    );
+    assert.deepEqual(here.filter(({ meta }) => meta?.permission !== undefined).map(({ name }) => name), []);
+});
 
-    assert.ok(catalogue.size > 20, `read ${catalogue.size} permissions, which is too few`);
+test('no list of pages in this client names a permission', () => {
+    const source = readFileSync(new URL('../../app/Domain/Access/Permissions.php', import.meta.url), 'utf8');
+    const catalogue = [...source.matchAll(/public const [A-Z0-9_]+ = '([a-z_]+\.[a-z_]+)';/g)].map((m) => m[1]);
+    assert.ok(catalogue.length > 80, `read ${catalogue.length} permissions, which is too few`);
 
-    const declared = [...new Set(routes.flatMap((route) => requirementsOf(route.meta)))];
-    const unknown = declared.filter((key) => !catalogue.has(key));
-
-    assert.deepEqual(unknown, [], 'these route requirements name no server permission');
+    for (const file of ['./router.js', './components/SideNav.vue', './lib/legalModules.js', './lib/outsider.js', './composables/useOpenable.js', './composables/useNamedPages.js', './lib/pages.js']) {
+        const said = readFileSync(new URL(file, import.meta.url), 'utf8');
+        assert.deepEqual(catalogue.filter((key) => said.includes(`'${key}'`)), [], file);
+    }
 });
 
 test('a record brings its company into view where the reader has it, and nothing else does', async () => {
     const invoice = routes.find(({ path }) => path === '/invoices/:id');
     const open = async (query, params = { id: '5' }) => {
-        reader(requirementsOf(invoice.meta)).user.companies = [{ id: 1 }, { id: 2 }];
+        reader(requirementsOf(invoice)).user.companies = [{ id: 1 }, { id: 2 }];
         const filters = useFilterStore();
         filters.setCompanies([1]);
         assert.equal(await permissionGuard({ ...navigation(invoice), query, params }), true);

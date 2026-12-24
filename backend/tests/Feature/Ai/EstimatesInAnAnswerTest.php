@@ -232,7 +232,7 @@ final class EstimatesInAnAnswerTest extends TestCase
         return (int) $conversation->messages()->create($scope + [
             'role' => AiMessage::ASSISTANT, 'state' => AiMessage::ANSWERED, 'content' => $words, 'blocks' => [Block::paragraph($words)],
             'legal_entity_ids' => [], 'required_permissions' => [Permissions::SALES_VIEW],
-            'evidence' => ['calls' => [['tool' => 'query_metrics', 'arguments' => ['metrics' => $metrics], 'rows' => 1]]], 'created_at' => now(),
+            'evidence' => ['calls' => [['tool' => 'query_metrics', 'arguments' => ['metrics' => $metrics], 'rows' => 1]], 'identities' => []], 'created_at' => now(),
         ])->id;
     }
 

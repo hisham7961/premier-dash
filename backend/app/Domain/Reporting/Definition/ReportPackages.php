@@ -96,7 +96,24 @@ final class ReportPackages
      */
     public static function whatIsMissing(string $key, User $user, array $carries = []): ?string
     {
-        return $user->firstMissing(Permissions::filesNeed([...self::permissions($key), ...self::parts($carries)])) ?? self::whatItsReportsLack($key, $user, $carries);
+        return $user->firstMissing(Permissions::filesNeed([...self::permissions($key), ...self::parts($carries)])) ?? self::whatItsReportsLack($key, $user, $carries)
+            ?? self::whatItsJournalsLack($key, $user, $carries);
+    }
+
+    /**
+     * A file with a statement in it carries what the statement does, and costs what taking that away costs.
+     *
+     * @param  list<string>  $carries
+     */
+    private static function whatItsJournalsLack(string $key, User $user, array $carries): ?string
+    {
+        foreach ([...self::reports($key), ...self::reportsAmong($carries)] as $report) {
+            if (ReportCatalogue::has($report) && ReportCatalogue::get($report)->laysOpenJournals()) {
+                return $user->firstMissing([Permissions::FINANCE_EXPORT_SENSITIVE_JOURNALS]);
+            }
+        }
+
+        return null;
     }
 
     /**

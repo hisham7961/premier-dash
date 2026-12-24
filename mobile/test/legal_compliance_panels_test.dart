@@ -963,6 +963,44 @@ void main() {
       expect(writesOf(page).single.path, '$of/compliance-reports/evidence-package');
     });
 
+    testWidgets('that takes long says how it stands, and why where it stops', (tester) async {
+      var asked = 0;
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: areaOf('compliance_evidence'),
+        permissions: const ['legal.view', 'reports.export'],
+        answers: {
+          ...answers(mayPackage: true),
+          'POST $of/compliance-reports/evidence-package': {
+            'data': {'id': 7, 'format': 'zip', 'status': 'queued'},
+          },
+          '/exports/7': (_) => {
+            'data': {
+              'id': 7,
+              'format': 'zip',
+              'status': asked++ == 0 ? 'running' : 'failed',
+              'progress_rows': 5000,
+              'error': 'Your role no longer includes what this file would hold.',
+            },
+          },
+        },
+      );
+
+      await page.tap('Download the package');
+      expect(page.says('It is waiting its turn.'), isTrue);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump();
+      expect(page.says('It is being written. 5,000 rows so far'), isTrue);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump();
+      expect(
+        page.says('The file was not made. Your role no longer includes what this file would hold.'),
+        isTrue,
+      );
+      expect(writesOf(page), hasLength(1));
+    });
+
     testWidgets('is offered to nobody who could only be given a part', (tester) async {
       final page = await openLegalScreen(
         tester,

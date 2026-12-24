@@ -17,11 +17,9 @@ import 'legal/act_sheet.dart';
 import 'legal/compliance_pieces.dart' show Folded;
 
 /// Both keys of each page, in the order the routes nest them.
-bool mayManageAccounts(SessionUser? user) =>
-    user != null && user.can('admin.view') && user.can('admin.manage_odoo');
+bool mayManageAccounts(SessionUser? user) => user != null && user.opens('admin.odoo');
 
-bool mayWatchAccounts(SessionUser? user) =>
-    user != null && user.can('admin.view') && user.can('admin.view_sync_health');
+bool mayWatchAccounts(SessionUser? user) => user != null && user.opens('admin.sync');
 
 /// What the server wrote in both languages, as `{en, ar}`.
 String saidBoth(Strings strings, Object? words) =>

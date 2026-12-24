@@ -959,6 +959,9 @@ class _FormSheetState extends State<FormSheet> with Acts {
   late final Json _answers = {...widget.held};
   bool _tried = false;
 
+  /// Something was answered here that putting the sheet away would lose.
+  bool _changed = false;
+
   String? _error(FormAsk ask) {
     final answer = _answers[ask.name];
     final missing = ask._kind == _Asks.yes ? answer != true : '${answer ?? ''}'.trim().isEmpty;
@@ -977,32 +980,36 @@ class _FormSheetState extends State<FormSheet> with Acts {
   }
 
   void _answer(String name, Object? answer) => setState(() {
+    _changed = _changed || _answers[name] != answer;
     _answers[name] = answer;
     widget.settle?.call(name, _answers);
   });
 
   @override
-  Widget build(BuildContext context) => ActSheet(
-    title: widget.title,
-    body: widget.body,
-    action: widget.action,
-    danger: widget.danger,
-    doing: widget.doing,
-    busy: busy,
-    refusals: refusals,
-    onDone: _send,
-    other: switch (refused) {
-      final cause? => widget.offer?.call(context, cause, _send),
-      null => null,
-    },
-    children: [
-      ...widget.head,
-      for (final ask in widget.asks(_answers))
-        ask.field(
-          _answers[ask.name],
-          (answer) => _answer(ask.name, answer),
-          error: _tried ? _error(ask) : null,
-        ),
-    ],
+  Widget build(BuildContext context) => AsksBeforeLeaving(
+    changed: _changed && !busy,
+    child: ActSheet(
+      title: widget.title,
+      body: widget.body,
+      action: widget.action,
+      danger: widget.danger,
+      doing: widget.doing,
+      busy: busy,
+      refusals: refusals,
+      onDone: _send,
+      other: switch (refused) {
+        final cause? => widget.offer?.call(context, cause, _send),
+        null => null,
+      },
+      children: [
+        ...widget.head,
+        for (final ask in widget.asks(_answers))
+          ask.field(
+            _answers[ask.name],
+            (answer) => _answer(ask.name, answer),
+            error: _tried ? _error(ask) : null,
+          ),
+      ],
+    ),
   );
 }

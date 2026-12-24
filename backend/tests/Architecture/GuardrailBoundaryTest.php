@@ -47,7 +47,10 @@ final class GuardrailBoundaryTest extends TestCase
         'api.v1.legal.entities.correspondence.evidence.download' => 'The same document, opened from the letter it was sent with.',
         'api.v1.legal.closing.documents.download' => 'Opens a paper somebody attached to a close, as it was attached.',
         'api.v1.legal.portal.documents.download' => 'Gives an adviser back a paper they brought in, or one a person here handed them in answer to their request.',
+        'api.v1.legal.portal.reports.file' => 'The file was produced under the guard and assigned to the adviser by somebody who holds it. Whether it still opens to them is asked at each request.',
         'api.v1.legal.portal.reviews.file' => 'The file was produced under the guard and put to the adviser by whoever made it. Its bytes are compared with the digest in the question first.',
+        'api.v1.legal.portal.rooms.documents.copy' => 'One paper of a room that was assigned to an adviser with an account, to keep, where the room, the assignment and the engagement allow it.',
+        'api.v1.legal.portal.rooms.documents.read' => 'The same paper to read, stamped with their name. What is in the room went out by an approval on the exact list, which met the guard.',
         'api.v1.outside.room.read' => 'What is in a room went out by an approval on the exact list, which met the guard. Somebody with a link and no account opens one paper of it, stamped.',
         'api.v1.outside.room.take' => 'The same paper, to keep, where that was agreed to and copies are left.',
         'api.v1.legal.closing.packages.download' => 'The package was made under the guard. What its reader may have is asked again here.',
@@ -116,6 +119,8 @@ final class GuardrailBoundaryTest extends TestCase
      * @var array<string, string>
      */
     private const PRODUCES_WITHOUT_A_REQUEST = [
+        'app/Providers/Legal/ComplianceReportFiles.php' => 'Writes for the guarded route, or for the job that carries out what that route let through and queued.',
+        'app/Providers/Legal/EvidencePackages.php' => 'The same.',
         'app/Jobs/RunReportExport.php' => 'Carries out one export the guarded route let through and queued. Asking again would hold a file somebody has already released.',
     ];
 

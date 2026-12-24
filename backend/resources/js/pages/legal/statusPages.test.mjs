@@ -206,6 +206,16 @@ test('the control tower lists what is confirmed wrong above its score, whose it 
     assert.match(text, /Every duty and what it rests on/);
 });
 
+test('the amounts say when a year of books was last read for them', async () => {
+    const money = { state: 'ok', value: '120.000', currency: 'KWD', decimals: 3, meta: { worked_out_at: '2026-12-22T08:00:00+00:00' } };
+    const tower = {
+        data: { as_of: '2026-12-22T08:05:00+00:00', scope: { jurisdictions_without_a_pack: [] }, figures: { compliance_score: { state: 'ok', value: '98.00', meta: { numerator: 49, denominator: 50 } }, tax_recorded: money } },
+        meta: { due_soon_days: 30 },
+    };
+
+    assert.match(await read('/legal', { '/legal/control-tower': tower }), /Taxes and readiness for an audit were worked out on Dec 22, 2026.* 11:00/);
+});
+
 /* ── One duty ──────────────────────────────────────────────────────────────────────────── */
 
 test('a duty opens on its status, why, and how far off its date is', async () => {

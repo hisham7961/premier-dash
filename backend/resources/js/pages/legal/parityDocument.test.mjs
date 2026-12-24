@@ -9,7 +9,8 @@ import '../../testing/openPage.mjs';
 import { LEGAL_MODULES } from '../../lib/legalModules.js';
 import en from '../../i18n/en.js';
 
-const { requirementsOf, routes } = await import('../../router.js');
+const { asksOf } = await import('../../testing/pages.mjs');
+const { routes } = await import('../../router.js');
 
 const ROOT = new URL('../../../../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), 'utf8');
@@ -38,7 +39,7 @@ const reasons = rows('Only on the web').map(([name, named, what, why, instead]) 
 const center = routes.find(({ path }) => path === '/legal').children.filter(({ component }) => component).map((route) => ({
     address: route.path.replace(/\([^)]*\)/g, ''),
     web: /pages\/legal\/([^']+)'/.exec(String(route.component))?.[1],
-    asks: requirementsOf(route.meta),
+    asks: asksOf(route.name),
 }));
 
 test('every page of the center stands in the table once, and the table names no other', () => {
@@ -106,7 +107,7 @@ test('a link to a record opens the screen that is named here', () => {
 test('the pages in the navigation of the phone are the ones named here', () => {
     const list = read(`${SCREENS}legal_modules.dart`);
     const [, modules] = /enum LegalModule \{([\s\S]*?);\n/.exec(list);
-    const offered = [...modules.matchAll(/^ {2}(\w+)\(LegalGroup\.\w+,/gm)].map(([, name]) => name);
+    const offered = [...modules.matchAll(/^ {2}(\w+)\(LegalGroup\.\w+\)/gm)].map(([, name]) => name);
     const kept = [.../legalWebOnly = <String, String>\{([\s\S]*?)\n\};/.exec(list)[1].matchAll(/^ {2}'(\w+)':/gm)].map(([, name]) => name);
 
     assert.ok(offered.length > 25 && kept.length > 0);

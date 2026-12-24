@@ -68,12 +68,12 @@ class _ContractTextsScreenState extends State<ContractTextsScreen> {
 
     return LegalPage(
       module: LegalModule.documents,
+      page: 'legal.contractTexts',
       title: strings('legal.contractText.title'),
       auth: widget.auth,
       filters: widget.filters,
       entity: true,
       // No engagement opens the drafts of a business to an adviser.
-      area: '',
       floatingAction: _mayWrite
           ? MainButton(
               strings('legal.contractText.begin.draft'),

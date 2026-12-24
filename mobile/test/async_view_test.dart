@@ -297,7 +297,9 @@ void main() {
       );
     }
 
-    testWidgets('a refusal is on the screen beside the figures it did not replace', (tester) async {
+    testWidgets('a refusal is on the screen in place of figures that may no longer be read', (
+      tester,
+    ) async {
       final view = localised();
       await tester.pumpWidget(view.widget);
       await settle(tester);
@@ -313,22 +315,33 @@ void main() {
       );
       await settle(tester);
 
-      expect(
-        find.text('KWD 1,234.500'),
-        findsOneWidget,
-        reason: 'a failed refresh does not wipe the figures a reader is looking at',
-      );
-      expect(
-        find.text('These figures were not refreshed'),
-        findsOneWidget,
-        reason: 'and it does not present them as the scope that was asked for either',
-      );
-      expect(find.text('This account may not read what was asked for.'), findsOneWidget);
-      expect(
-        find.text('Try again'),
-        findsNothing,
-        reason: 'asking again for something this account may not read will be refused again',
-      );
+      expect(find.text('KWD 1,234.500'), findsNothing);
+      expect(find.text('These figures were not refreshed'), findsNothing);
+      expect(find.text('Try again'), findsNothing, reason: 'it would be refused again');
+    });
+
+    testWidgets('they go on saying that they were not refreshed while it is tried again', (
+      tester,
+    ) async {
+      final view = localised();
+      await tester.pumpWidget(view.widget);
+      await settle(tester);
+      view.answers[0].complete('KWD 1,234.500');
+      await settle(tester);
+      unawaited(view.key.currentState!.refresh());
+      await settle(tester);
+      view.answers[1].completeError(ApiException(status: 500, code: 'server_error', message: ''));
+      await settle(tester);
+
+      unawaited(view.key.currentState!.refresh());
+      await settle(tester);
+      expect(find.text('KWD 1,234.500'), findsOneWidget);
+      expect(find.text('These figures were not refreshed'), findsOneWidget);
+
+      view.answers[2].complete('KWD 2,000.000');
+      await settle(tester);
+      expect(find.text('KWD 2,000.000'), findsOneWidget);
+      expect(find.text('These figures were not refreshed'), findsNothing);
     });
 
     testWidgets('a failure says so, and offers the retry', (tester) async {

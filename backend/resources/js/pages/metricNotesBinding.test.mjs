@@ -30,7 +30,8 @@ const fixture = (file) => JSON.parse(readFileSync(join(FIXTURES, file), 'utf8'))
 
 /** Every `<MetricNotes … :metrics="[…]">` in a page, as a list of literal keys. */
 function noteLists(source) {
-    return [...source.matchAll(/<MetricNotes[^>]*?:metrics="\[([^\]]*)\]"/gs)].map(([, body]) =>
+    // The whole of what is bound, so that a figure asked about on a condition is read as well.
+    return [...source.matchAll(/<MetricNotes[^>]*?:metrics="([^"]*)"/gs)].map(([, body]) =>
         [...body.matchAll(/'([a-z_]+)'/g)].map(([, key]) => key),
     );
 }

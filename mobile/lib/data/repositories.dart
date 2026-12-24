@@ -111,6 +111,11 @@ class AuthRepository {
   Future<SessionUser> me({List<Set<int>> Function()? onShow}) async =>
       SessionUser.from(await _api.get('/auth/me'), onShow: onShow);
 
+  /// Why a page is closed to this reader: the permissions it needs, whether one of them is enough, and
+  /// up to three people who can give them.
+  Future<Map<String, dynamic>> whyClosed(String page) async =>
+      mapOf((await _api.get('/auth/pages/$page'))['data']);
+
   /// Proves, mid-session, that the person holding this token still holds the credentials.
   ///
   /// Asked for by `EnsureRecentAuthentication` before an administrative act. The password is
@@ -1021,7 +1026,14 @@ class ExportsRepository {
 }
 
 /// What the Reports Centre needs before it can offer anything.
-typedef ReportsCatalogue = ({List<ReportCategory> categories, List<String> ranges});
+typedef ReportsCatalogue = ({
+  List<ReportCategory> categories,
+  List<String> ranges,
+
+  /// The reports that rest on permissions over journals this reader was not given, each with what it
+  /// takes.
+  List<Map<String, dynamic>> closed,
+});
 
 /// The Reports Centre: the catalogue, running one, keeping a setup, and standing deliveries.
 ///
@@ -1047,6 +1059,10 @@ class ReportsRepository {
           .map((c) => ReportCategory.from(c.cast<String, dynamic>()))
           .toList(),
       ranges: ((meta['ranges'] as List?) ?? const []).map((r) => '$r').toList(),
+      closed: [
+        for (final one in (meta['closed'] as List?) ?? const [])
+          if (one is Map) one.cast<String, dynamic>(),
+      ],
     );
   }
 
@@ -1886,33 +1902,54 @@ class ComplianceRepository {
   );
 
   /// The same question answered into a file, written by the server. Returns where to fetch it and
-  /// what to call it.
-  Future<({String path, String name})> takeReport(
+  /// what to call it, or null where it stopped or nobody waits for it any more.
+  ///
+  /// A long one is written by a worker. [watch] is then told how it stands each time that is asked,
+  /// and says whether to go on asking.
+  Future<({String path, String name})?> takeReport(
     String dataset,
     String format,
-    Map<String, dynamic> question,
-  ) async {
+    Map<String, dynamic> question, {
+    required bool Function(ExportRecord file) watch,
+  }) async {
     final answer = await _api.post(
       '${_reportsOf(question)}/exports',
       body: {...question, 'dataset': dataset, 'format': format},
     );
 
-    return _written(answer, dataset, format);
+    return _written(answer, dataset, format, watch);
   }
 
   /// Everything the registers rest on, as one package.
-  Future<({String path, String name})> takeEvidencePackage() async => _written(
+  Future<({String path, String name})?> takeEvidencePackage({
+    required bool Function(ExportRecord file) watch,
+  }) async => _written(
     await _api.post('$_entity/compliance-reports/evidence-package', body: const {}),
     'evidence-package',
     'zip',
+    watch,
   );
 
-  static ({String path, String name}) _written(
+  /// How often a file being written is asked after.
+  static const _everySoOften = Duration(seconds: 3);
+
+  Future<({String path, String name})?> _written(
     Map<String, dynamic> answer,
     String what,
     String format,
-  ) {
-    final file = ExportRecord.from(mapOf(answer['data']));
+    bool Function(ExportRecord file) watch,
+  ) async {
+    var file = ExportRecord.from(mapOf(answer['data']));
+    final waits = file.isRunning;
+
+    while (file.isRunning) {
+      if (!watch(file)) return null;
+      await Future<void>.delayed(_everySoOften);
+      file = await ExportsRepository(_api).show(file.id);
+    }
+
+    if (waits && (!watch(file) || file.downloadToken == null)) return null;
+
     if (file.downloadToken == null) {
       throw ApiException(status: 0, code: 'export_unfinished', message: file.status);
     }

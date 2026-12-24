@@ -4,63 +4,64 @@ declare(strict_types=1);
 
 namespace App\Domain\Business;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
 use App\Models\AccountingEntryLine;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 /**
- * Which parts of the general ledger a reader may list.
+ * Which lines of the general ledger a reader may open, and what is said of the others.
  *
- * V3 §26 wants drilldowns into the source transactions behind an expense figure, which means a
- * journal-line list — and a journal-line list is the widest disclosure in this application. The
- * ledger holds payroll, bank balances, receivables, equity and every supplier's position, and the
- * permission catalogue deliberately separates those: `finance.view_expenses`,
- * `finance.view_receivables`, `finance.view_payables`, `finance.view_bank_balances` and
- * `finance.view_profit` are five grants, not one.
+ * A list of journal lines is the widest disclosure in this application: payroll, bank balances, tax,
+ * loans and the owners' own accounts all stand in it. So a list is narrowed by permission and not
+ * merely opened by one, and this is the only place that says which permission a line costs. The lists,
+ * the statements, the files, the audit of the books and the group's figures all ask here.
  *
- * So this endpoint is narrowed by permission rather than merely gated by it. §27 is explicit —
- * "Default to deny unless authorized" and "Prevent exposure through ... search; sorting;
- * aggregates" — and a single `finance.view` gate on a list of every journal line would hand a
- * reader entitled to expenses the whole chart of accounts by paging through it.
+ * ## One line, one kind
  *
- * ## What each grant opens
+ * A line is of exactly one kind, the first in {@see self::kinds()} it answers to. A loan's interest is
+ * an owners-and-loans line before it is an expense, and a tax posted to an expense account is a tax
+ * line before it is one. Whoever holds the permission for expenses therefore does not come to either
+ * by the way.
  *
- * | Segment | Account scope | Grant |
+ * | Kind | Which lines | Permission |
  * |---|---|---|
- * | `expenses` | `internal_group = 'expense'`, excluding accounts classified as payroll | `finance.view_expenses` |
- * | `payroll` | accounts classified as payroll | `finance.view_payroll_expenses` |
- * | `receivables` | `account_type = 'asset_receivable'` | `finance.view_receivables` |
- * | `payables` | `account_type = 'liability_payable'` | `finance.view_payables` |
- * | `bank` | `account_type in ('asset_cash')` | `finance.view_bank_balances` |
- * | `income` | `internal_group = 'income'` | `finance.view_profit` |
+ * | `owners` | equity, and accounts named as an owner's, a dividend's or a loan's | `finance.view_sensitive_accounts` |
+ * | `tax` | tax lines, and every other line on an account that ever carried one | `finance.view_tax_journals` |
+ * | `stock` | accounts named as stock valuation | `finance.view_stock_journals` |
+ * | `payroll` | expense accounts classified as payroll | `finance.view_payroll_expenses` |
+ * | `cost_of_sales` | the account types Odoo gives the cost of revenue | `finance.view_cost_of_sales` |
+ * | `expenses` | every other expense | `finance.view_expenses` |
+ * | `income` | income | `finance.view_profit` |
+ * | `receivables`, `payables`, `bank` | Odoo's own types for the three | their three permissions |
  *
- * Income sits behind the profit permission and not behind `finance.view`, which is one of the two
- * judgement calls here. A reader holding expenses and income at journal-line level can subtract one
- * from the other, and that difference is what `finance.view_profit` exists to gate; granting it
- * implicitly through a ledger list would make the narrower permission decorative.
+ * Income sits behind profit: a reader of expenses and income line by line can subtract one from the
+ * other, and that difference is what `finance.view_profit` guards.
  *
- * Payroll is the other. §27 lists "View payroll-related expenses" as an independent permission and
- * §26 qualifies payroll with "where authorized", so the expense segment no longer includes it: a
- * reader holding `finance.view_expenses` alone now sees the rent and not the salaries. What counts
- * as payroll comes from the company's own account classification, because Odoo has no account type
- * for it — which means the protection is worth exactly as much as the mapping behind it. On an
- * unmapped chart nothing is withheld, and that is a data-quality finding rather than a safeguard;
- * it is recorded as a known limitation in `docs/v3/EXPENSE_CENTER.md` rather than implied away
- * here.
+ * Payroll, stock and loans come from what the company said about its accounts, because Odoo has no type
+ * for them. The protection of payroll is worth as much as that mapping: an account nobody classified
+ * stays among the expenses. A stock or loan account nobody named is of no kind, and is closed.
  *
- * ## What no grant opens
+ * ## What is of no kind
  *
- * Equity, fixed and other assets, non-payable liabilities and off-balance accounts are not listed
- * by this endpoint under any permission in the catalogue, because no permission names them. That
- * is deliberate — §27's default is deny — but it means a reader is seeing a *part* of the ledger,
- * so the answer says which parts, rather than presenting a bounded list as the whole book. A total
- * from an unbounded-looking list that silently omits segments is worse than no total.
+ * Fixed and other assets, other liabilities and whatever nobody has named are opened by no permission.
+ * They are counted as {@see self::UNCLASSIFIED}, so a list says that they are there.
+ *
+ * ## The company of the line
+ *
+ * An account two companies share is kept once, so what it is named as counts for both. The permission
+ * is asked for the company of the line: whoever holds one for a single company sees the lines of that
+ * company and not those of its sister on the same account.
  */
 final class LedgerDisclosure
 {
+    /** What a line is called that no permission opens, because nobody has said what its account is. */
+    public const UNCLASSIFIED = 'unclassified';
+
     /**
-     * Segment id → [permission, the predicate that narrows a query to it].
+     * Segment id → its permission and its name, in the order the application lists them.
      *
      * @return array<string, array{permission: string, label: string, label_ar: string}>
      */
@@ -69,8 +70,13 @@ final class LedgerDisclosure
         return [
             'expenses' => [
                 'permission' => Permissions::FINANCE_VIEW_EXPENSES,
-                'label' => 'Expenses and cost of sales',
-                'label_ar' => 'المصروفات وتكلفة المبيعات',
+                'label' => 'Expenses',
+                'label_ar' => 'المصروفات',
+            ],
+            'cost_of_sales' => [
+                'permission' => Permissions::FINANCE_VIEW_COST_OF_SALES,
+                'label' => 'Cost of sales',
+                'label_ar' => 'تكلفة المبيعات',
             ],
             'payroll' => [
                 'permission' => Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
@@ -97,11 +103,29 @@ final class LedgerDisclosure
                 'label' => 'Bank and cash',
                 'label_ar' => 'البنوك والنقد',
             ],
+            'tax' => [
+                'permission' => Permissions::FINANCE_VIEW_TAX_JOURNALS,
+                'label' => 'Tax',
+                'label_ar' => 'الضريبة',
+            ],
+            'stock' => [
+                'permission' => Permissions::FINANCE_VIEW_STOCK_JOURNALS,
+                'label' => 'Stock valuation',
+                'label_ar' => 'تقييم المخزون',
+            ],
+            'owners' => [
+                'permission' => Permissions::FINANCE_VIEW_SENSITIVE_ACCOUNTS,
+                'label' => 'Owners and loans',
+                'label_ar' => 'الملّاك والقروض',
+            ],
         ];
     }
 
     /**
-     * The segments this reader may list, in the order above.
+     * The segments this reader may list for everything the request is about, in the order above.
+     *
+     * Where several companies are in view this is what is open for all of them. For the lines of each
+     * of them by itself there is {@see self::visibleByCompany()}.
      *
      * @return list<string>
      */
@@ -118,6 +142,28 @@ final class LedgerDisclosure
         return $open;
     }
 
+    /**
+     * For which of these companies this reader may open each segment. One that is open for none of them
+     * is not in the answer.
+     *
+     * @param  list<int>  $companyIds
+     * @return array<string, list<int>>
+     */
+    public static function visibleByCompany(User $user, array $companyIds): array
+    {
+        $open = [];
+
+        foreach (self::segments() as $id => $segment) {
+            $for = array_values(array_intersect($companyIds, CompanyAuthority::companyIdsHolding($user, $segment['permission'])));
+
+            if ($for !== []) {
+                $open[$id] = $for;
+            }
+        }
+
+        return $open;
+    }
+
     /** Whether this reader may list any part of the ledger at all. */
     public static function allows(User $user): bool
     {
@@ -125,58 +171,182 @@ final class LedgerDisclosure
     }
 
     /**
-     * Narrow a ledger query to the segments this reader may list.
+     * Narrow a ledger query to these segments, whichever company its lines are of.
      *
-     * The predicate is an OR of the permitted segments inside one group, so it composes with
-     * whatever else the caller has already constrained. A reader with no segment at all is not
-     * given `where false` here — the caller refuses the request outright, because an empty list
-     * and a refusal are different answers and §26's drilldown is useless if it cannot tell them
-     * apart.
+     * No segment at all gives no line. The caller refuses such a reader outright, because an empty list
+     * and a refusal are different answers.
      *
      * @param  list<string>  $segments  Segment ids, already checked against the reader.
      */
     public static function narrow(Builder $query, array $segments): Builder
     {
-        return $query->where(function (Builder $scoped) use ($segments): void {
-            foreach ($segments as $segment) {
-                $scoped->orWhere(fn (Builder $arm) => self::arm($arm, $segment));
+        $known = array_values(array_intersect(array_keys(self::segments()), $segments));
+
+        return $known === []
+            ? $query->whereRaw('1 = 0')
+            : $query->whereIn(DB::raw(self::segmentOf($query->getModel()->getTable())), $known);
+    }
+
+    /**
+     * Narrow a ledger query to what is open for the company of each line.
+     *
+     * @param  array<string, list<int>>  $byCompany  as {@see self::visibleByCompany()} answers
+     */
+    public static function narrowByCompany(Builder $query, array $byCompany): Builder
+    {
+        $table = $query->getModel()->getTable();
+
+        return $query->where(static function (Builder $either) use ($byCompany, $table): void {
+            $either->whereRaw('1 = 0');
+
+            foreach (self::sameFor($byCompany) as [$companies, $segments]) {
+                $either->orWhere(static fn (Builder $of): Builder => self::narrow($of->whereIn($table.'.company_id', $companies), $segments));
             }
         });
     }
 
     /**
-     * One segment's account predicate.
+     * What of these lines stays closed: how many, by kind, and never what they say.
      *
-     * Written against `internal_group` and `account_type`, Odoo's own portable classification,
-     * and never against account codes. §26 says not to hardcode account numbers across companies,
-     * and a code means a different thing in every chart; these two columns mean the same thing in
-     * every company and every Odoo version this adapter supports.
+     * @param  array<string, list<int>>  $byCompany  as {@see self::visibleByCompany()} answers
+     * @return list<array{segment: string, label: string, label_ar: string, lines: int}>
      */
-    private static function arm(Builder $query, string $segment): Builder
+    public static function withheldOf(Builder $query, array $byCompany): array
     {
-        return match ($segment) {
-            // Everything in the expense group that the company has not classified as payroll.
-            // An unclassified account stays here: `constrain` negates an EXISTS, so a line with no
-            // account at all, or an account nobody has mapped, is visible to an expenses reader
-            // rather than withheld from one entitled to it.
-            'expenses' => ExpenseClassification::constrain(
-                $query->where('internal_group', 'expense'),
-                'accounting_entry_lines',
-                [ExpenseCategory::PAYROLL],
-                negate: true,
-            ),
-            'payroll' => ExpenseClassification::constrain(
-                $query->where('internal_group', 'expense'),
-                'accounting_entry_lines',
-                [ExpenseCategory::PAYROLL],
-            ),
-            'income' => $query->where('internal_group', 'income'),
-            'receivables' => $query->where('account_type', AccountingEntryLine::RECEIVABLE_TYPE),
-            'payables' => $query->where('account_type', AccountingEntryLine::PAYABLE_TYPE),
-            'bank' => $query->whereIn('account_type', AccountingEntryLine::LIQUIDITY_TYPES),
-            // Unreachable from `visibleTo`, which only ever returns keys of `segments()`. Kept as
-            // a loud failure rather than a silent `where true`, which would disclose the ledger.
-            default => $query->whereRaw('1 = 0'),
-        };
+        $table = $query->getModel()->getTable();
+        $counted = $query->toBase()
+            ->reorder()
+            ->selectRaw(self::segmentOf($table).' as segment, '.$table.'.company_id as company, count(*) as lines')
+            ->groupByRaw('1, 2')
+            ->get();
+        $closed = [];
+
+        foreach ($counted as $row) {
+            if ($row->segment === null || ! in_array((int) $row->company, $byCompany[$row->segment] ?? [], true)) {
+                $kind = $row->segment ?? self::UNCLASSIFIED;
+                $closed[$kind] = ($closed[$kind] ?? 0) + (int) $row->lines;
+            }
+        }
+
+        $withheld = [];
+
+        foreach ([...self::segments(), self::UNCLASSIFIED => ['label' => 'Accounts nobody has classified', 'label_ar' => 'حسابات لم يصنّفها أحد']] as $id => $segment) {
+            if (isset($closed[$id])) {
+                $withheld[] = ['segment' => $id, 'label' => $segment['label'], 'label_ar' => $segment['label_ar'], 'lines' => $closed[$id]];
+            }
+        }
+
+        return $withheld;
+    }
+
+    /**
+     * What a page says beside a list some lines are missing from, in both languages, or null for a whole one.
+     *
+     * @param  list<array{segment: string, label: string, label_ar: string, lines: int}>  $withheld
+     * @return array{en: string, ar: string}|null
+     */
+    public static function saidOfWithheld(array $withheld): ?array
+    {
+        if ($withheld === []) {
+            return null;
+        }
+
+        $said = [];
+
+        foreach (['en' => ['label', ', '], 'ar' => ['label_ar', '، ']] as $locale => [$label, $comma]) {
+            $named = array_filter($withheld, static fn (array $one): bool => $one['segment'] !== self::UNCLASSIFIED);
+            $unnamed = array_filter($withheld, static fn (array $one): bool => $one['segment'] === self::UNCLASSIFIED);
+            $kinds = static fn (array $of): string => implode($comma, array_map(static fn (array $one): string => $one[$label].' ('.$one['lines'].')', $of));
+
+            $said[$locale] = implode(' ', array_filter([
+                (string) __('ledger.may_be_incomplete', ['lines' => array_sum(array_column($withheld, 'lines'))], $locale),
+                $named === [] ? null : (string) __('ledger.withheld_kinds', ['kinds' => $kinds($named)], $locale),
+                $unnamed === [] ? null : (string) __('ledger.withheld_unclassified', ['lines' => array_sum(array_column($unnamed, 'lines'))], $locale),
+            ]));
+        }
+
+        return $said;
+    }
+
+    /**
+     * The segment a line belongs to, as SQL over an alias of `accounting_entry_lines`, null for one of
+     * no kind. Every reading of the ledger by kind is made from this, so none can come to differ.
+     */
+    public static function segmentOf(string $line): string
+    {
+        $when = '';
+
+        foreach (self::kinds($line) as $segment => $condition) {
+            $when .= " when {$condition} then '{$segment}'";
+        }
+
+        return "(case{$when} end)";
+    }
+
+    /**
+     * What makes a line one of each kind. The first that holds is the one it is.
+     *
+     * Written against `internal_group` and `account_type`, Odoo's own portable classification, and what
+     * the company said about its accounts. Never against account codes, which mean a different thing in
+     * every chart. A line without a type answers to none of the conditions on types. Nothing of a
+     * request ever stands in here: every word in it is a constant.
+     *
+     * @return array<string, string>
+     */
+    private static function kinds(string $line): array
+    {
+        $in = static fn (array $words): string => "('".implode("', '", $words)."')";
+        $named = static fn (string $table, string $column, array $words): string => "exists (select 1 from {$table} as given"
+            ." where given.accounting_account_id = {$line}.accounting_account_id and given.{$column} in {$in($words)})";
+        $traded = $in([AccountingEntryLine::RECEIVABLE_TYPE, AccountingEntryLine::PAYABLE_TYPE, ...AccountingEntryLine::LIQUIDITY_TYPES]);
+
+        return [
+            'owners' => "{$line}.internal_group = 'equity' or "
+                .$named('account_roles', 'role', [...AccountRoles::OF_OWNERS, ...AccountRoles::OF_LOANS_AND_DISTRIBUTIONS]),
+            // The second half is the settlements and the entries made by hand on a tax account. Only on the
+            // balance sheet: a tax nobody can reclaim is posted on the expense account itself, and makes
+            // the rent there no tax.
+            'tax' => "exists (select 1 from invoice_taxes as taxed where taxed.odoo_connection_id = {$line}.odoo_connection_id"
+                ." and taxed.odoo_id = {$line}.odoo_id) or ({$line}.internal_group in ('asset', 'liability')"
+                ." and coalesce({$line}.account_type, '') not in {$traded} and {$line}.accounting_account_id in ("
+                .'select carrier.accounting_account_id from invoice_taxes as tax join accounting_entry_lines as carrier'
+                .' on carrier.odoo_connection_id = tax.odoo_connection_id and carrier.odoo_id = tax.odoo_id'
+                .' where carrier.accounting_account_id is not null))',
+            'stock' => $named('account_roles', 'role', [AccountRoles::STOCK_VALUATION]),
+            'payroll' => "{$line}.internal_group = 'expense' and "
+                .$named('expense_account_categories', 'category', [ExpenseCategory::PAYROLL]),
+            'cost_of_sales' => "{$line}.account_type in ".$in(AccountingEntryLine::COGS_TYPES),
+            'expenses' => "{$line}.internal_group = 'expense'",
+            'income' => "{$line}.internal_group = 'income'",
+            'receivables' => "{$line}.account_type = '".AccountingEntryLine::RECEIVABLE_TYPE."'",
+            'payables' => "{$line}.account_type = '".AccountingEntryLine::PAYABLE_TYPE."'",
+            'bank' => "{$line}.account_type in ".$in(AccountingEntryLine::LIQUIDITY_TYPES),
+        ];
+    }
+
+    /**
+     * The companies for which the same segments are open, together, so that one condition is asked for all of them.
+     *
+     * @param  array<string, list<int>>  $byCompany
+     * @return list<array{0: list<int>, 1: list<string>}>
+     */
+    private static function sameFor(array $byCompany): array
+    {
+        $segments = [];
+
+        foreach ($byCompany as $segment => $companies) {
+            foreach ($companies as $company) {
+                $segments[$company][] = $segment;
+            }
+        }
+
+        $groups = [];
+
+        foreach ($segments as $company => $open) {
+            $groups[implode(',', $open)][0][] = $company;
+            $groups[implode(',', $open)][1] = $open;
+        }
+
+        return array_values($groups);
     }
 }

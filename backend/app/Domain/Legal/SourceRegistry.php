@@ -12,6 +12,7 @@ use App\Domain\Legal\Monitoring\EvidenceRequests;
 use App\Domain\Legal\Monitoring\SourceChanges;
 use App\Domain\Legal\Monitoring\SourceTexts;
 use App\Domain\Legal\Monitoring\TextComparisons;
+use App\Domain\Support\Reading\SourceDigest;
 use App\Models\AiAttachment;
 use App\Models\Approval;
 use App\Models\Jurisdiction;

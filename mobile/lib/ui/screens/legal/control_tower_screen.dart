@@ -180,6 +180,13 @@ class _Tower extends StatelessWidget {
           if (amounts.isNotEmpty)
             Panel(
               title: t('amounts'),
+              // A year of every company's books is behind these, so they are kept between readings.
+              note: switch (mapOf(mapOf(figures['tax_recorded'])['meta'])['worked_out_at']) {
+                final String at => t('workedOutAt', {
+                  'when': isolated(formatsOf(context).dateTime(at)),
+                }),
+                _ => null,
+              },
               rows: [
                 for (final amount in amounts)
                   AmountFold(

@@ -1,6 +1,8 @@
 <script>
+import { wayIntoTheCenter } from '../lib/legalModules.js';
+
 /*
- * What the main menu holds, group by group, each page with the permission it needs.
+ * What the main menu holds, group by group. Whose a page is, the server says.
  *
  * It is handed the words it is written in, because the search finds a page by its name in either
  * language. `terminology` says what this business calls an order and a product.
@@ -9,17 +11,17 @@ export const menuOf = (t, terminology, waiting = null) => [
     {
         key: 'groupAnalytics',
         items: [
-            { to: '/', label: t('nav.dashboard'), icon: 'dashboard', permission: 'dashboard.view', exact: true },
-            { to: '/statistics', label: t('nav.statistics'), icon: 'statistics', permission: 'dashboard.view' },
-            { to: '/explorer', label: t('nav.explorer'), icon: 'explorer', permission: 'dashboard.view' },
-            { to: '/outlook', label: t('nav.outlook'), icon: 'outlook', permission: 'dashboard.view' },
-            { to: '/insights', label: t('nav.insights'), icon: 'insights', permission: 'dashboard.view' },
-            { to: '/insights/decisions', label: t('nav.decisions'), icon: 'decisions', permission: 'dashboard.view' },
-            { to: '/sales', label: t('nav.sales'), icon: 'sales', permission: 'sales.view' },
-            { to: '/subscriptions', label: t('nav.subscriptions'), icon: 'subscriptions', permission: 'sales.view' },
-            { to: '/finance', label: t('nav.finance'), icon: 'finance', permission: 'finance.view' },
-            { to: '/finance/consolidation', label: t('nav.consolidation'), icon: 'consolidation', permission: 'finance.view_consolidation' },
-            { to: '/inventory', label: t('nav.inventory'), icon: 'inventory', permission: 'inventory.view' },
+            { to: '/', label: t('nav.dashboard'), icon: 'dashboard', exact: true },
+            { to: '/statistics', label: t('nav.statistics'), icon: 'statistics' },
+            { to: '/explorer', label: t('nav.explorer'), icon: 'explorer' },
+            { to: '/outlook', label: t('nav.outlook'), icon: 'outlook' },
+            { to: '/insights', label: t('nav.insights'), icon: 'insights' },
+            { to: '/insights/decisions', label: t('nav.decisions'), icon: 'decisions' },
+            { to: '/sales', label: t('nav.sales'), icon: 'sales' },
+            { to: '/subscriptions', label: t('nav.subscriptions'), icon: 'subscriptions' },
+            { to: '/finance', label: t('nav.finance'), icon: 'finance' },
+            { to: '/finance/consolidation', label: t('nav.consolidation'), icon: 'consolidation' },
+            { to: '/inventory', label: t('nav.inventory'), icon: 'inventory' },
         ],
     },
     {
@@ -36,7 +38,7 @@ export const menuOf = (t, terminology, waiting = null) => [
          */
         key: 'groupCompliance',
         items: [
-            { to: '/legal', label: t('nav.legal'), icon: 'legal', permission: 'legal.view', waiting },
+            { to: '/legal', label: t('nav.legal'), icon: 'legal', waiting },
         ],
     },
     {
@@ -44,95 +46,91 @@ export const menuOf = (t, terminology, waiting = null) => [
         // apart from the overview because an owner reaches for them at a different moment.
         key: 'groupPlanning',
         items: [
-            { to: '/cash-flow', label: t('nav.cashFlow'), icon: 'cash', permission: 'finance.view' },
-            { to: '/budgets', label: t('nav.budgets'), icon: 'budget', permission: 'targets.view' },
-            { to: '/what-if', label: t('nav.whatIf'), icon: 'scenario', permission: 'finance.view' },
-            { to: '/reorder', label: t('nav.reorder'), icon: 'reorder', permission: 'inventory.view' },
-            { to: '/abc', label: t('nav.abc'), icon: 'abc', permission: 'dashboard.view' },
+            { to: '/cash-flow', label: t('nav.cashFlow'), icon: 'cash' },
+            { to: '/budgets', label: t('nav.budgets'), icon: 'budget' },
+            { to: '/what-if', label: t('nav.whatIf'), icon: 'scenario' },
+            { to: '/reorder', label: t('nav.reorder'), icon: 'reorder' },
+            { to: '/abc', label: t('nav.abc'), icon: 'abc' },
         ],
     },
     {
         key: 'groupRecords',
         items: [
-            { to: '/orders', label: terminology.term('orders', t('nav.orders')), icon: 'orders', permission: 'sales.view' },
-            { to: '/customers', label: t('nav.customers'), icon: 'customers', permission: 'sales.view_customers' },
-            { to: '/purchase-orders', label: t('nav.purchases'), icon: 'purchases', permission: 'purchases.view' },
-            { to: '/suppliers', label: t('nav.suppliers'), icon: 'suppliers', permission: 'purchases.view' },
-            { to: '/invoices', label: t('nav.invoices'), icon: 'invoices', permission: 'finance.view' },
-            { to: '/payments', label: t('nav.payments'), icon: 'payments', permission: 'finance.view' },
-            { to: '/products', label: terminology.term('products', t('nav.products')), icon: 'products', permission: 'products.view' },
-            { to: '/stock', label: t('nav.stock'), icon: 'stock', permission: 'inventory.view' },
-            { to: '/deliveries', label: t('nav.deliveries'), icon: 'deliveries', permission: 'inventory.view' },
+            { to: '/orders', label: terminology.term('orders', t('nav.orders')), icon: 'orders' },
+            { to: '/customers', label: t('nav.customers'), icon: 'customers' },
+            { to: '/purchase-orders', label: t('nav.purchases'), icon: 'purchases' },
+            { to: '/suppliers', label: t('nav.suppliers'), icon: 'suppliers' },
+            { to: '/invoices', label: t('nav.invoices'), icon: 'invoices' },
+            { to: '/payments', label: t('nav.payments'), icon: 'payments' },
+            { to: '/products', label: terminology.term('products', t('nav.products')), icon: 'products' },
+            { to: '/stock', label: t('nav.stock'), icon: 'stock' },
+            { to: '/deliveries', label: t('nav.deliveries'), icon: 'deliveries' },
         ],
     },
     {
         key: 'groupTools',
         items: [
-            { to: '/dashboards', label: t('nav.dashboards'), icon: 'display', permission: 'dashboard.view' },
-            { to: '/assistant', label: t('nav.assistant'), icon: 'assistant', permission: 'ai.use' },
-            { to: '/reports', label: t('nav.reports'), icon: 'reports', permission: 'reports.view' },
-            { to: '/targets', label: t('nav.targets'), icon: 'targets', permission: 'targets.view' },
-            { to: '/exports', label: t('nav.exports'), icon: 'exports', permission: 'reports.export' },
-            { to: '/notifications', label: t('nav.notifications'), icon: 'notifications', permission: null },
-            { to: '/definitions', label: t('nav.definitions'), icon: 'definitions', permission: null },
+            { to: '/dashboards', label: t('nav.dashboards'), icon: 'display' },
+            { to: '/assistant', label: t('nav.assistant'), icon: 'assistant' },
+            { to: '/reports', label: t('nav.reports'), icon: 'reports' },
+            { to: '/targets', label: t('nav.targets'), icon: 'targets' },
+            { to: '/exports', label: t('nav.exports'), icon: 'exports' },
+            { to: '/notifications', label: t('nav.notifications'), icon: 'notifications' },
+            { to: '/definitions', label: t('nav.definitions'), icon: 'definitions' },
         ],
     },
     {
         key: 'admin',
         items: [
-            { to: '/admin/users', label: t('nav.adminUsers'), icon: 'users', permission: 'admin.manage_users' },
-            { to: '/admin/recoveries', label: t('nav.adminRecoveries'), icon: 'recover', permission: 'admin.recover_accounts' },
-            { to: '/admin/files', label: t('nav.adminFiles'), icon: 'setAside', permission: 'admin.decide_files' },
-            { to: '/admin/permissions', label: t('nav.adminPermissions'), icon: 'permissions', permission: 'admin.manage_users' },
-            { to: '/admin/roles', label: t('nav.adminRoles'), icon: 'roles', permission: 'admin.manage_roles' },
-            { to: '/admin/companies', label: t('nav.adminCompanies'), icon: 'companies', permission: 'admin.manage_companies' },
-            { to: '/admin/odoo', label: t('nav.adminOdoo'), icon: 'odoo', permission: 'admin.manage_odoo' },
-            { to: '/admin/sync', label: t('nav.adminSync'), icon: 'sync', permission: 'admin.view_sync_health' },
-            { to: '/admin/brands', label: t('nav.adminBrands'), icon: 'brands', permission: 'products.manage_brands' },
-            { to: '/admin/thresholds', label: t('nav.adminThresholds'), icon: 'thresholds', permission: 'inventory.manage_thresholds' },
-            { to: '/admin/ai', label: t('nav.adminAi'), icon: 'ai', permission: 'ai.manage' },
-            { to: '/admin/benchmarks', label: t('nav.adminBenchmarks'), icon: 'benchmark', permission: 'ai.manage' },
-            { to: '/admin/data-quality', label: t('nav.adminQuality'), icon: 'quality', permission: 'admin.view_sync_health' },
-            { to: '/admin/reconciliation', label: t('nav.adminReconciliation'), icon: 'reconcile', permission: 'admin.view_sync_health' },
-            { to: '/admin/accounts', label: t('nav.adminAccounts'), icon: 'classify', permission: 'admin.manage_settings' },
-            { to: '/admin/audit', label: t('nav.adminAudit'), icon: 'audit', permission: 'admin.view_audit_log' },
+            { to: '/admin/users', label: t('nav.adminUsers'), icon: 'users' },
+            { to: '/admin/recoveries', label: t('nav.adminRecoveries'), icon: 'recover' },
+            { to: '/admin/files', label: t('nav.adminFiles'), icon: 'setAside' },
+            { to: '/admin/permissions', label: t('nav.adminPermissions'), icon: 'permissions' },
+            { to: '/admin/roles', label: t('nav.adminRoles'), icon: 'roles' },
+            { to: '/admin/companies', label: t('nav.adminCompanies'), icon: 'companies' },
+            { to: '/admin/odoo', label: t('nav.adminOdoo'), icon: 'odoo' },
+            { to: '/admin/sync', label: t('nav.adminSync'), icon: 'sync' },
+            { to: '/admin/brands', label: t('nav.adminBrands'), icon: 'brands' },
+            { to: '/admin/thresholds', label: t('nav.adminThresholds'), icon: 'thresholds' },
+            { to: '/admin/ai', label: t('nav.adminAi'), icon: 'ai' },
+            { to: '/admin/benchmarks', label: t('nav.adminBenchmarks'), icon: 'benchmark' },
+            { to: '/admin/data-quality', label: t('nav.adminQuality'), icon: 'quality' },
+            { to: '/admin/reconciliation', label: t('nav.adminReconciliation'), icon: 'reconcile' },
+            { to: '/admin/accounts', label: t('nav.adminAccounts'), icon: 'classify' },
+            { to: '/admin/audit', label: t('nav.adminAudit'), icon: 'audit' },
 
             /*
              * V4-OPS. Two links, two keys: reading what broke is not the same authority as deciding
              * that customer data may leave the building, and `admin.manage_integrations` is
              * deliberately not `admin.manage_settings`.
              */
-            { to: '/admin/errors', label: t('nav.adminErrors'), icon: 'alert', permission: 'admin.view_errors' },
-            { to: '/admin/integrations', label: t('nav.adminIntegrations'), icon: 'link', permission: 'admin.manage_integrations' },
+            { to: '/admin/errors', label: t('nav.adminErrors'), icon: 'alert' },
+            { to: '/admin/integrations', label: t('nav.adminIntegrations'), icon: 'link' },
         ],
     },
 ];
 
 /**
- * Where an entry leads for this reader, or null where it is not theirs.
+ * Where an entry leads for this reader, or null where it is not theirs. `opens` is `useOpenable`'s.
  *
- * Everything under `/admin` asks for the section as well as for its own permission, as the router
- * does. The legal center is one entry for whoever may open any page of it: `center` is the first of
- * those that is theirs, as `wayIntoTheCenter` says it.
+ * The legal center is one entry for whoever may open any page of it, and leads to the first of those
+ * that is theirs. Somebody from outside starts on their own page of the engagement.
  */
-export const leadsTo = ({ to, permission }, can, center) => {
-    if (to === '/legal') return center;
+export const leadsTo = ({ to }, opens, isFromOutside = false) => {
+    if (to !== '/legal') return opens(to);
 
-    return (!to.startsWith('/admin/') || can('admin.view')) && (!permission || can(permission)) ? to : null;
+    return isFromOutside ? to : wayIntoTheCenter(opens);
 };
 </script>
 
 <script setup>
-/*
- * The navigation. Every item declares the permission it needs and is simply absent without
- * it — an executive with no finance permission should not see a Finance link that 403s.
- */
+/* The navigation. A page that is not this reader's is simply absent from it. */
 import { computed } from 'vue';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
-import { wayIntoTheCenter } from '../lib/legalModules.js';
+import { useOpenable } from '../composables/useOpenable.js';
 import UiIcon from './UiIcon.vue';
 
 const auth = useAuthStore();
@@ -151,13 +149,9 @@ if (!auth.isFromOutside) terminology.load();
 
 const groups = computed(() => menuOf(t, terminology, auth.legalWaiting));
 
-/** Somebody from outside comes for one thing. A figure their engagement shows them is on its own page, and not on ours. */
-const OUTSIDE = ['/legal', '/notifications'];
-
-const center = computed(() => wayIntoTheCenter(auth.canSomewhere, auth.user?.legal_parts_off, auth.user?.legal_parts_resting));
-const addressOf = (item) => (auth.isFromOutside
-    ? OUTSIDE.find((to) => to === item.to) ?? null
-    : leadsTo(item, auth.can, center.value));
+const opens = useOpenable();
+/** An adviser is told of what waits in the notices of this menu, and finds the rest in the center's own. */
+const addressOf = (item) => leadsTo(item, opens, auth.isFromOutside);
 
 const visibleGroups = computed(() =>
     groups.value

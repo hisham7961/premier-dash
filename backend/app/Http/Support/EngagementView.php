@@ -10,6 +10,7 @@ use App\Domain\Access\Engagement;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\Roles;
 use App\Domain\Access\Vouching;
+use App\Domain\Navigation\PageRegistry;
 use App\Models\AdvisorAccountEvent;
 use App\Models\AdvisorInvitation;
 use App\Models\AdvisorStanding;
@@ -58,7 +59,17 @@ final class EngagementView
             // The pages about the whole entity that were given by name. The others hold what was given one by one.
             'pages' => $one->stands() ? app(AdviserAssignments::class)->registers($adviser, $one) : [],
             'pages_to_take' => $one->stands() ? app(AdviserAssignments::class)->registers($adviser, $one, toTake: true) : [],
+            // The pages of the centre it opens now, by area, and those of its areas that stay closed under it.
+            ...self::pagesUnder($adviser, $one),
         ])->all();
+    }
+
+    /** @return array{open_pages: object, closed_pages: list<string>} */
+    private static function pagesUnder(User $adviser, UserLegalEntityAccess $one): array
+    {
+        $pages = PageRegistry::engagedFor(self::terms($one)['areas'], $one->stands() ? app(AdviserAssignments::class)->registers($adviser, $one) : null);
+
+        return ['open_pages' => (object) $pages['open_pages'], 'closed_pages' => $pages['closed_pages']];
     }
 
     /** @return array<string, mixed> */

@@ -135,6 +135,7 @@ return [
         'not_approved' => 'Nobody has agreed to this yet.',
         'expired' => 'The agreement has run out. Withdraw the recovery and open another.',
         'already_consumed' => 'The agreement was used already.',
+        'approver_may_not_any_more' => 'Whoever approved this may not approve it any more. Ask for the approval again.',
     ],
 
     'notice' => [

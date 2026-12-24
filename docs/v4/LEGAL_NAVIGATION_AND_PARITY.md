@@ -67,7 +67,7 @@ name further down.
 | 25 | Calendar and continuous monitoring | Calendar, My work, Monitoring | `/legal/calendar`, `/legal/inbox`, `/legal/inbox/everybody`, `/legal/monitoring` | yes | yes | |
 | 26 | Status and evidence | Compliance status | `/legal/status`, `/legal/status/:duty` | yes | yes | |
 | 27 | AI legal workspace and memory | Legal assistant | `/legal/workspace`, `/legal/workspace/history` | yes | yes | |
-| 28 | Advisers and the data room | Advisers, Data rooms | `/legal/advisors`, `/legal/advisors/:advisor`, `/legal/advisors/engagements`, `/legal/advisors/:entity/engagements/:engagement`, `/legal/data-room`, `/legal/data-room/:room`, `/legal/documents/:document/redacted-copy`, `/legal/portal`, `/legal/portal/reviews`, `/legal/portal/reviews/:review`, `/legal/portal/requests`, `/legal/portal/notes`, `/legal/portal/papers`, `/legal/portal/reports`, `/legal/portal/log`. Whoever has a link and no account opens `/invitation` or `/room` | yes | yes | opening an invitation, reading a room |
+| 28 | Advisers and the data room | Advisers, Data rooms | `/legal/advisors`, `/legal/advisors/:advisor`, `/legal/advisors/engagements`, `/legal/advisors/:entity/engagements/:engagement`, `/legal/data-room`, `/legal/data-room/:room`, `/legal/documents/:document/redacted-copy`, `/legal/portal`, `/legal/portal/reviews`, `/legal/portal/reviews/:review`, `/legal/portal/requests`, `/legal/portal/notes`, `/legal/portal/papers`, `/legal/portal/reports`, `/legal/portal/log`, `/legal/portal/rooms/:room`. Whoever has a link and no account opens `/invitation` or `/room` | yes | yes | opening an invitation, reading a room |
 | 29 | Guardrails | Guardrails | `/legal/guardrails`, `/legal/guardrails/decisions/:decision`, `/legal/guardrails/policies/:policy`, `/legal/guardrails/policies/:policy/write` | yes | yes | |
 | 30 | The assistants working together | Legal assistant | `/legal/workspace/reviews`, `/legal/workspace/reviews/:review` | yes | yes | |
 | 31 | Integration with the application | | No page of its own: alerts, tasks, search, dashboards, reports and records lead into the center | yes | yes | |
@@ -255,11 +255,13 @@ amounts they see there, the server decides for each.
 | `/legal/portal` | `PortalPage.vue` | `portal_screen.dart` |  |
 | `/legal/portal/reviews` | `PortalReviewsPage.vue` | `portal_screen.dart` |  |
 | `/legal/portal/reviews/:review` | `PortalReviewPage.vue` | `advice_screens.dart` |  |
+| `/legal/portal/rooms/:room` | `PortalRoomPage.vue` | `assigned_pieces.dart` |  |
 | `/legal/portal/requests` | `PortalRequestsPage.vue` | `portal_screen.dart` |  |
 | `/legal/portal/notes` | `PortalNotesPage.vue` | `portal_screen.dart` |  |
 | `/legal/portal/papers` | `PortalPapersPage.vue` | `portal_screen.dart` |  |
 | `/legal/portal/reports` | `PortalReportsPage.vue` | `portal_screen.dart` |  |
 | `/legal/portal/log` | `PortalLogPage.vue` | `portal_screen.dart` |  |
+| `/legal/portal/rooms/:room` | `PortalRoomPage.vue` | `assigned_pieces.dart` |  |
 
 ### AI legal workspace
 

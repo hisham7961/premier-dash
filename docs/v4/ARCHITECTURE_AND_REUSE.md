@@ -13,7 +13,7 @@ It has two parts.
   [what became of each](#what-was-missing-at-the-start) stands here.
 
 A document that points to a line of this file means the inventory of the start, which was the whole file
-then. Add 301 to such a number to find the line today.
+then. Add 302 to such a number to find the line today.
 
 ## What there is
 
@@ -94,7 +94,7 @@ files the centre comes through.
 | **Notifications.** Every kind of notice, who gets it and when it is said again | `backend/app/Domain/Notifications/NotificationTypes.php` | `catalogue`, `permissionFor` | `backend/app/Providers/Legal/CentreNotices.php` |
 | **Notifications.** Sends a notice once, on the channels its reader chose | `backend/app/Domain/Notifications/NotificationDispatcher.php` | `dispatch` | `backend/app/Providers/Legal/ProductCaseNotices.php` |
 | **Reporting Engine.** Every report with its columns, its formats and what it takes to read it | `backend/app/Domain/Reporting/Definition/ReportCatalogue.php` | `get`, `permitted` | `backend/app/Http/Guardrails/GuardedExport.php`<br>`backend/app/Http/Controllers/Api/V1/Legal/LegalTaxWorkingController.php` |
-| **Reporting Engine.** Makes a file, records it, and ends its link | `backend/app/Domain/Reporting/ReportRunner.php` | `run`, `queue`, `runPackage` | `backend/app/Http/Controllers/Api/V1/Legal/ComplianceReportController.php`<br>`backend/app/Http/Controllers/Api/V1/Legal/CustomReportController.php` |
+| **Reporting Engine.** Makes a file, records it, and ends its link | `backend/app/Domain/Reporting/ReportRunner.php` | `run`, `queue`, `runPackage` | `backend/app/Providers/Legal/ComplianceReportFiles.php`<br>`backend/app/Http/Controllers/Api/V1/Legal/CustomReportController.php` |
 | **Reporting Engine.** Writes the file, in each of its formats | `backend/app/Domain/Reporting/ReportWriter.php` | `write`, `safeCell` | `backend/app/Http/Controllers/Api/V1/Legal/FilingDocumentController.php` |
 | **Search.** One box for every record, each kind behind its own permission | `backend/app/Domain/Business/GlobalSearch.php` | `run`, `within` | `backend/app/Domain/Legal/Workspace/LegalSearch.php`<br>`backend/app/Providers/LegalServiceProvider.php` |
 | **Days.** Today, and where a day begins, where the business is | `backend/app/Domain/Analytics/Support/BusinessTime.php` | `today`, `window` | `backend/app/Jobs/WatchLegalEntity.php` |
@@ -116,7 +116,8 @@ files the centre comes through.
 | What it is | Where | Calls | Used by |
 |---|---|---|---|
 | **The web.** What is chosen for every page: companies, days, currency, and for the centre country, activity and day | `backend/resources/js/stores/filters.js` | `useFilterStore`, `legalQuery` | `backend/resources/js/composables/useLegalScope.js` |
-| **The web.** Who is signed in and what they may do | `backend/resources/js/stores/auth.js` | `useAuthStore` | `backend/resources/js/components/legal/LegalTrail.vue` |
+| **The web.** Who is signed in and what they may do | `backend/resources/js/stores/auth.js` | `useAuthStore`, `pageOf` | `backend/resources/js/composables/useOpenable.js` |
+| **The web.** Whether its reader may follow an address, asked by every menu, search and link | `backend/resources/js/composables/useOpenable.js` | `useOpenable` | `backend/resources/js/components/legal/LegalTrail.vue` |
 | **The web.** Asking the server, and the answer that comes too late | `backend/resources/js/composables/useResource.js` | `useResource` | `backend/resources/js/composables/useEntityRecord.js` |
 | **The web.** Loading, nothing, an error, not allowed, nobody can tell | `backend/resources/js/components/ResourceState.vue` | none to begin with | `backend/resources/js/components/legal/ApprovalDialog.vue` |
 | **The web.** Words in both languages, and numbers, dates and amounts as each language writes them | `backend/resources/js/i18n/index.js` | `useI18n` | `backend/resources/js/composables/useDialog.js` |

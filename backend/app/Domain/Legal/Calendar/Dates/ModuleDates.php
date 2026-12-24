@@ -13,6 +13,8 @@ use App\Domain\Legal\Calendar\DateStanding;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Due\DueItem;
 use App\Domain\Legal\Modules\Due\DueItems;
+use App\Domain\Legal\Modules\Records\RecordKind;
+use App\Domain\Legal\Modules\Records\RecordKindRegistry;
 use App\Domain\Legal\Modules\Records\RecordPosition;
 use App\Domain\Legal\Modules\Records\RecordVocabulary;
 use App\Domain\Legal\Monitoring\RuleProvenance;
@@ -72,14 +74,40 @@ final class ModuleDates implements DatedRecords
 
     public function between(CalendarSpan $span): iterable
     {
+        $since = CarbonImmutable::parse($span->from);
+
+        if ($this->sort === self::REGISTER) {
+            $clocks = $this->due->clocks($this->entities($span), CarbonImmutable::now(), CarbonImmutable::parse($span->to), $since);
+            $entries = $this->ofTheRegisters($span);
+
+            foreach ($this->said($clocks, $span) as $key => $entry) {
+                $entries[$key] = $entry;
+            }
+
+            // As the due list has them: by day, and within a day by the key of the line.
+            ksort($entries, SORT_STRING);
+
+            return array_values($entries);
+        }
+
         $ahead = (int) BusinessTime::today()->diffInDays(CarbonImmutable::parse($span->to, BusinessTime::zone()), false);
-        $items = array_filter(
-            $this->due->ofSeveral($this->entities($span), $ahead, subjects: self::SUBJECTS[$this->sort])['items'],
-            static fn (DueItem $item): bool => $span->holds($item->dueOn)
-                && isset(self::MOMENTS[self::dayOf($item)])
-                && ! ($item->subject === DueItem::REQUIREMENT && $item->setByLaw),
-        );
+
+        return array_values($this->said(
+            $this->due->ofSeveral($this->entities($span), $ahead, subjects: self::SUBJECTS[$this->sort], since: $since)['items'], $span,
+        ));
+    }
+
+    /**
+     * @param  list<DueItem>  $due
+     * @return array<string, CalendarEntry> by the day and the key of the due list
+     */
+    private function said(array $due, CalendarSpan $span): array
+    {
+        $items = array_filter($due, static fn (DueItem $item): bool => $span->holds($item->dueOn)
+            && isset(self::MOMENTS[self::dayOf($item)])
+            && ! ($item->subject === DueItem::REQUIREMENT && $item->setByLaw));
         $trust = RuleProvenance::of(array_map(static fn (DueItem $item): ?int => $item->ruleVersionId, $items));
+        $entries = [];
 
         foreach ($items as $item) {
             $day = self::dayOf($item);
@@ -90,7 +118,7 @@ final class ModuleDates implements DatedRecords
                 default => [DateStanding::RECORDED, 'typed_by_a_person'],
             };
 
-            yield new CalendarEntry(
+            $entries[$item->dueOn.' '.$item->key] = new CalendarEntry(
                 kind: $this->sort,
                 // The row the day stands on, because one incident can have a clock in two countries.
                 id: (int) $item->rowId,
@@ -108,6 +136,37 @@ final class ModuleDates implements DatedRecords
                 namesSomebody: self::isClosed($item->module),
             );
         }
+
+        return $entries;
+    }
+
+    /**
+     * The days somebody typed on an entry of a register, which are most of the days there are.
+     *
+     * @return array<string, CalendarEntry> by the day and the key of the due list
+     */
+    private function ofTheRegisters(CalendarSpan $span): array
+    {
+        $closed = [];
+
+        return array_map(static function (array $day) use (&$closed): CalendarEntry {
+            $module = $day['module'];
+
+            return new CalendarEntry(
+                kind: self::REGISTER,
+                id: $day['id'],
+                moment: self::MOMENTS[$day['column']],
+                on: $day['on'],
+                standing: $day['checked'] ? DateStanding::CONFIRMED : DateStanding::RECORDED,
+                because: $day['checked'] ? 'a_person_checked_it' : 'typed_by_a_person',
+                title: $day['title'],
+                legalEntityId: $day['entity'],
+                jurisdictionId: $day['place'],
+                link: DueItem::page($module, DueItem::RECORD, $day['id']),
+                holderId: $day['owner'],
+                namesSomebody: $closed[$module] ??= self::isClosed($module),
+            );
+        }, $this->due->daysOnRecord($this->entities($span), $span->from, $span->to));
     }
 
     /** An entry that runs out and does not say when, and one whose day a machine read and nobody confirmed. */
@@ -117,11 +176,15 @@ final class ModuleDates implements DatedRecords
             return;
         }
 
+        $runsOut = array_keys(array_filter(RecordKindRegistry::all(), static fn (RecordKind $kind): bool => $kind->expires));
+        // Of the entries with no last day only those that have to have one, which are a few of many.
         $entries = $span->ofTheEntity(ComplianceRecord::query())->live()
             ->where(static fn (Builder $either): Builder => $either
-                ->whereNull('ends_on')
+                ->where(static fn (Builder $bare): Builder => $bare->whereNull('ends_on')->whereIn('kind', $runsOut))
                 ->orWhere(static fn (Builder $read): Builder => $read->where('provenance', RecordVocabulary::EXTRACTED)->whereNull('confirmed_at')))
-            ->orderBy('id')->get();
+            ->orderBy('id')->get([
+                'id', 'legal_entity_id', 'jurisdiction_id', 'module_key', 'kind', 'label', 'label_ar', 'data', 'owner_user_id', 'provenance', 'confirmed_at', 'due_on', 'ends_on',
+            ]);
 
         foreach ($entries as $entry) {
             [$day, $because] = match (true) {

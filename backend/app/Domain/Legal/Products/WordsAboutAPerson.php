@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Products;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Legal\Documents\Reading\Folded;
+use App\Domain\Support\Reading\Folded;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalEntity;
 use App\Models\Product;

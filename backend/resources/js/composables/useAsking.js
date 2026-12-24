@@ -63,6 +63,10 @@ export function useAsking(subject, { answered = () => {} } = {}) {
         else hush();
     }, { immediate: true });
 
+    // An answer for one company is not left standing where another is being read. What is being
+    // written stays.
+    watch(() => filters.companies, clear, { flush: 'sync' });
+
     async function toTheEnd() {
         await nextTick();
         thread.value?.lastElementChild?.scrollIntoView?.({ behavior: 'smooth', block: 'end' });

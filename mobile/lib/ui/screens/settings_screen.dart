@@ -11,9 +11,9 @@ import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../data/repositories.dart' show AuthRepository;
 import '../../models/platform_errors.dart';
-import '../../models/records.dart' show SessionUser;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/own_page.dart';
 import '../widgets/primitives.dart';
 import 'errors_screen.dart';
 import 'files_set_aside_screen.dart';
@@ -25,45 +25,46 @@ import 'users_screen.dart';
 /// The pages of the administration that Settings leads to and this reader may open: the icon, the name,
 /// what is done there and the page. The search finds them by the same names.
 ///
-/// Each asks for both keys its addresses nest, the one for the administration at all and its own, so
-/// nobody is offered a page that refuses them.
+/// The server says whose each is, so nobody is offered a page that refuses them.
 List<(IconData, String, String, Widget Function())> administrationPages(AuthController auth) {
-  final user = auth.user;
-  final seesFaults = user != null && user.can('admin.view') && user.can('admin.view_errors');
+  const pages = <(String, IconData, String, String, Widget Function(AuthController))>[
+    ('admin.users', Icons.group_outlined, 'settings.users', 'settings.usersBody', _users),
+    (
+      'admin.recoveries',
+      Icons.lock_reset_rounded,
+      'recovery.title',
+      'recovery.settingsBody',
+      _recoveries,
+    ),
+    (
+      'admin.files',
+      Icons.gpp_maybe_outlined,
+      'filesAside.title',
+      'filesAside.settingsBody',
+      _files,
+    ),
+    (
+      'admin.errors',
+      Icons.error_outline_rounded,
+      'settings.errors',
+      'settings.errorsBody',
+      _errors,
+    ),
+    ('admin.odoo', Icons.hub_outlined, 'settings.odooAccounts', 'settings.odooAccountsBody', _odoo),
+  ];
 
   return [
-    if (canAdministerUsers(user))
-      (Icons.group_outlined, 'settings.users', 'settings.usersBody', () => UsersScreen(auth: auth)),
-    if (mayRecoverAccounts(user))
-      (
-        Icons.lock_reset_rounded,
-        'recovery.title',
-        'recovery.settingsBody',
-        () => RecoveriesScreen(auth: auth),
-      ),
-    if (mayDecideFiles(user))
-      (
-        Icons.gpp_maybe_outlined,
-        'filesAside.title',
-        'filesAside.settingsBody',
-        () => FilesSetAsideScreen(auth: auth),
-      ),
-    if (seesFaults)
-      (
-        Icons.error_outline_rounded,
-        'settings.errors',
-        'settings.errorsBody',
-        () => ErrorsScreen(auth: auth),
-      ),
-    if (_canAdministerOdoo(user))
-      (
-        Icons.hub_outlined,
-        'settings.odooAccounts',
-        'settings.odooAccountsBody',
-        () => OdooAccountsScreen(auth: auth),
-      ),
+    for (final (id, icon, name, body, screen) in pages)
+      if (auth.user?.opens(id) ?? false)
+        (icon, name, body, () => OwnPage(auth: auth, page: id, child: screen(auth))),
   ];
 }
+
+Widget _users(AuthController auth) => UsersScreen(auth: auth);
+Widget _recoveries(AuthController auth) => RecoveriesScreen(auth: auth);
+Widget _files(AuthController auth) => FilesSetAsideScreen(auth: auth);
+Widget _errors(AuthController auth) => ErrorsScreen(auth: auth);
+Widget _odoo(AuthController auth) => OdooAccountsScreen(auth: auth);
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.auth, required this.settings});
@@ -480,13 +481,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 }
-
-/// Whether this reader may open the Integration Center at all.
-///
-/// `admin.view` reaches the administration section; `admin.manage_odoo` is what the connection
-/// routes themselves are gated on. Both, or the entry is absent rather than present and refused.
-bool _canAdministerOdoo(SessionUser? user) =>
-    user != null && user.can('admin.view') && user.can('admin.manage_odoo');
 
 /// What to print under the signed-in person's name.
 ///

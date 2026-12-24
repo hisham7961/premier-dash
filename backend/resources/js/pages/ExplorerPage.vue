@@ -58,7 +58,13 @@ const question = reactive({
 
 const catalogue = useResource(() => intelligence.metrics());
 const dimensionCatalogue = useResource(() => intelligence.dimensions());
-const answer = useResource((signal, payload) => intelligence.explore(payload, signal));
+/** A question put here, a panel of the statistics, or one that was saved: each over the companies and days of now. */
+const answer = useResource((signal, { panel = null, saved: kept = null } = {}) => {
+    if (panel !== null) return intelligence.panel(panel, filters.analyticsQuery, signal);
+    if (kept !== null) return savedAnalyses.run(kept, filters.analyticsQuery, signal);
+
+    return intelligence.explore({ ...filters.analyticsQuery, definition: definition() }, signal);
+});
 /** A question is made of a figure and of what it is split by. Without either there is nothing to choose from. */
 const refused = computed(() => [catalogue, dimensionCatalogue].find((one) => one.blocked.value) ?? null);
 const saved = useResource((signal) => savedAnalyses.list({ kind: 'analysis' }, signal));
@@ -248,7 +254,7 @@ function definition() {
 
 async function run() {
     if (!canRun.value) return;
-    await answer.load({ ...filters.analyticsQuery, definition: definition() });
+    await answer.load();
 }
 
 function onSort(event) {
@@ -259,12 +265,8 @@ function onSort(event) {
 
 /** Open a declared Statistics Centre panel as a starting point. */
 async function fromPanel(id) {
-    const response = await intelligence.panel(id, filters.analyticsQuery);
-    const stored = response?.meta?.definition;
-    if (!stored) return;
-    applyDefinition(stored);
-    answer.data.value = response;
-    answer.state.value = 'ready';
+    const stored = (await answer.load({ panel: id }))?.meta?.definition;
+    if (stored) applyDefinition(stored);
 }
 
 function applyDefinition(stored) {
@@ -285,9 +287,7 @@ function applyDefinition(stored) {
 
 async function openSaved(entry) {
     applyDefinition(entry.definition ?? {});
-    const response = await savedAnalyses.run(entry.id, filters.analyticsQuery);
-    answer.data.value = response;
-    answer.state.value = 'ready';
+    await answer.load({ saved: entry.id });
 }
 
 async function save() {

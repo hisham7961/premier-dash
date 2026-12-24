@@ -15,6 +15,7 @@ import { asWritten, inLocale } from '../lib/bilingual.js';
 import { formatDate } from '../lib/format.js';
 import { decimalSign, decimalsOf } from '../lib/money.js';
 import { booksOf, linesOf } from '../lib/reportShape.js';
+import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -31,6 +32,7 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
+const opens = useOpenable();
 
 /** What a line is and whose. Any other column of words is something somebody said about it. */
 const NAMED = ['company', 'account', 'line', 'place', 'kind', 'currency', 'rule', 'rule_version', 'note'];
@@ -84,7 +86,7 @@ const beneath = (line) => [
                         <span class="said" :class="{ 'said--coded': line.account }">
                             <span v-if="line.account" class="said__code"><bdi>{{ line.account }}</bdi></span>
                             <span class="said__name">
-                                <router-link v-if="documentOf(line)" :to="documentOf(line)">{{ isolateFigures(inLocale(line, 'line', locale)) }}</router-link>
+                                <router-link v-if="opens(documentOf(line))" :to="documentOf(line)">{{ isolateFigures(inLocale(line, 'line', locale)) }}</router-link>
                                 <template v-else>{{ isolateFigures(inLocale(line, 'line', locale)) }}</template>
                             </span>
                             <span v-for="(words, at) in beneath(line)" :key="at" class="said__under">{{ words }}</span>

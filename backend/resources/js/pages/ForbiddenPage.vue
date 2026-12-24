@@ -1,23 +1,22 @@
 <script setup>
 /*
- * Where the navigation guard sends a reader who may not open a page.
+ * Where somebody comes to who followed an address to a page that is not theirs.
  *
- * Deliberately not the not-found page. A page the reader's role does not include is a page
- * that exists and is not theirs, and saying "that page does not exist" to an executive who was
- * shown the link is both untrue and unhelpful — `StateBlock`'s own note says a forbidden page
- * "explains the missing permission instead of pretending the page is missing". The address
- * they asked for is named, so the reader can tell the owner what to grant. Where the page is one of
- * finance, tax or the legal centre, the permissions that are missing are named as well. Nothing else
- * about it is said: a permission's description would be a disclosure of its own.
+ * No menu, search or link leads here: they leave out what the reader may not open. An address typed,
+ * kept or sent by a colleague does, and it is told why. The page exists, so this never says that it
+ * does not. The server names the permissions that are missing, in plain words, and who can give them.
  */
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import StateBlock from '../components/StateBlock.vue';
-import { asWritten } from '../lib/bilingual.js';
+import { auth as authApi } from '../api/endpoints.js';
+import { asWritten, saidIn } from '../lib/bilingual.js';
 import { formatList } from '../lib/format.js';
+import { IN_NO_TABLE } from '../lib/pages.js';
 import { useI18n } from '../i18n/index.js';
 import { isInTheirPart } from '../lib/outsider.js';
 import { useAuthStore } from '../stores/auth.js';
+import { useResource } from '../composables/useResource.js';
 
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
@@ -28,7 +27,20 @@ const router = useRouter();
 const attempted = computed(() => {
     const next = route.query.next;
 
-    return typeof next === 'string' && next.startsWith('/') ? next : null;
+    return typeof next === 'string' && /^\/(?!\/)/.test(next) ? next : null;
+});
+const page = computed(() => (attempted.value === null ? undefined : router.resolve(attempted.value).name));
+
+const told = useResource((signal) => authApi.whyClosed(page.value, signal));
+const answer = computed(() => told.data.value?.data ?? null);
+
+watch(page, (name) => { if (!auth.isFromOutside && !IN_NO_TABLE.includes(name)) told.load(); }, { immediate: true });
+
+/** It was given to them since this address was refused, so they are let through to it. */
+watch(answer, async (now) => {
+    if (now?.state !== 'open') return;
+    await auth.reread().catch(() => {});
+    if (auth.pageOf(page.value) !== null) router.replace(attempted.value);
 });
 
 /** For an adviser: a page of a kind they are engaged for, of which nothing was given to them. */
@@ -36,13 +48,17 @@ const isTheirPart = computed(() => auth.isFromOutside && attempted.value !== nul
 
 const why = computed(() => {
     if (auth.isFromOutside) return t(isTheirPart.value ? 'legal.portal.assigned.askFor' : 'legal.portal.notPartBody');
+    if (told.isLoading.value) return '';
 
-    const asked = attempted.value === null ? [] : [router.resolve(attempted.value).meta.permission ?? []].flat();
-    const missing = asked.filter((one) => !auth.canSomewhere(one)).map((one) => t(`permissions.named.${one}`, {}, ''));
+    const { needs = [], ask = [], one_is_enough: oneIsEnough } = answer.value ?? {};
+    if (needs.length === 0) return t('states.forbiddenBody');
 
-    return missing.length > 0 && missing.every(Boolean)
-        ? tn('states.forbiddenNeeds', missing.length, { names: formatList(missing.map(asWritten), locale.value) })
-        : t('states.forbiddenBody');
+    const names = formatList(needs.map((one) => asWritten(saidIn(one.name, locale.value))), locale.value);
+
+    return [
+        oneIsEnough ? t('states.forbiddenNeedsOne', { names }) : tn('states.forbiddenNeeds', needs.length, { names }),
+        ask.length > 0 ? t('states.askOwnerNamed', { people: formatList(ask.map(asWritten), locale.value) }) : t('states.askOwner'),
+    ].join(' ');
 });
 </script>
 
@@ -57,7 +73,7 @@ const why = computed(() => {
         />
         <p v-if="attempted" class="forbidden__path">{{ attempted }}</p>
         <!-- Somebody refused at the start has no page of their own to be sent to. -->
-        <router-link v-if="attempted !== '/'" to="/" class="forbidden__link">{{ t(auth.isFromOutside ? 'legal.portal.title' : auth.can('dashboard.view') ? 'nav.dashboard' : 'states.start') }}</router-link>
+        <router-link v-if="attempted !== '/'" to="/" class="forbidden__link">{{ t(auth.isFromOutside ? 'legal.portal.title' : auth.pageOf('dashboard') ? 'nav.dashboard' : 'states.start') }}</router-link>
     </div>
 </template>
 

@@ -265,6 +265,8 @@ const anomalyRows = computed(() =>
 
 async function begin() {
     await Promise.all([catalogue.load(), dimensionCatalogue.load()]);
+    // Revenue where it is theirs to read, and otherwise the first figure that is.
+    if (projectable.value.length > 0 && !projectable.value.some(({ id }) => id === question.metric)) question.metric = projectable.value[0].id;
     await run();
 }
 onMounted(begin);

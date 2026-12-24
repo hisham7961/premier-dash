@@ -59,12 +59,7 @@ List<NamedPage> pagesOfTheCenter(
   required bool inside,
 }) {
   final strings = Strings.of(context);
-  final groups = legalNavigation(
-    (permission) => auth.user?.canSomewhere(permission) ?? false,
-    off: auth.user?.partsOff ?? const [],
-    engagedFor: auth.user?.engagedFor,
-    given: auth.user?.givenPages,
-  );
+  final groups = legalNavigation(auth.user);
 
   return [
     for (final MapEntry(key: group, value: modules) in groups.entries)

@@ -29,7 +29,6 @@ import CustomerProductsPanel from '../components/customer/CustomerProductsPanel.
 import { documentAmount, moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
-import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
@@ -37,7 +36,6 @@ import { formatDate, formatFacts, formatList, formatNumber, sumDecimalStrings } 
 import { isAvailable } from '../lib/metric.js';
 
 const route = useRoute();
-const auth = useAuthStore();
 const filters = useFilterStore();
 const { t, locale } = useI18n();
 
@@ -144,21 +142,16 @@ watch(tab, (next) => {
 /*
  * Note ٣'s first request, and the whole of it: "بدي إذا ضغطت يظهرلي الفاتورة نفسها أو الطلب".
  *
- * The document pages exist, with their lines, their units and their currencies, and the routes to
- * them exist; the rows on this page were simply inert. These are the links, and they are
- * conditional because the destination is: `/orders/:id` is behind `sales.view` and `/invoices/:id`
- * behind `finance.view`, while this page itself opens on `sales.view_customers`. A reader who
- * holds the customer permission and not the other two would otherwise click a row and be bounced
- * to the forbidden screen, which reads as a broken link rather than as a permission they have not
- * been given. Null, rather than a function returning null, because `DataTable` takes the presence
- * of `rowTo` as the thing that makes a row look clickable at all.
+ * Where a row leads. This page opens on `sales.view_customers`, and an order and an invoice each on a
+ * right of their own, so the table asks of every row whether its reader has that page. For one who does
+ * not, the row is a line of text.
  *
  * Payments are deliberately not linked. The owner said so in the same breath — "المدفوعات لا
  * مشكلة" — and `PaymentDetailPage` is reached from the payments list, which is where a reader who
  * wants one goes.
  */
-const orderRowTo = computed(() => (auth.can('sales.view') ? (row) => `/orders/${row.id}` : null));
-const invoiceRowTo = computed(() => (auth.can('finance.view') ? (row) => `/invoices/${row.id}` : null));
+const orderRowTo = (row) => `/orders/${row.id}`;
+const invoiceRowTo = (row) => `/invoices/${row.id}`;
 
 const orderColumns = computed(() => [
     { key: 'number', label: terminology.term('order', t('orders.number')), mono: true, primary: true },

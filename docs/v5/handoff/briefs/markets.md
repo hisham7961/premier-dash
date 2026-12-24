@@ -1,7 +1,7 @@
 # `markets`: countries, segments, gaps and partners
 Migrations `2027_06_09_*`. Paragraphs §16, §8 (kinds of source), Appendix A5. Sheets `tax`, `fin`. Law through `ReadsTheLaw` only, arithmetic through `Intelligence\Feasibility` only (piece `bridges`).
 
-- A market is a country, a part of one, a segment, a niche or an online market across borders. The list of countries is reference data; what a market is like is only what somebody observed or stated, with source, definition and day. Nothing is filled in to make a row look complete.
+- A market is a country, a part of one, a segment, a niche or an online market across borders. The list of countries is `jurisdictions` of V4 and there is no second one (`OneRegisterOfPlacesTest`); what a market costs by law, licence, tax or formation is read from V4 and never kept again. What a market is like is only what somebody observed or stated, with source, definition and day. Nothing is filled in to make a row look complete.
 - Facts by the kinds of §16: demand and size (with definition and year), segments, competition, price bands, channels, distribution, logistics, digital habits, economy, limits to entry, costs, partners, uncertainty. Official statistics have open interfaces: an adapter for one or two of them that need no key (World Bank, for example), behind the same limits, tested with recorded answers of your own making.
 - Where we sell already comes from the profile and the books; new ones are proposed from it with the reason and what would have to be true.
 - Comparing: raw and normalized side by side, with currency and day, through `ScoreDesk`; an empty field is unknown and lowers coverage. "No competitor seen" is told with how much was looked at.

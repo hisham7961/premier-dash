@@ -21,6 +21,7 @@ use App\Domain\Reporting\Definition\ReportColumn;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Definition\StatusLabels;
 use App\Domain\Reporting\Files\ReportShape;
+use App\Domain\Reporting\Statements\FinancialStatements;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Generator;
@@ -60,6 +61,7 @@ final class ReportFile
         private readonly QueryEngine $engine,
         private readonly ReportAvailability $availability,
         private readonly LegalReports $legal,
+        private readonly FinancialStatements $statements,
     ) {}
 
     /**
@@ -88,7 +90,8 @@ final class ReportFile
         $about = [
             'class' => $report->artifactClass,
             'shape' => $report->isAnalysis() ? null : ReportShape::of($report),
-            'about' => $this->legal->answers($report->id) ? $this->legal->about($report->id, $from, $to, $arabic) : [],
+            'about' => $this->legal->answers($report->id) ? $this->legal->about($report->id, $from, $to, $arabic)
+                : ['relies_on' => $this->statements->reliesOn($report->id, $user)],
         ];
 
         if (! $check['available']) {

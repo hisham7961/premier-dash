@@ -209,10 +209,21 @@ final class UpgradeInstallation extends Command
             $roles = $catalogue->missingRoles();
 
             if ($permissions !== []) {
+                $carried = $catalogue->carriedOver($permissions);
                 $this->line('  '.count($permissions).' new permissions: '.implode(', ', $permissions).'.');
 
-                foreach ($catalogue->shippedWith($permissions) as $role => $given) {
-                    $this->line("    A new installation gives the role {$role}: ".implode(', ', $given).'. Here nobody gets them until the owner gives them.');
+                foreach ($catalogue->shippedWith($permissions) as $role => $all) {
+                    if (($given = array_diff($all, $carried)) !== []) {
+                        $this->line("    A new installation gives the role {$role}: ".implode(', ', $given).'. Here nobody gets them until the owner gives them.');
+                    }
+
+                    if (($given = array_intersect($all, $carried)) !== []) {
+                        $this->line("    The role {$role} gets here as well: ".implode(', ', $given).'.');
+                    }
+                }
+
+                if ($carried !== []) {
+                    $this->line('    Whoever could do the work of these until now goes on doing it: '.implode(', ', $carried).'.');
                 }
             }
 

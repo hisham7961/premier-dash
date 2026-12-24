@@ -22,6 +22,12 @@ final class DutiesInScope
     /** @var Collection<int, object> by id, the nearest day first */
     private readonly Collection $rows;
 
+    /** @var Collection<int, Collection<int, object>> the same, by company: every one of them is asked for its own */
+    private readonly Collection $theirs;
+
+    /** @var Collection<int, Collection<int, object>> and by the place they are owed in */
+    private readonly Collection $owedIn;
+
     /** @var array<int, true> */
     private readonly array $late;
 
@@ -38,6 +44,8 @@ final class DutiesInScope
             ->toBase()
             ->get(['id', 'legal_entity_id', 'jurisdiction_id', 'applicability', 'compliance_status', 'status_because', 'determined_rule_version_id', 'due_on'])
             ->keyBy('id');
+        $this->theirs = $this->rows->groupBy('legal_entity_id', preserveKeys: true);
+        $this->owedIn = $this->rows->whereNotNull('jurisdiction_id')->groupBy('jurisdiction_id', preserveKeys: true);
         $this->late = array_fill_keys(self::overdue($scope)->pluck('id')->all(), true);
         $this->soon = array_fill_keys(self::unmet(self::open($scope))->dueWithin($scope->now, $soonIs)->pluck('id')->all(), true);
         $this->evidence = new EvidenceBehind(self::open($scope), $scope);
@@ -181,8 +189,11 @@ final class DutiesInScope
     /** @return Collection<int, object> */
     private function those(?int $entityId = null, ?int $placeId = null): Collection
     {
-        return $this->rows
-            ->when($entityId !== null, static fn (Collection $rows): Collection => $rows->where('legal_entity_id', $entityId))
-            ->when($placeId !== null, static fn (Collection $rows): Collection => $rows->where('jurisdiction_id', $placeId));
+        return match (true) {
+            $entityId === null && $placeId === null => $this->rows,
+            $entityId === null => $this->owedIn->get($placeId) ?? new Collection,
+            $placeId === null => $this->theirs->get($entityId) ?? new Collection,
+            default => ($this->theirs->get($entityId) ?? new Collection)->where('jurisdiction_id', $placeId),
+        };
     }
 }

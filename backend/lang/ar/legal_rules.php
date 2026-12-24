@@ -913,6 +913,7 @@ return [
         'not_approved' => 'لم تصدر الموافقة عليها.',
         'expired' => 'انتهت مدة الموافقة. اطلبها من جديد.',
         'already_consumed' => 'سبق استخدام هذه الموافقة.',
+        'approver_may_not_any_more' => 'من منح هذه الموافقة لم يعد مخوّلاً بمنحها. اطلب الموافقة من جديد.',
         'a_review_of_this_pair_is_already_pending' => 'ينظر أحدهم الآن في كون القاعدتين التزاماً واحداً.',
         'a_rule_is_not_merged_into_itself' => 'اختر قاعدتين مختلفتين.',
         'two_kinds_are_not_one_filing' => 'تقرر القاعدتان أمرين مختلفين، فليستا التزاماً واحداً.',

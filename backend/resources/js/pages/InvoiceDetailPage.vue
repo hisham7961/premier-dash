@@ -7,6 +7,7 @@ import AskButton from '../components/AskButton.vue';
 import CrossingLink from '../components/legal/crossBorder/CrossingLink.vue';
 import UiCard from '../components/UiCard.vue';
 import StatusChip from '../components/StatusChip.vue';
+import { saidIn } from '../lib/bilingual.js';
 import MoneyText from '../components/MoneyText.vue';
 import StateBlock from '../components/StateBlock.vue';
 import DataTable from '../components/DataTable.vue';
@@ -246,8 +247,8 @@ onMounted(load);
                         v-else-if="ledger.partial"
                         tone="warning"
                         icon="!"
-                        :title="t('ledger.balanceShown')"
-                        :body="t('ledger.partial', { shown: ledger.lines_shown, total: ledger.lines_in_entry })"
+                        :title="t('ledger.partial', { shown: ledger.lines_shown, total: ledger.lines_in_entry })"
+                        :body="saidIn(ledger.incomplete, locale)"
                     />
                 </div>
 
@@ -267,7 +268,7 @@ onMounted(load);
                 </DataTable>
 
                 <dl v-if="ledger.state === 'ok' && ledger.lines.length" class="facts facts--spaced ledger__foot">
-                    <div>
+                    <div v-if="ledger.balance_shown !== null">
                         <dt>{{ t('ledger.balanceShown') }}</dt>
                         <dd class="facts__strong">
                             <MoneyText :value="ledger.balance_shown" :currency="ledger.currency" :decimals="companyPlaces" />

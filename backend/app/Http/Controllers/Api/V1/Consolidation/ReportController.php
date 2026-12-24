@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Consolidation;
 
+use App\Domain\Access\MissingPermission;
 use App\Domain\Consolidation\RunDesk;
 use App\Domain\Consolidation\Working\Sections;
 use App\Domain\Money\Money;
@@ -15,6 +16,7 @@ use App\Domain\Reporting\ReportWriter;
 use App\Domain\Reporting\Statements\AccountEntries;
 use App\Http\Support\Consolidation\CompaniesNamed;
 use App\Http\Support\Consolidation\Figures;
+use App\Http\Support\Consolidation\GroupAccess;
 use App\Http\Support\Consolidation\GroupReportView;
 use App\Http\Support\Consolidation\ReasonsInWords;
 use App\Http\Support\Consolidation\RunFile;
@@ -104,10 +106,18 @@ final class ReportController extends ConsolidationController
         $parts = $page->getCollection();
         $figures = new Figures(ReasonsInWords::among($line->missing, ...$parts->pluck('missing')->all()));
         $companies = CompaniesNamed::of($parts->pluck('company_id')->filter());
+        // A part is on the page of its line, and the entries behind it take a permission of their own.
+        $needs = $request->user()->firstMissing(GroupAccess::entries());
 
         return response()->json([
-            'data' => $parts->map(static fn (ConsolidationRunPart $part): array => GroupReportView::part($part, $figures, $companies, $run->currency_code))->values()->all(),
-            'meta' => self::pages($page) + ['line' => GroupReportView::line($line, $figures, $run->currency_code), 'report' => GroupReportView::short($run->loadMissing(GroupReportView::WITH))],
+            'data' => $parts->map(static fn (ConsolidationRunPart $part): array => array_merge(
+                $row = GroupReportView::part($part, $figures, $companies, $run->currency_code),
+                ['has_entries' => $row['has_entries'] && $needs === null],
+            ))->values()->all(),
+            'meta' => self::pages($page) + [
+                'entries_need' => $needs === null ? null : MissingPermission::of($needs, $request->user())->inBoth(),
+                'line' => GroupReportView::line($line, $figures, $run->currency_code), 'report' => GroupReportView::short($run->loadMissing(GroupReportView::WITH)),
+            ],
         ]);
     }
 

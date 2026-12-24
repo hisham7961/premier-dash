@@ -85,10 +85,12 @@ final class ConsolidationDoorsTest extends TestCase
 
             self::assertEqualsCanonicalizing(array_values(array_unique([
                 Permissions::FINANCE_VIEW_CONSOLIDATION,
-                ...$showsAmounts ? self::READS : [],
+                // What a journal rests on is asked by the permission itself and not once more at the door.
+                ...$showsAmounts ? array_diff(self::READS, [Permissions::FINANCE_VIEW_TAX, Permissions::INVENTORY_VIEW_VALUATION]) : [],
+                ...$short === 'groups.reports.entries' ? [Permissions::FINANCE_VIEW_JOURNAL_DETAILS] : [],
                 ...$prepares ? [Permissions::FINANCE_PREPARE_CONSOLIDATION] : [],
                 ...$decides ? [Permissions::FINANCE_APPROVE_CONSOLIDATION] : [],
-                ...$short === 'groups.reports.export' ? [Permissions::REPORTS_EXPORT] : [],
+                ...$short === 'groups.reports.export' ? [Permissions::REPORTS_EXPORT, Permissions::FINANCE_EXPORT_SENSITIVE_JOURNALS] : [],
             ])), $asked, $short);
             self::assertSame(str_ends_with($short, '.approve'), in_array('reauth', $route->gatherMiddleware(), true), $short.' asks for the password again where something is approved, and nowhere else');
         }
@@ -113,7 +115,7 @@ final class ConsolidationDoorsTest extends TestCase
     {
         $reader = $this->userWith(self::READS, $this->all());
         $this->actingAs($reader)->getJson($this->at())->assertOk()->assertJsonPath('data.may', [
-            'prepare' => false, 'approve' => false, 'see_figures' => true, 'export' => false, 'lacks' => [],
+            'prepare' => false, 'approve' => false, 'see_figures' => true, 'see_entries' => false, 'export' => false, 'lacks' => [],
         ]);
         $this->actingAs($reader)->postJson($this->at('/structures'), $this->structure())->assertForbidden();
         $this->actingAs($reader)->postJson($this->at('/matches/find'), ['from' => '2026-01-01', 'to' => '2026-03-31'])->assertForbidden();
@@ -526,6 +528,8 @@ final class ConsolidationDoorsTest extends TestCase
 
         $this->actingAs($this->preparer)->postJson($at, ['format' => 'csv'])->assertForbidden();
         $clerk = $this->userWith([...self::READS, Permissions::REPORTS_EXPORT], $this->all());
+        $this->actingAs($clerk)->postJson($at, ['format' => 'csv'])->assertForbidden();
+        $clerk = $this->userWith([...self::READS, Permissions::REPORTS_EXPORT, Permissions::FINANCE_EXPORT_SENSITIVE_JOURNALS], $this->all());
         $made = $this->actingAs($clerk)->postJson($at, ['format' => 'csv'])->assertCreated();
 
         $export = ReportExport::query()->withoutGlobalScopes()->findOrFail($made->json('data.id'));

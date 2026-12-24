@@ -58,6 +58,7 @@ class OutsideScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.approvals,
+    page: 'legal.outside',
     title: Strings.of(context)('legal.outside.title'),
     auth: auth,
     filters: filters,
