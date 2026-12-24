@@ -15147,6 +15147,15 @@ export default {
                     cancelled: 'Report stopped',
                     held: 'Report kept past its end',
                 },
+                research: {
+                    paused: 'Research paused for every company',
+                    resumed: 'Research goes on for every company',
+                    company_paused: 'Research paused for a company',
+                    company_resumed: 'Research goes on for a company',
+                    free_limits_changed: 'Limits of free reading changed',
+                    ceiling_set: 'Common ceiling of research set',
+                    budget_ended: 'Research budget ended',
+                },
                 strategy: {
                     center: {
                         turned_on: 'Strategic center turned on',
@@ -15875,6 +15884,7 @@ export default {
                     subscription_source_probed: 'Odoo subscription looked up',
                 },
                 ai: {
+                    advice_accepted: 'Model proposed by the benchmark put first',
                     budget_saved: 'Assistant budget saved',
                     gateway_configured: 'Assistant connection set up',
                     gateway_probed: 'Assistant connection tested',

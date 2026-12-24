@@ -1,0 +1,598 @@
+{
+ "data": {
+  "as_of": "2027-01-20T09:00:00+00:00",
+  "today": "2027-01-20",
+  "month": "2027-01",
+  "days_left": 11,
+  "money": {
+   "is_allowed": true,
+   "limit": {
+    "state": "ok",
+    "value": "50.38",
+    "currency": "USD",
+    "decimals": 2
+   },
+   "left": {
+    "state": "ok",
+    "value": "31.74",
+    "currency": "USD",
+    "decimals": 2
+   },
+   "fraction": 0.37,
+   "spent": {
+    "state": "estimated",
+    "value": "18.64",
+    "currency": "USD",
+    "decimals": 2,
+    "basis": "Of this, US$ 4.2100 is our estimate from the price list. The provider reported the rest.",
+    "basis_ar": "منه 4.2100 دولار أمريكي تقدير منّا وفق قائمة الأسعار، والباقي أبلغ به المزوّد."
+   },
+   "reported": {
+    "state": "ok",
+    "value": "14.43",
+    "currency": "USD",
+    "decimals": 2
+   },
+   "estimated": {
+    "state": "ok",
+    "value": "4.08",
+    "currency": "USD",
+    "decimals": 2
+   },
+   "held": {
+    "state": "ok",
+    "value": "0.1300",
+    "currency": "USD",
+    "decimals": 4
+   },
+   "spent_here": {
+    "state": "ok",
+    "value": "5.735",
+    "currency": "KWD",
+    "decimals": 3
+   },
+   "left_here": {
+    "state": "ok",
+    "value": "9.766",
+    "currency": "KWD",
+    "decimals": 3
+   },
+   "expected": {
+    "state": "estimated",
+    "value": "28.70",
+    "currency": "USD",
+    "decimals": 2,
+    "basis": "What was used so far, and for the 11 days left the average of the last 19 days.",
+    "basis_ar": "ما استُخدم حتى الآن، وللأيام الباقية (11) متوسط الأيام الماضية (19)."
+   }
+  },
+  "units": [
+   {
+    "unit": "pages",
+    "from_budget": false,
+    "run_most": 60,
+    "day": {
+     "taken": 33,
+     "most": 400,
+     "left": 367
+    },
+    "month": {
+     "taken": 769,
+     "most": 6000,
+     "left": 5231
+    },
+    "expected": {
+     "state": "estimated",
+     "value": 1194,
+     "basis": "What was used so far, and for the 11 days left the average of the last 19 days.",
+     "basis_ar": "ما استُخدم حتى الآن، وللأيام الباقية (11) متوسط الأيام الماضية (19)."
+    }
+   },
+   {
+    "unit": "bytes",
+    "from_budget": false,
+    "run_most": 150000000,
+    "day": {
+     "taken": 110000000.0,
+     "most": 1000000000.0,
+     "left": 890000000.0
+    },
+    "month": {
+     "taken": 2400000000.0,
+     "most": 15000000000.0,
+     "left": 12600000000.0
+    },
+    "expected": {
+     "state": "estimated",
+     "value": 3700000000.0,
+     "basis": "What was used so far, and for the 11 days left the average of the last 19 days.",
+     "basis_ar": "ما استُخدم حتى الآن، وللأيام الباقية (11) متوسط الأيام الماضية (19)."
+    }
+   },
+   {
+    "unit": "seconds",
+    "from_budget": false,
+    "run_most": 1800,
+    "day": {
+     "taken": 410,
+     "most": 14400,
+     "left": 13990
+    },
+    "month": {
+     "taken": 9200,
+     "most": 220000,
+     "left": 210800
+    },
+    "expected": {
+     "state": "estimated",
+     "value": 14300,
+     "basis": "What was used so far, and for the 11 days left the average of the last 19 days.",
+     "basis_ar": "ما استُخدم حتى الآن، وللأيام الباقية (11) متوسط الأيام الماضية (19)."
+    }
+   },
+   {
+    "unit": "renders",
+    "from_budget": false,
+    "run_most": 10,
+    "day": {
+     "taken": 2,
+     "most": 60,
+     "left": 58
+    },
+    "month": {
+     "taken": 41,
+     "most": 900,
+     "left": 859
+    },
+    "expected": {
+     "state": "estimated",
+     "value": 63,
+     "basis": "What was used so far, and for the 11 days left the average of the last 19 days.",
+     "basis_ar": "ما استُخدم حتى الآن، وللأيام الباقية (11) متوسط الأيام الماضية (19)."
+    }
+   },
+   {
+    "unit": "searches",
+    "from_budget": false,
+    "run_most": 20,
+    "day": {
+     "taken": 14,
+     "most": 120,
+     "left": 106
+    },
+    "month": {
+     "taken": 212,
+     "most": 900,
+     "left": 688
+    },
+    "expected": {
+     "state": "estimated",
+     "value": 330,
+     "basis": "What was used so far, and for the 11 days left the average of the last 19 days.",
+     "basis_ar": "ما استُخدم حتى الآن، وللأيام الباقية (11) متوسط الأيام الماضية (19)."
+    }
+   }
+  ],
+  "told": {
+   "kept_copies": 318,
+   "retries": 12,
+   "refusals": 27,
+   "failures": 6
+  },
+  "by_module": [
+   {
+    "module": {
+     "key": "markets",
+     "name": "Markets and expansion",
+     "name_ar": "الأسواق والتوسّع"
+    },
+    "cost": {
+     "state": "estimated",
+     "value": "11.20",
+     "currency": "USD",
+     "decimals": 2,
+     "basis": "Of this, US$ 4.2100 is our estimate from the price list. The provider reported the rest.",
+     "basis_ar": "منه 4.2100 دولار أمريكي تقدير منّا وفق قائمة الأسعار، والباقي أبلغ به المزوّد."
+    },
+    "calls": 96,
+    "tokens": 1840200,
+    "pages": 402,
+    "searches": 131
+   },
+   {
+    "module": {
+     "key": "competitors",
+     "name": "Competitors",
+     "name_ar": "المنافسون"
+    },
+    "cost": {
+     "state": "ok",
+     "value": "7.44",
+     "currency": "USD",
+     "decimals": 2
+    },
+    "calls": 51,
+    "tokens": 920400,
+    "pages": 367,
+    "searches": 81
+   }
+  ],
+  "by_day": [
+   {
+    "day": "2027-01-01",
+    "cost": "0.000000",
+    "pages": 0
+   },
+   {
+    "day": "2027-01-02",
+    "cost": "0.000000",
+    "pages": 0
+   },
+   {
+    "day": "2027-01-03",
+    "cost": "0.000000",
+    "pages": 0
+   },
+   {
+    "day": "2027-01-04",
+    "cost": "1.200000",
+    "pages": 44
+   },
+   {
+    "day": "2027-01-05",
+    "cost": "0.800000",
+    "pages": 52
+   },
+   {
+    "day": "2027-01-06",
+    "cost": "0.900000",
+    "pages": 61
+   },
+   {
+    "day": "2027-01-07",
+    "cost": "1.400000",
+    "pages": 38
+   },
+   {
+    "day": "2027-01-08",
+    "cost": "0.000000",
+    "pages": 0
+   },
+   {
+    "day": "2027-01-09",
+    "cost": "0.300000",
+    "pages": 12
+   },
+   {
+    "day": "2027-01-10",
+    "cost": "1.100000",
+    "pages": 70
+   },
+   {
+    "day": "2027-01-11",
+    "cost": "1.600000",
+    "pages": 66
+   },
+   {
+    "day": "2027-01-12",
+    "cost": "0.700000",
+    "pages": 41
+   },
+   {
+    "day": "2027-01-13",
+    "cost": "0.900000",
+    "pages": 39
+   },
+   {
+    "day": "2027-01-14",
+    "cost": "1.200000",
+    "pages": 58
+   },
+   {
+    "day": "2027-01-15",
+    "cost": "0.000000",
+    "pages": 0
+   },
+   {
+    "day": "2027-01-16",
+    "cost": "0.200000",
+    "pages": 9
+   },
+   {
+    "day": "2027-01-17",
+    "cost": "1.900000",
+    "pages": 80
+   },
+   {
+    "day": "2027-01-18",
+    "cost": "2.100000",
+    "pages": 71
+   },
+   {
+    "day": "2027-01-19",
+    "cost": "2.500000",
+    "pages": 95
+   },
+   {
+    "day": "2027-01-20",
+    "cost": "1.840000",
+    "pages": 33
+   }
+  ],
+  "sources": [
+   {
+    "key": "free",
+    "name": "Public pages and free lists",
+    "name_ar": "الصفحات العامة والقوائم المجانية",
+    "is_model": false,
+    "is_on": true,
+    "is_allowed": true,
+    "cost": null,
+    "calls": 769,
+    "last_used_on": "2027-01-20",
+    "rests_seconds": null,
+    "failures": 5
+   },
+   {
+    "key": "search_service",
+    "name": "Paid search service",
+    "name_ar": "خدمة بحث مدفوعة",
+    "is_model": false,
+    "is_on": null,
+    "is_allowed": true,
+    "cost": {
+     "state": "estimated",
+     "value": "2.12",
+     "currency": "USD",
+     "decimals": 2,
+     "basis": "Of this, US$ 4.2100 is our estimate from the price list. The provider reported the rest.",
+     "basis_ar": "منه 4.2100 دولار أمريكي تقدير منّا وفق قائمة الأسعار، والباقي أبلغ به المزوّد."
+    },
+    "calls": 212,
+    "last_used_on": "2027-01-20",
+    "rests_seconds": null,
+    "failures": 1
+   },
+   {
+    "key": "provider-one",
+    "name": "Provider One",
+    "name_ar": "المزوّد الأول",
+    "is_model": true,
+    "is_on": true,
+    "is_allowed": true,
+    "cost": {
+     "state": "ok",
+     "value": "16.52",
+     "currency": "USD",
+     "decimals": 2
+    },
+    "calls": 147,
+    "last_used_on": "2027-01-19",
+    "rests_seconds": 240,
+    "failures": null
+   },
+   {
+    "key": "provider-two",
+    "name": "Provider Two",
+    "name_ar": "المزوّد الثاني",
+    "is_model": true,
+    "is_on": false,
+    "is_allowed": false,
+    "cost": {
+     "state": "ok",
+     "value": "0.00",
+     "currency": "USD",
+     "decimals": 2
+    },
+    "calls": 0,
+    "last_used_on": null,
+    "rests_seconds": null,
+    "failures": null
+   }
+  ],
+  "pauses": {
+   "everywhere": null,
+   "company": null,
+   "used_up": [
+    {
+     "id": 9,
+     "what": "research",
+     "cause": "asks",
+     "module": {
+      "key": "watchlists",
+      "name": "Watchlists",
+      "name_ar": "قوائم المتابعة"
+     },
+     "because": null,
+     "by": null,
+     "since": "2027-01-19T10:00:00+00:00"
+    }
+   ]
+  },
+  "budgets": {
+   "in_force": [
+    {
+     "id": 3,
+     "version": 2,
+     "state": "in_force",
+     "module": null,
+     "watchlist_id": null,
+     "provider": null,
+     "currency": "KWD",
+     "month_money": "15.500",
+     "day_money": null,
+     "run_money": "1.500",
+     "month_usd": "50.38",
+     "rate_on": "2027-01-04",
+     "left": {
+      "state": "ok",
+      "value": "31.74",
+      "currency": "USD",
+      "decimals": 2
+     },
+     "fraction": 0.37,
+     "paid_sources": [
+      "search_service",
+      "provider-one"
+     ],
+     "limits": {
+      "searches": {
+       "month": 900
+      }
+     },
+     "max_age_seconds": null,
+     "priority": 5,
+     "from_hour": null,
+     "until_hour": null,
+     "when_used_up": "free",
+     "until": "2027-06-30",
+     "because": "To follow the retail market in the Gulf before the spring season",
+     "asked_by": "Salma Haddad",
+     "asked_at": "2027-01-04T07:10:00+00:00",
+     "decided_by": "Omar Nassar",
+     "decided_at": "2027-01-04T09:30:00+00:00",
+     "approval": null
+    }
+   ],
+   "waiting": [
+    {
+     "id": 5,
+     "version": 1,
+     "state": "waiting",
+     "module": {
+      "key": "watchlists",
+      "name": "Watchlists",
+      "name_ar": "قوائم المتابعة"
+     },
+     "watchlist_id": null,
+     "provider": null,
+     "currency": "USD",
+     "month_money": "12.00",
+     "day_money": null,
+     "run_money": null,
+     "month_usd": "12.00",
+     "rate_on": null,
+     "left": null,
+     "fraction": 0.37,
+     "paid_sources": [
+      "search_service"
+     ],
+     "limits": {},
+     "max_age_seconds": null,
+     "priority": 5,
+     "from_hour": null,
+     "until_hour": null,
+     "when_used_up": "ask",
+     "until": null,
+     "because": "More watchlists for the new season",
+     "asked_by": "Salma Haddad",
+     "asked_at": "2027-01-04T07:10:00+00:00",
+     "decided_by": null,
+     "decided_at": null,
+     "approval": {
+      "id": 41,
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "until": "2027-02-02T00:00:00+00:00",
+      "may_answer": true,
+      "may_take_back": false
+     }
+    }
+   ],
+   "earlier": [
+    {
+     "id": 1,
+     "version": 1,
+     "state": "replaced",
+     "module": null,
+     "watchlist_id": null,
+     "provider": null,
+     "currency": "KWD",
+     "month_money": "10.000",
+     "day_money": null,
+     "run_money": "1.500",
+     "month_usd": "32.50",
+     "rate_on": "2027-01-04",
+     "left": null,
+     "fraction": 0.37,
+     "paid_sources": [
+      "search_service",
+      "provider-one"
+     ],
+     "limits": {
+      "searches": {
+       "month": 900
+      }
+     },
+     "max_age_seconds": null,
+     "priority": 5,
+     "from_hour": null,
+     "until_hour": null,
+     "when_used_up": "free",
+     "until": "2027-06-30",
+     "because": "To follow the retail market in the Gulf before the spring season",
+     "asked_by": "Salma Haddad",
+     "asked_at": "2027-01-04T07:10:00+00:00",
+     "decided_by": "Omar Nassar",
+     "decided_at": "2027-01-04T09:30:00+00:00",
+     "approval": null
+    }
+   ]
+  },
+  "choices": {
+   "modules": [
+    {
+     "key": "markets",
+     "name": "Markets and expansion",
+     "name_ar": "الأسواق والتوسّع"
+    },
+    {
+     "key": "competitors",
+     "name": "Competitors",
+     "name_ar": "المنافسون"
+    },
+    {
+     "key": "watchlists",
+     "name": "Watchlists",
+     "name_ar": "قوائم المتابعة"
+    },
+    {
+     "key": "discovery",
+     "name": "Company and brand discovery",
+     "name_ar": "التعرّف على الشركة وعلاماتها"
+    }
+   ],
+   "sources": [
+    {
+     "key": "search_service",
+     "name": "Paid search service",
+     "name_ar": "خدمة بحث مدفوعة",
+     "is_model": false,
+     "is_on": null
+    },
+    {
+     "key": "provider-one",
+     "name": "Provider One",
+     "name_ar": "المزوّد الأول",
+     "is_model": true,
+     "is_on": true
+    },
+    {
+     "key": "provider-two",
+     "name": "Provider Two",
+     "name_ar": "المزوّد الثاني",
+     "is_model": true,
+     "is_on": false
+    }
+   ],
+   "currencies": [
+    "USD",
+    "KWD"
+   ]
+  },
+  "may": {
+   "manage": true,
+   "at_once": true,
+   "administer": true
+  }
+ }
+}

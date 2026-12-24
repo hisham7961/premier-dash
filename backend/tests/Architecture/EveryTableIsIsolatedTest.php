@@ -141,7 +141,8 @@ final class EveryTableIsIsolatedTest extends TestCase
         'account_recoveries' => ['Who was let back into their account, and how it was made sure that it was them. Behind a permission of its own that no role holds as shipped.', 'tests/Feature/Access/AccountRecoveryTest.php::a_recovery_is_read_only_by_whoever_may_recover_accounts'],
         'audit_seals' => ['Numbers and digests over the trail above, for the check that reads it. No screen shows one.', 'tests/Feature/Access/AuditTrailTest.php::the_seals_answer_for_each_other'],
         'platform_error_events' => ['Faults of the platform, behind their own permission, and scrubbed before they are stored.', 'tests/Feature/Platform/PlatformApiTest.php::reading_faults_and_triaging_them_are_two_permissions'],
-        'ai_budgets' => ['A spending limit an administrator sets, for everybody or for one person.', 'tests/Feature/Ai/BudgetKeeperTest.php::one_persons_budget_does_not_bind_another'],
+        'research_ceilings' => ['What several companies may take together. Read only by whoever holds every one of them, and one over all companies by an owner.', 'tests/Feature/Strategy/Spend/CeilingOverSeveralTest.php::who_does_not_hold_every_company_under_it_neither_sets_it_nor_learns_of_it'],
+        'ai_budgets' => ['A spending limit an administrator sets, for everybody or for one person, or one that was approved for the research of a company and binds that company alone.', 'tests/Feature/Ai/BudgetKeeperTest.php::one_persons_budget_does_not_bind_another'],
         'ai_spend' => ['What one person has spent, summed for the limit above.', 'tests/Feature/Ai/BudgetKeeperTest.php::one_persons_budget_does_not_bind_another'],
 
         // Where a company\'s books come from and how the reading of them went, for administrators.
