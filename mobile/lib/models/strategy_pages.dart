@@ -13,4 +13,11 @@ const strategyAddresses = <String, String>{
   'strategy.site': '/strategy/sources/sites/:host',
   'strategy.readPage': '/strategy/sources/pages/:page',
   'strategy.settings': '/strategy/settings',
+  'strategy.capitalOptions': '/strategy/capital-options',
+  'strategy.capitalOption': '/strategy/capital-options/:option',
+  'strategy.portfolio': '/strategy/portfolio',
+  'strategy.portfolioCompare': '/strategy/portfolio/compare',
+  'strategy.portfolioCapital': '/strategy/portfolio/capital',
+  'strategy.portfolioRecords': '/strategy/portfolio/records',
+  'strategy.portfolioRecord': '/strategy/portfolio/records/:record',
 };
