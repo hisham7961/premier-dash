@@ -38,8 +38,13 @@ final readonly class ScoreDesk
         self::knowsAllOf($this->models->get($model), $inputs);
         [$by, $version] = $this->inForce($model, $company);
 
-        // A part that was declared after somebody approved these weights has none in them yet.
-        return self::weigh($by, $version, array_intersect_key($inputs, $by->weights), $blockers);
+        $score = self::weigh($by, $version, array_intersect_key($inputs, $by->weights), $blockers);
+
+        // A part that was declared after somebody approved these weights has none in them yet, and that is said.
+        return $score->beside(array_map(
+            static fn (string $part): ScorePart => new ScorePart($part, '0', null, null, Said::of('strategy_core.score.no_weight_yet')),
+            array_keys(array_diff_key($this->models->get($model)->weights, $by->weights)),
+        ));
     }
 
     /**
@@ -107,17 +112,21 @@ final readonly class ScoreDesk
 
     /**
      * How a score went, the last one kept of each day. Two of them are compared only where the same weights
-     * were put to the same parts.
+     * were put to the same parts. A day whose last one is not open to whoever is asking is left out, and that
+     * something was is said.
      */
     public function trend(string $model, LegalEntity $company, ?Model $subject = null, int $days = 90): ScoreTrend
     {
         $since = $this->clock->today($company)->subDays($days)->toDateString();
 
-        return ScoreTrend::over(StrategyScore::query()
+        $ofADay = StrategyScore::query()->whateverItNeeds()
             ->where('legal_entity_id', $company->id)->where('model', $model)
             ->where('subject_type', $subject?->getTable())->where('subject_id', $subject?->getKey())
             ->where('worked_on', '>=', $since)->orderBy('worked_on')->orderBy('id')->get()
-            ->keyBy(static fn (StrategyScore $one): string => $one->worked_on->toDateString())->values()->all());
+            ->keyBy(static fn (StrategyScore $one): string => $one->worked_on->toDateString())->values();
+        $open = StrategyScore::query()->whereKey($ofADay->modelKeys())->pluck('id')->flip();
+
+        return ScoreTrend::over($ofADay->map(static fn (StrategyScore $one): ?StrategyScore => $open->has($one->id) ? $one : null)->all());
     }
 
     /**

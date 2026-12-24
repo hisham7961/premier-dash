@@ -11,9 +11,14 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceDraft;
+use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Figures\CompanyFigures;
 use App\Domain\Strategy\Figures\Figure;
+use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Standing;
+use App\Http\Resources\Strategy\EvidenceAnswer;
+use App\Models\LegalEntity;
+use App\Models\StrategyProfileVersion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -190,6 +195,55 @@ final class CompanyFiguresTest extends TestCase
 
         $unknown = $this->unattended($this->ours, fn () => EvidenceDraft::ofFigure($this->figures()->metric($this->ours, 'net_margin_of_the_moon', $this->may)));
         $this->assertSame([Standing::UNKNOWN, null], [$unknown->standing, $unknown->value]);
+    }
+
+    #[Test]
+    public function a_figure_that_is_known_is_evidence_without_a_doubt_and_one_that_is_doubted_says_why(): void
+    {
+        $sure = $this->evidenceOf($this->ours, self::SALES);
+        $this->assertSame([Standing::VERIFIED_INTERNAL, []], [$sure->standing, $sure->limitations]);
+
+        // What is open on a day is of that day, and not of the month before it.
+        $open = $this->evidenceOf($this->ours, 'receivables');
+        $this->assertSame([[], '2026-05-31', '2026-05-31'], [$open->limitations, $open->happenedFrom, $open->happenedTo]);
+
+        DB::table('sync_checkpoints')->where('odoo_connection_id', $this->books['ours']->odoo_connection_id)->update(['backfill_complete' => false, 'backfill_oldest_date' => '2026-05-02']);
+        $doubted = $this->evidenceOf($this->ours, 'receivables');
+        $this->assertSame(Standing::ESTIMATED, $doubted->standing);
+        $this->assertSame(['The books have been read back to 2 May 2026 only. What was open before then is missing here.'], array_map(static fn (Said $one): string => $one->in('en'), $doubted->limitations));
+        $this->assertStringContainsString('2026', $doubted->limitations[0]->in('ar'));
+
+        $missing = $this->evidenceOf($this->ours, self::SALES);
+        $this->assertSame([Standing::UNKNOWN, 1], [$missing->standing, count($missing->limitations)]);
+    }
+
+    #[Test]
+    public function a_company_is_verified_only_as_far_as_every_one_of_its_books_is_known(): void
+    {
+        $all = $this->evidenceOf($this->twoBooks, self::SALES);
+        $this->assertSame([Standing::VERIFIED_INTERNAL, 1], [$all->standing, count($all->limitations)]);
+
+        DB::table('sync_checkpoints')->where('odoo_connection_id', $this->books['riyadh']->odoo_connection_id)->where('step_key', 'invoices')->update(['backfill_complete' => false, 'backfill_oldest_date' => '2026-05-10']);
+        $half = $this->evidenceOf($this->twoBooks, self::SALES);
+
+        $this->assertSame([Standing::UNKNOWN, null, 2], [$half->standing, $half->value, count($half->limitations)]);
+        $this->assertStringStartsWith($this->books['riyadh']->name.': ', $half->limitations[1]->in('en'));
+        $this->assertStringContainsString('10 May 2026', $half->limitations[1]->in('en'));
+
+        $row = $this->unattended($this->twoBooks, function () use ($half): array {
+            $record = StrategyProfileVersion::make($this->twoBooks, [], $this->owner);
+            app(EvidenceDesk::class)->attach($record, app(EvidenceDesk::class)->keep($this->twoBooks, $half), EvidenceKind::SUPPORTS);
+
+            return EvidenceAnswer::of(app(EvidenceDesk::class)->of($record, $this->owner))['rows'][0];
+        });
+        $parts = array_column($row['parts'], null, 'name');
+        $this->assertNotNull($parts[$this->books['gulf']->name]['value']);
+        $this->assertSame([null, true], [$parts[$this->books['riyadh']->name]['value'], $parts[$this->books['riyadh']->name]['why'] instanceof Said]);
+    }
+
+    private function evidenceOf(LegalEntity $company, string $figure): EvidenceDraft
+    {
+        return $this->unattended($company, fn () => EvidenceDraft::ofFigure($this->figures()->metric($company, $figure, $this->may)));
     }
 
     private function figures(): CompanyFigures

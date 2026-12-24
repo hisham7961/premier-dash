@@ -27,6 +27,14 @@ final readonly class Score implements JsonSerializable
         public ?Said $whyNone = null,
     ) {}
 
+    /** @param  list<ScorePart>  $parts  told beside the others, and counted with none of them */
+    public function beside(array $parts): self
+    {
+        return $parts === [] ? $this : new self(
+            $this->model, $this->modelVersion, $this->value, $this->coverage, [...$this->parts, ...$parts], $this->blockers, $this->whyNone,
+        );
+    }
+
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
     {

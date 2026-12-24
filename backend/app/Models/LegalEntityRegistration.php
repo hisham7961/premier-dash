@@ -65,6 +65,16 @@ class LegalEntityRegistration extends Model
         ];
     }
 
+    public function isOfATax(): bool
+    {
+        return LegalRegistrationKind::isTax((string) $this->kind);
+    }
+
+    public function isOfAnEmployer(): bool
+    {
+        return in_array($this->kind, LegalRegistrationKind::EMPLOYER, true);
+    }
+
     public function legalEntity(): BelongsTo
     {
         return $this->belongsTo(LegalEntity::class, 'legal_entity_id');

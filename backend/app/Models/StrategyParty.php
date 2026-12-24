@@ -39,6 +39,11 @@ class StrategyParty extends Model
         return ['aliases' => 'array', 'identifiers' => 'array', 'markets' => 'array', 'confidence' => 'array', 'decided_at' => 'immutable_datetime'];
     }
 
+    public function legalEntity(): BelongsTo
+    {
+        return $this->belongsTo(LegalEntity::class);
+    }
+
     public function roles(): HasMany
     {
         return $this->hasMany(StrategyPartyRole::class);

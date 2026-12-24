@@ -6,9 +6,13 @@ namespace App\Domain\Strategy\Parties;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Strategy\Center\Changes;
 use App\Domain\Strategy\Confidence;
+use App\Domain\Strategy\Contracts\Change;
+use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
+use App\Domain\Support\RefusedInBoth;
 use App\Models\LegalEntity;
 use App\Models\StrategyParty;
 use App\Models\StrategyPartyRole;
@@ -31,38 +35,52 @@ final readonly class PartyBook
     /** More reasons for one role would not be read. */
     private const MOST_REASONS = 12;
 
-    public function __construct(private AuditLogger $audit, private LegalEntityContext $entities) {}
+    public function __construct(private AuditLogger $audit, private LegalEntityContext $entities, private EvidenceDesk $evidence, private Changes $changes) {}
 
     /**
      * Put somebody into the book as a suggestion, or give back the row that is them already, with what is new
      * about them added. What a person decided about them stays as it is.
      *
-     * @return StrategyParty|null null where it is nobody outside, or somebody the profile leaves out: {@see self::whyLeftOut()}
+     * @return StrategyParty|null null where it is nobody outside, somebody the profile leaves out, or somebody in the book
+     *                            whom whoever is asking may not read: {@see self::whyLeftOut()}
      */
     public function suggest(Knowledge $who, PartyDraft $draft): ?StrategyParty
     {
-        if ($this->whyLeftOut($who, $draft) !== null) {
+        if ($this->whyNobodyOutside($who, $draft) !== null) {
             return null;
         }
 
-        return DB::transaction(function () use ($who, $draft): StrategyParty {
-            // Two that find the same party at the same moment write it one after the other.
-            DB::select('select pg_advisory_xact_lock(hashtext(?))', ['strategy.parties.'.$who->company->id]);
+        $party = DB::transaction(function () use ($who, $draft): StrategyParty {
+            self::oneAfterAnother((int) $who->company->id);
             $known = $this->samePartyAs($who, $draft);
 
-            return $known === null ? $this->write($who, $draft) : $this->learn($known, $draft);
+            return $known === null ? $this->write($who, $draft) : $this->learn($known, $who, $draft);
         });
+
+        return self::isOpen($party) ? $party : null;
     }
 
-    /** Why somebody who was found does not belong in the book: one of ours, or left out by the profile. */
+    /**
+     * Why somebody who was found does not belong in the book, one of ours or left out by the profile, or that they
+     * are in it on grounds that are not open to whoever is asking.
+     */
     public function whyLeftOut(Knowledge $who, PartyDraft $draft): ?Said
     {
-        return WhatIsOurs::of($who)->whichIs($draft)
-            ?? $this->whichOfTheReaders($who, $draft)
-            ?? (self::isExcluded($who, $draft) ? Said::of('strategy_core.party_is_ours.excluded') : null);
+        $why = $this->whyNobodyOutside($who, $draft);
+
+        if ($why !== null) {
+            return $why;
+        }
+
+        $known = $this->samePartyAs($who, $draft);
+
+        return $known === null || self::isOpen($known) || self::isKnownWithLess($known, $draft) ? null : Said::of('strategy_core.party_is_ours.withheld');
     }
 
-    /** The party of this company that a find is. Never by name alone. One that was merged is the one it was merged into. */
+    /**
+     * The party of this company that a find is. Never by name alone. One that was merged is the one it was merged into.
+     * It is found whatever its reader has to hold, so it is for writing and never for showing.
+     */
     public function samePartyAs(Knowledge $who, PartyDraft $draft): ?StrategyParty
     {
         $place = $draft->place();
@@ -153,15 +171,29 @@ final readonly class PartyBook
         return $this->decide($party, StrategyParty::REJECTED, $by, $reason);
     }
 
-    /** Two rows are one party. The second one stays, points at the first, and is not counted any more. */
+    /**
+     * Two rows are one party. The second one stays, points at the first, and is not counted any more. What it is to
+     * the company and the evidence of it are of the first from then on, and a {@see Change::PARTY} is told, for
+     * whoever keeps records of their own by the number of a party.
+     */
     public function merge(StrategyParty $stays, StrategyParty $goes, User $by, string $reason): StrategyParty
     {
-        if ((int) $stays->legal_entity_id !== (int) $goes->legal_entity_id || $stays->is($goes) || $stays->state === StrategyParty::MERGED) {
-            throw new LogicException('Two parties of one company become one, and the one that stays is a party.');
+        if ((int) $stays->legal_entity_id !== (int) $goes->legal_entity_id || $stays->is($goes)) {
+            throw new LogicException('Two parties of one company become one.');
         }
 
         return DB::transaction(function () use ($stays, $goes, $by, $reason): StrategyParty {
+            self::oneAfterAnother((int) $stays->legal_entity_id);
+
+            foreach (StrategyParty::query()->orderBy('id')->lockForUpdate()->findOrFail([$stays->id, $goes->id]) as $held) {
+                self::countsStill($held);
+            }
+
             $this->decide($goes, StrategyParty::MERGED, $by, $reason, $stays);
+            $goes = $goes->fresh();
+            $this->carryRolesOver($goes, $stays);
+            $this->evidence->carryOver($goes, $stays);
+            $this->changes->tell($stays->legalEntity()->firstOrFail(), new Change(Change::PARTY, now()->toDateTimeImmutable(), $goes->getTable(), (int) $goes->id, ['party:'.$stays->id]));
 
             $names = array_filter([$goes->name, $goes->name_ar, ...$goes->aliases]);
             $stays->refresh()->fill([
@@ -179,7 +211,6 @@ final readonly class PartyBook
     private function write(Knowledge $who, PartyDraft $draft): StrategyParty
     {
         $its = ['legal_entity_id' => $who->company->id, 'needs' => $draft->needs];
-        $isNamedLikeOurs = WhatIsOurs::of($who)->hasTheNameOf([$draft->name, $draft->nameAr]);
         $party = StrategyParty::query()->create($its + [
             'name' => $draft->name,
             'name_ar' => $draft->nameAr,
@@ -190,7 +221,7 @@ final readonly class PartyBook
             'markets' => self::markets($draft->markets),
             'state' => StrategyParty::SUGGESTED,
             'found_by' => $draft->foundBy,
-            'confidence' => ($isNamedLikeOurs ? Confidence::of(Confidence::LOW, Said::of('strategy_core.party_is_ours.only_named_like_it')) : $draft->confidence)->toKept(),
+            'confidence' => self::howSure($who, $draft, [])->toKept(),
             'profile_version_id' => $who->versionId,
         ]);
 
@@ -201,40 +232,142 @@ final readonly class PartyBook
         return $party;
     }
 
-    /** Add what a find says beside what is known. Nothing is replaced, and nothing at all is added to somebody a person turned down. */
-    private function learn(StrategyParty $party, PartyDraft $draft): StrategyParty
+    /**
+     * Add what a find says beside what is known, and nothing at all to somebody a person turned down.
+     *
+     * The row says only what a reader who holds its `needs` may know. A find that takes more adds nothing but its
+     * role, which has needs of its own. One that takes less makes them, and their role, known by what it says
+     * itself: their name stays, and what only the finds before it said is not told without what those took.
+     */
+    private function learn(StrategyParty $party, Knowledge $who, PartyDraft $draft): StrategyParty
     {
         if (in_array($party->state, [StrategyParty::EXCLUDED, StrategyParty::REJECTED], true)) {
             return $party;
         }
 
+        if (self::isKnownWithLess($party, $draft)) {
+            $party->fill(['name_ar' => null, 'address' => null, 'domain' => null, 'aliases' => [], 'identifiers' => [], 'markets' => [], 'needs' => $draft->needs,
+                'confidence' => self::howSure($who, $draft, [$party->name])->toKept()]);
+        }
+
+        if (array_diff($draft->needs, $party->needs) === []) {
+            $this->addTo($party, $who, $draft);
+        }
+
+        foreach ($draft->roles as $role => $why) {
+            $row = StrategyPartyRole::query()->whateverItNeeds()->where('strategy_party_id', $party->id)->where('role', $role)->whereNull('market')->first();
+
+            match (true) {
+                $row === null => $party->roles()->create(['legal_entity_id' => $party->legal_entity_id, 'role' => $role, 'why' => Said::allToKept($why), 'needs' => $draft->needs]),
+                $party->state === StrategyParty::SUGGESTED && self::takesLess($draft->needs, $row->needs) => $row->update(['why' => Said::allToKept($why), 'needs' => $draft->needs]),
+                default => self::addReasons($row, Said::allToKept($why), $draft->needs),
+            };
+        }
+
+        return $party;
+    }
+
+    private function addTo(StrategyParty $party, Knowledge $who, PartyDraft $draft): void
+    {
         $known = WhatIsOurs::folded([$party->name, $party->name_ar, ...$party->aliases]);
         $names = array_filter([$draft->name, $draft->nameAr, ...$draft->aliases], static fn (?string $one): bool => array_diff(WhatIsOurs::folded([$one]), $known) !== []);
-        $isSurer = array_search($draft->confidence->level, Confidence::ALL, true) < array_search($party->confidence['level'], Confidence::ALL, true);
+        $sure = self::howSure($who, $draft, [$party->name, $party->name_ar]);
+        $isSurer = array_search($sure->level, Confidence::ALL, true) < array_search($party->confidence['level'], Confidence::ALL, true);
 
         $party->fill([
             'name_ar' => $party->name_ar ?? $draft->nameAr,
             'aliases' => array_values(array_unique([...$party->aliases, ...$names])),
             'identifiers' => $party->identifiers + $draft->identifiers,
             'markets' => self::markets([...$party->markets, ...$draft->markets]),
-            'confidence' => $isSurer ? $draft->confidence->toKept() : $party->confidence,
-            // Found again without what the first find rested on, it may be known without it.
-            'needs' => $party->state === StrategyParty::SUGGESTED ? array_values(array_intersect($party->needs, $draft->needs)) : $party->needs,
+            'confidence' => $isSurer ? $sure->toKept() : $party->confidence,
             ...$party->address === null && $draft->place() !== null ? ['address' => self::addressOf($draft), 'domain' => $draft->domain()] : [],
         ])->save();
+    }
 
-        foreach ($draft->roles as $role => $why) {
-            $row = StrategyPartyRole::query()->whateverItNeeds()->where('strategy_party_id', $party->id)->where('role', $role)->whereNull('market')->first();
-
-            if ($row === null) {
-                $party->roles()->create(['legal_entity_id' => $party->legal_entity_id, 'role' => $role, 'why' => Said::allToKept($why), 'needs' => $draft->needs]);
-            } elseif (array_diff($draft->needs, $row->needs) === []) {
-                // A reason that takes a permission is not written where it would be read without one.
-                $row->update(['why' => array_slice(array_values(array_unique([...$row->why, ...Said::allToKept($why)], SORT_REGULAR)), 0, self::MOST_REASONS)]);
-            }
+    /**
+     * A reason that takes a permission is not written where it would be read without one.
+     *
+     * @param  list<array<string, mixed>>  $why
+     * @param  list<string>  $needs
+     */
+    private static function addReasons(StrategyPartyRole $row, array $why, array $needs): void
+    {
+        if (array_diff($needs, $row->needs) === []) {
+            $row->update(['why' => array_slice(array_values(array_unique([...$row->why, ...$why], SORT_REGULAR)), 0, self::MOST_REASONS)]);
         }
+    }
 
-        return $party;
+    /** What one was to the company, the other is from now on, for the same readers as before. */
+    private function carryRolesOver(StrategyParty $goes, StrategyParty $stays): void
+    {
+        foreach (StrategyPartyRole::query()->whateverItNeeds()->where('strategy_party_id', $goes->id)->orderBy('id')->get() as $role) {
+            $own = StrategyPartyRole::query()->whateverItNeeds()->where('strategy_party_id', $stays->id)->where('role', $role->role)
+                ->whereRaw('market is not distinct from ?', [$role->market])->first();
+
+            if ($own === null) {
+                $own = $stays->roles()->create($role->only(['legal_entity_id', 'role', 'market', 'why', 'fit_score_id', 'needs']));
+            } else {
+                self::addReasons($own, $role->why, $role->needs);
+            }
+
+            $this->evidence->carryOver($role, $own);
+        }
+    }
+
+    /**
+     * Our name at an address or with a number of its own is a question for a person, however sure the find was.
+     *
+     * @param  list<string|null>  $names  by which they are known already
+     */
+    private static function howSure(Knowledge $who, PartyDraft $draft, array $names): Confidence
+    {
+        return WhatIsOurs::of($who)->hasTheNameOf([$draft->name, $draft->nameAr, ...$names])
+            ? Confidence::of(Confidence::LOW, Said::of('strategy_core.party_is_ours.only_named_like_it'))
+            : $draft->confidence;
+    }
+
+    /** Found again by a find that takes less than what they were known by, while nobody has decided about them. */
+    private static function isKnownWithLess(StrategyParty $party, PartyDraft $draft): bool
+    {
+        return $party->state === StrategyParty::SUGGESTED && self::takesLess($draft->needs, $party->needs);
+    }
+
+    /**
+     * @param  list<string>  $these
+     * @param  list<string>  $those
+     */
+    private static function takesLess(array $these, array $those): bool
+    {
+        return array_diff($these, $those) === [] && array_diff($those, $these) !== [];
+    }
+
+    /** Whether whoever is asking may read them. */
+    private static function isOpen(StrategyParty $party): bool
+    {
+        return StrategyParty::query()->whereKey($party->id)->exists();
+    }
+
+    /** Two that write into the book of one company at the same moment do it one after the other. */
+    private static function oneAfterAnother(int $companyId): void
+    {
+        DB::select('select pg_advisory_xact_lock(hashtext(?))', ['strategy.parties.'.$companyId]);
+    }
+
+    /** What was joined to another party is decided about there. */
+    private static function countsStill(StrategyParty $party): void
+    {
+        if ($party->state === StrategyParty::MERGED) {
+            $why = Said::of('strategy_core.party_is_merged');
+
+            throw new RefusedInBoth($why->in('en'), $why->in('ar'));
+        }
+    }
+
+    private function whyNobodyOutside(Knowledge $who, PartyDraft $draft): ?Said
+    {
+        return WhatIsOurs::of($who)->whichIs($draft)
+            ?? $this->whichOfTheReaders($who, $draft)
+            ?? (self::isExcluded($who, $draft) ? Said::of('strategy_core.party_is_ours.excluded') : null);
     }
 
     /** One of the other companies of whoever is asking. Unattended there is nobody whose they could be. */
@@ -343,7 +476,9 @@ final readonly class PartyBook
     private function decide(StrategyParty $party, string $state, User $by, ?string $reason, ?StrategyParty $into = null): StrategyParty
     {
         return DB::transaction(function () use ($party, $state, $by, $reason, $into): StrategyParty {
+            self::oneAfterAnother((int) $party->legal_entity_id);
             $held = StrategyParty::query()->lockForUpdate()->findOrFail($party->id);
+            self::countsStill($held);
             $was = $held->state;
 
             $held->forceFill([

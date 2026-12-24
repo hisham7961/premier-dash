@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Evidence;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\ValueType;
 use App\Domain\Research\Observation;
 use App\Domain\Strategy\Confidence;
+use App\Domain\Strategy\Figures\CompanyFigures;
 use App\Domain\Strategy\Figures\Figure;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Standing;
@@ -64,15 +66,20 @@ final readonly class EvidenceDraft
 
     /**
      * A figure of the company as evidence, with what its reader has to hold and what makes it less than sure.
-     * One that is not there is evidence as well: that nobody knows it.
+     * One that is not there is evidence as well: that nobody knows it. One that says how something stands is of
+     * the last day asked about, and of today where that is still to come.
      *
      * @param  string|null  $freshUntil  the day it should be read again, where somebody knows one
      */
     public static function ofFigure(Figure $figure, ?Said $said = null, ?string $freshUntil = null): self
     {
         $metric = $figure->metric;
-        $known = [$metric, ...array_column($figure->parts, 'metric')];
-        $explained = $metric->explained();
+        // Where it is told for each of several books, the company is known as far as every one of them is.
+        $told = $figure->parts === [] ? [$metric] : array_column($figure->parts, 'metric');
+        $isAnyKnown = array_filter([$metric, ...$told], static fn (Metric $one): bool => $one->isAvailable()) !== [];
+        $isAllKnown = array_filter($told, static fn (Metric $one): bool => ! $one->isAvailable()) === [];
+        $lastDay = min($figure->days->endDate(), CarbonImmutable::now(BusinessTime::zone())->toDateString());
+        $isOfOneDay = CompanyFigures::standsOnOneDay($figure->id) && $lastDay >= $figure->days->startDate();
 
         return new self(
             kind: EvidenceKind::INTERNAL_FIGURE,
@@ -81,8 +88,8 @@ final readonly class EvidenceDraft
                 'parts' => array_map(static fn (array $one): array => [...$one, 'metric' => $one['metric']->toKept()], $figure->parts),
             ],
             standing: match (true) {
-                array_filter($known, static fn (Metric $one): bool => $one->isAvailable()) === [] => Standing::UNKNOWN,
-                array_filter($known, static fn (Metric $one): bool => $one->isEstimated() || $one->isRange()) !== [] => Standing::ESTIMATED,
+                ! $isAnyKnown, ! $metric->isAvailable() && ! $isAllKnown => Standing::UNKNOWN,
+                ! $isAllKnown, array_filter([$metric, ...$told], static fn (Metric $one): bool => $one->isEstimated() || $one->isRange()) !== [] => Standing::ESTIMATED,
                 default => Standing::VERIFIED_INTERNAL,
             },
             said: $said,
@@ -93,12 +100,30 @@ final readonly class EvidenceDraft
                 default => null,
             },
             currency: $metric->money()?->currency,
-            happenedFrom: $figure->days->startDate(),
-            happenedTo: $figure->days->endDate(),
+            happenedFrom: $isOfOneDay ? $lastDay : $figure->days->startDate(),
+            happenedTo: $isOfOneDay ? $lastDay : $figure->days->endDate(),
             freshUntil: $freshUntil,
-            limitations: $explained['en'] === null ? [] : [Said::of('strategy_core.figures.as_told', ['text' => ['en' => $explained['en'], 'ar' => (string) $explained['ar']]])],
+            limitations: array_values(array_filter([self::doubt($metric), ...array_map(static function (array $one): ?Said {
+                $doubt = self::doubt($one['metric']);
+
+                return $doubt === null ? null : Said::of('strategy_core.figures.of_one_of_its_books', ['name' => $one['name'], 'text' => $doubt]);
+            }, $figure->parts)])),
             needs: $figure->needs,
         );
+    }
+
+    /** Why a figure is not there, or what makes it less than sure. Null where it is as it is told. */
+    public static function doubt(Metric $metric): ?Said
+    {
+        if ($metric->isAvailable() && ! $metric->isEstimated() && ! $metric->isRange()) {
+            return null;
+        }
+
+        $why = $metric->isAvailable() ? ['en' => $metric->basisIn('en'), 'ar' => $metric->basisIn('ar')] : $metric->explained();
+
+        return $why['en'] === null
+            ? Said::of('strategy_core.figures.not_sure')
+            : Said::of('strategy_core.figures.as_told', ['text' => ['en' => $why['en'], 'ar' => (string) $why['ar']]]);
     }
 
     /**
@@ -131,11 +156,16 @@ final readonly class EvidenceDraft
         );
     }
 
-    /** The same evidence, however often it is found, whenever it is seen again. */
-    public function digest(): string
+    /**
+     * The same evidence, however often it is found, whenever it is seen again.
+     *
+     * @param  int|null  $supersedes  the same said as a correction of this one
+     */
+    public function digest(?int $supersedes = null): string
     {
         $what = get_object_vars($this);
         unset($what['observedAt'], $what['freshUntil'], $what['confidence']);
+        $what['supersedes'] = $supersedes ?? $this->supersedes;
         $what['said'] = $this->said?->toKept();
         $what['limitations'] = Said::allToKept($this->limitations);
 
