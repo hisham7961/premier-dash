@@ -13,6 +13,7 @@ import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show PickSheet;
 import '../../legal/paper_pieces.dart' show QuoteText;
+import '../parts/coded.dart';
 import '../parts/compare.dart';
 import '../parts/decide.dart';
 import '../parts/listing.dart';
@@ -217,10 +218,7 @@ class _ComparisonState extends State<_Comparison> {
         desk.label(market['relation']),
         if (points != null && least != null && most != null && least != most)
           desk.t('ranking.span', {'least': named(least), 'most': named(most)}),
-        desk.t('phone.says', {
-          'name': desk.t('ranking.known'),
-          'value': shareText(score['coverage']) ?? desk.strings('strategy.parts.notKnown'),
-        }),
+        desk.says(desk.t('ranking.known'), shareText(score['coverage']) ?? desk.notKnown),
       ],
       onTap: () => showSheet<void>(context, _Why(desk, one, on: on)),
     );
@@ -322,13 +320,10 @@ class _ComparisonState extends State<_Comparison> {
           for (final raw in cells) ...[
             if (raw['sources_disagree'] == true) StateChip(desk.t('disagree'), Signal.danger),
             for (final fact in rowsOf(raw['facts'])) ...[
-              Text(
-                desk.number(fact) ?? desk.strings('strategy.parts.notKnown'),
-                style: theme.titleSmall,
-              ),
+              Text(desk.number(fact) ?? desk.notKnown, style: theme.titleSmall),
               ProseText(
                 desk.formats.facts([
-                  desk.time(fact),
+                  desk.about(fact),
                   desk.label(fact['basis']),
                   fact['source_name'] as String?,
                 ]),

@@ -24,6 +24,11 @@ const Map<String, String> partsEn = {
   'strategy.parts.decision.reasonHint': 'Kept with the decision, for whoever looks it up later.',
   'strategy.parts.decision.done': 'Done.',
   'strategy.parts.notKnown': 'Not known',
+  'strategy.parts.says': '{name}: {value}',
+  'strategy.parts.project.phone.cashSays':
+      'Lowest in {month}, at {amount}. By {last} it comes to {end}.',
+  'strategy.parts.project.phone.cashUnknown':
+      'From {month} on it is not known, because the plan leaves an amount open.',
   'strategy.parts.severity.critical': 'Critical',
   'strategy.parts.severity.high': 'High',
   'strategy.parts.severity.medium': 'Medium',
@@ -174,6 +179,11 @@ const Map<String, String> partsAr = {
   'strategy.parts.decision.reasonHint': 'يُحفظ مع القرار لمن يرجع إليه لاحقاً.',
   'strategy.parts.decision.done': 'تم.',
   'strategy.parts.notKnown': 'غير معروف',
+  'strategy.parts.says': '{name}: {value}',
+  'strategy.parts.project.phone.cashSays':
+      'الأدنى في {month} عند {amount}. وبحلول {last} يبلغ {end}.',
+  'strategy.parts.project.phone.cashUnknown':
+      'غير معروف ابتداءً من {month}، لأن الخطة تركت مبلغاً مفتوحاً.',
   'strategy.parts.severity.critical': 'حرج',
   'strategy.parts.severity.high': 'مرتفع',
   'strategy.parts.severity.medium': 'متوسط',

@@ -4,15 +4,14 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../models/compliance.dart' show Signal;
-import '../../../../models/forecast.dart';
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../widgets/figures.dart' show figureNotes;
-import '../../../widgets/forecast.dart';
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
+import '../parts/coded.dart';
 import '../parts/project.dart';
 import '../parts/said.dart';
 import 'market_desk.dart';
@@ -120,7 +119,12 @@ class EntryPaper extends StatelessWidget {
           ],
         ),
         ProjectFigures(figures),
-        _Cash(desk, figures),
+        ProjectCash(
+          figures,
+          title: _t('cash'),
+          note: _t('cashTitle'),
+          how: [_t('cashHow'), _t('cashEstimate')],
+        ),
         RowsCard(
           title: _t('lines'),
           note: _t('linesNote'),
@@ -141,10 +145,10 @@ class EntryPaper extends StatelessWidget {
                     desk.label(whatFor[line['key']]),
                     desk.strings('strategy.parts.project.kinds.${line['kind']}'),
                   ]),
-                  desk.t('phone.says', {
-                    'name': desk.t('numbers.source'),
-                    'value': line['source'] == null ? _t('noSource') : named(line['source']),
-                  }),
+                  desk.says(
+                    desk.t('numbers.source'),
+                    line['source'] == null ? _t('noSource') : named(line['source']),
+                  ),
                 ],
               ),
           ],
@@ -166,71 +170,6 @@ class EntryPaper extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// The money that has come together, month by month, and in a sentence where it is lowest.
-class _Cash extends StatelessWidget {
-  const _Cash(this.desk, this.figures);
-
-  final MarketDesk desk;
-  final Json figures;
-
-  @override
-  Widget build(BuildContext context) {
-    final small = Theme.of(context).textTheme.bodySmall;
-    // Month nought is the start itself and has no month of its own: what is spent then is in the first sum.
-    final months = [
-      for (final month in rowsOf(mapOf(mapOf(figures['cases'])['base'])['months']))
-        if (month['month'] != null) month,
-    ];
-    final known = [
-      for (final month in months)
-        if (month['cash_so_far'] != null) month,
-    ];
-    final unknown = months.where((one) => one['cash_so_far'] == null).firstOrNull;
-    String month(Json one) => isolated(desk.formats.bucket(one['month'] as String?, 'month'));
-    String? sum(Json one) => desk.amount(one['cash_so_far'], figures['currency']);
-    double at(Json one) => double.parse('${one['cash_so_far']}');
-
-    return SectionCard(
-      title: desk.t('entry.cash'),
-      subtitle: desk.t('entry.cashTitle'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          if (known.isEmpty)
-            ProseText(desk.strings('strategy.parts.notKnown'))
-          else ...[
-            if (known.reduce((one, other) => at(other) < at(one) ? other : one) case final lowest)
-              ProseText(
-                desk.t('phone.cashSays', {
-                  'month': month(lowest),
-                  'amount': sum(lowest),
-                  'last': month(known.last),
-                  'end': sum(known.last),
-                }),
-              ),
-            if (unknown != null) ProseText(desk.t('phone.cashUnknown', {'month': month(unknown)})),
-            if (known.length > 1)
-              ForecastChart(
-                forecast: Forecast.from({
-                  'data': {
-                    'history': [
-                      for (final one in known)
-                        {'bucket': one['month'], 'value': one['cash_so_far']},
-                    ],
-                  },
-                  'meta': const {'grain': 'month'},
-                }),
-              ),
-            ProseText(desk.t('entry.cashHow'), style: small),
-            ProseText(desk.t('entry.cashEstimate'), style: small),
-          ],
-        ],
-      ),
     );
   }
 }

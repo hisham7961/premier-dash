@@ -10,6 +10,7 @@ import '../../../../state/app_state.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
+import '../parts/coded.dart';
 import '../parts/decide.dart';
 import '../parts/listing.dart';
 import '../parts/said.dart';
@@ -69,13 +70,10 @@ class GapsScreen extends StatelessWidget {
           desk.label(one['kind']),
           if (one['market'] != null) desk.name(one['market']),
         ]),
-        desk.t('phone.says', {'name': desk.t('gap.asked'), 'value': first('asked')}),
+        desk.says(desk.t('gap.asked'), first('asked')),
         // What speaks against it stands in the list as well, as large as what speaks for it.
-        desk.t('phone.says', {'name': desk.t('gap.against'), 'value': first('against')}),
-        desk.t('phone.says', {
-          'name': desk.t('gaps.lastSeen'),
-          'value': desk.day(one['last_seen_on']),
-        }),
+        desk.says(desk.t('gap.against'), first('against')),
+        desk.says(desk.t('gaps.lastSeen'), desk.day(one['last_seen_on'])),
       ],
       onTap: desk.tap(context, '/strategy/gaps?gap=${one['id']}'),
     );

@@ -4,7 +4,6 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/formats.dart';
 import '../../../../data/strategy/markets_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
@@ -12,20 +11,17 @@ import '../../../../models/cross_border.dart' show percentText;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../core/money.dart' show Decimal, MoneyFormat;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
+import '../parts/coded.dart';
 import '../parts/listing.dart';
-import '../parts/project.dart';
 import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/statement.dart' show showEvidence;
 import '../strategy_links.dart';
 import '../strategy_page.dart';
-
-String wordOf(Object? coded) => '${mapOf(coded)['value']}';
 
 const _signals = {
   'followed': Signal.positive,
@@ -46,29 +42,21 @@ const _signals = {
 /// How well something is known, or where it stands. One this app has no colour for has none.
 Signal signalOfCode(Object? code) => _signals[code] ?? Signal.none;
 
-class MarketDesk {
+class MarketDesk extends CodedWords {
   MarketDesk({
-    required this.strings,
+    required Strings strings,
     required this.auth,
     required this.filters,
     required this.repository,
     required this.choices,
-  });
+  }) : super(strings, 'markets');
 
-  final Strings strings;
   final AuthController auth;
   final FiltersController filters;
   final MarketsRepository repository;
 
   /// `GET markets/choices`.
   final Json choices;
-
-  late final formats = Formats(strings.locale.languageCode);
-
-  String t(String key, [Map<String, Object?>? args]) => strings('strategy.markets.$key', args);
-
-  String many(String key, int count, [Map<String, Object?>? args]) =>
-      strings.plural('strategy.markets.$key', count, args);
 
   bool get mayFollow => _may('strategy.manage_watchlists');
   bool get mayJudge => _may('strategy.evaluate_sources');
@@ -81,11 +69,8 @@ class MarketDesk {
 
   // ─── What somebody chooses from ───
 
-  List<(String, String, String?)> options(String list, {Object? only}) => [
-    for (final one in rowsOf(choices[list]))
-      if (only == null || listOf(only).contains(one['value']))
-        ('${one['value']}', label(one) ?? '${one['value']}', null),
-  ];
+  List<(String, String, String?)> options(String list, {Object? only}) =>
+      optionsIn(choices[list], only: only);
 
   List<(String, String, String?)> get offers => [
     for (final one in rowsOf(choices['offers']))
@@ -102,36 +87,6 @@ class MarketDesk {
       offers.where((one) => one.$1 == '$key').firstOrNull?.$2 ?? t('phone.offerGone');
 
   // ─── How it is said ───
-
-  String? label(Object? coded) => sentenceOf(strings, mapOf(coded)['label']);
-
-  String name(Object? thing) => nameOf(strings, thing) ?? '';
-
-  /// Names somebody wrote, one after another. Null where there are none.
-  String? names(Iterable<Object?> all) => all.isEmpty
-      ? null
-      : formats.list([for (final one in all) named(one is Map ? name(one) : one)]);
-
-  String? labels(Object? coded) => names([for (final one in rowsOf(coded)) label(one)]);
-
-  String day(Object? iso) => isolated(formats.date(iso as String?));
-
-  /// Who settled it, and when.
-  String? byAndAt(Object? person, Object? at) =>
-      person == null ? null : formats.facts(['$person', if (at is String) formats.dateTime(at)]);
-
-  String count(Object? number) => switch (Decimal.tryParse('$number')) {
-    null => strings('strategy.parts.notKnown'),
-    final one => named(const MoneyFormat().format(one, decimals: _places(number))),
-  };
-
-  static int _places(Object? number) {
-    final text = '$number';
-
-    return text.contains('.') ? placesOf(text.replaceFirst(RegExp(r'0+$'), '')) : 0;
-  }
-
-  String? amount(Object? value, Object? currency) => amountSaid(strings, value, currency);
 
   /// The number of a fact, a range where it has an upper end, or null where it is written in words.
   String? number(Json fact) {
@@ -151,9 +106,11 @@ class MarketDesk {
     if (unit == null || unit == 'count') return plain;
     if (unit == 'days') {
       // Only a whole number of days has a form of its own.
-      return many('units.days', _places(value) == 0 ? (shareOf(value) ?? 0).toInt() : 100, {
-        'n': plain,
-      });
+      return many(
+        'units.days',
+        CodedWords.placesIn(value) == 0 ? (shareOf(value) ?? 0).toInt() : 100,
+        {'n': plain},
+      );
     }
 
     return switch (strings.or('strategy.markets.units.$unit', '')) {
@@ -163,7 +120,7 @@ class MarketDesk {
   }
 
   /// Which time a fact is about: a whole year by its number, other days as days.
-  String? time(Json fact) {
+  String? about(Json fact) {
     final (from, to) = (fact['about_from'] as String?, fact['about_to'] as String?);
     if (from == null && to == null) return null;
     if (from != null &&

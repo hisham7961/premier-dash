@@ -73,7 +73,8 @@ that are open are asked for again before anything is drawn.
 | `parts/standing_of.dart` | `StageBar`, `LawCard`, `TowerTile` |
 | `parts/compare.dart` | `CompareCards`: a card for each, swiped; `ComparedLine.fact` for a fact of the server |
 | `parts/charts.dart` | `ScatterField` and `StepMatrix`, each with its list. An axis is a `ScatterAxis` and says how far it runs |
-| `parts/project.dart` | `ProjectFigures`: what a plan comes to, a card for each case, with its notes and what would change it most; `amountSaid` |
+| `parts/project.dart` | `ProjectFigures`: what a plan comes to, a card for each case, with its notes and what would change it most; `ProjectCash`: its cash month by month, with a sentence that says where it is lowest; `amountSaid` |
+| `parts/coded.dart` | `CodedWords`: the words of one piece and how the server's values, names, days and sums are said in them. The desk of a piece extends it |
 | `parts/decide.dart` | `askingAct`: a decision that asks first, with a reason where one is kept. After a refusal the page is read again |
 | `parts/narrowed.dart` | `NarrowedAnswer`: one answer that is searched and narrowed and is no list by page, as a comparison or a board |
 

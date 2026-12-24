@@ -16,6 +16,7 @@ import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show today;
 import '../../legal/paper_pieces.dart' show QuoteText;
+import '../parts/coded.dart';
 import '../parts/decide.dart';
 import '../parts/listing.dart';
 import '../parts/said.dart';
@@ -237,11 +238,8 @@ class _MarketsState extends State<_Markets> {
           desk.formats.facts([
             facts == 0
                 ? desk.t('list.noFacts')
-                : desk.t('phone.says', {
-                    'name': desk.t('list.facts'),
-                    'value': desk.count(one['facts']),
-                  }),
-            desk.t('phone.says', {'name': desk.t('pages.gaps'), 'value': desk.count(one['gaps'])}),
+                : desk.says(desk.t('list.facts'), desk.count(one['facts'])),
+            desk.says(desk.t('pages.gaps'), desk.count(one['gaps'])),
           ]),
       ],
       children: [
@@ -429,7 +427,7 @@ class MarketScreen extends StatelessWidget {
     return RowTile(
       title: measure,
       figure: Text(
-        desk.number(fact) ?? desk.strings('strategy.parts.notKnown'),
+        desk.number(fact) ?? desk.notKnown,
         style: Theme.of(context).textTheme.titleMedium,
       ),
       chips: [
@@ -437,7 +435,7 @@ class MarketScreen extends StatelessWidget {
         if (number['sources_disagree'] == true) StateChip(desk.t('disagree'), Signal.danger),
       ],
       lines: [
-        desk.time(fact) ?? desk.t('numbers.noTime'),
+        desk.about(fact) ?? desk.t('numbers.noTime'),
         if (fact['offer_key'] case final key?) isolated(desk.offer(key)),
         if (fact['definition'] case final String what) isolated(what),
         desk.formats.facts([
@@ -710,10 +708,7 @@ class _SeriesState extends State<_Series> {
         ProseText(source, style: Theme.of(context).textTheme.titleSmall),
         if (line['definition'] case final String what) ProseText(isolated(what), style: small),
         if (history.length < 2) ...[
-          if (history.isNotEmpty)
-            ProseText(
-              desk.t('phone.says', {'name': year(history.single), 'value': said(history.single)}),
-            ),
+          if (history.isNotEmpty) ProseText(desk.says(year(history.single), said(history.single))),
           ProseText(desk.t('phone.oneYear'), style: small),
         ] else ...[
           ProseText(
@@ -801,7 +796,7 @@ class _Offers extends StatelessWidget {
                 for (final words in room) ProseText(isolated(words)),
                 if (room.isEmpty)
                   sentenceOf(desk.strings, meta['capacity_is_open']) == null
-                      ? ProseText(desk.strings('strategy.parts.notKnown'))
+                      ? ProseText(desk.notKnown)
                       : SaidLines(meta['capacity_is_open']),
               ],
             ),

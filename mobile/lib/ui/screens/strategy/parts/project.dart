@@ -11,10 +11,12 @@ import '../../../../core/formats.dart';
 import '../../../../core/money.dart' show Decimal, MoneyFormat;
 import '../../../../l10n/strings.dart';
 import '../../../../models/cross_border.dart' show percentText;
+import '../../../../models/forecast.dart';
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../widgets/figures.dart' show figureNotes;
+import '../../../widgets/forecast.dart';
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
@@ -200,6 +202,80 @@ class ProjectFigures extends StatelessWidget {
                   : strings('strategy.parts.project.noNought'),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The money that has come together, month by month, and in a sentence where it is lowest.
+class ProjectCash extends StatelessWidget {
+  const ProjectCash(this.figures, {super.key, required this.title, this.note, this.how = const []});
+
+  /// The figures of a plan. What is drawn is the case that is planned.
+  final Json figures;
+  final String title;
+  final String? note;
+
+  /// How it is worked out, sentence by sentence.
+  final List<String> how;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+    final small = Theme.of(context).textTheme.bodySmall;
+    // Month nought is the start itself and has no month of its own: what is spent then is in the first sum.
+    final months = [
+      for (final month in rowsOf(mapOf(mapOf(figures['cases'])['base'])['months']))
+        if (month['month'] != null) month,
+    ];
+    final known = [
+      for (final month in months)
+        if (month['cash_so_far'] != null) month,
+    ];
+    final unknown = months.where((one) => one['cash_so_far'] == null).firstOrNull;
+    String month(Json one) => isolated(formats.bucket(one['month'] as String?, 'month'));
+    String? sum(Json one) => amountSaid(strings, one['cash_so_far'], figures['currency']);
+    double at(Json one) => double.parse('${one['cash_so_far']}');
+
+    return SectionCard(
+      title: title,
+      subtitle: note,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          if (known.isEmpty)
+            ProseText(strings('strategy.parts.notKnown'))
+          else ...[
+            if (known.reduce((one, other) => at(other) < at(one) ? other : one) case final lowest)
+              ProseText(
+                strings('strategy.parts.project.phone.cashSays', {
+                  'month': month(lowest),
+                  'amount': sum(lowest),
+                  'last': month(known.last),
+                  'end': sum(known.last),
+                }),
+              ),
+            if (unknown != null)
+              ProseText(
+                strings('strategy.parts.project.phone.cashUnknown', {'month': month(unknown)}),
+              ),
+            if (known.length > 1)
+              ForecastChart(
+                forecast: Forecast.from({
+                  'data': {
+                    'history': [
+                      for (final one in known)
+                        {'bucket': one['month'], 'value': one['cash_so_far']},
+                    ],
+                  },
+                  'meta': const {'grain': 'month'},
+                }),
+              ),
+            for (final words in how) ProseText(words, style: small),
+          ],
         ],
       ),
     );

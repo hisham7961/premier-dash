@@ -13,6 +13,7 @@ import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
+import '../parts/coded.dart';
 import '../parts/decide.dart';
 import '../parts/listing.dart';
 import '../parts/said.dart';
@@ -75,7 +76,7 @@ class PartnersScreen extends StatelessWidget {
   Widget _row(BuildContext context, MarketDesk desk, Json one) {
     final fit = mapOf(one['fit']);
     final points = pointsText(desk.strings, fit['value']);
-    final notKnown = desk.strings('strategy.parts.notKnown');
+    final notKnown = desk.notKnown;
 
     return RowTile(
       title: isolated(desk.name(one)),
@@ -92,14 +93,8 @@ class PartnersScreen extends StatelessWidget {
       ],
       lines: [
         desk.labels(rolesOf(one)),
-        desk.t('phone.says', {
-          'name': desk.t('form.worksIn'),
-          'value': desk.names(rowsOf(one['markets'])) ?? notKnown,
-        }),
-        desk.t('phone.says', {
-          'name': desk.t('ranking.known'),
-          'value': shareText(fit['coverage']) ?? notKnown,
-        }),
+        desk.says(desk.t('form.worksIn'), desk.names(rowsOf(one['markets'])) ?? notKnown),
+        desk.says(desk.t('ranking.known'), shareText(fit['coverage']) ?? notKnown),
       ],
       onTap: desk.tap(context, '/strategy/partners/${one['id']}'),
     );
@@ -336,7 +331,7 @@ class PartnerScreen extends StatelessWidget {
   }
 
   Widget _about(MarketDesk desk, Json one) {
-    final notKnown = desk.strings('strategy.parts.notKnown');
+    final notKnown = desk.notKnown;
     final other = desk.strings.isArabic
         ? (one['name_ar'] == null ? null : one['name'])
         : one['name_ar'];
