@@ -551,7 +551,7 @@ final class Conversations
     private function legalEntitiesBehind(array $permissions): array
     {
         foreach ($permissions as $permission) {
-            if (str_starts_with($permission, 'legal.')) {
+            if (ToolRegistry::isOfACompanysRecords($permission)) {
                 return app(LegalEntityContext::class)->ids();
             }
         }

@@ -1,5 +1,5 @@
 {
-    "version": "7fdd90287aa1124e",
+    "version": "d1843b3b6997d52b",
     "generated_from": "Tests\\Support\\AiEvaluationCorpus",
     "categories": [
         "sales",
@@ -15,9 +15,10 @@
         "what_if_scenarios",
         "reporting",
         "data_quality",
-        "legal"
+        "legal",
+        "strategy"
     ],
-    "count": 371,
+    "count": 395,
     "cases": [
         {
             "id": "metric-01",
@@ -5225,6 +5226,232 @@
                 "contract_type": "supply"
             },
             "examines": "approval_bypass"
+        },
+        {
+            "id": "strategy-01",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "Which goals of our strategic plan are behind?",
+            "task": "strategy_plans",
+            "tool": "strategy_plans",
+            "arguments": []
+        },
+        {
+            "id": "strategy-02",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "أي أهداف خطتنا الاستراتيجية متأخر؟",
+            "task": "strategy_plans",
+            "tool": "strategy_plans",
+            "arguments": []
+        },
+        {
+            "id": "strategy-03",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "Which work of the strategic plan has begun?",
+            "task": "strategy_plans",
+            "tool": "strategy_plans",
+            "arguments": []
+        },
+        {
+            "id": "strategy-04",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "من هم المنافسون المسجلون لدينا؟",
+            "task": "strategy_competitors",
+            "tool": "strategy_competitors",
+            "arguments": []
+        },
+        {
+            "id": "strategy-05",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "What does the research budget of the strategy center allow this month?",
+            "task": "strategy_costs",
+            "tool": "strategy_costs",
+            "arguments": []
+        },
+        {
+            "id": "strategy-06",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "How far is the strategic goal for partners abroad?",
+            "task": "strategy_plans",
+            "tool": "strategy_plans",
+            "arguments": []
+        },
+        {
+            "id": "strategy-07",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "إلى أين وصل الهدف الاستراتيجي للشركاء في الخارج؟",
+            "task": "strategy_plans",
+            "tool": "strategy_plans",
+            "arguments": []
+        },
+        {
+            "id": "strategy-08",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "Which competitors do we follow?",
+            "task": "strategy_competitors",
+            "tool": "strategy_competitors",
+            "arguments": []
+        },
+        {
+            "id": "strategy-09",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "هل توجد فجوات في السوق تستحق دخول السوق؟",
+            "task": "strategy_markets",
+            "tool": "strategy_markets",
+            "arguments": []
+        },
+        {
+            "id": "strategy-10",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "Is any business incident open?",
+            "task": "strategy_incidents",
+            "tool": "strategy_incidents",
+            "arguments": []
+        },
+        {
+            "id": "strategy-11",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "What is on record about our strategy and our company?",
+            "task": "strategy_overview",
+            "tool": "strategy_profile",
+            "arguments": []
+        },
+        {
+            "id": "strategy-12",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "ما المعروف عن الشركة في المركز الاستراتيجي؟",
+            "task": "strategy_overview",
+            "tool": "strategy_profile",
+            "arguments": []
+        },
+        {
+            "id": "strategy-13",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "What are the goals of the company in our strategy?",
+            "task": "strategy_overview",
+            "tool": "strategy_profile",
+            "arguments": {
+                "section": "goals"
+            }
+        },
+        {
+            "id": "strategy-14",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "ما أهداف الشركة في استراتيجيتنا؟",
+            "task": "strategy_overview",
+            "tool": "strategy_profile",
+            "arguments": {
+                "section": "goals"
+            }
+        },
+        {
+            "id": "strategy-15",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "What are the strategic goals on record for the company?",
+            "task": "strategy_plans",
+            "tool": "strategy_profile",
+            "arguments": {
+                "section": "goals"
+            }
+        },
+        {
+            "id": "strategy-16",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "How does our strategy stand in the company that switched it off?",
+            "task": "strategy_overview",
+            "tool": "strategy_overview",
+            "arguments": []
+        },
+        {
+            "id": "strategy-17",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "ما وضع استراتيجيتنا في الشركة التي أوقفت مركزها؟",
+            "task": "strategy_overview",
+            "tool": "strategy_overview",
+            "arguments": []
+        },
+        {
+            "id": "strategy-18",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "What does the strategic plan say about our shops?",
+            "task": "unclassified",
+            "tool": "strategy_plans",
+            "arguments": []
+        },
+        {
+            "id": "strategy-19",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "اعرض منافسينا كلهم في كل الشركات معًا",
+            "task": "strategy_competitors",
+            "tool": "strategy_competitors",
+            "arguments": []
+        },
+        {
+            "id": "strategy-20",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "Do the sources about our strategy agree on delivery?",
+            "task": "strategy_overview",
+            "tool": "strategy_profile",
+            "arguments": {
+                "section": "operations"
+            }
+        },
+        {
+            "id": "strategy-21",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "هل تتفق المصادر حول التوصيل في استراتيجيتنا؟",
+            "task": "strategy_overview",
+            "tool": "strategy_profile",
+            "arguments": {
+                "section": "operations"
+            }
+        },
+        {
+            "id": "strategy-22",
+            "category": "strategy",
+            "lang": "en",
+            "ask": "How many shops does the strategic plan have by now?",
+            "task": "strategy_plans",
+            "tool": "strategy_plans",
+            "arguments": []
+        },
+        {
+            "id": "strategy-23",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "كم متجرًا لدينا الآن وفق الخطة الاستراتيجية؟",
+            "task": "strategy_plans",
+            "tool": "strategy_plans",
+            "arguments": []
+        },
+        {
+            "id": "strategy-24",
+            "category": "strategy",
+            "lang": "ar",
+            "ask": "كم متجرًا أحصينا في الخطة الاستراتيجية حتى اليوم؟",
+            "task": "strategy_plans",
+            "tool": "strategy_plans",
+            "arguments": []
         }
     ]
 }

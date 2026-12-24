@@ -6,6 +6,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Http\Controllers\Api\V1\Strategy\Officer\MandateController;
 use App\Http\Controllers\Api\V1\Strategy\Officer\OfficerController;
+use App\Http\Controllers\Api\V1\Strategy\Officer\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
 /** The strategy officer of a company: what it may do, what it did, and stopping it. */
@@ -15,6 +16,7 @@ return [
             $administer = 'permission:'.Permissions::STRATEGY_ADMINISTER;
 
             Route::get('/', [OfficerController::class, 'show'])->name('show');
+            Route::get('workspace', [WorkspaceController::class, 'show'])->name('workspace');
             Route::get('runs', [OfficerController::class, 'runs'])->name('runs.index');
             Route::get('runs/{run}', [OfficerController::class, 'run'])->whereNumber('run')->name('runs.show');
             Route::post('steps/{step}/answer', [OfficerController::class, 'answer'])->whereNumber('step')->middleware('permission:'.Permissions::STRATEGY_PREPARE)->name('steps.answer');

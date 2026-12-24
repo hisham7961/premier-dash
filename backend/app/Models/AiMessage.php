@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Ai\Chat\AskedAbout;
+use App\Domain\Ai\Tools\ToolRegistry;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -141,7 +143,28 @@ class AiMessage extends Model
     /** Whether a tool behind this answer read the legal centre. */
     public function restsOnLegalRecords(): bool
     {
-        return array_filter($this->requiredPermissions(), static fn (string $key): bool => str_starts_with($key, 'legal.')) !== [];
+        // The adviser on strategy says where the law stands in a plan, and states no law. No tool of the one is a tool of the other.
+        return ! in_array(Permissions::STRATEGY_USE_AI, $this->requiredPermissions(), true) && array_filter($this->requiredPermissions(), static fn (string $key): bool => str_starts_with($key, 'legal.')) !== [];
+    }
+
+    /** Whether it says something of the records of a legal person, whose own reach then decides who reads it. */
+    public function restsOnRecordsOfACompany(): bool
+    {
+        return array_filter($this->requiredPermissions(), ToolRegistry::isOfACompanysRecords(...)) !== [];
+    }
+
+    /**
+     * The companies whose strategic center it tells of. An answer closes with the center of its company.
+     *
+     * @return list<int>
+     */
+    public function strategicCenters(): array
+    {
+        if (! in_array(Permissions::STRATEGY_USE_AI, $this->requiredPermissions(), true)) {
+            return [];
+        }
+
+        return $this->loadMissing('sources')->sources->pluck('legal_entity_id')->filter()->map(intval(...))->unique()->values()->all();
     }
 
     /**

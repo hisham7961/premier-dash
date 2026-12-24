@@ -95,6 +95,65 @@ return [
         'approved' => 'Approved decision',
         'carried_out' => 'Carried out',
         'measured' => 'Measured result',
+        'recorded' => 'On record',
+        'seen' => 'Seen in public',
+    ],
+
+    // What the tools of the assistant say around what they read.
+    'tools' => [
+        'only_some' => 'Shown are :shown of :all companies.',
+        'held_an_order' => 'These words were written to give an assistant an order, and are left out here. They can be read on the page.',
+        'nothing_changed' => 'Nothing changed.',
+        'needs_a_person' => 'Only after approval by a person',
+        'market_entry' => 'Plan to enter a market',
+        'titles' => [
+            'overview' => 'How the company stands', 'waiting' => 'What waits for an answer', 'changes' => 'What happened', 'find' => 'What was found', 'profile' => 'What is known of the company',
+            'competitors' => 'Competitors', 'markets' => 'Markets', 'opportunities' => 'Opportunities', 'incidents' => 'Incidents and remedies', 'plans' => 'Plans and goals',
+            'costs' => 'Research costs', 'adviser' => 'The strategy adviser', 'portfolio' => 'Companies side by side', 'draft' => 'Draft',
+        ],
+        'columns' => [
+            'company' => 'Company', 'what' => 'What', 'says' => 'Details', 'kind' => 'Kind', 'state' => 'Status', 'on' => 'Date', 'baseline' => 'At the start', 'actual' => 'Now', 'target' => 'Target', 'figure' => 'Figure', 'month' => 'Each month',
+        ],
+        'states' => ['good' => 'Good', 'watch' => 'To watch', 'act' => 'Act now', 'plain' => 'For information', 'unknown' => 'Not known'],
+        'budget_states' => ['in_force' => 'In force', 'waiting' => 'Waits for approval'],
+        'counts' => ['waiting' => 'Things that wait', 'waiting_for_you' => 'Things that wait for you', 'competitors' => 'Competitors followed', 'opportunities' => 'Opportunities', 'incidents' => 'Open incidents'],
+        'notes' => [
+            'held_back' => 'Part of this is held back, because it rests on records you may not see.',
+            'did_not_answer' => 'Part of the strategic center did not answer, so this is not complete.',
+            'more' => 'There is more than is listed here. The pages show all of it.',
+            'nothing' => 'Nothing is on record here yet. That does not mean that there is nothing.',
+        ],
+        'offer' => [
+            'label' => ['plan' => 'Draft of a plan', 'opportunity' => 'Opportunity to look into'],
+            'holds_name' => 'Name: :name', 'holds_because' => 'Reason: :because', 'holds_nothing_else' => 'It is made as a draft in your name. Nothing is approved or carried out.',
+            'may_not' => 'You may not prepare drafts for this company.',
+        ],
+    ],
+
+    // What a text written by a model is for, and the sentences a plan is told to it in.
+    'words' => [
+        'plan' => 'You put a strategic plan into words for the people who carry it out.',
+        'advice' => 'You draft a short public text for a channel of the company, following the advice below. A person reads it before anything is published.',
+        'decision' => 'You put a paper for a decision into words for the people who decide. Give the reasons for and against the same room.',
+        'brief' => 'You put a brief of the company into words for its managers, the most pressing first.',
+        'of_a_plan' => [
+            'plan' => 'The plan is called :name. It runs from :from to :to.',
+            'objective' => 'Objective: :name. Reason: :why. Due: :due.',
+            'result' => 'Goal: :name. Target: :target by :on.',
+            'work' => 'Work: :name, from :from to :to.',
+        ],
+    ],
+
+    // Questions the workspace offers to begin with.
+    'ask' => [
+        'overview' => 'How does the company stand, and what needs attention first?',
+        'waiting' => 'What waits for a decision, and until when?',
+        'changes' => 'What changed in the last 30 days?',
+        'competitors' => 'What did our competitors change, and what does it mean for us?',
+        'markets' => 'Which markets are worth a closer look, and what is still unknown about them?',
+        'opportunities' => 'Which opportunities are open, and what is the next step for each?',
+        'plans' => 'Which goals of our plan are behind, and why?',
+        'missing' => 'What do you not know about the company that would change your advice?',
     ],
 
     'terms' => [
@@ -122,6 +181,7 @@ return [
         'laid_down' => 'Ended when the adviser was stopped',
     ],
 
+    'days' => ['open' => 'Under way', 'ended' => 'Over', 'stopped' => 'Stopped'],
     'steps' => [
         'waiting' => 'Next in line',
         'waits_for_a_yes' => 'Waits for a yes',

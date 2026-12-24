@@ -19,5 +19,11 @@ final class Kinds
 
     public const MEASURED = 'measured';
 
-    public const ALL = [self::SUGGESTION, self::FORECAST, self::DRAFT, self::APPROVED, self::CARRIED_OUT, self::MEASURED];
+    /** Something the company has on record, and nobody concluded. */
+    public const RECORDED = 'recorded';
+
+    /** Something that was seen in public. That it was seen is certain, what it means is not. */
+    public const SEEN = 'seen';
+
+    public const ALL = [self::SUGGESTION, self::FORECAST, self::DRAFT, self::APPROVED, self::CARRIED_OUT, self::MEASURED, self::RECORDED, self::SEEN];
 }
