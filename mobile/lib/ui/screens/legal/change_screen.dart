@@ -17,6 +17,7 @@ import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'compliance_pieces.dart' show LinkLine;
 import 'cost_of_change.dart';
 import 'law_pieces.dart';
 import 'legal_rates.dart';
@@ -89,6 +90,15 @@ class _Change {
 
   List<Widget> get parts => [
     RecordHead(title: nameOf(strings, source) ?? '', lines: [placeOfSource(strings, source)]),
+    if (mapOf(source['review_state'])['code'] == 'observed')
+      NoteBox(
+        title: strings('legal.lawSearch.found.states.observed'),
+        lines: [strings('legal.lawSearch.found.changeWaits')],
+        action: LinkLine(strings('legal.lawSearch.found.openSource'), () async {
+          await openPage<void>(context, SourceScreen(desk: desk, id: idOf(source['id'])));
+          if (context.mounted) await RecordPage.of(context).again();
+        }),
+      ),
     _whatChanged(),
     WorkOn(rowsOf(change['work']), auth: desk.auth),
     _compared(),
@@ -198,7 +208,7 @@ class _Change {
       title: _w('compare'),
       note: passages.isEmpty ? _w('noPlaces') : null,
       rows: [
-        for (final passage in passages) _Passage(passage),
+        for (final passage in passages) PassageRow(passage),
         if (passages.isNotEmpty && rest != null) PanelRow(children: [_quiet(rest)]),
         // What an assistant made of it is never drawn as the reading of it.
         if (guess != null)
@@ -600,8 +610,8 @@ class _Again extends StatelessWidget {
 ///
 /// Struck out and underlined as well as coloured, and said in words to somebody who listens. The
 /// law keeps its own direction: an English article inside an Arabic page still runs left to right.
-class _Passage extends StatelessWidget {
-  const _Passage(this.passage);
+class PassageRow extends StatelessWidget {
+  const PassageRow(this.passage, {super.key});
 
   final Json passage;
 

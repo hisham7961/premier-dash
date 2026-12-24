@@ -31,6 +31,7 @@ import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart' show NothingYet, inTurn;
 import 'paper_pieces.dart';
+import 'place_walks.dart';
 import 'place_acts.dart';
 import 'published_rates.dart';
 import 'searched_list.dart' show bothOf;
@@ -44,11 +45,15 @@ class JurisdictionScreen extends StatelessWidget {
     required this.auth,
     required this.filters,
     required this.id,
+    this.walk,
   });
 
   final AuthController auth;
   final FiltersController filters;
   final int id;
+
+  /// The search of its public bodies that a link named.
+  final int? walk;
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +80,7 @@ class JurisdictionScreen extends StatelessWidget {
                   meta: mapOf(answers.$1['meta']),
                   law: mapOf(answers.$2['data']),
                   day: subject.view[ViewPart.day.parameter],
+                  walk: walk,
                 ),
         ),
       ],
@@ -132,6 +138,7 @@ class _Place extends StatelessWidget {
     required this.meta,
     required this.law,
     required this.day,
+    this.walk,
   });
 
   final Desk desk;
@@ -145,6 +152,7 @@ class _Place extends StatelessWidget {
 
   /// The day it is read on, or null for today.
   final String? day;
+  final int? walk;
 
   Object? get _kinds => meta['authority_kinds'];
 
@@ -279,6 +287,7 @@ class _Place extends StatelessWidget {
           ],
         ),
         if (!desk.fromOutside) ...[
+          PlaceWalks(desk: desk, place: place, walk: walk),
           DraftsFromTexts(desk: desk, place: idOf(place['id'])),
           SourcesLookedFor(desk: desk, place: place, kinds: _kinds),
         ],

@@ -63,10 +63,12 @@ const Map<String, String> groupEn = {
   'strategy.group.tied.same_investment': '{one} is the same investment as {other}',
   'strategy.group.tied.instead_of': '{one} would take the place of {other}',
   'strategy.group.tied.helps': '{one} helps {other}',
-  'strategy.group.options.subtitle': 'What the company would put money into, what each takes and what became of it.',
+  'strategy.group.options.subtitle':
+      'What the company would put money into, what each takes and what became of it.',
   'strategy.group.options.toGroup': 'Compare across companies',
   'strategy.group.options.atWorst': 'If it goes worse',
-  'strategy.group.options.supposed': 'These amounts are what plans and people say it takes. They are no figures of the books.',
+  'strategy.group.options.supposed':
+      'These amounts are what plans and people say it takes. They are no figures of the books.',
   'strategy.group.options.begins': 'Begins',
   'strategy.group.options.notSaid': 'Not said',
   'strategy.group.options.noneFound': 'Nothing here is in this state.',
@@ -87,12 +89,14 @@ const Map<String, String> groupEn = {
   'strategy.group.option.worked': 'What the plan comes to',
   'strategy.group.option.evidence': 'What it rests on',
   'strategy.group.option.onlyAmount': 'Only an amount was given. With a plan by months, what it brings and when it is earned back are worked out.',
-  'strategy.group.option.notSaid': 'Nobody has said yet what it takes. Without that nothing of a sum can be counted for it.',
+  'strategy.group.option.notSaid':
+      'Nobody has said yet what it takes. Without that nothing of a sum can be counted for it.',
   'strategy.group.option.steps.asked': 'Ask for the capital',
   'strategy.group.option.steps.withdrawn': 'Withdraw',
   'strategy.group.option.steps.went_ahead': 'Note that it went ahead',
   'strategy.group.option.steps.turned_down': 'Turn down',
-  'strategy.group.option.aheadBody': 'This notes what was decided. It pays nothing, reserves nothing and moves no money.',
+  'strategy.group.option.aheadBody':
+      'This notes what was decided. It pays nothing, reserves nothing and moves no money.',
   'strategy.group.portfolio.beside': 'How they stand',
   'strategy.group.portfolio.ground': 'Where they meet',
   'strategy.group.portfolio.groundNote': "Found in what each company's profile and lists say. Each is a question for you and no result.",
@@ -117,7 +121,8 @@ const Map<String, String> groupEn = {
   'strategy.group.lines.booksIn': 'Kept in {currency}',
   'strategy.group.lines.noneWritten': 'Nothing written down',
   'strategy.group.lines.notKnown': 'Not known here',
-  'strategy.group.lines.none': 'No part of the center has anything to say about these companies yet.',
+  'strategy.group.lines.none':
+      'No part of the center has anything to say about these companies yet.',
   'strategy.group.lines.withheld': '{company}: some of it is not shown to you.',
   'strategy.group.lines.failed': '{company}: {n} parts did not answer.',
   'strategy.group.lines.failedOne': '{company}: one part did not answer.',
@@ -159,17 +164,21 @@ const Map<String, String> groupEn = {
   'strategy.group.compare.was': 'was',
   'strategy.group.compare.beforeDays': 'Compared with {days}.',
   'strategy.group.compare.ahead': 'What they expect',
-  'strategy.group.compare.aheadNote': "Each company's own past carried on. It does not know what you plan.",
+  'strategy.group.compare.aheadNote':
+      "Each company's own past carried on. It does not know what you plan.",
   'strategy.group.compare.figure': 'Figure',
   'strategy.group.compare.howFar': 'How far',
   'strategy.group.compare.months': '{n} months',
   'strategy.group.compare.monthsOne': 'One month',
   'strategy.group.compare.expect': 'About {amount} in {month}',
-  'strategy.group.compare.expectBetween': 'About {amount} in {month}, most likely between {low} and {high}',
+  'strategy.group.compare.expectBetween':
+      'About {amount} in {month}, most likely between {low} and {high}',
   'strategy.group.compare.until': 'Known up to {day}',
   'strategy.group.compare.notAhead': 'Its past does not carry far enough yet.',
-  'strategy.group.compare.doubted': '{n} of the months it rests on are themselves estimates: {basis}',
-  'strategy.group.compare.doubtedOne': 'One of the months it rests on is itself an estimate: {basis}',
+  'strategy.group.compare.doubted':
+      '{n} of the months it rests on are themselves estimates: {basis}',
+  'strategy.group.compare.doubtedOne':
+      'One of the months it rests on is itself an estimate: {basis}',
   'strategy.group.compare.regions': 'Where they sell',
   'strategy.group.compare.regionsNote': "Invoiced sales by country, in each company's own books.",
   'strategy.group.compare.noCountry': 'No country',
@@ -191,7 +200,8 @@ const Map<String, String> groupEn = {
   'strategy.group.reports.open': 'Open the report',
   'strategy.group.reports.toGroups': 'Go to the groups',
   'strategy.group.capital.asked': 'Asked for and in draft',
-  'strategy.group.capital.none': 'None of these companies has written down what it would use capital for.',
+  'strategy.group.capital.none':
+      'None of these companies has written down what it would use capital for.',
   'strategy.group.capital.order': 'Lay in an order',
   'strategy.group.capital.orderAgain': 'Weigh differently',
   'strategy.group.capital.laid': 'The order as it comes out',
@@ -216,7 +226,8 @@ const Map<String, String> groupEn = {
   'strategy.group.laid.states.not_beside': 'Not beside another',
   'strategy.group.laid.states.counted_with': 'Counted with another',
   'strategy.group.laid.states.blocked': 'Blocked by law',
-  'strategy.group.laid.cut': 'Only the first {n} are laid here. Choose some of them to see the rest.',
+  'strategy.group.laid.cut':
+      'Only the first {n} are laid here. Choose some of them to see the rest.',
   'strategy.group.laid.cutOne': 'Only the first use is laid here.',
   'strategy.group.laid.over': 'Left out because they are over: {options}',
   'strategy.group.laid.spread': 'Where the money would go',
@@ -249,7 +260,8 @@ const Map<String, String> groupEn = {
   'strategy.group.write.note': 'Note',
   'strategy.group.write.because': 'Why it changes',
   'strategy.group.write.orderTitle': 'Lay the uses of capital in an order',
-  'strategy.group.write.orderBody': 'Name what there is and what matters to you. Nothing is written down and no money moves.',
+  'strategy.group.write.orderBody':
+      'Name what there is and what matters to you. Nothing is written down and no money moves.',
   'strategy.group.write.orderAct': 'Show the order',
   'strategy.group.write.currency': 'Currency',
   'strategy.group.write.currencyHint': 'Three letters, such as KWD.',
@@ -257,7 +269,8 @@ const Map<String, String> groupEn = {
   'strategy.group.write.availableHint': 'Left empty, they are only ordered.',
   'strategy.group.write.weightHint': 'The larger the number, the more it counts.',
   'strategy.group.write.tieTitle': 'How do these two belong together?',
-  'strategy.group.write.tieBody': 'Whoever orders the uses of capital sees it, and it counts in the order.',
+  'strategy.group.write.tieBody':
+      'Whoever orders the uses of capital sees it, and it counts in the order.',
   'strategy.group.write.tieAct': 'Save',
   'strategy.group.write.first': 'This one',
   'strategy.group.write.tie': 'How',
@@ -272,7 +285,8 @@ const Map<String, String> groupEn = {
   'strategy.group.records.changed': 'Changed on {day}',
   'strategy.group.records.none': 'Nothing is written down about these companies yet.',
   'strategy.group.records.noneFound': 'Nothing of this kind is written down.',
-  'strategy.group.records.whoSees': 'Each is seen by whoever may see every company in it, and by nobody else.',
+  'strategy.group.records.whoSees':
+      'Each is seen by whoever may see every company in it, and by nobody else.',
   'strategy.group.record.show': 'Show these companies',
   'strategy.group.record.change': 'Change',
   'strategy.group.record.kind': 'Kind',
@@ -291,7 +305,8 @@ const Map<String, String> groupEn = {
   'strategy.group.record.steps.set_aside': 'Set aside',
   'strategy.group.record.steps.kept': 'Take back into use',
   'strategy.group.record.stepBody': 'This notes how far it came. It moves no money.',
-  'strategy.group.record.togetherBody': 'This notes what the companies decided. It signs nothing and moves no money.',
+  'strategy.group.record.togetherBody':
+      'This notes what the companies decided. It signs nothing and moves no money.',
   'strategy.group.record.because': 'Why',
   'strategy.group.record.despite': 'Why it goes on although the law is not settled',
   'strategy.group.record.despiteHint': 'Only needed where the law between two of them is not settled. It stays on record with your name.',
@@ -318,7 +333,8 @@ const Map<String, String> groupEn = {
   'strategy.group.scenario.soFar': 'So far ({currency})',
   'strategy.group.scenario.cashOn': 'Cash at the end of {day}:',
   'strategy.group.scenario.cash': 'Cash:',
-  'strategy.group.scenario.nothing': 'Nothing chosen would be done here, so this company stays as it is.',
+  'strategy.group.scenario.nothing':
+      'Nothing chosen would be done here, so this company stays as it is.',
   'strategy.group.scenario.together': 'All of it together, in {currency}',
   'strategy.group.scenario.most': 'Money needed at the deepest point',
   'strategy.group.scenario.byMonth': 'Month by month',
@@ -336,7 +352,8 @@ const Map<String, String> groupEn = {
   'strategy.group.together.gets': 'Gets',
   'strategy.group.together.notWritten': 'Not written down',
   'strategy.group.together.dealings': 'Dealings between them',
-  'strategy.group.together.dealingsNote': 'Prices between companies of one owner are looked at by tax offices.',
+  'strategy.group.together.dealingsNote':
+      'Prices between companies of one owner are looked at by tax offices.',
   'strategy.group.together.noDealings': 'None are written down.',
   'strategy.group.together.noAmount': 'No amount given',
   'strategy.group.together.fromTo': 'From {from} to {to}',
@@ -354,9 +371,11 @@ const Map<String, String> groupEn = {
   'strategy.group.project.cases.best': 'If it goes better',
   'strategy.group.project.cases.worst': 'If it goes worse',
   'strategy.group.project.figures.net_cash': 'Cash left at the end',
-  'strategy.group.project.figures.net_cashNote': 'Everything that came in less everything that went out',
+  'strategy.group.project.figures.net_cashNote':
+      'Everything that came in less everything that went out',
   'strategy.group.project.figures.lowest_cash': 'Lowest cash',
-  'strategy.group.project.figures.lowest_cashNote': 'So much has to be there before it pays for itself',
+  'strategy.group.project.figures.lowest_cashNote':
+      'So much has to be there before it pays for itself',
   'strategy.group.project.figures.payback_months': 'Months until it is earned back',
   'strategy.group.project.figures.npv': "Worth in today's money",
   'strategy.group.project.figures.npvNote': 'Later money counts for less, at the rate below',
@@ -372,12 +391,15 @@ const Map<String, String> groupEn = {
   'strategy.group.project.bases.assumed': 'Assumed',
   'strategy.group.project.rests': 'Lines by how they are known: {of}.',
   'strategy.group.project.rate': 'Later money is counted at {percent} a year ({source}).',
-  'strategy.group.project.noRate': "No yearly rate was given, so its worth in today's money is not worked out.",
+  'strategy.group.project.noRate':
+      "No yearly rate was given, so its worth in today's money is not worked out.",
   'strategy.group.project.noSource': 'no source given',
   'strategy.group.project.ratesOf': 'Other currencies are counted at the rates of {day}.',
-  'strategy.group.project.notInOrder': 'The better case does not come out best here. Look at what changes in each.',
+  'strategy.group.project.notInOrder':
+      'The better case does not come out best here. Look at what changes in each.',
   'strategy.group.project.sensitivity': 'What would change it most',
-  'strategy.group.project.sensitivityNote': 'Cash left at the end when one thing alone comes out differently.',
+  'strategy.group.project.sensitivityNote':
+      'Cash left at the end when one thing alone comes out differently.',
   'strategy.group.project.lever': 'If this changes',
   'strategy.group.project.noughtAt': 'Nothing is left at',
   'strategy.group.project.noNought': 'Not within what was looked at',
@@ -395,9 +417,12 @@ const Map<String, String> groupEn = {
   'strategy.group.phone.together': 'Working together is written down on the web.',
   'strategy.group.phone.method': 'How to read it',
   'strategy.group.phone.place': 'Place {n}',
-  'strategy.group.phone.noneOpen': 'None is open. Those that were decided or withdrawn stand under their states.',
-  'strategy.group.phone.optionsOnTheWeb': 'A use of capital with its amount or plan is written and changed on the web.',
-  'strategy.group.phone.noneInUse': 'None is in use. Those that were set aside can be shown as well.',
+  'strategy.group.phone.noneOpen':
+      'None is open. Those that were decided or withdrawn stand under their states.',
+  'strategy.group.phone.optionsOnTheWeb':
+      'A use of capital with its amount or plan is written and changed on the web.',
+  'strategy.group.phone.noneInUse':
+      'None is in use. Those that were set aside can be shown as well.',
   'strategy.group.phone.recordsOnTheWeb': 'What ifs and working together are written on the web, and what stands in a record is changed there.',
 };
 
@@ -465,7 +490,8 @@ const Map<String, String> groupAr = {
   'strategy.group.options.subtitle': 'ما قد تضع فيه الشركة مالها، وما يحتاجه كل وجه، وما آل إليه.',
   'strategy.group.options.toGroup': 'المقارنة بين الشركات',
   'strategy.group.options.atWorst': 'إن ساءت الأمور',
-  'strategy.group.options.supposed': 'هذه المبالغ مما تقوله الخطط والأشخاص، وليست من أرقام الدفاتر.',
+  'strategy.group.options.supposed':
+      'هذه المبالغ مما تقوله الخطط والأشخاص، وليست من أرقام الدفاتر.',
   'strategy.group.options.begins': 'يبدأ',
   'strategy.group.options.notSaid': 'لم يُحدد',
   'strategy.group.options.noneFound': 'لا شيء هنا بهذه الحالة.',
@@ -486,7 +512,8 @@ const Map<String, String> groupAr = {
   'strategy.group.option.worked': 'ما تنتهي إليه الخطة',
   'strategy.group.option.evidence': 'ما يستند إليه',
   'strategy.group.option.onlyAmount': 'ذُكر مبلغ فقط. ومع خطة شهرية يُحسب ما يأتي به ومتى يُسترد.',
-  'strategy.group.option.notSaid': 'لم يقل أحد بعد كم يحتاج، ومن دون ذلك لا يُحسب له شيء من المتاح.',
+  'strategy.group.option.notSaid':
+      'لم يقل أحد بعد كم يحتاج، ومن دون ذلك لا يُحسب له شيء من المتاح.',
   'strategy.group.option.steps.asked': 'طلب رأس المال',
   'strategy.group.option.steps.withdrawn': 'سحب',
   'strategy.group.option.steps.went_ahead': 'تسجيل أنه مضى',
@@ -494,7 +521,8 @@ const Map<String, String> groupAr = {
   'strategy.group.option.aheadBody': 'يُسجل هنا ما تقرر. لا يُدفع شيء ولا يُحجز ولا تُنقل أموال.',
   'strategy.group.portfolio.beside': 'أين تقف',
   'strategy.group.portfolio.ground': 'أين تلتقي',
-  'strategy.group.portfolio.groundNote': 'مما ورد في ملف كل شركة وقوائمها. كل منها سؤال لك وليس نتيجة.',
+  'strategy.group.portfolio.groundNote':
+      'مما ورد في ملف كل شركة وقوائمها. كل منها سؤال لك وليس نتيجة.',
   'strategy.group.portfolio.file': 'تنزيل',
   'strategy.group.portfolio.keep': 'حفظ هذا الاختيار',
   'strategy.group.portfolio.fileTitle': 'تنزيل هذه الشركات',
@@ -697,15 +725,18 @@ const Map<String, String> groupAr = {
   'strategy.group.record.steps.set_aside': 'تنحيته',
   'strategy.group.record.steps.kept': 'إعادته إلى الاستخدام',
   'strategy.group.record.stepBody': 'يُسجل هنا إلى أين وصل. لا تُنقل أموال.',
-  'strategy.group.record.togetherBody': 'يُسجل هنا ما قررته الشركات. لا يُوقّع شيء ولا تُنقل أموال.',
+  'strategy.group.record.togetherBody':
+      'يُسجل هنا ما قررته الشركات. لا يُوقّع شيء ولا تُنقل أموال.',
   'strategy.group.record.because': 'السبب',
   'strategy.group.record.despite': 'سبب المضي مع أن القانون لم يُحسم',
-  'strategy.group.record.despiteHint': 'يلزم فقط إن لم يُحسم القانون بين اثنتين منها. ويبقى مسجلاً باسمك.',
+  'strategy.group.record.despiteHint':
+      'يلزم فقط إن لم يُحسم القانون بين اثنتين منها. ويبقى مسجلاً باسمك.',
   'strategy.group.proposal.title': 'كما اقتُرح',
   'strategy.group.proposal.by': 'بقلم {by}، {when}',
   'strategy.group.proposal.available': 'كان المتاح',
   'strategy.group.proposal.stays': 'يبقى كما كان في ذلك اليوم.',
-  'strategy.group.proposal.amongThem': 'لا يحسب إلا ما بين هذه الشركات، وليس فيه ما يربطها بأي شركة أخرى.',
+  'strategy.group.proposal.amongThem':
+      'لا يحسب إلا ما بين هذه الشركات، وليس فيه ما يربطها بأي شركة أخرى.',
   'strategy.group.proposal.sinceTitle': 'تغيّر منذ ذلك اليوم',
   'strategy.group.proposal.since.gone': '{option}: لم يعد موجوداً.',
   'strategy.group.proposal.since.over': '{option}: بُتّ فيه أو سُحب.',
@@ -744,7 +775,8 @@ const Map<String, String> groupAr = {
   'strategy.group.together.gets': 'تأخذ',
   'strategy.group.together.notWritten': 'لم يُدوّن',
   'strategy.group.together.dealings': 'التعاملات بينها',
-  'strategy.group.together.dealingsNote': 'تنظر الجهات الضريبية في الأسعار بين شركات المالك الواحد.',
+  'strategy.group.together.dealingsNote':
+      'تنظر الجهات الضريبية في الأسعار بين شركات المالك الواحد.',
   'strategy.group.together.noDealings': 'لم يُدوّن أي تعامل.',
   'strategy.group.together.noAmount': 'لم يُذكر مبلغ',
   'strategy.group.together.fromTo': 'من {from} إلى {to}',
@@ -785,7 +817,8 @@ const Map<String, String> groupAr = {
   'strategy.group.project.noRate': 'لم تُذكر نسبة سنوية، لذلك لم تُحسب القيمة بنقود اليوم.',
   'strategy.group.project.noSource': 'بلا مصدر مذكور',
   'strategy.group.project.ratesOf': 'تُحسب العملات الأخرى بأسعار {day}.',
-  'strategy.group.project.notInOrder': 'الحالة الأفضل لا تعطي هنا أفضل نتيجة. راجع ما يتغير في كل حالة.',
+  'strategy.group.project.notInOrder':
+      'الحالة الأفضل لا تعطي هنا أفضل نتيجة. راجع ما يتغير في كل حالة.',
   'strategy.group.project.sensitivity': 'أكثر ما يغيّر النتيجة',
   'strategy.group.project.sensitivityNote': 'النقد المتبقي في النهاية إذا تغير عنصر واحد وحده.',
   'strategy.group.project.lever': 'إذا تغير',
@@ -806,7 +839,9 @@ const Map<String, String> groupAr = {
   'strategy.group.phone.method': 'كيف يُقرأ',
   'strategy.group.phone.place': 'المرتبة {n}',
   'strategy.group.phone.noneOpen': 'لا يوجد استخدام مفتوح. ما تقرر أو سُحب تجده تحت حالته.',
-  'strategy.group.phone.optionsOnTheWeb': 'يُكتب استخدام رأس المال بمبلغه أو خطته ويُعدّل على الويب.',
+  'strategy.group.phone.optionsOnTheWeb':
+      'يُكتب استخدام رأس المال بمبلغه أو خطته ويُعدّل على الويب.',
   'strategy.group.phone.noneInUse': 'لا يوجد سجل مستخدم. ويمكن عرض ما وُضع جانباً أيضاً.',
-  'strategy.group.phone.recordsOnTheWeb': 'تُكتب الافتراضات والتعاون على الويب، ويُعدّل محتوى السجل هناك.',
+  'strategy.group.phone.recordsOnTheWeb':
+      'تُكتب الافتراضات والتعاون على الويب، ويُعدّل محتوى السجل هناك.',
 };

@@ -24,6 +24,7 @@ import 'compliance_pieces.dart' show StateChip;
 import 'duty_pieces.dart' show linkerOf;
 import 'form_asks.dart' show partOfOne;
 import 'legal_links.dart';
+import 'law_search_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart' show StandingLead, WaysOn;
@@ -74,6 +75,13 @@ class OfficerScreen extends StatelessWidget {
                   allowed: leave?['stands'] == true ? listOf(leave!['operations']) : null,
                 ),
                 WaysOn([
+                  if (!desk.fromOutside)
+                    (
+                      title: strings('legal.lawSearch.company.heading'),
+                      figure: null,
+                      signal: Signal.none,
+                      page: () => CompanyLawSearchScreen(auth: auth, filters: filters),
+                    ),
                   (
                     title: strings('legal.officer.may.see'),
                     figure: null,

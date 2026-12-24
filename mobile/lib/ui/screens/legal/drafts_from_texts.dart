@@ -7,6 +7,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/law_search_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
@@ -18,6 +19,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'audit_pieces.dart' show Following;
+import 'beside_the_law.dart';
 import 'compliance_pieces.dart' show FirstFew, LinkLine, RowTile, RowsCard;
 import 'form_asks.dart' show pickAsk, picked;
 import 'law_pieces.dart';
@@ -46,10 +48,18 @@ class _DraftsFromTextsState extends State<DraftsFromTexts> {
     final newest = rowsOf(asked['data']).firstOrNull;
     final open = _chosen ?? (newest == null ? null : idOf(newest['id']));
 
+    if (open == null) return asked;
+
+    final run = mapOf((await widget.desk.rules.draftsOf(widget.place, open))['data']);
+
     return {
       ...asked,
-      if (open != null)
-        'open': mapOf((await widget.desk.rules.draftsOf(widget.place, open))['data']),
+      'open': run,
+      if (run['is_under_way'] != true && rowsOf(run['written']).isNotEmpty)
+        // Where this alone fails the drafts stay, and a line says that it did.
+        'beside': await LawSearchRepository(widget.desk.auth.api)
+            .beside(widget.place, open)
+            .then<List<Json>?>((lines) => lines, onError: (_) => null),
     };
   }
 
@@ -69,6 +79,9 @@ class _DraftsFromTextsState extends State<DraftsFromTexts> {
           desk: widget.desk,
           place: widget.place,
           offer: mapOf(answer['meta']),
+          beside: answer.containsKey('beside') && answer['beside'] == null
+              ? null
+              : rowsOf(answer['beside']),
           mayKeep: _mayKeep,
           open: open,
           others: [
@@ -93,6 +106,7 @@ class _Card extends StatelessWidget {
     required this.desk,
     required this.place,
     required this.offer,
+    required this.beside,
     required this.mayKeep,
     required this.open,
     required this.others,
@@ -106,6 +120,9 @@ class _Card extends StatelessWidget {
   /// Whether a model can be asked here, over which texts and on which subjects.
   final Json offer;
   final bool mayKeep;
+
+  /// Each draft beside the approved rule it would replace. Null where that could not be loaded.
+  final List<Json>? beside;
 
   /// What came of the one that is open.
   final Json? open;
@@ -157,6 +174,7 @@ class _Card extends StatelessWidget {
             : null,
         foot: [
           ...more,
+          if (beside == null) ProseText(strings('legal.lawSearch.beside.failed'), style: small),
           if (over)
             for (final line in _notes(context, strings, run)) ProseText(line, style: small),
           if (others.isNotEmpty) ...[
@@ -210,6 +228,9 @@ class _Card extends StatelessWidget {
 
   Widget _draft(BuildContext context, Strings strings, Json one) {
     final stands = mapOf(one['stands_on']);
+    final line = beside
+        ?.where((line) => mapOf(line['draft'])['version_id'] == one['version_id'])
+        .firstOrNull;
 
     return RowTile(
       title: isolated(titleIn(strings, one) ?? ''),
@@ -228,7 +249,10 @@ class _Card extends StatelessWidget {
         ...daysToSettle(strings, stands),
       ],
       onTap: intoRule(context, desk, one['version_id']),
-      children: [QuoteText('${stands['passage']}')],
+      children: [
+        QuoteText('${stands['passage']}'),
+        if (line != null) BesideTheLaw(line, desk: desk),
+      ],
     );
   }
 

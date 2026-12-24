@@ -137,6 +137,8 @@ and `reader_pages_test.dart` the addresses with the table of the server.
 | Tables | Tables | Rows that open, or a card for each when things are compared |
 | Fields of points and grids | Drawn, with a table | Drawn, with the list under them |
 | Settings | Switches, reasons, permissions in words | The same |
+| Several companies side by side | A table with a column for each company | A card for each company, or a line for each fact with every company beneath it. What is known of none of them stands folded, each with its reason |
+| The law that is looked for by itself | Parts of the page of official sources, chosen above it | Pages of their own, opened from the page of official sources; what one company wants opens from its legal officer as well |
 
 ### What stays on the web
 
@@ -154,6 +156,8 @@ column by column. The page on the phone says so where somebody would look for it
 | One site | Its rules: pace, days its words are kept, closed parts | A dozen fields that are weighed against the terms of the site |
 | Research budget and use | Asking for a budget and setting one; the limits of free reading; ceilings over several companies | Seventeen fields that depend on one another, fifteen limits in one table. Answering, taking back and ending a budget, and every pause, are on the phone |
 | Digital assets | Entering and changing an address or a name | The address is copied out of a browser |
+| Uses of capital | Writing one and changing it: its amount, or the plan it is worked out from, and what it rests on | The amounts come out of offers and papers, or out of a plan by months that is made on the web |
+| What is written down over several companies | Writing a what if or an arrangement between companies, and changing what stands in any record | A choice for every company and every option beside one another. A choice of companies and an order are kept, renamed, moved on and set aside on both, and options are tied and untied on both |
 
 A statement is added, corrected, confirmed, refused, withdrawn and asked about on both, and brands, products and
 addresses are confirmed, refused, archived and brought back on both.
