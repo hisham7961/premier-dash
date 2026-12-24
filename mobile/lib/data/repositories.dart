@@ -2008,6 +2008,10 @@ class QualityRepository {
           'connection_id': ?connectionId,
         },
       );
+
+  /// Has the checks that go through every record run now. One turn at a time: asked while one is under way,
+  /// the server starts no second and says so.
+  Future<void> again() => _api.post('/admin/data-quality/again');
 }
 
 /// The Integration Center: the connected Odoo accounts, read and only read.

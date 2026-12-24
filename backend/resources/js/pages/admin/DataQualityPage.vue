@@ -19,7 +19,7 @@
  * what the synchronisation and the reconciliation already wrote down. That is why the refresh
  * button carries no warning and no confirmation.
  */
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import SegmentedTabs from '../../components/SegmentedTabs.vue';
@@ -52,6 +52,49 @@ const scope = computed(() => data.value?.scope ?? null);
 /* Worst first. `healthy` last: it is the longest list and the least interesting. */
 const GROUPS = ['confirmed', 'warnings', 'unknowns', 'healthy'];
 const group = ref('confirmed');
+
+const workedOut = computed(() => data.value?.worked_out ?? null);
+const starting = ref(false);
+const notStarted = ref(false);
+
+// Looked at again while a turn is under way, without taking the findings off the page. It ends by itself:
+// a turn that takes longer than this is seen on the next visit.
+const EVERY = 5000;
+const AT_MOST = 60;
+let waiting = null;
+let looks = 0;
+
+function follow() {
+    clearTimeout(waiting);
+    if (!workedOut.value?.being_worked_out || looks >= AT_MOST) return;
+    waiting = setTimeout(async () => {
+        looks += 1;
+        try {
+            report.data.value = await quality.report({});
+        } catch {
+            // The page keeps what it has, and asks once more.
+            follow();
+        }
+    }, EVERY);
+}
+
+watch(workedOut, follow);
+
+async function again() {
+    starting.value = true;
+    notStarted.value = false;
+    try {
+        await quality.again();
+        looks = 0;
+        report.data.value = await quality.report({});
+    } catch {
+        notStarted.value = true;
+    } finally {
+        starting.value = false;
+    }
+}
+
+onBeforeUnmount(() => clearTimeout(waiting));
 
 const counts = computed(() => data.value?.counts ?? {});
 const severities = computed(() => data.value?.severities ?? {});
@@ -168,6 +211,19 @@ const metricIsNamed = (key) => Boolean(metrics.entry(key));
                 </span>
             </p>
 
+            <!-- As of when, for the checks that go through every record: they ran after the last reading
+                 that changed something and not when this page was opened. -->
+            <div v-if="workedOut" class="worked">
+                <p class="worked__at">
+                    {{ t('quality.workedOutAt', { at: formatDateTime(workedOut.at, { locale }) }) }}
+                    <span role="status">{{ workedOut.being_worked_out ? t('quality.beingWorkedOut') : workedOut.changed_since ? t('quality.changedSince') : '' }}</span>
+                </p>
+                <UiButton variant="ghost" :loading="starting" :disabled="workedOut.being_worked_out" @click="again">
+                    {{ t('quality.again') }}
+                </UiButton>
+                <p v-if="notStarted" class="worked__failed" role="alert">{{ t('quality.againFailed') }}</p>
+            </div>
+
             <SegmentedTabs v-model="group" :options="groupOptions" :aria-label="t('quality.groupLabel')" />
 
             <StateBlock
@@ -278,6 +334,19 @@ const metricIsNamed = (key) => Boolean(metrics.entry(key));
     color: var(--text-muted);
     font-size: 0.875rem;
 }
+
+.worked {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-block: 0 1rem;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+.worked__at { margin: 0; max-inline-size: 72ch; }
+.worked__failed { flex-basis: 100%; margin: 0; color: var(--danger-text); }
 
 .cards { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.75rem; }
 

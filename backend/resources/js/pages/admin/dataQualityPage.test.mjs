@@ -82,3 +82,18 @@ test('what could not be compared stands among the unknown ones, with its reason'
     assert.doesNotMatch(page.text(), /In the books|By the approved rules/);
     page.close();
 });
+
+test('the page says as of when every record was gone through, and has it done again', async () => {
+    const answers = report('warnings', finding());
+    const worked = { at: '2026-06-20T08:00:00+00:00', changed_since: true, being_worked_out: false };
+    answers['/admin/data-quality'].data.worked_out = worked;
+    answers['POST /admin/data-quality/again'] = { data: {} };
+    const page = await openPage('/admin/data-quality', { answers, permissions: READER });
+    assert.match(page.text(), /Checks that go through every record: as of Jun 20/);
+    assert.match(page.text(), /Records have changed since then/);
+
+    answers['/admin/data-quality'].data.worked_out = { ...worked, being_worked_out: true };
+    await page.click('Check again now');
+    assert.match(page.text(), /Being checked now/);
+    page.close();
+});
