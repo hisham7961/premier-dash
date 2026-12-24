@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 17624,
-    "web_count": 15631,
-    "handset_count": 13288,
+    "count": 17626,
+    "web_count": 15633,
+    "handset_count": 13290,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -172,6 +172,7 @@
         "accounts.ofAccounts",
         "accounts.restricted",
         "accounts.roles.account",
+        "accounts.roles.booksHere",
         "accounts.roles.code",
         "accounts.roles.empty",
         "accounts.roles.group.asset",
@@ -183,6 +184,7 @@
         "accounts.roles.named",
         "accounts.roles.none",
         "accounts.roles.of",
+        "accounts.roles.opensWith",
         "accounts.roles.role",
         "accounts.roles.saved",
         "accounts.roles.takenBack",
