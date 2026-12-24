@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Strategy\Rivals;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Rivals\RivalsAtWork;
 use App\Models\AuditLog;
 use App\Models\Notification;
@@ -158,11 +159,19 @@ final class SideBySideTest extends TestCase
         $this->say('PUT', 'rival-matches', ['offer' => 'offer.shampoo', 'item' => $item, 'verdict' => 'exact'])->assertOk();
         $cell = fn (): array => $this->say('GET', 'rival-comparisons')->assertOk()->json('data.rows.0.cells.0');
         $this->assertSame('-10.0', $cell()['pair']['percent']);
+        $kind = function (): string {
+            $this->unattended($this->ours, fn () => app(RivalsAtWork::class)->think(app(CompanyKnowledge::class)->of($this->ours), now()->addMinute()->toDateTimeImmutable()));
+
+            return $this->say('GET', 'rivals')->assertOk()->json('data.0.kind.value');
+        };
+        $this->assertSame('direct', $kind());
 
         $this->weSell($this->ours, ['offer.shampoo' => ['name' => 'Rose shampoo classic 250 ml'] + self::SHAMPOO]);
         $this->assertContains('strategy_rivals.compare.changed_since', array_column($cell()['limits'], 'key'));
         $this->weSell($this->ours, ['offer.shampoo' => ['name' => 'Hand cream 250 ml', 'category' => 'Cream'] + self::SHAMPOO]);
         $this->assertSame([null, ['strategy_rivals.compare.no_longer_alike']], [$cell()['pair'], array_column($cell()['why'], 'key')]);
+        // Nor does it make them a direct competitor any longer.
+        $this->assertNotSame('direct', $kind());
     }
 
     #[Test]

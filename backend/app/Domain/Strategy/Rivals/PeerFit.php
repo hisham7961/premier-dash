@@ -38,7 +38,7 @@ final readonly class PeerFit
     public function work(Knowledge $who, StrategyParty $party): StrategyRival
     {
         $rival = $this->book->rival($who, $party);
-        [$exact, $substitutes, $items] = $this->matched($party);
+        [$exact, $substitutes, $items] = $this->matched($who, $party);
         $markets = self::share(OurMarkets::of($who), $party->markets);
         $catalogue = $items === 0 || $this->offers->of($who) === [] ? null : intdiv(100 * ($exact + $substitutes), $items);
         $unknown = static fn (string $part): Said => Said::of('strategy_rivals.fit.unknown.'.$part);
@@ -78,11 +78,15 @@ final readonly class PeerFit
     }
 
     /** @return array{int, int, int} items that are the same as ours, that stand instead of ours, and all */
-    private function matched(StrategyParty $party): array
+    private function matched(Knowledge $who, StrategyParty $party): array
     {
+        $offers = $this->offers->of($who);
         $items = StrategyRivalItem::query()->whateverItNeeds()->where('strategy_party_id', $party->id)->whereNull('gone_since');
         $matches = StrategyItemMatch::query()->whateverItNeeds()->whereIn('strategy_rival_item_id', (clone $items)->select('id'))->where('verdict', '!=', StrategyItemMatch::REFUSED)
-            ->get(['strategy_rival_item_id', 'verdict'])->groupBy('strategy_rival_item_id');
+            ->with('item')->get()
+            // What was decided about something else says nothing of what stands there now.
+            ->reject(static fn (StrategyItemMatch $one): bool => isset($offers[$one->offer_key]) && ItemMatches::isToBeLookedAtAgain($one, $offers[$one->offer_key]))
+            ->groupBy('strategy_rival_item_id');
         $exact = $matches->filter(static fn ($of): bool => $of->contains('verdict', StrategyItemMatch::EXACT))->count();
 
         return [$exact, $matches->count() - $exact, $items->count()];

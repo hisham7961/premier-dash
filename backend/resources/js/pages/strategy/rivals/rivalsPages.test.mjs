@@ -152,6 +152,19 @@ test('two that were laid beside each other are judged by a person, and a refusal
     page.close();
 });
 
+test('a match one side of which has changed since says so and is asked about again', async () => {
+    const decided = fixture('rival-matches').data.find((one) => one.look_again);
+    const shown = async (one) => {
+        const page = await open('comparisons?view=matches', { answers: { '/rival-matches': { ...fixture('rival-matches'), data: [one] } } });
+        const text = page.text();
+        page.close();
+
+        return text;
+    };
+    assert.ok((await shown(decided)).includes(decided.look_again.text));
+    assert.equal((await shown({ ...decided, look_again: null })).includes(decided.look_again.text), false);
+});
+
 test('somebody who may only look is shown no act, and no figure that was withheld', async () => {
     const effect = fixture('rival-changes-one-effect');
     Object.assign(effect.data, { accounts: [], subscriptions: null });

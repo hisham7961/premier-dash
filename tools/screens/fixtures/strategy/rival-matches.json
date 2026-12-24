@@ -44,6 +44,7 @@
                     }
                 ]
             },
+            "look_again": null,
             "decided_by": null,
             "decided_at": null,
             "decided_because": null
@@ -92,6 +93,7 @@
                     }
                 ]
             },
+            "look_again": null,
             "decided_by": null,
             "decided_at": null,
             "decided_because": null
@@ -160,6 +162,7 @@
                     }
                 ]
             },
+            "look_again": null,
             "decided_by": null,
             "decided_at": null,
             "decided_because": null
@@ -244,6 +247,7 @@
                     }
                 ]
             },
+            "look_again": null,
             "decided_by": null,
             "decided_at": null,
             "decided_because": null
@@ -323,6 +327,7 @@
                     }
                 ]
             },
+            "look_again": null,
             "decided_by": null,
             "decided_at": null,
             "decided_because": null
@@ -370,6 +375,11 @@
                         "text_ar": "قرّره شخص."
                     }
                 ]
+            },
+            "look_again": {
+                "key": "strategy_rivals.match.look_again",
+                "text": "One of the two has changed since a person decided this. Please look at it again.",
+                "text_ar": "تغيّر أحد الاثنين منذ أن قرر شخص هذه المطابقة. يُرجى النظر فيها من جديد."
             },
             "decided_by": "Mariam Example",
             "decided_at": "2027-06-15T08:00:00+00:00",
