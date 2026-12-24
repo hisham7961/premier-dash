@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Products;
 
+use App\Domain\Access\CompanyContext;
 use App\Models\InventoryBalance;
 use App\Models\InventoryLot;
 use App\Models\OdooCapability;
@@ -46,6 +47,7 @@ final class BatchView
         $lots = InventoryLot::query()
             ->where('odoo_connection_id', $product->odoo_connection_id)
             ->where('product_id', $product->id)
+            ->knownTo(app(CompanyContext::class)->ids())
             ->orderByRaw('expiration_date is null, expiration_date')
             ->orderBy('name')
             ->get();

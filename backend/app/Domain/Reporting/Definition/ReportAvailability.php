@@ -157,8 +157,9 @@ final class ReportAvailability
 
             // Not "are there lots", but "does any lot carry a date to expire on". A product
             // tracked by lot without expiry dates cannot produce an expiry report, and a
-            // table of lots with an empty date column is not one.
-            'lot_expiry' => InventoryLot::query()->whereNotNull('expiration_date')->exists(),
+            // table of lots with an empty date column is not one. A lot Odoo ties to no company
+            // counts for whoever has it on a shelf.
+            'lot_expiry' => InventoryLot::query()->knownTo($this->companies->ids())->whereNotNull('expiration_date')->exists(),
 
             // Not "is the company taxable", which is a local setting and a matter of fact
             // about the business, but "did Odoo post any tax at all". A company that is not

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Legal\Products\BatchView;
+use App\Models\Company;
 use App\Models\InventoryBalance;
 use App\Models\InventoryLocation;
 use App\Models\InventoryLot;
@@ -143,5 +144,26 @@ final class ProductBatchViewTest extends TestCase
 
         self::assertSame([], $this->batches($inAlpha)->json('data.batches'));
         $this->ask($this->reader, 'GET', "products/{$inBeta->id}/batches")->assertNotFound();
+    }
+
+    #[Test]
+    public function a_batch_odoo_ties_to_no_company_is_shown_to_whoever_has_it_on_a_shelf(): void
+    {
+        $other = Company::query()->create([
+            'odoo_connection_id' => $this->connection->id, 'odoo_id' => 901, 'name' => 'Another company of this account',
+            'currency_code' => 'KWD', 'country_code' => 'KW', 'is_active' => true, 'sequence' => 9,
+        ]);
+        $this->reader = $this->userWith(['legal.view'], [(int) $this->company->id]);
+        $ours = $this->lot('SHARED-OURS', '2027-01-31');
+        $theirs = $this->lot('SHARED-THEIRS', '2027-01-31');
+        $nowhere = $this->lot('SHARED-NOWHERE', '2027-02-28');
+        InventoryLot::query()->withoutGlobalScopes()->whereKey([$ours->id, $theirs->id, $nowhere->id])->update(['company_id' => null]);
+        $shelf = $this->place('Shelf');
+        $this->stock($ours, $shelf, '5');
+        $this->stock($theirs, $shelf, '7');
+        InventoryBalance::query()->withoutGlobalScopes()->where('inventory_lot_id', $theirs->id)->update(['company_id' => $other->id]);
+
+        self::assertSame(['SHARED-OURS', 'SHARED-NOWHERE'], array_column($this->batches()->json('data.batches'), 'name'));
+        self::assertSame('5', $this->batches()->json('data.batches.0.on_hand'));
     }
 }
