@@ -22,6 +22,7 @@ import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/score.dart';
 import '../parts/statement.dart';
+import '../parts/the_rest.dart';
 import '../strategy_links.dart';
 import '../strategy_page.dart';
 import 'look_words.dart';
@@ -553,16 +554,32 @@ class ExclusionsScreen extends StatelessWidget {
           load: repository.exclusions,
           rows: 5,
           panel: true,
-          builder: (context, now) => _all(context, repository, now),
+          builder: (context, answer) => WithTheRest(
+            answer: answer,
+            first: _of(answer),
+            total: (mapOf(answer['meta'])['total'] as num?)?.toInt() ?? 0,
+            page: (page) async => _of(await repository.exclusions(page)),
+            builder: (all, rest) => _all(context, repository, answer, all, rest),
+          ),
         ),
       ];
     },
   );
 
-  Widget _all(BuildContext context, LookRepository repository, Json now) {
+  static List<Json> _of(Json answer) => [
+    for (final part in const ['in_force', 'lifted']) ...rowsOf(mapOf(answer['data'])[part]),
+  ];
+
+  Widget _all(
+    BuildContext context,
+    LookRepository repository,
+    Json answer,
+    List<Json> all,
+    List<Widget> rest,
+  ) {
     final words = LookWords(context);
     final may = auth.user?.can(mayWatch) ?? false;
-    final lifted = rowsOf(now['lifted']);
+    final lifted = all.where((one) => one['lifted_at'] != null).toList();
     final toProfile = centerTap(context, '/strategy/knowledge', auth: auth, filters: filters);
 
     return Column(
@@ -582,7 +599,7 @@ class ExclusionsScreen extends StatelessWidget {
                 FormAsk.choice(
                   'kind',
                   words('kind'),
-                  choicesOf(words.strings, now['kinds']),
+                  choicesOf(words.strings, mapOf(answer['data'])['kinds']),
                   required: true,
                 ),
                 FormAsk.words(
@@ -601,7 +618,7 @@ class ExclusionsScreen extends StatelessWidget {
           empty: words('exclusions.none'),
           most: 25,
           rows: [
-            for (final one in rowsOf(now['in_force']))
+            for (final one in all.where((one) => one['lifted_at'] == null))
               RowTile(
                 title: isolated('${one['name']}'),
                 chips: [if (words.said(one['kind']) case final kind?) StateChip(kind, Signal.none)],
@@ -629,7 +646,9 @@ class ExclusionsScreen extends StatelessWidget {
         ),
         if (lifted.isNotEmpty)
           Folded(
-            title: words('exclusions.liftedOnes', {'n': words.count(lifted.length)}),
+            title: words('exclusions.liftedOnes', {
+              'n': words.count(mapOf(answer['meta'])['lifted'] ?? lifted.length),
+            }),
             flush: true,
             children: [
               for (final one in lifted)
@@ -651,6 +670,7 @@ class ExclusionsScreen extends StatelessWidget {
                 ),
             ],
           ),
+        ...rest,
       ],
     );
   }

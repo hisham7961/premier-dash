@@ -25,6 +25,7 @@ import '../parts/standing_of.dart' show LawCard;
 import '../parts/statement.dart' show AddressLine, webAddress;
 import 'entry_parts.dart';
 import 'market_desk.dart';
+import 'offer_stock.dart';
 
 class MarketsScreen extends StatelessWidget {
   const MarketsScreen({
@@ -917,6 +918,7 @@ class _Offers extends StatelessWidget {
         for (final (label, value) in facts)
           if (value != null) FactRow(_t(label), value: value),
         SaidLines(one['open'], title: _t('open')),
+        OfferStock(desk, market: market, offer: mapOf(one['offer'])),
       ],
     );
   }

@@ -682,6 +682,45 @@ void main() {
       expect(screen.lines, contains('sister.example.test is let in again.'));
     });
 
+    testWidgets('is read on where there is more of it than one page', (tester) async {
+      Map<String, dynamic> page(int number, String name, {bool lifted = false}) {
+        final data = centerAnswer('exclusions')['data'] as Map<String, dynamic>;
+        final one = ((data[lifted ? 'lifted' : 'in_force'] as List).single as Map)
+            .cast<String, dynamic>();
+
+        return {
+          'data': {
+            ...data,
+            'in_force': [
+              if (!lifted) {...one, 'id': number * 10, 'name': name},
+            ],
+            'lifted': [
+              if (lifted) {...one, 'id': number * 10, 'name': name},
+            ],
+          },
+          'meta': {'total': 2, 'in_force': 1, 'lifted': 1, 'current_page': number, 'last_page': 2},
+        };
+      }
+
+      final screen = await _open(
+        tester,
+        'exclusions',
+        answers: {
+          '$_at/exclusions': (Asked asked) => asked.query['page'] == '2'
+              ? page(2, 'old.example.test', lifted: true)
+              : page(1, 'first.example.test'),
+        },
+      );
+      expect(screen.lines, contains('first.example.test'));
+      expect(screen.lines, contains('1 of 2 are listed here.'));
+
+      await screen.tap('Show the next ones');
+      expect(screen.says('are listed here.'), isFalse);
+      expect(screen.lines, contains('first.example.test'));
+      await screen.tap('No longer left out (1)');
+      expect(screen.lines, contains('old.example.test'));
+    });
+
     testWidgets('is added with its reason, and the refusal stays on the form', (tester) async {
       final screen = await _open(
         tester,
@@ -1037,17 +1076,37 @@ void main() {
       expect(screen.lines, contains('No change yet'));
     });
 
-    testWidgets('what is left out of its history is said', (tester) async {
+    testWidgets('has the rest of its history one press away, and each change once', (tester) async {
+      final first = ((centerAnswer('watched-one')['data'] as Map)['history'] as List).single as Map;
       final screen = await _open(
         tester,
         'watched',
         at: const {'item': '4'},
         answers: {
-          '$_at/watched/4': _but('watched-one', {'changes': 73}),
+          '$_at/watched/4': _but('watched-one', {'changes_in_all': 3}),
+          '$_at/watch-changes': {
+            'data': [
+              first,
+              for (final id in [901, 902])
+                {
+                  ...first,
+                  'id': id,
+                  'said': {'text': 'Change $id', 'text_ar': 'تغيّر $id'},
+                },
+            ],
+            'meta': {'current_page': 2, 'last_page': 2, 'total': 3},
+          },
         },
       );
+      expect(screen.lines, contains('1 of 3 are listed here.'));
 
-      expect(screen.lines, contains('The latest 1 of 73.'));
+      await screen.tap('Show the next ones');
+      final asked = screen.asked.lastWhere((one) => one.path == '$_at/watch-changes');
+      expect(asked.query, containsPair('page', '2'));
+      expect(asked.query, containsPair('item_id', '4'));
+      expect(screen.lines, contains('Change 901'));
+      expect(screen.lines, contains('Change 902'));
+      expect(screen.says('are listed here.'), isFalse);
     });
 
     testWidgets('is looked at when somebody asks, and changed without what it is', (tester) async {
