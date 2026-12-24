@@ -150,6 +150,7 @@ test('forecasts under three are not judged, and one without a range says so', as
     const view = await open('/strategy/forecasts?entity=7');
     assert.match(view.text(), /Too few to say/);
     assert.match(view.text(), /No range: too few months to tell one/);
+    assert.match(view.text(), /Moving average, version 1/, 'a forecast names how it was worked out and the number of that way');
     view.close();
 
     const none = await open('/strategy/forecasts?entity=7', { [`${AT}/forecasts`]: { data: { figures: [], forecasts: [] } } });

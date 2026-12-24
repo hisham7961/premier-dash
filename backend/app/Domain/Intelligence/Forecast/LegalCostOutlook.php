@@ -173,6 +173,7 @@ final readonly class LegalCostOutlook
                 'horizon_months' => $horizonMonths,
                 'grain' => Grain::MONTH,
                 'method' => $projection->method,
+                'method_version' => $projection->methodVersion(),
                 // Every method tried, with how wrong it was on months it had not seen or why it could
                 // not be tried: a projection whose method nobody can inspect rests on nothing.
                 'methods_considered' => $projection->jsonSerialize()['considered'],

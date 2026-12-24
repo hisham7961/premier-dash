@@ -6,6 +6,7 @@ namespace Tests\Feature\Strategy\Guard;
 
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\KpiCacheVersion;
+use App\Domain\Intelligence\Forecast\ForecastMethod;
 use App\Domain\Intelligence\Insights\AnswersNobody;
 use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\Detectors\RevenueShift;
@@ -19,6 +20,7 @@ use App\Domain\Strategy\Guard\IncidentDesk;
 use App\Domain\Strategy\Guard\Questions;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Models\StrategyFinding;
+use App\Models\StrategyForecast;
 use App\Models\StrategyGuardian;
 use App\Models\StrategyGuardRun;
 use App\Models\StrategyIncident;
@@ -67,6 +69,25 @@ final class GuardiansLookTest extends TestCase
             $this->assertSame(count(Guardians::ALL), StrategyGuardRun::query()->where('state', 'done')->count());
         });
         $this->assertNull($this->look(), 'What was looked at is not due again.');
+    }
+
+    #[Test]
+    public function a_forecast_is_kept_and_read_with_the_name_and_the_version_of_its_method(): void
+    {
+        $this->salesThatFall();
+        $this->look();
+
+        $kept = $this->unattended($this->ours, static fn () => StrategyForecast::query()->where('metric', 'revenue')->orderBy('days_to')->firstOrFail());
+        $this->assertSame(ForecastMethod::VERSIONS[$kept->method], $kept->method_version);
+
+        $told = collect($this->callAs($this->insider, 'GET', $this->guardAt('/forecasts'))->assertOk()->json('data.forecasts'))->firstWhere('id', $kept->id);
+        $this->assertSame([$kept->method_version, ForecastMethod::named($kept->method, '1')], [$told['method_version'], $told['method_label']]);
+        $this->assertStringEndsWith('version 1', $told['method_label']['en']);
+
+        // One that was kept before methods had numbers names the method, and no number that nobody knows.
+        $this->unattended($this->ours, static fn () => $kept->forceFill(['method_version' => null])->save());
+        $told = collect($this->callAs($this->insider, 'GET', $this->guardAt('/forecasts'))->assertOk()->json('data.forecasts'))->firstWhere('id', $kept->id);
+        $this->assertSame(ForecastMethod::label($kept->method), $told['method_label']);
     }
 
     #[Test]

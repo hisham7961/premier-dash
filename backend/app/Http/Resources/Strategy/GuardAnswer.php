@@ -7,6 +7,7 @@ namespace App\Http\Resources\Strategy;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Intelligence\Forecast\ForecastMethod;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Figures\Figure;
@@ -225,7 +226,8 @@ final class GuardAnswer
 
         return [
             'id' => (int) $one->id, 'metric' => $one->metric, 'kind' => self::kind($one->metric), ...self::metricName($one->metric), 'days' => [$one->days_from->toDateString(), $one->days_to->toDateString()], 'made_on' => $one->made_on->toDateString(),
-            'expected' => $metric($one->expected), 'low' => $metric($one->low), 'high' => $metric($one->high), 'past' => $metric($one->past), 'method' => $one->method,
+            'expected' => $metric($one->expected), 'low' => $metric($one->low), 'high' => $metric($one->high), 'past' => $metric($one->past),
+            'method' => $one->method, 'method_version' => $one->method_version, 'method_label' => ForecastMethod::named($one->method, $one->method_version),
             'months_known' => $one->observations, 'times_checked_before' => $one->folds, 'error_percent' => $one->error_percent === null ? null : Watching::plain((string) $one->error_percent),
             'state' => $one->state, 'state_said' => Said::of('strategy_guard.forecast_states.'.$one->state), 'actual' => $metric($one->actual), 'off_percent' => $one->off_percent === null ? null : Watching::plain((string) $one->off_percent), 'was_within' => $one->was_within,
             'checked_at' => $one->checked_at?->toIso8601String(), 'waits_for' => $one->waits === null ? null : Said::fromKept($one->waits),
