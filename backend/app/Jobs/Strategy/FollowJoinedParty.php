@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs\Strategy;
 
 use App\Domain\Strategy\Center\Turns;
+use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Watching\FollowsAParty;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -28,9 +29,9 @@ final class FollowJoinedParty implements ShouldQueue
         $this->afterCommit();
     }
 
-    public function handle(Turns $turns, FollowsAParty $rows): void
+    public function handle(Turns $turns, FollowsAParty $rows, CompanyKnowledge $knowledge): void
     {
-        $turns->workFor($this->entityId, fn ($company): int => $rows->follow($company, $this->went));
+        $turns->workFor($this->entityId, fn ($company): int => $rows->follow($knowledge->of($company), $this->went));
     }
 
     /** It changes all of them or none, so nothing is left half done. The next merge of the same party begins again. */

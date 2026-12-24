@@ -197,7 +197,7 @@ final readonly class QuerySanitiser
 
         [$open, $common] = [[...$public, ...$this->namesKnownOutside($who)], [...Vocabulary::everyWord(), ...explode(' ', implode(' ', $public))]];
 
-        return $this->isInTheBooks($who, fn (): bool => $this->books->areIn($text, $open, $common)) || $this->registers->isNamedIn($who->company, $text, $open, $common);
+        return $this->isInTheBooks($who, fn (): bool => $this->books->areIn($text, $open, $common) || $this->books->arePeopleIn($text, $open)) || $this->registers->isNamedIn($who->company, $text, $open, $common);
     }
 
     /**
@@ -216,7 +216,7 @@ final readonly class QuerySanitiser
 
         $open = [...$public, ...$this->namesKnownOutside($who)];
 
-        return $this->isInTheBooks($who, fn (): bool => $this->books->areInAddress($text, PublicPlace::of('https://'.$host)->site ?? $host, $open)) || $this->registers->isAPersonNamedIn($who->company, $text, $open);
+        return $this->isInTheBooks($who, fn (): bool => $this->books->areInAddress($text, PublicPlace::of('https://'.$host)->site ?? $host, $open) || $this->books->arePeopleIn($text, $open)) || $this->registers->isAPersonNamedIn($who->company, $text, $open);
     }
 
     /**
