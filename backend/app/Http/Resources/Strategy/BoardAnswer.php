@@ -20,6 +20,7 @@ use App\Domain\Strategy\Board\PacketMaker;
 use App\Domain\Strategy\Center\InboxEntry;
 use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Contracts\Waiting;
+use App\Domain\Strategy\Planning\PlanLinks;
 use App\Domain\Strategy\Said;
 use App\Http\Support\Refusal;
 use App\Models\StrategyBoardResult;
@@ -131,6 +132,7 @@ final class BoardAnswer
             'sessions' => $sessions->map(self::session(...))->all(),
             'outcomes' => $outcomes->map(static fn (StrategyOutcome $its): array => self::outcome($its, $reader))->all(),
             'outcomes_withheld' => $one->outcomes()->whateverItNeeds()->count() - $outcomes->count(),
+            'plans' => app(PlanLinks::class)->of($one),
             'lessons' => $one->lessons()->with('writtenBy')->orderBy('id')->get()->map(self::lesson(...))->all(),
             'steps' => $one->steps()->with('by')->orderByDesc('id')->limit(100)->get()->map(self::step(...))->all(),
         ];

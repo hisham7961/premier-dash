@@ -11,7 +11,6 @@ use App\Domain\Strategy\Center\Inbox;
 use App\Domain\Strategy\Contracts\BriefAsk;
 use App\Domain\Strategy\Contracts\BriefFact;
 use App\Domain\Strategy\Contracts\BriefPart;
-use App\Domain\Strategy\Contracts\Found;
 use App\Domain\Strategy\Contracts\IsFoundBySearch;
 use App\Domain\Strategy\Contracts\PortfolioFact;
 use App\Domain\Strategy\Contracts\PortfolioRow;
@@ -36,6 +35,9 @@ use Illuminate\Database\Eloquent\Builder;
 final readonly class BoardTold implements IsFoundBySearch, SaysWhatWaits, SpeaksInABrief, StandsInThePortfolio, TellsTheTower
 {
     public const SECTION = 'board';
+
+    /** The name the search and the plans know a decision under. */
+    public const DECISION = 'board.decision';
 
     private const AT_MOST = 100;
 
@@ -120,7 +122,7 @@ final readonly class BoardTold implements IsFoundBySearch, SaysWhatWaits, Speaks
         $like = '%'.addcslashes(mb_strtolower(trim($words)), '%_\\').'%';
 
         return trim($words) === '' ? [] : StrategyDecision::query()->where('legal_entity_id', $company->id)->whereRaw('lower(question) like ?', [$like])->orderByDesc('updated_at')->limit($limit)->get()
-            ->map(static fn (StrategyDecision $one): Found => new Found('board.decision', (int) $one->id, (string) $one->question, BoardPages::decision($one), Said::of('strategy_board.states.'.$one->state)))->all();
+            ->map(DecisionsOnAPlan::told(...))->all();
     }
 
     public function part(BriefAsk $ask): ?BriefPart

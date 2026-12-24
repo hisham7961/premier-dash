@@ -13,6 +13,7 @@ use App\Domain\Strategy\Board\BoardTold;
 use App\Domain\Strategy\Board\Criteria;
 use App\Domain\Strategy\Board\DecisionApproval;
 use App\Domain\Strategy\Board\DecisionDesk;
+use App\Domain\Strategy\Board\DecisionsOnAPlan;
 use App\Domain\Strategy\Board\PacketMaker;
 use App\Domain\Strategy\Center\Inbox;
 use App\Domain\Strategy\Contracts\AnswersForItself;
@@ -24,6 +25,7 @@ use App\Domain\Strategy\Contracts\StandsInThePortfolio;
 use App\Domain\Strategy\Contracts\TakesATurn;
 use App\Domain\Strategy\Contracts\TellsTheTower;
 use App\Domain\Strategy\Contracts\TheBoard;
+use App\Domain\Strategy\Planning\HangsOnAPlan;
 use App\Domain\Strategy\Ports\SeatsOfTheBoard;
 use App\Domain\Strategy\Scoring\ScoreModel;
 use App\Domain\Strategy\Scoring\ScoreModels;
@@ -59,6 +61,7 @@ final class BoardProvider extends ServiceProvider
         $this->app->when(AccountabilityController::class)->needs('$parts')->giveTagged(AnswersForItself::class);
 
         $this->app->tag([BoardFollow::class], TakesATurn::class);
+        $this->app->tag([DecisionsOnAPlan::class], HangsOnAPlan::class);
         $this->app->tag([BoardHears::class], HearsOfAChange::class);
         $this->app->tag([RequestsWaiting::class], SaysWhatWaits::class);
         $this->app->tag([BoardTold::class], [SaysWhatWaits::class, TellsTheTower::class, IsFoundBySearch::class, SpeaksInABrief::class, StandsInThePortfolio::class]);

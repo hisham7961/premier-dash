@@ -16,7 +16,14 @@ use App\Models\LegalEntity;
 use App\Models\StrategyFind;
 use App\Models\StrategyInboxMark;
 use App\Models\StrategyIncident;
+use App\Models\StrategyMention;
+use App\Models\StrategyParty;
+use App\Models\StrategyPlanReview;
+use App\Models\StrategyPlanVersion;
+use App\Models\StrategyPresenceAdvice;
+use App\Models\StrategyPresenceFinding;
 use App\Models\StrategyRemedy;
+use App\Models\StrategyRivalResponse;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -36,6 +43,8 @@ final readonly class Inbox
     /** Where the permissions stand that a thing takes to be read. */
     private const TAKES = [
         'guard.incident' => StrategyIncident::class, 'guard.incident_nobody_took' => StrategyIncident::class, 'guard.remedy_approved' => StrategyRemedy::class, 'look.candidate' => StrategyFind::class,
+        'plans.version' => StrategyPlanVersion::class, 'plans.review' => StrategyPlanReview::class, 'presence.finding' => StrategyPresenceFinding::class, 'presence.mention' => StrategyMention::class,
+        'presence.advice' => StrategyPresenceAdvice::class, 'rivals.suggested' => StrategyParty::class, 'rivals.response' => StrategyRivalResponse::class,
     ];
 
     public const SHOWN = ['now', 'put_off', 'all'];
