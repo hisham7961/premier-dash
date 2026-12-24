@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Privacy\Minimiser;
+use App\Domain\Ai\Tools\Definitions\DataQualityTool;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolRegistry;
@@ -117,7 +118,7 @@ final class SpecialistToolsTest extends TestCase
     {
         $this->anInvoiceWhoseTaxIsNotMirrored();
 
-        $data = $this->invoke('data_quality')->data;
+        $data = $this->invoke('data_quality', extraPermissions: [Permissions::FINANCE_VIEW_EXPENSES])->data;
 
         self::assertSame(28, $data['conditions_total']);
         self::assertSame(28, $data['conditions_checked']);
@@ -147,6 +148,17 @@ final class SpecialistToolsTest extends TestCase
 
         self::assertStringContainsString($company, $said, 'the finding says which company it is about');
         self::assertStringNotContainsString($company, $names->apply($said));
+    }
+
+    #[Test]
+    public function the_data_quality_tool_leaves_the_expenses_to_whoever_may_see_them_and_writes_down_what_that_took(): void
+    {
+        $without = $this->invoke('data_quality', ['checks' => ['expenses_of_unknown_kind']]);
+        $with = $this->invoke('data_quality', ['checks' => ['expenses_of_unknown_kind']], [Permissions::FINANCE_VIEW_EXPENSES]);
+
+        self::assertSame([0, 1], [$without->data['conditions_checked'], $with->data['conditions_checked']]);
+        self::assertSame([1, 0], [$without->data['conditions_this_reader_may_not_see'], $with->data['conditions_this_reader_may_not_see']]);
+        self::assertContains(Permissions::FINANCE_VIEW_EXPENSES, app(DataQualityTool::class)->opens([]));
     }
 
     #[Test]

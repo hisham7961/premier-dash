@@ -106,8 +106,9 @@ final class DataQualityTool implements AiTool, OpensMore
 
     public function opens(array $arguments): array
     {
-        // How much the tax here and in Odoo differ by. That they differ is said without it.
-        return Permissions::figuresNeed(Permissions::FINANCE_VIEW_TAX);
+        // How much the tax here and in Odoo differ by, which is said to differ without it, and how much of
+        // the expenses is of a kind not known.
+        return [...Permissions::figuresNeed(Permissions::FINANCE_VIEW_TAX), Permissions::FINANCE_VIEW_EXPENSES];
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult
@@ -134,6 +135,7 @@ final class DataQualityTool implements AiTool, OpensMore
             data: [
                 'conditions_total' => count(QualityRegistry::keysOfTheImport()),
                 'conditions_checked' => $report['methodology']['checks_run'],
+                'conditions_this_reader_may_not_see' => $report['methodology']['checks_not_permitted'],
                 'checks_asked_for' => $only,
                 'counts' => $report['counts'],
                 'severities' => $report['severities'],
