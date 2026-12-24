@@ -10,7 +10,7 @@ use App\Domain\Intelligence\Insights\AnswersNobody;
 use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\Detectors\RevenueShift;
 use App\Domain\Intelligence\Insights\Insight;
-use App\Domain\Research\KillSwitch;
+use App\Domain\Research\Rules\KillSwitch;
 use App\Domain\Strategy\Center\Changes;
 use App\Domain\Strategy\Center\StrategySwitch;
 use App\Domain\Strategy\Contracts\Change;

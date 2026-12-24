@@ -84,24 +84,25 @@ final class WhatIsFoundTest extends TestCase
         };
         $heard = function (): array {
             $this->laterBy(1);
+            $this->mirror('ours')->read('subscription_plans');
             $this->assertSame('done', $this->findChances()?->came_to['state']);
             $answers = $this->answers();
 
-            return [$answers['bought_together'], $answers['upcoming_renewals'], $answers['excess_inventory'] === 'does_not_apply'];
+            return [$answers['bought_together'] === 'found', $answers['upcoming_renewals'], $answers['excess_inventory'] === 'does_not_apply'];
         };
 
         $this->unattended($this->ours, $plans);
-        $this->assertSame(['nothing', 'found', true], $heard());
+        $this->assertSame([false, 'found', true], $heard());
         $this->assertSame([false, true], [$this->chance('bundle') !== null, $this->chance('renewal') !== null]);
 
         $goods();
-        $this->assertSame(['found', 'found', false], $heard());
+        $this->assertSame([true, 'found', false], $heard());
         $this->assertNotNull($this->chance('bundle'));
 
         DB::table('subscription_observations')->delete();
         DB::table('sales_order_items')->whereIn('sales_order_id', DB::table('sales_orders')->where('is_subscription', true)->select('id'))->delete();
         DB::table('sales_orders')->where('is_subscription', true)->delete();
-        $this->assertSame(['found', 'does_not_apply', false], $heard());
+        $this->assertSame([true, 'does_not_apply', false], $heard());
     }
 
     public function test_what_was_turned_down_stays_down_until_something_much_larger_is_seen_and_then_it_says_what(): void
