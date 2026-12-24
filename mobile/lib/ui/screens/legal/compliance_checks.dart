@@ -95,7 +95,6 @@ class ScreeningPanel extends StatelessWidget {
           answer: [
             if (desk.mayWrite)
               ActBar(
-                desk,
                 first: onFile > 0
                     ? PageAct(
                         strings.plural('legal.compliance.screening.compareAll', onFile),
@@ -167,7 +166,6 @@ class ScreeningPanel extends StatelessWidget {
                   children: [
                     if (desk.can('legal.approve_actions'))
                       ActBar(
-                        desk,
                         others: [
                           PageAct.asking(
                             strings('legal.compliance.screening.decide'),
@@ -464,7 +462,6 @@ class _Control extends StatelessWidget {
         if (desk.mayWrite) ...[
           const SizedBox(height: 8),
           ActBar(
-            desk,
             others: [
               PageAct.asking(
                 word('recordTest'),
@@ -546,7 +543,6 @@ class _Control extends StatelessWidget {
             if (fault['target_date'] case final String on) DateDue(on, what: word('target')),
             if (desk.mayWrite)
               ActBar(
-                desk,
                 others: [
                   PageAct.asking(
                     word('planRemedy'),

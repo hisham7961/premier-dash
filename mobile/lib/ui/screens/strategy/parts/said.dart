@@ -5,34 +5,82 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formats.dart';
+import '../../../../core/money.dart' show Decimal;
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
-import '../../../../models/json.dart';
-import '../../../../models/papers.dart' show inLanguage;
+import '../../../../models/papers.dart' show Urgency, inLanguage;
 import '../../../../models/cross_border.dart' show percentText;
 import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
+import '../../legal/act_sheet.dart' show NoteBox;
 import '../../legal/compliance_pieces.dart';
 
-/// A sentence of the server, `{key, text, text_ar}`, in the reader's language.
-String? sentenceOf(Strings strings, Object? said) =>
-    said is Map ? inLanguage(strings, said['text'], said['text_ar']) : null;
+/// A sentence of the server in the reader's language: `{key, text, text_ar}`, one that carries it under
+/// `said`, as a gap does, or plain words somebody wrote, which stay in the language they were written in.
+String? sentenceOf(Strings strings, Object? said) => switch (said) {
+  '' => null,
+  final String words => words,
+  {'said': final Object within} => sentenceOf(strings, within),
+  {'text': final Object? text} => inLanguage(strings, text, said['text_ar']),
+  _ => null,
+};
 
 /// A share or a score as the server sends it, a number or its text. Null where it is not known.
 num? shareOf(Object? raw) => raw is num ? raw : num.tryParse('$raw');
 
-/// Several of them, without those that say nothing.
-List<String> sentencesOf(Strings strings, Object? said) => [
-  for (final one in listOf(said)) ?sentenceOf(strings, one),
-];
+/// A share out of a hundred. Cut off and never rounded up: all of it is known only where all of it is.
+String? shareText(Object? percent) => switch (shareOf(percent)) {
+  final num share => percentText(share.floor()),
+  null => null,
+};
+
+/// A score, which has one decimal at the most.
+String? pointsText(Strings strings, Object? value) => _numberText(strings, value, most: 1);
+
+/// What a value on an axis or of a piece of evidence is written as: `percent`, or a plain number.
+String? valueText(Strings strings, Object? value, [Object? kind]) =>
+    switch (_numberText(strings, value, most: 2)) {
+      null => null,
+      final written => isolated(kind == 'percent' ? '$written%' : written),
+    };
+
+/// The places after the point it was sent with, so that nothing is added to it or taken away.
+int placesOf(Object? value) => '$value'.split('.').elementAtOrNull(1)?.length ?? 0;
+
+String? _numberText(Strings strings, Object? value, {required int most}) {
+  final number = value == null ? null : Decimal.tryParse('$value');
+  final trimmed = '$value'.contains('.') ? '$value'.replaceFirst(RegExp(r'0+$'), '') : '$value';
+
+  return number == null
+      ? null
+      : Formats(strings.locale.languageCode)
+            .decimal(number, places: placesOf(trimmed).clamp(0, most));
+}
+
+/// One of them or several, without those that say nothing and each only once.
+List<String> sentencesOf(Strings strings, Object? said) => {
+  for (final one in said is List ? said : [said]) ?sentenceOf(strings, one),
+}.toList();
 
 /// Sentences under one another. Nothing where there are none.
 class SaidLines extends StatelessWidget {
-  const SaidLines(this.said, {super.key, this.title});
+  const SaidLines(
+    this.said, {
+    super.key,
+    this.title,
+    this.isInTheWay = false,
+    this.isQuiet = false,
+  });
 
-  /// The list of the server.
+  /// One sentence of the server or a list of them.
   final Object? said;
   final String? title;
+
+  /// They stand in the way of something. The words say it as well.
+  final bool isInTheWay;
+
+  /// They explain what stands above them.
+  final bool isQuiet;
 
   @override
   Widget build(BuildContext context) {
@@ -42,10 +90,17 @@ class SaidLines extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 6,
+      spacing: isQuiet ? 3 : 6,
       children: [
-        if (title case final words?) Text(words, style: theme.titleSmall),
-        for (final line in lines) ProseText(line, style: theme.bodyMedium),
+        if (title case final words?)
+          Text(
+            words,
+            style: theme.titleSmall?.copyWith(
+              color: isInTheWay ? PremierColors.of(context).negative : null,
+            ),
+          ),
+        for (final line in lines)
+          ProseText(line, style: isQuiet ? theme.bodySmall : theme.bodyMedium),
       ],
     );
   }
@@ -55,7 +110,7 @@ class SaidLines extends StatelessWidget {
 Signal signalOfStanding(Object? standing) => switch (standing) {
   'verified_internal' => Signal.positive,
   'conflicting' => Signal.danger,
-  'inferred' || 'estimated' => Signal.warning,
+  'estimated' => Signal.warning,
   'owner_stated' || 'observed_public' => Signal.info,
   _ => Signal.none,
 };
@@ -71,6 +126,23 @@ class StandingChip extends StatelessWidget {
     Strings.of(context)('strategy.parts.standing.$standing'),
     signalOfStanding(standing),
   );
+}
+
+/// How much something presses, for whatever waits and whatever was found.
+class SeverityChip extends StatelessWidget {
+  const SeverityChip(this.severity, {super.key});
+
+  /// `critical`, `high`, `medium` or `low`.
+  final String severity;
+
+  @override
+  Widget build(BuildContext context) =>
+      StateChip(Strings.of(context)('strategy.parts.severity.$severity'), switch (severity) {
+        'critical' => Signal.danger,
+        'high' => Signal.warning,
+        'medium' => Signal.info,
+        _ => Signal.none,
+      });
 }
 
 /// How sure a result is, and why, behind the word. `{level, because: [{text, text_ar}]}`.
@@ -94,12 +166,16 @@ class ConfidenceNote extends StatelessWidget {
   }
 }
 
-/// From when something is, and that it is out of date where it is. A day that is not known says so.
+/// From when something is, and that it no longer holds where that is so. A day that is not known says so.
 class Freshness extends StatelessWidget {
-  const Freshness({super.key, required this.asOf, this.isStale = false});
+  const Freshness({super.key, required this.asOf, this.stale});
 
   final String? asOf;
-  final bool isStale;
+
+  /// `out_of_date`, `corrected`, or true where the server only says that it is old. Null while it holds.
+  final Object? stale;
+
+  bool get _isOld => stale != null && stale != false;
 
   @override
   Widget build(BuildContext context) {
@@ -112,24 +188,34 @@ class Freshness extends StatelessWidget {
           });
 
     return Text(
-      isStale ? strings('strategy.parts.fresh.old', {'when': day}) : day,
+      !_isOld
+          ? day
+          : strings(
+              stale == 'corrected'
+                  ? 'strategy.parts.evidence.corrected'
+                  : 'strategy.parts.fresh.old',
+              {'when': day},
+            ),
       style: Theme.of(context).textTheme.bodySmall
-          ?.copyWith(color: isStale ? colors.warning : colors.muted),
+          ?.copyWith(color: _isOld ? colors.warning : colors.muted),
     );
   }
 }
 
-/// How much of what counts is known, as a bar with its share in words.
+/// How much of what counts is known, as a bar with its share in words. An unknown share is no nought.
 class Coverage extends StatelessWidget {
-  const Coverage(this.percent, {super.key});
+  const Coverage(this.percent, {super.key, this.isPlain = false});
 
-  /// 0 to 100, or null where nobody could say.
-  final num? percent;
+  /// 0 to 100, a number or its text, or null where nobody could say.
+  final Object? percent;
+
+  /// In words alone, beside a score or a count: a bar under a figure would be read as that figure.
+  final bool isPlain;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final known = percent;
+    final known = shareOf(percent);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -138,11 +224,37 @@ class Coverage extends StatelessWidget {
         Text(
           known == null
               ? strings('strategy.parts.coverage.unknown')
-              : strings('strategy.parts.coverage.says', {'share': percentText(known)}),
+              : strings('strategy.parts.coverage.says', {'share': shareText(known)}),
           style: Theme.of(context).textTheme.bodySmall,
         ),
-        if (known != null) ExcludeSemantics(child: ProgressBar(percent: known.toDouble())),
+        if (known != null && !isPlain)
+          ExcludeSemantics(child: ProgressBar(percent: known.toDouble())),
       ],
     );
   }
+}
+
+/// What a region says where its answer holds nothing: that nothing fits what is chosen above, or that
+/// nothing is on record. [otherwise] says what would stand there.
+String nothingHere(Strings strings, {required bool isNarrowed, String? otherwise}) => isNarrowed
+    ? strings('strategy.parts.region.narrowed')
+    : otherwise ?? strings('strategy.parts.region.empty');
+
+/// That part of a region is not open to this reader, and that part of it is old. Nothing where neither is so.
+class RegionNotes extends StatelessWidget {
+  const RegionNotes({super.key, this.isWithheld = false, this.isStale = false});
+
+  final bool isWithheld;
+  final bool isStale;
+
+  @override
+  Widget build(BuildContext context) => !isWithheld && !isStale
+      ? const SizedBox.shrink()
+      : NoteBox(
+          tone: isStale ? Urgency.warning : null,
+          lines: [
+            if (isStale) Strings.of(context)('strategy.parts.fresh.region'),
+            if (isWithheld) Strings.of(context)('strategy.parts.region.withheld'),
+          ],
+        );
 }

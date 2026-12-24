@@ -118,7 +118,6 @@ class DecidedLikenesses extends StatelessWidget {
     final name = {'name': isolated('${one['subject_label']}')};
 
     return ActBar(
-      desk,
       firm: false,
       first: one['open_risk_id'] == null && desk.mayWrite
           ? PageAct.asking(
