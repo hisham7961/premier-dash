@@ -168,14 +168,20 @@ String? ratingOf(BuildContext context, Object? rating) {
       : presenceCounts(context, 'mentions.rated', said['count'], words);
 }
 
-/// Who decided about it and when, for everything somebody can decide about here.
+/// The states that somebody gives. Every other one comes from what was seen, also where an earlier decision is
+/// still kept with the record.
+const _givenBySomebody = {'set_aside', 'looked_at', 'taken', 'done', 'dropped'};
+
+/// Who decided about it and when, for everything somebody can decide about here. It names a person only for
+/// the state that person gave.
 class DecidedNote extends StatelessWidget {
   const DecidedNote(this.one, {super.key});
 
   final Json one;
 
   @override
-  Widget build(BuildContext context) => one['decided_by'] == null
+  Widget build(BuildContext context) =>
+      one['decided_by'] == null || !_givenBySomebody.contains(mapOf(one['state'])['value'])
       ? const SizedBox.shrink()
       : ProseText(
           presenceSays(context, 'decidedBy', {

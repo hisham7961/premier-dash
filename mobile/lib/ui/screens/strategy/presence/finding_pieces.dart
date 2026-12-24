@@ -149,7 +149,7 @@ class FindingScreen extends StatelessWidget {
           ],
         ),
         if (webAddress(one['address']) case final address?) AddressLine(address),
-        if (state != 'open') DecidedNote(one),
+        DecidedNote(one),
         if (one['because'] case final String why) QuoteText(why),
         ConfidenceNote(mapOf(one['confidence'])),
         Facts([

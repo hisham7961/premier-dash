@@ -467,6 +467,58 @@ void main() {
     });
   });
 
+  group('who decided', () {
+    const pages = [
+      (
+        'strategy.presenceSite',
+        {'site': '1', 'finding': '2'},
+        'findings/2',
+        'presence-findings-one',
+      ),
+      ('strategy.reputation', {'mention': '1'}, 'mentions/1', 'presence-mentions-one'),
+      ('strategy.presenceAdvice', {'advice': '1'}, 'advice/1', 'presence-advice-one'),
+    ];
+    const states = [
+      ('set_aside', 0, true),
+      ('cleared', 0, false),
+      ('open', 0, false),
+      ('looked_at', 1, true),
+      ('set_aside', 1, true),
+      ('open', 1, false),
+      ('taken', 2, true),
+      ('done', 2, true),
+      ('dropped', 2, true),
+      ('proposed', 2, false),
+      ('past', 2, false),
+    ];
+
+    testWidgets('a record names a person only for the state that person gave', (tester) async {
+      for (final (state, index, isNamed) in states) {
+        final (page, at, path, file) = pages[index];
+        final screen = await _open(
+          tester,
+          page,
+          at: at,
+          answers: {
+            '$_at/$path': _changed(file, (one) {
+              one['state'] = {
+                'value': state,
+                'label': {'key': 'state', 'text': 'State $state', 'text_ar': 'State $state'},
+              };
+              one['decided_by'] = 'Sara Ahmad';
+              one['decided_at'] = '2026-05-01T08:00:00+03:00';
+              if (state == 'cleared') one['cleared_on'] = '2026-08-14';
+            }),
+          },
+        );
+        expect(screen.says('State $state'), state != 'open', reason: '$path $state');
+        expect(screen.says('Sara Ahmad'), isNamed, reason: '$path $state');
+        expect(screen.says('1 May 2026'), isNamed, reason: '$path $state');
+        if (state == 'cleared') expect(screen.says('14 Aug 2026'), isTrue);
+      }
+    });
+  });
+
   group('the brand score', () {
     testWidgets('says all six parts with their weight, and that it is no opinion', (tester) async {
       final screen = await _open(tester, 'strategy.brandScore');
