@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Strategy\Center\StrategySwitch;
 use App\Models\AiAttachment;
 use App\Models\AiMessage;
 use App\Models\Company;
@@ -66,6 +67,7 @@ final readonly class ReadScope
      * @param  list<int>  $legalEntityIds
      * @param  list<string>  $permissions  what is held for every company
      * @param  array<string, list<int>>  $byCompany  what is held for named companies alone
+     * @param  array<string, list<int>>  $byEntity  what is held for named legal persons alone
      */
     private function __construct(
         public array $companyIds,
@@ -74,6 +76,7 @@ final readonly class ReadScope
         public array $permissions,
         public array $byCompany,
         public bool $isOwner,
+        public array $byEntity = [],
     ) {}
 
     /**
@@ -94,6 +97,7 @@ final readonly class ReadScope
             $reader->is_owner ? [] : $reader->grantedPermissionKeys(),
             $reader->companyPermissions(),
             (bool) $reader->is_owner,
+            $reader->entityPermissions(),
         );
     }
 
@@ -114,6 +118,7 @@ final readonly class ReadScope
             $reader->is_owner ? [] : $reader->grantedPermissionKeys(),
             $reader->companyPermissions(),
             (bool) $reader->is_owner,
+            $reader->entityPermissions(),
         );
     }
 
@@ -126,7 +131,19 @@ final readonly class ReadScope
     public function coversAnybody(): bool
     {
         return $this->companyIds !== []
-            || ($this->legalEntityIds !== [] && $this->holds(Permissions::LEGAL_VIEW, [], $this->legalEntityIds));
+            || ($this->legalEntityIds !== [] && ($this->holds(Permissions::LEGAL_VIEW, [], $this->legalEntityIds) || $this->mayAskOnStrategy()));
+    }
+
+    /** Whether the strategic center of any company in view is open to them for a question. */
+    private function mayAskOnStrategy(): bool
+    {
+        foreach (app(StrategySwitch::class)->among($this->legalEntityIds) as $entity) {
+            if ($this->holds(Permissions::STRATEGY_VIEW, [], [$entity]) && $this->holds(Permissions::STRATEGY_USE_AI, [], [$entity])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** Readable now? */
@@ -153,9 +170,16 @@ final readonly class ReadScope
         return $this->refuses($companies, $message->connectionIds() ?? [], $entities ?? [], [])
             // Null means nobody recorded whom the answer could have spoken of. That is no evidence that
             // it spoke of nobody, so an answer that needed the legal centre is not shown on it.
-            ?? ($entities === null && $message->restsOnLegalRecords() ? self::LEGAL_ENTITY : null)
+            ?? ($entities === null && $message->restsOnRecordsOfACompany() ? self::LEGAL_ENTITY : null)
             ?? $this->refuses($companies, [], $entities ?? [], $message->requiredPermissions())
+            ?? (self::areOn($message->strategicCenters()) ? null : self::LEGAL_ENTITY)
             ?? (self::opens($message->legalPapers()) ? null : self::PAPER);
+    }
+
+    /** @param list<int> $entityIds */
+    private static function areOn(array $entityIds): bool
+    {
+        return $entityIds === [] || array_diff($entityIds, app(StrategySwitch::class)->among($entityIds)) === [];
     }
 
     /**
@@ -229,14 +253,19 @@ final readonly class ReadScope
         }
 
         $given = $this->byCompany[$permission] ?? [];
+        $whole = array_values(array_intersect($legalEntityIds, $this->byEntity[$permission] ?? []));
 
-        if ($given === [] || ($companyIds === [] && $legalEntityIds === []) || array_diff($companyIds, $given) !== []) {
+        // Whoever holds it for a legal person holds it for the books behind that person.
+        $companyIds = $whole === [] ? $companyIds : array_diff($companyIds, ...array_map(CompanyAuthority::companiesBehind(...), $whole));
+
+        if (($given === [] && $whole === []) || ($companyIds === [] && $legalEntityIds === []) || array_diff($companyIds, $given) !== []) {
             return false;
         }
 
-        foreach ($legalEntityIds as $entity) {
+        foreach (array_diff($legalEntityIds, $whole) as $entity) {
             $behind = CompanyAuthority::companiesBehind($entity);
 
+            // An entity with no company behind it is under nobody's company but its own.
             if ($behind === [] || array_diff($behind, $given) !== []) {
                 return false;
             }

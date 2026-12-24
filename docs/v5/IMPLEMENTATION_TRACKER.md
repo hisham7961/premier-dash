@@ -42,7 +42,7 @@ Decision 2 (legal research) is built on the shared research service of V5 (piece
 | M6 autopilot | `guard` | joined with what its reading led to |
 | M7 strategy and portfolio | `plans`, `group` | joined: `plans` (with what its reading led to), `group` (with what its reading led to) |
 | M8 board and memory | `board` | joined with what its reading led to |
-| M9 office and one interface | `office`, `cso`, `phone2`, `phone3` (built as seven groups, `phonesa` to `phonesg`) | joined with what their readings led to: `phonesa` to `phonesg`; `office` joined with what its reading led to; running: `cso` (its server half), `phonesh` (the tower and the briefs on the phone) |
+| M9 office and one interface | `office`, `cso`, `phone2`, `phone3` (built as eight groups, `phonesa` to `phonesh`, and one for `cso`) | joined with what their readings led to: `phonesa` to `phonesh`, `office`; joined: the server half of `cso`; running: the web pages of `cso`; still to come: its pages on the phone |
 | Where the pieces meet | `seamsa` (a joined party everywhere), `seamsb` (contracts), `seamsc` (what the readings left open) | running: `seamsa`, `seamsb`, `seamsc` |
 | M10 final verification | `proof`, `fast5`, lead | running: `proofa` (isolation), `proofb` (threats, no way out, the decisions of the owner), `speedb` (migration there and back) |
 

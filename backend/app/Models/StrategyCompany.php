@@ -17,7 +17,13 @@ class StrategyCompany extends Model
 
     protected function casts(): array
     {
-        return ['is_on' => 'boolean', 'is_paused' => 'boolean', 'turned_at' => 'immutable_datetime', 'paused_at' => 'immutable_datetime'];
+        return ['is_on' => 'boolean', 'is_paused' => 'boolean', 'turned_at' => 'immutable_datetime', 'paused_at' => 'immutable_datetime', 'paused_until' => 'immutable_datetime', 'is_stopped' => 'boolean'];
+    }
+
+    /** Nothing is done unasked for. A pause that has a day ends with it, whether or not anybody took it off. */
+    public function rests(): bool
+    {
+        return $this->is_paused && ($this->paused_until === null || $this->paused_until->isFuture());
     }
 
     public function legalEntity(): BelongsTo

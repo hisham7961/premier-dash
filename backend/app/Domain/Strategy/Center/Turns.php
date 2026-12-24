@@ -19,6 +19,7 @@ use App\Models\StrategyCompany;
 use App\Models\SyncRun;
 use App\Models\WorkTurn;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
 use Throwable;
@@ -35,6 +36,9 @@ final readonly class Turns
     public const MINUTES = 10;
 
     /** The mirror is read every few minutes, and what follows from it is worked out no more often than this. */
+    /** Why a turn ended that somebody stopped in the middle. */
+    public const STOPPED = 'it_was_stopped';
+
     private const SYNC_HEARD_EVERY_MINUTES = 60;
 
     private const HEARD_OF_SYNC = 'strategy.core.sync';
@@ -61,7 +65,7 @@ final readonly class Turns
         }
 
         return $this->entities->runUnscoped(static fn (): array => StrategyCompany::query()->with('legalEntity')
-            ->where('is_on', true)->where('is_paused', false)->orderBy('legal_entity_id')->get()
+            ->where('is_on', true)->orderBy('legal_entity_id')->get()->reject(static fn (StrategyCompany $one): bool => $one->rests())
             ->map(static fn (StrategyCompany $one): ?LegalEntity => $one->legalEntity)->filter()->values()->all());
     }
 
@@ -95,10 +99,15 @@ final readonly class Turns
         });
     }
 
-    /** Take one, unless the center was turned off or paused meanwhile or somebody else has it. */
-    public function take(int $entityId, string $name, string $slot): ?WorkTurn
+    /**
+     * Take one, unless the center was turned off or paused meanwhile or somebody else has it.
+     *
+     * @param  (Closure(): bool)|null  $goesOn  asked again during the work beside whether the company still works
+     * @param  (Closure(TurnTold): void)|null  $hears  is given what it came to, also where it refused
+     */
+    public function take(int $entityId, string $name, string $slot, ?Closure $goesOn = null, ?Closure $hears = null): ?WorkTurn
     {
-        return $this->inside->run($entityId, function () use ($entityId, $name, $slot): ?WorkTurn {
+        return $this->inside->run($entityId, function () use ($entityId, $name, $slot, $goesOn, $hears): ?WorkTurn {
             $company = LegalEntity::query()->find($entityId);
 
             if ($company === null || ! $this->switch->worksFor($company)) {
@@ -112,17 +121,29 @@ final readonly class Turns
                 return null;
             }
 
+            $stillWorks = fn (): bool => $this->switch->worksFor($company) && ($goesOn === null || $goesOn());
+
             try {
-                $told = $part->take(new Turn($company, $slot, CarbonImmutable::now()->addMinutes(self::MINUTES), $turn->takes));
+                $told = $part->take(new Turn($company, $slot, CarbonImmutable::now()->addMinutes(self::MINUTES), $turn->takes, $stillWorks));
             } catch (Throwable $e) {
                 $this->turns->fail($turn);
 
                 throw $e;
             }
 
+            if ($told->state === TurnTold::PARTLY && ! $stillWorks()) {
+                // It was stopped in the middle. The slot stays owed, so that nothing of it is lost.
+                $this->turns->fail($turn, self::STOPPED);
+                WorkTurn::query()->whereKey($turn->id)->where('takes', '>', 1)->decrement('takes');
+
+                return $turn->refresh();
+            }
+
             $told->state === TurnTold::REFUSED
                 ? $this->turns->refuse($turn, $told->couldNot === [] ? 'refused' : $told->couldNot[0]->key)
                 : $this->turns->finish($turn, $told->toKept());
+
+            $hears === null || $hears($told);
 
             return $turn->refresh();
         });
@@ -183,11 +204,11 @@ final readonly class Turns
      * nothing at all where the center does not work for it any more, or whoever asked may not ask for it any
      * more. A job calls it with what it was given.
      *
-     * @param  \Closure(LegalEntity): mixed  $work
+     * @param  Closure(LegalEntity): mixed  $work
      * @param  int|null  $askedBy  a person, or null where it follows from a change
      * @param  string  $permission  what it took to ask for it
      */
-    public function workFor(int $companyId, \Closure $work, ?int $askedBy = null, string $permission = WhoAsked::LOOKING): void
+    public function workFor(int $companyId, Closure $work, ?int $askedBy = null, string $permission = WhoAsked::LOOKING): void
     {
         $this->inside->run($companyId, function () use ($companyId, $work, $askedBy, $permission): void {
             $company = LegalEntity::query()->find($companyId);

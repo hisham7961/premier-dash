@@ -26,7 +26,7 @@ export const cardsOf = (cards) => ({
 
 /** What a point rests on, out of what the whole brief brings along. Null where it names nothing. */
 export function evidenceOf(evidence, fact) {
-    const named = fact.evidence_ids ?? [];
+    const named = evidence ? fact.evidence_ids ?? [] : [];
     const rows = (evidence?.rows ?? []).filter(({ id }) => named.includes(id));
 
     return named.length === 0 ? null : { rows, withheld: rows.length < named.length };

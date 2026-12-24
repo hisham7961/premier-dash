@@ -1,7 +1,8 @@
 <script setup>
 import { useFieldLabel } from '../composables/useFieldLabel.js';
+import { inLatinDigits } from '../lib/digits.js';
 
-defineProps({
+const props = defineProps({
     modelValue: { type: [String, Number], default: '' },
     type: { type: String, default: 'text' },
     placeholder: { type: String, default: null },
@@ -15,6 +16,9 @@ defineProps({
 defineEmits(['update:modelValue']);
 
 const label = useFieldLabel();
+
+/** A box for figures takes the digits of either keyboard, and holds them as the server reads them. */
+const asHeld = (typed) => (props.numeric || ['numeric', 'decimal'].includes(props.inputmode) ? inLatinDigits(typed) : typed);
 </script>
 
 <template>
@@ -30,7 +34,7 @@ const label = useFieldLabel();
         :inputmode="inputmode"
         :aria-labelledby="$attrs['aria-label'] ? null : label"
         :aria-invalid="invalid ? 'true' : 'false'"
-        @input="$emit('update:modelValue', $event.target.value)"
+        @input="$emit('update:modelValue', asHeld($event.target.value))"
     />
 </template>
 

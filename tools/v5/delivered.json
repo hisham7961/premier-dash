@@ -916,17 +916,27 @@
   "notes": "Server, web and phone are tested. On the phone the limits of a guardian are read and changed on the web."
  },
  "S1.4": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/Tower.php, app/Domain/Strategy/Office/WhereItBelongs.php, routes/strategy/office.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/TowerPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, tests/Feature/Strategy/Office/CriticalEventsTest.php",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/Tower.php, app/Domain/Strategy/Office/WhereItBelongs.php, routes/strategy/office.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/TowerPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/tower_screen.dart, mobile/test/strategy_office_test.dart",
   "tests": [
    "the_tower_answers_four_questions_and_says_which_part_could_not_be_asked",
    "every_page_of_the_center_belongs_to_one_of_the_questions",
    "the tower answers its four questions, and what is not known stands apart from what is in order",
    "every page stands in Arabic, without a key or an English sentence of its own",
-   "an_empty_list_says_how_the_last_look_ended"
+   "the tower tells what presses first and names what is not known without a nought",
+   "a card of one of several companies leads to its page, where the reader may open it"
   ],
-  "notes": "Server and web are tested.",
-  "remaining": "The pages on the phone."
+  "notes": "Server, web and phone are tested."
+ },
+ "D01": {
+  "state": "partial",
+  "evidence": "app/Domain/Strategy/Officer/Rounds.php, app/Domain/Strategy/Officer/Mandates.php, app/Domain/Strategy/Officer/Material.php, app/Jobs/Strategy/TakeATurn.php, app/Domain/Ai/Agents/AgentRegistry.php",
+  "tests": [
+   "what_is_due_is_done_by_its_day_its_weight_and_what_it_spends",
+   "what_needs_a_person_is_a_closed_list_and_no_mandate_can_let_the_officer_do_it",
+   "a_question_on_strategy_goes_to_the_adviser_and_one_of_law_or_sales_does_not"
+  ],
+  "remaining": "The page is not built."
  },
  "D02": {
   "state": "partial",
@@ -1043,17 +1053,21 @@
  },
  "D11": {
   "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/BriefMaker.php, app/Domain/Strategy/Office/MeetingDesk.php, app/Domain/Strategy/Office/BriefWork.php, app/Domain/Strategy/Office/BriefTelling.php, tests/Feature/Strategy/Office/WhatABriefSaysTest.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/OfficePage.vue, resources/js/pages/strategy/office/officePages.test.mjs",
+  "evidence": "app/Domain/Strategy/Office/BriefMaker.php, app/Domain/Strategy/Office/MeetingDesk.php, app/Domain/Strategy/Office/BriefWork.php, app/Domain/Strategy/Office/BriefTelling.php, tests/Feature/Strategy/Office/WhatABriefSaysTest.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/OfficePage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/briefing_screen.dart, mobile/lib/ui/screens/strategy/office/meeting_screen.dart, mobile/lib/ui/screens/strategy/office/brief_work.dart, mobile/lib/ui/screens/strategy/office/telling_part.dart, mobile/test/strategy_office_test.dart",
   "tests": [
    "the_meeting_answers_out_of_the_brief_and_is_nobody_elses",
    "a_brief_becomes_work_once_and_a_question_for_the_board_where_there_is_one",
    "what_nobody_answers_goes_to_the_stand_in_and_then_to_the_center_and_an_answer_ends_it",
    "the page of the day puts what is critical first, and taking it on is asked for that one alone",
    "the meeting answers six questions under their names, and asks on about this company and these days",
-   "taking a brief on is one press, and a point becomes a task or a question that names it"
+   "taking a brief on is one press, and a point becomes a task or a question that names it",
+   "a brief says what was told, what did not change, what is closed and what is not known",
+   "asking on is in the reader’s own conversation about the days of the brief",
+   "a point of a brief becomes a question for a decision, or work for somebody",
+   "a stand-in who may no longer see it is told, and what is taken back goes as nothing"
   ],
-  "notes": "Server and web are tested.",
-  "remaining": "The pages on the phone. Answers of the assistant out of the briefs come with the tools of the strategy officer."
+  "notes": "Server, web and phone are tested.",
+  "remaining": "Answers of the assistant out of the briefs come with the tools of the strategy officer."
  },
  "D12": {
   "state": "partial",
@@ -1069,6 +1083,59 @@
    "a record names a person only for the state that person gave"
   ],
   "remaining": "Sites, channels, reputation, score and advice stand from the database to the web and the phone. The browser and the profile it leans on are rows of their own pieces."
+ },
+ "S3.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Ai/Agents/AgentRegistry.php, app/Domain/Ai/Agents/StrategyTasks.php, app/Domain/Ai/Tools/Strategy/StrategyTools.php, app/Domain/Strategy/Officer/Rounds.php",
+  "tests": [
+   "every_specialist_declares_all_ten_things",
+   "no_specialist_names_a_tool_that_does_not_exist",
+   "every_tool_answers_in_both_languages_and_writes_nothing",
+   "a_worker_that_dies_loses_nothing_and_does_nothing_twice"
+  ]
+ },
+ "S3.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Officer/Duties.php, app/Domain/Strategy/Officer/Rounds.php, app/Providers/Strategy/TasksWithinTheMandate.php",
+  "tests": [
+   "every_piece_of_unattended_work_has_its_duty_and_its_name_in_both_languages",
+   "a_duty_that_is_left_off_is_not_done_also_where_it_already_waits",
+   "a_task_is_opened_unasked_for_only_where_the_mandate_lets_it_and_so_often_in_a_day"
+  ]
+ },
+ "S3.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Officer/Rounds.php, app/Domain/Strategy/Center/Turns.php, app/Domain/Research/Limits/ResearchPauses.php",
+  "tests": [
+   "what_is_due_is_done_by_its_day_its_weight_and_what_it_spends",
+   "a_limit_of_the_day_leaves_the_rest_for_tomorrow_and_says_so",
+   "what_is_asked_first_waits_for_a_yes_while_the_rest_goes_on_and_a_yes_ends_with_the_right_to_it"
+  ]
+ },
+ "S3.4": {
+  "state": "partial",
+  "evidence": "app/Domain/Strategy/Officer/Kinds.php, app/Domain/Ai/Tools/Strategy/StrategyLines.php",
+  "tests": [
+   "every_line_says_what_it_is_and_names_what_it_names",
+   "a_draft_is_an_offer_with_the_words_it_would_send_and_no_figure_of_a_model"
+  ],
+  "remaining": "The server tells them apart in every line. The tags on the page come with it."
+ },
+ "S3.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Officer/Material.php, app/Domain/Strategy/Officer/Terms.php, app/Http/Guardrails/GuardedGrant.php",
+  "tests": [
+   "what_needs_a_person_is_a_closed_list_and_no_mandate_can_let_the_officer_do_it",
+   "a_mandate_is_asked_for_by_one_person_and_approved_by_another_with_a_password"
+  ]
+ },
+ "S3.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Officer/RemindsOfWhatWaits.php, app/Domain/Notifications/NotificationTypes.php",
+  "tests": [
+   "who_hears_is_reminded_once_outside_the_quiet_hours_and_only_of_what_they_may_answer",
+   "what_waits_for_an_answer_and_a_mandate_nobody_answers_for_stand_where_everybody_looks"
+  ]
  },
  "S3.8": {
   "state": "tested",
@@ -1087,6 +1154,25 @@
   ],
   "notes": "Server, web and phone are tested.",
   "remaining": ""
+ },
+ "S3.9": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Officer/Rounds.php, app/Http/Resources/Strategy/OfficerAnswer.php",
+  "tests": [
+   "one_that_breaks_is_said_to_have_failed_and_the_others_go_on_and_it_is_tried_three_times",
+   "what_is_asked_first_waits_for_a_yes_while_the_rest_goes_on_and_a_yes_ends_with_the_right_to_it",
+   "whoever_may_not_see_every_figure_is_told_that_a_piece_was_done_and_not_what_it_came_to"
+  ]
+ },
+ "S3.10": {
+  "state": "partial",
+  "evidence": "app/Domain/Strategy/Officer/MandateDesk.php, app/Domain/Strategy/Officer/Pausing.php, routes/strategy/cso.php, app/Http/Controllers/Api/V1/Strategy/Officer/MandateController.php",
+  "tests": [
+   "a_pause_holds_at_once_for_what_waits_in_the_queue_and_for_what_is_being_done",
+   "stopping_ends_the_day_and_the_mandate_and_only_an_approved_one_begins_again",
+   "a_mandate_is_asked_for_by_one_person_and_approved_by_another_with_a_password"
+  ],
+  "remaining": "The server is tested. The page is not built."
  },
  "S4.1": {
   "state": "tested",
@@ -3680,126 +3766,123 @@
   "remaining": ""
  },
  "S26.1": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/BriefSettings.php, app/Domain/Strategy/Office/OfficeTold.php, app/Domain/Strategy/Office/BriefReader.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/officePages.test.mjs",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/BriefSettings.php, app/Domain/Strategy/Office/OfficeTold.php, app/Domain/Strategy/Office/BriefReader.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/briefing_screen.dart, mobile/lib/ui/screens/strategy/office/telling_part.dart, mobile/test/strategy_office_test.dart",
   "tests": [
    "somebody_is_told_at_their_own_hour_in_their_own_zone_and_once",
    "settings_say_what_was_set_and_turn_down_who_may_not_see_it",
    "nothing_changed_and_nothing_known_and_a_failure_are_three_answers",
    "how somebody is told is kept as it is changed, in their own order, and a missing way has its reason",
-   "the page of the day puts what is critical first, and taking it on is asked for that one alone"
+   "the page of the day puts what is critical first, and taking it on is asked for that one alone",
+   "a brief says what was told, what did not change, what is closed and what is not known",
+   "a rhythm is turned on and off by itself, and its days are the reader’s"
   ],
-  "notes": "Server and web are tested.",
-  "remaining": "The pages on the phone."
+  "notes": "Server, web and phone are tested."
  },
  "S26.2": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/WritesTheBriefs.php, app/Domain/Strategy/Office/FiguresOfTheDays.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, tests/Feature/Strategy/Office/WhatABriefSaysTest.php, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, tests/Feature/Strategy/Office/WhatABriefLeavesOpenTest.php",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/WritesTheBriefs.php, app/Domain/Strategy/Office/FiguresOfTheDays.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, tests/Feature/Strategy/Office/WhatABriefSaysTest.php, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/briefing_screen.dart, mobile/lib/ui/screens/strategy/office/brief_body.dart, mobile/test/strategy_office_test.dart",
   "tests": [
    "every_morning_writes_the_day_before_once_and_the_month_when_it_is_over",
    "the_figures_of_the_books_stand_beside_the_same_day_of_the_week_before",
    "the page of the day puts what is critical first, and taking it on is asked for that one alone",
-   "a_brief_whose_figures_waited_is_written_again_once_the_books_were_read",
-   "one_that_somebody_asked_for_in_the_night_does_not_stand_for_the_brief_of_the_morning"
+   "the day without a brief says so, and one is written while the page waits",
+   "a brief says what was told, what did not change, what is closed and what is not known"
   ],
-  "notes": "Server and web are tested.",
-  "remaining": "The pages on the phone."
+  "notes": "Server, web and phone are tested."
  },
  "S26.3": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/BriefKinds.php, app/Domain/Strategy/Office/BriefsDue.php, app/Domain/Strategy/Office/BriefSettings.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefingsPage.vue, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/officePages.test.mjs",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/BriefKinds.php, app/Domain/Strategy/Office/BriefsDue.php, app/Domain/Strategy/Office/BriefSettings.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefingsPage.vue, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/briefings_screens.dart, mobile/lib/ui/screens/strategy/office/brief_body.dart, mobile/test/strategy_office_test.dart",
   "tests": [
    "every_morning_writes_the_day_before_once_and_the_month_when_it_is_over",
    "settings_say_what_was_set_and_turn_down_who_may_not_see_it",
    "without a brief the page says so and offers to have one written, which is followed until it is there",
-   "how somebody is told is kept as it is changed, in their own order, and a missing way has its reason"
+   "how somebody is told is kept as it is changed, in their own order, and a missing way has its reason",
+   "written briefs are narrowed by what nobody took on, and what was sent says its way",
+   "a brief says what was told, what did not change, what is closed and what is not known"
   ],
-  "notes": "Server and web are tested.",
-  "remaining": "The pages on the phone."
+  "notes": "Server, web and phone are tested."
  },
  "S26.4": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/BriefKinds.php, app/Domain/Strategy/Office/BriefsDue.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefingsPage.vue, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, tests/Feature/Strategy/Office/WhatABriefLeavesOpenTest.php",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/BriefKinds.php, app/Domain/Strategy/Office/BriefsDue.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefingsPage.vue, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/briefings_screens.dart, mobile/lib/ui/screens/strategy/office/brief_body.dart, mobile/test/strategy_office_test.dart",
   "tests": [
    "every_morning_writes_the_day_before_once_and_the_month_when_it_is_over",
    "a_brief_somebody_asks_for_is_written_behind_the_request_and_once",
    "the list narrows, opens and tells what was sent and by which way it did not arrive",
    "how somebody is told is kept as it is changed, in their own order, and a missing way has its reason",
-   "a_reader_east_of_the_company_is_told_of_the_period_that_ended_once_it_is_over_there"
+   "written briefs are narrowed by what nobody took on, and what was sent says its way",
+   "a brief says what was told, what did not change, what is closed and what is not known"
   ],
-  "notes": "Server and web are tested.",
-  "remaining": "The pages on the phone."
+  "notes": "Server, web and phone are tested."
  },
  "S26.5": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/BriefKinds.php, app/Domain/Strategy/Office/BriefsDue.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, resources/js/pages/strategy/office/BriefingsPage.vue, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, tests/Feature/Strategy/Office/WhatABriefLeavesOpenTest.php",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/BriefKinds.php, app/Domain/Strategy/Office/BriefsDue.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, resources/js/pages/strategy/office/BriefingsPage.vue, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/briefings_screens.dart, mobile/lib/ui/screens/strategy/office/brief_body.dart, mobile/test/strategy_office_test.dart",
   "tests": [
    "every_kind_is_about_the_days_that_ended_before_it",
    "the list narrows, opens and tells what was sent and by which way it did not arrive",
    "how somebody is told is kept as it is changed, in their own order, and a missing way has its reason",
-   "a_reader_east_of_the_company_is_told_of_the_period_that_ended_once_it_is_over_there"
+   "written briefs are narrowed by what nobody took on, and what was sent says its way",
+   "a brief says what was told, what did not change, what is closed and what is not known"
   ],
-  "notes": "Server and web are tested.",
-  "remaining": "The pages on the phone."
+  "notes": "Server, web and phone are tested."
  },
  "S26.6": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/BriefKinds.php, app/Domain/Strategy/Office/BriefsDue.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, resources/js/pages/strategy/office/BriefingsPage.vue, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, tests/Feature/Strategy/Office/WhatABriefLeavesOpenTest.php",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/BriefKinds.php, app/Domain/Strategy/Office/BriefsDue.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, resources/js/pages/strategy/office/BriefingsPage.vue, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/briefings_screens.dart, mobile/lib/ui/screens/strategy/office/brief_body.dart, mobile/test/strategy_office_test.dart",
   "tests": [
    "every_kind_is_about_the_days_that_ended_before_it",
    "the list narrows, opens and tells what was sent and by which way it did not arrive",
    "how somebody is told is kept as it is changed, in their own order, and a missing way has its reason",
-   "a_reader_east_of_the_company_is_told_of_the_period_that_ended_once_it_is_over_there"
+   "written briefs are narrowed by what nobody took on, and what was sent says its way",
+   "a brief says what was told, what did not change, what is closed and what is not known"
   ],
-  "notes": "Server and web are tested.",
-  "remaining": "The pages on the phone."
+  "notes": "Server, web and phone are tested."
  },
  "S26.7": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/TellsWhatIsGrave.php, app/Domain/Strategy/Office/BriefTelling.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, tests/Feature/Strategy/Office/CriticalEventsTest.php, app/Domain/Strategy/Office/LastLook.php",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/TellsWhatIsGrave.php, app/Domain/Strategy/Office/BriefTelling.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/briefing_screen.dart, mobile/lib/ui/screens/strategy/office/briefings_screens.dart, mobile/test/strategy_office_test.dart",
   "tests": [
    "something_critical_reaches_who_may_read_of_it_and_nobody_twice",
    "high_is_told_to_who_asked_for_it_and_none_is_none",
    "the page of the day puts what is critical first, and taking it on is asked for that one alone",
-   "something_that_was_over_and_came_back_is_told_again_and_what_goes_on_is_not",
-   "two_things_on_one_page_are_two_and_a_figure_that_moves_is_the_same",
-   "the_look_leaves_nothing_critical_out_however_much_there_is",
-   "an_empty_list_says_how_the_last_look_ended"
+   "a brief is taken on once and by nobody who sees it is taken",
+   "that nothing is critical is told beside how the last look ended"
   ],
-  "notes": "Server and web are tested.",
-  "remaining": "The pages on the phone."
+  "notes": "Server, web and phone are tested."
  },
  "S26.8": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/BriefRead.php, app/Domain/Strategy/Office/BriefReader.php, app/Domain/Strategy/Office/FiguresOfTheDays.php, tests/Feature/Strategy/Office/WhatABriefSaysTest.php, resources/js/pages/strategy/office/BriefPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, tests/Feature/Strategy/Office/WhatABriefLeavesOpenTest.php",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/BriefRead.php, app/Domain/Strategy/Office/BriefReader.php, app/Domain/Strategy/Office/FiguresOfTheDays.php, tests/Feature/Strategy/Office/WhatABriefSaysTest.php, resources/js/pages/strategy/office/BriefPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/brief_body.dart, mobile/lib/ui/screens/strategy/office/office_parts.dart, mobile/test/strategy_office_test.dart",
   "tests": [
    "nothing_changed_and_nothing_known_and_a_failure_are_three_answers",
    "days_whose_books_were_not_read_are_told_as_not_known",
    "a_point_is_open_to_who_may_see_what_it_rests_on_and_only_then",
    "a brief says what it does not know, what changed since and which parts are closed",
-   "a_brief_says_how_many_points_it_leaves_out_to_whoever_may_read_them",
-   "a_figure_leads_to_its_books_and_its_days"
+   "a brief says what was told, what did not change, what is closed and what is not known",
+   "points that are left out are counted, and a meeting names lines and books with gaps"
   ],
-  "notes": "Server and web are tested.",
-  "remaining": "The pages on the phone."
+  "notes": "Server, web and phone are tested."
  },
  "S26.9": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/BriefFile.php, app/Domain/Strategy/Office/BriefReader.php, app/Domain/Strategy/Office/CenterInTheSearch.php, app/Http/Support/ExportContents.php, tests/Feature/Strategy/Office/WhatABriefSaysTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefingsPage.vue, resources/js/pages/strategy/office/BriefPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, tests/Feature/Strategy/Office/WhatABriefLeavesOpenTest.php",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/BriefFile.php, app/Domain/Strategy/Office/BriefReader.php, app/Domain/Strategy/Office/CenterInTheSearch.php, app/Http/Support/ExportContents.php, tests/Feature/Strategy/Office/WhatABriefSaysTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefingsPage.vue, resources/js/pages/strategy/office/BriefPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/briefings_screens.dart, mobile/lib/ui/screens/strategy/office/brief_body.dart, mobile/lib/ui/screens/strategy/office/brief_work.dart, mobile/test/strategy_office_test.dart",
   "tests": [
    "written_twice_it_is_one_and_known_better_it_is_a_second_edition",
    "what_was_corrected_since_says_so_and_a_missing_proof_takes_the_point_with_it",
    "a_report_beside_the_meeting_is_one_of_ones_own",
    "the_search_of_the_product_finds_a_brief_of_the_companies_in_view_alone",
    "the list narrows, opens and tells what was sent and by which way it did not arrive",
-   "the_search_finds_every_brief_there_is_and_reads_only_their_names"
+   "written briefs are narrowed by what nobody took on, and what was sent says its way",
+   "a finished report of the reader’s is laid beside the meeting"
   ],
-  "notes": "Server and web are tested.",
-  "remaining": "The pages on the phone."
+  "notes": "Server, web and phone are tested."
  },
  "S26.10": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/BriefTelling.php, app/Domain/Strategy/Office/BriefSettings.php, app/Domain/Notifications/NotificationTypes.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/BriefingsPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, tests/Feature/Strategy/Office/CriticalEventsTest.php",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/BriefTelling.php, app/Domain/Strategy/Office/BriefSettings.php, app/Domain/Notifications/NotificationTypes.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/BriefingsPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/telling_part.dart, mobile/lib/ui/screens/strategy/office/briefings_screens.dart, mobile/test/strategy_office_test.dart",
   "tests": [
    "somebody_is_told_at_their_own_hour_in_their_own_zone_and_once",
    "what_nobody_answers_goes_to_the_stand_in_and_then_to_the_center_and_an_answer_ends_it",
@@ -3807,50 +3890,68 @@
    "settings_say_what_was_set_and_turn_down_who_may_not_see_it",
    "how somebody is told is kept as it is changed, in their own order, and a missing way has its reason",
    "the list narrows, opens and tells what was sent and by which way it did not arrive",
-   "the_stand_in_is_asked_where_a_guardian_told_of_it_first_and_an_answer_there_ends_it",
-   "a_stand_in_who_may_not_read_it_is_passed_over_at_once_and_whoever_named_them_hears_it"
+   "a stand-in who may no longer see it is told, and what is taken back goes as nothing",
+   "a brief is taken on once and by nobody who sees it is taken",
+   "written briefs are narrowed by what nobody took on, and what was sent says its way"
   ],
-  "notes": "Server and web are tested.",
-  "remaining": "The pages on the phone."
+  "notes": "Server, web and phone are tested."
  },
  "S26.11": {
   "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/MeetingDesk.php, app/Domain/Ai/Chat/Subjects.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/OfficePage.vue, resources/js/pages/strategy/office/officePages.test.mjs, tests/Feature/Strategy/Office/WhatABriefLeavesOpenTest.php",
+  "evidence": "app/Domain/Strategy/Office/MeetingDesk.php, app/Domain/Ai/Chat/Subjects.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/OfficePage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/meeting_screen.dart, mobile/lib/ui/screens/assistant_screen.dart, mobile/test/strategy_office_test.dart",
   "tests": [
    "the_meeting_answers_out_of_the_brief_and_is_nobody_elses",
    "it_is_held_in_a_conversation_of_ones_own_about_this_company_alone",
    "the_assistant_is_asked_about_a_company_only_by_who_may_enter_it_in_the_center",
    "the meeting answers six questions under their names, and asks on about this company and these days",
    "where the assistant is closed, not set up or without a voice the meeting says which, and still answers",
-   "what_the_brief_does_not_know_is_named_as_missing_and_explains_nothing"
+   "asking on is in the reader’s own conversation about the days of the brief",
+   "asking says why it is closed, and the answers of the brief stand all the same"
   ],
-  "notes": "Server and web are tested.",
-  "remaining": "The pages on the phone. What the officer and the specialists answer from comes with their tools."
+  "notes": "Server, web and phone are tested.",
+  "remaining": "What the officer and the specialists answer from comes with their tools."
  },
  "S26.12": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/BriefWork.php, app/Domain/Strategy/Office/BriefFile.php, app/Domain/Strategy/Office/MeetingDesk.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefPage.vue, resources/js/pages/strategy/office/OfficePage.vue, resources/js/pages/strategy/office/officePages.test.mjs",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/BriefWork.php, app/Domain/Strategy/Office/BriefFile.php, app/Domain/Strategy/Office/MeetingDesk.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefPage.vue, resources/js/pages/strategy/office/OfficePage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/brief_work.dart, mobile/lib/ui/screens/strategy/office/meeting_screen.dart, mobile/test/strategy_office_test.dart",
   "tests": [
    "a_brief_becomes_work_once_and_a_question_for_the_board_where_there_is_one",
    "a_report_beside_the_meeting_is_one_of_ones_own",
    "it_is_held_in_a_conversation_of_ones_own_about_this_company_alone",
    "taking a brief on is one press, and a point becomes a task or a question that names it",
-   "a finished report is laid beside the meeting, and one that failed is not offered"
+   "a finished report is laid beside the meeting, and one that failed is not offered",
+   "a point of a brief becomes a question for a decision, or work for somebody",
+   "a finished report of the reader’s is laid beside the meeting",
+   "asking on is in the reader’s own conversation about the days of the brief",
+   "a point of the meeting opens what it rests on, and tells what is not open as that",
+   "what was asked before is read while the assistant is not ready"
   ],
-  "notes": "Server and web are tested.",
-  "remaining": "The pages on the phone."
+  "notes": "Server, web and phone are tested."
  },
  "S26.13": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/MeetingDesk.php, database/migrations/2027_06_15_090000_a_brief_is_kept_as_it_was_told.php, tests/Feature/Strategy/Office/WhatABriefSaysTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/OfficePage.vue, resources/js/pages/strategy/office/officePages.test.mjs",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/MeetingDesk.php, database/migrations/2027_06_15_090000_a_brief_is_kept_as_it_was_told.php, tests/Feature/Strategy/Office/WhatABriefSaysTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/OfficePage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/meeting_screen.dart, mobile/test/strategy_office_test.dart",
   "tests": [
    "the_meeting_answers_out_of_the_brief_and_is_nobody_elses",
    "it_is_held_in_a_conversation_of_ones_own_about_this_company_alone",
    "written_twice_it_is_one_and_known_better_it_is_a_second_edition",
-   "the meeting answers six questions under their names, and asks on about this company and these days"
+   "the meeting answers six questions under their names, and asks on about this company and these days",
+   "a meeting that is not the reader’s says so and leads to their own",
+   "asking says why it is closed, and the answers of the brief stand all the same",
+   "a conversation that was deleted is told, and the next question begins another",
+   "an answer keeps its conversation after the reader has gone back to the meeting"
   ],
-  "notes": "Server and web are tested.",
-  "remaining": "The pages on the phone."
+  "notes": "Server, web and phone are tested."
+ },
+ "S26.14": {
+  "state": "partial",
+  "evidence": "app/Http/Controllers/Api/V1/Strategy/Officer/WorkspaceController.php, app/Http/Controllers/Api/V1/AiChatController.php",
+  "tests": [
+   "the_history_of_the_workspace_is_the_part_of_the_one_history_that_is_about_this_company",
+   "the_workspace_opens_for_whoever_may_ask_and_names_the_right_that_is_missing",
+   "without_a_provider_nothing_is_worded_and_the_workspace_says_that_it_is_not_set_up"
+  ],
+  "remaining": "The page, its way from the main assistant and the offer of a draft in AnswerOffer.vue."
  },
  "S27.1": {
   "state": "tested",
@@ -3899,39 +4000,40 @@
   ]
  },
  "S27.4": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/Tower.php, app/Domain/Strategy/Office/OfficeTold.php, app/Domain/Strategy/Office/WhatWaits.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/TowerPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, tests/Feature/Strategy/Office/WhatABriefLeavesOpenTest.php",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/Tower.php, app/Domain/Strategy/Office/OfficeTold.php, app/Domain/Strategy/Office/WhatWaits.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/TowerPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/tower_screen.dart, mobile/lib/ui/screens/strategy/office/tower_in_short.dart, mobile/test/strategy_office_test.dart",
   "tests": [
    "the_tower_answers_four_questions_and_says_which_part_could_not_be_asked",
    "what_is_kept_of_the_tower_goes_with_any_right_version_day_or_change",
    "the tower answers its four questions, and what is not known stands apart from what is in order",
    "the panel of a dashboard says what presses, and keeps nothing pressing apart from nothing known",
-   "the_card_of_a_brief_says_that_part_of_it_failed_or_is_not_open",
-   "the_books_are_fresh_only_while_every_source_is_read"
+   "the tower tells what presses first and names what is not known without a nought",
+   "the panel of a dashboard says what presses at each of its companies",
+   "a dashboard draws that panel, asks it again with the rest, and leads into the center"
   ],
-  "notes": "Server and web are tested.",
-  "remaining": "The pages on the phone."
+  "notes": "Server, web and phone are tested."
  },
  "S27.5": {
-  "state": "partial",
-  "evidence": "app/Http/Controllers/Api/V1/Strategy/Office/GroupTowerController.php, app/Domain/Strategy/Office/Tower.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/TowerPage.vue, resources/js/pages/strategy/office/officePages.test.mjs",
+  "state": "tested",
+  "evidence": "app/Http/Controllers/Api/V1/Strategy/Office/GroupTowerController.php, app/Domain/Strategy/Office/Tower.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/TowerPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/tower_screen.dart, mobile/test/strategy_office_test.dart",
   "tests": [
    "the_towers_of_several_companies_stand_beside_each_other_and_nothing_is_added_up",
-   "several companies stand side by side, and one that is left out is named"
+   "several companies stand side by side, and one that is left out is named",
+   "several companies stand beside one another and one that failed is not told as calm",
+   "a card opens its page only where its reader may open that page"
   ],
-  "notes": "Server and web are tested.",
-  "remaining": "The pages on the phone."
+  "notes": "Server, web and phone are tested."
  },
  "S27.6": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/LinesOfABrief.php, tests/Feature/Strategy/Office/WhatABriefSaysTest.php, resources/js/pages/strategy/office/TowerPage.vue, resources/js/pages/strategy/office/BriefPage.vue, resources/js/pages/strategy/office/officePages.test.mjs",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/LinesOfABrief.php, tests/Feature/Strategy/Office/WhatABriefSaysTest.php, resources/js/pages/strategy/office/TowerPage.vue, resources/js/pages/strategy/office/BriefPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/office_parts.dart, mobile/test/strategy_office_test.dart",
   "tests": [
    "the_figures_of_the_books_stand_beside_the_same_day_of_the_week_before",
    "days_whose_books_were_not_read_are_told_as_not_known",
-   "the tower answers its four questions, and what is not known stands apart from what is in order"
+   "the tower answers its four questions, and what is not known stands apart from what is in order",
+   "a brief says what was told, what did not change, what is closed and what is not known"
   ],
-  "notes": "Server and web are tested.",
-  "remaining": "The pages on the phone."
+  "notes": "Server, web and phone are tested."
  },
  "S28.3": {
   "state": "tested",
@@ -3977,6 +4079,16 @@
    "every_declared_permission_exists_in_a_migrated_database"
   ],
   "notes": "Which of them no address asks for yet is listed in PermissionCatalogueTest and shrinks with the pieces."
+ },
+ "S28.10": {
+  "state": "partial",
+  "evidence": "app/Domain/Ai/Privacy/Minimiser.php, app/Domain/Ai/Tools/Strategy/StrategyLines.php, app/Domain/Ai/Wording/StrategyWriter.php, docs/v5/data/cso.md, docs/LIMITS.md",
+  "tests": [
+   "whoever_a_lookup_calls_by_name_is_declared_and_leaves_as_a_reference",
+   "a_text_holds_what_the_record_holds_and_the_names_leave_as_references",
+   "an_answer_closes_with_the_right_it_rested_on_with_the_center_and_with_the_company"
+  ],
+  "remaining": "Masking, the least that is sent and the privacy modes are tested. Conversations have no end of their own: they are kept until their owner deletes them, as before V5, and nobody has set a period."
  },
  "S28.11": {
   "state": "tested",
@@ -4114,6 +4226,16 @@
    "has the pages of the web, in its order, or says why one stays there"
   ],
   "notes": "The web half with the table of addresses, and the half of the phone."
+ },
+ "X32.1": {
+  "state": "partial",
+  "evidence": "app/Domain/Ai/Agents/ExecutiveRoles.php, app/Domain/Ai/Tools/Strategy/StrategyTools.php, app/Models/StrategyOfficerStep.php, app/Models/StrategyOfficerMandate.php",
+  "tests": [
+   "every_specialist_declares_all_ten_things",
+   "the_history_of_the_workspace_is_the_part_of_the_one_history_that_is_about_this_company",
+   "what_waits_in_the_queue_does_nothing_once_the_center_is_off"
+  ],
+  "remaining": "Lasting names, declared tools, memory by company, approvals, schedules, states and tasks are there. The page is not built."
  },
  "X33.1": {
   "state": "partial",
@@ -4314,16 +4436,17 @@
   "remaining": ""
  },
  "A5.9": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/BriefMaker.php, app/Domain/Strategy/Office/MeetingDesk.php, tests/Feature/Strategy/Office/WhatABriefSaysTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefPage.vue, resources/js/pages/strategy/office/OfficePage.vue, resources/js/pages/strategy/office/officePages.test.mjs",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/BriefMaker.php, app/Domain/Strategy/Office/MeetingDesk.php, tests/Feature/Strategy/Office/WhatABriefSaysTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefPage.vue, resources/js/pages/strategy/office/OfficePage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/briefing_screen.dart, mobile/lib/ui/screens/strategy/office/meeting_screen.dart, mobile/test/strategy_office_test.dart",
   "tests": [
    "nothing_changed_and_nothing_known_and_a_failure_are_three_answers",
    "the_meeting_answers_out_of_the_brief_and_is_nobody_elses",
    "a brief says what it does not know, what changed since and which parts are closed",
-   "the meeting answers six questions under their names, and asks on about this company and these days"
+   "the meeting answers six questions under their names, and asks on about this company and these days",
+   "a brief says what was told, what did not change, what is closed and what is not known",
+   "asking on is in the reader’s own conversation about the days of the brief"
   ],
-  "notes": "Server and web are tested.",
-  "remaining": "The pages on the phone."
+  "notes": "Server, web and phone are tested."
  },
  "A6.1": {
   "state": "partial",
