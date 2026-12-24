@@ -3,6 +3,13 @@
 library;
 
 const Map<String, String> partsEn = {
+  'strategy.parts.ways.none': 'No way to search works now. Addresses can still be read.',
+  'strategy.parts.ways.some': '{n} of {all} ways to search work now',
+  'strategy.parts.ways.lastSuccess': 'Last success: {when}',
+  'strategy.parts.ways.more': 'Open sources and research',
+  'strategy.parts.ways.does.search': 'Searches the web',
+  'strategy.parts.ways.does.read': 'Reads pages',
+  'strategy.parts.ways.does.render': 'Opens pages that need a browser',
   'strategy.parts.standing.verified_internal': 'From the company’s own records',
   'strategy.parts.standing.owner_stated': 'Stated by the company',
   'strategy.parts.standing.observed_public': 'Seen on a public page',
@@ -101,6 +108,13 @@ const Map<String, String> partsEn = {
 };
 
 const Map<String, String> partsAr = {
+  'strategy.parts.ways.none': 'لا تعمل أي طريقة بحث الآن. ما زالت قراءة العناوين ممكنة.',
+  'strategy.parts.ways.some': 'طرق البحث العاملة الآن: {n} من {all}',
+  'strategy.parts.ways.lastSuccess': 'آخر نجاح: {when}',
+  'strategy.parts.ways.more': 'فتح المصادر والبحث',
+  'strategy.parts.ways.does.search': 'يبحث في الويب',
+  'strategy.parts.ways.does.read': 'يقرأ الصفحات',
+  'strategy.parts.ways.does.render': 'يفتح الصفحات التي تحتاج إلى متصفح',
   'strategy.parts.standing.verified_internal': 'من سجلات الشركة',
   'strategy.parts.standing.owner_stated': 'أفادت به الشركة',
   'strategy.parts.standing.observed_public': 'شوهد على صفحة عامة',

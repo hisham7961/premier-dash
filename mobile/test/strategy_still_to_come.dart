@@ -35,5 +35,4 @@ const strategyStillToCome = <String>{
   'strategy.incident',
   'strategy.remedies',
   'strategy.forecasts',
-  'strategy.budget',
 };

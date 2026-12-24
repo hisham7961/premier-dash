@@ -501,7 +501,7 @@ class _ChosenState extends State<Chosen> with Acts {
         Padding(
           padding: const EdgeInsetsDirectional.only(start: 8),
           child: Checkbox(
-            semanticLabel: Strings.of(context)('strategy.know.decide.choose'),
+            semanticLabel: Strings.of(context)('strategy.know.waiting.choose'),
             value: _ticked.contains(id),
             onChanged: busy
                 ? null
