@@ -11,7 +11,7 @@ export default {
     languages: { ar: 'Arabic', en: 'English' },
     units: { searches: 'Searches', pages: 'Pages', sites: 'Sites', renders: 'Pages opened in the browser' },
     sections: {
-        identity: 'The company', activities: 'Activities', brands: 'Brands', offers: 'Products and services', markets: 'Markets', segments: 'Customers',
+        identity: 'The company', activities: 'Activities', brands: 'Brands', offers: 'Products and services', markets: 'Markets', segments: 'Groups of customers',
         channels: 'Channels', positioning: 'Positioning', aliases: 'Other names', assets: 'Sites and accounts', goals: 'Goals', limits: 'Limits', exclusions: 'Exclusions',
     },
     research: {

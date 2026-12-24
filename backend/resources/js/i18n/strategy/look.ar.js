@@ -11,7 +11,7 @@ export default {
     languages: { ar: 'العربية', en: 'الإنجليزية' },
     units: { searches: 'عمليات البحث', pages: 'الصفحات', sites: 'المواقع', renders: 'الصفحات المفتوحة في المتصفح' },
     sections: {
-        identity: 'الشركة', activities: 'الأنشطة', brands: 'العلامات التجارية', offers: 'المنتجات والخدمات', markets: 'الأسواق', segments: 'العملاء',
+        identity: 'الشركة', activities: 'الأنشطة', brands: 'العلامات التجارية', offers: 'المنتجات والخدمات', markets: 'الأسواق', segments: 'فئات العملاء',
         channels: 'القنوات', positioning: 'التموضع', aliases: 'أسماء أخرى', assets: 'المواقع والحسابات', goals: 'الأهداف', limits: 'الحدود', exclusions: 'الاستثناءات',
     },
     research: {
