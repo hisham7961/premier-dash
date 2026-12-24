@@ -823,6 +823,23 @@ void main() {
     }
   });
 
+  testWidgets('the microphone is there only for somebody who may ask by voice', (tester) async {
+    for (final may in [true, false]) {
+      final screen = await _open(
+        tester,
+        'strategy.office',
+        answers: {
+          '$_at/meetings/3': _answer('office-meetings-one', (one) {
+            one['voice'] = {'may_speak': may, 'hears': true, 'speaks': false};
+          }),
+        },
+      );
+      expect(screen.says('Asking by voice needs a permission'), !may);
+      await screen.tap('Ask about this brief');
+      expect(find.byIcon(Icons.mic_rounded), may ? findsOneWidget : findsNothing);
+    }
+  });
+
   testWidgets('a finished report of the reader’s is laid beside the meeting', (tester) async {
     Json report(int id, String status) => {
       'id': id,
