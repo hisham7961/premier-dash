@@ -14,9 +14,10 @@ import 'dart:io';
 String _code(File file) =>
     file.readAsStringSync().replaceAll(RegExp(r'/\*[\s\S]*?\*/|^\s*//.*$', multiLine: true), '');
 
-/// Each row of the menu: the permission that offers it, and the screen it opens.
+/// Each row of the menu: the id of its page, or the permission that offered it in a release that named
+/// one, and the screen it opens.
 Map<String, List<String?>> rowsOf(String app) {
-  final row = RegExp(r"Icons\.\w+,\s*'([\w.]+)',\s*(?:'([\w.]+)'|null),\s*\(\)\s*=>\s*(\w+)\(");
+  final row = RegExp(r"Icons\.\w+,\s*'([\w.]+)',\s*(?:'([\w.-]+)'|null),\s*\(\)\s*=>\s*(\w+)\(");
 
   return {
     for (final found in row.allMatches(_code(File('$app/lib/ui/screens/shell_screen.dart'))))

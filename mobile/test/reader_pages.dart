@@ -24,6 +24,24 @@ final Map<String, Json> serverPages = {
 /// Every permission a page asks for.
 List<String> asksOf(String id) => [for (final one in listOf(serverPages[id]?['all'])) '$one'];
 
+/// What a page asks for since, beside what it asked for then: what the server asked all along for the
+/// address the page reads, and what the owner decided since. Somebody with the role of then has both.
+const askedSince = <String, List<String>>{
+  'nav.outlook': ['dashboard.view_forecasts'],
+  'nav.subscriptions': ['dashboard.view', 'sales.view_subscriptions'],
+  'nav.cashFlow': ['dashboard.view'],
+  'nav.whatIf': ['dashboard.view', 'finance.view_simulations'],
+  'nav.reorder': ['dashboard.view'],
+  'nav.brands': ['admin.view'],
+  'nav.dataQuality': ['admin.view'],
+  'nav.odooAccounts': ['admin.view'],
+};
+
+/// The payments of customers and those to suppliers are asked for apart, and the page takes one of them.
+const oneOfSince = <String, List<String>>{
+  'nav.payments': ['finance.view_receivables', 'finance.view_payables'],
+};
+
 /// A permission in the words this app has for it, or in words that are nobody's: a page that prints a
 /// key is caught by its tests.
 Json _named(String permission) {

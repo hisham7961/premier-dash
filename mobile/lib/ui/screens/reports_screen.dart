@@ -30,6 +30,7 @@ import '../../theme/app_theme.dart';
 import '../widgets/analysis.dart';
 import '../widgets/choice_menu.dart';
 import '../widgets/file_needs.dart';
+import '../widgets/own_page.dart';
 import '../widgets/primitives.dart';
 import '../widgets/report_tables.dart';
 import '../widgets/states.dart';
@@ -950,6 +951,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       ),
                   ],
                 ),
+
+                if (!_mayDeliver) ...[
+                  const SizedBox(height: 14),
+                  ClosedSection(auth: widget.auth, page: 'reports', part: 'schedules'),
+                ],
 
                 if (report.fileNeeds != null) ...[
                   const SizedBox(height: 12),

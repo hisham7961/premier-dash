@@ -30,6 +30,7 @@ import 'package:premier_dashboard/ui/widgets/metrics.dart';
 
 import 'legal_advice.dart' show Json, ar, en;
 import 'legal_screen.dart';
+import 'reader_pages.dart';
 
 const _english = Strings(Locale('en'));
 
@@ -263,7 +264,8 @@ Future<void> _openMenu(LegalScreen page, String label) async {
   await page.settle();
 }
 
-/// The page at an address, as somebody who may open the group sees it.
+/// The page at an address, as somebody who may open it sees it. What of the group's amounts they see is
+/// in the answer.
 Future<LegalScreen> _open(
   WidgetTester tester,
   String address, {
@@ -273,7 +275,7 @@ Future<LegalScreen> _open(
   tester,
   LegalModule.approvals,
   page: (auth, filters) => groupPageAt(Uri.parse(address), auth, filters)!,
-  permissions: const ['finance.view_consolidation'],
+  permissions: asksOf('consolidation.report'),
   locale: locale,
   answers: answers,
 );
@@ -1074,7 +1076,14 @@ void main() {
       return (address) => groupPageAt(Uri.parse(address), reader, chosen);
     }
 
-    final at = await pages(const ['finance.view_consolidation']);
+    // A page that is all amounts is nobody's who may not read each of them.
+    final some = await pages(const ['finance.view_consolidation']);
+    for (final page in const ['reports/7', 'reports/7/lines/11', 'matches', 'entries']) {
+      expect(some('$_page/$page'), isNull, reason: page);
+    }
+    expect(some('$_page/structures'), isNotNull);
+
+    final at = await pages(asksOf('consolidation.report'));
     expect(at('/finance/consolidation'), isA<GroupsScreen>());
     expect(at(_page), isA<GroupScreen>().having((page) => page.desk.id, 'group', 3));
     expect(at('$_page/reports'), isA<GroupReportsScreen>());
