@@ -15130,6 +15130,19 @@ export default {
                     cancelled: 'Report stopped',
                     held: 'Report kept past its end',
                 },
+                strategy: {
+                    center: {
+                        turned_on: 'Strategic center turned on',
+                        turned_off: 'Strategic center turned off',
+                    },
+                    company: {
+                        turned_on: 'Strategic center turned on for a company',
+                        turned_off: 'Strategic center turned off for a company',
+                    },
+                    party: {
+                        decided: 'Outside party confirmed or turned down',
+                    },
+                },
                 finance: {
                     expense_kind: {
                         source_says_it: 'Kind of an expense account taken from Odoo',

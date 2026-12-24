@@ -615,12 +615,39 @@ final class LegalEntityContext
      */
     public function runOverGranted(User $reader, callable $callback): mixed
     {
+        return $this->runAs(function () use ($reader): void {
+            $this->companies->resolve($reader);
+            $this->resolveAll($reader);
+        }, $callback);
+    }
+
+    /**
+     * Run a callback over legal entities a reader asked for by name together, and nothing beside them.
+     *
+     * For a page that stands on one of them and tells what is between it and another. One the reader was
+     * not given is simply not in it, so whoever calls this asks first whether they hold them all.
+     *
+     * @param  non-empty-list<int>  $entityIds
+     */
+    public function runOverThese(User $reader, array $entityIds, callable $callback): mixed
+    {
+        $books = array_values(array_unique(array_merge(...array_map(CompanyAuthority::companiesBehind(...), $entityIds))));
+
+        return $this->runAs(function () use ($reader, $entityIds, $books): void {
+            // No company at all is not the same question as none asked for, which would mean the usual one.
+            $this->companies->resolve($reader, $books === [] ? [-1] : $books);
+            $this->resolve($reader, $entityIds);
+        }, $callback);
+    }
+
+    /** Set both scopes, run it, and put both back whatever it did. */
+    private function runAs(callable $enter, callable $callback): mixed
+    {
         $before = [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds, $this->whole];
 
         try {
-            return $this->companies->preserving(function () use ($reader, $callback): mixed {
-                $this->companies->resolve($reader);
-                $this->resolveAll($reader);
+            return $this->companies->preserving(function () use ($enter, $callback): mixed {
+                $enter();
 
                 return $callback();
             });

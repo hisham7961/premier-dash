@@ -502,6 +502,12 @@ return [
         'finance.consolidation_policy.approve' => 'Approve the policy of a group\'s consolidation',
         'finance.consolidation_chart.approve' => 'Approve the accounts of a group and what goes to each',
         'finance.consolidation_adjustment.approve' => 'Approve an entry of a group\'s consolidation',
+        'strategy.plan.approve' => 'Approve a strategic plan',
+        'strategy.decision.approve' => 'Approve a strategic decision',
+        'strategy.opportunity.advance' => 'Take an opportunity to its next stage',
+        'strategy.score_model.change' => 'Change what each part of a score weighs',
+        'strategy.officer.mandate' => 'Set what the strategic officer may do',
+        'research.budget.approve' => 'Approve a budget for research',
         // The two claims §18 keeps apart, named apart here too: one is what a body here decided,
         // the other is what an authority did about it.
         'legal.governance_act.record' => 'Record a governance decision',

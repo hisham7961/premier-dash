@@ -37,15 +37,19 @@ final class SharedServicesAreNotCopiedTest extends TestCase
 
     /** @var array<string, string> classes of the centre that share a name with one outside it, and what they are about instead */
     private const ALIKE_IN_NAME = [
+        'ComplianceScore' => 'what the duties of a company come to; the other is what the parts of a strategic judgement weigh',
         'Dealings' => 'what a rule asks about trade, out of the books of one entity; the other is what the companies of a group have with each other',
         'Decision' => 'what came of one question about a transaction across a border; the other is an owner\'s about a purchase',
         'Duties' => 'a step of the legal officer\'s round; the other is one part of an answer the executives give together',
         'Figures' => 'the dates and sums read out of a letter, to be compared; the other writes a measured value',
         'Finding' => 'a clause found in a contract, and a record a guardrail looked at; the other is a fault in the data',
+        'Gap' => 'what a legal profile lacks before a rule can be asked; the other is what a strategic profile leaves open',
         'LeadTime' => 'how long before a day somebody is told of it; the other is how long a supplier takes',
         'LegalEvidenceCoverage' => 'duties nothing on file shows to be met; the other is posted documents without a paper',
+        'LegalReadiness' => 'what the quality page asks of the legal registers; the other is whether a profile says enough for a purpose',
         'LegalScenarioDefinition' => 'the legal half of a scenario, in the one table both halves are kept in',
         'LegalScenarioLibrary' => 'the only writer of that half',
+        'LegalStanding' => 'the answer of the law to a question of strategy, through its port; the other is what a statement rests on',
         'LegalTextReader' => 'binds the one set of readers for a text an authority published; it reads nothing itself',
         'PolicyReader' => 'the guardrails in force; the other is when stock is bought again',
         'Refusal' => 'the sentence for a reason code; the other is the shape of the answer that carries it',
@@ -53,6 +57,7 @@ final class SharedServicesAreNotCopiedTest extends TestCase
         'ReportColumn' => 'a column of a register somebody reports on; the other is a column of a file',
         'Risks' => 'the same two as `Duties`, about the register of risks',
         'ScenarioComparison' => 'two situations put to the same rules; the other is several suppositions about cash',
+        'SearchHit' => 'a record of the centre somebody searched for; the other is a public page a search service named',
         'Statement' => 'what stands behind a change to a record; the other is a financial statement',
     ];
 

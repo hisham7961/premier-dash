@@ -15818,6 +15818,19 @@ export default {
                     cancelled: 'إيقاف تقرير',
                     held: 'إبقاء تقرير بعد انتهائه',
                 },
+                strategy: {
+                    center: {
+                        turned_on: 'شُغّل المركز الاستراتيجي',
+                        turned_off: 'أُوقف المركز الاستراتيجي',
+                    },
+                    company: {
+                        turned_on: 'شُغّل المركز الاستراتيجي لشركة',
+                        turned_off: 'أُوقف المركز الاستراتيجي عن شركة',
+                    },
+                    party: {
+                        decided: 'أُكّد طرف خارجي أو رُفض',
+                    },
+                },
                 finance: {
                     expense_kind: {
                         source_says_it: 'أُخذ صنف حساب مصروفات من أودو',

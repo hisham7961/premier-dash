@@ -255,6 +255,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EngagesAnAdviser;
 use Tests\Support\RestoresFromACopy;
+use Tests\Support\StrategyRecords;
 use Tests\TestCase;
 
 /**
@@ -444,6 +445,8 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'filing' => [LegalFiling::class, 'legal_entity_id'];
         yield 'filing document' => [LegalFilingArtifact::class, 'legal_entity_id'];
         yield 'filing submission' => [LegalFilingSubmission::class, 'legal_entity_id'];
+        // The strategic center reads by the same scope, and each part of it says what its own tables are.
+        yield from StrategyRecords::models();
     }
 
     #[Test]
@@ -2328,6 +2331,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->executiveReviewFor($entity);
         $this->outsidersOf($entity, $obligation, $paper);
         $this->partDecidedFor($entity);
+        StrategyRecords::makeFor($entity, $this->linkVerifier());
     }
 
     /** One part of the centre left on by name, so that nothing here is off because of it. */

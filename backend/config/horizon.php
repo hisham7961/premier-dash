@@ -105,6 +105,8 @@ $settings = [
         'redis:notifications' => 60,  // an alert that waits minutes is a late alert
         'redis:exports' => 180,
         'redis:legal' => 900,         // the nightly evaluation of every entity stands in one line
+        'redis:strategy' => 900,
+        'redis:research' => 900,      // sites are read one after the other and with pauses between them
         'redis:reading' => 900,       // a long scan is read for minutes, and one stands behind the other
     ],
 
@@ -322,6 +324,44 @@ $settings = [
         ],
 
         /*
+         * strategy — the unattended turns of the strategic center: guardians, briefs, scores, what follows
+         * from a change. Bounded and never urgent, and on no lane that somebody waits for.
+         */
+        'supervisor-strategy' => [
+            'connection' => 'redis',
+            'queue' => ['strategy'],
+            'balance' => 'auto',
+            'autoScalingStrategy' => 'time',
+            'maxProcesses' => 2,
+            'minProcesses' => 1,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 512,
+            'tries' => 1,
+            'timeout' => 960,
+            'nice' => 10,
+        ],
+
+        /*
+         * research — reading public pages. A lane of its own, because a slow site holds its worker for as
+         * long as it likes, and no figure should wait behind it.
+         */
+        'supervisor-research' => [
+            'connection' => 'redis',
+            'queue' => ['research'],
+            'balance' => 'auto',
+            'autoScalingStrategy' => 'time',
+            'maxProcesses' => 2,
+            'minProcesses' => 1,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 512,
+            'tries' => 1,
+            'timeout' => 960,
+            'nice' => 15,
+        ],
+
+        /*
          * default — everything else: audit writes, mail, housekeeping.
          */
         'supervisor-default' => [
@@ -363,6 +403,8 @@ $settings = [
             'supervisor-exports' => ['maxProcesses' => 2, 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
             'supervisor-legal' => ['maxProcesses' => 2, 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
             'supervisor-reading' => ['maxProcesses' => 1],
+            'supervisor-strategy' => ['maxProcesses' => 2, 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
+            'supervisor-research' => ['maxProcesses' => 2, 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
             'supervisor-default' => ['maxProcesses' => 3, 'balanceMaxShift' => 1, 'balanceCooldown' => 3],
         ],
 
@@ -372,6 +414,8 @@ $settings = [
             'supervisor-exports' => ['maxProcesses' => 1],
             'supervisor-legal' => ['maxProcesses' => 1],
             'supervisor-reading' => ['maxProcesses' => 1],
+            'supervisor-strategy' => ['maxProcesses' => 1],
+            'supervisor-research' => ['maxProcesses' => 1],
             'supervisor-default' => ['maxProcesses' => 2],
         ],
 
@@ -383,6 +427,8 @@ $settings = [
             'supervisor-exports' => ['maxProcesses' => 1],
             'supervisor-legal' => ['maxProcesses' => 1],
             'supervisor-reading' => ['maxProcesses' => 1],
+            'supervisor-strategy' => ['maxProcesses' => 1],
+            'supervisor-research' => ['maxProcesses' => 1],
             'supervisor-default' => ['maxProcesses' => 1],
         ],
     ],

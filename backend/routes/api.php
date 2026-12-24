@@ -4914,6 +4914,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('{code}', [LocaleController::class, 'bundle'])->name('bundle');
         });
 
+        // The strategic center, one file of addresses for each of its parts.
+        require __DIR__.'/strategy.php';
+
         /*
          * A client reporting its own crash.
          *

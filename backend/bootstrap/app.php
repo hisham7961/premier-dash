@@ -17,6 +17,8 @@ use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureRecentAuthentication;
 use App\Http\Middleware\EnsureStrongAuthentication;
 use App\Http\Middleware\EnsureTwoFactorConfirmed;
+use App\Http\Middleware\EnterStrategyCompany;
+use App\Http\Middleware\EnterStrategyGroup;
 use App\Http\Middleware\KeepAdvisersToTheirEngagement;
 use App\Http\Middleware\RecordRefusedRecoveries;
 use App\Http\Middleware\RecordsStandUnderTheirAddress;
@@ -61,6 +63,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'two_factor' => EnsureTwoFactorConfirmed::class,
             'guardrail' => EnforceGuardrail::class,
             'scanned' => ScanUploads::class,
+            'strategy.company' => EnterStrategyCompany::class,
+            'strategy.group' => EnterStrategyGroup::class,
         ]);
 
         // Ahead of authentication on purpose. A build too old for this server should be told
@@ -140,6 +144,11 @@ return Application::configure(basePath: dirname(__DIR__))
             before: SubstituteBindings::class,
             prepend: ResolveLegalEntityContext::class,
         );
+
+        // Behind both scopes and still ahead of binding: an address of the strategic center names its
+        // company, and what stands behind that is looked for among the records of this company alone.
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnterStrategyCompany::class);
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnterStrategyGroup::class);
 
         // Behind binding, which has found every record of the address by then, and ahead of
         // everything that reads what was sent.

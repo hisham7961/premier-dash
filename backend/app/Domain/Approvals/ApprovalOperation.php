@@ -120,6 +120,28 @@ final class ApprovalOperation
     /** Accept an AI-proposed legal fact as verified, so that it becomes authoritative. */
     public const AI_PROPOSAL_ACCEPT = 'legal.ai_proposal.accept';
 
+    /*
+     * The strategic center. Each is about one company, and its rule is `StrategyDecision` whichever part of
+     * the center the record belongs to.
+     */
+    public const STRATEGY_PLAN_APPROVE = 'strategy.plan.approve';
+
+    public const STRATEGY_DECISION_APPROVE = 'strategy.decision.approve';
+
+    public const STRATEGY_OPPORTUNITY_ADVANCE = 'strategy.opportunity.advance';
+
+    public const STRATEGY_SCORE_MODEL_CHANGE = 'strategy.score_model.change';
+
+    public const STRATEGY_OFFICER_MANDATE = 'strategy.officer.mandate';
+
+    public const RESEARCH_BUDGET_APPROVE = 'research.budget.approve';
+
+    /** @var list<string> */
+    public const OF_STRATEGY = [
+        self::STRATEGY_PLAN_APPROVE, self::STRATEGY_DECISION_APPROVE, self::STRATEGY_OPPORTUNITY_ADVANCE,
+        self::STRATEGY_SCORE_MODEL_CHANGE, self::STRATEGY_OFFICER_MANDATE, self::RESEARCH_BUDGET_APPROVE,
+    ];
+
     /**
      * What the figures of a group rest on: who belongs to it and how, the policy they are worked out
      * by, the group's own accounts with where each company's accounts go, and every entry the group
@@ -1014,7 +1036,25 @@ final class ApprovalOperation
                 'ttl_minutes' => null,
                 'qualified_reviewer' => false,
             ],
+            self::STRATEGY_PLAN_APPROVE => self::ofStrategy(Permissions::STRATEGY_APPROVE),
+            self::STRATEGY_DECISION_APPROVE => self::ofStrategy(Permissions::STRATEGY_APPROVE),
+            self::STRATEGY_OPPORTUNITY_ADVANCE => self::ofStrategy(Permissions::STRATEGY_APPROVE),
+            self::STRATEGY_SCORE_MODEL_CHANGE => self::ofStrategy(Permissions::STRATEGY_ADMINISTER),
+            self::STRATEGY_OFFICER_MANDATE => self::ofStrategy(Permissions::STRATEGY_ADMINISTER),
+            self::RESEARCH_BUDGET_APPROVE => self::ofStrategy(Permissions::STRATEGY_MANAGE_RESEARCH),
         ];
+    }
+
+    /**
+     * Preparing and approving are two permissions, and one person may hold both: what is decided here is
+     * what the business wants, which its owner decides alone. A business that wants two people for it says
+     * so in {@see self::SECOND_PERSON_SETTING}.
+     *
+     * @return array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool}
+     */
+    private static function ofStrategy(string $permission): array
+    {
+        return ['permission' => $permission, 'second_person' => false, 'single_use' => true, 'ttl_minutes' => 60 * 24 * 14, 'qualified_reviewer' => false];
     }
 
     /** @return array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool} */
@@ -1080,6 +1120,10 @@ final class ApprovalOperation
         self::PLANNED_CASH_APPROVE => [Permissions::DASHBOARD_VIEW],
         self::REORDER_APPROVE => [Permissions::DASHBOARD_VIEW],
         self::EXPENSE_KIND_APPROVE => [Permissions::FINANCE_VIEW_EXPENSES],
+        // Each states a budget.
+        self::STRATEGY_PLAN_APPROVE => [Permissions::STRATEGY_VIEW_FINANCE],
+        self::STRATEGY_DECISION_APPROVE => [Permissions::STRATEGY_VIEW_FINANCE],
+        self::STRATEGY_OPPORTUNITY_ADVANCE => [Permissions::STRATEGY_VIEW_FINANCE],
         self::CONSOLIDATION_ADJUSTMENT_APPROVE => [
             Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES, Permissions::FINANCE_VIEW_PROFIT,
             Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES,
