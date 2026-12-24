@@ -136,6 +136,9 @@ final class LegalMonitoringBoundaryTest extends TestCase
     /** The one way in for somebody without an account, and what serves it. */
     private const FOR_A_GUEST = '#^Http/(Controllers/Api/V1/Outside/GuestRoomController|Support/Room(Delivery|Proof))\.php$#';
 
+    /** The one way in for an adviser with an account: to a room that was assigned to them by name. */
+    private const FOR_AN_ADVISER = 'Http/Controllers/Api/V1/Legal/AdviserAssignedController.php';
+
     /**
      * A pass the schedule asks for again.
      *
@@ -226,7 +229,10 @@ final class LegalMonitoringBoundaryTest extends TestCase
             if (str_starts_with($path, 'Http/')) {
                 self::assertDoesNotMatchRegularExpression(self::NOT_FROM_A_PAGE, $code, $path);
 
-                if (preg_match('/\bRoomGuests\b/', $code) === 1) {
+                if ($path === self::FOR_AN_ADVISER) {
+                    self::assertStringContainsString('->guests->enterAssigned(', $code);
+                    self::assertStringNotContainsString('->guests->enter(', $code, 'an adviser comes in by what was assigned to them and not by the word of a link');
+                } elseif (preg_match('/\bRoomGuests\b/', $code) === 1) {
                     self::assertMatchesRegularExpression(self::FOR_A_GUEST, $path, 'a page for somebody with an account opens a room as a guest would');
                 }
             }

@@ -51,6 +51,8 @@ final class LegalControllersAreThinTest extends TestCase
             'AdvisorInvitation' => 'of the advisers this reader may know of',
             'AdvisorStanding' => 'of the adviser in the address, found among those',
         ],
+        'AdviserAssignedController' => ['ReportExport' => 'the one file that was assigned to them, once the assignment and the engagement have allowed it'],
+        'AdviserAssignmentController' => ['ReportExport' => 'the files just given, each of which its giver may open'],
         'AdviserPortalController' => ['ReportExport' => 'the one file they were asked to look at, once the engagement has allowed it'],
         'BookRightsController' => [
             'User' => 'asked whether they may be given a right in the books of the entity in the address',

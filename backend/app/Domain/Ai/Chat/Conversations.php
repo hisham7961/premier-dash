@@ -13,7 +13,6 @@ use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Answer\Block;
 use App\Domain\Ai\Privacy\Identities;
 use App\Domain\Ai\Privacy\Minimiser;
-use App\Domain\Ai\Privacy\OutboundPolicy;
 use App\Domain\Ai\Tools\LegalGround;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Legal\Workspace\LegalDisclosure;
@@ -354,11 +353,10 @@ final class Conversations
      * the shape of an answer. The question just recorded is excluded — the Answerer appends it
      * itself.
      *
-     * @return list<array{role: string, content: string, identities?: list<array{kind: string, id: int|string, name: ?string}>}>
+     * @return list<array{role: string, content: string, identities?: list<array{kind: string, id: int|string, name: ?string}>, names_unknown?: bool}>
      */
     private function context(AiConversation $conversation, AiMessage $exclude, ReadScope $scope): array
     {
-        $withheld = OutboundPolicy::protectedMode();
         $turns = $conversation->messages()
             ->with('sources')
             ->whereKeyNot($exclude->getKey())
@@ -372,9 +370,7 @@ final class Conversations
             // turn from the screen and then replaying it to a model would hand back, through
             // the next answer, exactly what the screen refused to show. And a paper marked
             // privileged is told to no model, whoever is reading.
-            ->filter(static fn (AiMessage $message): bool => $scope->permits($message)
-                && ! self::speaksOfAPrivilegedPaper($message)
-                && ! ($withheld && self::namesNobodyWroteDown($message)))
+            ->filter(static fn (AiMessage $message): bool => $scope->permits($message) && ! self::speaksOfAPrivilegedPaper($message))
             ->take(self::CONTEXT_TURNS)
             ->reverse()
             ->values();
@@ -390,6 +386,7 @@ final class Conversations
             // records a tool returned, never from the model's prose, and narrowed to the kinds that
             // name a party rather than a metric, a period or a report.
             'identities' => [...self::identitiesIn($message), ...$ours],
+            'names_unknown' => self::namesNobodyWroteDown($message),
         ])->all();
     }
 
@@ -475,7 +472,7 @@ final class Conversations
 
     /**
      * An answer that looked something up and was kept before whom it names was written down beside it.
-     * Nobody can say any more which of its words are a customer, so while names are withheld it stays here.
+     * Nobody can say any more which of its words are a customer, so it does not go where names are withheld.
      */
     private static function namesNobodyWroteDown(AiMessage $message): bool
     {

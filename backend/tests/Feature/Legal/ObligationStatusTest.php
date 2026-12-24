@@ -295,6 +295,7 @@ class ObligationStatusTest extends TestCase
 
         // The request is still there for somebody else, and a colleague may take it.
         $colleague = $this->userWith(['legal.view', 'legal.manage_obligations']);
+        $this->opened($this->entity(), $colleague);
         [$accepted, $problems] = app(EvidenceRegister::class)->accept($evidence, $colleague);
         self::assertSame([], $problems);
         self::assertFalse($accepted?->wasAcceptedByItsRecorder());
