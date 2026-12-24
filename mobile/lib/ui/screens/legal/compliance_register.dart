@@ -170,15 +170,22 @@ class _RegisterCardState extends State<RegisterCard> {
 
     return AsyncSection<Json>(
       key: _section,
-      load: () => desk.repository.records(
-        '${kind['key']}',
-        search: _search,
-        withEnded: _ended,
-        status: _chosen[_state],
-        chosen: {..._chosen}..remove(_state),
-        most: _most,
-        view: widget.view,
-      ),
+      load: () async {
+        Future<Json> read({required bool withEnded}) => desk.repository.records(
+          '${kind['key']}',
+          search: _search,
+          withEnded: withEnded,
+          status: _chosen[_state],
+          chosen: {..._chosen}..remove(_state),
+          most: _most,
+          view: widget.view,
+        );
+        final answer = await read(withEnded: _ended);
+
+        return _ended || _chosen.containsKey(_state)
+            ? answer
+            : withWhatIsHidden(answer, () => read(withEnded: true));
+      },
       builder: (context, answer) {
         final meta = mapOf(answer['meta']);
         final rows = rowsOf(answer['data']);
@@ -200,14 +207,22 @@ class _RegisterCardState extends State<RegisterCard> {
                 onMore: _more,
                 onDrop: (name) => _narrow({..._chosen}..remove(name)),
               ),
+            if (hiddenIn(answer) > 0)
+              HiddenByOpening(
+                hiddenIn(answer),
+                opensWith: strings('legal.view.notEnded'),
+                onAll: () => _ask(() => _ended = true),
+              ),
           ],
-          empty: strings(
-            _search.isNotEmpty || _chosen.isNotEmpty
-                ? 'legal.compliance.noMatch'
-                : widget.view.isNotEmpty
-                ? 'legal.view.nothing'
-                : 'legal.compliance.noEntries',
-          ),
+          empty: hiddenIn(answer) > 0
+              ? null
+              : strings(
+                  _search.isNotEmpty || _chosen.isNotEmpty
+                      ? 'legal.compliance.noMatch'
+                      : widget.view.isNotEmpty
+                      ? 'legal.view.nothing'
+                      : 'legal.compliance.noEntries',
+                ),
           rows: [for (final record in rows) _row(context, strings, record)],
           foot: [
             ...restOf(
@@ -217,7 +232,8 @@ class _RegisterCardState extends State<RegisterCard> {
               onMore: () => _ask(() => _most += 50),
             ),
             // One state that was asked for is shown, whether or not it is one that has ended.
-            if (_showEnded(context, meta) case final words? when !_chosen.containsKey(_state))
+            if (_showEnded(context, meta) case final words?
+                when !_chosen.containsKey(_state) && hiddenIn(answer) == 0)
               FootButton(
                 _ended ? strings('legal.compliance.hideEnded') : words,
                 () => _ask(() => _ended = !_ended),

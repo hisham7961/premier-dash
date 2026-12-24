@@ -399,6 +399,83 @@ class PagedList extends StatelessWidget {
   );
 }
 
+/// What a list that opens narrowed opens with, and how the rest is asked for. The web says the same in the
+/// same words: such a list never says that there is nothing while its own opening hides something.
+class Opening {
+  /// It opens on [value] of its own filter [name], or on none where the server narrows it by itself. The
+  /// rest comes with [all] of that filter, or without it.
+  const Opening(this.name, {this.value, this.all, required this.said}) : whole = null, lead = null;
+
+  /// What it opens with stands beside the list, as a tab does.
+  const Opening.beside({required this.said, required this.whole, required this.lead})
+    : name = '',
+      value = null,
+      all = null;
+
+  /// What it opens with, as its own filter calls it.
+  final String said;
+  final String name;
+  final String? value;
+  final String? all;
+  final Future<Json> Function(Map<String, String> filters)? whole;
+  final VoidCallback? lead;
+
+  bool stands(Map<String, String> filters) => whole != null || filters[name] == value;
+
+  Map<String, String> widened(Map<String, String> filters) => {...filters}
+    ..remove(name)
+    ..addAll({name: ?all});
+}
+
+/// An answer that says in `meta.hidden` how many there are without what the list opens with, where it
+/// found nothing. Where that cannot be asked the list has failed, and does not say that there is nothing.
+Future<Json> withWhatIsHidden(Json answer, Future<Json> Function() whole) async {
+  if (rowsOf(answer['data']).isNotEmpty) return answer;
+  final all = await whole();
+  final total = mapOf(all['meta'])['total'];
+
+  return {
+    ...answer,
+    'meta': {
+      ...mapOf(answer['meta']),
+      'hidden': total is num ? total.toInt() : rowsOf(all['data']).length,
+    },
+  };
+}
+
+/// How many the opening of a list hides, or none.
+int hiddenIn(Json answer) => (mapOf(answer['meta'])['hidden'] as num?)?.toInt() ?? 0;
+
+/// A list that opens narrowed found nothing, and its opening hides something: how many, and the way there.
+class HiddenByOpening extends StatelessWidget {
+  const HiddenByOpening(this.hidden, {super.key, required this.opensWith, required this.onAll});
+
+  final int hidden;
+  final String opensWith;
+  final VoidCallback onAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 6,
+      children: [
+        ProseText(
+          strings.plural('legal.view.hidden', hidden, {'opens': opensWith}),
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        TextButton(
+          onPressed: onAll,
+          style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(48, 48)),
+          child: Text(strings('legal.view.showHidden')),
+        ),
+      ],
+    );
+  }
+}
+
 /// The rows of a list, and the pages after the first on request.
 class PagedRows extends StatefulWidget {
   const PagedRows({

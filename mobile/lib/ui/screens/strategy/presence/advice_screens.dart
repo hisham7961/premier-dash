@@ -65,6 +65,7 @@ class _AdviceScreenState extends State<AdviceScreen> {
           key: ValueKey(place),
           title: t('title'),
           start: {'state': 'live', ...start},
+          opening: Opening('state', value: 'live', all: 'all', said: t('live')),
           ask: (filters, page) => reader.repository.advice({
             // Asked for no state, the server leaves out what is over.
             'state': 'all',

@@ -73,7 +73,17 @@ class _RisksScreenState extends State<RisksScreen> {
         return [
           AsyncSection<(Json, _Cost?)>(
             load: () => bothOf(
-              risksOf(desk).list({...subject.view, ..._asked(const {}, _any)}),
+              risksOf(desk)
+                  .list({...subject.view, ..._asked(const {}, _any)})
+                  .then(
+                    (answer) => withWhatIsHidden(
+                      answer,
+                      () => risksOf(desk).list({
+                        ...subject.view,
+                        ..._asked(const {'show': 'all'}, _any),
+                      }),
+                    ),
+                  ),
               desk.every || !desk.opensWhole('risk_picture')
                   ? Future.value()
                   : _costOf(desk, _any, subject.view),
@@ -160,8 +170,19 @@ class _RegisterState extends State<_Register> with Acts {
     if (mounted) await SectionedPage.refresh(context);
   }
 
-  Future<Json> _ask(int page) =>
-      _risks.list({...widget.view, ..._asked(_filters, _found), if (page > 1) 'page': '$page'});
+  Future<Json> _ask(int page) => _listed(_filters, page);
+
+  Future<Json> _listed(Map<String, String> filters, int page) =>
+      _risks.list({...widget.view, ..._asked(filters, _found), if (page > 1) 'page': '$page'});
+
+  /// The first page of what is chosen, and what the opening on open ones hides of it.
+  Future<Json> _chosen() async {
+    final answer = await _ask(1);
+
+    return _filters.containsKey('show')
+        ? answer
+        : withWhatIsHidden(answer, () => _listed({..._filters, 'show': 'all'}, 1));
+  }
 
   /// The people and the places on the form are asked for when somebody opens it.
   Future<void> record() async {
@@ -330,7 +351,7 @@ class _RegisterState extends State<_Register> with Acts {
               else
                 AsyncSection<Json>(
                   key: ValueKey('$_found $_filters'),
-                  load: () => _ask(1),
+                  load: _chosen,
                   builder: (context, read) => _rows(read, narrowed: true),
                 ),
             ],
@@ -345,8 +366,14 @@ class _RegisterState extends State<_Register> with Acts {
     );
   }
 
-  Widget _rows(Json answer, {required bool narrowed}) =>
-      _Rows(answer, desk: widget.desk, narrowed: narrowed, page: _ask, onOpen: _open);
+  Widget _rows(Json answer, {required bool narrowed}) => _Rows(
+    answer,
+    desk: widget.desk,
+    narrowed: narrowed,
+    page: _ask,
+    onOpen: _open,
+    onAll: () => _narrow({..._filters, 'show': 'all'}),
+  );
 
   /// What is open at each company, whatever the register below is narrowed to.
   Widget _each(Json read) {
@@ -640,12 +667,16 @@ class _Rows extends StatefulWidget {
     required this.narrowed,
     required this.page,
     required this.onOpen,
+    required this.onAll,
   });
 
   final Json answer;
   final Desk desk;
   final bool narrowed;
   final Future<Json> Function(int page) page;
+
+  /// Leads to those the list hides as it opens.
+  final VoidCallback onAll;
   final ValueChanged<Json> onOpen;
 
   @override
@@ -661,6 +692,17 @@ class _RowsState extends State<_Rows> {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
     final rows = rowsOf(widget.answer['data']);
+
+    if (hiddenIn(widget.answer) > 0) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+        child: HiddenByOpening(
+          hiddenIn(widget.answer),
+          opensWith: strings('legal.risk.show.open'),
+          onAll: widget.onAll,
+        ),
+      );
+    }
 
     if (rows.isEmpty) {
       return Padding(

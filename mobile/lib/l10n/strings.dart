@@ -2038,6 +2038,12 @@ const Map<String, String> _en = {
   'legal.outside.field.withWhom': 'With whom',
   'legal.outside.field.by': 'By when',
   'legal.outside.field.note': 'Note for whoever decides',
+  'legal.view.hiddenOne':
+      'This list opens narrowed to: {opens}. Nothing fits that, and 1 entry is hidden by it.',
+  'legal.view.hidden':
+      'This list opens narrowed to: {opens}. Nothing fits that, and {n} entries are hidden by it.',
+  'legal.view.notEnded': 'What has not ended',
+  'legal.view.showHidden': 'Show all entries',
   'legal.view.title': 'What to show',
   'legal.view.shownFor': 'Shown for',
   'legal.view.note': 'Your choice stays with you from page to page here. It narrows what is shown, and opens nothing that is closed to you.',
@@ -16991,6 +16997,18 @@ const Map<String, String> _ar = {
   'legal.outside.field.withWhom': 'مع من',
   'legal.outside.field.by': 'متى',
   'legal.outside.field.note': 'ملاحظة لصاحب القرار',
+  'legal.view.hiddenZero': 'تُفتح هذه القائمة على: {opens}. لا يوجد ما يطابق ذلك، ولا شيء مخفي.',
+  'legal.view.hiddenOne':
+      'تُفتح هذه القائمة على: {opens}. لا يوجد ما يطابق ذلك، وهناك سجل واحد مخفي.',
+  'legal.view.hiddenTwo':
+      'تُفتح هذه القائمة على: {opens}. لا يوجد ما يطابق ذلك، وهناك سجلان مخفيان.',
+  'legal.view.hiddenFew':
+      'تُفتح هذه القائمة على: {opens}. لا يوجد ما يطابق ذلك، وهناك {n} سجلات مخفية.',
+  'legal.view.hiddenMany':
+      'تُفتح هذه القائمة على: {opens}. لا يوجد ما يطابق ذلك، وهناك {n} سجلاً مخفياً.',
+  'legal.view.hidden': 'تُفتح هذه القائمة على: {opens}. لا يوجد ما يطابق ذلك، وهناك {n} سجل مخفي.',
+  'legal.view.notEnded': 'ما لم ينتهِ',
+  'legal.view.showHidden': 'عرض كل السجلات',
   'legal.view.title': 'ما الذي يُعرض',
   'legal.view.shownFor': 'نطاق العرض',
   'legal.view.note':

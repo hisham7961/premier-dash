@@ -9,7 +9,7 @@ import FactList from '../../legal/FactList.vue';
 import FirstFew from '../../FirstFew.vue';
 import { countryName } from '../../../lib/countries.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
-import { readValue, webAddress } from '../../../lib/strategy/look.js';
+import { readValue, shownOf, webAddress } from '../../../lib/strategy/look.js';
 import { said } from '../../../lib/legalDuty.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -57,6 +57,7 @@ const found = computed(() => [
     { key: 'read', label: word('read'), value: count(props.now?.read), sentence: true },
     { key: 'waiting', label: word('waiting'), value: props.now?.waiting ? count(props.now.waiting) : null, sentence: true },
 ]);
+const part = computed(() => shownOf(props.now));
 const law = computed(() => [
     { key: 'now', label: word('now'), value: sentenceOf(props.now?.law?.said, locale.value), sentence: true },
     { key: 'before', label: word('before'), value: props.before ? sentenceOf(props.before.law?.said, locale.value) : word('noBefore'), sentence: true },
@@ -83,6 +84,7 @@ const law = computed(() => [
     <FirstFew v-slot="{ rows }" :rows="now?.pages ?? []" :most="8">
       <ul class="pages"><li v-for="address in rows" :key="address"><a v-if="webAddress(address)" :href="address" target="_blank" rel="noopener noreferrer"><bdi>{{ address }}</bdi></a><bdi v-else>{{ address }}</bdi></li></ul>
     </FirstFew>
+    <p v-if="part" class="note">{{ word('shownOf', { n: count(part.n), all: count(part.all) }) }}</p>
   </div>
   <div v-else class="inside"><FactList :facts="law" /></div>
 </template>

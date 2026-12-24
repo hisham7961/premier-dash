@@ -2,6 +2,7 @@
 export default {
     pages: { competitors: 'المنافسون', competitor: 'منافس', comparisons: 'المقارنات', changes: 'تغيّرات المنافسين' },
     all: 'الكل',
+    stillThere: 'ما زال موجوداً',
     showAll: 'عرض الكل',
     words: {
         states: { suggested: 'مقترح', confirmed: 'مؤكد', excluded: 'غير متابَع', rejected: 'ليس منافساً', merged: 'مدموج مع آخر' },

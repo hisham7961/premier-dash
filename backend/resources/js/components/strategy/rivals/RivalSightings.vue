@@ -72,7 +72,7 @@ const add = () => dialog.ask(() => ({ title: word('add'), body: word('addNote'),
       <template #within="{ row }"><div v-if="row.one.is_a_claim || row.one.is_by_hand" class="chips"><StatusChip v-if="row.one.is_a_claim" tone="warning" :label="t('strategy.rivals.words.sightings.claim')" /><StatusChip v-if="row.one.is_by_hand" :label="word('byHand')" /></div></template>
       <template #acts="{ row }"><UiButton size="sm" variant="ghost" :aria-label="t('strategy.parts.evidence.openOf', { what: row.name })" @click="evidence = row">{{ t('strategy.parts.evidence.open') }}</UiButton></template>
     </RowList>
-    <NothingHere v-else :list="list" :none="word(only ? 'onlyNone' : 'none')" :opens-with="word('nowOnly')" />
+    <NothingHere v-else :list="list" :none="word(only ? 'onlyNone' : 'none')" :opens-with="t('strategy.rivals.stillThere')" />
     <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
     <LegalDialog :dialog="dialog" />
     <EvidenceDialog :path="evidence ? `/rivals/${rival.id}/evidence?of=sighting&id=${evidence.one.id}` : null" :what="evidence?.name ?? null" @close="evidence = null" />

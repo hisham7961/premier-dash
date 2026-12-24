@@ -78,7 +78,7 @@ const add = () => dialog.ask(() => ({ title: word('add'), body: word('addNote'),
         <span v-else class="about">{{ word('noRange') }}</span>
       </template>
     </DataTable>
-    <NothingHere v-else :list="list" :none="word(`none.${shows}`)" :opens-with="word('gone.no')" />
+    <NothingHere v-else :list="list" :none="word(`none.${shows}`)" :opens-with="t('strategy.rivals.stillThere')" />
     <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
     <LegalDialog :dialog="dialog" />
   </CenterRegion>

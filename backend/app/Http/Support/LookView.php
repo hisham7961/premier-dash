@@ -13,6 +13,7 @@ use App\Domain\Strategy\Profile\Statement;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Watching\ChangeInASentence;
 use App\Domain\Strategy\Watching\HowItStands;
+use App\Domain\Strategy\Watching\WatchVisits;
 use App\Models\StrategyFind;
 use App\Models\StrategyResearchExclusion;
 use App\Models\StrategyResearchRun;
@@ -205,7 +206,7 @@ final class LookView
                 'published_on' => $fact['published'], 'doubts' => ResearchView::all('doubts', $fact['doubts']),
             ], array_values($value['facts']))],
             StrategyWatchItem::SEARCH => ['found' => $value['found'], 'new' => $value['new'], 'read' => $value['read'], 'waiting' => count($value['waiting'] ?? []), 'known' => count($value['addresses']),
-                'pages' => array_slice(array_column($value['addresses'], 'address'), 0, 30)],
+                'pages' => array_slice(array_column(WatchVisits::seenLastFirst($value['addresses']), 'address'), 0, 30)],
             default => ['law' => ['code' => $value['state'], 'said' => Said::of('strategy_core.law.'.$value['state'])], 'references' => count($value['references']), 'as_of' => $value['as_of']],
         };
     }

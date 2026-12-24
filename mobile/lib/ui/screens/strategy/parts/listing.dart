@@ -11,6 +11,8 @@ import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/searched_list.dart';
 
+export '../../legal/searched_list.dart' show Opening;
+
 /// The words a link searches for. The addresses of the web call them `words`, the lists of this app `q`.
 String? wordsOfLink(Map<String, String> start) => switch (start['q'] ?? start['words']) {
   null || '' => null,
@@ -28,6 +30,7 @@ class CenterList extends StatefulWidget {
     this.filters = const [],
     this.start = const {},
     this.isNarrowed = false,
+    this.opening,
     this.head,
     this.together,
     this.notes,
@@ -53,6 +56,9 @@ class CenterList extends StatefulWidget {
 
   /// The page itself is narrowed, by the filters over it.
   final bool isNarrowed;
+
+  /// What it opens with where that leaves something out. Null for a list that opens whole.
+  final Opening? opening;
 
   /// What stands over the rows and is about those that are here.
   final Widget Function(List<Json> rows, Map<String, String> filters)? head;
@@ -94,6 +100,17 @@ class _CenterListState extends State<CenterList> {
         if (value.isNotEmpty) name: value,
     },
   );
+
+  Future<Json> _first() async {
+    final answer = await widget.ask(_filters, 1);
+    final opening = widget.opening;
+    if (opening == null || !opening.stands(_filters)) return answer;
+
+    return withWhatIsHidden(
+      answer,
+      () => opening.whole?.call(_filters) ?? widget.ask(opening.widened(_filters), 1),
+    );
+  }
 
   Future<void> _more() async {
     final strings = Strings.of(context);
@@ -140,7 +157,7 @@ class _CenterListState extends State<CenterList> {
         // Named by what is asked for: an answer to another question is never drawn under this one.
         child: AsyncSection<Json>(
           key: ValueKey('$_filters'),
-          load: () => widget.ask(_filters, 1),
+          load: _first,
           rows: 4,
           builder: (context, answer) => PagedRows(
             first: answer,
@@ -149,10 +166,17 @@ class _CenterListState extends State<CenterList> {
             head: widget.head == null ? null : (rows) => widget.head!(rows, _filters),
             together: widget.together == null ? null : (rows) => widget.together!(rows, _filters),
             notes: widget.notes == null ? null : (_) => widget.notes!(answer),
-            empty: ProseText(
-              widget.none(_filters, isNarrowed: _filters.isNotEmpty || widget.isNarrowed),
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+            empty: switch (widget.opening) {
+              final opening? when hiddenIn(answer) > 0 => HiddenByOpening(
+                hiddenIn(answer),
+                opensWith: opening.said,
+                onAll: opening.lead ?? () => _narrow(opening.widened(_filters)),
+              ),
+              _ => ProseText(
+                widget.none(_filters, isNarrowed: _filters.isNotEmpty || widget.isNarrowed),
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            },
           ),
         ),
       ),

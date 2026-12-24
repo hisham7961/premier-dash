@@ -2,6 +2,7 @@
 export default {
     pages: { competitors: 'Competitors', competitor: 'Competitor', comparisons: 'Comparisons', changes: 'Changes at competitors' },
     all: 'All',
+    stillThere: 'What is still there',
     showAll: 'Show all',
     words: {
         states: { suggested: 'Suggested', confirmed: 'Confirmed', excluded: 'Not followed', rejected: 'No competitor', merged: 'Joined with another' },
