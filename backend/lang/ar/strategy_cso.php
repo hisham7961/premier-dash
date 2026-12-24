@@ -41,6 +41,7 @@ return [
         'plans_read' => 'قياس الخطط',
         'plans_review' => 'مراجعة الخطط',
         'look_watch' => 'قراءة ما يُتابَع',
+        'parties_follow' => 'جمع ما هو محفوظ عن جهات دُمجت',
         'look_discovery' => 'البحث عن الشركات والعلامات',
         'look_runs' => 'استكمال جولات البحث',
         'rivals_read' => 'قراءة المنافسين',

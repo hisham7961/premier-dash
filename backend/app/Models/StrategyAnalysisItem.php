@@ -36,6 +36,12 @@ class StrategyAnalysisItem extends Model
         return ['said' => 'array', 'says' => 'array', 'on_day' => 'immutable_date', 'decided_at' => 'immutable_datetime', 'created_at' => 'immutable_datetime'];
     }
 
+    /** Whom a point is about by now, where it is about a party: a point is never written again, and a party may have been joined with another since. */
+    public function partyId(): ?int
+    {
+        return isset($this->says['party_id']) ? StrategyParty::whichCountsFor((int) $this->says['party_id']) : null;
+    }
+
     public function analysis(): BelongsTo
     {
         return $this->belongsTo(StrategyAnalysis::class, 'strategy_analysis_id');

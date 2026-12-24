@@ -12,9 +12,11 @@ use App\Domain\Strategy\Contracts\SpeaksInABrief;
 use App\Domain\Strategy\Contracts\StandsInThePortfolio;
 use App\Domain\Strategy\Contracts\TakesATurn;
 use App\Domain\Strategy\Contracts\TellsTheTower;
+use App\Domain\Strategy\Parties\KeepsRowsOfAParty;
 use App\Domain\Strategy\Presence\Advice\AdviceDesk;
 use App\Domain\Strategy\Presence\BrandScore;
 use App\Domain\Strategy\Presence\HearsOfPresence;
+use App\Domain\Strategy\Presence\PresenceGoesOver;
 use App\Domain\Strategy\Presence\PresenceTold;
 use App\Domain\Strategy\Presence\Turns\KnocksAtOurSites;
 use App\Domain\Strategy\Presence\Turns\LooksForMentionsWeekly;
@@ -38,6 +40,7 @@ final class PresenceProvider extends ServiceProvider
 
         $this->app->tag([KnocksAtOurSites::class, ReadsPresenceDaily::class, LooksForMentionsWeekly::class, ThinksOfPresenceAgain::class], TakesATurn::class);
         $this->app->tag([HearsOfPresence::class], HearsOfAChange::class);
+        $this->app->tag([PresenceGoesOver::class], KeepsRowsOfAParty::class);
         $this->app->afterResolving(ScoreModels::class, static fn (ScoreModels $models) => $models->register(new ScoreModel(
             BrandScore::MODEL, BrandScore::WEIGHTS, BrandScore::LEAST_COVERAGE, 'strategy_presence.score.parts', 'strategy_presence.score.name',
         )));

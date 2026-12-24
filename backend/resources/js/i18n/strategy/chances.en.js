@@ -24,7 +24,7 @@ export default {
     },
     standing: {
         owner: 'Sees to it', nobody: 'Nobody yet', nextStep: 'Next step', noStep: 'Nothing is planned', suggested: 'Suggested by the center', review: 'Looked at again', deferred: 'Put off until', found: 'On record since',
-        foundBy: { center: '{day}, found by the center', person: '{day}, written down by a person' }, reopened: 'It was settled before and opened again. The history says why.', joinedTo: 'It is the same as another one.', toTheOther: 'Open that one',
+        foundBy: { center: '{day}, found by the center', person: '{day}, written down by a person' }, reopened: 'It was settled before and opened again. The history says why.', joinedTo: 'It is the same as another one.', twin: 'The same opportunity is here a second time, since two companies turned out to be one. The other: {stage}. Say which goes on.', toTheOther: 'Open that one',
         asks: 'What has to be there before: {stage}', notShown: 'It is not open to you whether this is met.',
         to: 'Go on: {stage}', end: { rejected: 'Turn it down', deferred: 'Put it off', abandoned: 'Give it up' }, again: 'Take it up again', back: 'Go back a stage', backTo: 'To which stage', backNote: 'What was written stays. The history keeps the reason.',
         askForAYes: 'Ask for approval', yesNote: 'The newest paper goes to whoever may approve it. Until there is an answer nothing here can be changed.', isAsked: 'It now waits for an answer.',

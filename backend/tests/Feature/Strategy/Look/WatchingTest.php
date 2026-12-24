@@ -177,6 +177,28 @@ final class WatchingTest extends TestCase
     }
 
     #[Test]
+    public function a_followed_word_keeps_the_four_hundred_addresses_it_saw_last_whatever_their_keys_are(): void
+    {
+        $item = $this->follow(['kind' => 'word', 'name' => 'Cosmetics', 'words' => 'cosmetics', 'country' => 'KW']);
+        $named = static fn (int $from, int $to): array => array_map(static fn (int $at): string => "https://news.example.test/{$at}", range($from, $to));
+        $this->searchFinds(['cosmetics' => $named(1, 400)]);
+        $this->visit($item);
+        $this->travel(3)->days();
+        // Named again, and beside them ten that nobody saw before and that cannot be read.
+        $this->searchFinds(['cosmetics' => [...$named(1, 200), ...$named(401, 410)]]);
+
+        foreach (range(1, 15) as $_) {
+            $this->visit($item);
+            $this->travel(3)->days();
+        }
+
+        $kept = array_column($item->refresh()->now['addresses'], 'address');
+        $this->assertCount(400, $kept);
+        $this->assertSame([], array_diff([...$named(1, 200), ...$named(401, 410)], $kept), 'What was seen last stays.');
+        $this->assertSame([], array_diff(LookView::value($item, $item->now)['pages'], [...$named(1, 200), ...$named(401, 410)]), 'And stands first.');
+    }
+
+    #[Test]
     public function a_page_that_goes_after_a_day_it_did_not_answer_is_told_as_gone_and_once(): void
     {
         $this->pageSays(['Velvet Lipstick' => '5.000']);

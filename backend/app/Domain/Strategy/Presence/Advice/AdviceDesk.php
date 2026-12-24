@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Presence\Advice;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Strategy\Ports\NotToBeSaid;
 use App\Domain\Strategy\Ports\PutsIntoWords;
 use App\Domain\Strategy\Ports\StrategyTasks;
 use App\Domain\Strategy\Ports\TaskAsk;
@@ -89,7 +90,7 @@ final readonly class AdviceDesk
         $advice->update([
             'draft' => $text, 'draft_language' => $language, 'draft_by' => $who, 'drafted_by' => $by->id,
             // Whoever wrote it, a sentence that may need the law is marked and never taken off by the text itself.
-            'asks_the_law' => $advice->asks_the_law || SiteWords::claims($text) !== [],
+            'asks_the_law' => $advice->asks_the_law || SiteWords::claims($text) !== [] || NotToBeSaid::in($text) !== [],
         ]);
         $this->audit->log('strategy.presence_advice.drafted', $advice, context: [...$this->of($advice), 'by' => $who, 'language' => $language], actor: $by);
     }

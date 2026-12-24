@@ -12,6 +12,7 @@ import FigureStrip from '../../components/FigureStrip.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import OpenableName from '../../components/OpenableName.vue';
+import HiddenByOpening from '../../components/legal/HiddenByOpening.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import PageSection from '../../components/PageSection.vue';
 import ReportLink from '../../components/legal/ReportLink.vue';
@@ -48,7 +49,7 @@ const list = useLegalList(
     }, signal),
     ['show', 'type', 'stage', 'posture', 'forum', 'passed'],
     ['place', 'form'],
-    { several: true },
+    { several: true, opens: { show: 'all' } },
 );
 const { filters, meta, rows, view, viewed, every } = list;
 const page = (row) => ({ name: 'legal.case', params: { case: row.id }, query: underItsCompany(row, every.value) });
@@ -152,7 +153,8 @@ const opened = (one) => router.push({ name: 'legal.case', params: { case: one.id
         </template>
       </FilterBar>
       <ResourceState :resource="list.resource">
-        <StateBlock v-if="rows.length === 0" state="empty" :body="t(narrowed || viewed ? 'legal.case.noneMatch' : auth.isFromOutside ? 'legal.portal.assigned.none' : 'legal.case.noneRecorded')" :retryable="false" />
+        <HiddenByOpening v-if="list.hidden.value > 0" :list="list" :opens-with="t('legal.risk.show.open')" />
+        <StateBlock v-else-if="rows.length === 0" state="empty" :body="t(narrowed || viewed ? 'legal.case.noneMatch' : auth.isFromOutside ? 'legal.portal.assigned.none' : 'legal.case.noneRecorded')" :retryable="false" />
         <div v-else class="framed">
           <DataTable :columns="columns" :rows="rows" :row-to="page">
             <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>

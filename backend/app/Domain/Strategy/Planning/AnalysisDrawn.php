@@ -174,10 +174,10 @@ final readonly class AnalysisDrawn
      */
     private static function map(StrategyAnalysis $analysis, Collection $items): array
     {
-        $parties = StrategyParty::query()->whereKey($items->map(static fn (StrategyAnalysisItem $one): mixed => $one->says['party_id'] ?? null)->filter()->all())->pluck('name', 'id');
+        $parties = StrategyParty::query()->whereKey($items->map(static fn (StrategyAnalysisItem $one): mixed => $one->partyId())->filter()->all())->pluck('name', 'id');
         $axes = $analysis->frame['axes'] ?? [];
         $isWhole = static fn (StrategyAnalysisItem $one): bool => isset($one->says['x'], $one->says['y']);
-        $point = static fn (StrategyAnalysisItem $one): array => ['item_id' => (int) $one->id, 'is_us' => $one->place === 'us', 'standing' => $one->standing, 'name' => $parties[$one->says['party_id'] ?? 0] ?? $one->text, 'x' => $one->says['x'] ?? null, 'y' => $one->says['y'] ?? null];
+        $point = static fn (StrategyAnalysisItem $one): array => ['item_id' => (int) $one->id, 'is_us' => $one->place === 'us', 'standing' => $one->standing, 'name' => $parties[$one->partyId() ?? 0] ?? $one->text, 'x' => $one->says['x'] ?? null, 'y' => $one->says['y'] ?? null];
 
         return [
             'axes' => $axes, 'drawn' => $items->filter($isWhole)->map($point)->values()->all(), 'not_drawn' => $items->reject($isWhole)->map($point)->values()->all(),
@@ -272,6 +272,8 @@ final readonly class AnalysisDrawn
             'options' => $items->map(static function (StrategyAnalysisItem $one) use ($cash, $limits, $inForce, $analysis): array {
                 $says = $one->says;
                 $most = array_values(array_filter($limits, static fn (array $limit): bool => $limit['currency'] === $says['currency'] && BigDecimal::of($says['amount'])->isGreaterThan((string) $limit['amount'])));
+                // A ceiling in another currency is not laid beside it either, so whether it is kept is not known.
+                $notCompared = array_any($limits, static fn (array $limit): bool => $limit['currency'] !== $says['currency']);
                 $base = $says['figures']['cases']['base']['figures'] ?? null;
                 [$plan, $approval] = self::approval($inForce, $says, (int) ($says['plan_id'] ?? $analysis->strategy_plan_id));
 
@@ -280,7 +282,7 @@ final readonly class AnalysisDrawn
                     'amount' => $says['amount'], 'currency' => $says['currency'], 'basis' => ['value' => $says['basis'], 'label' => Said::of('strategy_plans.basis.'.$says['basis'])], 'source' => $says['source'] ?? null,
                     // An amount in another currency is not laid beside the cash, and nothing is concluded.
                     'is_more_than_the_cash' => $cash->metric->money()?->currency === $says['currency'] ? BigDecimal::of($says['amount'])->isGreaterThan((string) $cash->metric->decimal()) : null,
-                    'is_more_than_a_limit' => $most !== [], 'figures' => $base === null ? null : array_intersect_key($base, array_flip(['net_cash', 'lowest_cash', 'payback_months', 'npv', 'irr', 'roi', 'profit'])),
+                    'is_more_than_a_limit' => $most !== [] ? true : ($notCompared ? null : false), 'figures' => $base === null ? null : array_intersect_key($base, array_flip(['net_cash', 'lowest_cash', 'payback_months', 'npv', 'irr', 'roi', 'profit'])),
                     'worst' => isset($says['figures']['cases']['worst']['figures']) ? array_intersect_key($says['figures']['cases']['worst']['figures'], array_flip(['net_cash', 'lowest_cash', 'npv'])) : null,
                     'feasibility' => $base === null ? Said::of('strategy_plans.capital.no_calculation') : null,
                     'approved_with' => $plan === null ? null : ['plan_id' => (int) $plan->id, 'plan' => $plan->name, 'version' => $plan->inForce->version],

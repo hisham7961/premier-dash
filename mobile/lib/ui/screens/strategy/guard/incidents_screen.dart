@@ -46,6 +46,7 @@ class IncidentsScreen extends StatelessWidget {
           title: t('list'),
           // It opens on what is open, and says so. All of it is there once that is taken away.
           start: {'state': _live, ...at},
+          opening: Opening('state', value: _live, said: t('live')),
           ask: (filters, page) =>
               desk.repository.incidents({...filters, 'state': filters['state'] ?? 'all'}, page),
           filters: [
@@ -131,8 +132,12 @@ class RemediesScreen extends StatelessWidget {
           title: t('list'),
           start: at,
           ask: desk.repository.remedies,
+          opening: Opening('state', all: 'all', said: t('going')),
           filters: [
-            FormAsk.choice('state', t('state'), _choices(remedyStates, (one) => t('states.$one'))),
+            FormAsk.choice('state', t('state'), [
+              ..._choices(remedyStates, (one) => t('states.$one')),
+              ('all', Strings.of(context)('app.all'), null),
+            ]),
             FormAsk.choice('whose', t('whose'), _choices(const ['mine'], t)),
           ],
           none: (_, {required isNarrowed}) =>

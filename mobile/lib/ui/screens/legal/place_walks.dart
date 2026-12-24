@@ -271,6 +271,8 @@ class _Card extends StatelessWidget {
           'n': _number(context, walk['sites_not_read']),
           'of': _number(context, known),
         }),
+      if (_count(walk, 'lists_not_read') case final maps when maps > 0)
+        strings.plural('legal.lawSearch.walks.listsNotRead', maps),
       if (_count(walk, 'left_over') case final left when left > 0)
         strings.plural('legal.lawSearch.walks.leftOver', left),
     ];

@@ -84,7 +84,7 @@ final class FindController extends Controller
             'may_be_the_same' => array_map(static fn (array $other): array => ['party_id' => (int) $other['party']->id, 'name' => $other['party']->name, 'why' => $other['why']], $same),
             'is_company_of_the_group' => $ours === [] ? null : ['id' => (int) reset($ours)->id, 'name' => reset($ours)->displayName('en'), 'name_ar' => reset($ours)->displayName('ar')],
             'decided_by' => LookView::person($one->decidedBy), 'decided_at' => $one->decided_at?->toIso8601String(), 'decided_because' => $one->decided_because, 'profile_version_id' => $one->profile_version_id, 'last_run_id' => $one->last_run_id,
-            'followed' => StrategyWatchItem::query()->where('legal_entity_id', $entity->id)->where('strategy_find_id', $one->id)->where('state', '!=', StrategyWatchItem::STOPPED)->with(['watchlist', 'owner'])->orderBy('id')->limit(20)->get()->map(static fn (StrategyWatchItem $any): array => LookView::item($any, $request->user()))->all(),
+            'followed' => StrategyWatchItem::query()->where('legal_entity_id', $entity->id)->where('strategy_find_id', $one->id)->where('state', '!=', StrategyWatchItem::STOPPED)->with(['watchlist', 'owner', 'party'])->orderBy('id')->limit(20)->get()->map(static fn (StrategyWatchItem $any): array => LookView::item($any, $request->user()))->all(),
         ]]);
     }
 
@@ -116,7 +116,7 @@ final class FindController extends Controller
             return Refusal::because(['is_no_party'], 'strategy_look');
         }
 
-        $stays = StrategyParty::query()->where('legal_entity_id', $entity->id)->where('state', '!=', StrategyParty::MERGED)->whereKeyNot($one->party->id)->find($request->validated('party_id'));
+        $stays = StrategyParty::query()->where('legal_entity_id', $entity->id)->where('state', '!=', StrategyParty::MERGED)->whereKeyNot($one->party->id)->find(StrategyParty::whichCountsFor((int) $request->validated('party_id')));
 
         if ($stays === null) {
             return Refusal::notFound('strategy_look');

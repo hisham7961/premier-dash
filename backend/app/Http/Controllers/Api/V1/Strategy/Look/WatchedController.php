@@ -145,7 +145,7 @@ final class WatchedController extends Controller
     /** Everything that is followed and how it stands: what is seen on time, what is late, who says no, and what it takes. */
     public function coverage(Request $request, LegalEntity $entity): JsonResponse
     {
-        $items = StrategyWatchItem::query()->where('legal_entity_id', $entity->id)->where('state', '!=', StrategyWatchItem::STOPPED)->with(['watchlist', 'owner'])->orderBy('id')->get()
+        $items = StrategyWatchItem::query()->where('legal_entity_id', $entity->id)->where('state', '!=', StrategyWatchItem::STOPPED)->with(['watchlist', 'owner', 'party'])->orderBy('id')->get()
             ->filter(static fn (StrategyWatchItem $one): bool => $one->watchlist->state !== StrategyWatchlist::STOPPED)->values();
         $now = CarbonImmutable::now();
         $stands = $items->countBy(static fn (StrategyWatchItem $one): string => HowItStands::of($one, $one->watchlist, $now));
@@ -172,6 +172,6 @@ final class WatchedController extends Controller
 
     private function one(LegalEntity $entity, int $item): ?StrategyWatchItem
     {
-        return StrategyWatchItem::query()->where('legal_entity_id', $entity->id)->with(['watchlist', 'owner'])->find($item);
+        return StrategyWatchItem::query()->where('legal_entity_id', $entity->id)->with(['watchlist', 'owner', 'party'])->find($item);
     }
 }

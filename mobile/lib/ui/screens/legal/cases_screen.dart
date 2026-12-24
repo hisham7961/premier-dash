@@ -59,7 +59,13 @@ class _CasesScreenState extends State<CasesScreen> {
 
         return [
           AsyncSection<Json>(
-            load: () => casesOf(desk).list({...subject.view, ..._asked(const {})}),
+            load: () async => withWhatIsHidden(
+              await casesOf(desk).list({...subject.view, ..._asked(const {})}),
+              () => casesOf(desk).list({
+                ...subject.view,
+                ..._asked(const {'show': 'all'}),
+              }),
+            ),
             panel: true,
             rows: 4,
             builder: (context, read) =>
@@ -106,9 +112,20 @@ class _FileState extends State<_File> with Acts {
     if (mounted) await SectionedPage.refresh(context);
   }
 
-  Future<Json> _ask(int page) =>
+  Future<Json> _ask(int page) => _listed(_filters, page);
+
+  Future<Json> _listed(Map<String, String> filters, int page) =>
       casesOf(widget.desk)
-          .list({...widget.view, ..._asked(_filters), if (page > 1) 'page': '$page'});
+          .list({...widget.view, ..._asked(filters), if (page > 1) 'page': '$page'});
+
+  /// The first page of what is chosen, and what the opening on open ones hides of it.
+  Future<Json> _chosen() async {
+    final answer = await _ask(1);
+
+    return _filters.containsKey('show')
+        ? answer
+        : withWhatIsHidden(answer, () => _listed({..._filters, 'show': 'all'}, 1));
+  }
 
   Future<void> open() async {
     Object? made;
@@ -276,7 +293,7 @@ class _FileState extends State<_File> with Acts {
               else
                 AsyncSection<Json>(
                   key: ValueKey('$_filters'),
-                  load: () => _ask(1),
+                  load: _chosen,
                   builder: (context, read) => _rows(read, narrowed: true),
                 ),
             ],
@@ -294,8 +311,14 @@ class _FileState extends State<_File> with Acts {
     );
   }
 
-  Widget _rows(Json answer, {required bool narrowed}) =>
-      _Rows(answer, desk: widget.desk, narrowed: narrowed, page: _ask, onOpen: _read);
+  Widget _rows(Json answer, {required bool narrowed}) => _Rows(
+    answer,
+    desk: widget.desk,
+    narrowed: narrowed,
+    page: _ask,
+    onOpen: _read,
+    onAll: () => _narrow({..._filters, 'show': 'all'}),
+  );
 
   /// What has to be answered first, whatever is chosen below.
   Widget _lead(BuildContext context, Strings strings) {
@@ -339,6 +362,7 @@ class _Rows extends StatelessWidget {
     required this.narrowed,
     required this.page,
     required this.onOpen,
+    required this.onAll,
   });
 
   final Json answer;
@@ -347,6 +371,9 @@ class _Rows extends StatelessWidget {
 
   /// A further page of them, where they are of several companies. One company's come all at once.
   final Future<Json> Function(int page) page;
+
+  /// Leads to those the list hides as it opens.
+  final VoidCallback onAll;
   final ValueChanged<Json> onOpen;
 
   /// When it has to be answered, or how long ago it was over.
@@ -377,6 +404,17 @@ class _Rows extends StatelessWidget {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
     final small = theme.textTheme.bodySmall;
+
+    if (hiddenIn(answer) > 0) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+        child: HiddenByOpening(
+          hiddenIn(answer),
+          opensWith: strings('legal.risk.show.open'),
+          onAll: onAll,
+        ),
+      );
+    }
 
     if (rowsOf(answer['data']).isEmpty) {
       return Padding(

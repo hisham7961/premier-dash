@@ -41,7 +41,12 @@ final readonly class RivalReading
         $says = PageFacts::of($facts, $page, $address);
 
         return DB::transaction(function () use ($who, $party, $page, $version, $day, $says): array {
-            self::alone($party);
+            self::alone((int) $party->id);
+
+            if (self::wentMeanwhile($party, $page)) {
+                return [];
+            }
+
             $wasTaken = $page->taken_version_id;
             // A page read anew with better eyes says more than before and has not changed.
             $tellsNews = $wasTaken !== null && ($version->because !== ResearchPageVersion::READ_ANEW || (int) $wasTaken === (int) $version->id);
@@ -78,7 +83,12 @@ final readonly class RivalReading
     public function pageIsGone(Knowledge $who, StrategyParty $party, StrategyRivalPage $page): array
     {
         return DB::transaction(function () use ($who, $party, $page): array {
-            self::alone($party);
+            self::alone((int) $party->id);
+
+            if (self::wentMeanwhile($party, $page)) {
+                return [];
+            }
+
             $day = $this->clock->today($who->company)->toDateString();
             $recorder = $this->recorder($who, $party, $day, $page->taken_version_id !== null, $page);
             $this->whatIsGone($recorder, $page, [], $day);
@@ -94,9 +104,15 @@ final readonly class RivalReading
     }
 
     /** One look at a competitor at a time, so that two of them do not both find an item new. */
-    public static function alone(StrategyParty $party): void
+    public static function alone(int $partyId): void
     {
-        DB::select('select pg_advisory_xact_lock(hashtext(?))', ['strategy.rivals.'.$party->id]);
+        DB::select('select pg_advisory_xact_lock(hashtext(?))', ['strategy.rivals.'.$partyId]);
+    }
+
+    /** They were joined with another while their page was being read. It is read again under the one that stayed. */
+    private static function wentMeanwhile(StrategyParty $party, StrategyRivalPage $page): bool
+    {
+        return StrategyParty::whichCountsFor((int) $party->id) !== (int) $party->id || StrategyRivalPage::whichCountsFor((int) $page->id) !== (int) $page->id;
     }
 
     /** @param  list<array{PriceDraft, Observation}>  $prices */

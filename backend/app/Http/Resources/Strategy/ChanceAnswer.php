@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources\Strategy;
 
 use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Strategy\Chances\ChanceDesk;
@@ -38,7 +39,7 @@ use App\Models\User;
 final readonly class ChanceAnswer
 {
     public function __construct(
-        private ChanceScore $score, private ScoreDesk $scores, private StagesOfAnOpportunity $stages, private EvidenceDesk $evidence, private LawOfThePlace $law, private StrategyTasks $tasks, private ApprovalGate $gate, private ChancesTold $told,
+        private ChanceScore $score, private ScoreDesk $scores, private StagesOfAnOpportunity $stages, private EvidenceDesk $evidence, private LawOfThePlace $law, private StrategyTasks $tasks, private ApprovalGate $gate, private ChancesTold $told, private EntityClock $clock,
     ) {}
 
     /** @return array<string, mixed> one of a list */
@@ -74,13 +75,14 @@ final readonly class ChanceAnswer
             'why_us' => array_values(array_map(static fn (array $its): Said => Said::fromKept($its['said']), array_filter($one->why_us, fn (array $its): bool => $this->score->mayRead($reader, (int) $company->id, $its['needs'])))),
             'first_step' => $first === null ? null : Said::fromKept($first),
             'offers' => array_values(array_map(static fn ($offer): array => ['key' => $offer->key, 'name' => $offer->name('en'), 'name_ar' => $offer->name('ar')], array_filter($who->offers(), static fn ($offer): bool => in_array($offer->key, $one->offer_keys, true)))),
+            'twins' => $one->twins()->orderBy('id')->limit(5)->get()->map(static fn (One $other): array => ['id' => (int) $other->id, 'title' => $other->titled['en'], 'title_ar' => $other->titled['ar'], 'stage' => Words::coded('stages', $other->stage), 'link' => ChancePages::one($other)])->all(),
             'says' => array_map(fn (string $field): array => $this->says($field, $one->says[$field] ?? null, $company, $reader), ChanceDesk::FIELDS),
             'law' => ['state' => $law->state, 'said' => $law->said(), 'country' => $one->country ?? $company->country_code, 'as_of' => $law->asOf, 'blockers' => $law->blockers, 'conditions' => $law->conditions, 'references' => $law->references],
-            'signs' => $one->signs()->orderByDesc('seen_on')->orderByDesc('id')->limit(50)->get()->map(self::sign(...))->all(),
+            'signs' => $one->signs()->orderByDesc('seen_on')->orderByDesc('id')->limit(50)->get()->map(fn (StrategyOpportunitySign $sign): array => self::sign($sign, $may(Permissions::SALES_VIEW_CUSTOMERS)))->all(),
             'evidence' => EvidenceAnswer::of($this->evidence->of($one, $reader)),
             'moves' => $one->moves()->with(['person', 'madeBy', 'decidedBy', 'sign'])->orderByDesc('id')->limit(100)->get()->map(self::move(...))->all(),
             'waits_for' => $waiting === null ? null : $this->asked($waiting, $one, $reader),
-            'papers' => $one->papers()->orderByDesc('id')->get()->map(fn (StrategyPaper $paper): array => $this->paperRow($paper, $company, $reader))->all(),
+            'papers' => $one->papers()->orderByDesc('id')->get()->map(fn (StrategyPaper $paper): array => $this->paperRow($paper->setRelation('opportunity', $one), $company, $reader))->all(),
             'tasks' => $this->tasks->about($one, $reader),
             'next' => $one->joined_to_id !== null ? [] : array_map(fn (string $to): array => [
                 'to' => Words::coded('stages', $to), 'conditions' => $this->stages->conditions($one, $to, $who, $reader), 'takes_a_reason' => StagesOfAnOpportunity::takesAReason($one->stage, $to), 'takes_a_yes' => $to === One::AWAITING,
@@ -123,8 +125,14 @@ final readonly class ChanceAnswer
             'id' => (int) $paper->id, 'name' => $paper->name, 'round' => $paper->round, 'version' => $newest === null ? null : (int) $newest->version, 'written_on' => $newest?->created_at->toIso8601String(), 'by' => $newest?->madeBy?->name,
             'verdict' => $newest === null ? null : $this->outcome($newest, $company, $reader), 'gaps' => $newest === null ? null : $this->gaps($newest, $company, $reader), 'review' => $newest === null ? null : self::reviewed($newest, $paper),
             'needed' => $newest?->figures['needed'] ?? null, 'opportunity' => $opportunity === null ? null : ['id' => (int) $opportunity->id, 'title' => $opportunity->titled['en'], 'title_ar' => $opportunity->titled['ar'], 'stage' => Words::coded('stages', $opportunity->stage)],
-            'link' => ChancePages::paper($paper),
+            'link' => ChancePages::paper($paper), 'out_of_date' => $opportunity === null ? null : self::outOfDate($opportunity, $newest),
         ];
+    }
+
+    /** Whom it is about was joined with another since it was written, and nobody has written it again. Why is told where that party is. */
+    private static function outOfDate(One $one, ?StrategyPaperVersion $version): ?Said
+    {
+        return StagesOfAnOpportunity::isOfBefore($one, $version) ? Said::of('strategy_chances.paper_is_of_before') : null;
     }
 
     /** @return array<string, mixed> one version, to the letter */
@@ -160,14 +168,20 @@ final readonly class ChanceAnswer
 
     /**
      * What a paper comes to. Whoever may not read the law is told what follows without it, and where nothing else
-     * speaks against it, that they see no outcome, whether the law allows it or not.
+     * speaks against it, that they see no outcome, whether the law allows it, forbids it or was never looked at.
+     * A paper whose last day is over comes to nothing any more.
      *
      * @return array<string, mixed>
      */
     private function outcome(StrategyPaperVersion $version, LegalEntity $company, User $reader): array
     {
         $gaps = $this->gaps($version, $company, $reader);
-        $because = array_values(array_filter($version->verdict['because'], fn (array $its): bool => $this->score->mayRead($reader, (int) $company->id, $its['needs'])));
+
+        if (WhatAPaperShows::isOver($version, $this->clock->today($company)->toDateString())) {
+            return [...Words::coded('verdicts', WhatAPaperShows::OUT_OF_DATE), 'because' => [Said::of('strategy_chances.against.out_of_date', ['on' => $version->content['until']])], 'withheld' => $gaps['withheld']];
+        }
+
+        $because = array_values(array_filter($gaps['withheld'] ? $version->verdict['but_for_the_law'] ?? $version->verdict['because'] : $version->verdict['because'], fn (array $its): bool => $this->score->mayRead($reader, (int) $company->id, $its['needs'])));
         $speaksAgainst = array_filter($because, static fn (array $its): bool => ! str_starts_with($its['said']['key'], 'strategy_chances.for.') && ! str_starts_with($its['said']['key'], 'strategy_chances.beside.'));
         $state = match (true) {
             ! $gaps['withheld'] => $version->verdict['state'],
@@ -271,10 +285,13 @@ final readonly class ChanceAnswer
     }
 
     /** @return array<string, mixed> */
-    private static function sign(StrategyOpportunitySign $one): array
+    private static function sign(StrategyOpportunitySign $one, bool $mayReadCustomers): array
     {
+        $largest = $mayReadCustomers ? $one->figures[StrategyOpportunitySign::LARGEST_CUSTOMER]['name'] ?? null : null;
+        $told = static fn (string $locale): string => $one->told[$locale].($largest === null ? '' : ' '.Said::of('strategy_chances.largest_customer', ['name' => $largest])->in($locale));
+
         return [
-            'id' => (int) $one->id, 'round' => $one->round, 'title' => $one->titled['en'], 'title_ar' => $one->titled['ar'], 'body' => $one->told['en'], 'body_ar' => $one->told['ar'], 'method' => $one->method['en'] ?? null, 'method_ar' => $one->method['ar'] ?? null,
+            'id' => (int) $one->id, 'round' => $one->round, 'title' => $one->titled['en'], 'title_ar' => $one->titled['ar'], 'body' => $told('en'), 'body_ar' => $told('ar'), 'method' => $one->method['en'] ?? null, 'method_ar' => $one->method['ar'] ?? null,
             'strength' => Words::coded('strengths', $one->strength), 'is_material' => $one->is_material, 'days' => $one->days_from === null ? null : [$one->days_from->toDateString(), $one->days_to->toDateString()], 'data_as_of' => $one->data_as_of?->toIso8601String(),
             'limitations' => $one->limitations, 'link' => $one->link, 'seen_on' => $one->seen_on->toDateString(),
         ];

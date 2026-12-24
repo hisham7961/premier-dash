@@ -51,6 +51,11 @@ class FactList extends StatelessWidget {
             desk.repository.list('facts', {...filters, 'state': filters['state'] ?? 'all'}, page),
         // What waits is what somebody comes for. All of them are there once that is taken away.
         start: {'state': 'proposed', ...start},
+        opening: Opening(
+          'state',
+          value: 'proposed',
+          said: words.nameOf('fact_states', 'proposed') ?? '',
+        ),
         filters: [
           FormAsk.choice('state', t('state'), [
             ...words.optionsOf('fact_states'),

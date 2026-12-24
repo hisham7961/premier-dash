@@ -19,6 +19,7 @@ import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { contentOf, usePaperForms } from '../../../composables/usePaperForms.js';
 import { inLocale } from '../../../lib/bilingual.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useChanceChoices } from '../../../composables/useChanceForms.js';
@@ -91,6 +92,7 @@ async function keep() {
         <OpenableLink v-if="one.opportunity" class="way" :to="`/strategy/pipeline/${one.opportunity.id}?tab=money`">{{ word('toOpportunity') }}</OpenableLink>
         <UiButton v-if="mayWrite && !draft" @click="begin">{{ word('write') }}</UiButton>
       </template>
+      <p v-if="one.out_of_date" class="older" role="status">{{ sentenceOf(one.out_of_date, locale) }}</p>
       <p v-if="!isNewest" class="older">{{ word('older', { n: shown.version }) }} <router-link :to="{ query: { ...route.query, version: undefined } }">{{ word('toNewest') }}</router-link></p>
       <PaperWriting v-if="draft" :draft="draft" :busy="busy" :refusals="refusals" @write="write" @remove="leaveOut" @keep="keep" @drop="draft = null" />
       <PaperOutcome :shown="shown" />

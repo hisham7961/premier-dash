@@ -39,6 +39,9 @@ final class Recorder
     /** A change that was seen longer ago than this belongs to the history, and nobody is told of it as of something new. */
     public const NEWS_DAYS = 14;
 
+    /** So many of the last ratings, versions or states of other pages are asked whether they say the same. */
+    private const OTHERS = 50;
+
     /** The ways a price is told to have moved. */
     private const MOVES = ['price_up', 'price_down', 'offer_started', 'offer_deeper', 'price_money', 'price_terms'];
 
@@ -66,7 +69,7 @@ final class Recorder
 
     public function item(ItemDraft $draft, ?Observation $seen = null): StrategyRivalItem
     {
-        $item = Items::known($this->party, $draft);
+        $item = Items::known($this->party, $draft, $this->page?->id);
 
         if ($item === null) {
             $item = StrategyRivalItem::query()->create($this->its(withPerson: true) + [
@@ -120,10 +123,11 @@ final class Recorder
     public function price(StrategyRivalItem $item, PriceDraft $draft, ?Observation $seen = null): StrategyRivalPrice
     {
         $place = $draft->place ?? $this->theirOnlyMarket();
-        // A shop that names itself as the seller is the shop.
-        $seller = OfferMatcher::fold($draft->seller) === OfferMatcher::fold($this->party->name) ? null : $draft->seller;
+        // A shop that names itself as the seller is the shop, by whichever of its names.
+        $names = array_map(OfferMatcher::fold(...), array_filter([$this->party->name, $this->party->name_ar, ...$this->party->aliases]));
+        $seller = in_array(OfferMatcher::fold($draft->seller), ['', ...$names], true) ? null : $draft->seller;
         $terms = [
-            'tax' => $draft->tax ?? $this->rival->tax, 'shipping' => $draft->shipping ?? $this->rival->shipping,
+            'tax' => $draft->tax ?? $this->rival->holdsFor('tax'), 'shipping' => $draft->shipping ?? $this->rival->holdsFor('shipping'),
         ];
         $before = $this->pricesBefore($item, $place, $seller, $this->day);
         [$worth, $age] = $this->worth($draft->amount);
@@ -170,13 +174,17 @@ final class Recorder
     public function sighting(SightingDraft $draft, ?StrategyRivalItem $item = null, ?Observation $seen = null): StrategyRivalSighting
     {
         $isOne = SightingKinds::isOneAtATime($draft->kind);
-        $last = StrategyRivalSighting::query()->whateverItNeeds()->where('strategy_party_id', $this->party->id)->where('strategy_rival_item_id', $item?->id)
+        $before = StrategyRivalSighting::query()->whateverItNeeds()->where('strategy_party_id', $this->party->id)->where('strategy_rival_item_id', $item?->id)
             ->where('kind', $draft->kind)->where('topic', $draft->topic)
             ->when($isOne, static fn ($some) => $some->where('place', $draft->place))
             ->when(! $isOne, static fn ($some) => $some->whereRaw('lower(value) = lower(?)', [$draft->value]))
-            ->orderByDesc('last_seen_on')->orderByDesc('id')->first();
+            ->orderByDesc('last_seen_on')->orderByDesc('id');
+        $isSame = static fn (StrategyRivalSighting $one): bool => $one->value === $draft->value && ($draft->number === null || bccomp((string) $one->number, $draft->number, 6) === 0) && (int) $one->sample === (int) $draft->sample;
+        // Two sites of one competitor each say their own of it, so what a page says is laid beside what that page said before. What it only says like another one is seen once.
+        $last = ! $isOne || $item !== null ? $before->first()
+            : (clone $before)->where('strategy_rival_page_id', $this->page?->id)->first() ?? $before->limit(self::OTHERS)->get()->unique('strategy_rival_page_id')->first($isSame);
 
-        if ($last !== null && $last->value === $draft->value && ($draft->number === null || bccomp((string) $last->number, $draft->number, 6) === 0) && (int) $last->sample === (int) $draft->sample) {
+        if ($last !== null && $isSame($last)) {
             $last->update(['last_seen_on' => max($this->day, $last->last_seen_on->toDateString()), 'seen_on' => min($this->day, $last->seen_on->toDateString()), 'gone_since' => null, 'valid_until' => $draft->validUntil ?? $last->valid_until]);
 
             return $last;
@@ -232,7 +240,7 @@ final class Recorder
         foreach ($this->changes as $one) {
             $isOurMarket = $one['place'] !== null && in_array($one['place'], $markets, true);
             $weight = Weight::of($one['kind'], $one['percent'], isset($beside[(int) $one['item']?->id]), $isOurMarket);
-            $digest = $this->digest($one);
+            $digest = self::digest((int) $this->party->id, $one['item']?->id, $one['kind'], $one['was'], $one['is'], $one['on']);
             $says = [
                 'kind' => $one['kind'], 'nature' => $one['nature'],
                 'was' => $one['was'], 'is' => $one['is'], 'percent' => $one['percent'], 'weight' => $one['nature'] === StrategyRivalChange::ANOMALY ? StrategyRivalChange::MINOR : $weight->step,
@@ -464,10 +472,17 @@ final class Recorder
         ];
     }
 
-    /** @param  array<string, mixed>  $one */
-    private function digest(array $one): string
+    /**
+     * What makes a change the same change. What the database gave back has its keys in an order of its own.
+     *
+     * @param  array<string, mixed>|null  $was
+     * @param  array<string, mixed>|null  $is
+     */
+    public static function digest(int $partyId, ?int $itemId, string $kind, ?array $was, ?array $is, string $on): string
     {
-        return hash('sha256', json_encode([(int) $this->party->id, $one['item']?->id, $one['kind'], $one['was'], $one['is'], $one['on']], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+        $written = static fn (?array $one): ?array => $one === null ? null : array_replace(array_intersect_key(array_flip(['price_kind', 'amount', 'currency', 'value', 'sample', 'values']), $one), $one);
+
+        return hash('sha256', json_encode([$partyId, $itemId, $kind, $written($was), $written($is), $on], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
     }
 
     /** @return list<string> */

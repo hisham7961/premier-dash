@@ -34,8 +34,9 @@ final class AnalysisController extends Controller
 
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
-        $asked = $request->validate(['kind' => ['nullable', Rule::in(StrategyAnalysis::KINDS)], 'state' => ['nullable', Rule::in([StrategyAnalysis::LIVE, StrategyAnalysis::ENDED])], 'plan' => ['nullable', 'integer', 'min:1']]);
-        $page = StrategyAnalysis::query()->with(['plan', 'madeBy'])->where('state', $asked['state'] ?? StrategyAnalysis::LIVE)
+        $asked = $request->validate(['kind' => ['nullable', Rule::in(StrategyAnalysis::KINDS)], 'state' => ['nullable', Rule::in([StrategyAnalysis::LIVE, StrategyAnalysis::ENDED, 'all'])], 'plan' => ['nullable', 'integer', 'min:1']]);
+        $state = $asked['state'] ?? StrategyAnalysis::LIVE;
+        $page = StrategyAnalysis::query()->with(['plan', 'madeBy'])->when($state !== 'all', static fn (Builder $query): Builder => $query->where('state', $state))
             ->when(isset($asked['kind']), static fn (Builder $query): Builder => $query->where('kind', $asked['kind']))
             ->when(isset($asked['plan']), static fn (Builder $query): Builder => $query->where('strategy_plan_id', $asked['plan']))
             ->orderBy('kind')->orderByDesc('id')->paginate(50);

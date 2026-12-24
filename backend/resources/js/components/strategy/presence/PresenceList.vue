@@ -2,14 +2,13 @@
 /* A list of the public presence with its filters, that nothing is there or nothing matches, and its pages. The rows are drawn by whoever has them. */
 import { computed, useId } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
+import NothingHere from '../NothingHere.vue';
 import FilterBar from '../../legal/FilterBar.vue';
 import SearchField from '../../legal/SearchField.vue';
 import TablePager from '../../TablePager.vue';
-import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import { pagerOf } from '../../../lib/strategy/presence.js';
-import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
     title: { type: String, required: true },
@@ -22,9 +21,10 @@ const props = defineProps({
     search: { type: Object, default: null },
     none: { type: String, required: true },
     noneSo: { type: String, required: true },
+    /** What it opens with, as its own filter calls it. Null for a list that opens whole. */
+    opensWith: { type: String, default: null },
 });
 
-const { t } = useI18n();
 const ids = useId();
 const rows = computed(() => props.list.rows.value);
 const chosen = computed(() => props.list.filters.value);
@@ -47,11 +47,7 @@ const set = (key, value) => props.list.set({ [key]: value });
       </template>
     </FilterBar>
     <slot v-if="rows.length > 0" :rows="rows" />
-    <div v-else class="nothing">
-      <p>{{ list.isNarrowed.value ? noneSo : none }}</p>
-      <UiButton v-if="list.isNarrowed.value" size="sm" @click="list.clear()">{{ t('strategy.presence.clear') }}</UiButton>
-      <slot v-else name="nothing" />
-    </div>
+    <NothingHere v-else :list="list" :none="none" :none-so="noneSo" :opens-with="opensWith"><slot name="nothing" /></NothingHere>
     <TablePager v-if="pager" :meta="pager" :per-page-options="[pager.per_page]" @page="set('page', $event)" />
   </CenterRegion>
 </template>
@@ -60,6 +56,4 @@ const set = (key, value) => props.list.set({ [key]: value });
 .bar { margin-block-end: 14px; }
 /* The bar gives its first field two places, for words to search by. Without that field all are alike. */
 .bar--even :deep(.filters__row > :first-child) { grid-column: auto; }
-.nothing { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-block: 12px; }
-.nothing p { margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
 </style>

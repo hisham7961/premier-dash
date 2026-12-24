@@ -249,7 +249,18 @@ class CapitalOptionsScreen extends StatefulWidget {
 }
 
 class _CapitalOptionsScreenState extends State<CapitalOptionsScreen> {
-  static const _states = ['open', 'draft', 'asked', 'withdrawn', 'went_ahead', 'turned_down'];
+  static const _states = [
+    'open',
+    'draft',
+    'asked',
+    'withdrawn',
+    'went_ahead',
+    'turned_down',
+    'all',
+  ];
+
+  static String _named(BuildContext context, String one) =>
+      one == 'all' ? Strings.of(context)('app.all') : told(context, 'states.$one');
 
   /// It opens on those still open, and says so: the others stand one tab further.
   late String _state = _states.contains(widget.at['state']) ? widget.at['state']! : 'open';
@@ -271,15 +282,22 @@ class _CapitalOptionsScreenState extends State<CapitalOptionsScreen> {
       return [
         ProseText(told(context, 'options.subtitle')),
         CenterTabs(
-          tabs: [for (final one in _states) (one, told(context, 'states.$one'))],
+          tabs: [for (final one in _states) (one, _named(context, one))],
           value: _state,
           onChanged: (one) => setState(() => _state = one),
         ),
         CenterList(
           key: ValueKey(_state),
-          title: told(context, 'states.$_state'),
+          title: _named(context, _state),
           isNarrowed: _state != 'open',
           ask: (_, page) => options.all(_state, page),
+          opening: _state == 'open'
+              ? Opening.beside(
+                  said: _named(context, 'open'),
+                  whole: (_) => options.all('all', 1),
+                  lead: () => setState(() => _state = 'all'),
+                )
+              : null,
           row: (one) => _OptionTile(
             one,
             onTap: centerTap(
