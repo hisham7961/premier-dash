@@ -51,10 +51,8 @@ final class ChangeOfWeightsTest extends TestCase
         $this->assertSame([(int) $request->id, 'Trust decides in this trade', (int) $this->insider->id], [(int) $kept->approval_id, $kept->because, (int) $kept->changed_by]);
 
         $told = $this->callAs($this->insider, 'GET', $this->at($this->ours))->assertOk();
-        // Every part of the center adds scores of its own, so this one is found by its name.
-        $at = 'data.'.array_search('brand.health', array_column($told->json('data'), 'key'), true);
-        $told
-            ->assertJsonPath($at.'.parts.0.key', 'reach')->assertJsonPath($at.'.parts.0.weight', '30')->assertJsonPath($at.'.version', 2)
+        $at = self::its($told);
+        $told->assertJsonPath($at.'.parts.0.key', 'reach')->assertJsonPath($at.'.parts.0.weight', '30')->assertJsonPath($at.'.version', 2)
             ->assertJsonPath($at.'.history.0.because', 'Trust decides in this trade')->assertJsonPath($at.'.proposal', null);
 
         // For the other companies nothing changed.
@@ -125,7 +123,8 @@ final class ChangeOfWeightsTest extends TestCase
         $score = $this->unattended($this->ours, fn () => app(ScoreDesk::class)->work('brand.health', ['reach' => '90', 'trust' => '90', 'law' => '0'], $this->ours));
         $this->assertSame(['90.00', ['reach', 'trust', 'law'], '0', 'strategy_core.score.no_weight_yet'], [$score->value, array_column($score->parts, 'key'), $score->parts[2]->weight, $score->parts[2]->missing->key]);
 
-        $this->callAs($this->insider, 'GET', $this->at($this->ours))->assertOk()->assertJsonPath('data.0.parts.2.key', 'law')->assertJsonPath('data.0.parts.2.weight', '0');
+        $told = $this->callAs($this->insider, 'GET', $this->at($this->ours))->assertOk();
+        $told->assertJsonPath(self::its($told).'.parts.2.key', 'law')->assertJsonPath(self::its($told).'.parts.2.weight', '0');
         $this->propose(['weights' => ['reach' => '10', 'trust' => '10', 'law' => '80']] + self::NEW)->assertCreated();
     }
 
@@ -180,5 +179,11 @@ final class ChangeOfWeightsTest extends TestCase
         $by ??= $this->insider;
 
         return $this->readingAs($by, static fn (): array => app(ApprovalGate::class)->approve((int) $request->id, $by, (string) $request->payload_digest))[1];
+    }
+
+    /** Every part of the center adds scores of its own, so the one of this test is found by its name. */
+    private static function its(TestResponse $told): string
+    {
+        return 'data.'.array_search('brand.health', array_column($told->json('data'), 'key'), true);
     }
 }
