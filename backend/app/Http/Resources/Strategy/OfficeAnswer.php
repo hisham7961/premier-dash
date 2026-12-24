@@ -52,14 +52,14 @@ final class OfficeAnswer
     }
 
     /** @return array<string, mixed> */
-    public static function settings(StrategyBriefSetting $setting): array
+    public static function settings(StrategyBriefSetting $setting, ?string $pausedUntil): array
     {
         $rhythms = array_map(static fn (array $one): array => array_diff_key($one, ['since' => null]), BriefSettings::rhythms($setting->rhythms));
         $standIn = $setting->stand_in_id === null ? null : User::query()->find($setting->stand_in_id);
 
         return [
             'rhythms' => $rhythms, 'puts_first' => $setting->puts_first, 'language' => $setting->language, 'tells_from' => $setting->tells_from,
-            'answer_within_hours' => $setting->answer_within_hours, 'paused_until' => $setting->paused_until?->toDateString(),
+            'answer_within_hours' => $setting->answer_within_hours, 'paused_until' => $pausedUntil,
             'stand_in' => $standIn === null ? null : ['id' => (int) $standIn->id, 'name' => $standIn->name, 'may_still_see_it' => BriefTelling::mayRead($standIn, (int) $setting->legal_entity_id)],
             'kinds' => array_map(static fn (string $kind): array => ['kind' => $kind, 'name' => BriefKinds::named($kind)], BriefKinds::WITH_A_RHYTHM),
             'sections' => array_map(static fn (string $one): array => ['key' => $one, 'name' => Said::of('strategy_office.sections.'.$one)], BriefSettings::SECTIONS),

@@ -33,6 +33,12 @@ class ResearchPageVersion extends Model
         ];
     }
 
+    /** Whether it had words and they were let go of after their time. One that never kept any says nothing of a day. */
+    public function wasLetGoOf(): bool
+    {
+        return $this->wording === null && $this->wording_until !== null;
+    }
+
     /** @return BelongsTo<ResearchPage, $this> */
     public function page(): BelongsTo
     {

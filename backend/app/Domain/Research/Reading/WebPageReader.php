@@ -134,8 +134,9 @@ final class WebPageReader implements PageReader
         }
 
         $last = $page->newestVersion();
-        // The marks of a page that was read in the browser are those of its empty shell.
-        $marks = $last?->extraction === Extractor::VERSION && $page->build !== null && $page->access === 'plain' ? array_filter(['If-None-Match' => (string) $page->etag, 'If-Modified-Since' => (string) $page->last_modified]) : [];
+        // The marks of a page that was read in the browser are those of its empty shell. And one whose words were
+        // let go of is asked for whole: that nothing changed would bring none of them back.
+        $marks = $last?->extraction === Extractor::VERSION && ! $last->wasLetGoOf() && $page->build !== null && $page->access === 'plain' ? array_filter(['If-None-Match' => (string) $page->etag, 'If-Modified-Since' => (string) $page->last_modified]) : [];
         // What only whoever asks holds against the way on is no word on the page, which others may still read.
         $isTheirs = false;
         $against = $request->against === null ? null : static function (Address $next) use ($request, &$isTheirs): ?array {

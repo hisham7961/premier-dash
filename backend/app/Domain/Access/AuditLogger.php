@@ -105,6 +105,7 @@ class AuditLogger
         'files.scanner_answers',
         'platform_encryption.renewed',
         'platform_installation.settled_after_restore',
+        'platform_installation.work_set_aside',
         'platform_installation.upgraded',
 
         /*

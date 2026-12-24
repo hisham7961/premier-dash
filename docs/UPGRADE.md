@@ -162,6 +162,9 @@ then the old containers may already have been replaced. That is why section 2 ru
 Figures and pages that read differently after this release, each with its reason, are listed in
 `docs/pre-v5-review/WHAT_READS_DIFFERENTLY.md`. Read it before somebody asks why a number has changed.
 
+- **The strategic center.** It is off, nobody but the owner may open it, and no page of the web is read until somebody turns
+  it on. What it needs, its switches, its two lanes of workers, the browser for pages a script writes, its settings and what
+  is kept for how long: [v5/UPGRADE.md](v5/UPGRADE.md).
 - **Odoo accounts.** An account that was being read goes on being read, also where its host is named only
   in `ODOO_ALLOWED_HOSTS`. What this release wants to know of it besides, above all what its user may do
   with every kind of record, the platform asks by itself with the next readings, with the workers running.
@@ -639,6 +642,11 @@ either: whoever may open the ledger there opens the entries of salaries, loans a
 adviser from outside sees again every record of the parts they were engaged for. Close those accounts first
 where that matters.
 
+**Before any older release runs on this schema** stop the workers and run `php artisan premier:before-older-release --write`,
+with this release's code. It sets aside the pieces of work about something outside the legal center, because an older
+release opens the record behind each one it lists and has no such records: with one of them there, its lists of work and its
+control tower answer with an error. `premier:upgrade` brings them back when this release returns.
+
 **Nothing worth keeping was recorded in the legal centre.** Go back to the old images, as
 [RUNBOOK.md](RUNBOOK.md) §2 describes. The schema stays as it is, and the old release does not read
 what is new in it. Its pages, its synchronisation and its workers ran on the new schema when that was
@@ -728,6 +736,10 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_05_10_091000` | Nothing: tasks about something outside the legal centre are deleted, because the older release knows no such task | Restore the backup to have them |
 | `2027_05_14_090000` | Nothing: which accounts carry a tax is worked out again out of the taxes and the ledger | Nothing |
 | `2027_05_13_090000`, `2027_05_13_091000`, `2027_05_13_092000` | Nothing: when the records of an account changed last and what the checks found are deleted. Both are worked out again | Nothing |
+| `2027_06_01_090000` | The fourteen permissions of the strategic center, and whom they were given to | Nothing. The older release does not ask for them |
+| `2027_06_01_091000` to `2027_06_24_090000`, but for the two below | Nothing: every record of the strategic center and of the research is deleted. Questions for approval and notices about them stay, and lead nowhere | Restore the backup to have them. Coming forward again the center is empty and off |
+| `2027_06_03_091000` | What was spent on models and searches, which no longer says for which company. Budgets of a company are deleted | Nothing |
+| `2027_06_17_090000` | A source the platform came upon by itself, which waits for somebody to propose it, reads as proposed. A look that ended in a way the older release has no word for reads as one that did not complete. Which hosts are official is deleted | Look at the proposed sources of each place before going back |
 | `2027_04_13_090000` | Nothing: who made each account and who set its password last is deleted, because the older release asks neither. The audit trail keeps both | Nothing. Coming forward again they are read from the trail |
 | `2027_04_15_090000` | A matter that only an adviser from outside had taken on, which waits for an answer again | Nothing |
 | `2027_04_15_091000` | Nothing: why a question to an adviser was taken back is deleted. It stays taken back | Nothing |
@@ -769,6 +781,8 @@ Between 22 and 24 December 2026, on PostgreSQL 16, on one development machine wh
 | From `fb44e9e6` with the same trading and its legal centre in use: 8.3 million records, 3.4 GB | `php artisan migrate --force` on a copy, as `tools/bench/against.sh` does it | All 18 migrations in 2 seconds. The figures that are worked out beforehand come with the first reading after it |
 | A backup of that database, at an earlier state of this release | `scripts/backup.sh`, `scripts/restore.sh` | 2 minutes 39 seconds and 254 MB, and the drill 1 minute 46 seconds |
 | What everybody could do before, asked again afterwards: each of the 370 addresses of `main` at `d61d8c7`, by the owner, by one person of each role, by one who holds every permission, by one who holds none and by one who holds only what the address asks | `tools/release/walk.sh` | Nobody is shut out of an address or refused what they were given before, and nothing they were told is gone, but for 43 differences that were decided. Each stands in `tools/release/on_purpose.json` with its reason. One table of the older release held no record to ask for: what an authority registered of a decision |
+
+The way to the strategic center, back and forward again has its own table: [v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md](v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md) §4.
 
 [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §8 has every rehearsal from `main`, and
 what of it could not be tried.

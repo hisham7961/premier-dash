@@ -17036,6 +17036,7 @@ export default {
                 },
                 platform_installation: {
                     settled_after_restore: 'إزالة الأعمال وجلسات الدخول السابقة لاستعادة النسخة الاحتياطية',
+                    work_set_aside: 'تنحية المهام التي لا يفتحها الإصدار السابق',
                     upgraded: 'ترقية التثبيت إلى إصدار جديد',
                 },
                 platform_integration: {

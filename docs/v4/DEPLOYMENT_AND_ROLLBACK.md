@@ -586,6 +586,10 @@ because `restore.sh` leaves a file that is there as it is. When this release com
 
 ### A. The old release on the new schema
 
+Back to a release that has the legal center and not the strategic one, first run
+`php artisan premier:before-older-release --write` with this release's code and the workers stopped. It sets aside the
+pieces of work that release cannot open: [../v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md](../v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md) §3.
+
 Go to "The old code" below. Nothing the old release reads was renamed or removed, no new column has to
 be filled, and all 101 plain addresses of the old release answered on the new schema as they did on their
 own. Its synchronisation, its workers and its schedule ran on it.
