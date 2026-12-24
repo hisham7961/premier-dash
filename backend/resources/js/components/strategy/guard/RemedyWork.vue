@@ -16,7 +16,7 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({ remedies: { type: Array, required: true } });
 const emit = defineEmits(['done']);
 const { t, locale } = useI18n();
-const { center, mayPrepare, desk } = useGuardAct();
+const { center, mayPrepare } = useGuardAct();
 const word = (key, values) => t(`strategy.guard.work.${key}`, values);
 const day = (value) => (value ? formatDate(value, locale.value) : null);
 
@@ -39,7 +39,7 @@ const listed = computed(() => props.remedies.map((one) => ({
         { key: 'holder', label: word('holder'), value: one.holder?.name },
         { key: 'due', label: word('due'), value: one.done_on ? null : day(one.due_on), sentence: true },
         { key: 'done', label: word('doneAt'), value: day(one.done_on), sentence: true, note: one.done_note },
-        { key: 'measure', label: word('measureOn'), value: one.measure === null && one.done_on ? word('notMeasured') : one.result ? null : day(one.measure_on), sentence: true },
+        { key: 'measure', label: word('measureOn'), value: one.measure === null && one.done_on ? word('notMeasured') : one.result ? null : day(one.measure_on), sentence: true, note: sentenceOf(one.waits_for, locale.value) },
     ],
 })));
 </script>
@@ -52,7 +52,7 @@ const listed = computed(() => props.remedies.map((one) => ({
       <StageBar :steps="one.steps" :at="one.at" :stopped="one.isStopped" />
       <FactList :facts="one.facts" />
       <RemedyResult v-if="one.result" :result="one.result" :measure="one.measure" />
-      <DecisionBar :acts="one.acts" :act="(key, body) => center.post(`/guard/remedies/${one.id}/${key}`, body)" :approval="one.approval" :desk="desk" @done="emit('done')" />
+      <DecisionBar :acts="one.acts" :act="(key, body) => center.post(`/guard/remedies/${one.id}/${key}`, body)" :approval="one.approval" @done="emit('done')" />
     </article>
   </CenterRegion>
 </template>

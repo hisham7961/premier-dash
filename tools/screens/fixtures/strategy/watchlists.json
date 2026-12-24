@@ -1,0 +1,322 @@
+{
+ "data": [
+  {
+   "id": 2,
+   "name": "Rivals in Kuwait",
+   "name_ar": null,
+   "is_the_centers": false,
+   "about": {
+    "code": "brand",
+    "en": "A brand",
+    "ar": "علامة تجارية"
+   },
+   "about_key": "brand:1",
+   "about_name": "Rosalie",
+   "about_name_ar": null,
+   "party": null,
+   "state": {
+    "code": "watched",
+    "en": "Followed",
+    "ar": "قيد المتابعة"
+   },
+   "paused_because": null,
+   "priority": {
+    "code": "normal",
+    "en": "Normal",
+    "ar": "عادية"
+   },
+   "tells_from": {
+    "code": "major",
+    "en": "Only major changes",
+    "ar": "التغييرات الكبرى فقط"
+   },
+   "threshold": "5.00",
+   "pages_a_month": 300,
+   "pages_this_month": 1,
+   "pages_expected": 85,
+   "countries": [
+    "KW"
+   ],
+   "languages": [
+    "en",
+    "ar"
+   ],
+   "left_out": [
+    "ads.example.test"
+   ],
+   "follows_suggestions": true,
+   "owner": {
+    "id": 2,
+    "name": "Noura Al-Salem"
+   },
+   "version": 1,
+   "items": 3,
+   "stands": {
+    "fresh": 1,
+    "cannot": 1,
+    "not_seen_yet": 1
+   },
+   "changed_at": "2026-12-25T09:25:28+00:00"
+  },
+  {
+   "id": 1,
+   "name": "Suggested by the center",
+   "name_ar": "اقتراحات المركز",
+   "is_the_centers": true,
+   "about": {
+    "code": "company",
+    "en": "The whole company",
+    "ar": "الشركة كلها"
+   },
+   "about_key": null,
+   "about_name": null,
+   "about_name_ar": null,
+   "party": null,
+   "state": {
+    "code": "watched",
+    "en": "Followed",
+    "ar": "قيد المتابعة"
+   },
+   "paused_because": null,
+   "priority": {
+    "code": "normal",
+    "en": "Normal",
+    "ar": "عادية"
+   },
+   "tells_from": {
+    "code": "none",
+    "en": "No notices",
+    "ar": "بلا إشعارات"
+   },
+   "threshold": "5.00",
+   "pages_a_month": null,
+   "pages_this_month": 0,
+   "pages_expected": 0,
+   "countries": [],
+   "languages": [],
+   "left_out": [],
+   "follows_suggestions": true,
+   "owner": null,
+   "version": 1,
+   "items": 3,
+   "stands": {
+    "suggested": 3
+   },
+   "changed_at": null
+  }
+ ],
+ "meta": {
+  "owners": [
+   {
+    "id": 2,
+    "name": "Noura Al-Salem"
+   },
+   {
+    "id": 3,
+    "name": "Fahad Al-Mutairi"
+   }
+  ],
+  "about": [
+   {
+    "code": "company",
+    "en": "The whole company",
+    "ar": "الشركة كلها"
+   },
+   {
+    "code": "brand",
+    "en": "A brand",
+    "ar": "علامة تجارية"
+   },
+   {
+    "code": "category",
+    "en": "A category",
+    "ar": "فئة"
+   },
+   {
+    "code": "product",
+    "en": "A product",
+    "ar": "منتج"
+   },
+   {
+    "code": "market",
+    "en": "A market",
+    "ar": "سوق"
+   },
+   {
+    "code": "party",
+    "en": "Somebody outside",
+    "ar": "جهة خارجية"
+   }
+  ],
+  "kinds": [
+   {
+    "code": "competitor",
+    "en": "Competitor",
+    "ar": "منافس"
+   },
+   {
+    "code": "product",
+    "en": "Product",
+    "ar": "منتج"
+   },
+   {
+    "code": "price",
+    "en": "Price",
+    "ar": "سعر"
+   },
+   {
+    "code": "brand",
+    "en": "Brand",
+    "ar": "علامة تجارية"
+   },
+   {
+    "code": "site",
+    "en": "Site",
+    "ar": "موقع"
+   },
+   {
+    "code": "channel",
+    "en": "Channel",
+    "ar": "قناة"
+   },
+   {
+    "code": "category",
+    "en": "Category",
+    "ar": "فئة"
+   },
+   {
+    "code": "market",
+    "en": "Market",
+    "ar": "سوق"
+   },
+   {
+    "code": "supplier",
+    "en": "Supplier",
+    "ar": "مورد"
+   },
+   {
+    "code": "partner",
+    "en": "Partner",
+    "ar": "شريك"
+   },
+   {
+    "code": "opportunity",
+    "en": "Opportunity",
+    "ar": "فرصة"
+   },
+   {
+    "code": "word",
+    "en": "Word",
+    "ar": "كلمة"
+   },
+   {
+    "code": "law",
+    "en": "Law of a country",
+    "ar": "قانون دولة"
+   }
+  ],
+  "states": [
+   {
+    "code": "watched",
+    "en": "Followed",
+    "ar": "قيد المتابعة"
+   },
+   {
+    "code": "paused",
+    "en": "Paused",
+    "ar": "متوقفة مؤقتًا"
+   },
+   {
+    "code": "stopped",
+    "en": "Stopped",
+    "ar": "أُوقفت"
+   }
+  ],
+  "priorities": [
+   {
+    "code": "high",
+    "en": "High",
+    "ar": "عالية"
+   },
+   {
+    "code": "normal",
+    "en": "Normal",
+    "ar": "عادية"
+   },
+   {
+    "code": "low",
+    "en": "Low",
+    "ar": "منخفضة"
+   }
+  ],
+  "tells_from": [
+   {
+    "code": "none",
+    "en": "No notices",
+    "ar": "بلا إشعارات"
+   },
+   {
+    "code": "minor",
+    "en": "Every change",
+    "ar": "كل تغيير"
+   },
+   {
+    "code": "notable",
+    "en": "Changes worth knowing",
+    "ar": "التغييرات المهمة"
+   },
+   {
+    "code": "major",
+    "en": "Only major changes",
+    "ar": "التغييرات الكبرى فقط"
+   }
+  ],
+  "stands": [
+   {
+    "code": "fresh",
+    "en": "Seen on time",
+    "ar": "شوهد في موعده"
+   },
+   {
+    "code": "stale",
+    "en": "Not seen for too long",
+    "ar": "لم يُشاهد منذ مدة طويلة"
+   },
+   {
+    "code": "not_seen_yet",
+    "en": "Not seen yet",
+    "ar": "لم يُشاهد بعد"
+   },
+   {
+    "code": "cannot",
+    "en": "Cannot be followed",
+    "ar": "تتعذر متابعته"
+   },
+   {
+    "code": "held",
+    "en": "Waits for budget",
+    "ar": "بانتظار الميزانية"
+   },
+   {
+    "code": "suggested",
+    "en": "Suggested",
+    "ar": "مقترح"
+   },
+   {
+    "code": "snoozed",
+    "en": "Resting",
+    "ar": "مؤجل"
+   },
+   {
+    "code": "paused",
+    "en": "Paused",
+    "ar": "متوقف مؤقتًا"
+   },
+   {
+    "code": "stopped",
+    "en": "Stopped",
+    "ar": "أُوقف"
+   }
+  ]
+ }
+}

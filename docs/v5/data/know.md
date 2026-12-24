@@ -23,3 +23,8 @@ both in [core.md](core.md). Files are in the one store of documents.
 | What was found in figures somebody may not read is not shown to them | `WhatTheBooksSayTest::who_may_not_read_purchases_is_not_shown_that_suppliers_were_found` |
 | The paper behind a right to a brand is named only to whoever may open it | `RegistersOfACompanyTest::a_role_is_said_by_a_person_and_shown_by_a_paper` |
 | Goals, limits, exclusions and how the company works are never used in public searches | `ProfileOfACompanyTest::only_what_may_be_named_outside_can_be_marked_so` |
+| A word leaves as long as its mark stands on the name it was put on, whatever a version says | `WhatMayLeaveTest` |
+| Whoever may not read what is on record is told the same whatever they say of it, one by one and by a table | `WhoseWordItIsTest::whoever_may_not_read_limits_is_told_the_same_whatever_they_say_of_them` |
+| Nobody ends what another voice says by saying something else, nor what they may not see | `WhoseWordItIsTest::a_word_stands_beside_what_the_books_offered_until_somebody_who_sees_both_decides` |
+| A share of revenue stays behind its own permissions when a segment is confirmed | `WhatTheBooksSayTest::a_segment_is_confirmed_without_the_share_it_was_concluded_from` |
+| A paper, a role and an address show something as long as they hold | `WhatHasEndedTest` |

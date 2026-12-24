@@ -189,6 +189,8 @@ const DYNAMIC_ONLY = {
     'quality.evidence.product': ['pages/admin/DataQualityPage.vue'],
     'quality.evidence.products': ['pages/admin/DataQualityPage.vue'],
     'quality.evidenceValue.products': ['pages/admin/DataQualityPage.vue'],
+    // The name of the guardian that watches the customers, in the plural.
+    'strategy.guard.names.customer': ['pages/strategy/guard/IncidentsPage.vue'],
 };
 
 // ── Deriving the same thing from the tree ───────────────────────────────────────────────────

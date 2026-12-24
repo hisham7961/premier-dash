@@ -15,6 +15,7 @@ use App\Models\AiModel;
 use App\Models\AiProvider;
 use App\Models\LegalEntity;
 use App\Models\ResearchBudget;
+use App\Models\StrategyWatchlist;
 
 /** Research budgets that hold, and the runs that spend them. Beside {@see StrategyWorld}. */
 trait SpendsOnResearch
@@ -35,6 +36,12 @@ trait SpendsOnResearch
         $this->assertSame([], $problems);
 
         return $budget;
+    }
+
+    /** A list of what one company follows, for a budget of its own. */
+    private function aWatchlist(LegalEntity $company, string $name = 'Shops beside us', string $state = StrategyWatchlist::WATCHED): StrategyWatchlist
+    {
+        return $this->unattended($company, fn (): StrategyWatchlist => StrategyWatchlist::query()->create(['legal_entity_id' => $company->id, 'name' => $name, 'state' => $state, 'created_by' => $this->owner->id]));
     }
 
     private function research(LegalEntity $company, string $key = 'run-1', string $module = ResearchModule::MARKETS, ?int $watchlist = null): RunAllowance

@@ -1,0 +1,64 @@
+{
+ "data": {
+  "in_force": [
+   {
+    "id": 1,
+    "kind": {
+     "code": "domain",
+     "en": "A site",
+     "ar": "موقع"
+    },
+    "name": "sister.example.test",
+    "because": "A sister of ours",
+    "added_by": {
+     "id": 2,
+     "name": "Noura Al-Salem"
+    },
+    "added_on": "2026-12-25",
+    "from": "research",
+    "lifted_at": null,
+    "lifted_by": null
+   }
+  ],
+  "lifted": [
+   {
+    "id": 2,
+    "kind": {
+     "code": "word",
+     "en": "A word",
+     "ar": "كلمة"
+    },
+    "name": "Perfume oil",
+    "because": "Not for now",
+    "added_by": {
+     "id": 2,
+     "name": "Noura Al-Salem"
+    },
+    "added_on": "2026-12-25",
+    "from": "research",
+    "lifted_at": "2026-12-25T09:25:28+00:00",
+    "lifted_by": {
+     "id": 2,
+     "name": "Noura Al-Salem"
+    }
+   }
+  ],
+  "kinds": [
+   {
+    "code": "domain",
+    "en": "A site",
+    "ar": "موقع"
+   },
+   {
+    "code": "party",
+    "en": "A company by its name",
+    "ar": "شركة باسمها"
+   },
+   {
+    "code": "word",
+    "en": "A word",
+    "ar": "كلمة"
+   }
+  ]
+ }
+}

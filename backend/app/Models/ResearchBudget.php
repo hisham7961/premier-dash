@@ -59,6 +59,12 @@ final class ResearchBudget extends Model
         return $this->belongsTo(LegalEntity::class);
     }
 
+    /** @return BelongsTo<StrategyWatchlist, $this> */
+    public function watchlist(): BelongsTo
+    {
+        return $this->belongsTo(StrategyWatchlist::class, 'watchlist_id');
+    }
+
     /** @return BelongsTo<User, $this> */
     public function askedBy(): BelongsTo
     {

@@ -17,6 +17,7 @@ use App\Domain\Intelligence\ResultRow;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
+use Closure;
 
 /**
  * One metric over time, scanned for the bucket that does not look like the others.
@@ -61,6 +62,7 @@ final class SeriesScan
     /**
      * Scan one metric over the context's own range.
      *
+     * @param  (Closure(Anomaly): bool)|null  $isUsual  what stands out of its days and is known to come back
      * @return array{worst: Anomaly, found: int, season_removed: bool, season_observations: ?int}|Unavailable|null null when
      *                                                                                                             the scan ran
      *                                                                                                             and found
@@ -73,6 +75,7 @@ final class SeriesScan
         ?User $user,
         string $countedNoun,
         string $countedNounAr,
+        ?Closure $isUsual = null,
     ): array|Unavailable|null {
         $byBucket = $this->series($metric, $grain, $context, $user);
 
@@ -97,6 +100,10 @@ final class SeriesScan
         }
 
         $anomalies = $this->detector->scan($series, $grain);
+
+        if ($isUsual !== null) {
+            $anomalies = array_values(array_filter($anomalies, static fn (Anomaly $one): bool => ! $isUsual($one)));
+        }
 
         if ($anomalies === []) {
             return null;

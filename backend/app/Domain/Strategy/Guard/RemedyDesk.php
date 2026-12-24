@@ -6,11 +6,13 @@ namespace App\Domain\Strategy\Guard;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Strategy\Ports\StrategyTasks;
 use App\Domain\Strategy\Ports\TaskAsk;
+use App\Models\LegalEntity;
 use App\Models\StrategyGuardian;
 use App\Models\StrategyIncident;
 use App\Models\StrategyRemedy;
@@ -32,7 +34,7 @@ final readonly class RemedyDesk
     /** Days for a remedy nobody set a day for. */
     private const DAYS = 14;
 
-    public function __construct(private ApprovalOfARemedy $approval, private ApprovalGate $gate, private StrategyTasks $tasks, private FollowUp $follow, private AuditLogger $audit) {}
+    public function __construct(private ApprovalOfARemedy $approval, private ApprovalGate $gate, private StrategyTasks $tasks, private FollowUp $follow, private AuditLogger $audit, private EntityClock $clock) {}
 
     /**
      * Go on with one way. A material one is asked for first and is underway once it is approved.
@@ -46,20 +48,26 @@ final readonly class RemedyDesk
             $remedy->state === StrategyRemedy::OFFERED ? null : 'not_in_this_state',
             in_array($incident->state, [StrategyIncident::CLOSED], true) ? 'incident_is_closed' : null,
             $holder === null || IncidentDesk::maySee($holder, $incident) ? null : 'may_not_see_it',
-            $dueOn === null || $dueOn >= now()->toDateString() ? null : 'day_has_gone',
+            $dueOn === null || $dueOn >= $this->today($incident)->toDateString() ? null : 'day_has_gone',
         ]));
 
         if ($problems !== []) {
             return $problems;
         }
 
-        $chosen = ['because' => $because, 'asked_by' => $by->id, 'holder_id' => $holder?->id, 'due_on' => $dueOn ?? now()->addDays(self::DAYS)->toDateString()];
+        $chosen = ['because' => $because, 'asked_by' => $by->id, 'holder_id' => $holder?->id, 'due_on' => $dueOn ?? $this->today($incident)->addDays(self::DAYS)->toDateString()];
 
         if ($remedy->weight === StrategyRemedy::MATERIAL) {
             return $this->approval->ask($remedy, $chosen, $by);
         }
 
-        return DB::transaction(function () use ($remedy, $incident, $chosen, $by): array {
+        return DB::transaction(function () use ($remedy, $chosen, $by): array {
+            $incident = self::whileOpen($remedy);
+
+            if ($incident === null) {
+                return ['incident_is_closed'];
+            }
+
             $held = StrategyRemedy::query()->lockForUpdate()->findOrFail($remedy->id);
 
             if ($held->state !== StrategyRemedy::OFFERED) {
@@ -82,10 +90,12 @@ final readonly class RemedyDesk
     public function start(StrategyRemedy $remedy, User $by): array
     {
         return DB::transaction(function () use ($remedy, $by): array {
+            $incident = self::whileOpen($remedy);
             $held = StrategyRemedy::query()->lockForUpdate()->findOrFail($remedy->id);
+            $problems = $incident === null ? ['incident_is_closed'] : ($held->state === StrategyRemedy::APPROVED ? [] : ['not_in_this_state']);
 
-            if ($held->state !== StrategyRemedy::APPROVED) {
-                return ['not_in_this_state'];
+            if ($problems !== []) {
+                return $problems;
             }
 
             [$given, $problems] = $this->gate->consume(
@@ -96,7 +106,7 @@ final readonly class RemedyDesk
                 return $problems;
             }
 
-            $problems = $this->begin($held, $held->incident()->firstOrFail(), $by);
+            $problems = $this->begin($held, $incident, $by);
             $remedy->setRawAttributes($held->refresh()->getAttributes(), true);
 
             return $problems;
@@ -112,20 +122,18 @@ final readonly class RemedyDesk
     {
         return DB::transaction(function () use ($remedy, $by, $note, $on): array {
             $held = StrategyRemedy::query()->lockForUpdate()->findOrFail($remedy->id);
+            $incident = $held->incident()->firstOrFail();
             $problems = array_values(array_filter([
                 $held->state === StrategyRemedy::UNDERWAY ? null : 'not_in_this_state',
-                $on > now()->toDateString() || ($held->started_on !== null && $on < $held->started_on->toDateString()) ? 'day_out_of_range' : null,
+                $on > $this->today($incident)->toDateString() || ($held->started_on !== null && $on < $held->started_on->toDateString()) ? 'day_out_of_range' : null,
             ]));
 
             if ($problems !== []) {
                 return $problems;
             }
 
-            $held->forceFill([
-                'state' => StrategyRemedy::DONE, 'done_on' => $on, 'done_note' => $note,
-                'measure_on' => $held->measure === null ? null : CarbonImmutable::parse($on)->addDays($held->measure_days + 1)->toDateString(),
-            ])->save();
-            $incident = $held->incident()->firstOrFail();
+            $held->forceFill(['state' => StrategyRemedy::DONE, 'done_on' => $on, 'done_note' => $note]);
+            $held->forceFill(['measure_on' => FollowUp::measureOn($held)?->toDateString()])->save();
             IncidentBook::step($incident, 'remedy_done', ['way' => GuardWords::way($held->way)], $by, $note);
             $this->audit->log('strategy.remedy.done', $held, ['state' => ['from' => StrategyRemedy::UNDERWAY, 'to' => StrategyRemedy::DONE]], actor: $by);
             $remedy->setRawAttributes($held->getAttributes(), true);
@@ -173,7 +181,7 @@ final readonly class RemedyDesk
             return false;
         }
 
-        $first->forceFill(['due_on' => now()->addDays(self::DAYS)->toDateString()])->save();
+        $first->forceFill(['due_on' => $this->today($incident)->addDays(self::DAYS)->toDateString()])->save();
 
         return $this->begin($first, $incident, null) === [];
     }
@@ -192,7 +200,7 @@ final readonly class RemedyDesk
             return $problems;
         }
 
-        $remedy->forceFill(['state' => StrategyRemedy::UNDERWAY, 'started_on' => now()->toDateString(), 'task_id' => $task])->save();
+        $remedy->forceFill(['state' => StrategyRemedy::UNDERWAY, 'started_on' => $this->today($incident)->toDateString(), 'task_id' => $task])->save();
         $remedy->forceFill(['before' => $this->follow->before($remedy)?->toKept()])->save();
 
         if ($incident->state === StrategyIncident::OPEN && $remedy->holder_id !== null) {
@@ -212,15 +220,33 @@ final readonly class RemedyDesk
      */
     private function leave(StrategyRemedy $remedy, StrategyIncident $incident, User $by): array
     {
-        $remedy->forceFill(['state' => StrategyRemedy::DONE, 'started_on' => now()->toDateString(), 'done_on' => now()->toDateString()])->save();
+        if ($incident->remedies()->withoutGlobalScopes()->whereIn('state', [StrategyRemedy::WAITING, StrategyRemedy::APPROVED, StrategyRemedy::UNDERWAY])->exists()) {
+            return ['work_is_underway'];
+        }
+
+        $today = $this->today($incident)->toDateString();
+        $remedy->forceFill(['state' => StrategyRemedy::DONE, 'started_on' => $today, 'done_on' => $today])->save();
         $incident->forceFill([
             'state' => StrategyIncident::CLOSED, 'closed_at' => now(), 'closed_why' => 'left_as_it_is', 'closed_by' => $by->id, 'verdict' => StrategyIncident::KNOWN,
-            'verdict_by' => $by->id, 'verdict_at' => now(),
+            'verdict_by' => $by->id, 'verdict_at' => now(), 'news' => null,
         ])->save();
         IncidentBook::step($incident, 'left_as_it_is', [], $by, $remedy->because);
         $this->audit->log('strategy.incident.closed', $incident, ['state' => ['from' => null, 'to' => StrategyIncident::CLOSED]], actor: $by);
 
         return [];
+    }
+
+    /** The incident, held as it is until what is decided about it is written down, or null where it is closed. */
+    public static function whileOpen(StrategyRemedy $remedy): ?StrategyIncident
+    {
+        $incident = StrategyIncident::query()->lockForUpdate()->findOrFail($remedy->incident_id);
+
+        return $incident->state === StrategyIncident::CLOSED ? null : $incident;
+    }
+
+    private function today(StrategyIncident $incident): CarbonImmutable
+    {
+        return $this->clock->today(LegalEntity::query()->findOrFail($incident->legal_entity_id));
     }
 
     public static function mayPrepare(User $user, int $company): bool

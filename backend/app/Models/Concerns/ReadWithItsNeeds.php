@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models\Concerns;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
 use App\Models\Scopes\NeedsScope;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
@@ -37,6 +39,12 @@ trait ReadWithItsNeeds
     {
         $this->mergeCasts(['needs' => 'array']);
         $this->attributes['needs'] ??= '[]';
+    }
+
+    /** For what is found whatever its reader holds: whether this one of them may be told of it. */
+    public function mayBeReadBy(User $reader): bool
+    {
+        return array_filter($this->needs, fn (string $permission): bool => ! CompanyAuthority::holdsForEntity($reader, $permission, (int) $this->getAttribute('legal_entity_id'))) === [];
     }
 
     /** Whatever its reader holds: to count what is left out, or to find what is there already. Never to show it. */

@@ -46,6 +46,10 @@ final class UnfavourableMix extends MonthByMonth
             return self::tooMany();
         }
 
+        if (! self::isKnown([...array_values($before['members']), ...array_values($now['members'])])) {
+            return self::partlyKnown();
+        }
+
         [$soldBefore, $sold] = [self::soldBy($before['members']), self::soldBy($now['members'])];
 
         if (! $soldBefore->isPositive() || ! $sold->isPositive()) {
@@ -82,6 +86,23 @@ final class UnfavourableMix extends MonthByMonth
             'points' => self::plain($lost), 'margin_before' => Figures::percent($margin),
             'lines' => array_map(static fn (array $one): array => ['name' => $one['name'], 'share_moved' => self::plain($one['moved']), 'margin' => Figures::percent($one['margin']), 'effect' => self::plain($one['effect'], 2)], array_slice($moves, 0, 5)),
         ], $lost, names: ['name' => $worst['name']], where: ['route' => '/statistics', 'query' => ['metric' => 'margin_percent', 'dimension' => 'category', 'compare' => 'previous_period']])];
+    }
+
+    /**
+     * Whether every category says what it sold and what it earned on that. A share of a sum with a part missing
+     * is the share of something else. A category with no recorded cost has no part in either.
+     *
+     * @param  list<array{label: string, of: array<string, ?BigDecimal>}>  $members
+     */
+    private static function isKnown(array $members): bool
+    {
+        foreach ($members as ['of' => ['revenue_with_cost' => $sold, 'gross_profit' => $earned]]) {
+            if ($sold === null || ($earned === null && ! $sold->isZero())) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /** @param  array<string, array{label: string, of: array<string, ?BigDecimal>}>  $members */

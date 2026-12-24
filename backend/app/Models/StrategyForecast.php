@@ -25,7 +25,7 @@ class StrategyForecast extends Model
 
     protected function casts(): array
     {
-        return ['expected' => 'array', 'low' => 'array', 'high' => 'array', 'past' => 'array', 'limitations' => 'array', 'actual' => 'array', 'made_on' => 'immutable_date', 'days_from' => 'immutable_date', 'days_to' => 'immutable_date', 'observations' => 'integer', 'folds' => 'integer', 'was_within' => 'boolean', 'checked_at' => 'immutable_datetime'];
+        return ['expected' => 'array', 'low' => 'array', 'high' => 'array', 'past' => 'array', 'limitations' => 'array', 'actual' => 'array', 'waits' => 'array', 'made_on' => 'immutable_date', 'days_from' => 'immutable_date', 'days_to' => 'immutable_date', 'observations' => 'integer', 'folds' => 'integer', 'was_within' => 'boolean', 'checked_at' => 'immutable_datetime'];
     }
 
     /** @return BelongsTo<StrategyGuardian, $this> */

@@ -1,0 +1,428 @@
+{
+ "data": [
+  {
+   "id": 1,
+   "kind": {
+    "code": "competitor",
+    "en": "Competitor",
+    "ar": "منافس"
+   },
+   "name": "Lamia Beauty",
+   "name_ar": null,
+   "name_from": "their_word",
+   "address": "https://shop.example.test/",
+   "host": "shop.example.test",
+   "strength": {
+    "code": "strong",
+    "en": "Strong match",
+    "ar": "تطابق قوي"
+   },
+   "closeness": {
+    "code": "direct",
+    "en": "Direct: the same offer in the same place",
+    "ar": "مباشر: العرض نفسه في المكان نفسه"
+   },
+   "relevance": "90.77",
+   "coverage": "81.25",
+   "confidence": {
+    "level": "medium",
+    "because": [
+     {
+      "key": "strategy_core.because.one_source",
+      "text": "Only one source says it.",
+      "text_ar": "لا يذكره إلا مصدر واحد."
+     }
+    ]
+   },
+   "why": [
+    {
+     "key": "strategy_look.why.activity",
+     "text": "Its pages are about Cosmetics retail.",
+     "text_ar": "تتحدث صفحاته عن بيع مستحضرات التجميل."
+    },
+    {
+     "key": "strategy_look.why.offer",
+     "text": "It offers Lipstick.",
+     "text_ar": "يقدّم أحمر شفاه."
+    },
+    {
+     "key": "strategy_look.why.place",
+     "text": "It works in Kuwait.",
+     "text_ar": "يعمل في الكويت."
+    },
+    {
+     "key": "strategy_look.why.price",
+     "text": "Its prices are between half and twice ours.",
+     "text_ar": "أسعاره بين نصف أسعارنا وضعفها."
+    }
+   ],
+   "against": [
+    {
+     "key": "strategy_look.against.one_page_only",
+     "text": "Only one of its pages was read.",
+     "text_ar": "لم تُقرأ إلا صفحة واحدة من صفحاته."
+    }
+   ],
+   "is_exploratory": false,
+   "places": [],
+   "decision": {
+    "code": "suggested",
+    "en": "Waits for an answer",
+    "ar": "بانتظار الرد"
+   },
+   "party_id": 1,
+   "found_on": "2026-12-24",
+   "seen_on": "2026-12-24"
+  },
+  {
+   "id": 3,
+   "kind": {
+    "code": "supplier",
+    "en": "Supplier",
+    "ar": "مورد"
+   },
+   "name": "Dar Al Zahra Beauty Supplies and General Trading",
+   "name_ar": "دار الزهراء لمستلزمات التجميل والتجارة العامة",
+   "name_from": "their_word",
+   "address": "https://daralzahra.example.test/",
+   "host": "daralzahra.example.test",
+   "strength": {
+    "code": "weak",
+    "en": "Weak lead",
+    "ar": "خيط ضعيف"
+   },
+   "closeness": {
+    "code": "unknown",
+    "en": "Not known yet",
+    "ar": "غير معروف بعد"
+   },
+   "relevance": null,
+   "coverage": "18.75",
+   "confidence": {
+    "level": "medium",
+    "because": [
+     {
+      "key": "strategy_core.because.one_source",
+      "text": "Only one source says it.",
+      "text_ar": "لا يذكره إلا مصدر واحد."
+     }
+    ]
+   },
+   "why": [
+    {
+     "key": "strategy_look.why.activity",
+     "text": "Its pages are about Cosmetics retail.",
+     "text_ar": "تتحدث صفحاته عن بيع مستحضرات التجميل."
+    }
+   ],
+   "against": [
+    {
+     "key": "strategy_look.against.one_page_only",
+     "text": "Only one of its pages was read.",
+     "text_ar": "لم تُقرأ إلا صفحة واحدة من صفحاته."
+    },
+    {
+     "key": "strategy_look.against.other_activity",
+     "text": "Nothing on its pages is about what the company does.",
+     "text_ar": "لا شيء في صفحاته عمّا تعمل فيه الشركة."
+    }
+   ],
+   "is_exploratory": true,
+   "places": [
+    "KW"
+   ],
+   "decision": {
+    "code": "suggested",
+    "en": "Waits for an answer",
+    "ar": "بانتظار الرد"
+   },
+   "party_id": 5,
+   "found_on": "2026-12-24",
+   "seen_on": "2026-12-24"
+  },
+  {
+   "id": 4,
+   "kind": {
+    "code": "competitor",
+    "en": "Competitor",
+    "ar": "منافس"
+   },
+   "name": "Gulf Cosmetics House",
+   "name_ar": null,
+   "name_from": "their_word",
+   "address": "https://gch.example.test/",
+   "host": "gch.example.test",
+   "strength": {
+    "code": "strong",
+    "en": "Strong match",
+    "ar": "تطابق قوي"
+   },
+   "closeness": {
+    "code": "direct",
+    "en": "Direct: the same offer in the same place",
+    "ar": "مباشر: العرض نفسه في المكان نفسه"
+   },
+   "relevance": "74.2",
+   "coverage": "81.25",
+   "confidence": {
+    "level": "medium",
+    "because": [
+     {
+      "key": "strategy_core.because.one_source",
+      "text": "Only one source says it.",
+      "text_ar": "لا يذكره إلا مصدر واحد."
+     }
+    ]
+   },
+   "why": [
+    {
+     "key": "strategy_look.why.activity",
+     "text": "Its pages are about Cosmetics retail.",
+     "text_ar": "تتحدث صفحاته عن بيع مستحضرات التجميل."
+    },
+    {
+     "key": "strategy_look.why.offer",
+     "text": "It offers Lipstick.",
+     "text_ar": "يقدّم أحمر شفاه."
+    },
+    {
+     "key": "strategy_look.why.place",
+     "text": "It works in Kuwait.",
+     "text_ar": "يعمل في الكويت."
+    },
+    {
+     "key": "strategy_look.why.price",
+     "text": "Its prices are between half and twice ours.",
+     "text_ar": "أسعاره بين نصف أسعارنا وضعفها."
+    }
+   ],
+   "against": [
+    {
+     "key": "strategy_look.against.one_page_only",
+     "text": "Only one of its pages was read.",
+     "text_ar": "لم تُقرأ إلا صفحة واحدة من صفحاته."
+    }
+   ],
+   "is_exploratory": false,
+   "places": [
+    "KW",
+    "SA"
+   ],
+   "decision": {
+    "code": "confirmed",
+    "en": "Confirmed",
+    "ar": "مؤكد"
+   },
+   "party_id": 6,
+   "found_on": "2026-12-24",
+   "seen_on": "2026-12-24"
+  },
+  {
+   "id": 2,
+   "kind": {
+    "code": "competitor",
+    "en": "Competitor",
+    "ar": "منافس"
+   },
+   "name": "Lamps of the Gulf",
+   "name_ar": null,
+   "name_from": "their_word",
+   "address": "https://lamps.example.test/",
+   "host": "lamps.example.test",
+   "strength": {
+    "code": "set_aside",
+    "en": "Set aside",
+    "ar": "مُستبعد"
+   },
+   "closeness": {
+    "code": "unknown",
+    "en": "Not known yet",
+    "ar": "غير معروف بعد"
+   },
+   "relevance": "36.36",
+   "coverage": "68.75",
+   "confidence": {
+    "level": "low",
+    "because": [
+     {
+      "key": "strategy_look.weak_lead",
+      "text": "A weak lead. Too little speaks for it to call it a fit.",
+      "text_ar": "خيط ضعيف. ما يدعمه أقل من أن يُسمّى ملائمًا."
+     }
+    ]
+   },
+   "why": [],
+   "against": [
+    {
+     "key": "strategy_look.against.other_activity",
+     "text": "Nothing on its pages is about what the company does.",
+     "text_ar": "لا شيء في صفحاته عمّا تعمل فيه الشركة."
+    },
+    {
+     "key": "strategy_look.against.other_shelf",
+     "text": "Its prices are less than half or more than twice ours.",
+     "text_ar": "أسعاره أقل من نصف أسعارنا أو أكثر من ضعفها."
+    },
+    {
+     "key": "strategy_look.against.one_page_only",
+     "text": "Only one of its pages was read.",
+     "text_ar": "لم تُقرأ إلا صفحة واحدة من صفحاته."
+    }
+   ],
+   "is_exploratory": false,
+   "places": [],
+   "decision": {
+    "code": "suggested",
+    "en": "Waits for an answer",
+    "ar": "بانتظار الرد"
+   },
+   "party_id": null,
+   "found_on": "2026-12-24",
+   "seen_on": "2026-12-24"
+  }
+ ],
+ "meta": {
+  "total": 4,
+  "per_page": 25,
+  "current_page": 1,
+  "last_page": 1,
+  "from": 1,
+  "to": 2,
+  "sort": "found_on",
+  "direction": "desc",
+  "sortable": [
+   "relevance",
+   "found_on",
+   "seen_on",
+   "name",
+   "id"
+  ],
+  "sort_fallback": null,
+  "kinds": [
+   {
+    "code": "competitor",
+    "en": "Competitor",
+    "ar": "منافس"
+   },
+   {
+    "code": "supplier",
+    "en": "Supplier",
+    "ar": "مورد"
+   },
+   {
+    "code": "manufacturer",
+    "en": "Manufacturer",
+    "ar": "مصنّع"
+   },
+   {
+    "code": "distributor",
+    "en": "Distributor",
+    "ar": "موزع"
+   },
+   {
+    "code": "partner",
+    "en": "Partner",
+    "ar": "شريك"
+   },
+   {
+    "code": "marketplace",
+    "en": "Marketplace",
+    "ar": "سوق إلكتروني"
+   },
+   {
+    "code": "product",
+    "en": "Similar product",
+    "ar": "منتج مشابه"
+   },
+   {
+    "code": "market",
+    "en": "Market",
+    "ar": "سوق"
+   },
+   {
+    "code": "report",
+    "en": "Report",
+    "ar": "تقرير"
+   },
+   {
+    "code": "app",
+    "en": "App",
+    "ar": "تطبيق"
+   },
+   {
+    "code": "trend",
+    "en": "Trend",
+    "ar": "اتجاه"
+   },
+   {
+    "code": "source",
+    "en": "Source",
+    "ar": "مصدر"
+   }
+  ],
+  "decisions": [
+   {
+    "code": "suggested",
+    "en": "Waits for an answer",
+    "ar": "بانتظار الرد"
+   },
+   {
+    "code": "confirmed",
+    "en": "Confirmed",
+    "ar": "مؤكد"
+   },
+   {
+    "code": "excluded",
+    "en": "Left out",
+    "ar": "مُستثنى"
+   },
+   {
+    "code": "rejected",
+    "en": "Refused",
+    "ar": "مرفوض"
+   }
+  ],
+  "closeness": [
+   {
+    "code": "direct",
+    "en": "Direct: the same offer in the same place",
+    "ar": "مباشر: العرض نفسه في المكان نفسه"
+   },
+   {
+    "code": "indirect",
+    "en": "Indirect: another offer for the same need",
+    "ar": "غير مباشر: عرض آخر للحاجة نفسها"
+   },
+   {
+    "code": "aspirational",
+    "en": "The same offer in another place",
+    "ar": "العرض نفسه في مكان آخر"
+   },
+   {
+    "code": "unknown",
+    "en": "Not known yet",
+    "ar": "غير معروف بعد"
+   }
+  ],
+  "strengths": [
+   {
+    "code": "strong",
+    "en": "Strong match",
+    "ar": "تطابق قوي",
+    "count": 2
+   },
+   {
+    "code": "weak",
+    "en": "Weak lead",
+    "ar": "خيط ضعيف",
+    "count": 1
+   },
+   {
+    "code": "set_aside",
+    "en": "Set aside",
+    "ar": "مُستبعد",
+    "count": 1
+   }
+  ]
+ }
+}

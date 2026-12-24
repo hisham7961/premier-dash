@@ -6,6 +6,7 @@ namespace App\Domain\Strategy\Profile;
 
 use App\Domain\Access\EntityClock;
 use App\Domain\Strategy\Evidence\EvidenceKind;
+use App\Domain\Strategy\Ports\KnowsTheRegister;
 use App\Domain\Strategy\Profile\Facts\FactBook;
 use App\Domain\Strategy\Profile\Facts\Origin;
 use App\Domain\Strategy\Profile\Registers\OfferBook;
@@ -26,7 +27,7 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class WorkingProfile
 {
-    public function __construct(private EntityClock $clock) {}
+    public function __construct(private EntityClock $clock, private KnowsTheRegister $register) {}
 
     /** @return array<string, list<Statement>> by section, whatever its reader holds */
     public function of(LegalEntity $company): array
@@ -66,23 +67,44 @@ final readonly class WorkingProfile
     }
 
     /**
-     * What each brand is to the company, by the number of the brand.
+     * What each brand is to the company, by the number of the brand. A role is proven as long as its paper holds.
      *
      * @return array<int, array{role: string|null, roles: list<array<string, mixed>>}>
      */
     public function rolesOf(LegalEntity $company): array
     {
+        $today = $this->clock->today($company)->toDateString();
+        $held = StrategyBrandRole::query()->where('legal_entity_id', $company->id)->holdingOn($today)->orderBy('id')->get();
+        $proofs = $this->proofsOf($company, $held);
         $roles = [];
 
-        foreach (StrategyBrandRole::query()->where('legal_entity_id', $company->id)->holdingOn($this->clock->today($company)->toDateString())->orderBy('id')->get() as $one) {
+        foreach ($held as $one) {
             $roles[(int) $one->strategy_brand_id][] = [
-                'role' => $one->role, 'country' => $one->country, 'from' => $one->valid_from?->toDateString(), 'to' => $one->valid_to?->toDateString(), 'is_proven' => $one->isProven(),
+                'role' => $one->role, 'country' => $one->country, 'from' => $one->valid_from?->toDateString(), 'to' => $one->valid_to?->toDateString(), ...$proofs[(int) $one->id],
             ];
         }
 
-        return array_map(static fn (array $held): array => [
-            'role' => array_values(array_intersect(StrategyBrandRole::ROLES, array_column($held, 'role')))[0], 'roles' => $held,
-        ], $roles);
+        return array_map(AsOfToday::roles(...), $roles);
+    }
+
+    /**
+     * Whether a paper shows each of these roles today, until which day, or that the one that was named no longer does.
+     *
+     * @param  Collection<int, StrategyBrandRole>  $roles
+     * @return array<int, array{is_proven: bool, proven_until: string|null, has_lapsed: bool}> by the number of the role
+     */
+    public function proofsOf(LegalEntity $company, Collection $roles): array
+    {
+        $holding = $this->register->holding($company, $roles->map(static fn (StrategyBrandRole $one): ?array => $one->proof())->filter()->values()->all(), $this->clock->today($company)->toDateString());
+        $proofs = [];
+
+        foreach ($roles as $one) {
+            $named = $one->proof() === null ? null : implode('/', $one->proof());
+            $isProven = $named !== null && array_key_exists($named, $holding);
+            $proofs[(int) $one->id] = ['is_proven' => $isProven, 'proven_until' => $isProven ? $holding[$named] : null, 'has_lapsed' => $named !== null && ! $isProven];
+        }
+
+        return $proofs;
     }
 
     /**

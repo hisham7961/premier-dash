@@ -53,7 +53,8 @@
     "actual": null,
     "off_percent": null,
     "was_within": null,
-    "checked_at": null
+    "checked_at": null,
+    "waits_for": null
    },
    {
     "id": 8,
@@ -93,7 +94,8 @@
     "actual": null,
     "off_percent": null,
     "was_within": null,
-    "checked_at": null
+    "checked_at": null,
+    "waits_for": null
    },
    {
     "id": 5,
@@ -143,7 +145,8 @@
     "actual": null,
     "off_percent": null,
     "was_within": null,
-    "checked_at": null
+    "checked_at": null,
+    "waits_for": null
    },
    {
     "id": 6,
@@ -193,7 +196,8 @@
     "actual": null,
     "off_percent": null,
     "was_within": null,
-    "checked_at": null
+    "checked_at": null,
+    "waits_for": null
    },
    {
     "id": 3,
@@ -238,7 +242,8 @@
     },
     "off_percent": "1.9",
     "was_within": true,
-    "checked_at": "2026-08-05T05:00:00+00:00"
+    "checked_at": "2026-08-05T05:00:00+00:00",
+    "waits_for": null
    },
    {
     "id": 4,
@@ -278,7 +283,8 @@
     "actual": null,
     "off_percent": null,
     "was_within": null,
-    "checked_at": null
+    "checked_at": null,
+    "waits_for": null
    },
    {
     "id": 1,
@@ -333,7 +339,8 @@
     },
     "off_percent": "-1.9",
     "was_within": true,
-    "checked_at": "2026-08-05T05:00:00+00:00"
+    "checked_at": "2026-08-05T05:00:00+00:00",
+    "waits_for": null
    },
    {
     "id": 2,
@@ -383,7 +390,8 @@
     "actual": null,
     "off_percent": null,
     "was_within": null,
-    "checked_at": null
+    "checked_at": null,
+    "waits_for": null
    }
   ]
  }

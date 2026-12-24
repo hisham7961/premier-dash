@@ -27,4 +27,13 @@ interface KnowsTheRegister
     public function proofs(LegalEntity $company, User $reader): array;
 
     public function proof(LegalEntity $company, string $type, int $id, User $reader): ?ProofOfARight;
+
+    /**
+     * Which papers and registrations that were named as proof hold on a day, with the last day of each where it
+     * has one. Nothing else is told of them, so that it is the same whoever asks.
+     *
+     * @param  list<array{0: string, 1: int}>  $named  the kind, as {@see ProofOfARight} names it, and the number
+     * @return array<string, string|null> by `kind/number`
+     */
+    public function holding(LegalEntity $company, array $named, string $day): array;
 }

@@ -20,6 +20,7 @@ use App\Http\Resources\Strategy\KnowAnswer;
 use App\Http\Support\Refusal;
 use App\Models\LegalEntity;
 use App\Models\StrategyEvidenceImport;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -44,9 +45,9 @@ final class EvidenceImportController extends Controller
 
     public function show(Request $request, LegalEntity $entity, StrategyEvidenceImport $import): JsonResponse
     {
-        $asked = $request->validate(['state' => ['sometimes', Rule::in([EvidenceImports::NEW, EvidenceImports::KNOWN, EvidenceImports::DIFFERS, EvidenceImports::PROBLEM])], 'page' => ['sometimes', 'integer', 'min:1']]);
+        $asked = $request->validate(['state' => ['sometimes', Rule::in(EvidenceImports::STATES)], 'page' => ['sometimes', 'integer', 'min:1']]);
 
-        return response()->json(['data' => $this->told($entity, $import, $asked['state'] ?? null, (int) ($asked['page'] ?? 1))]);
+        return response()->json(['data' => $this->told($request->user(), $entity, $import, $asked['state'] ?? null, (int) ($asked['page'] ?? 1))]);
     }
 
     public function store(BringTableRequest $request, LegalEntity $entity, Attachments $attachments): JsonResponse
@@ -66,19 +67,22 @@ final class EvidenceImportController extends Controller
             return Refusal::because(['brought_before'], 'strategy_know', 409);
         }
 
-        [$headings, $rows, $problem] = self::read((string) $file->getRealPath(), $format);
-
-        if ($problem !== null) {
-            return Refusal::because([$problem], 'strategy_know');
-        }
-
         $kept = null;
 
         try {
             $kept = $attachments->storeForLegalEntity((int) $entity->id, $request->user(), EntityBooks::verifiedCompanies($entity), $file);
 
+            // Nothing opens the table before it was scanned.
             if (! $kept->hasBeenRead()) {
                 throw $kept->isQuarantined() ? AttachmentRefused::infected() : AttachmentRefused::scannerSilent();
+            }
+
+            [$headings, $rows, $problem] = self::read((string) $file->getRealPath(), $format);
+
+            if ($problem !== null) {
+                $kept->delete();
+
+                return Refusal::because([$problem], 'strategy_know');
             }
 
             // Its words are the rows, and those are kept with the import and read by whoever may read it.
@@ -96,12 +100,12 @@ final class EvidenceImportController extends Controller
 
         $this->audit->log('strategy.evidence_import.brought', $import, context: ['legal_entity_id' => (int) $entity->id, 'kind' => $kind, 'rows' => count($rows), 'file_sha256' => $sha256], actor: $request->user());
 
-        return response()->json(['data' => $this->told($entity, $import->refresh())], 201);
+        return response()->json(['data' => $this->told($request->user(), $entity, $import->refresh())], 201);
     }
 
     public function map(MapColumnsRequest $request, LegalEntity $entity, StrategyEvidenceImport $import): JsonResponse
     {
-        $problems = $this->imports->map($entity, $import, array_filter($request->validated('mapping'), static fn (mixed $at): bool => $at !== null));
+        $problems = $this->imports->map($entity, $import, array_filter($request->validated('mapping'), static fn (mixed $at): bool => $at !== null), $request->user());
 
         if ($problems !== []) {
             return Refusal::because($problems, 'strategy_know');
@@ -109,7 +113,7 @@ final class EvidenceImportController extends Controller
 
         $this->audit->log('strategy.evidence_import.mapped', $import, context: ['legal_entity_id' => (int) $entity->id, 'columns' => array_keys($request->validated('mapping'))], actor: $request->user());
 
-        return response()->json(['data' => $this->told($entity, $import->refresh())]);
+        return response()->json(['data' => $this->told($request->user(), $entity, $import->refresh())]);
     }
 
     public function take(Request $request, LegalEntity $entity, StrategyEvidenceImport $import): JsonResponse
@@ -172,11 +176,11 @@ final class EvidenceImportController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function told(LegalEntity $company, StrategyEvidenceImport $import, ?string $state = null, int $page = 1): array
+    private function told(User $reader, LegalEntity $company, StrategyEvidenceImport $import, ?string $state = null, int $page = 1): array
     {
         $import->load(['broughtBy', 'takenBy']);
         // Taken in, a row is what the registers say, and is not worked out again beside them.
-        $rows = $import->state === StrategyEvidenceImport::READ ? $this->imports->looked($company, $import) : [];
+        $rows = $import->state === StrategyEvidenceImport::READ ? $this->imports->looked($company, $import, $reader) : [];
         $rows = $state === null ? $rows : array_values(array_filter($rows, static fn (array $one): bool => $one['state'] === $state));
 
         return [
