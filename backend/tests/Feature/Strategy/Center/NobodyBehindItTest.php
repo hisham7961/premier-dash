@@ -45,10 +45,10 @@ final class NobodyBehindItTest extends TestCase
     }
 
     #[Test]
-    public function a_score_that_nobody_worked_out_has_its_parts_and_no_value(): void
+    public function a_score_of_which_too_little_is_known_has_its_parts_and_no_value(): void
     {
         $this->openTheStrategy();
-        app(ScoreModels::class)->register(new ScoreModel('brand.health', ['reach' => '60', 'trust' => '40'], '50', 'strategy_core.score'));
+        app(ScoreModels::class)->register(new ScoreModel('brand.health', ['reach' => '60', 'trust' => '40'], '70', 'strategy_core.score'));
 
         $score = $this->unattended($this->ours, fn () => app(ScoreDesk::class)->work('brand.health', ['reach' => '80'], $this->ours));
 

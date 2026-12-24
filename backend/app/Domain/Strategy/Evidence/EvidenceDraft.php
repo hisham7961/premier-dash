@@ -7,10 +7,12 @@ namespace App\Domain\Strategy\Evidence;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\ValueType;
+use App\Domain\Research\Observation;
 use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Figures\Figure;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Standing;
+use Carbon\CarbonImmutable;
 use InvalidArgumentException;
 
 /**
@@ -96,6 +98,36 @@ final readonly class EvidenceDraft
             freshUntil: $freshUntil,
             limitations: $explained['en'] === null ? [] : [Said::of('strategy_core.figures.as_told', ['text' => ['en' => $explained['en'], 'ar' => (string) $explained['ar']]])],
             needs: $figure->needs,
+        );
+    }
+
+    /**
+     * What stood on a public page, as evidence of one company. The page and its observation are shared rows and
+     * learn nothing of it; what is needed to read it later is taken along, because pages are let go of one day.
+     *
+     * @param  string|null  $freshUntil  the day it should be looked at again
+     * @param  list<Said>  $limitations
+     */
+    public static function ofObservation(Observation $seen, ?Said $said = null, ?string $freshUntil = null, array $limitations = [], ?Confidence $confidence = null): self
+    {
+        return new self(
+            kind: EvidenceKind::PUBLIC_OBSERVATION,
+            source: [
+                'observation_id' => $seen->id, 'version_id' => $seen->versionId, 'what' => $seen->kind, 'about' => $seen->about,
+                'text' => $seen->excerpt, 'read_as' => $seen->value, 'method' => $seen->method,
+            ],
+            standing: Standing::OBSERVED_PUBLIC,
+            said: $said,
+            value: $seen->value !== null && preg_match('/^-?\d+(\.\d+)?$/', $seen->value) === 1 ? $seen->value : null,
+            unit: $seen->unit,
+            currency: $seen->currency,
+            place: $seen->place,
+            happenedFrom: $seen->happenedOn,
+            publishedOn: $seen->publishedOn,
+            freshUntil: $freshUntil,
+            observedAt: CarbonImmutable::parse($seen->observedOn),
+            confidence: $confidence,
+            limitations: $limitations,
         );
     }
 

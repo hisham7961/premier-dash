@@ -24,6 +24,12 @@ final readonly class ScorePart implements JsonSerializable
         public ?Said $missing = null,
     ) {}
 
+    /** @return array<string, mixed> what is stored */
+    public function toKept(): array
+    {
+        return [...get_object_vars($this), 'missing' => $this->missing?->toKept()];
+    }
+
     /** @return array<string, mixed> */
     public function jsonSerialize(): array
     {

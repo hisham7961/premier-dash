@@ -17,6 +17,11 @@ return [
     ],
 
     'problems' => [
+        'nothing_changes' => 'These are the weights that hold already.',
+        'every_part_a_weight' => 'Give every part of the score one weight, and no other.',
+        'weight_out_of_range' => 'A weight is more than 0 and at most 1000.',
+        'coverage_out_of_range' => 'The share that has to be known is between 0 and 100.',
+        'other_weights_hold' => 'Other weights were approved in the meantime. Propose the change again on top of them.',
         'not_permitted' => 'You may not do this for this company.',
         'center_is_off' => 'The strategic center is off for everybody. Turn it on first, and then for each company.',
         'strategy_is_off' => 'The strategic center is off for this company, so nothing is approved in it now.',
@@ -106,8 +111,19 @@ return [
     ],
 
     'score' => [
+        'a_score' => 'Score',
         'nobody_said' => 'Nothing is known about this part.',
-        'not_weighed_yet' => 'This has not been scored.',
+        'too_little_known' => 'Only :coverage% of what counts is known, and at least :least% is needed for a score.',
+        'not_compared' => [
+            'only_one' => 'There is one score so far, so nothing to compare it with.',
+            'one_has_no_value' => 'One of the last two scores has no value, because too little was known.',
+            'other_weights' => 'The weights changed between the last two scores, so the two are not compared.',
+            'other_parts' => 'Different parts were known at the last two times, so the two are not compared.',
+        ],
+        'changes' => [
+            'weight' => ':part: weight :now instead of :was',
+            'coverage' => 'Share that has to be known: :now% instead of :was%',
+        ],
     ],
 
     'law' => [

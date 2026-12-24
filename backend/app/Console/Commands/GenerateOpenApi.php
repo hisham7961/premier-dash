@@ -461,6 +461,7 @@ final class GenerateOpenApi extends Command
      * @var array<string, array<string, string>>
      */
     private const SUCCESS_RESPONSES = [
+        'api.v1.strategy.companies.score_models.propose' => ['201' => 'Envelope'],
         // ── Flat objects, no envelope ──────────────────────────────────────────────────
         'api.v1.auth.me' => ['200' => 'Identity'],
         'api.v1.auth.logout' => ['200' => 'Acknowledgement'],
@@ -1454,6 +1455,8 @@ final class GenerateOpenApi extends Command
         'api.v1.strategy.center.sources.sites.standing' => 'Open, pause or exclude a site. Pausing and excluding ask for a reason from the list.',
         'api.v1.strategy.center.sources.pages.show' => 'One public page as it was last read: its state, its versions, and each fact with the words it was read from, how it was read, how far it reaches and what speaks against it. A translation stands beside the original.',
         'api.v1.strategy.center.sources.pages.translate' => 'Have a model translate the words of a page into `ar` or `en`, within a budget. The original stays, and a line whose figures changed is not kept.',
+        'api.v1.strategy.companies.score_models.index' => 'What each score of the strategic center is made of for this company: its parts and what each weighs, the share of the weights that has to be known before there is a value, every earlier version with who changed it and why, and the change that waits for approval.',
+        'api.v1.strategy.companies.score_models.propose' => 'Propose other weights for one score, with a password and the reason. `weights` has one decimal for each part, and `least_coverage` is the share that has to be known, out of 100. Nothing changes until the request is approved, and a new proposal takes the place of one that waits.',
         'api.v1.finance.consolidation.options' => 'Everything a form about a group of companies lets somebody choose from, each with its words in both languages: the companies this reader holds across Odoo accounts, currencies, how a company may be controlled and which methods each allows, the rates a policy may use, how years are lined up, the classes of the group\'s accounts and the kinds of its own entries. Needs `finance.view_consolidation`, as every address here does.',
         'api.v1.finance.consolidation.groups.index' => 'The groups with a company this reader holds, each with those companies and how many it has in all. A company somebody does not hold is counted and not named. `archived` brings those that were put away.',
         'api.v1.finance.consolidation.groups.store' => 'Open a group: a name, the company at its head and the others, from as many Odoo accounts as they are kept in. Every company named has to be the reader\'s, and one that is not is answered as if it did not exist. Nothing is added up by opening one. Needs `finance.prepare_consolidation`.',

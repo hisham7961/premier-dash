@@ -113,7 +113,7 @@ const links = computed(() => Object.entries(LINKS).filter(([, to]) => opens(to) 
           <template #cell-company="{ row }"><bdi>{{ row.company }}</bdi></template>
           <template #cell-state="{ row }"><StatusChip :tone="row.state === 'on' ? 'positive' : row.state === 'paused' ? 'warning' : 'neutral'" :label="t(`strategy.web.settings.${row.state}`)" /></template>
           <template #cell-act="{ row }">
-            <UiButton v-if="now.is_on || row.is_on" size="sm" @click="ask(!row.is_on, row)">{{ t(row.is_on ? 'strategy.web.settings.turnOff' : 'strategy.web.settings.turnOn') }}</UiButton>
+            <UiButton v-if="now.is_on || row.is_on" class="turn" size="sm" @click="ask(!row.is_on, row)">{{ t(row.is_on ? 'strategy.web.settings.turnOff' : 'strategy.web.settings.turnOn') }}</UiButton>
           </template>
         </DataTable>
       </PageSection>
@@ -144,6 +144,7 @@ const links = computed(() => Object.entries(LINKS).filter(([, to]) => opens(to) 
 </template>
 
 <style scoped>
+.turn { white-space: nowrap; }
 .whole { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .whole__since { flex: 1 1 240px; margin: 0; color: var(--text-muted); font-size: 14px; overflow-wrap: anywhere; }
 .rights { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 32px; }

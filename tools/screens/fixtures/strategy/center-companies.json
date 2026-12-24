@@ -1,0 +1,49 @@
+{
+  "data": {
+    "is_on": true,
+    "companies": [
+      {
+        "id": 7,
+        "name": "Rosalie Trading",
+        "name_ar": "روزالي للتجارة",
+        "kind": "operating",
+        "closed": null,
+        "is_on": true,
+        "books": [
+          1
+        ]
+      },
+      {
+        "id": 8,
+        "name": "Gulf Harbour General Trading and Contracting",
+        "name_ar": "ميناء الخليج للتجارة العامة والمقاولات",
+        "kind": "operating",
+        "closed": null,
+        "is_on": false,
+        "books": [
+          2
+        ]
+      },
+      {
+        "id": 9,
+        "name": "Quiet Studio",
+        "name_ar": "الاستوديو الهادئ",
+        "kind": "operating",
+        "closed": null,
+        "is_on": true,
+        "books": []
+      },
+      {
+        "id": 10,
+        "name": "Northern Lights Foods",
+        "name_ar": "أضواء الشمال للأغذية",
+        "kind": "operating",
+        "closed": "part_of_the_books",
+        "is_on": false,
+        "books": [
+          2
+        ]
+      }
+    ]
+  }
+}
