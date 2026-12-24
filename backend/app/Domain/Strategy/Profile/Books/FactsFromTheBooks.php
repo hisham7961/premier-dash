@@ -7,8 +7,8 @@ namespace App\Domain\Strategy\Profile\Books;
 use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
-use App\Domain\Intelligence\CustomerKind;
 use App\Domain\Business\ProductCards;
+use App\Domain\Intelligence\CustomerKind;
 use App\Domain\Intelligence\QueryResult;
 use App\Domain\Intelligence\ResultRow;
 use App\Domain\Intelligence\ShareOfTotal;
@@ -17,10 +17,10 @@ use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Figures\CompanyFigures;
 use App\Domain\Strategy\Figures\Figure;
 use App\Domain\Strategy\Ports\KnowsTheRegister;
+use App\Domain\Strategy\Profile\Facts\CountryCodes;
 use App\Domain\Strategy\Profile\Facts\FactBook;
 use App\Domain\Strategy\Profile\Facts\FactDraft;
 use App\Domain\Strategy\Profile\Facts\Origin;
-use App\Domain\Strategy\Profile\Facts\Places;
 use App\Domain\Strategy\Profile\Registers\BrandBook;
 use App\Domain\Strategy\Profile\Registers\OfferBook;
 use App\Domain\Strategy\Profile\Section;
@@ -201,8 +201,8 @@ final readonly class FactsFromTheBooks
         foreach ($this->ask($company, 'markets', ['metrics' => ['order_count'], 'dimensions' => ['country'], 'sort' => 'order_count', 'limit' => self::MOST_COUNTRIES], $year, $looked) as $one) {
             $country = strtoupper($one->key);
 
-            if (Places::known($country)) {
-                $names = Places::names($country);
+            if (CountryCodes::known($country)) {
+                $names = CountryCodes::names($country);
                 $looked->count($this->facts->propose($company, new FactDraft(
                     Section::MARKETS, 'market:'.$country, ['country' => $country, 'state' => 'present', ...$names], Origin::BOOKS, 'orders-by-country', $year->endDate(),
                     [$one->evidence('strategy_know.rests_on.orders_from', ['country' => ['en' => $names['name'], 'ar' => $names['name_ar']]], $country)],

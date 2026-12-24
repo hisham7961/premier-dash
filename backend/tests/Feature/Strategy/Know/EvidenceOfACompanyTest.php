@@ -140,7 +140,7 @@ final class EvidenceOfACompanyTest extends TestCase
         $this->callAs($this->insider, 'GET', $this->at("papers/{$paper}"))->assertOk()->assertJsonCount(1, 'data.numbers')->assertJsonPath('data.numbers.0.gtin', '4006381333931')->assertJsonPath('data.numbers.0.offer_id', null);
         $this->callAs($this->insider, 'GET', $this->at('papers'))->assertOk()->assertJsonPath('meta.total', 1);
 
-        $fact = $this->callAs($this->insider, 'POST', $this->at('facts'), ['section' => 'positioning', 'value' => ['kind' => 'statement', 'text' => 'Gentle care'], 'paper_id' => $paper, 'page' => 1])->assertCreated()->json('data.id');
+        $fact = $this->callAs($this->insider, 'POST', $this->at('facts'), ['section' => 'positioning', 'value' => ['kind' => 'statement', 'text' => 'Gentle care'], 'rests_on' => $paper, 'page' => 1])->assertCreated()->json('data.id');
         $this->callAs($this->insider, 'GET', $this->at("facts/{$fact}"))->assertOk()->assertJsonPath('data.evidence.rows.0.kind', 'document')->assertJsonPath('data.evidence.rows.0.page', 1);
         $this->callAs($this->insider, 'GET', "/api/v1/strategy/companies/{$this->twoBooks->id}/papers/{$paper}")->assertNotFound();
     }

@@ -6,8 +6,8 @@ namespace App\Http\Controllers\Api\V1\Strategy\Know;
 
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Parties\WhatIsOurs;
+use App\Domain\Strategy\Profile\Facts\CountryCodes;
 use App\Domain\Strategy\Profile\Facts\Origin;
-use App\Domain\Strategy\Profile\Facts\Places;
 use App\Domain\Strategy\Profile\Registers\AssetBook;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Strategy\Know\AssetRequest;
@@ -59,7 +59,7 @@ final class AssetController extends Controller
     {
         $said = $request->validated();
 
-        if (isset($said['country']) && ! Places::known($said['country'])) {
+        if (isset($said['country']) && ! CountryCodes::known($said['country'])) {
             return Refusal::because(['country_unknown'], 'strategy_know');
         }
 
@@ -82,7 +82,7 @@ final class AssetController extends Controller
         $names = WhatIsOurs::folded([array_key_exists('name', $said) ? $said['name'] : $asset->name, array_key_exists('name_ar', $said) ? $said['name_ar'] : $asset->name_ar]);
 
         $problems = array_keys(array_filter([
-            'country_unknown' => isset($said['country']) && ! Places::known($said['country']),
+            'country_unknown' => isset($said['country']) && ! CountryCodes::known($said['country']),
             'name_missing' => $asset->isAWord() && $names === [],
             // A word is what it says. Another word is another row, and this one is put away.
             'word_is_its_name' => $asset->isAWord() && $names !== WhatIsOurs::folded([$asset->name, $asset->name_ar]),

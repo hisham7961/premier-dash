@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Profile\Registers;
 
 use App\Domain\Strategy\Evidence\EvidenceDraft;
+use App\Domain\Strategy\Profile\Facts\CountryCodes;
 use App\Domain\Strategy\Profile\Facts\FactDraft;
-use App\Domain\Strategy\Profile\Facts\Places;
 use App\Domain\Strategy\Profile\Section;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
@@ -112,7 +112,7 @@ final readonly class OfferBook
             value: array_filter([
                 'price' => self::amount($asked['price']), 'currency' => strtoupper($asked['currency']), 'per' => $asked['per'] ?? null, 'address' => $asked['address'] ?? null,
             ], static fn (?string $one): bool => $one !== null),
-            origin: $origin, basis: $basis, on: $on, evidence: $evidence, foundAs: $foundAs, market: $country !== null && Places::known($country) ? $country : null,
+            origin: $origin, basis: $basis, on: $on, evidence: $evidence, foundAs: $foundAs, market: $country !== null && CountryCodes::known($country) ? $country : null,
         );
     }
 

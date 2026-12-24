@@ -29,7 +29,7 @@ final class StateFactRequest extends FormRequest
             'language' => ['sometimes', 'nullable', 'string', 'regex:/^[a-z]{2}$/'],
             'instead_of' => ['sometimes', 'nullable', 'integer'],
             'is_public' => ['sometimes', 'boolean'],
-            'paper_id' => ['sometimes', 'nullable', 'integer'],
+            'rests_on' => ['sometimes', 'nullable', 'integer'],
             'page' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:5000'],
         ];
     }

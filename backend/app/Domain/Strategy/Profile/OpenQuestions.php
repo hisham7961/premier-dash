@@ -20,7 +20,7 @@ use App\Models\User;
  * Nothing is remembered of a visit: what was answered is a fact, so whoever comes back goes on where they
  * stopped. What the books propose is asked as "is it so?", and only what nobody proposes is asked at all.
  */
-final readonly class Onboarding
+final readonly class OpenQuestions
 {
     /** Something waits that answers it. */
     public const TO_CONFIRM = 'to_confirm';

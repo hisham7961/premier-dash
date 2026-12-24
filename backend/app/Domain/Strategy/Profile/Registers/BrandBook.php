@@ -10,8 +10,8 @@ use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Parties\WhatIsOurs;
 use App\Domain\Strategy\Ports\KnowsTheRegister;
 use App\Domain\Strategy\Ports\ProofOfARight;
+use App\Domain\Strategy\Profile\Facts\CountryCodes;
 use App\Domain\Strategy\Profile\Facts\Origin;
-use App\Domain\Strategy\Profile\Facts\Places;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Standing;
 use App\Models\LegalEntity;
@@ -87,7 +87,7 @@ final readonly class BrandBook
         $proof = isset($said['proof_id']) ? $this->register->proof($company, (string) ($said['proof_type'] ?? ''), $said['proof_id'], $by) : null;
         $problems = array_keys(array_filter([
             'confirm_it_first' => $brand->state !== StrategyBrand::CONFIRMED,
-            'country_unknown' => $country !== null && ! Places::known($country),
+            'country_unknown' => $country !== null && ! CountryCodes::known($country),
             'ends_before_it_begins' => isset($said['valid_from'], $said['valid_to']) && $said['valid_to'] < $said['valid_from'],
             // Somebody else's paper and one that is not there are told in the same words.
             'proof_not_found' => isset($said['proof_id']) && $proof === null,

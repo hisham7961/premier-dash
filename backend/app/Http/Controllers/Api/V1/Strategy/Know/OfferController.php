@@ -7,9 +7,9 @@ namespace App\Http\Controllers\Api\V1\Strategy\Know;
 use App\Domain\Research\Way\Address;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Profile\Books\RealizedPrices;
+use App\Domain\Strategy\Profile\Facts\CountryCodes;
 use App\Domain\Strategy\Profile\Facts\FactBook;
 use App\Domain\Strategy\Profile\Facts\Origin;
-use App\Domain\Strategy\Profile\Facts\Places;
 use App\Domain\Strategy\Profile\Registers\BrandBook;
 use App\Domain\Strategy\Profile\Registers\Gtin;
 use App\Domain\Strategy\Profile\Registers\OfferBook;
@@ -116,7 +116,7 @@ final class OfferController extends Controller
         $said = $request->validated();
         $problems = array_keys(array_filter([
             'confirm_it_first' => $offer->state !== StrategyOffer::CONFIRMED,
-            'country_unknown' => isset($said['country']) && ! Places::known($said['country']),
+            'country_unknown' => isset($said['country']) && ! CountryCodes::known($said['country']),
             'address_not_read' => isset($said['address']) && Address::of($said['address']) === null,
         ]));
 

@@ -212,7 +212,7 @@ final class RegistersOfACompanyTest extends TestCase
         $this->callAs($this->insider, 'PATCH', $of, ['address' => 'https://other.example.test/'])->assertUnprocessable()->assertJsonValidationErrors('address');
         $this->callAs($this->insider, 'PATCH', $of, ['looked_every' => 'week', 'language' => 'ar'])->assertOk()->assertJsonPath('data.looked_every', 'week');
         $this->callAs($this->insider, 'POST', $of.'/look')->assertStatus(202);
-        Queue::assertPushed(LookAtAnAsset::class, fn (LookAtAnAsset $job): bool => $job->entityId === (int) $this->ours->id && $job->assetId === (int) $site->id && $job->queue === 'research');
+        Queue::assertPushed(LookAtAnAsset::class, fn (LookAtAnAsset $job): bool => $job->legalEntityId === (int) $this->ours->id && $job->assetId === (int) $site->id && $job->queue === 'research');
 
         foreach (['archive' => 'archived', 'restore' => 'confirmed'] as $what => $state) {
             $this->callAs($this->insider, 'POST', $this->at($this->ours, 'assets/decisions'), ['what' => $what, 'ids' => [$site->id]])->assertOk();

@@ -12,7 +12,7 @@ use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Difference;
 use App\Domain\Strategy\Profile\Facts\FactBook;
 use App\Domain\Strategy\Profile\HowComplete;
-use App\Domain\Strategy\Profile\Onboarding;
+use App\Domain\Strategy\Profile\OpenQuestions;
 use App\Domain\Strategy\Profile\ProfileVersions;
 use App\Domain\Strategy\Profile\Purpose;
 use App\Domain\Strategy\Profile\WorkingProfile;
@@ -115,11 +115,11 @@ final class ProfileController extends Controller
         return response()->json(['data' => $looked]);
     }
 
-    public function questions(Request $request, LegalEntity $entity, Onboarding $onboarding): JsonResponse
+    public function questions(Request $request, LegalEntity $entity, OpenQuestions $open): JsonResponse
     {
         $purpose = $request->validate(['purpose' => ['sometimes', Rule::in(Purpose::all())]])['purpose'] ?? Purpose::all()[0];
 
-        return response()->json(['data' => $onboarding->of($entity, $request->user(), $purpose), 'meta' => ['purpose' => $purpose, 'purposes' => Purpose::all()]]);
+        return response()->json(['data' => $open->of($entity, $request->user(), $purpose), 'meta' => ['purpose' => $purpose, 'purposes' => Purpose::all()]]);
     }
 
     /** Every list of codes the pages of this part choose from or show, with its names in both languages. */

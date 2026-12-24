@@ -162,7 +162,7 @@ final class FactShape
 
         return match ($key) {
             'legal_name', 'name' => is_array($value) ? self::names($value) : [null, ['name_missing']],
-            'country' => Places::known($code) ? [$code, []] : [null, ['country_unknown']],
+            'country' => CountryCodes::known($code) ? [$code, []] : [null, ['country_unknown']],
             'currency' => preg_match('/^[A-Z]{3}$/D', $code) === 1 ? [$code, []] : [null, ['currency_unknown']],
             'form' => is_string($value) && trim($value) !== '' ? [mb_substr(trim($value), 0, 120), []] : [null, ['not_understood']],
             'model' => self::model($value),
@@ -209,9 +209,9 @@ final class FactShape
         $state = $value['state'] ?? null;
 
         return match (true) {
-            ! Places::known($country) => [null, ['country_unknown'], ''],
+            ! CountryCodes::known($country) => [null, ['country_unknown'], ''],
             ! in_array($state, ['present', 'planned'], true) => [null, ['not_understood'], ''],
-            default => [['country' => $country, 'state' => $state, ...Places::names($country)], [], $country],
+            default => [['country' => $country, 'state' => $state, ...CountryCodes::names($country)], [], $country],
         };
     }
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Profile\Facts;
 
 /** A country by its two letters, as the profile writes one. */
-final class Places
+final class CountryCodes
 {
     public static function known(?string $code): bool
     {

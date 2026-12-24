@@ -85,9 +85,9 @@ final class FactController extends Controller
     {
         $said = $request->validated();
         [$key, $value, $problems] = $this->read($said);
-        $paper = isset($said['paper_id']) ? StrategyEvidence::query()->where('legal_entity_id', $entity->id)->where('kind', EvidenceKind::DOCUMENT)->find($said['paper_id']) : null;
+        $paper = isset($said['rests_on']) ? StrategyEvidence::query()->where('legal_entity_id', $entity->id)->where('kind', EvidenceKind::DOCUMENT)->find($said['rests_on']) : null;
 
-        if (isset($said['paper_id']) && $paper === null) {
+        if (isset($said['rests_on']) && $paper === null) {
             $problems[] = 'paper_not_found';
         }
 

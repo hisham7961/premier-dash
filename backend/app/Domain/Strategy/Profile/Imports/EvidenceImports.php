@@ -7,11 +7,11 @@ namespace App\Domain\Strategy\Profile\Imports;
 use App\Domain\Access\EntityClock;
 use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Evidence\EvidenceKind;
+use App\Domain\Strategy\Profile\Facts\CountryCodes;
 use App\Domain\Strategy\Profile\Facts\FactBook;
 use App\Domain\Strategy\Profile\Facts\FactDraft;
 use App\Domain\Strategy\Profile\Facts\FactShape;
 use App\Domain\Strategy\Profile\Facts\Origin;
-use App\Domain\Strategy\Profile\Facts\Places;
 use App\Domain\Strategy\Profile\Registers\AssetBook;
 use App\Domain\Strategy\Profile\Registers\BrandBook;
 use App\Domain\Strategy\Profile\Registers\Gtin;
@@ -276,7 +276,7 @@ final readonly class EvidenceImports
             'too_long' => mb_strlen($said['sku'] ?? '') > 96 || mb_strlen($said['pack'] ?? '') > 96 || mb_strlen($said['unit'] ?? '') > 48 || mb_strlen($said['category'] ?? '') > 255 || mb_strlen($said['family'] ?? '') > 255 || mb_strlen($said['brand'] ?? '') > 255,
             'amount_not_read' => isset($said['price']) && preg_match('/^\d{1,12}(\.\d{1,6})?$/D', $said['price']) !== 1,
             'amount_needs_a_currency' => isset($said['price']) && preg_match('/^[A-Z]{3}$/D', $said['currency'] ?? '') !== 1,
-            'country_unknown' => isset($said['country']) && ! Places::known($said['country']),
+            'country_unknown' => isset($said['country']) && ! CountryCodes::known($said['country']),
         ]));
 
         if ($problems !== []) {
@@ -306,7 +306,7 @@ final readonly class EvidenceImports
         [$place, $problems] = $isAWord ? [null, isset($said['name']) || isset($said['name_ar']) ? [] : ['name_missing']] : AssetBook::read($said['address'] ?? '', $kind);
         $problems = [...$problems, ...array_keys(array_filter([
             'kind_unknown' => $kind !== null && ! in_array($kind, StrategyAsset::KINDS, true),
-            'country_unknown' => isset($said['country']) && ! Places::known($said['country']),
+            'country_unknown' => isset($said['country']) && ! CountryCodes::known($said['country']),
             'not_understood' => (isset($said['role']) && ! in_array($said['role'], [StrategyAsset::OFFICIAL, StrategyAsset::RESELLER], true)) || (isset($said['language']) && preg_match('/^[a-z]{2}$/D', $said['language']) !== 1),
             'too_long' => mb_strlen($said['name'] ?? '') > 255 || mb_strlen($said['name_ar'] ?? '') > 255 || mb_strlen($said['brand'] ?? '') > 255,
         ]))];

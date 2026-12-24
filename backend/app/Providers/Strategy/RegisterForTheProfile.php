@@ -19,9 +19,9 @@ use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Ports\KnowsTheRegister;
 use App\Domain\Strategy\Ports\ProofOfARight;
+use App\Domain\Strategy\Profile\Facts\CountryCodes;
 use App\Domain\Strategy\Profile\Facts\FactDraft;
 use App\Domain\Strategy\Profile\Facts\Origin;
-use App\Domain\Strategy\Profile\Facts\Places;
 use App\Domain\Strategy\Profile\Section;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Standing;
@@ -96,7 +96,7 @@ final readonly class RegisterForTheProfile implements KnowsTheRegister
         $country = strtoupper((string) ($company->jurisdiction?->country_code ?? ''));
         $said = array_filter([
             'legal_name' => array_filter(['name' => $company->name, 'name_ar' => $company->name_ar]),
-            'country' => Places::known($country) ? $country : null,
+            'country' => CountryCodes::known($country) ? $country : null,
             'form' => $company->entity_form,
             'currency' => EntityBooks::currencyFor($company, EntityBooks::verifiedCompanies($company)),
         ]);
@@ -179,9 +179,9 @@ final readonly class RegisterForTheProfile implements KnowsTheRegister
         return BusinessScope::markets($company, CarbonImmutable::parse($today))
             ->filter(static fn (LegalEntityFact $one): bool => $one->fact_key !== LegalFactKey::SUPPLIER_COUNTRY && $one->verified_at !== null)
             ->map(static fn (LegalEntityFact $one): array => [$one, strtoupper((string) ($one->value['country'] ?? $one->value['jurisdiction_code'] ?? ''))])
-            ->filter(static fn (array $one): bool => Places::known($one[1]))->unique(static fn (array $one): string => $one[1])
+            ->filter(static fn (array $one): bool => CountryCodes::known($one[1]))->unique(static fn (array $one): string => $one[1])
             ->map(fn (array $one): FactDraft => new FactDraft(
-                Section::MARKETS, 'market:'.$one[1], ['country' => $one[1], 'state' => 'present', ...Places::names($one[1])], Origin::REGISTER, 'legal-market', $today,
+                Section::MARKETS, 'market:'.$one[1], ['country' => $one[1], 'state' => 'present', ...CountryCodes::names($one[1])], Origin::REGISTER, 'legal-market', $today,
                 [$this->rests($company, 'legal_entity_fact', (int) $one[0]->id, Standing::VERIFIED_INTERNAL, $one[1])], Said::of('strategy_know.found.legal_record'), needs: [Permissions::LEGAL_VIEW],
             ))->values()->all();
     }

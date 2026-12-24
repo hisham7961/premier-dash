@@ -23,12 +23,14 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\LooksForAFigure;
 use Tests\Support\StrategyWorld;
 use Tests\TestCase;
 
 /** Statements are said, disputed, corrected and confirmed, and become a version that nothing changes and others hear of. */
 final class ProfileOfACompanyTest extends TestCase
 {
+    use LooksForAFigure;
     use RefreshDatabase;
     use StrategyWorld;
 
@@ -184,12 +186,12 @@ final class ProfileOfACompanyTest extends TestCase
         // Whoever may not see a change makes no version with it in.
         $keeper = $this->userWith([P::STRATEGY_VIEW, P::STRATEGY_MANAGE_PROFILE], [$this->books['ours']->id]);
         $draft = $this->callAs($keeper, 'GET', $this->at($this->ours, 'profile/draft'))->assertOk()->assertJsonPath('data.hidden', 1)->assertJsonPath('data.may_make', false);
-        self::assertStringNotContainsString('7500', (string) $draft->getContent());
+        self::assertFigureNowhere('7500', $draft->json());
         $this->callAs($keeper, 'POST', $this->at($this->ours, 'profile/versions'), ['seal' => $draft->json('data.seal')])->assertUnprocessable()->assertJsonPath('problems', ['holds_what_you_may_not_see']);
 
         $this->makeAVersion();
         $seen = $this->callAs($this->reader, 'GET', $this->at($this->ours, 'profile'))->assertOk()->assertJsonPath('data.withheld', ['limits']);
-        self::assertStringNotContainsString('7500', (string) $seen->getContent());
+        self::assertFigureNowhere('7500', $seen->json());
         $this->callAs($this->insider, 'GET', $this->at($this->ours, 'profile'))->assertOk()->assertJsonPath('data.sections.limits.0.value.amount', '7500');
     }
 
@@ -213,7 +215,7 @@ final class ProfileOfACompanyTest extends TestCase
             'amount_not_read' => ['section' => 'limits', 'value' => ['kind' => 'budget', 'amount' => '1e5', 'currency' => 'KWD']],
             'text_missing' => ['section' => 'operations', 'value' => ['kind' => 'logistics']],
             'kind_unknown' => ['section' => 'segments', 'value' => ['name' => 'Friends', 'kind' => 'friends']],
-            'paper_not_found' => ['section' => 'segments', 'value' => ['name' => 'Friends', 'kind' => 'other'], 'paper_id' => 999999],
+            'paper_not_found' => ['section' => 'segments', 'value' => ['name' => 'Friends', 'kind' => 'other'], 'rests_on' => 999999],
         ] as $problem => $body) {
             $said = $this->callAs($this->insider, 'POST', $this->at($this->ours, 'facts'), $body)->assertUnprocessable()->assertJsonPath('problems', [$problem]);
             self::assertNotSame('', (string) $said->json('details.0.ar'), $problem);

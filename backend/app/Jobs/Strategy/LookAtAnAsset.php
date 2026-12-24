@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Jobs\Strategy;
 
-use App\Domain\Access\CompanyAuthority;
-use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Research\BoundedAllowance;
 use App\Domain\Research\PageRead;
@@ -33,14 +31,14 @@ final class LookAtAnAsset implements ShouldBeUnique, ShouldQueue
 
     public int $timeout = 180;
 
-    public function __construct(public int $entityId, public int $assetId)
+    public function __construct(public int $legalEntityId, public int $assetId)
     {
         $this->onQueue('research');
     }
 
     public function uniqueId(): string
     {
-        return $this->entityId.':'.$this->assetId;
+        return $this->legalEntityId.':'.$this->assetId;
     }
 
     public function uniqueFor(): int
@@ -48,21 +46,21 @@ final class LookAtAnAsset implements ShouldBeUnique, ShouldQueue
         return 300;
     }
 
-    public function handle(LegalEntityContext $entities, CompanyContext $companies, StrategySwitch $switch, CompanyKnowledge $knowledge, AssetScout $scout): void
+    public function handle(LegalEntityContext $entities, StrategySwitch $switch, CompanyKnowledge $knowledge, AssetScout $scout): void
     {
-        $entities->runOnly($this->entityId, fn () => $companies->runOver(CompanyAuthority::companiesBehind($this->entityId), function () use ($switch, $knowledge, $scout): void {
-            $company = LegalEntity::query()->find($this->entityId);
+        $entities->runOnly($this->legalEntityId, function () use ($switch, $knowledge, $scout): void {
+            $company = LegalEntity::query()->find($this->legalEntityId);
             $asset = StrategyAsset::query()->find($this->assetId);
 
             if ($company !== null && $asset?->address !== null && $switch->isOnFor($company)) {
                 $scout->look($knowledge->of($company), $asset, BoundedAllowance::forPages(self::PAGES, 1));
             }
-        }));
+        });
     }
 
     public function failed(?Throwable $e): void
     {
-        app(LegalEntityContext::class)->runOnly($this->entityId, fn () => StrategyAsset::query()->whereKey($this->assetId)
+        app(LegalEntityContext::class)->runOnly($this->legalEntityId, fn () => StrategyAsset::query()->whereKey($this->assetId)
             ->update(['look_state' => PageRead::FAILED, 'look_reason' => 'interrupted', 'looked_at' => now()]));
     }
 }
