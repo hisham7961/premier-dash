@@ -25,6 +25,7 @@ use App\Domain\Strategy\Rivals\RivalsTold;
 use App\Jobs\Strategy\FollowJoinedParty;
 use App\Jobs\Strategy\LookAtRivals;
 use App\Models\LegalEntity;
+use App\Models\StrategyAnalysisItem;
 use App\Models\StrategyMention;
 use App\Models\StrategyOpportunity;
 use App\Models\StrategyPaperVersion;
@@ -326,6 +327,8 @@ final class TwoPartiesThatBecameOneTest extends TestCase
         $as("rivals/{$twin}")->assertOk()->assertJsonPath('data.id', $quay);
         $as("rival-changes?rival={$twin}")->assertJsonPath('data.0.party.id', $quay);
         $as("rival-comparisons?rivals[]={$twin}")->assertOk();
+        // A point of an analysis is never written again, and is about whom there is by now.
+        $this->assertSame($quay, $this->unattended($this->ours, static fn (): ?int => (new StrategyAnalysisItem)->forceFill(['says' => ['party_id' => $twin]])->partyId()));
         // What each row asked for is asked still, and the more that the party asks for is asked beside it.
         $this->assertSame([[P::FINANCE_VIEW_PROFIT]], $this->unattended($this->ours, static fn (): array => StrategyRivalItem::query()->distinct()->get()->pluck('needs')->unique()->values()->all()));
     }
