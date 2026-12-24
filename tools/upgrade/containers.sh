@@ -204,6 +204,8 @@ must horizon compose exec -T worker php artisan horizon:status
 must lanes compose exec -T worker php artisan horizon:supervisors
 says lanes 'legal.*running'
 says lanes 'reading.*running'
+says lanes 'strategy.*running'
+says lanes 'research.*running'
 must clock compose exec -T scheduler php artisan premier:heartbeat --check
 must audit compose exec -T php php artisan premier:check-audit-trail
 says audit 'Nothing in the audit log was changed or removed'
@@ -219,6 +221,7 @@ ask "select distinct '   ' || g.kind || ': ' || left(g.title, 160) from platform
 
 step '7, A: the old release on the new schema'
 must stop-for-a compose stop nginx worker scheduler
+must aside compose run --rm -T --no-deps php php artisan premier:before-older-release --write
 code "$OLD" "$WAS"
 must old-on-new compose up -d --no-build
 well

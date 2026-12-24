@@ -138,6 +138,9 @@ and `reader_pages_test.dart` the addresses with the table of the server.
 | Fields of points and grids | Drawn, with a table | Drawn, with the list under them |
 | Settings | Switches, reasons, permissions in words | The same |
 | Several companies side by side | A table with a column for each company | A card for each company, or a line for each fact with every company beneath it. What is known of none of them stands folded, each with its reason |
+| The control tower of several companies | A table with a column for each company, all four questions under one another | A card for each company, one question at a time, with what presses at any of them first. The same lines stand on every card, and what is said leads to its page as it does there |
+| The control tower on a dashboard | What presses at each company | The same, with the button into the center under it |
+| Asking on about a brief | A conversation inside the page of the meeting | The assistant's own page, opened from the meeting, about that company and the days of the brief. It is the same conversation, and what stands in it can be read while the assistant is not ready |
 | The law that is looked for by itself | Parts of the page of official sources, chosen above it | Pages of their own, opened from the page of official sources; what one company wants opens from its legal officer as well |
 
 ### What stays on the web
@@ -177,6 +180,9 @@ entered and judged, a paper on going in is made ready and its open points are gi
 of a partner are answered on both. An opportunity is written down, moved on, put off, turned down, approved with the
 password, refused and taken back on both, and so are its next step, its tasks, its evidence, the figures somebody
 counted and what was learned. A paper is read on both and taken along as a file.
+
+Nothing of the control tower, the briefings and the executive office stays on the web. A brief is taken along as a file
+through the phone's own sheet, and a rhythm is turned on and off on its line while its hour and days are set on a sheet.
 
 Nothing of research, finds, watchlists and coverage stays on the web. On the phone research is asked for on a sheet and
 its words are shown on the page before anything leaves, what is followed stands with now and before under each other,

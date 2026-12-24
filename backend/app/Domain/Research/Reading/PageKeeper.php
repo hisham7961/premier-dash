@@ -80,9 +80,11 @@ final class PageKeeper
             $last = $page->newestVersion();
             $wording = SourceDigest::normalised($read->wording);
             $facts = self::digestOf($read);
-            $isSame = $last !== null && $last->wording_digest === $wording && $last->facts_digest === $facts;
+            // Its words were let go of after their time. Here they are again, and whoever asks for them now gets them.
+            $isBare = $last?->wasLetGoOf() === true && $read->keepsWording && $host->keeps_wording;
+            $isSame = ! $isBare && $last !== null && $last->wording_digest === $wording && $last->facts_digest === $facts;
             // This program reads more than it did, and the page says what it said.
-            $isAnew = ! $isSame && $last !== null && $last->wording_digest === $wording && $last->extraction !== Extractor::VERSION;
+            $isAnew = ! $isSame && $last !== null && $last->wording_digest === $wording && ($isBare || $last->extraction !== Extractor::VERSION);
             $version = $isSame ? $last : $this->version($page, $host, $read, $arrival, $access, $last, $wording, $facts, $isAnew);
 
             $page->update([

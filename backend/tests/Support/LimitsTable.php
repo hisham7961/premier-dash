@@ -139,7 +139,7 @@ final class LimitsTable
         [$handed, $settings] = [array_filter([...$names[1], ...$names[2]]), array_filter($names[2])];
 
         preg_match_all('/`([A-Z][A-Z0-9_]+)`/', implode(' ', array_column($this->rows(self::LIMITS), 2)), $named);
-        $read = implode('', array_map(static fn (string $file): string => (string) file_get_contents(config_path($file.'.php')), self::FILES));
+        $read = implode('', array_map(static fn (string $file): string => (string) file_get_contents($file), glob(config_path('*.php')) ?: []));
 
         return [
             ...array_map(static fn (string $name): string => $name.' reaches no container', array_values(array_diff(array_unique($named[1]), $handed))),

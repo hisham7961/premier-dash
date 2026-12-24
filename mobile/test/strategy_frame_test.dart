@@ -618,7 +618,12 @@ void main() {
     test('names every page once, with an address and a way to it', () {
       expect({for (final page in strategyPages) page.page}, hasLength(strategyPages.length));
       for (final page in strategyPages) {
-        expect(page.address, startsWith('/strategy/'), reason: page.page);
+        // The control tower is the entry itself, and stands at its address. Every other page is below it.
+        expect(
+          page.address,
+          page.page == 'strategy.tower' ? '/strategy' : startsWith('/strategy/'),
+          reason: page.page,
+        );
         expect(page.group, isNotNull);
       }
     });

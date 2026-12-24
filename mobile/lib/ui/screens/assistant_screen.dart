@@ -24,6 +24,7 @@ import '../../core/voice.dart';
 import '../../core/formats.dart';
 import '../../data/file_source.dart';
 import '../../l10n/strings.dart';
+import '../../models/ask_about.dart' show AskCapability;
 import '../../models/assistant.dart';
 import '../../models/papers.dart' show inLanguage, named;
 import '../../state/app_state.dart';
@@ -154,12 +155,45 @@ class _AssistantScreenState extends State<AssistantScreen> {
 }
 
 /// One conversation: the turns so far, and the box to add another.
+/// What a conversation is about where a page of the app opened it, and what that page hears of it. It is
+/// one of the reader's own conversations like any other.
+class ConversationAbout {
+  const ConversationAbout({
+    required this.context,
+    required this.title,
+    required this.opener,
+    required this.goneTitle,
+    required this.goneBody,
+    required this.keep,
+    this.mayListen = true,
+  });
+
+  /// `{kind, id, range}`, sent with every question. The server holds it against this reader.
+  final Map<String, dynamic> context;
+  final String title;
+
+  /// What stands there before anything was asked.
+  final String opener;
+
+  /// Said where the conversation the page kept was deleted. The next question begins another.
+  final String goneTitle;
+  final String goneBody;
+
+  /// Told the conversation an answer belongs to, once, or again where it could not be kept. Whether
+  /// the page has kept it.
+  final Future<bool> Function(int conversation) keep;
+
+  /// Whether this reader may ask by voice there.
+  final bool mayListen;
+}
+
 class ConversationScreen extends StatefulWidget {
   const ConversationScreen({
     super.key,
     required this.auth,
     required this.filters,
     this.conversation,
+    this.about,
     this.microphone,
     this.speaker,
   });
@@ -167,6 +201,9 @@ class ConversationScreen extends StatefulWidget {
   final AuthController auth;
   final FiltersController filters;
   final int? conversation;
+
+  /// Null for a conversation about whatever the reader asks.
+  final ConversationAbout? about;
 
   /// The microphone and the voice, injectable so the screen can be tested without a device.
   /// Null means the real ones, built on first use — a recorder is not created until somebody
@@ -184,6 +221,11 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   List<ChatMessage> _messages = const [];
   int? _id;
+
+  /// The conversation the page this was opened from has kept, and whether that one was deleted since.
+  int? _kept;
+  bool _isGone = false;
+  AskCapability _offers = AskCapability.none;
   int _withheld = 0;
   bool _loading = false;
   bool _sending = false;
@@ -239,7 +281,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   @override
   void initState() {
     super.initState();
-    _id = widget.conversation;
+    _id = _kept = widget.conversation;
     if (_id != null) _load();
     _loadLimits();
   }
@@ -254,6 +296,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       setState(() {
         _limits = capabilities.files;
         _voice = capabilities.voice;
+        _offers = capabilities.ask;
       });
 
       // Whether this handset has a voice for the reader's language. Asked once, and only
@@ -296,7 +339,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
   /// Two separate facts the screen must not conflate: the owner's gateway has a model approved
   /// to hear confidential audio, and nothing is already in flight. A button that is always
   /// there and always refuses is worse than no button.
-  bool get _canListen => _voice.input && !_sending && !_transcribing && !_uploading;
+  bool get _hears => _voice.input && widget.about?.mayListen != false;
+
+  bool get _canListen => _hears && !_sending && !_transcribing && !_uploading;
 
   /// Start recording, having asked for the microphone.
   Future<void> _listen() async {
@@ -477,7 +522,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _loadFailure = failure;
+        if (widget.about != null && failure.status == 404) {
+          _id = _kept = null;
+          _isGone = true;
+        } else {
+          _loadFailure = failure;
+        }
       });
     } catch (cause) {
       if (!mounted) return;
@@ -507,8 +557,17 @@ class _ConversationScreenState extends State<ConversationScreen> {
     return strings('assistant.failed');
   }
 
-  Future<void> _ask() async {
-    final asked = _question.text.trim();
+  /// Tells the page this was opened from which conversation is its own. It hears of an answer that comes
+  /// after the reader has gone back to it too, or the next question would begin another.
+  Future<void> _keep(int conversation) async {
+    final about = widget.about;
+    if (about == null || conversation == _kept) return;
+    if (await about.keep(conversation)) _kept = conversation;
+  }
+
+  /// Sends what is written, or one of the questions the server offers about this subject.
+  Future<void> _ask({String? intent}) async {
+    final asked = intent == null ? _question.text.trim() : _offers.labelFor(intent);
     if (asked.length < 2 || _sending) return;
 
     // Shown straight away so the screen answers the tap, and replaced by the server's own
@@ -521,7 +580,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       // The transcript has been read and asked, so the caution has done its job.
       _transcribed = false;
       _heardAs = null;
-      _question.clear();
+      if (intent == null) _question.clear();
       _messages = [
         ..._messages,
         ChatMessage(
@@ -539,12 +598,16 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
     try {
       final answer = await widget.auth.assistant.ask(
-        question: asked,
+        question: intent == null ? asked : null,
+        intent: intent,
+        context: widget.about?.context,
         conversation: _id,
         attachments: _carried.toList(),
       );
+      unawaited(_keep(answer.conversation.id));
       if (!mounted) return;
       setState(() {
+        _isGone = false;
         _id = answer.conversation.id;
         _messages = answer.conversation.messages.isNotEmpty
             ? answer.conversation.messages
@@ -559,7 +622,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       if (!mounted) return;
       setState(() {
         _messages = _messages.where((turn) => !turn.pending).toList();
-        _question.text = asked;
+        if (intent == null) _question.text = asked;
         _sending = false;
         _askFailure = failure;
       });
@@ -567,7 +630,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       if (!mounted) return;
       setState(() {
         _messages = _messages.where((turn) => !turn.pending).toList();
-        _question.text = asked;
+        if (intent == null) _question.text = asked;
         _sending = false;
         _askFailure = ApiException(status: 500, code: 'client', message: '$cause');
       });
@@ -867,7 +930,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings('assistant.title')),
+        title: Text(widget.about?.title ?? strings('assistant.title')),
         actions: [
           // Only once there is something to delete. A conversation is the reader's own
           // record, and deleting it takes the turns with it rather than hiding them behind
@@ -920,8 +983,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 36),
                             child: StateBlock(
                               state: LoadState.empty,
-                              title: strings('assistant.openerTitle'),
-                              body: strings('assistant.openerBody'),
+                              title: _isGone
+                                  ? widget.about!.goneTitle
+                                  : widget.about?.opener ?? strings('assistant.openerTitle'),
+                              body: _isGone
+                                  ? widget.about!.goneBody
+                                  : strings('assistant.openerBody'),
                             ),
                           ),
                         for (final message in _messages)
@@ -939,6 +1006,19 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                 ? () => _readAloud(message)
                                 : null,
                             reading: _reading == message.id,
+                          ),
+                        if (widget.about?.context['kind'] case final String kind
+                            when !_sending && _loadFailure == null)
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final intent in _offers.intentsFor(kind))
+                                ActionChip(
+                                  label: Text(_offers.labelFor(intent)),
+                                  onPressed: () => _ask(intent: intent),
+                                ),
+                            ],
                           ),
                       ],
                     ),
@@ -1023,7 +1103,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   // It starts a recording and never ends one. While the microphone is live the
                   // strip above owns both ways out, because one recording with two stop
                   // buttons in two places is how a reader ends up pressing neither.
-                  if (_voice.input && !_listening)
+                  if (_hears && !_listening)
                     IconButton(
                       tooltip: strings('assistant.speak'),
                       visualDensity: VisualDensity.compact,

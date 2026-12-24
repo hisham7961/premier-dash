@@ -18,6 +18,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Strategy\Office\LayAReportBesideRequest;
 use App\Http\Requests\Strategy\Office\MeetingConversationRequest;
 use App\Http\Requests\Strategy\Office\OpenMeetingRequest;
+use App\Http\Resources\Strategy\EvidenceAnswer;
 use App\Http\Resources\Strategy\OfficeAnswer;
 use App\Http\Support\Refusal;
 use App\Models\LegalEntity;
@@ -100,7 +101,9 @@ final class MeetingController extends Controller
         $mayAsk = $reader->hasPermission(Permissions::AI_USE) && $reader->hasPermission(Permissions::STRATEGY_USE_AI);
 
         return response()->json(['data' => [
-            ...OfficeAnswer::meeting($meeting, $reader), 'brief' => OfficeAnswer::brief($brief, $this->briefs->marks(collect([$brief]), $reader)[$brief->id]),
+            ...OfficeAnswer::meeting($meeting, $reader),
+            // With what the points of the answers rest on, as far as it is open to this reader.
+            'brief' => [...OfficeAnswer::brief($brief, $this->briefs->marks(collect([$brief]), $reader)[$brief->id]), 'evidence' => EvidenceAnswer::of($read->evidence)],
             'answers' => $this->desk->answers($read, $waiting, $couldNot, LastLook::free((int) $entity->id), ! in_array($this->look->of((int) $entity->id, false)['state'], LastLook::NOT_KNOWN, true)),
             // Whoever asks on asks the assistant, about this company. It writes to nobody and approves nothing.
             'asks' => ['may_ask' => $mayAsk, 'context' => ['kind' => AskedAbout::STRATEGY_COMPANY, 'id' => (string) $entity->id], 'conversation_id' => $meeting->ai_conversation_id],

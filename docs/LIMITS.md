@@ -194,7 +194,10 @@ passed, no legal hold stands over it and no letter that is still open needs it.
 
 Nothing deletes the audit log and its seals, the runs of the synchronisation, the conversations with the
 assistant (their owner can), the versions of a legal source, a legal duty, an approval, a consolidation,
-or the mandates and the work of the strategy adviser. They grow. The first two are the ones to watch in a backup.
+or the mandates and the work of the strategy adviser.
+Nor what the strategic center concluded and what it rests on: facts read from public pages, evidence, and every version of a
+profile, a plan, a paper and a decision ([v5/UPGRADE.md](v5/UPGRADE.md) §7 has what leaves there).
+They grow. The first two are the ones to watch in a backup.
 
 ## 8. The assistant
 
