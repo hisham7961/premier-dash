@@ -432,13 +432,14 @@ class Opening {
 Future<Json> withWhatIsHidden(Json answer, Future<Json> Function() whole) async {
   if (rowsOf(answer['data']).isNotEmpty) return answer;
   final all = await whole();
+  final rows = rowsOf(all['data']);
   final total = mapOf(all['meta'])['total'];
 
   return {
     ...answer,
     'meta': {
       ...mapOf(answer['meta']),
-      'hidden': total is num ? total.toInt() : rowsOf(all['data']).length,
+      'hidden': rows.isNotEmpty && total is num ? total.toInt() : rows.length,
     },
   };
 }

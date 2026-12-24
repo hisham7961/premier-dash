@@ -29,7 +29,7 @@ const optionOf = ({ key }) => props.drawn.options.find(({ item_id: id }) => Stri
 /** Whether it fits what there is. Not known is said as not known. */
 const besideOf = (one) => [
     word(one.is_more_than_the_cash === null ? 'cashNotKnown' : one.is_more_than_the_cash ? 'moreThanCash' : 'withinCash'),
-    one.is_more_than_a_limit ? word('moreThanLimit') : null,
+    one.is_more_than_a_limit === null ? word('limitNotKnown') : one.is_more_than_a_limit ? word('moreThanLimit') : null,
 ].filter(Boolean);
 </script>
 

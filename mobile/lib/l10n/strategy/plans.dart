@@ -533,6 +533,7 @@ const Map<String, String> plansEn = {
   'strategy.plans.capital.cashNotKnown': 'Whether the cash covers it cannot be said, because the currencies differ or one of the two is not known.',
   'strategy.plans.capital.moreThanCash': 'It is more than the cash there is.',
   'strategy.plans.capital.withinCash': 'The cash there is covers it.',
+  'strategy.plans.capital.limitNotKnown': 'Whether it keeps to every ceiling of the company profile cannot be said, because one is in another currency.',
   'strategy.plans.capital.moreThanLimit': 'It is above a ceiling the company profile sets.',
   'strategy.plans.capital.notWorkedOut': 'Not calculated',
   'strategy.plans.form.arabic': 'Arabic',
@@ -1231,6 +1232,8 @@ const Map<String, String> plansAr = {
       'لا يمكن القول إن كان النقد يغطيه، لاختلاف العملتين أو لأن أحد المبلغين غير معروف.',
   'strategy.plans.capital.moreThanCash': 'أكبر من النقد المتوفر.',
   'strategy.plans.capital.withinCash': 'يغطيه النقد المتوفر.',
+  'strategy.plans.capital.limitNotKnown':
+      'لا يمكن القول إن كان ضمن كل سقف محدد في ملف الشركة، لأن أحدها بعملة أخرى.',
   'strategy.plans.capital.moreThanLimit': 'أعلى من سقف محدد في ملف الشركة.',
   'strategy.plans.capital.notWorkedOut': 'لم يُحسب',
   'strategy.plans.form.arabic': 'العربية',

@@ -6,8 +6,8 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/models/compliance.dart' show Json;
 import 'package:premier_dashboard/l10n/strings.dart';
-import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/listing.dart';

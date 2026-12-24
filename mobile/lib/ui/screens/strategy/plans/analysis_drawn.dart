@@ -393,7 +393,11 @@ class DrawnAnalysis extends StatelessWidget {
                 false => 'withinCash',
                 _ => 'cashNotKnown',
               }),
-              if (one['is_more_than_a_limit'] == true) t('moreThanLimit'),
+              if (one['is_more_than_a_limit'] == true)
+                t('moreThanLimit')
+              else if (one.containsKey('is_more_than_a_limit') &&
+                  one['is_more_than_a_limit'] == null)
+                t('limitNotKnown'),
             ].join('\n'),
           ),
         ),

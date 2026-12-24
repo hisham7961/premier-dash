@@ -7968,6 +7968,7 @@ const Map<String, String> _en = {
 
   'freshness.asOf': 'Updated {age}',
   'freshness.secondsAgo': '{n}s ago',
+  'freshness.secondsAgoOne': 'a second ago',
   'freshness.minutesAgo': '{n} min ago',
   'freshness.minutesAgoOne': 'a minute ago',
   'freshness.hoursAgo': '{n} h ago',
@@ -7998,6 +7999,7 @@ const Map<String, String> _en = {
       'Nothing has been read from this account yet. What it holds is missing from the figures '
       'here, which is not the same as zero.',
   'freshness.ofAccount': '{what}: {account}',
+  'freshness.oldestOfOne': 'the only account',
   'freshness.oldestOf': 'the oldest of {n} accounts',
   'freshness.demoOfBody':
       'What comes from this account is generated for demonstration and is not your business data.',

@@ -25,6 +25,6 @@ export function withWhatIsHidden(loader, opens) {
 
         const whole = await loader(ask, { ...asked, ...wider, page: undefined }, signal);
 
-        return { ...answer, meta: { ...answer.meta, hidden: whole.meta?.total ?? whole.data?.length ?? 0 } };
+        return { ...answer, meta: { ...answer.meta, hidden: whole.data?.length > 0 ? whole.meta?.total ?? whole.data.length : 0 } };
     };
 }
