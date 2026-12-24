@@ -41,7 +41,7 @@ final class PlanProgressController extends Controller
 
     public function roadmap(Request $request, LegalEntity $entity, int $plan): JsonResponse
     {
-        return response()->json(['data' => $this->answer->roadmap($this->find->knows($entity, $request), ...$this->shown($request, $plan))]);
+        return response()->json(['data' => $this->answer->roadmap($this->find->knows($entity, $request), ...[...$this->shown($request, $plan), PlanFinder::reader($request)])]);
     }
 
     /** The goals of every plan in force. */
@@ -62,7 +62,7 @@ final class PlanProgressController extends Controller
         $who = $this->find->knows($entity, $request);
 
         return response()->json(['data' => array_map(fn (StrategyPlan $plan): array => [
-            'plan' => ['id' => (int) $plan->id, 'name' => $plan->name, 'version' => $plan->inForce->version], 'themes' => $plan->inForce->themes, 'roadmap' => $this->answer->roadmap($who, $plan, $plan->inForce),
+            'plan' => ['id' => (int) $plan->id, 'name' => $plan->name, 'version' => $plan->inForce->version], 'themes' => $plan->inForce->themes, 'roadmap' => $this->answer->roadmap($who, $plan, $plan->inForce, PlanFinder::reader($request)),
         ], self::inForce())]);
     }
 

@@ -6,6 +6,7 @@ namespace App\Domain\Strategy\Planning;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\EntityClock;
+use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\Feasibility\ProjectEngine;
 use App\Domain\Intelligence\Feasibility\ProjectPlan;
 use App\Domain\Intelligence\WhatIf\Lever;
@@ -208,7 +209,7 @@ final readonly class AnalysisDesk
         $item = StrategyAnalysisItem::query()->create([
             'legal_entity_id' => $analysis->legal_entity_id, 'strategy_analysis_id' => $analysis->id, 'created_at' => now(), 'identity' => $hashed ? $identity : hash('sha256', $identity), ...$says,
             'standing' => $evidence->map(static fn (StrategyEvidence $one): string => $one->standing)->sortBy(static fn (string $one): int => (int) array_search($one, self::BY_STRENGTH, true))->first(),
-            'needs' => $evidence->flatMap(static fn (StrategyEvidence $one): array => $one->needs)->unique()->values()->all(),
+            'needs' => $evidence->flatMap(static fn (StrategyEvidence $one): array => $one->needs)->when($analysis->kind === StrategyAnalysis::CAPITAL, static fn (Collection $needs): Collection => $needs->push(Permissions::STRATEGY_VIEW_FINANCE))->unique()->values()->all(),
         ]);
         $evidence->each(fn (StrategyEvidence $one) => $this->evidence->attach($item, $one, EvidenceKind::SUPPORTS));
 

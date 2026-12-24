@@ -42,7 +42,7 @@ final readonly class PlanReviewing
     private const WRITTEN_FROM = [Section::ACTIVITIES, Section::OFFERS, Section::MARKETS, Section::SEGMENTS, Section::POSITIONING, Section::GOALS, Section::LIMITS];
 
     public function __construct(
-        private CompanyFigures $figures, private Scorecard $scorecard, private EvidenceDesk $evidence, private CompanyKnowledge $knowledge, private LawUnderAPlan $law,
+        private CompanyFigures $figures, private GoalsMeasured $scorecard, private EvidenceDesk $evidence, private CompanyKnowledge $knowledge, private LawUnderAPlan $law,
         private PlanDesk $desk, private EntityClock $clock, private InsideOneCompany $inside, private AuditLogger $audit,
     ) {}
 

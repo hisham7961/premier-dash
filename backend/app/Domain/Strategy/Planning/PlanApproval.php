@@ -74,7 +74,8 @@ final readonly class PlanApproval implements ApprovedRecord, HearsItIsNotAskedAn
         $lists = [...$version->assumptions, ...$version->reasons];
         $rows = $version->keyResults()->whateverItNeeds()->get()->concat($version->initiatives()->whateverItNeeds()->get())->map(static fn (Model $one): array => ['needs' => $one->needs])->all();
 
-        return count(Needed::for([...$lists, ...$rows], $reader, (int) $version->legal_entity_id)) === count($lists) + count($rows);
+        return (! PlanStanding::statesMoney($version) || PlanStanding::showsMoney($reader, (int) $version->legal_entity_id))
+            && count(Needed::for([...$lists, ...$rows], $reader, (int) $version->legal_entity_id)) === count($lists) + count($rows);
     }
 
     public function decided(Model $record, Approval $decided, User $by): void

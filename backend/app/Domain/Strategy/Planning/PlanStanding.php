@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Planning;
 
 use App\Domain\Access\EntityClock;
+use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\Goals\SumOfBudgets;
 use App\Domain\Money\Money;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
@@ -17,6 +18,7 @@ use App\Models\StrategyKeyResult;
 use App\Models\StrategyObjective;
 use App\Models\StrategyPlan;
 use App\Models\StrategyPlanVersion;
+use App\Models\User;
 use Brick\Math\BigDecimal;
 
 /** What a version of a plan still lacks: what keeps it from being handed in, and what whoever decides should know. */
@@ -95,6 +97,17 @@ final readonly class PlanStanding
     public static function budget(StrategyPlanVersion $version): array
     {
         return SumOfBudgets::of($version->initiatives()->whateverItNeeds()->get()->map(static fn (StrategyInitiative $one): array => ['amount' => $one->budget_amount, 'currency' => $one->budget_currency]));
+    }
+
+    /** Whether a version states what something costs or brings in. Whoever reads that holds what amounts of the center take. */
+    public static function statesMoney(StrategyPlanVersion $version): bool
+    {
+        return $version->initiatives()->whateverItNeeds()->where(static fn ($its) => $its->whereNotNull('budget_amount')->orWhereNotNull('project'))->exists();
+    }
+
+    public static function showsMoney(?User $reader, int $companyId): bool
+    {
+        return Needed::holds($reader, [Permissions::STRATEGY_VIEW_FINANCE], $companyId);
     }
 
     /**

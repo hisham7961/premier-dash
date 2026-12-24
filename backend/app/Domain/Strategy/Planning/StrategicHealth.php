@@ -47,7 +47,7 @@ final readonly class StrategicHealth
     /** Months of results that are looked at. */
     private const MONTHS = 12;
 
-    public function __construct(private CompanyFigures $figures, private ScoreDesk $desk, private ReadsTheLaw $law, private Scorecard $scorecard, private EntityClock $clock) {}
+    public function __construct(private CompanyFigures $figures, private ScoreDesk $desk, private ReadsTheLaw $law, private GoalsMeasured $scorecard, private EntityClock $clock) {}
 
     /** @return array{score: Score, how: array<string, Said>, needs: list<string>, confidence: Confidence, comparable: Said, business_model: string|null} */
     public function of(Knowledge $who): array

@@ -39,12 +39,13 @@ final class PlanController extends Controller
     {
         $asked = $request->validate(['state' => ['nullable', Rule::in(StrategyPlan::STATES)], 'words' => ['nullable', 'string', 'max:100']]);
         $who = $this->find->knows($entity, $request);
+        $reader = PlanFinder::reader($request);
         $page = StrategyPlan::query()->with(['inForce.owner', 'insteadOf', 'startedBy', 'decidedBy'])
             ->when(isset($asked['state']), static fn (Builder $query): Builder => $query->where('state', $asked['state']))
             ->when(isset($asked['words']), static fn (Builder $query): Builder => $query->where('name', 'ilike', '%'.addcslashes($asked['words'], '%_\\').'%'))
             ->orderByRaw("case state when 'in_force' then 0 when 'draft' then 1 else 2 end")->orderByDesc('id')->paginate(25);
 
-        return response()->json(['data' => array_map(fn (StrategyPlan $one): array => $this->answer->row($who, $one), $page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()]]);
+        return response()->json(['data' => array_map(fn (StrategyPlan $one): array => $this->answer->row($who, $one, $reader), $page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()]]);
     }
 
     public function store(BeginPlanRequest $request, LegalEntity $entity): JsonResponse
@@ -169,7 +170,7 @@ final class PlanController extends Controller
         $shown = $this->find->version($found, $version);
 
         return response()->json(['data' => [
-            ...$this->answer->row($who, $found), 'versions' => $this->answer->versions($found), 'version' => $this->answer->version($who, $found, $shown, $this->find->lawOf($who, $shown), PlanFinder::reader($request)),
+            ...$this->answer->row($who, $found, PlanFinder::reader($request)), 'versions' => $this->answer->versions($found), 'version' => $this->answer->version($who, $found, $shown, $this->find->lawOf($who, $shown), PlanFinder::reader($request)),
         ]], $status);
     }
 

@@ -221,7 +221,7 @@ final readonly class PlanWriting
             $currency = $says['currency'] ?? null;
 
             return [[...$both, 'metric' => null, 'over' => GoalSpan::DAY, 'better' => $says['better'] ?? StrategyKeyResult::UP, 'unit' => $says['unit'], 'currency' => $currency,
-                'baseline' => $value === null ? null : self::counted((string) $value, $currency)->toKept(), 'baseline_on' => $on->toDateString(), 'strategy_evidence_id' => null, 'needs' => []], $problems];
+                'baseline' => $value === null ? null : self::counted((string) $value, $currency)->toKept(), 'baseline_on' => $on->toDateString(), 'strategy_evidence_id' => null, 'needs' => $currency === null ? [] : [Permissions::STRATEGY_VIEW_FINANCE]], $problems];
         }
 
         $metric = (string) $says['metric'];
@@ -266,6 +266,11 @@ final readonly class PlanWriting
         $its = ['legal_entity_id' => $draft->legal_entity_id, 'strategy_plan_version_id' => $draft->id];
         $problems = [];
         $keys = [];
+
+        // What the work costs would be lost with a save by somebody who was not shown it.
+        if (PlanStanding::statesMoney($draft) && ! PlanStanding::showsMoney($by, (int) $draft->legal_entity_id)) {
+            return ['part_not_shown'];
+        }
 
         foreach ($given as $at => $one) {
             $keys[] = $key = self::key($one);

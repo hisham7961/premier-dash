@@ -38,6 +38,8 @@ use Illuminate\Validation\Rule;
 /** What a plan is written with: figures, people, budgets, offers and evidence that are there; plans side by side; and what hangs on one. */
 final class PlanMaterialController extends Controller
 {
+    public const MOST_SIDE_BY_SIDE = 4;
+
     public function __construct(private readonly PlanFinder $find, private readonly PlanLinks $links) {}
 
     public function show(Request $request, LegalEntity $entity, CompanyFigures $figures): JsonResponse
@@ -76,14 +78,14 @@ final class PlanMaterialController extends Controller
     /** Up to four ways side by side. Nothing is ranked, and nothing is added up over currencies. */
     public function compare(Request $request, LegalEntity $entity, AlternativesCompared $compared): JsonResponse
     {
-        $asked = $request->validate(['plans' => ['required', 'array', 'min:2', 'max:4'], 'plans.*' => ['integer', 'min:1', 'distinct']]);
+        $asked = $request->validate(['plans' => ['required', 'array', 'min:2', 'max:'.self::MOST_SIDE_BY_SIDE], 'plans.*' => ['integer', 'min:1', 'distinct']]);
         $plans = StrategyPlan::query()->with('inForce')->whereKey($asked['plans'])->get();
         abort_if($plans->count() !== count($asked['plans']), 404);
         $who = $this->find->knows($entity, $request);
 
         return response()->json(['data' => [
             'plans' => $plans->sortBy(static fn (StrategyPlan $one): int|false => array_search((int) $one->id, array_map(intval(...), $asked['plans']), true))
-                ->map(fn (StrategyPlan $one): array => $compared->one($who, $one, $version = $this->find->version($one), $this->find->lawOf($who, $version)))->values()->all(),
+                ->map(fn (StrategyPlan $one): array => $compared->one($who, $one, $version = $this->find->version($one), $this->find->lawOf($who, $version), PlanFinder::reader($request)))->values()->all(),
             'note' => Said::of('strategy_plans.compared.note'),
         ]]);
     }

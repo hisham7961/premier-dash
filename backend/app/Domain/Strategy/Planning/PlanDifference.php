@@ -72,11 +72,11 @@ final class PlanDifference
                 'name' => $one->name, 'metric' => $one->metric, 'over' => $one->over, 'unit' => $one->unit, 'currency' => $one->currency, 'better' => $one->better, 'target' => (string) BigDecimal::of($one->target)->strippedOfTrailingZeros(),
                 'target_on' => $one->target_on->toDateString(), 'person_id' => $one->person_id, 'baseline_on' => $one->baseline_on?->toDateString(),
             ]),
-            'initiatives' => $rows('initiatives', static fn (StrategyInitiative $one): array => [
+            'initiatives' => $rows('initiatives', static fn (StrategyInitiative $one): array => array_diff_key([
                 'name' => $one->name, 'what' => $one->what, 'theme_key' => $one->theme_key, 'objective_keys' => $one->objective_keys, 'starts_on' => $one->starts_on?->toDateString(), 'due_on' => $one->due_on?->toDateString(), 'person_id' => $one->person_id,
                 'country' => $one->country, 'budget' => $one->budget_amount === null ? null : BigDecimal::of($one->budget_amount)->strippedOfTrailingZeros().' '.$one->budget_currency, 'means' => $one->means, 'waits_for' => $one->waits_for,
                 'milestones' => array_map(static fn (array $stone): string => $stone['on'].' '.$stone['name'], $one->milestones), 'project' => $one->project === null ? null : hash('sha256', (string) json_encode($one->project)),
-            ]),
+            ], PlanStanding::showsMoney($reader, $company) ? [] : ['budget' => 1, 'project' => 1])),
         ];
     }
 

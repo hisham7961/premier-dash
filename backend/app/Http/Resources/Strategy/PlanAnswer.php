@@ -9,6 +9,7 @@ use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\Goals\GoalProgress;
+use App\Domain\Strategy\Planning\GoalsMeasured;
 use App\Domain\Strategy\Planning\MeasuredBy;
 use App\Domain\Strategy\Planning\Needed;
 use App\Domain\Strategy\Planning\PlanApproval;
@@ -16,7 +17,6 @@ use App\Domain\Strategy\Planning\PlanFromQuestion;
 use App\Domain\Strategy\Planning\PlanProgress;
 use App\Domain\Strategy\Planning\PlanStanding;
 use App\Domain\Strategy\Planning\Roadmap;
-use App\Domain\Strategy\Planning\Scorecard;
 use App\Domain\Strategy\Ports\LegalStanding;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
@@ -35,10 +35,10 @@ use Carbon\CarbonInterface;
 /** What is told of a plan. A coded value goes with its words, and what a reader may not see is counted and not shown. */
 final readonly class PlanAnswer
 {
-    public function __construct(private Scorecard $scorecard, private PlanStanding $standing, private EntityClock $clock) {}
+    public function __construct(private GoalsMeasured $scorecard, private PlanStanding $standing, private EntityClock $clock) {}
 
     /** @return array<string, mixed> one line of the list, by the last readings and without asking the books */
-    public function row(Knowledge $who, StrategyPlan $plan): array
+    public function row(Knowledge $who, StrategyPlan $plan, User $reader): array
     {
         $shown = $plan->inForce ?? $plan->versions()->orderByRaw("case state when 'left' then 1 else 0 end")->orderByDesc('version')->first();
         $steps = $plan->inForce === null ? [] : PlanProgress::newest($plan);
@@ -50,7 +50,7 @@ final readonly class PlanAnswer
             'question' => $plan->question['question'] ?? null, 'started_by' => $plan->startedBy?->name, 'started_at' => $plan->created_at?->toIso8601String(),
             'version_in_force' => $plan->inForce?->version, 'shown' => $shown === null ? null : [
                 'version' => $shown->version, 'state' => self::coded('version_states', $shown->state), 'summary' => $shown->summary, 'starts_on' => self::day($shown->starts_on), 'ends_on' => self::day($shown->ends_on),
-                'owner' => self::person($shown->owner), 'countries' => $shown->countries ?? [], 'objectives' => $shown->objectives()->count(), 'initiatives' => $shown->initiatives()->count(), 'budget' => PlanStanding::budget($shown),
+                'owner' => self::person($shown->owner), 'countries' => $shown->countries ?? [], 'objectives' => $shown->objectives()->count(), 'initiatives' => $shown->initiatives()->count(), 'budget' => PlanStanding::showsMoney($reader, (int) $plan->legal_entity_id) ? PlanStanding::budget($shown) : null,
             ],
             'drafts' => $plan->versions()->where('state', StrategyPlanVersion::DRAFT)->count(), 'waiting_version' => $plan->versions()->where('state', StrategyPlanVersion::WAITING)->value('version'),
             'results' => $plan->inForce === null ? null : self::counted($this->scorecard->counts($who, $plan->inForce, $plan->inForce->keyResults()->get())),
@@ -71,6 +71,7 @@ final readonly class PlanAnswer
         $company = (int) $version->legal_entity_id;
         $holds = static fn (string $permission): bool => CompanyAuthority::holdsForEntity($reader, $permission, $company);
         $results = $version->keyResults()->with('person')->orderBy('position')->get();
+        $money = PlanStanding::showsMoney($reader, $company);
         $isWhole = PlanApproval::isShownWhole($version, $reader);
         $asked = $version->state === StrategyPlanVersion::WAITING && $version->approval?->status === Approval::PENDING ? $version->approval : null;
 
@@ -84,8 +85,8 @@ final readonly class PlanAnswer
                 ...$one->only(['key', 'name', 'theme_key', 'why']), 'due_on' => self::day($one->due_on), 'person' => self::person($one->person),
                 'key_results' => $results->where('objective_key', $one->key)->map(self::keyResult(...))->values()->all(),
             ])->all(),
-            'initiatives' => $version->initiatives()->with('person')->orderBy('position')->get()->map(self::initiative(...))->all(),
-            'budget' => PlanStanding::budget($version), 'steps' => PlanFromQuestion::told($version->steps ?? [], $reader, $company), 'question' => $version->origin === StrategyPlanVersion::FROM_A_QUESTION ? $plan->question : null,
+            'initiatives' => $version->initiatives()->with('person')->orderBy('position')->get()->map(static fn (StrategyInitiative $one): array => self::initiative($one, $money))->all(),
+            'budget' => $money ? PlanStanding::budget($version) : null, 'steps' => PlanFromQuestion::told($version->steps ?? [], $reader, $company), 'question' => $version->origin === StrategyPlanVersion::FROM_A_QUESTION ? $plan->question : null,
             'reasons' => self::points($version->reasons, $reader, $company),
             'law' => $law, 'open' => $this->standing->open($who, $plan, $version, $law), 'withheld' => ! $isWhole,
             'made_by' => $version->madeBy?->name, 'made_at' => $version->created_at?->toIso8601String(), 'submitted_by' => $version->submittedBy?->name, 'submitted_at' => $version->submitted_at?->toIso8601String(),
@@ -129,15 +130,16 @@ final readonly class PlanAnswer
     }
 
     /** @return array{lines: list<array<string, mixed>>, withheld: int, today: string} */
-    public function roadmap(Knowledge $who, StrategyPlan $plan, StrategyPlanVersion $version): array
+    public function roadmap(Knowledge $who, StrategyPlan $plan, StrategyPlanVersion $version, User $reader): array
     {
+        $money = PlanStanding::showsMoney($reader, (int) $version->legal_entity_id);
         $steps = PlanProgress::isFollowed($version) ? PlanProgress::newest($plan) : [];
         $initiatives = $version->initiatives()->with('person')->get()->keyBy('key');
         $today = $this->clock->today($who->company)->toDateString();
 
         return [
-            'lines' => array_map(static function (array $one) use ($initiatives, $steps, $today): array {
-                $its = self::initiative($initiatives[$one['key']]);
+            'lines' => array_map(static function (array $one) use ($initiatives, $steps, $today, $money): array {
+                $its = self::initiative($initiatives[$one['key']], $money);
                 $its['milestones'] = array_map(static function (array $stone) use ($one, $steps, $today): array {
                     $step = $steps[$one['key'].'/'.$stone['key']] ?? null;
 
@@ -180,14 +182,15 @@ final readonly class PlanAnswer
         return $day?->toDateString();
     }
 
-    /** @return array<string, mixed> */
-    public static function initiative(StrategyInitiative $one): array
+    /** @return array<string, mixed> what it costs and brings in only for whoever may read amounts of the center */
+    private static function initiative(StrategyInitiative $one, bool $money): array
     {
         return [
             ...$one->only(['key', 'name', 'what', 'theme_key', 'objective_keys', 'country', 'means', 'waits_for', 'milestones']), 'person' => self::person($one->person),
             'starts_on' => self::day($one->starts_on), 'due_on' => self::day($one->due_on),
-            'budget' => $one->budget_amount === null ? null : ['amount' => self::number($one->budget_amount), 'currency' => $one->budget_currency, 'basis' => self::coded('basis', $one->budget_basis), 'source' => $one->budget_source],
-            'budget_id' => $one->budget_id === null ? null : (int) $one->budget_id, 'project' => $one->project, 'figures' => $one->figures, 'engine_version' => $one->engine_version,
+            'money_is_withheld' => ! $money && ($one->budget_amount !== null || $one->project !== null),
+            'budget' => ! $money || $one->budget_amount === null ? null : ['amount' => self::number($one->budget_amount), 'currency' => $one->budget_currency, 'basis' => self::coded('basis', $one->budget_basis), 'source' => $one->budget_source],
+            'budget_id' => $one->budget_id === null ? null : (int) $one->budget_id, 'project' => $money ? $one->project : null, 'figures' => $money ? $one->figures : null, 'engine_version' => $one->engine_version,
         ];
     }
 

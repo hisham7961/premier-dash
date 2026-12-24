@@ -132,6 +132,9 @@ final class PlansAreWrittenAndApprovedTest extends TestCase
         $told = $this->say('GET', "plans/{$plan}", by: $without)->assertOk()->assertJsonPath('data.version.withheld', true)->assertJsonPath('data.version.objectives.0.key_results', []);
         $this->assertStringNotContainsString('Sales in a month', (string) $told->getContent());
 
+        $told->assertJsonPath('data.version.budget', null)->assertJsonPath('data.version.initiatives.0.budget', null)->assertJsonPath('data.version.initiatives.0.money_is_withheld', true);
+        $this->say('PATCH', "plans/{$plan}/versions/1", ['revision' => 1, 'initiatives' => []], $without)->assertStatus(422)->assertJsonPath('problems.0', 'part_not_shown');
+
         $objectives = [['key' => 'other', 'name' => 'Something else']];
         $this->say('PATCH', "plans/{$plan}/versions/1", ['revision' => 1, 'objectives' => $objectives], $without)->assertStatus(422)->assertJsonPath('problems.0', 'part_not_shown');
         $this->assertSame(1, $this->unattended($this->ours, static fn (): int => StrategyKeyResult::query()->whateverItNeeds()->count()));
@@ -164,6 +167,21 @@ final class PlansAreWrittenAndApprovedTest extends TestCase
         $this->approved($second, 1);
         $this->say('GET', "plans/{$first}")->assertJsonPath('data.state.value', 'replaced');
         $this->say('GET', 'plans?state=in_force')->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $second);
+    }
+
+    #[Test]
+    public function work_with_a_calculation_shows_every_case_of_the_engine_and_a_bad_one_names_its_field(): void
+    {
+        $line = static fn (string $key, string $kind, array $amounts): array => ['key' => $key, 'name' => $key, 'kind' => $kind, 'currency' => 'KWD', 'basis' => 'assumed', 'amounts' => $amounts];
+        $project = ['currency' => 'KWD', 'starts_on' => '2026-08-01', 'months' => 4, 'lines' => [$line('shop', 'outlay', ['1000']), $line('sold', 'revenue', ['600', '600', '600', '600']), $line('goods', 'variable_cost', ['200', '200', '200', '200'])]];
+        $work = [['key' => 'shop', 'name' => 'Open a shop', 'project' => $project]];
+        $first = $this->begun(['initiatives' => $work]);
+
+        // Four months of 400 against 1000 at the start.
+        $side = $this->say('GET', "plan-comparison?plans[]={$first}&plans[]=".$this->begun(['name' => 'Another way', 'instead_of' => $first]))->assertOk();
+        $this->assertSame('600.000', $side->json('data.plans.0.work.0.cases.base.figures.net_cash.value'));
+        $this->say('GET', "plans/{$first}/roadmap")->assertOk()->assertJsonPath('data.lines.0.project.months', 4);
+        $this->say('POST', 'plans', $this->aPlan(['initiatives' => [[...$work[0], 'project' => [...$project, 'months' => 0]]]]))->assertStatus(422)->assertJsonPath('errors_ar', static fn (array $told): bool => $told !== []);
     }
 
     #[Test]

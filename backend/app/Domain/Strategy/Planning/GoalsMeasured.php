@@ -24,7 +24,7 @@ use Illuminate\Support\Collection;
  * Each key result of a version as it stands: where it began, what is wanted, what is there, what may come, and what
  * lies between them. What may come is worked out of the past alone, so a target never becomes a forecast.
  */
-final readonly class Scorecard
+final readonly class GoalsMeasured
 {
     /** Two years of months say something about a season, and more make the answer slow. */
     private const MONTHS_READ = 24;

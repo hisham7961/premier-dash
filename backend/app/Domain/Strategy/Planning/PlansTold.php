@@ -34,6 +34,7 @@ use App\Models\StrategyPlanStep;
 use App\Models\StrategyPlanVersion;
 use App\Models\StrategyScore;
 use App\Models\User;
+use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Builder;
 
 /** What the plans say on the surfaces every piece shares. */
@@ -41,7 +42,7 @@ final readonly class PlansTold implements IsFoundBySearch, SaysWhatWaits, Speaks
 {
     private const MOST_FACTS = 8;
 
-    public function __construct(private Scorecard $scorecard, private EntityClock $clock, private CompanyKnowledge $knowledge) {}
+    public function __construct(private GoalsMeasured $scorecard, private EntityClock $clock, private CompanyKnowledge $knowledge) {}
 
     public function cards(TowerAsk $ask): array
     {
@@ -55,7 +56,7 @@ final readonly class PlansTold implements IsFoundBySearch, SaysWhatWaits, Speaks
             $cards[] = $health === null
                 ? new TowerCard('plans.health', Said::of('strategy_plans.health.name'), TowerCard::UNKNOWN, Said::of('strategy_plans.tower.no_health'), link: PlanPages::HEALTH)
                 : new TowerCard('plans.health', Said::of('strategy_plans.health.name'), $health->value === null ? TowerCard::UNKNOWN : ($health->blockers === [] ? TowerCard::PLAIN : TowerCard::WATCH), $health->value === null
-                    ? Said::of('strategy_plans.tower.too_little') : Said::of('strategy_plans.tower.health', ['value' => (string) (float) $health->value]), asOf: $health->worked_on->toDateString(), coverage: $health->coverage, link: PlanPages::HEALTH);
+                    ? Said::of('strategy_plans.tower.too_little') : Said::of('strategy_plans.tower.health', ['value' => (string) BigDecimal::of((string) $health->value)->strippedOfTrailingZeros()]), asOf: $health->worked_on->toDateString(), coverage: $health->coverage, link: PlanPages::HEALTH);
         }
 
         if ($plan->isEmpty()) {
@@ -121,7 +122,7 @@ final readonly class PlansTold implements IsFoundBySearch, SaysWhatWaits, Speaks
             $facts[] = new BriefFact(Said::of('strategy_plans.brief.approved', ['plan' => $one->name, 'version' => $one->version]), Severity::MEDIUM, $one->decided_at->toDateString(), link: PlanPages::plan((int) $one->strategy_plan_id));
         }
 
-        foreach ($all(StrategyPlanReview::query())->with(['plan' => static fn ($its) => $its->getQuery()])->where('state', StrategyPlanReview::OPEN)->whereBetween('on_day', [$from, $to])->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $review) {
+        foreach ($all(StrategyPlanReview::query())->with(['plan' => static fn ($its) => $its->whateverItNeeds()])->where('state', StrategyPlanReview::OPEN)->whereBetween('on_day', [$from, $to])->orderByDesc('id')->limit(self::MOST_FACTS)->get() as $review) {
             foreach (array_filter($review->found, static fn (array $point): bool => $point['is_material']) as $point) {
                 if ($ask->reader === null || Needed::holds($ask->reader, $point['needs'], (int) $ask->who->company->id)) {
                     $facts[] = new BriefFact(Said::fromKept($point['said']), Severity::HIGH, $review->on_day->toDateString(), needs: $point['needs'], link: PlanPages::plan((int) $review->strategy_plan_id));
