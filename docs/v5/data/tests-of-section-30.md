@@ -43,7 +43,7 @@ requirements outside the product.
 | active download and unsupported source | `HostilePageTest::a_file_is_judged_by_its_bytes_and_not_by_its_name`<br>`HostilePageTest::a_feed_that_defines_words_of_its_own_is_not_unfolded_and_fetches_nothing`<br>`EvidenceOfACompanyTest::what_is_no_table_and_what_is_of_another_company_is_refused` |
 | maximum crawl budget | `ReadingAPageTest::an_allowance_ends_the_reading_and_says_what_ran_out`<br>`ResearchRunsTest::a_run_ends_at_its_own_limits_and_goes_on_where_its_time_was_up`<br>`FollowingASiteTest::a_site_that_makes_new_links_for_ever_comes_to_an_end`<br>`ResearchRunsTest::where_the_budget_ends_it_waits_and_says_until_when` |
 | retries | `ReadingAPageTest::a_connection_that_broke_is_tried_once_more`<br>`ReadingAPageTest::errors_in_a_row_let_a_host_rest_and_one_good_answer_ends_it` |
-| concurrency | `ResearchRunsTest::one_worker_at_a_time_takes_what_a_run_may_take_and_nobody_sends_a_second` |
+| concurrency | `TwoWorkersAtOnceTest::two_workers_together_never_take_more_than_a_budget_or_a_ceiling_holds`<br>`ResearchRunsTest::one_worker_at_a_time_takes_what_a_run_may_take_and_nobody_sends_a_second` |
 | kill switch | `ReadingAPageTest::one_switch_stops_everything_also_between_two_hops`<br>`ReadingAPageTest::who_stops_research_while_a_page_waits_for_its_turn_has_stopped_that_page`<br>`SearchingTheWebTest::nothing_is_searched_while_research_is_paused_or_no_search_is_left` |
 
 ## S30.3 Sites, social media and reputation
@@ -57,7 +57,7 @@ requirements outside the product.
 | no actual social-post/reply capability | `PresenceDoorsTest::a_draft_stays_a_draft_whoever_writes_it_and_no_address_publishes_one`<br>`NothingOfTheCenterLeavesTest::every_class_that_opens_a_connection_sends_or_starts_a_program_is_named_with_whom_it_speaks_to` |
 | no use of private analytics unless explicitly provided | `ChannelsTest::statistics_that_were_exported_keep_their_origin_and_an_amount_is_there_for_whom_figures_are` |
 | website/social evidence changes actually update relevant company strategy research and competitor comparison | `WatchingTest::a_change_on_a_page_is_told_to_every_piece_with_the_fact_it_was_read_from`<br>`ReadingRivalsTest::a_page_somebody_else_read_goes_into_the_history_of_the_competitor_whose_it_is`<br>`ReadingRivalsTest::the_pages_of_a_competitor_are_followed_and_a_change_is_seen_on_the_next_day`<br>`OurNameElsewhereTest::only_names_that_were_marked_public_are_searched_for_and_a_page_somebody_read_is_heard_of` |
-| unrelated company data do not influence recommendations | `TwoCompaniesThatLookAlikeTest::what_one_decides_about_a_shop_both_know_changes_nothing_for_the_other`<br>`PresenceDoorsTest::what_was_found_for_one_company_is_not_there_for_another`<br>`ScoreDeskTest::weights_somebody_approved_hold_for_that_company_alone_and_two_models_lie_side_by_side` |
+| unrelated company data do not influence recommendations | `WhatWaitsInTheQueueTest::work_that_names_the_records_of_another_company_reaches_none_of_them`<br>`TwoCompaniesThatLookAlikeTest::what_one_decides_about_a_shop_both_know_changes_nothing_for_the_other`<br>`PresenceDoorsTest::what_was_found_for_one_company_is_not_there_for_another`<br>`ScoreDeskTest::weights_somebody_approved_hold_for_that_company_alone_and_two_models_lie_side_by_side` |
 | Brand mentions are not proof of fraud | `OurNameElsewhereTest::an_address_written_like_ours_is_a_possible_issue_with_its_signs`<br>`NothingUnfairIsSaidTest::no_sentence_of_the_center_says_one_of_them` |
 | sentiment calibrated and uncertain classifications shown | `ChannelsTest::of_what_people_wrote_only_the_sum_is_kept_with_its_language_its_sample_and_how_sure_it_is` |
 
@@ -117,7 +117,7 @@ requirements outside the product.
 | Case | Held by |
 |---|---|
 | version-bound approval | `ADecisionLivesTest::where_the_business_wants_two_people_whoever_wrote_it_does_not_approve_it_and_a_yes_is_for_what_was_read`<br>`ADecisionLivesTest::what_changes_after_the_request_or_the_yes_takes_both_away` |
-| revoked permission | `ADecisionLivesTest::a_yes_ends_with_the_right_of_whoever_gave_it`<br>`BriefsAreToldTest::whoever_lost_the_company_or_paused_is_told_nothing` |
+| revoked permission | `WhatWaitsInTheQueueTest::what_somebody_asked_for_is_done_only_while_they_may_still_ask_for_it`<br>`ADecisionLivesTest::a_yes_ends_with_the_right_of_whoever_gave_it`<br>`BriefsAreToldTest::whoever_lost_the_company_or_paused_is_told_nothing` |
 | rejection | `ADecisionLivesTest::a_question_goes_from_the_board_over_the_gate_to_its_outcome_and_its_lesson`<br>`YesToAPaperTest::test_the_page_of_every_approval_says_yes_as_well_and_whoever_asked_takes_it_back` |
 | deferred task | `WhatWaitsForSomebodyTest::what_was_put_off_comes_back_on_its_day_or_once_it_is_graver_and_only_for_whoever_put_it_off` |
 | outcome evidence | `ADecisionLivesTest::what_the_books_hold_is_read_there_and_only_once_those_days_were_read`<br>`ADecisionLivesTest::a_decision_is_judged_by_days_that_come_after_it`<br>`ADecisionLivesTest::an_outcome_is_that_of_the_version_that_was_begun` |
