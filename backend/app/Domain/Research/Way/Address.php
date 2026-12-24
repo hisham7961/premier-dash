@@ -68,13 +68,14 @@ final readonly class Address
             return null;
         }
 
+        ['path' => $path, 'query' => $query] = parse_url((string) $uri) + ['path' => '/', 'query' => ''];
         $asked = array_filter(
-            explode('&', $uri->getQuery()),
+            explode('&', $query),
             static fn (string $one): bool => $one !== '' && preg_match(self::COUNTS_VISITS, explode('=', $one)[0]) !== 1,
         );
         $uri = $uri->withQuery(implode('&', $asked));
         $url = (string) $uri;
-        $path = ($uri->getPath() === '' ? '/' : $uri->getPath()).($asked === [] ? '' : '?'.$uri->getQuery());
+        $path .= $asked === [] ? '' : '?'.parse_url($url, PHP_URL_QUERY);
 
         return strlen($url) > self::LONGEST ? null : new self($url, $host, $path);
     }

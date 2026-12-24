@@ -31,7 +31,7 @@ final class SiteFollower implements SiteReader
     private const MOST_LISTS = 5;
 
     /** What says no for the whole host or the whole piece of work, so that asking on is pointless. */
-    private const ENDS_THE_WALK = [Why::TURNED_OFF, Why::ALL_PAUSED, Why::HOST_PAUSED, Why::HOST_RESTS, Why::HOST_WAITS, Why::HOST_DAY, Why::ROBOTS_UNREADABLE, Why::EXCLUDED, Why::TOO_OFTEN, Why::BOT_DEFENCE];
+    private const ENDS_THE_WALK = [Why::TURNED_OFF, Why::ALL_PAUSED, Why::HOST_PAUSED, Why::HOST_RESTS, Why::HOST_WAITS, Why::HOST_DAY, Why::ROBOTS_UNREADABLE, Why::EXCLUDED, Why::TOO_OFTEN, Why::GUARDED];
 
     public function __construct(
         private readonly PageReader $reader,

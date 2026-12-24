@@ -108,6 +108,17 @@ forbids keeping or quoting is kept without its words. A site that reserves its t
 
 On 24 December 2026, once and slowly, from a machine that reaches the web through a proxy that opens what passes:
 
-@@TRY@@
+| What | Result |
+|---|---|
+| A feed of links (Hacker News), a feed of posts (W3C) | Read, with their entries as facts |
+| A page of an app store (Apple) | Read: 15 facts out of its structured data |
+| A shop made for practice (books.toscrape.com) | Read and followed along its list. No facts: it marks no prices |
+| A page written by a script (quotes.toscrape.com/js) | Told as one that needs a browser, and read in the browser with its cell: 10 quotes, 8 requests, 2 of them refused, 2.5 seconds |
+| GOV.UK, followed along two lists | Read |
+| Open searches of GOV.UK, the Federal Register and WordPress News | 20, 7 and 10 hits |
+| Search pages of Google News, Bing and arXiv, and an address of Wikipedia closed to programs | Refused by their robots files, and told so |
+| hnrss.org, GDELT | An error of the server, and no answer in time |
+| Names that lead to an address inside (localtest.me, nip.io) | Refused by the gate |
+
 The containers of the browser were not built or started there, because no Docker was running; the service and
 the gate ran as programs. The two search services were not asked, because no key was at hand: how they answer is written after their documentation.

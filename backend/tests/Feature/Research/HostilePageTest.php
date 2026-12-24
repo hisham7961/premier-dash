@@ -251,8 +251,8 @@ final class HostilePageTest extends TestCase
         $little = static fn (string $html): array => ['body' => '<html><body>'.$html.'</body></html>'];
 
         return [
-            'a guard' => [['status' => 403, 'headers' => ['CF-Mitigated' => 'challenge'], 'body' => 'Just a moment...'], Why::BOT_DEFENCE],
-            'a guard that says all is well' => [$little('<p>Checking your browser</p><script src="/cdn-cgi/challenge-platform/x.js"></script>'), Why::BOT_DEFENCE],
+            'a guard' => [['status' => 403, 'headers' => ['CF-Mitigated' => 'challenge'], 'body' => 'Just a moment...'], Why::GUARDED],
+            'a guard that says all is well' => [$little('<p>Checking your browser</p><script src="/cdn-cgi/challenge-platform/x.js"></script>'), Why::GUARDED],
             'a riddle' => [$little('<p>One step more</p><div class="g-recaptcha"></div>'), Why::CAPTCHA],
             'a sign-in in the place of a page' => [$little('<form><input name="u"><input type="password" name="p"></form>'), Why::LOGIN],
             'a bill' => [$little('<script type="application/ld+json">{"@type":"NewsArticle","headline":"Lamps","isAccessibleForFree":false}</script><p>'.str_repeat('The first lines are free. ', 80).'</p>'), Why::PAY_WALL],

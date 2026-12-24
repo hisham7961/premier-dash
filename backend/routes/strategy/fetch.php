@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Domain\Access\Permissions;
 use App\Http\Controllers\Api\V1\Strategy\Sources\ReadSitesController;
 use App\Http\Controllers\Api\V1\Strategy\Sources\SourcesController;
-use App\Models\ResearchAdapter;
 use Illuminate\Support\Facades\Route;
 
 /** How the public web is reached and read, for the whole installation. */
@@ -19,7 +18,6 @@ return [
             // Without the password: whoever sees something go wrong has to be able to stop it at once.
             Route::put('sources/pause', [SourcesController::class, 'pause'])->name('pause');
             Route::put('sources/adapters/{adapter}', [SourcesController::class, 'changeAdapter'])
-                ->whereIn('adapter', [ResearchAdapter::BROWSER, ResearchAdapter::LISTS, ResearchAdapter::NAMED, ResearchAdapter::SERVICE, ResearchAdapter::MODEL])
                 ->middleware('reauth')->name('adapters.update');
             Route::post('sources/browser/look', [SourcesController::class, 'lookAtTheBrowser'])->name('browser.look');
             Route::post('sources/lists', [SourcesController::class, 'addList'])->name('lists.store');

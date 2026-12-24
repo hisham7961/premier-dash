@@ -53,7 +53,7 @@ final class ReadSitesController extends Controller
 
         return response()->json([
             'data' => array_map(ResearchView::host(...), $found->items()),
-            'meta' => ['total' => $found->total(), 'page' => $found->currentPage(), 'pages' => $found->lastPage(),
+            'meta' => ['total' => $found->total(), 'current_page' => $found->currentPage(), 'last_page' => $found->lastPage(), 'per_page' => $found->perPage(),
                 'kinds' => ResearchView::all('kinds', SourceKind::all()), 'reasons' => ResearchView::all('closed_because', ResearchHost::REASONS)],
         ]);
     }
@@ -62,6 +62,8 @@ final class ReadSitesController extends Controller
     {
         return response()->json(['data' => [
             ...ResearchView::hostInFull($host->loadCount('pages')),
+            'kinds' => ResearchView::all('kinds', SourceKind::all()),
+            'reasons' => ResearchView::all('closed_because', ResearchHost::REASONS),
             'visits' => $host->visits()->orderByDesc('id')->limit(20)->get()->map(ResearchView::visit(...))->all(),
             'read_pages' => $host->pages()->orderByRaw('visited_at desc nulls last')->limit(30)->get()->map(ResearchView::page(...))->all(),
         ]]);

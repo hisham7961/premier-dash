@@ -100,10 +100,16 @@ final class ResearchView
     public static function fact(Observation $one): array
     {
         return [
-            'id' => $one->id, 'item' => $one->item, 'attribute' => $one->kind, 'about' => $one->about, 'value' => $one->value, 'unit' => $one->unit, 'currency' => $one->currency, 'place' => $one->place,
-            'language' => $one->language, 'excerpt' => $one->excerpt, 'method' => $one->method, 'nature' => self::said('natures', $one->nature), 'doubts' => self::all('doubts', $one->doubts),
+            'id' => $one->id, 'item' => $one->item, 'attribute' => self::known('attributes', $one->kind), 'about' => $one->about, 'value' => $one->value, 'unit' => $one->unit, 'currency' => $one->currency, 'place' => $one->place,
+            'language' => $one->language, 'excerpt' => $one->excerpt, 'method' => self::known('methods', $one->method), 'nature' => self::said('natures', $one->nature), 'doubts' => self::all('doubts', $one->doubts),
             'happened_on' => $one->happenedOn, 'published_on' => $one->publishedOn, 'observed_on' => $one->observedOn, 'valid_until' => $one->validUntil, 'translations' => $one->translations,
         ];
+    }
+
+    /** @return array{code: string, en: string, ar: string} */
+    private static function known(string $group, string $code): array
+    {
+        return trans()->has("strategy_fetch.{$group}.{$code}", 'en') ? self::said($group, $code) : ['code' => $code, 'en' => $code, 'ar' => $code];
     }
 
     /** A page was not read for a reason, or because an allowance ran out of something. */

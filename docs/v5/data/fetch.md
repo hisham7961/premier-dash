@@ -20,3 +20,16 @@ the visit is noted with the host alone.
 
 Three days are kept apart: when something happened or began to hold (`happened_on`), when the page says it
 was published (`published_on`), and when it was seen here (`observed_at`).
+
+## Who may open what
+
+| What has to hold | Tests |
+|---|---|
+| Which sites were read is seen only by whoever manages research; others see how much | `SourcesPageTest::which_sites_were_read_is_seen_only_by_whoever_manages_research` |
+| A key goes in with a password, is kept encrypted and comes back to nobody | `SourcesPageTest::a_key_goes_in_with_a_password_and_never_comes_out`, `SearchingTheWebTest::the_key_is_kept_encrypted_and_is_told_to_nobody` |
+| Nobody learns from a free search what another company reads | `SearchingTheWebTest::what_another_company_reads_is_no_place_to_search` |
+| The words of a search are kept nowhere | `SearchingTheWebTest::the_words_of_a_search_are_kept_nowhere` |
+| An order written into a page changes nothing | `HostilePageTest::an_order_written_into_a_page_is_a_sentence_on_a_page_and_changes_nothing` |
+| A name that changes its answer leads nowhere inside, in the reader and in the browser | `HostilePageTest::a_name_that_changes_its_answer_is_reached_where_it_was_judged_or_not_at_all`, `RenderedPageTest::the_gate_refuses_an_address_inside_whatever_leads_there` |
+| The browser sends nothing, opens nothing and stays on the site | `RenderedPageTest::the_browser_sends_nothing_opens_nothing_and_stays_on_the_site` |
+| Every state and reason is said in both languages | `WordsOfTheReaderTest::every_code_has_its_words` |

@@ -40,7 +40,7 @@ final class Barrier
             $status === 402 => [PageRead::BLOCKED, Why::PAY_WALL],
             $status === 404 => [PageRead::GONE, Why::NOT_FOUND],
             $status === 410 => [PageRead::GONE, Why::TAKEN_DOWN],
-            $guards => [PageRead::BLOCKED, Why::BOT_DEFENCE],
+            $guards => [PageRead::BLOCKED, Why::GUARDED],
             in_array($status, [403, 429], true) && $asksARiddle => [PageRead::BLOCKED, Why::CAPTCHA],
             $status === 429 => [PageRead::FAILED, Why::TOO_OFTEN],
             in_array($status, [403, 451], true) => [PageRead::BLOCKED, Why::FORBIDDEN],
@@ -73,7 +73,7 @@ final class Barrier
         $isShort = mb_strlen($shown) < self::LITTLE / 3;
 
         return match (true) {
-            preg_match(self::GUARD, $html) === 1 && $isShort => [PageRead::BLOCKED, Why::BOT_DEFENCE],
+            preg_match(self::GUARD, $html) === 1 && $isShort => [PageRead::BLOCKED, Why::GUARDED],
             preg_match(self::RIDDLE, $html) === 1 && $isShort => [PageRead::BLOCKED, Why::CAPTCHA],
             preg_match('/<input\b[^>]*\btype\s*=\s*["\']?password/i', $html) === 1 => [PageRead::BLOCKED, Why::LOGIN],
             default => null,

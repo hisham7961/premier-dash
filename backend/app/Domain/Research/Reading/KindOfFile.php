@@ -26,7 +26,7 @@ final readonly class KindOfFile
 
     public const TEXT = 'text';
 
-    private const BINARY = ['%PDF', "PK\x03\x04", "PK\x05\x06", 'MZ', "\x7fELF", "\x89PNG", 'GIF8', "\xFF\xD8\xFF", 'Rar!', "7z\xBC\xAF",
+    private const BINARY = ['%PDF', "PK\x03\x04", "PK\x05\x06", "\x4DZ", "\x7fELF", "\x89PNG", 'GIF8', "\xFF\xD8\xFF", 'Rar!', "7z\xBC\xAF",
         'RIFF', "\xD0\xCF\x11\xE0", 'BZh', "\xFD7zXZ", "\xCA\xFE\xBA\xBE", "\x00asm", 'OggS', 'ID3'];
 
     private const TEXTUAL = '~^(?:text/|application/(?:[a-z0-9.+-]*\+)?(?:xml|json|xhtml)\b|application/(?:javascript|ld\+json))~';

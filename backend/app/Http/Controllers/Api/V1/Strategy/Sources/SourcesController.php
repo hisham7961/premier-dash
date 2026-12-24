@@ -70,6 +70,8 @@ final class SourcesController extends Controller
 
     public function changeAdapter(Request $request, string $adapter): JsonResponse
     {
+        // The plain reader is no choice of anybody: it is on as long as reading is.
+        abort_unless(in_array($adapter, [ResearchAdapter::BROWSER, ResearchAdapter::LISTS, ResearchAdapter::NAMED, ResearchAdapter::SERVICE, ResearchAdapter::MODEL], true), 404);
         $isService = $adapter === ResearchAdapter::SERVICE;
         $isPaid = $isService || $adapter === ResearchAdapter::MODEL;
         $said = $request->validate([

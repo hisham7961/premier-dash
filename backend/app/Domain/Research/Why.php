@@ -60,7 +60,7 @@ final class Why
 
     public const PAY_WALL = 'pay_wall';
 
-    public const BOT_DEFENCE = 'bot_defence';
+    public const GUARDED = 'bot_defence';
 
     public const FORBIDDEN = 'forbidden_by_the_site';
 
