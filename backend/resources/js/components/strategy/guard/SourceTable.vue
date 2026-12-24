@@ -11,12 +11,14 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({ sources: { type: Array, required: true } });
 const { t, locale } = useI18n();
 const word = (key) => t(`strategy.guard.guardians.${key}`);
+/** The server's words for a source stand inside sentences too, so they begin small. Here they begin a cell. */
+const opening = (said) => sentenceOf(said, locale.value).replace(/^\p{L}/u, (first) => first.toUpperCase());
 const columns = computed(() => [
     { key: 'name', label: word('source'), primary: true }, { key: 'state', label: word('state') },
     { key: 'read', label: word('read') }, { key: 'from', label: word('from') },
 ]);
 const rows = computed(() => props.sources.map((one) => ({
-    id: one.source, name: sentenceOf(one.name, locale.value), state: sentenceOf(one.state_said, locale.value), tone: SOURCE_TONES[one.state] ?? 'neutral',
+    id: one.source, name: opening(one.name), state: opening(one.state_said), tone: SOURCE_TONES[one.state] ?? 'neutral',
     read: one.last_read ? formatDateTime(one.last_read, locale.value) : word('neverRead'), from: one.read_back_to ? formatDate(one.read_back_to, locale.value) : null,
 })).map((row) => ({ ...row, from: row.from ?? t('strategy.parts.notKnown') })));
 </script>

@@ -35,7 +35,7 @@ test('a late guardian, one that is off, late data and what is withheld are each 
 
     assert.match(text, /One guardian is late with its look/);
     assert.match(text, /Off/);
-    assert.match(text, /reading is late/);
+    assert.match(text, /Reading is late/);
     assert.match(text, /One open incident rests on figures you may not see/);
     assert.match(text, /not from minute to minute/);
     view.close();
