@@ -17,7 +17,7 @@ class ResearchPage extends Model
 
     protected function casts(): array
     {
-        return ['visited_at' => 'immutable_datetime', 'read_at' => 'immutable_datetime', 'changed_at' => 'immutable_datetime'];
+        return ['visited_at' => 'immutable_datetime', 'read_at' => 'immutable_datetime', 'changed_at' => 'immutable_datetime', 'build' => 'array'];
     }
 
     /** @return BelongsTo<ResearchHost, $this> */
