@@ -322,6 +322,10 @@ final class UpcomingRenewals implements Detector
             // when it is most of the window.
             weight: (float) (string) $share,
             subject: (string) $renewal['order_id'],
+            // An order whose customer nobody recorded is called by its own number, which names nobody.
+            named: is_string($renewal['customer_name'] ?? null)
+                ? [['kind' => 'customer', 'id' => $renewal['customer_key'] ?? $customer, 'name' => $customer]]
+                : [],
             action: $ending
                 ? [
                     'en' => 'Ask whether this contract is being renewed before its term ends, and '

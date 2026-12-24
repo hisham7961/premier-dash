@@ -71,10 +71,10 @@ final class AiTranscribe implements TranscribeClient
                     ...($language === null ? [] : ['language' => $language]),
                 ]);
         } catch (ConnectionException $e) {
-            throw $this->sawFailure(new AiGatewayException(
+            throw $this->sawFailure($this->cutOff($e, new AiGatewayException(
                 AiFailure::UNREACHABLE,
                 'Could not reach the AI gateway: '.Redactor::string($this->withoutKey($e->getMessage())),
-            ));
+            )));
         } finally {
             if (is_resource($handle)) {
                 fclose($handle);
@@ -87,7 +87,11 @@ final class AiTranscribe implements TranscribeClient
 
         Breaker::recordSuccess();
 
-        return $this->read($response);
+        try {
+            return $this->read($response);
+        } catch (AiGatewayException $e) {
+            throw $e->afterItWasSent(new Charged($this->cost($response), callId: $response->header('x-litellm-call-id') ?: null));
+        }
     }
 
     /**

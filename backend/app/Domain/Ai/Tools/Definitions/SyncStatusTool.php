@@ -6,6 +6,7 @@ namespace App\Domain\Ai\Tools\Definitions;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
+use App\Domain\Ai\Privacy\Identities;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolResult;
@@ -133,7 +134,7 @@ final class SyncStatusTool implements AiTool
                 ...($accounts->count() > 1 ? ['accounts' => $accounts->all()] : []),
             ],
             classification: Classification::INTERNAL,
-            entities: $accounts->count() > 1 ? $this->named($context->companyIds()) : [],
+            entities: Identities::ofCompaniesNumbered($context->companyIds()),
             note: $this->said($accounts),
             direction: $worst === 'current' && $arriving === 0 ? null : 'Say so in the answer.'
                 .($accounts->count() > 1 ? ' Say whose figures they are, and do not report zeros for companies nothing was read for.' : ''),
@@ -220,16 +221,5 @@ final class SyncStatusTool implements AiTool
         }
 
         return $words['en'] === [] ? null : ['en' => implode(' ', $words['en']), 'ar' => implode(' ', $words['ar'])];
-    }
-
-    /**
-     * @param  list<int>  $companies
-     * @return list<array{kind: string, id: int, name: string}>
-     */
-    private function named(array $companies): array
-    {
-        return Company::query()->whereIn('id', $companies)->orderBy('id')->get(['id', 'name'])
-            ->map(static fn (Company $one): array => ['kind' => 'company', 'id' => $one->id, 'name' => (string) $one->name])
-            ->all();
     }
 }

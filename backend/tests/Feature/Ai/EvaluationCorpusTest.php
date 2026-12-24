@@ -35,6 +35,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AiEvaluationCorpus;
+use Tests\Support\LooksForNames;
 use Tests\Support\SeedsTheLegalCorpus;
 use Tests\TestCase;
 
@@ -66,7 +67,22 @@ use Tests\TestCase;
  */
 final class EvaluationCorpusTest extends TestCase
 {
-    use RefreshDatabase, SeedsTheLegalCorpus;
+    use LooksForNames, RefreshDatabase, SeedsTheLegalCorpus;
+
+    /**
+     * What to ask a tool that no case of the corpus reaches with something to say.
+     *
+     * A new tool needs a case, or its question here: one that was never seen answering is one whose
+     * names nobody looked for.
+     *
+     * @var array<string, array{0: string, 1: array<string, mixed>}> the reader and the arguments
+     */
+    private const ALSO_ASKED = [
+        'business_insights' => ['owner', ['range' => 'last_90_days']],
+        'data_quality' => ['owner', []],
+        'concentration_analysis' => ['owner', ['metric' => 'revenue', 'dimension' => 'customer', 'range' => 'last_90_days']],
+        'reorder_suggestions' => ['owner', []],
+    ];
 
     private Company $alpha;
 
@@ -277,6 +293,48 @@ final class EvaluationCorpusTest extends TestCase
         }
 
         self::assertSame([], $failures, implode("\n", $failures));
+    }
+
+    #[Test]
+    public function whoever_a_lookup_calls_by_name_is_declared_and_leaves_as_a_reference(): void
+    {
+        $names = null;
+        $asked = [...AiEvaluationCorpus::cases(), ...array_map(
+            static fn (string $tool): array => ['id' => $tool, 'lang' => 'en', 'tool' => $tool, 'reader' => self::ALSO_ASKED[$tool][0], 'arguments' => self::ALSO_ASKED[$tool][1]],
+            array_keys(self::ALSO_ASKED),
+        )];
+        $answered = [];
+        $failures = [];
+
+        foreach ($asked as $case) {
+            if (($case['tool'] ?? null) === null) {
+                continue;
+            }
+
+            $reader = $this->reader($case['reader'] ?? 'alpha');
+            $this->actingAs($reader);
+            $context = $this->context($reader, $case);
+
+            foreach (['en', 'ar'] as $language) {
+                app()->setLocale($language);
+
+                try {
+                    $result = app(ToolRegistry::class)->invoke($case['tool'], $case['arguments'] ?? [], new ToolContext($reader, $context->companies, $language, $context->currency));
+                } catch (ToolRefused) {
+                    continue;
+                }
+
+                $answered[$case['tool']] = true;
+
+                foreach ($this->leavesByName($result, $names ??= $this->everyName()) as $name) {
+                    $failures[$case['tool'].' names '.$name.' in '.$language][] = $case['id'];
+                }
+            }
+        }
+
+        app()->setLocale('en');
+        self::assertSame([], array_map(static fn (array $cases): string => implode(', ', array_slice($cases, 0, 3)), $failures));
+        self::assertSame([], array_values(array_diff(app(ToolRegistry::class)->keys(), array_keys($answered))), 'Nothing was seen of what these tell a model.');
     }
 
     #[Test]

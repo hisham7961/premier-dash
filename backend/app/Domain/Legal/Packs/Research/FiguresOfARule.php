@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Packs\Research;
 
+use App\Domain\Legal\Documents\Reading\DatesInText;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\LegalRuleVersion;
@@ -40,6 +41,39 @@ final class FiguresOfARule
         $figures = array_map(self::plain(...), array_filter($stated, static fn (mixed $one): bool => is_int($one) || (is_string($one) && is_numeric($one))));
 
         return array_values(array_unique(array_diff($figures, $written)));
+    }
+
+    /**
+     * What there is to settle about the days of a rule, held against its passage.
+     *
+     * @return list<array{en: string, ar: string}>
+     */
+    public static function daysNotIn(string $passage, LegalRuleVersion $version): array
+    {
+        $from = $version->effective_from?->toDateString();
+        $to = $version->effective_to?->toDateString();
+        $said = [];
+
+        if ($from === null) {
+            $said[] = [
+                'en' => 'No day it begins on is written down, because none was read in the passage. Write it down from the text before it is put in force.',
+                'ar' => 'لم يُدوَّن يوم بدء العمل به لأنه لم يُقرأ في المقطع. دوّنه من النص قبل بدء العمل به.',
+            ];
+        } elseif (! DatesInText::names($passage, $from)) {
+            $said[] = [
+                'en' => 'The day it begins on is not named in the passage. Compare it with the text.',
+                'ar' => 'يوم بدء العمل به غير مذكور في المقطع. قارنه بالنص.',
+            ];
+        }
+
+        if ($to !== null && ! DatesInText::names($passage, $to)) {
+            $said[] = [
+                'en' => 'The day it ends on is not named in the passage. Compare it with the text.',
+                'ar' => 'يوم انتهاء العمل به غير مذكور في المقطع. قارنه بالنص.',
+            ];
+        }
+
+        return $said;
     }
 
     /**

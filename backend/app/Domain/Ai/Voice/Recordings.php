@@ -129,7 +129,7 @@ final class Recordings
         // reservation is a ceiling in the one unit the keeper speaks, generous enough that a
         // two-minute recording cannot overrun it, and it settles against whatever the gateway
         // says the call really cost — or against nothing, recorded as unknown.
-        $reservation = $this->budgets->reserve($choice->model, $user, 0, 2000, 'voice');
+        $reservation = $this->budgets->reserve($choice->model, $user, 0, 2000, 'voice', ceiling: $choice->profile->per_request_ceiling);
 
         try {
             $transcript = $client->transcribe(
@@ -139,11 +139,11 @@ final class Recordings
                 $language,
             );
         } catch (AiGatewayException $e) {
-            $this->budgets->release($reservation);
+            $this->budgets->closeAfter($reservation, $e);
 
             throw $e;
         } catch (Throwable $e) {
-            $this->budgets->release($reservation);
+            $this->budgets->closeAfter($reservation, $e);
 
             report($e);
 

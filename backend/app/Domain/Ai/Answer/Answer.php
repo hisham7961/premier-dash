@@ -83,6 +83,13 @@ final class Answer
          * @var array<string, mixed>|null As {@see LegalBasis::toArray()} builds it.
          */
         public readonly ?array $legal = null,
+        /**
+         * Everybody the lookups named whom the question or the answer calls by name. Kept with the
+         * turn, for the next one to withhold what this one did; never shown to a client.
+         *
+         * @var list<array{kind: string, id: int|string, name: string}>
+         */
+        public readonly array $identities = [],
     ) {}
 
     /**

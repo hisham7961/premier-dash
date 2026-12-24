@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Routing;
 
+use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Ai\Gateway\AiFailure;
 use App\Domain\Ai\Gateway\AiGatewayException;
 use App\Domain\Ai\Privacy\OutboundPolicy;
 use App\Models\AiModel;
 use App\Models\AiRoutingProfile;
 use App\Models\AiRoutingStep;
+use Brick\Math\BigDecimal;
 
 /**
  * Picks the model a request goes to — or refuses, and says why.
@@ -66,6 +68,9 @@ final class Router
      *                               too and asks for ears, and holding it to tool calling as
      *                               well would refuse the owner's voice questions over a
      *                               capability a transcription never uses.
+     * @param  int  $tokensIn  about how much one call will read, and `$tokensOut` the most it may
+     *                         write: a model that could charge more for that than the profile
+     *                         allows for one request is passed over for one that could not.
      *
      * @throws AiGatewayException
      */
@@ -74,6 +79,8 @@ final class Router
         string $classification,
         array $needs = [],
         ?AiModel $pin = null,
+        int $tokensIn = 0,
+        int $tokensOut = 0,
     ): Choice {
         $profile = AiRoutingProfile::query()
             ->where('key', $profileKey)
@@ -121,6 +128,7 @@ final class Router
         }
 
         $passedOver = [];
+        $tooDear = false;
 
         foreach ($steps as $step) {
             $model = $step->model;
@@ -135,6 +143,13 @@ final class Router
 
             if ($why !== null) {
                 $passedOver[] = ['position' => $step->position, 'model' => $model->name, 'why' => $why];
+
+                continue;
+            }
+
+            if (self::costsTooMuch($model, $profile, $tokensIn, $tokensOut)) {
+                $tooDear = true;
+                $passedOver[] = ['position' => $step->position, 'model' => $model->name, 'why' => 'one call could cost more than the profile allows for one request'];
 
                 continue;
             }
@@ -156,7 +171,8 @@ final class Router
         }
 
         throw new AiGatewayException(
-            AiFailure::NO_APPROVED_MODEL,
+            // Somebody told that no model is approved goes to the privacy settings, and it is the price.
+            $tooDear ? AiFailure::BUDGET_EXCEEDED : AiFailure::NO_APPROVED_MODEL,
             $steps->isEmpty()
                 ? 'The routing profile '.$profileKey.' has no models in it.'
                 : 'No model in '.$profileKey.' could take this request: '
@@ -164,7 +180,15 @@ final class Router
                         static fn (array $skip): string => ($skip['model'] ?? 'step '.$skip['position']).' — '.$skip['why'],
                         $passedOver,
                     )),
+            said: $tooDear ? BudgetKeeper::MORE_THAN_ONE_MAY_COST : null,
         );
+    }
+
+    private static function costsTooMuch(AiModel $model, AiRoutingProfile $profile, int $tokensIn, int $tokensOut): bool
+    {
+        return $profile->per_request_ceiling !== null
+            && ! ($model->provider?->isMock() ?? false)
+            && BigDecimal::of((new BudgetKeeper)->estimate($model, $tokensIn, $tokensOut, false))->isGreaterThan((string) $profile->per_request_ceiling);
     }
 
     /**

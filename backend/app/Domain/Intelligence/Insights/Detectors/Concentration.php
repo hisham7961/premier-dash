@@ -113,6 +113,7 @@ final class Concentration implements Detector
             // The customer, so that dismissing this one's concentration says nothing about the
             // next one's: a decision filed against the kind alone would silence all of them.
             subject: (string) $top[0]['key'],
+            named: isset($top[0]['label']) ? [['kind' => 'customer', 'id' => (string) $top[0]['key'], 'name' => (string) $name]] : [],
             action: [
                 'en' => 'Open sales by customer and check what share the next few customers hold. '
                     .'One large account is a risk only where nothing else would replace it.',

@@ -9,6 +9,7 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Budgeting\BudgetMeasure;
 use App\Domain\Budgeting\BudgetProgress;
+use App\Domain\Budgeting\BudgetScope;
 use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
@@ -263,6 +264,11 @@ final class BudgetVariance implements Detector
             // another's. The budget row's own id is deliberately not used: editing a budget would
             // then unfile a decision an owner had already taken about the same plan.
             subject: $subject['measure'].'/'.$subject['scope'].'/'.$subject['member_key'],
+            named: match ((string) $subject['scope']) {
+                BudgetScope::COMPANY => [['kind' => 'company', 'id' => (int) $subject['company_id'], 'name' => $what]],
+                BudgetScope::BRAND => [['kind' => 'brand', 'id' => (string) $subject['member_key'], 'name' => $what]],
+                default => [],
+            },
             // The budget's period, not the window the reader was looking through.
             period: ['start' => (string) $shape['start'], 'end' => (string) $shape['end']],
             action: [

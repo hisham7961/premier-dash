@@ -6,6 +6,7 @@ namespace App\Domain\Ai\Tools\Definitions;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
+use App\Domain\Ai\Privacy\Identities;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\EngineReading;
 use App\Domain\Ai\Tools\OpensMore;
@@ -91,9 +92,9 @@ final class DataQualityTool implements AiTool, OpensMore
 
     public function ceiling(): string
     {
-        // Counts, dataset names and example record ids — the owner's own operational facts about
-        // their own mirror. No customer, supplier or product is named by any check's evidence.
-        return Classification::INTERNAL;
+        // Mostly counts and dataset names, and some examples: the products without a cost, the
+        // customers entered twice.
+        return Classification::CONFIDENTIAL;
     }
 
     public function permission(): ?string
@@ -130,6 +131,10 @@ final class DataQualityTool implements AiTool, OpensMore
         // a reader to the legal permission and an answer to the care taken over legal records.
         $report = QualityCenter::make()->report($scope, $only ?? QualityRegistry::keysOfTheImport());
         $arabic = $context->isArabic();
+        $named = array_merge(...array_map(
+            static fn (array $findings): array => array_merge([], ...array_map(static fn (Finding $finding): array => $finding->named, array_slice($findings, 0, self::PER_STATE))),
+            [$report['confirmed'], $report['warnings'], $report['unknowns']],
+        ));
 
         return new ToolResult(
             data: [
@@ -152,12 +157,10 @@ final class DataQualityTool implements AiTool, OpensMore
                     : $report['methodology']['why_no_score']['en'],
                 'findings_per_state_capped_at' => self::PER_STATE,
             ],
-            classification: Classification::INTERNAL,
+            classification: $named === [] ? Classification::INTERNAL : Classification::CONFIDENTIAL,
             // A finding names the company it is about, and a name goes to a model only as a token.
-            entities: array_map(
-                static fn (int $id): array => ['kind' => 'company', 'id' => $id, 'name' => $scope->companyName($id)],
-                $scope->companyIds,
-            ),
+            entities: [...$named, ...Identities::ofCompaniesNumbered($scope->companyIds)],
+            sources: $this->citations($named),
             note: $this->note($report, $arabic),
             direction: 'Keep the four states apart. A confirmed finding is a measured defect; a '
                 .'warning is correct behaviour reported honestly, such as a field this Odoo does not '
@@ -173,6 +176,25 @@ final class DataQualityTool implements AiTool, OpensMore
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /**
+     * The products it names, each opening its own page. Two customers under one name are no record.
+     *
+     * @param  list<array{kind: string, id: int|string, name: string}>  $named
+     * @return list<array{kind: string, id: int|string, label: string, href: ?string}>
+     */
+    private function citations(array $named): array
+    {
+        $sources = [];
+
+        foreach ($named as $one) {
+            if ($one['kind'] === 'product') {
+                $sources[$one['id']] = ['kind' => 'product', 'id' => $one['id'], 'label' => $one['name'], 'href' => EngineReading::route('product', $one['id'])];
+            }
+        }
+
+        return array_values($sources);
+    }
 
     /**
      * The condition keys asked for, validated against the registry.

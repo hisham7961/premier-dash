@@ -79,15 +79,15 @@ final class RuleDrafter implements DraftsFromLaw
 
             $letters = mb_strlen($messages[0]['content']) + mb_strlen($messages[1]['content']);
             // Arabic takes more of a model's tokens for a letter than English does.
-            $held = $this->budgets->reserve($choice->model, $payer, intdiv($letters, 2), self::TOKENS_BACK, $purpose);
+            $held = $this->budgets->reserve($choice->model, $payer, intdiv($letters, 2), self::TOKENS_BACK, $purpose, ceiling: $choice->profile->per_request_ceiling);
         } catch (AiGatewayException $e) {
             return DraftsRead::nothing($e->failure === AiFailure::BUDGET_EXCEEDED ? DraftsRead::AT_THE_LIMIT : DraftsRead::NO_MODEL);
         }
 
         try {
             $answer = $this->chat->complete($choice->model->gateway_name, $messages, ['max_tokens' => self::TOKENS_BACK, 'temperature' => 0]);
-        } catch (AiGatewayException) {
-            $this->budgets->release($held);
+        } catch (AiGatewayException $e) {
+            $this->budgets->closeAfter($held, $e);
 
             return DraftsRead::nothing(DraftsRead::NO_ANSWER, model: $choice->model->gateway_name);
         }

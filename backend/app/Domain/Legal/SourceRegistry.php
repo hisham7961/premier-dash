@@ -952,11 +952,15 @@ final class SourceRegistry
 
         [$version, $against] = $words === null ? [null, null] : $this->comparedWith($inForce, $copy);
         $digest = $words === null ? null : SourceDigest::normalised($words);
-        $changed = match (true) {
-            $version !== null => $version->normalised_digest !== $digest,
-            $against !== null => $against->normalised_digest !== $digest,
-            default => null,
-        };
+        $recorded = $version->normalised_digest ?? $against?->normalised_digest;
+        $changed = $recorded === null ? null : $recorded !== $digest;
+
+        // What is on record was kept by an earlier reader, and this one would have kept the same: the page
+        // is as it was. Only until a copy is on file in the words of today, which is then what is compared.
+        if ($changed === true && $reading?->asBefore !== null && $recorded === SourceDigest::normalised($reading->asBefore)
+            && ($copy === null || in_array($copy->normalised_digest, [$recorded, $digest], true))) {
+            $changed = false;
+        }
 
         [$check, $change] = DB::transaction(function () use ($source, $outcome, $reading, $body, $version, $against, $inForce, $copy, $digest, $changed): array {
             $check = LegalSourceCheck::query()->create([

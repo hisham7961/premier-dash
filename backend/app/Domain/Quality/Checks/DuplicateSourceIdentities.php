@@ -216,7 +216,11 @@ final class DuplicateSourceIdentities extends MirrorCheck
                 ],
                 $connectionId, $scope->connectionName($connectionId), null, null,
                 $this->mirrorWrittenAt($connections),
-            );
+            )->naming($column !== 'name' ? [] : array_map(
+                // Two records under one name: the name is all there is to know them by.
+                static fn (array $one): array => ['kind' => 'customer', 'id' => $one['identity'], 'name' => $one['identity']],
+                $examples,
+            ));
         }
 
         return $findings;

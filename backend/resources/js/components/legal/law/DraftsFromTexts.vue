@@ -21,7 +21,7 @@ import { legalPacks, legalPlaces as api } from '../../../api/endpoints.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { inOneLine, said } from '../../../lib/legalDuty.js';
-import { DRAFTING_TONES, sureness, toCompare, VERSION_TONES } from '../../../lib/legalLaw.js';
+import { daysToSettle, DRAFTING_TONES, sureness, toCompare, VERSION_TONES } from '../../../lib/legalLaw.js';
 import { useCompanyResource } from '../../../composables/useLegalScope.js';
 import { useFollowing } from '../../../composables/useBooks.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -84,6 +84,7 @@ const drafts = computed(() => (run.value.written ?? []).map((one) => ({
             ? t('legal.law.byModel', { sure: sureness(one.confidence, locale.value) })
             : words('answered'),
         toCompare(one.stands_on, { t, locale: locale.value }),
+        ...daysToSettle(one.stands_on, locale.value),
     ],
     quote: one.stands_on.passage,
     state: said(one.worded, locale.value),
