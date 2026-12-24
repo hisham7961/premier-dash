@@ -25,6 +25,7 @@ use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceCheck;
+use App\Models\LegalSourceSearch;
 use App\Models\LegalSourceText;
 use App\Models\LegalSourceVersion;
 use App\Models\User;
@@ -301,6 +302,17 @@ final class LawFoundByItselfTest extends TestCase
     }
 
     #[Test]
+    public function a_search_of_the_web_for_a_company_is_not_said_to_walk_through_sites(): void
+    {
+        $company = $this->entityOf(null, ['name' => 'Mine']);
+        $search = LegalSourceSearch::query()->create(['jurisdiction_id' => $this->place()->id, 'topic' => 'employment', 'state' => 'running', 'asked_by' => $this->reviewer()->id, 'asked_at' => now()]);
+        LegalResearchErrand::query()->create(['legal_entity_id' => $company->id, 'legal_source_search_id' => $search->id, 'asked_by' => $this->reviewer()->id, 'by_officer' => true, 'asked_at' => now()]);
+
+        $this->actingAs($this->granted(['legal.view'], $company))->getJson("/api/v1/legal/entities/{$company->id}/law-research")->assertOk()
+            ->assertJsonPath('data.asked_for.0.kind', 'search')->assertJsonPath('data.asked_for.0.state.en', 'Searching');
+    }
+
+    #[Test]
     public function what_a_company_leaves_out_is_not_looked_for_on_its_account(): void
     {
         $this->aSite();
@@ -361,6 +373,26 @@ final class LawFoundByItselfTest extends TestCase
         $this->callAs($this->reviewer(), 'PUT', '/api/v1/legal/law-research', ['is_unattended' => false, 'limits' => ['pages_a_day' => 50]])->assertOk()->assertJsonPath('data.is_unattended', false)->assertJsonPath('data.limits.0.is', 50);
         $this->callAs($this->reviewer(), 'POST', '/api/v1/legal/law-research/sites', ['host' => 'other.example.test', 'standing' => 'official'])->assertUnprocessable()->assertJsonPath('problems.0', 'site_needs_a_place');
         $this->callAs($this->reviewer(), 'POST', '/api/v1/legal/law-research/sites', ['host' => self::SITE, 'standing' => 'refused'])->assertConflict();
+    }
+
+    /** What a page needs to lead from a source to the walk that found it, and to offer only what will be taken. */
+    #[Test]
+    public function a_found_source_says_which_walk_came_upon_it_and_what_it_can_be_taken_up_as(): void
+    {
+        $this->aSite();
+        $walk = $this->walk();
+        $source = $this->found('/acts/value-added-tax');
+        $entered = LegalSource::query()->create(['country_code' => 'ZZ', 'jurisdiction_id' => $this->place()->id, 'kind' => 'ministry', 'name' => 'Entered by hand', 'original_language' => 'en', 'trust_tier' => 'official', 'review_state' => 'proposed']);
+        $this->actingAs($this->userWith(['legal.view']));
+
+        $answer = $this->getJson("/api/v1/legal/observed-sources/{$source->id}")->assertOk()
+            ->assertJsonPath('data.walks.0.id', (int) $walk->id)->assertJsonPath('meta.may_decide', false);
+        self::assertSame(['official', 'semi_official'], array_column($answer->json('meta.trust_tiers'), 'code'));
+        self::assertNotContains('expert_rule', array_column($answer->json('meta.kinds'), 'code'));
+
+        $this->getJson("/api/v1/legal/sources/{$source->id}")->assertOk()->assertJsonPath('data.found_by_itself', true);
+        $this->getJson("/api/v1/legal/sources/{$entered->id}")->assertOk()->assertJsonPath('data.found_by_itself', false);
+        $this->getJson('/api/v1/legal/observed-sources?jurisdiction_id='.$this->place()->id)->assertOk()->assertJsonPath('meta.total', 2)->assertJsonPath('meta.subjects.0.code', 'corporate_tax');
     }
 
     // ── What the invented place publishes ─────────────────────────────────────────────

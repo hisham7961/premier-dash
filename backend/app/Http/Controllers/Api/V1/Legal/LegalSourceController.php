@@ -17,6 +17,7 @@ use App\Domain\Support\Reading\SourceDigest;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
 use App\Models\Jurisdiction;
+use App\Models\LegalObservedSource;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceCheck;
@@ -142,6 +143,8 @@ class LegalSourceController extends Controller
 
         return response()->json([
             'data' => $this->present($row) + [
+                // It was found by a walk or a search and not entered, whatever became of it since.
+                'found_by_itself' => LegalObservedSource::query()->where('legal_source_id', $row->id)->exists(),
                 // Whether somebody may ask for it to be read now, and what came of it if somebody did.
                 'reading' => ReadOnRequest::standing($row),
                 'versions' => $row->versions

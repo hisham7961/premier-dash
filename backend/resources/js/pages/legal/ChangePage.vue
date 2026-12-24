@@ -6,10 +6,12 @@
  * Nothing here moves a rule by itself. The page ends with a draft at most.
  */
 import { computed, ref } from 'vue';
+import AlertBanner from '../../components/AlertBanner.vue';
 import ChangeReading from '../../components/legal/source/ChangeReading.vue';
 import FactList from '../../components/legal/FactList.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import PageSection from '../../components/PageSection.vue';
 import ReadWords from '../../components/legal/source/ReadWords.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -66,6 +68,9 @@ const open = (words, copy) => { reading.value = { title: inOneLine([title.value,
   <LegalPage :title="title">
     <StateBlock v-if="record.error.value?.status === 404" state="empty" :title="t('legal.change.notHere')" :body="t('legal.change.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">
+      <AlertBanner v-if="change.source.review_state?.code === 'observed'" class="observed" tone="info" icon="i" :title="t('legal.lawSearch.found.states.observed')">
+        <p>{{ t('legal.lawSearch.found.changeWaits') }} <OpenableLink :to="{ name: 'legal.source', params: { source: change.source.id } }">{{ t('legal.lawSearch.found.openSource') }}</OpenableLink></p>
+      </AlertBanner>
       <LeadFigure :label="t('legal.change.what')" :statement="isolateFigures(howItDiffers(change.size, { t, tn, locale }))">
         <FactList :facts="about" />
         <template #answer>
@@ -110,6 +115,9 @@ const open = (words, copy) => { reading.value = { title: inOneLine([title.value,
 </template>
 
 <style scoped>
+.observed { margin-block-end: 16px; }
+.observed p { margin: 2px 0 0; font-size: 14px; line-height: 1.7; }
+.observed a { font-weight: 600; color: var(--brand-ink); }
 .stands { margin: 10px 0 0; }
 .texts { display: flex; flex-wrap: wrap; gap: 4px; }
 .guess { margin-block-start: 12px; padding: 12px 16px; font-size: 14px; line-height: 1.8; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); }

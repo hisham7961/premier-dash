@@ -32,6 +32,7 @@ final class LawDiscoveryController extends Controller
             'meta' => [
                 'total' => $page->total(), 'current_page' => $page->currentPage(), 'per_page' => $page->perPage(), 'last_page' => $page->lastPage(),
                 'may_ask' => $request->user()?->hasPermission(Permissions::LEGAL_MANAGE_JURISDICTIONS) === true,
+                'subjects' => LawResearchShown::subjects(),
                 'sites' => array_map(LawResearchShown::site(...), $hosts->ofPlace((int) $jurisdiction->id)),
             ],
         ]);

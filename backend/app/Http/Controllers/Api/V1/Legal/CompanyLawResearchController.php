@@ -8,7 +8,6 @@ use App\Domain\Access\Permissions;
 use App\Domain\Legal\Discovery\CompanyLawResearch;
 use App\Domain\Legal\Discovery\Discoveries;
 use App\Domain\Legal\Discovery\LawResearchShown;
-use App\Domain\Legal\Rules\RuleCitation;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
 use App\Models\CountryPack;
@@ -38,7 +37,7 @@ final class CompanyLawResearchController extends Controller
             'meta' => [
                 'total' => $page->total(), 'current_page' => $page->currentPage(), 'per_page' => $page->perPage(), 'last_page' => $page->lastPage(),
                 'may_change' => $may(Permissions::LEGAL_MANAGE_SETTINGS), 'may_ask' => $may(Permissions::LEGAL_MANAGE_JURISDICTIONS),
-                'subjects' => array_map(static fn (string $code, array $name): array => ['code' => $code, ...$name], array_keys(RuleCitation::topics()), RuleCitation::topics()),
+                'subjects' => LawResearchShown::subjects(),
             ],
         ]);
     }

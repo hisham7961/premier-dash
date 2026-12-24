@@ -3,6 +3,7 @@
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
 import OpenableName from '../../OpenableName.vue';
+import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
@@ -46,6 +47,7 @@ function heldBy(row) {
   <DataTable :columns="columns" :rows="changes" :row-to="addressOf">
     <template #cell-text="{ row }">
       <OpenableName :to="addressOf(row)" class="name" @click.stop>{{ ofOne ? isolateFigures(found(row)) : inLocale(row.source, 'name', locale) }}</OpenableName>
+      <StatusChip v-if="!ofOne && row.source.review_state?.code === 'observed'" tone="info" :label="t('legal.lawSearch.found.states.observed')" />
       <span v-if="!ofOne" class="under">{{ isolateFigures(inOneLine([placeName(row.source, locale), found(row)], locale)) }}</span>
     </template>
     <template #cell-what="{ row }">

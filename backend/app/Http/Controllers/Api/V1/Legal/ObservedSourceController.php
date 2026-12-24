@@ -8,9 +8,11 @@ use App\Domain\Access\Permissions;
 use App\Domain\Legal\Discovery\LawResearchShown;
 use App\Domain\Legal\Discovery\ObservedSources;
 use App\Domain\Legal\Refusal as Problems;
+use App\Domain\Legal\Worded;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
 use App\Models\CountryPack;
+use App\Models\Jurisdiction;
 use App\Models\LegalObservedSource;
 use App\Models\LegalSource;
 use App\Models\User;
@@ -48,7 +50,7 @@ final class ObservedSourceController extends Controller
         $page = LegalObservedSource::query()
             ->with(['source' => static fn ($source) => $source->withCount(['changes as open_changes_count' => static fn ($change) => $change->where('state', 'open')]), ...self::WITH])
             ->whereHas('source', static fn ($source) => $source->whereIn('review_state', self::STATES[$asked['state'] ?? 'observed'])
-                ->when($asked['jurisdiction_id'] ?? null, static fn ($q, $place) => $q->where('jurisdiction_id', $place)))
+                ->when($asked['jurisdiction_id'] ?? null, static fn ($q, $place) => $q->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $place))))
             ->when($asked['topic'] ?? null, static fn ($q, $topic) => $q->where('topic', $topic))
             ->latest('id')->paginate((int) ($asked['per_page'] ?? 25), page: (int) ($asked['page'] ?? 1));
 
@@ -57,13 +59,21 @@ final class ObservedSourceController extends Controller
             'meta' => [
                 'total' => $page->total(), 'current_page' => $page->currentPage(), 'per_page' => $page->perPage(), 'last_page' => $page->lastPage(),
                 'may_decide' => $request->user()?->hasPermission(Permissions::LEGAL_MANAGE_JURISDICTIONS) === true,
+                'subjects' => LawResearchShown::subjects(),
             ],
         ]);
     }
 
-    public function show(LegalSource $source): JsonResponse
+    public function show(Request $request, LegalSource $source): JsonResponse
     {
-        return response()->json(['data' => LawResearchShown::observedWhole($this->seen($source))]);
+        return response()->json([
+            'data' => LawResearchShown::observedWhole($this->seen($source)),
+            'meta' => [
+                'may_decide' => $request->user()?->hasPermission(Permissions::LEGAL_MANAGE_JURISDICTIONS) === true,
+                // What it can be taken up as: nothing that is entered in another way.
+                'kinds' => Worded::all('source_kind', self::kinds()), 'trust_tiers' => Worded::all('trust_tier', LegalSource::AUTHORITATIVE_TIERS),
+            ],
+        ]);
     }
 
     public function takeUp(Request $request, LegalSource $source): JsonResponse
@@ -71,7 +81,7 @@ final class ObservedSourceController extends Controller
         $this->seen($source);
         $said = $request->validate([
             'name' => ['required', 'string', 'max:255'], 'name_ar' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'kind' => ['required', 'string', Rule::in(array_values(array_diff(LegalSource::KINDS, [LegalSource::GOVERNMENT_API, 'user_supplied', 'expert_rule'])))],
+            'kind' => ['required', 'string', Rule::in(self::kinds())],
             'trust_tier' => ['required', 'string', Rule::in(LegalSource::AUTHORITATIVE_TIERS)],
             'original_language' => ['required', 'string', 'regex:/^[a-z]{2}$/'],
             'authority_id' => ['sometimes', 'nullable', 'integer', 'exists:legal_authorities,id'],
@@ -110,6 +120,12 @@ final class ObservedSourceController extends Controller
         return $problems === ['not_observed'] || $problems === ['missing:reason']
             ? Refusal::because($problems, 'law_research', $problems === ['not_observed'] ? 409 : 422)
             : response()->json(['message' => __('law_research.not_saved', locale: 'en'), 'message_ar' => __('law_research.not_saved', locale: 'ar'), 'problems' => $problems, 'details' => Problems::explain($problems)], 422);
+    }
+
+    /** @return list<string> */
+    private static function kinds(): array
+    {
+        return array_values(array_diff(LegalSource::KINDS, [LegalSource::GOVERNMENT_API, 'user_supplied', 'expert_rule']));
     }
 
     /** One that was entered by hand has no such page. */

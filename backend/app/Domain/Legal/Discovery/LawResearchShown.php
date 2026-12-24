@@ -27,6 +27,12 @@ final class LawResearchShown
         return ['code' => $code, 'en' => (string) __("law_research.{$group}.{$code}", locale: 'en'), 'ar' => (string) __("law_research.{$group}.{$code}", locale: 'ar')];
     }
 
+    /** @return list<array{code: string, en: string, ar: string}> */
+    public static function subjects(): array
+    {
+        return array_map(static fn (string $code, array $name): array => ['code' => $code, ...$name], array_keys(RuleCitation::topics()), RuleCitation::topics());
+    }
+
     /** @return array<string, mixed> */
     public static function limits(): array
     {
@@ -159,6 +165,11 @@ final class LawResearchShown
             ])->all(),
             'reading' => ReadOnRequest::standing($seen->source),
             'page_id' => $seen->research_page_id,
+            // The walks that came upon it, the latest first. Which company one was for is not said here.
+            'walks' => LegalDiscovery::query()->whereHas('finds', static fn ($find) => $find->where('legal_source_id', $seen->legal_source_id))
+                ->latest('id')->limit(5)->get()->map(static fn (LegalDiscovery $walk): array => [
+                    ...$walk->only(['id', 'jurisdiction_id', 'topic']), 'topic_name' => RuleCitation::topics()[$walk->topic] ?? null, 'asked_at' => $walk->asked_at->toIso8601String(),
+                ])->all(),
         ];
     }
 
@@ -184,7 +195,12 @@ final class LawResearchShown
             'work_id' => (int) $work?->id,
             'jurisdiction' => $work?->jurisdiction?->only(['id', 'name', 'name_ar']),
             'topic' => $work?->topic, 'topic_name' => RuleCitation::topics()[$work?->topic] ?? null,
-            'state' => $work === null ? null : self::say('state', $work->state),
+            // A search of the web walks through no site, and has words of its own.
+            'state' => match (true) {
+                $errand->discovery !== null => self::say('state', $errand->discovery->state),
+                $errand->search !== null => ['code' => $errand->search->state, 'en' => (string) __('legal_source_search.state.'.$errand->search->state, locale: 'en'), 'ar' => (string) __('legal_source_search.state.'.$errand->search->state, locale: 'ar')],
+                default => null,
+            },
             'asked_by' => $errand->asker?->name, 'by_officer' => $errand->by_officer, 'asked_at' => $errand->asked_at->toIso8601String(), 'ended_at' => $work?->ended_at?->toIso8601String(),
         ];
     }
