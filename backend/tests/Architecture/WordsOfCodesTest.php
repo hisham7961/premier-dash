@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Ai\Executives\StepTold;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Advisers\AdviceSubject;
@@ -218,6 +219,10 @@ final class WordsOfCodesTest extends TestCase
             'legal.books.entry.hand_in' => ['now', 'later'],
             'legal.books.hand' => self::written('../resources/js/components/legal/entity/BooksInHand.vue', '/step\(one, \'([a-z-]+)\'/'),
             'legal.books.months.why' => [OwnBooks::RUNNING, OwnBooks::UNKNOWN],
+            'legal.books.rights.does' => array_map(
+                static fn (string $right): string => str_replace('books.', '', $right),
+                array_values(array_filter(Permissions::all(), static fn (string $one): bool => str_starts_with($one, 'books.'))),
+            ),
             'legal.entities.fact' => LegalFactKey::all(),
             'legal.entity.fact' => LegalFactKey::all(),
             'legal.entities.group' => LegalEntity::KINDS,
