@@ -22,15 +22,18 @@ final readonly class Diagnosis
 {
     public function __construct(private WhyItMoved $why) {}
 
-    /** @return list<array<string, mixed>> each with the permissions its own figure needs */
-    public function of(Question $question, MetricContext $context): array
+    /**
+     * @param  list<string>  $notRead  figures whose books were not read well enough
+     * @return list<array<string, mixed>> each with the permissions its own figure needs
+     */
+    public function of(Question $question, MetricContext $context, array $notRead = []): array
     {
         return $question->why === null ? [] : array_map(static fn (Clue $one): array => [
             'key' => $one->key, 'role' => $one->role, 'metric' => $one->metric,
             'now' => $one->now->toKept(), 'before' => $one->before->toKept(), 'change' => $one->change, 'in_points' => $one->inPoints,
             'days' => [$one->days->startDate(), $one->days->endDate()], 'days_before' => [$one->daysBefore->startDate(), $one->daysBefore->endDate()],
             'needs' => array_values(array_unique([Permissions::STRATEGY_VIEW_FINANCE, ...MetricRegistry::permissionsBehind([$one->metric])])),
-        ], $this->why->clues($question->why, $context));
+        ], $this->why->clues($question->why, $context, $notRead));
     }
 
     /** @param  list<array<string, mixed>>  $clues */

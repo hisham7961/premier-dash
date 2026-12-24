@@ -39,8 +39,8 @@ return [
     ],
     'costs_outgrow_revenue' => [
         'title' => 'Expenses grew by :rise while income moved by :grew',
-        'body' => 'Expenses came to :costs against :costs_before in the days before. Income came to :income against :income_before.',
-        'method' => 'Operating expenses and income out of the posted entries, :from to :to against the same number of days before. Told where expenses rose by :limit or more and ran :points points ahead of income.',
+        'body' => 'From :from to :to expenses came to :costs, against :costs_before in as many months before. Income came to :income against :income_before.',
+        'method' => 'Operating expenses and income out of the posted entries, in whole months that are over: :from to :to against as many months before, since wages and rent are posted by the month. Told where expenses rose by :limit or more and ran :points points ahead of income.',
         'action' => 'Open the expenses by category for both spans and find the lines that did not move with the sales.',
     ],
     'creeping_cost' => [

@@ -242,6 +242,7 @@
    "done_on": null,
    "done_note": "All called",
    "measure_on": "2026-08-05",
+   "waits_for": null,
    "result": null,
    "incident": {
     "id": 1,
@@ -563,6 +564,11 @@
    "done_on": "2026-07-05",
    "done_note": "All called",
    "measure_on": "2026-08-05",
+   "waits_for": {
+    "key": "strategy_guard.waits_for",
+    "text": "The days up to 2026-08-04 have not been read yet: sales. It is measured once they are.",
+    "text_ar": "لم تُقرأ الأيام حتى 2026-08-04 بعد: المبيعات. ويُقاس متى قُرئت."
+   },
    "result": null,
    "incident": {
     "id": 1,
@@ -893,6 +899,7 @@
    "done_on": null,
    "done_note": null,
    "measure_on": null,
+   "waits_for": null,
    "result": null,
    "incident": {
     "id": 1,

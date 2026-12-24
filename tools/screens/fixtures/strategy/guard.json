@@ -7,6 +7,9 @@
    "medium": 3,
    "low": 2
   },
+  "put_off": {
+   "medium": 1
+  },
   "withheld": 1,
   "last_look_at": "2026-07-05T05:00:00+00:00",
   "data_as_of": "2026-07-05T04:50:00+00:00",
@@ -133,6 +136,9 @@
     },
     "open": {
      "high": 1
+    },
+    "put_off": {
+     "medium": 1
     }
    },
    {
@@ -189,7 +195,8 @@
     },
     "open": {
      "medium": 1
-    }
+    },
+    "put_off": {}
    },
    {
     "key": "cash",
@@ -246,7 +253,8 @@
     "open": {
      "critical": 1,
      "medium": 1
-    }
+    },
+    "put_off": {}
    },
    {
     "key": "profit",
@@ -301,7 +309,8 @@
      "started_at": "2026-07-05T05:00:00+00:00",
      "finished_at": "2026-07-05T05:00:00+00:00"
     },
-    "open": {}
+    "open": {},
+    "put_off": {}
    },
    {
     "key": "customer",
@@ -359,7 +368,8 @@
     },
     "open": {
      "low": 2
-    }
+    },
+    "put_off": {}
    },
    {
     "key": "operational",
@@ -414,7 +424,8 @@
      "started_at": "2026-07-05T05:00:00+00:00",
      "finished_at": "2026-07-05T05:00:00+00:00"
     },
-    "open": {}
+    "open": {},
+    "put_off": {}
    },
    {
     "key": "supplier",
@@ -438,7 +449,8 @@
     "heard_since": null,
     "is_late": false,
     "last_run": null,
-    "open": {}
+    "open": {},
+    "put_off": {}
    },
    {
     "key": "market",
@@ -495,7 +507,8 @@
     },
     "open": {
      "medium": 1
-    }
+    },
+    "put_off": {}
    }
   ]
  }
