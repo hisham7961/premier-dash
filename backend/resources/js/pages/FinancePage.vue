@@ -15,6 +15,9 @@ import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FreshnessBanners from '../components/FreshnessBanners.vue';
 import FreshnessLine from '../components/FreshnessLine.vue';
 import MetricGrid from '../components/MetricGrid.vue';
+import { isolateFigures } from '../components/figureText.js';
+import { basisText, isEstimate } from '../lib/metric.js';
+import { sayBasisAbove } from '../composables/useEstimates.js';
 import MetricTile from '../components/MetricTile.vue';
 import MetricNotes from '../components/MetricNotes.vue';
 import UiCard from '../components/UiCard.vue';
@@ -55,6 +58,15 @@ const hasUnknown = computed(() => {
 
     return amount !== null && amount !== undefined && Number(amount) !== 0;
 });
+const opensKinds = computed(() => hasUnknown.value && auth.can('finance.view_expenses'));
+
+/** What several of these figures are estimates for, said once above them where it is one and the same. */
+const sharedBasis = computed(() => {
+    const said = Object.values(payload.value?.profitability ?? {}).filter((one) => isEstimate(one) && one.basis).map((one) => basisText(one, t, locale.value));
+
+    return said.length > 1 && new Set(said).size === 1 ? said[0] : null;
+});
+sayBasisAbove(sharedBasis);
 const ageing = computed(() => payload.value?.working_capital?.receivables_ageing ?? null);
 
 /*
@@ -171,6 +183,10 @@ watch(() => filters.query, () => load(), { deep: true });
 
             <section>
                 <h2 class="t-h3 heading">{{ t('finance.profitability') }}</h2>
+                <p v-if="sharedBasis || opensKinds" class="unknown">
+                    {{ isolateFigures(sharedBasis) }}
+                    <router-link v-if="opensKinds" to="/finance/account-kinds">{{ t('accountKinds.give') }}</router-link>
+                </p>
                 <MetricGrid :columns="hasUnknown ? 4 : 3">
                     <MetricTile :label="t('finance.cost_of_sales')" :metric="payload?.profitability?.cost_of_sales" icon="purchases" accent="warning" inverted compact />
                     <MetricTile :label="t('finance.gross_profit')" :metric="payload?.profitability?.gross_profit" icon="profit" accent="positive" compact />
@@ -191,9 +207,6 @@ watch(() => filters.query, () => load(), { deep: true });
                 </MetricGrid>
 
                 <MetricNotes source="kpis" :metrics="['cost_of_sales', 'gross_profit', 'gross_margin_percent', 'operating_expenses', 'operating_profit', ...(hasUnknown ? ['unclassified_expenses'] : []), 'net_profit']" />
-                <p v-if="hasUnknown && auth.can('finance.view_expenses')" class="unknown">
-                    <router-link to="/finance/account-kinds">{{ t('accountKinds.give') }}</router-link>
-                </p>
             </section>
 
             <section>
@@ -308,7 +321,8 @@ watch(() => filters.query, () => load(), { deep: true });
 </template>
 
 <style scoped>
-.unknown { margin: 8px 0 0; font-size: 13.5px; }
+.unknown { max-width: 78ch; margin: 0 0 12px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.unknown a { color: var(--brand-ink); font-weight: 600; white-space: nowrap; }
 .page__footnote {
     display: flex;
     align-items: center;

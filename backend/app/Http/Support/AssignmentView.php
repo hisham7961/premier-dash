@@ -9,6 +9,7 @@ use App\Domain\Legal\Modules\Reports\ComplianceReports;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Reporting\ExportNames;
 use App\Models\AdviserAssignment;
+use App\Models\LegalDataRoom;
 use App\Models\ReportExport;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
@@ -198,6 +199,13 @@ final readonly class AssignmentView
      */
     private function namesOf(string $kind, array $ids, User $reader): array
     {
+        // They were let into the room, and read its name inside.
+        if ($kind === 'data_room' && $reader->isFromOutside()) {
+            return LegalDataRoom::query()->whereKey($ids)->get(['id', 'name'])->mapWithKeys(static fn (LegalDataRoom $room): array => [
+                (int) $room->id => ['title' => $room->name, 'title_ar' => null, 'to' => null],
+            ])->all();
+        }
+
         if ($kind !== 'report') {
             return $this->names->of(self::NAMED_AS[$kind] ?? $kind, $ids, $reader);
         }

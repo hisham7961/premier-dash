@@ -32,7 +32,8 @@ import 'form_asks.dart' show amountAsk, amountOf;
 import 'own_books.dart' show StatementsPanel;
 import 'paper_pieces.dart';
 
-const _marks = <String, Mark>{'booked': Mark.good, 'running': Mark.info, 'unknown': Mark.warning};
+// That something is booked in a month does not say that all of it is.
+const _marks = <String, Mark>{'running': Mark.info, 'unknown': Mark.warning};
 
 Standing _standing(Strings strings, Json month) => (
   label: nameOf(strings, month['state_name']) ?? '${month['state']}',
@@ -66,15 +67,16 @@ List<String> _closed(Strings strings, Json meta) => [
       }),
 ];
 
+/// A sum is worked out, so it has every decimal of its currency.
+String? _inWords(Metric sum) => amountText(sum.raw, sum.currency, decimals: sum.decimals);
+
 /// What came in and what went out, or why neither can be added up. Null where nothing was booked.
 String? _came(Strings strings, Json month) {
   if (month['income'] == null) return null;
 
   final (income, expenses) = (Metric.from(month['income']), Metric.from(month['expenses']));
   if (income.isAvailable && mapOf(month['expenses'])['reason'] == 'not_permitted') {
-    return strings('legal.books.months.incomeOnly', {
-      'income': amountText(income.raw, income.currency),
-    });
+    return strings('legal.books.months.incomeOnly', {'income': _inWords(income)});
   }
   for (final one in [income, expenses]) {
     if (!one.isAvailable) {
@@ -83,8 +85,8 @@ String? _came(Strings strings, Json month) {
   }
 
   return strings('legal.books.months.came', {
-    'income': amountText(income.raw, income.currency),
-    'expenses': amountText(expenses.raw, expenses.currency),
+    'income': _inWords(income),
+    'expenses': _inWords(expenses),
   });
 }
 
@@ -738,9 +740,10 @@ class _Quiet extends StatelessWidget {
 List<Widget> booksOf(CompanyDesk desk, {required Future<void> Function() onWritten}) => [
   if (desk.opensBooks) ...[
     if (!desk.auth.fromOutside) ...[
-      MonthsPanel(desk, onWritten: onWritten),
+      // What waits for a person, then how far the books can be relied on, then what they hold.
       HandPanel(desk, onWritten: onWritten),
       if (isNotOnOdoo(desk.company)) CompletePanel(desk, onWritten: onWritten),
+      MonthsPanel(desk, onWritten: onWritten),
       if (readsOwnEntries(desk.company)) StatementsPanel(desk),
     ],
     BooksPanel(desk, onWritten: onWritten),

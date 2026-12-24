@@ -84,6 +84,12 @@
         "why": "A field holds what is on record, each language in a field of its own."
     },
     {
+        "file": "mobile/lib/ui/screens/legal/paper_pieces.dart",
+        "kinds": ["language"],
+        "what": "for \"[^\"]*\" \\(/legal/entities\\.data\\.name\\)",
+        "why": "The identity of a company holds its name in each language, on a line of its own that says which."
+    },
+    {
         "file": "mobile/lib/ui/screens/legal/act_sheet.dart",
         "kinds": ["code"],
         "what": "quarterly_vat_return",
@@ -154,5 +160,17 @@
         "kinds": ["language"],
         "what": "\"أبدِ رأيك في",
         "why": "What an adviser is asked is written once, in the adviser's own language."
+    },
+    {
+        "file": "backend/resources/js/components/UiModal.vue",
+        "kinds": ["keyboard"],
+        "what": "\"(?:تعديل(?: المسودة)?|Edit(?: the draft)?|Change the draft)\" opens does not close by Escape",
+        "why": "What was changed in the draft is not saved yet, so it asks before it goes, and the tour answers no."
+    },
+    {
+        "file": "backend/resources/js/pages/UnreachedPage.vue",
+        "kinds": ["closed"],
+        "what": "",
+        "why": "It stands only while the server does not answer, and leads on as soon as it does."
     }
 ]

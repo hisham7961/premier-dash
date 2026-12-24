@@ -45,7 +45,8 @@
                 "currency_decimals": 3,
                 "tax": "92.696000",
                 "taxes": null,
-                "unit_unavailable_reason": "no_unit_recorded"
+                "unit_unavailable_reason": "no_unit_recorded",
+                "counts_as": "goods"
             },
             {
                 "id": 128823,
@@ -70,7 +71,8 @@
                         "name": "VAT 5%",
                         "rate": "5%"
                     }
-                ]
+                ],
+                "counts_as": "goods"
             }
         ],
         "source": {
@@ -173,9 +175,26 @@
                 }
             ],
             "incomplete": {
-                "en": "This view may be incomplete. Journal lines not shown: 2. You do not have the permission for these kinds of account: tax.",
-                "ar": "قد يكون هذا العرض ناقصاً. قيود غير معروضة: 2. لا تملك صلاحية هذه الأنواع من الحسابات: الضريبة."
+                "en": "This view may be incomplete. Journal lines not shown: 2. You do not have the permission for these kinds of account: Tax (1). On accounts nobody has classified: 1. An administrator says which accounts are for stock and loans, on the accounts page.",
+                "ar": "قد يكون هذا العرض ناقصاً. عدد بنود القيود غير المعروضة: 2. لا تملك صلاحية هذه الأنواع من الحسابات: الضريبة (1). وعدد البنود على حسابات لم يصنّفها أحد: 1. ويحدد مسؤول النظام حسابات المخزون والقروض من صفحة الحسابات."
             }
-        }
+        },
+        "settlements": {
+            "state": "ok",
+            "reason": null,
+            "reason_ar": null,
+            "settlements": []
+        },
+        "reversals": {
+            "state": "ok",
+            "reason": null,
+            "reason_ar": null,
+            "reverses": null,
+            "reversed_by": [],
+            "withheld": 0
+        },
+        "currency_decimals": 3,
+        "company_currency_decimals": 3,
+        "items_remarks": []
     }
 }

@@ -57,6 +57,8 @@ const worked = useEntityResource(
     async (entity, signal) => (book.value === null ? { data: null } : api.working(entity, about(), signal)),
     () => `${kind.value} ${place.value} ${book.value?.id} ${period.value.key}`,
 );
+// An address may name a place of another company than the one that is open.
+watch(() => worked.error.value, (fault) => { if (fault?.status === 404 && place.value !== HOME) goHome(); });
 const abroad = ref([]);
 watch(() => worked.data.value, (answer) => { if (answer) abroad.value = answer.data?.places ?? []; });
 const places = computed(() => [

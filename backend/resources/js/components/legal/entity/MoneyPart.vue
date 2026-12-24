@@ -48,9 +48,10 @@ const there = computed(() => (calendar.data.value?.meta.years_of_places ?? []).m
   <BankRequests />
   <FactSection kind="accounting_source" />
   <template v-if="may.entries">
-    <MonthsSection ref="months" />
+    <!-- What waits for a person, then how far the books can be relied on, then what they hold. -->
     <BooksInHand @change="months.change($event)" />
     <BooksComplete v-if="isNotOnOdoo(company)" />
+    <MonthsSection ref="months" />
   </template>
   <StatementsSection v-if="may.entries && readsOwnEntries(company)" />
   <BooksSection v-if="may.entries || may.money" />

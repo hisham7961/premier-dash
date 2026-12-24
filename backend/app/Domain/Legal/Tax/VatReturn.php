@@ -185,7 +185,7 @@ final class VatReturn
         return [new TaxComputationLine(
             'sales:none', TaxComputationLine::LINE,
             $there === null ? 'No sale was posted in this period' : 'No sale of this period is settled to fall under '.$name,
-            $there === null ? 'لم تُرحَّل مبيعات في هذه الفترة' : 'لم يُحسم خضوع أي مبيعات في هذه الفترة لـ'.$nameAr,
+            $there === null ? 'لم تُرحَّل مبيعات في هذه الفترة' : 'لم يُحسم خضوع أي مبيعات في هذه الفترة للضريبة في '.$nameAr,
             Metric::estimated(Money::zero($currency), 'There is nothing for a rate to apply to.', [], 'لا يوجد ما تُطبَّق عليه نسبة.'),
         )];
     }
@@ -213,7 +213,7 @@ final class VatReturn
             $rows = app(TradeLines::class)->by([], $books, $from, $to, SoldTo::on($there->openSales, $there->place->country()));
 
             return [new TaxComputationLine(
-                'sales:open', TaxComputationLine::LINE, 'Sales not settled to fall under '.$name, 'مبيعات لم يُحسم خضوعها لـ'.$nameAr,
+                'sales:open', TaxComputationLine::LINE, 'Sales not settled to fall under '.$name, 'مبيعات لم يُحسم خضوعها للضريبة في '.$nameAr,
                 Metric::missing(Unavailable::RULES_DO_NOT_SETTLE_IT, $why[0], $why[1], ['documents' => count($there->openSales)]),
                 $this->added($rows, 'base', $in),
             )];
@@ -223,7 +223,7 @@ final class VatReturn
         $short = PostedTax::whyIncomplete($books, $from, $to, onSales: false, documents: $there->openPurchases);
 
         return $short === null && ! self::holdsTax($rows) ? [] : [new TaxComputationLine(
-            'purchases:open', TaxComputationLine::LINE, 'Purchases not settled to fall under '.$name, 'مشتريات لم يُحسم خضوعها لـ'.$nameAr,
+            'purchases:open', TaxComputationLine::LINE, 'Purchases not settled to fall under '.$name, 'مشتريات لم يُحسم خضوعها للضريبة في '.$nameAr,
             Metric::missing(Unavailable::RULES_DO_NOT_SETTLE_IT, $why[0], $why[1], ['documents' => count($there->openPurchases)]),
             $short ?? $this->added($rows, 'base', $in),
         )];
@@ -266,7 +266,7 @@ final class VatReturn
             $rule = $row['rules'][0] ?? null;
             $lines[] = new TaxComputationLine(
                 self::ABROAD.$row['place']['id'].':'.$row['treatment'].':'.$row['documents_digest'], TaxComputationLine::MEMO,
-                'Sales under '.$row['place']['name'].'. '.$row['label']['en'], 'مبيعات خاضعة لـ'.$row['place']['name_ar'].'. '.$row['label']['ar'],
+                'Sales under '.$row['place']['name'].'. '.$row['label']['en'], 'مبيعات خاضعة للضريبة في '.$row['place']['name_ar'].'. '.$row['label']['ar'],
                 $row['tax_at_home'], $row['base'],
                 ruleVersionId: $rule['rule_version_id'] ?? null,
                 how: $row['why']['en'], howAr: $row['why']['ar'],

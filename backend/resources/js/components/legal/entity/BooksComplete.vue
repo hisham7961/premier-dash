@@ -32,7 +32,7 @@ const named = (one) => [one.name, one.code].filter(Boolean).join(' ');
 
 const rows = computed(() => (months.data.value?.data ?? []).map((one) => ({
     key: one.month, month: one, name: monthName(one.month, locale.value),
-    about: one.reasons.length > 0 ? nameOf(one.reasons[0], locale.value) : one.approved_by ? t('legal.books.hand.approvedBy', { who: nameIn(one.approved_by), on: formatDate(one.approved_at, locale.value) }) : null,
+    about: one.state === 'no_data' ? null : one.reasons.length > 0 && !one.approved_by ? nameOf(one.reasons[0], locale.value) : one.approved_by ? t('legal.books.hand.approvedBy', { who: nameIn(one.approved_by), on: formatDate(one.approved_at, locale.value) }) : null,
     state: nameOf(one.state_name, locale.value), tone: TONES[one.state],
 })));
 

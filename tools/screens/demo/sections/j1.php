@@ -10,6 +10,9 @@ declare(strict_types=1);
  * somebody to agree, one who has not opened their invitation and one whose link ran out. Four rooms:
  * open and in use, waiting to be agreed to, being put together, and ended.
  *
+ * The tax adviser was given pages, papers, a room and a report by name. The lawyer's engagement for the
+ * lease stands and nothing has been given under it yet, so that it can be seen as they see it.
+ *
  * It is written in the order it happened, oldest first, so that the logs read as they would.
  * Every person, number and paper here is made up.
  */
@@ -21,6 +24,7 @@ use App\Models\AppSetting;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
+use App\Models\LegalGuardrailDecision;
 use App\Models\LegalObligation;
 use App\Models\LegalRuleVersion;
 use App\Models\User;
@@ -69,7 +73,8 @@ return static function (LegalDemoWorld $world): void {
         };
         $licence = static fn (User $of, array $said): array => $owner("legal/advisors/{$of->id}/credentials", ['jurisdiction_id' => (int) $world->kuwait->id, ...$said]);
         $engage = static fn (LegalEntity $for, User $whom, array $terms): ?int => $owner("legal/entities/{$for->id}/engagements", ['adviser_id' => $whom->id, ...$terms])['data']['id'] ?? null;
-        $held = static fn (string $title): int => (int) LegalDocument::query()->withoutLegalEntityScope()->where('legal_entity_id', $trading->id)
+        // Without its own: whoever called last may be an adviser, to whom little of it is open.
+        $held = static fn (string $title): int => (int) LegalDocument::query()->withoutGlobalScopes()->where('legal_entity_id', $trading->id)
             ->where('title', 'like', $title.'%')->where('state', 'active')->orderByDesc('id')->value('id');
         $rooms = "legal/entities/{$trading->id}/data-rooms";
 
@@ -101,7 +106,7 @@ return static function (LegalDemoWorld $world): void {
         ]));
         $taxes = $on(24, static fn (): ?int => $engage($trading, $tax, [
             'discipline' => 'tax', 'purpose' => 'The sales tax returns of this year, and whether we have to register in the Emirates',
-            'from' => $day(-24), 'until' => $day(41), 'areas' => ['obligations', 'filings', 'tax', 'documents', 'rules'], 'opens' => ['accounting'], 'copies' => true,
+            'from' => $day(-24), 'until' => $day(41), 'areas' => ['obligations', 'filings', 'tax', 'documents', 'rules', 'reports'], 'opens' => ['accounting', 'owners'], 'copies' => true,
         ]));
 
         // Whoever made the link cannot say whose account it opened, so the office manager asked them.
@@ -114,7 +119,7 @@ return static function (LegalDemoWorld $world): void {
         $theirs = $as($tax);
         $desk = "legal/portal/entities/{$trading->id}";
         $work = "legal/entities/{$trading->id}/engagements/{$taxes}";
-        $duty = static fn (string $key, string $period): int => (int) LegalObligation::query()->withoutLegalEntityScope()->where('legal_entity_id', $trading->id)
+        $duty = static fn (string $key, string $period): int => (int) LegalObligation::query()->withoutGlobalScopes()->where('legal_entity_id', $trading->id)
             ->where('obligation_key', $key)->where('period_key', $period)->orderBy('id')->value('id');
         $ask = static fn (string $kind, int $id, ?string $question, ?string $by = null): int => (int) $owner("{$work}/reviews", ['kind' => $kind, 'subject_id' => $id, 'question' => $question, 'wanted_by' => $by])['data']['id'];
         $say = static fn (int $review, string $verdict, ?string $remarks): array => $theirs("{$desk}/reviews/{$review}/verdict", [
@@ -124,7 +129,10 @@ return static function (LegalDemoWorld $world): void {
             'kind' => $kind, 'title' => $title, 'detail' => $detail, 'needed_on' => $by, 'closing_period_id' => $for,
         ])['data']['id'];
 
-        $third = $on(20, static fn (): int => $ask('filing', (int) LegalFiling::query()->withoutLegalEntityScope()->where('legal_entity_id', $trading->id)->where('status', 'approved')->orderByDesc('id')->value('id'),
+        $give = static fn (string $kind, array $said): array => $owner("{$work}/assignments", ['kind' => $kind, ...$said]);
+        $on(22, static fn (): array => $give('register', ['pages' => ['compliance_standing', 'tax_position', 'tax_registrations'], 'purpose' => 'To judge whether we have to register in the Emirates']));
+        $on(22, static fn (): array => $give('document', ['subject_ids' => [$held('Tax registration certificate')], 'purpose' => 'The number the returns are filed under', 'copies' => true]), 11);
+        $third = $on(20, static fn (): int => $ask('filing', (int) LegalFiling::query()->withoutGlobalScopes()->where('legal_entity_id', $trading->id)->where('status', 'approved')->orderByDesc('id')->value('id'),
             'Is anything missing before it goes to the authority?', $day(-15)));
         $receipt = $on(19, static fn (): int => $want('missing_data', 'The receipt for the first-quarter return', null, $day(-16)));
         $on(18, static fn (): array => $owner("legal/entities/{$trading->id}/engagements/{$dispute}/end", ['reason' => 'The objection was refused, and the appeal is with another office.']));
@@ -179,6 +187,21 @@ return static function (LegalDemoWorld $world): void {
         $broker = $on(7, static fn (): array => $link('Example Broker', $day(5)));
 
         $auditor = $on(6, static fn (): User => $opened($invite('Example Auditor', 'auditor@example.test', 'external_auditor')));
+        $on(7, static fn (): array => $give('data_room', ['subject_ids' => [$landlord], 'purpose' => 'To see what the landlord is shown', 'until' => $day(10)]), 14);
+        $on(7, static function () use ($world, $trading, $owner, $give): void {
+            $write = static fn (): int => (int) $owner("legal/entities/{$trading->id}/compliance-reports/exports", ['dataset' => 'requirements', 'format' => 'xlsx'])['data']['id'];
+
+            try {
+                $file = $write();
+            } catch (RuntimeException) {
+                // A policy of `g1.php` holds the files of this company, and somebody else lets one of them go.
+                $held = LegalGuardrailDecision::query()->withoutGlobalScopes()->where('effect', 'held')->max('id');
+                $world->call($world->second(), 'POST', "/legal/guardrails/decisions/{$held}/override", ['reason' => 'The adviser needs the list of what was due, and it names no amount.', 'hours' => 48]);
+                $file = $write();
+            }
+            $give('report', ['subject_ids' => [$file], 'purpose' => 'What was due this year, in one list']);
+        }, 15);
+
         $on(6, static fn (): array => $as($lawyer)("legal/portal/entities/{$emirates->id}/requests", ['kind' => 'missing_data', 'title' => 'The signed lease, with its annexes', 'needed_on' => $day(-1)]), 11);
         $on(6, static function () use ($world, $manager, $rooms, $landlord): void {
             $world->callAsGuest($manager['link'], 'GET');

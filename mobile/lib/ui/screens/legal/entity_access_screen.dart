@@ -64,13 +64,14 @@ class EntityAccessScreen extends StatelessWidget {
     String t(String key, [Json? args]) => strings('legal.access.$key', args);
 
     final grants = rowsOf(access['grants']);
+    // One that begins on a later day has not ended: it stands with the others, and says so.
     final standing = [
       for (final grant in grants)
-        if (grant['stands'] == true) grant,
+        if (grant['stands'] == true || grant['ended'] == null) grant,
     ];
     final over = [
       for (final grant in grants)
-        if (grant['stands'] != true) grant,
+        if (grant['stands'] != true && grant['ended'] != null) grant,
     ];
     final notNamed = (access['companies_not_named'] as num?)?.toInt() ?? 0;
 
@@ -159,9 +160,9 @@ class EntityAccessScreen extends StatelessWidget {
         },
       ),
       children: [
-        if (person['opens_the_centre'] != true)
+        if (grant['stands'] != true || person['opens_the_centre'] != true)
           ProseText(
-            t('noPages'),
+            t(grant['stands'] == true ? 'noPages' : 'notBegun'),
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: PremierColors.of(context).warning),
           ),

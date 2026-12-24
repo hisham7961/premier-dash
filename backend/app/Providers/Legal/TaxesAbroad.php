@@ -136,7 +136,7 @@ final readonly class TaxesAbroad
     {
         $said = [
             DocumentsThere::BY_A_RULE => ['By an approved rule on the place of supply', 'بقاعدة معتمدة عن مكان التوريد'],
-            DocumentsThere::BY_A_PERSON => ['By the place somebody recorded', 'بالمكان الذي سجّله أحدهم'],
+            DocumentsThere::BY_A_PERSON => ['By the place recorded for it', 'بالمكان المسجَّل للبيع نفسه'],
             DocumentsThere::BY_THE_BOOKS => ['By a fiscal position with a tax number of that country', 'بوضع ضريبي يحمل رقماً ضريبياً في تلك الدولة'],
             DocumentsThere::BY_THE_ADDRESS => ["By the customer's address", 'بعنوان العميل'],
         ];

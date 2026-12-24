@@ -265,7 +265,7 @@ if (!auth.isFromOutside) onMounted(identities.load);
     margin: 0;
 }
 .facts dt { font-size: 12.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 3px; }
-.facts dd { margin: 0; font-size: 15px; }
+.facts dd { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
 .password { max-width: 420px; }
 .sessions { list-style: none; margin: 0; padding: 0; }
 .sessions__item {

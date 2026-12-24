@@ -25,14 +25,16 @@ const it = computed(() => rights.data.value.data);
 const meta = computed(() => rights.data.value.meta);
 const date = (value) => formatDate(value, locale.value);
 const named = (key) => nameOf(meta.value.permissions.find((one) => one.key === key), locale.value);
+/** What somebody does here, without saying where each time. */
+const does = (key) => t(`legal.books.rights.does.${key.replace('books.', '')}`, {}, named(key));
 const list = (values) => formatList(values, locale.value);
 
 const people = computed(() => it.value.people.map((one) => ({
     key: one.id, name: one.name,
-    about: [one.is_owner ? t('legal.books.rights.owner') : one.holds.length > 0 ? list(one.holds.map(named)) : t('legal.books.rights.none')],
+    about: [one.is_owner ? t('legal.books.rights.owner') : one.holds.length > 0 ? list(one.holds.map(does)) : t('legal.books.rights.none')],
 })));
 const grants = computed(() => it.value.grants.map((one) => ({
-    key: one.id, one, name: t('legal.books.rights.given', { what: named(one.permission), who: nameIn(one.user.name) }),
+    key: one.id, one, name: t('legal.books.rights.given', { what: does(one.permission), who: nameIn(one.user.name) }),
     about: [
         one.purpose,
         t('legal.record.byOn', { who: nameIn(one.given_by), on: date(one.given_at) }),

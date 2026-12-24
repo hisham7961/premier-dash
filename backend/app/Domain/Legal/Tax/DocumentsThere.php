@@ -57,7 +57,7 @@ final readonly class DocumentsThere
 
         return [
             trim('No posted sale of this period is settled to fall under '.$name.', so there is nothing for a rate to apply to. '.$open),
-            trim('لم يُحسم خضوع أي مبيعات مرحَّلة في هذه الفترة لـ'.$nameAr.'، فلا شيء تنطبق عليه نسبة. '.$openAr),
+            trim('لم يُحسم خضوع أي مبيعات مرحَّلة في هذه الفترة للضريبة في '.$nameAr.'، فلا شيء تنطبق عليه نسبة. '.$openAr),
         ];
     }
 
@@ -91,7 +91,7 @@ final readonly class DocumentsThere
         };
         $why = [
             'Whether these documents fall under '.$name.' is not settled: '.$count.'. '.$why[0],
-            'لم يُحسم هل تخضع هذه المستندات لـ'.$nameAr.'، وعددها '.$count.'. '.$why[1],
+            'لم يُحسم هل تخضع هذه المستندات للضريبة في '.$nameAr.'، وعددها '.$count.'. '.$why[1],
         ];
 
         if ($ofSales && $this->withoutACountry > 0) {

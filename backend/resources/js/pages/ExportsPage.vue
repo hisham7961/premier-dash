@@ -219,9 +219,9 @@ onMounted(async () => {
                 -->
                 <template #cell-row_count="{ row }">
                     <span v-if="row.row_count !== null">{{ formatNumber(row.row_count, { locale }) }}</span>
-                    <span v-else-if="row.progress_rows" class="muted">
+                    <bdi v-else-if="row.progress_rows" class="muted figures">
                         {{ t('exports.progressRows', { n: formatNumber(row.progress_rows, { locale }) }) }}
-                    </span>
+                    </bdi>
                 </template>
                 <template #cell-created_at="{ row }">{{ formatDateTime(row.created_at, locale) }}</template>
                 <template #cell-actions="{ row }">
