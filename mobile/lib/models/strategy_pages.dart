@@ -12,5 +12,12 @@ const strategyAddresses = <String, String>{
   'strategy.sources': '/strategy/sources',
   'strategy.site': '/strategy/sources/sites/:host',
   'strategy.readPage': '/strategy/sources/pages/:page',
+  'strategy.expansion': '/strategy/expansion',
+  'strategy.entry': '/strategy/expansion/:entry',
+  'strategy.markets': '/strategy/markets',
+  'strategy.market': '/strategy/markets/:market',
+  'strategy.gaps': '/strategy/gaps',
+  'strategy.partners': '/strategy/partners',
+  'strategy.partner': '/strategy/partners/:party',
   'strategy.settings': '/strategy/settings',
 };

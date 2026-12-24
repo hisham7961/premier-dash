@@ -154,9 +154,14 @@ column by column. The page on the phone says so where somebody would look for it
 | One site | Its rules: pace, days its words are kept, closed parts | A dozen fields that are weighed against the terms of the site |
 | Research budget and use | Asking for a budget and setting one; the limits of free reading; ceilings over several companies | Seventeen fields that depend on one another, fifteen limits in one table. Answering, taking back and ending a budget, and every pause, are on the phone |
 | Digital assets | Entering and changing an address or a name | The address is copied out of a browser |
+| Markets, one market | Adding a market and changing what it is; entering and replacing a number; costs and trying a price | A dozen fields that depend on the kind of market. A number is copied out of a report with its definition, its years and its address. What somebody said is written down on both |
+| Expansion, one paper | Writing and revising a paper, and trying other numbers on it | Its lines are a table with a column for each month |
+| Partners, one partner | Adding a business and describing it | What it handles, its risks and its contact are copied from its own pages |
 
 A statement is added, corrected, confirmed, refused, withdrawn and asked about on both, and brands, products and
-addresses are confirmed, refused, archived and brought back on both.
+addresses are confirmed, refused, archived and brought back on both. A market is followed and set aside, a gap is
+entered and judged, a paper on going in is made ready and its open points are given out as tasks, and the ten points
+of a partner are answered on both.
 
 From the settings of the center the web also leads to the companies and their books and to the providers of AI.
 Both are set up on the web alone, as before.

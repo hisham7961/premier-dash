@@ -46,11 +46,4 @@ const strategyStillToCome = <String>{
   'strategy.portfolioCapital',
   'strategy.portfolioRecords',
   'strategy.portfolioRecord',
-  'strategy.expansion',
-  'strategy.entry',
-  'strategy.markets',
-  'strategy.market',
-  'strategy.gaps',
-  'strategy.partners',
-  'strategy.partner',
 };
