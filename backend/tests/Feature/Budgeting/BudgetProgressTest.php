@@ -80,21 +80,15 @@ final class BudgetProgressTest extends TestCase
     #[Test]
     public function a_product_category_budget_measures_the_money_in_that_category(): void
     {
-        // A throwaway category first, so the Premier primary key and the Odoo id cannot coincide
-        // and a test that keys on the wrong one cannot pass by accident. This is the whole of the
+        // An Odoo id far from any the database counts to, so the Premier primary key and the Odoo id cannot
+        // coincide and a test that keys on the wrong one cannot pass by accident. This is the whole of the
         // defect: `BudgetScope::members()` hands out `(string) $category->id` — the Premier key —
         // while the `category` dimension grouped on `dim_cat.odoo_id`. Every product-category
         // budget therefore measured 0.000 actual with `records: 0` and state `ok`, whatever was
         // sold, and `alert_at_percent` fired on it. The other five budget scopes agree on both
         // sides, which is why this one slipped: it is a mismatch, not a design.
-        ProductCategory::query()->withoutConnectionScope()->create([
-            'odoo_connection_id' => $this->connectionId, 'odoo_id' => 99,
-            'name' => 'Throwaway', 'complete_name' => 'All / Throwaway',
-            'active' => true, 'synced_at' => now(),
-        ]);
-
         $category = ProductCategory::query()->withoutConnectionScope()->create([
-            'odoo_connection_id' => $this->connectionId, 'odoo_id' => 7,
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => 900007,
             'name' => 'Consumables', 'complete_name' => 'All / Consumables',
             'active' => true, 'synced_at' => now(),
         ]);

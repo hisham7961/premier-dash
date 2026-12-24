@@ -438,6 +438,12 @@ final readonly class PartyBook
             && $party->found_by === $draft->foundBy;
     }
 
+    /** The number of whoever a party is by now: its own, or that of the one it was joined with, however many steps on. */
+    public function whoItIsNow(LegalEntity $company, int $party): int
+    {
+        return (int) $this->theOneThatCounts($this->book($company)->findOrFail($party))->id;
+    }
+
     private function theOneThatCounts(StrategyParty $party): StrategyParty
     {
         for ($steps = 0; $party->state === StrategyParty::MERGED && $steps < 20; $steps++) {

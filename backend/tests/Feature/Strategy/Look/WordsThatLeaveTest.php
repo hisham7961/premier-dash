@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Strategy\Look;
 
+use App\Domain\Legal\Documents\Contracts\ContractPlaces;
+use App\Domain\Legal\LegalFactKey;
 use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Discovery\Aim;
 use App\Domain\Strategy\Discovery\AskedWord;
@@ -19,11 +21,21 @@ use App\Domain\Strategy\Profile\Section;
 use App\Domain\Strategy\Said;
 use App\Domain\Strategy\Watching\Watchlists;
 use App\Domain\Strategy\Watching\WatchVisits;
+use App\Models\ComplianceRecord;
+use App\Models\Jurisdiction;
+use App\Models\LegalAuthority;
+use App\Models\LegalCase;
+use App\Models\LegalContractText;
+use App\Models\LegalContractTextVersion;
+use App\Models\LegalEntityFact;
 use App\Models\StrategySearch;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\LooksAround;
+use Tests\Support\MirroredBooks;
 use Tests\TestCase;
 
 /** What may be said to a search service, and what never is. */
@@ -97,6 +109,15 @@ final class WordsThatLeaveTest extends TestCase
             'the currency in short in Arabic' => ['مبيعات 5 د.ك', QuerySanitiser::FIGURE],
             'an amount in words' => ['revenue two million dinars', QuerySanitiser::FIGURE],
             'an amount in Arabic words' => ['مبيعات خمسة آلاف دينار', QuerySanitiser::FIGURE],
+            'somebody who sells for the company' => ['Yara Al-Sabti lipstick', QuerySanitiser::PRIVATE_NAME],
+            'somebody who buys for it' => ['ask badr al otaibi', QuerySanitiser::PRIVATE_NAME],
+            'somebody who works here' => ['Huda Marzouq cosmetics', QuerySanitiser::PRIVATE_NAME],
+            'an employee in the register' => ['منى الراشد خبيرة تجميل', QuerySanitiser::PRIVATE_NAME],
+            'somebody who runs the company' => ['Saleh Al Mutairi investments', QuerySanitiser::PRIVATE_NAME],
+            'the other side of a contract' => ['Borealis Cold Stores rent', QuerySanitiser::PRIVATE_NAME],
+            'the other side of a case' => ['Zenobia fit-out reviews', QuerySanitiser::PRIVATE_NAME],
+            'the other side in a paper' => ['who is Quillfeather Logistics', QuerySanitiser::PRIVATE_NAME],
+            'the other side of a contract that is being written' => ['Marlowe Kiosks prices', QuerySanitiser::PRIVATE_NAME],
             'an address of mail in words' => ['buyer at example.test', QuerySanitiser::CONTACT],
             'a whole paragraph' => [str_repeat('lipstick for every day ', 12), QuerySanitiser::TOO_LONG],
         ];
@@ -171,6 +192,8 @@ final class WordsThatLeaveTest extends TestCase
             'somebody everybody can find' => ['Lamia Beauty lipstick'],
             'everyday words, though a customer is called by one of them' => ['online shop trends in Kuwait'],
             'words that are only alike' => ['noor and layan as names'],
+            'a first name somebody here has as well' => ['huda beauty lipstick'],
+            'an authority the company has a case with' => ['Invented Customs Office lipstick rules'],
         ];
     }
 
@@ -197,6 +220,8 @@ final class WordsThatLeaveTest extends TestCase
             'a customer as the name of a site' => ['https://layan-trading-house.example.test/', QuerySanitiser::PRIVATE_NAME],
             'a product nobody has seen as the name of a site' => ['https://winter-serum.example.test/', QuerySanitiser::PRIVATE_NAME],
             'what a site counts by' => ['https://shop.example.test/p/lipstick-4500?id=45001&page=12&variant=44012345678', null],
+            'the page of somebody who works here' => ['https://people.example.test/in/huda-marzouq', QuerySanitiser::PRIVATE_NAME],
+            'the site of whoever a contract is with' => ['https://borealis-cold-stores.example.test/about', null],
             'a page under the name somebody goes by' => ['https://www.tiktok.com/@lamia.beauty', null],
             'the site of a supplier, where it writes from' => ['https://rose-petal-supplies.example.com/prices', null],
             'a page with a product we also sell' => ['https://shop.example.test/zephyrix-night-serum', null],
@@ -286,9 +311,39 @@ final class WordsThatLeaveTest extends TestCase
         }
 
         $books->product('Zephyrix Night Serum');
+        $this->namesOnRecord($books);
         $this->unattended($this->ours, fn () => app(PartyBook::class)->suggest($this->known($this->ours), new PartyDraft(
             'Lamia Beauty', 'look', ['competitor' => []], Confidence::of(Confidence::LOW, Said::of('strategy_core.because.one_source')), address: 'https://lamia.example.test/',
         )));
+    }
+
+    /** Those who work here, those who run it, and the other sides of its contracts, papers and cases. */
+    private function namesOnRecord(MirroredBooks $books): void
+    {
+        DB::table('sales_orders')->where('id', $books->order('S/1', '2026-06-01', [['subtotal' => '1.000']])->id)->update(['salesperson_name' => 'Yara Al-Sabti']);
+        DB::table('purchase_orders')->where('id', $books->purchase('P/1', '2026-06-01', [['subtotal' => '1.000']])->id)->update(['user_name' => 'Badr Al-Otaibi']);
+        User::factory()->create(['name' => 'Huda Marzouq']);
+        $of = ['legal_entity_id' => $this->ours->id];
+        $register = static fn (string $module, string $kind, array $names): bool => (new ComplianceRecord)->forceFill([...$of, 'module_key' => $module, 'kind' => $kind, 'label' => 'Invented', 'data' => [], 'personal_data' => $names, 'retain_until' => '2030-01-01'])->save();
+        $register('employment', 'workforce_document', ['person_name' => 'منى الراشد']);
+        $register('contracts', 'contract', ['parties' => [$this->ours->name, 'Borealis Cold Stores']]);
+        $country = Jurisdiction::query()->create(['code' => 'QA', 'level' => 'country', 'country_code' => 'QA', 'name' => 'Qatar']);
+        $authority = LegalAuthority::query()->create(['jurisdiction_id' => $country->id, 'code' => 'INVENTED', 'name' => 'Invented Customs Office', 'kind' => 'customs']);
+
+        foreach (['Zenobia Fit-Out', $authority->name] as $side) {
+            LegalCase::query()->create([
+                ...$of, 'type' => 'dispute', 'forum' => 'between_the_parties', 'posture' => 'brought_against_us', 'stage' => 'draft', 'counterparty' => $side, 'recorded_at' => now(),
+                ...array_fill_keys(['title', 'title_ar', 'description', 'description_ar'], 'Invented'),
+            ]);
+        }
+
+        foreach ([[LegalFactKey::DIRECTOR, 'Saleh Al-Mutairi'], [LegalFactKey::DOCUMENT_PARTY, 'Quillfeather Logistics']] as [$key, $name]) {
+            LegalEntityFact::query()->create([...$of, 'fact_key' => $key, 'value' => ['name' => $name, 'role' => 'party'], 'provenance' => 'asserted', 'effective_from' => '2026-01-01', 'recorded_at' => now()]);
+        }
+
+        $template = LegalContractText::query()->create([...$of, 'kind' => 'template', 'contract_type' => 'service', 'language' => 'en', 'title' => 'Invented', 'title_ar' => 'Invented']);
+        LegalContractTextVersion::query()->create([...$of, 'legal_contract_text_id' => $template->id, 'version' => 1, 'how' => 'filled', 'clauses' => [['key' => 'parties']], 'text_sha256' => str_repeat('0', 64), 'open_places' => 0, 'by_model' => 0,
+            'gives_an_amount' => false, 'written_at' => now(), 'filled' => [['place' => ContractPlaces::OTHER_PARTY, 'name' => 'Other party', 'en' => 'Marlowe Kiosks', 'ar' => 'Marlowe Kiosks', 'from' => ['kind' => 'typed', 'id' => 1]]]]);
     }
 
     private function plan(Aim $aim): ResearchPlan
