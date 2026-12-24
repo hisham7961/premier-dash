@@ -43,6 +43,14 @@ class StrategyWatchlist extends Model
         return $this->created_by === null;
     }
 
+    /** The list the center keeps for itself has no name of its own. @return array{name: string, name_ar: string|null} */
+    public function called(): array
+    {
+        return $this->isTheCenters()
+            ? ['name' => (string) __('strategy_look.list_of_the_center', locale: 'en'), 'name_ar' => (string) __('strategy_look.list_of_the_center', locale: 'ar')]
+            : ['name' => (string) $this->name, 'name_ar' => null];
+    }
+
     public function items(): HasMany
     {
         return $this->hasMany(StrategyWatchItem::class);

@@ -57,6 +57,9 @@ final readonly class WatchVisits
 
     private const KNOWN_ADDRESSES = 400;
 
+    /** So often a page that was named is asked for. After that it is told by the name the search gave it. */
+    private const TRIES = 3;
+
     private const LIMITS = [Allowance::PAGES => 4, Allowance::SEARCHES => 1, Allowance::RENDERS => 2];
 
     public function __construct(
@@ -97,10 +100,17 @@ final readonly class WatchVisits
 
     private function page(StrategyWatchItem $item, StrategyWatchlist $list, Knowledge $who, WithinTheAim $allowance, RunAllowance $budget, bool $isAskedFor): string
     {
-        $why = $this->exclusions->whyLeftOut($who, $item->address, $item->name) ?? (in_array((string) Address::of((string) $item->address)?->host, $list->left_out, true) ? 'left_out_domain' : null);
+        $why = $this->exclusions->whyLeftOut($who, $item->address, $item->name) ?? self::whyLeftOutOf($list, (string) $item->address);
 
         if ($why !== null) {
             return $this->noAnswer($item, $who, PageRead::REFUSED, $why);
+        }
+
+        // Somebody may have written down since that it names one of ours or somebody we deal with.
+        $why = $this->words->whyNotAddress($who, (string) $item->address);
+
+        if ($why !== null) {
+            return $this->noAnswer($item, $who, StrategySearch::WITHHELD, $why);
         }
 
         // A copy somebody else had read is good for half the time that lies between two visits.
@@ -118,6 +128,12 @@ final readonly class WatchVisits
         }
 
         $now = WatchedValue::ofPage($page, $item->only);
+        $whyNot = WatchedValue::whyNotSeen($item, $now);
+
+        if ($whyNot !== null) {
+            return $this->noAnswer($item, $who, HowItStands::NOT_SHOWN, $whyNot, (int) $now['version']);
+        }
+
         $changes = $item->now === null || $item->now['version'] === $now['version'] ? [] : PagesCompared::between($item->now, $now, (string) ($item->threshold ?? $list->threshold));
 
         return $this->look($item, $list, $who, $now, $read->state, $read->reason, $changes, $page->facts, $read->at);
@@ -156,50 +172,85 @@ final readonly class WatchVisits
         }
 
         $known = $item->now['addresses'] ?? [];
-        $new = [];
+        // What was named before and could not be read yet comes first.
+        $new = $item->now['waiting'] ?? [];
 
         foreach ($answer->hits as $hit) {
             $address = Address::of($hit->address);
 
-            if ($address !== null && ! isset($known[$address->digest()]) && $this->exclusions->whyLeftOut($who, $hit->address, $hit->title) === null) {
-                $new[$address->digest()] = ['address' => $address->url, 'title' => mb_substr($hit->title, 0, 200)];
+            if ($address !== null && ! isset($known[$address->digest()])) {
+                $new[$address->digest()] ??= ['address' => $address->url, 'title' => mb_substr($hit->title, 0, 200), 'tries' => 0];
             }
         }
 
-        [$changes, $facts, $read] = $item->now === null ? [[], [], 0] : $this->news($new, $allowance, $budget);
-        $now = ['addresses' => array_slice($new + $known, 0, self::KNOWN_ADDRESSES), 'found' => count($answer->hits), 'new' => count($new), 'read' => $read];
+        $new = array_filter($new, fn (array $one): bool => ($this->exclusions->whyLeftOut($who, $one['address'], $one['title']) ?? self::whyLeftOutOf($list, $one['address'])) === null);
+        // The first time only learns what is there.
+        [$changes, $facts, $read, $waiting] = $item->now === null ? [[], [], 0, []] : $this->news($new, $allowance, $budget);
+        $over = array_map(static fn (array $one): array => ['address' => $one['address'], 'title' => $one['title']], array_diff_key($new, $waiting));
+        $now = ['addresses' => array_slice($over + $known, 0, self::KNOWN_ADDRESSES), 'waiting' => $waiting, 'found' => count($answer->hits), 'new' => count($new), 'read' => $read];
 
-        return $this->look($item, $list, $who, $now, $answer->state, $answer->reason, $changes, $facts);
+        return $this->look($item, $list, $who, $now, $answer->state, $waiting === [] ? $answer->reason : 'named_and_not_read', $changes, $facts);
     }
 
     /**
-     * What a search named for the first time, as far as it could be read.
+     * What a search named and nobody has read yet, as far as it can be read now.
      *
-     * @param  array<string, array{address: string, title: string}>  $new
-     * @return array{0: list<array<string, mixed>>, 1: list<Observation>, 2: int}
+     * @param  array<string, array{address: string, title: string, tries: int}>  $new
+     * @return array{0: list<array<string, mixed>>, 1: list<Observation>, 2: int, 3: array<string, array{address: string, title: string, tries: int}>} what is told, its facts, how many were read, and what still waits
      */
     private function news(array $new, WithinTheAim $allowance, RunAllowance $budget): array
     {
         /** @var list<SiteSeen> $pages */
         $pages = [];
+        $unread = [];
+        $waiting = $new;
 
-        foreach (array_slice($new, 0, self::READ_OF_A_SEARCH) as $one) {
+        foreach (array_slice($new, 0, self::READ_OF_A_SEARCH) as $digest => $one) {
             $read = $this->reader->read(new PageRequest($one['address'], 'watchlist'), $allowance);
             $budget->heard($read);
+
+            if (in_array($read->state, [PageRead::PAUSED, PageRead::OVER_BUDGET], true)) {
+                break;
+            }
+
             $page = $read->version === null ? null : $this->read->site([(int) $read->version->id]);
             $pages = $page === null ? $pages : [...$pages, $page];
+
+            if ($page === null && $one['tries'] + 1 < self::TRIES) {
+                // Behind the others, so that one that never answers does not stand in their way.
+                unset($waiting[$digest]);
+                $waiting[$digest] = [...$one, 'tries' => $one['tries'] + 1];
+
+                continue;
+            }
+
+            unset($waiting[$digest]);
+            $unread = $page === null ? [...$unread, $one] : $unread;
         }
 
+        $named = $unread === [] ? [] : [[
+            'kind' => 'new_find', 'weight' => StrategyWatchChange::MINOR, 'about' => mb_substr($unread[0]['title'], 0, 300), 'now' => mb_substr($unread[0]['address'], 0, 500), 'how_many' => count($unread),
+            'names' => array_column($unread, 'title'),
+        ]];
+
         if ($pages === []) {
-            return [[], [], 0];
+            return [$named, [], 0, $waiting];
         }
 
         $titles = array_map(static fn (SiteSeen $one): string => trim((string) $one->versions[0]->title) ?: $one->host, $pages);
 
-        return [[[
+        return [[...$named, [
             'kind' => 'new_find', 'weight' => StrategyWatchChange::NOTABLE, 'about' => mb_substr($titles[0], 0, 300), 'now' => mb_substr((string) $pages[0]->versions[0]->page->address, 0, 500), 'how_many' => count($pages),
             'names' => $titles, 'published_on' => $pages[0]->versions[0]->published_on?->toDateString(), 'research_observation_id' => ($pages[0]->facts[0] ?? null)?->id, 'research_page_version_id' => (int) $pages[0]->versions[0]->id,
-        ]], array_merge(...array_map(static fn (SiteSeen $one): array => $one->facts, $pages)), count($pages)];
+        ]], array_merge(...array_map(static fn (SiteSeen $one): array => $one->facts, $pages)), count($pages), $waiting];
+    }
+
+    /** What the list itself leaves out, and what stands below it. */
+    private static function whyLeftOutOf(StrategyWatchlist $list, string $address): ?string
+    {
+        $host = (string) Address::of($address)?->host;
+
+        return array_any($list->left_out, static fn (string $one): bool => $host === $one || str_ends_with($host, '.'.$one)) ? 'left_out_domain' : null;
     }
 
     /**
@@ -259,19 +310,26 @@ final readonly class WatchVisits
     }
 
     /** Somebody was asked and there is no answer. It is never taken for a sign that nothing is there. */
-    private function noAnswer(StrategyWatchItem $item, Knowledge $who, string $state, ?string $reason): string
+    private function noAnswer(StrategyWatchItem $item, Knowledge $who, string $state, ?string $reason, ?int $version = null): string
     {
         $failures = $item->failures + 1;
-        // Twice in a row, because a site that is being rebuilt says the same for an afternoon.
-        $isGone = $state === PageRead::GONE && $item->last_state === PageRead::GONE && $failures === 2 && $item->seen_at !== null;
+        $lost = match (true) {
+            $item->seen_at === null => null,
+            // Twice in a row, because a site that is being rebuilt says the same for an afternoon.
+            $state === PageRead::GONE && $item->last_state === PageRead::GONE => 'gone',
+            $state === HowItStands::NOT_SHOWN => 'item_not_shown',
+            default => null,
+        };
+        // Once, until it has been seen again.
+        $isTold = $lost !== null && ! $item->seenChanges()->where('kind', $lost)->where('observed_at', '>', $item->seen_at)->exists();
         $item->forceFill([
             'last_state' => $state, 'last_reason' => $reason, 'failures' => $failures, 'visits' => $item->visits + 1, 'asked_at' => now(),
-            'next_at' => now()->addHours(Rhythm::hoursAfterNoAnswer($item, $state, $failures)), 'changes' => $item->changes + ($isGone ? 1 : 0),
+            'next_at' => now()->addHours(Rhythm::hoursAfterNoAnswer($item, $state, $failures)), 'changes' => $item->changes + ($isTold ? 1 : 0),
         ])->save();
 
-        if ($isGone) {
+        if ($isTold) {
             $this->tell($item->seenChanges()->create([
-                'legal_entity_id' => $item->legal_entity_id, 'kind' => 'gone', 'about' => $item->name, 'weight' => StrategyWatchChange::NOTABLE, 'names' => [], 'doubts' => [], 'seen_before_at' => $item->seen_at,
+                'legal_entity_id' => $item->legal_entity_id, 'kind' => $lost, 'about' => $item->name, 'weight' => StrategyWatchChange::NOTABLE, 'names' => [], 'doubts' => [], 'seen_before_at' => $item->seen_at, 'research_page_version_id' => $version,
                 'observed_at' => now(), 'needs' => $item->needs,
             ]), $item, $who, [], $item->every_hours);
         }

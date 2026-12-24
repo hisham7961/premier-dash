@@ -68,6 +68,8 @@ final class LinesOfSales extends MonthByMonth
 
             // Somebody the list was cut short of is not somebody who bought nothing.
             if ($is === null && ! $now['all']) {
+                $this->couldNotCompare($this->dimension.':'.$key);
+
                 continue;
             }
 
@@ -75,7 +77,9 @@ final class LinesOfSales extends MonthByMonth
             $change = $this->reading->change($is['of']['revenue'], $was['of']['revenue']);
             $share = self::share($was['of']['revenue'], $whole);
 
-            if ($change !== null && $share !== null && $this->isWorthSaying($change, $share)) {
+            if ($was['of']['revenue'] === null || $is['of']['revenue'] === null) {
+                $this->couldNotCompare($this->dimension.':'.$key);
+            } elseif ($change !== null && $share !== null && $this->isWorthSaying($change, $share)) {
                 $found[] = ['key' => (string) $key, 'name' => $was['label'], 'was' => $was['of']['revenue'], 'is' => $is['of']['revenue'], 'change' => $change, 'share' => $share];
             }
         }

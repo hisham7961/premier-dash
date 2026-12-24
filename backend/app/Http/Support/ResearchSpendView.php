@@ -19,6 +19,7 @@ use App\Domain\Research\Limits\ResearchModule;
 use App\Domain\Research\Limits\ResearchPauses;
 use App\Domain\Research\Limits\RunAllowance;
 use App\Domain\Research\Limits\Unit;
+use App\Domain\Research\Search\AdapterStates;
 use App\Domain\Strategy\Ports\BooksOfACompany;
 use App\Domain\Strategy\Spend\BudgetDesk;
 use App\Models\AiBudget;
@@ -28,6 +29,7 @@ use App\Models\LegalEntity;
 use App\Models\ResearchBudget;
 use App\Models\ResearchPause;
 use App\Models\ResearchUsage;
+use App\Models\StrategyWatchlist;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -55,6 +57,7 @@ final readonly class ResearchSpendView
         private BudgetKeeper $keeper,
         private BooksOfACompany $books,
         private EntityClock $clock,
+        private AdapterStates $ways,
     ) {}
 
     /** @return array<string, mixed> */
@@ -81,7 +84,13 @@ final readonly class ResearchSpendView
             'sources' => $this->sources($company, $thisMonth, $usage, $inForce, $month),
             'pauses' => $this->pausesOf($company),
             'budgets' => $this->budgetsOf($company, $inForce, $reader),
-            'choices' => ['modules' => array_map(self::module(...), ResearchModule::ALL), 'sources' => $this->sourcesToChoose(), 'currencies' => array_values(array_unique(array_filter(['USD', $this->books->of($company)->currency])))],
+            // How each way to the public web stands, for every company the same.
+            'ways' => array_map(ResearchView::adapter(...), $this->ways->all()),
+            'choices' => [
+                'modules' => array_map(self::module(...), ResearchModule::ALL), 'sources' => $this->sourcesToChoose(),
+                'watchlists' => StrategyWatchlist::query()->where('legal_entity_id', $company->id)->where('state', '<>', StrategyWatchlist::STOPPED)->orderBy('id')->get()->map(self::list(...))->all(),
+                'currencies' => array_values(array_unique(array_filter(['USD', $this->books->of($company)->currency]))),
+            ],
             'may' => [
                 'manage' => $reader->hasPermission(Permissions::STRATEGY_MANAGE_RESEARCH),
                 'at_once' => (bool) $reader->is_owner,
@@ -117,7 +126,7 @@ final readonly class ResearchSpendView
      */
     public function budget(ResearchBudget $budget, User $reader): array
     {
-        $budget->loadMissing(['askedBy', 'decidedBy', 'approval']);
+        $budget->loadMissing(['askedBy', 'decidedBy', 'approval', 'watchlist']);
         $row = AiBudget::query()->where('research_budget_id', $budget->id)->where('period', AiBudget::MONTHLY)->where('is_enabled', true)->first();
         $standing = $budget->state === ResearchBudget::IN_FORCE && $row !== null ? $this->keeper->standing($row) : null;
         $waits = $budget->state === ResearchBudget::WAITING;
@@ -128,6 +137,8 @@ final readonly class ResearchSpendView
             'state' => $budget->state,
             'module' => $budget->module === null ? null : self::module($budget->module),
             'watchlist_id' => $budget->watchlist_id === null ? null : (int) $budget->watchlist_id,
+            // Null as well for a list this reader may not see.
+            'watchlist' => $budget->watchlist === null ? null : self::list($budget->watchlist),
             'provider' => $budget->provider,
             'currency' => $budget->currency,
             'month_money' => self::plain($budget->month_money),
@@ -336,10 +347,10 @@ final readonly class ResearchSpendView
     private function pausesOf(LegalEntity $company): array
     {
         $everywhere = $this->pauses->everywhere();
-        $open = $this->pauses->open((int) $company->id)->with('pausedBy')->orderBy('id')->get();
+        $open = $this->pauses->open((int) $company->id)->with(['pausedBy', 'watchlist'])->orderBy('id')->get();
         $told = static fn (ResearchPause $one): array => [
             'id' => (int) $one->id, 'what' => $one->what, 'cause' => $one->cause, 'module' => $one->module === null ? null : self::module($one->module),
-            'work' => ['name' => BudgetDesk::workOf($one, 'en'), 'name_ar' => BudgetDesk::workOf($one, 'ar')], 'because' => $one->because, 'by' => $one->pausedBy?->name, 'since' => $one->paused_at->toIso8601String(),
+            'work' => ['name' => BudgetDesk::workOf($one, 'en'), 'name_ar' => BudgetDesk::workOf($one, 'ar')], 'watchlist' => $one->watchlist === null ? null : self::list($one->watchlist), 'because' => $one->because, 'by' => $one->pausedBy?->name, 'since' => $one->paused_at->toIso8601String(),
         ];
 
         return [
@@ -349,10 +360,16 @@ final readonly class ResearchSpendView
         ];
     }
 
+    /** @return array{id: int, name: string, name_ar: string|null} */
+    private static function list(StrategyWatchlist $one): array
+    {
+        return ['id' => (int) $one->id, ...$one->called()];
+    }
+
     /** @return array<string, mixed> */
     private function budgetsOf(LegalEntity $company, Collection $inForce, User $reader): array
     {
-        $of = ResearchBudget::query()->where('legal_entity_id', $company->id)->with(['askedBy', 'decidedBy', 'approval']);
+        $of = ResearchBudget::query()->where('legal_entity_id', $company->id)->with(['askedBy', 'decidedBy', 'approval', 'watchlist']);
         $told = fn (ResearchBudget $one): array => $this->budget($one, $reader);
 
         return [

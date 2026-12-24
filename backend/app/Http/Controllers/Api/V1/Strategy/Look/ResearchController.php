@@ -153,7 +153,7 @@ final class ResearchController extends Controller
         }
 
         if (! $this->runs->again($one, $request->user())) {
-            return Refusal::because(['research_is_over'], 'strategy_look', 409);
+            return Refusal::because([in_array($one->refresh()->state, StrategyResearchRun::OPEN, true) ? 'research_is_under_way' : 'research_is_over'], 'strategy_look', 409);
         }
 
         CarryOnResearch::dispatch((int) $entity->id, $run);
@@ -176,7 +176,7 @@ final class ResearchController extends Controller
             'searches' => array_map(static fn (Question $one): array => [
                 'words' => $one->words(), 'language' => $one->language, 'country' => $one->country, 'origin' => LookView::origin(array_map(static fn (AskedWord $part): array => $part->toKept(), $one->parts)),
             ], $plan->questions),
-            'addresses' => $plan->seeds, 'limits' => $plan->aim->limits,
+            'addresses' => $plan->seeds, 'beyond' => $plan->beyond, 'limits' => $plan->aim->limits,
             'stopped' => array_map(static fn (array $one): array => ['text' => $one['text'], 'why' => LookView::said('problems', $one['why'])], $plan->stopped),
         ];
     }

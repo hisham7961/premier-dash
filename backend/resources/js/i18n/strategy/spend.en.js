@@ -57,7 +57,7 @@ export default {
         title: 'Budgets', ask: 'Ask for a budget', askTitle: 'Ask for a research budget', askBody: 'Whoever approves it sees exactly this.', asked: 'The budget was asked for.',
         now: 'Approve it now', nowTitle: 'Set a research budget', nowBody: 'As an owner you ask and approve in one step. It takes your password.', nowDone: 'The budget holds from now on.',
         none: 'No budget was approved. Research reads free sources within the limits above.',
-        all: 'All research', watchlist: 'One watchlist', month: '{amount} a month', noMoney: 'No money', left: '{amount} left',
+        all: 'All research', watchlist: 'one watchlist', ofOneList: '{work}: {list}', month: '{amount} a month', noMoney: 'No money', left: '{amount} left',
         until: 'until {date}', hours: '{from}:00 to {to}:00', askedBy: 'Asked for by {name} on {date}', decidedBy: 'Decided by {name} on {date}',
         onlyFor: 'Only for {source}', maxAge: 'Copies up to {count} days old',
         limit: '{unit}: at most {most} {window}', tokens: 'Tokens', paid: 'Pays for {sources}', inUsd: '{amount} at the rate of {date}',
@@ -74,7 +74,7 @@ export default {
     },
     priorities: { 2: 'Before other research', 5: 'As any other', 8: 'After other research' },
     ask: {
-        module: 'For which work', moduleHint: 'Leave it empty for all research.', sources: 'What may be paid', sourcesHint: 'Leave it empty for free sources only.',
+        module: 'For which work', moduleHint: 'Leave it empty for all research. A budget for one kind of work says for that work alone what may be paid.', watchlist: 'Only for this watchlist', watchlistHint: 'Leave it empty for all watchlists.', sources: 'What may be paid', sourcesHint: 'Leave it empty for free sources only.',
         provider: 'Only for this source', providerHint: 'Leave it empty where the amount is for all of them together.', priority: 'Its turn', maxAge: 'Days a kept copy may be old', maxAgeHint: 'Leave it empty for what each source asks.',
         monthMoney: 'Amount for a month', currency: 'Currency', dayMoney: 'At most in a day', runMoney: 'At most in one run',
         pagesMonth: 'Pages in a month', searchesMonth: 'Searches in a month', tokensMonth: 'Tokens in a month', emptyIsFree: 'Leave it empty for the common limit.',

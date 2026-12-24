@@ -33,7 +33,7 @@ use Carbon\CarbonImmutable;
  * They stand beside the detectors of the decision center and not among them, because they look at months
  * in a row and at members of a total, which that page would have to work out each time it is opened.
  */
-abstract class MonthByMonth implements AnswersNobody, Detector
+abstract class MonthByMonth implements AnswersNobody, Detector, SaysWhatItCouldNotCompare
 {
     use HasLimits;
 
@@ -58,6 +58,20 @@ abstract class MonthByMonth implements AnswersNobody, Detector
     protected function limit(string $name): BigDecimal
     {
         return BigDecimal::of($this->at($name));
+    }
+
+    /** @var array<string, true> */
+    private array $notCompared = [];
+
+    public function notCompared(): array
+    {
+        return array_map(strval(...), array_keys($this->notCompared));
+    }
+
+    /** What it came to in one of the two spans is not known. That is no fall, and no recovery either. */
+    protected function couldNotCompare(string $subject): void
+    {
+        $this->notCompared[$subject] = true;
     }
 
     /** @param  array<string, mixed>  $query */
@@ -119,6 +133,23 @@ abstract class MonthByMonth implements AnswersNobody, Detector
         }
 
         return array_reverse($run, true);
+    }
+
+    /**
+     * As many whole months as the days asked for come to, and as many before them.
+     *
+     * Wages, rent and depreciation are posted once a month. Thirty days hold two month-ends or none, so what
+     * the ledger says is laid beside itself by the month and not by the day.
+     *
+     * @return array{0: DateRange, 1: DateRange}
+     */
+    public static function monthsBeside(MetricContext $context): array
+    {
+        $count = max(1, intdiv($context->range->days() + 15, 30));
+        $all = self::monthsUntil($context, 2 * $count);
+        $half = CarbonImmutable::parse($all->startDate(), BusinessTime::zone())->addMonthsNoOverflow($count);
+
+        return [DateRange::of($half, CarbonImmutable::parse($all->endDate(), BusinessTime::zone())), DateRange::of(CarbonImmutable::parse($all->startDate(), BusinessTime::zone()), $half->subDay())];
     }
 
     /** The last whole months that ended by the last day asked for. */
@@ -213,6 +244,12 @@ abstract class MonthByMonth implements AnswersNobody, Detector
     protected static function tooMany(): Unavailable
     {
         return new Unavailable(Unavailable::METRIC_UNAVAILABLE, ['en' => (string) __('watch.too_many', [], 'en'), 'ar' => (string) __('watch.too_many', [], 'ar')]);
+    }
+
+    /** For a question that is asked of the whole, and answers nothing of the parts that are known. */
+    protected static function partlyKnown(): Unavailable
+    {
+        return new Unavailable(Unavailable::METRIC_UNAVAILABLE, ['en' => (string) __('watch.partly_known', [], 'en'), 'ar' => (string) __('watch.partly_known', [], 'ar')]);
     }
 
     /** @return list<string> */

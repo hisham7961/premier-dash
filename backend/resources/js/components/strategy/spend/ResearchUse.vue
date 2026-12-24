@@ -6,6 +6,7 @@ import FactList from '../../legal/FactList.vue';
 import FigureValue from '../../FigureValue.vue';
 import PageSection from '../../PageSection.vue';
 import StatusChip from '../../StatusChip.vue';
+import WaysOut from '../WaysOut.vue';
 import { amountIn } from '../../../lib/strategy/spend.js';
 import { basisText } from '../../../lib/metric.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
@@ -78,10 +79,12 @@ const sources = computed(() => props.now.sources.map((one) => {
       <template #cell-state="{ row }"><StatusChip :tone="row.tone" :label="row.state" /></template>
       <template #cell-cost="{ row }"><FigureValue v-if="row.cost" :metric="row.cost" /></template>
     </DataTable>
+    <div class="ways"><WaysOut :ways="now.ways" /></div>
   </PageSection>
 </template>
 
 <style scoped>
 .over { color: var(--danger); font-weight: 600; }
+.ways { padding: 4px 16px; border-block-start: 1px solid var(--border); }
 .note { margin: 0; padding: 12px 16px; border-block-start: 1px solid var(--border); color: var(--text-muted); font-size: 13px; line-height: 1.6; }
 </style>

@@ -13,7 +13,10 @@ use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use App\Models\StrategyGuardian;
 use App\Models\StrategyGuardRun;
+use App\Models\StrategyIncident;
 use Carbon\CarbonImmutable;
+use Closure;
+use Throwable;
 
 /** The turn in which the guardians of a company look: all that are due, over one reading of the books. */
 final readonly class GuardLook implements TakesATurn
@@ -83,8 +86,8 @@ final readonly class GuardLook implements TakesATurn
 
         $this->engine->begin();
         $first = $its->first();
-        $news = $this->engine->gate($who, $guardians->firstOrFail('guardian', Guardians::OPERATIONAL), $runs[$first->id], $today);
-        [$did, $left, $unfinished] = [[], [], []];
+        $news = $this->unlessItBreaks(fn (): array => $this->engine->gate($who, $guardians->firstOrFail('guardian', Guardians::OPERATIONAL), $runs[$first->id], $today)) ?? [];
+        [$did, $left] = [[], []];
 
         foreach ($its as $guardian) {
             $run = $runs[$guardian->id];
@@ -96,10 +99,21 @@ final readonly class GuardLook implements TakesATurn
                 continue;
             }
 
-            $found = $this->engine->look($who, $guardian, $run, $today, $turn->hasTimeLeft(...));
+            $found = $this->unlessItBreaks(function () use ($who, $guardian, $run, $today, $turn): array {
+                $found = $this->engine->look($who, $guardian, $run, $today, $turn->hasTimeLeft(...));
+                // What a look that was cut off had found is among them.
+                StrategyIncident::query()->whateverItNeeds()->where('guardian_id', $guardian->id)->whereIn('state', StrategyIncident::LIVE)->whereNotNull('news')->get()
+                    ->each(fn (StrategyIncident $one): bool => $this->remedies->openByItself($guardian, $one));
 
-            foreach ($found as $one) {
-                $this->remedies->openByItself($guardian, $one['incident']);
+                return $found;
+            });
+
+            // One guardian that breaks off keeps no other from looking, and nobody from being told.
+            if ($found === null) {
+                $run->refresh()->forceFill(['state' => StrategyGuardRun::PARTLY])->save();
+                $left[] = Said::of('strategy_guard.turn.broke', ['guardian' => GuardWords::guardian($guardian->guardian)]);
+
+                continue;
             }
 
             $news = [...$news, ...$found];
@@ -114,7 +128,24 @@ final readonly class GuardLook implements TakesATurn
             $did[] = Said::of('strategy_guard.turn.looked', ['guardian' => GuardWords::guardian($guardian->guardian)]);
         }
 
-        return new TurnTold($left === [] ? TurnTold::DONE : TurnTold::PARTLY, $did, $left, ['guardians' => count($did), 'news' => count($news), 'notices' => $this->telling->news($who, $news)]);
+        return new TurnTold($left === [] ? TurnTold::DONE : TurnTold::PARTLY, $did, $left, ['guardians' => count($did), 'news' => count($news), 'notices' => $this->telling->news($who)]);
+    }
+
+    /**
+     * @template T
+     *
+     * @param  Closure(): T  $does
+     * @return T|null
+     */
+    private function unlessItBreaks(Closure $does): mixed
+    {
+        try {
+            return $does();
+        } catch (Throwable $e) {
+            report($e);
+
+            return null;
+        }
     }
 
     /** @param  array{slot: string, because: string, heard: list<string>, schedule: string|null}  $why */

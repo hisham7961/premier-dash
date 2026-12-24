@@ -10,12 +10,16 @@ use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Discovery\Aim;
 use App\Domain\Strategy\Watching\LookInTheCenter;
+use App\Domain\Strategy\Watching\Watchlists;
+use App\Domain\Strategy\Watching\WatchVisits;
 use App\Jobs\Strategy\CarryOnResearch;
 use App\Jobs\Strategy\LookAgain;
 use App\Models\StrategyFind;
 use App\Models\StrategyResearchRun;
 use App\Models\StrategyWatchItem;
 use App\Models\StrategyWatchlist;
+use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
@@ -198,6 +202,57 @@ final class LookAddressesTest extends TestCase
         foreach (['research/plan', 'research/runs', "research/runs/{$its['run']}/stop", 'watchlists', "watched/{$its['item']}/state", "finds/{$its['find']}/confirm", "finds/{$its['find']}/watch", 'finds/match-again', 'exclusions'] as $closed) {
             $this->postJson($this->at($closed), [])->assertForbidden();
         }
+    }
+
+    #[Test]
+    public function the_words_of_a_followed_search_are_read_by_whoever_may_see_the_sources_and_the_others_are_told_why_not(): void
+    {
+        $item = $this->unattended($this->ours, function (): StrategyWatchItem {
+            $who = $this->known($this->ours);
+            $list = app(Watchlists::class)->make($who, ['name' => 'Rivals'], $this->owner);
+            [$item] = app(Watchlists::class)->follow($list, $who, ['kind' => 'word', 'name' => 'What they say', 'words' => 'lipstick trends'], $this->owner);
+            app(WatchVisits::class)->visit($item->refresh()->load('watchlist'), $who);
+
+            return $item->refresh();
+        });
+        $everywhere = ['watchlists/'.$item->strategy_watchlist_id, 'watched/'.$item->id, 'coverage'];
+        $found = fn (User $who): int => count($this->readingAs($who, fn () => app(LookInTheCenter::class)->find($this->ours, $who, 'lipstick trends', 5)));
+
+        $this->actingAs($this->insider);
+
+        foreach ($everywhere as $page) {
+            $said = $this->getJson($this->at($page))->assertOk()->assertSee('What they say');
+            $this->assertStringNotContainsString('lipstick trends', (string) $said->getContent(), $page);
+            $this->assertStringContainsString('words_need_the_sources', (string) $said->getContent(), $page);
+        }
+
+        $this->getJson($this->at($everywhere[1]))->assertJsonPath('data.searches', null);
+        $this->assertSame(0, $found($this->insider));
+
+        $this->actingAs($this->owner);
+        $this->assertStringContainsString('lipstick trends', (string) $this->getJson($this->at($everywhere[1]))->assertOk()->getContent());
+        $this->assertSame(1, $found($this->owner));
+    }
+
+    #[Test]
+    public function what_a_list_read_this_month_begins_with_the_month_where_the_company_is(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2027-06-30 20:30:00', 'UTC'));
+        $list = $this->unattended($this->ours, function (): StrategyWatchlist {
+            $who = $this->known($this->ours);
+            $list = app(Watchlists::class)->make($who, ['name' => 'Rivals'], $this->owner);
+            [$item] = app(Watchlists::class)->follow($list, $who, ['kind' => 'site', 'name' => 'Their shop', 'address' => 'https://shop.example.test/'], $this->owner);
+            app(WatchVisits::class)->visit($item->refresh()->load('watchlist'), $who);
+
+            return $list;
+        });
+        $this->actingAs($this->owner);
+        $read = fn (): array => array_column($this->getJson($this->at('watchlists'))->assertOk()->json('data'), null, 'id')[$list->id];
+        $june = $read();
+        $this->travelTo(CarbonImmutable::parse('2027-06-30 21:30:00', 'UTC'));
+        $july = $read();
+
+        $this->assertSame([1, 0], [$june['pages_this_month'], $july['pages_this_month']]);
     }
 
     #[Test]

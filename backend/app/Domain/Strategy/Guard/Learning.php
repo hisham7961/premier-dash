@@ -33,17 +33,19 @@ final readonly class Learning
     public function __construct(private Questions $questions) {}
 
     /**
+     * What whoever asks may know of it.
+     *
      * @return array{judged: int, right: int, false_alarms: int, known: int, right_percent: string|null, remedies: array<string, int>, questions: list<array<string, mixed>>}
      */
     public function scoreOf(StrategyGuardian $guardian): array
     {
-        $judged = $this->judged($guardian);
+        $judged = $this->judged($guardian, true);
         $remedies = StrategyRemedy::query()->where('legal_entity_id', $guardian->legal_entity_id)->where('state', StrategyRemedy::MEASURED)
             ->whereHas('incident', static fn ($incidents) => $incidents->where('guardian_id', $guardian->id))->pluck('outcome')->countBy()->all();
 
         return [
             ...self::rate($judged), 'remedies' => $remedies + array_fill_keys([HowItTurnedOut::REACHED, HowItTurnedOut::PARTLY, HowItTurnedOut::MISSED, HowItTurnedOut::WORSE, HowItTurnedOut::UNKNOWN], 0),
-            'questions' => array_values(array_filter(array_map(static fn (string $key): array => ['question' => $key] + self::rate($judged->filter(static fn (StrategyIncident $one): bool => in_array($key, $one->detectors, true))),
+            'questions' => array_values(array_filter(array_map(static fn (string $key): array => ['question' => $key] + self::rate($judged->filter(static fn (array $one): bool => in_array($key, $one['detectors'], true))),
                 array_keys($this->questions->of($guardian->guardian))), static fn (array $one): bool => $one['judged'] > 0)),
         ];
     }
@@ -62,7 +64,7 @@ final readonly class Learning
             $watching = new Watching($guardian, $this->questions);
 
             foreach ($watching->questions() as $question) {
-                $its = self::rate($judged->filter(static fn (StrategyIncident $one): bool => in_array($question->key, $one->detectors, true)));
+                $its = self::rate($judged->filter(static fn (array $one): bool => in_array($question->key, $one['detectors'], true)));
                 $scales = $this->questions->detector($question->key)?->scales() ?? [];
 
                 if ($its['judged'] < self::JUDGED_AT_LEAST || $scales === [] || bccomp(bcdiv(bcmul((string) $its['false_alarms'], '100'), (string) $its['judged'], 2), self::FALSE_FROM_PERCENT, 2) < 0
@@ -96,15 +98,26 @@ final readonly class Learning
             ->contains(static fn (StrategyGuardianProposal $one): bool => $one->learned['question'] === $question && $judged < $one->learned['judged'] + self::JUDGED_AT_LEAST);
     }
 
-    /** @return Collection<int, StrategyIncident> */
-    private function judged(StrategyGuardian $guardian): Collection
+    /**
+     * Each judgement of the last half year, those of an incident that was opened again since among them.
+     *
+     * @param  bool  $forReader  only of the incidents whoever asks may see
+     * @return Collection<int, array{verdict: string, detectors: list<string>}>
+     */
+    private function judged(StrategyGuardian $guardian, bool $forReader = false): Collection
     {
-        return StrategyIncident::query()->whateverItNeeds()->where('guardian_id', $guardian->id)->whereNotNull('verdict')
-            ->where('verdict_at', '>=', now()->subDays(self::DAYS))->get(['id', 'detectors', 'verdict', 'legal_entity_id'])->toBase();
+        $since = now()->toImmutable()->subDays(self::DAYS);
+
+        return StrategyIncident::query()->when(! $forReader, static fn ($all) => $all->whateverItNeeds())->where('guardian_id', $guardian->id)
+            ->where(static fn ($either) => $either->whereNotNull('verdict')->orWhereJsonLength('judged_before', '>', 0))
+            ->get(['id', 'detectors', 'verdict', 'verdict_at', 'judged_before', 'legal_entity_id'])->toBase()
+            ->flatMap(static fn (StrategyIncident $one): array => [
+                ...$one->judged_before, ...$one->verdict === null ? [] : [['verdict' => $one->verdict, 'at' => $one->verdict_at?->toIso8601String(), 'detectors' => $one->detectors]],
+            ])->filter(static fn (array $one): bool => $one['at'] !== null && $since->lessThanOrEqualTo($one['at']))->values();
     }
 
     /**
-     * @param  Collection<int, StrategyIncident>  $judged
+     * @param  Collection<int, array{verdict: string, detectors: list<string>}>  $judged
      * @return array{judged: int, right: int, false_alarms: int, known: int, right_percent: string|null}
      */
     private static function rate(Collection $judged): array

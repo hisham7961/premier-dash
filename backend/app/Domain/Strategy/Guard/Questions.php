@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Guard;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\FactSource as From;
 use App\Domain\Intelligence\Insights\AnswersNobody;
 use App\Domain\Intelligence\Insights\Detector;
@@ -92,7 +93,8 @@ final class Questions
                 'falling_country' => $lines('country'), 'falling_sales_team' => $lines('sales_team'),
                 'recurring_revenue_shift' => ['subscriptions_shrink', 'renewals', null, [From::SUBSCRIPTIONS], 'badWhen' => 'down'],
                 'sales_ahead' => ['sales_ahead_fall', 'sales', Why::SALES, $sales, 'ahead' => 'days'],
-                'behind_target' => ['behind_target', 'target', Why::SALES, $sales],
+                // What these two rest on follows from what was set, and `RestsOnWhatWasSet` tells it.
+                'behind_target' => ['behind_target', 'target', Why::SALES, []],
             ],
             Guardians::PROFIT => [
                 'margin_compression' => ['margin_erodes', 'margin', Why::MARGIN, $sales, 'badWhen' => 'down'],
@@ -171,6 +173,12 @@ final class Questions
     public function of(string $guardian): array
     {
         return array_filter($this->all(), static fn (Question $one): bool => $one->guardian === $guardian);
+    }
+
+    /** @return list<string> what a reader has to be allowed for the answer of a question to be theirs */
+    public function needs(Question $question): array
+    {
+        return array_values(array_unique([...($question->ways === 'data' || $question->key === self::OUTSIDE ? [] : [Permissions::STRATEGY_VIEW_FINANCE]), ...array_filter([$this->detector($question->key)?->permission()])]));
     }
 
     /** Null where the question is not put to a detector of figures. */

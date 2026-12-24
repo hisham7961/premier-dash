@@ -76,12 +76,13 @@ final class WhatResearchMayTakeTest extends TestCase
     public function a_budget_for_one_kind_of_work_or_one_watchlist_bounds_nothing_else(): void
     {
         $this->budgetFor($this->ours, ['module' => ResearchModule::COMPETITORS, 'month_money' => null, 'paid_sources' => [], 'limits' => [Allowance::PAGES => [Unit::DAY => 2]]]);
-        $this->budgetFor($this->ours, ['module' => ResearchModule::WATCHLISTS, 'watchlist_id' => 7, 'month_money' => null, 'paid_sources' => [], 'limits' => [Allowance::PAGES => [Unit::DAY => 1]]]);
+        [$one, $other] = [(int) $this->aWatchlist($this->ours)->id, (int) $this->aWatchlist($this->ours, 'Pharmacies')->id];
+        $this->budgetFor($this->ours, ['module' => ResearchModule::WATCHLISTS, 'watchlist_id' => $one, 'month_money' => null, 'paid_sources' => [], 'limits' => [Allowance::PAGES => [Unit::DAY => 1]]]);
 
         $this->assertFalse($this->research($this->ours, 'a', ResearchModule::COMPETITORS)->take(Allowance::PAGES, 3));
         $this->assertTrue($this->research($this->ours, 'b', ResearchModule::MARKETS)->take(Allowance::PAGES, 3));
-        $this->assertFalse($this->research($this->ours, 'c', ResearchModule::WATCHLISTS, 7)->take(Allowance::PAGES, 2));
-        $this->assertTrue($this->research($this->ours, 'd', ResearchModule::WATCHLISTS, 8)->take(Allowance::PAGES, 2));
+        $this->assertFalse($this->research($this->ours, 'c', ResearchModule::WATCHLISTS, $one)->take(Allowance::PAGES, 2));
+        $this->assertTrue($this->research($this->ours, 'd', ResearchModule::WATCHLISTS, $other)->take(Allowance::PAGES, 2));
     }
 
     /** The lock is what makes two processes add up: it comes before the sum, and one company does not wait for another. */

@@ -16,6 +16,13 @@ final readonly class PublicPlace
         .'|amazon|noon|ebay|etsy|alibaba|aliexpress|talabat|jumia|souq|walmart|temu|shein|indiamart|salla|google|goo|apple|microsoft|huawei'
         .'|wikipedia|medium|github|trustpilot|tripadvisor|crunchbase|yelp|bayt|glassdoor|reddit|quora|vimeo|issuu|scribd';
 
+    /** Places that give everybody a host of their own. What stands before their name is the site, and the name is not. */
+    private const GIVES_HOSTS = 'myshopify\.com|blogspot\.[a-z.]+|wordpress\.com|wixsite\.com|wixstudio\.io|weebly\.com|squarespace\.com|webflow\.io|github\.io|gitlab\.io|pages\.dev|workers\.dev|netlify\.app|vercel\.app|web\.app|firebaseapp\.com'
+        .'|herokuapp\.com|azurewebsites\.net|cloudfront\.net|amazonaws\.com|appspot\.com|bigcartel\.com|business\.site|carrd\.co|substack\.com|tumblr\.com|zid\.store|salla\.sa|taager\.com|odoo\.com';
+
+    /** Under these a country lets names be registered, so that the name of a site has one part more. */
+    private const UNDER_A_COUNTRY = 'com?|net|org|gov|govt|gob|gouv|go|edu|ac|sch|mil|med|ltd|plc|me|or|ne|nom|firm|ind|gen';
+
     /** What says how somebody came to a page and not which page it is. An app is named by its `id`. */
     private const NAMES_THE_PAGE = ['id'];
 
@@ -25,6 +32,8 @@ final readonly class PublicPlace
         /** `instagram.com/a.shop`, without scheme and tracking. */
         public string $whole,
         public bool $isShared,
+        /** The name somebody registered. `shop.brand.com` and `blog.brand.com` are one house. */
+        public string $site,
     ) {}
 
     /** Null for what is no web address. */
@@ -47,7 +56,13 @@ final readonly class PublicPlace
             $host,
             $host.mb_strtolower(rtrim((string) preg_replace('#/+#', '/', $path), '/')).($asked === [] ? '' : '?'.http_build_query($asked)),
             preg_match('/(?:^|\.)(?:'.self::SHARED.')\.(?:[a-z]{2,4}|com?\.[a-z]{2})$/', $host) === 1,
+            self::siteOf($host),
         );
+    }
+
+    private static function siteOf(string $host): string
+    {
+        return preg_match('/[^.]+\.(?:(?:'.self::GIVES_HOSTS.')|(?:'.self::UNDER_A_COUNTRY.')\.[a-z]{2}|[^.]+)$/', $host, $found) === 1 ? $found[0] : $host;
     }
 
     /** The name of the site where it belongs to one owner, null on a place many share. */

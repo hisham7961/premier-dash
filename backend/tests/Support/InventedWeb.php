@@ -15,7 +15,8 @@ use App\Domain\Research\PageRequest;
  * It stands where the operator's way out for research stands: the reader asks it for a tunnel to the
  * address it judged, and inside the tunnel the site of that name answers over TLS. So everything on the
  * way is the real thing, the pinned address, the certificate, the redirect, the packed body, and only the
- * far end is invented. Every name under `example.test` is a site; one without a page answers 404.
+ * far end is invented. Every name under `example.test` is a site; one without a page answers 404. They all belong to one
+ * house, and where a test needs houses that do not depend on each other there are `one.test`, `two.test` and `three.test`.
  *
  *     $this->web(['shop.example.test/p/1' => ['body' => '<h1>Lamp</h1>']]);
  *     $read = $this->readPage('https://shop.example.test/p/1');
@@ -34,7 +35,7 @@ trait InventedWeb
     private int $certificateDays = 3_650;
 
     /** @var list<string> names of invented sites the certificate stands for; a test adds its own before its first site */
-    private array $certificateNames = ['example.test', '*.example.test', 'www.youtube.com', 'www.instagram.com'];
+    private array $certificateNames = ['example.test', '*.example.test', 'one.test', 'two.test', 'three.test', 'www.youtube.com', 'www.instagram.com'];
 
     /** @param  array<string, array{status?: int, headers?: array<string, string>, body?: string, php?: string}>  $pages  host and path => what is there; replaces what was there */
     private function web(array $pages): void

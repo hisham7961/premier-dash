@@ -164,6 +164,27 @@ final class WhatTheDetectorsFindTest extends TestCase
         $this->assertSame(['10.0', '30.0%'], [$found[0]->figures['points'], $found[0]->figures['margin_before']]);
     }
 
+    /** A share is one of a whole. What one category sold without a rate could be more than all the others. */
+    #[Test]
+    public function a_mix_with_a_category_whose_amount_is_not_known_is_not_judged(): void
+    {
+        [$rich, $poor, $free] = [$this->categorised('Perfume', 501), $this->categorised('Tissue', 502), $this->categorised('Bags', 503)];
+
+        foreach (['2026-05-10' => ['500.000', '500.000'], '2026-06-10' => ['250.000', '750.000']] as $day => [$ofRich, $ofPoor]) {
+            $this->sold($day, $ofRich, product: $rich, cost: '0.5');
+            $this->sold($day, $ofPoor, product: $poor, cost: '0.9');
+        }
+
+        // A category nobody recorded a cost for has no part in a margin, and hides none.
+        $this->sold('2026-06-10', '90.000', product: $free);
+        $this->assertSame('10.0', $this->look(UnfavourableMix::class)[0]->figures['points']);
+
+        DB::table('sales_order_items')->where('id', DB::table('sales_order_items')->where('product_odoo_id', $poor)->max('id'))->update(['currency_code' => 'USD']);
+        $answer = $this->look(UnfavourableMix::class);
+        $this->assertInstanceOf(Unavailable::class, $answer);
+        $this->assertStringContainsString('has no amount', $answer->said['en']);
+    }
+
     #[Test]
     public function a_cost_that_creeps_is_found_and_an_unknown_cost_stays_unknown(): void
     {
