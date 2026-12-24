@@ -31,7 +31,7 @@ final readonly class KindsApplied
             update accounting_entry_lines as l
                set classified_kind = said.kind
               from (
-                    select one.id, k.kind
+                    select one.id, nullif(k.kind, 'not_known') as kind
                       from accounting_entry_lines as one
                       left join expense_kind_classifications as k
                         on one.account_type is null

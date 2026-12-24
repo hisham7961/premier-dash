@@ -7,6 +7,9 @@ namespace App\Domain\Business\ExpenseKinds;
 /** The kinds of expense Odoo tells apart, by its own names for them. No other kind can be said here. */
 final class ExpenseKind
 {
+    /** What is said when an approved kind was wrong and nobody knows the right one. No posting carries it. */
+    public const NOT_KNOWN = 'not_known';
+
     /** @var array<string, array{en: string, ar: string, means_en: string, means_ar: string}> */
     private const KINDS = [
         'expense' => [
@@ -29,6 +32,11 @@ final class ExpenseKind
             'means_en' => 'What the goods or services that were sold cost. It is taken off the gross profit.',
             'means_ar' => 'ما كلّفته البضاعة أو الخدمات المبيعة. وهي تُطرح من إجمالي الربح.',
         ],
+        self::NOT_KNOWN => [
+            'en' => 'Not known', 'ar' => 'غير معروف',
+            'means_en' => 'Takes back the kind that was approved for these days. The expense stands as one of unknown kind again.',
+            'means_ar' => 'يُلغي النوع الذي اعتُمد لهذه الأيام، فيعود المصروف مصروفاً غير معروف النوع.',
+        ],
     ];
 
     /** @return list<string> */
@@ -43,9 +51,9 @@ final class ExpenseKind
         return ['code' => $kind, 'en' => self::KINDS[$kind]['en'] ?? $kind, 'ar' => self::KINDS[$kind]['ar'] ?? $kind];
     }
 
-    /** @return list<array{code: string, en: string, ar: string, means_en: string, means_ar: string}> */
+    /** @return list<array{code: string, takes_back: bool, en: string, ar: string, means_en: string, means_ar: string}> */
     public static function catalogue(): array
     {
-        return array_map(static fn (string $kind): array => ['code' => $kind, ...self::KINDS[$kind]], self::all());
+        return array_map(static fn (string $kind): array => ['code' => $kind, 'takes_back' => $kind === self::NOT_KNOWN, ...self::KINDS[$kind]], self::all());
     }
 }
