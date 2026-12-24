@@ -1,0 +1,563 @@
+{
+ "data": {
+  "id": 3,
+  "name": "Double our sales in a year",
+  "state": {
+   "value": "draft",
+   "label": {
+    "key": "strategy_plans.states.draft",
+    "text": "Being written",
+    "text_ar": "قيد الكتابة"
+   }
+  },
+  "instead_of": null,
+  "question": "Double our sales in a year",
+  "started_by": "Dana Salem",
+  "started_at": "2026-07-15T09:00:00+00:00",
+  "version_in_force": null,
+  "shown": {
+   "version": 1,
+   "state": {
+    "value": "draft",
+    "label": {
+     "key": "strategy_plans.version_states.draft",
+     "text": "Draft",
+     "text_ar": "مسودة"
+    }
+   },
+   "summary": "Double our sales in a year",
+   "starts_on": "2026-07-15",
+   "ends_on": "2027-07-15",
+   "owner": {
+    "id": 3,
+    "name": "Dana Salem"
+   },
+   "countries": [
+    "KW"
+   ],
+   "objectives": 1,
+   "initiatives": 3,
+   "budget": []
+  },
+  "drafts": 1,
+  "waiting_version": null,
+  "results": null,
+  "late": 0,
+  "has_open_review": false,
+  "ended": null,
+  "versions": [
+   {
+    "version": 1,
+    "state": {
+     "value": "draft",
+     "label": {
+      "key": "strategy_plans.version_states.draft",
+      "text": "Draft",
+      "text_ar": "مسودة"
+     }
+    },
+    "origin": {
+     "value": "question",
+     "label": {
+      "key": "strategy_plans.origins.question",
+      "text": "Made from a question",
+      "text_ar": "أُعدّت من سؤال"
+     }
+    },
+    "written_on": null,
+    "because": null,
+    "made_by": "Dana Salem",
+    "made_at": "2026-07-15T09:00:00+00:00",
+    "decided_by": null,
+    "decided_at": null
+   }
+  ],
+  "version": {
+   "version": 1,
+   "state": {
+    "value": "draft",
+    "label": {
+     "key": "strategy_plans.version_states.draft",
+     "text": "Draft",
+     "text_ar": "مسودة"
+    }
+   },
+   "origin": {
+    "value": "question",
+    "label": {
+     "key": "strategy_plans.origins.question",
+     "text": "Made from a question",
+     "text_ar": "أُعدّت من سؤال"
+    }
+   },
+   "written_on": null,
+   "revision": 1,
+   "name": "Double our sales in a year",
+   "language": "en",
+   "summary": "Double our sales in a year",
+   "because": null,
+   "trade_off": null,
+   "starts_on": "2026-07-15",
+   "ends_on": "2027-07-15",
+   "owner": {
+    "id": 3,
+    "name": "Dana Salem"
+   },
+   "countries": [
+    "KW"
+   ],
+   "segment_keys": [],
+   "offer_keys": [],
+   "segments": [],
+   "offers": [],
+   "themes": [
+    {
+     "key": "01mam1bcr0nssrpgpe021wsfjx",
+     "why": "Double our sales in a year",
+     "name": "Invoiced sales after credit notes",
+     "priority": 1
+    }
+   ],
+   "assumptions": [
+    {
+     "key": "01mam1bcrc02r994rabdmzv236",
+     "was": {
+      "low": null,
+      "high": null,
+      "meta": {
+       "records": 12,
+       "currencies": [
+        "KWD"
+       ]
+      },
+      "basis": null,
+      "state": "ok",
+      "value": {
+       "money": "108000.000000",
+       "currency": "KWD"
+      },
+      "detail": null,
+      "reason": null,
+      "basisAr": null,
+      "detailAr": null,
+      "saidInFull": false
+     },
+     "over": "twelve_months",
+     "text": "The figure this plan starts from stays about where it was when the plan was written.",
+     "basis": {
+      "value": "verified",
+      "label": {
+       "key": "strategy_plans.basis.verified",
+       "text": "Verified",
+       "text_ar": "مؤكد"
+      }
+     },
+     "metric": "net_invoiced_sales",
+     "source": null,
+     "was_on": "2026-06-30",
+     "expected": "108000.000",
+     "tolerance": "10",
+     "evidence_ids": [],
+     "figure": {
+      "key": "strategy_plans.in_words",
+      "text": "Invoiced sales after credit notes",
+      "text_ar": "المبيعات المفوترة بعد إشعارات الخصم"
+     }
+    }
+   ],
+   "risks": [],
+   "objectives": [
+    {
+     "key": "01mam1bcr0nssrpgpe021wsfjw",
+     "name": "Double our sales in a year",
+     "theme_key": "01mam1bcr0nssrpgpe021wsfjx",
+     "why": null,
+     "due_on": "2027-07-15",
+     "person": {
+      "id": 3,
+      "name": "Dana Salem"
+     },
+     "key_results": [
+      {
+       "key": "01mam1bcs3577gtd3gf8mra816",
+       "objective_key": "01mam1bcr0nssrpgpe021wsfjw",
+       "name": "Invoiced sales after credit notes",
+       "measure": "metric",
+       "metric": "net_invoiced_sales",
+       "over": "twelve_months",
+       "better": "up",
+       "unit": "money",
+       "currency": "KWD",
+       "note": "This is what is wanted. It is no forecast and no promise.",
+       "person": {
+        "id": 3,
+        "name": "Dana Salem"
+       },
+       "figure": {
+        "key": "strategy_plans.in_words",
+        "text": "Invoiced sales after credit notes",
+        "text_ar": "المبيعات المفوترة بعد إشعارات الخصم"
+       },
+       "how_it_is_worked_out": null,
+       "baseline": {
+        "state": "ok",
+        "value": "108000.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "records": 12,
+         "currencies": [
+          "KWD"
+         ]
+        }
+       },
+       "baseline_on": "2026-06-30",
+       "target": "216000",
+       "target_on": "2027-07-15"
+      }
+     ]
+    }
+   ],
+   "initiatives": [
+    {
+     "key": "01mam1bcr8j70r1m02y00q2dh1",
+     "name": "Settle what is still open",
+     "what": "Go through the steps of this plan that say something is missing, and settle each with whoever knows it, before money is spent.",
+     "theme_key": "01mam1bcr0nssrpgpe021wsfjx",
+     "objective_keys": [
+      "01mam1bcr0nssrpgpe021wsfjw"
+     ],
+     "country": null,
+     "means": [],
+     "waits_for": [],
+     "milestones": [],
+     "person": null,
+     "starts_on": "2026-07-15",
+     "due_on": "2026-08-15",
+     "money_is_withheld": false,
+     "budget": null,
+     "budget_id": null,
+     "project": null,
+     "figures": null,
+     "engine_version": null
+    },
+    {
+     "key": "01mam1bcr8j70r1m02y00q2dh2",
+     "name": "Sell more to those who buy already",
+     "what": "Which customers could buy more, and of what.",
+     "theme_key": "01mam1bcr0nssrpgpe021wsfjx",
+     "objective_keys": [
+      "01mam1bcr0nssrpgpe021wsfjw"
+     ],
+     "country": null,
+     "means": [],
+     "waits_for": [
+      "01mam1bcr8j70r1m02y00q2dh1"
+     ],
+     "milestones": [
+      {
+       "on": "2026-09-30",
+       "key": "01mam1bcsywydsg0cf9fdt13gc",
+       "name": "Look at how far it has come."
+      },
+      {
+       "on": "2026-12-31",
+       "key": "01mam1bcsywydsg0cf9fdt13gd",
+       "name": "Look at how far it has come."
+      },
+      {
+       "on": "2027-03-31",
+       "key": "01mam1bcsywydsg0cf9fdt13ge",
+       "name": "Look at how far it has come."
+      },
+      {
+       "on": "2027-06-30",
+       "key": "01mam1bcsywydsg0cf9fdt13gf",
+       "name": "Look at how far it has come."
+      },
+      {
+       "on": "2027-07-15",
+       "key": "01mam1bcsywydsg0cf9fdt13gg",
+       "name": "Look at how far it has come."
+      }
+     ],
+     "person": null,
+     "starts_on": "2026-08-16",
+     "due_on": "2027-07-15",
+     "money_is_withheld": false,
+     "budget": null,
+     "budget_id": null,
+     "project": null,
+     "figures": null,
+     "engine_version": null
+    },
+    {
+     "key": "01mam1bcr8j70r1m02y00q2dh3",
+     "name": "Win new customers",
+     "what": "Which customers, over which channel and at what cost for each one.",
+     "theme_key": "01mam1bcr0nssrpgpe021wsfjx",
+     "objective_keys": [
+      "01mam1bcr0nssrpgpe021wsfjw"
+     ],
+     "country": null,
+     "means": [],
+     "waits_for": [
+      "01mam1bcr8j70r1m02y00q2dh1"
+     ],
+     "milestones": [],
+     "person": null,
+     "starts_on": "2026-08-16",
+     "due_on": "2027-07-15",
+     "money_is_withheld": false,
+     "budget": null,
+     "budget_id": null,
+     "project": null,
+     "figures": null,
+     "engine_version": null
+    }
+   ],
+   "budget": [],
+   "steps": [
+    {
+     "key": "profile",
+     "name": {
+      "key": "strategy_plans.steps.names.profile",
+      "text": "Who we are",
+      "text_ar": "من نحن"
+     },
+     "state": "missing",
+     "said": [
+      {
+       "key": "strategy_plans.steps.profile_missing",
+       "text": "The company profile does not say what a plan takes.",
+       "text_ar": "لا يحتوي ملف الشركة على ما تحتاجه الخطة."
+      },
+      {
+       "key": "strategy_core.gaps.missing",
+       "text": "Nothing is written yet under “Goals”.",
+       "text_ar": "لم يُكتب شيء بعد في «الأهداف»."
+      },
+      {
+       "key": "strategy_core.gaps.missing",
+       "text": "Nothing is written yet under “Limits”.",
+       "text_ar": "لم يُكتب شيء بعد في «الحدود»."
+      }
+     ]
+    },
+    {
+     "key": "base",
+     "name": {
+      "key": "strategy_plans.steps.names.base",
+      "text": "Where we stand",
+      "text_ar": "أين نقف"
+     },
+     "state": "found",
+     "said": [
+      {
+       "key": "strategy_plans.steps.base",
+       "text": "Invoiced sales after credit notes stood at 108,000.000 KWD from Jul 1, 2025 to Jun 30, 2026. What is wanted by Jul 15, 2027 is 216,000.000 KWD.",
+       "text_ar": "بلغ مؤشر «المبيعات المفوترة بعد إشعارات الخصم» 108,000.000 KWD من 1 يوليو 2025 إلى 30 يونيو 2026. والمطلوب بحلول 15 يوليو 2027 هو 216,000.000 KWD."
+      }
+     ]
+    },
+    {
+     "key": "capacity",
+     "name": {
+      "key": "strategy_plans.steps.names.capacity",
+      "text": "What we can carry",
+      "text_ar": "ما نستطيع تحمله"
+     },
+     "state": "missing",
+     "said": [
+      {
+       "key": "strategy_plans.steps.capacity_unknown",
+       "text": "The company profile names no limits, so nobody can say what can be carried.",
+       "text_ar": "لا يذكر ملف الشركة أي حدود، فلا يمكن معرفة ما يمكن تحمله."
+      }
+     ]
+    },
+    {
+     "key": "rivals",
+     "name": {
+      "key": "strategy_plans.steps.names.rivals",
+      "text": "Who else is there",
+      "text_ar": "من ينافسنا"
+     },
+     "state": "missing",
+     "said": [
+      {
+       "key": "strategy_plans.steps.rivals_unknown",
+       "text": "No rival has been confirmed yet.",
+       "text_ar": "لم يُؤكَّد أي منافس بعد."
+      }
+     ]
+    },
+    {
+     "key": "cases",
+     "name": {
+      "key": "strategy_plans.steps.names.cases",
+      "text": "What may come anyway",
+      "text_ar": "ما قد يحدث على أي حال"
+     },
+     "state": "found",
+     "said": [
+      {
+       "key": "strategy_plans.steps.cases",
+       "text": "If it goes on as before, it comes to about 108,000.000 KWD by Jul 15, 2027.",
+       "text_ar": "إذا استمر الوضع كما كان، فسيبلغ نحو 108,000.000 KWD بحلول 15 يوليو 2027."
+      },
+      {
+       "key": "strategy_plans.steps.cases_and_target",
+       "text": "The target is 216,000.000 KWD. It is what is wanted and no forecast.",
+       "text_ar": "الهدف هو 216,000.000 KWD. وهو ما نريده وليس توقعاً."
+      }
+     ]
+    },
+    {
+     "key": "law",
+     "name": {
+      "key": "strategy_plans.steps.names.law",
+      "text": "What the law says",
+      "text_ar": "ما يقوله القانون"
+     },
+     "state": "partly",
+     "said": [
+      {
+       "key": "strategy_plans.steps.law",
+       "text": "Kuwait: Part of it is on record, and part is still open.",
+       "text_ar": "الكويت: بعضه مسجّل وبعضه ما زال مفتوحاً."
+      }
+     ]
+    },
+    {
+     "key": "roadmap",
+     "name": {
+      "key": "strategy_plans.steps.names.roadmap",
+      "text": "The work",
+      "text_ar": "العمل"
+     },
+     "state": "found",
+     "said": [
+      {
+       "key": "strategy_plans.steps.roadmap",
+       "text": "A first roadmap was laid out with days to look at it: 5.",
+       "text_ar": "وُضعت خارطة طريق أولية تتضمن مواعيد متابعة: 5."
+      }
+     ]
+    },
+    {
+     "key": "outcome",
+     "name": {
+      "key": "strategy_plans.steps.names.outcome",
+      "text": "What came of it",
+      "text_ar": "ما تحقق"
+     },
+     "state": "later",
+     "said": [
+      {
+       "key": "strategy_plans.steps.outcome",
+       "text": "What came of it is told once the plan is in force and its results are read.",
+       "text_ar": "يُعرض ما تحقق بعد سريان الخطة وقراءة نتائجها."
+      }
+     ]
+    }
+   ],
+   "question": {
+    "by": "2",
+    "how": "times",
+    "over": "twelve_months",
+    "until": "2027-07-15",
+    "metric": "net_invoiced_sales",
+    "asked_on": "2026-07-15",
+    "language": "en",
+    "question": "Double our sales in a year"
+   },
+   "reasons": [],
+   "law": {
+    "KW": {
+     "state": "partly_known",
+     "said": {
+      "key": "strategy_core.law.partly_known",
+      "text": "Part of it is on record, and part is still open.",
+      "text_ar": "بعضه مسجّل وبعضه ما زال مفتوحاً."
+     },
+     "blockers": [],
+     "conditions": [
+      {
+       "key": "strategy_plans.in_words",
+       "text": "Invented condition a",
+       "text_ar": "Invented condition a"
+      }
+     ],
+     "costs": [],
+     "references": [],
+     "as_of": null,
+     "oldest_on": null
+    }
+   },
+   "open": [
+    {
+     "what": "law_partly_known",
+     "said": {
+      "key": "strategy_plans.open.law_partly_known",
+      "text": "Kuwait: part of the law is still open.",
+      "text_ar": "الكويت: جزء من المتطلبات القانونية لم يُحسم بعد."
+     },
+     "is_in_the_way": false
+    },
+    {
+     "what": "profile_says_too_little",
+     "said": {
+      "key": "strategy_plans.open.profile_says_too_little",
+      "text": "The company profile does not say enough for a plan yet.",
+      "text_ar": "ملف الشركة لا يكفي بعد لإعداد خطة."
+     },
+     "is_in_the_way": false
+    },
+    {
+     "what": "work_without_a_day_or_a_person",
+     "said": {
+      "key": "strategy_plans.open.work_without_a_day_or_a_person",
+      "text": "Work without a day or a person: 3.",
+      "text_ar": "أعمال بلا موعد أو مسؤول: 3."
+     },
+     "is_in_the_way": false
+    },
+    {
+     "what": "budget_not_said",
+     "said": {
+      "key": "strategy_plans.open.budget_not_said",
+      "text": "Work without a budget: 3.",
+      "text_ar": "أعمال بلا ميزانية: 3."
+     },
+     "is_in_the_way": false
+    },
+    {
+     "what": "profile_is_newer",
+     "said": {
+      "key": "strategy_plans.open.profile_is_newer",
+      "text": "The company profile has changed since this was written.",
+      "text_ar": "تغيّر ملف الشركة منذ كتابة هذه النسخة."
+     },
+     "is_in_the_way": false
+    }
+   ],
+   "withheld": false,
+   "made_by": "Dana Salem",
+   "made_at": "2026-07-15T09:00:00+00:00",
+   "submitted_by": null,
+   "submitted_at": null,
+   "decided_by": null,
+   "decided_at": null,
+   "decision_note": null,
+   "read_out_of_profile": 1,
+   "digest": null,
+   "may": {
+    "write": true,
+    "withdraw": false,
+    "answer": false,
+    "is_among_its_writers": true
+   }
+  }
+ }
+}

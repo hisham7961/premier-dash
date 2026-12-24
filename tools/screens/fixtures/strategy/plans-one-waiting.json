@@ -1,0 +1,2544 @@
+{
+ "data": {
+  "id": 1,
+  "name": "Two countries in a year",
+  "state": {
+   "value": "in_force",
+   "label": {
+    "key": "strategy_plans.states.in_force",
+    "text": "In force",
+    "text_ar": "سارية"
+   }
+  },
+  "instead_of": null,
+  "question": null,
+  "started_by": "Dana Salem",
+  "started_at": "2026-07-15T09:00:00+00:00",
+  "version_in_force": 1,
+  "shown": {
+   "version": 1,
+   "state": {
+    "value": "in_force",
+    "label": {
+     "key": "strategy_plans.version_states.in_force",
+     "text": "In force",
+     "text_ar": "سارية"
+    }
+   },
+   "summary": "We bring sales back to where they were and open in one more country, with one shop and no debt.",
+   "starts_on": "2026-07-01",
+   "ends_on": "2027-06-30",
+   "owner": {
+    "id": 3,
+    "name": "Dana Salem"
+   },
+   "countries": [
+    "KW",
+    "BH"
+   ],
+   "objectives": 2,
+   "initiatives": 3,
+   "budget": [
+    {
+     "amount": "12000.000",
+     "currency": "BHD",
+     "decimals": 3
+    },
+    {
+     "amount": "4500.000",
+     "currency": "KWD",
+     "decimals": 3
+    }
+   ]
+  },
+  "drafts": 0,
+  "waiting_version": 2,
+  "results": [
+   {
+    "state": {
+     "value": "reached",
+     "label": {
+      "key": "strategy_plans.progress.reached",
+      "text": "Reached",
+      "text_ar": "تحقق"
+     }
+    },
+    "count": 0
+   },
+   {
+    "state": {
+     "value": "on_track",
+     "label": {
+      "key": "strategy_plans.progress.on_track",
+      "text": "On track",
+      "text_ar": "على المسار"
+     }
+    },
+    "count": 1
+   },
+   {
+    "state": {
+     "value": "behind",
+     "label": {
+      "key": "strategy_plans.progress.behind",
+      "text": "Behind",
+      "text_ar": "متأخر"
+     }
+    },
+    "count": 0
+   },
+   {
+    "state": {
+     "value": "missed",
+     "label": {
+      "key": "strategy_plans.progress.missed",
+      "text": "Missed",
+      "text_ar": "لم يتحقق"
+     }
+    },
+    "count": 0
+   },
+   {
+    "state": {
+     "value": "not_known",
+     "label": {
+      "key": "strategy_plans.progress.not_known",
+      "text": "Not known",
+      "text_ar": "غير معروف"
+     }
+    },
+    "count": 2
+   }
+  ],
+  "late": 1,
+  "has_open_review": true,
+  "ended": null,
+  "versions": [
+   {
+    "version": 2,
+    "state": {
+     "value": "waiting",
+     "label": {
+      "key": "strategy_plans.version_states.waiting",
+      "text": "Waits for approval",
+      "text_ar": "بانتظار الاعتماد"
+     }
+    },
+    "origin": {
+     "value": "review",
+     "label": {
+      "key": "strategy_plans.origins.review",
+      "text": "Suggested by a review",
+      "text_ar": "اقترحتها مراجعة"
+     }
+    },
+    "written_on": 1,
+    "because": "The books show less than was assumed.",
+    "made_by": null,
+    "made_at": "2026-10-15T09:00:00+00:00",
+    "decided_by": null,
+    "decided_at": null
+   },
+   {
+    "version": 1,
+    "state": {
+     "value": "in_force",
+     "label": {
+      "key": "strategy_plans.version_states.in_force",
+      "text": "In force",
+      "text_ar": "سارية"
+     }
+    },
+    "origin": {
+     "value": "person",
+     "label": {
+      "key": "strategy_plans.origins.person",
+      "text": "Written by a person",
+      "text_ar": "كتبها شخص"
+     }
+    },
+    "written_on": null,
+    "because": "Sales have fallen for a year and the lease of the old shop ends in spring.",
+    "made_by": "Dana Salem",
+    "made_at": "2026-07-15T09:00:00+00:00",
+    "decided_by": "Yousef Karim",
+    "decided_at": "2026-07-15T09:00:00+00:00"
+   }
+  ],
+  "version": {
+   "version": 2,
+   "state": {
+    "value": "waiting",
+    "label": {
+     "key": "strategy_plans.version_states.waiting",
+     "text": "Waits for approval",
+     "text_ar": "بانتظار الاعتماد"
+    }
+   },
+   "origin": {
+    "value": "review",
+    "label": {
+     "key": "strategy_plans.origins.review",
+     "text": "Suggested by a review",
+     "text_ar": "اقترحتها مراجعة"
+    }
+   },
+   "written_on": 1,
+   "revision": 2,
+   "name": "Two countries in a year",
+   "language": "en",
+   "summary": "We bring sales back to where they were and open in one more country, with one shop and no debt.",
+   "because": "The books show less than was assumed.",
+   "trade_off": "We reach less, later.",
+   "starts_on": "2026-07-01",
+   "ends_on": "2027-06-30",
+   "owner": {
+    "id": 3,
+    "name": "Dana Salem"
+   },
+   "countries": [
+    "KW",
+    "BH"
+   ],
+   "segment_keys": [],
+   "offer_keys": [
+    "offer:cream"
+   ],
+   "segments": [],
+   "offers": [
+    {
+     "key": "offer:cream",
+     "text": "Rose cream",
+     "text_ar": "Rose cream"
+    }
+   ],
+   "themes": [
+    {
+     "key": "growth",
+     "why": "Sales at home fell by a tenth in a year.",
+     "name": "Grow in the region",
+     "priority": 1
+    },
+    {
+     "key": "loyal",
+     "why": null,
+     "name": "Customers who come back",
+     "priority": 2
+    }
+   ],
+   "assumptions": [
+    {
+     "key": "steady",
+     "was": {
+      "low": null,
+      "high": null,
+      "meta": {
+       "records": 1,
+       "currencies": [
+        "KWD"
+       ]
+      },
+      "basis": null,
+      "state": "ok",
+      "value": {
+       "money": "9000.000000",
+       "currency": "KWD"
+      },
+      "detail": null,
+      "reason": null,
+      "basisAr": null,
+      "detailAr": null,
+      "saidInFull": false
+     },
+     "over": "month",
+     "text": "Sales at home stay about as they are",
+     "basis": {
+      "value": "observed",
+      "label": {
+       "key": "strategy_plans.basis.observed",
+       "text": "Observed",
+       "text_ar": "مرصود"
+      }
+     },
+     "metric": "net_invoiced_sales",
+     "source": "Our own invoices",
+     "was_on": "2026-06-30",
+     "expected": "7600.000",
+     "tolerance": "10",
+     "evidence_ids": [],
+     "figure": {
+      "key": "strategy_plans.in_words",
+      "text": "Invoiced sales after credit notes",
+      "text_ar": "المبيعات المفوترة بعد إشعارات الخصم"
+     }
+    },
+    {
+     "key": "permit",
+     "text": "The permit for the shop takes three months",
+     "basis": {
+      "value": "assumed",
+      "label": {
+       "key": "strategy_plans.basis.assumed",
+       "text": "Assumed",
+       "text_ar": "مفترض"
+      }
+     },
+     "source": null,
+     "evidence_ids": [],
+     "figure": null
+    }
+   ],
+   "risks": [
+    {
+     "key": "late",
+     "text": "The permit comes late",
+     "answer": "Sell online in Bahrain until it is there",
+     "effect": "high",
+     "person_id": 3,
+     "likelihood": "medium",
+     "person": {
+      "id": 3,
+      "name": "Dana Salem"
+     }
+    },
+    {
+     "key": "rate",
+     "text": "The supplier raises prices",
+     "answer": null,
+     "effect": "medium",
+     "person_id": null,
+     "likelihood": "high",
+     "person": null
+    },
+    {
+     "key": "staff",
+     "text": "Nobody is found to run the shop",
+     "answer": "Move one of ours for half a year",
+     "effect": "medium",
+     "person_id": null,
+     "likelihood": "low",
+     "person": null
+    }
+   ],
+   "objectives": [
+    {
+     "key": "more-sales",
+     "name": "Bring sales back",
+     "theme_key": "growth",
+     "why": "Rent rises in spring.",
+     "due_on": "2027-06-30",
+     "person": {
+      "id": 3,
+      "name": "Dana Salem"
+     },
+     "key_results": [
+      {
+       "key": "sales",
+       "objective_key": "more-sales",
+       "name": "Sales in a month",
+       "measure": "metric",
+       "metric": "net_invoiced_sales",
+       "over": "month",
+       "better": "up",
+       "unit": "money",
+       "currency": "KWD",
+       "note": null,
+       "person": {
+        "id": 3,
+        "name": "Dana Salem"
+       },
+       "figure": {
+        "key": "strategy_plans.in_words",
+        "text": "Invoiced sales after credit notes",
+        "text_ar": "المبيعات المفوترة بعد إشعارات الخصم"
+       },
+       "how_it_is_worked_out": null,
+       "baseline": {
+        "state": "ok",
+        "value": "9000.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+         "records": 1,
+         "currencies": [
+          "KWD"
+         ]
+        }
+       },
+       "baseline_on": "2026-06-30",
+       "target": "10000",
+       "target_on": "2027-06-30"
+      },
+      {
+       "key": "shops",
+       "objective_key": "more-sales",
+       "name": "Shops open",
+       "measure": "counted",
+       "metric": null,
+       "over": "day",
+       "better": "up",
+       "unit": "shops",
+       "currency": null,
+       "note": null,
+       "person": {
+        "id": 3,
+        "name": "Dana Salem"
+       },
+       "figure": null,
+       "how_it_is_worked_out": null,
+       "baseline": {
+        "state": "ok",
+        "value": "1"
+       },
+       "baseline_on": "2026-07-01",
+       "target": "3",
+       "target_on": "2027-06-30"
+      }
+     ]
+    },
+    {
+     "key": "loyal-ones",
+     "name": "Customers who buy again",
+     "theme_key": "loyal",
+     "why": null,
+     "due_on": "2027-03-31",
+     "person": null,
+     "key_results": [
+      {
+       "key": "again",
+       "objective_key": "loyal-ones",
+       "name": "Members of the club",
+       "measure": "counted",
+       "metric": null,
+       "over": "day",
+       "better": "up",
+       "unit": "members",
+       "currency": null,
+       "note": null,
+       "person": {
+        "id": 3,
+        "name": "Dana Salem"
+       },
+       "figure": null,
+       "how_it_is_worked_out": null,
+       "baseline": {
+        "state": "ok",
+        "value": "120"
+       },
+       "baseline_on": "2026-07-01",
+       "target": "600",
+       "target_on": "2027-03-31"
+      }
+     ]
+    }
+   ],
+   "initiatives": [
+    {
+     "key": "campaign",
+     "name": "Autumn campaign",
+     "what": "One message, the rose cream, in the shops and online.",
+     "theme_key": "growth",
+     "objective_keys": [
+      "more-sales"
+     ],
+     "country": null,
+     "means": [
+      "Two people of sales"
+     ],
+     "waits_for": [],
+     "milestones": [
+      {
+       "on": "2026-08-15",
+       "key": "begun",
+       "name": "It runs"
+      }
+     ],
+     "person": {
+      "id": 3,
+      "name": "Dana Salem"
+     },
+     "starts_on": "2026-08-01",
+     "due_on": "2026-09-30",
+     "money_is_withheld": false,
+     "budget": {
+      "amount": "4500",
+      "currency": "KWD",
+      "basis": {
+       "value": "quoted",
+       "label": {
+        "key": "strategy_plans.basis.quoted",
+        "text": "Quoted",
+        "text_ar": "بعرض سعر"
+       }
+      },
+      "source": "Offer of 3 July"
+     },
+     "budget_id": null,
+     "project": null,
+     "figures": null,
+     "engine_version": null
+    },
+    {
+     "key": "shop",
+     "name": "A shop in Bahrain",
+     "what": null,
+     "theme_key": "growth",
+     "objective_keys": [
+      "more-sales"
+     ],
+     "country": "BH",
+     "means": [],
+     "waits_for": [
+      "campaign"
+     ],
+     "milestones": [
+      {
+       "on": "2026-12-31",
+       "key": "permit",
+       "name": "The permit is there"
+      },
+      {
+       "on": "2027-03-01",
+       "key": "open",
+       "name": "The shop opens"
+      }
+     ],
+     "person": {
+      "id": 3,
+      "name": "Dana Salem"
+     },
+     "starts_on": "2026-10-01",
+     "due_on": "2027-03-31",
+     "money_is_withheld": false,
+     "budget": {
+      "amount": "12000",
+      "currency": "BHD",
+      "basis": {
+       "value": "assumed",
+       "label": {
+        "key": "strategy_plans.basis.assumed",
+        "text": "Assumed",
+        "text_ar": "مفترض"
+       }
+      },
+      "source": null
+     },
+     "budget_id": null,
+     "project": {
+      "cases": {
+       "best": {
+        "why": "The season is good",
+        "changes": {
+         "revenue": "20"
+        },
+        "sales_later_months": 0
+       },
+       "worst": {
+        "why": "The permit comes late",
+        "changes": {
+         "revenue": "-25"
+        },
+        "sales_later_months": 3
+       }
+      },
+      "lines": [
+       {
+        "key": "fitting",
+        "kind": "outlay",
+        "name": "Fitting out",
+        "basis": "quoted",
+        "source": "Offer of 1 July",
+        "amounts": [
+         "12000"
+        ],
+        "currency": "KWD",
+        "cash_after_months": 0,
+        "useful_life_months": 60
+       },
+       {
+        "key": "sales",
+        "kind": "revenue",
+        "name": "Sales",
+        "basis": "assumed",
+        "source": null,
+        "amounts": {
+         "3": "3500",
+         "4": "3500",
+         "5": "3500",
+         "6": "3500",
+         "7": "3500",
+         "8": "3500",
+         "9": "3500",
+         "10": "3500",
+         "11": "3500",
+         "12": "3500",
+         "13": "3500",
+         "14": "3500",
+         "15": "3500",
+         "16": "3500",
+         "17": "3500",
+         "18": "3500",
+         "19": "3500",
+         "20": "3500",
+         "21": "3500",
+         "22": "3500",
+         "23": "3500",
+         "24": "3500"
+        },
+        "currency": "KWD",
+        "cash_after_months": 0,
+        "useful_life_months": null
+       },
+       {
+        "key": "goods",
+        "kind": "variable_cost",
+        "name": "Goods",
+        "basis": "assumed",
+        "source": null,
+        "amounts": {
+         "3": "1500",
+         "4": "1500",
+         "5": "1500",
+         "6": "1500",
+         "7": "1500",
+         "8": "1500",
+         "9": "1500",
+         "10": "1500",
+         "11": "1500",
+         "12": "1500",
+         "13": "1500",
+         "14": "1500",
+         "15": "1500",
+         "16": "1500",
+         "17": "1500",
+         "18": "1500",
+         "19": "1500",
+         "20": "1500",
+         "21": "1500",
+         "22": "1500",
+         "23": "1500",
+         "24": "1500"
+        },
+        "currency": "KWD",
+        "cash_after_months": 0,
+        "useful_life_months": null
+       },
+       {
+        "key": "rent",
+        "kind": "fixed_cost",
+        "name": "Rent",
+        "basis": "quoted",
+        "source": "Offer of 1 July",
+        "amounts": {
+         "1": "700",
+         "2": "700",
+         "3": "700",
+         "4": "700",
+         "5": "700",
+         "6": "700",
+         "7": "700",
+         "8": "700",
+         "9": "700",
+         "10": "700",
+         "11": "700",
+         "12": "700",
+         "13": "700",
+         "14": "700",
+         "15": "700",
+         "16": "700",
+         "17": "700",
+         "18": "700",
+         "19": "700",
+         "20": "700",
+         "21": "700",
+         "22": "700",
+         "23": "700",
+         "24": "700"
+        },
+        "currency": "KWD",
+        "cash_after_months": 0,
+        "useful_life_months": null
+       }
+      ],
+      "months": 24,
+      "currency": "KWD",
+      "rates_on": null,
+      "starts_on": "2026-10-01",
+      "discount_rate": {
+       "on": "2026-07-01",
+       "source": "What the owner asks of money",
+       "percent": "8"
+      }
+     },
+     "figures": {
+      "cases": {
+       "base": {
+        "case": {
+         "why": null,
+         "changes": [],
+         "sales_later_months": 0
+        },
+        "figures": {
+         "irr": {
+          "meta": {
+           "rates": [
+            "111.97"
+           ],
+           "precision": "0.01",
+           "sign_changes": 1
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "111.97",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+         },
+         "npv": {
+          "meta": {
+           "discount_rate": {
+            "on": "2026-07-01",
+            "source": "What the owner asks of money",
+            "percent": "8"
+           }
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "12863.060",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "roi": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "126.67",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+         },
+         "outlay": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "12000.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "profit": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "22400.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "revenue": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "77000.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "net_cash": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "15200.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "residual": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "fixed_cost": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "16800.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "lowest_cash": {
+          "meta": {
+           "month": "2026-11-01",
+           "number": 2
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "-13400.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "written_off": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "4800.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "contribution": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "44000.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "variable_cost": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "33000.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "payback_months": {
+          "meta": {
+           "month": "2027-10-01",
+           "number": 13,
+           "first_back_in": 13
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "12.31",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+         },
+         "working_capital": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "break_even_month": {
+          "meta": {
+           "month": "2026-12-01",
+           "number": 3
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": 3,
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+         },
+         "break_even_revenue": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "29400.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "left_with_the_sale": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "contribution_margin": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "57.14",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+         },
+         "paid_after_the_plan": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "result_before_write_off": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "27200.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         }
+        },
+        "from_profit_to_cash": {
+         "outlay": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "-12000.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "profit": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "22400.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "written_off": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "4800.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "working_capital": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "left_with_the_sale": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "paid_after_the_plan": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         }
+        }
+       },
+       "best": {
+        "case": {
+         "why": "The season is good",
+         "changes": {
+          "revenue": "20"
+         },
+         "sales_later_months": 0
+        },
+        "figures": {
+         "irr": {
+          "meta": {
+           "rates": [
+            "252.28"
+           ],
+           "precision": "0.01",
+           "sign_changes": 1
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "252.28",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+         },
+         "npv": {
+          "meta": {
+           "discount_rate": {
+            "on": "2026-07-01",
+            "source": "What the owner asks of money",
+            "percent": "8"
+           }
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "26997.495",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "roi": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "255.00",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+         },
+         "outlay": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "12000.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "profit": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "37800.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "revenue": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "92400.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "net_cash": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "30600.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "residual": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "fixed_cost": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "16800.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "lowest_cash": {
+          "meta": {
+           "month": "2026-11-01",
+           "number": 2
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "-13400.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "written_off": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "4800.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "contribution": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "59400.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "variable_cost": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "33000.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "payback_months": {
+          "meta": {
+           "month": "2027-06-01",
+           "number": 9,
+           "first_back_in": 9
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "8.70",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+         },
+         "working_capital": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "break_even_month": {
+          "meta": {
+           "month": "2026-12-01",
+           "number": 3
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": 3,
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+         },
+         "break_even_revenue": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "26133.333",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "left_with_the_sale": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "contribution_margin": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "64.29",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+         },
+         "paid_after_the_plan": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "result_before_write_off": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "42600.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         }
+        },
+        "from_profit_to_cash": {
+         "outlay": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "-12000.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "profit": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "37800.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "written_off": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "4800.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "working_capital": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "left_with_the_sale": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "paid_after_the_plan": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         }
+        }
+       },
+       "worst": {
+        "case": {
+         "why": "The permit comes late",
+         "changes": {
+          "revenue": "-25"
+         },
+         "sales_later_months": 3
+        },
+        "figures": {
+         "irr": {
+          "meta": {
+           "rates": [
+            "-40.80"
+           ],
+           "precision": "0.01",
+           "sign_changes": 1
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "-40.80",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+         },
+         "npv": {
+          "meta": {
+           "discount_rate": {
+            "on": "2026-07-01",
+            "source": "What the owner asks of money",
+            "percent": "8"
+           }
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "-8094.548",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "roi": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "-61.88",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+         },
+         "outlay": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "12000.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "profit": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "-225.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "revenue": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "49875.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "net_cash": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "-7425.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "residual": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "fixed_cost": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "16800.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "lowest_cash": {
+          "meta": {
+           "month": "2027-02-01",
+           "number": 5
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "-15500.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "written_off": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "4800.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "contribution": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "21375.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "variable_cost": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "28500.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "payback_months": {
+          "meta": {
+           "why": "never_within_the_plan",
+           "short_by": "7425.000",
+           "first_back_in": null
+          },
+          "state": "unavailable",
+          "value": null,
+          "detail": "The money does not come back within the months of this plan.",
+          "reason": "data_not_available",
+          "detail_ar": "لا يُسترد المال خلال أشهر هذه الخطة."
+         },
+         "working_capital": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "break_even_month": {
+          "meta": {
+           "month": "2027-03-01",
+           "number": 6
+          },
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": 6,
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+         },
+         "break_even_revenue": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "39200.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "left_with_the_sale": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "contribution_margin": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "42.86",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+         },
+         "paid_after_the_plan": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "result_before_write_off": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "4575.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         }
+        },
+        "from_profit_to_cash": {
+         "outlay": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "-12000.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "profit": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "-225.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "written_off": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "4800.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "working_capital": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "left_with_the_sale": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         },
+         "paid_after_the_plan": {
+          "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+          "state": "estimated",
+          "value": "0.000",
+          "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+          "currency": "KWD",
+          "decimals": 3
+         }
+        }
+       }
+      },
+      "rates": [],
+      "months": 24,
+      "currency": "KWD",
+      "rests_on": {
+       "quoted": 2,
+       "assumed": 2
+      },
+      "starts_on": "2026-10-01",
+      "plan_digest": "7174b02f6538fed0b17fcecfcbd891f61967eb25cae271595fcac9f5477a0e5b",
+      "sensitivity": [
+       {
+        "lever": "price",
+        "moves": [
+         "revenue"
+        ],
+        "steps": [
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "-1271.374",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "-200.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "-20",
+          "payback_months": {
+           "meta": {
+            "why": "never_within_the_plan",
+            "short_by": "200.000",
+            "first_back_in": null
+           },
+           "state": "unavailable",
+           "value": null,
+           "detail": "The money does not come back within the months of this plan.",
+           "reason": "data_not_available",
+           "detail_ar": "لا يُسترد المال خلال أشهر هذه الخطة."
+          }
+         },
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "5795.843",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "7500.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "-10",
+          "payback_months": {
+           "meta": {
+            "month": "2028-02-01",
+            "number": 17,
+            "first_back_in": 17
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "16.11",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+          }
+         },
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "19930.278",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "22900.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "10",
+          "payback_months": {
+           "meta": {
+            "month": "2027-08-01",
+            "number": 11,
+            "first_back_in": 11
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "10.12",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+          }
+         },
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "26997.495",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "30600.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "20",
+          "payback_months": {
+           "meta": {
+            "month": "2027-06-01",
+            "number": 9,
+            "first_back_in": 9
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "8.70",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+          }
+         }
+        ],
+        "npv_is_nought_at": {
+         "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+         "state": "estimated",
+         "value": "-18.2",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+        },
+        "net_cash_is_nought_at": {
+         "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+         "state": "estimated",
+         "value": "-19.7",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+        }
+       },
+       {
+        "lever": "volume",
+        "moves": [
+         "revenue",
+         "variable_cost"
+        ],
+        "steps": [
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "4786.241",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "6400.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "-20",
+          "payback_months": {
+           "meta": {
+            "month": "2028-02-01",
+            "number": 17,
+            "first_back_in": 17
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "16.89",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+          }
+         },
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "8824.651",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "10800.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "-10",
+          "payback_months": {
+           "meta": {
+            "month": "2027-12-01",
+            "number": 15,
+            "first_back_in": 15
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "14.18",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+          }
+         },
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "16901.470",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "19600.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "10",
+          "payback_months": {
+           "meta": {
+            "month": "2027-08-01",
+            "number": 11,
+            "first_back_in": 11
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "10.93",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+          }
+         },
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "20939.880",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "24000.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "20",
+          "payback_months": {
+           "meta": {
+            "month": "2027-07-01",
+            "number": 10,
+            "first_back_in": 10
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "9.88",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+          }
+         }
+        ],
+        "npv_is_nought_at": {
+         "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+         "state": "estimated",
+         "value": "-31.9",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+        },
+        "net_cash_is_nought_at": {
+         "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+         "state": "estimated",
+         "value": "-34.5",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+        }
+       },
+       {
+        "lever": "variable_cost",
+        "moves": [
+         "variable_cost"
+        ],
+        "steps": [
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "18920.675",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "21800.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "-20",
+          "payback_months": {
+           "meta": {
+            "month": "2027-08-01",
+            "number": 11,
+            "first_back_in": 11
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "10.38",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+          }
+         },
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "15891.868",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "18500.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "-10",
+          "payback_months": {
+           "meta": {
+            "month": "2027-09-01",
+            "number": 12,
+            "first_back_in": 12
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "11.24",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+          }
+         },
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "9834.253",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "11900.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "10",
+          "payback_months": {
+           "meta": {
+            "month": "2027-11-01",
+            "number": 14,
+            "first_back_in": 14
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "13.65",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+          }
+         },
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "6805.446",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "8600.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "20",
+          "payback_months": {
+           "meta": {
+            "month": "2028-01-01",
+            "number": 16,
+            "first_back_in": 16
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "15.40",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+          }
+         }
+        ],
+        "npv_is_nought_at": {
+         "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+         "state": "estimated",
+         "value": "42.5",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+        },
+        "net_cash_is_nought_at": {
+         "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+         "state": "estimated",
+         "value": "46.1",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+        }
+       },
+       {
+        "lever": "fixed_cost",
+        "moves": [
+         "fixed_cost"
+        ],
+        "steps": [
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "15967.268",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "18560.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "-20",
+          "payback_months": {
+           "meta": {
+            "month": "2027-09-01",
+            "number": 12,
+            "first_back_in": 12
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "11.11",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+          }
+         },
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "14415.164",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "16880.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "-10",
+          "payback_months": {
+           "meta": {
+            "month": "2027-09-01",
+            "number": 12,
+            "first_back_in": 12
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "11.68",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+          }
+         },
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "11310.957",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "13520.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "10",
+          "payback_months": {
+           "meta": {
+            "month": "2027-11-01",
+            "number": 14,
+            "first_back_in": 14
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "13.01",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+          }
+         },
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "9758.853",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "11840.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "20",
+          "payback_months": {
+           "meta": {
+            "month": "2027-11-01",
+            "number": 14,
+            "first_back_in": 14
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "13.79",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+          }
+         }
+        ],
+        "npv_is_nought_at": {
+         "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+         "state": "estimated",
+         "value": "82.9",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+        },
+        "net_cash_is_nought_at": {
+         "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+         "state": "estimated",
+         "value": "90.5",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+        }
+       },
+       {
+        "lever": "outlay",
+        "moves": [
+         "outlay"
+        ],
+        "steps": [
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "15263.060",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "17600.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "-20",
+          "payback_months": {
+           "meta": {
+            "month": "2027-08-01",
+            "number": 11,
+            "first_back_in": 11
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "10.46",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+          }
+         },
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "14063.060",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "16400.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "-10",
+          "payback_months": {
+           "meta": {
+            "month": "2027-09-01",
+            "number": 12,
+            "first_back_in": 12
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "11.38",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+          }
+         },
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "11663.060",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "14000.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "10",
+          "payback_months": {
+           "meta": {
+            "month": "2027-11-01",
+            "number": 14,
+            "first_back_in": 14
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "13.23",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+          }
+         },
+         {
+          "npv": {
+           "meta": {
+            "discount_rate": {
+             "on": "2026-07-01",
+             "source": "What the owner asks of money",
+             "percent": "8"
+            }
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "10463.060",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "net_cash": {
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "12800.000",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2).",
+           "currency": "KWD",
+           "decimals": 3
+          },
+          "change_percent": "20",
+          "payback_months": {
+           "meta": {
+            "month": "2027-12-01",
+            "number": 15,
+            "first_back_in": 15
+           },
+           "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+           "state": "estimated",
+           "value": "14.15",
+           "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+          }
+         }
+        ],
+        "npv_is_nought_at": {
+         "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+         "state": "estimated",
+         "value": "107.2",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+        },
+        "net_cash_is_nought_at": {
+         "basis": "Worked out from the lines of the plan (quoted: 2, assumed: 2).",
+         "state": "estimated",
+         "value": "126.7",
+         "basis_ar": "محسوب من بنود الخطة (بعرض سعر: 2، مفترض: 2)."
+        }
+       }
+      ],
+      "discount_rate": {
+       "on": "2026-07-01",
+       "source": "What the owner asks of money",
+       "percent": "8"
+      },
+      "cases_in_order": true,
+      "engine_version": "2",
+      "counts_as_nought": [
+       {
+        "kind": "revenue",
+        "line": "sales",
+        "name": "Sales",
+        "said": "Sales: the plan has nothing for months 1 to 2, which count as nought.",
+        "months": [
+         [
+          1,
+          2
+         ]
+        ],
+        "said_ar": "Sales: لا تذكر الخطة شيئاً عن الأشهر من 1 إلى 2، وتُحتسب صفراً."
+       },
+       {
+        "kind": "variable_cost",
+        "line": "goods",
+        "name": "Goods",
+        "said": "Goods: the plan has nothing for months 1 to 2, which count as nought.",
+        "months": [
+         [
+          1,
+          2
+         ]
+        ],
+        "said_ar": "Goods: لا تذكر الخطة شيئاً عن الأشهر من 1 إلى 2، وتُحتسب صفراً."
+       }
+      ]
+     },
+     "engine_version": "2"
+    },
+    {
+     "key": "club",
+     "name": "A club for customers",
+     "what": null,
+     "theme_key": "loyal",
+     "objective_keys": [
+      "loyal-ones"
+     ],
+     "country": null,
+     "means": [],
+     "waits_for": [],
+     "milestones": [],
+     "person": null,
+     "starts_on": "2026-08-01",
+     "due_on": "2026-08-31",
+     "money_is_withheld": false,
+     "budget": null,
+     "budget_id": null,
+     "project": null,
+     "figures": null,
+     "engine_version": null
+    }
+   ],
+   "budget": [
+    {
+     "amount": "12000.000",
+     "currency": "BHD",
+     "decimals": 3
+    },
+    {
+     "amount": "4500.000",
+     "currency": "KWD",
+     "decimals": 3
+    }
+   ],
+   "steps": [],
+   "question": null,
+   "reasons": [
+    {
+     "kind": "assumption_off",
+     "item_key": "steady",
+     "needs_approval": true,
+     "said": {
+      "key": "strategy_plans.review.assumption_off",
+      "text": "Invoiced sales after credit notes is no longer where the plan expected it.",
+      "text_ar": "لم يعد مؤشر «المبيعات المفوترة بعد إشعارات الخصم» كما افترضته الخطة."
+     },
+     "was": "9000.000 KWD",
+     "now": "7600.000 KWD",
+     "effect": {
+      "key": "strategy_plans.review.effect.assumption_off",
+      "text": "Key results that rest on this figure: 1.",
+      "text_ar": "نتائج رئيسية تستند إلى هذا الرقم: 1."
+     },
+     "ways": []
+    },
+    {
+     "kind": "profile_changed",
+     "item_key": "offers",
+     "needs_approval": true,
+     "said": {
+      "key": "strategy_plans.review.profile_changed",
+      "text": "The company profile says something else now: Products and services",
+      "text_ar": "تغيّر ما يقوله ملف الشركة: المنتجات والخدمات"
+     },
+     "was": null,
+     "now": null,
+     "effect": {
+      "key": "strategy_plans.review.effect.profile_changed",
+      "text": "The plan was written from what the profile said before.",
+      "text_ar": "كُتبت الخطة بناءً على ما كان في الملف سابقاً."
+     },
+     "ways": []
+    },
+    {
+     "kind": "profile_changed",
+     "item_key": "markets",
+     "needs_approval": true,
+     "said": {
+      "key": "strategy_plans.review.profile_changed",
+      "text": "The company profile says something else now: Markets",
+      "text_ar": "تغيّر ما يقوله ملف الشركة: الأسواق"
+     },
+     "was": null,
+     "now": null,
+     "effect": {
+      "key": "strategy_plans.review.effect.profile_changed",
+      "text": "The plan was written from what the profile said before.",
+      "text_ar": "كُتبت الخطة بناءً على ما كان في الملف سابقاً."
+     },
+     "ways": []
+    },
+    {
+     "kind": "result_behind",
+     "item_key": "sales",
+     "needs_approval": true,
+     "said": {
+      "key": "strategy_plans.review.result_behind",
+      "text": "Behind: Sales in a month",
+      "text_ar": "متأخر: Sales in a month"
+     },
+     "was": "12000.000 KWD",
+     "now": "7600.000 KWD",
+     "effect": {
+      "key": "strategy_plans.review.effect.forecast",
+      "text": "If it goes on as before, it comes to about 7,600.000 KWD by Jun 30, 2027.",
+      "text_ar": "إذا استمر الوضع كما كان، فسيبلغ نحو 7,600.000 KWD بحلول 30 يونيو 2027."
+     },
+     "ways": [
+      {
+       "key": "strategy_plans.review.ways.keep_the_target",
+       "text": "Keep the target: from now on about 550.000 KWD more every month.",
+       "text_ar": "الإبقاء على الهدف: يلزم من الآن نحو 550.000 KWD إضافية كل شهر."
+      },
+      {
+       "key": "strategy_plans.review.ways.move_the_day",
+       "text": "Keep the target and give it more time.",
+       "text_ar": "الإبقاء على الهدف ومنحه وقتاً أطول."
+      },
+      {
+       "key": "strategy_plans.review.ways.lower_the_target",
+       "text": "Lower the target, and say what is given up with it.",
+       "text_ar": "خفض الهدف مع بيان ما يُتنازل عنه."
+      }
+     ]
+    }
+   ],
+   "law": {
+    "BH": {
+     "state": "not_permitted",
+     "said": {
+      "key": "strategy_core.law.not_permitted",
+      "text": "What the compliance center holds about this is not open to you.",
+      "text_ar": "ما لدى مركز الامتثال في هذا ليس متاحاً لك."
+     },
+     "blockers": [],
+     "conditions": [],
+     "costs": [],
+     "references": [],
+     "as_of": null,
+     "oldest_on": null
+    },
+    "KW": {
+     "state": "not_permitted",
+     "said": {
+      "key": "strategy_core.law.not_permitted",
+      "text": "What the compliance center holds about this is not open to you.",
+      "text_ar": "ما لدى مركز الامتثال في هذا ليس متاحاً لك."
+     },
+     "blockers": [],
+     "conditions": [],
+     "costs": [],
+     "references": [],
+     "as_of": null,
+     "oldest_on": null
+    }
+   },
+   "open": [
+    {
+     "what": "law_not_permitted",
+     "said": {
+      "key": "strategy_plans.open.law_not_permitted",
+      "text": "Bahrain: what the law says is not open to you.",
+      "text_ar": "البحرين: لا تملك صلاحية الاطلاع على المتطلبات القانونية."
+     },
+     "is_in_the_way": false
+    },
+    {
+     "what": "law_not_permitted",
+     "said": {
+      "key": "strategy_plans.open.law_not_permitted",
+      "text": "Kuwait: what the law says is not open to you.",
+      "text_ar": "الكويت: لا تملك صلاحية الاطلاع على المتطلبات القانونية."
+     },
+     "is_in_the_way": false
+    },
+    {
+     "what": "profile_says_too_little",
+     "said": {
+      "key": "strategy_plans.open.profile_says_too_little",
+      "text": "The company profile does not say enough for a plan yet.",
+      "text_ar": "ملف الشركة لا يكفي بعد لإعداد خطة."
+     },
+     "is_in_the_way": false
+    },
+    {
+     "what": "nobody_named",
+     "said": {
+      "key": "strategy_plans.open.nobody_named",
+      "text": "Objectives or key results nobody answers for: 1.",
+      "text_ar": "أهداف أو نتائج رئيسية بلا مسؤول: 1."
+     },
+     "is_in_the_way": false
+    },
+    {
+     "what": "work_without_a_day_or_a_person",
+     "said": {
+      "key": "strategy_plans.open.work_without_a_day_or_a_person",
+      "text": "Work without a day or a person: 1.",
+      "text_ar": "أعمال بلا موعد أو مسؤول: 1."
+     },
+     "is_in_the_way": false
+    },
+    {
+     "what": "budget_not_said",
+     "said": {
+      "key": "strategy_plans.open.budget_not_said",
+      "text": "Work without a budget: 1.",
+      "text_ar": "أعمال بلا ميزانية: 1."
+     },
+     "is_in_the_way": false
+    },
+    {
+     "what": "rests_on_assumptions",
+     "said": {
+      "key": "strategy_plans.open.rests_on_assumptions",
+      "text": "Assumptions without a source: 1.",
+      "text_ar": "افتراضات بلا مصدر: 1."
+     },
+     "is_in_the_way": false
+    }
+   ],
+   "withheld": false,
+   "made_by": null,
+   "made_at": "2026-10-15T09:00:00+00:00",
+   "submitted_by": "Dana Salem",
+   "submitted_at": "2026-10-15T09:00:00+00:00",
+   "decided_by": null,
+   "decided_at": null,
+   "decision_note": null,
+   "read_out_of_profile": 2,
+   "digest": "ea218433527315227b20a912c191c2749db0095f8e6151a39d35f7c1a7a02410",
+   "may": {
+    "write": false,
+    "withdraw": false,
+    "answer": true,
+    "is_among_its_writers": false
+   }
+  }
+ }
+}

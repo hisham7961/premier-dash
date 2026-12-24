@@ -53,7 +53,8 @@ final class EvidenceAnswer
         return [
             'id' => $one->id,
             'kind' => $one->kind,
-            'role' => $one->getAttribute('role'),
+            // Both belong to the link. Evidence that is only chosen from is linked to nothing yet.
+            'role' => $one->getAttributes()['role'] ?? null,
             'said' => $one->said === null ? null : Said::fromKept($one->said),
             'source' => self::source($one->kind, $source, $names),
             // Copied from a page or typed by a person, and always shown as a quotation.
@@ -74,7 +75,7 @@ final class EvidenceAnswer
             'observed_at' => $one->observed_at?->toIso8601String(),
             'fresh_until' => $one->fresh_until?->toDateString(),
             'limitations' => Said::allFromKept($one->limitations),
-            'stale' => $one->getAttribute('stale'),
+            'stale' => $one->getAttributes()['stale'] ?? null,
         ];
     }
 

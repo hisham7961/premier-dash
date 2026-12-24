@@ -49,6 +49,12 @@ final readonly class CenterSearch
         return ['id' => $found->id, 'title' => $found->title, 'to' => $found->link, 'subtitle' => $found->about?->in(app()->getLocale())];
     }
 
+    /** @return array{key: string, text: string, text_ar: string} what records of this kind are called */
+    public function called(string $kind): array
+    {
+        return ['key' => $kind, 'text' => $this->nameOf($kind, 'en'), 'text_ar' => $this->nameOf($kind, 'ar')];
+    }
+
     private function nameOf(string $kind, string $language): string
     {
         foreach ($this->names as $part) {

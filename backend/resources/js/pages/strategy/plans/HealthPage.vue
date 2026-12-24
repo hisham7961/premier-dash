@@ -1,0 +1,58 @@
+<script setup>
+/* How a company stands as a whole: a score out of what is known of it, with each part, its weight and what is missing, and how it moved. */
+import { computed } from 'vue';
+import CenterRegion from '../../../components/strategy/CenterRegion.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
+import ScoreCard from '../../../components/strategy/ScoreCard.vue';
+import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import TrendChart from '../../../components/TrendChart.vue';
+import { formatDate, formatList } from '../../../lib/format.js';
+import { isolateFigures } from '../../../components/figureText.js';
+import { formatDecimal, decimalSign } from '../../../lib/money.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useStrategyResource } from '../../../composables/useStrategyView.js';
+
+const { t, locale } = useI18n();
+const word = (key, values) => t(`strategy.plans.health.${key}`, values);
+/** Points out of a hundred, which are no money and have no currency to say how fine they are. */
+const WHOLE = 0;
+const read = useStrategyResource((ask) => ask('/strategic-health'));
+const told = computed(() => read.data.value?.data ?? null);
+const nameOf = (key) => sentenceOf(told.value.names[key], locale.value);
+const how = computed(() => Object.entries(told.value.how).map(([key, said]) => ({ key, name: nameOf(key), said: sentenceOf(said, locale.value) })));
+
+const points = computed(() => told.value.trend.points.filter(({ value }) => value !== null));
+const change = computed(() => {
+    const value = told.value.trend.change;
+
+    return value === null ? null : word(decimalSign(value) === 0 ? 'same' : decimalSign(value) > 0 ? 'rose' : 'fell', { by: formatDecimal(String(value).replace('-', ''), { decimals: 0, locale: locale.value }), day: formatDate(points.value.at(-2)?.on, locale.value) });
+});
+</script>
+
+<template>
+  <StrategyPage :title="t('strategy.plans.pages.health')" :subtitle="word('subtitle')">
+    <CenterRegion :title="word('title')" :subtitle="sentenceOf(told?.comparable, locale)" :resource="read">
+      <ScoreCard v-if="told.is_shown" :title="word('score')" :score="told.score" :name-of="nameOf" :confidence="told.confidence" />
+      <NothingYet v-else :text="word('notShown', { needs: formatList(told.needs.map((one) => sentenceOf(one, locale)), locale) })" />
+    </CenterRegion>
+    <template v-if="told">
+      <CenterRegion v-if="told.is_shown" :title="word('trend')" :withheld="told.trend.withheld">
+        <p v-if="change" class="health__note">{{ isolateFigures(change) }}</p>
+        <p v-if="told.trend.why_not_compared" class="health__note">{{ sentenceOf(told.trend.why_not_compared, locale) }}</p>
+        <TrendChart v-if="points.length > 1" :points="points.map((one) => ({ bucket: one.on, value: one.value }))" :decimals="WHOLE" grain="day" :label="word('trend')" />
+      </CenterRegion>
+      <CenterRegion :title="word('how')" :subtitle="word('howNote')">
+        <dl class="health__how"><div v-for="one in how" :key="one.key"><dt>{{ one.name }}</dt><dd>{{ isolateFigures(one.said) }}</dd></div></dl>
+        <p v-if="told.business_model.length > 0" class="health__note">{{ word('model', { names: formatList(told.business_model.map((one) => sentenceOf(one, locale)), locale) }) }}</p>
+      </CenterRegion>
+    </template>
+  </StrategyPage>
+</template>
+
+<style scoped>
+.health__note { margin: 0; max-width: 75ch; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.health__how { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 14px 28px; margin: 0 0 12px; }
+.health__how dt { font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); }
+.health__how dd { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+</style>

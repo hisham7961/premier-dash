@@ -22,6 +22,7 @@
  * | `pick` | one record found by typing: `search(words)` asks the server; `options` names the one held |
  * | `rows` | the same few fields (`of`) over again, `add` being what the button says |
  * | `file` | one file, of the kinds `accept` names |
+ * | `kept` | nothing: what a row is known by, sent back as it was read. A row with nothing else in it is none |
  */
 /** What a picker holds while words stand in it and no record is chosen: neither a record nor none. */
 export const UNCHOSEN = Symbol('typed and not chosen');
@@ -142,7 +143,7 @@ export function sendable(fields, values, held = {}) {
         const value = values[field.key];
 
         if (field.type === 'both' || field.type === 'bothLong') twoOf(field).forEach(words);
-        else if (field.type === 'password') put(field.key, value);
+        else if (field.type === 'password' || field.type === 'kept') put(field.key, value);
         else if (field.type === 'code') put(field.key, plainNumber(value));
         else if (field.type === 'number' || field.type === 'percent') put(field.key, plainNumber(value));
         else if (field.type === 'share') put(field.key, partOfOne(plainNumber(value)));
@@ -152,7 +153,8 @@ export function sendable(fields, values, held = {}) {
             if (still.length > 0 || held[field.key]?.length > 0) body[field.key] = still;
         }
         else if (field.type === 'rows') {
-            const rows = value.map((row) => sendable(field.of, row)).filter((row) => Object.keys(row).length > 0);
+            const says = field.of.filter(({ type }) => type !== 'kept');
+            const rows = value.filter((row) => Object.keys(sendable(says, row)).length > 0).map((row) => sendable(field.of, row));
             if (rows.length > 0 || held[field.key]?.length > 0) body[field.key] = rows;
         }
         else if (field.type === 'money') {

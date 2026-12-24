@@ -34,6 +34,12 @@ return [
             'channels' => ['look' => 'Having a site or channel looked at now', 'bring' => 'Bringing statistics of a channel'],
             'reputation' => ['name' => 'Naming a page by hand', 'judge' => 'Judging what was found'],
             'presenceAdvice' => ['decide' => 'Taking up advice, drafts and tasks', 'word' => 'Having a draft worded by the assistant'],
+            'plan' => ['prepare' => 'Writing plans and saying how they go', 'approve' => 'Deciding on a plan', 'words' => 'Plans told in words by a model'],
+            'plans' => ['prepare' => 'Writing plans and saying how they go'],
+            'objectives' => ['prepare' => 'Writing plans and saying how they go'],
+            'initiatives' => ['prepare' => 'Writing plans and saying how they go'],
+            'analyses' => ['prepare' => 'Writing plans and saying how they go'],
+            'analysis' => ['prepare' => 'Writing plans and saying how they go'],
         ],
         'legal' => [
             'thresholds' => ['forecast' => 'The forecast of when a limit is reached'],

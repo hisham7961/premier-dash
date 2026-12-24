@@ -1,0 +1,316 @@
+{
+ "data": {
+  "lines": [
+   {
+    "key": "sales",
+    "objective_key": "more-sales",
+    "name": "Sales in a month",
+    "measure": "metric",
+    "metric": "net_invoiced_sales",
+    "over": "month",
+    "better": "up",
+    "unit": "money",
+    "currency": "KWD",
+    "note": null,
+    "person": {
+     "id": 3,
+     "name": "Dana Salem"
+    },
+    "figure": {
+     "key": "strategy_plans.in_words",
+     "text": "Invoiced sales after credit notes",
+     "text_ar": "المبيعات المفوترة بعد إشعارات الخصم"
+    },
+    "how_it_is_worked_out": null,
+    "baseline": {
+     "state": "ok",
+     "value": "9000.000",
+     "currency": "KWD",
+     "decimals": 3,
+     "meta": {
+      "records": 1,
+      "currencies": [
+       "KWD"
+      ]
+     }
+    },
+    "baseline_on": "2026-06-30",
+    "target": "12000",
+    "target_on": "2027-06-30",
+    "state": {
+     "value": "behind",
+     "label": {
+      "key": "strategy_plans.progress.behind",
+      "text": "Behind",
+      "text_ar": "متأخر"
+     }
+    },
+    "actual": {
+     "state": "ok",
+     "value": "7600.000",
+     "currency": "KWD",
+     "decimals": 3,
+     "meta": {
+      "records": 1,
+      "currencies": [
+       "KWD"
+      ]
+     }
+    },
+    "days": {
+     "preset": "custom",
+     "start": "2026-09-01",
+     "end": "2026-09-30",
+     "days": 30,
+     "granularity": "day"
+    },
+    "parts": [],
+    "expected_now": {
+     "state": "estimated",
+     "value": "9756.164",
+     "currency": "KWD",
+     "decimals": 3,
+     "basis": "As if every day on the way brought the same.",
+     "basis_ar": "كأن كل يوم على الطريق يجلب المقدار نفسه."
+    },
+    "variance": {
+     "state": "estimated",
+     "value": "-2156.164",
+     "currency": "KWD",
+     "decimals": 3,
+     "basis": "As if every day on the way brought the same.",
+     "basis_ar": "كأن كل يوم على الطريق يجلب المقدار نفسه."
+    },
+    "left": {
+     "state": "ok",
+     "value": "4400.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "reached_percent": {
+     "state": "ok",
+     "value": "-46.7"
+    },
+    "trend": {
+     "state": "ok",
+     "value": "600.000",
+     "currency": "KWD",
+     "decimals": 3
+    },
+    "is_getting_better": true,
+    "forecast": {
+     "state": "estimated",
+     "value": "7600.000",
+     "currency": "KWD",
+     "decimals": 3,
+     "basis": "Worked out from the months on record as if they went on the same way. It is no promise and not the target.",
+     "basis_ar": "محسوب من الأشهر المسجلة كأنها تمضي على حالها. ليس وعداً وليس الهدف.",
+     "meta": {
+      "months_read": 24,
+      "method": "naive",
+      "lower": null,
+      "upper": null
+     }
+    },
+    "forecast_against_target": {
+     "state": "estimated",
+     "value": "-4400.000",
+     "currency": "KWD",
+     "decimals": 3,
+     "basis": "Worked out from the months on record as if they went on the same way. It is no promise and not the target.",
+     "basis_ar": "محسوب من الأشهر المسجلة كأنها تمضي على حالها. ليس وعداً وليس الهدف."
+    },
+    "readings": []
+   },
+   {
+    "key": "again",
+    "objective_key": "loyal-ones",
+    "name": "Members of the club",
+    "measure": "counted",
+    "metric": null,
+    "over": "day",
+    "better": "up",
+    "unit": "members",
+    "currency": null,
+    "note": null,
+    "person": {
+     "id": 3,
+     "name": "Dana Salem"
+    },
+    "figure": null,
+    "how_it_is_worked_out": null,
+    "baseline": {
+     "state": "ok",
+     "value": "120"
+    },
+    "baseline_on": "2026-07-01",
+    "target": "600",
+    "target_on": "2027-03-31",
+    "state": {
+     "value": "not_known",
+     "label": {
+      "key": "strategy_plans.progress.not_known",
+      "text": "Not known",
+      "text_ar": "غير معروف"
+     }
+    },
+    "actual": {
+     "state": "unavailable",
+     "value": null,
+     "reason": "nobody_recorded_it",
+     "detail": "Nobody has recorded this here yet, so it is left empty and not read as nought.",
+     "detail_ar": "لم يسجّل أحد هذا هنا بعد، فيُترك فارغاً ولا يُقرأ صفراً."
+    },
+    "days": null,
+    "parts": [],
+    "expected_now": {
+     "state": "estimated",
+     "value": "306.373626",
+     "basis": "As if every day on the way brought the same.",
+     "basis_ar": "كأن كل يوم على الطريق يجلب المقدار نفسه."
+    },
+    "variance": {
+     "state": "unavailable",
+     "value": null,
+     "reason": "nobody_recorded_it",
+     "detail": "Nobody has recorded this here yet, so it is left empty and not read as nought.",
+     "detail_ar": "لم يسجّل أحد هذا هنا بعد، فيُترك فارغاً ولا يُقرأ صفراً."
+    },
+    "left": {
+     "state": "unavailable",
+     "value": null,
+     "reason": "nobody_recorded_it",
+     "detail": "Nobody has recorded this here yet, so it is left empty and not read as nought.",
+     "detail_ar": "لم يسجّل أحد هذا هنا بعد، فيُترك فارغاً ولا يُقرأ صفراً."
+    },
+    "reached_percent": {
+     "state": "unavailable",
+     "value": null,
+     "reason": "nobody_recorded_it",
+     "detail": "Nobody has recorded this here yet, so it is left empty and not read as nought.",
+     "detail_ar": "لم يسجّل أحد هذا هنا بعد، فيُترك فارغاً ولا يُقرأ صفراً."
+    },
+    "trend": {
+     "state": "unavailable",
+     "value": null,
+     "reason": "nobody_recorded_it",
+     "detail": "Nobody has recorded this here yet, so it is left empty and not read as nought.",
+     "detail_ar": "لم يسجّل أحد هذا هنا بعد، فيُترك فارغاً ولا يُقرأ صفراً."
+    },
+    "is_getting_better": null,
+    "forecast": {
+     "state": "unavailable",
+     "value": null,
+     "reason": "insufficient_history",
+     "detail": "Not enough measured history to project from. At least 4 complete buckets are needed, and this question has 0.",
+     "detail_ar": "لا يوجد تاريخ مقاس كافٍ للإسقاط. المطلوب 4 فترات كاملة على الأقل، وهذا السؤال لديه 0."
+    },
+    "forecast_against_target": {
+     "state": "unavailable",
+     "value": null,
+     "reason": "insufficient_history",
+     "detail": "Not enough measured history to project from. At least 4 complete buckets are needed, and this question has 0.",
+     "detail_ar": "لا يوجد تاريخ مقاس كافٍ للإسقاط. المطلوب 4 فترات كاملة على الأقل، وهذا السؤال لديه 0."
+    },
+    "readings": []
+   },
+   {
+    "key": "shops",
+    "objective_key": "more-sales",
+    "name": "Shops open",
+    "measure": "counted",
+    "metric": null,
+    "over": "day",
+    "better": "up",
+    "unit": "shops",
+    "currency": null,
+    "note": null,
+    "person": {
+     "id": 3,
+     "name": "Dana Salem"
+    },
+    "figure": null,
+    "how_it_is_worked_out": null,
+    "baseline": {
+     "state": "ok",
+     "value": "1"
+    },
+    "baseline_on": "2026-07-01",
+    "target": "3",
+    "target_on": "2027-06-30",
+    "state": {
+     "value": "on_track",
+     "label": {
+      "key": "strategy_plans.progress.on_track",
+      "text": "On track",
+      "text_ar": "على المسار"
+     }
+    },
+    "actual": {
+     "state": "ok",
+     "value": "2"
+    },
+    "days": {
+     "preset": "custom",
+     "start": "2026-10-01",
+     "end": "2026-10-01",
+     "days": 1,
+     "granularity": "hour"
+    },
+    "parts": [],
+    "expected_now": {
+     "state": "estimated",
+     "value": "1.505495",
+     "basis": "As if every day on the way brought the same.",
+     "basis_ar": "كأن كل يوم على الطريق يجلب المقدار نفسه."
+    },
+    "variance": {
+     "state": "estimated",
+     "value": "0.494505",
+     "basis": "As if every day on the way brought the same.",
+     "basis_ar": "كأن كل يوم على الطريق يجلب المقدار نفسه."
+    },
+    "left": {
+     "state": "ok",
+     "value": "1"
+    },
+    "reached_percent": {
+     "state": "ok",
+     "value": "50.0"
+    },
+    "trend": {
+     "state": "ok",
+     "value": "1"
+    },
+    "is_getting_better": true,
+    "forecast": {
+     "state": "unavailable",
+     "value": null,
+     "reason": "insufficient_history",
+     "detail": "Not enough measured history to project from. At least 4 complete buckets are needed, and this question has 0.",
+     "detail_ar": "لا يوجد تاريخ مقاس كافٍ للإسقاط. المطلوب 4 فترات كاملة على الأقل، وهذا السؤال لديه 0."
+    },
+    "forecast_against_target": {
+     "state": "unavailable",
+     "value": null,
+     "reason": "insufficient_history",
+     "detail": "Not enough measured history to project from. At least 4 complete buckets are needed, and this question has 0.",
+     "detail_ar": "لا يوجد تاريخ مقاس كافٍ للإسقاط. المطلوب 4 فترات كاملة على الأقل، وهذا السؤال لديه 0."
+    },
+    "readings": [
+     {
+      "on": "2026-10-01",
+      "value": "2",
+      "note": "The one by the harbour"
+     }
+    ]
+   }
+  ],
+  "withheld": 0,
+  "note": {
+   "key": "strategy_plans.a_target_is_no_forecast",
+   "text": "A target is what is wanted. The forecast is worked out from the past alone, and neither one is a promise.",
+   "text_ar": "الهدف هو ما نريده. أما التوقع فيُحسب من الماضي وحده، ولا يُعد أيٌّ منهما وعداً."
+  }
+ }
+}

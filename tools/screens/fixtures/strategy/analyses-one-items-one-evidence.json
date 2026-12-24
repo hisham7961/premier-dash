@@ -1,0 +1,38 @@
+{
+ "data": {
+  "rows": [
+   {
+    "id": 5,
+    "kind": "statement",
+    "role": "supports",
+    "said": {
+     "key": "strategy_plans.in_words",
+     "text": "Customers come back within three months",
+     "text_ar": "Customers come back within three months"
+    },
+    "source": {
+     "text": "Dana Salem",
+     "text_ar": "Dana Salem"
+    },
+    "quote": "Customers come back within three months",
+    "page": null,
+    "address": null,
+    "standing": "owner_stated",
+    "confidence": null,
+    "value": null,
+    "unit": null,
+    "currency": null,
+    "parts": [],
+    "place": null,
+    "happened_from": "2026-09-01",
+    "happened_to": "2026-09-01",
+    "published_on": null,
+    "observed_at": "2026-10-15T09:00:00+00:00",
+    "fresh_until": null,
+    "limitations": [],
+    "stale": null
+   }
+  ],
+  "withheld": false
+ }
+}
