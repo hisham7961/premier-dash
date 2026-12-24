@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Strategy\Planning;
 
+use App\Domain\Strategy\Evidence\EvidenceKind;
 use App\Domain\Strategy\Evidence\EvidenceRead;
 use App\Domain\Strategy\Planning\PlanProgress;
 use App\Domain\Strategy\Planning\PlanReviewing;
@@ -88,13 +89,16 @@ final class PlanProgressController extends Controller
         $began = $version->keyResults()->whereNotNull('strategy_evidence_id')->get()->map(static fn ($one): array => ['key' => $one->key, 'ids' => [(int) $one->strategy_evidence_id]])->all();
         $by = array_column([...$assumed, ...$began], 'ids', 'key');
         $all = array_values(array_unique(array_merge([], ...array_values($by))));
-        $rows = StrategyEvidence::query()->whereKey($all)->get()->keyBy('id');
-
-        return response()->json(['data' => array_values(array_filter(array_map(static function (string $key) use ($by, $rows): ?array {
+        // What a line is written down with speaks for it. What speaks against it comes with a review.
+        $rows = StrategyEvidence::query()->whereKey($all)->get()->keyBy('id')->each(static fn (StrategyEvidence $one): StrategyEvidence => $one->setAttribute('role', EvidenceKind::SUPPORTS));
+        $told = array_values(array_filter(array_map(static function (string $key) use ($by, $rows): ?array {
             $its = $by[$key] === [] ? null : new EvidenceRead($rows->only($by[$key])->values(), count($by[$key]) > $rows->only($by[$key])->count());
 
             return $its === null ? null : ['key' => $key, 'evidence' => EvidenceAnswer::of($its)];
-        }, array_map(strval(...), array_keys($by)))))]);
+        }, array_map(strval(...), array_keys($by)))));
+        $key = $request->query('key');
+
+        return response()->json(['data' => $key === null ? $told : array_find($told, static fn (array $one): bool => $one['key'] === $key) ?? ['key' => $key, 'evidence' => ['rows' => [], 'withheld' => false]]]);
     }
 
     public function reviews(Request $request, LegalEntity $entity, int $plan): JsonResponse
