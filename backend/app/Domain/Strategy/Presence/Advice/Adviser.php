@@ -93,7 +93,7 @@ final readonly class Adviser
                 $isTaken = $kept->state === Advice::TAKEN;
                 $stays = $isTaken || $kept->draft_by !== 'pattern' ? $kept->draft : null;
                 $row['asks_the_law'] = $row['asks_the_law'] || ($isTaken && $kept->asks_the_law) || ($stays !== null && SiteWords::claims($stays) !== []);
-                $kept->update([...$row, ...$isBack ? ['state' => Advice::PROPOSED] : [], ...$stays === null ? $draft : []]);
+                $kept->update([...$row, ...$isBack ? [...$kept->askedAgain(Advice::DONE), 'state' => Advice::PROPOSED] : [], ...$stays === null ? $draft : []]);
                 $new += $isBack ? 1 : 0;
             }
 

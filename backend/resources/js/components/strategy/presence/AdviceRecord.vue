@@ -5,6 +5,7 @@ import AdviceDraft from './AdviceDraft.vue';
 import CenterRegion from '../CenterRegion.vue';
 import ConfidenceNote from '../ConfidenceNote.vue';
 import DecisionBar from '../DecisionBar.vue';
+import FormerAnswers from '../FormerAnswers.vue';
 import FactList from '../../legal/FactList.vue';
 import LawLink from '../LawLink.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
@@ -79,6 +80,7 @@ const give = () => dialog.ask(async () => {
       <div class="chips"><StatusChip :tone="RECORD_TONES[state]" :label="labelOf(one.state, locale)" /><span>{{ isolateFigures(word('priority', { n: formatNumber(one.priority, { locale }) })) }}</span></div>
       <p v-if="one.decided_by" class="said">{{ t('strategy.presence.decidedBy', { state: labelOf(one.state, locale), name: one.decided_by, day: day(one.decided_at) }) }}</p>
       <p v-if="one.because" class="said"><bdi>{{ one.because }}</bdi></p>
+      <FormerAnswers :answers="one.answered_before" />
       <SaidLines :said="one.why" :title="word('why')" />
       <ConfidenceNote :confidence="one.confidence" />
       <DecisionBar :acts="acts" :act="act" @done="advice.load()" />

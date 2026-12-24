@@ -79,6 +79,7 @@ export default {
     },
     tower: { good: 'In order', watch: 'Watch', act: 'Act', unknown: 'Not known' },
     compare: { line: 'What is compared' },
+    former: { title: 'Answered before', note: 'The question was asked again after this. An earlier answer does not cover it now.', by: '{state} by {name} on {day}', byNobodyNamed: '{state} on {day}' },
     decision: {
         waits: 'Waits for approval',
         approved: 'Approved, and not carried out yet',

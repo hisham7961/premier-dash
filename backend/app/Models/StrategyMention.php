@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\KeepsFormerAnswers;
 use App\Models\Concerns\LegalEntityScoped;
 use App\Models\Concerns\ReadWithItsNeeds;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** A public page of somebody else that names us. What may be wrong with it is a question for a person and accuses nobody. */
 class StrategyMention extends Model
 {
+    use KeepsFormerAnswers;
     use LegalEntityScoped;
     use ReadWithItsNeeds;
 

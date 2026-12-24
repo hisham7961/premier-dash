@@ -165,10 +165,7 @@ final readonly class IncidentBook
             $wasLately = $incident->state === StrategyIncident::SETTLED && $incident->closed_at?->addDays($guardian->quiet_days)->isAfter($now);
             $incident->forceFill([
                 'state' => StrategyIncident::OPEN, 'reopened_times' => $incident->reopened_times + 1, 'closed_at' => null, 'closed_why' => null, 'closed_by' => null,
-                'quiet_until' => null, 'escalated_at' => null, 'verdict' => null, 'verdict_by' => null, 'verdict_at' => null,
-                // It is judged afresh, and what was said of it before still teaches the guardian something.
-                'judged_before' => $incident->verdict === null ? $incident->judged_before
-                    : [...$incident->judged_before, ['verdict' => $incident->verdict, 'at' => $incident->verdict_at?->toIso8601String(), 'detectors' => $incident->detectors]],
+                'quiet_until' => null, 'escalated_at' => null, ...self::judgedAfresh($incident),
             ]);
 
             // What comes and goes around its limit is opened again and told once.
@@ -176,6 +173,17 @@ final readonly class IncidentBook
         }
 
         return $isWorse && $incident->state !== StrategyIncident::SNOOZED ? self::WORSE : self::SAME;
+    }
+
+    /**
+     * One that is open again was judged by nobody. What was said of it before still teaches the guardian something.
+     *
+     * @return array<string, mixed>
+     */
+    public static function judgedAfresh(StrategyIncident $incident): array
+    {
+        return ['verdict' => null, 'verdict_by' => null, 'verdict_at' => null, 'judged_before' => $incident->verdict === null ? $incident->judged_before
+            : [...$incident->judged_before, ['verdict' => $incident->verdict, 'at' => $incident->verdict_at?->toIso8601String(), 'by' => $incident->verdict_by, 'detectors' => $incident->detectors]]];
     }
 
     private function write(StrategyIncident $incident, string $what, ?string $was): void

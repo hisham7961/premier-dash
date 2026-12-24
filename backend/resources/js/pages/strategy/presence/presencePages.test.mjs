@@ -130,6 +130,13 @@ test('advice names its effect as supposed, is taken up by a person, and its draf
     assert.deepEqual(sent(page), [['POST', '/presence/advice/1/state', { state: 'taken' }], ['POST', '/presence/advice/1/task', { assigned_to: '4' }]]);
 });
 
+test('advice that was proposed again says who had answered it before, and nobody as its decider of today', async () => {
+    const text = (await open('presence-advice?advice=1')).text();
+    assert.match(text, /Answered before/);
+    assert.match(text, /Done by \W*Example Person\W* on .*2027/);
+    assert.ok(text.includes('The page was written.') && !text.includes('Proposed by'));
+});
+
 test('no act of these pages publishes, sends, answers, follows or schedules anything outside', () => {
     const buttons = readdirSync(new URL('../../../components/strategy/presence/', import.meta.url)).map((name) => readFileSync(new URL(`../../../components/strategy/presence/${name}`, import.meta.url), 'utf8')).join('\n');
     assert.doesNotMatch(buttons, /center\.(?:post|put|patch)\([^)]*(?:publish|schedule|repl(?:y|ies)|follow|send|contact)/i);

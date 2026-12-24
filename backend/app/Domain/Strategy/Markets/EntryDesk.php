@@ -120,7 +120,7 @@ final readonly class EntryDesk
             }
 
             $version = $this->write($who, $entry, $says, $worked, $law, $by, $entry->newest->version + 1);
-            $entry->forceFill(['state' => StrategyMarketEntry::DRAFT, 'decided_by' => null, 'decided_at' => null, 'decided_because' => null])->save();
+            $entry->forceFill([...$entry->askedAgain($entry->state), 'state' => StrategyMarketEntry::DRAFT])->save();
             $this->audit->log('strategy.entry.revised', $entry, ['version' => $version->version], actor: $by);
 
             return $version;

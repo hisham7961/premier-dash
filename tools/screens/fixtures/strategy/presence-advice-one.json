@@ -160,6 +160,21 @@
         "target_on": "2027-06-30",
         "is_mine": false
       }
+    ],
+    "answered_before": [
+      {
+        "state": {
+          "value": "done",
+          "label": {
+            "key": "strategy_presence.advice_states.done",
+            "text": "Done",
+            "text_ar": "منفذة"
+          }
+        },
+        "by": "Example Person",
+        "at": "2027-05-20T06:00:00+00:00",
+        "because": "The page was written."
+      }
     ]
   },
   "meta": {
