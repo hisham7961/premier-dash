@@ -21,5 +21,11 @@ const strategyAddresses = <String, String>{
   'strategy.watched': '/strategy/watched/:item',
   'strategy.coverage': '/strategy/coverage',
   'strategy.exclusions': '/strategy/exclusions',
+  'strategy.warRoom': '/strategy/war-room',
+  'strategy.boardSession': '/strategy/war-room/:session',
+  'strategy.decisions': '/strategy/decisions',
+  'strategy.request': '/strategy/decisions/requests/:request',
+  'strategy.decision': '/strategy/decisions/:decision',
+  'strategy.accountability': '/strategy/accountability',
   'strategy.settings': '/strategy/settings',
 };

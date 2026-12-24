@@ -154,6 +154,7 @@ column by column. The page on the phone says so where somebody would look for it
 | One site | Its rules: pace, days its words are kept, closed parts | A dozen fields that are weighed against the terms of the site |
 | Research budget and use | Asking for a budget and setting one; the limits of free reading; ceilings over several companies | Seventeen fields that depend on one another, fifteen limits in one table. Answering, taking back and ending a budget, and every pause, are on the phone |
 | Digital assets | Entering and changing an address or a name | The address is copied out of a browser |
+| Decision | Writing how far a question reaches, its options with their money and levers, what is assumed and what counts for how much | Several options are weighed beside one another, and the money of one is a table of lines over months. All of it is read on the phone |
 
 A statement is added, corrected, confirmed, refused, withdrawn and asked about on both, and brands, products and
 addresses are confirmed, refused, archived and brought back on both.
@@ -161,6 +162,11 @@ addresses are confirmed, refused, archived and brought back on both.
 Nothing of research, finds, watchlists and coverage stays on the web. On the phone research is asked for on a sheet and
 its words are shown on the page before anything leaves, what is followed stands with now and before under each other,
 and research that is under way is read again only while its page is the one in view.
+
+Of the board everything else is on both: what waits is acknowledged, put off, taken and made a question; a request is
+read in full and approved, refused or taken back; a question is asked, handed on, chosen on, brought to the board, sent,
+put off, begun, closed and opened again; a meeting is read with its voices, facts and open points, judged and put into
+words; outcomes, lessons and what is told as less sure are answered. What the research found is a file on both.
 
 From the settings of the center the web also leads to the companies and their books and to the providers of AI.
 Both are set up on the web alone, as before.
