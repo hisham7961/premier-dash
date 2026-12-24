@@ -90,7 +90,7 @@
     {"id":"legal.entity","address":"/legal/entities/:entity/:part?","all":["legal.view"],"capability":"entities","engaged_for":"corporate"},
     {"id":"legal.onboarding","address":"/legal/onboarding","all":["legal.view","legal.manage_entities"],"capability":"onboarding"},
     {"id":"legal.onboarding.steps","address":"/legal/onboarding/:entity/:step?","all":["legal.view","legal.manage_entities"],"capability":"onboarding"},
-    {"id":"legal.entity-file","address":"/legal/entities/:entity/from-file/:holds?","all":["legal.view","legal.manage_documents"],"capability":"entities"},
+    {"id":"legal.entity-file","address":"/legal/entities/:entity/from-file/:holds?","all":["legal.view","legal.manage_documents"],"any":["legal.manage_entities","legal.manage_obligations"],"capability":"entities"},
     {"id":"legal.entity-day","address":"/legal/entities/:entity/on/:day?","all":["legal.view"],"capability":"entities"},
     {"id":"legal.entity-access","address":"/legal/entities/:entity/access","all":["legal.view"],"any":["legal.manage_entities","legal.manage_advisors"],"capability":"entities"},
     {"id":"legal.risks","address":"/legal/risks","all":["legal.view"],"capability":"risks","engaged_for":"cases"},

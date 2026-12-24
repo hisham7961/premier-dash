@@ -103,12 +103,6 @@ export const routes = [
     {
         path: '/budgets',
         name: 'budgets',
-        /*
-         * `targets.view`, which is what the server gates `GET /budgets` on — a budget is a
-         * target with a period, and it is read by whoever may read targets. Gated on
-         * `finance.view` this hid the screen from a reader who could open it and offered it
-         * to one who could not, who then met a 403 on arrival.
-         */
         component: () => import('./pages/BudgetsPage.vue'),
     },
     {
@@ -246,8 +240,7 @@ export const routes = [
      * `/legal/tax` is the pre-V4 tax screen at its new address. What it asks for is what the owner
      * divided tax into, and no longer the administration pair it had at `/admin/tax`.
      *
-     * Every page of the center is a child of the one record below, with its whole address and its
-     * own permission. `lib/legalModules.js` lists them for the center's navigation, and
+     * Every page of the center is a child of the one record below, with its whole address. `lib/legalModules.js` lists them for the center's navigation, and
      * `legalModules.test.mjs` holds the two lists together: a page is added to both.
      *
      * §3 also requires that "a direct route must revalidate permissions; saved URLs do not grant
@@ -454,7 +447,6 @@ export const routes = [
                 component: () => import('./pages/legal/OnboardingStepsPage.vue'),
                 meta: { within: 'legal.onboarding', label: 'legal.trail.newCompany' },
             },
-            // Either of two permissions opens it, which the server decides and a list of keys cannot say.
             { path: '/legal/entities/:entity(\\d+)/from-file/:holds(facts|evidence|duties)?', name: 'legal.entity-file', component: () => import('./pages/legal/EntityFilePage.vue'), meta: { within: 'legal.entity', label: 'legal.trail.fromFile' } },
             // The company as it stood on a day. The day is in the address, so that a link carries it.
             { path: '/legal/entities/:entity(\\d+)/on/:day(\\d{4}-\\d{2}-\\d{2})?', name: 'legal.entity-day', component: () => import('./pages/legal/EntityDayPage.vue'), meta: { within: 'legal.entity', label: 'legal.trail.onADay' } },
@@ -507,8 +499,7 @@ export const routes = [
              * §18's governance register. `legal.view` alone opens it, as every other read in the centre
              * does: the server masks the twelve sensitive kinds by `legal.view_sensitive_parties` and gates
              * every write by its own permission, so a reader with `legal.view` has a screen worth opening —
-             * the register, the dates, and what stands behind the company's existence. A route guard asking
-             * for more would be a second, coarser gate that could only disagree with the server's.
+             * the register, the dates, and what stands behind the company's existence.
              */
             {
                 path: '/legal/governance',

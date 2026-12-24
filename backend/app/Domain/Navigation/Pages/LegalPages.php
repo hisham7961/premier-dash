@@ -50,7 +50,7 @@ final class LegalPages
             new Page('legal.entity', '/legal/entities/:entity/:part?', [P::LEGAL_VIEW], ['legal.entities.timeline'], engagedFor: 'corporate'),
             new Page('legal.onboarding', '/legal/onboarding', [P::LEGAL_VIEW, P::LEGAL_MANAGE_ENTITIES], ['legal.onboarding.index']),
             new Page('legal.onboarding.steps', '/legal/onboarding/:entity/:step?', [P::LEGAL_VIEW, P::LEGAL_MANAGE_ENTITIES], ['legal.entities.onboarding.show']),
-            new Page('legal.entity-file', '/legal/entities/:entity/from-file/:holds?', [P::LEGAL_VIEW, P::LEGAL_MANAGE_DOCUMENTS], ['legal.document-vocabulary']),
+            new Page('legal.entity-file', '/legal/entities/:entity/from-file/:holds?', [P::LEGAL_VIEW, P::LEGAL_MANAGE_DOCUMENTS], ['legal.document-vocabulary'], any: [P::LEGAL_MANAGE_ENTITIES, P::LEGAL_MANAGE_OBLIGATIONS]),
             new Page('legal.entity-day', '/legal/entities/:entity/on/:day?', [P::LEGAL_VIEW], ['legal.entities.timeline']),
             new Page('legal.entity-access', '/legal/entities/:entity/access', [P::LEGAL_VIEW], ['legal.entities.access.index'], any: [P::LEGAL_MANAGE_ENTITIES, P::LEGAL_MANAGE_ADVISORS]),
             new Page('legal.risks', '/legal/risks', [P::LEGAL_VIEW], ['legal.entities.risks.index'], engagedFor: 'cases'),

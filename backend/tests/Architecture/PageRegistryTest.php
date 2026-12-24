@@ -44,7 +44,7 @@ final class PageRegistryTest extends TestCase
     ];
 
     /** One of them is enough, and which of them decides what the page holds. */
-    private const ONE_OF_ASKED_FURTHER_IN = ['payments'];
+    private const ONE_OF_ASKED_FURTHER_IN = ['payments', 'legal.entity-file'];
 
     public function test_each_page_asks_for_what_the_addresses_it_opens_with_ask_for(): void
     {

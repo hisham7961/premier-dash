@@ -7,6 +7,7 @@
  */
 import { computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import ActivitiesPart from '../../components/legal/entity/ActivitiesPart.vue';
 import AskButton from '../../components/AskButton.vue';
 import CompanyHere from '../../components/legal/entity/CompanyHere.vue';
@@ -36,15 +37,13 @@ const PARTS = {
     activities: ActivitiesPart, money: MoneyPart, decisions: DecisionsPart, lifecycle: LifecyclePart,
 };
 
+/** The pages about this company that not everybody who reads it can open. */
+const WAYS = [['legal.entity-file', 'legal.fromFile.title'], ['legal.entity-access', 'legal.access.link'], ['legal.engagements', 'legal.modules.advisors'], ['legal.data-rooms', 'legal.modules.dataRoom']];
+
 const { t, locale } = useI18n();
 const route = useRoute();
 const auth = useAuthStore();
 const filters = useFilterStore();
-/** Who opens a company is for the people who may change it. The server asks for either as well. */
-const mayGiveAccess = computed(() => auth.canAny(['legal.manage_entities', 'legal.manage_advisors']));
-const mayEngage = computed(() => auth.can('legal.manage_advisors'));
-/** A file joins the company's papers, so bringing one in takes that permission besides what its rows take. */
-const mayBringIn = computed(() => auth.can('legal.manage_documents') && auth.canAny(['legal.manage_entities', 'legal.manage_obligations']));
 const named = useRecordId('entity');
 const entityId = computed(() => Number(named.value));
 const { company, dialog, held } = provideEntityRecord(entityId);
@@ -71,12 +70,7 @@ const says = computed(() => (company.value === null ? null : [
       <StatusChip :tone="SOURCE_TONES[company.source] ?? 'neutral'" :label="t(`legal.entities.source.${company.source}`)" />
       <span class="company__links">
         <router-link v-if="!auth.isFromOutside && company.kind !== 'planned'" :to="{ name: 'legal.entity-day', params: { entity: company.id } }">{{ t('legal.onADay.link') }}</router-link>
-        <router-link v-if="mayBringIn" :to="{ name: 'legal.entity-file', params: { entity: company.id } }">{{ t('legal.fromFile.title') }}</router-link>
-        <router-link v-if="mayGiveAccess" :to="{ name: 'legal.entity-access', params: { entity: company.id } }">{{ t('legal.access.link') }}</router-link>
-        <template v-if="mayEngage">
-          <router-link :to="{ name: 'legal.engagements', query: { entity: company.id } }">{{ t('legal.modules.advisors') }}</router-link>
-          <router-link :to="{ name: 'legal.data-rooms', query: { entity: company.id } }">{{ t('legal.modules.dataRoom') }}</router-link>
-        </template>
+        <OpenableLink v-for="[name, words] in WAYS" :key="name" :to="{ name, ...(name.startsWith('legal.entity-') ? { params: { entity: company.id } } : { query: { entity: company.id } }) }">{{ t(words) }}</OpenableLink>
       </span>
     </div>
     <CompanyHere>
