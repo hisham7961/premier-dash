@@ -47,19 +47,6 @@ final readonly class LinesOfTrade implements TradeLines
 
     public function by(array $attributes, array $companies, string $from, string $to, ?SoldTo $only = null, bool $naming = false): Collection
     {
-        $read = fn (array $books): Collection => $this->setApart($attributes, $books, $from, $to, $only, $naming);
-
-        return $only !== null || $naming
-            ? $read($companies)
-            : BooksReadTogether::rows('sales by '.implode(',', $attributes), $companies, $from, $to, $read);
-    }
-
-    /**
-     * @param  list<string>  $attributes
-     * @param  list<int>  $companies
-     */
-    private function setApart(array $attributes, array $companies, string $from, string $to, ?SoldTo $only, bool $naming): Collection
-    {
         $sales = $this->sales($companies, $from, $to)
             ->leftJoin('partners as customer', self::customer(...))
             ->leftJoin('fiscal_positions as fiscal', static fn (JoinClause $join) => $join
