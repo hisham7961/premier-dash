@@ -399,6 +399,12 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
         /** The route the reader is on now, after whatever the guard decided. */
         where: () => router.currentRoute.value,
 
+        /** Follow a link from anywhere, to another page or to the one that stands already. */
+        async go(to) {
+            await router.push(to);
+            await settle();
+        },
+
         /** The companies chosen at the top, which stands outside the page. */
         companies: () => [...useFilterStore(pinia).companies],
         async choose(ids) {

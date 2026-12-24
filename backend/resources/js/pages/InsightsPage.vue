@@ -13,7 +13,7 @@
  */
 import FirstFew from '../components/FirstFew.vue';
 import { computed, onMounted, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
@@ -23,6 +23,7 @@ import UiButton from '../components/UiButton.vue';
 import UiCard from '../components/UiCard.vue';
 import { decisions as decisionsApi, insights as insightsApi } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useUiStore } from '../stores/ui.js';
 import { useOpenable } from '../composables/useOpenable.js';
@@ -33,6 +34,12 @@ import { formatDate } from '../lib/format.js';
 const { t, tn, locale, direction } = useI18n();
 const filters = useFilterStore();
 const router = useRouter();
+const auth = useAuthStore();
+
+// What a link names is what the page shows, its days and its books: when it opens, and when it stands already.
+const follow = ({ query }) => filters.follow(query, auth.companies, auth.can('reports.view_combined'));
+follow(useRoute());
+onBeforeRouteUpdate(follow);
 const ui = useUiStore();
 
 const filterOpen = ref(false);
