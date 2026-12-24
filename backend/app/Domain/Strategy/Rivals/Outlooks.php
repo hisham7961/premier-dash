@@ -169,7 +169,7 @@ final readonly class Outlooks
             return self::one(StrategyRivalOutlook::TO_WATCH, 'price', $item, Said::of('strategy_rivals.ahead.watch_price', self::names($party, $item)), $basis + ['months' => $outlook->history->count()], [$why], [], Confidence::of(Confidence::UNKNOWN, $why));
         }
 
-        $points = $told['points'];
+        $points = array_map(static fn (array $one): array => [...$one, ...array_map(static fn (?string $amount): ?string => $amount === null ? null : self::rounded($amount, $prices[0]->currency), array_intersect_key($one, ['value' => 1, 'lower' => 1, 'upper' => 1]))], $told['points']);
         $last = $points[count($points) - 1];
         $limits = [Said::of('strategy_rivals.ahead.rests_on', ['months' => $outlook->history->count()]), Said::of('strategy_rivals.ahead.past_only'), Said::of('strategy_rivals.ahead.no_intention')];
         $last['lower'] !== null || $limits[] = Said::of('strategy_rivals.ahead.no_range');

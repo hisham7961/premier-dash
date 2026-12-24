@@ -37,11 +37,12 @@ final readonly class RivalReader
     public function look(Knowledge $who, StrategyParty $party, Allowance $allowance, int $maxAge = 86_400, ?\DateTimeImmutable $until = null, ?CarbonImmutable $notSince = null, int $most = RivalBook::MOST_PAGES): array
     {
         $told = ['read' => 0, 'unchanged' => 0, 'not_read' => 0, 'changes' => [], 'found' => 0, 'is_over' => false];
-        $pages = StrategyRivalPage::query()->whateverItNeeds()->where('strategy_party_id', $party->id)->where('is_followed', true)
-            ->when($notSince !== null, static fn ($some) => $some->where(static fn ($any) => $any->whereNull('tried_at')->orWhere('tried_at', '<', $notSince)))
-            ->orderByRaw('tried_at nulls first')->orderBy('id')->limit($most)->get();
+        $seen = [];
 
-        foreach ($pages as $page) {
+        // One at a time, because a page may lead to others that are read in the same round.
+        while (count($seen) < $most && ($page = $this->next($party, $notSince, $seen)) !== null) {
+            $seen[] = (int) $page->id;
+
             if ($until !== null && now()->toDateTimeImmutable() >= $until) {
                 $told['is_over'] = true;
                 break;
@@ -96,6 +97,14 @@ final readonly class RivalReader
     }
 
     /** The pages of articles, plans and offers it links to are looked at from the next time on. */
+    /** @param  list<int>  $seen */
+    private function next(StrategyParty $party, ?CarbonImmutable $notSince, array $seen): ?StrategyRivalPage
+    {
+        return StrategyRivalPage::query()->whateverItNeeds()->where('strategy_party_id', $party->id)->where('is_followed', true)->whereKeyNot($seen)
+            ->when($notSince !== null, static fn ($some) => $some->where(static fn ($any) => $any->whereNull('tried_at')->orWhere('tried_at', '<', $notSince)))
+            ->orderByRaw('tried_at nulls first')->orderBy('id')->first();
+    }
+
     private function find(Knowledge $who, StrategyParty $party, StrategyRivalPage $page, PageRead $read): int
     {
         $found = 0;
