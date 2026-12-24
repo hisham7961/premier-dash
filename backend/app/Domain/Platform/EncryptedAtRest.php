@@ -41,6 +41,7 @@ final class EncryptedAtRest
         'platform_integrations' => ['secret_encrypted'],
         'product_adverse_event_changes' => ['reason'],
         'product_adverse_events' => ['reporter_name', 'reporter_contact', 'patient_description', 'narrative', 'assessment'],
+        'research_adapters' => ['secret'],
         'users' => ['two_factor_secret', 'two_factor_recovery_codes'],
     ];
 

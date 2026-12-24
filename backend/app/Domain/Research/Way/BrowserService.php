@@ -11,6 +11,8 @@ use App\Domain\Research\Rules\RobotsDesk;
 use App\Domain\Research\Search\AdapterDesk;
 use App\Domain\Research\Why;
 use App\Domain\Support\CappedBody;
+use App\Domain\Support\PrivateHost;
+use App\Domain\Support\ReservedHosts;
 use App\Models\ResearchAdapter;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
@@ -124,8 +126,15 @@ final class BrowserService implements RendersPages
         return Http::baseUrl(self::url())->withOptions(['proxy' => '', 'allow_redirects' => false])->connectTimeout(3)->timeout($seconds)->asJson()->acceptJson();
     }
 
+    /**
+     * Inside and nowhere else, because what goes there names hosts of ours that are never to be opened. An
+     * address inside that was opened for one Odoo account is that account's alone.
+     */
     private static function url(): string
     {
-        return rtrim(trim((string) config('premier.research.renderer_url')), '/');
+        $url = rtrim(trim((string) config('premier.research.renderer_url')), '/');
+        $host = (string) parse_url($url, PHP_URL_HOST);
+
+        return PrivateHost::is($host) && ! app(ReservedHosts::class)->has($host) ? $url : '';
     }
 }

@@ -46,7 +46,6 @@ final class PermissionCatalogueTest extends TestCase
         'strategy.manage_profile' => 'asked for first by the profile of the company',
         'strategy.manage_assets' => 'asked for first by the register of digital assets',
         'strategy.manage_watchlists' => 'asked for first by the watchlists',
-        'strategy.use_ai' => 'asked for first by the strategic officer',
         'strategy.evaluate_sources' => 'asked for first by the assessment of a source',
         'strategy.export' => 'asked for first by the papers of the decision board',
     ];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Research;
 
 use App\Domain\Ai\Budget\BudgetKeeper;
+use App\Domain\Ai\Budget\Reservation;
 use App\Domain\Ai\Gateway\AiChat;
 use App\Domain\Ai\Gateway\AiFailure;
 use App\Domain\Ai\Gateway\AiGateway;
@@ -13,12 +14,14 @@ use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Routing\Choice;
 use App\Domain\Ai\Routing\Router;
 use App\Domain\Research\Allowance;
+use App\Domain\Research\Limits\RunAllowance;
 use App\Domain\Research\Search\AdapterDesk;
 use App\Domain\Research\Search\FindsPages;
 use App\Domain\Research\Search\SearchWhy;
 use App\Domain\Research\SearchAnswer;
 use App\Domain\Research\SearchHit;
 use App\Domain\Research\SearchRequest;
+use App\Models\AiBudget;
 use App\Models\ResearchAdapter;
 use App\Models\User;
 use Brick\Math\BigDecimal;
@@ -28,8 +31,8 @@ use Brick\Math\RoundingMode;
  * The search for public pages by a model whose provider searches the web.
  *
  * What counts is the list of pages the provider returned with the answer. What the model writes is not
- * read: an address it remembers looks like any other. It is asked only where a budget holds the cost, and
- * the one who turned it on is who that budget is asked for.
+ * read: an address it remembers looks like any other. It is asked only where a budget holds the cost: that
+ * of the company the research is for, or without one that of whoever turned it on.
  */
 final class PublicWebSearch implements FindsPages
 {
@@ -76,7 +79,8 @@ final class PublicWebSearch implements FindsPages
             ! AiGateway::enabled(), $choice === null, $choice->isMock() => SearchWhy::NO_MODEL,
             ! $choice->model->costKnown(), $choice->model->cost_per_web_search === null => SearchWhy::NO_PRICE,
             $payer === null => SearchWhy::NO_PAYER,
-            $this->budgets->budgetsFor($payer) === [] => SearchWhy::NO_BUDGET,
+            // Whose budget it is, and what is left of it, is asked where the money is taken.
+            ! AiBudget::query()->where('is_enabled', true)->exists() => SearchWhy::NO_BUDGET,
             default => null,
         };
     }
@@ -103,7 +107,7 @@ final class PublicWebSearch implements FindsPages
         }
 
         try {
-            $held = $this->budgets->reserve($choice->model, $payer, self::TOKENS_READ, self::TOKENS_BACK, 'research_search', self::SEARCHES, ceiling: $choice->profile->per_request_ceiling);
+            $held = $this->held($allowance, $choice, $payer);
         } catch (AiGatewayException $e) {
             return $e->failure === AiFailure::BUDGET_EXCEEDED
                 ? new SearchAnswer(SearchAnswer::OVER_BUDGET, adapter: $this->key(), reason: SearchWhy::NO_BUDGET) : $this->failed(SearchWhy::NO_MODEL);
@@ -126,6 +130,28 @@ final class PublicWebSearch implements FindsPages
         return new SearchAnswer(SearchAnswer::ANSWERED, array_map(
             static fn (array $page): SearchHit => new SearchHit($page['url'], (string) $page['title'], ''), array_slice($answer->citations, 0, $request->most),
         ), $this->key(), $answer->cost, 'USD');
+    }
+
+    /**
+     * What a run of research has paid for this search is held on that row, and not a second time. Without a
+     * run it is on the account of whoever set this way up, and only where a budget of theirs bounds it.
+     *
+     * @throws AiGatewayException
+     */
+    private function held(Allowance $allowance, Choice $choice, User $payer): Reservation
+    {
+        $most = $choice->profile->per_request_ceiling;
+
+        if ($allowance instanceof RunAllowance) {
+            return $this->budgets->takeOver((int) $allowance->receipt(), $choice->model, self::TOKENS_READ, self::TOKENS_BACK, self::SEARCHES, $most)
+                ?? $this->budgets->reserve($choice->model, $payer, self::TOKENS_READ, self::TOKENS_BACK, 'research_search', self::SEARCHES, $most, $allowance->errand);
+        }
+
+        if ($this->budgets->budgetsFor($payer) === []) {
+            throw new AiGatewayException(AiFailure::BUDGET_EXCEEDED, 'No budget bounds what this search may cost.');
+        }
+
+        return $this->budgets->reserve($choice->model, $payer, self::TOKENS_READ, self::TOKENS_BACK, 'research_search', self::SEARCHES, $most);
     }
 
     private function choice(): ?Choice

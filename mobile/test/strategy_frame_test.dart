@@ -15,6 +15,7 @@ import 'package:premier_dashboard/ui/widgets/states.dart';
 
 import 'legal_screen.dart';
 import 'strategy_screen.dart';
+import 'strategy_still_to_come.dart';
 
 /// Pages the frame is tried on: a list, the record behind it, one of several companies.
 class _Page extends StrategyModule {
@@ -588,7 +589,9 @@ void main() {
       );
       for (final file in web.listSync().whereType<File>()) {
         for (final page in row.allMatches(file.readAsStringSync())) {
-          if (strategyWebOnly.containsKey(page[1])) continue;
+          if (strategyWebOnly.containsKey(page[1]) || strategyStillToCome.contains(page[1])) {
+            continue;
+          }
           final here = strategyModule(page[1]!);
           expect(here, isNotNull, reason: '${page[1]} is on the web alone and nothing says why');
           expect(here!.name, page[2]);
@@ -605,6 +608,11 @@ void main() {
           reason: group.name,
         );
       }
+    });
+
+    test('awaits no page that is here, nor one that stays on the web', () {
+      expect(strategyStillToCome.where((page) => strategyModule(page) != null), isEmpty);
+      expect(strategyStillToCome.where(strategyWebOnly.containsKey), isEmpty);
     });
 
     test('names every page once, with an address and a way to it', () {
