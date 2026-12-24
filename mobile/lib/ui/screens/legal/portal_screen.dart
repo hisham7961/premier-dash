@@ -19,6 +19,7 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'advice_screens.dart';
 import 'adviser_pieces.dart';
+import 'assigned_pieces.dart';
 import 'compliance_pieces.dart';
 import 'compliance_reports.dart';
 import 'document_screen.dart';
@@ -56,13 +57,21 @@ class PortalScreen extends StatefulWidget {
       filters: filters,
       entity: mapOf(auth.user?.engagement?['entity']),
     );
-    final question = RegExp(r'^/legal/portal/reviews/(\d+)$').firstMatch(address)?[1];
+    final Uri(:path, :queryParameters) = Uri.parse(address);
+    final [question, room] = [
+      for (final list in const ['reviews', 'rooms'])
+        RegExp('^/legal/portal/$list/(\\d+)\$').firstMatch(path)?[1],
+    ];
+    final reports = auth.user?.givenReports ?? const [];
 
-    return switch (PortalPart.at(address)) {
+    return switch (PortalPart.at(path)) {
       final part? => PortalPartScreen(desk: desk, part: part),
       _ when question != null => ReviewScreen(desk: desk, id: int.parse(question)),
-      _ when address == '/legal/portal/reports' && (auth.user?.engagedIn('reports') ?? false) =>
-        PortalReportsScreen(desk: desk),
+      _ when room != null => PortalRoomScreen(desk: desk, id: int.parse(room)),
+      _ when path == '/legal/portal/reports' && reports.isNotEmpty => PortalReportsScreen(
+        desk: desk,
+        begins: queryParameters['report'],
+      ),
       _ => PortalScreen(auth: auth, filters: filters),
     };
   }
@@ -228,17 +237,19 @@ class _Start extends StatelessWidget {
         reader.can,
         off: reader.partsOff,
         engagedFor: reader.engagedFor,
+        given: reader.givenPages,
       ).values)
         for (final module in group)
           (strings('legal.modules.${module.name}'), () => module.screen(desk.auth, desk.filters)),
       // They belong to two parts of the center. With both turned off there is nothing to ask.
-      if (reader.engagedIn('reports') &&
+      if ((reader.givenReports ?? const []).isNotEmpty &&
           !const {'controls', 'technology'}.every(reader.partsOff.contains))
         (t('tabs.reports'), () => PortalReportsScreen(desk: desk)),
     ];
     final contacts = rowsOf(start['contacts']);
 
     return [
+      AssignedToYou(desk: desk, given: rowsOf(start['assigned'])),
       FirstFew(
         count: reviews.length,
         most: 4,
@@ -338,11 +349,14 @@ class _Start extends StatelessWidget {
   }
 }
 
-/// What the registers of the business hold, asked as a report, where the engagement opens that.
+/// What the registers of the business hold, asked as a report, where one was given by its name.
 class PortalReportsScreen extends StatelessWidget {
-  const PortalReportsScreen({super.key, required this.desk});
+  const PortalReportsScreen({super.key, required this.desk, this.begins});
 
   final Desk desk;
+
+  /// The report its address names.
+  final String? begins;
 
   @override
   Widget build(BuildContext context) {
@@ -363,6 +377,7 @@ class PortalReportsScreen extends StatelessWidget {
                 workspace: LegalModule.controls,
                 entity: desk.entity,
               ),
+              begins: begins,
             ),
           ],
         ),

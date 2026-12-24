@@ -23,12 +23,15 @@ import 'compliance_pieces.dart';
 /// A report built from what is on file: which question, narrowed how, in which columns. The same
 /// choices make the file, so nobody opens a spreadsheet that says more or less than the page did.
 class ReportsPanel extends StatefulWidget {
-  const ReportsPanel(this.desk, {super.key, this.only});
+  const ReportsPanel(this.desk, {super.key, this.only, this.begins});
 
   final ComplianceDesk desk;
 
   /// Only this report, without the choice of another.
   final String? only;
+
+  /// The report it begins with, where the reader may ask for it.
+  final String? begins;
 
   @override
   State<ReportsPanel> createState() => _ReportsPanelState();
@@ -37,7 +40,15 @@ class ReportsPanel extends StatefulWidget {
 class _ReportsPanelState extends State<ReportsPanel> {
   final _answer = GlobalKey<AsyncSectionState<Json>>();
 
-  late String _dataset = widget.only ?? 'requirements';
+  /// An adviser begins with the one their page was opened for, and otherwise with the first that was
+  /// given to them.
+  late String _dataset =
+      widget.only ??
+      switch (widget.desk.auth.user?.givenReports) {
+        null => widget.begins ?? 'requirements',
+        final given when given.contains(widget.begins) => widget.begins!,
+        final given => given.firstOrNull ?? 'requirements',
+      };
 
   /// `{module, status, jurisdiction_id, documents, from, to, columns}`, as the server is asked, and
   /// the `others` this entity is asked about together with.
@@ -383,7 +394,8 @@ class _ReportsPanelState extends State<ReportsPanel> {
   }
 
   List<PageAct> _acts(Strings strings, Json known, Json report) => [
-    if (widget.desk.can('reports.export'))
+    if (widget.desk.can('reports.export') &&
+        (widget.desk.auth.user?.mayTakeReport(_dataset) ?? false))
       for (final format in listOf(known['formats']))
         PageAct.taking(
           strings('legal.compliance.report.take', {'format': '$format'.toUpperCase()}),

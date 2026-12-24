@@ -64,6 +64,7 @@ class ApiException implements Exception {
   /// What the door for people from outside turns a request away with.
   static const _doors = {
     'outside_engagement',
+    'not_assigned',
     'one_entity_at_a_time',
     'which_engagement',
     'no_engagement',

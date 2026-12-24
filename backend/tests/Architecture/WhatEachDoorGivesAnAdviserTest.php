@@ -93,8 +93,8 @@ final class WhatEachDoorGivesAnAdviserTest extends TestCase
 
         self::assertSame([], array_values(array_diff($narrowed, $scoped)), 'a table is narrowed to what was given, and its model carries no scope that would do it');
 
-        // The law is nobody's, a file is its maker's and a room is entered as a guest of it: each has its own door.
-        $kinds = array_diff(array_keys(AdviserAssignment::AREA_OF), ['rule_version', 'report', 'data_room']);
+        // The law is nobody's, and a file is its maker's: each has its own door.
+        $kinds = array_diff(array_keys(AdviserAssignment::AREA_OF), ['rule_version', 'report']);
         self::assertEqualsCanonicalizing($kinds, array_values(array_unique((array) $maps->getConstant('RECORDS'))));
     }
 }

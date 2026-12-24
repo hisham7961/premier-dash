@@ -6374,6 +6374,7 @@ export default {
                     engagement_not_begun: 'the engagement had not begun',
                     engagement_ended: 'the engagement had ended',
                     engagement_revoked: 'the engagement had been ended early',
+                    not_assigned: 'it was not assigned to them',
                     no_copies: 'the engagement does not let them take copies',
                     turned_off: 'the advisers’ pages are turned off for this entity',
                     unknown: 'an entity they are not engaged for, or none at all',

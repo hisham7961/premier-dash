@@ -1,0 +1,387 @@
+/// What an adviser was given to see, on both sides of an engagement: the list, giving a record or a page
+/// about the whole entity, taking one back, and a room of papers that was given to them.
+///
+/// An engagement names the kinds that may be given and opens none of them, so an empty list means
+/// that they see nothing.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/strings.dart';
+import '../../../models/json.dart';
+import '../../../models/compliance.dart' show Signal;
+import '../../../models/papers.dart';
+import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
+import 'act_sheet.dart';
+import 'adviser_acts.dart';
+import 'adviser_pieces.dart';
+import 'choosing.dart';
+import 'compliance_pieces.dart';
+import 'form_asks.dart' show today;
+import 'legal_links.dart';
+import 'paper_pieces.dart';
+
+/// What a page about the whole entity is called among the kinds.
+const _page = 'register';
+
+bool _isLive(Json one) => const {'standing', 'not_begun'}.contains(one['state']);
+
+/// The words of one assignment: what kind it is, whether a copy may be taken, what for and until when.
+List<String?> _about(BuildContext context, Json one, {bool own = false}) {
+  final strings = Strings.of(context);
+  String day(Object? on) => isolated(formatsOf(context).date('${on ?? ''}'));
+
+  return [
+    [
+      nameOf(strings, one['kind_label']) ?? '',
+      strings('legal.adviser.assign.${one['copies'] == true ? 'mayTake' : 'toRead'}'),
+    ].join('. '),
+    if (one['purpose'] case final String purpose) isolated(purpose),
+    saidIn(strings, one['because']),
+    if (one['state'] == 'taken_back')
+      byAndAt(context, one['ended_by'], one['ended_at'])
+    else
+      strings('legal.adviser.assign.until', {'date': day(one['until'])}),
+    if (one['ended_because'] case final String why) isolated(why),
+    if (!own && one['given_by'] != null)
+      strings('legal.adviser.assign.by', {
+        'who': named(one['given_by']),
+        'date': day(one['given_at']),
+      }),
+  ];
+}
+
+String _nameOf(Strings strings, Json one) =>
+    isolated(titleOf(strings, one) ?? strings('legal.adviser.assign.nameWithheld'));
+
+/// The way to what was given, or null where this reader has none.
+Future<void> Function()? _wayTo(BuildContext context, Desk desk, Json one) => switch (one['to']) {
+  final String to => legalLink(context, to, auth: desk.auth, filters: desk.filters),
+  _ => null,
+};
+
+// ─── For whoever manages the engagement ───
+
+class AssignedPart extends StatefulWidget {
+  const AssignedPart({super.key, required this.desk, required this.engagement});
+
+  final Desk desk;
+  final Json engagement;
+
+  @override
+  State<AssignedPart> createState() => _AssignedPartState();
+}
+
+class _AssignedPartState extends State<AssignedPart> {
+  final _list = GlobalKey<AsyncSectionState<Json>>();
+
+  int get _id => idOf(widget.engagement['id']);
+  bool get _open => _isLive(widget.engagement);
+
+  Future<void> _ask(BuildContext context, Widget sheet) async {
+    if (await showSheet<Object>(context, sheet) == null || !context.mounted) return;
+    await _list.currentState?.refresh();
+    // Taking a record back takes back a question about it, which the page shows.
+    if (context.mounted) await RecordPage.of(context).again();
+  }
+
+  @override
+  Widget build(BuildContext context) => AsyncSection<Json>(
+    key: _list,
+    load: () => engagementsOf(widget.desk).assigned(_id),
+    rows: 2,
+    panel: true,
+    builder: (context, answer) {
+      final strings = Strings.of(context);
+      String t(String key) => strings('legal.adviser.assign.$key');
+      final rows = rowsOf(answer['data']);
+      final live = rows.where(_isLive).toList();
+      final over = rows.where((one) => !_isLive(one)).toList();
+      final meta = mapOf(answer['meta']);
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          FirstFew(
+            count: live.length,
+            most: 6,
+            builder: (context, shown, more) => RowsCard(
+              title: t('title'),
+              note: _open ? t('subtitle') : null,
+              empty: t(_open ? 'none' : 'noneStands'),
+              action: _open && _offered(strings, meta).isNotEmpty
+                  ? (
+                      t('act'),
+                      () => _ask(
+                        context,
+                        _assignSheet(context, widget.desk, widget.engagement, meta),
+                      ),
+                    )
+                  : null,
+              rows: [
+                for (final one in live.take(shown))
+                  RowTile(
+                    title: _nameOf(strings, one),
+                    chips: [
+                      if (one['state'] == 'not_begun')
+                        StateChip(nameOf(strings, one['state_label']) ?? '', Signal.none),
+                    ],
+                    lines: _about(context, one),
+                    acts: [
+                      if (_wayTo(context, widget.desk, one) case final open?)
+                        PageAct.asking(t('open'), (_) => open()),
+                      if (_open)
+                        PageAct.asking(
+                          t('takeBack'),
+                          (context) => _ask(
+                            context,
+                            whySheet(
+                              strings,
+                              title: t('takeBack'),
+                              body: t('takeBackBody'),
+                              send: (why) =>
+                                  engagementsOf(widget.desk)
+                                      .takeAssignedBack(_id, idOf(one['id']), why),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+              ],
+              foot: more,
+            ),
+          ),
+          if (over.isNotEmpty)
+            FoldedParts([
+              (
+                title: strings.plural('legal.adviser.assign.over', over.length),
+                said: null,
+                children: [
+                  for (final one in over)
+                    RowTile(
+                      title: _nameOf(strings, one),
+                      quiet: true,
+                      chips: [StateChip(nameOf(strings, one['state_label']) ?? '', Signal.none)],
+                      lines: _about(context, one),
+                    ),
+                ],
+              ),
+            ], rows: true),
+        ],
+      );
+    },
+  );
+}
+
+/// The kinds the engagement names, and a page about the whole entity where it names one of those.
+List<Choice> _offered(Strings strings, Json meta) => [
+  ..._named(strings, meta, 'kinds'),
+  if (_named(strings, meta, 'pages').isNotEmpty)
+    (_page, strings('legal.adviser.assign.page'), null),
+];
+
+List<Choice> _named(Strings strings, Json meta, String among) {
+  final may = listOf(meta['may_be_given']);
+
+  return [
+    for (final one in rowsOf(mapOf(meta['choices'])[among]))
+      if (may.contains(one['area'])) ('${one['key']}', nameOf(strings, one) ?? '', null),
+  ];
+}
+
+Widget _assignSheet(BuildContext page, Desk desk, Json engagement, Json meta) {
+  final strings = Strings.of(page);
+  final formats = formatsOf(page);
+  String t(String key) => strings('legal.adviser.assign.$key');
+  final kinds = _offered(strings, meta);
+
+  return AskSheet(
+    title: t('act'),
+    body: t('body'),
+    action: t('send'),
+    held: {if (kinds.length == 1) 'kind': kinds.single.$1, 'copies': false},
+    settle: (name, answers) {
+      if (name == 'kind') answers['subject_id'] = null;
+    },
+    asks: (answers) => [
+      FormAsk.choice('kind', t('kind'), kinds, required: true),
+      if (answers['kind'] == _page)
+        severalAsk(
+          'pages',
+          t('pages'),
+          _named(strings, meta, 'pages'),
+          hint: t('pagesHint'),
+          required: true,
+        )
+      else if (answers['kind'] case final String kind)
+        pickAsk(
+          'subject_id',
+          t('which'),
+          hint: t('whichHint'),
+          required: true,
+          search: (words) async => [
+            for (final row in await engagementsOf(
+              desk,
+            ).assignable(idOf(engagement['id']), kind, words))
+              ('${row['id']}', _nameOf(strings, row), lineAbout(strings, formats, row)),
+          ],
+        ),
+      FormAsk.words('purpose', t('purpose'), hint: t('purposeHint'), lines: 2),
+      FormAsk.day(
+        'until',
+        t('last'),
+        hint: t('lastHint'),
+        from: dayIn(today()),
+        to: dayIn(engagement['until']),
+      ),
+      if (meta['may_allow_copies'] == true)
+        FormAsk.yes('copies', t('copies'), hint: t('copiesHint')),
+    ],
+    send: (body) async {
+      final one = body.remove('subject_id');
+      await engagementsOf(desk).assign(idOf(engagement['id']), {
+        ...body,
+        'copies': body['copies'] == true,
+        if (one != null) 'subject_ids': [one],
+      });
+
+      return true;
+    },
+  );
+}
+
+// ─── For the adviser ───
+
+/// Where an adviser starts: what they were given, each with the way to it.
+class AssignedToYou extends StatelessWidget {
+  const AssignedToYou({super.key, required this.desk, required this.given});
+
+  final Desk desk;
+  final List<Json> given;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String t(String key) => strings('legal.portal.assigned.$key');
+
+    return FirstFew(
+      count: given.length,
+      most: 6,
+      builder: (context, shown, more) => RowsCard(
+        title: t('title'),
+        note: given.isEmpty ? null : t('body'),
+        empty: t('nothing'),
+        rows: [
+          for (final one in given.take(shown))
+            RowTile(
+              title: _nameOf(strings, one),
+              lines: _about(context, one, own: true),
+              onTap: _wayTo(context, desk, one),
+            ),
+        ],
+        foot: more,
+      ),
+    );
+  }
+}
+
+/// A room of papers that was assigned to them. What a stamp can and cannot do is said above the
+/// papers, before one is taken. A paper that may only be read is read in a browser, because this app
+/// hands a file over and shows none itself.
+class PortalRoomScreen extends StatelessWidget {
+  const PortalRoomScreen({super.key, required this.desk, required this.id});
+
+  final Desk desk;
+  final int id;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Scaffold(
+      appBar: AppBar(title: ScreenTitle(strings('legal.portal.tabs.room'))),
+      body: SectionedPage(
+        child: AsyncSection<Json>(
+          load: () => portalOf(desk).room(id),
+          rows: 5,
+          builder: (context, room) => _Room(desk: desk, id: id, room: room),
+        ),
+      ),
+    );
+  }
+}
+
+class _Room extends StatelessWidget {
+  const _Room({required this.desk, required this.id, required this.room});
+
+  final Desk desk;
+  final int id;
+  final Json room;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String t(String key, [Json? args]) => strings('legal.portal.room.$key', args);
+    final meta = mapOf(room['meta']);
+    final formats = formatsOf(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        RecordHead(
+          title: isolated('${room['name'] ?? ''}'),
+          lines: [
+            '${t('sharedBy')}: ${isolated(nameOf(strings, room['shared_by']) ?? '')}',
+            if (room['purpose'] case final String purpose) isolated(purpose),
+            '${t('closes')}: ${isolated(formats.dateTime('${room['closes_at'] ?? ''}'))}',
+          ],
+        ),
+        NoteBox(
+          title: t('before'),
+          lines: [?saidIn(strings, meta['limits']), ?saidIn(strings, meta['recorded'])],
+        ),
+        RowsCard(
+          title: strings('legal.portal.tabs.papers'),
+          empty: t('empty'),
+          rows: [for (final paper in rowsOf(room['documents'])) _paper(context, paper)],
+        ),
+      ],
+    );
+  }
+
+  Widget _paper(BuildContext context, Json paper) {
+    final strings = Strings.of(context);
+    String t(String key, [Json? args]) => strings('legal.portal.room.$key', args);
+    final left = (paper['downloads_left'] as num?)?.toInt();
+    final opens = paper['opens'] == true;
+    final takes = opens && room['may_take_copies'] == true && (left ?? 0) > 0;
+
+    return RowTile(
+      title: isolated(titleOf(strings, paper) ?? strings('legal.document.nameWithheld')),
+      lines: [
+        t('version', {'n': isolated('${paper['version']}')}),
+        if (paper['issued_on'] case final day?)
+          t('dated', {'date': isolated(formatsOf(context).date('$day'))}),
+        if (left != null) left > 0 ? strings.plural('legal.portal.room.left', left) : t('noneLeft'),
+        if (!opens) t('shut') else if (!takes) t('inABrowser'),
+      ],
+      children: [
+        if (takes)
+          ActRow(
+            [
+              RecordAct(
+                strings('legal.portal.papers.take'),
+                () => shareFile(context, desk, portalOf(desk).roomCopy(id, idOf(paper['id']))),
+                quiet: true,
+              ),
+            ],
+            // One copy fewer is left.
+            done: (_) async => SectionedPage.refresh(context),
+          ),
+      ],
+    );
+  }
+}

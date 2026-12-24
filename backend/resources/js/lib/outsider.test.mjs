@@ -10,15 +10,15 @@ import { readFileSync } from 'node:fs';
 // What the router looks for as it loads stands here.
 import '../testing/openPage.mjs';
 import { scopedParams, setRequestEntity, setRequestScope } from '../api/client.js';
-import { engagementFor, mayFollow, PAGES, wayIn } from './outsider.js';
+import { engagementFor, GIVEN_AS, isInTheirPart, mayFollow, PAGES, wayIn } from './outsider.js';
 
 const { routes } = await import('../router.js');
 const all = (list) => list.flatMap((route) => [route, ...all(route.children ?? [])]);
 const pages = new Map(all(routes).filter(({ name }) => name).map((route) => [route.name, route]));
 
-const tax = { entity: { id: 1 }, state: 'standing', areas: ['tax'] };
-const papers = { entity: { id: 2 }, state: 'standing', areas: ['documents', 'reports'] };
-const over = { entity: { id: 3 }, state: 'ended', areas: ['tax'] };
+const tax = { entity: { id: 1 }, state: 'standing', areas: ['tax'], pages: ['tax_position'] };
+const papers = { entity: { id: 2 }, state: 'standing', areas: ['documents', 'reports'], pages: ['report:registers'] };
+const over = { entity: { id: 3 }, state: 'ended', areas: ['tax'], pages: [] };
 const engagements = [tax, papers, over];
 const to = (name, query = {}) => ({ name, meta: pages.get(name)?.meta ?? {}, path: '/page', query, params: {}, hash: '' });
 
@@ -41,10 +41,30 @@ test('a page opens under the engagement its address names, and what the other on
     assert.deepEqual(wayIn(to('legal.taxPosition', { entity: '3' }), engagements, null), { name: 'legal.portal', query: { entity: 3 } });
 });
 
+test('a page about the whole entity opens where it was given by its name, and the lists of records with their part', () => {
+    const everything = { ...tax, areas: Object.keys(PAGES), pages: [] };
+
+    for (const [given, names] of Object.entries(GIVEN_AS)) {
+        for (const name of names) {
+            assert.equal(mayFollow(everything, to(name)), false, name);
+            assert.equal(mayFollow({ ...everything, pages: [given] }, to(name)), true, name);
+            // The part it is in is still what the engagement names, so they are told that it was not assigned.
+            assert.equal(isInTheirPart(everything, name), true, name);
+        }
+    }
+    for (const name of ['legal.documents', 'legal.document', 'legal.duty', 'legal.calendar', 'legal.risks', 'legal.case', 'legal.rule', 'legal.filings']) assert.equal(mayFollow(everything, to(name)), true, name);
+    assert.equal(mayFollow({ ...papers, pages: ['tax_position'] }, to('legal.taxPosition')), false);
+
+    // The names are the server's.
+    const registers = readFileSync(new URL('../../../app/Domain/Access/AdviserAssignments.php', import.meta.url), 'utf8').match(/const REGISTERS = \[([\s\S]*?)\n    \];/)[1];
+    const known = [...registers.matchAll(/^        '(\w+)' =>/gm)].map(([, one]) => one);
+    assert.deepEqual([...Object.keys(GIVEN_AS), 'risk_picture'].sort(), known.sort());
+});
+
 test('an address that names no entity is given the one whose engagement opens it, the last one read before the others', () => {
     assert.deepEqual(wayIn(to('legal.documents', { page: '2' }), engagements, 1), { path: '/page', query: { page: '2', entity: 2 }, hash: '' });
 
-    const both = [tax, { ...papers, areas: ['tax'] }];
+    const both = [tax, { ...papers, areas: ['tax'], pages: ['tax_position'] }];
     assert.equal(wayIn(to('legal.taxPosition'), both, 2).query.entity, 2);
     assert.equal(wayIn(to('legal.taxPosition'), both, null).query.entity, 1);
 });

@@ -225,7 +225,7 @@ const looking = ref(false);
         </FoldedPart>
       </PageSection>
 
-      <AssignedPart :entity="entity" :engagement="id" :open="mayEnd" @changed="record.load()" />
+      <AssignedPart :entity="entity" :engagement="Number(id)" :open="mayEnd" @changed="record.load()" />
 
       <PageSection :title="t(mayEnd ? 'legal.adviser.scope' : 'legal.adviser.scopeWas')">
         <EngagementScope :terms="held" :choices="meta.choices" :over="!mayEnd" />

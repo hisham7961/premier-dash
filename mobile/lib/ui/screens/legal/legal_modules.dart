@@ -139,11 +139,41 @@ enum LegalModule {
     _ => null,
   };
 
+  /// The name a page about the whole entity is given to an adviser under. It counts and adds up
+  /// everything, so being engaged for its part does not open it. Null for a list of records, which
+  /// shows the ones that were given.
+  String? get givenAs => switch (this) {
+    status => 'compliance_standing',
+    taxPosition || otherTaxes || taxLedger => 'tax_position',
+    taxRegistrations => 'tax_registrations',
+    thresholds => 'tax_thresholds',
+    entities => 'corporate_file',
+    governance => 'governance',
+    rules || sources => 'law',
+    _ => null,
+  };
+
+  /// What a page that is read in another part than its list is given under.
+  static const _wholeOf = {'tax': 'tax_position', 'corporate': 'corporate_file', 'rules': 'law'};
+
   /// Whether it opens to somebody who holds what [can] says. [engagedFor] is what an adviser from
-  /// outside is engaged for, and null for whoever works here. A page behind it can be read in
-  /// another [area].
-  bool opensTo(bool Function(String permission) can, List<String>? engagedFor, {String? area}) =>
-      permissions.every(can) && (engagedFor == null || engagedFor.contains(area ?? engagedArea));
+  /// outside is engaged for, [given] the pages about the whole entity that were given to them by
+  /// name, and both are null for whoever works here. A page behind it can be read in another [area],
+  /// and [oneRecord] of a kind asks for no page: the server says whether that one was given.
+  bool opensTo(
+    bool Function(String permission) can,
+    List<String>? engagedFor, {
+    List<String>? given,
+    String? area,
+    bool oneRecord = false,
+  }) {
+    if (!permissions.every(can)) return false;
+    if (engagedFor == null) return true;
+    final name = area == null || area == engagedArea ? givenAs : _wholeOf[area];
+
+    return engagedFor.contains(area ?? engagedArea) &&
+        (oneRecord || name == null || (given ?? const []).contains(name));
+  }
 
   /// The page's address on the web, which is its name with hyphens. `legal_frame_test.dart` holds
   /// it to the web's own list.
@@ -216,18 +246,21 @@ const legalWebOnly = <String, String>{
 };
 
 /// What this reader can open, group by group, without the pages that are turned [off] for every
-/// company they can open. [engagedFor] is as in [LegalModule.opensTo].
+/// company they can open. [engagedFor] and [given] are as in [LegalModule.opensTo].
 Map<LegalGroup, List<LegalModule>> legalNavigation(
   bool Function(String permission) can, {
   List<String> off = const [],
   List<String>? engagedFor,
+  List<String>? given,
 }) {
   final groups = <LegalGroup, List<LegalModule>>{};
 
   for (final group in LegalGroup.values) {
     final pages = [
       for (final module in LegalModule.values)
-        if (module.group == group && !off.contains(module.name) && module.opensTo(can, engagedFor))
+        if (module.group == group &&
+            !off.contains(module.name) &&
+            module.opensTo(can, engagedFor, given: given))
           module,
     ];
     if (pages.isNotEmpty) groups[group] = pages;

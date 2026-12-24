@@ -173,7 +173,20 @@ class _LegalPageState extends State<LegalPage> {
     final reader = widget.auth.user;
 
     return reader != null &&
-        widget.module.opensTo(reader.canSomewhere, reader.engagedFor, area: widget.area);
+        widget.module.opensTo(
+          reader.canSomewhere,
+          reader.engagedFor,
+          given: reader.givenPages,
+          area: widget.area,
+        );
+  }
+
+  /// It is in a part they are engaged for, so what is missing is that it was assigned to them.
+  bool get _notAssigned {
+    final reader = widget.auth.user;
+
+    return reader != null &&
+        (reader.engagedFor?.contains(widget.area ?? widget.module.engagedArea) ?? false);
   }
 
   /// The permissions this page needs and its reader has for no company, so that they know what to ask
@@ -280,9 +293,15 @@ class _LegalPageState extends State<LegalPage> {
               padding: const EdgeInsets.symmetric(vertical: 28),
               child: StateBlock(
                 state: _permitted ? LoadState.off : LoadState.forbidden,
-                title: _notPart ? Strings.of(context)('legal.portal.notPart') : null,
+                title: !_notPart
+                    ? null
+                    : Strings.of(context)(
+                        _notAssigned ? 'legal.portal.assigned.none' : 'legal.portal.notPart',
+                      ),
                 body: _notPart
-                    ? Strings.of(context)('legal.portal.notPartBody')
+                    ? Strings.of(context)(
+                        _notAssigned ? 'legal.portal.assigned.askFor' : 'legal.portal.notPartBody',
+                      )
                     : _missing(Strings.of(context)),
               ),
             )
@@ -388,7 +407,8 @@ class _LegalPageState extends State<LegalPage> {
                   ),
                 ]
               : [
-                  if (rests)
+                  // It is read from the tax figures of the whole entity.
+                  if (rests && (widget.auth.user?.opensWhole('tax_position') ?? false))
                     RegisterAtRest(
                       widget.module,
                       auth: widget.auth,

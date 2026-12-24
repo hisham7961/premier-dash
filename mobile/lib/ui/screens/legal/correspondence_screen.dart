@@ -147,8 +147,10 @@ class _InboxState extends State<_Inbox> {
         child: widget.view.isEmpty
             ? StateBlock(
                 state: LoadState.empty,
-                title: strings('legal.letter.emptyTitle'),
-                body: strings('legal.letter.emptyBody'),
+                title: widget.desk.fromOutside ? null : strings('legal.letter.emptyTitle'),
+                body: strings(
+                  widget.desk.fromOutside ? 'legal.portal.assigned.none' : 'legal.letter.emptyBody',
+                ),
               )
             : StateBlock(state: LoadState.empty, body: strings('legal.view.nothing')),
       );

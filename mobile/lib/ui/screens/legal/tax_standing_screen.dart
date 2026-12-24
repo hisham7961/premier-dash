@@ -149,6 +149,7 @@ class _Standing extends StatelessWidget {
             rows: [for (final one in place.answers) row(one)],
             foot:
                 desk.desk.opens('corporate') &&
+                    desk.desk.opensWhole('corporate_file') &&
                     place.answers.any((one) => one['question'] == 'permanent_establishment')
                 ? LinkText(
                     said('presence'),

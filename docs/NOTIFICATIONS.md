@@ -73,8 +73,8 @@ them is shown the switch, and each notice asks for its own.
 
 Somebody from outside is told by a second list, in `App\Domain\Access\Engagement`, and by no permission
 alone. It names what is written to them themselves (`legal_adviser_request`, `legal_work_given`,
-`account_recovery`) and the four types that tell of a day, where their engagement opens the part of the
-centre the day stands in. Everything else stays inside. `WhatAnAdviserIsToldTest` fails when a type is
+`account_recovery`) and the four types that tell of a day, where the record the day stands in was
+assigned to them. Everything else stays inside. `WhatAnAdviserIsToldTest` fails when a type is
 added that stands neither there nor under what is never told to them.
 
 Every type is named by an entry in `routes/console.php` or raised by a command of its own, and

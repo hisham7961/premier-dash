@@ -25,10 +25,11 @@ Future<LegalScreen> _start(
   Map<String, Object> answers = const {},
   String locale = 'en',
   double textScale = 1,
+  String page = '/legal/portal',
 }) => openLegalScreen(
   tester,
   LegalModule.documents,
-  page: (auth, filters) => PortalScreen(auth: auth, filters: filters),
+  page: (auth, filters) => PortalScreen.pageAt(page, auth: auth, filters: filters),
   engagements: engagements ?? [engagement()],
   answers: {_portal: start(), ...answers},
   locale: locale,
@@ -85,6 +86,124 @@ void main() {
     expect(page.reads([en('legal.portal.contacts'), en('legal.portal.contactsNote')]), isTrue);
     expect(page.says('Reem Example'), isTrue);
   });
+
+  testWidgets('they start at what was assigned to them, and are told when it is nothing', (
+    tester,
+  ) async {
+    var page = await _start(tester);
+    expect(page.says(en('legal.portal.assigned.nothing')), isTrue);
+
+    page = await _start(
+      tester,
+      answers: {
+        _portal: start(
+          more: {
+            'assigned': [given()],
+          },
+        ),
+      },
+    );
+    expect(
+      page.reads([en('legal.portal.assigned.title'), en('legal.portal.assigned.body')]),
+      isTrue,
+    );
+    expect(page.says('The bank asks for the renewed licence'), isTrue);
+    expect(page.says('To draft the reply.'), isTrue);
+    expect(page.says('Reem Example on'), isFalse, reason: 'who gave it is for the business');
+  });
+
+  testWidgets('a page about the whole entity is offered where it was given by its name', (
+    tester,
+  ) async {
+    final parts = {
+      'areas': ['tax', 'rules', 'cases', 'reports'],
+    };
+    var page = await _start(
+      tester,
+      engagements: [
+        engagement({...parts, 'pages': const <String>[]}),
+      ],
+    );
+    for (final name in const ['taxPosition', 'thresholds', 'rules']) {
+      expect(page.lines, isNot(contains(en('legal.modules.$name'))), reason: name);
+    }
+    expect(page.lines, isNot(contains(en('legal.portal.tabs.reports'))));
+    expect(page.lines, contains(en('legal.modules.risks')));
+
+    page = await _start(
+      tester,
+      engagements: [
+        engagement({
+          ...parts,
+          'pages': ['tax_thresholds', 'report:requirements'],
+        }),
+      ],
+    );
+    expect(page.lines, contains(en('legal.modules.thresholds')));
+    expect(page.lines, contains(en('legal.portal.tabs.reports')));
+    expect(page.lines, isNot(contains(en('legal.modules.taxPosition'))));
+  });
+
+  testWidgets('a kind of which nothing was assigned says so, and asks for nothing', (tester) async {
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.thresholds,
+      engagements: [
+        engagement({
+          'areas': ['tax'],
+          'pages': const <String>[],
+        }),
+      ],
+      answers: const {},
+    );
+
+    expect(page.says(en('legal.portal.assigned.none')), isTrue);
+    expect(page.asked, isEmpty);
+  });
+
+  testWidgets(
+    'a room that was assigned says what cannot be prevented, and hands over what may go',
+    (tester) async {
+      Json paper(int id, String title, {int? left}) => {
+        'id': id,
+        'title': title,
+        'title_ar': null,
+        'version': 1,
+        'issued_on': null,
+        'downloads_left': left,
+        'opens': true,
+      };
+      Future<LegalScreen> enter({required bool takes}) => _start(
+        tester,
+        page: '/legal/portal/rooms/3?entity=1',
+        answers: {
+          '$_portal/rooms/3': {
+            'data': {
+              'name': 'Papers for a loan',
+              'shared_by': named('First Trading', 'الأولى للتجارة'),
+              'purpose': 'To consider a loan',
+              'closes_at': '2027-01-20T20:59:59Z',
+              'may_take_copies': takes,
+              'documents': [paper(11, 'Trade licence', left: 2), paper(12, 'Bank statement')],
+            },
+            'meta': {
+              'limits': worded('Whoever opens a paper can photograph it.', 'يمكن تصويره.'),
+              'recorded': worded('Every opening is recorded.', 'يُسجَّل كل فتح.'),
+            },
+          },
+        },
+      );
+
+      var page = await enter(takes: true);
+      expect(page.says('Whoever opens a paper can photograph it.'), isTrue);
+      expect(page.times(en('legal.portal.papers.take')), 1);
+      expect(page.times(en('legal.portal.room.inABrowser')), 1);
+
+      page = await enter(takes: false);
+      expect(page.times(en('legal.portal.papers.take')), 0);
+      expect(page.times(en('legal.portal.room.inABrowser')), 2);
+    },
+  );
 
   testWidgets('nothing waiting is said, and is not an empty page', (tester) async {
     final page = await _start(tester);

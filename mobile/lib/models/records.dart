@@ -780,6 +780,24 @@ class SessionUser {
   List<String>? get engagedFor =>
       fromOutside ? [for (final area in listOf(engagement?['areas'])) '$area'] : null;
 
+  /// The pages about the whole entity that were given to them by name, `report:` before a report's.
+  /// The parts name what may be given, and open none of these. Null for whoever works here.
+  List<String>? get givenPages =>
+      fromOutside ? [for (final page in listOf(engagement?['pages'])) '$page'] : null;
+
+  /// Whether a page about the whole entity is theirs to read as far as an engagement goes.
+  bool opensWhole(String page) => givenPages?.contains(page) ?? true;
+
+  /// The reports they may ask for by name. Null for whoever works here, who is offered them all.
+  List<String>? get givenReports => givenPages
+      ?.where((page) => page.startsWith('report:'))
+      .map((page) => page.substring(7))
+      .toList();
+
+  /// Whether a report is theirs to take away as a file, as far as an engagement goes.
+  bool mayTakeReport(String report) =>
+      !fromOutside || listOf(engagement?['pages_to_take']).contains('report:$report');
+
   /// Whether a part of the center is theirs to open as far as an engagement goes.
   bool engagedIn(String area) => engagedFor?.contains(area) ?? true;
 

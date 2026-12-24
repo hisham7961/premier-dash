@@ -60,7 +60,7 @@ Then it is matched by the Odoo account it was read from, never by "company is em
 |---|---|
 | They hold a company with a **verified** link to the entity (`user_company_access`) | The entity, and of its papers and letters those filed under no company or under a company they hold |
 | They were let in by name (`user_legal_entity_access`), with a purpose and a last day | The entity's whole file (`LegalEntityContext::givenWhole()`). Not the books of its companies |
-| They are an adviser with an engagement for it | What the engagement names, see section 6 |
+| They are an adviser with an engagement for it | What was assigned to them under it, see section 6 |
 | They are an owner | Everything |
 
 - **A proposed link opens nothing.** Somebody who holds the company has to confirm it.
@@ -169,13 +169,18 @@ see and export tax, because they could before tax had permissions of its own.
 An adviser's account opens nothing by itself. An **engagement** opens what it names, for one legal
 entity, from a first to a last day, which it always has (`EngagementInForce`).
 
-- **Areas** are pages, **categories** are what may be read on them (accounting, payroll, owners,
+- **Areas** say which kinds of record may be assigned, and open none. An **assignment** names the record,
+  what it is for, its last day and whether a copy may be taken (`AdviserAssignments`). One scope narrows
+  every table a record or anything kept about it is in (`AdviserScope`), in a page, a file, an export and a
+  job alike, and is closed where no engagement is held. A page that counts over the whole entity is assigned
+  by its own name.
+- **Categories** are what may be read on them (accounting, payroll, owners,
   privileged), and taking a copy away is a third thing. A page opened without its category says that
   something is withheld (`Engagement`).
 - Somebody engaged by two of the owner's businesses acts under one engagement at a time. What the other
   opened is not open.
 - They reach only the addresses that `AdviserDoors` lists, and are told only of what is on the list in
-  `Engagement`: what is written to them, and the days of records their engagement opens.
+  `Engagement`: what is written to them, and the days of records that were assigned to them.
 - When an engagement ends, the open session, a finished file, an open question and a notice on its way
   end with it. The engagement is read again each time, also by a job in the queue.
 - No company and no permission can be added to such an account by hand (`OutsideAccounts`).

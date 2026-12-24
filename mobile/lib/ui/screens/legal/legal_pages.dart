@@ -63,6 +63,7 @@ List<NamedPage> pagesOfTheCenter(
     (permission) => auth.user?.canSomewhere(permission) ?? false,
     off: auth.user?.partsOff ?? const [],
     engagedFor: auth.user?.engagedFor,
+    given: auth.user?.givenPages,
   );
 
   return [

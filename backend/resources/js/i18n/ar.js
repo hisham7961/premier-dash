@@ -6759,6 +6759,7 @@ export default {
                     engagement_not_begun: 'لم يكن التكليف قد بدأ',
                     engagement_ended: 'كان التكليف قد انتهى',
                     engagement_revoked: 'كان التكليف قد أُنهي قبل موعده',
+                    not_assigned: 'لم يُسند إليه',
                     no_copies: 'لا يتيح التكليف أخذ نسخة',
                     turned_off: 'صفحات المستشارين متوقفة لهذا الكيان',
                     unknown: 'كيان بلا تكليف لديه، أو لا وجود له',

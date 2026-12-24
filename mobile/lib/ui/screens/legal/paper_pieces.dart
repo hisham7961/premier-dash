@@ -80,6 +80,9 @@ class Desk {
   /// some parts and leaves the others closed.
   bool opens(String area) => auth.user?.engagedIn(area) ?? false;
 
+  /// A page about the whole entity is theirs to read. To an adviser it is given by its name.
+  bool opensWhole(String page) => auth.user?.opensWhole(page) ?? false;
+
   /// [open] where the part it leads to is open to them, and null where it is not.
   VoidCallback? into(String area, VoidCallback open) => opens(area) ? open : null;
 
