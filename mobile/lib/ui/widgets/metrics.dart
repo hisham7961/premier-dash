@@ -558,6 +558,7 @@ class TrendChart extends StatelessWidget {
     required this.points,
     this.currency,
     this.decimals,
+    this.unit,
     this.partialFrom,
     this.grain,
   });
@@ -569,6 +570,9 @@ class TrendChart extends StatelessWidget {
   /// How many decimals that currency has, as the server states it. The tooltip prints the
   /// figure to this many places; three was assumed before, which is the dinar's.
   final int? decimals;
+
+  /// The word after a figure that is not money, such as points of a score.
+  final String? unit;
 
   /// What a bucket is: an hour, a day, a week, a month. A monthly bucket is labelled as a
   /// month, because "1 Dec" twice over on a thirteen-month axis names two different years.
@@ -690,7 +694,7 @@ class TrendChart extends StatelessWidget {
                 getTooltipItems: (touched) => [
                   for (final spot in touched)
                     LineTooltipItem(
-                      '${figureRun(const MoneyFormat().format(Decimal.tryParse(points[spot.x.round()]['value']) ?? Decimal.zero, decimals: moneyDecimals([decimals])), currency: currency)}'
+                      '${figureRun(const MoneyFormat().format(Decimal.tryParse(points[spot.x.round()]['value']) ?? Decimal.zero, decimals: moneyDecimals([decimals])), currency: currency)}${unit == null ? '' : ' $unit'}'
                       '\n${formats.date('${points[spot.x.round()]['bucket']}'.replaceAll(' ', 'T'))}',
                       TextStyle(
                         color: colors.chartTooltipText,
