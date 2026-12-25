@@ -534,7 +534,7 @@ final readonly class StaffDesk
     /** @return Builder<WorkforceOrder> work in hand or to be reviewed, whoever asks: it is counted and not shown */
     public function openOrders(D $deployment): Builder
     {
-        return Handover::everythingOf($deployment);
+        return Handover::openWorkOf($deployment);
     }
 
     /** Whether a version is on its way: one is written, tested or reviewed at a time. */

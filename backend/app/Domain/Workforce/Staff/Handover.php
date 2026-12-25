@@ -47,7 +47,7 @@ final readonly class Handover
     }
 
     /** @return Builder<WorkforceOrder> every piece that stands on somebody's name, each once */
-    public static function everythingOf(WorkforceDeployment|WorkforcePerson $from): Builder
+    public static function openWorkOf(WorkforceDeployment|WorkforcePerson $from): Builder
     {
         return self::open($from)->where(static fn (Builder $any): Builder => $any->whereIn('id', self::inHandOf($from)->select('id'))->orWhereIn('id', self::reviewedBy($from)->select('id'))
             ->when($from instanceof WorkforcePerson, static fn (Builder $more): Builder => $more->orWhereIn('id', self::answeredForBy($from)->select('id'))));

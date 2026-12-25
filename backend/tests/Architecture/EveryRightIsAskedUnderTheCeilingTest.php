@@ -63,6 +63,7 @@ final class EveryRightIsAskedUnderTheCeilingTest extends TestCase
             'Domain/Notifications/NoticeAccess.php' => [1, self::REACH],
             'Domain/Notifications/NotificationDispatcher.php' => [1, self::REACH],
             'Domain/Workforce/Staff/Organisation.php' => [2, self::ABOUT_THEM],
+            'Domain/Workforce/Staff/StillHere.php' => [1, self::ABOUT_THEM],
             'Http/Controllers/Api/V1/Admin/CompanyAdminController.php' => [1, self::REACH],
             'Http/Controllers/Api/V1/Admin/CompanyAuthorityController.php' => [2, self::ABOUT_THEM],
             'Http/Controllers/Api/V1/Admin/UserAdminController.php' => [13, self::ABOUT_THEM],

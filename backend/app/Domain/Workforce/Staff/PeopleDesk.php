@@ -191,7 +191,7 @@ final readonly class PeopleDesk
             'answers_for' => $employees('responsible_user_id'), 'manages' => $employees('manager_user_id'), 'reviews' => $employees('reviewer_user_id'),
             'departments' => WorkforceDepartment::query()->where('office_id', $person->office_id)->where('manager_user_id', $person->user_id)->whereNull('archived_at')->orderBy('id')->pluck('id')->map(intval(...))->all(),
             'people' => WorkforcePerson::query()->where('office_id', $person->office_id)->where('manager_user_id', $person->user_id)->orderBy('id')->pluck('id')->map(intval(...))->all(),
-            'assistants' => $assistants, 'open_orders' => Handover::everythingOf($person)->count(),
+            'assistants' => $assistants, 'open_orders' => Handover::openWorkOf($person)->count(),
         ];
     }
 
