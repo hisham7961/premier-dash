@@ -218,6 +218,7 @@ final class SkillDeskTest extends TestCase
     #[Test]
     public function what_costs_something_waits_for_a_purse(): void
     {
+        $this->aSearchWithAPrice();
         $this->assertRefused('budget', $this->use($this->oursOffice, 'public_research', self::somethingFor('public_research')));
         $this->assertDatabaseCount('strategy_research_runs', 0);
     }

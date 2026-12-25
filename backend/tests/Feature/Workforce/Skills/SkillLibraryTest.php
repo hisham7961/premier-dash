@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Workforce\Contracts\Skill;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\SkillDesk as Desk;
+use App\Domain\Workforce\Costs\KeptResults;
 use App\Domain\Workforce\Skills\Ability;
 use App\Domain\Workforce\Skills\ContractCheck;
 use App\Domain\Workforce\Skills\SkillDefinition;
@@ -30,7 +31,9 @@ final class SkillLibraryTest extends TestCase
     public function every_skill_holds_to_its_contract(): void
     {
         $this->assertInstanceOf(SkillLibrary::class, app(SkillCatalogue::class));
-        $this->assertInstanceOf(SkillDesk::class, app(Desk::class));
+        // What was paid for is kept in front of the desk, and the desk itself stands behind it.
+        $this->assertInstanceOf(KeptResults::class, app(Desk::class));
+        $this->assertInstanceOf(SkillDesk::class, (fn (): Desk => $this->desk)->call(app(Desk::class)));
         $all = app(SkillCatalogue::class)->all();
         $this->assertGreaterThanOrEqual(50, count($all));
 

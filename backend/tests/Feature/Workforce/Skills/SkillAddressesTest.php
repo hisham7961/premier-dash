@@ -5,14 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Skills;
 
 use App\Domain\Access\Permissions as P;
-use App\Domain\Research\Search\AdapterDesk;
-use App\Domain\Research\Search\SearchService;
 use App\Domain\Workforce\Contracts\Purses;
 use App\Domain\Workforce\Contracts\SaysWhatIsLeft;
 use App\Domain\Workforce\Skills\SkillLibrary;
 use App\Domain\Workforce\Skills\SkillRegister;
 use App\Domain\Workforce\Skills\SkillShown;
-use App\Models\ResearchAdapter;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforcePurse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -171,7 +168,7 @@ final class SkillAddressesTest extends TestCase
         // Lists and the sites themselves are looked through for nothing, and nothing else is turned on.
         $this->assertSame([null, null, null], $rows()->only($paid)->pluck('why')->all());
 
-        app(AdapterDesk::class)->change(ResearchAdapter::SERVICE, ['is_on' => true, 'service' => SearchService::BRAVE, 'secret' => 'invented', 'price' => '0.005'], $this->owner);
+        $this->aSearchWithAPrice();
         $shown = $rows();
 
         foreach ($paid as $key) {
