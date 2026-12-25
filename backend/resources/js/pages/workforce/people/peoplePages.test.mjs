@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { openPage } from '../../../testing/openPage.mjs';
 import { strategyCompanies } from '../../../testing/strategy.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
+import { methods, whom } from '../../../testing/workforceWork.mjs';
 import { PEOPLE_PAGES, oneColleague, organisation, peopleAnswers, whole } from '../../../testing/workforcePeople.mjs';
 
 const O = '/workforce/offices/21';
@@ -88,6 +89,21 @@ test('a part that fails, is closed or is not there yet never takes the page with
     assert.match(poor.text(), /Reads the bank every morning/);
     assert.ok(!poor.asked.some(({ path }) => path.includes('/costs/')));
     poor.close();
+});
+
+test('work is given from the page of an employee and of a colleague, by whoever may give it', async () => {
+    const here = { [`${O}/whom`]: { data: [{ ...whom().data[0], id: 'd13', name: 'Majed', name_ar: 'ماجد' }, { ...whom().data.at(-1), id: 'u3', name: 'Omar Saleh', name_ar: 'عمر صالح' }] }, [`${O}/choices`]: { data: {} }, [`${O}/methods`]: methods() };
+
+    for (const [path, name] of [['/workforce/employees/13', /Give work to Majed/], ['/workforce/people/3', /Give work to Omar Saleh/]]) {
+        const page = await open(path, here, { permissions: ['workforce.view', 'workforce.assign'] });
+        await page.click('Give work');
+        assert.match(clean(page.text()), name);
+        assert.equal(page.where().path, path);
+        page.close();
+        const reader = await open(path, here, { permissions: ['workforce.view'] });
+        assert.ok(!buttons(reader).includes('Give work'));
+        reader.close();
+    }
 });
 
 test('its history says who, when and why, and goes further back', async () => {

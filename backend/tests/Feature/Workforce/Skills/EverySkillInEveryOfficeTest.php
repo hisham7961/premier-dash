@@ -198,9 +198,17 @@ final class EverySkillInEveryOfficeTest extends TestCase
     #[Test]
     public function what_belongs_to_another_part_says_that_it_waits_for_it(): void
     {
-        $joined = array_map(static fn (AnswersASkill $one): string => $one->key(), iterator_to_array(app()->tagged(AnswersASkill::class), false));
+        $answered = array_map(static fn (AnswersASkill $one): string => $one->key(), [...app()->tagged(AnswersASkill::class)]);
+        $this->assertContains('open_task', $answered);
+        $this->assertContains('ask_approval', $answered);
 
-        foreach (array_filter(app(SkillLibrary::class)->all(), static fn (Ability $one): bool => $one->piece !== null && ! in_array($one->definition()->key, $joined, true)) as $key => $skill) {
+        foreach (array_filter(app(SkillLibrary::class)->all(), static fn (Ability $one): bool => $one->piece !== null) as $key => $skill) {
+            if (in_array($key, $answered, true)) {
+                $this->assertTrue($skill->standing($this->oursOffice)->ready, $key);
+
+                continue;
+            }
+
             $result = $this->use($this->oursOffice, $key, self::somethingFor($key));
 
             // Those whose part has come. What each answers is held by the tests of that part.

@@ -15,6 +15,8 @@ final readonly class Method
      * @param  list<string>  $roles  templates it is the usual work of
      * @param  list<string>  $offers  fields that may be said and need not be
      * @param  list<string>  $words  how somebody says it
+     * @param  string  $risk  the least it is taken for, whoever asks for it and however little they call it
+     * @param  string  $decides  who has the last word on what comes of it, by the keys of `Playbook::$decides`
      */
     public function __construct(
         public string $key,
@@ -26,6 +28,8 @@ final readonly class Method
         public array $roles = [],
         public array $offers = [],
         public array $words = [],
+        public string $risk = 'routine',
+        public string $decides = 'none',
     ) {}
 
     /** @return list<string> without which it cannot be done */

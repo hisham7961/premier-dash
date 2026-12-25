@@ -7,7 +7,8 @@ namespace App\Domain\Reporting\Files;
 use App\Domain\Support\ArtifactClass;
 
 /**
- * One table inside a package: what it is called, what kind of document it is, and its rows.
+ * One table of several, in a package or a document: what it is called, what kind of document it is, and
+ * its rows.
  *
  * `appendix` is for a table nobody reads down, such as the ids of ten thousand entries. It is in the
  * package as a file and named in the index, and left out of the copy made for reading.
@@ -46,6 +47,12 @@ final readonly class BundledTable
         })();
 
         return new self($this->name, $this->title, $this->columns, $rows, $this->notes, $this->class, $this->appendix);
+    }
+
+    /** Sentences and no table: a single column that has no heading. */
+    public function isProse(): bool
+    {
+        return $this->headings() === [''];
     }
 
     /** @return list<string> */
