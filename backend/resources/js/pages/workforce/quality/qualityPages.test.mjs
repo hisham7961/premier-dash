@@ -12,8 +12,6 @@ const PAGES = ['quality', 'quality.reviews', 'quality.item', 'quality.rules', 'p
 const refused = (status, message = 'Not here.') => () => new Response(JSON.stringify({ message, details: [{ en: message, ar: message }] }), { status });
 const open = (path, answers = {}, { locale = 'en', offices = workforceOffices(), ...held } = {}) => openPage(path, {
     locale, answers: { '/auth/me': holderOf(PAGES, { locale, ...held }), '/workforce/center/offices': offices, ...answers },
-    // What is written about a piece of work stands on its page.
-    invented: /^\/workforce\/offices\/\d+\/messages$/,
 });
 const read = (page) => page.text().replace(/[\u2060\u2066-\u2069]/g, '').replace(/\s+/g, ' ');
 const told = (page) => page.all('button').map((piece) => piece.text());

@@ -838,6 +838,57 @@
   ],
   "remaining": ""
  },
+ "S9.1": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/Messages.php backend/app/Domain/Workforce/Talk/MessagesAColleague.php backend/resources/js/pages/workforce/talk/MessagePage.vue backend/resources/js/components/workforce/talk/MessageWhole.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "a_request_is_one_piece_of_work_and_its_answer_is_the_result_of_that",
+   "what_it_asks_a_colleague_is_work_and_what_it_tells_is_a_note_and_both_happen_once"
+  ]
+ },
+ "S9.2": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/Messages.php backend/app/Domain/Workforce/Talk/WhatCameOut.php backend/app/Domain/Workforce/Talk/WhatItPointsTo.php backend/database/migrations/2027_07_12_090000_what_is_said_and_met_about_in_an_office_belongs_to_its_work.php backend/resources/js/pages/workforce/talk/MessagesPage.vue backend/resources/js/components/workforce/talk/MessageRow.vue backend/resources/js/composables/useTalk.js backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "a_request_is_one_piece_of_work_and_its_answer_is_the_result_of_that",
+   "the_address_takes_what_is_written_and_nothing_else"
+  ]
+ },
+ "S9.3": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/WhatItPointsTo.php backend/app/Domain/Workforce/Talk/Messages.php backend/resources/js/components/workforce/talk/RefList.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "a_message_is_no_way_round_a_right_not_by_pointing_not_by_repeating_and_not_by_asking_the_next",
+   "it_points_to_what_the_office_knows_and_to_meetings_by_the_rights_of_whoever_reads",
+   "a_message_goes_only_to_those_who_can_open_what_it_is_about",
+   "what_a_message_is_about_is_named_to_whoever_may_open_that_work"
+  ]
+ },
+ "S9.4": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/Messages.php backend/config/premier.php backend/resources/js/components/workforce/talk/MessageWhole.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "two_employees_never_ask_each_other_in_a_circle",
+   "an_employee_writes_about_its_own_work_only_and_not_without_end"
+  ]
+ },
+ "S9.5": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Talk/MessageList.php backend/routes/workforce/talk.php backend/resources/js/pages/workforce/talk/MessagesPage.vue backend/resources/js/pages/workforce/talk/MessagePage.vue backend/resources/js/components/workforce/shared/MessagesAbout.vue backend/resources/js/pages/workforce/work/OrderPage.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "somebody_is_told_once_and_only_in_the_office_and_reading_is_what_they_did"
+  ],
+  "remaining": "Inbox, mentions, a piece of work and a meeting have their view. The view of a project stands on the shared part MessagesAbout and needs the page of the project, which comes with the piece chief."
+ },
+ "S9.6": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/TalkNotices.php backend/app/Domain/Workforce/Talk/Messages.php backend/resources/js/components/workforce/talk/MessageWhole.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "somebody_is_told_once_and_only_in_the_office_and_reading_is_what_they_did",
+   "its_person_is_told_inside_the_platform",
+   "each_sender_has_work_of_their_own_and_a_secret_in_a_request_goes_no_further"
+  ]
+ },
  "S9.7": {
   "state": "tested",
   "evidence": "backend/app/Http/Support/WorkforceWorkView.php backend/app/Http/Controllers/Api/V1/Workforce/Work/RunsController.php backend/resources/js/pages/workforce/work/OrderPage.vue backend/resources/js/components/workforce/work/RunSteps.vue backend/resources/js/components/workforce/work/ResultBasis.vue mobile/lib/ui/screens/workforce/work/order_screen.dart mobile/lib/ui/screens/workforce/work/order_parts.dart mobile/lib/ui/screens/workforce/work/result_screen.dart mobile/test/workforce_work_test.dart",
@@ -943,6 +994,106 @@
    "an_employee_whose_manager_reviewer_or_answering_person_changed_reads_who_did_it_and_what_it_came_of"
   ],
   "remaining": "Meetings and their action points come with the piece for meetings"
+ },
+ "S10.9": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/AssistantDesk.php backend/app/Domain/Workforce/Talk/WithTheirAssistant.php backend/resources/js/pages/workforce/talk/AssistantPage.vue backend/resources/js/components/workforce/shared/TalkWith.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "a_person_asks_for_one_and_it_works_only_after_it_was_approved",
+   "without_a_model_it_answers_out_of_records_and_writes_to_nobody_but_its_person",
+   "it_counts_all_there_is_and_says_where_something_is_not_open_to_it"
+  ]
+ },
+ "S10.10": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/AssistantDesk.php backend/app/Domain/Workforce/Talk/InTheOneConversation.php backend/app/Models/WorkforceDeployment.php backend/resources/js/pages/workforce/talk/AssistantPage.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "nothing_is_allowed_until_the_person_allows_it_and_no_more_than_they_hold",
+   "work_that_stands_on_what_was_taken_back_is_cancelled",
+   "nobody_but_its_person_learns_of_its_work_at_any_door",
+   "what_an_answer_quoted_closes_with_the_right_to_it"
+  ]
+ },
+ "S10.11": {
+  "state": "implemented",
+  "evidence": "backend/app/Domain/Workforce/Talk/SpeaksAloud.php backend/app/Domain/Workforce/Talk/ListensToARecording.php backend/resources/js/components/workforce/shared/TalkWith.vue backend/resources/js/components/workforce/talk/WritePoint.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "where_there_is_no_voice_the_office_says_so_in_words"
+  ],
+  "remaining": "Text, dictation where the platform hears, and reading aloud by the device of the reader. The platform itself has no voice, and says so."
+ },
+ "S11.1": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/InTheOneConversation.php backend/app/Domain/Workforce/Talk/WithAnEmployee.php backend/app/Domain/Workforce/Talk/WhatItDoes.php backend/app/Domain/Ai/Chat/Colleagues.php backend/resources/js/components/workforce/shared/TalkWith.vue backend/resources/js/components/AnswerOffer.vue backend/resources/js/lib/workforce/employeeParts.js backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "an_employee_tells_of_its_own_work_out_of_its_records",
+   "what_it_cannot_answer_it_offers_to_take_as_work_and_one_offer_is_one_piece_of_work",
+   "what_a_result_takes_to_be_read_is_asked_when_it_is_told_and_again_when_the_turn_is_opened"
+  ]
+ },
+ "S11.2": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/MeetingDesk.php backend/app/Domain/Workforce/Talk/MeetingDraft.php backend/resources/js/pages/workforce/talk/MeetingsPage.vue backend/resources/js/components/workforce/talk/CallMeeting.vue backend/resources/js/components/workforce/talk/AskWho.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "the_address_calls_one_once_and_every_act_says_what_it_needs"
+  ]
+ },
+ "S11.3": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/MeetingDesk.php backend/app/Domain/Workforce/Talk/Minutes.php backend/resources/js/pages/workforce/talk/MeetingsPage.vue backend/resources/js/components/workforce/talk/PointItem.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "a_decision_counts_when_somebody_who_may_review_said_so_and_those_of_other_centers_are_decided_there",
+   "a_result_laid_before_it_is_what_the_employees_work_with",
+   "nobody_but_the_owner_decides_what_they_proposed_themselves"
+  ]
+ },
+ "S11.4": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/Minutes.php backend/app/Domain/Workforce/Talk/WhatCameOut.php backend/resources/js/pages/workforce/talk/MeetingPage.vue backend/resources/js/components/workforce/talk/RecordPart.vue backend/resources/js/components/workforce/talk/CameOut.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "attendance_is_what_somebody_did_and_never_who_was_invited",
+   "whoever_was_away_reads_what_was_done_and_learns_what_is_theirs",
+   "a_question_is_answered_for_as_long_as_an_answer_to_it_stands"
+  ]
+ },
+ "S11.5": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/GoingOn.php backend/app/Domain/Workforce/Talk/Minutes.php backend/resources/js/components/workforce/talk/WhoWasThere.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs backend/database/migrations/2027_07_16_091000_attendance_of_a_meeting_is_kept_stay_by_stay.php",
+  "tests": [
+   "attendance_is_what_somebody_did_and_never_who_was_invited",
+   "nobody_stands_in_a_meeting_that_is_planned_and_the_picture_takes_one_query_for_all_of_them",
+   "one_that_went_quiet_ends_and_says_that_nobody_ended_it",
+   "each_stay_has_its_own_hours_and_one_nobody_ended_lasts_until_what_somebody_did_last",
+   "whatever_somebody_does_in_it_keeps_a_meeting_going"
+  ]
+ },
+ "S11.6": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/Minutes.php backend/app/Domain/Workforce/Talk/MeetingDesk.php backend/resources/js/pages/workforce/talk/MeetingPage.vue backend/resources/js/components/workforce/talk/InShort.vue backend/resources/js/components/workforce/talk/PointList.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "whoever_was_away_reads_what_was_done_and_learns_what_is_theirs",
+   "an_action_becomes_one_piece_of_work_however_often_it_is_pressed",
+   "minutes_somebody_confirmed_stand_for_as_long_as_nothing_else_came_out_and_forgetting_words_is_no_change"
+  ]
+ },
+ "S11.7": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/MeetingDesk.php backend/app/Domain/Workforce/Talk/TalkUpkeep.php backend/app/Domain/Workforce/Talk/MeetingRights.php backend/resources/js/composables/useMeetingActs.js backend/resources/js/components/workforce/talk/WhoWasThere.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs backend/app/Models/WorkforceOrder.php",
+  "tests": [
+   "what_was_said_is_kept_of_those_who_agreed_and_of_nobody_else",
+   "words_go_when_those_of_a_conversation_would_and_never_from_work_that_is_open",
+   "whoever_is_not_in_it_learns_that_it_runs_and_no_more",
+   "what_a_meeting_gives_as_work_is_told_to_whoever_may_open_it_or_has_a_part_in_that_work"
+  ]
+ },
+ "S11.8": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/AsksForAMeeting.php backend/app/Domain/Workforce/Talk/MeetingDesk.php backend/resources/js/components/workforce/talk/MeetingRow.vue backend/resources/js/composables/useMeetingActs.js backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "an_employee_can_ask_for_a_meeting_and_there_is_none_until_a_person_agrees",
+   "it_asks_its_person_for_a_meeting_and_invites_nobody",
+   "while_the_office_rests_no_meeting_begins_and_one_can_still_be_planned"
+  ]
  },
  "S12.1": {
   "state": "tested",
@@ -1792,6 +1943,16 @@
   ],
   "remaining": "A PDF of a result made on a full tree and looked at"
  },
+ "S24.2": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Talk/WorkforceInABrief.php backend/app/Domain/Strategy/Contracts/AddsToABrief.php",
+  "tests": [
+   "it_counts_what_was_done_what_holds_up_and_what_comes_next",
+   "while_the_center_or_the_office_is_off_the_brief_is_word_for_word_what_it_was",
+   "finished_work_is_counted_on_the_day_it_was_finished_and_closing_it_later_changes_nothing"
+  ],
+  "remaining": "Progress, obstacles, decisions, cost and what is next are there, and the brief of the strategic center shows them. Risks and chances come with the piece chief."
+ },
  "S24.4": {
   "state": "partial",
   "evidence": "backend/app/Http/Controllers/Api/V1/Workforce/Work/ResultsController.php backend/app/Http/Support/ExportContents.php",
@@ -1953,6 +2114,14 @@
    "an approval goes out with the fingerprint of what was read, a refusal only with a reason",
    "whoever may not decide is told why where the button would be, and what fails its test cannot be approved",
    "stopping an office says first what it does, and every warning is confirmed"
+  ]
+ },
+ "M6": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/InTheOneConversation.php backend/app/Domain/Workforce/Talk/MeetingDesk.php backend/app/Domain/Workforce/Talk/Messages.php backend/resources/js/pages/workforce/talk/MeetingPage.vue backend/resources/js/components/workforce/shared/TalkWith.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "what_it_cannot_answer_it_offers_to_take_as_work_and_one_offer_is_one_piece_of_work",
+   "attendance_is_what_somebody_did_and_never_who_was_invited"
   ]
  },
  "M7": {

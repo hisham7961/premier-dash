@@ -11,9 +11,9 @@ Shared parts: who it is (an AI employee and a person differ by shape and word), 
 
 **`phone2`, work**: what `work`, `quality` and `chief` give: my work, the lists of work, one piece of work (needs, trail, question and answer, hand on, stop), giving work from where somebody stands, results with their checks and as a file, asking the Chief of Staff and seeing the plan before anything is kept, projects with their plan, their versions and what came of them.
 
-**`phone6`, together**: what `talk` and the tower give: messages, meetings with their minutes and what follows from them, talking to an employee (with voice where the phone has it already), my assistant, the tower with what needs somebody now.
+**`phone6`, together**: what `talk` gives: messages, meetings with their minutes and what follows from them, talking to an employee (with voice where the phone has it already), my assistant.
 
-**`phone7`, in time and in training**: what `ops` and `academy` give: schedules with their next times and what was missed, health with what stands still, courses, runs, lessons and their sources, and training on the page of an employee.
+**`phone7`, in time and in training**: what `ops` and `academy` give: the tower with what needs somebody now and the list behind each of its numbers, the day, schedules with their next times and what was missed, health with what stands still, courses, runs, lessons and their sources, and training on the page of an employee.
 
 **`phone3`, writing and knowing**: the studio (who is on the way, a new employee from a role, a template or another one, step by step with what it will do, see and cost, a version with its next act, what it may do, comparing, templates), skills with their way in and their reviews, memory with its records and proposals, one's own preferences, public knowledge.
 It also brings what `phone1` built for employees and colleagues to what the server answers since `people` was joined (`/tmp/premier-v4/reports6/people.md` and the web page of the same name): the history with its reasons, promotion, handing over in each respect (work, answering, reviews), who takes the place of whoever retires, what of a place changed, somebody who begins later or whose last day is over, the performance and the officer's own center on the page of an employee.

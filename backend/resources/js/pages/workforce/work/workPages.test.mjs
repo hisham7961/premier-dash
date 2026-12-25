@@ -16,8 +16,6 @@ const refused = (status, message = 'Not here.') => () => new Response(JSON.strin
 const giving = { [`${HERE}/whom`]: whom(), [`${HERE}/choices`]: choices, [`${HERE}/methods`]: methods() };
 const open = (path, answers, { locale = 'en', offices = workforceOffices(), ...held } = {}) => openPage(path, {
     locale, answers: { '/auth/me': holderOf(PAGES, { locale, ...held }), '/workforce/center/offices': offices, ...answers },
-    // What is written about a piece of work stands on its page.
-    invented: /^\/workforce\/offices\/\d+\/messages$/,
 });
 // The address is the server's: an open page stands for that of the approval and of the review.
 const one = (order, more = {}) => ({

@@ -10,11 +10,9 @@ import { PEOPLE_PAGES, whole } from '../../../testing/workforcePeople.mjs';
 import { formatTime } from '../../../lib/format.js';
 import { recordOf, refsOf } from '../../../lib/workforce/talk.js';
 
-/** The list of addresses is written once for the whole center. */
-const NEW = /^\/workforce\/offices\/\d+\/(messages|meetings|assistant|employees\/\d+\/(talk|work)|tasks|whom|choices).*$/;
 const RIGHTS = ['workforce.work', 'workforce.work.item', 'workforce.results.item', 'strategy.decisions'];
 const open = (path, over = {}, { locale = 'en', ...held } = {}) => openPage(path, {
-    locale, answers: { '/auth/me': holderOf([...TALK_PAGES, ...PEOPLE_PAGES, ...RIGHTS], { locale, ...held }), '/workforce/center/offices': workforceOffices(), ...talkAnswers(over) }, invented: NEW,
+    locale, answers: { '/auth/me': holderOf([...TALK_PAGES, ...PEOPLE_PAGES, ...RIGHTS], { locale, ...held }), '/workforce/center/offices': workforceOffices(), ...talkAnswers(over) },
 });
 const sent = (page) => page.asked.filter(({ method }) => method !== 'GET').map(({ method, path, body }) => [method, path.replace('/workforce/offices/21', ''), body]);
 const read = (page) => page.words().join(' ').replace(/[\u2066-\u2069]/g, '').replace(/\s+/g, ' ');
