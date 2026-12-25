@@ -149,7 +149,11 @@ const _pages = <WorkforceModule>[
 
 /// The pages of the center that stay on the web, by id, each with its reason: arranging furniture and
 /// forms of administration, and nothing else.
-const workforceWebOnly = <String, String>{};
+const workforceWebOnly = <String, String>{
+  'workforce.rooms.arrange':
+      'Furniture and walls are placed to a hand’s breadth on a plan of the whole floor. Who sits where, the '
+      'versions and how somebody looks are changed on the phone as well.',
+};
 
 WorkforceModule? workforceModule(String page) =>
     workforcePages.where((one) => one.page == page).firstOrNull;

@@ -9,10 +9,17 @@ import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+/** What the web reads from its page while it starts. */
+globalThis.window ??= {};
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const office = '/workforce/offices/21';
 /** Where the tests of the web name each answer beside its page, the addresses stand here. */
 const ADDRESSES = {
+    office: (its) => ({
+        [`${office}/now`]: its.now(), [`${office}/events`]: its.after(), '/workforce/mine/houses': its.houses(),
+        ...Object.fromEntries(['d1', 'd2', 'd3', 'd4', 'u7'].map((id) => [`${office}/figures/${id}`, its.panel(id)])),
+    }),
     work: (its) => ({
         [`${office}/tasks/board`]: its.board(), [`${office}/tasks`]: its.tasks(), [`${office}/orders`]: { data: [its.lineOf(5, 'تكلفة التوصيل', { steps_done: 2, steps_known: 6 })], meta: { total: 1, page: 1, pages: 1 } },
         [`${office}/orders/4`]: its.orderIn('running', { run: { id: 31, state: 'running', steps_done: 1, steps_known: 3, heard_at: '2026-12-22T08:59:00Z' } }), [`${office}/orders/4/runs`]: its.runs(), [`${office}/orders/4/runs/31`]: { data: its.run() },

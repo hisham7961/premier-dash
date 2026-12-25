@@ -3,18 +3,11 @@
 library;
 
 const workforceStillToCome = <String>{
-  'workforce',
-  'workforce.office',
-  'workforce.rooms',
-  'workforce.rooms.arrange',
-  'workforce.rooms.versions',
   'workforce.tower',
   'workforce.tower.count',
   'workforce.day',
   'workforce.schedules',
   'workforce.schedules.item',
-  'workforce.employee.look',
-  'workforce.look',
   'workforce.health',
 };
 

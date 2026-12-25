@@ -3,6 +3,13 @@
 library;
 
 const workforceAddresses = <String, String>{
+  'workforce': '/workforce',
+  'workforce.office': '/workforce/office',
+  'workforce.rooms': '/workforce/rooms',
+  'workforce.rooms.arrange': '/workforce/rooms/arrange',
+  'workforce.rooms.versions': '/workforce/rooms/versions',
+  'workforce.employee.look': '/workforce/employees/:deployment/look',
+  'workforce.look': '/workforce/my-look',
   'workforce.mine': '/workforce/my-work',
   'workforce.work': '/workforce/work',
   'workforce.work.item': '/workforce/work/:order',
