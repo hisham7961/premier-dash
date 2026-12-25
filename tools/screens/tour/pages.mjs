@@ -215,15 +215,14 @@ export function itinerary(router, records) {
  */
 export async function firstAddresses(router, { file, records }, reader, fault) {
     const route = itinerary(router, records);
-    for (const page of router.pages) for (const address of plainAddresses(page)) route.take(address, 'the router');
+    const theirs = reader === 'guest' ? [] : await recordsFor(file, reader);
+    // The pages that put companies side by side ask which, and show nothing before: those the center holds something of.
+    const beside = [...new Set(theirs.filter(({ path }) => path.startsWith('/strategy/')).map(({ entity }) => entity))].filter(Number.isInteger).sort((a, b) => a - b);
+    const withCompanies = (address) => (beside.length > 1 && address.startsWith('/strategy/portfolio') ? `${address}?entities=${beside.join(',')}` : address);
+    for (const page of router.pages) for (const address of plainAddresses(page)) route.take(withCompanies(address), 'the router');
     if (reader === 'guest') return route;
 
     const kinds = new Map();
-    const theirs = await recordsFor(file, reader);
-    // The pages that put companies side by side ask which, and show nothing before: those the center holds something of.
-    const beside = [...new Set(theirs.filter(({ path }) => path.startsWith('/strategy/')).map(({ entity }) => entity))].filter(Number.isInteger).sort((a, b) => a - b);
-    if (beside.length > 1) for (const { path } of router.pages.filter(({ path }) => path.startsWith('/strategy/portfolio'))) route.take(`${path}?entities=${beside.join(',')}`, 'the companies side by side');
-
     for (const one of theirs) {
         const place = router.placeOf(one.path);
         if (place) kinds.set(`${place.page} ? ${place.view}`, [...(kinds.get(`${place.page} ? ${place.view}`) ?? []), one]);
