@@ -49,6 +49,8 @@ export default {
     acts: {
         label: 'ما يمكن فعله', pause: 'إيقاف مؤقت', cancel: 'إيقاف', redirect: 'تغيير المطلوب', reassign: 'تسليمه لغيره', go_on: 'استئناف', start: 'البدء', finish: 'أُنجز', reopen: 'إعادة فتحه', close: 'إغلاقه', needs: 'انتظار عمل آخر', add_part: 'إسناد جزء منه',
         goesOn: 'يستمر العمل.', began: 'بدأت العمل.', closed: 'أُغلق العمل.', sentBack: 'أُعيد العمل.',
+        send_back: 'إعادته', sendBackTitle: 'هل تريد إعادة هذا العمل؟', sendBackBody: 'يعود إلى من يتولاه ويبقى مفتوحاً، ولا يُعدّ منتهياً.',
+        closeTitle: 'هل تريد إغلاق هذا العمل؟', closeIt: 'إغلاق العمل', closeBody: 'لا يُنتظر منه شيء بعد ذلك. ويبقى ما تم فيه وتبقى نتائجه.',
         redirectTitle: 'تغيير المطلوب من هذا العمل', redirectBody: 'يُحفظ ما تم وما زال مناسباً، ويُعاد حساب الباقي.', redirectPurpose: 'المطلوب الآن', redirectWhy: 'سبب التغيير', redirectDue: 'الموعد', redirected: 'أصبح للعمل هدف جديد.', nothingChanged: 'اكتب ما الذي تغيّر.',
         reassignTitle: 'تسليم هذا العمل لغيره', reassignBody: 'من يستلمه يرى ما تم وما بقي.', to: 'من يستلمه', done: 'ما تم', openStill: 'ما بقي', reassigned: 'سُلّم العمل.', reviewer: 'من يراجع النتيجة',
         finishTitle: 'تأكيد الإنجاز', finishWhat: 'ما تم وما نتج عنه', finished: 'أُنجز العمل.', reviewDone: 'أكدت أنه صحيح.', finishReview: 'ما راجعته',

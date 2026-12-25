@@ -49,6 +49,8 @@ export default {
     acts: {
         label: 'What can be done with it', pause: 'Pause', cancel: 'Stop', redirect: 'Redirect', reassign: 'Hand on', go_on: 'Go on', start: 'Begin', finish: 'It is done', reopen: 'Open again', close: 'Close', needs: 'Wait for other work', add_part: 'Give a part of it',
         goesOn: 'It goes on.', began: 'You have begun.', closed: 'It is closed.', sentBack: 'It was sent back.',
+        send_back: 'Send it back', sendBackTitle: 'Send this work back?', sendBackBody: 'It goes back to whoever has it and is open again. It is not finished.',
+        closeTitle: 'Close this work?', closeIt: 'Close the work', closeBody: 'Nothing more is expected of it. What was done and its results stay.',
         redirectTitle: 'Redirect this work', redirectBody: 'What was found so far and still fits is kept. The rest is worked out again.', redirectPurpose: 'What is to be done now', redirectWhy: 'Why it changes', redirectDue: 'Until', redirected: 'The work has a new aim.', nothingChanged: 'Say what is different now.',
         reassignTitle: 'Hand this work on', reassignBody: 'Whoever takes it on sees what was done and what is open.', to: 'Who takes it on', done: 'What was done', openStill: 'What is still open', reassigned: 'The work was handed on.', reviewer: 'Who looks at the result',
         finishTitle: 'Say that it is done', finishWhat: 'What was done, and what came of it', finished: 'It is done.', reviewDone: 'You found it right.', finishReview: 'What you looked at',

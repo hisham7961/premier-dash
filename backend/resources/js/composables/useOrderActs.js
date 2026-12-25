@@ -72,6 +72,8 @@ export function useOrderActs(order, after) {
         reopen: () => ({
             title: word('reopenTitle'), action: word('reopen'), said: word('reopened'), fields: [{ key: 'why', type: 'long', label: word('reopenWhy'), required: true }], send: (body) => send('reopen', body),
         }),
+        close: () => ({ title: word('closeTitle'), body: word('closeBody'), action: word('closeIt'), said: word('closed'), send: () => send('close') }),
+        send_back: () => ({ title: word('sendBackTitle'), body: word('sendBackBody'), action: word('send_back'), said: word('sentBack'), send: () => send('go-on') }),
         needs: () => ({
             title: word('needsTitle'), body: word('needsBody'), action: word('needs'), said: word('needsDone'),
             fields: [{ key: 'order', type: 'pick', label: word('needsWhat'), required: true, search: async (q) => (await office.get('/orders', { words: q, stage: 'open', per_page: 10 })).data
@@ -79,17 +81,21 @@ export function useOrderActs(order, after) {
             send: (body) => send('needs', body),
         }),
     };
-    const pressed = { go_on: ['go-on', 'goesOn'], start: ['start', 'began'], close: ['close', 'closed'] };
+    const pressed = { go_on: ['go-on', 'goesOn'], start: ['start', 'began'] };
+    /** What the server lets go on out of a review goes back to whoever has it, and is called that. */
+    const called = (name) => (name === 'go_on' && order.value?.stage === 'in_review' ? 'send_back' : name);
 
     /** Do one of them: asked once more, told something first, or done by the press. */
-    function act(name) {
+    function act(asked) {
+        const name = called(asked);
+
         if (['pause', 'cancel'].includes(name)) halting.value = name;
-        else if (forms[name]) dialog.ask(forms[name], name);
+        else if (forms[name]) dialog.ask(forms[name], asked);
         else if (pressed[name]) press(name, ...pressed[name]);
     }
 
     return {
-        dialog, busy, refusals, act, halting,
+        dialog, busy, refusals, act, called, halting,
         halt: (why) => send(halting.value, { why }),
         halted() {
             useUiStore().toast(word(halting.value === 'pause' ? 'paused' : 'stopped'), 'info');

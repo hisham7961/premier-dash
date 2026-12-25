@@ -76,9 +76,9 @@ const isCounted = computed(() => isRunning.value || steps.value.known !== null);
     <RefusalNote :reasons="acts.refusals.value" />
     <div v-if="offered.length > 0" class="now__acts" role="group" :aria-label="word('acts.label')">
       <UiButton
-        v-for="act in offered" :key="act" :variant="FORWARD.includes(act) ? 'primary' : act === 'cancel' ? 'danger-quiet' : 'secondary'"
+        v-for="act in offered" :key="act" :variant="FORWARD.includes(acts.called(act)) ? 'primary' : act === 'cancel' ? 'danger-quiet' : 'secondary'"
         :loading="acts.dialog.opening.value === act" :disabled="acts.busy.value" @click="act === 'add_part' ? $emit('part') : acts.act(act)"
-      >{{ word(`acts.${act}`) }}</UiButton>
+      >{{ word(`acts.${acts.called(act)}`) }}</UiButton>
     </div>
   </div>
 </template>
