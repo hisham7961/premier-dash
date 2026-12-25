@@ -576,6 +576,16 @@ Schedule::command('premier:workforce-orders')
     ->onOneServer()
     ->description('Go over the open work of every office of the workforce center');
 
+// A run is begun the moment its work is queued. This makes up for what was missed: work that is due once more, a
+// worker that died in the middle, an office that goes on again. Off, it asks one setting and calls nobody.
+Schedule::command('premier:workforce-turns')
+    ->everyMinute()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('workforce-turns')
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->description('Take up the work of AI employees that is due, was left lying or has nobody at it');
+
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();

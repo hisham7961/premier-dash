@@ -67,6 +67,7 @@ final class GiveOrderRequest extends FormRequest
             'input.records.*' => ['array:type,id'],
             'input.choices' => ['sometimes', 'list', 'max:20'],
             'input.choices.*' => ['string', 'max:300'],
+            'input.method' => ['nullable', 'string', 'max:80'],
             'input.skill' => ['sometimes', 'array', 'max:40'],
             'expects' => ['sometimes', 'array:'.implode(',', OrderDraft::EXPECTS)],
             'expects.result' => ['string', 'max:1000'],
@@ -74,6 +75,8 @@ final class GiveOrderRequest extends FormRequest
             'expects.parts' => ['sometimes', 'list', 'max:20'],
             'expects.parts.*' => ['string', 'max:300'],
             'expects.evidence' => ['sometimes', 'string', 'max:300'],
+            // Whether a model puts the finished result into words as well. Said by whoever gives the work, and by nobody else.
+            'expects.words' => ['sometimes', 'boolean'],
             'expects.language' => ['sometimes', Rule::in(['ar', 'en', 'both'])],
             'sources' => ['sometimes', 'list', 'max:50'],
             'sources.*' => ['array:type,id,version'],

@@ -46,6 +46,7 @@ use LogicException;
 trait WorkforceWorld
 {
     use EngagesAnAdviser;
+    use InventedWork;
     use StrategyWorld;
 
     private WorkforceOffice $oursOffice;

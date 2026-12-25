@@ -15,11 +15,11 @@ use App\Models\WorkforceOrder;
  */
 final readonly class OrderDraft
 {
-    /** What the input of a piece of work may hold, and nothing else. A skill checks its own part of it. */
-    public const INPUT = ['question', 'instructions', 'period', 'companies', 'activity', 'records', 'choices', 'skill'];
+    /** What the input of a piece of work may hold, and nothing else. `method` names a kind of work, `skill` holds its fields; a skill checks its own part. */
+    public const INPUT = ['question', 'instructions', 'period', 'companies', 'activity', 'records', 'choices', 'method', 'skill'];
 
     /** What is said of the result that is asked for. */
-    public const EXPECTS = ['result', 'form', 'parts', 'evidence', 'language'];
+    public const EXPECTS = ['result', 'form', 'parts', 'evidence', 'language', 'words'];
 
     public const FORMS = ['answer', 'report', 'table', 'draft', 'list', 'decision_paper'];
 

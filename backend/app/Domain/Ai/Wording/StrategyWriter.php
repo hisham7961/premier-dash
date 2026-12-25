@@ -55,7 +55,7 @@ final readonly class StrategyWriter
         }
     }
 
-    public function write(ToWord $asked, Errand $errand, User $reader, string $language): ?Words
+    public function write(ToWord $asked, Errand $errand, User $reader, string $language, array $only = []): ?Words
     {
         $lines = $asked->inWords($language);
         $facts = implode("\n", array_map(static fn (string $one): string => '- '.str_replace("\n", ' ', $one), array_filter($lines, static fn (string $one): bool => Quoted::scan($one) === [])));
@@ -67,7 +67,7 @@ final readonly class StrategyWriter
         try {
             $choice = $this->choice();
 
-            if ($choice->isMock()) {
+            if ($choice->isMock() || ($only !== [] && ! in_array($choice->model->gateway_name, $only, true))) {
                 return null;
             }
 

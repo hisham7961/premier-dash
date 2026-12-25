@@ -165,7 +165,7 @@ final readonly class OrderBoard
     /**
      * Move a piece of work. Whoever runs it uses this, and so does every act below.
      *
-     * @param  array{note?: string|null, answer?: int, approval?: int, deliverable?: int, retry_at?: DateTimeInterface}  $facts  what the move asks for: {@see OrderMoves::asks()}
+     * @param  array{note?: string|null, answer?: int, approval?: int, deliverable?: int, retry_at?: DateTimeInterface, goes_on?: bool}  $facts  what the move asks for: {@see OrderMoves::asks()}
      * @param  int|null  $seen  the version whoever moves it looked at
      * @return list<string> what stood in the way
      */
@@ -208,11 +208,14 @@ final readonly class OrderBoard
 
             // How often a person took something up again is not counted.
             if ($to === Stage::Running && $order->deployment_id !== null) {
-                if ($order->attempts >= (int) ($order->limits['attempts'] ?? config('premier.workforce.ceilings.attempts'))) {
+                // What was only laid by, because something was held or its office went to rest, goes on with the same attempt.
+                $isTheSame = ($facts['goes_on'] ?? false) && $order->attempts > 0;
+
+                if (! $isTheSame && $order->attempts >= (int) ($order->limits['attempts'] ?? config('premier.workforce.ceilings.attempts'))) {
                     return ['no_attempt_is_left'];
                 }
 
-                $order->fill(['attempts' => $order->attempts + 1, 'version_id' => $order->version_id ?? $order->deployment?->version_id, 'retry_at' => null]);
+                $order->fill(['attempts' => $order->attempts + ($isTheSame ? 0 : 1), 'version_id' => $order->version_id ?? $order->deployment?->version_id, 'retry_at' => null]);
             }
 
             if (in_array($to, [Stage::Completed, Stage::Closed], true) && $from !== Stage::Completed && OrderGraph::openUnder($order) !== []) {
@@ -964,9 +967,9 @@ final readonly class OrderBoard
             return null;
         }
 
-        $why = 'workforce_board.why.'.(trans()->has('workforce_board.why.'.$order->stage_reason) ? $order->stage_reason : $order->stage->value);
+        $said = static fn (string $locale): string => WhyItStands::said((string) $order->stage_reason, $locale) ?? (string) __('workforce_board.why.'.$order->stage->value, locale: $locale);
 
-        return $order->stage_note ?? __($why, locale: 'ar')."\n".__($why, locale: 'en');
+        return $order->stage_note ?? $said('ar')."\n".$said('en');
     }
 
     private function keepAim(WorkforceOrder $order, Actor $actor, ?string $why): void
