@@ -11,7 +11,18 @@ import '../../legal/compliance_pieces.dart' show signalColor;
 import '../../strategy/parts/said.dart' show sentenceOf;
 
 /// Whose state it is: the names of the web's `STATES` (`lib/workforce/states.js`).
-enum StateOf { figure, order, deployment, office, approval, knowledge, skill, use, verdict }
+enum StateOf {
+  figure,
+  order,
+  deployment,
+  version,
+  office,
+  approval,
+  knowledge,
+  skill,
+  use,
+  verdict,
+}
 
 const _check = Icons.check_rounded;
 const _pending = Icons.schedule_rounded;
@@ -73,6 +84,14 @@ const _states = <StateOf, Map<String, (Signal, IconData)>>{
     'limited': (Signal.warning, Icons.tune_rounded),
     'suspended': (Signal.danger, _pause),
     'retired': (Signal.none, _power),
+  },
+  StateOf.version: {
+    'draft': (Signal.none, _free),
+    'testing': (Signal.info, _running),
+    'in_review': (Signal.info, _audit),
+    'approved': (Signal.positive, _check),
+    'refused': (Signal.danger, _close),
+    'replaced': (Signal.none, _power),
   },
   StateOf.office: {
     'on': (Signal.positive, _check),
