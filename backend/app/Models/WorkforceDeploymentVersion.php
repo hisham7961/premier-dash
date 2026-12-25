@@ -40,6 +40,18 @@ class WorkforceDeploymentVersion extends Model
         return ['terms' => 'array', 'written_by' => 'array', 'office_id' => 'integer', 'number' => 'integer', 'approved_at' => 'immutable_datetime', 'effective_at' => 'immutable_datetime'];
     }
 
+    /** @return list<int> everybody whose words it holds, whoever made it first */
+    public function writers(): array
+    {
+        return array_values(array_unique([(int) $this->made_by, ...array_map(intval(...), $this->written_by)]));
+    }
+
+    /** @return list<int> the same, for what goes on from it; words that were approved are the office's and nobody's */
+    public function writersUnapproved(): array
+    {
+        return $this->approved_at === null ? $this->writers() : [];
+    }
+
     /** @return BelongsTo<WorkforceDeployment, $this> */
     public function deployment(): BelongsTo
     {

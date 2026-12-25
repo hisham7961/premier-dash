@@ -58,6 +58,10 @@ return [
             'analysis' => ['prepare' => 'كتابة الخطط وتسجيل تقدمها'],
         ],
         'workforce' => [
+            'studio' => [
+                'proposals' => 'من يحتاجهم المكتب من الموظفين', 'approvers' => 'تعيين من يعتمد موظفي كل مجال',
+                'template' => ['write' => 'كتابة القوالب'], 'version' => ['write' => 'كتابة موظف', 'approve' => 'اعتماد موظف'],
+            ],
             'skill' => ['review' => 'مراجعة المهارات'],
             'group' => 'مكتب المجموعة',
             'performance' => ['item' => ['costs' => 'تكلفة العمل'], 'costs' => 'تكلفة العمل', 'advice' => ['staff' => 'تغيير الموظفين']],

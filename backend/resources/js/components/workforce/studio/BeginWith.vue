@@ -1,0 +1,84 @@
+<script setup>
+/* The first question of taking somebody in: out of a role of the catalogue, a template of the office, like somebody here, a shared one, or nothing. */
+import { computed, ref } from 'vue';
+import LegalDialog from '../../legal/LegalDialog.vue';
+import RoleChoice from './RoleChoice.vue';
+import SegmentedTabs from '../../SegmentedTabs.vue';
+import UiButton from '../../UiButton.vue';
+import WhoLine from '../shared/WhoLine.vue';
+import WorkforceRegion from '../WorkforceRegion.vue';
+import { inLocale } from '../../../lib/bilingual.js';
+import { useDialog } from '../../../composables/useDialog.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useWorkforceApi, useWorkforceResource } from '../../../composables/useWorkforceView.js';
+import { whoIs } from '../../../lib/workforce/studio.js';
+
+/** Of the query of the page: `{ from: 'role:cfo', for }`. */
+const emit = defineEmits(['choose']);
+
+const { t, locale } = useI18n();
+const word = (key, values) => t(`workforce.studio.new.${key}`, values);
+const api = useWorkforceApi();
+const way = ref('role');
+const WAYS = ['role', 'template', 'copy', 'shared', 'own'];
+const ways = computed(() => WAYS.map((value) => ({ value, label: word(`ways.${value}`) })));
+const own = (row, what = 'name') => inLocale(row, what, locale.value);
+
+const roles = useWorkforceResource((ask) => ask('/studio/roles'));
+const templates = useWorkforceResource((ask) => ask('/studio/templates'), { ready: () => way.value === 'template' });
+const employees = useWorkforceResource((ask) => ask('/employees', { per_page: 100 }), { ready: () => way.value === 'copy' });
+const shared = useWorkforceResource((ask) => ask('/employees/pool'), { ready: () => way.value === 'shared' });
+/** An assistant belongs to one person, and is no pattern for another. */
+const copied = computed(() => (employees.data.value?.data ?? []).filter(({ kind }) => kind !== 'personal'));
+
+const dialog = useDialog((sent) => emit('choose', sent));
+function role(one) {
+    if (!one.for_one_person) return emit('choose', { from: `role:${one.key}` });
+
+    return dialog.ask(async () => {
+        const { data } = await api.get('/people/candidates');
+
+        return {
+            title: word('whose'), body: word('whoseBody'), action: word('goOn'),
+            fields: [{ key: 'who', type: 'choice', label: word('whom'), options: data.map(({ id, name }) => ({ value: String(id), label: name })), required: true, wide: true }],
+            send: ({ who }) => Promise.resolve({ from: `role:${one.key}`, for: who }),
+        };
+    });
+}
+</script>
+
+<template>
+  <section class="with">
+    <p class="with__count">{{ word('of', { n: 1 }) }}</p>
+    <h2>{{ word('whomToBegin') }}</h2>
+    <SegmentedTabs v-model="way" :options="ways" :aria-label="word('whomToBegin')" />
+    <p class="with__why">{{ word(`why.${way}`) }}</p>
+    <WorkforceRegion v-if="way === 'role'" quiet :title="word('ways.role')" :resource="roles" :rows="8"><RoleChoice :roles="roles.data.value.data.roles" @choose="role" /></WorkforceRegion>
+    <WorkforceRegion v-else-if="way === 'template'" quiet :title="word('ways.template')" :resource="templates" :is-empty="(answer) => answer.data.length === 0" :empty="word('noTemplates')">
+      <ul class="with__all">
+        <li v-for="one in templates.data.value.data" :key="one.id"><button type="button" @click="$emit('choose', { from: `template:${one.id}` })"><strong>{{ own(one, 'title') }}</strong><span>{{ own(one, 'about') ?? own(one.role) }}</span></button></li>
+      </ul>
+    </WorkforceRegion>
+    <WorkforceRegion v-else-if="way === 'copy'" quiet :title="word('ways.copy')" :resource="employees" :is-empty="() => copied.length === 0" :empty="word('nobodyYet')">
+      <ul class="with__all"><li v-for="one in copied" :key="one.id"><button type="button" @click="$emit('choose', { from: `copy:${one.id}` })"><WhoLine :who="whoIs(one)" plain /></button></li></ul>
+    </WorkforceRegion>
+    <WorkforceRegion v-else-if="way === 'shared'" quiet :title="word('ways.shared')" :resource="shared" :is-empty="(answer) => answer.data.length === 0" :empty="word('nobodyShared')">
+      <ul class="with__all"><li v-for="one in shared.data.value.data" :key="one.id"><button type="button" @click="$emit('choose', { from: `shared:${one.id}` })"><WhoLine :who="whoIs(one)" plain /></button></li></ul>
+    </WorkforceRegion>
+    <UiButton v-else variant="primary" @click="$emit('choose', { from: 'own' })">{{ word('beginBlank') }}</UiButton>
+    <LegalDialog :dialog="dialog" />
+  </section>
+</template>
+
+<style scoped>
+.with { display: grid; gap: 14px; justify-items: start; grid-template-columns: minmax(0, 1fr); }
+.with > * { max-width: 100%; }
+.with__count { margin: 0 0 -10px; font-size: 13px; color: var(--text-muted); }
+.with h2 { margin: 0; font-weight: 600; font-size: 22px; line-height: 1.4; }
+.with__why { margin: 0; max-width: 70ch; line-height: 1.7; color: var(--text-muted); }
+.with > section { width: 100%; }
+.with__all { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 4px 20px; list-style: none; margin: 0; padding: 0; }
+.with__all button { display: grid; gap: 2px; width: 100%; padding: 12px 10px; border: 0; border-radius: var(--radius-md); background: none; color: var(--text); font: inherit; line-height: 1.6; text-align: start; cursor: pointer; }
+.with__all button:hover { background: var(--surface-sunken); }
+.with__all button > span:not(.who) { font-size: 13px; color: var(--text-muted); }
+</style>

@@ -26,6 +26,7 @@ export default {
         },
         step: { waiting: 'To come', running: 'Under way', done: 'Done', kept: 'Done before, still right', skipped: 'Left out', asks: 'Asks something', refused: 'Refused', failed: 'Failed', stopped: 'Stopped', unclear: 'A person has to look', unknown: 'Not known' },
         deployment: { draft: 'Draft', testing: 'Being tested', in_review: 'In review', approved: 'Approved', active: 'Active', limited: 'Active with limits', suspended: 'Suspended', retired: 'Retired', unknown: 'Not known' },
+        version: { draft: 'Draft', testing: 'Being tested', in_review: 'In review', approved: 'Approved', refused: 'Refused', replaced: 'Replaced by a later one', unknown: 'Not known' },
         office: { on: 'On', off: 'Off', paused: 'Paused', stopped: 'Stopped', none: 'Not opened', unknown: 'Not known' },
         approval: { pending: 'Waits for a decision', approved: 'Approved', rejected: 'Turned down', withdrawn: 'Withdrawn', superseded: 'Replaced by a newer request', expired: 'Ran out', consumed: 'Approved and used', unknown: 'Not known' },
         hold: { stopping: 'Asked for, not at rest yet', rests: 'At rest, confirmed', lifted: 'Goes on again', unknown: 'Not known' },
@@ -44,6 +45,14 @@ export default {
     order: { due: 'Due {day}', late: 'Overdue since {day}' },
     review: { checks: 'By the checks', person: 'By a reviewer', qualified: 'By a qualified person' },
     result: { version: 'Version {n}', evidence: { one: '{n} source', other: '{n} sources' }, noEvidence: 'What it rests on' },
+    look: {
+        face: 'Face {n}: {shape}, {dress}', cloth: 'Clothes', accent: 'Shirt or scarf', shapes: { woman: 'a woman', man: 'a man' }, dress: { suit: 'in a suit', smart: 'in plain clothes', headscarf: 'with a headscarf', gulf: 'in a dishdasha' },
+        colours: { navy: 'Navy', charcoal: 'Charcoal', sand: 'Sand', slate: 'Slate', olive: 'Olive', burgundy: 'Burgundy', ivory: 'Ivory', black: 'Black', teal: 'Teal', white: 'White', sky: 'Sky blue', rose: 'Rose', silver: 'Silver' },
+    },
+    changes: {
+        unsaid: 'not said', material: 'Needs new tests and an approval', kept: 'It changed. Only whoever writes, approves or governs reads the instructions.', from: 'from', to: 'to', added: 'Added', takenAway: 'Taken away',
+        steps: { who: 'Name and look', where: 'Place and people', duties: 'Duties and goals', skills: 'Skills and sources', level: 'Level and limits', costs: 'Budget and model', rhythm: 'Schedule', results: 'Results', voice: 'Language and instructions', training: 'Training and review' },
+    },
     level: {
         unknown: 'Level not set',
         names: { 1: 'Level 1', 2: 'Level 2', 3: 'Level 3', 4: 'Level 4' },
@@ -56,7 +65,7 @@ export default {
         order_given: 'Work was given', order_stage: 'Work moved on', run_began: 'Work began', run_step: 'A step was done', run_ended: 'Work ended',
         deliverable_made: 'A result was made', check_failed: 'A check was not passed', review_asked: 'A review was asked for', review_given: 'A review was given',
         approval_asked: 'An approval was asked for', approval_given: 'An approval was given', meeting_opened: 'A meeting began', meeting_joined: 'Somebody joined the meeting', meeting_ended: 'The meeting ended',
-        message_sent: 'A message was written', deployment_stage: 'The standing of the employee changed', hold_placed: 'Work was held', hold_lifted: 'Work may go on',
+        message_sent: 'A message was written', deployment_stage: 'The standing of the employee changed', deployment_placed: 'It got another place', version_stage: 'A version moved on', hold_placed: 'Work was held', hold_lifted: 'Work may go on',
         schedule_missed: 'A planned time was missed', layout_changed: 'The rooms were changed', person_standing: 'A colleague said whether they are there',
     },
     choose: { find: 'Name, title or department', kind: 'Who is shown', all: 'All', ai: 'AI employees', human: 'Colleagues', nobody: 'Nobody works in this office yet.', noneFound: 'Nobody fits these words.' },
