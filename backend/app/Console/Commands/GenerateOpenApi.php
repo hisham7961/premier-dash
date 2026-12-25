@@ -490,7 +490,7 @@ final class GenerateOpenApi extends Command
         'api.v1.workforce.offices.departments.store' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.employees.store' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.studio.templates.store' => ['201' => 'Envelope'],
-        'api.v1.workforce.offices.studio.approvers.store' => ['201' => 'Envelope'],
+        'api.v1.workforce.offices.studio.approvers.store' => ['200' => 'Envelope', '201' => 'Envelope'],
         'api.v1.workforce.offices.layout.draft.store' => ['200' => 'Envelope', '201' => 'Envelope'],
         'api.v1.workforce.offices.room_sets.store' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.room_sets.copy' => ['201' => 'Envelope'],
@@ -984,6 +984,10 @@ final class GenerateOpenApi extends Command
      * @var list<string>
      */
     private const CONFLICTS = [
+        'api.v1.workforce.offices.studio.approvers.index',
+        'api.v1.workforce.offices.studio.proposals.index',
+        'api.v1.workforce.offices.studio.templates.show',
+        'api.v1.workforce.offices.versions.compare',
         'api.v1.workforce.center.emergency.foreseen',
         'api.v1.workforce.offices.emergency.foreseen',
         'api.v1.workforce.center.emergency.place',

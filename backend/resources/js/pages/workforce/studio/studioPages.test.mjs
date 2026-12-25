@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
 import { press } from '../../../testing/visit.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
-import { BILAL, DANA, HERE, LATER, REEM, STUDIO_NOT_THERE_YET, STUDIO_PAGES, TEMPLATE, employed, proposalOf, studioAnswers, studioRecord } from '../../../testing/workforceStudio.mjs';
+import { BILAL, DANA, HERE, LATER, REEM, STUDIO_PAGES, TEMPLATE, employed, proposalOf, studioAnswers, studioRecord } from '../../../testing/workforceStudio.mjs';
 
 const open = (path, more = {}, { pages = [...STUDIO_PAGES, 'workforce.skills', 'workforce.skill'], locale = 'en', ...held } = {}) => openPage(path, {
-    locale, answers: { '/auth/me': holderOf(pages, { locale, ...held }), '/workforce/center/offices': workforceOffices(), '/analytics/metrics': { data: [], meta: {} }, ...studioAnswers(), ...more }, invented: STUDIO_NOT_THERE_YET,
+    locale, answers: { '/auth/me': holderOf(pages, { locale, ...held }), '/workforce/center/offices': workforceOffices(), '/analytics/metrics': { data: [], meta: {} }, ...studioAnswers(), ...more },
 });
 const sent = (page) => page.asked.filter(({ method, path }) => method !== 'GET' && path.startsWith('/workforce/')).map(({ method, path, body }) => [method, path.replace(HERE, ''), body]);
 const buttons = (page) => page.all('button').map((piece) => piece.text());

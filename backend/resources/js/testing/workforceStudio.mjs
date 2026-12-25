@@ -7,8 +7,6 @@ import records from './workforceStudio.json' with { type: 'json' };
 
 export const STUDIO_PAGES = ['workforce.studio', 'workforce.studio.new', 'workforce.studio.templates', 'workforce.studio.template', 'workforce.studio.version', 'workforce.studio.preview', 'workforce.studio.compare'];
 export const HERE = '/workforce/offices/21';
-/** What `docs/openapi.json` does not name yet of the studio. It goes once that is written again. */
-export const STUDIO_NOT_THERE_YET = /^\/workforce\/offices\/\d+\/(studio(\/.*)?|versions\/\d+\/(builder|preview|compare)|deployments\/\d+\/history)$/;
 /** The numbers of the versions: Reem, who can be handed in, Bilal in review, and Dana, who lacks nearly everything. */
 export const REEM = records.builder.version.id;
 export const BILAL = records.reviewed.version.id;
