@@ -1,6 +1,7 @@
 <script setup>
 /*
- * Research outside: what to look for and in which words, what came of it, and every word that ever left.
+ * Research outside: what came of it, what to look for next and in which words, and every word that ever left.
+ * The form is folded until somebody wants to look for something, and open where nothing was looked for yet.
  * Nothing leaves before its words were shown (`ResearchPlanned`).
  */
 import { computed } from 'vue';
@@ -38,6 +39,8 @@ const mayAsk = computed(() => auth.can('strategy.manage_watchlists'));
 
 const runs = useStrategyList((ask, params) => ask('/research/runs', { per_page: 10, ...params }), ['kind', 'state'], { under: 'runs' });
 useWhileUnderWay(() => runs.rows.value.some(({ state }) => ['waiting', 'running'].includes(state.code)), () => runs.resource.load());
+/** Known only once the list has come: a form that opened before would fold again before the reader's eyes. */
+const isFirst = computed(() => runs.resource.data.value !== null && runs.rows.value.length === 0 && !runs.isNarrowed.value);
 
 const any = computed(() => ({ value: '', label: t('strategy.look.any') }));
 const kinds = computed(() => [any.value, ...optionsFrom(runs.meta.value?.kinds, locale.value)]);
@@ -46,7 +49,7 @@ const rows = computed(() => runs.rows.value.map((run) => ({
     key: run.id, name: word('one', { kind: said(run.kind, locale.value), day: formatDate(run.asked_on, locale.value) }), to: `/strategy/research/runs/${run.id}`,
     state: said(run.state, locale.value), tone: RUN_TONES[run.state.code],
     about: [
-        [run.asked_by ? word('askedBy', { name: run.asked_by.name }) : word('askedByItself'), tn('strategy.look.finds.count', run.finds, { n: count(run.finds) }), word('steps', { over: count(run.steps_over), all: count(run.steps) })].join('. '),
+        [run.asked_by ? word('askedBy', { name: run.asked_by.name }) : word('askedByItself'), tn('strategy.look.finds.count', run.finds, { n: count(run.finds) }), run.steps_over < run.steps ? word('steps', { over: count(run.steps_over), all: count(run.steps) }) : null].filter(Boolean).join('. '),
         said(run.reason, locale.value),
         run.is_exploratory ? t('strategy.look.exploratory') : null,
     ],
@@ -56,10 +59,21 @@ const rows = computed(() => runs.rows.value.map((run) => ({
 <template>
   <StrategyPage :title="t('strategy.look.pages.research')" :subtitle="word('subtitle')">
     <template #actions>
-      <OpenableLink class="way" to="/strategy/finds">{{ t('strategy.look.pages.finds') }}</OpenableLink>
       <OpenableLink class="way" to="/strategy/exclusions">{{ t('strategy.look.pages.exclusions') }}</OpenableLink>
       <ResearchReport />
     </template>
+
+    <ResearchAsk v-if="mayAsk && known.data.value" :open="isFirst" :known="known.data.value.data" @begun="(id) => router.push(`/strategy/research/runs/${id}`)" />
+
+    <CenterRegion :title="word('runs')" :subtitle="word('runsSubtitle')" :resource="runs.resource">
+      <FilterBar v-if="rows.length > 0 || runs.isNarrowed.value" class="filters">
+        <UiField :label="t('strategy.look.kind')" for-id="runs-kind"><UiSelect id="runs-kind" :options="kinds" :model-value="runs.filters.value.kind" @update:model-value="runs.set({ kind: $event })" /></UiField>
+        <UiField :label="t('strategy.look.state')" for-id="runs-state"><UiSelect id="runs-state" :options="states" :model-value="runs.filters.value.state" @update:model-value="runs.set({ state: $event })" /></UiField>
+      </FilterBar>
+      <RowList v-if="rows.length > 0" :rows="rows" />
+      <p v-else class="note">{{ runs.isNarrowed.value ? t('strategy.parts.region.narrowed') : word('noRuns') }}</p>
+      <TablePager v-if="runs.meta.value?.last_page > 1" :meta="runs.meta.value" :per-page-options="[runs.meta.value.per_page]" @page="runs.set({ page: $event })" />
+    </CenterRegion>
 
     <CenterRegion :title="word('ready')" :subtitle="word('readySubtitle')" :resource="known">
       <template #default="{ answer }">
@@ -68,17 +82,6 @@ const rows = computed(() => runs.rows.value.map((run) => ({
         <WaysOut :ways="answer.data.ways" />
         <p v-if="!mayAsk" class="note">{{ word('mayNotAsk') }}</p>
       </template>
-    </CenterRegion>
-    <ResearchAsk v-if="mayAsk && known.data.value" :known="known.data.value.data" @begun="(id) => router.push(`/strategy/research/runs/${id}`)" />
-
-    <CenterRegion :title="word('runs')" :subtitle="word('runsSubtitle')" :resource="runs.resource">
-      <FilterBar class="filters" v-if="rows.length > 0 || runs.isNarrowed.value">
-        <UiField :label="t('strategy.look.kind')" for-id="runs-kind"><UiSelect id="runs-kind" :options="kinds" :model-value="runs.filters.value.kind" @update:model-value="runs.set({ kind: $event })" /></UiField>
-        <UiField :label="t('strategy.look.state')" for-id="runs-state"><UiSelect id="runs-state" :options="states" :model-value="runs.filters.value.state" @update:model-value="runs.set({ state: $event })" /></UiField>
-      </FilterBar>
-      <RowList v-if="rows.length > 0" :rows="rows" />
-      <p v-else class="note">{{ runs.isNarrowed.value ? t('strategy.parts.region.narrowed') : word('noRuns') }}</p>
-      <TablePager v-if="runs.meta.value?.last_page > 1" :meta="runs.meta.value" :per-page-options="[runs.meta.value.per_page]" @page="runs.set({ page: $event })" />
     </CenterRegion>
 
     <SearchesThatLeft />

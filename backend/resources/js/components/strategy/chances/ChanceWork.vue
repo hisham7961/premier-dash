@@ -81,8 +81,8 @@ const isTheEnd = computed(() => ['abandoned', 'outcome_review'].includes(props.o
         </div>
         <p class="note">{{ isolateFigures(baselineOf(measure)) }} {{ isolateFigures(tn(`strategy.chances.work.${measure.is_counted_by_hand ? 'byHand' : 'byItself'}`, measure.over_days)) }}</p>
         <DataTable :columns="columns" :rows="pointsOf(measure)">
-          <template #cell-expected="{ row }"><span class="wide">{{ isolateFigures(row.expected) }}</span><span class="line">{{ isolateFigures(row.range) }}</span></template>
-          <template #cell-measured="{ row }"><span class="wide">{{ isolateFigures(row.measured) }}</span><span v-if="row.apart" class="line">{{ isolateFigures(row.apart) }}</span></template>
+          <template #cell-expected="{ row }"><span class="wide">{{ isolateFigures(row.expected) }}</span><small class="line">{{ isolateFigures(row.range) }}</small></template>
+          <template #cell-measured="{ row }"><span class="wide">{{ isolateFigures(row.measured) }}</span><small v-if="row.apart" class="line">{{ isolateFigures(row.apart) }}</small></template>
           <template #cell-state="{ row }"><StatusChip v-if="row.reading" :tone="READING_TONES[row.reading.state.value]" :label="labelOf(row.reading.state, locale)" /><span v-if="row.why" class="line">{{ row.why }}</span><span v-if="row.how" class="line"><bdi>{{ row.how }}</bdi></span></template>
         </DataTable>
       </section>

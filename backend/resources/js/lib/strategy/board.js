@@ -46,6 +46,18 @@ export const titleOf = (one, locale) => asWritten(saidIn(one.title, locale) ?? '
 /** Options as they go back: the one that changes nothing is added by the server every time. */
 export const optionsToSend = (version) => (version?.options ?? []).filter((one) => !one.is_nothing).map(({ money_withheld: _held, ...one }) => one);
 
+/** What the server calls the option nobody writes, in either language it writes a question in. */
+const LEFT_AS_THEY_ARE = ['Leave things as they are', 'إبقاء الأمور كما هي'];
+
+/** An answer of the board in which that option has its name in the words of the reader, unless somebody gave it another. */
+export function saidToTheReader(answer, name) {
+    if (Array.isArray(answer)) return answer.map((one) => saidToTheReader(one, name));
+    if (answer === null || typeof answer !== 'object') return answer;
+    const said = Object.fromEntries(Object.entries(answer).map(([key, value]) => [key, saidToTheReader(value, name)]));
+
+    return answer.key === 'nothing' && LEFT_AS_THEY_ARE.includes(answer.name) ? { ...said, name } : said;
+}
+
 export const optionName = (version, key) => version?.options.find((one) => one.key === key)?.name ?? null;
 
 /** A figure somebody is judged by: money with its currency, else a number with its unit. */

@@ -88,11 +88,12 @@ const bringing = ref(false);
             <span v-if="row.pack.test_only" class="under">{{ t('legal.law.invented') }}</span>
           </template>
           <template #cell-place="{ row }"><bdi>{{ placeOf(row) }}</bdi></template>
-          <template #cell-done="{ row }">
+          <!-- One part each: on a phone the lines of a cell stand under one another beside its label. -->
+          <template #cell-done="{ row }"><div>
             {{ isolateFigures(row.rules > 0 ? t('legal.source.comparedOf', { n: n(row.rules_done), total: n(row.rules) }) : t('legal.place.noRules')) }}
             <span v-if="row.proposed_by_a_model > 0" class="under">{{ isolateFigures(tn('legal.place.byModel', row.proposed_by_a_model)) }}</span>
-          </template>
-          <template #cell-waits="{ row }"><span v-for="line in waitsFor(row)" :key="line" class="line">{{ isolateFigures(line) }}</span></template>
+          </div></template>
+          <template #cell-waits="{ row }"><div><span v-for="line in waitsFor(row)" :key="line" class="line">{{ isolateFigures(line) }}</span></div></template>
         </DataTable>
       </PageSection>
       <NothingYet v-else :text="t(viewed ? 'legal.view.nothing' : 'legal.law.nothingInHand')" />

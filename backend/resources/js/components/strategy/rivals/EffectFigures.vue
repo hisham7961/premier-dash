@@ -9,10 +9,11 @@ import DataTable from '../../DataTable.vue';
 import FactList from '../../legal/FactList.vue';
 import FigureValue from '../../FigureValue.vue';
 import NothingYet from '../../legal/NothingYet.vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
 import SaidLines from '../SaidLines.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { daysOf, sentenceOf } from '../../../lib/strategy/words.js';
-import { distanceOf, labelOf, moneyOf, wayOf } from '../../../lib/strategy/rivals.js';
+import { distanceOf, hasFigure, labelOf, moneyOf, wayOf } from '../../../lib/strategy/rivals.js';
 import { figureNotes } from '../../../lib/figureNotes.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -39,6 +40,7 @@ const nameOf = ({ volume, price }) => (Number(price) === 0 ? part('volume', volu
 const columnsOf = (keys) => [{ key: 'name', label: word('case.title'), primary: true }, ...keys.map(([key, kind]) => ({ key, label: word(`figures.${key}`), numeric: true, sentence: true, kind }))];
 const OF_ARTICLES = [['revenue', 'money'], ['revenue_change', 'money'], ['gross_profit', 'money'], ['margin_percent', 'percent'], ['stock_cover_days', 'decimal']];
 const NOW = [['revenue', 'money'], ['gross_profit', 'money'], ['margin_percent', 'percent'], ['quantity', 'quantity'], ['stock', 'quantity'], ['stock_cover_days', 'decimal']];
+/* Where not one figure is known, the reason stands alone and no table of nothing. */
 const blocks = computed(() => [
     ...props.effect.accounts.map((one) => ({ key: one.company_id ?? 'all', name: one.name, now: NOW.map(([key, kind]) => ({ key, kind, label: word(`figures.${key}`), metric: one.now[key] })), kinds: OF_ARTICLES, cases: one.cases })),
     ...(props.effect.subscriptions ? [{
@@ -46,7 +48,7 @@ const blocks = computed(() => [
         now: [{ key: 'recurring_revenue', kind: 'money', label: word('figures.recurring_revenue'), metric: props.effect.subscriptions.recurring_revenue }, { key: 'active', kind: 'count', label: word('figures.active'), metric: props.effect.subscriptions.active }],
     }] : []),
 ].map((block) => ({
-    ...block, columns: columnsOf(block.kinds), rows: block.cases.map((one, at) => ({ ...one, id: at, name: isolateFigures(nameOf(one)) })),
+    ...block, isKnown: block.cases.some((one) => block.kinds.some(([key]) => hasFigure(one[key]))), isMeasured: block.now.some(({ metric }) => hasFigure(metric)), columns: columnsOf(block.kinds), rows: block.cases.map((one, at) => ({ ...one, id: at, name: isolateFigures(nameOf(one)) })),
     notes: figureNotes([...block.now, ...block.cases.flatMap((one) => block.kinds.map(([key]) => ({ label: word(`figures.${key}`), metric: one[key] })))], { t, locale: locale.value, basis: true })
         .map(({ text, labels, all }) => (all ? text : `${[...new Set(labels)].join(locale.value === 'ar' ? '، ' : ', ')}: ${text}`)),
 })));
@@ -60,12 +62,13 @@ const blocks = computed(() => [
       <h3>{{ block.name ? word('of', { name: asWritten(block.name) }) : word('ofAll') }}</h3>
       <p class="effect__days">{{ word('days', { days: daysOf(effect.days, locale) }) }}</p>
       <SaidLines :said="block.note" />
-      <dl class="effect__now"><div v-for="one in block.now" :key="one.key"><dt>{{ one.label }}</dt><dd><FigureValue :metric="one.metric" :kind="one.kind" /></dd></div></dl>
-      <h4>{{ word('cases') }}</h4>
-      <DataTable :columns="block.columns" :rows="block.rows">
+      <dl v-if="block.isMeasured" class="effect__now"><div v-for="one in block.now" :key="one.key"><dt>{{ one.label }}</dt><dd><FigureValue :metric="one.metric" :kind="one.kind" /></dd></div></dl>
+      <h4 v-if="block.isKnown">{{ word('cases') }}</h4>
+      <DataTable v-if="block.isKnown" :columns="block.columns" :rows="block.rows">
         <template v-for="[key, kind] in block.kinds" :key="key" #[`cell-${key}`]="{ row }"><FigureValue :metric="row[key]" :kind="kind" :signed="key.endsWith('_change')" /></template>
       </DataTable>
-      <SaidLines :said="block.notes" />
+      <SaidLines :said="block.notes.length > 0 || block.isKnown || block.isMeasured ? block.notes : t('metric.unavailable')" />
+      <OpenableLink v-if="!block.isKnown && !block.isMeasured" class="way" to="/strategy/knowledge">{{ t('strategy.rivals.directory.toProfile') }}</OpenableLink>
     </section>
     <SaidLines :said="effect.limits" :title="word('limits')" />
   </div>
@@ -77,6 +80,7 @@ const blocks = computed(() => [
 .effect__block h3, .effect__block h4 { margin: 0; font-size: 15px; line-height: 1.6; font-weight: 650; }
 .effect__block h4 { margin-block-start: 6px; font-size: 14px; }
 .effect__days { margin: -8px 0 0; font-size: 13px; color: var(--text-muted); }
+.way { width: fit-content; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
 .effect__now { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; }
 .effect__now dt { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
 .effect__now dd { margin: 0; font-size: 15px; font-weight: 600; }

@@ -75,7 +75,7 @@ const gaps = computed(() => how.value.gaps.filter(({ kind }) => kind !== 'missin
     </RowList>
   </PageSection>
 
-  <PageSection v-if="gaps.length > 0" :title="t('strategy.parts.gaps')" framed><SaidLines :said="gaps" /></PageSection>
+  <PageSection v-if="gaps.length > 0" :title="t('strategy.parts.gaps')"><SaidLines :said="gaps" /></PageSection>
   <FoldedPart :label="word('readyFor')"><RowList :rows="ready" /></FoldedPart>
 </template>
 

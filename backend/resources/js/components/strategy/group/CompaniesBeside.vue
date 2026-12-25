@@ -10,7 +10,7 @@ import FoldedPart from '../../legal/FoldedPart.vue';
 import ListNotes from '../../legal/ListNotes.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { callsBy, isTold, pageOf } from '../../../lib/strategy/group.js';
+import { callsBy, inOrder, isTold, pageOf } from '../../../lib/strategy/group.js';
 import { countryName } from '../../../lib/countries.js';
 import { formatList } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
@@ -27,7 +27,7 @@ const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`strategy.group.lines.${key}`, values);
 const called = computed(() => callsBy(props.scope, locale.value));
 const things = computed(() => props.overview.companies.map((one) => ({ key: String(one.id), name: called.value(one.id), to: pageOf('/strategy/knowledge', one.id), note: one.is_planned ? word('isPlanned') : null })));
-const all = computed(() => props.overview.lines.map((line) => ({
+const all = computed(() => inOrder(props.overview.lines).map((line) => ({
     key: line.key, isKnown: line.of.some(isTold), label: sentenceOf(line.title, locale.value), facts: Object.fromEntries(line.of.map((of) => [String(of.company_id), of])),
 })));
 

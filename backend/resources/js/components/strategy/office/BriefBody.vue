@@ -33,12 +33,11 @@ const sources = computed(() => props.brief.rests_on?.sources ?? []);
 </script>
 
 <template>
-  <p class="came-to">{{ isolateFigures(sentenceOf(brief.came_to, locale)) }}</p>
-  <NotKnown :not-known="brief.not_known" />
   <CenterRegion v-for="one in sections.told" :key="one.section" :title="sentenceOf(one.title, locale)" :withheld="one.some_are_withheld">
     <BriefPoints v-if="one.facts.length > 0" :facts="one.facts" :evidence="brief.evidence" :work="work" />
     <p v-if="one.more > 0" class="none">{{ isolateFigures(tn('strategy.office.brief.morePoints', one.more)) }}</p>
   </CenterRegion>
+  <NotKnown :not-known="brief.not_known" />
   <FactList v-if="rest.length > 0" :facts="rest" />
   <CenterRegion v-if="brief.lines.length > 0" :title="word('lines')" :subtitle="word('linesNote')"><BriefLines :lines="brief.lines" /></CenterRegion>
   <FoldedPart :label="word('madeFrom')">
@@ -49,6 +48,5 @@ const sources = computed(() => props.brief.rests_on?.sources ?? []);
 </template>
 
 <style scoped>
-.came-to { max-width: 46rem; margin: 0; font-size: 18px; line-height: 1.6; font-weight: 600; color: var(--text); }
 .none { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 </style>

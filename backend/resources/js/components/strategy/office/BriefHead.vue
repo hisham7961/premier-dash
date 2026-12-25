@@ -1,5 +1,5 @@
 <script setup>
-/* When a brief was written and why, who took it on, and what can be done with it: take it on, take it along, have it worded. */
+/* What a brief came to, when it was written and why, who took it on, and what can be done with it: take it on, take it along, have it worded. */
 import { computed, ref } from 'vue';
 import DecisionBar from '../DecisionBar.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
@@ -12,6 +12,7 @@ import { asWritten } from '../../../lib/bilingual.js';
 import { briefAt, FILES } from '../../../lib/strategy/office.js';
 import { formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -51,6 +52,7 @@ const putIntoWords = () => run(async () => { words.value = (await center.post(`/
     <p v-if="brief.later_edition" class="head__later" role="status">
       {{ word('brief.later') }} <OpenableLink :to="briefAt(brief.later_edition)">{{ word('brief.openLater') }}</OpenableLink>
     </p>
+    <p class="head__came-to">{{ isolateFigures(sentenceOf(brief.came_to, locale)) }}</p>
     <div class="head__about"><SeverityChip v-if="brief.severity" :severity="brief.severity" /><span>{{ isolateFigures(about) }}</span></div>
     <p class="head__taken">{{ isolateFigures(taken) }}</p>
     <div class="head__acts">
@@ -69,6 +71,7 @@ const putIntoWords = () => run(async () => { words.value = (await center.post(`/
 
 <style scoped>
 .head { display: grid; gap: 10px; }
+.head__came-to { max-width: 46rem; margin: 0; font-size: 16px; line-height: 1.7; font-weight: 600; color: var(--text); }
 .head__about { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .head__taken { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
 .head__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

@@ -58,7 +58,7 @@ const alone = () => router.replace({ path: route.path, query: { ...route.query, 
       <PlansCompared :compared="compared.data.value.data" />
     </CenterRegion>
 
-    <CenterRegion :title="word('title')" :resource="plans.resource">
+    <CenterRegion quiet :title="word('title')" :resource="plans.resource">
       <template v-if="plans.rows.value.length > 1" #actions><UiButton size="sm" @click="beside">{{ word('compare') }}</UiButton></template>
       <FilterBar class="filters">
         <SearchField id="plans-words" :label="word('search')" :model-value="plans.filters.value.words" @update:model-value="plans.set({ words: $event })" />

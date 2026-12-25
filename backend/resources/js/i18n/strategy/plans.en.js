@@ -291,7 +291,7 @@ export default {
     },
     health: {
         subtitle: 'How sound the company is, out of what its records say.',
-        title: 'Health',
+        title: 'How it stands now',
         score: 'Health of the company',
         notShown: 'This figure is made of parts you may not see, and it is not shown without them. It takes: {needs}.',
         trend: 'How it moved',

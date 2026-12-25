@@ -104,7 +104,7 @@ const tasks = computed(() => one.value.tasks.map((task) => ({
       <RecordHead :name="said.text ?? t('strategy.parts.notKnown')" :about="said.title" :state="one.state" :state-name="know.nameOf('fact_states', one.state)" :standing="one.is_disputed ? 'conflicting' : one.standing" :why="one.found_as ? [one.found_as] : []">
         <p v-if="one.is_disputed" class="disputed">{{ word('disputed') }}</p>
         <div class="acts">
-          <UiButton v-if="know.may.value.profile && one.state === 'confirmed' && WRITTEN.includes(one.section)" size="sm" variant="primary" :loading="dialog.opening.value !== null" @click="dialog.ask(form.correct(one))">{{ word('correct') }}</UiButton>
+          <UiButton v-if="know.may.value.profile && one.state === 'confirmed' && WRITTEN.includes(one.section)" class="acts__first" variant="primary" :loading="dialog.opening.value !== null" @click="dialog.ask(form.correct(one))">{{ word('correct') }}</UiButton>
           <DecisionBar :acts="acts" :act="act" @done="again(null)" />
         </div>
       </RecordHead>
@@ -122,4 +122,5 @@ const tasks = computed(() => one.value.tasks.map((task) => ({
 <style scoped>
 .disputed { margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.7; color: var(--text); }
 .acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+@media (pointer: coarse) { .acts__first { min-height: 44px; } }
 </style>

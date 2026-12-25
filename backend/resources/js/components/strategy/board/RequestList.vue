@@ -32,7 +32,7 @@ const rows = computed(() => found.value.map((one) => ({
 </script>
 
 <template>
-  <CenterRegion framed :title="word('title')" :subtitle="word('subtitle')" :resource="resource" :rows="5">
+  <CenterRegion quiet framed :title="word('title')" :subtitle="word('subtitle')" :resource="resource" :rows="5">
     <FilterBar class="narrow">
       <UiField :label="word('state')" for-id="requests-state"><UiSelect id="requests-state" :options="states" :model-value="filters.status" @update:model-value="set({ status: $event })" /></UiField>
       <UiField :label="word('operation')" for-id="requests-operation"><UiSelect id="requests-operation" :options="operations" :model-value="filters.operation" @update:model-value="set({ operation: $event })" /></UiField>

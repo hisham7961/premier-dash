@@ -37,17 +37,21 @@ String changeText(Object? percent) => switch (Decimal.tryParse('$percent')) {
   ),
 };
 
+/// How finely an amount in this currency is written.
+int placesOfCurrency(Object? currency) =>
+    const {'KWD', 'BHD', 'OMR', 'JOD', 'IQD', 'TND', 'LYD'}.contains(currency)
+    ? 3
+    : const {'JPY', 'KRW', 'VND'}.contains(currency)
+    ? 0
+    : 2;
+
 /// An amount inside a sentence, at the places its currency has and never fewer than were written. A nought
 /// the server only filled up with is left out.
 String? amountSaid(Strings strings, Object? amount, Object? currency) {
   final number = amount == null ? null : Decimal.tryParse('$amount');
   if (number == null) return null;
   final written = '$amount'.contains('.') ? '$amount'.replaceFirst(RegExp(r'0+$'), '') : '$amount';
-  final places = const {'KWD', 'BHD', 'OMR', 'JOD', 'IQD', 'TND', 'LYD'}.contains(currency)
-      ? 3
-      : const {'JPY', 'KRW', 'VND'}.contains(currency)
-      ? 0
-      : 2;
+  final places = placesOfCurrency(currency);
 
   return named(
     '${const MoneyFormat().format(number, decimals: math.max(places, placesOf(written)))} '

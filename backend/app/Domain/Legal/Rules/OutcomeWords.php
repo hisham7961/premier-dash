@@ -196,7 +196,8 @@ final class OutcomeWords
 
         return match (true) {
             $unit === 'percent' => $written.'%',
-            is_string($unit) && $unit !== '' => $written.' '.$unit,
+            // `currency:KWD` is how a rule keeps it, and nobody reads the first half.
+            is_string($unit) && $unit !== '' => $written.' '.(str_starts_with($unit, 'currency:') ? substr($unit, 9) : $unit),
             default => $written,
         };
     }

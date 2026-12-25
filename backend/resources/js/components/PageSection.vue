@@ -11,6 +11,8 @@ defineProps({
     title: { type: String, required: true },
     subtitle: { type: String, default: null },
     framed: { type: Boolean, default: false },
+    /** What stands right above says the title already, a page or a tab of the same name: it is then only read aloud. */
+    quiet: { type: Boolean, default: false },
 });
 
 const heading = useId();
@@ -18,9 +20,9 @@ const heading = useId();
 
 <template>
   <section class="section" :aria-labelledby="heading">
-    <header class="section__head">
+    <header class="section__head" :class="{ 'section__head--quiet': quiet }">
       <div class="section__names">
-        <h2 :id="heading" class="section__title">{{ title }}</h2>
+        <h2 :id="heading" class="section__title" :class="{ 'sr-only': quiet }">{{ title }}</h2>
         <p v-if="subtitle" class="section__subtitle">{{ subtitle }}</p>
       </div>
       <slot name="actions" />
@@ -54,6 +56,8 @@ const heading = useId();
     line-height: 1.7;
     color: var(--text-muted);
 }
+/* Without a subtitle or a button beside it a quiet heading takes no room at all. */
+.section__head--quiet:not(:has(.section__subtitle, .section__names ~ *)) { margin: 0; }
 @media (min-width: 641px) {
     .section__frame {
         overflow: hidden;

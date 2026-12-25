@@ -62,6 +62,8 @@ class _BriefHeadState extends State<BriefHead> {
             header: true,
             child: ProseText(sentence(context, brief['title']) ?? '', style: theme.titleLarge),
           ),
+          if (sentence(context, brief['came_to']) case final came?)
+            ProseText(came, style: theme.titleMedium),
           if (brief['severity'] case final String severity)
             Align(alignment: AlignmentDirectional.centerStart, child: SeverityChip(severity)),
           ProseText(
@@ -144,7 +146,6 @@ class BriefBody extends StatelessWidget {
         one['state'] == 'told' && !isTold(one) && one['some_are_withheld'] == true;
     final lines = rowsOf(brief['lines']);
     final sources = rowsOf(mapOf(brief['rests_on'])['sources']);
-    final came = sentence(context, brief['came_to']);
     final rest = [
       (
         'nothingChanged',
@@ -157,8 +158,6 @@ class BriefBody extends StatelessWidget {
     ];
 
     return PartsBelow([
-      if (came != null) ProseText(came, style: theme.titleMedium),
-      NotKnownNote(mapOf(brief['not_known'])),
       for (final one in sections.where(isTold))
         RowsCard(
           key: ValueKey('${one['section']}'),
@@ -171,6 +170,7 @@ class BriefBody extends StatelessWidget {
             if (one['some_are_withheld'] == true) const RegionNotes(isWithheld: true),
           ],
         ),
+      NotKnownNote(mapOf(brief['not_known'])),
       if (rest.any((one) => one.$2.isNotEmpty))
         SectionCard(
           child: Column(

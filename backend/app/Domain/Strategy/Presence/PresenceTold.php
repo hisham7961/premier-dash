@@ -36,6 +36,7 @@ use App\Models\StrategyPresencePlace;
 use App\Models\StrategyScore;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 /** What our sites, channels and name put on the pages that all parts of the center share. */
 final readonly class PresenceTold implements IsFoundBySearch, SaysWhatWaits, SpeaksInABrief, StandsInThePortfolio, TellsTheTower, TellsWhatStands
@@ -124,7 +125,7 @@ final readonly class PresenceTold implements IsFoundBySearch, SaysWhatWaits, Spe
         [$from, $to] = [$ask->days->start->toDateString(), $ask->days->end->toDateString()];
         $title = Said::of('strategy_presence.brief.title');
         $forWhoeverMayRead = $ask->reader === null;
-        $findings = Finding::query()->when($forWhoeverMayRead, static fn (Builder $all): Builder => $all->whateverItNeeds())->where('state', Finding::OPEN)->whereIn('severity', self::TOLD)
+        $findings = Finding::query()->when($forWhoeverMayRead, static fn (Builder $all): Builder => $all->whateverItNeeds())->with(self::itsPlace())->where('state', Finding::OPEN)->whereIn('severity', self::TOLD)
             ->whereBetween('first_seen_on', [$from, $to])->orderByRaw(self::BY_SEVERITY)->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get()->map(self::ofAFinding(...));
         $mentions = StrategyMention::query()->when($forWhoeverMayRead, static fn (Builder $all): Builder => $all->whateverItNeeds())->where('state', '!=', StrategyMention::SET_ASIDE)
             ->whereBetween('first_seen_on', [$from, $to])->orderByRaw('issue is null')->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get()->map(self::ofAMention(...));
@@ -150,14 +151,21 @@ final readonly class PresenceTold implements IsFoundBySearch, SaysWhatWaits, Spe
     public function standing(Knowledge $who): array
     {
         return [
-            ...Finding::query()->whateverItNeeds()->where('state', Finding::OPEN)->whereHas('place', static fn (Builder $place): Builder => $place->whateverItNeeds()->whereNull('strategy_party_id')->where('is_followed', true))->where('legal_entity_id', $who->company->id)->whereIn('severity', self::TOLD)->orderByRaw(self::BY_SEVERITY)->orderByDesc('id')->get()->map(self::ofAFinding(...)),
+            ...Finding::query()->whateverItNeeds()->with(self::itsPlace())->where('state', Finding::OPEN)->whereHas('place', static fn (Builder $place): Builder => $place->whateverItNeeds()->whereNull('strategy_party_id')->where('is_followed', true))->where('legal_entity_id', $who->company->id)->whereIn('severity', self::TOLD)->orderByRaw(self::BY_SEVERITY)->orderByDesc('id')->get()->map(self::ofAFinding(...)),
             ...StrategyMention::query()->whateverItNeeds()->where('legal_entity_id', $who->company->id)->where('state', StrategyMention::OPEN)->whereNotNull('issue')->orderByDesc('id')->get()->map(self::ofAMention(...)),
         ];
     }
 
+    /** The place a finding is on, for everybody the finding itself is told to. */
+    private static function itsPlace(): array
+    {
+        return ['place' => static fn (Relation $place): Relation => $place->whateverItNeeds()];
+    }
+
     private static function ofAFinding(Finding $one): BriefFact
     {
-        return new BriefFact(Said::fromKept($one->said), $one->severity, $one->first_seen_on->toDateString(), needs: $one->needs, link: PresenceLinks::finding((int) $one->strategy_presence_place_id, (int) $one->id),
+        return new BriefFact(Said::of('strategy_presence.waits.finding', ['where' => (string) $one->place->host, 'said' => Said::fromKept($one->said)]), $one->severity, $one->first_seen_on->toDateString(), needs: $one->needs, link: PresenceLinks::finding((int) $one->strategy_presence_place_id, (int) $one->id),
+            // Which site it is on is said with it: several sites have the same to show, and the lists stand beside one another.
             // One that was cleared and is there again is seen from another day on.
             about: 'finding:'.$one->id.':'.$one->first_seen_on->toDateString(), matter: 'presence:'.$one->id);
     }

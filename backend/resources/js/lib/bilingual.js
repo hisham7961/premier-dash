@@ -7,6 +7,18 @@ export const saidIn = (words, locale) => words?.[locale] ?? words?.en ?? null;
 /** A name inside a sentence of ours, which keeps the direction it is written in. */
 export const asWritten = (name) => (name ? `\u2068${name}\u2069` : '');
 
+/**
+ * Which way a line of ours runs that a name of the other script may stand in: with its reader's language where it begins
+ * in it or is mostly written in it. Null for anything else, such as a name alone, so that its own letters decide.
+ */
+export function directionOf(line, locale) {
+    const ours = locale === 'ar' ? 'Arabic' : 'Latin';
+    const letters = (line ?? '').match(/\p{Script=Arabic}|\p{Script=Latin}/gu) ?? [];
+    const isOurs = (letter) => new RegExp(`\\p{Script=${ours}}`, 'u').test(letter);
+
+    return letters.length > 0 && (isOurs(letters[0]) || letters.filter(isOurs).length * 2 > letters.length) ? (locale === 'ar' ? 'rtl' : 'ltr') : null;
+}
+
 /** Words to be kept as if they had been typed: without the marks that hold a name together in a sentence. */
 export const asTyped = (words) => words.replace(/[\u2066-\u2069]/g, '');
 

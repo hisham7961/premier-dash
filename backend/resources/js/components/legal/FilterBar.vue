@@ -34,7 +34,10 @@ const { t, locale } = useI18n();
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
     gap: 12px;
 }
-.filters__row > :first-child { grid-column: span 2; }
+/* What is typed wants more room than what is chosen. */
+.filters__row > :first-child:not(:has(select)) { grid-column: span 2; }
+/* One alone is no wider for that. */
+.filters__row > :only-child { max-width: 420px; }
 .filters__row--more { padding-block: 4px 8px; }
 .filters__row--more > :first-child { grid-column: auto; }
 .filters__more { font-size: 13.5px; }
@@ -57,8 +60,14 @@ const { t, locale } = useI18n();
     background: var(--brand-50);
     border-radius: 999px;
 }
+/* On a phone the choices stand two by two, so that the list they narrow begins in the first screenful.
+   What is typed keeps the width, and so does whatever is no single choice. */
 @media (max-width: 480px) {
-    .filters__row { grid-template-columns: 1fr; }
-    .filters__row > :first-child { grid-column: auto; }
+    .filters__row { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+    .filters__row > :deep(*) { grid-column: 1 / -1; }
+    .filters__row > :deep(.field:has(select)) { grid-column: auto; }
+}
+@media (max-width: 340px) {
+    .filters__row { grid-template-columns: minmax(0, 1fr); }
 }
 </style>

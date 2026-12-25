@@ -82,8 +82,7 @@ class _OfferStockState extends State<OfferStock> {
         for (final book in books) ...[
           for (final one in rowsOf(book['products']))
             _product(context, one, book, books.length > 1),
-          for (final source in rowsOf(book['sources']))
-            if (source['read_at'] != null) _read(context, source),
+          for (final sources in _readTogether(book)) _read(context, sources),
         ],
       ],
     );
@@ -103,7 +102,8 @@ class _OfferStockState extends State<OfferStock> {
     ];
     final days = [
       if (one['runs_out_on'] != null) _t('runsOut', {'day': _desk.day(one['runs_out_on'])}),
-      if (one['next_arrives_on'] != null) _t('arrives', {'day': _desk.day(one['next_arrives_on'])}),
+      if (one['next_arrives_on'] case final String due)
+        _t(due.compareTo(_dayRead(book)) < 0 ? 'wasDue' : 'arrives', {'day': _desk.day(due)}),
     ];
 
     return Column(
@@ -130,14 +130,35 @@ class _OfferStockState extends State<OfferStock> {
     );
   }
 
+  /// Those that are old since one time are told in one line.
+  Iterable<List<Json>> _readTogether(Json book) {
+    final told = <String, List<Json>>{};
+    for (final source in rowsOf(book['sources'])) {
+      if (source['read_at'] == null) continue;
+      final of = source['is_old'] == true ? _desk.time(source['read_at']) : source['source'];
+      (told['$of'] ??= []).add(source);
+    }
+
+    return told.values;
+  }
+
+  /// The day the books were last read. What was due before it and has still not come was expected, and is not
+  /// coming next.
+  static String _dayRead(Json book) =>
+      [for (final source in rowsOf(book['sources'])) '${source['read_at'] ?? ''}'.split('T').first]
+          .fold('', (latest, day) => day.compareTo(latest) > 0 ? day : latest);
+
   /// Figures that rest on an old reading are of that day, and it is said louder.
-  Widget _read(BuildContext context, Json source) {
+  Widget _read(BuildContext context, List<Json> sources) {
+    final source = sources.first;
     final small = Theme.of(context).textTheme.bodySmall;
     final isOld = source['is_old'] == true;
 
     return ProseText(
       _t(isOld ? 'lastReadAt' : 'readAt', {
-        'source': sentenceOf(_desk.strings, source['name']) ?? '',
+        'source': _desk.formats.list([
+          for (final one in sources) sentenceOf(_desk.strings, one['name']) ?? '',
+        ]),
         'at': _desk.time(source['read_at']),
       }),
       style: isOld ? small?.copyWith(fontWeight: FontWeight.w600) : small,

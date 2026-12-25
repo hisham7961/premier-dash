@@ -34,7 +34,7 @@ const states = computed(() => [...OPTION_STATES.map((value) => ({ value: value =
       <OpenableLink class="way" to="/strategy/portfolio/capital">{{ word('toGroup') }}</OpenableLink>
       <UiButton v-if="auth.can('strategy.prepare')" variant="primary" :loading="forms.dialog.opening.value !== null" @click="forms.write()">{{ word('new') }}</UiButton>
     </template>
-    <CenterRegion :title="word('title')" :resource="list.resource">
+    <CenterRegion framed quiet :title="word('title')" :resource="list.resource">
       <FilterBar class="filters"><UiField :label="word('state')" for-id="options-state"><UiSelect id="options-state" :options="states" :model-value="list.filters.value.state" @update:model-value="list.set({ state: $event })" /></UiField></FilterBar>
       <OptionRows v-if="list.rows.value.length > 0" :options="list.rows.value" />
       <NothingHere v-else :list="list" :none="word('none')" :none-so="word('noneFound')" :opens-with="t('strategy.group.states.open')" />
@@ -45,6 +45,6 @@ const states = computed(() => [...OPTION_STATES.map((value) => ({ value: value =
 </template>
 
 <style scoped>
-.filters { max-width: 22rem; margin-block-end: 12px; }
+.filters { max-width: 24rem; padding: 14px 16px; }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
 </style>

@@ -55,6 +55,9 @@ final class SaidTest extends TestCase
         $this->assertStringContainsString('run short by 19 December 2026.', $said['text']);
         $this->assertStringContainsString('بحلول 19 ديسمبر 2026', $said['text_ar']);
 
+        $fenced = Said::of('strategy_guard.incident', ['title' => ['en' => 'Short by 2026-12-19.', 'ar' => "نفاد النقد بحلول \u{2066}2026-12-19\u{2069}"]]);
+        $this->assertSame('نفاد النقد بحلول 19 ديسمبر 2026', $fenced->in('ar'), 'a day in words runs as its sentence does');
+
         foreach (['https://news.example/2026-12-19/soap', 'report-2026-12-19.pdf', 'A-2026-12-19-B', '2026-13-45'] as $kept) {
             $this->assertSame($kept, Said::daysInWords($kept, 'en'));
         }

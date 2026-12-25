@@ -13,7 +13,7 @@ import RowList from '../../../components/legal/RowList.vue';
 import SeverityChip from '../../../components/strategy/SeverityChip.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import { dayOf, labelOf, lookOf, percentOf } from '../../../lib/strategy/presence.js';
-import { formatDateTime, formatNumber } from '../../../lib/format.js';
+import { formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { pointsOf, sentenceOf } from '../../../lib/strategy/words.js';
@@ -31,6 +31,7 @@ const columns = computed(() => [
     { key: 'site', label: word('site'), primary: true, prose: true }, { key: 'answers', label: word('answers') }, { key: 'worst', label: word('worst') },
     { key: 'walked', label: word('walked') }, { key: 'certificate', label: word('certificate') },
 ]);
+const SEVERITIES = ['critical', 'high', 'medium', 'low'];
 const pathOf = (row) => `/strategy/presence/${row.id}`;
 const lookAt = (one) => { const { key, tone } = lookOf(one); return { state: t(`strategy.presence.looks.${key}`), tone }; };
 const sites = computed(() => now.value.sites.map((one) => ({ ...one, title: inLocale(one, 'name', locale.value) ?? one.host })));
@@ -38,8 +39,11 @@ const channels = computed(() => now.value.channels.map((one) => ({
     key: one.id, name: inLocale(one, 'name', locale.value) ?? one.host, to: `/strategy/channels?channel=${one.id}`, ...lookAt(one),
     about: [labelOf(one.kind, locale.value), sentenceOf(one.why_not_read, locale.value), one.tried_at ? word('lastLook', { when: formatDateTime(one.tried_at, locale.value) }) : null],
 })));
-const others = computed(() => [
-    { key: 'score', label: word('score'), value: now.value.score?.value ? word('scoreIs', { value: pointsOf(now.value.score.value, locale.value) }) : word('noScore'), to: '/strategy/brand-score' },
+/** How many findings are open, by how much they weigh: the worst first, and none that is not there. */
+const open = computed(() => formatList(SEVERITIES.filter((one) => now.value.open_findings[one] > 0).map((one) => word('openOf', { n: count(now.value.open_findings[one]), severity: t(`strategy.parts.severity.${one}`) })), locale.value));
+const standing = computed(() => [
+    { key: 'score', label: word('score'), value: now.value.score?.value ? word('scoreIs', { value: pointsOf(now.value.score.value, locale.value) }) : word('noScore'), note: now.value.score?.value ? word('scoreOn', { day: dayOf(now.value.score.on, locale.value) }) : null, to: '/strategy/brand-score' },
+    { key: 'open', label: word('openFindings'), value: sites.value.length > 0 ? open.value || word('noneOpen') : null, sentence: true },
     { key: 'mentions', label: word('mentions'), value: count(now.value.mentions_to_look_at), to: '/strategy/reputation?issue=any&state=open' },
     { key: 'advice', label: word('advice'), value: count(now.value.advice_to_decide), to: '/strategy/presence-advice?state=proposed' },
 ]);
@@ -51,6 +55,7 @@ const others = computed(() => [
       <div class="parts">
         <NothingYet v-if="isBare" :text="word('nothing')"><OpenableLink class="way" to="/strategy/onboarding">{{ word('toProfile') }}</OpenableLink></NothingYet>
         <template v-else>
+          <CenterRegion :title="word('elsewhere')"><FactList :facts="standing" /></CenterRegion>
           <CenterRegion :title="word('sites')" :is-empty="() => sites.length === 0" :empty="word('noSite')">
             <DataTable :columns="columns" :rows="sites" :row-to="pathOf">
               <template #cell-site="{ row }">
@@ -73,7 +78,6 @@ const others = computed(() => [
           </CenterRegion>
           <FindingList v-if="sites.length > 0" />
           <CenterRegion :title="word('channels')" :is-empty="() => channels.length === 0" :empty="word('noChannel')"><RowList :rows="channels" /></CenterRegion>
-          <CenterRegion :title="word('elsewhere')"><FactList :facts="others" /></CenterRegion>
         </template>
         <section v-if="now.readiness.state !== 'ready' && !isBare" class="open">
           <p>{{ word('exploratory') }}</p>

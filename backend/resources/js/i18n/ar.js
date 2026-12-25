@@ -847,7 +847,7 @@ export default {
         form: {
             remove: 'إزالة {name}',
             removeRow: 'حذف السطر {n}',
-            addWord: 'اكتب واحداً ثم اضغط Enter',
+            addWord: 'اكتب واحدًا ثم اضغط Enter',
             addAnother: 'إضافة آخر',
             change: 'تغيير',
             typeToSearch: 'اكتب اسماً أو رمزاً',
@@ -14697,6 +14697,7 @@ export default {
         // ملف يعرض الجواب إعداده. يُعدّه القارئ بطلب منه هو.
         offer: {
             kicker: 'يمكن إعداده لك',
+            drafted: 'أُعدّت المسودة',
             period: 'عن الفترة من {from} إلى {to}',
             make: 'إعداد الملف',
             draft: 'إنشاء المسودة',

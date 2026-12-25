@@ -18,7 +18,7 @@ import WatchOutlook from './WatchOutlook.vue';
 import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { daysOf, sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
-import { labelOf, NATURE_TONES } from '../../../lib/strategy/rivals.js';
+import { inTheWayOfThePage, labelOf, NATURE_TONES } from '../../../lib/strategy/rivals.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useRivalForms } from '../../../composables/useRivalForms.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
@@ -32,7 +32,7 @@ const { resource, meta, filters, set } = list;
 const lines = (all) => sentencesOf(all, locale.value).join(' ');
 
 const rows = computed(() => list.rows.value.map((one) => ({
-    key: one.id, one, name: isolateFigures(sentenceOf(one.said, locale.value)), to: `/strategy/changes?outlook=${one.id}`,
+    key: one.id, one, name: inTheWayOfThePage(isolateFigures(sentenceOf(one.said, locale.value)), locale.value), to: `/strategy/changes?outlook=${one.id}`,
     about: [
         one.out_of_date ? sentenceOf(one.out_of_date, locale.value) : null,
         t(`strategy.rivals.ahead.means.${one.kind.value}`),

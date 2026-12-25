@@ -88,6 +88,10 @@ class _ScoreState extends State<_Score> {
     final brand = rowsOf(now['brands']).where((one) => one['key'] == now['brand']).firstOrNull;
     final score = mapOf(now['score']);
     final trend = mapOrNull(now['trend']);
+    // Where none can be worked out now: the last that was, with its day.
+    final last = score['value'] == null
+        ? rowsOf(trend?['points']).where((one) => one['value'] != null).lastOrNull
+        : null;
 
     return [
       // The parts stand below with what each rests on, and are not said twice.
@@ -97,8 +101,16 @@ class _ScoreState extends State<_Score> {
             : isolated(inLanguage(strings, brand['name'], brand['name_ar']) ?? ''),
         score: {...score, 'parts': const <Object?>[]},
         partName: (key) => t('names.$key'),
-        asOf: rowsOf(trend?['points']).lastOrNull?['on'] as String?,
+        // The day belongs to a score. One that is not there has none.
+        asOf: score['value'] == null ? null : rowsOf(trend?['points']).lastOrNull?['on'] as String?,
       ),
+      if (last != null)
+        ProseText(
+          presenceSays(context, 'score.last', {
+            'value': pointsText(strings, last['value']),
+            'day': dayOf(context, last['on']),
+          }),
+        ),
       if (now['brand'] != null) NoteBox(lines: [t('ofABrand')]),
       if (now['kept_id'] != null)
         LinkLine(
@@ -143,16 +155,18 @@ class _ScoreState extends State<_Score> {
         ]),
         if (reviews != null) LinkLine(presenceSays(context, 'pages.reputation'), reviews),
         if (!isOfPeople)
-          for (final id in listOf(basis['places']))
-            if (places.where((one) => one['id'] == id).firstOrNull case final place?)
-              if (widget.reader.tap(
-                    context,
-                    mapOf(place['kind'])['value'] == 'site'
-                        ? '/strategy/presence/$id'
-                        : '/strategy/channels?channel=$id',
-                  )
-                  case final open?)
-                LinkLine(nameOfPlace(strings, place), open),
+          LinksBeside([
+            for (final id in listOf(basis['places']))
+              if (places.where((one) => one['id'] == id).firstOrNull case final place?)
+                if (widget.reader.tap(
+                      context,
+                      mapOf(place['kind'])['value'] == 'site'
+                          ? '/strategy/presence/$id'
+                          : '/strategy/channels?channel=$id',
+                    )
+                    case final open?)
+                  LinkLine(nameOfPlace(strings, place), open),
+          ]),
       ],
     );
   }
@@ -173,6 +187,7 @@ class _ScoreState extends State<_Score> {
         if (one['value'] != null) one,
     ];
     final change = pointsText(strings, trend['change']);
+    final methods = {for (final one in points) one['model_version']};
 
     return SectionCard(
       title: t('course'),
@@ -189,7 +204,9 @@ class _ScoreState extends State<_Score> {
         if (points.length < 2)
           ProseText(t('noCourse'))
         else ...[
-          if (change != null)
+          if (change != null && shareOf(trend['change']) == 0)
+            ProseText(t('same'))
+          else if (change != null)
             ProseText(
               t('changed', {
                 'change': isolated((shareOf(trend['change']) ?? 0) > 0 ? '+$change' : change),
@@ -222,7 +239,8 @@ class _ScoreState extends State<_Score> {
                       pointsText(strings, one['value']) ?? strings('strategy.parts.notKnown'),
                     ),
                     (t('coverage'), shareText(one['coverage'])),
-                    (t('version'), countOf(context, one['model_version'])),
+                    // The method is named where there was more than one of them.
+                    if (methods.length > 1) (t('version'), countOf(context, one['model_version'])),
                   ]),
                 ],
               ),

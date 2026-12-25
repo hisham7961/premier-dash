@@ -62,6 +62,8 @@ return [
         'advice_has_changed' => 'The proposal has changed since you read it. Look at it again.',
     ],
 
+    'paid_sources' => ['search_service' => 'Web search service'],
+
     'approval' => [
         'title' => 'Research budget: :work',
         'money' => 'At most :amount :window',

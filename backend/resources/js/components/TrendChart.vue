@@ -75,6 +75,14 @@ let resizeObserver = null;
  */
 const COARSE = new Set(['month', 'quarter', 'year']);
 
+/** A tick below one says as many places as it has: three of a hundredth of a dollar are not nought. */
+function tickDecimals(value) {
+    if (Number.isInteger(value) || Math.abs(value) >= 10) return 0;
+    if (Math.abs(value) >= 1) return 1;
+
+    return [1, 2, 3, 4, 5].find((places) => Math.abs(Number(value.toFixed(places)) - value) < 1e-9) ?? 6;
+}
+
 const axisLabels = computed(() =>
     props.points.map((p) => formatBucket(p.bucket, props.grain ?? 'day', locale.value)),
 );
@@ -185,7 +193,7 @@ function buildOption() {
                 // Canvas text, so no CSS reaches it: without the isolate a negative tick is
                 // painted with its minus sign at the far end of the digits.
                 formatter: (value) =>
-                    isolate(formatDecimal(String(value), { decimals: Number.isInteger(value) || Math.abs(value) >= 10 ? 0 : 1, locale: locale.value, compact: true })),
+                    isolate(formatDecimal(String(value), { decimals: tickDecimals(value), locale: locale.value, compact: true })),
             },
         },
         series: series(dark),

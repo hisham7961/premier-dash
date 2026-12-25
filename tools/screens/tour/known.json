@@ -172,5 +172,47 @@
         "kinds": ["closed"],
         "what": "",
         "why": "It stands only while the server does not answer, and leads on as soon as it does."
+    },
+    {
+        "file": "backend/resources/js/components/AnswerTurn.vue",
+        "kinds": ["language"],
+        "what": "/ai/conversations/",
+        "why": "An answer stays in the language it was asked and given in, whichever language its reader has chosen since."
+    },
+    {
+        "file": "backend/resources/js/components/legal/FactList.vue",
+        "kinds": ["language"],
+        "what": "/strategy/companies/\\d+/partners/\\d+\\.data\\.name",
+        "why": "The page of a partner shows, under its own label, what they are called in the other language."
+    },
+    {
+        "file": "backend/lang/en/strategy_presence.php",
+        "kinds": ["language"],
+        "what": "\"[a-z0-9.-]+\\.example/[^\" ]*\"",
+        "why": "The address of a page is written as it is, in a sentence of either language."
+    },
+    {
+        "file": "backend/resources/js/components/legal/FactList.vue",
+        "kinds": ["language"],
+        "what": "/brands/\\d+\\.data\\.name_ar",
+        "why": "The page of a brand has a line for its name in Arabic, and that name is Arabic for every reader."
+    },
+    {
+        "file": "backend/resources/js/components/legal/RowList.vue",
+        "kinds": ["code"],
+        "what": "\"gov\\.uk\"",
+        "why": "It is the site of a public body, said beside its name before it is taken over."
+    },
+    {
+        "file": "backend/lang/en/strategy_plans.php",
+        "kinds": ["language"],
+        "what": "\"Looked at again",
+        "why": "A review is written once, in the language its plan is written in, and stands in its history as it was written."
+    },
+    {
+        "file": "backend/lang/ar/strategy_cso.php",
+        "kinds": ["language"],
+        "what": "يقوم وحده بما يلي|عدد أيام الانتظار قبل التذكير|لا يرسل تذكير",
+        "why": "A request for approval keeps the words it was made with, because those are what is signed."
     }
 ]

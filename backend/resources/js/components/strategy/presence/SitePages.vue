@@ -22,7 +22,7 @@ const word = (key, values) => t(`strategy.presence.site.${key}`, values);
 const list = useStrategyList((ask, params) => ask(`/presence/sites/${props.site}/pages`, params), ['kind'], { under: 'pages', also: () => props.site });
 const kinds = computed(() => [{ value: '', label: t('strategy.presence.any') }, ...PAGE_KINDS.map((value) => ({ value, label: t(`strategy.presence.pageKinds.${value}`) }))]);
 const columns = computed(() => [
-    { key: 'page', label: word('page'), primary: true, prose: true }, { key: 'state', label: word('pageState') }, { key: 'time', label: word('time'), numeric: true },
+    { key: 'page', label: word('page'), primary: true, prose: true }, { key: 'state', label: word('pageState') }, { key: 'time', label: word('time'), numeric: true, sentence: true },
     { key: 'lacks', label: word('lacks'), prose: true },
 ]);
 const priceOf = ({ price, list_price: usual }) => {

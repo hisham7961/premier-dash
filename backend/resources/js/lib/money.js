@@ -45,6 +45,9 @@ export function roundDecimalString(decimal, places) {
     return (negative && !isZero(outInt, outFrac) ? '-' : '') + outInt + (places > 0 ? '.' + outFrac : '');
 }
 
+/** Cut after so many places and never rounded up: a score just under a step does not reach it by being written. */
+export const cutDecimalString = (decimal, places) => String(decimal).replace(new RegExp(`(\\.\\d{${places}})\\d+$`), '$1');
+
 function isZero(intPart, fracPart) {
     return /^0*$/.test(intPart) && /^0*$/.test(fracPart);
 }

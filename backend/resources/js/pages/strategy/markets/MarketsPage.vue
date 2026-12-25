@@ -112,7 +112,7 @@ const more = computed(() => [
       <FirstFew v-slot="{ rows: few }" :rows="suggested" :most="5">
         <RowList :rows="few">
           <template v-if="mayFollow" #acts="{ row }">
-            <UiButton size="sm" variant="primary" :disabled="busy" :aria-label="`${t('strategy.markets.market.follow')}: ${row.name}`" @click="follow(row.one)">{{ t('strategy.markets.market.follow') }}</UiButton>
+            <UiButton size="sm" :disabled="busy" :aria-label="`${t('strategy.markets.market.follow')}: ${row.name}`" @click="follow(row.one)">{{ t('strategy.markets.market.follow') }}</UiButton>
             <UiButton size="sm" variant="ghost" :disabled="busy" :aria-label="`${t('strategy.markets.market.setAside')}: ${row.name}`" @click="leave(row.one)">{{ t('strategy.markets.market.setAside') }}</UiButton>
           </template>
         </RowList>

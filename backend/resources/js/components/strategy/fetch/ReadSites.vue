@@ -39,8 +39,8 @@ const TONES = { open: 'positive', paused: 'warning', excluded: 'neutral' };
 const rows = computed(() => (sites.data.value?.data ?? []).map((one) => ({
     key: one.id, name: one.host, to: `/strategy/sources/sites/${one.id}`, state: said(one.standing, locale.value), tone: TONES[one.standing.code],
     about: [
-        [said(one.kind, locale.value), one.publisher].filter(Boolean).join(', '),
-        t('strategy.fetch.sites.readLast', { pages: tn('strategy.fetch.sites.pages', one.pages, { n: formatNumber(one.pages, { locale: locale.value }) }), date: one.last_success_at ? formatDateTime(one.last_success_at, locale.value) : t('strategy.fetch.neverYet') }),
+        [one.kind.code === 'unknown' ? null : said(one.kind, locale.value), one.publisher].filter(Boolean).join(', ') || null,
+        one.pages === 0 ? t('strategy.fetch.sites.notRead') : t('strategy.fetch.sites.readLast', { pages: tn('strategy.fetch.sites.pages', one.pages, { n: formatNumber(one.pages, { locale: locale.value }) }), date: one.last_success_at ? formatDateTime(one.last_success_at, locale.value) : t('strategy.fetch.neverYet') }),
         one.last_error && (one.last_success_at === null || one.last_error_at > one.last_success_at) ? { text: said(one.last_error, locale.value), tone: 'danger' } : null,
     ],
 })));
@@ -63,7 +63,7 @@ function closed(answer) {
 <template>
   <PageSection :title="t('strategy.fetch.sites.title')" :subtitle="t('strategy.fetch.sites.subtitle')">
     <template #actions><UiButton size="sm" :disabled="meta === null" @click="isClosing = true">{{ t('strategy.fetch.sites.close') }}</UiButton></template>
-    <FilterBar>
+    <FilterBar class="filters">
       <SearchField :id="`${ids}-search`" :label="t('strategy.fetch.sites.search')" :model-value="filters.search" @update:model-value="narrow({ search: $event })" />
       <UiField :label="t('strategy.fetch.sites.standing')" :for-id="`${ids}-standing`"><UiSelect :id="`${ids}-standing`" :options="standings" :model-value="filters.standing" @update:model-value="narrow({ standing: $event })" /></UiField>
       <UiField :label="t('strategy.fetch.sites.kind')" :for-id="`${ids}-kind`"><UiSelect :id="`${ids}-kind`" :options="kinds" :model-value="filters.kind" @update:model-value="narrow({ kind: $event })" /></UiField>
@@ -77,3 +77,7 @@ function closed(answer) {
     <ActForm v-if="isClosing" open danger :title="t('strategy.fetch.sites.close')" :body="t('strategy.fetch.sites.closeNote')" :action="t('strategy.fetch.sites.closeAct')" :fields="fields" :send="close" @close="isClosing = false" @done="closed" />
   </PageSection>
 </template>
+
+<style scoped>
+.filters { margin-block-end: 12px; }
+</style>

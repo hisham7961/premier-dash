@@ -13,7 +13,7 @@
 /// `SHOT_SCREENS`  names of `LegalModule`, comma separated; all of them unless said otherwise. One
 ///                 that starts with a slash is an address: `/legal/closing/3?view=tax`, or
 ///                 `/reports?report=balance_sheet&range=last_quarter&companies=all`, or `/exports`,
-///                 or an adviser's own: `/legal/portal/reviews?entity=1` with `SHOT_AS=adviser`
+///                 or `/strategy/competitors/3?entity=1`, or an adviser's own: `/legal/portal/reviews?entity=1` with `SHOT_AS=adviser`
 /// `SHOT_ENTITY`   a name under `entities` in the tokens file; the one the app chooses otherwise
 /// `SHOT_CORNERS`  `ar-light,en-dark` and so on; all four unless said otherwise
 /// `SHOT_SCALE`    the reader's text size, 1 unless said otherwise
@@ -41,6 +41,7 @@ import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
 import 'package:premier_dashboard/ui/screens/legal/portal_screen.dart';
 import 'package:premier_dashboard/ui/screens/reports_screen.dart';
+import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fonts.dart';
@@ -68,8 +69,18 @@ Widget? _pageAt(Uri address, AuthController auth, FiltersController filters) {
       auth: auth,
       filters: filters,
     ),
+    final path when path.startsWith('/strategy') => _ofTheCenter(address, auth, filters),
     _ => legalRecord(address, auth, filters),
   };
+}
+
+/// A page of the strategic center, of the company its address names or the one the app chooses.
+Widget? _ofTheCenter(Uri address, AuthController auth, FiltersController filters) {
+  final found = strategyPageAt(address.path);
+  if (found == null) return null;
+  filters.strategy.readAddress(address);
+
+  return found.module.opens(auth, filters, {...address.queryParameters, ...found.at});
 }
 
 void main() {

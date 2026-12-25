@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/money.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/forecast.dart';
 import '../../../../models/json.dart';
@@ -20,6 +21,7 @@ import '../parts/coded.dart';
 import '../parts/decide.dart';
 import '../parts/former.dart';
 import '../parts/listing.dart';
+import '../parts/project.dart' show placesOfCurrency;
 import '../parts/said.dart';
 import '../parts/standing_of.dart' show LawCard;
 import '../parts/statement.dart' show AddressLine, webAddress;
@@ -827,6 +829,12 @@ class _Offers extends StatelessWidget {
     load: () => desk.repository.offers(market),
     builder: (context, answer) {
       final meta = mapOf(answer['meta']);
+      final offers = rowsOf(answer['data']);
+      // What is open for every one of them is said once, below them.
+      Set<String> openOf(Json one) => {...sentencesOf(desk.strings, one['open'])};
+      final openForAll = offers.length < 2
+          ? const <String>{}
+          : offers.map(openOf).reduce((one, other) => one.intersection(other));
       final room = [
         for (final one in rowsOf(meta['capacity']))
           ?switch (one['value']) {
@@ -846,9 +854,10 @@ class _Offers extends StatelessWidget {
             title: _t('title'),
             note: _t('subtitle'),
             empty: _t('none'),
-            rows: [for (final one in rowsOf(answer['data'])) _offer(one)],
+            rows: [for (final one in offers) _offer(one, openForAll)],
             foot: [if (desk.mayPrepare) OnTheWeb(desk.t('phone.pricesOnTheWeb'))],
           ),
+          if (openForAll.isNotEmpty) NoteBox(title: _t('openForAll'), lines: openForAll.toList()),
           SectionCard(
             title: _t('room'),
             child: Column(
@@ -868,7 +877,7 @@ class _Offers extends StatelessWidget {
     },
   );
 
-  Widget _offer(Json one) {
+  Widget _offer(Json one, Set<String> openForAll) {
     final prices = mapOrNull(one['prices']);
     final ours = mapOrNull(one['ours']);
     final problems = rowsOf(one['problems']);
@@ -904,7 +913,14 @@ class _Offers extends StatelessWidget {
             : desk.formats.facts([
                 money(ours, 'amount'),
                 if (ours['there'] != null && ours['currency'] != prices?['currency'])
-                  _t('there', {'amount': desk.amount(ours['there'], prices?['currency'])}),
+                  // Worked out from another currency, and written as finely as its own.
+                  _t('there', {
+                    'amount': desk.amount(
+                      Decimal.tryParse('${ours['there']}')
+                          ?.roundTo(placesOfCurrency(prices?['currency'])),
+                      prices?['currency'],
+                    ),
+                  }),
               ]),
       ),
       ('both', desk.names(listOf(channels['both']))),
@@ -917,7 +933,10 @@ class _Offers extends StatelessWidget {
       children: [
         for (final (label, value) in facts)
           if (value != null) FactRow(_t(label), value: value),
-        SaidLines(one['open'], title: _t('open')),
+        SaidLines([
+          for (final line in listOf(one['open']))
+            if (!openForAll.contains(sentenceOf(desk.strings, line))) line,
+        ], title: _t('open')),
         OfferStock(desk, market: market, offer: mapOf(one['offer'])),
       ],
     );

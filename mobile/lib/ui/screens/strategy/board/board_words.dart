@@ -98,6 +98,24 @@ List<Json> writtenOptions(Json version) => [
     if (one['is_nothing'] != true) one,
 ];
 
+/// What the server calls the option nobody writes, in either language it writes a question in.
+const _leftAsTheyAre = {'Leave things as they are', 'إبقاء الأمور كما هي'};
+
+/// An answer of the board in which that option has its name in the words of the reader, unless somebody
+/// gave it another.
+Json saidToTheReader(Json answer, String name) {
+  Object? of(Object? value) => switch (value) {
+    List<Object?>() => [for (final one in value) of(one)],
+    Map<String, dynamic>() => {
+      for (final MapEntry(:key, value: held) in value.entries) key: of(held),
+      if (value['key'] == 'nothing' && _leftAsTheyAre.contains(value['name'])) 'name': name,
+    },
+    _ => value,
+  };
+
+  return of(answer)! as Json;
+}
+
 String? optionName(Json version, Object? key) =>
     rowsOf(version['options']).where((one) => one['key'] == key).firstOrNull?['name'] as String?;
 

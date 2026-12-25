@@ -48,7 +48,7 @@ const rows = computed(() => list.rows.value.map((one) => ({
 <template>
   <StrategyPage :title="t('strategy.plans.pages.analyses')" :subtitle="word('subtitle')">
     <template v-if="mayPrepare" #actions><UiButton variant="primary" @click="begin">{{ word('begin') }}</UiButton></template>
-    <CenterRegion :title="word('title')" :resource="list.resource">
+    <CenterRegion quiet :title="word('title')" :resource="list.resource">
       <FilterBar class="filters">
         <UiField :label="word('kind')" for-id="analyses-kind"><UiSelect id="analyses-kind" :options="kinds" :model-value="list.filters.value.kind" @update:model-value="list.set({ kind: $event })" /></UiField>
         <UiField :label="word('state')" for-id="analyses-state"><UiSelect id="analyses-state" :options="states" :model-value="list.filters.value.state" @update:model-value="list.set({ state: $event })" /></UiField>

@@ -78,10 +78,10 @@ return [
     'sensitivity' => ['calm' => 'هادئ', 'normal' => 'معتاد', 'keen' => 'متيقظ'],
     'severity' => ['critical' => 'حرجة', 'high' => 'عالية', 'medium' => 'متوسطة', 'low' => 'منخفضة'],
     'urgency' => ['now' => 'الآن', 'soon' => 'قريباً', 'later' => 'حين يتسع الوقت'],
-    'states' => ['open' => 'مفتوحة', 'taken' => 'لدى أحد يتولاها', 'snoozed' => 'مؤجلة', 'muted' => 'صامتة', 'settled' => 'لم تعد موجودة', 'closed' => 'مغلقة'],
+    'states' => ['open' => 'مفتوحة', 'taken' => 'قيد المتابعة', 'snoozed' => 'مؤجلة', 'muted' => 'صامتة', 'settled' => 'لم تعد موجودة', 'closed' => 'مغلقة'],
     'account' => [
-        'forecast' => 'توقعات :name', 'forecasts' => ['within' => 'ضمن المتوقع', 'outside' => 'خارج المتوقع'], 'incidents' => 'رأي الناس في الحوادث',
-        'too_few' => 'لا يكفي ما روجع من التوقعات للحكم عليها، وعدده :count', 'nobody_judged' => 'لم يقيّم أحد أي حادثة بعد.',
+        'forecast' => 'توقعات :name', 'forecasts' => ['within' => 'ضمن المتوقع', 'outside' => 'خارج المتوقع'], 'incidents' => 'رأي الناس في الحالات',
+        'too_few' => 'لا يكفي ما روجع من التوقعات للحكم عليها، وعدده :count', 'nobody_judged' => 'لم يقيّم أحد أي حالة بعد.',
     ],
     'verdicts' => ['right' => 'كان في محله', 'false_alarm' => 'تنبيه خاطئ', 'known' => 'معروف من قبل'],
     'outcomes' => ['reached' => 'نجحت', 'partly' => 'نجحت جزئياً', 'missed' => 'لم يتغير شيء', 'worse' => 'ساء الحال', 'unknown' => 'لا يمكن الجزم'],
@@ -236,7 +236,7 @@ return [
         'put_off' => 'لا شيء مفتوح. المؤجلة أو الصامتة: :count. وأشدها :worst.', 'open' => 'المفتوح: :count. وأشدها :worst.',
     ],
     'turn' => ['looked' => 'نظر :guardian.', 'no_time' => 'يكمل :guardian في الدور القادم.', 'broke' => 'توقف :guardian وتُعاد محاولته.', 'followed' => 'رُوجع ما نُفذ وما كان متوقعاً.'],
-    'found' => ['guard' => ['incident' => 'الحوادث']],
+    'found' => ['guard' => ['incident' => 'الحالات']],
     'incident' => ':title', 'over' => 'انتهت: :title', 'came_of' => ':way. :outcome.', 'brief' => 'ما وجده الحراس',
     'not_saved' => 'لم يتم.',
     'problems' => [

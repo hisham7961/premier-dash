@@ -76,12 +76,19 @@ export const monthName = (month, locale) => new Intl.DateTimeFormat(locale, { mo
 /** An hour of a clock, as every clock of the application is written. */
 export const hourName = (hour) => `${String(hour).padStart(2, '0')}:00`;
 
-/** Whom the companies of a group are read in: by country, as they come. */
+/** How a card stands, what presses most first. */
+const PRESSES = ['act', 'watch', 'unknown', 'plain', 'good'];
+
+/** What several companies say to one question, a line for each card: what presses at any of them comes first. */
 export const linesOfTheGroup = (question, companies, titleOf) => {
     const titles = new Map();
-    companies.forEach(({ cards }) => cards.filter((card) => card.question === question).forEach((card) => { if (!titles.has(card.key)) titles.set(card.key, titleOf(card)); }));
+    const ranks = new Map();
+    companies.forEach(({ cards }) => cards.filter((card) => card.question === question).forEach((card) => {
+        if (!titles.has(card.key)) titles.set(card.key, titleOf(card));
+        ranks.set(card.key, Math.min(ranks.get(card.key) ?? PRESSES.length, PRESSES.includes(card.state) ? PRESSES.indexOf(card.state) : PRESSES.length));
+    }));
 
-    return [...titles].map(([key, label]) => ({
+    return [...titles].sort(([one], [other]) => ranks.get(one) - ranks.get(other)).map(([key, label]) => ({
         key, label, facts: Object.fromEntries(companies.map(({ company, cards }) => [String(company.id), cards.find((card) => card.key === key) ?? null])),
     }));
 };

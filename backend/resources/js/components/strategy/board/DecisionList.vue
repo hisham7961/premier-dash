@@ -36,7 +36,7 @@ const rows = computed(() => found.value.map((one) => ({
 </script>
 
 <template>
-  <CenterRegion framed :title="word('heading')" :subtitle="word('subtitle')" :resource="resource" :rows="6" :withheld="() => meta?.some_are_withheld === true">
+  <CenterRegion quiet framed :title="word('heading')" :subtitle="word('subtitle')" :resource="resource" :rows="6" :withheld="() => meta?.some_are_withheld === true">
     <FilterBar class="narrow">
       <UiField :label="word('state')" for-id="list-state"><UiSelect id="list-state" :options="states" :model-value="filters.state" @update:model-value="set({ state: $event })" /></UiField>
       <UiField v-if="kinds.length > 0" :label="t('strategy.board.form.kind')" for-id="list-kind"><UiSelect id="list-kind" :options="[every, ...kinds]" :model-value="filters.kind" @update:model-value="set({ kind: $event })" /></UiField>

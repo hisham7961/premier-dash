@@ -116,7 +116,19 @@ class LawCard extends StatelessWidget {
         children: [
           if (sentenceOf(strings, standing['said']) case final said?) ProseText(said),
           SaidLines(standing['blockers'], title: t('blockers'), isInTheWay: true),
-          SaidLines(standing['conditions'], title: t('conditions')),
+          // What stands in the way is shown whole. Of what is to be met there can be forty.
+          if (sentencesOf(strings, standing['conditions']) case final met when met.isNotEmpty)
+            FirstFew(
+              count: met.length,
+              most: 5,
+              builder: (context, shown, more) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SaidLines(met.take(shown).toList(), title: t('conditions')),
+                  ...more,
+                ],
+              ),
+            ),
           if (costs.isNotEmpty) Text(t('costs'), style: Theme.of(context).textTheme.titleSmall),
           for (final cost in costs)
             CenterFigure(
@@ -126,12 +138,23 @@ class LawCard extends StatelessWidget {
             ),
           if (references.isNotEmpty) ...[
             Text(t('references'), style: Theme.of(context).textTheme.titleSmall),
-            for (final one in references)
-              if (inLanguage(strings, one['title'], one['title_ar']) case final name?)
-                if (opens?.call(one['link'] as String?) case final open?)
-                  LinkLine(isolated(name), open)
-                else
-                  ProseText(isolated(name)),
+            FirstFew(
+              count: references.length,
+              most: 5,
+              builder: (context, shown, more) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: [
+                  for (final one in references.take(shown))
+                    if (inLanguage(strings, one['title'], one['title_ar']) case final name?)
+                      if (opens?.call(one['link'] as String?) case final open?)
+                        LinkLine(isolated(name), open)
+                      else
+                        ProseText(isolated(name)),
+                  ...more,
+                ],
+              ),
+            ),
           ],
           if (standing['as_of'] case final String day) Freshness(asOf: day),
           if (onTap case final open?)

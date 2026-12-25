@@ -39,7 +39,7 @@ export default {
         aheadBody: 'This notes what was decided. It pays nothing, reserves nothing and moves no money.',
     },
     portfolio: {
-        subtitle: 'How your companies stand beside one another, and where they meet. Nothing is added up over them.',
+        subtitle: 'How your companies stand beside one another, and where they meet.',
         beside: 'How they stand', ground: 'Where they meet', groundNote: 'Found in what each company\'s profile and lists say. Each is a question for you and no result.',
         file: 'Download', keep: 'Keep this choice', fileTitle: 'Download these companies', fileBody: 'The file holds what you see here, company by company.', fileAct: 'Make the file', format: 'Kind of file',
         formats: { xlsx: 'Excel', csv: 'CSV', pdf: 'PDF' },
@@ -71,7 +71,7 @@ export default {
         reports: 'Added up, from finished reports',
     },
     reports: {
-        what: 'Figure', companies: 'Companies', eliminations: 'Between them, taken out', adjustments: 'Adjustments', all: 'Together',
+        figures: 'What they come to together', what: 'Figure', companies: 'Companies', eliminations: 'Between them, taken out', adjustments: 'Adjustments', all: 'Together',
         holds: 'Holds', inPart: 'Held in part', notInIt: 'Not in it', finished: 'Finished', incomplete: 'Some figures were missing when it was made.', unreconciled: 'What the companies owe one another did not fully match.',
         outside: { result: 'Of the result, for owners outside the group', net_worth: 'Of the net worth, for owners outside the group' }, open: 'Open the report', toGroups: 'Go to the groups',
     },

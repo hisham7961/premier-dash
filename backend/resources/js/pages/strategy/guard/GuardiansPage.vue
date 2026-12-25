@@ -12,7 +12,7 @@ import SourceTable from '../../../components/strategy/guard/SourceTable.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
-import { guardianAt, openOf, totalOf } from '../../../lib/strategy/guard.js';
+import { guardianAt, openOf, SEVERITIES, totalOf } from '../../../lib/strategy/guard.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyResource } from '../../../composables/useStrategyView.js';
@@ -41,7 +41,9 @@ function nextOf(one) {
 
     return one.heard_since ? word('heard') : at(one.next_look_at);
 }
-const rows = computed(() => now.value.guardians.map((one) => ({
+/** Whose finds are the gravest comes first, and among equals the order of the server stays. */
+const gravest = (one) => (one.is_on && openOf(one.open).length > 0 ? SEVERITIES.indexOf(openOf(one.open)[0].severity) : SEVERITIES.length);
+const rows = computed(() => [...now.value.guardians].sort((a, b) => gravest(a) - gravest(b)).map((one) => ({
     id: one.key, one, guardian: sentenceOf(one.name, locale.value), objective: sentenceOf(one.objective, locale.value),
     last: at(one.looked_at) ?? word('never'), ran: one.last_run && one.last_run.state !== 'done' ? sentenceOf(one.last_run.state_said, locale.value) : null, next: nextOf(one),
 })));

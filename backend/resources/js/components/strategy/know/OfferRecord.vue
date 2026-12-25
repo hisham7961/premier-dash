@@ -67,7 +67,7 @@ const realized = computed(() => (one.value.realized?.books ?? []).map((book) => 
     <template v-if="one">
       <RecordHead :name="inLocale(one, 'name', locale)" :about="know.nameOf('offer_kinds', one.kind)" :state="one.state" :state-name="know.nameOf('states', one.state)" :why="one.why">
         <div class="acts">
-          <UiButton v-if="know.may.value.profile" size="sm" :loading="dialog.opening.value !== null" @click="dialog.ask(forms.changeOffer(one))">{{ t('strategy.know.record.change') }}</UiButton>
+          <UiButton v-if="know.may.value.profile" class="acts__first" :loading="dialog.opening.value !== null" @click="dialog.ask(forms.changeOffer(one))">{{ t('strategy.know.record.change') }}</UiButton>
           <DecisionBar :acts="acts" :act="act" @done="offer.load()" />
         </div>
       </RecordHead>
@@ -113,6 +113,7 @@ const realized = computed(() => (one.value.realized?.books ?? []).map((book) => 
 
 <style scoped>
 .acts, .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+@media (pointer: coarse) { .acts__first { min-height: 44px; } }
 .acts a { font-size: 14px; font-weight: 600; color: var(--brand-ink); }
 .prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .prices > section { padding: 16px; min-width: 0; }

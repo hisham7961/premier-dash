@@ -120,7 +120,11 @@ class _Point extends StatelessWidget {
 
     return RowTile(
       title: said,
-      chips: [if (fact['severity'] case final String severity) SeverityChip(severity)],
+      chips: [
+        // That nothing presses needs no chip on every point.
+        if (fact['severity'] case final String severity when severity != 'low')
+          SeverityChip(severity),
+      ],
       lines: [
         if (stale == null) dayOf(context, fact['on']),
         // The sentence says the figure. What it leaves out is only on what the figure rests.

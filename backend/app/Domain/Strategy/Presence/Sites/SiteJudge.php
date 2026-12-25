@@ -251,9 +251,9 @@ final readonly class SiteJudge
             $is = $one->found['written_in'] ?? null;
 
             if ($says !== null && $is !== null && ($says === 'ar') !== ($is === 'ar')) {
-                $all[] = $this->draft('says_another_language', Severity::MEDIUM, Finding::FACT, ['address' => self::short($one->address), 'says' => $says], check: $one, about: $says);
+                $all[] = $this->draft('says_another_language', Severity::MEDIUM, Finding::FACT, ['address' => self::short($one->address), 'says' => self::language((string) $says)], check: $one, about: $says);
             } elseif ($place->language !== null && $is !== null && $one->kind === PageKinds::HOME && (strtok($place->language, '-') === 'ar') !== ($is === 'ar')) {
-                $all[] = $this->draft('not_in_its_language', Severity::MEDIUM, Finding::POSSIBLE_ISSUE, ['language' => strtok($place->language, '-')], Confidence::MEDIUM, 'counted_letters', $one);
+                $all[] = $this->draft('not_in_its_language', Severity::MEDIUM, Finding::POSSIBLE_ISSUE, ['language' => self::language((string) $place->language)], Confidence::MEDIUM, 'counted_letters', $one);
             }
         }
 
@@ -401,6 +401,12 @@ final readonly class SiteJudge
     private static function called(array $offer): array
     {
         return ['en' => $offer['name'], 'ar' => $offer['name_ar'] ?? $offer['name']];
+    }
+
+    /** A language by its name and not by its mark. @return array{en: string, ar: string} */
+    private static function language(string $mark): array
+    {
+        return ['en' => (string) \Locale::getDisplayLanguage($mark, 'en'), 'ar' => (string) \Locale::getDisplayLanguage($mark, 'ar')];
     }
 
     private static function short(string $address): string

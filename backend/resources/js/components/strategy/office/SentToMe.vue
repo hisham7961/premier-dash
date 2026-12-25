@@ -2,6 +2,7 @@
 /* What this reader was sent about briefs, by which way, and what became of it. A way that is not set up says so. */
 import { computed } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
+import FirstFew from '../../FirstFew.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import RowList from '../../legal/RowList.vue';
@@ -30,9 +31,11 @@ const says = ({ channel, outcome }) => word('ways.says', { way: word(`ways.${cha
 <template>
   <CenterRegion :title="word('briefings.sent')" :subtitle="word('briefings.sentNote')" :resource="resource">
     <NothingYet v-if="rows.length === 0" :text="word('briefings.noneSent')"><OpenableLink class="way" to="/strategy/briefing?show=settings">{{ word('briefings.toSettings') }}</OpenableLink></NothingYet>
-    <RowList v-else :rows="rows">
-      <template #within="{ row }"><p v-if="row.ways.length > 0" class="ways"><StatusChip v-for="(one, at) in row.ways" :key="at" :tone="OUTCOME_TONES[one.outcome] ?? 'neutral'" :label="says(one)" /></p></template>
-    </RowList>
+    <FirstFew v-else v-slot="{ rows: shown }" :rows="rows" :most="3">
+      <RowList :rows="shown">
+        <template #within="{ row }"><p v-if="row.ways.length > 0" class="ways"><StatusChip v-for="(one, at) in row.ways" :key="at" :tone="OUTCOME_TONES[one.outcome] ?? 'neutral'" :label="says(one)" /></p></template>
+      </RowList>
+    </FirstFew>
     <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" />
   </CenterRegion>
 </template>

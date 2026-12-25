@@ -104,6 +104,14 @@ test('an order that cannot be laid says why, and the page stays', async () => {
     assert.ok(!text.includes('Try again'));
 });
 
+test('the newest report of a group is read on the page, and what older ones came to is behind a line', async () => {
+    const reports = fixture('group-reports');
+    const [newest] = reports.data.reports;
+    const page = await open('portfolio/compare', { answers: { [`${GROUP}/reports`]: { ...reports, data: { ...reports.data, reports: [newest, { ...newest, id: newest.id + 1 }] } } } });
+    const folds = page.all('details').map((one) => [one.text(), one.props.open]).filter(([text]) => text.startsWith('What they come to together'));
+    assert.deepEqual(folds.map(([, isOpen]) => isOpen === true || isOpen === ''), [true, false]);
+});
+
 test('a group report that somebody may not see is told as that, and none at all as none', async () => {
     const { scope } = fixture('group-reports');
     const closed = await open('portfolio/compare', { answers: { [`${GROUP}/reports`]: { scope, data: { state: 'not_permitted', needs: { en: 'Seeing consolidated accounts', ar: 'رؤية الحسابات الموحدة' }, reports: [] } } } });

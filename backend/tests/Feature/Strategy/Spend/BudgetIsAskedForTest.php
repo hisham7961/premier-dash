@@ -78,6 +78,26 @@ final class BudgetIsAskedForTest extends TestCase
     }
 
     #[Test]
+    public function whoever_answers_reads_the_bounds_once_in_their_language_and_by_their_names(): void
+    {
+        $asked = $this->ask(['paid_sources' => ['search_service']])->assertCreated()->json('data');
+        $request = (int) ResearchBudget::query()->findOrFail($asked['id'])->approval_id;
+        $said = $this->callAs($this->colleague, 'GET', $this->at().'/requests/'.$request)->assertOk()->json('data.asked');
+        $lines = collect($said)->keyBy(static fn (array $line): string => $line['label']['en']);
+
+        $bounds = $lines[__('legal_requests.label.assumptions', [], 'en')]['items'];
+        $this->assertContains(['en' => 'Paid sources: Paid search service', 'ar' => 'المصادر المدفوعة: خدمة بحث مدفوعة'], array_map(static fn (array $one): array => ['en' => $one['en'], 'ar' => $one['ar']], $bounds));
+
+        foreach ($bounds as $one) {
+            $this->assertMatchesRegularExpression('/\p{Arabic}/u', $one['ar']);
+            $this->assertDoesNotMatchRegularExpression('/\p{Arabic}/u', $one['en']);
+        }
+
+        $this->assertDoesNotMatchRegularExpression('/\p{Arabic}/u', $lines[__('legal_requests.label.about', [], 'en')]['text']['en']);
+        $this->assertStringNotContainsString('search_service', (string) json_encode($said));
+    }
+
+    #[Test]
     public function an_owner_asks_and_approves_in_one_step_and_nobody_else_does(): void
     {
         $this->callAs($this->insider, 'POST', $this->at().'/budgets/now', $this->wish())->assertForbidden();

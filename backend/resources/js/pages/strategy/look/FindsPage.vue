@@ -51,15 +51,16 @@ const orders = computed(() => [{ value: '', label: word('newest') }, { value: 'r
 const fits = (one) => (one.relevance === null
     ? word('noFit')
     : word('fit', { strength: said(one.strength, locale.value), value: pointsOf(one.relevance, locale.value), share: shareOf(one.coverage, locale.value) }));
-const lines = (all) => sentencesOf(all, locale.value).slice(0, 3).join(' ');
+/** Enough to know which one to open. The page of a find says all of it. */
+const lines = (all, most) => sentencesOf(all, locale.value).slice(0, most).join(' ');
 const rows = computed(() => list.rows.value.map((one) => ({
     key: one.id, name: inLocale(one, 'name', locale.value), to: `/strategy/finds/${one.id}`, state: said(one.decision, locale.value), tone: DECISION_TONES[one.decision.code],
     about: [
         [said(one.kind, locale.value), one.host, word('foundOn', { day: formatDate(one.found_on, locale.value) })].filter(Boolean).join('. '),
         fits(one),
         one.strength.code === 'weak' ? word('weak') : null,
-        one.why.length > 0 ? word('for', { why: lines(one.why) }) : null,
-        one.against.length > 0 ? word('against', { why: lines(one.against) }) : null,
+        one.why.length > 0 ? word('for', { why: lines(one.why, 2) }) : null,
+        one.against.length > 0 ? word('against', { why: lines(one.against, 1) }) : null,
         one.is_exploratory ? t('strategy.look.exploratory') : null,
     ],
 })));

@@ -57,7 +57,7 @@ const asks = (step) => props.mayAnswer && step.state.key === 'waits_for_a_yes';
     </template>
     <template #acts="{ row }">
       <template v-if="asks(row.step)">
-        <UiButton size="sm" variant="primary" :loading="busy === row.key" :disabled="busy !== null" @click="$emit('answer', row.step, true)">{{ word('yes') }}</UiButton>
+        <UiButton size="sm" :loading="busy === row.key" :disabled="busy !== null" @click="$emit('answer', row.step, true)">{{ word('yes') }}</UiButton>
         <UiButton size="sm" :disabled="busy !== null" @click="$emit('answer', row.step, false)">{{ word('no') }}</UiButton>
       </template>
     </template>

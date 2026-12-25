@@ -162,8 +162,11 @@ final class InOurFigures implements Finder
             'direct_costs' => 'direct_costs',
             default => $one['subject'].':'.$found->subject,
         };
-        $title = Said::of('strategy_chances.ideas.'.$one['idea'], ['name' => $name, 'other' => (string) ($names[1] ?? '')]);
         $key = str_starts_with($subject, 'country:') ? substr($subject, 8) : '';
+        // The books name a country in one language, and a title is read in two.
+        $title = Said::of('strategy_chances.ideas.'.$one['idea'], ['name' => preg_match('/^[A-Z]{2}$/', $key) !== 1 ? $name : [
+            'en' => $name, 'ar' => \Locale::getDisplayRegion('-'.$key, 'ar') ?: $name,
+        ], 'other' => (string) ($names[1] ?? '')]);
 
         return new Sign(
             $question, $one['type'], $one['scope'], $one['idea'], $part['id'] === null ? $subject : $part['id'].'/'.$subject,

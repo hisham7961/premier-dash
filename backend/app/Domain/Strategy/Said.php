@@ -57,9 +57,14 @@ final readonly class Said implements JsonSerializable
         }, $this->with), $locale);
     }
 
-    /** A text another part of the platform wrote, with each day in it as a person says it. An address keeps its own. */
+    /**
+     * A text another part of the platform wrote, with each day in it as a person says it. An address keeps its own.
+     * A day that was fenced off as a figure loses the fence: in words it runs as the sentence does.
+     */
     public static function daysInWords(string $text, string $locale): string
     {
+        $text = (string) preg_replace('~\x{2066}(\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?)\x{2069}~u', '$1', $text);
+
         return (string) preg_replace_callback('~(?<![\w/.-])\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?(?![\w/-]|\.\w)~u', static fn (array $day): string => self::day($day[0], $locale), $text);
     }
 
