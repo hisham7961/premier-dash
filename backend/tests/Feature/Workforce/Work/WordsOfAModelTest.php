@@ -10,12 +10,15 @@ use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Workforce\Skills\Figure;
 use App\Domain\Workforce\Skills\SkillResult;
 use App\Jobs\Workforce\CarryARun;
+use App\Models\AiModel;
+use App\Models\AiRoutingProfile;
 use App\Models\WorkforceRunStep;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AsksTheAssistant;
+use Tests\Support\EvaluatesModels;
 use Tests\Support\PaysForTheWorkforce;
 use Tests\Support\SpendsOnResearch;
 use Tests\Support\WorkforceWorld;
@@ -25,6 +28,7 @@ use Tests\TestCase;
 final class WordsOfAModelTest extends TestCase
 {
     use AsksTheAssistant;
+    use EvaluatesModels;
     use PaysForTheWorkforce;
     use RefreshDatabase;
     use SpendsOnResearch;
@@ -40,7 +44,7 @@ final class WordsOfAModelTest extends TestCase
         $this->switchTheAssistantOn();
 
         foreach ([$this->ours, $this->twoBooks] as $company) {
-            $this->budgetFor($company, ['paid_sources' => ['scripted']]);
+            $this->budgetFor($company, ['paid_sources' => ['scripted', 'cheap']]);
         }
 
         foreach ([P::AI_USE, P::WORKFORCE_USE_AI] as $one) {
@@ -84,15 +88,39 @@ final class WordsOfAModelTest extends TestCase
         self::assertSame(['skipped', 'budget', 0], [$step->state, $step->why, count($this->sentToTheModel())]);
     }
 
+    #[Test]
+    public function the_words_are_asked_of_the_cheaper_model_that_was_shown_to_be_good_enough(): void
+    {
+        $this->budget($this->groupOffice, '100.00', ['paid_sources' => ['scripted', 'cheap']]);
+        [$first, $cheap] = [AiModel::query()->sole(), $this->model('cheap')];
+        $cheap->provider->forceFill(['approved_at' => now()])->save();
+        $cheap->forceFill(['supports_tools' => true, 'supports_json' => true])->save();
+        AiRoutingProfile::query()->where('key', 'chat')->sole()->steps()->create(['ai_model_id' => $cheap->id, 'position' => 2]);
+        $asked = function (array $allowed = []): string {
+            $step = $this->words(new SkillResult(SkillResult::DONE, figures: [self::sales('Any', '10.000')]), $allowed);
+            self::assertSame('done', $step->state, (string) $step->why);
+
+            return (string) last($this->sentToTheModel())['model'];
+        };
+
+        self::assertSame('test-model', $asked(), 'Nobody evaluated the cheaper one');
+        $this->evaluated($first, 'reporting', right: 36, of: 40, cost: 9000);
+        $this->evaluated($cheap, 'reporting', right: 36, of: 40, cost: 1000);
+        self::assertSame('cheap-model', $asked());
+        // What the version of the employee does not name is not taken, however cheap.
+        self::assertSame('test-model', $asked(['test-model']));
+    }
+
     private static function sales(string $of, string $value): Figure
     {
         return new Figure('net_sales@'.$of, ['en' => 'Net sales, '.$of, 'ar' => 'صافي المبيعات، '.$of], $value, 'money', 'KWD', 'before_tax', '2027-07-04', 'odoo');
     }
 
-    private function words(SkillResult $result): WorkforceRunStep
+    /** @param  list<string>  $allowed */
+    private function words(SkillResult $result, array $allowed = []): WorkforceRunStep
     {
         $this->skillsDo(['sales' => $result]);
-        $order = $this->queued($this->groupOffice, terms: ['model' => ['policy' => 'balanced', 'allowed' => []]], order: ['expects' => ['result' => 'What was earned', 'words' => true, 'language' => 'en']]);
+        $order = $this->queued($this->groupOffice, terms: ['model' => ['policy' => 'balanced', 'allowed' => $allowed]], order: ['expects' => ['result' => 'What was earned', 'words' => true, 'language' => 'en']]);
         $this->artisan('premier:workforce-turns');
         $this->aWorkerComes();
 

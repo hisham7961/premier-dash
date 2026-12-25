@@ -42,6 +42,13 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - `WorkResult::read($deliverable->content)` is the one reading of a result; how something was worked out carries `is_an_aside` and stands last.
 - What to know for plans, meetings, schedules and reviews: `docs/v6/ORCHESTRATION_AND_HUMAN_AI_COLLABORATION.md`.
 
+## Whether it is good enough (`Quality`)
+- `Contracts\Gates` runs before a result counts; `ReviewDesk` asks for a look and takes a verdict. Never judge a result anywhere else: lead to its review.
+- Who may look: `WhoMayReview::keepsFrom(review, person, …)` and `keepsEmployee`, asked wherever a review is given, shown or handed over. Nobody looks at what they made, asked for or lead, unless there is nobody else, and then the review says so.
+- Which kind of work: `KindOfWork::of(skill definitions, department key)`: law, finance, research, data, other. Which model is good enough for it: `ModelFit::table($office)`; another than the first of a profile: `ModelFit::choose(kind, profile, classification, allowed)`, null leaves it to the profile. The words of a result are asked that way.
+- On a page: `<WorkQuality :order :result />` in `components/workforce/shared/`; checks and one review as `CheckRows` and `ReviewSaid`.
+- Measures come from `MeasureCatalogue` with their sample. What cannot be measured is `unavailable` and never nought; nothing is sorted or ranked by a measure.
+
 ## Skills (`Skills`)
 - `SkillDesk::use(ActingFor, string $key, array $input, ?Pulse): SkillResult` is the only way to run one. `SkillCatalogue::{all,get,has}`; whether one is ready in an office for a reader: `SkillStandings::in($office, $reader)`.
 - A result says `state, why, figures, tables, findings, sources, coverage, unknown, made, words`; for people `Told::result`, for a model `Told::forAModel` and nothing else.

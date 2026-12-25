@@ -24,12 +24,14 @@ use App\Models\WorkforceSkillUse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\EvaluatesModels;
 use Tests\Support\SkillWorld;
 use Tests\TestCase;
 
 /** Everything that is asked before a skill runs, one after the other, and what is left of a use. */
 final class SkillDeskTest extends TestCase
 {
+    use EvaluatesModels;
     use RefreshDatabase;
     use SkillWorld;
 
@@ -239,5 +241,29 @@ final class SkillDeskTest extends TestCase
         $this->assertTrue($this->useAs($analyst, $this->oursOffice, 'financial_analysis', self::MAY)->isDone());
         app(SkillRegister::class)->turnOff(app(SkillLibrary::class)->get('financial_analysis'), 'Invented', $this->owner);
         $this->assertRefused('skill_is_off', $this->useAs($analyst, $this->oursOffice, 'financial_analysis', self::MAY));
+    }
+
+    #[Test]
+    public function an_employee_reads_how_the_models_do_and_the_cost_only_where_it_may_see_costs(): void
+    {
+        $model = $this->model('first');
+        $this->evaluated($model, 'reporting', right: 36, of: 40, cost: 9000);
+        $read = function (array $rights) use ($model): array {
+            $result = $this->useAs($this->employeeWith($this->oursOffice, ['model_benchmark'], $rights), $this->oursOffice, 'model_benchmark', by: $this->owner);
+            $this->assertSame(SkillResult::DONE, $result->state, (string) $result->why);
+            $rows = array_values(array_filter($result->tables[0]['rows'], static fn (array $row): bool => $row['model'] === $model->name && $row['share']['value'] !== null));
+            $this->assertCount(1, $rows);
+
+            return [$rows[0], $result];
+        };
+
+        [$row, $result] = $read([P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_COSTS]);
+        $this->assertSame([__('workforce_quality.fit_states.good_enough', [], $result->tables[0]['language']), '90.0', '40', '0.009000', 'USD'], [$row['fit'], $row['share']['value'], $row['cases']['value'], $row['cost']['value'], $row['cost']['currency']]);
+        $this->assertContains(P::WORKFORCE_VIEW_COSTS, $result->restsOn);
+
+        [$row, $result] = $read([P::WORKFORCE_VIEW]);
+        $this->assertArrayNotHasKey('cost', $row);
+        $this->assertSame([P::WORKFORCE_VIEW], $result->restsOn);
+        $this->assertNotContains('cost', array_column($result->tables[0]['columns'], 'key'));
     }
 }

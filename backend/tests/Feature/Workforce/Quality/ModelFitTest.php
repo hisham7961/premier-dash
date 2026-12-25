@@ -4,27 +4,24 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Workforce\Quality;
 
-use App\Domain\Ai\Benchmark\BenchmarkMeasure;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Workforce\Quality\KindOfWork;
 use App\Domain\Workforce\Quality\ModelFit;
-use App\Models\AiBenchmarkCase;
-use App\Models\AiBenchmarkRun;
 use App\Models\AiModel;
-use App\Models\AiProvider;
 use App\Models\AiRoutingProfile;
 use App\Models\WorkforceReview;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ChecksWork;
+use Tests\Support\EvaluatesModels;
 use Tests\TestCase;
 
 /** Which model fits which work, by the evaluation of the platform with the number of its cases, and what routing may do with it. */
 final class ModelFitTest extends TestCase
 {
     use ChecksWork;
+    use EvaluatesModels;
     use RefreshDatabase;
 
     private AiModel $dear;
@@ -137,32 +134,5 @@ final class ModelFitTest extends TestCase
     private function chosen(string $kind, string $classification = 'internal', array $allowed = []): ?int
     {
         return app(ModelFit::class)->choose($kind, 'reports', $classification, $allowed)?->id;
-    }
-
-    private function model(string $key): AiModel
-    {
-        $provider = AiProvider::query()->create([
-            'key' => $key, 'name' => 'Provider '.$key, 'name_ar' => 'مزوّد '.$key, 'kind' => 'openai', 'max_classification' => Classification::CONFIDENTIAL, 'is_enabled' => true,
-        ]);
-
-        return AiModel::query()->create([
-            'ai_provider_id' => $provider->id, 'gateway_name' => $key.'-model', 'name' => 'Model '.$key, 'name_ar' => 'نموذج '.$key,
-            'generation_ok' => true, 'generation_at' => now(), 'is_enabled' => true, 'cost_input_per_million' => '1.0000', 'cost_output_per_million' => '1.0000',
-        ]);
-    }
-
-    private function evaluated(AiModel $model, string $category, int $right, int $of, int $cost = 1000, ?int $private = null, string $corpus = 'v1'): void
-    {
-        $run = AiBenchmarkRun::query()->forceCreate([
-            'batch_key' => (string) Str::uuid(), 'ai_model_id' => $model->id, 'model_identifier' => $model->gateway_name, 'provider_key' => $model->provider->key, 'corpus_version' => $corpus, 'categories' => [$category], 'company_ids' => [],
-            'started_by_user_id' => $this->owner->id, 'state' => AiBenchmarkRun::COMPLETE, 'finished_at' => now(), 'cases_run' => $of, 'cases_passed' => $right,
-        ]);
-
-        for ($i = 0; $i < $of; $i++) {
-            AiBenchmarkCase::query()->forceCreate([
-                'ai_benchmark_run_id' => $run->id, 'case_id' => $category.'-'.$i, 'category' => $category, 'lang' => $i % 2 === 0 ? 'ar' : 'en', 'state' => $i < $right ? 'passed' : 'failed', 'latency_ms' => 500, 'cost_micros' => $cost, 'ran_at' => now(),
-                'scores' => $private === null ? [] : [BenchmarkMeasure::PRIVACY_COMPLIANCE => $i < $private],
-            ]);
-        }
     }
 }
