@@ -1,10 +1,13 @@
 <script setup>
-/* What research may take besides money and what it took: by unit, by kind of work and by source. */
+/*
+ * What research may take besides money and what it took: by unit, by kind of work and by source. Each part says
+ * its first line while it is folded, and the limits stand open once one of them is reached.
+ */
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
+import FoldedPart from '../../legal/FoldedPart.vue';
 import FactList from '../../legal/FactList.vue';
 import FigureValue from '../../FigureValue.vue';
-import PageSection from '../../PageSection.vue';
 import StatusChip from '../../StatusChip.vue';
 import WaysOut from '../WaysOut.vue';
 import { amountIn } from '../../../lib/strategy/spend.js';
@@ -61,32 +64,37 @@ const sources = computed(() => props.now.sources.map((one) => {
 </script>
 
 <template>
-  <PageSection framed :title="t('strategy.spend.limits.title')" :subtitle="t('strategy.spend.limits.note')">
-    <DataTable :columns="limitColumns" :rows="limits" state="ready">
+  <div class="uses">
+  <FoldedPart :label="t('strategy.spend.limits.title')" :says="limits.length > 0 ? `${limits[0].unit}: ${limits[0].month}` : ''" :open="limits.some(({ isOver }) => isOver)">
+    <p class="note note--first">{{ t('strategy.spend.limits.note') }}</p>
+    <DataTable framed :columns="limitColumns" :rows="limits" state="ready">
       <template #cell-left="{ row }"><span :class="{ over: row.isOver }">{{ row.left }}</span></template>
     </DataTable>
     <p v-if="method" class="note">{{ method }}</p>
-  </PageSection>
-  <PageSection :title="t('strategy.spend.told.title')"><FactList :facts="told" /></PageSection>
+  </FoldedPart>
+  <FoldedPart :label="t('strategy.spend.told.title')" :says="told.length > 0 ? `${told.at(-1).label}: ${told.at(-1).value}` : ''"><FactList :facts="told" /></FoldedPart>
 
-  <PageSection framed :title="t('strategy.spend.work.title')">
-    <DataTable :columns="workColumns" :rows="work" :most="4" :state="work.length === 0 ? 'empty' : 'ready'" :empty-text="t('strategy.spend.work.none')">
+  <FoldedPart :label="t('strategy.spend.work.title')" :says="work[0]?.module ?? t('strategy.spend.work.none')">
+    <DataTable framed :columns="workColumns" :rows="work" :most="4" :state="work.length === 0 ? 'empty' : 'ready'" :empty-text="t('strategy.spend.work.none')">
       <template #cell-cost="{ row }"><FigureValue :metric="row.cost" /></template>
     </DataTable>
-  </PageSection>
+  </FoldedPart>
 
-  <PageSection framed :title="t('strategy.spend.sources.title')" :subtitle="t('strategy.spend.sources.note')">
-    <DataTable :columns="sourceColumns" :rows="sources" state="ready">
+  <FoldedPart :label="t('strategy.spend.sources.title')" :says="t('strategy.spend.sources.note')">
+    <DataTable framed :columns="sourceColumns" :rows="sources" state="ready">
       <template #cell-name="{ row }"><bdi>{{ row.name }}</bdi></template>
       <template #cell-state="{ row }"><StatusChip :tone="row.tone" :label="row.state" /></template>
       <template #cell-cost="{ row }"><FigureValue v-if="row.cost" :metric="row.cost" /></template>
     </DataTable>
     <div class="ways"><WaysOut :ways="now.ways" /></div>
-  </PageSection>
+  </FoldedPart>
+  </div>
 </template>
 
 <style scoped>
 .over { color: var(--danger); font-weight: 600; }
+.uses { display: grid; gap: 8px; }
 .ways { padding: 4px 16px; border-block-start: 1px solid var(--border); }
-.note { margin: 0; padding: 12px 16px; border-block-start: 1px solid var(--border); color: var(--text-muted); font-size: 13px; line-height: 1.6; }
+.note { margin: 0; padding: 12px 0; border-block-start: 1px solid var(--border); color: var(--text-muted); font-size: 13px; line-height: 1.6; }
+.note--first { padding: 0 0 12px; border: 0; }
 </style>

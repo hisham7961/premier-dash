@@ -172,5 +172,23 @@
         "kinds": ["closed"],
         "what": "",
         "why": "It stands only while the server does not answer, and leads on as soon as it does."
+    },
+    {
+        "file": "backend/resources/js/components/legal/FactList.vue",
+        "kinds": ["language"],
+        "what": "/brands/",
+        "why": "The page of a brand has a line for its name in Arabic, and that name is Arabic for every reader."
+    },
+    {
+        "file": "backend/resources/js/components/legal/RowList.vue",
+        "kinds": ["code"],
+        "what": "\"gov.uk\"",
+        "why": "It is the site of a public body, said beside its name before it is taken over."
+    },
+    {
+        "file": "backend/resources/js/components/UiField.vue",
+        "kinds": ["blank"],
+        "what": "{words}",
+        "why": "It is what somebody types into the address of an open search, where the words belong."
     }
 ]
