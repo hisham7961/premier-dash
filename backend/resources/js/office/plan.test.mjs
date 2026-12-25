@@ -43,6 +43,13 @@ test('what cannot be built is named', () => {
     }
 });
 
+test('a door with a board before it is no way in, and the places behind it are named', () => {
+    const behind = (z, turn) => of(floor([room('a', 0, 0, 6, 6, { doors: [{ side: 's', at: 3, width: 1 }], pieces: [{ id: 't1', kind: 'table_round_4', x: 3, z: 2.9 }, { id: 'b1', kind: 'review_wall', x: 3, z, turn }] })]));
+    assert.deepEqual(problemsOfLayout(behind(0.2, 0)), []);
+    const said = problemsOfLayout(behind(5.8, 180));
+    assert.ok(said.includes('seat t1:1: no way to it from the entrance or the lift'), said.join('; '));
+});
+
 for (const [name, count] of [['small', 8], ['company', 30], ['group', 60]]) {
     test(`the invented office "${name}" can be built and peopled`, () => {
         const layout = LAYOUTS[name]();

@@ -6,7 +6,7 @@ import { BODY } from '../plan.js';
 
 export const NEAREST = 0.42; // two bodies are never closer than this, whatever happens
 const APART = 2 * BODY + 0.1;
-const BESIDE = 0.48; // past somebody who stands or sits one goes closer
+const BESIDE = 0.46; // past somebody who stands or sits one goes closer
 const AHEAD = 2.4; // seconds
 const ANGLES = [0, 12, -12, 26, -26, 42, -42, 62, -62, 88, -88].map((a) => (a * Math.PI) / 180);
 const PACES = [1, 0.6, 0.3];

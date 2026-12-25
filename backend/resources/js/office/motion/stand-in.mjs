@@ -106,3 +106,39 @@ export function peopled(world, count, seed, { floors = null, begin = 0 } = {}) {
     }
     return list;
 }
+
+const KINDS = [
+    (id, w, d) => ({ kind: 'open', pieces: Array.from({ length: Math.max(1, Math.floor((w - 1) / 2.3)) * 2 }, (_, n) => ({ id: `${id}.d${n}`, kind: 'desk', x: 1.5 + Math.floor(n / 2) * 2.3, z: n % 2 ? d - 2.6 : 1.7, turn: n % 3 === 0 ? 180 : 0 })) }),
+    (id, w, d) => ({ kind: 'meeting', pieces: [{ id: `${id}.t`, kind: w > 7.4 ? 'table_12' : 'table_8', x: w / 2, z: d / 2 }] }),
+    (id, w, d) => ({ kind: 'meeting', pieces: [{ id: `${id}.t`, kind: 'table_round_4', x: w / 2, z: d / 2 }, { id: `${id}.r`, kind: 'review_wall', x: 0.2, z: d / 2, turn: 90 }] }),
+    (id, w, d) => ({ kind: 'lounge', pieces: [{ id: `${id}.s`, kind: 'sofa', x: w / 2, z: d / 2 - 1.2 }, { id: `${id}.a`, kind: 'armchair', x: w / 2, z: d / 2 + 1.2, turn: 180 }, { id: `${id}.p`, kind: 'plant_tall', x: w - 0.5, z: 0.5 }] }),
+    (id, w) => ({ kind: 'executive', pieces: [{ id: `${id}.d`, kind: 'executive_desk', x: w / 2, z: 2.1 }] }),
+];
+
+/** An office of rooms of any size on both sides of a corridor, drawn from a seed; now and then a door between two rooms. */
+export function randomLayout(seed) {
+    const random = seeded(seed);
+    const between = (a, b) => a + random() * (b - a);
+    const floors = Array.from({ length: 1 + Math.floor(random() * 2.4) }, (_, level) => {
+        const lane = between(1.9, 3);
+        const depth = between(5.2, 7);
+        const rooms = [];
+        const widths = [0, 0];
+        for (const row of [0, 1]) for (let n = 0; n < 2 + Math.floor(random() * 3); n++) {
+            const w = between(5, 9);
+            const id = `f${level}.${row}${n}`;
+            const { kind, pieces } = KINDS[Math.floor(random() * KINDS.length)](id, w, depth);
+            const [x, z] = [widths[row], row ? depth + lane : 0];
+            const side = row ? 'n' : 's';
+            const doors = [{ side, at: between(1, w - 1), width: between(0.95, 1.8) }];
+            if (n && random() < 0.3) doors.push({ side: 'w', at: between(1, depth - 1), width: 1 });
+            rooms.push({ id, label: id, kind, x, z, w, d: depth, doors, walls: { [side]: random() < 0.5 ? 'glass' : 'solid' }, pieces: pieces.map((p) => ({ ...p, x: p.x + x, z: p.z + z })) });
+            widths[row] += w;
+        }
+        const width = Math.max(...widths) + 2.6;
+        const pieces = [{ id: `f${level}.lift`, kind: 'lift', x: width - 1.1, z: depth + lane / 2, turn: 270 }];
+        if (!level) pieces.push({ id: 'in', kind: 'entrance', x: 0.2, z: depth + lane / 2, turn: 90 });
+        return { id: `f${level}`, label: `f${level}`, width, depth: 2 * depth + lane, rooms, pieces };
+    });
+    return { id: seed, version: 1, floors };
+}

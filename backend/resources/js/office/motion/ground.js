@@ -8,6 +8,7 @@ import { BODY } from '../plan.js';
 export const CELL = 0.15;
 const REACH = 1; // further than this from a wall nothing changes any more
 const CHAIR = 0.5;
+const SMALL = 70; // cells, a metre and a half square
 const CHAIRS = new Set(['work', 'meet', 'visit']);
 
 export class Ground {
@@ -36,6 +37,22 @@ export class Ground {
         for (let n = 0; n < this.cells; n++) {
             const near = Math.max(0, 0.6 - this.clear[n]) / (0.6 - BODY);
             this.cost[n] = this.clear[n] < BODY ? Infinity : 1 + 2.2 * near * near + this.chairs[n];
+        }
+        this.#corners();
+    }
+
+    /** Corners one could stand in and not get out of, behind a chair or between a table and a wall, are no ground. */
+    #corners() {
+        const seen = new Uint8Array(this.cells);
+        for (let n = 0; n < this.cells; n++) {
+            if (seen[n] || this.cost[n] === Infinity) continue;
+            const part = [n];
+            seen[n] = 1;
+            for (let i = 0; i < part.length; i++) for (const d of [1, -1, this.cols, -this.cols]) {
+                const next = part[i] + d;
+                if (!seen[next] && this.cost[next] < Infinity) { seen[next] = 1; part.push(next); }
+            }
+            if (part.length < SMALL) for (const cell of part) this.cost[cell] = Infinity;
         }
     }
 

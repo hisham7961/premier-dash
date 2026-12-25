@@ -11,6 +11,7 @@ import { BODY } from '../plan.js';
 import { Chairs } from './chairs.js';
 import { Gate } from './doors.js';
 import { Ground } from './ground.js';
+import { seeded } from './random.js';
 import { besideOf, entranceOf, entriesOf, isChair, liftOf, spotsOf } from './places.js';
 import { choose, NEAREST } from './steer.js';
 import { Ways } from './ways.js';
@@ -35,7 +36,7 @@ export class Person {
             phase: 'new', t: 0, action: null, pace: 1, length: 0, alpha: 1, shown: false, walking: false, settled: false, sitting: false,
             way: null, i: 0, s: 0, leg: null, next: null, asked: null, through: false, openTill: 0, openFrom: Infinity,
             seat: null, claim: null, entry: null, spot: null, gates: new Set(), stamped: null, scripted: false,
-            think: 0, jam: 0, jamX: 0, jamZ: 0, jamT: 0, tries: 0, rank: 0, since: 0, lift: null, slot: -1, role: null, yields: null, moved: true, lost: 0,
+            think: 0, jam: 0, jamX: 0, jamZ: 0, jamT: 0, tries: 0, ties: 0, rank: 0, since: 0, lift: null, slot: -1, role: null, yields: null, moved: true, lost: 0, parked: false, lane: 0.05 + 0.4 * seeded(`${id} walks`)(),
         });
     }
 }
@@ -173,6 +174,9 @@ export class Crowd {
         const seat = this.world.seats.get(id);
         if (seat && !this.holder.has(id)) this.chairs.move(seat, null, 0.9);
     }
+
+    /** The chair he sat in is free for the next, unless he is on his way back to it. */
+    #gotUp(p) { const { id } = p.seat; p.seat = null; if (p.goal.seat?.id !== id) this.#release(p, id); }
 
     #claim(p, seat) {
         const by = this.holder.get(seat.id);
@@ -414,7 +418,7 @@ export class Crowd {
         const { entry, seat } = p;
         if (p.goal.key === `sit ${seat.id}` && p.t === 0) { this.#dropWay(p); p.retry = 0; p.phase = 'in'; return; }
         if (p.t === 0) {
-            if (this.#crowded(p, entry.stand, 0.5) && this.now - p.since < 4) return; // somebody is just passing
+            if (this.#crowded(p, entry) && this.now - p.since < 10) return; // somebody is just passing, or gets up behind him
             p.t = 1;
             if (entry.chair) this.chairs.move(seat, entry.chair, 0.75);
         }
@@ -430,7 +434,16 @@ export class Crowd {
         p.x = to.x; p.z = to.z; p.turn = to.turn; p.moved = true;
     }
 
-    #crowded(p, at, far) { return this.people.some((o) => o !== p && o.floor === p.floor && o.shown && !o.sitting && apart(o, at) < far); }
+    /** Is there no room now to roll back and get up? */
+    #crowded(p, { stand, chair }) {
+        const at = chair ?? stand;
+        return this.people.some((o) => {
+            if (o === p || o.floor !== p.floor || !o.shown || Math.abs(o.x - p.x) + Math.abs(o.z - p.z) > 4) return false;
+            if (apart(o, at) < 0.52 || (!o.sitting && apart(o, stand) < 0.5)) return true;
+            const out = o.entry?.chair && (o.phase === 'rise' || o.phase === 'lower' || o.phase === 'settle' || (o.phase === 'back' && o.t > 0)) ? o.entry : null;
+            return out ? apart(out.chair, at) < 0.52 || apart(out.stand, stand) < 0.5 || apart(out.stand, at) < 0.45 : false;
+        });
+    }
 
     #rise(p, dt) {
         const t = Math.min(1, p.t + dt / p.length);
@@ -474,7 +487,7 @@ export class Crowd {
         if (leg.purpose === 'wait' && p.goal.seat && leg.key === p.goal.key && !this.holder.has(p.goal.seat.id) && !p.asked) this.#aim(p);
         p.through = p.s < p.openTill || p.s > p.openFrom;
         p.scripted = p.through;
-        if (p.seat && Math.hypot(p.x - p.seat.x, p.z - p.seat.z) > 0.85) { const { id } = p.seat; p.seat = null; if (p.goal.seat?.id !== id) this.#release(p, id); }
+        if (p.seat && Math.hypot(p.x - p.seat.x, p.z - p.seat.z) > 0.85) this.#gotUp(p);
         if (leg.purpose === 'sit' && left < 1.5 && leg.key === p.goal.key && p.coming?.chair) this.chairs.move(p.goal.seat, p.coming.chair, 0.7);
         if (leg.purpose === 'out') { const a = Math.min(1, Math.max(0, (left - 0.05) / 0.5)); if (a !== p.alpha) { p.alpha = a; p.moved = true; } } else if (p.alpha < 1) { p.alpha = Math.min(1, p.alpha + dt / 0.4); p.moved = true; }
 
@@ -485,6 +498,7 @@ export class Crowd {
         if (left < 0.3) way.at(way.length, target, p.i);
         else {
             way.at(p.s + 0.4 + 0.4 * speed, target, p.i);
+            if (!p.through && left > 1.6) this.#lane(p, target, ground);
             if (!p.through && !ground.straight(p.x, p.z, target.x, target.z, BODY - 0.06)) {
                 way.at(p.s + 0.18, target, p.i);
                 if (!ground.straight(p.x, p.z, target.x, target.z, BODY - 0.08)) p.lost += dt; else p.lost = 0;
@@ -496,8 +510,16 @@ export class Crowd {
             holding = true;
             const spot = entry.dir && gate.far < 1.35 ? entry.gate.spot(entry.entry) : null;
             const off = spot ? apart(spot, p) : 0;
-            if (spot && off > 0.1 && ground.straight(p.x, p.z, spot.x, spot.z, BODY - 0.05)) { target.x = spot.x; target.z = spot.z; want = Math.min(pace * 0.8, off * 2 + 0.08); } else if (gate.far < 0.95 || spot) want = 0;
-        }
+            if (spot && off > (p.parked ? 0.45 : 0.12) && ground.straight(p.x, p.z, spot.x, spot.z, BODY - 0.05)) {
+                target.x = spot.x; target.z = spot.z; want = Math.min(pace * 0.8, off * 2 + 0.08); p.parked = false;
+            } else if (gate.far < 0.95 || spot) { // he stands and waits, his face to the door
+                p.parked = true;
+                this.#slow(p, dt);
+                if (speed < 0.1) { p.vx = 0; p.vz = 0; this.#face(p, heading(entry.gate.door.x - p.x, entry.gate.door.z - p.z), dt); }
+                this.#jam(p, dt, true);
+                return;
+            }
+        } else p.parked = false;
         let [dx, dz] = [target.x - p.x, target.z - p.z];
         const far = Math.hypot(dx, dz) || 1;
         dx /= far; dz /= far;
@@ -530,7 +552,6 @@ export class Crowd {
         this.walked += Math.hypot(p.x - ox, p.z - oz);
         const v = Math.hypot(p.vx, p.vz);
         if (v > 0.14) this.#turnTo(p, heading(p.vx, p.vz), dt, 0.9);
-        else if (holding) this.#turnTo(p, heading(gate.hold.gate.door.x - p.x, gate.hold.gate.door.z - p.z), dt, 0.6);
         if (v > 0.2) this.#act(p, 'walk', Math.max(0.45, Math.round((v / pace) * 10) / 10), 0.25);
         else if (v < 0.08) { p.quiet = (p.quiet ?? 0) + dt; if (p.quiet > 0.12) this.#act(p, 'stand', 1, 0.25); }
         if (v > 0.14) p.quiet = 0;
@@ -539,6 +560,17 @@ export class Crowd {
         if (leg.purpose === 'lift' && left < 1.7 && this.#boards(p)) return;
         if (p.lost > 0.6) { p.lost = 0; this.#aim(p); }
         this.#jam(p, dt, holding);
+    }
+
+    /** In the open everybody keeps a little to the right of the shortest line, each by his own measure: nobody walks in a row of ducks. */
+    #lane(p, target, ground) {
+        for (const g of p.way.gates) if (Math.abs(g.s - p.s) < 1.7) return;
+        const [dx, dz] = [target.x - p.x, target.z - p.z];
+        const far = Math.hypot(dx, dz) || 1;
+        for (const part of [1, 0.5, -0.7]) {
+            const [x, z] = [target.x - (dz / far) * p.lane * part, target.z + (dx / far) * p.lane * part];
+            if (ground.clearance(x, z) > 0.5 && ground.chair(x, z) === 0) { target.x = x; target.z = z; return; }
+        }
     }
 
     /** How far along he is: the nearest point of the way a little ahead. */
@@ -665,6 +697,7 @@ export class Crowd {
     }
 
     #untie(p) {
+        if (++p.ties > 16) { p.ties = 0; this.#fade(p); return; }
         const ground = this.grounds.get(p.floor);
         p.way.at(p.s + 0.5, this.at, p.i);
         const [dx, dz] = [this.at.x - p.x, this.at.z - p.z];
@@ -677,7 +710,7 @@ export class Crowd {
         }
         if (!by) { this.#aim(p); return; }
         if (WAITING.has(by.phase) || (by.phase === 'walk' && !by.through && by.rank > p.rank)) { if (this.#makeWay(by, p, ground)) return; }
-        if (['rest', 'settle', 'go'].includes(by.phase) && !by.sitting) { this.#aim(p, by); return; }
+        if (['rest', 'settle', 'go'].includes(by.phase)) { this.#aim(p, by); return; }
         if (!this.#makeWay(p, by, ground)) this.#aim(p, by);
     }
 
@@ -739,6 +772,7 @@ export class Crowd {
         for (const g of p.gates) g.leave(p);
         p.gates.clear();
         p.jam = 0;
+        if (purpose !== 'aside') p.ties = 0;
         if (purpose === 'aside') { const { yields } = p; this.#stand(p, 'aside'); p.yields = yields; return; }
         if (purpose === 'board') { p.phase = 'inside'; p.role = 'ride'; this.#act(p, 'stand'); if (p.lift.moving === p) p.lift.moving = null; return; }
         if (p.asked) { this.#stand(p, 'aside'); p.yields = null; return; } // a new way is being worked out
@@ -755,7 +789,8 @@ export class Crowd {
         if (p.asked || p.retry) { this.#act(p, 'stand'); return; }
         const g = p.goal;
         if (!this.#face(p, g.kind === 'sit' ? p.entry.turn : g.turn, dt)) return;
-        if (g.kind !== 'sit') { this.#rest(p); return; }
+        if (g.kind !== 'sit') { if (p.seat) this.#gotUp(p); this.#rest(p); return; }
+        if (p.seat && p.seat.id !== g.seat.id) this.#gotUp(p);
         p.seat = g.seat;
         if (p.entry.chair) { this.chairs.move(g.seat, p.entry.chair, 0.5); if (!this.chairs.still(g.seat)) return; }
         this.#fits(p);

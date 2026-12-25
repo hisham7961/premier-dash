@@ -34,7 +34,7 @@ export function entriesOf(seat, piece, ground, seats) {
     for (const [n, a] of seat.approach.entries()) {
         const here = turned(a.x - seat.x, a.z - seat.z, -seat.turn);
         for (const side of Math.abs(here.x) < 0.2 ? [1, -1] : [Math.sign(here.x)]) {
-            const back = [0.4, 0.3, 0.2].find((b) => { const c = add(seat, 0, -b, seat.turn); return ground.clearance(c.x, c.z) > 0.27; }) ?? 0.08;
+            const back = [0.4, 0.3, 0.2].find((b) => { const c = add(seat, 0, -b, seat.turn); return ground.clearance(c.x, c.z) > 0.27 && !others.some((o) => Math.hypot(o.x - c.x, o.z - c.z) < 0.62); }) ?? 0.08;
             const open = back >= 0.3 ? 28 : back >= 0.2 ? 60 : 78; // where there is no room behind, the chair turns to the side instead
             const chair = { ...add(seat, 0, -back, seat.turn), turn: seat.turn + side * open };
             const stand = add(chair, 0, STEP, chair.turn);
