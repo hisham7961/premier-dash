@@ -90,6 +90,7 @@ final readonly class WhoMayReview
 
         return array_keys(array_filter([
             'may_not_review' => $holds === [] && ! $person->actsAsOwner() || ! $has(Permissions::WORKFORCE_REVIEW),
+            'it_is_private' => $order->private_to !== null && (int) $order->private_to !== (int) $person->id,
             'may_not_see_it' => array_any($made->needs, static fn (string $one): bool => ! $has($one)),
             'made_it_themselves' => $wrote !== null && (int) $wrote === (int) $person->id,
             'is_not_qualified_for_it' => $level === 'qualified' && ! array_any(self::QUALIFIED[$kind] ?? array_merge(...array_values(self::QUALIFIED)), $has),
@@ -112,6 +113,7 @@ final readonly class WhoMayReview
             'only_a_person_may' => WhoLooks::stricter($level, 'reviewer') !== 'reviewer',
             'works_in_another_office' => (int) $one->office_id !== (int) $office->id,
             'is_not_at_work' => ! $one->isAtWork(),
+            'it_is_private' => $order->private_to !== null,
             // Its version names what it may use. Being asked to look opens nothing besides.
             'may_not_see_it' => array_diff($made->needs, $one->version->terms['permissions'] ?? []) !== [],
             // The same employee under another number is the same employee.

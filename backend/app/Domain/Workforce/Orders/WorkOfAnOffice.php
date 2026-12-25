@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as Query;
 
 /**
  * All the work of an office as one: what was given here, and what the law and the strategy of its company ask for.
@@ -48,6 +49,8 @@ final readonly class WorkOfAnOffice
         return Task::query()->where(static fn (Builder $any): Builder => $any->where('workforce_office_id', $office->id)
             ->when(! $office->isOfAGroup(), static fn (Builder $or): Builder => $or->orWhere('legal_entity_id', $office->legal_entity_id)))
             ->whereNotIn('kind', app(TaskSubjects::class)->closedTo($reader))
+            // Work of a personal assistant is seen by its person and counted for nobody else.
+            ->whereNotExists(static fn (Query $its): Query => $its->selectRaw('1')->from('workforce_orders as private')->whereColumn('private.task_id', 'tasks.id')->whereNotNull('private.private_to')->where('private.private_to', '<>', $reader->id))
             ->when(! $reader->hasPermission(Permissions::LEGAL_VIEW), static fn (Builder $some): Builder => $some->where('kind', 'like', '%.%'));
     }
 

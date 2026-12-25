@@ -10,6 +10,8 @@ return [
     ],
     'result_is_there' => 'The result of the AI employee is ready (no. :number).',
     'problems' => [
+        'it_is_somebody_elses_assistant' => 'It is the assistant of somebody else.',
+        'meeting_not_found' => 'This meeting is not there.',
         'not_yours_to_give' => 'You may not give work in this office.',
         'not_yours_to_do' => 'This is for whoever gives work here, has this work or answers for it.',
         'an_employee_gives_within_its_own_work' => 'An AI employee gives work only as a part of its own.',

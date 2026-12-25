@@ -15409,6 +15409,26 @@ export default {
                         saved: 'View of an office kept',
                         deleted: 'Kept view of an office deleted',
                     },
+                    message: {
+                        sent: 'A message sent',
+                    },
+                    meeting: {
+                        asked_for: 'A meeting asked for by an AI employee',
+                        called: 'A meeting called',
+                        agree: 'A meeting an AI employee asked for agreed to',
+                        decline: 'A meeting an AI employee asked for declined',
+                        open: 'A meeting begun',
+                        move: 'A meeting moved',
+                        invite: 'More invited to a meeting',
+                        end: 'A meeting ended',
+                        call_off: 'A meeting called off',
+                        confirm: 'Minutes of a meeting confirmed',
+                        decision_approved: 'A decision of a meeting approved',
+                        decision_refused: 'A decision of a meeting refused',
+                    },
+                    assistant: {
+                        allowed: 'What a personal assistant may read changed',
+                    },
                     knowledge: {
                         proposed: 'Something proposed for the office to remember',
                         kept: 'Something kept for the office to remember',

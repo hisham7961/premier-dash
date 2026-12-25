@@ -92,6 +92,9 @@ final readonly class Sight
                 ->orWhere(fn (Builder $own): Builder => $own->whereIn('state', [WorkforceKnowledge::PROPOSED, WorkforceKnowledge::REFUSED])->where('said_by_user_id', $this->reader->id)));
         }
 
+        // What a personal assistant keeps is told to its person, and to nobody who manages what the office remembers.
+        $items->where(fn (Builder $any): Builder => $any->whereNull('deployment_id')->orWhereIn('deployment_id', WorkforceDeployment::query()->seenBy($this->reader)->select('id')));
+
         // What an employee knows of its own is the narrower of the two.
         return $this->deployment === null ? $items : $items->where(fn (Builder $any): Builder => $any
             ->where('layer', WorkforceKnowledge::OF_THE_COMPANY)

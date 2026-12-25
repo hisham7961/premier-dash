@@ -553,7 +553,7 @@ final class Conversations
     private function legalEntitiesAskedOf(?AskedAbout $about, CompanyContext $companies): array
     {
         return match (true) {
-            $about?->legalEntityId !== null => [$about->legalEntityId],
+            $about !== null && $about->belongsTo() !== [] => $about->belongsTo(),
             $companies->isEmpty() => app(LegalEntityContext::class)->ids(),
             default => [],
         };
@@ -593,7 +593,7 @@ final class Conversations
      */
     private function permissionsBehind(Answer $answer, User $reader): array
     {
-        $out = [];
+        $out = array_fill_keys($answer->restsOn, true);
 
         foreach ($answer->evidence as $row) {
             $tool = is_array($row) ? ($row['tool'] ?? null) : null;

@@ -564,6 +564,14 @@ Schedule::command('premier:workforce-knowledge')
     ->onOneServer()
     ->description('End what an office of the workforce remembers on its last day, and forget what it agreed to forget');
 
+// A meeting that nobody does anything in is over, and what was said long ago is forgotten as in a conversation.
+Schedule::command('premier:workforce-talk')
+    ->everyFiveMinutes()
+    ->name('workforce-talk')
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->description('End the meetings of the workforce that went quiet and forget what was said long ago');
+
 // Everybody who works in an office has a desk. What changes the registry sees to it at once; this makes up what
 // failed, takes in whoever begins today and gives back rooms that stood empty for thirty days.
 Schedule::command('premier:workforce-desks')

@@ -51,7 +51,7 @@ final readonly class ActingFor
             throw new LogicException('A piece of work is done on behalf of the person it names.');
         }
 
-        return new self($onBehalfOf, $office, $deployment, $order, array_values(array_unique($ceiling)));
+        return new self($onBehalfOf, $office, $deployment, $order, array_values(array_unique($deployment->allowed($ceiling))));
     }
 
     /**
