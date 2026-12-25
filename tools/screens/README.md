@@ -52,6 +52,39 @@ the sections `demo/sections/s_*.php` share: the people, the clock, and what stan
 To add a part, write `demo/sections/s_<part>.php`, take `StrategicCenter::in($world)` and say what is done through the
 addresses. Take a day that another section uses already: each day of its own costs some twenty seconds.
 
+## The part of the workforce center in the world
+
+The same command makes the invented offices, after everything else. `demo/WorkforceCenter.php` holds what the sections
+`demo/sections/w_*.php` share: the people, the office each of them has a place in, how an employee is prepared, tried,
+reviewed and begins, how work is given and answered.
+
+| Office | What is there |
+| --- | --- |
+| `trading` | Twenty-nine AI employees in every state an employee can be in, four colleagues, three weeks of work, projects, reviews, costs, memory, rules, a department that rests today, rooms and seats |
+| `group` | An office over it and over a second company, on three floors, with a drawing of tomorrow that is not in force |
+| `planned` | The office of a company that is not founded yet, with two employees |
+| `small` | Opened yesterday: two employees, one who is asked for and one who is still written up |
+
+The other companies have none, so what the center says to them is seen as well.
+
+- **The readers.** `owner` may do everything. `workforce_chief` runs the offices, and beside the owner everything here is
+  done by them, `workforce_manager` (one department and no more), `workforce_counsel` (the law) and `workforce_colleague`,
+  who reads, answers and finishes what is theirs. `workforce_half` holds the trading company and not the other of the group,
+  `workforce_without` reads the books and has no right here, and `adviser` is the one from outside. Their tokens stand with
+  the others, and `offices` in the same file says the number of each office.
+- **What people do is said to the addresses of the application**, on the day it was done, and what goes on by itself is done by the
+  commands of the scheduler and the worker of the queue. No state is written into a table. One act that is refused stops the world.
+- **The model is invented too.** What it says to a prompt stands in the sections, with what it costs. One call has no price, so the
+  page has to say that it cannot name one, and nothing is ever sent anywhere.
+- **`Trials`** stands in for the Academy until that is joined: for this script only, it says that an employee was tried and is fit.
+- **A part alone.** The workforce over a world that stands takes minutes instead of all of them:
+  `DEMO_PART=w_ DEMO_TOKENS=/somewhere/tokens.json php ../tools/screens/demo/legal.php`. `DEMO_PART` is the beginning of the names of
+  sections, `DEMO_TOKENS` the file that world came with, and `DEMO_TIMES=1` says of every act that took a second how long it took.
+- **How long.** @@TIME@@
+
+To add to it, write or extend a section, take `WorkforceCenter::in($world)`, and say on which day it is done. Take a day another section
+uses already. `tour.mjs` and `tour-phone.mjs` take the pages of the center once for each office; `--offices=trading,small` takes some of them.
+
 ## Every page, opened by a machine
 
 `tour.mjs` opens every page of the application over a demonstration world, with the real API behind
