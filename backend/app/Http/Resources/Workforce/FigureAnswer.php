@@ -9,6 +9,7 @@ use App\Domain\Workforce\Governance\ApprovalCenter;
 use App\Domain\Workforce\Office\OfficeRecords;
 use App\Domain\Workforce\Office\Picture;
 use App\Domain\Workforce\Office\Projection;
+use App\Domain\Workforce\Orders\OrderRights;
 use App\Domain\Workforce\Talk\WhatItDoes;
 use App\Domain\Workforce\Who;
 use App\Http\Support\WorkforceWorkView;
@@ -51,9 +52,23 @@ final readonly class FigureAnswer
 
         return [
             'as_of' => now()->utc()->toIso8601ZuluString(), 'office_id' => (int) $office->id, 'figure' => $figure,
+            'work' => $this->workOf($figure, $office, $reader),
             'gathering' => array_find($drawn['gatherings'], static fn (array $sits): bool => in_array($who, $sits['figures'], true)),
             ...($one instanceof WorkforceDeployment ? $this->employee($one, $figure, $office, $reader) : $this->person($one)),
         ];
+    }
+
+    /**
+     * What this reader may do with the work somebody is at, and what they saw of it: an act on it goes with both.
+     *
+     * @param  array<string, mixed>  $figure
+     * @return array{order: int, seen: int, may: list<string>}|null
+     */
+    private function workOf(array $figure, WorkforceOffice $office, User $reader): ?array
+    {
+        $order = $figure['doing'] === null ? null : WorkforceOrder::query()->seenBy($reader)->with(['task' => static fn ($task) => $task->withoutGlobalScopes()])->where('office_id', $office->id)->find($figure['doing']['order']);
+
+        return $order === null ? null : ['order' => (int) $order->id, 'seen' => $order->lock_version, 'may' => array_values(array_intersect(['cancel'], OrderRights::of($order, $reader, $office)->acts()))];
     }
 
     /**

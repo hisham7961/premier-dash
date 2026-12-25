@@ -81,6 +81,11 @@ final readonly class StateMapping implements Contract
             if (isset($found[$seen->value])) {
                 [$order, $why] = $found[$seen->value];
 
+                // A look at work that is closed to the reader is work like it, and no more is said of it.
+                if ($why === self::A_LOOK_WAITS && ! $records->isLookOpen($one)) {
+                    return new Stands($seen->state(), $seen->posture(), seen: $seen, isWithheld: true);
+                }
+
                 return $order === null
                     ? $this->stands($seen, $why, match ($seen) {
                         Seen::Suspended => $one->state_at,

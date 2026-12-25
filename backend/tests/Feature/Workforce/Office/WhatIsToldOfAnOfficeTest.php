@@ -296,6 +296,21 @@ final class WhatIsToldOfAnOfficeTest extends TestCase
     }
 
     #[Test]
+    public function the_work_somebody_is_at_is_called_off_from_the_panel_by_whoever_may(): void
+    {
+        $order = $this->given($this->layla);
+        $address = 'figures/d'.$this->layla->id;
+        self::assertSame(['order' => (int) $order->id, 'seen' => $order->refresh()->lock_version, 'may' => []], $this->ask($address, $this->colleague())->json('data.work'));
+
+        $work = $this->ask($address, $this->insider)->assertOk()->json('data.work');
+        self::assertSame([(int) $order->id, ['cancel']], [$work['order'], $work['may']]);
+        $this->actingAs($this->insider, 'sanctum')->postJson("/api/v1/workforce/offices/{$this->oursOffice->id}/orders/{$work['order']}/cancel", ['seen' => $work['seen'], 'why' => 'Not needed'])->assertOk();
+
+        $this->assertStands('cancelled', $order);
+        self::assertSame([null, 'available'], [$this->ask($address, $this->insider)->json('data.work'), $this->ask($address, $this->insider)->json('data.figure.state')]);
+    }
+
+    #[Test]
     public function what_is_asked_for_is_read_strictly(): void
     {
         $this->ask('events', $this->insider)->assertUnprocessable()->assertJsonValidationErrors(['after', 'known']);
@@ -333,14 +348,23 @@ final class WhatIsToldOfAnOfficeTest extends TestCase
             $one = $this->employ($this->oursOffice, as: ['name_en' => 'Employee '.$n]);
             $n % 2 === 0 ? $this->runs($one) : $this->order($this->oursOffice, $one, ['stage' => 'queued', 'stage_at' => now()]);
         }
+        $colleague = fn () => $this->pastTheDoors(fn () => WorkforcePerson::query()->create(['office_id' => $this->oursOffice->id, 'user_id' => $this->colleague()->id, 'part' => 'member', 'standing' => 'available', 'standing_at' => now()]));
         $this->furnish();
         $many = $this->questions();
         self::assertSame($few, $many, 'However many work there, the questions are the same.');
+        $colleague();
+        $this->furnish();
+        $one = $this->questions();
+        foreach (range(2, 7) as $_) {
+            $colleague();
+        }
+        $this->furnish();
+        self::assertLessThanOrEqual($one + 6 * 5, $this->questions(), 'Whether a colleague still reaches the office is asked of each: five short questions and no more.');
 
         $began = hrtime(true);
         $told = $this->look();
         self::assertLessThan(1_500, (hrtime(true) - $began) / 1e6);
-        self::assertSame([60, 30], [count($told['figures']), $told['counts']['at_work']]);
+        self::assertSame([67, 30], [count($told['figures']), $told['counts']['at_work']]);
         self::assertSame($told['counts']['at_work'], array_sum(array_column((array) $told['counts']['rooms'], 'at_work')));
         self::assertLessThan(200_000, strlen((string) json_encode($told)));
 

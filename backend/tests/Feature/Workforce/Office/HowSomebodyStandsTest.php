@@ -10,11 +10,13 @@ use App\Domain\Workforce\Office\Seen;
 use App\Domain\Workforce\Office\Stands;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Skills\SkillResult;
+use App\Domain\Workforce\Staff\WorksToday;
 use App\Jobs\Workforce\CarryARun;
 use App\Models\User;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
+use App\Models\WorkforceEmployee;
 use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
@@ -246,6 +248,94 @@ final class HowSomebodyStandsTest extends TestCase
         $picture = $this->look();
         self::assertSame(['queued', 'a_look_waits_for_it', false], [self::among($picture, $audits)['state'], self::among($picture, $audits)['why']['key'], self::among($picture, $audits)['is_at_work']]);
         self::assertSame(1, $picture['counts']['reviews_waiting']);
+    }
+
+    #[Test]
+    public function a_look_at_closed_work_is_shown_as_work_and_not_as_a_look(): void
+    {
+        [$layla, $audits] = [$this->employ($this->oursOffice), $this->employ($this->oursOffice, as: ['name_en' => 'Salma'])];
+        $needs = [P::FINANCE_VIEW_PROFIT];
+        $order = $this->order($this->oursOffice, $layla, ['stage' => 'in_review', 'stage_at' => now(), 'needs' => $needs]);
+        $this->pastTheDoors(function () use ($order, $layla, $audits, $needs): void {
+            $made = WorkforceDeliverable::query()->create(['office_id' => $order->office_id, 'order_id' => $order->id, 'number' => 1, 'content' => [], 'digest' => str_repeat('a', 64), 'plan_version' => 1, 'deployment_id' => $layla->id, 'version_id' => $layla->version_id, 'state' => 'in_review', 'needs' => $needs]);
+            WorkforceReview::query()->create(['office_id' => $order->office_id, 'order_id' => $order->id, 'deliverable_id' => $made->id, 'kind' => 'due', 'level' => 'reviewer', 'why' => 'its_level', 'reviewer_deployment_id' => $audits->id, 'answers_to' => $this->insider->id, 'worker_id' => $layla->id, 'digest' => str_repeat('a', 64), 'plan_version' => 1, 'needs' => $needs]);
+        });
+        $told = static fn (array $picture): array => [self::among($picture, $audits)['state'], self::among($picture, $audits)['why']['key'], self::among($picture, $audits)['is_withheld'], $picture['counts']['reviews_waiting']];
+
+        self::assertSame(['queued', 'withheld', true, 0], $told($this->look()));
+        self::assertSame(['queued', 'a_look_waits_for_it', false, 1], $told($this->look($this->owner)));
+        self::assertSame([null, true], $this->inOffice($this->oursOffice, $this->insider, static function (WorkforceOffice $office, User $reader) use ($audits): array {
+            $alone = app(StateMapping::class)->ofAnEmployee($audits, $reader);
+
+            return [$alone->why, $alone->isWithheld];
+        }), 'One who is asked for alone is told as in the picture.');
+    }
+
+    /** @return iterable<string, array{0: bool}> */
+    public static function firstOrLast(): iterable
+    {
+        yield 'the assistant came first' => [true];
+        yield 'the assistant came last' => [false];
+    }
+
+    #[Test]
+    #[DataProvider('firstOrLast')]
+    public function an_assistant_whose_person_left_is_off_and_the_others_of_the_office_are_not(bool $first): void
+    {
+        $person = $this->userWith([P::STRATEGY_VIEW, P::LEGAL_VIEW, P::WORKFORCE_VIEW], [$this->books['ours']->id]);
+        $assistant = null;
+        $taken = function () use (&$assistant, $person): void {
+            $assistant = $this->employ($this->oursOffice, as: ['name_en' => 'Hala', 'kind' => WorkforceEmployee::PERSONAL, 'for_user_id' => $person->id]);
+        };
+        $first && $taken();
+        $others = [$this->employ($this->oursOffice, as: ['name_en' => 'Sami']), $this->employ($this->oursOffice, as: ['name_en' => 'Tala'])];
+        $first || $taken();
+        $this->furnish();
+        $person->update(['is_active' => false]);
+
+        $picture = $this->look();
+        $hers = self::among($picture, $assistant);
+        self::assertSame(['off', 'its_person_is_not_here', 'The person this assistant works for is no longer in this office.'], [$hers['state'], $hers['why']['key'], $hers['why']['en']]);
+        foreach ($others as $one) {
+            self::assertSame(['available', null], [self::among($picture, $one)['state'], self::among($picture, $one)['why']]);
+        }
+        self::assertSame([1, 2], [$picture['counts']['states']['off'], $picture['counts']['states']['available']]);
+    }
+
+    #[Test]
+    public function every_reason_not_to_work_today_has_its_own_words(): void
+    {
+        foreach (['begins_later', ...WorksToday::OVER] as $reason) {
+            foreach (['en', 'ar'] as $locale) {
+                self::assertTrue(trans()->has('workforce_office.why.'.$reason, $locale, false), $reason.' in '.$locale);
+            }
+        }
+    }
+
+    #[Test]
+    public function whoever_does_not_reach_the_office_any_more_is_not_in_it(): void
+    {
+        $gone = $this->userWith([P::STRATEGY_VIEW, P::LEGAL_VIEW, P::WORKFORCE_VIEW], [$this->books['ours']->id]);
+        $this->pastTheDoors(fn () => WorkforcePerson::query()->create(['office_id' => $this->oursOffice->id, 'user_id' => $gone->id, 'part' => 'member', 'standing' => 'available', 'standing_at' => now()]));
+        $task = $this->order($this->oursOffice, null, ['stage' => 'running', 'stage_at' => now()]);
+        $this->pastTheDoors(fn () => $task->task()->withoutGlobalScopes()->update(['assigned_to' => $gone->id, 'assigned_by' => $this->owner->id, 'assigned_at' => now()]));
+        $this->furnish();
+        $told = function () use ($gone): array {
+            $this->app->forgetScopedInstances();
+            $picture = $this->look();
+            $house = array_find($this->actingAs($this->insider, 'sanctum')->getJson('/api/v1/workforce/mine/houses')->json('data'), fn (array $one): bool => $one['office_id'] === (int) $this->oursOffice->id);
+
+            return [self::among($picture, $gone)['state'] ?? null, $picture['counts']['at_work'], $picture['counts']['people'], $house['at_work'], $house['of']];
+        };
+        self::assertSame(['working', 1, 1, 1, 1], $told());
+
+        $gone->update(['is_active' => false]);
+        self::assertSame([null, 0, 0, 0, 0], $told(), 'The account was turned off.');
+
+        $gone->update(['is_active' => true]);
+        self::assertSame(1, $told()[2]);
+        $gone->companyAccess()->delete();
+        self::assertSame([null, 0, 0, 0, 0], $told(), 'The company was taken from them.');
     }
 
     #[Test]

@@ -68,8 +68,10 @@ A specialist whom several offices share is seen in each with its work there and 
 
 - The door of the office comes first. Whoever may not enter gets no answer that tells an office from a number that was never given out.
 - A number is only of what the reader may know. The one exception is the state itself: **an employee at work of which the reader may know nothing is shown at work, in the state it is in, with the sentence that the details are not open to them.** Shown as idle it would be untrue. Neither a title, a step, a reason, a time, a folder on the desk nor an event of that work is sent.
+- A look that waits for an employee is named as a look only to whoever may know of the work it is about. Everybody else is told that it has work whose details are not open to them.
 - An assistant works for its person alone. Others see its desk and its name, and of its work what is said above.
 - People are seen by what they set themselves and by what they began on the board. Nobody measures when they were last there.
+- A colleague is in the picture as long as they reach the office: with an account that is in use and all companies of the office. That is asked at every look.
 - Where a right, the house or its rooms changed since the last answer, the page is told to ask for everything anew.
 
 ## 5. How a page follows

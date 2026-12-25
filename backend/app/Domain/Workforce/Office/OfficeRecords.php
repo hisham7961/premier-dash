@@ -59,7 +59,7 @@ final class OfficeRecords
         private readonly array $chain,
         /** @var array<int, string> why an employee does not work today */
         private readonly array $notToday,
-        /** @var array<int, int> looks that wait for an employee */
+        /** @var array<int, bool> employees for whom a look waits, and whether the reader may know of one of these */
         private readonly array $looks,
         /** @var array<int, int> looks that wait in an office, as far as the reader may know of them */
         public readonly array $looksWaiting,
@@ -80,21 +80,25 @@ final class OfficeRecords
         $ids = $offices->keys()->all();
         $employees = WorkforceDeployment::query()->whereIn('office_id', $ids)->when($deployment !== null, static fn (Builder $one): Builder => $one->whereKey($deployment))
             ->whereIn('state', [WorkforceDeployment::ACTIVE, WorkforceDeployment::LIMITED, WorkforceDeployment::SUSPENDED])->with(['employee', 'department', 'responsible'])->orderBy('id')->get()->keyBy('id');
-        $people = $deployment !== null ? new Collection : WorkforcePerson::query()->whereIn('office_id', $ids)->with(['user', 'department'])->orderBy('id')->get()->keyBy('id');
+        $people = $deployment !== null ? new Collection : WorkforcePerson::query()->whereIn('office_id', $ids)->with(['department', 'user' => static fn ($user) => $user->with(OfficesInReach::BY_PERSON)])->orderBy('id')->get()->keyBy('id');
         $days = $offices->map(static fn (WorkforceOffice $one): string => app(OfficeClock::class)->today($one)->toDateString());
-        $people = $people->filter(static fn (WorkforcePerson $one): bool => $one->user !== null && ! $one->user->trashed() && $one->isHereOn($days[$one->office_id]));
+        // Whoever does not reach the office any more is no colleague of today: their account was turned off, or a company taken from them.
+        $people = $people->filter(static fn (WorkforcePerson $one): bool => $one->isHereOn($days[$one->office_id]) && OfficesInReach::reaches($one->user, $offices[$one->office_id]));
         $orders = self::ordersOf($ids, $employees->modelKeys(), $deployment !== null ? [] : $people->pluck('user_id')->all());
         $holds = WorkforceHold::query()->whateverTheOffice()->standing()->where('scope', '<>', WorkforceHold::BUDGET)
             ->where(static fn (Builder $either): Builder => $either->whereNull('office_id')->orWhereIn('office_id', $ids))->orderBy('id')->get();
+        $looks = WorkforceReview::query()->whateverItNeeds()->whereIn('office_id', $ids)->where('state', WorkforceReview::WAITING)->toBase()->get(['id', 'office_id', 'order_id', 'reviewer_deployment_id']);
+        $open = self::openAmong(array_values(array_unique([...$orders->modelKeys(), ...$looks->pluck('order_id')->filter()->map(intval(...))->all()])), $reader);
+        // A look is known to whoever may know of what it needs and of the work it is about.
+        $told = $looks->isEmpty() ? [] : OfficeNeedsScope::openTo(WorkforceReview::query()->whereKey($looks->pluck('id')->all()), $reader)->toBase()->pluck('id')->flip()->all();
+        $known = $looks->filter(static fn (object $one): bool => isset($told[$one->id]) && ($one->order_id === null || isset($open[(int) $one->order_id])));
 
         return new self(
-            $offices, $employees, $people, $orders, self::runsOf($orders), self::openAmong($orders->modelKeys(), $reader), $holds,
+            $offices, $employees, $people, $orders, self::runsOf($orders), $open, $holds,
             WorkforceDepartment::query()->whereIn('office_id', $ids)->pluck('parent_id', 'id')->all(),
             self::chainOf($orders, $holds), self::whoRestsToday($employees, $offices),
-            WorkforceReview::query()->whateverItNeeds()->whereIn('office_id', $ids)->where('state', WorkforceReview::WAITING)->whereNotNull('reviewer_deployment_id')
-                ->toBase()->selectRaw('reviewer_deployment_id, count(*) as looks')->groupBy('reviewer_deployment_id')->pluck('looks', 'reviewer_deployment_id')->map(intval(...))->all(),
-            $deployment !== null ? [] : OfficeNeedsScope::openTo(WorkforceReview::query()->whereIn('office_id', $ids), $reader)->where('state', WorkforceReview::WAITING)
-                ->toBase()->selectRaw('office_id, count(*) as looks')->groupBy('office_id')->pluck('looks', 'office_id')->map(intval(...))->all(),
+            $looks->whereNotNull('reviewer_deployment_id')->pluck('reviewer_deployment_id')->flip()->map(static fn (int $_, int $one): bool => $known->contains('reviewer_deployment_id', $one))->all(),
+            $known->countBy('office_id')->all(),
             self::busyElsewhere($employees, $reader),
             $offices->map(static fn (WorkforceOffice $one): array => GoingOn::in($one))->all(),
         );
@@ -131,6 +135,12 @@ final class OfficeRecords
     public function hasToLook(WorkforceDeployment $one): bool
     {
         return isset($this->looks[(int) $one->id]);
+    }
+
+    /** Whether the reader may know that it is a look that waits, and not only that something does. */
+    public function isLookOpen(WorkforceDeployment $one): bool
+    {
+        return $this->looks[(int) $one->id] ?? false;
     }
 
     public function whyNotToday(WorkforceDeployment $one): ?string
@@ -307,8 +317,8 @@ final class OfficeRecords
         [$rests, $known] = [[], []];
 
         foreach ($employees as $one) {
-            // Asked once for all who are answered for by the same person and have the same days.
-            $alike = implode('|', [$one->office_id, $one->responsible_user_id, $one->from_on?->toDateString(), $one->until_on?->toDateString()]);
+            // Asked once for all who are answered for by the same person, work for the same one and have the same days.
+            $alike = implode('|', [$one->office_id, $one->responsible_user_id, $one->employee?->for_user_id, $one->from_on?->toDateString(), $one->until_on?->toDateString()]);
             $known[$alike] ??= $one->isSetToWork() ? app(WorksToday::class)->whyNot($one, $offices[$one->office_id]) : [];
             $known[$alike] !== [] && $rests[(int) $one->id] = $known[$alike][0];
         }

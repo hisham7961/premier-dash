@@ -44,6 +44,7 @@ return [
         'employee_retired' => 'This AI employee was let go.',
         'begins_later' => 'The first day of work is still to come.',
         'its_time_is_over' => 'The last day of work is over.',
+        'its_person_is_not_here' => 'The person this assistant works for is no longer in this office.',
         'nobody_answers_for_it' => 'Nobody who reaches this office answers for this AI employee.',
         'held_everything' => 'All AI work was stopped.',
         'held_office' => 'The work of this office was put to rest.',
