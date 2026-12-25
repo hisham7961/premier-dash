@@ -96,9 +96,11 @@ final readonly class OfficeTold implements IsFoundBySearch, TellsTheTower
     {
         $its = array_values(array_filter($read->facts(), static fn (array $fact): bool => $fact['section'] === FiguresOfTheDays::SECTION));
 
+        // Named after the figure, so that beside another company each stands in the line of the same one.
         return array_map(static fn (array $fact, int $at): TowerCard => new TowerCard(
-            'office.figure_'.($at + 1), Said::of('strategy_office.tower.figure'), $fact['is_unknown'] ? TowerCard::UNKNOWN : TowerCard::PLAIN, $fact['said'],
-            asOf: $fact['on'], link: $fact['link'],
+            'office.figure_'.($fact['figure']['id'] ?? 'unknown').'_'.count(array_filter(array_slice($its, 0, $at), static fn (array $one): bool => ($one['figure']['id'] ?? null) === ($fact['figure']['id'] ?? null))),
+            ($fact['said']->with['name'] ?? null) instanceof Said ? $fact['said']->with['name'] : Said::of('strategy_office.tower.figure'),
+            $fact['is_unknown'] ? TowerCard::UNKNOWN : TowerCard::PLAIN, $fact['said'], asOf: $fact['on'], link: $fact['link'],
         ), $its, array_keys($its));
     }
 

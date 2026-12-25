@@ -399,6 +399,7 @@ export default {
         notTried: 'Not tried yet',
         lastIs: '{when}: {what}',
         due: 'When it is its turn',
+        noNext: 'No day set',
         cost: 'What it took',
         costSubtitle: 'Since each item is followed.',
         pagesRead: 'Pages read',

@@ -8,8 +8,8 @@ import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import TrendChart from '../../../components/TrendChart.vue';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
-import { formatDecimal, decimalSign } from '../../../lib/money.js';
-import { sentenceOf } from '../../../lib/strategy/words.js';
+import { decimalSign } from '../../../lib/money.js';
+import { pointsOf, sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyResource } from '../../../composables/useStrategyView.js';
 
@@ -26,15 +26,16 @@ const points = computed(() => told.value.trend.points.filter(({ value }) => valu
 const change = computed(() => {
     const value = told.value.trend.change;
 
-    return value === null ? null : word(decimalSign(value) === 0 ? 'same' : decimalSign(value) > 0 ? 'rose' : 'fell', { by: formatDecimal(String(value).replace('-', ''), { decimals: 0, locale: locale.value }), day: formatDate(points.value.at(-2)?.on, locale.value) });
+    return value === null ? null : word(decimalSign(value) === 0 ? 'same' : decimalSign(value) > 0 ? 'rose' : 'fell', { by: pointsOf(String(value).replace('-', ''), locale.value), day: formatDate(points.value.at(-2)?.on, locale.value) });
 });
 </script>
 
 <template>
   <StrategyPage :title="t('strategy.plans.pages.health')" :subtitle="word('subtitle')">
-    <CenterRegion :title="word('title')" :subtitle="sentenceOf(told?.comparable, locale)" :resource="read">
+    <CenterRegion :title="word('title')" :resource="read">
       <ScoreCard v-if="told.is_shown" :title="word('score')" :score="told.score" :name-of="nameOf" :confidence="told.confidence" />
-      <NothingYet v-else :text="word('notShown', { needs: formatList(told.needs.map((one) => sentenceOf(one, locale)), locale) })" />
+      <p v-if="told.is_shown && told.comparable" class="health__note">{{ sentenceOf(told.comparable, locale) }}</p>
+      <NothingYet v-if="!told.is_shown" :text="word('notShown', { needs: formatList(told.needs.map((one) => sentenceOf(one, locale)), locale) })" />
     </CenterRegion>
     <template v-if="told">
       <CenterRegion v-if="told.is_shown" :title="word('trend')" :withheld="told.trend.withheld">
@@ -51,7 +52,7 @@ const change = computed(() => {
 </template>
 
 <style scoped>
-.health__note { margin: 0; max-width: 75ch; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.health__note { margin: 10px 0 0; max-width: 75ch; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
 .health__how { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 14px 28px; margin: 0 0 12px; }
 .health__how dt { font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); }
 .health__how dd { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }

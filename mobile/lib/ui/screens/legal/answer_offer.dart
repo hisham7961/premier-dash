@@ -133,7 +133,10 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts, AutomaticKeepAlive
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(strings('assistant.offer.kicker'), style: small),
+          Text(
+            strings(_drafted == null ? 'assistant.offer.kicker' : 'assistant.offer.drafted'),
+            style: small,
+          ),
           Text(saidOf(strings, offer['label']) ?? '', style: theme.textTheme.titleMedium),
           if (about.isNotEmpty) Text(isolated(about), style: small),
           if (from is String && to is String)

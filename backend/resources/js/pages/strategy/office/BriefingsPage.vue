@@ -40,11 +40,13 @@ const rows = computed(() => briefs.value.map((one) => ({
   <StrategyPage :title="t('strategy.office.pages.briefings')" :subtitle="word('subtitle')">
     <WriteBrief @written="resource.load()" />
     <CenterRegion framed :title="word('list')" :resource="resource" :rows="6">
-      <FilterBar class="narrow">
+      <FilterBar class="narrow" :hidden="[filters.from, filters.to].filter(Boolean).length">
         <UiField :label="word('kind')" for-id="briefs-kind"><UiSelect id="briefs-kind" :options="kinds" :model-value="filters.kind" @update:model-value="set({ kind: $event })" /></UiField>
-        <UiField :label="word('from')" for-id="briefs-from"><UiInput id="briefs-from" type="date" :model-value="filters.from" @change="set({ from: $event.target.value })" /></UiField>
-        <UiField :label="word('to')" for-id="briefs-to"><UiInput id="briefs-to" type="date" :model-value="filters.to" @change="set({ to: $event.target.value })" /></UiField>
         <UiField :label="word('answered')" for-id="briefs-answered"><UiSelect id="briefs-answered" :options="answers" :model-value="filters.answered" @update:model-value="set({ answered: $event })" /></UiField>
+        <template #more>
+          <UiField :label="word('from')" for-id="briefs-from"><UiInput id="briefs-from" type="date" :model-value="filters.from" @change="set({ from: $event.target.value })" /></UiField>
+          <UiField :label="word('to')" for-id="briefs-to"><UiInput id="briefs-to" type="date" :model-value="filters.to" @change="set({ to: $event.target.value })" /></UiField>
+        </template>
       </FilterBar>
       <NothingYet v-if="rows.length === 0" :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')">
         <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ word('showAll') }}</UiButton>

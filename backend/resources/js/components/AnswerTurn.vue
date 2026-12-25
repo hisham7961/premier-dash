@@ -449,8 +449,11 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 }
 
 .block-list {
+    display: grid;
+    gap: 4px;
     margin: 0;
     padding-inline-start: 1.25rem;
+    list-style: disc;
     line-height: 1.65;
     font-variant-numeric: tabular-nums;
 }

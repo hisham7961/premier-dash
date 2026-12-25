@@ -52,10 +52,6 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 <template>
   <ResourceState :resource="read" :rows="8">
     <div v-if="tower" class="tower-page">
-      <div class="made">
-        <p>{{ isolateFigures(about) }}</p>
-        <UiButton size="sm" variant="ghost" :loading="read.isLoading.value" @click="workOutAgain">{{ word('again') }}</UiButton>
-      </div>
       <AlertBanner v-if="tower.parts_failed > 0" tone="warning" :body="tn('strategy.office.tower.failed', tower.parts_failed)" />
 
       <div class="first">
@@ -65,6 +61,10 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
         </CenterRegion>
       </div>
 
+      <div class="made">
+        <p>{{ isolateFigures(about) }}</p>
+        <UiButton size="sm" variant="ghost" :loading="read.isLoading.value" @click="workOutAgain">{{ word('again') }}</UiButton>
+      </div>
       <CenterRegion v-for="one in questions" :key="one.key" :title="one.name">
         <NothingYet v-if="one.known.length + one.unknown.length === 0" :text="word('nothing')" />
         <div v-if="one.known.length > 0" class="cards"><TowerCard v-for="card in one.known" :key="card.key" :card="card" /></div>
@@ -79,7 +79,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 
 <style scoped>
 .tower-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.made { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
+.made { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin-block-end: -16px; }
 .made p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .first { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); align-items: start; gap: 28px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 14px; }

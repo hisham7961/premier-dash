@@ -7,6 +7,7 @@ import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
 import FactList from '../../legal/FactList.vue';
 import FigureValue from '../../FigureValue.vue';
+import FoldedPart from '../../legal/FoldedPart.vue';
 import ListNotes from '../../legal/ListNotes.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
@@ -50,7 +51,7 @@ const reports = computed(() => props.told.reports.map((one) => ({
     <NothingYet v-else-if="reports.length === 0" :text="sentenceOf(told.said, locale)"><OpenableLink class="reports__way" to="/finance/consolidation">{{ word('toGroups') }}</OpenableLink></NothingYet>
     <template v-else>
       <SaidLines :said="told.said" />
-      <article v-for="one in reports" :key="one.id">
+      <article v-for="(one, at) in reports" :key="one.id">
         <header>
           <h3><bdi>{{ one.name }}</bdi></h3>
           <StatusChip :tone="one.isFormal ? 'info' : 'neutral'" :label="saidIn(one.kind, locale)" />
@@ -58,9 +59,12 @@ const reports = computed(() => props.told.reports.map((one) => ({
         </header>
         <SaidLines :said="one.said" />
         <FactList :facts="one.facts" />
-        <DataTable :columns="columns" :rows="one.rows">
-          <template v-for="column in columns.slice(1)" :key="column.key" #[`cell-${column.key}`]="{ row }"><FigureValue :metric="row[column.key]" /></template>
-        </DataTable>
+        <!-- The newest is read here, and what older ones came to is behind a line. -->
+        <FoldedPart :label="word('figures')" :open="at === 0">
+          <DataTable :columns="columns" :rows="one.rows">
+            <template v-for="column in columns.slice(1)" :key="column.key" #[`cell-${column.key}`]="{ row }"><FigureValue :metric="row[column.key]" /></template>
+          </DataTable>
+        </FoldedPart>
         <p v-for="share in one.outside" :key="share.what" class="reports__outside">{{ word(`outside.${share.what}`) }} <strong><FigureValue :metric="share.outside" /></strong></p>
         <ListNotes :notes="one.notes" />
         <OpenableLink class="reports__way" :to="`/finance/consolidation/${one.group.id}/reports/${one.id}`">{{ word('open') }}</OpenableLink>

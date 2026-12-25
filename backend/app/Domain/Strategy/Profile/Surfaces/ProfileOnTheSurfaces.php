@@ -52,7 +52,7 @@ final readonly class ProfileOnTheSurfaces implements SaysWhatWaits, SpeaksInABri
         $waits = array_sum(array_diff_key($how['waiting'], ['conflicts' => 0]));
 
         if (! $ask->who->isWritten()) {
-            return [new TowerCard('know.profile', Said::of('strategy_know.card.title'), TowerCard::UNKNOWN, Said::of('strategy_know.card.not_written'), count: $waits, coverage: '0', link: '/strategy/onboarding')];
+            return [new TowerCard('know.profile', Said::of('strategy_know.card.title'), TowerCard::UNKNOWN, $waits === 0 ? Said::of('strategy_know.card.not_written') : Said::of('strategy_know.card.not_written_waits', ['waits' => $waits]), count: $waits, coverage: '0', link: '/strategy/onboarding')];
         }
 
         return [new TowerCard(
@@ -63,7 +63,7 @@ final readonly class ProfileOnTheSurfaces implements SaysWhatWaits, SpeaksInABri
                 default => TowerCard::GOOD,
             },
             $how['waiting']['conflicts'] > 0
-                ? Said::of('strategy_know.card.conflicts', ['count' => $how['waiting']['conflicts']])
+                ? Said::of('strategy_know.card.conflicts', ['count' => $how['waiting']['conflicts'], 'waits' => $waits])
                 : Said::of('strategy_know.card.stands', ['there' => $how['sections_there'], 'of' => $how['sections_asked'], 'waits' => $waits]),
             count: $waits, asOf: $how['made_on'] === null ? null : substr($how['made_on'], 0, 10), coverage: (string) $how['percent'], link: self::PAGE,
         )];

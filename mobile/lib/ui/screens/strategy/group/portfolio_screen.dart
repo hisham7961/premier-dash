@@ -133,7 +133,7 @@ class _Beside extends StatelessWidget {
     final data = mapOf(answer['data']);
     final called = calledIn(context, answer.scope['companies']);
     final companies = rowsOf(data['companies']);
-    final all = rowsOf(data['lines']);
+    final all = inOrder(rowsOf(data['lines']));
     // On a line nobody can answer every card would say so. It stands folded below the others.
     final lines = [
       for (final line in all)
@@ -341,6 +341,31 @@ bool isTold(Json of) {
       listOf(figure['parts']).isNotEmpty;
 }
 
+/// What an owner asks for first. The other lines follow in the order the server sends them.
+const _first = [
+  'plans.health',
+  'guard.incidents',
+  'board.decisions',
+  'group.capital',
+  'chances.open',
+  'plans.late',
+  'presence.score',
+];
+
+List<Json> inOrder(List<Json> lines) {
+  int place(Json line) {
+    final at = _first.indexWhere('${line['key']}'.startsWith);
+
+    return at < 0 ? _first.length : at;
+  }
+
+  return [
+    for (var at = 0; at <= _first.length; at++)
+      for (final line in lines)
+        if (place(line) == at) line,
+  ];
+}
+
 /// Why nothing is known of it, for this company and no other.
 String whyNot(BuildContext context, Json of) {
   final strings = Strings.of(context);
@@ -397,7 +422,7 @@ class _FactOfOne extends StatelessWidget {
         else if (value == null)
           MetricText(metric, kind: kindOf(figure, metric), strong: true)
         else if (number != null)
-          Text(formatsOf(context).decimal(number, places: placesOf(value)), style: strong)
+          Text('${pointsText(strings, value)}', style: strong)
         else
           Text(isolated('$value'), style: strong),
         if (fact['as_of'] case final String day)

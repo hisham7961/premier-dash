@@ -172,5 +172,11 @@
         "kinds": ["closed"],
         "what": "",
         "why": "It stands only while the server does not answer, and leads on as soon as it does."
+    },
+    {
+        "file": "backend/resources/js/components/AnswerTurn.vue",
+        "kinds": ["language"],
+        "what": "/ai/conversations/",
+        "why": "An answer stays in the language it was asked and given in, whichever language its reader has chosen since."
     }
 ]

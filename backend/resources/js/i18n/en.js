@@ -14043,6 +14043,7 @@ export default {
         // A file an answer offers to make. The reader makes it, as a request of their own.
         offer: {
             kicker: 'Can be made for you',
+            drafted: 'Made as a draft',
             period: 'For {from} to {to}',
             make: 'Make the file',
             draft: 'Create the draft',

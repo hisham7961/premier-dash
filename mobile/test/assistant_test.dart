@@ -25,6 +25,7 @@ import 'package:premier_dashboard/models/assistant.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/answer_offer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Map<String, dynamic> _fixture(String name) =>
@@ -431,6 +432,37 @@ void main() {
       // The caution under the box is always on screen, not a one-time notice.
       expect(find.textContaining('Check anything you intend to act on'), findsOneWidget);
     });
+
+    testWidgets(
+      'an offer that was taken says that its draft is made, and an open one that it can be',
+      (tester) async {
+        await start();
+        Map<String, dynamic> offer(String title, String? made) => {
+          'path': '/strategy/companies/1/opportunities',
+          'title': title,
+          'parameters': {'title': title},
+          'made': made,
+        };
+        await open(
+          tester,
+          Scaffold(
+            body: ListView(
+              children: [
+                AnswerOffer(
+                  offer('One distributor', '/strategy/pipeline/7'),
+                  auth: auth,
+                  filters: filters,
+                ),
+                AnswerOffer(offer('Two distributors', null), auth: auth, filters: filters),
+              ],
+            ),
+          ),
+        );
+
+        expect(find.text('Made as a draft'), findsOneWidget);
+        expect(find.text('Can be made for you'), findsOneWidget);
+      },
+    );
 
     testWidgets('a table that fits is a table, and one that cannot is rows', (tester) async {
       await start();

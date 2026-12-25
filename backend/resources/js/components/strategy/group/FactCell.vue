@@ -3,10 +3,10 @@
 import { computed } from 'vue';
 import FigureValue from '../../FigureValue.vue';
 import OpenableName from '../../OpenableName.vue';
-import { formatDate, formatNumber, quantityDecimals } from '../../../lib/format.js';
+import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { isTold, pageOf } from '../../../lib/strategy/group.js';
-import { sentenceOf, shareOf } from '../../../lib/strategy/words.js';
+import { pointsOf, sentenceOf, shareOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -21,7 +21,7 @@ const isKnown = computed(() => isTold(props.of));
 const written = computed(() => {
     const value = fact.value?.value ?? null;
 
-    return /^-?\d+(\.\d+)?$/.test(value ?? '') ? formatNumber(value, { locale: locale.value, decimals: quantityDecimals(value) }) : value;
+    return /^-?\d+(\.\d+)?$/.test(value ?? '') ? pointsOf(value, locale.value) : value;
 });
 const why = computed(() => sentenceOf(fact.value?.why_none ?? props.of.why_none, locale.value)
     ?? (fact.value?.figure && !isKnown.value ? (locale.value === 'ar' ? fact.value.figure.metric.detail_ar : null) ?? fact.value.figure.metric.detail : null) ?? t('strategy.parts.notKnown'));

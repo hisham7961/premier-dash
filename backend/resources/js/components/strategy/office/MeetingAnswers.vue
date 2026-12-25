@@ -30,7 +30,7 @@ const answers = computed(() => props.meeting.answers.map((one) => ({
       <article v-for="one in answers" :key="one.key" class="answer">
         <header><h3>{{ sentenceOf(one.question, locale) }}</h3><p>{{ sentenceOf(one.voice_name, locale) }}</p></header>
         <p class="answer__said">{{ isolateFigures(sentenceOf(one.said, locale)) }}</p>
-        <BriefPoints v-if="one.facts.length > 0" :facts="one.facts" :evidence="meeting.brief.evidence" :work="work" />
+        <BriefPoints v-if="one.facts.length > 0" :facts="one.facts" :evidence="meeting.brief.evidence" :work="work" :most="3" />
         <NotKnown v-if="one.not_known" :not-known="one.not_known" />
         <p v-if="one.more > 0" class="answer__more">{{ isolateFigures(tn('strategy.office.office.more', one.more)) }}</p>
         <WaitingList v-if="one.waits" :waiting="one.waits" />

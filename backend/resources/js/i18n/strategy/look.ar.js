@@ -403,6 +403,7 @@ export default {
         notTried: 'لم تجر محاولة بعد',
         lastIs: '{when}: {what}',
         due: 'حين يأتي دوره',
+        noNext: 'لا موعد لها',
         cost: 'ما استُهلك',
         costSubtitle: 'منذ بدء متابعة كل عنصر.',
         pagesRead: 'صفحات مقروءة',
