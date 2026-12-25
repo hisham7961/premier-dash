@@ -55,21 +55,44 @@ final class LayoutRulesTest extends TestCase
             mt_srand($seed);
             $departments = array_map(static fn (int $n): array => ['id' => $n, 'trade' => ['direction', 'finance', 'law', 'marketing', 'people', 'audit'][$n - 1] ?? 'people', 'open' => true, 'parent' => null], range(1, 9));
             $who = [];
-            [$stands, $n] = [null, 0];
+            [$stands, $n, $earlier] = [null, 0, []];
 
             for ($act = 0; $act < 50; $act++) {
                 $concerned = [];
+                $wentBack = false;
+
+                if ($act % 12 === 7) {
+                    // A department is closed, and whoever worked there goes to the next one.
+                    $closed = mt_rand(1, 8);
+                    $departments[$closed - 1]['open'] = false;
+                    $departments[$closed]['open'] = true;
+                    $concerned = array_keys($who, $closed, true);
+                    $who = array_map(static fn (int $one): int => $one === $closed ? $closed + 1 : $one, $who);
+                } elseif ($act % 12 === 10) {
+                    // Somebody keeps a room or a whole floor by hand, or everything goes by itself again.
+                    $floor = mt_rand(0, count($stands['layout']['floors']) - 1);
+                    $stands['layout']['floors'][$floor]['rooms'][0]['hand'] = true;
+
+                    if ($act === 34) {
+                        $stands['layout']['floors'][$floor]['hand'] = true;
+                    }
+                } elseif ($act % 12 === 11) {
+                    $stands['layout'] = $earlier[array_rand($earlier)];
+                    $wentBack = true;
+                }
+
+                $isOpen = static fn (int $one): int => $departments[$one - 1]['open'] ? $one : (int) array_find_key($departments, static fn (array $any): bool => $any['open']) + 1;
 
                 // First everybody at once, then one act after the other.
-                for ($come = $act === 0 ? $most - 10 : mt_rand(0, 1); $come > 0; $come--) {
-                    $who['d'.(++$n)] = mt_rand(1, 9);
+                for ($come = $act === 0 ? $most - 10 : mt_rand(0, (int) (count($who) < 300)); $come > 0; $come--) {
+                    $who['d'.(++$n)] = $isOpen(mt_rand(1, 9));
                     $concerned[] = 'd'.$n;
                 }
 
                 if ($act > 0 && $who !== [] && mt_rand(0, 2) === 0) {
                     unset($who[array_rand($who)]);
                 } elseif ($act > 0 && $who !== [] && mt_rand(0, 3) === 0) {
-                    $who[$concerned[] = array_rand($who)] = mt_rand(1, 9);
+                    $who[$concerned[] = array_rand($who)] = $isOpen(mt_rand(1, 9));
                 }
 
                 $needs = new Needs($departments, array_map(static fn (string $key, int $department): Occupant => new Occupant($key, $department, $department === 6 ? Occupant::AUDITOR : Occupant::MEMBER), array_keys($who), $who), '2027-08-0'.(1 + intdiv($act, 10)));
@@ -79,13 +102,18 @@ final class LayoutRulesTest extends TestCase
                 $this->assertCount(count($who), array_unique(array_column($plan['seats'], 'seat')));
                 $this->assertEquals([$plan['layout'], $plan['seats']], [($again = LayoutPlanner::plan($needs, $plan))['layout'], $again['seats']], 'The same is not answered twice.');
 
-                foreach ($stands['seats'] ?? [] as $key => $seat) {
+                foreach ($wentBack ? [] : $stands['seats'] ?? [] as $key => $seat) {
                     if (isset($who[$key]) && ! in_array($key, $concerned, true)) {
                         $this->assertSame($seat['seat'], $plan['seats'][$key]['seat'], "{$key} was moved without a reason.");
                     }
                 }
 
                 $stands = $plan;
+                $earlier[] = $plan['layout'];
+
+                if ($act % 10 === 9) {
+                    $this->assertSame([], LayoutRules::problems($plan['layout']), "Seed {$seed}, act {$act}.");
+                }
             }
 
             $this->assertSame([], LayoutRules::problems($stands['layout']));

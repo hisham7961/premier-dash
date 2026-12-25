@@ -12,7 +12,6 @@ use App\Http\Requests\Workforce\Provision\PublishDraftRequest;
 use App\Http\Requests\Workforce\Provision\WriteDraftRequest;
 use App\Http\Resources\Workforce\LayoutAnswer;
 use App\Http\Support\Refusal;
-use App\Models\WorkforceLayout;
 use App\Models\WorkforceOffice;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -33,7 +32,7 @@ final class LayoutDraftController extends Controller
 
     public function begin(BeginDraftRequest $request, WorkforceOffice $office): JsonResponse
     {
-        [$draft, $problems] = $this->desk->begin($office, $request->validated('from'), $request->user());
+        [$draft, $problems] = $this->desk->begin($office, $request->integer('from') ?: null, $request->user());
 
         return $draft === null ? $this->refused($problems) : response()->json(['data' => $this->answer->draft($draft, $office)], $draft->wasRecentlyCreated ? 201 : 200);
     }
@@ -62,7 +61,7 @@ final class LayoutDraftController extends Controller
     {
         $draft = $this->desk->draftOf($office, $request->user());
 
-        return $draft === null ? $this->none() : $this->house($this->desk->publish($draft, $request->integer('lock_version'), $request->validated('seen'), $request->validated('note'), $request->user()), $request, $office, $this->answer);
+        return $draft === null ? $this->none() : $this->house($this->desk->publish($draft, $request->integer('lock_version'), $request->integer('seen') ?: null, $request->validated('note'), $request->user()), $request, $office, $this->answer);
     }
 
     private function none(): JsonResponse

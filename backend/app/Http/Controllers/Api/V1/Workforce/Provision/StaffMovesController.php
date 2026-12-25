@@ -37,7 +37,7 @@ final class StaffMovesController extends Controller
             return $this->refused(['successor_is_not_here']);
         }
 
-        $told = $moves->ask($deployment, $office, $asked['to'], $asked['department_id'] ?? null, $asked['office_id'] ?? null, $successor, $request->user());
+        $told = $moves->ask($deployment, $office, $asked['to'], (int) ($asked['department_id'] ?? 0) ?: null, (int) ($asked['office_id'] ?? 0) ?: null, $successor, $request->user());
 
         return response()->json(['data' => ['to' => $asked['to']] + $this->answer->foreseen($told['foreseen']) + ['needs' => $told['needs']]]);
     }
