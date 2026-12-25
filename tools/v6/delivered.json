@@ -2290,12 +2290,15 @@
  },
  "S23E.13": {
   "state": "partial",
-  "evidence": "backend/resources/js/office/stage/furniture.js backend/resources/js/office/stage/quality.js backend/resources/js/office/stage/index.js tools/office/space/shape.py",
+  "evidence": "backend/resources/js/office/stage/furniture.js backend/resources/js/office/stage/quality.js backend/resources/js/office/stage/index.js tools/office/space/shape.py backend/resources/js/office/engine.js backend/resources/js/office/cast/library.js",
   "tests": [
    "the files of the rooms stay within their weight: 2 MB before the first picture, 5 MB in all",
-   "the picture gets plainer when most pictures come late, and not for one that does"
+   "the picture gets plainer when most pictures come late, and not for one that does",
+   "all files of the office stay within 12 MB, and what is asked for before the first picture within 5",
+   "before the first picture stands nobody asks for what is only seen from near or comes after standing and sitting",
+   "of every point of every shape it is told once how it answers light"
   ],
-  "remaining": "Rooms: 1.8 MB before the first picture, 4.8 MB in all; the invented group with 60 people takes 67 draws and 200,000 triangles over a floor and 154 and 538,000 for the house of five floors on the middle quality. Compressed shapes are quantised only. Time on a real screen is not measured: the graphics here are worked out by the processor."
+  "remaining": "All files 11.9 MB; before the first picture at most 5 MB, whoever is in it. Shapes are quantised only. Time on a real line and a real screen is not measured: the graphics here are worked out by the processor."
  },
  "S24.1": {
   "state": "partial",
@@ -2709,18 +2712,21 @@
    "a house of any height stays within its measure of triangles, and every number in it is one",
    "the materials of the rooms still have the places in their shader where the house takes hold",
    "seen from outside everybody on every floor is moved at each picture, and whoever walks up there does not go in leaps",
-   "the door of the stage says every name once: the last of two would silently win"
+   "the door of the stage says every name once: the last of two would silently win",
+   "no leaf of a tree hangs before the name on the wall, from wherever the house is first seen",
+   "on a phone a low house goes away into the height of the picture: no empty street below it, no empty sky for half of it"
   ],
   "remaining": "Above the ground the front rooms are for work, so people are seen from the street; the owner has not judged the pairs yet."
  },
  "L3": {
   "state": "tested",
-  "evidence": "backend/resources/js/office/stage/tower/path.js backend/resources/js/office/stage/tower/index.js backend/resources/js/office/stage/index.js backend/resources/js/office/engine.js",
+  "evidence": "backend/resources/js/office/stage/tower/path.js backend/resources/js/office/stage/tower/index.js backend/resources/js/office/stage/index.js backend/resources/js/office/engine.js backend/resources/js/office/stage/quality.js",
   "tests": [
    "the way in is one move: no jump, the same back, never under the ground, and what is above is gone before the eye comes",
    "whoever walks around the house stays before it and above the ground, and Home brings back the whole",
    "a look from the street finds the floor it meets, and nothing beside the house",
-   "the plate of every floor begins at its own slab, one below the other, inside the picture"
+   "the plate of every floor begins at its own slab, one below the other, inside the picture",
+   "who asked to go out and then to a floor before the files of the house had come is on the floor"
   ],
   "remaining": "Keys and pointer were tried in the look tool; the list itself is the page's and calls view.goTo."
  },
@@ -2745,7 +2751,8 @@
    "two who go to the same meeting at the same time go beside each other where there is room, and through the door one after the other",
    "with real bodies: from the desk to the table and back again, one foot always stands still on the floor",
    "work_is_carried_once_from_who_gave_it_to_who_got_it",
-   "a_piece_of_work_is_seen_from_its_queue_to_what_came_of_it"
+   "a_piece_of_work_is_seen_from_its_queue_to_what_came_of_it",
+   "whoever leaves shows no state on the way out, and is gone when the house is laid anew meanwhile"
   ]
  },
  "L6": {
@@ -2756,7 +2763,9 @@
    "the light over a table burns once somebody of the meeting sits there, and until it is over",
    "the light of a lamp falls off, ends at a wall, and burns only for whom it burns",
    "of_several_pieces_of_work_what_runs_is_seen_and_the_rest_lies_on_the_desk",
-   "every state is counted once, so that the counts together are everybody"
+   "every state is counted once, so that the counts together are everybody",
+   "at the reception the lamp and the screen burn for who sits there, and the light under its edge for the house",
+   "the sign over a head is as large as a head, never too small to read and from near never larger than it has to be"
   ]
  },
  "L7": {
@@ -2779,7 +2788,8 @@
    "on the table windows are lit as the share says: none for none, all for all, at least one for a little",
    "one to twelve offices stand on the table without touching",
    "the_houses_of_a_reader_stand_side_by_side_and_the_others_are_not_mentioned",
-   "every house stands in the list however many pages they fill, each with its own count and none added up"
+   "every house stands in the list however many pages they fill, each with its own count and none added up",
+   "from the first look at the table at most a quarter of the front of any house is behind another, the higher ones stand behind"
   ]
  },
  "L9": {
