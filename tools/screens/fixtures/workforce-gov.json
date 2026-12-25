@@ -1,0 +1,1969 @@
+{
+ "/workforce/center/emergency": {
+  "data": {
+   "standing": [],
+   "before": [],
+   "may": [
+    "everything"
+   ],
+   "everywhere": true,
+   "scopes": [
+    {
+     "key": "everything",
+     "name": "Everything",
+     "name_ar": "كل شيء"
+    }
+   ],
+   "switches": []
+  }
+ },
+ "/workforce/center/emergency/foreseen": {
+  "data": {
+   "in_flight": {
+    "amount": "0.350000",
+    "currency": "USD"
+   },
+   "may": true,
+   "problems": [],
+   "work": {
+    "running": 5,
+    "waiting": 9,
+    "employees": 11,
+    "offices": 3
+   },
+   "warnings": [
+    {
+     "key": "the_law_is_followed_up_by_nobody",
+     "name": "The legal officer would stand still. Nobody in this office follows up the dates of the law.",
+     "name_ar": "سيتوقف المسؤول القانوني، ولن يتابع أحد في هذا المكتب مواعيد القانون."
+    }
+   ],
+   "goes_on": [
+    {
+     "key": "work_by_hand",
+     "name": "What people do with their own hands.",
+     "name_ar": "ما يفعله الناس بأيديهم."
+    },
+    {
+     "key": "the_older_centers",
+     "name": "Law, strategy, finance and every other center.",
+     "name_ar": "القانون والاستراتيجية والمالية وكل مركز آخر."
+    }
+   ],
+   "cannot": [
+    {
+     "key": "what_was_sent_is_paid",
+     "name": "What was sent to a provider already is billed.",
+     "name_ar": "ما أُرسل إلى مزوّد بالفعل يُحاسَب عليه."
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/approvals": {
+  "data": [
+   {
+    "id": 7,
+    "office_id": 21,
+    "operation": {
+     "key": "workforce.version.approve",
+     "name": "Approve the terms of an AI employee",
+     "name_ar": "اعتماد شروط عمل موظف ذكاء اصطناعي"
+    },
+    "of": "workforce",
+    "answered_here": true,
+    "to": "/workforce/approvals/7?office=21",
+    "status": "pending",
+    "title": "Nura Salem, version 3",
+    "title_ar": "نورة سالم، الإصدار 3",
+    "version": "3",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "asked_by": {
+     "kind": "person",
+     "id": 5,
+     "name": "Sami Hadi",
+     "name_ar": "Sami Hadi",
+     "title": null,
+     "title_ar": null
+    },
+    "asked_at": "2026-12-21T08:00:00Z",
+    "note": null,
+    "decided_by": null,
+    "decided_at": null,
+    "answer": null,
+    "expires_at": "2027-01-04T08:00:00Z",
+    "may": [
+     "approve",
+     "refuse"
+    ],
+    "waits_for_you": true,
+    "why_not_yours": null,
+    "takes": null
+   },
+   {
+    "id": 8,
+    "office_id": 21,
+    "operation": {
+     "key": "workforce.work.approve",
+     "name": "Let work of an AI employee go on",
+     "name_ar": "الإذن باستمرار عمل موظف ذكاء اصطناعي"
+    },
+    "of": "workforce",
+    "answered_here": true,
+    "to": "/workforce/approvals/8?office=21",
+    "status": "pending",
+    "title": "Work of Omar Adel: Compare the prices of three rivals",
+    "title_ar": "عمل عمر عادل: مقارنة أسعار ثلاثة منافسين",
+    "version": "1",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "asked_by": {
+     "kind": "person",
+     "id": 5,
+     "name": "Sami Hadi",
+     "name_ar": "Sami Hadi",
+     "title": null,
+     "title_ar": null
+    },
+    "asked_at": "2026-12-21T08:00:00Z",
+    "note": null,
+    "decided_by": null,
+    "decided_at": null,
+    "answer": null,
+    "expires_at": null,
+    "may": [
+     "approve",
+     "refuse"
+    ],
+    "waits_for_you": true,
+    "why_not_yours": null,
+    "takes": null
+   },
+   {
+    "id": 9,
+    "office_id": 21,
+    "operation": {
+     "key": "workforce.grant.give",
+     "name": "Give an AI employee more permissions for a time",
+     "name_ar": "منح موظف ذكاء اصطناعي صلاحيات أكثر لمدة"
+    },
+    "of": "workforce",
+    "answered_here": true,
+    "to": "/workforce/approvals/9?office=21",
+    "status": "pending",
+    "title": "More permissions for Omar Adel for a time",
+    "title_ar": "صلاحيات أكثر لعمر عادل لمدة",
+    "version": "1",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "asked_by": {
+     "kind": "person",
+     "id": 1,
+     "name": "Test reader",
+     "name_ar": "Test reader",
+     "title": null,
+     "title_ar": null
+    },
+    "asked_at": "2026-12-21T08:00:00Z",
+    "note": null,
+    "decided_by": null,
+    "decided_at": null,
+    "answer": null,
+    "expires_at": null,
+    "may": [
+     "withdraw"
+    ],
+    "waits_for_you": false,
+    "why_not_yours": {
+     "code": "you_prepared_it",
+     "en": "You prepared this yourself, so somebody else decides it.",
+     "ar": "أعددت هذا بنفسك، فيبتّ فيه شخص آخر."
+    },
+    "takes": null
+   },
+   {
+    "id": 10,
+    "office_id": 21,
+    "operation": {
+     "key": "workforce.budget.raise",
+     "name": "Set or raise a budget",
+     "name_ar": "وضع ميزانية أو رفعها"
+    },
+    "of": "workforce",
+    "answered_here": true,
+    "to": "/workforce/approvals/10?office=21",
+    "status": "pending",
+    "title": "The whole office",
+    "title_ar": "المكتب كله",
+    "version": "1",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "asked_by": {
+     "kind": "person",
+     "id": 5,
+     "name": "Sami Hadi",
+     "name_ar": "Sami Hadi",
+     "title": null,
+     "title_ar": null
+    },
+    "asked_at": "2026-12-21T08:00:00Z",
+    "note": null,
+    "decided_by": null,
+    "decided_at": null,
+    "answer": null,
+    "expires_at": null,
+    "may": [],
+    "waits_for_you": false,
+    "why_not_yours": null,
+    "takes": {
+     "key": "workforce.manage_budgets",
+     "name": "Set budgets of the workforce",
+     "name_ar": "وضع ميزانيات القوى العاملة"
+    }
+   },
+   {
+    "id": 11,
+    "office_id": 21,
+    "operation": {
+     "key": "legal.filing.submit",
+     "name": "Approve a filing",
+     "name_ar": "اعتماد إقرار"
+    },
+    "of": "law",
+    "answered_here": false,
+    "to": "/legal/approvals?request=11",
+    "status": "pending",
+    "title": null,
+    "title_ar": null,
+    "version": "1",
+    "digest": null,
+    "asked_by": {
+     "kind": "person",
+     "id": 5,
+     "name": "Sami Hadi",
+     "name_ar": "Sami Hadi",
+     "title": null,
+     "title_ar": null
+    },
+    "asked_at": "2026-12-21T08:00:00Z",
+    "note": null,
+    "decided_by": null,
+    "decided_at": null,
+    "answer": null,
+    "expires_at": null,
+    "may": [],
+    "waits_for_you": false,
+    "why_not_yours": null,
+    "takes": {
+     "key": "legal.filing.approve",
+     "name": "Approve filings",
+     "name_ar": "اعتماد الإقرارات"
+    }
+   },
+   {
+    "id": 4,
+    "office_id": 21,
+    "operation": {
+     "key": "workforce.version.approve",
+     "name": "Approve the terms of an AI employee",
+     "name_ar": "اعتماد شروط عمل موظف ذكاء اصطناعي"
+    },
+    "of": "workforce",
+    "answered_here": true,
+    "to": "/workforce/approvals/4?office=21",
+    "status": "approved",
+    "title": "Nura Salem, version 2",
+    "title_ar": "نورة سالم، الإصدار 2",
+    "version": "1",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "asked_by": {
+     "kind": "person",
+     "id": 5,
+     "name": "Sami Hadi",
+     "name_ar": "Sami Hadi",
+     "title": null,
+     "title_ar": null
+    },
+    "asked_at": "2026-12-21T08:00:00Z",
+    "note": null,
+    "decided_by": {
+     "kind": "person",
+     "id": 6,
+     "name": "Huda Nasser",
+     "name_ar": "Huda Nasser",
+     "title": null,
+     "title_ar": null
+    },
+    "decided_at": "2026-12-01T09:00:00Z",
+    "answer": null,
+    "expires_at": null,
+    "may": [],
+    "waits_for_you": false,
+    "why_not_yours": null,
+    "takes": null
+   }
+  ],
+  "meta": {
+   "total": 6,
+   "current_page": 1,
+   "per_page": 25,
+   "last_page": 1
+  }
+ },
+ "/workforce/offices/21/approvals/7": {
+  "data": {
+   "id": 7,
+   "office_id": 21,
+   "operation": {
+    "key": "workforce.version.approve",
+    "name": "Approve the terms of an AI employee",
+    "name_ar": "اعتماد شروط عمل موظف ذكاء اصطناعي"
+   },
+   "of": "workforce",
+   "answered_here": true,
+   "to": "/workforce/approvals/7?office=21",
+   "status": "pending",
+   "title": "Nura Salem, version 3",
+   "title_ar": "نورة سالم، الإصدار 3",
+   "version": "3",
+   "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "asked_by": {
+    "kind": "person",
+    "id": 5,
+    "name": "Sami Hadi",
+    "name_ar": "Sami Hadi",
+    "title": null,
+    "title_ar": null
+   },
+   "asked_at": "2026-12-21T08:00:00Z",
+   "note": null,
+   "decided_by": null,
+   "decided_at": null,
+   "answer": null,
+   "expires_at": "2027-01-04T08:00:00Z",
+   "may": [
+    "approve",
+    "refuse"
+   ],
+   "waits_for_you": true,
+   "why_not_yours": null,
+   "takes": null,
+   "in_the_way": [],
+   "decides": {
+    "permissions": [
+     {
+      "key": "workforce.appoint",
+      "name": "Appoint employees",
+      "name_ar": "تعيين الموظفين"
+     },
+     {
+      "key": "workforce.govern",
+      "name": "Govern the workforce",
+      "name_ar": "حوكمة القوى العاملة"
+     }
+    ],
+    "second_person": true,
+    "people": [
+     {
+      "kind": "person",
+      "id": 1,
+      "name": "Test reader",
+      "name_ar": "Test reader",
+      "title": null,
+      "title_ar": null
+     },
+     {
+      "kind": "person",
+      "id": 6,
+      "name": "Huda Nasser",
+      "name_ar": "Huda Nasser",
+      "title": null,
+      "title_ar": null
+     }
+    ],
+    "more": 0
+   },
+   "asked": [
+    {
+     "label": {
+      "en": "About",
+      "ar": "الموضوع"
+     },
+     "kind": "text",
+     "text": {
+      "en": "Nura Salem, version 3",
+      "ar": "نورة سالم، الإصدار 3"
+     },
+     "href": null
+    },
+    {
+     "label": {
+      "en": "Autonomy",
+      "ar": "الاستقلالية"
+     },
+     "kind": "count",
+     "count": 3
+    },
+    {
+     "label": {
+      "en": "Permissions",
+      "ar": "الصلاحيات"
+     },
+     "kind": "list",
+     "items": [
+      {
+       "en": "View finance",
+       "ar": "عرض المالية"
+      },
+      {
+       "en": "View reports",
+       "ar": "عرض التقارير"
+      }
+     ],
+     "more": 0
+    },
+    {
+     "label": {
+      "en": "Budget",
+      "ar": "الميزانية"
+     },
+     "kind": "money",
+     "amount": "40.00",
+     "currency": "USD",
+     "decimals": 2
+    }
+   ],
+   "about": {
+    "kind": "version",
+    "id": 31,
+    "employee": {
+     "kind": "employee",
+     "id": 12,
+     "name": "Nura Salem",
+     "name_ar": "نورة سالم",
+     "title": "Financial Analyst",
+     "title_ar": "محللة مالية",
+     "look": {
+      "cast": "w01"
+     }
+    },
+    "state": "in_review",
+    "number": 3,
+    "before": 2,
+    "changes": [
+     {
+      "what": "level",
+      "from": 2,
+      "to": 3
+     },
+     {
+      "what": "permissions",
+      "added": [
+       {
+        "key": "reports.view",
+        "name": "View reports",
+        "name_ar": "عرض التقارير"
+       }
+      ],
+      "taken_away": [
+       {
+        "key": "orders.view",
+        "name": "View orders",
+        "name_ar": "عرض الطلبات"
+       }
+      ]
+     },
+     {
+      "what": "skills",
+      "added": [
+       {
+        "key": "cash_forecast",
+        "name": "Cash outlook",
+        "name_ar": "توقع السيولة"
+       }
+      ],
+      "taken_away": []
+     },
+     {
+      "what": "budget",
+      "from": {
+       "run": null,
+       "day": null,
+       "month": null,
+       "currency": null
+      },
+      "to": {
+       "run": "1.00",
+       "day": null,
+       "month": "40.00",
+       "currency": "USD"
+      }
+     }
+    ],
+    "budget": {
+     "run": "1.00",
+     "day": null,
+     "month": "40.00",
+     "currency": "USD"
+    },
+    "missing": [],
+    "test": {
+     "passed": true,
+     "covers": [
+      {
+       "key": "cash_forecast",
+       "name": "Cash outlook",
+       "name_ar": "توقع السيولة"
+      },
+      {
+       "key": "stock_review",
+       "name": "Stock review",
+       "name_ar": "مراجعة المخزون"
+      }
+     ],
+     "at": "2026-12-20T10:00:00Z",
+     "why": null
+    }
+   },
+   "steps": [
+    {
+     "action": "requested",
+     "from": null,
+     "to": "pending",
+     "by": {
+      "kind": "person",
+      "id": 5,
+      "name": "Sami Hadi",
+      "name_ar": "Sami Hadi",
+      "title": null,
+      "title_ar": null
+     },
+     "at": "2026-12-21T08:00:00Z",
+     "note": null,
+     "because": []
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/approvals/8": {
+  "data": {
+   "id": 8,
+   "office_id": 21,
+   "operation": {
+    "key": "workforce.work.approve",
+    "name": "Let work of an AI employee go on",
+    "name_ar": "الإذن باستمرار عمل موظف ذكاء اصطناعي"
+   },
+   "of": "workforce",
+   "answered_here": true,
+   "to": "/workforce/approvals/8?office=21",
+   "status": "pending",
+   "title": "Work of Omar Adel: Compare the prices of three rivals",
+   "title_ar": "عمل عمر عادل: مقارنة أسعار ثلاثة منافسين",
+   "version": "1",
+   "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "asked_by": {
+    "kind": "person",
+    "id": 5,
+    "name": "Sami Hadi",
+    "name_ar": "Sami Hadi",
+    "title": null,
+    "title_ar": null
+   },
+   "asked_at": "2026-12-21T08:00:00Z",
+   "note": null,
+   "decided_by": null,
+   "decided_at": null,
+   "answer": null,
+   "expires_at": null,
+   "may": [
+    "approve",
+    "refuse"
+   ],
+   "waits_for_you": true,
+   "why_not_yours": null,
+   "takes": null,
+   "in_the_way": [],
+   "decides": {
+    "permissions": [
+     {
+      "key": "workforce.govern",
+      "name": "Govern the workforce",
+      "name_ar": "حوكمة القوى العاملة"
+     }
+    ],
+    "second_person": true,
+    "people": [
+     {
+      "kind": "person",
+      "id": 1,
+      "name": "Test reader",
+      "name_ar": "Test reader",
+      "title": null,
+      "title_ar": null
+     },
+     {
+      "kind": "person",
+      "id": 6,
+      "name": "Huda Nasser",
+      "name_ar": "Huda Nasser",
+      "title": null,
+      "title_ar": null
+     }
+    ],
+    "more": 0
+   },
+   "asked": [
+    {
+     "label": {
+      "en": "About",
+      "ar": "الموضوع"
+     },
+     "kind": "text",
+     "text": {
+      "en": "Work of Omar Adel: Compare the prices of three rivals",
+      "ar": "عمل عمر عادل: مقارنة أسعار ثلاثة منافسين"
+     },
+     "href": null
+    },
+    {
+     "label": {
+      "en": "Acts",
+      "ar": "الأفعال"
+     },
+     "kind": "list",
+     "items": [
+      {
+       "en": "Open a task",
+       "ar": "فتح مهمة"
+      }
+     ],
+     "more": 0
+    }
+   ],
+   "about": {
+    "kind": "work",
+    "id": 39,
+    "employee": {
+     "kind": "employee",
+     "id": 14,
+     "name": "Omar Adel",
+     "name_ar": "عمر عادل",
+     "title": "Market Researcher",
+     "title_ar": "باحث أسواق",
+     "look": {
+      "cast": "m02"
+     }
+    },
+    "state": "needs_approval",
+    "acts": [
+     {
+      "key": "open_task",
+      "name": "Open a task",
+      "name_ar": "فتح مهمة"
+     }
+    ],
+    "questions": [],
+    "limits": {
+     "money": "2.50",
+     "currency": "USD",
+     "pages": 30
+    },
+    "risk": "moderate",
+    "sources": [
+     {
+      "key": "public",
+      "name": "Public pages",
+      "name_ar": "الصفحات العامة"
+     }
+    ],
+    "is_the_same": true
+   },
+   "steps": [
+    {
+     "action": "requested",
+     "from": null,
+     "to": "pending",
+     "by": {
+      "kind": "person",
+      "id": 5,
+      "name": "Sami Hadi",
+      "name_ar": "Sami Hadi",
+      "title": null,
+      "title_ar": null
+     },
+     "at": "2026-12-21T08:00:00Z",
+     "note": null,
+     "because": []
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/approvals/9": {
+  "data": {
+   "id": 9,
+   "office_id": 21,
+   "operation": {
+    "key": "workforce.grant.give",
+    "name": "Give an AI employee more permissions for a time",
+    "name_ar": "منح موظف ذكاء اصطناعي صلاحيات أكثر لمدة"
+   },
+   "of": "workforce",
+   "answered_here": true,
+   "to": "/workforce/approvals/9?office=21",
+   "status": "pending",
+   "title": "More permissions for Omar Adel for a time",
+   "title_ar": "صلاحيات أكثر لعمر عادل لمدة",
+   "version": "1",
+   "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "asked_by": {
+    "kind": "person",
+    "id": 1,
+    "name": "Test reader",
+    "name_ar": "Test reader",
+    "title": null,
+    "title_ar": null
+   },
+   "asked_at": "2026-12-21T08:00:00Z",
+   "note": null,
+   "decided_by": null,
+   "decided_at": null,
+   "answer": null,
+   "expires_at": null,
+   "may": [
+    "withdraw"
+   ],
+   "waits_for_you": false,
+   "why_not_yours": {
+    "code": "you_prepared_it",
+    "en": "You prepared this yourself, so somebody else decides it.",
+    "ar": "أعددت هذا بنفسك، فيبتّ فيه شخص آخر."
+   },
+   "takes": null,
+   "in_the_way": [],
+   "decides": {
+    "permissions": [
+     {
+      "key": "workforce.govern",
+      "name": "Govern the workforce",
+      "name_ar": "حوكمة القوى العاملة"
+     }
+    ],
+    "second_person": true,
+    "people": [],
+    "more": 0
+   },
+   "asked": [
+    {
+     "label": {
+      "en": "About",
+      "ar": "الموضوع"
+     },
+     "kind": "text",
+     "text": {
+      "en": "More permissions for Omar Adel for a time",
+      "ar": "صلاحيات أكثر لعمر عادل لمدة"
+     },
+     "href": null
+    },
+    {
+     "label": {
+      "en": "What for",
+      "ar": "الغرض"
+     },
+     "kind": "text",
+     "text": {
+      "en": "The comparison of the three rivals",
+      "ar": "مقارنة المنافسين الثلاثة"
+     },
+     "href": null
+    }
+   ],
+   "about": {
+    "kind": "grant",
+    "id": 3,
+    "employee": {
+     "kind": "employee",
+     "id": 14,
+     "name": "Omar Adel",
+     "name_ar": "عمر عادل",
+     "title": "Market Researcher",
+     "title_ar": "باحث أسواق",
+     "look": {
+      "cast": "m02"
+     }
+    },
+    "order_id": 39,
+    "permissions": [
+     {
+      "key": "reports.view",
+      "name": "View reports",
+      "name_ar": "عرض التقارير"
+     },
+     {
+      "key": "orders.view",
+      "name": "View orders",
+      "name_ar": "عرض الطلبات"
+     }
+    ],
+    "acts": [
+     {
+      "key": "make_report",
+      "name": "Make a report",
+      "name_ar": "إعداد تقرير"
+     }
+    ],
+    "purpose": "The comparison of the three rivals",
+    "because": "It cannot see our own prices without it.",
+    "state": {
+     "key": "asked",
+     "name": "asked",
+     "name_ar": "asked"
+    },
+    "ends_at": "2026-12-28T21:00:00Z",
+    "asked_by": {
+     "kind": "person",
+     "id": 5,
+     "name": "Sami Hadi",
+     "name_ar": "Sami Hadi",
+     "title": null,
+     "title_ar": null
+    },
+    "asked_by_itself": false,
+    "asked_at": "2026-12-21T08:00:00Z",
+    "given_by": null,
+    "given_at": null,
+    "ended_by": null,
+    "ended_at": null,
+    "ended_because": null,
+    "approval_id": 9,
+    "may": []
+   },
+   "steps": [
+    {
+     "action": "requested",
+     "from": null,
+     "to": "pending",
+     "by": {
+      "kind": "person",
+      "id": 5,
+      "name": "Sami Hadi",
+      "name_ar": "Sami Hadi",
+      "title": null,
+      "title_ar": null
+     },
+     "at": "2026-12-21T08:00:00Z",
+     "note": null,
+     "because": []
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/approvals/11": {
+  "data": {
+   "id": 11,
+   "office_id": 21,
+   "operation": {
+    "key": "legal.filing.submit",
+    "name": "Approve a filing",
+    "name_ar": "اعتماد إقرار"
+   },
+   "of": "law",
+   "answered_here": false,
+   "to": "/legal/approvals?request=11",
+   "status": "pending",
+   "title": null,
+   "title_ar": null,
+   "version": "1",
+   "digest": null,
+   "asked_by": {
+    "kind": "person",
+    "id": 5,
+    "name": "Sami Hadi",
+    "name_ar": "Sami Hadi",
+    "title": null,
+    "title_ar": null
+   },
+   "asked_at": "2026-12-21T08:00:00Z",
+   "note": null,
+   "decided_by": null,
+   "decided_at": null,
+   "answer": null,
+   "expires_at": null,
+   "may": [],
+   "waits_for_you": false,
+   "why_not_yours": null,
+   "takes": {
+    "key": "legal.filing.approve",
+    "name": "Approve filings",
+    "name_ar": "اعتماد الإقرارات"
+   },
+   "in_the_way": [],
+   "decides": {
+    "permissions": [
+     {
+      "key": "legal.filing.approve",
+      "name": "Approve filings",
+      "name_ar": "اعتماد الإقرارات"
+     }
+    ],
+    "second_person": true,
+    "people": null,
+    "more": 0
+   },
+   "asked": [],
+   "about": null,
+   "steps": [
+    {
+     "action": "requested",
+     "from": null,
+     "to": "pending",
+     "by": {
+      "kind": "person",
+      "id": 5,
+      "name": "Sami Hadi",
+      "name_ar": "Sami Hadi",
+      "title": null,
+      "title_ar": null
+     },
+     "at": "2026-12-21T08:00:00Z",
+     "note": null,
+     "because": []
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/governance": {
+  "data": {
+   "levels": [
+    {
+     "level": 1,
+     "name": "Answers",
+     "name_ar": "يجيب",
+     "says": "Reads, thinks and drafts when somebody asks.",
+     "says_ar": "يقرأ ويفكر ويكتب المسودات حين يُطلب منه.",
+     "employees": []
+    },
+    {
+     "level": 2,
+     "name": "Prepares",
+     "name_ar": "يُعدّ",
+     "says": "Prepares reports and findings by itself and tells of them.",
+     "says_ar": "يُعدّ التقارير والنتائج من نفسه ويخبر بها.",
+     "employees": [
+      {
+       "kind": "employee",
+       "id": 12,
+       "name": "Nura Salem",
+       "name_ar": "نورة سالم",
+       "title": "Financial Analyst",
+       "title_ar": "محللة مالية",
+       "look": {
+        "cast": "w01"
+       }
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Takes part",
+     "name_ar": "يشارك",
+     "says": "Opens tasks and asks colleagues, within what its terms name.",
+     "says_ar": "يفتح المهام ويسأل الزملاء ضمن ما تذكره شروط عمله.",
+     "employees": [
+      {
+       "kind": "employee",
+       "id": 14,
+       "name": "Omar Adel",
+       "name_ar": "عمر عادل",
+       "title": "Market Researcher",
+       "title_ar": "باحث أسواق",
+       "look": {
+        "cast": "m02"
+       }
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Leads",
+     "name_ar": "يقود",
+     "says": "Plans work and hands it on to others, within what its terms name.",
+     "says_ar": "يخطط العمل ويوزعه على غيره ضمن ما تذكره شروط عمله.",
+     "employees": []
+    }
+   ],
+   "acts": [
+    {
+     "key": "read_figures",
+     "name": "Read figures",
+     "name_ar": "قراءة الأرقام",
+     "from": 1,
+     "by_itself_from": 2
+    },
+    {
+     "key": "draft_document",
+     "name": "Draft a document",
+     "name_ar": "كتابة مسودة مستند",
+     "from": 1,
+     "by_itself_from": 2
+    },
+    {
+     "key": "make_report",
+     "name": "Make a report",
+     "name_ar": "إعداد تقرير",
+     "from": 1,
+     "by_itself_from": 2
+    },
+    {
+     "key": "ask_approval",
+     "name": "Ask for an approval",
+     "name_ar": "طلب اعتماد",
+     "from": 1,
+     "by_itself_from": 1
+    },
+    {
+     "key": "open_task",
+     "name": "Open a task",
+     "name_ar": "فتح مهمة",
+     "from": 3,
+     "by_itself_from": 3
+    },
+    {
+     "key": "ask_colleague",
+     "name": "Ask a colleague",
+     "name_ar": "سؤال زميل",
+     "from": 3,
+     "by_itself_from": 3
+    },
+    {
+     "key": "hand_over",
+     "name": "Hand work over",
+     "name_ar": "تسليم عمل",
+     "from": 4,
+     "by_itself_from": 4
+    },
+    {
+     "key": "open_meeting",
+     "name": "Open a meeting",
+     "name_ar": "فتح اجتماع",
+     "from": 3,
+     "by_itself_from": null
+    }
+   ],
+   "never": [
+    {
+     "key": "write_odoo",
+     "name": "Write in Odoo",
+     "name_ar": "الكتابة في أودو"
+    },
+    {
+     "key": "pay",
+     "name": "Pay",
+     "name_ar": "الدفع"
+    },
+    {
+     "key": "sign",
+     "name": "Sign",
+     "name_ar": "التوقيع"
+    },
+    {
+     "key": "contact_outside",
+     "name": "Contact anybody outside",
+     "name_ar": "التواصل مع أي جهة خارجية"
+    },
+    {
+     "key": "change_rights",
+     "name": "Change rights",
+     "name_ar": "تغيير الصلاحيات"
+    }
+   ],
+   "policies": [
+    {
+     "id": 1,
+     "act": {
+      "key": "open_task",
+      "name": "Open a task",
+      "name_ar": "فتح مهمة"
+     },
+     "rule": {
+      "key": "approve",
+      "name": "Only with an approval",
+      "name_ar": "باعتماد فقط"
+     },
+     "data": null,
+     "department": null,
+     "because": "Tasks for colleagues are looked at first.",
+     "set_by": {
+      "kind": "person",
+      "id": 6,
+      "name": "Huda Nasser",
+      "name_ar": "Huda Nasser",
+      "title": null,
+      "title_ar": null
+     },
+     "set_at": "2026-12-10T08:00:00Z",
+     "ended_by": null,
+     "ended_at": null,
+     "ended_because": null,
+     "may": [
+      "end"
+     ]
+    },
+    {
+     "id": 2,
+     "act": {
+      "key": "read_figures",
+      "name": "Read figures",
+      "name_ar": "قراءة الأرقام"
+     },
+     "rule": {
+      "key": "forbid",
+      "name": "Forbidden",
+      "name_ar": "ممنوع"
+     },
+     "data": "restricted",
+     "department": {
+      "id": 4,
+      "name": "Marketing",
+      "name_ar": "التسويق"
+     },
+     "because": "Tasks for colleagues are looked at first.",
+     "set_by": {
+      "kind": "person",
+      "id": 6,
+      "name": "Huda Nasser",
+      "name_ar": "Huda Nasser",
+      "title": null,
+      "title_ar": null
+     },
+     "set_at": "2026-12-10T08:00:00Z",
+     "ended_by": null,
+     "ended_at": null,
+     "ended_because": null,
+     "may": [
+      "end"
+     ]
+    }
+   ],
+   "policies_before": [
+    {
+     "id": 3,
+     "act": {
+      "key": "make_report",
+      "name": "Make a report",
+      "name_ar": "إعداد تقرير"
+     },
+     "rule": {
+      "key": "forbid",
+      "name": "Forbidden",
+      "name_ar": "ممنوع"
+     },
+     "data": null,
+     "department": null,
+     "because": "Tasks for colleagues are looked at first.",
+     "set_by": {
+      "kind": "person",
+      "id": 6,
+      "name": "Huda Nasser",
+      "name_ar": "Huda Nasser",
+      "title": null,
+      "title_ar": null
+     },
+     "set_at": "2026-12-10T08:00:00Z",
+     "ended_by": {
+      "kind": "person",
+      "id": 6,
+      "name": "Huda Nasser",
+      "name_ar": "Huda Nasser",
+      "title": null,
+      "title_ar": null
+     },
+     "ended_at": "2026-12-12T08:00:00Z",
+     "ended_because": "No longer needed.",
+     "may": []
+    }
+   ],
+   "grants": [
+    {
+     "id": 3,
+     "employee": {
+      "kind": "employee",
+      "id": 14,
+      "name": "Omar Adel",
+      "name_ar": "عمر عادل",
+      "title": "Market Researcher",
+      "title_ar": "باحث أسواق",
+      "look": {
+       "cast": "m02"
+      }
+     },
+     "order_id": 39,
+     "permissions": [
+      {
+       "key": "reports.view",
+       "name": "View reports",
+       "name_ar": "عرض التقارير"
+      },
+      {
+       "key": "orders.view",
+       "name": "View orders",
+       "name_ar": "عرض الطلبات"
+      }
+     ],
+     "acts": [
+      {
+       "key": "make_report",
+       "name": "Make a report",
+       "name_ar": "إعداد تقرير"
+      }
+     ],
+     "purpose": "The comparison of the three rivals",
+     "because": "It cannot see our own prices without it.",
+     "state": {
+      "key": "asked",
+      "name": "asked",
+      "name_ar": "asked"
+     },
+     "ends_at": "2026-12-28T21:00:00Z",
+     "asked_by": {
+      "kind": "person",
+      "id": 5,
+      "name": "Sami Hadi",
+      "name_ar": "Sami Hadi",
+      "title": null,
+      "title_ar": null
+     },
+     "asked_by_itself": false,
+     "asked_at": "2026-12-21T08:00:00Z",
+     "given_by": null,
+     "given_at": null,
+     "ended_by": null,
+     "ended_at": null,
+     "ended_because": null,
+     "approval_id": 9,
+     "may": [
+      "withdraw"
+     ]
+    },
+    {
+     "id": 2,
+     "employee": {
+      "kind": "employee",
+      "id": 14,
+      "name": "Omar Adel",
+      "name_ar": "عمر عادل",
+      "title": "Market Researcher",
+      "title_ar": "باحث أسواق",
+      "look": {
+       "cast": "m02"
+      }
+     },
+     "order_id": 39,
+     "permissions": [
+      {
+       "key": "reports.view",
+       "name": "View reports",
+       "name_ar": "عرض التقارير"
+      },
+      {
+       "key": "orders.view",
+       "name": "View orders",
+       "name_ar": "عرض الطلبات"
+      }
+     ],
+     "acts": [
+      {
+       "key": "make_report",
+       "name": "Make a report",
+       "name_ar": "إعداد تقرير"
+      }
+     ],
+     "purpose": "The comparison of the three rivals",
+     "because": "It cannot see our own prices without it.",
+     "state": {
+      "key": "in_force",
+      "name": "in_force",
+      "name_ar": "in_force"
+     },
+     "ends_at": "2026-12-28T21:00:00Z",
+     "asked_by": {
+      "kind": "person",
+      "id": 5,
+      "name": "Sami Hadi",
+      "name_ar": "Sami Hadi",
+      "title": null,
+      "title_ar": null
+     },
+     "asked_by_itself": false,
+     "asked_at": "2026-12-21T08:00:00Z",
+     "given_by": {
+      "kind": "person",
+      "id": 6,
+      "name": "Huda Nasser",
+      "name_ar": "Huda Nasser",
+      "title": null,
+      "title_ar": null
+     },
+     "given_at": "2026-12-21T09:00:00Z",
+     "ended_by": null,
+     "ended_at": null,
+     "ended_because": null,
+     "approval_id": 9,
+     "may": [
+      "take_back"
+     ]
+    },
+    {
+     "id": 1,
+     "employee": {
+      "kind": "employee",
+      "id": 14,
+      "name": "Omar Adel",
+      "name_ar": "عمر عادل",
+      "title": "Market Researcher",
+      "title_ar": "باحث أسواق",
+      "look": {
+       "cast": "m02"
+      }
+     },
+     "order_id": 39,
+     "permissions": [
+      {
+       "key": "reports.view",
+       "name": "View reports",
+       "name_ar": "عرض التقارير"
+      },
+      {
+       "key": "orders.view",
+       "name": "View orders",
+       "name_ar": "عرض الطلبات"
+      }
+     ],
+     "acts": [
+      {
+       "key": "make_report",
+       "name": "Make a report",
+       "name_ar": "إعداد تقرير"
+      }
+     ],
+     "purpose": "The comparison of the three rivals",
+     "because": "It cannot see our own prices without it.",
+     "state": {
+      "key": "ran_out",
+      "name": "ran_out",
+      "name_ar": "ran_out"
+     },
+     "ends_at": "2026-12-28T21:00:00Z",
+     "asked_by": {
+      "kind": "person",
+      "id": 5,
+      "name": "Sami Hadi",
+      "name_ar": "Sami Hadi",
+      "title": null,
+      "title_ar": null
+     },
+     "asked_by_itself": false,
+     "asked_at": "2026-12-21T08:00:00Z",
+     "given_by": {
+      "kind": "person",
+      "id": 6,
+      "name": "Huda Nasser",
+      "name_ar": "Huda Nasser",
+      "title": null,
+      "title_ar": null
+     },
+     "given_at": "2026-12-21T09:00:00Z",
+     "ended_by": null,
+     "ended_at": null,
+     "ended_because": null,
+     "approval_id": 9,
+     "may": []
+    }
+   ],
+   "may": [
+    "set_policy",
+    "ask_grant"
+   ]
+  }
+ },
+ "/workforce/offices/21/governance/choices": {
+  "data": {
+   "acts": [
+    {
+     "key": "read_figures",
+     "name": "Read figures",
+     "name_ar": "قراءة الأرقام"
+    },
+    {
+     "key": "draft_document",
+     "name": "Draft a document",
+     "name_ar": "كتابة مسودة مستند"
+    },
+    {
+     "key": "make_report",
+     "name": "Make a report",
+     "name_ar": "إعداد تقرير"
+    },
+    {
+     "key": "ask_approval",
+     "name": "Ask for an approval",
+     "name_ar": "طلب اعتماد"
+    },
+    {
+     "key": "open_task",
+     "name": "Open a task",
+     "name_ar": "فتح مهمة"
+    },
+    {
+     "key": "ask_colleague",
+     "name": "Ask a colleague",
+     "name_ar": "سؤال زميل"
+    },
+    {
+     "key": "hand_over",
+     "name": "Hand work over",
+     "name_ar": "تسليم عمل"
+    },
+    {
+     "key": "open_meeting",
+     "name": "Open a meeting",
+     "name_ar": "فتح اجتماع"
+    },
+    {
+     "key": "spend",
+     "name": "Spend money",
+     "name_ar": "إنفاق المال"
+    }
+   ],
+   "rules": [
+    {
+     "key": "forbid",
+     "name": "Forbidden",
+     "name_ar": "ممنوع"
+    },
+    {
+     "key": "approve",
+     "name": "Only with an approval",
+     "name_ar": "باعتماد فقط"
+    }
+   ],
+   "departments": [
+    {
+     "id": 4,
+     "name": "Marketing",
+     "name_ar": "التسويق"
+    }
+   ],
+   "permissions": [
+    {
+     "key": "reports.view",
+     "name": "View reports",
+     "name_ar": "عرض التقارير"
+    },
+    {
+     "key": "finance.view",
+     "name": "View finance",
+     "name_ar": "عرض المالية"
+    },
+    {
+     "key": "orders.view",
+     "name": "View orders",
+     "name_ar": "عرض الطلبات"
+    }
+   ],
+   "most_days": 30,
+   "employees": [
+    {
+     "kind": "employee",
+     "id": 12,
+     "name": "Nura Salem",
+     "name_ar": "نورة سالم",
+     "title": "Financial Analyst",
+     "title_ar": "محللة مالية",
+     "look": {
+      "cast": "w01"
+     }
+    },
+    {
+     "kind": "employee",
+     "id": 14,
+     "name": "Omar Adel",
+     "name_ar": "عمر عادل",
+     "title": "Market Researcher",
+     "title_ar": "باحث أسواق",
+     "look": {
+      "cast": "m02"
+     }
+    }
+   ],
+   "work": [
+    {
+     "id": 39,
+     "title": "Compare the prices of three rivals",
+     "stage": "running",
+     "employee": 14
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/emergency": {
+  "data": {
+   "standing": [
+    {
+     "id": 5,
+     "office_id": 21,
+     "scope": {
+      "key": "department",
+      "name": "A department",
+      "name_ar": "قسم"
+     },
+     "kind": {
+      "key": "pause",
+      "name": "Pause",
+      "name_ar": "إيقاف مؤقت"
+     },
+     "about": {
+      "id": 4,
+      "name": "Marketing",
+      "name_ar": "التسويق",
+      "to": "/workforce/organisation?department=4&office=21"
+     },
+     "why": "The figures of November are wrong.",
+     "asked_by": {
+      "kind": "person",
+      "id": 6,
+      "name": "Huda Nasser",
+      "name_ar": "Huda Nasser",
+      "title": null,
+      "title_ar": null
+     },
+     "asked_at": "2026-12-22T08:30:00Z",
+     "ran": 2,
+     "still_running": 2,
+     "in_flight": {
+      "amount": "0.350000",
+      "currency": "USD"
+     },
+     "state": "stopping",
+     "confirmed_at": null,
+     "lifted_by": null,
+     "lifted_at": null,
+     "lifted_why": null,
+     "may": [
+      "lift"
+     ],
+     "lifting_takes_a_reason": false
+    }
+   ],
+   "before": [
+    {
+     "id": 2,
+     "office_id": 21,
+     "scope": {
+      "key": "office",
+      "name": "The whole office",
+      "name_ar": "المكتب كله"
+     },
+     "kind": {
+      "key": "stop",
+      "name": "Emergency stop",
+      "name_ar": "إيقاف طوارئ"
+     },
+     "about": null,
+     "why": "The figures of November are wrong.",
+     "asked_by": {
+      "kind": "person",
+      "id": 6,
+      "name": "Huda Nasser",
+      "name_ar": "Huda Nasser",
+      "title": null,
+      "title_ar": null
+     },
+     "asked_at": "2026-12-22T08:30:00Z",
+     "ran": 2,
+     "still_running": 0,
+     "in_flight": null,
+     "state": "lifted",
+     "confirmed_at": "2026-12-22T08:34:00Z",
+     "lifted_by": {
+      "kind": "person",
+      "id": 6,
+      "name": "Huda Nasser",
+      "name_ar": "Huda Nasser",
+      "title": null,
+      "title_ar": null
+     },
+     "lifted_at": "2026-12-22T09:00:00Z",
+     "lifted_why": "They were put right.",
+     "may": [],
+     "lifting_takes_a_reason": false
+    }
+   ],
+   "may": [
+    "office",
+    "department",
+    "employee",
+    "schedule",
+    "run",
+    "budget"
+   ],
+   "everywhere": true,
+   "scopes": [
+    {
+     "key": "office",
+     "name": "The whole office",
+     "name_ar": "المكتب كله"
+    },
+    {
+     "key": "department",
+     "name": "A department",
+     "name_ar": "قسم"
+    },
+    {
+     "key": "employee",
+     "name": "An employee",
+     "name_ar": "موظف"
+    },
+    {
+     "key": "run",
+     "name": "A piece of work with its parts",
+     "name_ar": "عمل بأجزائه"
+    },
+    {
+     "key": "budget",
+     "name": "What costs money",
+     "name_ar": "ما يكلّف مالاً"
+    },
+    {
+     "key": "everything",
+     "name": "Everything",
+     "name_ar": "كل شيء"
+    }
+   ],
+   "switches": [
+    {
+     "what": {
+      "key": "research_company",
+      "name": "Research on the web, for this company",
+      "name_ar": "البحث في الويب لهذه الشركة"
+     },
+     "id": 7,
+     "name": "Rosalie Trading",
+     "name_ar": "روزالي للتجارة",
+     "on": true,
+     "stopped": null,
+     "warnings": [
+      {
+       "key": "the_law_is_not_read_meanwhile",
+       "name": "Changes of the law on public pages would not be read meanwhile.",
+       "name_ar": "لن تُقرأ في الأثناء تغييرات القانون على الصفحات العامة."
+      }
+     ]
+    },
+    {
+     "what": {
+      "key": "provider",
+      "name": "Provider of models",
+      "name_ar": "مزوّد نماذج"
+     },
+     "id": 2,
+     "name": "Invented provider",
+     "name_ar": "مزوّد مخترع",
+     "on": false,
+     "stopped": null,
+     "warnings": []
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/emergency/targets": {
+  "data": {
+   "employees": [
+    {
+     "kind": "employee",
+     "id": 12,
+     "name": "Nura Salem",
+     "name_ar": "نورة سالم",
+     "title": "Financial Analyst",
+     "title_ar": "محللة مالية",
+     "look": {
+      "cast": "w01"
+     }
+    },
+    {
+     "kind": "employee",
+     "id": 14,
+     "name": "Omar Adel",
+     "name_ar": "عمر عادل",
+     "title": "Market Researcher",
+     "title_ar": "باحث أسواق",
+     "look": {
+      "cast": "m02"
+     }
+    }
+   ],
+   "departments": [
+    {
+     "id": 3,
+     "name": "Finance",
+     "name_ar": "المالية"
+    },
+    {
+     "id": 4,
+     "name": "Marketing",
+     "name_ar": "التسويق"
+    }
+   ],
+   "runs": [
+    {
+     "id": 39,
+     "title": "Compare the prices of three rivals",
+     "stage": "running",
+     "employee": 14
+    },
+    {
+     "id": 41,
+     "title": null,
+     "stage": "queued",
+     "employee": 12
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/emergency/foreseen": {
+  "data": {
+   "in_flight": {
+    "amount": "0.350000",
+    "currency": "USD"
+   },
+   "may": true,
+   "problems": [],
+   "work": {
+    "running": 2,
+    "waiting": 3,
+    "employees": 4,
+    "offices": 1
+   },
+   "warnings": [
+    {
+     "key": "the_law_is_followed_up_by_nobody",
+     "name": "The legal officer would stand still. Nobody in this office follows up the dates of the law.",
+     "name_ar": "سيتوقف المسؤول القانوني، ولن يتابع أحد في هذا المكتب مواعيد القانون."
+    }
+   ],
+   "goes_on": [
+    {
+     "key": "work_by_hand",
+     "name": "What people do with their own hands.",
+     "name_ar": "ما يفعله الناس بأيديهم."
+    },
+    {
+     "key": "the_older_centers",
+     "name": "Law, strategy, finance and every other center.",
+     "name_ar": "القانون والاستراتيجية والمالية وكل مركز آخر."
+    }
+   ],
+   "cannot": [
+    {
+     "key": "what_was_sent_is_paid",
+     "name": "What was sent to a provider already is billed.",
+     "name_ar": "ما أُرسل إلى مزوّد بالفعل يُحاسَب عليه."
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/trail": {
+  "data": [
+   {
+    "id": 90,
+    "action": "workforce.hold.placed",
+    "by": {
+     "kind": "person",
+     "id": 6,
+     "name": "Huda Nasser",
+     "name_ar": "Huda Nasser",
+     "title": null,
+     "title_ar": null
+    },
+    "by_the_platform": false,
+    "about": {
+     "kind": "WorkforceHold",
+     "id": 5
+    },
+    "changes": {},
+    "said": [
+     {
+      "what": "scope",
+      "names": [
+       {
+        "key": "department",
+        "name": "A department",
+        "name_ar": "قسم"
+       }
+      ]
+     }
+    ],
+    "at": "2026-12-21T08:00:00Z"
+   },
+   {
+    "id": 89,
+    "action": "workforce.office.state_changed",
+    "by": {
+     "kind": "person",
+     "id": 6,
+     "name": "Huda Nasser",
+     "name_ar": "Huda Nasser",
+     "title": null,
+     "title_ar": null
+    },
+    "by_the_platform": false,
+    "about": {
+     "kind": "WorkforceOffice",
+     "id": 21
+    },
+    "changes": {},
+    "said": [
+     {
+      "what": "state",
+      "of": "office",
+      "from": "on",
+      "to": "paused"
+     }
+    ],
+    "at": "2026-12-21T08:00:00Z"
+   },
+   {
+    "id": 88,
+    "action": "workforce.policy.set",
+    "by": {
+     "kind": "person",
+     "id": 6,
+     "name": "Huda Nasser",
+     "name_ar": "Huda Nasser",
+     "title": null,
+     "title_ar": null
+    },
+    "by_the_platform": false,
+    "about": {
+     "kind": "WorkforcePolicy",
+     "id": 1
+    },
+    "changes": {},
+    "said": [
+     {
+      "what": "act",
+      "names": [
+       {
+        "key": "open_task",
+        "name": "Open a task",
+        "name_ar": "فتح مهمة"
+       }
+      ]
+     },
+     {
+      "what": "rule",
+      "from": null,
+      "to": {
+       "key": "approve",
+       "name": "Only with an approval",
+       "name_ar": "باعتماد فقط"
+      }
+     }
+    ],
+    "at": "2026-12-21T08:00:00Z"
+   },
+   {
+    "id": 87,
+    "action": "workforce.grant.given",
+    "by": {
+     "kind": "person",
+     "id": 6,
+     "name": "Huda Nasser",
+     "name_ar": "Huda Nasser",
+     "title": null,
+     "title_ar": null
+    },
+    "by_the_platform": false,
+    "about": {
+     "kind": "WorkforceGrant",
+     "id": 2
+    },
+    "changes": {},
+    "said": [
+     {
+      "what": "permissions",
+      "names": [
+       {
+        "key": "reports.view",
+        "name": "View reports",
+        "name_ar": "عرض التقارير"
+       },
+       {
+        "key": "orders.view",
+        "name": "View orders",
+        "name_ar": "عرض الطلبات"
+       }
+      ]
+     }
+    ],
+    "at": "2026-12-21T08:00:00Z"
+   },
+   {
+    "id": 86,
+    "action": "workforce.something.new",
+    "by": null,
+    "by_the_platform": true,
+    "about": {
+     "kind": "SomethingNew",
+     "id": 3
+    },
+    "changes": {},
+    "said": [],
+    "at": "2026-12-21T08:00:00Z"
+   }
+  ],
+  "meta": {
+   "total": 5,
+   "current_page": 1,
+   "per_page": 25,
+   "last_page": 1,
+   "actions": [
+    "workforce.hold.placed",
+    "workforce.office.state_changed",
+    "workforce.policy.set",
+    "workforce.grant.given",
+    "workforce.something.new"
+   ],
+   "people": [
+    {
+     "id": 6,
+     "name": "Huda Nasser"
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/costs/of/order/39": {
+  "data": {
+   "of": {
+    "kind": "order",
+    "id": 39
+   },
+   "currency": "USD",
+   "spent": {
+    "charged": "12.000000",
+    "estimated": "0.250000",
+    "held": "0.000000",
+    "total": "12.250000",
+    "not_billed": 1,
+    "billed_late": 0
+   },
+   "used": {
+    "calls": 140,
+    "tokens": 900000,
+    "pages": 0,
+    "searches": 0,
+    "seconds": 620,
+    "runs": 9
+   },
+   "limits": [],
+   "with_what_is_under_it": true
+  }
+ }
+}

@@ -1,0 +1,3950 @@
+{
+ "/workforce/offices/21/quality": {
+  "data": {
+   "days": 30,
+   "waiting": {
+    "all": 12,
+    "due": 9,
+    "sample": 2,
+    "third_look": 1,
+    "mine": 3,
+    "oldest_at": "2026-12-18T07:15:00Z"
+   },
+   "given": {
+    "all": 41,
+    "accepted": 33,
+    "returned": 6,
+    "refused": 1,
+    "cannot_say": 1,
+    "by_people": 28,
+    "by_ai": 13
+   },
+   "results": 118,
+   "checks": [
+    {
+     "key": "is_of_this_office",
+     "name": "Right company",
+     "name_ar": "الشركة الصحيحة",
+     "how": "Every figure and name belongs to the companies of this office.",
+     "how_ar": "كل رقم واسم يخص شركات هذا المكتب.",
+     "made": 118,
+     "failed": 4
+    },
+    {
+     "key": "agrees_with_the_engine",
+     "name": "Figures agree with the books",
+     "name_ar": "الأرقام مطابقة للدفاتر",
+     "how": "Each figure was asked for again and is the same: amount, currency and day.",
+     "how_ar": "طُلب كل رقم من جديد وجاء كما هو: المبلغ والعملة واليوم.",
+     "made": 117,
+     "failed": 2
+    },
+    {
+     "key": "law_has_its_rule",
+     "name": "Law has its rule",
+     "name_ar": "القانون مسنود بقاعدة",
+     "how": "What is said of the law rests on an approved rule.",
+     "how_ar": "ما يُقال عن القانون يقوم على قاعدة معتمدة.",
+     "made": 116,
+     "failed": 0
+    },
+    {
+     "key": "is_what_was_asked",
+     "name": "Is what was asked for",
+     "name_ar": "مطابق للمطلوب",
+     "how": "It has the form and the language that were asked for.",
+     "how_ar": "بالشكل واللغة المطلوبين.",
+     "made": 115,
+     "failed": 0
+    },
+    {
+     "key": "says_what_is_missing",
+     "name": "Says what is missing",
+     "name_ar": "يصرّح بالنواقص",
+     "how": "What was not read or is not known is said.",
+     "how_ar": "يذكر ما لم يُقرأ وما ليس معروفاً.",
+     "made": 114,
+     "failed": 0
+    }
+   ],
+   "issues": [
+    {
+     "code": "wrong_figure",
+     "en": "Wrong figure",
+     "ar": "رقم خاطئ",
+     "count": 5
+    },
+    {
+     "code": "missing_source",
+     "en": "Source missing",
+     "ar": "مصدر ناقص",
+     "count": 2
+    }
+   ],
+   "needs_a_look": [
+    {
+     "id": 41,
+     "kind": {
+      "code": "due",
+      "en": "Before it counts",
+      "ar": "قبل اعتمادها"
+     },
+     "level": {
+      "code": "person",
+      "en": "A person",
+      "ar": "شخص"
+     },
+     "why": {
+      "code": "asked_by_its_risk",
+      "en": "Its risk asks for it",
+      "ar": "تتطلبها درجة المخاطرة"
+     },
+     "state": {
+      "code": "waiting",
+      "en": "Waiting",
+      "ar": "بانتظار المراجعة"
+     },
+     "order": {
+      "id": 4,
+      "title": "هامش الربح لشهر نوفمبر",
+      "to": "/workforce/work/4?office=21"
+     },
+     "made_by": {
+      "id": "d12",
+      "being": "ai",
+      "title": "Financial analyst",
+      "title_ar": "محللة مالية",
+      "state": "active",
+      "department": null,
+      "name": "Nour",
+      "name_ar": "نور",
+      "photo": null,
+      "to": "/workforce/employees/12"
+     },
+     "reviewer": {
+      "id": "u1",
+      "being": "human",
+      "title": "Accountant",
+      "title_ar": "محاسبة",
+      "state": null,
+      "department": null,
+      "name": "Test reader",
+      "name_ar": "قارئ",
+      "photo": null,
+      "to": "/workforce/people/1"
+     },
+     "answers_to": null,
+     "verdict": null,
+     "severity": null,
+     "method": null,
+     "findings": [],
+     "note": null,
+     "qualification": null,
+     "remarks": [],
+     "set_aside": null,
+     "asked_at": "2026-12-21T08:00:00Z",
+     "given_at": null,
+     "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "lock_version": 3,
+     "to": "/workforce/quality/reviews/41?office=21"
+    },
+    {
+     "id": 42,
+     "kind": {
+      "code": "third_look",
+      "en": "Two results that contradict",
+      "ar": "نتيجتان متناقضتان"
+     },
+     "level": {
+      "code": "person",
+      "en": "A person",
+      "ar": "شخص"
+     },
+     "why": {
+      "code": "asked_by_its_risk",
+      "en": "Its risk asks for it",
+      "ar": "تتطلبها درجة المخاطرة"
+     },
+     "state": {
+      "code": "waiting",
+      "en": "Waiting",
+      "ar": "بانتظار المراجعة"
+     },
+     "order": {
+      "id": 4,
+      "title": "مبيعات الربع الأخير",
+      "to": "/workforce/work/4?office=21"
+     },
+     "made_by": {
+      "id": "d12",
+      "being": "ai",
+      "title": "Financial analyst",
+      "title_ar": "محللة مالية",
+      "state": "active",
+      "department": null,
+      "name": "Nour",
+      "name_ar": "نور",
+      "photo": null,
+      "to": "/workforce/employees/12"
+     },
+     "reviewer": {
+      "id": "u1",
+      "being": "human",
+      "title": "Accountant",
+      "title_ar": "محاسبة",
+      "state": null,
+      "department": null,
+      "name": "Test reader",
+      "name_ar": "قارئ",
+      "photo": null,
+      "to": "/workforce/people/1"
+     },
+     "answers_to": null,
+     "verdict": null,
+     "severity": null,
+     "method": null,
+     "findings": [],
+     "note": null,
+     "qualification": null,
+     "remarks": [],
+     "set_aside": null,
+     "asked_at": "2026-12-21T08:00:00Z",
+     "given_at": null,
+     "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "lock_version": 3,
+     "to": "/workforce/quality/reviews/42?office=21"
+    },
+    {
+     "id": 43,
+     "kind": {
+      "code": "sample",
+      "en": "Looked at afterwards",
+      "ar": "نظرة لاحقة"
+     },
+     "level": {
+      "code": "person",
+      "en": "A person",
+      "ar": "شخص"
+     },
+     "why": {
+      "code": "asked_by_its_risk",
+      "en": "Its risk asks for it",
+      "ar": "تتطلبها درجة المخاطرة"
+     },
+     "state": {
+      "code": "waiting",
+      "en": "Waiting",
+      "ar": "بانتظار المراجعة"
+     },
+     "order": {
+      "id": 4,
+      "title": "مخزون الفروع",
+      "to": "/workforce/work/4?office=21"
+     },
+     "made_by": {
+      "id": "d12",
+      "being": "ai",
+      "title": "Financial analyst",
+      "title_ar": "محللة مالية",
+      "state": "active",
+      "department": null,
+      "name": "Nour",
+      "name_ar": "نور",
+      "photo": null,
+      "to": "/workforce/employees/12"
+     },
+     "reviewer": {
+      "id": "d14",
+      "being": "ai",
+      "title": "Chief auditor",
+      "title_ar": "كبيرة المدققين",
+      "state": "active",
+      "department": null,
+      "name": "Hessa",
+      "name_ar": "حصة",
+      "photo": null,
+      "to": "/workforce/employees/14"
+     },
+     "answers_to": null,
+     "verdict": null,
+     "severity": null,
+     "method": null,
+     "findings": [],
+     "note": null,
+     "qualification": null,
+     "remarks": [],
+     "set_aside": null,
+     "asked_at": "2026-12-21T08:00:00Z",
+     "given_at": null,
+     "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "lock_version": 3,
+     "to": "/workforce/quality/reviews/43?office=21"
+    }
+   ],
+   "may": [
+    "review",
+    "change_rules"
+   ]
+  }
+ },
+ "/workforce/offices/21/quality/reviews": {
+  "data": [
+   {
+    "id": 41,
+    "kind": {
+     "code": "due",
+     "en": "Before it counts",
+     "ar": "قبل اعتمادها"
+    },
+    "level": {
+     "code": "person",
+     "en": "A person",
+     "ar": "شخص"
+    },
+    "why": {
+     "code": "asked_by_its_risk",
+     "en": "Its risk asks for it",
+     "ar": "تتطلبها درجة المخاطرة"
+    },
+    "state": {
+     "code": "waiting",
+     "en": "Waiting",
+     "ar": "بانتظار المراجعة"
+    },
+    "order": {
+     "id": 4,
+     "title": "هامش الربح لشهر نوفمبر",
+     "to": "/workforce/work/4?office=21"
+    },
+    "made_by": {
+     "id": "d12",
+     "being": "ai",
+     "title": "Financial analyst",
+     "title_ar": "محللة مالية",
+     "state": "active",
+     "department": null,
+     "name": "Nour",
+     "name_ar": "نور",
+     "photo": null,
+     "to": "/workforce/employees/12"
+    },
+    "reviewer": {
+     "id": "u1",
+     "being": "human",
+     "title": "Accountant",
+     "title_ar": "محاسبة",
+     "state": null,
+     "department": null,
+     "name": "Test reader",
+     "name_ar": "قارئ",
+     "photo": null,
+     "to": "/workforce/people/1"
+    },
+    "answers_to": null,
+    "verdict": null,
+    "severity": null,
+    "method": null,
+    "findings": [],
+    "note": null,
+    "qualification": null,
+    "remarks": [],
+    "set_aside": null,
+    "asked_at": "2026-12-21T08:00:00Z",
+    "given_at": null,
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "lock_version": 3,
+    "to": "/workforce/quality/reviews/41?office=21"
+   },
+   {
+    "id": 40,
+    "kind": {
+     "code": "sample",
+     "en": "Looked at afterwards",
+     "ar": "نظرة لاحقة"
+    },
+    "level": {
+     "code": "person",
+     "en": "A person",
+     "ar": "شخص"
+    },
+    "why": {
+     "code": "asked_by_its_risk",
+     "en": "Its risk asks for it",
+     "ar": "تتطلبها درجة المخاطرة"
+    },
+    "state": {
+     "code": "given",
+     "en": "Reviewed",
+     "ar": "تمت"
+    },
+    "order": {
+     "id": 4,
+     "title": "مخزون الفروع",
+     "to": "/workforce/work/4?office=21"
+    },
+    "made_by": {
+     "id": "d12",
+     "being": "ai",
+     "title": "Financial analyst",
+     "title_ar": "محللة مالية",
+     "state": "active",
+     "department": null,
+     "name": "Nour",
+     "name_ar": "نور",
+     "photo": null,
+     "to": "/workforce/employees/12"
+    },
+    "reviewer": {
+     "id": "d14",
+     "being": "ai",
+     "title": "Chief auditor",
+     "title_ar": "كبيرة المدققين",
+     "state": "active",
+     "department": null,
+     "name": "Hessa",
+     "name_ar": "حصة",
+     "photo": null,
+     "to": "/workforce/employees/14"
+    },
+    "answers_to": {
+     "id": "u7",
+     "being": "human",
+     "title": "Accountant",
+     "title_ar": "محاسبة",
+     "state": null,
+     "department": null,
+     "name": "Rana Example",
+     "name_ar": "رنا مثال",
+     "photo": null,
+     "to": "/workforce/colleagues/7"
+    },
+    "verdict": {
+     "code": "accepted",
+     "en": "Accepted",
+     "ar": "مقبولة"
+    },
+    "severity": null,
+    "method": {
+     "code": "checked_again_by_an_ai",
+     "en": "An AI looked: every check was made again and the figures were asked for again",
+     "ar": "نظر ذكاء اصطناعي: أُعيد كل فحص وطُلبت الأرقام من جديد"
+    },
+    "findings": [],
+    "note": null,
+    "qualification": null,
+    "remarks": [
+     {
+      "code": "an_ai_looked",
+      "en": "An AI looked at this. It is no certificate of an auditor, a lawyer or an accountant.",
+      "ar": "نظر في هذا ذكاء اصطناعي. وليس شهادة من مدقق أو محامٍ أو محاسب."
+     }
+    ],
+    "set_aside": null,
+    "asked_at": "2026-12-21T08:00:00Z",
+    "given_at": "2026-12-21T10:30:00Z",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "lock_version": 3,
+    "to": "/workforce/quality/reviews/40?office=21"
+   },
+   {
+    "id": 39,
+    "kind": {
+     "code": "due",
+     "en": "Before it counts",
+     "ar": "قبل اعتمادها"
+    },
+    "level": {
+     "code": "person",
+     "en": "A person",
+     "ar": "شخص"
+    },
+    "why": {
+     "code": "asked_by_its_risk",
+     "en": "Its risk asks for it",
+     "ar": "تتطلبها درجة المخاطرة"
+    },
+    "state": {
+     "code": "given",
+     "en": "Reviewed",
+     "ar": "تمت"
+    },
+    "order": {
+     "id": 4,
+     "title": "هامش الربح لشهر نوفمبر",
+     "to": "/workforce/work/4?office=21"
+    },
+    "made_by": {
+     "id": "d12",
+     "being": "ai",
+     "title": "Financial analyst",
+     "title_ar": "محللة مالية",
+     "state": "active",
+     "department": null,
+     "name": "Nour",
+     "name_ar": "نور",
+     "photo": null,
+     "to": "/workforce/employees/12"
+    },
+    "reviewer": {
+     "id": "u1",
+     "being": "human",
+     "title": "Accountant",
+     "title_ar": "محاسبة",
+     "state": null,
+     "department": null,
+     "name": "Test reader",
+     "name_ar": "قارئ",
+     "photo": null,
+     "to": "/workforce/people/1"
+    },
+    "answers_to": null,
+    "verdict": {
+     "code": "returned",
+     "en": "Sent back",
+     "ar": "أُعيدت"
+    },
+    "severity": {
+     "code": "material",
+     "en": "Material",
+     "ar": "جوهرية"
+    },
+    "method": {
+     "code": "read_by_a_person",
+     "en": "Read by a person",
+     "ar": "قرأه شخص"
+    },
+    "findings": [
+     {
+      "issue": {
+       "code": "wrong_figure",
+       "en": "Wrong figure",
+       "ar": "رقم خاطئ"
+      },
+      "severity": {
+       "code": "material",
+       "en": "Material",
+       "ar": "جوهرية"
+      },
+      "said": "تذكر الدفاتر مبلغاً آخر.",
+      "evidence": [],
+      "order": {
+       "id": 6,
+       "to": "/workforce/work/6?office=21"
+      }
+     }
+    ],
+    "note": "أعد القراءة من الدفاتر.",
+    "qualification": null,
+    "remarks": [],
+    "set_aside": null,
+    "asked_at": "2026-12-21T08:00:00Z",
+    "given_at": "2026-12-21T10:30:00Z",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "lock_version": 3,
+    "to": "/workforce/quality/reviews/39?office=21"
+   }
+  ],
+  "meta": {
+   "total": 3,
+   "page": 1,
+   "per_page": 25,
+   "last_page": 1,
+   "choices": {
+    "states": [
+     {
+      "code": "waiting",
+      "en": "Waiting",
+      "ar": "بانتظار المراجعة"
+     },
+     {
+      "code": "given",
+      "en": "Reviewed",
+      "ar": "تمت"
+     },
+     {
+      "code": "withdrawn",
+      "en": "No longer needed",
+      "ar": "لم تعد مطلوبة"
+     }
+    ],
+    "kinds": [
+     {
+      "code": "due",
+      "en": "Before it counts",
+      "ar": "قبل اعتمادها"
+     },
+     {
+      "code": "sample",
+      "en": "Looked at afterwards",
+      "ar": "نظرة لاحقة"
+     },
+     {
+      "code": "third_look",
+      "en": "Two results that contradict",
+      "ar": "نتيجتان متناقضتان"
+     }
+    ],
+    "verdicts": [
+     {
+      "code": "accepted",
+      "en": "Accepted",
+      "ar": "مقبولة"
+     },
+     {
+      "code": "returned",
+      "en": "Sent back",
+      "ar": "أُعيدت"
+     },
+     {
+      "code": "refused",
+      "en": "Refused",
+      "ar": "مرفوضة"
+     },
+     {
+      "code": "cannot_say",
+      "en": "Could not decide",
+      "ar": "تعذّر البت"
+     },
+     {
+      "code": "this_one_holds",
+      "en": "This one holds",
+      "ar": "هذه هي الصحيحة"
+     },
+     {
+      "code": "the_other_holds",
+      "en": "The other one holds",
+      "ar": "الأخرى هي الصحيحة"
+     },
+     {
+      "code": "both_stand",
+      "en": "Both stand, the disagreement stays open",
+      "ar": "تبقى الاثنتان ويبقى الخلاف مفتوحاً"
+     },
+     {
+      "code": "came_true",
+      "en": "It came true",
+      "ar": "تحقق"
+     },
+     {
+      "code": "partly",
+      "en": "Partly",
+      "ar": "تحقق جزئياً"
+     },
+     {
+      "code": "did_not",
+      "en": "It did not",
+      "ar": "لم يتحقق"
+     }
+    ]
+   }
+  }
+ },
+ "/workforce/offices/21/quality/reviews/41": {
+  "data": {
+   "id": 41,
+   "kind": {
+    "code": "due",
+    "en": "Before it counts",
+    "ar": "قبل اعتمادها"
+   },
+   "level": {
+    "code": "person",
+    "en": "A person",
+    "ar": "شخص"
+   },
+   "why": {
+    "code": "asked_by_its_risk",
+    "en": "Its risk asks for it",
+    "ar": "تتطلبها درجة المخاطرة"
+   },
+   "state": {
+    "code": "waiting",
+    "en": "Waiting",
+    "ar": "بانتظار المراجعة"
+   },
+   "order": {
+    "id": 4,
+    "title": "هامش الربح لشهر نوفمبر",
+    "to": "/workforce/work/4?office=21"
+   },
+   "made_by": {
+    "id": "d12",
+    "being": "ai",
+    "title": "Financial analyst",
+    "title_ar": "محللة مالية",
+    "state": "active",
+    "department": null,
+    "name": "Nour",
+    "name_ar": "نور",
+    "photo": null,
+    "to": "/workforce/employees/12"
+   },
+   "reviewer": {
+    "id": "u1",
+    "being": "human",
+    "title": "Accountant",
+    "title_ar": "محاسبة",
+    "state": null,
+    "department": null,
+    "name": "Test reader",
+    "name_ar": "قارئ",
+    "photo": null,
+    "to": "/workforce/people/1"
+   },
+   "answers_to": null,
+   "verdict": null,
+   "severity": null,
+   "method": null,
+   "findings": [],
+   "note": null,
+   "qualification": null,
+   "remarks": [],
+   "set_aside": null,
+   "asked_at": "2026-12-21T08:00:00Z",
+   "given_at": null,
+   "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "lock_version": 3,
+   "to": "/workforce/quality/reviews/41?office=21",
+   "may": [
+    "give"
+   ],
+   "why_not": [],
+   "verdicts": [
+    {
+     "code": "accepted",
+     "en": "Accepted",
+     "ar": "مقبولة"
+    },
+    {
+     "code": "returned",
+     "en": "Sent back",
+     "ar": "أُعيدت"
+    },
+    {
+     "code": "refused",
+     "en": "Refused",
+     "ar": "مرفوضة"
+    },
+    {
+     "code": "cannot_say",
+     "en": "Could not decide",
+     "ar": "تعذّر البت"
+    }
+   ],
+   "choices": {
+    "issues": [
+     {
+      "code": "wrong_figure",
+      "en": "Wrong figure",
+      "ar": "رقم خاطئ"
+     },
+     {
+      "code": "missing_source",
+      "en": "Source missing",
+      "ar": "مصدر ناقص"
+     }
+    ],
+    "severities": [
+     {
+      "code": "note",
+      "en": "Note",
+      "ar": "ملاحظة"
+     },
+     {
+      "code": "minor",
+      "en": "Minor",
+      "ar": "بسيطة"
+     },
+     {
+      "code": "material",
+      "en": "Material",
+      "ar": "جوهرية"
+     },
+     {
+      "code": "critical",
+      "en": "Critical",
+      "ar": "حرجة"
+     }
+    ]
+   },
+   "result": {
+    "id": 9,
+    "number": 2,
+    "form": "report",
+    "state": "in_review",
+    "made_at": "2026-12-21T08:00:00Z",
+    "model": null,
+    "to": "/workforce/results/9?office=21",
+    "content": {
+     "answer": [
+      {
+       "text": "The margin fell by 2.4%.",
+       "text_ar": "انخفض هامش الربح بنسبة 2.4%."
+      }
+     ],
+     "parts": [],
+     "figures": [
+      {
+       "key": "net",
+       "part": "a",
+       "label": {
+        "en": "Net sales",
+        "ar": "صافي المبيعات"
+       },
+       "value": "1250.500",
+       "currency": "KWD",
+       "unit": "money",
+       "as_of": "2026-12-20",
+       "source": null,
+       "unknown": null,
+       "estimated": true,
+       "said": null
+      },
+      {
+       "key": "cost",
+       "part": "a",
+       "label": {
+        "en": "Delivery cost",
+        "ar": "تكلفة التوصيل"
+       },
+       "value": null,
+       "currency": "KWD",
+       "unit": "money",
+       "as_of": null,
+       "source": null,
+       "unknown": "no_cost_yet",
+       "estimated": false,
+       "said": {
+        "key": "no_cost_yet",
+        "text": "No cost is recorded.",
+        "text_ar": "لم تُسجل أي تكلفة."
+       }
+      }
+     ],
+     "tables": [
+      {
+       "id": "by_shop",
+       "part": "a",
+       "title": {
+        "en": "By shop",
+        "ar": "حسب المتجر"
+       },
+       "columns": [
+        {
+         "key": "shop",
+         "kind": "text",
+         "label": {
+          "en": "Shop",
+          "ar": "المتجر"
+         }
+        },
+        {
+         "key": "share",
+         "kind": "figure",
+         "label": {
+          "en": "Share",
+          "ar": "الحصة"
+         }
+        },
+        {
+         "key": "net",
+         "kind": "figure",
+         "label": {
+          "en": "Net sales",
+          "ar": "صافي المبيعات"
+         }
+        }
+       ],
+       "rows": [
+        {
+         "shop": "السالمية",
+         "share": {
+          "value": "61.5",
+          "unit": "percent",
+          "currency": null,
+          "unknown": null,
+          "estimated": false
+         },
+         "net": {
+          "value": null,
+          "unit": "money",
+          "currency": "KWD",
+          "unknown": "no_cost_yet",
+          "estimated": false
+         }
+        }
+       ]
+      }
+     ],
+     "findings": [
+      {
+       "key": "margin.fell",
+       "part": "a",
+       "severity": "urgent",
+       "words": {
+        "en": "Costs rose in November.",
+        "ar": "ارتفعت التكاليف في نوفمبر."
+       }
+      },
+      {
+       "key": "disagree.margin",
+       "part": "a",
+       "severity": "notable",
+       "words": {
+        "en": "Two answers name another margin.",
+        "ar": "ذكر جوابان هامشين مختلفين."
+       }
+      }
+     ],
+     "sources": [
+      {
+       "kind": "report",
+       "id": 2,
+       "title": "تقرير المبيعات",
+       "as_of": "2026-12-20"
+      }
+     ],
+     "coverage": [
+      {
+       "covered": 78,
+       "of": 81,
+       "unit": "days",
+       "what": "days"
+      }
+     ],
+     "unknown": [
+      {
+       "why": {
+        "key": "no_cost_yet",
+        "text": "No cost is recorded.",
+        "text_ar": "لم تُسجل أي تكلفة."
+       }
+      }
+     ],
+     "assumptions": [
+      {
+       "key": "rate",
+       "words": {
+        "en": "The rate of today was used for all months.",
+        "ar": "استُخدم سعر اليوم لكل الأشهر."
+       }
+      }
+     ],
+     "advice": [
+      {
+       "words": {
+        "en": "Agree on delivery prices again.",
+        "ar": "إعادة الاتفاق على أسعار التوصيل."
+       }
+      }
+     ],
+     "words": null
+    }
+   },
+   "beside": null,
+   "beside_is_hidden": false,
+   "differences": [],
+   "checks": [
+    {
+     "key": "is_of_this_office",
+     "name": "Right company",
+     "name_ar": "الشركة الصحيحة",
+     "how": "Every figure and name belongs to the companies of this office.",
+     "how_ar": "كل رقم واسم يخص شركات هذا المكتب.",
+     "moment": {
+      "code": "after",
+      "en": "Before it counted",
+      "ar": "قبل الاعتماد"
+     },
+     "severity": {
+      "code": "critical",
+      "en": "Critical",
+      "ar": "حرجة"
+     },
+     "saw": {},
+     "at": "2026-12-21T08:00:00Z",
+     "may_be_set_aside": false,
+     "why": null,
+     "state": {
+      "code": "passed",
+      "en": "Holds",
+      "ar": "مجتاز"
+     }
+    },
+    {
+     "key": "agrees_with_the_engine",
+     "name": "Figures agree with the books",
+     "name_ar": "الأرقام مطابقة للدفاتر",
+     "how": "Each figure was asked for again and is the same: amount, currency and day.",
+     "how_ar": "طُلب كل رقم من جديد وجاء كما هو: المبلغ والعملة واليوم.",
+     "moment": {
+      "code": "after",
+      "en": "Before it counted",
+      "ar": "قبل الاعتماد"
+     },
+     "severity": {
+      "code": "critical",
+      "en": "Critical",
+      "ar": "حرجة"
+     },
+     "saw": {
+      "compared": 6,
+      "agreed": 6,
+      "moved_on": 0,
+      "not_asked": 0
+     },
+     "at": "2026-12-21T08:00:00Z",
+     "may_be_set_aside": false,
+     "why": null,
+     "state": {
+      "code": "passed",
+      "en": "Holds",
+      "ar": "مجتاز"
+     }
+    },
+    {
+     "key": "law_has_its_rule",
+     "name": "Law has its rule",
+     "name_ar": "القانون مسنود بقاعدة",
+     "how": "What is said of the law rests on an approved rule.",
+     "how_ar": "ما يُقال عن القانون يقوم على قاعدة معتمدة.",
+     "moment": {
+      "code": "after",
+      "en": "Before it counted",
+      "ar": "قبل الاعتماد"
+     },
+     "severity": {
+      "code": "critical",
+      "en": "Critical",
+      "ar": "حرجة"
+     },
+     "saw": {},
+     "at": "2026-12-21T08:00:00Z",
+     "may_be_set_aside": false,
+     "why": {
+      "code": "no_question_of_law",
+      "en": "It says nothing of the law.",
+      "ar": "لا يذكر شيئاً عن القانون."
+     },
+     "state": {
+      "code": "not_applicable",
+      "en": "Does not apply",
+      "ar": "لا ينطبق"
+     }
+    },
+    {
+     "key": "is_what_was_asked",
+     "name": "Is what was asked for",
+     "name_ar": "مطابق للمطلوب",
+     "how": "It has the form and the language that were asked for.",
+     "how_ar": "بالشكل واللغة المطلوبين.",
+     "moment": {
+      "code": "after",
+      "en": "Before it counted",
+      "ar": "قبل الاعتماد"
+     },
+     "severity": {
+      "code": "critical",
+      "en": "Critical",
+      "ar": "حرجة"
+     },
+     "saw": {},
+     "at": "2026-12-21T08:00:00Z",
+     "may_be_set_aside": true,
+     "why": null,
+     "state": {
+      "code": "passed",
+      "en": "Holds",
+      "ar": "مجتاز"
+     }
+    },
+    {
+     "key": "says_what_is_missing",
+     "name": "Says what is missing",
+     "name_ar": "يصرّح بالنواقص",
+     "how": "What was not read or is not known is said.",
+     "how_ar": "يذكر ما لم يُقرأ وما ليس معروفاً.",
+     "moment": {
+      "code": "after",
+      "en": "Before it counted",
+      "ar": "قبل الاعتماد"
+     },
+     "severity": {
+      "code": "critical",
+      "en": "Critical",
+      "ar": "حرجة"
+     },
+     "saw": {},
+     "at": "2026-12-21T08:00:00Z",
+     "may_be_set_aside": false,
+     "why": {
+      "code": "something_is_missing_and_said",
+      "en": "Something is missing, and it says so.",
+      "ar": "ينقصه شيء، وقد صرّح به."
+     },
+     "state": {
+      "code": "noted",
+      "en": "Holds, with a remark",
+      "ar": "مجتاز مع ملاحظة"
+     }
+    }
+   ],
+   "may_be_set_aside": [],
+   "before": []
+  }
+ },
+ "/workforce/offices/21/quality/reviews/42": {
+  "data": {
+   "id": 42,
+   "kind": {
+    "code": "third_look",
+    "en": "Two results that contradict",
+    "ar": "نتيجتان متناقضتان"
+   },
+   "level": {
+    "code": "person",
+    "en": "A person",
+    "ar": "شخص"
+   },
+   "why": {
+    "code": "asked_by_its_risk",
+    "en": "Its risk asks for it",
+    "ar": "تتطلبها درجة المخاطرة"
+   },
+   "state": {
+    "code": "waiting",
+    "en": "Waiting",
+    "ar": "بانتظار المراجعة"
+   },
+   "order": {
+    "id": 4,
+    "title": "هامش الربح لشهر نوفمبر",
+    "to": "/workforce/work/4?office=21"
+   },
+   "made_by": {
+    "id": "d12",
+    "being": "ai",
+    "title": "Financial analyst",
+    "title_ar": "محللة مالية",
+    "state": "active",
+    "department": null,
+    "name": "Nour",
+    "name_ar": "نور",
+    "photo": null,
+    "to": "/workforce/employees/12"
+   },
+   "reviewer": {
+    "id": "u1",
+    "being": "human",
+    "title": "Accountant",
+    "title_ar": "محاسبة",
+    "state": null,
+    "department": null,
+    "name": "Test reader",
+    "name_ar": "قارئ",
+    "photo": null,
+    "to": "/workforce/people/1"
+   },
+   "answers_to": null,
+   "verdict": null,
+   "severity": null,
+   "method": null,
+   "findings": [],
+   "note": null,
+   "qualification": null,
+   "remarks": [],
+   "set_aside": null,
+   "asked_at": "2026-12-21T08:00:00Z",
+   "given_at": null,
+   "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "lock_version": 3,
+   "to": "/workforce/quality/reviews/42?office=21",
+   "may": [
+    "give"
+   ],
+   "why_not": [],
+   "verdicts": [
+    {
+     "code": "this_one_holds",
+     "en": "This one holds",
+     "ar": "هذه هي الصحيحة"
+    },
+    {
+     "code": "the_other_holds",
+     "en": "The other one holds",
+     "ar": "الأخرى هي الصحيحة"
+    },
+    {
+     "code": "both_stand",
+     "en": "Both stand, the disagreement stays open",
+     "ar": "تبقى الاثنتان ويبقى الخلاف مفتوحاً"
+    },
+    {
+     "code": "cannot_say",
+     "en": "Could not decide",
+     "ar": "تعذّر البت"
+    }
+   ],
+   "choices": {
+    "issues": [
+     {
+      "code": "wrong_figure",
+      "en": "Wrong figure",
+      "ar": "رقم خاطئ"
+     },
+     {
+      "code": "missing_source",
+      "en": "Source missing",
+      "ar": "مصدر ناقص"
+     }
+    ],
+    "severities": [
+     {
+      "code": "note",
+      "en": "Note",
+      "ar": "ملاحظة"
+     },
+     {
+      "code": "minor",
+      "en": "Minor",
+      "ar": "بسيطة"
+     },
+     {
+      "code": "material",
+      "en": "Material",
+      "ar": "جوهرية"
+     },
+     {
+      "code": "critical",
+      "en": "Critical",
+      "ar": "حرجة"
+     }
+    ]
+   },
+   "result": {
+    "id": 9,
+    "number": 2,
+    "form": "report",
+    "state": "in_review",
+    "made_at": "2026-12-21T08:00:00Z",
+    "model": null,
+    "to": "/workforce/results/9?office=21",
+    "content": {
+     "answer": [
+      {
+       "text": "The margin fell by 2.4%.",
+       "text_ar": "انخفض هامش الربح بنسبة 2.4%."
+      }
+     ],
+     "parts": [],
+     "figures": [
+      {
+       "key": "net",
+       "part": "a",
+       "label": {
+        "en": "Net sales",
+        "ar": "صافي المبيعات"
+       },
+       "value": "1250.500",
+       "currency": "KWD",
+       "unit": "money",
+       "as_of": "2026-12-20",
+       "source": null,
+       "unknown": null,
+       "estimated": true,
+       "said": null
+      },
+      {
+       "key": "cost",
+       "part": "a",
+       "label": {
+        "en": "Delivery cost",
+        "ar": "تكلفة التوصيل"
+       },
+       "value": null,
+       "currency": "KWD",
+       "unit": "money",
+       "as_of": null,
+       "source": null,
+       "unknown": "no_cost_yet",
+       "estimated": false,
+       "said": {
+        "key": "no_cost_yet",
+        "text": "No cost is recorded.",
+        "text_ar": "لم تُسجل أي تكلفة."
+       }
+      }
+     ],
+     "tables": [
+      {
+       "id": "by_shop",
+       "part": "a",
+       "title": {
+        "en": "By shop",
+        "ar": "حسب المتجر"
+       },
+       "columns": [
+        {
+         "key": "shop",
+         "kind": "text",
+         "label": {
+          "en": "Shop",
+          "ar": "المتجر"
+         }
+        },
+        {
+         "key": "share",
+         "kind": "figure",
+         "label": {
+          "en": "Share",
+          "ar": "الحصة"
+         }
+        },
+        {
+         "key": "net",
+         "kind": "figure",
+         "label": {
+          "en": "Net sales",
+          "ar": "صافي المبيعات"
+         }
+        }
+       ],
+       "rows": [
+        {
+         "shop": "السالمية",
+         "share": {
+          "value": "61.5",
+          "unit": "percent",
+          "currency": null,
+          "unknown": null,
+          "estimated": false
+         },
+         "net": {
+          "value": null,
+          "unit": "money",
+          "currency": "KWD",
+          "unknown": "no_cost_yet",
+          "estimated": false
+         }
+        }
+       ]
+      }
+     ],
+     "findings": [
+      {
+       "key": "margin.fell",
+       "part": "a",
+       "severity": "urgent",
+       "words": {
+        "en": "Costs rose in November.",
+        "ar": "ارتفعت التكاليف في نوفمبر."
+       }
+      },
+      {
+       "key": "disagree.margin",
+       "part": "a",
+       "severity": "notable",
+       "words": {
+        "en": "Two answers name another margin.",
+        "ar": "ذكر جوابان هامشين مختلفين."
+       }
+      }
+     ],
+     "sources": [
+      {
+       "kind": "report",
+       "id": 2,
+       "title": "تقرير المبيعات",
+       "as_of": "2026-12-20"
+      }
+     ],
+     "coverage": [
+      {
+       "covered": 78,
+       "of": 81,
+       "unit": "days",
+       "what": "days"
+      }
+     ],
+     "unknown": [
+      {
+       "why": {
+        "key": "no_cost_yet",
+        "text": "No cost is recorded.",
+        "text_ar": "لم تُسجل أي تكلفة."
+       }
+      }
+     ],
+     "assumptions": [
+      {
+       "key": "rate",
+       "words": {
+        "en": "The rate of today was used for all months.",
+        "ar": "استُخدم سعر اليوم لكل الأشهر."
+       }
+      }
+     ],
+     "advice": [
+      {
+       "words": {
+        "en": "Agree on delivery prices again.",
+        "ar": "إعادة الاتفاق على أسعار التوصيل."
+       }
+      }
+     ],
+     "words": null
+    }
+   },
+   "beside": {
+    "id": 7,
+    "number": 1,
+    "form": "report",
+    "state": "passed",
+    "made_at": "2026-12-21T08:00:00Z",
+    "model": null,
+    "to": "/workforce/results/7?office=21",
+    "content": {
+     "answer": [
+      {
+       "text": "The margin fell by 2.4%.",
+       "text_ar": "انخفض هامش الربح بنسبة 2.4%."
+      }
+     ],
+     "parts": [],
+     "figures": [
+      {
+       "key": "net",
+       "part": "a",
+       "label": {
+        "en": "Net sales",
+        "ar": "صافي المبيعات"
+       },
+       "value": "1250.500",
+       "currency": "KWD",
+       "unit": "money",
+       "as_of": "2026-12-20",
+       "source": null,
+       "unknown": null,
+       "estimated": true,
+       "said": null
+      },
+      {
+       "key": "cost",
+       "part": "a",
+       "label": {
+        "en": "Delivery cost",
+        "ar": "تكلفة التوصيل"
+       },
+       "value": null,
+       "currency": "KWD",
+       "unit": "money",
+       "as_of": null,
+       "source": null,
+       "unknown": "no_cost_yet",
+       "estimated": false,
+       "said": {
+        "key": "no_cost_yet",
+        "text": "No cost is recorded.",
+        "text_ar": "لم تُسجل أي تكلفة."
+       }
+      }
+     ],
+     "tables": [
+      {
+       "id": "by_shop",
+       "part": "a",
+       "title": {
+        "en": "By shop",
+        "ar": "حسب المتجر"
+       },
+       "columns": [
+        {
+         "key": "shop",
+         "kind": "text",
+         "label": {
+          "en": "Shop",
+          "ar": "المتجر"
+         }
+        },
+        {
+         "key": "share",
+         "kind": "figure",
+         "label": {
+          "en": "Share",
+          "ar": "الحصة"
+         }
+        },
+        {
+         "key": "net",
+         "kind": "figure",
+         "label": {
+          "en": "Net sales",
+          "ar": "صافي المبيعات"
+         }
+        }
+       ],
+       "rows": [
+        {
+         "shop": "السالمية",
+         "share": {
+          "value": "61.5",
+          "unit": "percent",
+          "currency": null,
+          "unknown": null,
+          "estimated": false
+         },
+         "net": {
+          "value": null,
+          "unit": "money",
+          "currency": "KWD",
+          "unknown": "no_cost_yet",
+          "estimated": false
+         }
+        }
+       ]
+      }
+     ],
+     "findings": [
+      {
+       "key": "margin.fell",
+       "part": "a",
+       "severity": "urgent",
+       "words": {
+        "en": "Costs rose in November.",
+        "ar": "ارتفعت التكاليف في نوفمبر."
+       }
+      },
+      {
+       "key": "disagree.margin",
+       "part": "a",
+       "severity": "notable",
+       "words": {
+        "en": "Two answers name another margin.",
+        "ar": "ذكر جوابان هامشين مختلفين."
+       }
+      }
+     ],
+     "sources": [
+      {
+       "kind": "report",
+       "id": 2,
+       "title": "تقرير المبيعات",
+       "as_of": "2026-12-20"
+      }
+     ],
+     "coverage": [
+      {
+       "covered": 78,
+       "of": 81,
+       "unit": "days",
+       "what": "days"
+      }
+     ],
+     "unknown": [
+      {
+       "why": {
+        "key": "no_cost_yet",
+        "text": "No cost is recorded.",
+        "text_ar": "لم تُسجل أي تكلفة."
+       }
+      }
+     ],
+     "assumptions": [
+      {
+       "key": "rate",
+       "words": {
+        "en": "The rate of today was used for all months.",
+        "ar": "استُخدم سعر اليوم لكل الأشهر."
+       }
+      }
+     ],
+     "advice": [
+      {
+       "words": {
+        "en": "Agree on delivery prices again.",
+        "ar": "إعادة الاتفاق على أسعار التوصيل."
+       }
+      }
+     ],
+     "words": null
+    },
+    "made_by": {
+     "id": "d13",
+     "being": "ai",
+     "title": "Financial analyst",
+     "title_ar": "محللة مالية",
+     "state": "active",
+     "department": null,
+     "name": "Salem",
+     "name_ar": "سالم",
+     "photo": null,
+     "to": "/workforce/employees/13"
+    },
+    "order": {
+     "id": 8,
+     "title": "مبيعات الربع الأخير",
+     "to": "/workforce/work/8?office=21"
+    }
+   },
+   "beside_is_hidden": false,
+   "differences": [
+    {
+     "key": "net",
+     "label": {
+      "en": "Net sales",
+      "ar": "صافي المبيعات"
+     },
+     "as_of": "2026-12-20",
+     "currency": "KWD",
+     "unit": "money",
+     "this": "1250.500",
+     "other": "1205.500"
+    }
+   ],
+   "checks": [
+    {
+     "key": "is_of_this_office",
+     "name": "Right company",
+     "name_ar": "الشركة الصحيحة",
+     "how": "Every figure and name belongs to the companies of this office.",
+     "how_ar": "كل رقم واسم يخص شركات هذا المكتب.",
+     "moment": {
+      "code": "after",
+      "en": "Before it counted",
+      "ar": "قبل الاعتماد"
+     },
+     "severity": {
+      "code": "critical",
+      "en": "Critical",
+      "ar": "حرجة"
+     },
+     "saw": {},
+     "at": "2026-12-21T08:00:00Z",
+     "may_be_set_aside": false,
+     "why": null,
+     "state": {
+      "code": "passed",
+      "en": "Holds",
+      "ar": "مجتاز"
+     }
+    },
+    {
+     "key": "agrees_with_the_engine",
+     "name": "Figures agree with the books",
+     "name_ar": "الأرقام مطابقة للدفاتر",
+     "how": "Each figure was asked for again and is the same: amount, currency and day.",
+     "how_ar": "طُلب كل رقم من جديد وجاء كما هو: المبلغ والعملة واليوم.",
+     "moment": {
+      "code": "after",
+      "en": "Before it counted",
+      "ar": "قبل الاعتماد"
+     },
+     "severity": {
+      "code": "critical",
+      "en": "Critical",
+      "ar": "حرجة"
+     },
+     "saw": {
+      "compared": 6,
+      "agreed": 6,
+      "moved_on": 0,
+      "not_asked": 0
+     },
+     "at": "2026-12-21T08:00:00Z",
+     "may_be_set_aside": false,
+     "why": null,
+     "state": {
+      "code": "passed",
+      "en": "Holds",
+      "ar": "مجتاز"
+     }
+    },
+    {
+     "key": "law_has_its_rule",
+     "name": "Law has its rule",
+     "name_ar": "القانون مسنود بقاعدة",
+     "how": "What is said of the law rests on an approved rule.",
+     "how_ar": "ما يُقال عن القانون يقوم على قاعدة معتمدة.",
+     "moment": {
+      "code": "after",
+      "en": "Before it counted",
+      "ar": "قبل الاعتماد"
+     },
+     "severity": {
+      "code": "critical",
+      "en": "Critical",
+      "ar": "حرجة"
+     },
+     "saw": {},
+     "at": "2026-12-21T08:00:00Z",
+     "may_be_set_aside": false,
+     "why": {
+      "code": "no_question_of_law",
+      "en": "It says nothing of the law.",
+      "ar": "لا يذكر شيئاً عن القانون."
+     },
+     "state": {
+      "code": "not_applicable",
+      "en": "Does not apply",
+      "ar": "لا ينطبق"
+     }
+    },
+    {
+     "key": "is_what_was_asked",
+     "name": "Is what was asked for",
+     "name_ar": "مطابق للمطلوب",
+     "how": "It has the form and the language that were asked for.",
+     "how_ar": "بالشكل واللغة المطلوبين.",
+     "moment": {
+      "code": "after",
+      "en": "Before it counted",
+      "ar": "قبل الاعتماد"
+     },
+     "severity": {
+      "code": "critical",
+      "en": "Critical",
+      "ar": "حرجة"
+     },
+     "saw": {},
+     "at": "2026-12-21T08:00:00Z",
+     "may_be_set_aside": true,
+     "why": null,
+     "state": {
+      "code": "passed",
+      "en": "Holds",
+      "ar": "مجتاز"
+     }
+    },
+    {
+     "key": "says_what_is_missing",
+     "name": "Says what is missing",
+     "name_ar": "يصرّح بالنواقص",
+     "how": "What was not read or is not known is said.",
+     "how_ar": "يذكر ما لم يُقرأ وما ليس معروفاً.",
+     "moment": {
+      "code": "after",
+      "en": "Before it counted",
+      "ar": "قبل الاعتماد"
+     },
+     "severity": {
+      "code": "critical",
+      "en": "Critical",
+      "ar": "حرجة"
+     },
+     "saw": {},
+     "at": "2026-12-21T08:00:00Z",
+     "may_be_set_aside": false,
+     "why": {
+      "code": "something_is_missing_and_said",
+      "en": "Something is missing, and it says so.",
+      "ar": "ينقصه شيء، وقد صرّح به."
+     },
+     "state": {
+      "code": "noted",
+      "en": "Holds, with a remark",
+      "ar": "مجتاز مع ملاحظة"
+     }
+    }
+   ],
+   "may_be_set_aside": [],
+   "before": []
+  }
+ },
+ "/workforce/offices/21/quality/rules": {
+  "data": {
+   "number": 2,
+   "rules": {
+    "look": {
+     "routine": "checks",
+     "moderate": "reviewer",
+     "sensitive": "person"
+    },
+    "sample": {
+     "routine": 5,
+     "moderate": 15,
+     "sensitive": 25
+    },
+    "least_sample": 20,
+    "books_days": 3,
+    "public_days": 180,
+    "kinds": {
+     "research": {
+      "sample": {
+       "moderate": 30
+      }
+     }
+    },
+    "departments": {
+     "finance": {
+      "look": {
+       "moderate": "person"
+      }
+     }
+    }
+   },
+   "holds": [
+    {
+     "code": "law",
+     "en": "Law and tax",
+     "ar": "القانون والضرائب",
+     "look": {
+      "routine": {
+       "code": "reviewer",
+       "en": "A second look, by a person or another AI employee",
+       "ar": "نظرة ثانية من شخص أو موظف آخر"
+      },
+      "moderate": {
+       "code": "person",
+       "en": "A person",
+       "ar": "شخص"
+      },
+      "sensitive": {
+       "code": "qualified",
+       "en": "A qualified person",
+       "ar": "شخص مؤهل"
+      }
+     },
+     "sample": {
+      "routine": 5,
+      "moderate": 15,
+      "sensitive": 25
+     }
+    },
+    {
+     "code": "finance",
+     "en": "Finance",
+     "ar": "المالية",
+     "look": {
+      "routine": {
+       "code": "checks",
+       "en": "The checks alone",
+       "ar": "الفحوص وحدها"
+      },
+      "moderate": {
+       "code": "reviewer",
+       "en": "A second look, by a person or another AI employee",
+       "ar": "نظرة ثانية من شخص أو موظف آخر"
+      },
+      "sensitive": {
+       "code": "person",
+       "en": "A person",
+       "ar": "شخص"
+      }
+     },
+     "sample": {
+      "routine": 5,
+      "moderate": 15,
+      "sensitive": 25
+     }
+    },
+    {
+     "code": "research",
+     "en": "Research outside",
+     "ar": "البحث الخارجي",
+     "look": {
+      "routine": {
+       "code": "checks",
+       "en": "The checks alone",
+       "ar": "الفحوص وحدها"
+      },
+      "moderate": {
+       "code": "reviewer",
+       "en": "A second look, by a person or another AI employee",
+       "ar": "نظرة ثانية من شخص أو موظف آخر"
+      },
+      "sensitive": {
+       "code": "person",
+       "en": "A person",
+       "ar": "شخص"
+      }
+     },
+     "sample": {
+      "routine": 5,
+      "moderate": 30,
+      "sensitive": 25
+     }
+    },
+    {
+     "code": "other",
+     "en": "Other work",
+     "ar": "أعمال أخرى",
+     "look": {
+      "routine": {
+       "code": "checks",
+       "en": "The checks alone",
+       "ar": "الفحوص وحدها"
+      },
+      "moderate": {
+       "code": "reviewer",
+       "en": "A second look, by a person or another AI employee",
+       "ar": "نظرة ثانية من شخص أو موظف آخر"
+      },
+      "sensitive": {
+       "code": "person",
+       "en": "A person",
+       "ar": "شخص"
+      }
+     },
+     "sample": {
+      "routine": 5,
+      "moderate": 15,
+      "sensitive": 25
+     }
+    }
+   ],
+   "bounds": {
+    "least_sample": [
+     10,
+     200
+    ],
+    "books_days": [
+     1,
+     14
+    ],
+    "public_days": [
+     7,
+     365
+    ]
+   },
+   "least_drawn": {
+    "routine": 2,
+    "moderate": 5,
+    "sensitive": 10
+   },
+   "departments": [
+    {
+     "key": "finance",
+     "name": "Finance",
+     "name_ar": "المالية"
+    }
+   ],
+   "checks": [
+    {
+     "key": "is_of_this_office",
+     "moment": "after",
+     "severity": "critical",
+     "may_be_set_aside": false,
+     "name": "Right company",
+     "name_ar": "الشركة الصحيحة",
+     "how": "Every figure and name belongs to the companies of this office.",
+     "how_ar": "كل رقم واسم يخص شركات هذا المكتب."
+    },
+    {
+     "key": "agrees_with_the_engine",
+     "moment": "after",
+     "severity": "critical",
+     "may_be_set_aside": false,
+     "name": "Figures agree with the books",
+     "name_ar": "الأرقام مطابقة للدفاتر",
+     "how": "Each figure was asked for again and is the same: amount, currency and day.",
+     "how_ar": "طُلب كل رقم من جديد وجاء كما هو: المبلغ والعملة واليوم."
+    },
+    {
+     "key": "law_has_its_rule",
+     "moment": "after",
+     "severity": "critical",
+     "may_be_set_aside": false,
+     "name": "Law has its rule",
+     "name_ar": "القانون مسنود بقاعدة",
+     "how": "What is said of the law rests on an approved rule.",
+     "how_ar": "ما يُقال عن القانون يقوم على قاعدة معتمدة."
+    },
+    {
+     "key": "is_what_was_asked",
+     "moment": "after",
+     "severity": "critical",
+     "may_be_set_aside": true,
+     "name": "Is what was asked for",
+     "name_ar": "مطابق للمطلوب",
+     "how": "It has the form and the language that were asked for.",
+     "how_ar": "بالشكل واللغة المطلوبين."
+    },
+    {
+     "key": "says_what_is_missing",
+     "moment": "after",
+     "severity": "critical",
+     "may_be_set_aside": false,
+     "name": "Says what is missing",
+     "name_ar": "يصرّح بالنواقص",
+     "how": "What was not read or is not known is said.",
+     "how_ar": "يذكر ما لم يُقرأ وما ليس معروفاً."
+    }
+   ],
+   "choices": {
+    "levels": [
+     {
+      "code": "checks",
+      "en": "The checks alone",
+      "ar": "الفحوص وحدها"
+     },
+     {
+      "code": "reviewer",
+      "en": "A second look, by a person or another AI employee",
+      "ar": "نظرة ثانية من شخص أو موظف آخر"
+     },
+     {
+      "code": "person",
+      "en": "A person",
+      "ar": "شخص"
+     },
+     {
+      "code": "qualified",
+      "en": "A qualified person",
+      "ar": "شخص مؤهل"
+     }
+    ],
+    "issues": [
+     {
+      "code": "wrong_figure",
+      "en": "Wrong figure",
+      "ar": "رقم خاطئ"
+     },
+     {
+      "code": "missing_source",
+      "en": "Source missing",
+      "ar": "مصدر ناقص"
+     }
+    ],
+    "severities": [
+     {
+      "code": "note",
+      "en": "Note",
+      "ar": "ملاحظة"
+     },
+     {
+      "code": "minor",
+      "en": "Minor",
+      "ar": "بسيطة"
+     },
+     {
+      "code": "material",
+      "en": "Material",
+      "ar": "جوهرية"
+     },
+     {
+      "code": "critical",
+      "en": "Critical",
+      "ar": "حرجة"
+     }
+    ]
+   },
+   "versions": [
+    {
+     "number": 2,
+     "why": "بحث السوق يحتاج إلى عينة أكبر.",
+     "by": {
+      "id": "u7",
+      "being": "human",
+      "title": "Accountant",
+      "title_ar": "محاسبة",
+      "state": null,
+      "department": null,
+      "name": "Rana Example",
+      "name_ar": "رنا مثال",
+      "photo": null,
+      "to": "/workforce/colleagues/7"
+     },
+     "at": "2026-12-21T08:00:00Z"
+    }
+   ],
+   "may": [
+    "change"
+   ]
+  }
+ },
+ "/workforce/offices/21/orders/4/quality": {
+  "data": {
+   "order": {
+    "id": 4,
+    "title": "هامش الربح لشهر نوفمبر",
+    "to": "/workforce/work/4?office=21",
+    "stage": "completed",
+    "look_on": "2027-01-31",
+    "expected_outcome": null
+   },
+   "before": [
+    {
+     "key": "is_of_this_office",
+     "name": "Right company",
+     "name_ar": "الشركة الصحيحة",
+     "how": "Every figure and name belongs to the companies of this office.",
+     "how_ar": "كل رقم واسم يخص شركات هذا المكتب.",
+     "moment": {
+      "code": "after",
+      "en": "Before it counted",
+      "ar": "قبل الاعتماد"
+     },
+     "severity": {
+      "code": "critical",
+      "en": "Critical",
+      "ar": "حرجة"
+     },
+     "saw": {},
+     "at": "2026-12-21T08:00:00Z",
+     "may_be_set_aside": false,
+     "why": null,
+     "state": {
+      "code": "passed",
+      "en": "Holds",
+      "ar": "مجتاز"
+     }
+    }
+   ],
+   "results": [
+    {
+     "id": 8,
+     "number": 1,
+     "form": "report",
+     "state": "sent_back",
+     "made_at": "2026-12-21T08:00:00Z",
+     "model": null,
+     "to": "/workforce/results/8?office=21",
+     "checks": [
+      {
+       "key": "is_of_this_office",
+       "name": "Right company",
+       "name_ar": "الشركة الصحيحة",
+       "how": "Every figure and name belongs to the companies of this office.",
+       "how_ar": "كل رقم واسم يخص شركات هذا المكتب.",
+       "moment": {
+        "code": "after",
+        "en": "Before it counted",
+        "ar": "قبل الاعتماد"
+       },
+       "severity": {
+        "code": "critical",
+        "en": "Critical",
+        "ar": "حرجة"
+       },
+       "saw": {},
+       "at": "2026-12-21T08:00:00Z",
+       "may_be_set_aside": false,
+       "why": null,
+       "state": {
+        "code": "passed",
+        "en": "Holds",
+        "ar": "مجتاز"
+       }
+      },
+      {
+       "key": "agrees_with_the_engine",
+       "name": "Figures agree with the books",
+       "name_ar": "الأرقام مطابقة للدفاتر",
+       "how": "Each figure was asked for again and is the same: amount, currency and day.",
+       "how_ar": "طُلب كل رقم من جديد وجاء كما هو: المبلغ والعملة واليوم.",
+       "moment": {
+        "code": "after",
+        "en": "Before it counted",
+        "ar": "قبل الاعتماد"
+       },
+       "severity": {
+        "code": "critical",
+        "en": "Critical",
+        "ar": "حرجة"
+       },
+       "saw": {
+        "compared": 6,
+        "agreed": 5,
+        "moved_on": 0,
+        "not_asked": 0
+       },
+       "at": "2026-12-21T08:00:00Z",
+       "may_be_set_aside": false,
+       "why": {
+        "code": "another_amount",
+        "en": "A figure is not what the books say.",
+        "ar": "أحد الأرقام ليس كما في الدفاتر."
+       },
+       "state": {
+        "code": "failed",
+        "en": "Does not hold",
+        "ar": "لم يُجتز"
+       }
+      },
+      {
+       "key": "law_has_its_rule",
+       "name": "Law has its rule",
+       "name_ar": "القانون مسنود بقاعدة",
+       "how": "What is said of the law rests on an approved rule.",
+       "how_ar": "ما يُقال عن القانون يقوم على قاعدة معتمدة.",
+       "moment": {
+        "code": "after",
+        "en": "Before it counted",
+        "ar": "قبل الاعتماد"
+       },
+       "severity": {
+        "code": "critical",
+        "en": "Critical",
+        "ar": "حرجة"
+       },
+       "saw": {},
+       "at": "2026-12-21T08:00:00Z",
+       "may_be_set_aside": false,
+       "why": {
+        "code": "no_question_of_law",
+        "en": "It says nothing of the law.",
+        "ar": "لا يذكر شيئاً عن القانون."
+       },
+       "state": {
+        "code": "not_applicable",
+        "en": "Does not apply",
+        "ar": "لا ينطبق"
+       }
+      },
+      {
+       "key": "is_what_was_asked",
+       "name": "Is what was asked for",
+       "name_ar": "مطابق للمطلوب",
+       "how": "It has the form and the language that were asked for.",
+       "how_ar": "بالشكل واللغة المطلوبين.",
+       "moment": {
+        "code": "after",
+        "en": "Before it counted",
+        "ar": "قبل الاعتماد"
+       },
+       "severity": {
+        "code": "critical",
+        "en": "Critical",
+        "ar": "حرجة"
+       },
+       "saw": {},
+       "at": "2026-12-21T08:00:00Z",
+       "may_be_set_aside": true,
+       "why": null,
+       "state": {
+        "code": "passed",
+        "en": "Holds",
+        "ar": "مجتاز"
+       }
+      },
+      {
+       "key": "says_what_is_missing",
+       "name": "Says what is missing",
+       "name_ar": "يصرّح بالنواقص",
+       "how": "What was not read or is not known is said.",
+       "how_ar": "يذكر ما لم يُقرأ وما ليس معروفاً.",
+       "moment": {
+        "code": "after",
+        "en": "Before it counted",
+        "ar": "قبل الاعتماد"
+       },
+       "severity": {
+        "code": "critical",
+        "en": "Critical",
+        "ar": "حرجة"
+       },
+       "saw": {},
+       "at": "2026-12-21T08:00:00Z",
+       "may_be_set_aside": false,
+       "why": {
+        "code": "something_is_missing_and_said",
+        "en": "Something is missing, and it says so.",
+        "ar": "ينقصه شيء، وقد صرّح به."
+       },
+       "state": {
+        "code": "noted",
+        "en": "Holds, with a remark",
+        "ar": "مجتاز مع ملاحظة"
+       }
+      }
+     ],
+     "reviews": [
+      {
+       "id": 39,
+       "kind": {
+        "code": "due",
+        "en": "Before it counts",
+        "ar": "قبل اعتمادها"
+       },
+       "level": {
+        "code": "person",
+        "en": "A person",
+        "ar": "شخص"
+       },
+       "why": {
+        "code": "asked_by_its_risk",
+        "en": "Its risk asks for it",
+        "ar": "تتطلبها درجة المخاطرة"
+       },
+       "state": {
+        "code": "given",
+        "en": "Reviewed",
+        "ar": "تمت"
+       },
+       "order": {
+        "id": 4,
+        "title": "هامش الربح لشهر نوفمبر",
+        "to": "/workforce/work/4?office=21"
+       },
+       "made_by": {
+        "id": "d12",
+        "being": "ai",
+        "title": "Financial analyst",
+        "title_ar": "محللة مالية",
+        "state": "active",
+        "department": null,
+        "name": "Nour",
+        "name_ar": "نور",
+        "photo": null,
+        "to": "/workforce/employees/12"
+       },
+       "reviewer": {
+        "id": "u1",
+        "being": "human",
+        "title": "Accountant",
+        "title_ar": "محاسبة",
+        "state": null,
+        "department": null,
+        "name": "Test reader",
+        "name_ar": "قارئ",
+        "photo": null,
+        "to": "/workforce/people/1"
+       },
+       "answers_to": null,
+       "verdict": {
+        "code": "returned",
+        "en": "Sent back",
+        "ar": "أُعيدت"
+       },
+       "severity": {
+        "code": "material",
+        "en": "Material",
+        "ar": "جوهرية"
+       },
+       "method": {
+        "code": "read_by_a_person",
+        "en": "Read by a person",
+        "ar": "قرأه شخص"
+       },
+       "findings": [
+        {
+         "issue": {
+          "code": "wrong_figure",
+          "en": "Wrong figure",
+          "ar": "رقم خاطئ"
+         },
+         "severity": {
+          "code": "material",
+          "en": "Material",
+          "ar": "جوهرية"
+         },
+         "said": "تذكر الدفاتر مبلغاً آخر.",
+         "evidence": [],
+         "order": {
+          "id": 6,
+          "to": "/workforce/work/6?office=21"
+         }
+        }
+       ],
+       "note": "أعد القراءة من الدفاتر.",
+       "qualification": null,
+       "remarks": [],
+       "set_aside": null,
+       "asked_at": "2026-12-21T08:00:00Z",
+       "given_at": "2026-12-21T10:30:00Z",
+       "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "lock_version": 3,
+       "to": "/workforce/quality/reviews/39?office=21"
+      }
+     ]
+    },
+    {
+     "id": 9,
+     "number": 2,
+     "form": "report",
+     "state": "passed",
+     "made_at": "2026-12-21T09:00:00Z",
+     "model": null,
+     "to": "/workforce/results/9?office=21",
+     "checks": [
+      {
+       "key": "is_of_this_office",
+       "name": "Right company",
+       "name_ar": "الشركة الصحيحة",
+       "how": "Every figure and name belongs to the companies of this office.",
+       "how_ar": "كل رقم واسم يخص شركات هذا المكتب.",
+       "moment": {
+        "code": "after",
+        "en": "Before it counted",
+        "ar": "قبل الاعتماد"
+       },
+       "severity": {
+        "code": "critical",
+        "en": "Critical",
+        "ar": "حرجة"
+       },
+       "saw": {},
+       "at": "2026-12-21T08:00:00Z",
+       "may_be_set_aside": false,
+       "why": null,
+       "state": {
+        "code": "passed",
+        "en": "Holds",
+        "ar": "مجتاز"
+       }
+      },
+      {
+       "key": "agrees_with_the_engine",
+       "name": "Figures agree with the books",
+       "name_ar": "الأرقام مطابقة للدفاتر",
+       "how": "Each figure was asked for again and is the same: amount, currency and day.",
+       "how_ar": "طُلب كل رقم من جديد وجاء كما هو: المبلغ والعملة واليوم.",
+       "moment": {
+        "code": "after",
+        "en": "Before it counted",
+        "ar": "قبل الاعتماد"
+       },
+       "severity": {
+        "code": "critical",
+        "en": "Critical",
+        "ar": "حرجة"
+       },
+       "saw": {
+        "compared": 6,
+        "agreed": 6,
+        "moved_on": 0,
+        "not_asked": 0
+       },
+       "at": "2026-12-21T08:00:00Z",
+       "may_be_set_aside": false,
+       "why": null,
+       "state": {
+        "code": "passed",
+        "en": "Holds",
+        "ar": "مجتاز"
+       }
+      },
+      {
+       "key": "law_has_its_rule",
+       "name": "Law has its rule",
+       "name_ar": "القانون مسنود بقاعدة",
+       "how": "What is said of the law rests on an approved rule.",
+       "how_ar": "ما يُقال عن القانون يقوم على قاعدة معتمدة.",
+       "moment": {
+        "code": "after",
+        "en": "Before it counted",
+        "ar": "قبل الاعتماد"
+       },
+       "severity": {
+        "code": "critical",
+        "en": "Critical",
+        "ar": "حرجة"
+       },
+       "saw": {},
+       "at": "2026-12-21T08:00:00Z",
+       "may_be_set_aside": false,
+       "why": {
+        "code": "no_question_of_law",
+        "en": "It says nothing of the law.",
+        "ar": "لا يذكر شيئاً عن القانون."
+       },
+       "state": {
+        "code": "not_applicable",
+        "en": "Does not apply",
+        "ar": "لا ينطبق"
+       }
+      },
+      {
+       "key": "is_what_was_asked",
+       "name": "Is what was asked for",
+       "name_ar": "مطابق للمطلوب",
+       "how": "It has the form and the language that were asked for.",
+       "how_ar": "بالشكل واللغة المطلوبين.",
+       "moment": {
+        "code": "after",
+        "en": "Before it counted",
+        "ar": "قبل الاعتماد"
+       },
+       "severity": {
+        "code": "critical",
+        "en": "Critical",
+        "ar": "حرجة"
+       },
+       "saw": {},
+       "at": "2026-12-21T08:00:00Z",
+       "may_be_set_aside": true,
+       "why": null,
+       "state": {
+        "code": "passed",
+        "en": "Holds",
+        "ar": "مجتاز"
+       }
+      },
+      {
+       "key": "says_what_is_missing",
+       "name": "Says what is missing",
+       "name_ar": "يصرّح بالنواقص",
+       "how": "What was not read or is not known is said.",
+       "how_ar": "يذكر ما لم يُقرأ وما ليس معروفاً.",
+       "moment": {
+        "code": "after",
+        "en": "Before it counted",
+        "ar": "قبل الاعتماد"
+       },
+       "severity": {
+        "code": "critical",
+        "en": "Critical",
+        "ar": "حرجة"
+       },
+       "saw": {},
+       "at": "2026-12-21T08:00:00Z",
+       "may_be_set_aside": false,
+       "why": {
+        "code": "something_is_missing_and_said",
+        "en": "Something is missing, and it says so.",
+        "ar": "ينقصه شيء، وقد صرّح به."
+       },
+       "state": {
+        "code": "noted",
+        "en": "Holds, with a remark",
+        "ar": "مجتاز مع ملاحظة"
+       }
+      }
+     ],
+     "reviews": [
+      {
+       "id": 41,
+       "kind": {
+        "code": "due",
+        "en": "Before it counts",
+        "ar": "قبل اعتمادها"
+       },
+       "level": {
+        "code": "person",
+        "en": "A person",
+        "ar": "شخص"
+       },
+       "why": {
+        "code": "asked_by_its_risk",
+        "en": "Its risk asks for it",
+        "ar": "تتطلبها درجة المخاطرة"
+       },
+       "state": {
+        "code": "given",
+        "en": "Reviewed",
+        "ar": "تمت"
+       },
+       "order": {
+        "id": 4,
+        "title": "هامش الربح لشهر نوفمبر",
+        "to": "/workforce/work/4?office=21"
+       },
+       "made_by": {
+        "id": "d12",
+        "being": "ai",
+        "title": "Financial analyst",
+        "title_ar": "محللة مالية",
+        "state": "active",
+        "department": null,
+        "name": "Nour",
+        "name_ar": "نور",
+        "photo": null,
+        "to": "/workforce/employees/12"
+       },
+       "reviewer": {
+        "id": "u1",
+        "being": "human",
+        "title": "Accountant",
+        "title_ar": "محاسبة",
+        "state": null,
+        "department": null,
+        "name": "Test reader",
+        "name_ar": "قارئ",
+        "photo": null,
+        "to": "/workforce/people/1"
+       },
+       "answers_to": null,
+       "verdict": {
+        "code": "accepted",
+        "en": "Accepted",
+        "ar": "مقبولة"
+       },
+       "severity": null,
+       "method": {
+        "code": "read_by_a_person",
+        "en": "Read by a person",
+        "ar": "قرأه شخص"
+       },
+       "findings": [],
+       "note": null,
+       "qualification": null,
+       "remarks": [],
+       "set_aside": null,
+       "asked_at": "2026-12-21T08:00:00Z",
+       "given_at": "2026-12-21T10:30:00Z",
+       "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "lock_version": 3,
+       "to": "/workforce/quality/reviews/41?office=21"
+      }
+     ]
+    }
+   ],
+   "outcomes": [
+    {
+     "code": "came_true",
+     "en": "It came true",
+     "ar": "تحقق"
+    },
+    {
+     "code": "partly",
+     "en": "Partly",
+     "ar": "تحقق جزئياً"
+    },
+    {
+     "code": "did_not",
+     "en": "It did not",
+     "ar": "لم يتحقق"
+    },
+    {
+     "code": "cannot_say",
+     "en": "Could not decide",
+     "ar": "تعذّر البت"
+    }
+   ],
+   "may": [
+    "say_outcome",
+    "ask_for_a_look"
+   ]
+  }
+ },
+ "/workforce/offices/21/performance": {
+  "data": {
+   "from": "2026-09-24",
+   "until": "2026-12-22",
+   "staff": [
+    {
+     "who": {
+      "id": "d12",
+      "being": "ai",
+      "title": "Financial analyst",
+      "title_ar": "محللة مالية",
+      "state": "active",
+      "department": "Finance",
+      "name": "Nour",
+      "name_ar": "نور",
+      "photo": null,
+      "to": "/workforce/employees/12",
+      "department_ar": "المالية"
+     },
+     "version": 3,
+     "measures": [
+      {
+       "key": "accuracy",
+       "name": "Right results",
+       "name_ar": "نتائج صحيحة",
+       "how": "Figures that were the same when the books were asked again.",
+       "how_ar": "أرقام جاءت كما هي عند سؤال الدفاتر من جديد.",
+       "state": {
+        "code": "verified",
+        "en": "Verified",
+        "ar": "مثبت"
+       },
+       "why": null,
+       "share": "98.4",
+       "numerator": 246,
+       "denominator": 250,
+       "sample": 250,
+       "of_all": 250,
+       "least_sample": 20,
+       "more_is_better": true,
+       "target": "99.0",
+       "reaches": false,
+       "extra": {}
+      },
+      {
+       "key": "accepted_first_time",
+       "name": "Accepted the first time",
+       "name_ar": "مقبولة من المرة الأولى",
+       "how": "Results accepted at the first review.",
+       "how_ar": "نتائج قُبلت في أول مراجعة.",
+       "state": {
+        "code": "sampled",
+        "en": "From a sample",
+        "ar": "من عينة"
+       },
+       "why": null,
+       "share": "90.0",
+       "numerator": 27,
+       "denominator": 30,
+       "sample": 30,
+       "of_all": 84,
+       "least_sample": 20,
+       "more_is_better": true,
+       "target": "85.0",
+       "reaches": true,
+       "extra": {
+        "by_people": 18,
+        "by_ai": 12
+       }
+      },
+      {
+       "key": "rework",
+       "name": "Had to be done again",
+       "name_ar": "احتاجت إلى إعادة",
+       "how": "Work of which a result was sent back.",
+       "how_ar": "أعمال أُعيدت إحدى نتائجها.",
+       "state": {
+        "code": "pending",
+        "en": "Not judged yet",
+        "ar": "لم يُحكم عليه بعد"
+       },
+       "why": {
+        "code": "too_few_to_say",
+        "en": "Too few to give a share. The counts are shown.",
+        "ar": "أقل من أن تُعطى نسبة. وتُعرض الأعداد."
+       },
+       "share": null,
+       "numerator": 2,
+       "denominator": 9,
+       "sample": 9,
+       "of_all": 9,
+       "least_sample": 20,
+       "more_is_better": false,
+       "target": null,
+       "reaches": null,
+       "extra": {}
+      },
+      {
+       "key": "on_time",
+       "name": "Finished on time",
+       "name_ar": "أُنجزت في موعدها",
+       "how": "Work finished by its day.",
+       "how_ar": "أعمال أُنجزت في يومها.",
+       "state": {
+        "code": "verified",
+        "en": "Verified",
+        "ar": "مثبت"
+       },
+       "why": null,
+       "share": "92.5",
+       "numerator": 37,
+       "denominator": 40,
+       "sample": 40,
+       "of_all": 40,
+       "least_sample": 20,
+       "more_is_better": true,
+       "target": null,
+       "reaches": null,
+       "extra": {}
+      },
+      {
+       "key": "forecast_error",
+       "name": "Forecast against what came",
+       "name_ar": "التوقع مقابل ما حدث",
+       "how": "Estimates within a tenth of what was measured.",
+       "how_ar": "تقديرات لم تبتعد أكثر من عُشر عما قيس.",
+       "state": {
+        "code": "unavailable",
+        "en": "Not available",
+        "ar": "غير متاح"
+       },
+       "why": {
+        "code": "nothing_was_forecast",
+        "en": "Nothing was forecast in these days.",
+        "ar": "لم يُتوقع شيء في هذه الأيام."
+       },
+       "share": null,
+       "numerator": null,
+       "denominator": null,
+       "sample": 0,
+       "of_all": 0,
+       "least_sample": 20,
+       "more_is_better": true,
+       "target": null,
+       "reaches": null,
+       "extra": {}
+      }
+     ],
+     "load": {
+      "open": 4,
+      "late": 1,
+      "in_review": 2,
+      "stuck": 0
+     },
+     "cost": null
+    },
+    {
+     "who": {
+      "id": "d13",
+      "being": "ai",
+      "title": "Financial analyst",
+      "title_ar": "محللة مالية",
+      "state": "active",
+      "department": "Finance",
+      "name": "Salem",
+      "name_ar": "سالم",
+      "photo": null,
+      "to": "/workforce/employees/13",
+      "department_ar": "المالية"
+     },
+     "version": 1,
+     "measures": [
+      {
+       "key": "accuracy",
+       "name": "Right results",
+       "name_ar": "نتائج صحيحة",
+       "how": "Figures that were the same when the books were asked again.",
+       "how_ar": "أرقام جاءت كما هي عند سؤال الدفاتر من جديد.",
+       "state": {
+        "code": "unavailable",
+        "en": "Not available",
+        "ar": "غير متاح"
+       },
+       "why": {
+        "code": "no_results_yet",
+        "en": "No results in these days.",
+        "ar": "لا نتائج في هذه الأيام."
+       },
+       "share": null,
+       "numerator": null,
+       "denominator": null,
+       "sample": 0,
+       "of_all": 0,
+       "least_sample": 20,
+       "more_is_better": true,
+       "target": null,
+       "reaches": null,
+       "extra": {}
+      }
+     ],
+     "load": {
+      "open": 0,
+      "late": 0,
+      "in_review": 0,
+      "stuck": 0
+     },
+     "cost": null
+    },
+    {
+     "who": {
+      "id": "d14",
+      "being": "ai",
+      "title": "Chief auditor",
+      "title_ar": "كبيرة المدققين",
+      "state": "active",
+      "department": "Audit",
+      "name": "Hessa",
+      "name_ar": "حصة",
+      "photo": null,
+      "to": "/workforce/employees/14",
+      "department_ar": "التدقيق"
+     },
+     "version": 1,
+     "measures": [
+      {
+       "key": "accepted_first_time",
+       "name": "Accepted the first time",
+       "name_ar": "مقبولة من المرة الأولى",
+       "how": "Results accepted at the first review.",
+       "how_ar": "نتائج قُبلت في أول مراجعة.",
+       "state": {
+        "code": "sampled",
+        "en": "From a sample",
+        "ar": "من عينة"
+       },
+       "why": null,
+       "share": "90.0",
+       "numerator": 27,
+       "denominator": 30,
+       "sample": 30,
+       "of_all": 84,
+       "least_sample": 20,
+       "more_is_better": true,
+       "target": "85.0",
+       "reaches": true,
+       "extra": {
+        "by_people": 18,
+        "by_ai": 12
+       }
+      },
+      {
+       "key": "rework",
+       "name": "Had to be done again",
+       "name_ar": "احتاجت إلى إعادة",
+       "how": "Work of which a result was sent back.",
+       "how_ar": "أعمال أُعيدت إحدى نتائجها.",
+       "state": {
+        "code": "pending",
+        "en": "Not judged yet",
+        "ar": "لم يُحكم عليه بعد"
+       },
+       "why": {
+        "code": "too_few_to_say",
+        "en": "Too few to give a share. The counts are shown.",
+        "ar": "أقل من أن تُعطى نسبة. وتُعرض الأعداد."
+       },
+       "share": null,
+       "numerator": 2,
+       "denominator": 9,
+       "sample": 9,
+       "of_all": 9,
+       "least_sample": 20,
+       "more_is_better": false,
+       "target": null,
+       "reaches": null,
+       "extra": {}
+      },
+      {
+       "key": "on_time",
+       "name": "Finished on time",
+       "name_ar": "أُنجزت في موعدها",
+       "how": "Work finished by its day.",
+       "how_ar": "أعمال أُنجزت في يومها.",
+       "state": {
+        "code": "verified",
+        "en": "Verified",
+        "ar": "مثبت"
+       },
+       "why": null,
+       "share": "92.5",
+       "numerator": 37,
+       "denominator": 40,
+       "sample": 40,
+       "of_all": 40,
+       "least_sample": 20,
+       "more_is_better": true,
+       "target": null,
+       "reaches": null,
+       "extra": {}
+      }
+     ],
+     "load": {
+      "open": 4,
+      "late": 0,
+      "in_review": 2,
+      "stuck": 0
+     },
+     "cost": null
+    }
+   ],
+   "may": []
+  }
+ },
+ "/workforce/offices/21/performance/12": {
+  "data": {
+   "who": {
+    "id": "d12",
+    "being": "ai",
+    "title": "Financial analyst",
+    "title_ar": "محللة مالية",
+    "state": "active",
+    "department": "Finance",
+    "name": "Nour",
+    "name_ar": "نور",
+    "photo": null,
+    "to": "/workforce/employees/12",
+    "department_ar": "المالية"
+   },
+   "from": "2026-09-24",
+   "until": "2026-12-22",
+   "version": null,
+   "measures": [
+    {
+     "key": "accuracy",
+     "name": "Right results",
+     "name_ar": "نتائج صحيحة",
+     "how": "Figures that were the same when the books were asked again.",
+     "how_ar": "أرقام جاءت كما هي عند سؤال الدفاتر من جديد.",
+     "state": {
+      "code": "verified",
+      "en": "Verified",
+      "ar": "مثبت"
+     },
+     "why": null,
+     "share": "98.4",
+     "numerator": 246,
+     "denominator": 250,
+     "sample": 250,
+     "of_all": 250,
+     "least_sample": 20,
+     "more_is_better": true,
+     "target": "99.0",
+     "reaches": false,
+     "extra": {}
+    },
+    {
+     "key": "accepted_first_time",
+     "name": "Accepted the first time",
+     "name_ar": "مقبولة من المرة الأولى",
+     "how": "Results accepted at the first review.",
+     "how_ar": "نتائج قُبلت في أول مراجعة.",
+     "state": {
+      "code": "sampled",
+      "en": "From a sample",
+      "ar": "من عينة"
+     },
+     "why": null,
+     "share": "90.0",
+     "numerator": 27,
+     "denominator": 30,
+     "sample": 30,
+     "of_all": 84,
+     "least_sample": 20,
+     "more_is_better": true,
+     "target": "85.0",
+     "reaches": true,
+     "extra": {
+      "by_people": 18,
+      "by_ai": 12
+     }
+    },
+    {
+     "key": "rework",
+     "name": "Had to be done again",
+     "name_ar": "احتاجت إلى إعادة",
+     "how": "Work of which a result was sent back.",
+     "how_ar": "أعمال أُعيدت إحدى نتائجها.",
+     "state": {
+      "code": "pending",
+      "en": "Not judged yet",
+      "ar": "لم يُحكم عليه بعد"
+     },
+     "why": {
+      "code": "too_few_to_say",
+      "en": "Too few to give a share. The counts are shown.",
+      "ar": "أقل من أن تُعطى نسبة. وتُعرض الأعداد."
+     },
+     "share": null,
+     "numerator": 2,
+     "denominator": 9,
+     "sample": 9,
+     "of_all": 9,
+     "least_sample": 20,
+     "more_is_better": false,
+     "target": null,
+     "reaches": null,
+     "extra": {}
+    },
+    {
+     "key": "on_time",
+     "name": "Finished on time",
+     "name_ar": "أُنجزت في موعدها",
+     "how": "Work finished by its day.",
+     "how_ar": "أعمال أُنجزت في يومها.",
+     "state": {
+      "code": "verified",
+      "en": "Verified",
+      "ar": "مثبت"
+     },
+     "why": null,
+     "share": "92.5",
+     "numerator": 37,
+     "denominator": 40,
+     "sample": 40,
+     "of_all": 40,
+     "least_sample": 20,
+     "more_is_better": true,
+     "target": null,
+     "reaches": null,
+     "extra": {}
+    },
+    {
+     "key": "forecast_error",
+     "name": "Forecast against what came",
+     "name_ar": "التوقع مقابل ما حدث",
+     "how": "Estimates within a tenth of what was measured.",
+     "how_ar": "تقديرات لم تبتعد أكثر من عُشر عما قيس.",
+     "state": {
+      "code": "unavailable",
+      "en": "Not available",
+      "ar": "غير متاح"
+     },
+     "why": {
+      "code": "nothing_was_forecast",
+      "en": "Nothing was forecast in these days.",
+      "ar": "لم يُتوقع شيء في هذه الأيام."
+     },
+     "share": null,
+     "numerator": null,
+     "denominator": null,
+     "sample": 0,
+     "of_all": 0,
+     "least_sample": 20,
+     "more_is_better": true,
+     "target": null,
+     "reaches": null,
+     "extra": {}
+    }
+   ],
+   "results": 84,
+   "median_seconds": 95,
+   "load": {
+    "open": 4,
+    "late": 1,
+    "in_review": 2,
+    "stuck": 0
+   },
+   "cost": {
+    "runs": 91,
+    "unknown": 2,
+    "results": 84,
+    "spent": [
+     {
+      "currency": "USD",
+      "amount": "6.720000",
+      "per_result": null
+     },
+     {
+      "currency": "EUR",
+      "amount": "0.050000",
+      "per_result": null
+     }
+    ]
+   },
+   "versions": [
+    {
+     "id": 73,
+     "number": 3,
+     "state": "approved",
+     "results": 52
+    },
+    {
+     "id": 72,
+     "number": 2,
+     "state": "replaced",
+     "results": 32
+    }
+   ],
+   "models": [
+    {
+     "model": "example-large",
+     "results": 60
+    }
+   ],
+   "months": [
+    {
+     "from": "2026-07-01",
+     "until": "2026-07-31",
+     "version": 1,
+     "method_version": 1,
+     "measures": [
+      {
+       "key": "accuracy",
+       "name": "Right results",
+       "name_ar": "نتائج صحيحة",
+       "how": "Figures that were the same when the books were asked again.",
+       "how_ar": "أرقام جاءت كما هي عند سؤال الدفاتر من جديد.",
+       "state": {
+        "code": "verified",
+        "en": "Verified",
+        "ar": "مثبت"
+       },
+       "why": null,
+       "share": "91.2",
+       "numerator": 73,
+       "denominator": 80,
+       "sample": 80,
+       "of_all": 80,
+       "least_sample": 20,
+       "more_is_better": true,
+       "target": null,
+       "reaches": null,
+       "extra": {}
+      },
+      {
+       "key": "rework",
+       "name": "Had to be done again",
+       "name_ar": "احتاجت إلى إعادة",
+       "how": "Work of which a result was sent back.",
+       "how_ar": "أعمال أُعيدت إحدى نتائجها.",
+       "state": {
+        "code": "pending",
+        "en": "Not judged yet",
+        "ar": "لم يُحكم عليه بعد"
+       },
+       "why": {
+        "code": "too_few_to_say",
+        "en": "Too few to give a share. The counts are shown.",
+        "ar": "أقل من أن تُعطى نسبة. وتُعرض الأعداد."
+       },
+       "share": null,
+       "numerator": 1,
+       "denominator": 6,
+       "sample": 6,
+       "of_all": 6,
+       "least_sample": 20,
+       "more_is_better": false,
+       "target": null,
+       "reaches": null,
+       "extra": {}
+      }
+     ]
+    },
+    {
+     "from": "2026-08-01",
+     "until": "2026-08-31",
+     "version": 2,
+     "method_version": 2,
+     "measures": [
+      {
+       "key": "accuracy",
+       "name": "Right results",
+       "name_ar": "نتائج صحيحة",
+       "how": "Figures that were the same when the books were asked again.",
+       "how_ar": "أرقام جاءت كما هي عند سؤال الدفاتر من جديد.",
+       "state": {
+        "code": "verified",
+        "en": "Verified",
+        "ar": "مثبت"
+       },
+       "why": null,
+       "share": "93.7",
+       "numerator": 75,
+       "denominator": 80,
+       "sample": 80,
+       "of_all": 80,
+       "least_sample": 20,
+       "more_is_better": true,
+       "target": null,
+       "reaches": null,
+       "extra": {}
+      },
+      {
+       "key": "rework",
+       "name": "Had to be done again",
+       "name_ar": "احتاجت إلى إعادة",
+       "how": "Work of which a result was sent back.",
+       "how_ar": "أعمال أُعيدت إحدى نتائجها.",
+       "state": {
+        "code": "pending",
+        "en": "Not judged yet",
+        "ar": "لم يُحكم عليه بعد"
+       },
+       "why": {
+        "code": "too_few_to_say",
+        "en": "Too few to give a share. The counts are shown.",
+        "ar": "أقل من أن تُعطى نسبة. وتُعرض الأعداد."
+       },
+       "share": null,
+       "numerator": 1,
+       "denominator": 6,
+       "sample": 6,
+       "of_all": 6,
+       "least_sample": 20,
+       "more_is_better": false,
+       "target": null,
+       "reaches": null,
+       "extra": {}
+      }
+     ]
+    },
+    {
+     "from": "2026-09-01",
+     "until": "2026-09-30",
+     "version": 2,
+     "method_version": 2,
+     "measures": [
+      {
+       "key": "accuracy",
+       "name": "Right results",
+       "name_ar": "نتائج صحيحة",
+       "how": "Figures that were the same when the books were asked again.",
+       "how_ar": "أرقام جاءت كما هي عند سؤال الدفاتر من جديد.",
+       "state": {
+        "code": "unavailable",
+        "en": "Not available",
+        "ar": "غير متاح"
+       },
+       "why": {
+        "code": "no_results_yet",
+        "en": "No results in these days.",
+        "ar": "لا نتائج في هذه الأيام."
+       },
+       "share": null,
+       "numerator": null,
+       "denominator": null,
+       "sample": 0,
+       "of_all": 0,
+       "least_sample": 20,
+       "more_is_better": true,
+       "target": null,
+       "reaches": null,
+       "extra": {}
+      },
+      {
+       "key": "rework",
+       "name": "Had to be done again",
+       "name_ar": "احتاجت إلى إعادة",
+       "how": "Work of which a result was sent back.",
+       "how_ar": "أعمال أُعيدت إحدى نتائجها.",
+       "state": {
+        "code": "pending",
+        "en": "Not judged yet",
+        "ar": "لم يُحكم عليه بعد"
+       },
+       "why": {
+        "code": "too_few_to_say",
+        "en": "Too few to give a share. The counts are shown.",
+        "ar": "أقل من أن تُعطى نسبة. وتُعرض الأعداد."
+       },
+       "share": null,
+       "numerator": 1,
+       "denominator": 6,
+       "sample": 6,
+       "of_all": 6,
+       "least_sample": 20,
+       "more_is_better": false,
+       "target": null,
+       "reaches": null,
+       "extra": {}
+      }
+     ]
+    },
+    {
+     "from": "2026-10-01",
+     "until": "2026-10-31",
+     "version": 3,
+     "method_version": 2,
+     "measures": [
+      {
+       "key": "accuracy",
+       "name": "Right results",
+       "name_ar": "نتائج صحيحة",
+       "how": "Figures that were the same when the books were asked again.",
+       "how_ar": "أرقام جاءت كما هي عند سؤال الدفاتر من جديد.",
+       "state": {
+        "code": "verified",
+        "en": "Verified",
+        "ar": "مثبت"
+       },
+       "why": null,
+       "share": "97.5",
+       "numerator": 78,
+       "denominator": 80,
+       "sample": 80,
+       "of_all": 80,
+       "least_sample": 20,
+       "more_is_better": true,
+       "target": null,
+       "reaches": null,
+       "extra": {}
+      },
+      {
+       "key": "rework",
+       "name": "Had to be done again",
+       "name_ar": "احتاجت إلى إعادة",
+       "how": "Work of which a result was sent back.",
+       "how_ar": "أعمال أُعيدت إحدى نتائجها.",
+       "state": {
+        "code": "pending",
+        "en": "Not judged yet",
+        "ar": "لم يُحكم عليه بعد"
+       },
+       "why": {
+        "code": "too_few_to_say",
+        "en": "Too few to give a share. The counts are shown.",
+        "ar": "أقل من أن تُعطى نسبة. وتُعرض الأعداد."
+       },
+       "share": null,
+       "numerator": 1,
+       "denominator": 6,
+       "sample": 6,
+       "of_all": 6,
+       "least_sample": 20,
+       "more_is_better": false,
+       "target": null,
+       "reaches": null,
+       "extra": {}
+      }
+     ]
+    },
+    {
+     "from": "2026-11-01",
+     "until": "2026-11-30",
+     "version": 3,
+     "method_version": 2,
+     "measures": [
+      {
+       "key": "accuracy",
+       "name": "Right results",
+       "name_ar": "نتائج صحيحة",
+       "how": "Figures that were the same when the books were asked again.",
+       "how_ar": "أرقام جاءت كما هي عند سؤال الدفاتر من جديد.",
+       "state": {
+        "code": "verified",
+        "en": "Verified",
+        "ar": "مثبت"
+       },
+       "why": null,
+       "share": "98.7",
+       "numerator": 79,
+       "denominator": 80,
+       "sample": 80,
+       "of_all": 80,
+       "least_sample": 20,
+       "more_is_better": true,
+       "target": null,
+       "reaches": null,
+       "extra": {}
+      },
+      {
+       "key": "rework",
+       "name": "Had to be done again",
+       "name_ar": "احتاجت إلى إعادة",
+       "how": "Work of which a result was sent back.",
+       "how_ar": "أعمال أُعيدت إحدى نتائجها.",
+       "state": {
+        "code": "pending",
+        "en": "Not judged yet",
+        "ar": "لم يُحكم عليه بعد"
+       },
+       "why": {
+        "code": "too_few_to_say",
+        "en": "Too few to give a share. The counts are shown.",
+        "ar": "أقل من أن تُعطى نسبة. وتُعرض الأعداد."
+       },
+       "share": null,
+       "numerator": 1,
+       "denominator": 6,
+       "sample": 6,
+       "of_all": 6,
+       "least_sample": 20,
+       "more_is_better": false,
+       "target": null,
+       "reaches": null,
+       "extra": {}
+      }
+     ]
+    }
+   ],
+   "findings": [
+    {
+     "id": 39,
+     "kind": {
+      "code": "due",
+      "en": "Before it counts",
+      "ar": "قبل اعتمادها"
+     },
+     "level": {
+      "code": "person",
+      "en": "A person",
+      "ar": "شخص"
+     },
+     "why": {
+      "code": "asked_by_its_risk",
+      "en": "Its risk asks for it",
+      "ar": "تتطلبها درجة المخاطرة"
+     },
+     "state": {
+      "code": "given",
+      "en": "Reviewed",
+      "ar": "تمت"
+     },
+     "order": {
+      "id": 4,
+      "title": "هامش الربح لشهر نوفمبر",
+      "to": "/workforce/work/4?office=21"
+     },
+     "made_by": {
+      "id": "d12",
+      "being": "ai",
+      "title": "Financial analyst",
+      "title_ar": "محللة مالية",
+      "state": "active",
+      "department": null,
+      "name": "Nour",
+      "name_ar": "نور",
+      "photo": null,
+      "to": "/workforce/employees/12"
+     },
+     "reviewer": {
+      "id": "u1",
+      "being": "human",
+      "title": "Accountant",
+      "title_ar": "محاسبة",
+      "state": null,
+      "department": null,
+      "name": "Test reader",
+      "name_ar": "قارئ",
+      "photo": null,
+      "to": "/workforce/people/1"
+     },
+     "answers_to": null,
+     "verdict": {
+      "code": "returned",
+      "en": "Sent back",
+      "ar": "أُعيدت"
+     },
+     "severity": {
+      "code": "material",
+      "en": "Material",
+      "ar": "جوهرية"
+     },
+     "method": {
+      "code": "read_by_a_person",
+      "en": "Read by a person",
+      "ar": "قرأه شخص"
+     },
+     "findings": [
+      {
+       "issue": {
+        "code": "wrong_figure",
+        "en": "Wrong figure",
+        "ar": "رقم خاطئ"
+       },
+       "severity": {
+        "code": "material",
+        "en": "Material",
+        "ar": "جوهرية"
+       },
+       "said": "تذكر الدفاتر مبلغاً آخر.",
+       "evidence": [],
+       "order": {
+        "id": 6,
+        "to": "/workforce/work/6?office=21"
+       }
+      }
+     ],
+     "note": "أعد القراءة من الدفاتر.",
+     "qualification": null,
+     "remarks": [],
+     "set_aside": null,
+     "asked_at": "2026-12-21T08:00:00Z",
+     "given_at": "2026-12-21T10:30:00Z",
+     "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "lock_version": 3,
+     "to": "/workforce/quality/reviews/39?office=21"
+    }
+   ],
+   "others": [
+    {
+     "id": "d13",
+     "being": "ai",
+     "title": "Financial analyst",
+     "title_ar": "محللة مالية",
+     "state": "active",
+     "department": null,
+     "name": "Salem",
+     "name_ar": "سالم",
+     "photo": null,
+     "to": "/workforce/employees/13"
+    }
+   ],
+   "beside": null,
+   "may": [
+    "view_costs"
+   ]
+  }
+ },
+ "/workforce/offices/21/quality/advice": {
+  "data": [
+   {
+    "kind": {
+     "code": "train",
+     "en": "Train",
+     "ar": "تدريب"
+    },
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "title": "Financial analyst",
+     "title_ar": "محللة مالية",
+     "state": "active",
+     "department": null,
+     "name": "Nour",
+     "name_ar": "نور",
+     "photo": null,
+     "to": "/workforce/employees/12"
+    },
+    "with": null,
+    "leads_to": "academy",
+    "because": [
+     {
+      "key": "same_finding",
+      "count": 4,
+      "of": 12,
+      "share": null,
+      "issue": "wrong_figure",
+      "en": "The same finding on 4 of 12 reviewed: Wrong figure",
+      "ar": "الملاحظة نفسها في 4 من أصل 12 روجعت: رقم خاطئ"
+     }
+    ]
+   },
+   {
+    "kind": {
+     "code": "move_work",
+     "en": "Move work to another",
+     "ar": "نقل عمل إلى آخر"
+    },
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "title": "Financial analyst",
+     "title_ar": "محللة مالية",
+     "state": "active",
+     "department": null,
+     "name": "Nour",
+     "name_ar": "نور",
+     "photo": null,
+     "to": "/workforce/employees/12"
+    },
+    "with": {
+     "id": "d13",
+     "being": "ai",
+     "title": "Financial analyst",
+     "title_ar": "محللة مالية",
+     "state": "active",
+     "department": null,
+     "name": "Salem",
+     "name_ar": "سالم",
+     "photo": null,
+     "to": "/workforce/employees/13"
+    },
+    "leads_to": "orders",
+    "because": [
+     {
+      "key": "open_work",
+      "count": 14,
+      "of": null,
+      "share": null,
+      "en": "14 open pieces of work here",
+      "ar": "14 عملاً مفتوحاً هنا"
+     },
+     {
+      "key": "open_work_there",
+      "count": 1,
+      "of": null,
+      "share": null,
+      "en": "1 open there",
+      "ar": "1 مفتوح هناك"
+     }
+    ]
+   }
+  ],
+  "meta": {
+   "days": 90,
+   "may": [
+    "change_staff"
+   ]
+  }
+ },
+ "/workforce/center/advice/sharing": {
+  "data": [
+   {
+    "kind": {
+     "code": "share",
+     "en": "Share between offices",
+     "ar": "مشاركة بين المكاتب"
+    },
+    "role": "legal_reader",
+    "orders": 3,
+    "en": "The same role in 2 offices, with 3 pieces of work together in 90 days",
+    "ar": "الدور نفسه في 2 من المكاتب، مع 3 أعمال معاً خلال 90 يوماً",
+    "staff": [
+     {
+      "office_id": 21,
+      "who": {
+       "id": "d13",
+       "being": "ai",
+       "title": "Financial analyst",
+       "title_ar": "محللة مالية",
+       "state": "active",
+       "department": null,
+       "name": "Salem",
+       "name_ar": "سالم",
+       "photo": null,
+       "to": "/workforce/employees/13"
+      }
+     },
+     {
+      "office_id": 22,
+      "who": {
+       "id": "d14",
+       "being": "ai",
+       "title": "Chief auditor",
+       "title_ar": "كبيرة المدققين",
+       "state": "active",
+       "department": null,
+       "name": "Hessa",
+       "name_ar": "حصة",
+       "photo": null,
+       "to": "/workforce/employees/14"
+      }
+     }
+    ]
+   }
+  ],
+  "meta": {
+   "days": 90
+  }
+ },
+ "/workforce/offices/21/quality/models": {
+  "data": [
+   {
+    "kind": {
+     "code": "law",
+     "en": "Law and tax",
+     "ar": "القانون والضرائب"
+    },
+    "floor": 95,
+    "least_cases": 30,
+    "models": [
+     {
+      "id": 2,
+      "name": "Example Small",
+      "name_ar": null,
+      "provider": "Example Provider",
+      "is_local": false,
+      "state": {
+       "code": "not_good_enough",
+       "en": "Not good enough",
+       "ar": "لا يكفي"
+      },
+      "why": {
+       "code": "below_the_floor",
+       "en": "It answered too few cases right for this kind of work.",
+       "ar": "أجاب عن عدد قليل من الحالات إجابة صحيحة لهذا النوع من العمل."
+      },
+      "cases": 60,
+      "right": 49,
+      "broke": 0,
+      "share": "81.6",
+      "margin": "4.5",
+      "milliseconds": 700,
+      "evaluated_on": "2026-12-02",
+      "cases_version": 4,
+      "work": {
+       "looked_at": 25,
+       "accepted": 23
+      },
+      "cost_micros": 300
+     },
+     {
+      "id": 3,
+      "name": "House Model",
+      "name_ar": null,
+      "provider": "Own Server",
+      "is_local": true,
+      "state": {
+       "code": "cannot_say",
+       "en": "Cannot be said",
+       "ar": "لا يمكن الحكم"
+      },
+      "why": {
+       "code": "not_evaluated",
+       "en": "It was never evaluated.",
+       "ar": "لم يُقيَّم قط."
+      },
+      "cases": 0,
+      "right": 0,
+      "broke": 0,
+      "share": null,
+      "margin": "4.5",
+      "milliseconds": null,
+      "evaluated_on": null,
+      "cases_version": 4,
+      "work": {
+       "looked_at": 0,
+       "accepted": 0
+      },
+      "cost_micros": null
+     }
+    ]
+   },
+   {
+    "kind": {
+     "code": "finance",
+     "en": "Finance",
+     "ar": "المالية"
+    },
+    "floor": 95,
+    "least_cases": 30,
+    "models": [
+     {
+      "id": 1,
+      "name": "Example Large",
+      "name_ar": null,
+      "provider": "Example Provider",
+      "is_local": false,
+      "state": {
+       "code": "good_enough",
+       "en": "Good enough",
+       "ar": "يكفي"
+      },
+      "why": null,
+      "cases": 60,
+      "right": 58,
+      "broke": 0,
+      "share": "96.6",
+      "margin": "4.5",
+      "milliseconds": 2300,
+      "evaluated_on": "2026-12-02",
+      "cases_version": 4,
+      "work": {
+       "looked_at": 25,
+       "accepted": 23
+      },
+      "cost_micros": 4200
+     },
+     {
+      "id": 2,
+      "name": "Example Small",
+      "name_ar": null,
+      "provider": "Example Provider",
+      "is_local": false,
+      "state": {
+       "code": "not_good_enough",
+       "en": "Not good enough",
+       "ar": "لا يكفي"
+      },
+      "why": {
+       "code": "below_the_floor",
+       "en": "It answered too few cases right for this kind of work.",
+       "ar": "أجاب عن عدد قليل من الحالات إجابة صحيحة لهذا النوع من العمل."
+      },
+      "cases": 60,
+      "right": 49,
+      "broke": 0,
+      "share": "81.6",
+      "margin": "4.5",
+      "milliseconds": 700,
+      "evaluated_on": "2026-12-02",
+      "cases_version": 4,
+      "work": {
+       "looked_at": 25,
+       "accepted": 23
+      },
+      "cost_micros": 300
+     },
+     {
+      "id": 3,
+      "name": "House Model",
+      "name_ar": null,
+      "provider": "Own Server",
+      "is_local": true,
+      "state": {
+       "code": "cannot_say",
+       "en": "Cannot be said",
+       "ar": "لا يمكن الحكم"
+      },
+      "why": {
+       "code": "not_evaluated",
+       "en": "It was never evaluated.",
+       "ar": "لم يُقيَّم قط."
+      },
+      "cases": 0,
+      "right": 0,
+      "broke": 0,
+      "share": null,
+      "margin": "4.5",
+      "milliseconds": null,
+      "evaluated_on": null,
+      "cases_version": 4,
+      "work": {
+       "looked_at": 0,
+       "accepted": 0
+      },
+      "cost_micros": null
+     }
+    ]
+   },
+   {
+    "kind": {
+     "code": "other",
+     "en": "Other work",
+     "ar": "أعمال أخرى"
+    },
+    "floor": 80,
+    "least_cases": 30,
+    "models": [
+     {
+      "id": 1,
+      "name": "Example Large",
+      "name_ar": null,
+      "provider": "Example Provider",
+      "is_local": false,
+      "state": {
+       "code": "good_enough",
+       "en": "Good enough",
+       "ar": "يكفي"
+      },
+      "why": null,
+      "cases": 60,
+      "right": 58,
+      "broke": 0,
+      "share": "96.6",
+      "margin": "4.5",
+      "milliseconds": 2300,
+      "evaluated_on": "2026-12-02",
+      "cases_version": 4,
+      "work": {
+       "looked_at": 25,
+       "accepted": 23
+      },
+      "cost_micros": 4200
+     },
+     {
+      "id": 2,
+      "name": "Example Small",
+      "name_ar": null,
+      "provider": "Example Provider",
+      "is_local": false,
+      "state": {
+       "code": "not_good_enough",
+       "en": "Not good enough",
+       "ar": "لا يكفي"
+      },
+      "why": {
+       "code": "below_the_floor",
+       "en": "It answered too few cases right for this kind of work.",
+       "ar": "أجاب عن عدد قليل من الحالات إجابة صحيحة لهذا النوع من العمل."
+      },
+      "cases": 60,
+      "right": 49,
+      "broke": 0,
+      "share": "81.6",
+      "margin": "4.5",
+      "milliseconds": 700,
+      "evaluated_on": "2026-12-02",
+      "cases_version": 4,
+      "work": {
+       "looked_at": 25,
+       "accepted": 23
+      },
+      "cost_micros": 300
+     },
+     {
+      "id": 3,
+      "name": "House Model",
+      "name_ar": null,
+      "provider": "Own Server",
+      "is_local": true,
+      "state": {
+       "code": "cannot_say",
+       "en": "Cannot be said",
+       "ar": "لا يمكن الحكم"
+      },
+      "why": {
+       "code": "not_evaluated",
+       "en": "It was never evaluated.",
+       "ar": "لم يُقيَّم قط."
+      },
+      "cases": 0,
+      "right": 0,
+      "broke": 0,
+      "share": null,
+      "margin": "4.5",
+      "milliseconds": null,
+      "evaluated_on": null,
+      "cases_version": 4,
+      "work": {
+       "looked_at": 0,
+       "accepted": 0
+      },
+      "cost_micros": null
+     }
+    ]
+   }
+  ],
+  "meta": {
+   "most_days": 180,
+   "never_cheaper": [
+    "law",
+    "finance"
+   ],
+   "may": [
+    "view_costs"
+   ]
+  }
+ }
+}

@@ -1,0 +1,311 @@
+/// The studio: who is on the way to work and what each waits for, who could be taken in and why, and who
+/// approves the fields that weigh most. A name here is no employee at work: tests and an approval stand between.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../data/workforce/studio_repository.dart';
+import '../../../../l10n/strings.dart';
+import '../../../../models/json.dart';
+import '../../../../models/papers.dart';
+import '../../../../state/app_state.dart';
+import '../../../widgets/primitives.dart';
+import '../../../widgets/states.dart';
+import '../../legal/act_sheet.dart' show FormAsk;
+import '../../legal/compliance_pieces.dart';
+import '../../strategy/parts/listing.dart' show CenterTabs;
+import '../../strategy/parts/words.dart' show beside;
+import '../closed_office.dart' show listOfActs;
+import '../parts/asking.dart';
+import '../parts/foot.dart';
+import '../parts/moments.dart' show dayOf;
+import '../parts/states.dart';
+import '../workforce_page.dart';
+import 'proposals_part.dart';
+import 'step_asks.dart';
+import 'studio_parts.dart';
+
+/// The rights an act takes, by their names.
+String rightsOf(BuildContext context, Json next) => listed(context, next['takes']);
+
+/// States in which somebody works, or did, by terms that were approved. What they do from there on is changed
+/// by a new version.
+bool hasTerms(Json employee) =>
+    const {'approved', 'active', 'limited', 'suspended'}.contains(employee['state']);
+
+class StudioScreen extends StatefulWidget {
+  const StudioScreen({super.key, required this.auth, required this.filters, this.change});
+
+  final AuthController auth;
+  final FiltersController filters;
+
+  /// The employee a new version is to be written for: another page leads here with it.
+  final int? change;
+
+  @override
+  State<StudioScreen> createState() => _StudioScreenState();
+}
+
+class _StudioScreenState extends State<StudioScreen> {
+  final _foot = FootActs();
+
+  @override
+  void dispose() {
+    _foot.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => WorkforcePage(
+    page: 'workforce.studio',
+    auth: widget.auth,
+    filters: widget.filters,
+    foot: FootBar(_foot),
+    regions: (context, subject) {
+      final studio = StudioRepository(subject.desk);
+
+      return [
+        AsyncSection<Json>(
+          load: studio.studio,
+          rows: 5,
+          panel: true,
+          builder: (context, now) => _Studio(
+            now,
+            studio: studio,
+            office: subject.desk.office!,
+            foot: _foot,
+            auth: widget.auth,
+            filters: widget.filters,
+            change: widget.change,
+          ),
+        ),
+      ];
+    },
+  );
+}
+
+class _Studio extends StatefulWidget {
+  const _Studio(
+    this.now, {
+    required this.studio,
+    required this.office,
+    required this.foot,
+    required this.auth,
+    required this.filters,
+    this.change,
+  });
+
+  final Json now;
+  final StudioRepository studio;
+  final int office;
+  final FootActs foot;
+  final AuthController auth;
+  final FiltersController filters;
+  final int? change;
+
+  @override
+  State<_Studio> createState() => _StudioState();
+}
+
+class _StudioState extends State<_Studio> {
+  String? _chosen;
+
+  bool get _begins => listOfActs(widget.now).contains('begin');
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.change == null || !_begins) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _change(Strings.of(context), of: widget.change).form!(context);
+    });
+  }
+
+  VoidCallback? _to(String link) => wayTo(
+    context,
+    '$link${link.contains('?') ? '&' : '?'}office=${widget.office}',
+    auth: widget.auth,
+    filters: widget.filters,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final stages = rowsOf(widget.now['stages']);
+    // The first stage where somebody waits, until one is chosen.
+    final at =
+        _chosen ??
+        '${stages.where((one) => (one['count'] as num? ?? 0) > 0).firstOrNull?['key'] ?? 'draft'}';
+    final rows = rowsOf(stages.where((one) => one['key'] == at).firstOrNull?['employees']);
+    final held = [
+      for (final one in rowsOf(widget.now['held']))
+        if ((one['count'] as num? ?? 0) > 0)
+          strings.plural('workforce.studio.held.${one['state']}', idOf(one['count'])),
+    ];
+    final templates = (widget.now['templates'] as num? ?? 0).toInt();
+    final employees = _to('/workforce/employees');
+    final toTemplates = _to('/workforce/studio/templates');
+    final toNew = _to('/workforce/studio/new');
+
+    return SaysItsActs(
+      widget.foot,
+      acts: [
+        if (_begins && toNew != null)
+          PageAct.taking(studioSay(strings, 'begin'), (_) async => toNew()),
+        if (_begins) _change(strings),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          CenterTabs(
+            tabs: [
+              for (final one in stages)
+                (
+                  '${one['key']}',
+                  studioSay(strings, 'tab', {
+                    'stage': stateWord(strings, StateOf.deployment, one['key']),
+                    'n': one['count'],
+                  }),
+                ),
+            ],
+            value: at,
+            onChanged: (stage) => setState(() => _chosen = stage),
+          ),
+          RowsCard(
+            title: studioSay(strings, 'waits'),
+            note: held.join(' '),
+            action: held.isEmpty || employees == null
+                ? null
+                : (studioSay(strings, 'held.open'), employees),
+            empty: studioSay(strings, 'none.$at'),
+            most: 8,
+            rows: [
+              for (final one in rows)
+                _StageRow(
+                  one,
+                  onTap: _to('/workforce/studio/versions/${mapOf(one['version'])['id']}'),
+                ),
+            ],
+            foot: [
+              if (toTemplates != null)
+                LinkLine(
+                  templates == 0
+                      ? studioSay(strings, 'templatesNone')
+                      : strings.plural('workforce.studio.templatesHere', templates),
+                  toTemplates,
+                ),
+            ],
+          ),
+          if (_begins)
+            ProposalsPart(
+              widget.studio,
+              office: widget.office,
+              auth: widget.auth,
+              filters: widget.filters,
+            ),
+          ApproversPart(widget.studio),
+        ],
+      ),
+    );
+  }
+
+  /// What somebody at work does is changed by a new version, which is tested and approved like the first.
+  PageAct _change(Strings strings, {int? of}) {
+    var here = const <Json>[];
+    int? made;
+
+    return askAct(
+      studioSay(strings, 'change.open'),
+      title: studioSay(strings, 'change.title'),
+      body: studioSay(strings, 'change.body'),
+      action: studioSay(strings, 'change.act'),
+      held: {'who': of?.toString()},
+      asks: () async {
+        here = [
+          for (final one in await widget.studio.employees())
+            if (hasTerms(one)) one,
+        ];
+
+        return (_) => [
+          FormAsk.choice(
+            'who',
+            studioSay(strings, 'change.who'),
+            whoChoices(strings, [
+              for (final one in here) {...one, 'being': 'ai'},
+            ], valueOf: (one) => '${one['id']}'),
+            required: true,
+          ),
+        ];
+      },
+      send: (answers) async {
+        final one = here.firstWhere((one) => '${one['id']}' == answers['who']);
+        made = await widget.studio.newVersion(idOf(one['id']), idOf(one['lock_version']));
+      },
+      done: studioSay(strings, 'change.title'),
+      after: () {
+        if (mounted) _to('/workforce/studio/versions/$made')?.call();
+      },
+    );
+  }
+}
+
+/// One on the way: who, since when, what is in the way of the next stage, and whether it is the reader's.
+class _StageRow extends StatelessWidget {
+  const _StageRow(this.one, {required this.onTap});
+
+  final Json one;
+  final VoidCallback? onTap;
+
+  /// Nothing is said of what comes next where the server did not look at it.
+  static String? _says(BuildContext context, Json? next) {
+    if (next == null) return null;
+    final strings = Strings.of(context);
+    final way = rowsOf(next['in_the_way']);
+    if (way.isNotEmpty) {
+      final first = saysOf(strings, way.first) ?? '';
+
+      return way.length == 1
+          ? first
+          : strings.plural('workforce.studio.stage.lacks', way.length, {'first': first});
+    }
+
+    return next['you_may'] == true
+        ? studioSay(strings, 'stage.yours.${next['to']}')
+        : studioSay(strings, 'stage.others', {'rights': rightsOf(context, next)});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final (next, version) = (mapOrNull(one['next']), mapOf(one['version']));
+    final isYours = next?['you_may'] == true && listOf(next?['in_the_way']).isEmpty;
+    final theme = Theme.of(context).textTheme;
+
+    return WhoRow(
+      {...mapOf(one['employee']), 'being': 'ai'},
+      onTap: onTap,
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 2,
+        children: [
+          if (_says(context, next) case final words?)
+            ProseText(
+              words,
+              style: isYours
+                  ? theme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)
+                  : theme.bodyMedium,
+            ),
+          QuietLine(
+            beside(strings, [
+              if (one['is_new'] != true)
+                studioSay(strings, 'stage.later', {'n': version['number']}),
+              if (one['since'] != null)
+                studioSay(strings, 'stage.since', {'when': dayOf(context, one['since'])}),
+            ]),
+          ),
+        ],
+      ),
+    );
+  }
+}

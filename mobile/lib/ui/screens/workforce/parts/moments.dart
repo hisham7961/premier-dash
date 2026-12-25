@@ -67,12 +67,18 @@ class EventLine extends StatelessWidget {
   final int most;
   final VoidCallback? Function(String? link)? tap;
 
-  static (StateOf, Object)? _movedTo(Json event) =>
-      switch ((event['type'], mapOf(event['facts']))) {
-        ('order.stage', {'stage': final Object stage}) => (StateOf.order, stage),
-        ('deployment.stage', {'state': final Object state}) => (StateOf.deployment, state),
-        _ => null,
-      };
+  static (StateOf, Object)? _movedTo(Json event) {
+    final facts = mapOf(event['facts']);
+    final (of, to) = switch (event['type']) {
+      'order.stage' => (StateOf.order, facts['stage']),
+      'deployment.stage' => (StateOf.deployment, facts['state']),
+      'version.stage' => (StateOf.version, facts['state']),
+      _ => (null, null),
+    };
+    final Object? state = to ?? facts['to'];
+
+    return of == null || state == null ? null : (of, state);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -102,6 +108,9 @@ class EventLine extends StatelessWidget {
                   isolated(inLanguage(strings, about['title'], about['title_ar']) ?? ''),
                   onTap: tap?.call(about['to'] as String?),
                 ),
+              // Why, in the words of whoever did it.
+              if (event['said'] case final String said when said.isNotEmpty)
+                ProseText(isolated(said), style: theme.bodySmall),
             ],
           ),
         ),
@@ -120,6 +129,41 @@ class EventLine extends StatelessWidget {
       ),
       if (facts case {'step': final Object step, 'steps': final Object steps})
         strings('workforce.parts.events.step', {'n': step, 'of': steps}),
+      if (event['type'] == 'deployment.placed') ..._placed(strings, event),
+      if (event['level'] case final Object level)
+        strings('workforce.parts.events.to_level', {'n': level}),
+      if (facts['why'] case final Object why) strings.or('workforce.parts.events.because.$why', ''),
     ]);
+  }
+
+  /// What of a place changed. Whoever leads a department stays in it, and is told of that department alone.
+  static Iterable<String> _placed(Strings strings, Json event) sync* {
+    String? named(Object? department, String key) => mapOrNull(department) == null
+        ? null
+        : strings('workforce.parts.events.$key', {
+            'name': isolated(
+              inLanguage(strings, mapOf(department)['name'], mapOf(department)['name_ar']) ?? '',
+            ),
+          });
+    final facts = mapOf(event['facts']);
+    final (from, to) = (event['department_from'], event['department']);
+    final leads = facts['leads'];
+
+    if (named(from, 'from_department') case final words?) yield words;
+    if (leads != true && (leads is! bool || from != null)) {
+      if (named(to, 'to_department') case final words?) yield words;
+    }
+    for (final what in const [
+      'manager_changed',
+      'reviewer_changed',
+      'responsible_changed',
+      'days_changed',
+    ]) {
+      if (facts[what] == true) yield strings('workforce.parts.events.$what');
+    }
+    if (leads is bool) {
+      final of = leads ? to : from ?? to;
+      if (named(of, leads ? 'leads' : 'leads_no_more') case final words?) yield words;
+    }
   }
 }

@@ -1,0 +1,337 @@
+/// Pieces the pages of the studio share: what an employee may do in sentences, how a role stands here, the
+/// fields of a step, and what differs between two versions.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../l10n/strings.dart';
+import '../../../../models/json.dart';
+import '../../../../models/papers.dart';
+import '../../../../state/app_state.dart';
+import '../../../../theme/app_theme.dart';
+import '../../../widgets/primitives.dart';
+import '../../../widgets/states.dart';
+import '../../legal/act_sheet.dart' show FormAsk;
+import '../../legal/compliance_pieces.dart';
+import '../../strategy/parts/words.dart' show countOf;
+import '../parts/asking.dart' show QuietLine;
+import '../parts/who.dart' show WhoLine;
+import '../workforce_links.dart';
+import 'step_asks.dart';
+
+/// Opens a page from this one and reads this one again once the reader is back: what was done there shows.
+Future<void> thenAgain(BuildContext context, Future<Object?> Function() go) async {
+  await go();
+  if (context.mounted) await SectionedPage.refresh(context);
+}
+
+/// The way to another page of the center, or null where it is not the reader's.
+VoidCallback? wayTo(
+  BuildContext context,
+  String link, {
+  required AuthController auth,
+  required FiltersController filters,
+}) {
+  final go = workforceLink(context, link, auth: auth, filters: filters);
+
+  return go == null ? null : () => thenAgain(context, go);
+}
+
+/// What an employee may do, see and cost, in whole sentences of the server.
+class SaysPart extends StatelessWidget {
+  const SaysPart(this.says, {super.key});
+
+  /// `{en: [...], ar: [...]}`.
+  final Object? says;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 8,
+    children: [
+      for (final line in listOf(mapOf(says)[Strings.of(context).isArabic ? 'ar' : 'en']))
+        ProseText('$line'),
+    ],
+  );
+}
+
+/// A line with a mark before it that the words say as well.
+class MarkedLine extends StatelessWidget {
+  const MarkedLine(this.icon, this.words, {super.key, this.color, this.means});
+
+  final IconData icon;
+  final String words;
+  final Color? color;
+
+  /// What the mark says to whoever hears the page, where the words alone do not.
+  final String? means;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Semantics(
+            label: means,
+            child: UprightIcon(icon, size: 16, color: color ?? PremierColors.of(context).muted),
+          ),
+        ),
+        Expanded(child: ProseText(words)),
+      ],
+    ),
+  );
+}
+
+/// What a role needs and how it stands here: what is there, what lacks, and what this reader may not look up.
+class RoleStands extends StatelessWidget {
+  const RoleStands(this.role, {super.key});
+
+  /// `role` of a beginning or of a builder, `here` of a role.
+  final Json role;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final colors = PremierColors.of(context);
+    String word(String key, [Map<String, Object?>? args]) => studioSay(strings, 'role.$key', args);
+    Widget line(Object? there, String words) => switch (there) {
+      true => MarkedLine(Icons.check_rounded, words, color: colors.positive),
+      false => MarkedLine(Icons.close_rounded, words, color: colors.warning),
+      _ => MarkedLine(Icons.remove_rounded, words),
+    };
+    final skills = mapOf(role['skills']);
+    final notReady = rowsOf(skills['not_ready']);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        if (role['fits'] case final bool fits) line(fits, word(fits ? 'fits' : 'doesNotFit')),
+        for (final one in rowsOf(role['needs']))
+          line(
+            one['there'],
+            word(
+              switch (one['there']) {
+                true => 'there',
+                false => 'lacks',
+                _ => 'notKnown',
+              },
+              {'name': ownWords(strings, one)},
+            ),
+          ),
+        for (final one in notReady)
+          line(
+            false,
+            word('skill', {
+              'name': ownWords(strings, one) ?? one['key'],
+              'why': ownWords(strings, one, 'said') ?? '',
+            }),
+          ),
+        if ((skills['of'] as num? ?? 0) > 0 && notReady.isEmpty) line(true, word('allReady')),
+      ],
+    );
+  }
+}
+
+/// Who approves an employee of a field that weighs most, or that nobody was named for it.
+String approvedByLine(Strings strings, Json approvedBy) {
+  final named = [
+    for (final one in rowsOf(approvedBy['named'])) isolated(ownWords(strings, one) ?? ''),
+  ];
+
+  return studioSay(strings, named.isEmpty ? 'new.approvedByGoverning' : 'new.approvedBy', {
+    'field': ownWords(strings, approvedBy['field']),
+    'who': named.join(strings.isArabic ? '، ' : ', '),
+  });
+}
+
+/// The questions of one step, drawn into a page. What is typed stays with whoever holds [answers].
+class StepFields extends StatelessWidget {
+  const StepFields({
+    super.key,
+    required this.asks,
+    required this.answers,
+    required this.onChanged,
+    this.errors = const {},
+  });
+
+  final List<FormAsk> asks;
+  final Json answers;
+  final void Function(String name, Object? answer) onChanged;
+  final Map<String, String> errors;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 16,
+    children: [
+      for (final ask in asks)
+        ask.field(
+          answers[ask.name],
+          (answer) => onChanged(ask.name, answer),
+          error: errors[ask.name],
+        ),
+    ],
+  );
+}
+
+/// What is different between two versions, step by step. What has to be tested and approved anew is said with a
+/// word beside each change it is true of.
+class VersionChanges extends StatelessWidget {
+  const VersionChanges(this.changes, {super.key, this.isFirst = false});
+
+  /// `changes` of `GET versions/{v}/compare`, or `about.compared` of an approval.
+  final List<Json> changes;
+
+  /// Beside nothing: a first version, where everything came.
+  final bool isFirst;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final steps = {for (final one in changes) '${one['step']}'};
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 18,
+      children: [
+        for (final step in steps)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  strings('workforce.parts.changes.steps.$step'),
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+              for (final one in changes)
+                if ('${one['step']}' == step) _Change(one, isFirst: isFirst),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class _Change extends StatelessWidget {
+  const _Change(this.one, {required this.isFirst});
+
+  final Json one;
+  final bool isFirst;
+
+  /// A value is a word of the server, a figure, or words of somebody. Nothing said is said so.
+  static String _says(BuildContext context, Object? value) {
+    final strings = Strings.of(context);
+
+    return switch (value) {
+      null || '' || [] => strings('workforce.parts.changes.unsaid'),
+      final List<dynamic> all => [
+        for (final one in all) _says(context, one),
+      ].join(strings.isArabic ? '، ' : ', '),
+      final Map<dynamic, dynamic> named => ownWords(strings, named) ?? '${named['key'] ?? ''}',
+      final num figure => countOf(context, figure),
+      _ => isolated('$value'),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context).textTheme;
+    final colors = PremierColors.of(context);
+    String word(String key) => strings('workforce.parts.changes.$key');
+    final parts = [
+      if (one['parts'] case final List<dynamic> parts) ...rowsOf(parts),
+      if (one['parts'] == null && one.containsKey('to'))
+        <String, dynamic>{'part': null, 'from': one['from'], 'to': one['to']},
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 4,
+      children: [
+        Text(ownWords(strings, one['what']) ?? '', style: theme.titleMedium),
+        if (one['material'] == true && !isFirst)
+          Text(
+            word('material'),
+            style: theme.bodySmall?.copyWith(color: colors.warning, fontWeight: FontWeight.w600),
+          ),
+        if (one['kept_from_you'] == true) QuietLine(word('kept')),
+        for (final part in parts)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 2,
+            children: [
+              if (ownWords(strings, part['part']) case final name?)
+                Text(name, style: theme.bodySmall),
+              if (!isFirst)
+                ProseText(
+                  '${word('from')} ${_says(context, part['from'])}',
+                  style: theme.bodySmall,
+                ),
+              ProseText(
+                isFirst
+                    ? _says(context, part['to'])
+                    : '${word('to')} ${_says(context, part['to'])}',
+              ),
+            ],
+          ),
+        for (final said in listOf(one['added']))
+          MarkedLine(
+            Icons.add_rounded,
+            _says(context, said),
+            color: colors.positive,
+            means: isFirst ? null : word('added'),
+          ),
+        for (final said in listOf(one['taken_away']))
+          MarkedLine(
+            Icons.remove_rounded,
+            _says(context, said),
+            color: colors.negative,
+            means: word('takenAway'),
+          ),
+      ],
+    );
+  }
+}
+
+/// A card that is folded no further: a heading and lines under one another.
+Widget linesCard(String title, List<Widget> children, {String? subtitle}) => SectionCard(
+  title: title,
+  subtitle: subtitle,
+  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 10, children: children),
+);
+
+/// A fact with its value, or nothing where nothing is said.
+Widget? factOr(String label, String? value) =>
+    value == null || value.isEmpty ? null : FactRow(label, value: value);
+
+/// Somebody as a row of a list, the whole of which leads to them.
+class WhoRow extends StatelessWidget {
+  const WhoRow(this.who, {super.key, this.beneath, this.onTap});
+
+  final Json who;
+  final Widget? beneath;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final line = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: WhoLine(who, size: 44, beneath: beneath),
+    );
+
+    return onTap == null
+        ? line
+        : Semantics(
+            button: true,
+            child: InkWell(onTap: onTap, child: line),
+          );
+  }
+}
