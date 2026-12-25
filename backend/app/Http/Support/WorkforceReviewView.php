@@ -58,7 +58,7 @@ final class WorkforceReviewView
             'why_not' => $review->state === WorkforceReview::WAITING ? Refusal::sentences($why, 'workforce_quality') : [],
             'verdicts' => self::named('verdicts', WorkforceReview::VERDICTS[$review->kind]),
             'result' => self::result($made, true),
-            'beside' => $beside === null ? null : self::result($beside, true) + ['made_by' => Who::employee($beside->deployment), 'order' => self::orderOf($beside->order_id, self::titles(collect([$beside->order_id])))],
+            'beside' => $beside === null ? null : self::result($beside, true) + ['made_by' => Who::employee($beside->deployment), 'order' => self::orderOf((int) $beside->order_id, (int) $office->id, self::titles(collect([$beside->order_id])))],
             'beside_is_hidden' => $review->beside_id !== null && $beside === null,
             'differences' => $beside === null ? [] : Contradictions::sideBySide($result, WorkResult::read($beside->content)),
             'checks' => self::checks(WorkforceCheck::query()->where('deliverable_id', $made->id)->orderByDesc('id')->get()->unique('key')),
@@ -82,7 +82,7 @@ final class WorkforceReviewView
         $mayFollow = app(WhoMayReview::class)->askedForIt($reader, $order) || (int) $order->responsible_user_id === (int) $reader->id || OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_REVIEW, $office);
 
         return [
-            'order' => self::orderOf((int) $order->id, self::titles(collect([$order->id]))) + ['stage' => $order->stage->value, 'look_on' => $order->look_on?->toDateString(), 'expected_outcome' => $order->expected_outcome],
+            'order' => self::orderOf((int) $order->id, (int) $office->id, self::titles(collect([$order->id]))) + ['stage' => $order->stage->value, 'look_on' => $order->look_on?->toDateString(), 'expected_outcome' => $order->expected_outcome],
             'before' => self::checks($before->where('gate', $before->last()?->gate)),
             'results' => $results->map(static fn (WorkforceDeliverable $one): array => self::result($one, false) + [
                 'checks' => self::checks($checks->where('deliverable_id', $one->id)->sortByDesc('id')->unique('key')),
@@ -151,26 +151,31 @@ final class WorkforceReviewView
 
         return [
             'id' => (int) $one->id, 'kind' => self::word('kinds', $one->kind), 'level' => self::word('levels', $one->level), 'why' => self::word('asked_because', $one->why), 'state' => self::word('states', $one->state),
-            'order' => self::orderOf((int) $one->order_id, $titles), 'made_by' => Who::employee($one->worker), 'reviewer' => $byAi ? Who::employee($one->reviewingEmployee) : Who::person($one->reviewer), 'answers_to' => Who::person($one->reportsTo),
+            'order' => self::orderOf((int) $one->order_id, (int) $one->office_id, $titles), 'made_by' => Who::employee($one->worker), 'reviewer' => $byAi ? Who::employee($one->reviewingEmployee) : Who::person($one->reviewer), 'answers_to' => Who::person($one->reportsTo),
             'verdict' => $one->verdict === null ? null : self::word('verdicts', $one->verdict), 'severity' => $one->severity === null ? null : self::word('severities', $one->severity), 'method' => $one->method === null ? null : self::word('methods', $one->method),
             'findings' => array_map(static fn (array $found): array => ['issue' => self::word('issues', $found['issue']), 'severity' => self::word('severities', $found['severity']), 'said' => $found['said'] ?? null, 'evidence' => $found['evidence'] ?? [],
-                'order' => isset($found['order']) ? ['id' => (int) $found['order'], 'to' => '/workforce/orders/'.$found['order']] : null], $one->findings),
+                'order' => isset($found['order']) ? ['id' => (int) $found['order'], 'to' => self::page('work', (int) $found['order'], (int) $one->office_id)] : null], $one->findings),
             'note' => $one->said, 'qualification' => $one->qualification, 'remarks' => self::named('notes', array_keys(array_filter(['an_ai_looked' => $byAi && $one->state === WorkforceReview::GIVEN, 'as_stated' => $one->qualification !== null, 'asked_for_it' => $one->asked_for_it && $one->kind !== WorkforceReview::OUTCOME, 'outcome' => $one->kind === WorkforceReview::OUTCOME]))),
             'set_aside' => $one->set_aside === [] ? null : ['checks' => array_map(static fn (string $key): array => ['key' => $key] + self::check($key), $one->set_aside), 'why' => $one->set_aside_why, 'by' => Who::person(User::query()->find($one->set_aside_by)), 'at' => $one->set_aside_at?->toIso8601String()],
-            'asked_at' => $one->created_at?->toIso8601String(), 'given_at' => $one->given_at?->toIso8601String(), 'digest' => $one->digest, 'lock_version' => $one->lock_version, 'to' => '/workforce/quality/reviews/'.$one->id,
+            'asked_at' => $one->created_at?->toIso8601String(), 'given_at' => $one->given_at?->toIso8601String(), 'digest' => $one->digest, 'lock_version' => $one->lock_version, 'to' => self::page('quality/reviews', (int) $one->id, (int) $one->office_id),
         ];
     }
 
     /** @return array<string, mixed> */
     private static function result(WorkforceDeliverable $made, bool $whole): array
     {
-        return ['id' => (int) $made->id, 'number' => $made->number, 'form' => $made->form, 'state' => $made->state, 'made_at' => $made->created_at?->toIso8601String(), 'model' => $made->model] + ($whole ? ['content' => WorkResult::read($made->content)->toArray()] : []);
+        return ['id' => (int) $made->id, 'number' => $made->number, 'form' => $made->form, 'state' => $made->state, 'made_at' => $made->created_at?->toIso8601String(), 'model' => $made->model, 'to' => self::page('results', (int) $made->id, (int) $made->office_id)] + ($whole ? ['content' => WorkResult::read($made->content)->toArray()] : []);
+    }
+
+    private static function page(string $of, int $id, int $office): string
+    {
+        return '/workforce/'.$of.'/'.$id.'?office='.$office;
     }
 
     /** @return array{id: int, title: string|null, to: string} */
-    private static function orderOf(int $id, Collection $titles): array
+    private static function orderOf(int $id, int $office, Collection $titles): array
     {
-        return ['id' => $id, 'title' => $titles->get($id), 'to' => '/workforce/orders/'.$id];
+        return ['id' => $id, 'title' => $titles->get($id), 'to' => self::page('work', $id, $office)];
     }
 
     /** @return Collection<int, string> */

@@ -77,15 +77,27 @@ final class WorkforceOrderView
                 'heard_at' => $seen->heardAt?->format(DATE_ATOM), 'outcome' => $seen->outcome, 'why' => $seen->why,
             ],
             'links' => self::links($order, $isClosed),
-            'aims' => $isClosed ? [] : $order->aims()->with(['person:id,name', 'employee.employee'])->get()->map(static fn (WorkforceOrderAim $one): array => [
+            'aims' => $isClosed ? [] : self::aims($order)->map(static fn (WorkforceOrderAim $one): array => [
                 'number' => (int) $one->number, 'purpose' => $one->purpose, 'input' => (object) $one->input, 'expects' => (object) $one->expects, 'due' => $one->due_on?->toDateString(), 'why' => $one->why, 'by' => Who::person($one->person) ?? Who::employee($one->employee), 'at' => $one->created_at?->toIso8601String(),
             ])->all(),
-            'said' => $isClosed ? [] : $order->notes()->with(['person:id,name', 'employee.employee'])->get()->map(static fn (WorkforceOrderNote $one): array => [
+            'said' => $isClosed ? [] : self::notes($order)->map(static fn (WorkforceOrderNote $one): array => [
                 'id' => (int) $one->id, 'kind' => $one->kind, 'said' => $one->said, 'open' => $one->open, 'by' => Who::person($one->person) ?? Who::employee($one->employee), 'at' => $one->created_at?->toIso8601String(),
             ])->all(),
             'trail' => self::trail($order),
             'may' => OrderRights::of($order, $reader, $office)->acts(),
         ];
+    }
+
+    /** @return Collection<int, WorkforceOrderAim> */
+    private static function aims(WorkforceOrder $order): Collection
+    {
+        return WorkforceOrderAim::query()->where('order_id', $order->id)->with(['person:id,name', 'employee.employee'])->orderBy('number')->get();
+    }
+
+    /** @return Collection<int, WorkforceOrderNote> */
+    private static function notes(WorkforceOrder $order): Collection
+    {
+        return WorkforceOrderNote::query()->where('order_id', $order->id)->with(['person:id,name', 'employee.employee'])->orderBy('id')->get();
     }
 
     /** @return array<string, mixed> */
@@ -167,7 +179,7 @@ final class WorkforceOrderView
      * @param  iterable<WorkforceOrder>  $orders
      * @return array<int, true> by the number of the task
      */
-    private static function closed(iterable $orders, User $reader): array
+    public static function closed(iterable $orders, User $reader): array
     {
         $older = collect($orders)->map(static fn (WorkforceOrder $order) => $order->task)->filter(static fn ($task): bool => $task !== null && $task->kind !== OrderWork::KIND);
 

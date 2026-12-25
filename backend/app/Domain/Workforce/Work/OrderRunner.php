@@ -9,7 +9,7 @@ use App\Domain\Workforce\Contracts\Runner;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\Stage;
-use App\Jobs\Workforce\CarryOutWork;
+use App\Jobs\Workforce\CarryARun;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceRun;
@@ -31,7 +31,7 @@ final readonly class OrderRunner implements Runner
 
             $run = $this->book->open($now);
             // Whoever comes takes the one whose turn it is, which need not be this one.
-            DB::afterCommit(static fn () => CarryOutWork::dispatch());
+            DB::afterCommit(static fn () => CarryARun::dispatch());
 
             return Started::run((int) $run->id);
         });

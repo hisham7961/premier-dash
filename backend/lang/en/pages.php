@@ -59,10 +59,12 @@ return [
         ],
         'workforce' => [
             'group' => 'The office of a group',
-            'performance' => ['costs' => 'What the work cost', 'staff' => 'Changing the staff'],
+            'performance' => ['item' => ['costs' => 'What the work cost'], 'costs' => 'What the work cost', 'staff' => 'Changing the staff'],
             'models' => ['costs' => 'What a model costs'],
-            'quality' => ['review' => 'Giving reviews', 'rules' => 'The rules for quality'],
+            'quality' => ['item' => ['review' => 'Giving this review'], 'review' => 'Giving reviews', 'rules' => 'The rules for quality'],
             'settings' => ['turn' => 'Turning the center and an office on and off'],
+            'work' => ['give' => 'Giving work', 'item' => ['give' => 'Giving work', 'costs' => 'What it cost']],
+            'results' => ['item' => ['file' => 'Taking a result along as a file']],
         ],
         'legal' => [
             'thresholds' => ['forecast' => 'The forecast of when a limit is reached'],

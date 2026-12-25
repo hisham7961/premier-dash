@@ -73,6 +73,12 @@ class WorkforceDeliverable extends Model
         return $this->belongsTo(WorkforceDeployment::class, 'deployment_id');
     }
 
+    /** @return BelongsTo<WorkforceDeploymentVersion, $this> by which terms */
+    public function version(): BelongsTo
+    {
+        return $this->belongsTo(WorkforceDeploymentVersion::class, 'version_id');
+    }
+
     /** @return BelongsTo<User, $this> */
     public function settledBy(): BelongsTo
     {

@@ -305,7 +305,10 @@ final readonly class RunCarrier
             return $this->afterAFault($order, 'out_of_time');
         }
 
-        if (($why = $this->standing->whyNot($order, $acting->office)) !== null) {
+        // Its office as it stands now, which another worker or a person may have changed meanwhile.
+        $office = $this->offices->upkeep(static fn (): WorkforceOffice => WorkforceOffice::query()->findOrFail($acting->office->id), $acting->office);
+
+        if (($why = $this->standing->whyNot($order, $office)) !== null) {
             return $why === OrderStanding::OFFICE_RESTS ? $this->rests($why) : RunEnd::blocked($why);
         }
 

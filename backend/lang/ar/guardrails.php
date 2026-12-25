@@ -115,6 +115,7 @@ return [
         'custom_report' => 'تقرير مخصص',
         'compliance_report' => 'تقرير الامتثال',
         'audit_findings' => 'نتائج تدقيق الدفاتر',
+        'workforce_result' => 'نتيجة موظف ذكي',
         'strategy_brief' => 'موجز المركز الاستراتيجي',
         'strategy_research' => 'نتائج البحث',
         'transfer_pricing_workpaper' => 'ملف تسعير المعاملات',

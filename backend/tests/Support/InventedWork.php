@@ -14,7 +14,7 @@ use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Quality\Checked;
 use App\Domain\Workforce\Skills\Figure;
 use App\Domain\Workforce\Skills\SkillResult;
-use App\Jobs\Workforce\CarryOutWork;
+use App\Jobs\Workforce\CarryARun;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
@@ -107,7 +107,7 @@ trait InventedWork
     /** One worker comes, as the queue would call it. */
     private function aWorkerComes(): void
     {
-        $this->app->call([new CarryOutWork, 'handle']);
+        $this->app->call([new CarryARun, 'handle']);
     }
 
     private function lastRun(WorkforceOrder $order): ?WorkforceRun

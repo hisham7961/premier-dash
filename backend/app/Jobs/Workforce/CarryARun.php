@@ -16,7 +16,7 @@ use Throwable;
  * One worker, one run: the one whose turn it is when the worker comes. It carries no number, so a job that is
  * delivered twice or comes late does no work twice; it finds the next run or none.
  */
-final class CarryOutWork implements ShouldQueue
+final class CarryARun implements ShouldQueue
 {
     use Queueable;
 
@@ -32,7 +32,7 @@ final class CarryOutWork implements ShouldQueue
         $this->onQueue('workforce');
     }
 
-    public function handle(RunTurns $turns, RunCarrier $carrier): void
+    public function handle(RunTurns $turns, RunCarrier $worker): void
     {
         $mine = $turns->claim();
 
@@ -41,12 +41,12 @@ final class CarryOutWork implements ShouldQueue
         }
 
         try {
-            $carrier->carry($mine['run'], $mine['lease']);
+            $worker->carry($mine['run'], $mine['lease']);
         } catch (LeaseIsGone) {
             // Somebody else took it up. What was made here is not taken.
         } catch (Throwable $broken) {
             report($broken);
-            $carrier->wentWrong($mine['run'], $mine['lease']);
+            $worker->wentWrong($mine['run'], $mine['lease']);
         }
 
         // A place is free again. Whoever waits for it is not left until the next minute.

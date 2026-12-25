@@ -17,6 +17,7 @@ use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\Definition\ReportSubjects;
 use App\Domain\Strategy\Office\BriefFile;
+use App\Domain\Workforce\Work\ResultFile;
 use App\Http\Support\Consolidation\RunFile;
 use App\Http\Support\NamedEntities;
 use App\Http\Support\OwnBooksDoor;
@@ -30,6 +31,7 @@ use App\Models\SavedAnalysis;
 use App\Models\StrategyPaperVersion;
 use App\Models\TransferPricingWorkpaper;
 use App\Models\User;
+use App\Models\WorkforceOffice;
 use App\Providers\Legal\AdvisorPacks;
 use App\Providers\Legal\ClosingPackages;
 use App\Providers\Legal\FilingDocuments;
@@ -54,6 +56,8 @@ final class GuardedExport
 
     /** A brief of the strategic center. */
     public const STRATEGY_BRIEF = BriefFile::VIEW;
+
+    public const WORKFORCE_RESULT = ResultFile::VIEW;
 
     public const WORKPAPER = 'transfer_pricing_workpaper';
 
@@ -89,6 +93,7 @@ final class GuardedExport
         return match ($subject) {
             self::COMPLIANCE_REPORT => $request->route('entity') === null ? $this->aboutEntities($request, $user) : $this->aboutAnEntity($request, $user, $subject),
             self::AUDIT_FINDINGS, self::WORKPAPER, self::STRATEGY_BRIEF, self::STRATEGY_RESEARCH => $this->aboutAnEntity($request, $user, $subject),
+            self::WORKFORCE_RESULT => $this->ofAnOffice($request, $user),
             self::CUSTOM_REPORT => $this->custom($request, $user),
             self::CLOSING_PACKAGE => $this->package($request, $user),
             self::FILING_DOCUMENT => $this->ofAFiling($request, $user),
@@ -100,6 +105,15 @@ final class GuardedExport
             self::OWN_BOOKS => self::ofOwnBooks($request, $user),
             default => $this->ofTheSelection($request, $user, $subject),
         };
+    }
+
+    /** The result of a piece of work, with the books of every company its office is of. */
+    private function ofAnOffice(Request $request, User $user): ?GuardrailAttempt
+    {
+        [$office, $format] = [$request->route('office'), (string) $request->string('format')];
+
+        return ! $office instanceof WorkforceOffice || ! in_array($format, ReportDefinition::TABLE_FORMATS, true)
+            ? null : self::file($user, self::WORKFORCE_RESULT, $format, [null, null], $this->companies->ids(), $office->companyIds(), self::asked($request));
     }
 
     private function ofTheSelection(Request $request, User $user, string $subject): ?GuardrailAttempt

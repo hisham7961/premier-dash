@@ -1,0 +1,134 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Workforce\Work;
+
+use App\Domain\Access\Permissions as P;
+use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Skills\SkillResult;
+use App\Jobs\Workforce\CarryARun;
+use App\Models\ReportExport;
+use App\Models\User;
+use App\Models\WorkforceOffice;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\WorkforceWorld;
+use Tests\TestCase;
+
+/** The addresses of runs, answers, results, files and kinds of work. */
+final class WorkOverTheWireTest extends TestCase
+{
+    use RefreshDatabase;
+    use WorkforceWorld;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->openTheOffices([P::WORKFORCE_ASSIGN, P::REPORTS_EXPORT, P::DASHBOARD_VIEW]);
+        $this->checksSay(true);
+        $this->reviewsAreKept();
+        Queue::fake([CarryARun::class]);
+    }
+
+    #[Test]
+    public function work_is_given_asks_for_what_is_missing_is_answered_and_read_as_a_result(): void
+    {
+        $this->skillsDo(['cash_forecast' => fn ($acting, array $input): SkillResult => self::found((string) $input['days'], 'cash_after')], ['cash_forecast' => ['input' => [
+            'type' => 'object', 'required' => ['days', 'basis'], 'properties' => ['days' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 365], 'basis' => ['type' => 'string', 'enum' => ['confirmed', 'expected']]],
+        ]]]);
+        $layla = $this->employ($this->oursOffice, ['skills' => [['key' => 'cash_forecast', 'version' => 1]], 'permissions' => [P::DASHBOARD_VIEW]]);
+
+        $offered = $this->as($this->insider)->getJson($this->at('methods?to=d'.$layla->id))->assertOk()->json('data');
+        self::assertNotSame([], $offered);
+        self::assertSame(['d'.$layla->id], array_column($offered[0]['who'], 'id'));
+        self::assertTrue($offered[0]['is_ready']);
+        self::assertSame(['days', 'basis'], array_column($offered[0]['fields'], 'name'));
+
+        $order = $this->postJson($this->at('orders'), ['title' => 'Cash to come', 'purpose' => 'To plan payments', 'to' => 'd'.$layla->id, 'expects' => ['result' => 'What is left'], 'input' => ['method' => $offered[0]['key']]])->assertCreated()->json('data');
+        Queue::assertPushedOn('workforce', CarryARun::class);
+        $this->aWorkerComes();
+
+        $asked = $this->getJson($this->at("orders/{$order['id']}/runs"))->assertOk();
+        $asked->assertJsonPath('data.0.outcome', 'needs_answer')->assertJsonPath('data.0.why.key', 'say_first')->assertJsonPath('meta.may', ['answer']);
+        self::assertSame([['days', 'number'], ['basis', 'choice']], array_map(static fn (array $one): array => [$one['name'], $one['type']], $asked->json('meta.asks.fields')));
+        $seen = $asked->json('meta.seen');
+
+        $this->postJson($this->at("orders/{$order['id']}/details"), ['seen' => $seen, 'answers' => ['days' => 'soon', 'basis' => 'confirmed', 'extra' => 'x']])
+            ->assertUnprocessable()->assertJsonPath('problems', ['answers_do_not_fit'])->assertJsonPath('fields', ['extra', 'days']);
+        $this->postJson($this->at("orders/{$order['id']}/details"), ['seen' => $seen - 1, 'answers' => ['days' => 30, 'basis' => 'confirmed']])->assertStatus(409);
+        $this->postJson($this->at("orders/{$order['id']}/details"), ['seen' => $seen, 'answers' => ['days' => 30, 'basis' => 'confirmed']])->assertOk();
+        $this->postJson($this->at("orders/{$order['id']}/details"), ['seen' => $seen, 'answers' => ['days' => 30]])->assertStatus(409);
+        $this->aWorkerComes();
+
+        self::assertSame([['days' => 30, 'basis' => 'confirmed']], array_column($this->skillsHere->asked, 'input'));
+        $run = $this->getJson($this->at("orders/{$order['id']}/runs"))->json('data.0');
+        self::assertSame([2, 'completed'], [$run['number'], $run['outcome']]);
+        self::assertNull($run['cost'], 'What it cost asks for a right of its own.');
+        $steps = $this->getJson($this->at("orders/{$order['id']}/runs/{$run['id']}"))->assertOk()->json('data.steps');
+        self::assertSame(['figures' => 1, 'tables' => 0, 'findings' => 0, 'sources' => 1, 'unknown' => 0], collect($steps)->firstWhere('kind', 'skill')['gave']);
+
+        $line = $this->getJson($this->at('results'))->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('meta.withheld', 0)->json('data.0');
+        self::assertSame([true, 'Cash to come'], [$line['is_final'], $line['title']]);
+        $this->getJson($this->at('results/'.$line['id']))->assertOk()->assertJsonPath('data.figures.0.value', '30')->assertJsonPath('data.may', ['file'])->assertJsonPath('data.asked.method.key', $offered[0]['key']);
+        $this->getJson($this->at('results?order='.$order['id'].'&words=cash&state=passed'))->assertOk()->assertJsonPath('meta.total', 1);
+        $this->getJson($this->at('results?state=elsewhere'))->assertUnprocessable();
+    }
+
+    #[Test]
+    public function a_result_is_open_only_to_whoever_holds_what_it_rests_on_and_so_is_its_file(): void
+    {
+        $this->skillsDo(['sales' => self::found(restsOn: [P::FINANCE_VIEW])]);
+        $order = $this->queued($this->oursOffice);
+        $this->artisan('premier:workforce-turns');
+        $this->aWorkerComes();
+        self::assertSame(Stage::Completed, $this->stageOf($order), (string) $order->stage_reason);
+        $made = $this->results($order)->sole();
+
+        $this->as($this->insider)->getJson($this->at('results'))->assertOk()->assertJsonPath('meta.total', 0)->assertJsonPath('meta.withheld', 1);
+        $this->getJson($this->at('results/'.$made->id))->assertNotFound();
+        $this->postJson($this->at("results/{$made->id}/files"), ['format' => 'csv'])->assertNotFound();
+        $this->getJson($this->at("orders/{$order->id}/runs/{$this->lastRun($order)->id}"))->assertOk()->assertJsonPath('data.steps.1.is_closed_to_you', true)->assertJsonPath('data.steps.1.gave', null);
+
+        $file = $this->as($this->owner)->postJson($this->at("results/{$made->id}/files"), ['format' => 'csv'])->assertCreated()->json('data');
+        self::assertSame('completed', $file['status']);
+        $kept = $this->get($file['download_url'])->assertOk()->streamedContent();
+        self::assertStringContainsString('120.500', $kept);
+        self::assertSame([P::FINANCE_VIEW], ReportExport::query()->sole()->filters['relies_on']);
+        $this->postJson($this->at("results/{$made->id}/files"), ['format' => 'csv', 'table' => 'sales.nothing'])->assertNotFound();
+        $this->postJson($this->at("results/{$made->id}/files"), ['format' => 'docx'])->assertUnprocessable();
+    }
+
+    #[Test]
+    public function another_office_and_whoever_may_not_answer_get_nothing(): void
+    {
+        $this->skillsDo(['sales' => self::found()]);
+        $theirs = $this->queued($this->theirsOffice, order: ['on_behalf_of' => $this->stranger->id, 'asked_by_user_id' => $this->stranger->id]);
+        $this->artisan('premier:workforce-turns');
+        $this->aWorkerComes();
+        $made = $this->results($theirs)->sole();
+        $this->as($this->insider);
+
+        foreach (['results/'.$made->id, "orders/{$theirs->id}/runs", "orders/{$theirs->id}/runs/{$this->lastRun($theirs)->id}"] as $path) {
+            $this->getJson($this->at($path))->assertNotFound();
+            $this->getJson($this->at($path, $this->theirsOffice))->assertNotFound();
+        }
+
+        $ours = $this->queued($this->oursOffice);
+        $this->postJson($this->at("orders/{$ours->id}/details"), ['seen' => $ours->lock_version, 'answers' => ['x' => 1]])->assertUnprocessable()->assertJsonPath('problems.0', 'this_cannot_happen_now');
+        $this->as($this->adviser)->getJson($this->at('results'))->assertStatus(403);
+    }
+
+    private function as(User $person): self
+    {
+        $this->actingAs($person, 'sanctum');
+
+        return $this;
+    }
+
+    private function at(string $path, ?WorkforceOffice $office = null): string
+    {
+        return '/api/v1/workforce/offices/'.($office ?? $this->oursOffice)->id.'/'.$path;
+    }
+}
