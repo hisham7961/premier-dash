@@ -307,7 +307,6 @@ class LegalTaskController extends Controller
                 'message' => __('legal.task_rejected'),
                 'problems' => $problems,
                 'refusals' => Refusal::explain($problems),
-                'refusals' => Refusal::explain($problems),
                 'data' => $this->presentTo($request, $subject->fresh() ?? $subject),
             ], 422);
         }
