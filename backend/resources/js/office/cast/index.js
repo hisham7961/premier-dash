@@ -8,4 +8,4 @@ import { createLibrary } from './library.js';
 
 export { ACTIONS } from './movements.js';
 
-export const createCast = ({ library = createLibrary({ find: fileOf }), ...options }) => castOf(CAST.cast, { library, ...options });
+export const createCast = ({ first, library = createLibrary({ find: fileOf, first }), ...options }) => castOf(CAST.cast, { library, ...options });

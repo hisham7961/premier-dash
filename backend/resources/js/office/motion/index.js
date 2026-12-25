@@ -148,6 +148,7 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
             errands.clear();
             light('work', new Set());
             light('meeting', new Set());
+            for (const [id, one] of [...people]) if (one.leaves) remove(id); // whoever was on the way out has left with the old house
             world = next;
             anew = true;
             crowd.setWorld(next);
@@ -166,7 +167,7 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
             for (const [id, one] of people) {
                 if (ids.has(id)) continue;
                 if (at || !one.person.puppet || motion === 'still' || !crowd.people.includes(one.person)) remove(id);
-                else { one.leaves = true; crowd.send(one.person, { ...one.figure, room: null, seat: null, posture: 'away' }); }
+                else { one.leaves = true; crowd.send(one.person, { ...one.figure, room: null, seat: null, posture: 'away', mark: 'none' }); } // a state is only of whom is given
             }
             const loads = [];
             for (const figure of here) {

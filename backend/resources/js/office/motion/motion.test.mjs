@@ -230,6 +230,23 @@ test('to another floor by the lift: in through its door, out on the other floor,
     clean(seen, 'the lift');
 });
 
+test('whoever leaves shows no state on the way out, and is gone when the house is laid anew meanwhile', async () => {
+    const layout = LAYOUTS.company();
+    const { figures } = sampleFigures(layout, 8);
+    const o = await open(layout, figures);
+    o.run(1);
+    assert.ok([...o.told.marks.values()].some((m) => m.mark !== 'none'));
+    await o.figures([]);
+    o.run(2);
+    assert.equal(o.m.places().size, 8, 'they are on their way');
+    assert.deepEqual([...new Set([...o.told.marks.values()].map((m) => m.mark))], ['none']);
+    o.m.setWorld(readPlan(layout)); // the page hands in another version of the layout, and nobody with it
+    o.run(1);
+    assert.equal(o.m.places().size, 0);
+    assert.equal(o.told.marks.size, 0);
+    assert.equal(o.told.freed, 8);
+});
+
 test('who is new comes in by the entrance, who is away leaves by a way out and is no longer there', async () => {
     const layout = LAYOUTS.small();
     const { figures } = sampleFigures(layout, 5);

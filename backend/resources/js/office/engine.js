@@ -9,9 +9,11 @@ import { readPlan } from './plan.js';
 
 /** @returns {import('./contract.js').Office} */
 export function openOffice(canvas, options = {}) {
-    const stage = createStage(canvas, options);
-    const cast = createCast({ quality: options.quality ?? 'auto', invalidate: stage.invalidate });
-    const motion = createMotion({ stage, cast, motion: options.motion ?? 'full', onLoading: options.onLoading, onReady() { stage.ready().then(() => { if (open) { stage.invalidate(); options.onReady?.(); } }); } });
+    let stands;
+    const first = new Promise((done) => { stands = done; }); // the first picture: what is finer is fetched after it
+    const stage = createStage(canvas, { ...options, first });
+    const cast = createCast({ first, quality: options.quality ?? 'auto', invalidate: stage.invalidate });
+    const motion = createMotion({ stage, cast, motion: options.motion ?? 'full', onLoading: options.onLoading, onReady() { stage.ready().then(() => { if (open) { stage.invalidate(); options.onReady?.(); stands(); } }); } });
     let world = null;
     let open = true;
     let figures = [];
