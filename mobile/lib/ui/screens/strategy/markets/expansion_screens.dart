@@ -178,7 +178,7 @@ class _ComparisonState extends State<_Comparison> {
 
     return RowsCard(
       title: _t('ranking'),
-      note: _t('rankingNote'),
+      note: [?_first(ranked), _t('rankingNote')].join('\n'),
       empty: nothingHere(_desk.strings, isNarrowed: isNarrowed, otherwise: _t('none')),
       rows: [for (final one in ranked) _ranked(context, one, on)],
       foot: [
@@ -186,6 +186,25 @@ class _ComparisonState extends State<_Comparison> {
           OnTheWeb(_t('firstOnes', {'n': _desk.count(shown), 'total': _desk.count(total)})),
       ],
     );
+  }
+
+  /// What the order comes to, in one sentence: who is in front, or how far the best known one still is from a
+  /// place in it.
+  String? _first(List<Json> ranked) {
+    if (ranked.isEmpty) return null;
+    String market(Json one) => isolated(_desk.name(one['market']));
+    double known(Json one) => shareOf(mapOf(one['score'])['coverage'])?.toDouble() ?? 0;
+    if (pointsText(_desk.strings, mapOf(ranked.first['score'])['value']) case final points?) {
+      return _t('leads', {'market': market(ranked.first), 'value': named(points)});
+    }
+    final best = ranked.reduce((one, other) => known(other) > known(one) ? other : one);
+
+    return known(best) > 0
+        ? _t('noneRanked', {
+            'market': market(best),
+            'share': shareText(mapOf(best['score'])['coverage']),
+          })
+        : null;
   }
 
   Widget _ranked(BuildContext context, Json one, Object? on) {

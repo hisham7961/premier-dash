@@ -12,7 +12,7 @@ import ListNotes from '../legal/ListNotes.vue';
 import { formatBucket, formatDate, formatList, formatNumber } from '../../lib/format.js';
 import { formatPercent } from '../../lib/money.js';
 import { inLocale } from '../../lib/bilingual.js';
-import { isAvailable, unavailableText } from '../../lib/metric.js';
+import { isAvailable, isRange, unavailableText } from '../../lib/metric.js';
 import { isolateFigures } from '../figureText.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -32,7 +32,9 @@ const figureOf = (key, line) => props.figures.cases[key].figures[line];
 const month = (metric) => (metric?.meta?.month ? formatBucket(metric.meta.month, 'month', locale.value, { long: true }) : null);
 
 const things = computed(() => cases.value.map((key) => ({ key, name: word(`cases.${key}`), note: props.figures.cases[key].case?.why ?? null })));
-const lines = computed(() => LINES.filter(([key]) => cases.value.some((one) => figureOf(one, key))).map(([key, kind]) => ({ key, kind, label: word(`figures.${key}`), note: ['net_cash', 'lowest_cash', 'npv'].includes(key) ? word(`figures.${key}Note`) : null })));
+const hasFigure = (metric) => isAvailable(metric) || isRange(metric);
+/** A figure that no case has is said once on a phone; why stands beneath. */
+const lines = computed(() => LINES.filter(([key]) => cases.value.some((one) => figureOf(one, key))).map(([key, kind]) => ({ key, kind, label: word(`figures.${key}`), none: cases.value.some((one) => hasFigure(figureOf(one, key))) ? null : { keys: cases.value, says: t('metric.unavailable') }, note: ['net_cash', 'lowest_cash', 'npv'].includes(key) ? word(`figures.${key}Note`) : null })));
 
 /** Said once beneath, whichever cases it is true of. */
 const notes = computed(() => {

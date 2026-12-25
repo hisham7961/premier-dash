@@ -13,7 +13,8 @@ import OfferStock from './OfferStock.vue';
 import SaidLines from '../SaidLines.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
-import { amountOf } from '../../../lib/strategy/know.js';
+import { roundDecimalString } from '../../../lib/money.js';
+import { amountOf, placesOf } from '../../../lib/strategy/know.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { isAvailable } from '../../../lib/metric.js';
 import { formatDate, formatFacts, formatList, formatNumber } from '../../../lib/format.js';
@@ -58,11 +59,14 @@ const rows = computed(() => (offers.data.value?.data ?? []).map((one) => ({
         ], locale.value) : null },
         { key: 'notAdded', label: word('notAdded'), value: one.prices?.not_added > 0 ? word('notAddedSays', { n: count(one.prices.not_added) }) : null, sentence: true },
         { key: 'assumed', label: word('assumed'), value: one.prices?.assumed > 0 ? word('assumedSays', { n: count(one.prices.assumed) }) : null, sentence: true },
-        { key: 'ours', label: word('ours'), sentence: true, value: one.ours ? formatFacts([amount(one.ours.amount, one.ours.currency), one.ours.there && one.ours.currency !== one.prices?.currency ? word('there', { amount: amount(one.ours.there, one.prices.currency) }) : null], locale.value) : null },
+        { key: 'ours', label: word('ours'), sentence: true, value: one.ours ? formatFacts([amount(one.ours.amount, one.ours.currency), one.ours.there && one.ours.currency !== one.prices?.currency ? word('there', { amount: amount(roundDecimalString(one.ours.there, placesOf(one.prices.currency)), one.prices.currency) }) : null], locale.value) : null },
         { key: 'both', label: word('both'), value: names(one.channels.both), sentence: true },
         { key: 'notOurs', label: word('notOurs'), value: names(one.channels.not_ours), sentence: true },
     ],
 })));
+/** What is open for every offer is said once above them, and beside each stands only its own. */
+const openForAll = computed(() => (rows.value.length < 2 ? [] : rows.value[0].one.open.filter((line) => rows.value.every(({ one }) => one.open.some((other) => other.text === line.text)))));
+const ownOpen = (one) => one.open.filter((line) => !openForAll.value.some((other) => other.text === line.text));
 const capacity = computed(() => (offers.data.value?.meta.capacity ?? []).map(({ value }) => (typeof value === 'string' ? value : value?.text ?? (value?.amount ? `${value.amount} ${value.unit ?? ''}`.trim() : null))).filter(Boolean));
 
 const columns = computed(() => [
@@ -77,6 +81,7 @@ const tryIt = (one) => dialog.ask(props.forms.tryPrices(one.offer, one.prices?.c
 
 <template>
   <CenterRegion :title="word('title')" :subtitle="word('subtitle')" :resource="offers" :is-empty="() => rows.length === 0" :empty="word('none')">
+    <SaidLines class="for-all" :said="openForAll" :title="word('openForAll')" />
     <div class="offers">
       <article v-for="row in rows" :key="row.key" class="offer">
         <header>
@@ -86,7 +91,7 @@ const tryIt = (one) => dialog.ask(props.forms.tryPrices(one.offer, one.prices?.c
           <UiButton v-if="mayTry" size="sm" :aria-label="`${word('try')}: ${row.name}`" @click="tryIt(row.one)">{{ word('try') }}</UiButton>
         </header>
         <FactList :facts="row.facts" />
-        <SaidLines :said="row.one.open" :title="row.one.open.length > 0 ? word('open') : null" />
+        <SaidLines :said="ownOpen(row.one)" :title="word('open')" />
         <OfferStock v-if="stocks.includes(row.key)" :market="market" :offer="row.one.offer" />
         <div v-if="tried[row.key]" class="tried" role="status">
           <h4>{{ word('tried') }}</h4>
@@ -111,6 +116,7 @@ const tryIt = (one) => dialog.ask(props.forms.tryPrices(one.offer, one.prices?.c
 </template>
 
 <style scoped>
+.for-all { margin-block-end: 14px; }
 .offers { display: grid; grid-template-columns: minmax(0, 1fr); }
 .offer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-block: 16px; border-block-end: 1px solid var(--border); }
 .offer:first-child { padding-block-start: 0; }
@@ -122,4 +128,8 @@ const tryIt = (one) => dialog.ask(props.forms.tryPrices(one.offer, one.prices?.c
 .tried p, .room p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .tried__price { font-weight: 600; }
 .room { display: grid; gap: 4px; padding-block-start: 16px; }
+@media (max-width: 640px) {
+    .offer h3 { flex-basis: 100%; }
+    .offer__acts { margin-inline-start: 0; }
+}
 </style>

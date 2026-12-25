@@ -22,7 +22,7 @@ import { decimalsOf, formatPercent } from '../../../lib/money.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
-import { labelOf, NATURE_TONES, WEIGHT_TONES } from '../../../lib/strategy/rivals.js';
+import { hasCases, labelOf, NATURE_TONES, WEIGHT_TONES } from '../../../lib/strategy/rivals.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyResource } from '../../../composables/useStrategyView.js';
 
@@ -103,7 +103,7 @@ const suppose = [
       <CenterRegion :title="word('title')" :subtitle="word('note')">
         <NothingYet v-if="effect.data.value.meta.withheld" :text="word('withheld')" />
         <EffectFigures :effect="one" />
-        <PlainForm v-if="one.accounts.length > 0 || one.subscriptions" class="suppose" :fields="suppose" :action="word('suppose.act')" :send="(body) => { supposed = body; }" />
+        <PlainForm v-if="hasCases(one)" class="suppose" :fields="suppose" :action="word('suppose.act')" :send="(body) => { supposed = body; }" />
       </CenterRegion>
 
       <LawCard v-if="one.law" :standing="one.law.standing" :title="word('law', { country: countryName(one.law.country, locale) })" />

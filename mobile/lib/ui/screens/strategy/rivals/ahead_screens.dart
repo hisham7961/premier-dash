@@ -146,20 +146,22 @@ class ChangeList extends StatelessWidget {
               sentencesOf(strings, one['because']).join(' '),
             ],
             children: [
-              LinkLine(
-                strings('strategy.parts.evidence.open'),
-                () => showEvidence(
-                  context,
-                  what: said,
-                  load: () => reader.repository.evidence(
-                    idOf(mapOf(one['party'])['id']),
-                    'change',
-                    one['id'],
+              LinksBeside([
+                LinkLine(
+                  strings('strategy.parts.evidence.open'),
+                  () => showEvidence(
+                    context,
+                    what: said,
+                    load: () => reader.repository.evidence(
+                      idOf(mapOf(one['party'])['id']),
+                      'change',
+                      one['id'],
+                    ),
                   ),
                 ),
-              ),
-              if (reader.tap(context, '/strategy/changes?change=${one['id']}') case final open?)
-                LinkLine(t('effect'), open),
+                if (reader.tap(context, '/strategy/changes?change=${one['id']}') case final open?)
+                  LinkLine(t('effect'), open),
+              ]),
             ],
           );
         },
@@ -433,7 +435,7 @@ class _EffectState extends State<_Effect> {
           child: PartsBelow([
             if (mapOf(answer['meta'])['withheld'] == true) NoteBox(lines: [t('withheld')]),
             EffectFigures(one),
-            if (listOf(one['accounts']).isNotEmpty || one['subscriptions'] != null)
+            if (EffectFigures.hasCases(one) || _supposed != null)
               ActBar(
                 firm: false,
                 first: _suppose(context),
@@ -777,6 +779,18 @@ class EffectFigures extends StatelessWidget {
     ]);
   }
 
+  /// Whether other cases can be tried: only where at least one figure of ours is known.
+  static bool hasCases(Json effect) => [
+    ...rowsOf(effect['accounts']),
+    ?mapOrNull(effect['subscriptions']),
+  ].any((one) => rowsOf(one['cases']).any((each) => each.values.any(_isThere)));
+
+  static bool _isThere(Object? figure) =>
+      figure is Map && (Metric.from(figure).isAvailable || Metric.from(figure).isRange);
+
+  static bool _isTried(List<Json> cases, List<(String, MetricKind)> kinds) =>
+      cases.any((one) => kinds.any((kind) => _isThere(one[kind.$1])));
+
   static String? _beside(BuildContext context, Json? pair) => pair == null
       ? null
       : rivalSays(context, 'effect.beside', {
@@ -813,17 +827,21 @@ class EffectFigures extends StatelessWidget {
       basis: true,
     );
 
+    // Of figures nobody has only the reason is said, once.
+    final isMeasured = now.any((one) => _isThere(one.$3));
+
     return PartsBelow(spacing: 8, [
       Text(name == null ? t('ofAll') : t('of', {'name': isolated(name)}), style: theme.titleSmall),
       if (daysNamed(strings, effect['days']) case final days?)
         ProseText(t('days', {'days': days}), style: theme.bodySmall),
       SaidLines(note),
-      for (final (key, kind, metric) in now)
-        FigureRow(
-          start: Text(t('figures.$key'), style: theme.bodySmall),
-          end: MetricText(Metric.from(metric), kind: kind, strong: true),
-        ),
-      if (cases.isNotEmpty) ...[
+      if (isMeasured)
+        for (final (key, kind, metric) in now)
+          FigureRow(
+            start: Text(t('figures.$key'), style: theme.bodySmall),
+            end: MetricText(Metric.from(metric), kind: kind, strong: true),
+          ),
+      if (_isTried(cases, kinds)) ...[
         Text(t('cases'), style: theme.titleSmall),
         CompareCards(
           items: [

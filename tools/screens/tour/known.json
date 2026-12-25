@@ -178,5 +178,17 @@
         "kinds": ["language"],
         "what": "/ai/conversations/",
         "why": "An answer stays in the language it was asked and given in, whichever language its reader has chosen since."
+    },
+    {
+        "file": "backend/resources/js/components/legal/FactList.vue",
+        "kinds": ["language"],
+        "what": "/strategy/companies/\\d+/partners/\\d+\\.data\\.name",
+        "why": "The page of a partner shows, under its own label, what they are called in the other language."
+    },
+    {
+        "file": "backend/lang/en/strategy_presence.php",
+        "kinds": ["language"],
+        "what": "\"[a-z0-9.-]+\\.example/[^\" ]*\"",
+        "why": "The address of a page is written as it is, in a sentence of either language."
     }
 ]

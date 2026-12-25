@@ -11,6 +11,7 @@ import UiSelect from '../../UiSelect.vue';
 import { asWritten } from '../../../lib/bilingual.js';
 import { BASIS_TONES, labelOf, pagerOf } from '../../../lib/strategy/markets.js';
 import { formatDate, formatFacts, formatList } from '../../../lib/format.js';
+import { inTheWayOfThePage } from '../../../lib/strategy/rivals.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 
@@ -28,7 +29,7 @@ const list = useStrategyList((ask, params) => ask(`/markets/${props.market}/fact
 const pager = computed(() => pagerOf(list.meta.value, 50));
 const options = computed(() => [{ value: '', label: word('all') }, ...props.topics]);
 const rows = computed(() => list.rows.value.map((fact) => ({
-    key: fact.id, fact, name: fact.names.length > 0 ? formatList(fact.names.map(asWritten), locale.value) : labelOf(fact.topic, locale.value), quote: fact.text,
+    key: fact.id, fact, name: fact.names.length > 0 ? inTheWayOfThePage(formatList(fact.names.map(asWritten), locale.value), locale.value) : labelOf(fact.topic, locale.value), quote: fact.text,
     about: [formatFacts([fact.names.length > 0 ? labelOf(fact.topic, locale.value) : null, fact.source_name ? asWritten(fact.source_name) : null, word('seen', { day: formatDate(fact.seen_on, locale.value) })], locale.value)],
     state: labelOf(fact.basis, locale.value), tone: BASIS_TONES[fact.basis.value],
 })));

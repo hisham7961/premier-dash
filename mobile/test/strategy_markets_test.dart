@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show RowTile;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
 import 'legal_screen.dart';
@@ -409,6 +410,35 @@ void main() {
       expect(screen.says('Used up on 31 Jul 2027'), isFalse);
     });
 
+    testWidgets(
+      'tells what is old since one time in one line, and what was due before it as such',
+      (tester) async {
+        final stock = centerAnswer('markets-one-stock');
+        final book = ((stock['data'] as List).single as Map)['books'] as List;
+        for (final source in ((book.single as Map)['sources'] as List).cast<Map>()) {
+          source['read_at'] = '2027-06-14T08:00:00+00:00';
+          source['is_old'] = true;
+        }
+        (((book.single as Map)['products'] as List).first as Map)['next_arrives_on'] = '2027-05-02';
+        final offers = centerAnswer('markets-one-offers');
+        final ours = (((offers['data'] as List).first as Map)['ours'] as Map);
+        final prices = (((offers['data'] as List).first as Map)['prices'] as Map);
+        ours['there'] = '9.784968';
+        prices['currency'] = 'OMR';
+        final screen = await _open(
+          tester,
+          'strategy.market',
+          at: const {'market': '3'},
+          answers: {'$_at/markets/3/stock': stock, '$_at/markets/3/offers': offers},
+        );
+        expect(screen.says('9.785 OMR'), isTrue);
+        await screen.tap('Look into the warehouse');
+        expect(screen.times(': last read on'), 1);
+        expect(screen.says('Was due on 2 May 2027'), isTrue);
+        expect(screen.says('Next due on'), isFalse);
+      },
+    );
+
     testWidgets('names the day of an old reading, and how much of an offer was looked at', (
       tester,
     ) async {
@@ -467,7 +497,10 @@ void main() {
           'No number is written down yet for Salons that buy for their clients, Muscat and Qatar.',
         ),
       );
-      await tester.tap(find.textContaining('Kuwait').first);
+      expect(screen.says('In front: Kuwait, 63.6 of 100.'), isTrue);
+      await tester.tap(
+        find.descendant(of: find.byType(RowTile), matching: find.textContaining('Kuwait')).first,
+      );
       await screen.settle();
       expect(screen.says('Why Kuwait stands where it does'), isTrue);
     });

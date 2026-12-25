@@ -7,7 +7,7 @@ import { computed } from 'vue';
 import FigureStrip from '../../FigureStrip.vue';
 import ResourceState from '../../ResourceState.vue';
 import SaidLines from '../SaidLines.vue';
-import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -21,13 +21,26 @@ const stock = useStrategyResource((ask) => ask(`/markets/${props.market}/stock`,
 const answer = computed(() => stock.data.value?.data[0] ?? null);
 const number = (count) => formatNumber(count, { locale: locale.value });
 const day = (on, key) => (on ? word(key, { day: formatDate(on, locale.value) }) : null);
-const figures = (one) => [
+const figures = (one, read) => [
     { key: 'elsewhere', label: word('elsewhere'), metric: one.elsewhere, kind: 'quantity' },
     { key: 'lasts', label: word('lasts'), metric: one.lasts_days, kind: 'count', note: day(one.runs_out_on, 'runsOut') },
     { key: 'on_hand', label: word('onHand'), metric: one.on_hand, kind: 'quantity' },
     { key: 'promised', label: word('promised'), metric: one.promised, kind: 'quantity' },
-    { key: 'on_the_way', label: word('onTheWay'), metric: one.on_the_way, kind: 'quantity', note: day(one.next_arrives_on, 'arrives') },
+    { key: 'on_the_way', label: word('onTheWay'), metric: one.on_the_way, kind: 'quantity', note: day(one.next_arrives_on, one.next_arrives_on < read ? 'wasDue' : 'arrives') },
 ];
+/** The day the books were last read. What was due before it and has still not come was expected, and is not coming next. */
+const dayRead = (book) => book.sources.map((source) => source.read_at ?? '').sort().at(-1)?.slice(0, 10) ?? '';
+/** Those that are old since one time are told in one line. */
+const readings = (book) => {
+    const told = new Map();
+    for (const source of book.sources.filter((its) => its.read_at)) {
+        const at = formatDateTime(source.read_at, locale.value);
+        const key = source.is_old ? at : source.source;
+        told.set(key, { key, at, isOld: source.is_old, names: [...(told.get(key)?.names ?? []), inLocale(source.name, 'text', locale.value)] });
+    }
+
+    return [...told.values()];
+};
 </script>
 
 <template>
@@ -41,12 +54,12 @@ const figures = (one) => [
           <div v-for="one in book.products" :key="one.product_id" class="stock__one">
             <h5><bdi>{{ one.name }}</bdi><span v-if="one.unit" class="stock__unit"><bdi>{{ one.unit }}</bdi></span></h5>
             <p v-if="answer.books.length > 1" class="stock__why"><bdi>{{ book.name }}</bdi></p>
-            <FigureStrip :figures="figures(one)" />
+            <FigureStrip :figures="figures(one, dayRead(book))" />
             <SaidLines :said="one.supposes" :title="one.supposes.length > 0 ? word('supposes') : null" />
           </div>
           <ul class="stock__reads">
-            <li v-for="source in book.sources.filter((its) => its.read_at)" :key="source.source" :class="{ 'is-old': source.is_old }">
-              {{ word(source.is_old ? 'lastReadAt' : 'readAt', { source: inLocale(source.name, 'text', locale), at: formatDateTime(source.read_at, locale) }) }}
+            <li v-for="one in readings(book)" :key="one.key" :class="{ 'is-old': one.isOld }">
+              {{ word(one.isOld ? 'lastReadAt' : 'readAt', { source: formatList(one.names, locale), at: one.at }) }}
             </li>
           </ul>
         </section>

@@ -26,7 +26,7 @@ export default {
     },
     directory: {
         subtitle: 'Who competes with the company, and what changed at them lately.',
-        title: 'Whom the company follows',
+        title: 'Whom the company follows', news: 'What weighed most at them lately', noNews: 'Nothing that weighs much was seen at them.',
         state: 'Which competitors', live: 'Followed',
         search: 'Name or address',
         columns: { name: 'Competitor', kind: 'Kind', fit: 'How close', markets: 'Countries', items: 'Items seen', changes: 'Weighty changes, 30 days', read: 'Last read' },
@@ -81,7 +81,7 @@ export default {
         matches: 'Beside our offers', matchesNote: 'Only what belongs together is compared.', noMatches: 'It stands beside none of our offers.',
         match: 'Lay beside an offer of ours', matchNote: 'What you say here goes before what is worked out.', ourOffer: 'Our offer', verdict: 'They are', because: 'Why',
     },
-    price: { worth: '{amount} on that day', rateAge: 'Rate {n} days old', noRate: 'No exchange rate for that day', seen: 'Seen {day}', until: 'Until {day}', none: 'Not seen' },
+    price: { worth: '{amount} on that day', rateAge: 'Age of the rate in days: {n}', noRate: 'No exchange rate for that day', seen: 'Seen {day}', until: 'Until {day}', none: 'Not seen' },
     chart: {
         label: 'Prices by month', byMonth: 'Each point is the last reading of its month. A month without a reading is a gap.', converted: 'Prices in another currency are converted at the rate of the day they were seen.',
         tooShort: 'There are readings from one month only. A line over time needs at least two.',
@@ -141,6 +141,7 @@ export default {
     },
     compare: {
         subtitle: 'What we offer beside what they offer, on the same basis.', view: 'View', views: { prices: 'Prices', matches: 'What belongs together' },
+        nothingAt: 'Nothing that matches it is known at: {names}.',
         title: 'List prices side by side', titleOffer: 'Offer prices side by side', asOf: 'As of {day}', ours: 'Ours', chooseOffers: 'Our offers', chooseRivals: 'Competitors', priceKind: 'Which of their prices',
         below: '{share} below ours', above: '{share} above ours', same: 'The same as ours', basis: '{basis}: ours {ours}, theirs {theirs}', farOff: 'Far from the others', differences: 'Limits and differences', differencesOf: 'Limits and differences of {what}',
         stated: 'Stated {day}', paid: 'Paid on average', paidAt: 'Paid on average, {name}', inFull: 'Features and prices over time', allOffers: 'All offers',

@@ -309,7 +309,7 @@ return [
         'scope_changed_since' => 'A person said that both services cover the same. One of them has changed since, so it has to be looked at again.',
         'no_longer_alike' => 'A person matched the two. One of them has changed since, and they are no longer alike.',
         'changed_since' => 'A person decided this match before one of the two changed. It has to be looked at again.',
-        'old_rate' => 'The exchange rate used was :days days old.',
+        'old_rate' => 'Age of the exchange rate used, in days: :days.',
         'sold_by' => 'Sold by :seller.',
         'nobody_looked_at_the_match' => 'No person has checked that the two match.',
         'a_substitute' => 'It could stand instead of yours and is not the same.',

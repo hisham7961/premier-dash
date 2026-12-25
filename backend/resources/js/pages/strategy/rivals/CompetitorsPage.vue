@@ -10,6 +10,7 @@ import GapsNote from '../../../components/strategy/GapsNote.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingHere from '../../../components/strategy/NothingHere.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import RowList from '../../../components/legal/RowList.vue';
 import SearchField from '../../../components/legal/SearchField.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import StatusChip from '../../../components/StatusChip.vue';
@@ -22,13 +23,13 @@ import { countryName } from '../../../lib/countries.js';
 import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
-import { labelOf, PARTY_TONES } from '../../../lib/strategy/rivals.js';
+import { inTheWayOfThePage, labelOf, PARTY_TONES } from '../../../lib/strategy/rivals.js';
 import { pointsOf, sentenceOf, shareOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useRivalForms } from '../../../composables/useRivalForms.js';
-import { useStrategyApi } from '../../../composables/useStrategyView.js';
+import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 
 const { t, locale } = useI18n();
@@ -41,12 +42,15 @@ const count = (value) => formatNumber(value, { locale: locale.value });
 
 const list = useStrategyList((ask, params) => ask('/rivals', params), ['state', 'kind', 'words'], { opens: { state: 'all' } });
 const { resource, meta, filters, set } = list;
+/** What weighed most at them, the newest first: the page answers with this before it lists anybody. */
+const news = useStrategyResource((ask) => ask('/rival-changes', { weight: 'material', per_page: 3 }));
+const lately = computed(() => (news.data.value?.data ?? []).slice(0, 3).map((one) => ({ key: one.id, name: inTheWayOfThePage(isolateFigures(sentenceOf(one.said, locale.value)), locale.value), to: `/strategy/changes?change=${one.id}`, about: [t('strategy.rivals.changes.seenOn', { day: formatDate(one.seen_on, locale.value) })] })));
 const dialog = useDialog((answer) => { if (answer?.data) router.push(`/strategy/competitors/${answer.data.id}`); });
 const name = () => dialog.ask(() => ({ title: word('name'), body: word('nameNote'), size: 'lg', action: word('name'), said: word('named'), fields: fields.rival.value, send: (body) => center.post('/rivals', body) }));
 const mayName = computed(() => auth.can('strategy.manage_watchlists'));
 
 const tabs = computed(() => [{ value: '', label: word('live') }, ...choices('states', ['suggested', 'confirmed', 'excluded', 'rejected']).slice(1), { value: 'all', label: t('strategy.parts.region.everything') }]);
-const columns = computed(() => [['name', { primary: true }], ['kind'], ['fit', { numeric: true, sentence: true }], ['markets'], ['items', { numeric: true }], ['changes', { numeric: true, sentence: true }], ['read']].map(([key, more]) => ({ key, label: word(`columns.${key}`), ...more })));
+const columns = computed(() => [['name', { primary: true }], ['fit', { numeric: true, sentence: true }], ['markets'], ['items', { numeric: true }], ['changes', { numeric: true, sentence: true }], ['read', { nowrap: true }]].map(([key, more]) => ({ key, label: word(`columns.${key}`), ...more })));
 const rows = computed(() => list.rows.value.map((one) => ({
     id: one.id, one, name: inLocale(one, 'name', locale.value), kind: labelOf(one.kind, locale.value),
     fit: one.fit?.value ? isolateFigures(word('fit', { value: pointsOf(one.fit.value, locale.value), share: shareOf(one.fit.coverage, locale.value) })) : word('noFit'),
@@ -66,6 +70,8 @@ const rows = computed(() => list.rows.value.map((one) => ({
       <UiButton v-if="mayName" variant="primary" @click="name">{{ word('name') }}</UiButton>
     </template>
 
+    <CenterRegion :title="word('news')" :resource="news" :rows="3" :is-empty="(answer) => answer.data.length === 0" :empty="word('noNews')"><RowList :rows="lately" /></CenterRegion>
+
     <CenterRegion :title="word('title')" :resource="resource" :rows="6" :withheld="(answer) => answer.meta.withheld">
       <div class="tabs"><SegmentedTabs :options="tabs" :model-value="filters.state" :aria-label="word('state')" @update:model-value="set({ state: $event })" /></div>
       <FilterBar class="narrow">
@@ -75,12 +81,13 @@ const rows = computed(() => list.rows.value.map((one) => ({
       <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows" :row-to="(row) => `/strategy/competitors/${row.id}`">
         <template #cell-name="{ row }">
           <OpenableLink class="name" :to="`/strategy/competitors/${row.id}`"><bdi>{{ row.name }}</bdi></OpenableLink>
+          <span class="line">{{ row.kind }}</span>
           <span v-if="row.one.domain" class="line" dir="ltr">{{ row.one.domain }}</span>
           <span v-if="row.one.our_company" class="line">{{ t('strategy.rivals.standing.ourCompany', { name: inLocale(row.one.our_company, 'name', locale) }) }}</span>
           <StatusChip v-if="row.one.state.value !== 'confirmed'" :tone="PARTY_TONES[row.one.state.value]" :label="labelOf(row.one.state, locale)" />
         </template>
-        <template #cell-fit="{ row }">{{ row.fit }}<span v-if="row.before" class="line">{{ row.before }}</span></template>
-        <template #cell-read="{ row }">{{ row.read }}<span v-if="row.one.pages_not_read > 0" class="line">{{ word('notRead', { n: count(row.one.pages_not_read), of: count(row.one.pages) }) }}</span></template>
+        <template #cell-fit="{ row }"><div>{{ row.fit }}<span v-if="row.before" class="line">{{ row.before }}</span></div></template>
+        <template #cell-read="{ row }"><div>{{ row.read }}<span v-if="row.one.pages_not_read > 0" class="line">{{ word('notRead', { n: count(row.one.pages_not_read), of: count(row.one.pages) }) }}</span></div></template>
       </DataTable>
       <NothingHere v-else :list="list" :none="word('none')" :opens-with="word('live')"><UiButton v-if="mayName" size="sm" @click="name">{{ word('name') }}</UiButton></NothingHere>
       <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />

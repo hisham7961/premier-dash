@@ -198,6 +198,29 @@ void main() {
   });
 
   group('the presence', () {
+    testWidgets('begins with where the company stands, and says what day its score is of', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.presence',
+        answers: {
+          _at: _changed('presence', (data) {
+            data['score'] = {'value': '62.2', 'on': '2026-12-04'};
+            data['open_findings'] = {'low': 3, 'critical': 1, 'medium': 0};
+          }),
+        },
+      );
+      expect(screen.lines, containsAllInOrder(['Where we stand', '62.2 of 100']));
+      expect(screen.lines, contains('On 4 Dec 2026'));
+      expect(screen.says('1 Critical'), isTrue);
+      expect(screen.says('0 Medium'), isFalse);
+      expect(
+        screen.lines.indexOf('Where we stand'),
+        lessThan(screen.lines.indexWhere((line) => line == 'Our sites')),
+      );
+    });
+
     testWidgets('of a company whose profile names nothing leads to the profile', (tester) async {
       final screen = await _open(
         tester,

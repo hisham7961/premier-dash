@@ -738,6 +738,17 @@ class LinkLine extends StatelessWidget {
   );
 }
 
+/// Several ways on from one row, beside one another as long as they fit.
+class LinksBeside extends StatelessWidget {
+  const LinksBeside(this.links, {super.key});
+
+  final List<Widget> links;
+
+  @override
+  Widget build(BuildContext context) =>
+      Wrap(spacing: 24, children: [for (final link in links) IntrinsicWidth(child: link)]);
+}
+
 /// Behind a line that says what it holds, open where [open] says so.
 class Folded extends StatelessWidget {
   const Folded({

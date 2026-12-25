@@ -9,6 +9,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../widgets/primitives.dart';
+import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show PickField, picked;
@@ -87,6 +88,7 @@ class _DirectoryState extends State<_Directory> {
     return PartsBelow([
       ListNote(t('subtitle')),
       if (_reader.mayManage) ActBar(first: _naming(context)),
+      _Lately(_reader),
       CenterList(
         title: t('title'),
         search: t('search'),
@@ -163,6 +165,34 @@ class _DirectoryState extends State<_Directory> {
           _reader.tap(page, '/strategy/competitors/${mapOf(answer)['id']}')?.call(),
     );
   }
+}
+
+/// The three changes at them that weighed most lately. Every other one stands on the page of the changes.
+class _Lately extends StatelessWidget {
+  const _Lately(this.reader);
+
+  final RivalReader reader;
+
+  @override
+  Widget build(BuildContext context) => AsyncSection<Json>(
+    rows: 3,
+    panel: true,
+    load: () => reader.repository.changes(const {'weight': 'material', 'per_page': '3'}, 1),
+    builder: (context, answer) => RowsCard(
+      title: rivalSays(context, 'directory.news'),
+      empty: rivalSays(context, 'directory.noNews'),
+      rows: [
+        for (final one in rowsOf(answer['data']).take(3))
+          RowTile(
+            title: sentenceOf(Strings.of(context), one['said']) ?? '',
+            lines: [
+              rivalSays(context, 'changes.seenOn', {'day': dayOf(context, one['seen_on'])}),
+            ],
+            onTap: reader.tap(context, '/strategy/changes?change=${one['id']}'),
+          ),
+      ],
+    ),
+  );
 }
 
 /// Which kind of competitor they are, and why once one is named.
