@@ -132,7 +132,8 @@ export function createFurniture({ scene, surfaces, onTrouble }) {
 
     /** How far what hangs on a wall comes down when the walls are low: until it stands on the floor, or on what stands below it. */
     function settle(t, floor) {
-        const on = floor.pieces.filter((p) => FURNITURE[p.kind].solid && Math.hypot(p.x - t.x, p.z - t.z) < (p.w + 0.3) / 2 && Math.abs((p.x - t.x) * t.hangs.x + (p.z - t.z) * t.hangs.z) < p.d + 0.2);
+        const before = (p) => (p.x - t.x) * t.hangs.x + (p.z - t.z) * t.hangs.z; // how far in front of the wall; what is behind it is in another room
+        const on = floor.pieces.filter((p) => FURNITURE[p.kind].solid && Math.hypot(p.x - t.x, p.z - t.z) < (p.w + 0.3) / 2 && before(p) > 0 && before(p) < p.d + 0.2);
         t.down = { above: Math.max(0.03, ...on.map((p) => p.h + 0.03)) };
     }
     const foot = (shape) => {

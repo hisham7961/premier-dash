@@ -33,7 +33,7 @@ float standing(vec2 at) {
     float slope = dot(at - uHouse.xy, uEye) / dot(abs(uEye), uHouse.zw);
     part = max(part, outer * smoothstep(${f(SLOPE[0])}, ${f(SLOPE[1])}, slope));
     float high = mix(${f(HIGH)}, abs(_wall.z), part) * (1.0 - uStreet * outer * smoothstep(0.02, 0.2, across));
-    return mix(high, min(high, ${f(ARRANGED)} + max(0.0, high - ${f(ARRANGED)}) * 0.012), uLow); // what was above stays above by a hair
+    return mix(high, min(high, ${f(ARRANGED)}), uLow);
 }`;
 const SUNK = /* glsl */`
 float foot_ = _wall.w;
@@ -45,7 +45,7 @@ where_ = instanceMatrix * where_;
 where_ = modelMatrix * where_;
 float top_ = standing(where_.xz);
 if (foot_ < 0.0) transformed.y += min(top_, -foot_) + foot_;
-else transformed.y = min(transformed.y, top_);`;
+else transformed.y = min(transformed.y, top_ + max(0.0, transformed.y - top_) * 0.02 * uLow); // what lay above stays above by a hair`;
 /** Behind the glazing that is seen from within lies the town: in the day a pale one in the haze, in the evening its lights. From outside the same glass is clear. */
 const BEYOND = /* glsl */`
 vBeyond = step(0.0, _wall.z) * step(0.5, dot(_wall.xy, _wall.xy)) * smoothstep(0.1, 0.35, -dot(_wall.xy, uEye));`;
