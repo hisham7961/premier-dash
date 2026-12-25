@@ -58,7 +58,12 @@ final readonly class KnowledgeView
             'observed_on' => $one->observed_on->toDateString(),
             'valid_from' => $one->valid_from?->toDateString(),
             'valid_until' => $one->valid_until?->toDateString(),
-            'state' => $isOver && in_array($one->state, [WorkforceKnowledge::PROPOSED, WorkforceKnowledge::APPROVED], true) ? WorkforceKnowledge::EXPIRED : $one->state,
+            'state' => match (true) {
+                $isOver && in_array($one->state, [WorkforceKnowledge::PROPOSED, WorkforceKnowledge::APPROVED], true) => WorkforceKnowledge::EXPIRED,
+                // Agreed on, and told to nobody before its first day.
+                $one->state === WorkforceKnowledge::APPROVED && $one->beginsLater($this->today) => 'coming',
+                default => $one->state,
+            },
             'needs' => array_map(static fn (string $key): array => ['key' => $key] + (Permissions::namesOf([$key])[$key] ?? []), $one->needs),
             'flags' => $one->flags,
             'order_id' => $one->order_id === null ? null : (int) $one->order_id,
@@ -81,7 +86,7 @@ final readonly class KnowledgeView
         return [
             'key' => $one->key, 'id' => $one->id, 'layer' => $one->layer, 'kind' => $one->kind, 'about' => $one->about, 'about_ar' => $one->aboutAr, 'text' => $one->text, 'text_ar' => $one->textAr,
             'source' => $one->source, 'link' => $one->link, 'standing' => $one->standing, 'authority' => $one->authority, 'confidence' => $one->confidence, 'applies_to' => $one->appliesTo, 'as_of' => $one->asOf, 'until' => $one->until,
-            'out_of_date' => $one->outOfDate, 'says_otherwise' => $one->saysOtherwise, 'legal_entity_id' => $one->companyId,
+            'out_of_date' => $one->outOfDate, 'says_otherwise' => $one->saysOtherwise, 'legal_entity_id' => $one->companyId, 'is_cut' => $one->isCut,
         ];
     }
 

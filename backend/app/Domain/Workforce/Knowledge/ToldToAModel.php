@@ -38,14 +38,20 @@ final readonly class ToldToAModel
 
         foreach ($known as $one) {
             [$about, $text] = $language === 'ar' ? [$one->aboutAr ?? $one->about, $one->textAr ?? $one->text] : [$one->about, $one->text];
-            $plain = trim(($about === '' || $one->layer === 'person' ? '' : $about.': ').$text);
-            $scrubbed = Minimiser::scrubContacts($minimiser?->apply($plain) ?? $plain);
+            $for = $one->appliesTo === null ? '' : __('workforce_memory.told.applies_to', ['to' => $one->appliesTo], $language);
+            $plain = trim(($about === '' || $one->layer === 'person' ? $for : trim($about.' '.$for).':').' '.$text);
+            // One item is one line, so that nothing written in it can look like an item of its own.
+            $line = trim(preg_replace('/[\s\p{Cc}\p{Zl}\p{Zp}]+/u', ' ', $plain) ?? '');
+            $scrubbed = Minimiser::scrubContacts($minimiser?->apply($line) ?? $line);
             [$said] = Quoted::defuse($scrubbed);
-            $items[] = ['key' => $one->key, 'layer' => $one->layer, 'text' => $said, 'flags' => Quoted::scan($plain), 'names_taken_out' => $scrubbed !== $plain];
+            $items[] = ['key' => $one->key, 'layer' => $one->layer, 'text' => $said, 'flags' => Quoted::scan($plain), 'names_taken_out' => $scrubbed !== $line];
         }
 
-        $marks = array_map(static fn (Known $one): string => implode(' ', array_filter([$one->layer, $one->standing, $one->asOf, $one->outOfDate])), $known);
-        $text = $items === [] ? '' : Quoted::envelope('what the office remembers', 'Each line: where it stands, how sure it is and of which day, then what it says.',
+        $marks = array_map(static fn (Known $one): string => implode(' ', array_filter([
+            $one->layer, $one->kind === Known::WORK ? $one->kind : null, $one->standing, $one->asOf, $one->until === null ? null : 'until '.$one->until,
+            $one->confidence === null ? null : 'confidence '.$one->confidence, $one->outOfDate, $one->isCut ? 'only_its_beginning' : null,
+        ])), $known);
+        $text = $items === [] ? '' : Quoted::envelope('what the office remembers', 'Each line: where it stands, how sure it is, of which day and until when, then about what, for what it applies and what it says.',
             implode("\n", array_map(static fn (array $its, string $mark): string => '- ['.$mark.'] '.$its['text'], $items, $marks)));
 
         return new self($items, $text, Classification::highest([Classification::PUBLIC, ...array_map(self::classOf(...), $known)]), $minimiser !== null, $minimiser);

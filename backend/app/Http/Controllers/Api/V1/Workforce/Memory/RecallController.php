@@ -12,6 +12,7 @@ use App\Domain\Workforce\Knowledge\Preview;
 use App\Domain\Workforce\Knowledge\Recalling;
 use App\Domain\Workforce\Knowledge\RecallLimits;
 use App\Domain\Workforce\Knowledge\Sight;
+use App\Domain\Workforce\Knowledge\Sources;
 use App\Domain\Workforce\Knowledge\WhatItRestsOn;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Workforce\KnowledgeView;
@@ -65,7 +66,7 @@ final class RecallController extends Controller
         ]]);
     }
 
-    public function reads(Request $request, WorkforceOffice $office): JsonResponse
+    public function reads(Request $request, WorkforceOffice $office, WhatItRestsOn $restsOn, Sources $sources): JsonResponse
     {
         $asked = $request->validate([
             'purpose' => ['nullable', 'string', Rule::in(WorkforceKnowledgeRead::PURPOSES)],
@@ -85,9 +86,12 @@ final class RecallController extends Controller
         isset($asked['knowledge_id']) && $query->whereJsonContains('items', WhatItRestsOn::KNOWLEDGE.':'.$asked['knowledge_id']);
         $total = (clone $query)->count();
         $rows = $query->orderByDesc('read_at')->orderByDesc('id')->forPage($page, $perPage)->get();
-        // What an item is about is told to whoever may read the item, and of the others that there was one.
+        // What an item is about is told to whoever may read the item and what it rests on, and of the others that there was one.
         $ids = $rows->flatMap(static fn (WorkforceKnowledgeRead $one): array => $one->items)->filter(static fn (string $key): bool => str_starts_with($key, WhatItRestsOn::KNOWLEDGE.':'))->map(static fn (string $key): int => (int) substr($key, strlen(WhatItRestsOn::KNOWLEDGE) + 1))->unique()->values()->all();
-        $names = Sight::of(ActingFor::person($request->user(), $office), $this->day->of($office))->narrow(WorkforceKnowledge::query())->whereKey($ids)->pluck('about', 'id');
+        $sight = Sight::of($me = ActingFor::person($request->user(), $office), $today = $this->day->of($office));
+        $items = $sight->narrow(WorkforceKnowledge::query())->whereKey($ids)->get();
+        $stand = $restsOn->of($items->all(), $sources->ask($me, [], $today), $sight);
+        $names = $items->mapWithKeys(static fn (WorkforceKnowledge $one): array => [(int) $one->id => $stand[(int) $one->id]->isGone ? null : $one->about]);
 
         return response()->json([
             'data' => $rows->map(static fn (WorkforceKnowledgeRead $one): array => [

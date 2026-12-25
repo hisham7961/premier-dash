@@ -14,8 +14,8 @@ return [
 
     'words' => [
         'layer' => ['company' => 'الشركة', 'work' => 'القسم', 'employee' => 'الموظف', 'person' => 'تفضيلاتي', 'public' => 'المعرفة العامة'],
-        'kind' => ['fact' => 'حقيقة', 'instruction' => 'توجيه', 'observation' => 'ملاحظة', 'inference' => 'استنتاج', 'draft' => 'مسودة', 'correction' => 'تصحيح', 'lesson' => 'درس', 'preference' => 'تفضيل', 'law' => 'قانون عام', 'concept' => 'مفهوم', 'template' => 'قالب'],
-        'state' => ['proposed' => 'بانتظار الموافقة', 'approved' => 'معتمد', 'refused' => 'مرفوض', 'expired' => 'لم يعد سارياً', 'replaced' => 'حلّ محله تصحيح', 'withdrawn' => 'مسحوب'],
+        'kind' => ['fact' => 'حقيقة', 'instruction' => 'توجيه', 'observation' => 'ملاحظة', 'inference' => 'استنتاج', 'draft' => 'مسودة', 'correction' => 'تصحيح', 'lesson' => 'درس', 'preference' => 'تفضيل', 'law' => 'قانون عام', 'concept' => 'مفهوم', 'template' => 'قالب', 'work' => 'عمل منجز'],
+        'state' => ['proposed' => 'بانتظار الموافقة', 'approved' => 'معتمد', 'coming' => 'يسري من يوم لاحق', 'refused' => 'مرفوض', 'expired' => 'لم يعد سارياً', 'replaced' => 'حلّ محله تصحيح', 'withdrawn' => 'مسحوب'],
         'authority' => ['source' => 'من السجل نفسه', 'reviewed' => 'راجعه شخص', 'person' => 'قاله شخص', 'employee' => 'استنتجه موظف'],
         'visibility' => ['office' => 'كل من في المكتب', 'department' => 'القسم', 'close' => 'المسؤولون عنه'],
         'confidence' => ['high' => 'عالية', 'medium' => 'متوسطة', 'low' => 'منخفضة'],
@@ -29,6 +29,12 @@ return [
         'purpose' => ['recall' => 'استُخدم في عمل', 'search' => 'بحث', 'opened' => 'فتح', 'preview' => 'معاينة'],
         'preference' => ['language' => 'اللغة', 'format' => 'شكل التقارير', 'briefing' => 'مواعيد الموجز', 'priority' => 'أولوية', 'working_rule' => 'طريقة العمل', 'decision' => 'قرار اتخذته'],
         'why_nothing' => ['employee_may_not_look' => 'لا يجوز لهذا الموظف البحث عن شيء حالياً.'],
+    ],
+
+    // Said beside the words themselves, to a person and to a model alike.
+    'told' => [
+        'applies_to' => '(ينطبق على: :to)',
+        'work' => 'عمل منجز، بالكلمات التي طُلب بها ودون نتيجته: :title',
     ],
 
     'problems' => [
@@ -55,7 +61,9 @@ return [
         'is_over' => 'انقضى آخر يوم. حدد يوماً لاحقاً.',
         'days_not_in_order' => 'آخر يوم يسبق أول يوم.',
         'not_seen_yet' => 'يوم الملاحظة لم يأتِ بعد.',
-        'said_already' => 'النص نفسه محفوظ من قبل.',
+        'waits_already' => 'النص نفسه ينتظر الموافقة من قبل. وافق عليه هناك.',
+        'begins_later' => 'يسري التصحيح فوراً كي لا يبقى يوم بلا نص سارٍ. صحّح أولاً آخر يوم للنص الحالي، ثم أضف النص الجديد مع أول يوم له.',
+        'said_already' => 'النص نفسه محفوظ من قبل. لتغيير ما ينطبق عليه أو مدة سريانه، صحّح النص المحفوظ.',
         'decided_already' => 'بتّ أحدهم في هذا من قبل.',
         'does_not_hold' => 'ليس معتمداً الآن، فلا شيء يُنهى.',
         'not_ones_own' => 'يجب أن يوافق شخص آخر على ما اقترحته.',

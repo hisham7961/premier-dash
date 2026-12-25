@@ -112,6 +112,9 @@ final readonly class KnowledgeDesk implements Keeper
             $problems = array_keys(array_filter([
                 'not_ones_own' => $isOwn && ! $by->actsAsOwner(),
                 'is_over' => $until !== null && $until < $today,
+                'days_not_in_order' => $until !== null && $held->valid_from !== null && $until < $held->valid_from->toDateString(),
+                'begins_later' => $held->replaces_id !== null && self::leavesAGap($held->valid_from?->toDateString(), WorkforceKnowledge::query()->whateverItNeeds()->find($held->replaces_id), $today),
+                'a_figure_is_read' => ($kind ?? $held->kind) === WorkforceKnowledge::FACT && $stands->tellsAFigure,
                 'reads_like_an_order' => $held->flags !== [] && ! $hasReadIt,
                 'source_is_gone' => $stands->isGone,
                 'source_moved_on' => $stands->outOfDate === Known::MOVED_ON,
@@ -260,12 +263,24 @@ final readonly class KnowledgeDesk implements Keeper
                     return [null, ['office_does_not_work']];
                 }
 
-                if ($by->isAnEmployee() && $this->holds->on($by) !== null) {
-                    return [null, ['held_up']];
+                // Everybody as they stand now, and not as whoever called had them.
+                $order = $by->order === null ? null : WorkforceOrder::query()->find($by->order->id);
+
+                if ($by->order !== null && $order === null) {
+                    return [null, ['source_is_gone']];
                 }
 
-                // The person as they stand now, and not as whoever called had them.
-                $by = $by->deployment === null ? ActingFor::person($reader, $office, $by->order) : ActingFor::employee($by->deployment, $reader, $office, $by->ceiling ?? [], $by->order);
+                if ($by->deployment === null) {
+                    $by = ActingFor::person($reader, $office, $order);
+                } else {
+                    $deployment = WorkforceDeployment::query()->find($by->deployment->id);
+                    $by = $deployment?->isAtWork() ? ActingFor::employee($deployment, $reader, $office, $by->ceiling ?? [], $order) : null;
+
+                    if ($by === null || $this->holds->on($by) !== null) {
+                        return [null, ['held_up']];
+                    }
+                }
+
                 $today = $this->day->of($office);
                 $sight = Sight::of($by, $today);
                 $write = fn (): array => $this->written($by, $reader, $office, $sight, $what, $today, $atOnce);
@@ -303,17 +318,19 @@ final readonly class KnowledgeDesk implements Keeper
         }
 
         [$source, $sourceNeeds, $wrong] = $this->source($by, $reader, $office, $sight, $what, $kind, $text, $today);
-        $order = $by->order === null ? null : WorkforceOrder::query()->find($by->order->id);
+        $order = $by->order;
         $terms = WorkforceKnowledgeTerm::query()->where('kind', $kind)->first();
-        $from = $what->from;
+        // A correction that names no first day begins with what it corrects.
+        $from = $what->from ?? $replaces?->valid_from?->toDateString();
         $until = $what->until ?? ($terms?->stays_days === null ? null : CarbonImmutable::parse($today)->addDays($terms->stays_days)->toDateString());
         $observed = $what->observedOn ?? $source['source_on'] ?? $today;
         $needs = array_values(array_unique([...$what->restsOn, ...$sourceNeeds, ...($order?->needs ?? []), ...($replaces?->needs ?? [])]));
         $problems = [...$problems, ...$wrong, ...array_keys(array_filter([
             'is_over' => $until !== null && $until < $today,
             'days_not_in_order' => $from !== null && $until !== null && $until < $from,
+            'begins_later' => $replaces !== null && self::leavesAGap($from, $replaces, $today),
             'not_seen_yet' => $observed > $today,
-            'source_is_gone' => ($by->order !== null && $order === null) || ($what->decisionId !== null && ! StrategyDecision::query()->whereIn('legal_entity_id', $office->companyIds())->whereKey($what->decisionId)->exists()),
+            'source_is_gone' => $what->decisionId !== null && ! StrategyDecision::query()->whereIn('legal_entity_id', $office->companyIds())->whereKey($what->decisionId)->exists(),
             // Nobody keeps what they could not read themselves.
             'not_permitted' => array_any($needs, static fn (string $one): bool => ! OfficesInReach::holdsFor($reader, $one, $office)),
         ]))];
@@ -334,17 +351,29 @@ final readonly class KnowledgeDesk implements Keeper
             'state' => $holds ? WorkforceKnowledge::APPROVED : WorkforceKnowledge::PROPOSED, 'decided_by_rule' => $byRule, 'decided_by' => $holds && ! $byRule ? $reader->id : null, 'decided_at' => $holds ? now() : null,
         ]);
 
-        return $this->once($item, $reader, $holds);
+        return $this->once($item, $reader, $sight, $holds, $what->until !== null || $terms?->stays_days === null);
     }
 
-    /** The same words in the same place are kept once, also when two say them at one moment. @return array{0: int|null, 1: list<string>} */
-    private function once(WorkforceKnowledge $item, User $by, bool $holds): array
+    /**
+     * The same words in the same place are kept once, also when two say them at one moment. A correction may keep the
+     * words and change for what or until when they hold.
+     *
+     * @param  bool  $endIsSaid  that its last day was named, and is not only what the office agreed for its kind
+     * @return array{0: int|null, 1: list<string>}
+     */
+    private function once(WorkforceKnowledge $item, User $by, Sight $sight, bool $holds, bool $endIsSaid): array
     {
-        $same = static fn (): ?int => WorkforceKnowledge::query()->whateverItNeeds()->where($item->only(['layer', 'department_id', 'deployment_id', 'digest']))
-            ->whereIn('state', [WorkforceKnowledge::PROPOSED, WorkforceKnowledge::APPROVED])->value('id');
+        $same = static fn (): ?WorkforceKnowledge => WorkforceKnowledge::query()->whateverItNeeds()->where($item->only(['layer', 'department_id', 'deployment_id', 'digest']))
+            ->whereIn('state', [WorkforceKnowledge::PROPOSED, WorkforceKnowledge::APPROVED])
+            ->when($item->replaces_id !== null, static fn ($its) => $its->whereKeyNot($item->replaces_id))->orderBy('id')->first();
+        $former = $item->replaces_id === null ? null : WorkforceKnowledge::query()->whateverItNeeds()->find($item->replaces_id);
+
+        if ($former !== null && $former->digest === $item->digest && self::saysTheSame($former, $item, $endIsSaid) && $former->source_mark === $item->source_mark && $former->observed_on->equalTo($item->observed_on)) {
+            return [null, ['said_already']];
+        }
 
         if (($is = $same()) !== null) {
-            return $this->thatOne((int) $is);
+            return self::thatOne($is, $item, $sight, $holds, $endIsSaid);
         }
 
         try {
@@ -359,18 +388,45 @@ final readonly class KnowledgeDesk implements Keeper
                 return [];
             });
         } catch (UniqueConstraintViolationException) {
-            return $this->thatOne((int) $same());
+            return ($is = $same()) === null ? [null, ['said_already']] : self::thatOne($is, $item, $sight, $holds, $endIsSaid);
         }
 
         return $problems === [] ? [(int) $item->id, []] : [null, $problems];
     }
 
-    /** What is there already is named to whoever may read it. @return array{0: int|null, 1: list<string>} */
-    private function thatOne(int $id): array
+    /**
+     * What is there already is named to whoever may read it, and only where it stands as it was asked for now: another
+     * extent, another end or a state that was not reached is no success.
+     *
+     * @return array{0: int|null, 1: list<string>}
+     */
+    private static function thatOne(WorkforceKnowledge $is, WorkforceKnowledge $asked, Sight $sight, bool $holds, bool $endIsSaid): array
     {
-        $sees = WorkforceKnowledge::query()->whereKey($id)->exists();
+        $isOwn = $asked->said_by_deployment_id !== null && $is->said_by_deployment_id === $asked->said_by_deployment_id && $is->on_behalf_of === $asked->on_behalf_of;
 
-        return [$sees ? $id : null, $sees ? [] : ['said_already']];
+        return match (true) {
+            ! $isOwn && $sight->find((int) $is->id) === null => [null, ['said_already']],
+            $holds && $is->state === WorkforceKnowledge::PROPOSED => [null, ['waits_already']],
+            $asked->replaces_id !== null || ! self::saysTheSame($is, $asked, $endIsSaid) => [null, ['said_already']],
+            default => [(int) $is->id, []],
+        };
+    }
+
+    /** Whether two with the same words also hold for the same, as long, as surely and from the same source. */
+    private static function saysTheSame(WorkforceKnowledge $a, WorkforceKnowledge $b, bool $endIsSaid): bool
+    {
+        $of = static fn (WorkforceKnowledge $one): array => [
+            $one->kind, $one->applies_to, $one->confidence, $one->visibility, $one->valid_from?->toDateString(), $endIsSaid ? $one->valid_until?->toDateString() : null,
+            $one->source_kind, $one->source_id, $one->known_as, collect($one->needs)->sort()->values()->all(),
+        ];
+
+        return $of($a) === $of($b);
+    }
+
+    /** Whether a correction would begin only after what it takes the place of is gone, so that nothing held in between. */
+    private static function leavesAGap(?string $from, ?WorkforceKnowledge $former, string $today): bool
+    {
+        return $from !== null && $from > $today && $from > ($former?->valid_from?->toDateString() ?? '');
     }
 
     /** It holds from now on, and what it corrects does not. Inside a transaction. @return list<string> */
@@ -383,8 +439,10 @@ final readonly class KnowledgeDesk implements Keeper
                 return ['replaced_already'];
             }
 
+            // It ends first: both may say the same words, and those hold once.
+            $former->forceFill(['state' => WorkforceKnowledge::EXPIRED, 'ended_at' => now(), 'ended_by' => $by->id])->save();
             $item->save();
-            $former->forceFill(['state' => WorkforceKnowledge::REPLACED, 'replaced_by_id' => $item->id, 'ended_at' => now(), 'ended_by' => $by->id])->save();
+            $former->forceFill(['state' => WorkforceKnowledge::REPLACED, 'replaced_by_id' => $item->id])->save();
         } else {
             $item->save();
         }
@@ -430,7 +488,7 @@ final readonly class KnowledgeDesk implements Keeper
         $ask = $this->sources->ask($by, Words::asked($what->about.' '.$text), $today);
 
         // Whatever it names as its source: what a record of the platform says is read there.
-        if (array_any($this->sources->find($ask), static fn (Known $one): bool => in_array(Words::spelled($text), [Words::spelled($one->text), Words::spelled((string) $one->textAr)], true))) {
+        if (array_any($this->sources->find($ask), static fn (Known $one): bool => $one->kind !== Known::WORK && in_array(Words::spelled($text), [Words::spelled($one->text), Words::spelled((string) $one->textAr)], true))) {
             return [[], [], ['the_source_says_it']];
         }
 
@@ -447,7 +505,11 @@ final readonly class KnowledgeDesk implements Keeper
         if ($its['source_kind'] === WhatItRestsOn::KNOWLEDGE) {
             $on = ctype_digit($its['source_id']) ? $sight->narrow(WorkforceKnowledge::query())->where('state', WorkforceKnowledge::APPROVED)->find((int) $its['source_id']) : null;
 
-            return $on === null ? [[], [], ['source_is_gone']] : [array_replace($its, ['source_title' => $on->about, 'source_mark' => $on->digest, 'source_on' => $on->observed_on->toDateString()]), $on->needs, []];
+            $stands = $on === null ? null : $this->restsOn->of([$on], $ask, $sight)[(int) $on->id];
+
+            return $on === null || $stands->isGone ? [[], [], ['source_is_gone']] : [array_replace($its, ['source_title' => $on->about, 'source_mark' => $on->digest, 'source_on' => $on->observed_on->toDateString()]), array_values(array_unique([...$on->needs, ...($stands->source->needs ?? [])])), array_keys(array_filter([
+                'source_moved_on' => $stands->outOfDate === Known::MOVED_ON, 'a_figure_is_read' => $kind === WorkforceKnowledge::FACT && $stands->tellsAFigure,
+            ]))];
         }
 
         $source = $this->sources->named($its['source_kind']);
@@ -461,7 +523,7 @@ final readonly class KnowledgeDesk implements Keeper
     }
 
     /**
-     * Its former versions, what corrects one of them and still waits, and what was made from any of it.
+     * Its former versions, what was meant to correct one of them and never took its place, and what was made from any of it.
      *
      * @return list<WorkforceKnowledge> with the item itself, each held for this transaction
      */
@@ -473,7 +535,7 @@ final readonly class KnowledgeDesk implements Keeper
         while ($next !== []) {
             $found = WorkforceKnowledge::query()->whateverItNeeds()->whereNull('forgotten_at')->whereKeyNot(array_keys($all))
                 ->where(static fn ($any) => $any->whereIn('replaced_by_id', $next)
-                    ->orWhere(static fn ($its) => $its->where('state', WorkforceKnowledge::PROPOSED)->whereIn('replaces_id', $next))
+                    ->orWhere(static fn ($its) => $its->whereIn('replaces_id', $next)->whereNotExists(static fn ($former) => $former->from('workforce_knowledge as former')->whereColumn('former.replaced_by_id', 'workforce_knowledge.id')))
                     ->orWhere(static fn ($its) => $its->where('source_kind', WhatItRestsOn::KNOWLEDGE)->whereIn('source_id', array_map(strval(...), $next))))
                 ->orderBy('id')->lockForUpdate()->get();
             $next = $found->pluck('id')->map(intval(...))->all();
@@ -498,11 +560,16 @@ final readonly class KnowledgeDesk implements Keeper
         $today = $this->day->of($office);
         $sight = Sight::of(ActingFor::person($by, $office), $today);
 
-        return DB::transaction(static function () use ($item, $what, $sight, $today): array {
-            $held = $sight->narrow(WorkforceKnowledge::query())->lockForUpdate()->find($item->id);
+        try {
+            return DB::transaction(static function () use ($item, $what, $sight, $today): array {
+                $held = $sight->narrow(WorkforceKnowledge::query())->lockForUpdate()->find($item->id);
 
-            return $held === null ? ['not_found'] : $what($held, $sight, $today);
-        });
+                return $held === null ? ['not_found'] : $what($held, $sight, $today);
+            });
+        } catch (UniqueConstraintViolationException) {
+            // The same words came into use at this moment.
+            return ['said_already'];
+        }
     }
 
     /**

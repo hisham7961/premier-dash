@@ -44,7 +44,8 @@ final readonly class KnowledgeUpkeep
             $gone += DB::transaction(static function () use ($terms, $today): int {
                 $over = WorkforceKnowledge::query()->where('kind', $terms->kind)->whereNull('forgotten_at')->whereNull('held_at')
                     ->whereIn('state', [WorkforceKnowledge::REFUSED, WorkforceKnowledge::EXPIRED, WorkforceKnowledge::REPLACED])
-                    ->whereRaw('coalesce(valid_until, (coalesce(ended_at, decided_at, updated_at) at time zone ?)::date) < ?::date - ?::int', ['UTC', $today, $terms->forget_after_days])
+                    // Counted from the day it was over: its last day, or the day somebody refused, ended or replaced it where that was earlier.
+                    ->whereRaw('least(valid_until, (coalesce(ended_at, decided_at, updated_at) at time zone ?)::date) < ?::date - ?::int', ['UTC', $today, $terms->forget_after_days])
                     // Not while something that still holds was made from it.
                     ->whereNotExists(static fn ($one) => $one->from('workforce_knowledge as made')->whereRaw("made.source_kind = 'knowledge' and made.source_id = workforce_knowledge.id::text and made.state in ('proposed', 'approved') and made.office_id = workforce_knowledge.office_id"))
                     ->orderBy('id')->limit(self::AT_ONCE)->lockForUpdate()->get()->reject(KnowledgeDesk::isHeld(...));

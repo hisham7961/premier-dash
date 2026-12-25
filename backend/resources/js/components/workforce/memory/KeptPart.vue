@@ -50,7 +50,7 @@ const clear = () => set({ layer: null, kind: null, department_id: null, deployme
       </template>
     </FilterBar>
     <WorkforceRegion framed quiet :title="word('title')" :resource="resource" :rows="6" :is-empty="(answer) => answer.data.length === 0" :empty="isNarrowed ? word('noneSo') : word(`none.${stand}`)">
-      <p v-if="meta && !meta.is_whole" class="whole" role="status">{{ word('notWhole') }}</p>
+      <p v-if="meta && !meta.is_whole" class="whole" role="status">{{ word(stand === 'outdated' ? 'notWhole' : 'notAllFound') }}</p>
       <ul class="items"><KnowledgeRow v-for="item in rows" :key="item.id" :item="item" :stated="!['holds', 'outdated'].includes(stand)" /></ul>
       <TablePager v-if="meta && meta.last_page > 1" :meta="meta" :per-page-options="[25, 50]" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
       <template #empty><UiButton v-if="isNarrowed" size="sm" @click="clear">{{ word('showAll') }}</UiButton></template>

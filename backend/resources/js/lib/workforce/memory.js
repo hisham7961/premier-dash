@@ -10,7 +10,7 @@ export const KINDS = ['fact', 'instruction', 'observation', 'inference', 'draft'
 export const COMMON_KINDS = ['law', 'concept', 'observation', 'template'];
 export const VISIBILITIES = ['office', 'department', 'close'];
 export const CONFIDENCES = ['high', 'medium', 'low'];
-export const STANDS = ['holds', 'waiting', 'outdated', 'past', 'forgotten', 'all'];
+export const STANDS = ['holds', 'coming', 'waiting', 'outdated', 'past', 'forgotten', 'all'];
 
 /** A word of the memory, and the general one where the server names something newer than this client. */
 export const wordOf = (t, group, key) => t(`workforce.memory.${group}.${key}`, {}, '') || t(`workforce.memory.${group}.other`);

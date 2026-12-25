@@ -14,8 +14,8 @@ return [
 
     'words' => [
         'layer' => ['company' => 'Company', 'work' => 'Department', 'employee' => 'Employee', 'person' => 'My preferences', 'public' => 'Common knowledge'],
-        'kind' => ['fact' => 'Fact', 'instruction' => 'Instruction', 'observation' => 'Observation', 'inference' => 'Conclusion', 'draft' => 'Draft', 'correction' => 'Correction', 'lesson' => 'Lesson', 'preference' => 'Preference', 'law' => 'Public law', 'concept' => 'Concept', 'template' => 'Template'],
-        'state' => ['proposed' => 'Waiting for approval', 'approved' => 'In use', 'refused' => 'Refused', 'expired' => 'No longer valid', 'replaced' => 'Replaced by a correction', 'withdrawn' => 'Withdrawn'],
+        'kind' => ['fact' => 'Fact', 'instruction' => 'Instruction', 'observation' => 'Observation', 'inference' => 'Conclusion', 'draft' => 'Draft', 'correction' => 'Correction', 'lesson' => 'Lesson', 'preference' => 'Preference', 'law' => 'Public law', 'concept' => 'Concept', 'template' => 'Template', 'work' => 'Finished work'],
+        'state' => ['proposed' => 'Waiting for approval', 'approved' => 'In use', 'coming' => 'Holds from a later day', 'refused' => 'Refused', 'expired' => 'No longer valid', 'replaced' => 'Replaced by a correction', 'withdrawn' => 'Withdrawn'],
         'authority' => ['source' => 'From the record itself', 'reviewed' => 'Reviewed by a person', 'person' => 'Said by a person', 'employee' => 'Concluded by an employee'],
         'visibility' => ['office' => 'Everybody in the office', 'department' => 'The department', 'close' => 'Those who answer for it'],
         'confidence' => ['high' => 'High', 'medium' => 'Medium', 'low' => 'Low'],
@@ -29,6 +29,12 @@ return [
         'purpose' => ['recall' => 'Used for work', 'search' => 'Searched', 'opened' => 'Opened', 'preview' => 'Previewed'],
         'preference' => ['language' => 'Language', 'format' => 'Format of reports', 'briefing' => 'Briefing schedule', 'priority' => 'Priority', 'working_rule' => 'Way of working', 'decision' => 'Decision I made'],
         'why_nothing' => ['employee_may_not_look' => 'This employee may not look anything up at the moment.'],
+    ],
+
+    // Said beside the words themselves, to a person and to a model alike.
+    'told' => [
+        'applies_to' => '(applies to: :to)',
+        'work' => 'Finished work, in the words it was asked for and without its result: :title',
     ],
 
     'problems' => [
@@ -55,7 +61,9 @@ return [
         'is_over' => 'The last day is over. Set a later one.',
         'days_not_in_order' => 'The last day is before the first.',
         'not_seen_yet' => 'The day it was seen is still to come.',
-        'said_already' => 'The same text is saved already.',
+        'waits_already' => 'The same text waits for approval already. Approve it there.',
+        'begins_later' => 'A correction holds at once, so that something holds on every day. Correct the last day of the present text first, then add the new one with its first day.',
+        'said_already' => 'The same text is saved already. To change what it applies to or how long it holds, correct the saved one.',
         'decided_already' => 'Somebody decided this already.',
         'does_not_hold' => 'It is not in use, so there is nothing to end.',
         'not_ones_own' => 'Somebody else has to approve what you proposed.',

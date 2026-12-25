@@ -11,6 +11,7 @@ use App\Domain\Workforce\Knowledge\OfficeDay;
 use App\Domain\Workforce\Knowledge\ReadsLog;
 use App\Domain\Workforce\Knowledge\Recalling;
 use App\Domain\Workforce\Knowledge\Sight;
+use App\Domain\Workforce\Knowledge\SourceAsk;
 use App\Domain\Workforce\Knowledge\Sources;
 use App\Domain\Workforce\Knowledge\WhatItRestsOn;
 use App\Domain\Workforce\Knowledge\Words;
@@ -33,9 +34,9 @@ use Illuminate\Validation\Rule;
 /** What an office keeps, looked through and put right by people. */
 final class KnowledgeController extends Controller
 {
-    public const VIEWS = ['holds', 'waiting', 'outdated', 'past', 'forgotten', 'all'];
+    public const VIEWS = ['holds', 'coming', 'waiting', 'outdated', 'past', 'forgotten', 'all'];
 
-    /** Whether a source moved on is asked of the source, so this many are looked at and the answer says when there were more. */
+    /** Whether a source moved on or is closed is asked of the source, so this many are looked at and the answer says when there were more. */
     private const ASKED_OF_THEIR_SOURCE = 500;
 
     public function __construct(private readonly KnowledgeDesk $desk, private readonly WhatItRestsOn $restsOn, private readonly Sources $sources, private readonly OfficeDay $day, private readonly ReadsLog $log) {}
@@ -64,19 +65,19 @@ final class KnowledgeController extends Controller
         }
 
         $words = Words::asked($asked['q'] ?? '');
+        $ask = $this->sources->ask($me, [], $today);
+        $isWhole = true;
 
         if ($words !== []) {
             Words::narrow($query, $words);
+            $isWhole = $this->leaveOutWhatIsClosed($query, $ask, $sight);
         } elseif (trim($asked['q'] ?? '') !== '') {
             $query->whereRaw('1 = 0');
         }
 
-        $ask = $this->sources->ask($me, [], $today);
-        $isWhole = true;
-
         if ($view === 'outdated') {
             $some = $query->orderByDesc('id')->limit(self::ASKED_OF_THEIR_SOURCE + 1)->get();
-            $isWhole = $some->count() <= self::ASKED_OF_THEIR_SOURCE;
+            $isWhole = $isWhole && $some->count() <= self::ASKED_OF_THEIR_SOURCE;
             $stand = $this->restsOn->of($some->all(), $ask, $sight);
             $late = $some->filter(static fn (WorkforceKnowledge $one): bool => $one->isOver($today) || $stand[(int) $one->id]->outOfDate !== null)->values();
             [$total, $rows] = [$late->count(), $late->forPage($page, $perPage)->values()];
@@ -168,7 +169,24 @@ final class KnowledgeController extends Controller
         $me = ActingFor::person($request->user(), $office);
         [$id, $problems] = $this->desk->remember($me, $request->toKeep($replaces));
 
-        return $problems === [] ? $this->told($me, WorkforceKnowledge::query()->findOrFail($id), 201) : self::refused($problems);
+        return $problems === [] ? $this->told($me, Sight::of($me, $this->day->of($office))->narrow(WorkforceKnowledge::query())->findOrFail($id), 201) : self::refused($problems);
+    }
+
+    /**
+     * What is withheld is not found by its words either. An item with no source of its own needs no asking.
+     *
+     * @param  Builder<WorkforceKnowledge>  $found
+     * @return bool whether all of them could be asked; those that were not are left out
+     */
+    private function leaveOutWhatIsClosed(Builder $found, SourceAsk $ask, Sight $sight): bool
+    {
+        $some = (clone $found)->whereNotNull('source_kind')->orderByDesc('observed_on')->orderByDesc('id')->limit(self::ASKED_OF_THEIR_SOURCE + 1)->get();
+        $asked = $some->take(self::ASKED_OF_THEIR_SOURCE);
+        $stand = $this->restsOn->of($asked->all(), $ask, $sight);
+        $open = $asked->reject(static fn (WorkforceKnowledge $one): bool => $stand[(int) $one->id]->isGone)->modelKeys();
+        $found->where(static fn (Builder $any): Builder => $any->whereNull('source_kind')->orWhereKey($open));
+
+        return $some->count() === $asked->count();
     }
 
     /** @param  list<string>  $problems */
@@ -236,7 +254,9 @@ final class KnowledgeController extends Controller
         $holds = static fn (Builder $its): Builder => $its->where(static fn (Builder $any): Builder => $any->whereNull('valid_until')->orWhere('valid_until', '>=', $today));
 
         return match ($view) {
-            'holds' => $holds($items->where('state', WorkforceKnowledge::APPROVED)),
+            'holds' => $holds($items->where('state', WorkforceKnowledge::APPROVED))->where(static fn (Builder $any): Builder => $any->whereNull('valid_from')->orWhere('valid_from', '<=', $today)),
+            // Agreed on, and its first day is still to come.
+            'coming' => $holds($items->where('state', WorkforceKnowledge::APPROVED))->where('valid_from', '>', $today),
             'waiting' => $holds($items->where('state', WorkforceKnowledge::PROPOSED)),
             'outdated' => $items->where('state', WorkforceKnowledge::APPROVED)->where(static fn (Builder $any): Builder => $any->where('valid_until', '<', $today)->orWhereNotNull('source_kind')),
             'past' => $items->whereNull('forgotten_at')->where(static fn (Builder $any): Builder => $any->whereIn('state', [WorkforceKnowledge::REFUSED, WorkforceKnowledge::EXPIRED, WorkforceKnowledge::REPLACED])->orWhere('valid_until', '<', $today)),

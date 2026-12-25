@@ -21,7 +21,7 @@ export default {
         deployment: { draft: 'Draft', testing: 'Being tested', in_review: 'In review', approved: 'Approved', active: 'Active', limited: 'Active with limits', suspended: 'Suspended', retired: 'Retired', unknown: 'Not known' },
         office: { on: 'On', off: 'Off', paused: 'Paused', stopped: 'Stopped', none: 'Not opened', unknown: 'Not known' },
         approval: { pending: 'Waits for a decision', approved: 'Approved', rejected: 'Turned down', withdrawn: 'Withdrawn', expired: 'Ran out', consumed: 'Approved and used', unknown: 'Not known' },
-        knowledge: { proposed: 'Waits for approval', approved: 'In use', refused: 'Refused', expired: 'No longer valid', replaced: 'Replaced by a correction', withdrawn: 'Withdrawn', unknown: 'Not known' },
+        knowledge: { proposed: 'Waits for approval', approved: 'In use', coming: 'Holds from a later day', refused: 'Refused', expired: 'No longer valid', replaced: 'Replaced by a correction', withdrawn: 'Withdrawn', unknown: 'Not known' },
         verdict: { passed: 'Passed', changes: 'Changes asked for', rejected: 'Rejected', escalated: 'Handed on to somebody else', none: 'Not reviewed yet', unknown: 'Not known' },
     },
     steps: { of: { one: '{done} of {n} step', other: '{done} of {n} steps' }, done: { one: '{n} step done, how many follow is not known', other: '{n} steps done, how many follow is not known' }, unknown: 'Steps not known yet' },

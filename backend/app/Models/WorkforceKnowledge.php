@@ -118,6 +118,12 @@ class WorkforceKnowledge extends Model
         return $this->valid_until !== null && $this->valid_until->toDateString() < $today;
     }
 
+    /** Whether the first day it holds is still to come. */
+    public function beginsLater(string $today): bool
+    {
+        return $this->valid_from !== null && $this->valid_from->toDateString() > $today;
+    }
+
     /** @return BelongsTo<WorkforceDepartment, $this> */
     public function department(): BelongsTo
     {

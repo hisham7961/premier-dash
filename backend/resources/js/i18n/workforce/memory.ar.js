@@ -23,7 +23,7 @@ export default {
     layer: { company: 'الشركة', work: 'القسم', employee: 'الموظف', person: 'تفضيلاتي', public: 'المعرفة العامة' },
     kind: {
         fact: 'حقيقة', instruction: 'توجيه', observation: 'ملاحظة', inference: 'استنتاج', draft: 'مسودة', correction: 'تصحيح', lesson: 'درس',
-        preference: 'تفضيل', law: 'قانون عام', concept: 'مفهوم', template: 'قالب',
+        preference: 'تفضيل', law: 'قانون عام', concept: 'مفهوم', template: 'قالب', work: 'عمل منجز',
     },
     source: { profile: 'ملف الشركة', decision: 'قرار', history: 'تاريخ الشركة', lesson: 'درس من قرار', order: 'عمل منجز', plan: 'خطة', rule: 'قاعدة قانونية', person: 'شخص', employee: 'موظف ذكي', public: 'المعرفة العامة', knowledge: 'عنصر من الذاكرة', figure: 'رقم من تقرير', page: 'صفحة عامة', other: 'سجل' },
     authority: { source: 'من السجل نفسه', reviewed: 'راجعه شخص', person: 'قاله شخص', employee: 'استنتجه موظف ذكي' },
@@ -43,15 +43,16 @@ export default {
         add: 'إضافة عنصر', propose: 'اقتراح عنصر',
         find: 'البحث بالكلمات', kind: 'النوع', everyKind: 'كل الأنواع', stand: 'المعروض', layer: 'الطبقة', everyLayer: 'كل الطبقات',
         department: 'القسم', everyDepartment: 'كل الأقسام', employee: 'الموظف', everyEmployee: 'كل الموظفين',
-        stands: { holds: 'المعتمد', waiting: 'بانتظار الاعتماد', outdated: 'غير الحديث', past: 'السابق', forgotten: 'المُزال', all: 'الكل' },
+        stands: { holds: 'المعتمد', coming: 'لاحقاً', waiting: 'بانتظار الاعتماد', outdated: 'غير الحديث', past: 'السابق', forgotten: 'المُزال', all: 'الكل' },
         none: {
             holds: 'لا شيء محفوظ بعد. ما تضيفه هنا من دروس وتصحيحات وطرق عمل يُقال للموظفين المعنيين به.',
-            waiting: 'لا شيء بانتظار الاعتماد.', outdated: 'كل ما هو معتمد حديث.', past: 'لم يُرفض شيء ولم يُستبدل ولم يُنهَ بعد.', forgotten: 'لم يُزَل أي نص.', all: 'لا شيء محفوظ بعد.',
+            coming: 'لا شيء معتمد يبدأ سريانه في يوم لاحق.', waiting: 'لا شيء بانتظار الاعتماد.', outdated: 'كل ما هو معتمد حديث.', past: 'لم يُرفض شيء ولم يُستبدل ولم يُنهَ بعد.', forgotten: 'لم يُزَل أي نص.', all: 'لا شيء محفوظ بعد.',
         },
         noneSo: 'لا شيء يطابق ما اخترته.', showAll: 'عرض الكل',
         notWhole: 'قورن أحدث 500 عنصر بمصادرها فقط. قد يكون بين الأقدم ما لم يعد حديثاً أيضاً.',
+        notAllFound: 'قورن بمصادره أحدث 500 عنصر مطابق فقط. أضف كلمة للعثور على الأقدم.',
         of: { work: 'قسم {name}', employee: '{name}', company: 'الشركة كلها' },
-        seen: 'لوحظ في {day}', until: 'حتى {day}', held: 'محفوظ لأمر قانوني', removed: 'نص مُزال', closed: 'نص غير متاح لك',
+        seen: 'لوحظ في {day}', from: 'من {day}', until: 'حتى {day}', held: 'محفوظ لأمر قانوني', removed: 'نص مُزال', closed: 'نص غير متاح لك',
     },
 
     item: {
@@ -85,7 +86,7 @@ export default {
         subtitle: 'يأتي ما تقوله سجلات الشركة أولاً، ثم ما روجع، ثم الباقي.',
         about: 'عمّ تريد أن تعرف؟', aboutHint: 'منتج أو مورّد أو قاعدة أو مكان', layer: 'أين يُبحث', everywhere: 'في كل ما هو متاح لك', since: 'ليس أقدم من', look: 'بحث',
         begin: 'اكتب ما تريد أن تعرف عنه.', none: 'لا يُعرف عنه شيء، أو لا شيء متاح لك.', results: 'المعروف عنه',
-        disagree: 'هذه العناصر لا تتفق', disagreeNote: 'تُعرض كلها مع تواريخها. الأول في القائمة مقدَّم على غيره.', asOf: 'بتاريخ {day}', until: 'حتى {day}', read: 'قراءة',
+        disagree: 'هذه العناصر لا تتفق', disagreeNote: 'تُعرض كلها مع تواريخها. الأول في القائمة مقدَّم على غيره.', asOf: 'بتاريخ {day}', until: 'حتى {day}', cut: 'يظهر هنا أول النص فقط. افتحه لقراءته كاملاً.', read: 'قراءة',
     },
 
     preview: {

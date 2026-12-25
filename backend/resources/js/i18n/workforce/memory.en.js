@@ -21,7 +21,7 @@ export default {
     layer: { company: 'Company', work: 'Department', employee: 'Employee', person: 'My preferences', public: 'Common knowledge' },
     kind: {
         fact: 'Fact', instruction: 'Instruction', observation: 'Observation', inference: 'Conclusion', draft: 'Draft', correction: 'Correction', lesson: 'Lesson',
-        preference: 'Preference', law: 'Public law', concept: 'Concept', template: 'Template',
+        preference: 'Preference', law: 'Public law', concept: 'Concept', template: 'Template', work: 'Finished work',
     },
     source: { profile: 'Company profile', decision: 'Decision', history: 'History of the company', lesson: 'Lesson of a decision', order: 'Finished work', plan: 'Plan', rule: 'Rule of law', person: 'A person', employee: 'An employee', public: 'Common knowledge', knowledge: 'Something remembered', figure: 'Figure of a report', page: 'Public page', other: 'A record' },
     authority: { source: 'From the record itself', reviewed: 'Reviewed by a person', person: 'Said by a person', employee: 'Concluded by an employee' },
@@ -41,15 +41,16 @@ export default {
         add: 'Add something', propose: 'Propose something',
         find: 'Find by words', kind: 'Kind', everyKind: 'Every kind', stand: 'Which of them', layer: 'Layer', everyLayer: 'Every layer',
         department: 'Department', everyDepartment: 'Every department', employee: 'Employee', everyEmployee: 'Every employee',
-        stands: { holds: 'In use', waiting: 'Waiting', outdated: 'Out of date', past: 'Past', forgotten: 'Removed', all: 'All' },
+        stands: { holds: 'In use', coming: 'Later', waiting: 'Waiting', outdated: 'Out of date', past: 'Past', forgotten: 'Removed', all: 'All' },
         none: {
             holds: 'Nothing is remembered yet. Lessons, corrections and ways of working you add here are told to the employees they concern.',
-            waiting: 'Nothing waits for approval.', outdated: 'Nothing in use is out of date.', past: 'Nothing was refused, replaced or ended yet.', forgotten: 'No text was removed.', all: 'Nothing is remembered yet.',
+            coming: 'Nothing is agreed on that begins on a later day.', waiting: 'Nothing waits for approval.', outdated: 'Nothing in use is out of date.', past: 'Nothing was refused, replaced or ended yet.', forgotten: 'No text was removed.', all: 'Nothing is remembered yet.',
         },
         noneSo: 'Nothing fits what is chosen.', showAll: 'Show all',
         notWhole: 'Only the newest 500 were checked against their sources. There may be older ones that are out of date too.',
+        notAllFound: 'Only the newest 500 that fit could be checked against their sources. Add a word to find older ones.',
         of: { work: 'Department {name}', employee: '{name}', company: 'Whole company' },
-        seen: 'Seen {day}', until: 'Until {day}', held: 'Under legal hold', removed: 'Removed text', closed: 'Text not open to you',
+        seen: 'Seen {day}', from: 'From {day}', until: 'Until {day}', held: 'Under legal hold', removed: 'Removed text', closed: 'Text not open to you',
     },
 
     item: {
@@ -83,7 +84,7 @@ export default {
         subtitle: 'What the records of the company say comes first, then what was reviewed, then the rest.',
         about: 'What do you want to know about?', aboutHint: 'A product, a supplier, a rule, a place', layer: 'Where to look', everywhere: 'Everywhere open to you', since: 'Not older than', look: 'Look it up',
         begin: 'Enter what you want to know about.', none: 'Nothing is known about it, or nothing that is open to you.', results: 'What is known',
-        disagree: 'These do not agree', disagreeNote: 'Both are given with their days. The one first in the list goes before the other.', asOf: 'As of {day}', until: 'Until {day}', read: 'Read it',
+        disagree: 'These do not agree', disagreeNote: 'Both are given with their days. The one first in the list goes before the other.', asOf: 'As of {day}', until: 'Until {day}', cut: 'Only the beginning fits here. Open it to read all of it.', read: 'Read it',
     },
 
     preview: {

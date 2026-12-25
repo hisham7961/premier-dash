@@ -42,6 +42,9 @@ final readonly class Recalling implements Recall
 
     private const WISHES = 4;
 
+    /** Fewer letters than this say nothing, so nothing is cut shorter. */
+    private const LEAST = 120;
+
     /** Two statements of these kinds about the same thing cannot both hold. */
     private const STATES_SOMETHING = [WorkforceKnowledge::FACT, WorkforceKnowledge::INSTRUCTION, WorkforceKnowledge::CORRECTION];
 
@@ -125,7 +128,8 @@ final readonly class Recalling implements Recall
 
         if ($words !== []) {
             foreach (array_intersect(['company', 'work', 'employee'], $layers) === [] ? [] : $this->sources->find($ask, static fn (string $key): bool => in_array(self::DRAWN_ON[$key] ?? 'records', $draws, true)) as $one) {
-                $found[] = [0, $this->meets($ask, $one), $one];
+                // What was asked of somebody is no statement of the company, so it stands behind whatever is one.
+                $found[] = [$one->kind === Known::WORK ? 4 : 0, $this->meets($ask, $one), $one];
             }
 
             $found = [...$found, ...(in_array('knowledge', $draws, true) ? $this->kept($ask, $sight, $layers) : []), ...(in_array('public', $layers, true) && in_array('public', $draws, true) ? $this->common($ask) : [])];
@@ -234,7 +238,7 @@ final readonly class Recalling implements Recall
 
     /**
      * As much as was asked for, in this order. The sources do not take all the room, and of two that contradict each
-     * other none is told alone.
+     * other none is told alone. What is too long for the room that is left is told with its beginning and says so.
      *
      * @param  list<Known>  $found
      * @param  list<Known>  $wishes
@@ -253,18 +257,40 @@ final readonly class Recalling implements Recall
         foreach ([...array_diff(array_keys($found), $later), ...$later] as $place) {
             $unit = array_values(array_unique([$place, ...array_filter(array_map(static fn (string $key): ?int => $byKey[$key] ?? null, $found[$place]->saysOtherwise), static fn (?int $its): bool => $its !== null)]));
             $new = array_values(array_diff($unit, array_keys($taken)));
-            $long = array_sum(array_map(static fn (int $its): int => $found[$its]->length(), $new));
+            $shares = isset($taken[$place]) || count($taken) + count($new) > $room ? null : self::shared(array_intersect_key($found, array_flip($new)), $letters);
 
-            if (isset($taken[$place]) || count($taken) + count($new) > $room || $long > $letters) {
-                continue;
+            foreach ($shares ?? [] as $its => $share) {
+                $letters -= $share;
+                $taken[$its] = $found[$its]->cutTo($share);
             }
-
-            $letters -= $long;
-            $taken += array_fill_keys($new, true);
         }
 
         ksort($taken);
 
-        return [...array_map(static fn (int $place): Known => $found[$place], array_keys($taken)), ...$wishes];
+        return [...array_values($taken), ...$wishes];
+    }
+
+    /**
+     * How many letters each may have: the short ones all of theirs, the long ones an equal part of the rest.
+     *
+     * @param  array<int, Known>  $these  by place
+     * @return array<int, int>|null null where one of them would be left with too few
+     */
+    private static function shared(array $these, int $letters): ?array
+    {
+        $long = array_map(static fn (Known $one): int => $one->length(), $these);
+        asort($long);
+        $left = count($long);
+
+        foreach ($long as $place => $its) {
+            $long[$place] = min($its, intdiv($letters, $left--));
+            $letters -= $long[$place];
+
+            if ($long[$place] < min($its, $these[$place]->besideItsText() + self::LEAST)) {
+                return null;
+            }
+        }
+
+        return $long;
     }
 }

@@ -10,7 +10,7 @@ import { useI18n } from '../../../i18n/index.js';
 import { wordOf } from '../../../lib/workforce/memory.js';
 
 const props = defineProps({
-    /** `{ key, id, layer, kind, about, about_ar, text, text_ar, source, link, standing, authority, as_of, until, out_of_date }` */
+    /** `{ key, id, layer, kind, about, about_ar, text, text_ar, source, link, standing, authority, as_of, until, out_of_date, is_cut }` */
     known: { type: Object, required: true },
 });
 
@@ -38,6 +38,7 @@ const facts = computed(() => [
     </div>
     <p class="known__text"><bdi>{{ text }}</bdi></p>
     <p v-if="known.out_of_date" class="known__late">{{ wordOf(t, 'outOfDate', known.out_of_date) }}</p>
+    <p v-if="known.is_cut" class="known__late">{{ word('cut') }}</p>
     <ul class="known__facts"><li v-for="fact in facts" :key="fact"><bdi :dir="directionOf(fact, locale)">{{ isolateFigures(fact) }}</bdi></li></ul>
     <slot />
     <OpenableLink v-if="to" class="known__to" :to="to" :aria-label="`${word('read')}: ${about}`">{{ word('read') }}</OpenableLink>

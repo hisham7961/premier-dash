@@ -26,6 +26,7 @@ const facts = computed(() => [
     placeOf(props.item, t, locale.value),
     props.item.source ? (props.item.source.title ?? wordOf(t, 'source', props.item.source.kind)) : wordOf(t, 'authority', props.item.authority),
     word('list.seen', { day: formatDate(props.item.observed_on, locale.value) }),
+    props.item.state === 'coming' && word('list.from', { day: formatDate(props.item.valid_from, locale.value) }),
     props.item.valid_until && word('list.until', { day: formatDate(props.item.valid_until, locale.value) }),
 ].filter(Boolean));
 </script>

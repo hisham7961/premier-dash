@@ -33,7 +33,7 @@ export const STATES = {
     },
     /** Whether something remembered is told: the state of an item of the memory or of what is common. */
     knowledge: {
-        proposed: [waits, 'pending'], approved: [good, 'check'], refused: [bad, 'close'], expired: [quiet, 'power'], replaced: [quiet, 'sync'],
+        proposed: [waits, 'pending'], approved: [good, 'check'], coming: [quiet, 'pending'], refused: [bad, 'close'], expired: [quiet, 'power'], replaced: [quiet, 'sync'],
         withdrawn: [quiet, 'close'], unknown: [quiet, 'unknown'],
     },
     /** What a review said. */

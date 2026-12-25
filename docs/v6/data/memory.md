@@ -32,3 +32,12 @@ removed it and why. It reaches former versions and whatever was made from it, un
 | A preference is found by its person alone and opens nothing | `KnowledgeAddressesTest::a_preference_is_for_its_person_alone_and_one_said_for_an_office_stands_before_the_general_one` |
 | Common knowledge names nobody and keeps nobody who asked | `KnowledgeAddressesTest::common_knowledge_names_nobody_is_read_by_a_person_first_and_tells_nobody_who_looked_for_it` |
 | The law in force and the history of the company are read under legal permissions, and what was made of a letter costs what the letter costs | `RecallTest::the_law_in_force_and_the_history_of_the_company_are_read_there_by_who_may_open_them` |
+| What was made from an item stands no better than the first source under it, however many items lie between | `WhatHoldsTest::what_was_made_from_an_item_stands_no_better_than_the_first_source_under_it` |
+| One item is one line for a model, whatever is written in it; the line says for what, until when and how surely | `WhatHoldsTest::one_item_is_one_line_for_a_model_whatever_is_written_in_it` |
+| What is withheld is not found by its words and not named in the log | `WhatHoldsTest::what_is_withheld_is_not_found_by_its_words_and_not_named_in_the_log` |
+| A correction holds at once; it may keep the words and change for what and until when they hold | `WhatHoldsTest::something_holds_on_every_day_when_it_is_corrected` |
+| The same words are answered as kept only where they stand as asked and are open to who asks | `WhatHoldsTest::the_same_words_are_answered_as_kept_only_where_they_stand_as_asked_and_are_open_to_who_asks` |
+| Finished work is told as what was asked, behind whatever somebody stated | `WhatHoldsTest::finished_work_is_told_as_what_was_asked_and_behind_what_somebody_stated` |
+| Agreeing asks what keeping asks, and no figure becomes a fact; the database refuses it too | `WhatHoldsTest::agreeing_asks_what_keeping_asks` |
+| Forgetting takes corrections that never took its place; an agreed time begins on the day something was over | `WhatHoldsTest::forgetting_takes_the_corrections_that_never_took_its_place_and_leaves_the_one_that_did` |
+| Whoever retired or was suspended keeps nothing, whoever calls in its name | `WhatHoldsTest::an_employee_that_does_not_work_any_more_keeps_nothing_whoever_still_calls_in_its_name` |

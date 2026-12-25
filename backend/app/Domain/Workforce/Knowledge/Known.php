@@ -10,6 +10,9 @@ namespace App\Domain\Workforce\Knowledge;
  */
 final readonly class Known
 {
+    /** Work that was asked for and finished. Its text is what was asked, and neither what was found nor a statement of the company. */
+    public const WORK = 'work';
+
     /** Out of the record itself. Whatever is remembered stands behind it. */
     public const SOURCE = 'source';
 
@@ -31,6 +34,7 @@ final readonly class Known
      * @param  string  $authority  `source`, `reviewed`, `person` or `employee`
      * @param  string|null  $outOfDate  a code where something newer is known to stand
      * @param  list<string>  $saysOtherwise  keys of what speaks of the same and says something else
+     * @param  bool  $isCut  only the beginning of its text is here, because the whole did not fit
      */
     public function __construct(
         public string $layer,
@@ -53,6 +57,7 @@ final readonly class Known
         public array $saysOtherwise = [],
         public ?int $companyId = null,
         public ?string $link = null,
+        public bool $isCut = false,
     ) {}
 
     /** @param  list<string>  $keys */
@@ -63,6 +68,21 @@ final readonly class Known
 
     public function length(): int
     {
-        return mb_strlen($this->text) + mb_strlen($this->about);
+        return max(mb_strlen($this->text), mb_strlen((string) $this->textAr)) + $this->besideItsText();
+    }
+
+    /** With the beginning of its text, so that it takes no more than this. */
+    public function cutTo(int $letters): self
+    {
+        $most = max(1, $letters - $this->besideItsText());
+        $cut = static fn (?string $text): ?string => $text === null || mb_strlen($text) <= $most ? $text : rtrim(mb_substr($text, 0, $most - 1)).'…';
+
+        return $this->length() <= $letters ? $this : new self(...[...get_object_vars($this), 'text' => (string) $cut($this->text), 'textAr' => $cut($this->textAr), 'isCut' => true]);
+    }
+
+    /** What its text is told with, which is never cut. */
+    public function besideItsText(): int
+    {
+        return max(mb_strlen($this->about), mb_strlen((string) $this->aboutAr)) + mb_strlen((string) $this->appliesTo);
     }
 }
