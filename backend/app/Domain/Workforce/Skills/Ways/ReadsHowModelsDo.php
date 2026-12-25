@@ -44,7 +44,7 @@ final readonly class ReadsHowModelsDo implements Way
 
     public function gives(): array
     {
-        return ['figures' => [], 'tables' => ['models']];
+        return ['figures' => [], 'tables' => ['model_benchmark']];
     }
 
     public function named(): string
@@ -75,7 +75,7 @@ final readonly class ReadsHowModelsDo implements Way
 
         $part = new Part(LegalEntity::query()->whereKey($office->companyIds())->orderBy('id')->firstOrFail());
         $reading->restsOn([Permissions::WORKFORCE_VIEW, ...$seesCosts ? [Permissions::WORKFORCE_VIEW_COSTS] : []]);
-        $reading->table('models', $part, [...self::COLUMNS, ...$seesCosts ? [self::COST] : []], $rows, called: 'model_benchmark');
+        $reading->table('model_benchmark', $part, [...self::COLUMNS, ...$seesCosts ? [self::COST] : []], $rows);
         $rows === [] || $reading->source('report', 'ai_models', Words::called('model_benchmark')[$reading->language], now()->toDateString());
 
         return 1;
