@@ -136,10 +136,11 @@ class _ResearchScreenState extends State<ResearchScreen> with NamedByItsList {
       words.line([
         _askedBy(words, run['asked_by']),
         words.counted('finds.count', run['finds']),
-        words('research.steps', {
-          'over': words.count(run['steps_over']),
-          'all': words.count(run['steps']),
-        }),
+        if (run['steps_over'] != run['steps'])
+          words('research.steps', {
+            'over': words.count(run['steps_over']),
+            'all': words.count(run['steps']),
+          }),
       ]),
       words.said(run['reason']),
       if (run['is_exploratory'] == true) words('exploratory'),

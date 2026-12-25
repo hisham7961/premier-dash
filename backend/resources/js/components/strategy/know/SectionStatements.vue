@@ -1,10 +1,12 @@
 <script setup>
 /*
- * The profile part by part, as it was made: what each says and what that rests on. The parts nothing is
- * said in are named together at the end, so that nobody has to scroll past empty boxes to find them.
+ * The profile part by part, as it was made: what each says and what that rests on. Where they say
+ * much, a part is opened by whoever wants to read it, and all of them stand under one another on one screen. The parts nothing
+ * is said in are named together at the end.
  */
 import { computed } from 'vue';
 import FirstFew from '../../FirstFew.vue';
+import FoldedPart from '../../legal/FoldedPart.vue';
 import PageSection from '../../PageSection.vue';
 import RowList from '../../legal/RowList.vue';
 import StatementList from '../StatementList.vue';
@@ -48,6 +50,10 @@ const parts = computed(() => all.value.filter(({ value }) => (props.sections[val
     }),
 })));
 
+/** So few statements that they can be read as they stand. */
+const FEW = 12;
+const isShort = computed(() => parts.value.reduce((sum, { rows }) => sum + rows.length, 0) <= FEW);
+
 const empty = computed(() => all.value.filter(({ value }) => (props.sections[value] ?? []).length === 0).map(({ value: section, label }) => {
     const mayBeNone = props.how?.find((one) => one.section === section)?.may_be_none;
 
@@ -61,16 +67,20 @@ const counted = (rows) => tn('strategy.know.sections.count', rows.length, { n: f
 </script>
 
 <template>
-  <PageSection v-for="part in parts" :key="part.section" :title="part.label" :subtitle="[counted(part.rows), ...part.open].join(' ')">
-    <template v-if="may" #actions>
+  <PageSection v-if="parts.length > 0" :title="word('title')">
+   <div class="parts">
+   <FoldedPart v-for="part in parts" :key="part.section" :open="isShort" :label="part.label" :says="[counted(part.rows), ...part.open].join(' ')">
+    <p v-if="may" class="acts">
       <UiButton v-if="WRITTEN.includes(part.section)" size="sm" @click="$emit('add', part.section)">{{ word('add') }}</UiButton>
       <router-link v-else class="way" :to="REGISTERS[part.section].page">{{ word('toRegister') }}</router-link>
-    </template>
+    </p>
     <FirstFew v-slot="{ rows }" :rows="part.rows" :most="6">
       <StatementList :rows="rows" :evidence-at="evidenceAt(part.section)">
         <template v-if="may && WRITTEN.includes(part.section)" #acts="{ row }"><UiButton size="sm" variant="ghost" :aria-label="word('openOf', { what: row.title })" @click="$emit('find', { section: part.section, key: row.statement.key, market: row.statement.market })">{{ word('change') }}</UiButton></template>
       </StatementList>
     </FirstFew>
+   </FoldedPart>
+   </div>
   </PageSection>
   <PageSection v-if="empty.length > 0" :title="word('emptyTitle')">
     <RowList :rows="empty">
@@ -80,5 +90,7 @@ const counted = (rows) => tn('strategy.know.sections.count', rows.length, { n: f
 </template>
 
 <style scoped>
+.parts { display: grid; gap: 8px; }
+.acts { display: flex; margin: 0 0 8px; }
 .way { font-size: 14px; font-weight: 600; color: var(--brand-ink); }
 </style>

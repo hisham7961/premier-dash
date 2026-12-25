@@ -49,6 +49,7 @@ export default {
         doubles: 'One number for two products', double: { sku: 'Item code {number}', gtin: 'Barcode {number}' }, doubleNote: 'At least one of them is wrong. Open each and correct it.', doubleOpen: 'Open product {n}',
     },
     sections: {
+        title: 'What is written in it',
         count: { one: '{n} statement.', other: '{n} statements.' }, add: 'Add', addTo: 'Add to: {section}', toRegister: 'Open the list', change: 'Open', openOf: 'Open: {what}', isPublic: 'used in public searches',
         open: { missing: 'Something is missing.', unknown: 'Something is marked as not known.', conflicting: 'Sources disagree.', withheld: 'Part of it is not open to you.' },
         emptyTitle: 'Parts with nothing in them', withheld: 'What is here is not open to you.', mayBeNone: 'Nothing is said. The company may have none.', missing: 'Nothing is written yet.',

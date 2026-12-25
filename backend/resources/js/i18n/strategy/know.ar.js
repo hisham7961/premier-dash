@@ -53,6 +53,7 @@ export default {
         doubles: 'رقم واحد لمنتجين', double: { sku: 'رمز الصنف {number}', gtin: 'الباركود {number}' }, doubleNote: 'أحدهما على الأقل خطأ. افتح كلًّا منهما وصحّحه.', doubleOpen: 'فتح المنتج {n}',
     },
     sections: {
+        title: 'ما كُتب فيه',
         count: { zero: 'لا بيانات.', one: 'بيان واحد.', two: 'بيانان.', few: '{n} بيانات.', many: '{n} بيانًا.', other: '{n} بيان.' }, add: 'إضافة', addTo: 'إضافة إلى: {section}', toRegister: 'فتح القائمة', change: 'فتح', openOf: 'فتح: {what}', isPublic: 'يُستخدم في البحث العام',
         open: { missing: 'هناك ما ينقص.', unknown: 'هناك ما سُجّل أنه غير معروف.', conflicting: 'المصادر مختلفة.', withheld: 'جزء منه غير متاح لك.' },
         emptyTitle: 'أقسام ما زالت فارغة', withheld: 'ما في هذا القسم غير متاح لك.', mayBeNone: 'لم يُذكر شيء، وقد لا يكون لدى الشركة منه شيء.', missing: 'لم يُكتب شيء بعد.',

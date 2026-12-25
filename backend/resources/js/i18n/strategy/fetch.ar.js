@@ -163,6 +163,7 @@ export default {
         any: 'الكل',
         troubled: 'آخر زيارة لم تنجح',
         standings: { open: 'يُقرأ', paused: 'موقوف', excluded: 'مستبعد' },
+        notRead: 'لم تُقرأ منه صفحة بعد',
         readLast: '{pages}، آخر قراءة: {date}',
         pages: { zero: 'لا صفحات', one: 'صفحة واحدة', two: 'صفحتان', few: '{n} صفحات', many: '{n} صفحة', other: '{n} صفحة' },
         none: 'لم يُقرأ أي موقع بعد. تظهر المواقع هنا حين يقرؤها بحث أو قائمة متابعة.',

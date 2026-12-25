@@ -176,7 +176,8 @@ class ProfileStanding extends StatelessWidget {
   }
 }
 
-/// The parts of a profile or of a version, each with what it says, and those with nothing in them.
+/// The parts of a profile or of a version, and those with nothing in them. Where they say much, a part
+/// is opened by whoever wants to read it.
 class SectionStatements extends StatelessWidget {
   const SectionStatements({
     super.key,
@@ -237,6 +238,8 @@ class SectionStatements extends StatelessWidget {
         strings('strategy.know.sections.$key', args);
     final all = words.optionsOf('sections');
     List<Json> rowsIn(String section) => rowsOf(sections[section]);
+    // So few statements that they can be read as they stand.
+    final isShort = [for (final one in all) ...rowsIn(one.$1)].length <= 12;
     (String, VoidCallback)? add(String section, String name) =>
         _may && writtenSections.contains(section) && !withheld.contains(section)
         ? (name, () => addStatement(context, desk, section: section))
@@ -246,53 +249,79 @@ class SectionStatements extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        for (final (section, name, _) in all)
-          if (rowsIn(section) case final rows when rows.isNotEmpty)
-            RowsCard(
-              title: name,
-              note: [
-                strings.plural('strategy.know.sections.count', rows.length),
-                for (final kind in listOf(_howOf(section)['open'])) t('open.$kind'),
-              ].join(' '),
-              most: 6,
-              action:
-                  add(section, t('add')) ??
-                  switch (registersOf[section]) {
-                    (path: _, :final page) when _may => switch (desk.tap(context, page)) {
-                      final open? => (t('toRegister'), open),
-                      null => null,
-                    },
-                    _ => null,
-                  },
-              rows: [
-                for (final one in rows)
-                  if (words.of(one, section: section) case final said)
-                    StatementTile(
-                      title: said.title,
-                      note: words.together([
-                        ...said.notes,
-                        countryName(strings, one['market']),
-                        languageName(strings, one['language']),
-                        if (one['is_public'] == true) t('isPublic'),
-                      ]),
-                      says: {
-                        'text': said.text,
-                        'standing': one['standing'],
-                        'as_of': one['on'],
-                        'evidence': listOf(one['evidence_ids']).isNotEmpty,
-                      },
-                      onEvidence: (_) => showEvidence(
-                        context,
-                        what: said.title,
-                        load: () => desk.repository.evidence(section, one, version: version),
-                      ),
-                      acts: [
-                        if (_may && writtenSections.contains(section))
-                          PageAct.asking(t('change'), (context) => _find(context, section, one)),
-                      ],
+        if (all.any((one) => rowsIn(one.$1).isNotEmpty))
+          RowsCard(
+            title: t('title'),
+            rows: [
+              for (final (section, name, _) in all)
+                if (rowsIn(section) case final rows when rows.isNotEmpty)
+                  Folded(
+                    title: name,
+                    open: isShort,
+                    subtitle: ProseText(
+                      [
+                        strings.plural('strategy.know.sections.count', rows.length),
+                        for (final kind in listOf(_howOf(section)['open'])) t('open.$kind'),
+                      ].join(' '),
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
-              ],
-            ),
+                    flush: true,
+                    children: [
+                      if (add(section, t('add')) ??
+                              switch (registersOf[section]) {
+                                (path: _, :final page) when _may => switch (desk.tap(
+                                  context,
+                                  page,
+                                )) {
+                                  final open? => (t('toRegister'), open),
+                                  null => null,
+                                },
+                                _ => null,
+                              }
+                          case (final label, final act))
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: TextButton(onPressed: act, child: Text(label)),
+                          ),
+                        ),
+                      FewRows(most: 6, [
+                        for (final one in rows)
+                          if (words.of(one, section: section) case final said)
+                            StatementTile(
+                              title: said.title,
+                              note: words.together([
+                                ...said.notes,
+                                countryName(strings, one['market']),
+                                languageName(strings, one['language']),
+                                if (one['is_public'] == true) t('isPublic'),
+                              ]),
+                              says: {
+                                'text': said.text,
+                                'standing': one['standing'],
+                                'as_of': one['on'],
+                                'evidence': listOf(one['evidence_ids']).isNotEmpty,
+                              },
+                              onEvidence: (_) => showEvidence(
+                                context,
+                                what: said.title,
+                                load: () =>
+                                    desk.repository.evidence(section, one, version: version),
+                              ),
+                              acts: [
+                                if (_may && writtenSections.contains(section))
+                                  PageAct.asking(
+                                    t('change'),
+                                    (context) => _find(context, section, one),
+                                  ),
+                              ],
+                            ),
+                      ]),
+                    ],
+                  ),
+            ],
+          ),
         RowsCard(
           title: t('emptyTitle'),
           empty: '',

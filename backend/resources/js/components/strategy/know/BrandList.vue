@@ -31,7 +31,7 @@ const states = computed(() => [{ value: '', label: word('alive') }, ...know.opti
 const { chosen, isAll, all, tick } = useChosen(() => list.rows.value, (one) => one.state === 'proposed');
 const mayDecide = computed(() => know.may.value.profile && list.rows.value.some((one) => one.state === 'proposed'));
 const columns = computed(() => [
-    ...(mayDecide.value ? [{ key: 'chosen', label: word('choose'), width: '64px' }] : []),
+    ...(mayDecide.value ? [{ key: 'chosen', label: word('choose'), pick: true, width: '64px' }] : []),
     { key: 'name', label: word('name'), primary: true }, { key: 'role', label: word('role'), prose: true }, { key: 'offers', label: t('strategy.know.brands.offers'), numeric: true }, { key: 'assets', label: word('assets'), numeric: true }, { key: 'state', label: word('state') },
 ]);
 const TONES = { proposed: 'warning', confirmed: 'positive' };
@@ -52,7 +52,7 @@ defineExpose({ reload: () => list.resource.load() });
       <template v-else>
         <DecideChosen v-if="mayDecide" :count="chosen.length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/brands', chosen, 'confirm', { is_public: $event })" @refuse="decide('/brands', chosen, 'refuse')" />
         <DataTable :columns="columns" :rows="list.rows.value" :row-to="(row) => `/strategy/brands/${row.id}`">
-          <template #cell-chosen="{ row }"><input v-if="row.state === 'proposed'" type="checkbox" class="tick" :aria-label="`${word('choose')}: ${row.name}`" :checked="chosen.includes(row.id)" @click.stop @change="tick(row.id, $event.target.checked)" /></template>
+          <template #cell-chosen="{ row }"><input v-if="row.state === 'proposed'" type="checkbox" class="tick" :aria-label="`${word('choose')}: ${inLocale(row, 'name', locale)}`" :checked="chosen.includes(row.id)" @click.stop @change="tick(row.id, $event.target.checked)" /></template>
           <template #cell-name="{ row }"><router-link class="name" :to="`/strategy/brands/${row.id}`" @click.stop><bdi>{{ inLocale(row, 'name', locale) }}</bdi></router-link></template>
           <template #cell-role="{ row }">
             <template v-if="row.roles.length > 0">{{ isolateFigures(roles(row)) }}<span v-if="isUnproven(row)" class="more">{{ word('unproven') }}</span></template>

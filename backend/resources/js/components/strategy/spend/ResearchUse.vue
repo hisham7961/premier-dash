@@ -19,7 +19,7 @@ const props = defineProps({
 });
 const { t, locale } = useI18n();
 
-const columnsOf = (part, keys, ends = []) => keys.map((key) => ({ key, label: t(`strategy.spend.${part}.${key}`), ...(ends.includes(key) ? { align: 'end', numeric: true } : {}) }));
+const columnsOf = (part, keys, ends = []) => keys.map((key) => ({ key, label: t(`strategy.spend.${part}.${key}`), ...(ends.includes(key) ? { align: 'end', numeric: true, sentence: part === 'limits' } : {}) }));
 const amount = (unit, taken) => amountIn(unit, taken, t, locale.value);
 const of = (unit, { taken, most }) => (most === null ? amount(unit, taken) : t('strategy.spend.limits.of', { taken: amount(unit, taken), most: amount(unit, most) }));
 
@@ -35,7 +35,9 @@ const method = computed(() => limits.value.find(({ basis }) => basis)?.basis ?? 
 const told = computed(() => Object.entries(props.now.told).map(([key, count]) => ({ key, label: t(`strategy.spend.told.${key}`), value: formatNumber(count, { locale: locale.value }) })));
 
 const workColumns = computed(() => columnsOf('work', ['module', 'cost', 'calls', 'tokens', 'pages', 'searches'], ['cost', 'calls', 'tokens', 'pages', 'searches']));
-const work = computed(() => props.now.by_module.map((one) => ({
+/** What took most of the money first, and of what took none, what read most. */
+const byUse = (one, other) => (other.cost?.value ?? 0) - (one.cost?.value ?? 0) || other.pages - one.pages || other.searches - one.searches;
+const work = computed(() => props.now.by_module.toSorted(byUse).map((one) => ({
     id: one.module.key, module: inLocale(one.module, 'name', locale.value), cost: one.cost,
     ...Object.fromEntries(['calls', 'tokens', 'pages', 'searches'].map((key) => [key, formatNumber(one[key], { locale: locale.value })])),
 })));
@@ -68,7 +70,7 @@ const sources = computed(() => props.now.sources.map((one) => {
   <PageSection :title="t('strategy.spend.told.title')"><FactList :facts="told" /></PageSection>
 
   <PageSection framed :title="t('strategy.spend.work.title')">
-    <DataTable :columns="workColumns" :rows="work" :state="work.length === 0 ? 'empty' : 'ready'" :empty-text="t('strategy.spend.work.none')">
+    <DataTable :columns="workColumns" :rows="work" :most="4" :state="work.length === 0 ? 'empty' : 'ready'" :empty-text="t('strategy.spend.work.none')">
       <template #cell-cost="{ row }"><FigureValue :metric="row.cost" /></template>
     </DataTable>
   </PageSection>

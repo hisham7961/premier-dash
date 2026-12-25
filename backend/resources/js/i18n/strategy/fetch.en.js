@@ -157,6 +157,7 @@ export default {
         any: 'All',
         troubled: 'Last visit went wrong',
         standings: { open: 'Read', paused: 'Paused', excluded: 'Excluded' },
+        notRead: 'No page of it was read yet',
         readLast: '{pages}, last read: {date}',
         pages: { one: '{n} page', other: '{n} pages' },
         none: 'No site has been read yet. Sites stand here as soon as a search or a watchlist reads them.',

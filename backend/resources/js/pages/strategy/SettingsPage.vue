@@ -47,7 +47,7 @@ const standing = computed(() => {
     return t(by ? 'strategy.web.settings.centerOffBy' : 'strategy.web.settings.centerOffSince', said);
 });
 
-const columns = computed(() => ['company', 'state', 'since', 'by', 'because'].map((key) => ({ key, label: t(`strategy.web.settings.${key}`) })).concat([{ key: 'act', label: '' }]));
+const columns = computed(() => ['company', 'state', 'since', 'by', 'because'].map((key) => ({ key, label: t(`strategy.web.settings.${key}`), nothing: (row) => !row[key] })).concat([{ key: 'act', label: '' }]));
 const rows = computed(() => (now.value?.companies ?? []).map((one) => ({
     ...one,
     company: inLocale(one, 'name', locale.value),
@@ -103,8 +103,9 @@ const links = computed(() => Object.entries(LINKS).filter(([, to]) => opens(to) 
       <PageSection :title="t('strategy.web.settings.center')" :subtitle="t('strategy.web.settings.centerNote')">
         <div class="whole">
           <StatusChip :tone="now.is_on ? 'positive' : 'neutral'" :label="t(now.is_on ? 'strategy.web.settings.on' : 'strategy.web.settings.off')" />
-          <p class="whole__since">{{ standing }}<template v-if="now.reason">. <bdi>{{ now.reason }}</bdi></template></p>
+          <p class="whole__since">{{ standing }}</p>
           <UiButton :variant="now.is_on ? 'secondary' : 'primary'" @click="ask(!now.is_on)">{{ t(now.is_on ? 'strategy.web.settings.turnOff' : 'strategy.web.settings.turnOn') }}</UiButton>
+          <p v-if="now.reason" class="whole__why"><bdi>{{ now.reason }}</bdi></p>
         </div>
       </PageSection>
 
@@ -147,6 +148,8 @@ const links = computed(() => Object.entries(LINKS).filter(([, to]) => opens(to) 
 .turn { white-space: nowrap; }
 .whole { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .whole__since { flex: 1 1 240px; margin: 0; color: var(--text-muted); font-size: 14px; overflow-wrap: anywhere; }
+/* What somebody wrote stands on a line of its own, in the direction it was written in. */
+.whole__why { flex: 1 1 100%; margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
 .rights { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 32px; }
 .rights__one { padding: 12px 0; border-block-start: 1px solid var(--border); }
 .rights dt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--text); font-size: 14.5px; font-weight: 600; }

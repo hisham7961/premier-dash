@@ -847,7 +847,7 @@ export default {
         form: {
             remove: 'إزالة {name}',
             removeRow: 'حذف السطر {n}',
-            addWord: 'اكتب واحداً ثم اضغط Enter',
+            addWord: 'اكتب واحدًا ثم اضغط Enter',
             addAnother: 'إضافة آخر',
             change: 'تغيير',
             typeToSearch: 'اكتب اسماً أو رمزاً',

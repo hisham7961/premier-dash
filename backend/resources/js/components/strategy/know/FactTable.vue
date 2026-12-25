@@ -46,7 +46,7 @@ const rows = computed(() => list.rows.value.map((one) => {
     return { ...one, title: words.title, says: words.text ?? t('strategy.parts.notKnown'), notes: formatFacts([...words.notes, sentenceOf(one.found_as, locale.value)], locale.value) };
 }));
 const columns = computed(() => [
-    ...(mayDecide.value ? [{ key: 'chosen', label: word('choose'), width: '64px' }] : []),
+    ...(mayDecide.value ? [{ key: 'chosen', label: word('choose'), pick: true, width: '64px' }] : []),
     { key: 'title', label: word('about') }, { key: 'says', label: word('says'), prose: true, primary: true },
     { key: 'standing', label: word('standing') }, { key: 'said_on', label: word('on'), nowrap: true },
     ...(state.value === 'proposed' ? [] : [{ key: 'state', label: word('state') }]),

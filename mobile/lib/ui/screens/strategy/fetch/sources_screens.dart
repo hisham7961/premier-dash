@@ -178,16 +178,19 @@ class _SourcesScreenState extends State<SourcesScreen> {
               ],
               lines: [
                 together(strings, [
-                  ?saidOf(strings, one['kind']),
+                  if (mapOf(one['kind'])['code'] != 'unknown') ?saidOf(strings, one['kind']),
                   if (one['publisher'] case final String name) isolated(name),
                 ]),
-                _t(context, 'sites.readLast', {
-                  'pages': strings.plural(
-                    'strategy.fetch.sites.pages',
-                    (one['pages'] as num?)?.toInt() ?? 0,
-                  ),
-                  'date': _at(context, went) ?? _t(context, 'neverYet'),
-                }),
+                if (one['pages'] == 0)
+                  _t(context, 'sites.notRead')
+                else
+                  _t(context, 'sites.readLast', {
+                    'pages': strings.plural(
+                      'strategy.fetch.sites.pages',
+                      (one['pages'] as num?)?.toInt() ?? 0,
+                    ),
+                    'date': _at(context, went) ?? _t(context, 'neverYet'),
+                  }),
                 if (isTroubled) saidOf(strings, one['last_error']),
               ],
               onTap: centerTap(
@@ -448,7 +451,12 @@ class _Lists extends StatelessWidget {
     final known = rowsOf(now['known_lists']);
     List<String?> about(Json list) => [
       _t(context, 'lists.kinds.${list['kind']}'),
-      isolated('${list['address']}'),
+      // An open search has a place for the words in its address. Whose it is says more than that.
+      isolated(
+        list['kind'] == 'open_search'
+            ? Uri.parse('${list['address']}'.split('?').first).host
+            : '${list['address']}',
+      ),
       if (list['finds'] == 'official') _t(context, 'lists.found.official'),
       if (_at(context, list['read_at']) case final date?)
         _t(context, 'lists.readAt', {'date': date}),

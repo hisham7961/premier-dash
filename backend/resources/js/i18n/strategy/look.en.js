@@ -22,7 +22,7 @@ export default {
         runs: 'Research so far',
         runsSubtitle: 'The center also looks by itself every third day.',
         noRuns: 'Nothing has been searched for yet.',
-        one: '{kind}, {day}',
+        one: 'Search: {kind}, {day}',
         askedBy: 'Asked by {name}',
         askedByItself: 'Started by the center',
         steps: '{over} of {all} steps done',

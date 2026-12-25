@@ -22,10 +22,10 @@ export default {
         runs: 'عمليات البحث السابقة',
         runsSubtitle: 'يبحث المركز أيضًا من تلقاء نفسه كل ثلاثة أيام.',
         noRuns: 'لم يُبحث عن شيء بعد.',
-        one: '{kind}، {day}',
+        one: 'بحث عن {kind}، {day}',
         askedBy: 'بطلب من {name}',
         askedByItself: 'بدأه المركز',
-        steps: 'أُنجز {over} من {all} خطوات',
+        steps: 'الخطوات المنجزة: {over} من {all}',
     },
     ask: {
         title: 'ابحث عن شيء',
@@ -85,7 +85,7 @@ export default {
     run: {
         missing: 'هذا البحث غير موجود هنا',
         missingBody: 'لا يشير العنوان إلى بحث يخص الشركة المعروضة.',
-        steps: 'أُنجز {over} من {all} خطوات',
+        steps: 'الخطوات المنجزة: {over} من {all}',
         againAt: 'يكمل تلقائيًا: {when}',
         again: 'أكمل الآن',
         goesOn: 'استؤنف البحث.',

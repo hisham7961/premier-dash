@@ -10,6 +10,7 @@ import RowList from '../../legal/RowList.vue';
 import UiButton from '../../UiButton.vue';
 import { formatDateTime } from '../../../lib/format.js';
 import { said } from '../../../lib/legalDuty.js';
+import { shortAddress } from '../../../lib/strategy/know.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useStrategyApi } from '../../../composables/useStrategyView.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -26,8 +27,10 @@ const { t, locale } = useI18n();
 const center = useStrategyApi();
 const { busy, refusals, run, forget } = useAct();
 
+/** An open search is asked at an address with a place for the words in it. Whose it is says more than that. */
+const addressOf = ({ kind, address }) => (kind === 'open_search' ? shortAddress(address).split(/[/?]/)[0] : address);
 const about = (list) => {
-    const lines = [t(`strategy.fetch.lists.kinds.${list.kind}`), list.address];
+    const lines = [t(`strategy.fetch.lists.kinds.${list.kind}`), addressOf(list)];
     if (list.finds === 'official') lines.push(t('strategy.fetch.lists.found.official'));
     if (list.read_at) lines.push(t('strategy.fetch.lists.readAt', { date: formatDateTime(list.read_at, locale.value) }));
     if (list.reason) lines.push({ text: said(list.reason, locale.value), tone: 'danger' });
