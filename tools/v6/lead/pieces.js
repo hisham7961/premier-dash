@@ -8,7 +8,7 @@ export const meta = {
     { title: 'Mend', detail: 'one engineer reproduces, repairs or refuses each finding' },
   ],
 }
-// args.pieces: [{ name, build: 'server' | 'engine' | 'web' | <text> | false, pages: bool, read: bool | 'engine', say: { build, pages, read } }]
+// args.pieces: [{ name, build: 'server' | 'engine' | 'web' | 'phone' | <text> | false, pages: bool, read: bool | 'engine', say: { build, pages, read } }]
 const line = (what) => ({ type: 'array', items: { type: 'string' }, description: what })
 const HAND = {
   type: 'object',
@@ -65,7 +65,7 @@ const small = 'Keep what you print small: every line is read again at each later
 const where = (n) => `in /tmp/premier-v4/wt/${n}, branch wt/${n}, database pd_${n}`
 const say = (p, k) => (p.say && p.say[k] ? p.say[k] + '\n' : '')
 const who = 'You are a senior engineer on Premier Dash (Laravel, Vue 3, Flutter), working on V6, the AI Workforce Center.'
-const readFirst = (n) => `Read, in this order and once: docs/v6/handoff/RULES.md, docs/v6/ARCHITECTURE_AND_REUSE.md, docs/v6/handoff/briefs/${n}.md, your rows (python3 tools/v6/matrix.py --list ${n}), and the paragraphs of docs/specifications/MASTER_V6.md your brief names.\n`
+const readFirst = (n) => `Read, in this order and once: docs/v6/handoff/RULES.md, docs/v6/ARCHITECTURE_AND_REUSE.md, docs/v6/handoff/STANDS.md (what stands and how it is called, in place of the pieces before yours), docs/v6/handoff/briefs/${n}.md, your rows (python3 tools/v6/matrix.py --list ${n}), and the paragraphs of docs/specifications/MASTER_V6.md your brief names.\n`
 const handIn = (n) => `Hand in as docs/v6/handoff/RULES.md §5 says: commits, /tmp/premier-v4/rows6/${n}.json, /tmp/premier-v4/reports6/${n}.md. `
 const BUILD = {
   server: (p) =>
@@ -75,6 +75,10 @@ const BUILD = {
   engine: (p) =>
     `You build the part "${p.name}" of the Premier Virtual Office Engine, ${where(p.name)}.\n${readFirst(p.name)}` +
     'You are the one who answers for how it looks and moves. Look at your own pictures again and again with a severe eye, and go on until a demanding owner would be proud of them. Commit as parts work.\n' + handIn(p.name) + '\n',
+  phone: (p) =>
+    `You build the part "${p.name}" of the workforce center on the phone (Flutter, mobile/), ${where(p.name)}. First take the joined tree in: git merge --no-edit wt/int, and DB_DATABASE=pd_${p.name} php artisan migrate --force.\n` +
+    'Read, in this order and once: .claude/skills/premier-ui-excellence/SKILL.md, docs/v6/handoff/RULES.md, docs/v6/handoff/STANDS.md, docs/v6/handoff/briefs/phone.md (your part and the lines above the parts), docs/v6/NAVIGATION_PARITY_AND_ACCESSIBILITY.md, and the strategic center on the phone as it is.\n' +
+    'Look at your pages once in rendered pictures (golden files of your own, not kept) in both languages, light and dark, narrow and wide, with large text, and mend what is wrong. Commit as parts work.\n' + handIn(p.name) + '\n',
   web: (p) =>
     `You build the piece "${p.name}" for the web, ${where(p.name)}.\n${readFirst(p.name)}` +
     'Look at your pages in a browser once with invented records, in both languages, light and dark, wide and narrow, and mend what is wrong. Commit as parts work.\n' + handIn(p.name) + '\n',
@@ -104,7 +108,7 @@ return await pipeline(
   (built, p) => (!p.pages ? { piece: p.name, built } : agent(
     `${who} You build the web pages of the piece "${p.name}", ${where(p.name)}. The server half stands in the same tree.\n` +
     `First take the joined tree in: git merge --no-edit wt/int, and DB_DATABASE=pd_${p.name} php artisan migrate --force.\n` +
-    `Read, in this order and once: .claude/skills/premier-ui-excellence/SKILL.md, docs/v6/handoff/RULES.md, backend/resources/js/components/workforce/README.md (the frame, the shared parts and how a page is listed), docs/v6/handoff/briefs/${p.name}.md, /tmp/premier-v4/reports6/${p.name}-server.md, your rows (python3 tools/v6/matrix.py --list ${p.name}) and the paragraphs of docs/specifications/MASTER_V6.md that say what is shown.\n` +
+    `Read, in this order and once: .claude/skills/premier-ui-excellence/SKILL.md, docs/v6/handoff/RULES.md, docs/v6/handoff/STANDS.md, backend/resources/js/components/workforce/README.md (the frame, the shared parts and how a page is listed), docs/v6/handoff/briefs/${p.name}.md, /tmp/premier-v4/reports6/${p.name}-server.md, your rows (python3 tools/v6/matrix.py --list ${p.name}) and the paragraphs of docs/specifications/MASTER_V6.md that say what is shown.\n` +
     'Build every page of the piece in Arabic and English, right to left and left to right, light and dark, for a wide and a narrow screen, with its states: nothing yet, off, paused, not permitted, failed, old. A page is built out of the shared parts; a part another piece needs as well goes to the shared ones. Where an address lacks something a page needs, add it on the server with its test. Tests of the pages as the others in the tree. Look at your pages in a browser once with invented records and mend what is wrong.\n' +
     `Hand in /tmp/premier-v4/reports6/${p.name}.md (at most 50 lines: what stands from the database to the screen, how others call it, what a reader has to know) and /tmp/premier-v4/rows6/${p.name}.json with every row of the piece as it is now, checked with python3 tools/v6/matrix.py --check.\n` +
     say(p, 'pages') + (built ? '' : 'The engineer before you ended without a hand-in: look at git log and git status first and finish the server half.\n') + small + ' When it stands, is committed and tested, answer with the structured hand-in.',

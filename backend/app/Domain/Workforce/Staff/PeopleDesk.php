@@ -115,6 +115,39 @@ final readonly class PeopleDesk
     }
 
     /**
+     * How somebody is drawn in the office, chosen by themselves and by nobody else.
+     *
+     * @param  array{cast: string, cloth: string, accent: string}  $look
+     * @return list<string>
+     */
+    public function dress(WorkforcePerson $person, array $look, User $by): array
+    {
+        $office = $person->office()->with('members')->firstOrFail();
+
+        if ((int) $person->user_id !== (int) $by->id) {
+            return ['only_they_choose_their_look'];
+        }
+
+        if (! TemplateCatalogue::isALook($look)) {
+            return ['look_not_known'];
+        }
+
+        DB::transaction(function () use ($person, $office, $look, $by): void {
+            $now = WorkforcePerson::query()->lockForUpdate()->findOrFail($person->id);
+            $now->fill(['look' => $look]);
+
+            if ($now->isDirty()) {
+                $now->save();
+                $this->happened('workforce.person.changed', 'changed', $office, $now, $by, ['changed' => ['look']]);
+            }
+
+            $person->setRawAttributes($now->getAttributes(), true)->unsetRelations();
+        });
+
+        return [];
+    }
+
+    /**
      * How somebody stands, said by themselves.
      *
      * @return list<string>

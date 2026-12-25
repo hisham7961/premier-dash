@@ -7,7 +7,9 @@
  */
 import { spotBy } from './places.js';
 
-const GIVES = 1.9; // seconds beside each other
+const GIVES = 2.3; // seconds beside each other: he holds it out, the other has it, a look at each other
+const HANDS = 0.95; // after so many it changes hands
+const READS = 5; // so long the other looks into it before he puts it away
 const LATEST = 180; // seconds: what could not be shown by then is not shown any more
 const KEPT = 2000; // so many are remembered as played
 const MEETS = new Set(['sits_in_meeting', 'speaks_in_meeting']);
@@ -57,7 +59,7 @@ export class Errands {
         if (p.phase !== 'rest' || q.phase !== 'rest' || MEETS.has(p.figure.posture) || this.#taken(p) || this.#taken(q)) return false;
         if (!this.#send(e, by, at)) return false;
         Object.assign(e, { by, at });
-        p.puppet.hold?.(e.thing);
+        this.crowd.has(p, e.thing);
         return true;
     }
 
@@ -80,14 +82,25 @@ export class Errands {
             return true;
         }
         if (!q.puppet || q.goal.kind === 'out') { this.crowd.carry(p, null); return false; }
-        if (q.goal.key !== e.key) { e.till = 0; this.#look(e, false); if (!this.#send(e, e.by, e.at)) this.crowd.carry(p, null); return false; }
+        if (q.goal.key !== e.key) { e.till = 0; p.puppet.offer?.(false); this.#look(e, false); if (!this.#send(e, e.by, e.at)) this.crowd.carry(p, null); return false; }
         if (p.phase !== 'rest' || p.goal.key !== p.errand.key || q.phase !== 'rest') return false;
-        if (!e.till) { e.till = this.crowd.now + GIVES; this.#look(e, true); return false; }
+        if (!e.till) { e.till = this.crowd.now + GIVES; this.#look(e, true); p.puppet.offer?.(true); return false; }
+        if (p.thing && this.crowd.now > e.till - GIVES + HANDS) this.#gives(e);
         if (this.crowd.now < e.till) return false;
         this.#look(e, false);
-        p.puppet.hold?.(null);
         this.crowd.carry(p, null);
         return false;
+    }
+
+    /** From hand to hand: what the one has no more the other has. */
+    #gives(e) {
+        const [p, q] = [e.by.person, e.at.person];
+        const from = p.puppet.thingAt?.() ?? null;
+        p.puppet.offer?.(false);
+        this.crowd.has(p, null);
+        this.crowd.has(q, e.thing, from);
+        q.given = this.crowd.now + GIVES + READS;
+        if (q.goal.seat?.kind === 'work') q.habit = 'read'; // as soon as the other turns to go
     }
 
     /** They turn to each other while it changes hands; whoever sits at work leaves off for that long. */
@@ -98,7 +111,8 @@ export class Errands {
 
     #end(e) {
         this.#look(e, false);
-        e.by.person.puppet?.hold?.(null);
+        e.by.person.puppet?.offer?.(false);
+        this.crowd.has(e.by.person, null);
         e.by.person.errand = null;
     }
 }

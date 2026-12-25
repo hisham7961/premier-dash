@@ -385,11 +385,12 @@ final readonly class StaffDesk
     public function wouldChange(D $deployment, string $act, array $with, User $by): Foreseen
     {
         $row = clone $deployment;
-        $before = $this->picture($row);
-        [$problems, $after] = [[], $before];
+        [$problems, $before, $after] = [[], [], []];
 
         try {
-            DB::transaction(function () use ($row, $act, $with, $by, &$problems, &$after): void {
+            DB::transaction(function () use ($row, $act, $with, $by, &$problems, &$before, &$after): void {
+                // A desk that was still to be given is given within, and taken back as well.
+                $before = $this->picture($row);
                 $problems = $act === 'place' ? $this->place($row, $with, $by) : $this->move($row, (string) $with['to'], $by, ($with['reason'] ?? null) ?: '-', [
                     // Whoever asks what would happen has not said yet which version they looked at.
                     'seen' => $this->last($row)?->digest, 'successor' => $with['successor'] ?? null,
@@ -410,7 +411,7 @@ final readonly class StaffDesk
     /**
      * What an act of the registry can change about an employee.
      *
-     * @return array{state: string, version: int|null, level: int, department: int|null, manager: string|null, reviewer: string|null, responsible: int|null, from_on: string|null, until_on: string|null, leads: list<int>, manages: list<int>, reviews: list<int>} manager and reviewer as `person:4` or `employee:9`
+     * @return array{state: string, version: int|null, level: int, department: int|null, manager: string|null, reviewer: string|null, responsible: int|null, from_on: string|null, until_on: string|null, leads: list<int>, manages: list<int>, reviews: list<int>, desk: array<string, mixed>|null} manager and reviewer as `person:4` or `employee:9`
      */
     public function picture(D $deployment): array
     {
@@ -424,7 +425,23 @@ final readonly class StaffDesk
             'responsible' => self::number($row->responsible_user_id), 'from_on' => $row->from_on?->toDateString(), 'until_on' => $row->until_on?->toDateString(),
             'leads' => WorkforceDepartment::query()->where('office_id', $row->office_id)->where('lead_deployment_id', $row->id)->orderBy('id')->pluck('id')->map(intval(...))->all(),
             'manages' => $ids('manager_deployment_id'), 'reviews' => $ids('reviewer_deployment_id'),
+            'desk' => $this->deskOf($row),
         ];
+    }
+
+    /** @return array{seat: string, room: string, floor: string|null, label: string|null, label_ar: string|null}|null the desk it has now, with the name of the room */
+    private function deskOf(D $row): ?array
+    {
+        $house = $this->seats->of($row->office()->with('members')->firstOrFail());
+        $seat = array_find($house['seats'] ?? [], static fn (array $one): bool => $one['deployment'] === (int) $row->id);
+
+        if ($seat === null) {
+            return null;
+        }
+
+        $room = array_find(array_merge(...array_column($house['layout']['floors'], 'rooms')), static fn (array $one): bool => $one['id'] === $seat['room']);
+
+        return ['seat' => $seat['seat'], 'room' => $seat['room'], 'floor' => $seat['floor'] ?? null, 'label' => $room['label'] ?? null, 'label_ar' => $room['label_ar'] ?? null];
     }
 
     /**
@@ -628,6 +645,7 @@ final readonly class StaffDesk
         if ($version->effective_at === null && $row->isSetToWork()) {
             $version->fill(['effective_at' => now()])->save();
             $this->schedules->follow($version);
+            Looks::begin($row);
         }
 
         $this->happened('workforce.employee.state_changed', $office, $row, $by, ['state' => ['from' => $from, 'to' => $state]], $this->ofState($row, $from, $by === null ? Actor::platform() : Actor::person($by), $version->number));
