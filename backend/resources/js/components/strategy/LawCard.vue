@@ -28,6 +28,8 @@ const word = (key) => t(`strategy.parts.law.${key}`);
 const FIRST = 5;
 const conditions = computed(() => sentencesOf(props.standing.conditions ?? [], locale.value));
 const showsAll = ref(false);
+const namesAll = ref(false);
+const howMany = (isOpen, n) => (isOpen ? t('legal.compliance.showFewer') : t('legal.compliance.showAll', { n: formatNumber(n, { locale: locale.value }) }));
 const costs = computed(() => (props.standing.costs ?? []).map(({ what, metric }) => ({ label: sentenceOf(what, locale.value), metric })));
 </script>
 
@@ -40,14 +42,15 @@ const costs = computed(() => (props.standing.costs ?? []).map(({ what, metric })
     <SaidLines :said="standing.said" />
     <SaidLines :said="standing.blockers ?? []" :title="word('blockers')" tone="danger" />
     <SaidLines :said="showsAll ? conditions : conditions.slice(0, FIRST)" :title="word('conditions')" />
-    <UiButton v-if="conditions.length > FIRST" class="law__more" size="sm" variant="ghost" :aria-expanded="showsAll ? 'true' : 'false'" @click="showsAll = !showsAll">{{ showsAll ? t('legal.compliance.showFewer') : t('legal.compliance.showAll', { n: formatNumber(conditions.length, { locale }) }) }}</UiButton>
+    <UiButton v-if="conditions.length > FIRST" size="sm" variant="ghost" :aria-expanded="showsAll ? 'true' : 'false'" @click="showsAll = !showsAll">{{ howMany(showsAll, conditions.length) }}</UiButton>
     <div v-if="costs.length > 0" class="law__costs">
       <p>{{ word('costs') }}</p>
       <dl><div v-for="one in costs" :key="one.label"><dt>{{ one.label }}</dt><dd><FigureValue :metric="one.metric" /></dd></div></dl>
     </div>
     <div v-if="standing.references?.length > 0" class="law__where">
       <p>{{ word('references') }}</p>
-      <ul><li v-for="one in standing.references" :key="`${one.type}-${one.id}`"><OpenableName :to="one.link"><bdi>{{ inLocale(one, 'title', locale) }}</bdi></OpenableName></li></ul>
+      <ul><li v-for="one in namesAll ? standing.references : standing.references.slice(0, FIRST)" :key="`${one.type}-${one.id}`"><OpenableName :to="one.link"><bdi>{{ inLocale(one, 'title', locale) }}</bdi></OpenableName></li></ul>
+      <UiButton v-if="standing.references.length > FIRST" size="sm" variant="ghost" :aria-expanded="namesAll ? 'true' : 'false'" @click="namesAll = !namesAll">{{ howMany(namesAll, standing.references.length) }}</UiButton>
     </div>
     <FreshNote v-if="standing.as_of" :as-of="standing.as_of" />
   </section>
