@@ -436,7 +436,7 @@ export class Crowd {
             case 'in': this.#in(p); return;
             case 'wait': this.#wait(p, dt); return;
             case 'aside': this.#aside(p, dt); return;
-            case 'queue': if (p.lift) this.#face(p, heading(p.lift.front.x - p.x, p.lift.front.z - p.z), dt); return;
+            case 'queue': if (p.next) this.#begin(p); else if (p.lift) this.#face(p, heading(p.lift.front.x - p.x, p.lift.front.z - p.z), dt); return;
             case 'inside': this.#face(p, p.lift.turn, dt); return;
             case 'fade': this.#fades(p, dt); return;
             default:
