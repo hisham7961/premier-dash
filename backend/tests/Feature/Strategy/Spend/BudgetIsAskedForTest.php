@@ -10,6 +10,7 @@ use App\Domain\Research\Limits\Unit;
 use App\Domain\Strategy\Approval\RequestsWaiting;
 use App\Domain\Strategy\Contracts\Change;
 use App\Domain\Strategy\Contracts\HearsOfAChange;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Models\AiBudget;
 use App\Models\CurrencyRate;
 use App\Models\LegalEntity;
@@ -70,7 +71,7 @@ final class BudgetIsAskedForTest extends TestCase
     public function a_budget_that_waits_stands_among_what_waits_for_whoever_may_answer_it(): void
     {
         $asked = $this->ask()->assertCreated()->json('data');
-        $waits = app(RequestsWaiting::class)->waiting($this->ours, $this->colleague);
+        $waits = app(RequestsWaiting::class)->waiting($this->ours, $this->colleague, new PutOff);
 
         $this->assertCount(1, $waits);
         $this->assertSame((int) ResearchBudget::query()->findOrFail($asked['id'])->approval_id, $waits[0]->recordId);
