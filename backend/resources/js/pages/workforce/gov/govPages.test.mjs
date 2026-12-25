@@ -9,7 +9,7 @@ import { GOV_PAGES, LINES, approvals, emergency, everything, foreseen, govAnswer
 /** Added with these pages; the list of addresses is written once for the whole center. */
 const NEW = /^\/workforce\/offices\/\d+\/(probe|emergency\/targets).*$/;
 const open = (path, over = {}, { locale = 'en', ...held } = {}) => openPage(path, {
-    locale, answers: { '/auth/me': holderOf([...GOV_PAGES, 'legal.approvals'], { locale, ...held }), '/workforce/center/offices': workforceOffices(), ...govAnswers(over) }, invented: NEW,
+    locale, answers: { '/auth/me': holderOf([...GOV_PAGES, 'workforce.work.item', 'legal.approvals'], { locale, ...held }), '/workforce/center/offices': workforceOffices(), ...govAnswers(over) }, invented: NEW,
 });
 const sent = (page) => page.asked.filter(({ method, path }) => method !== 'GET' && path.startsWith('/workforce/')).map(({ method, path, body }) => [method, path.replace('/workforce/', ''), body]);
 const told = (page) => page.all('button').map((piece) => piece.text());
@@ -93,7 +93,8 @@ test('whoever may not decide is told why where the button would be, and what fai
 
 test('work shows its limits, its risk, what it may read and what it cost, and says when it moved', async () => {
     const page = await open('/workforce/approvals/8', { '/approvals/8': workRequest({}, { is_the_same: false }) });
-    says(page, /Open a task/, /Public pages/, /2\.50\s*USD/, /The work has changed since this was asked/);
+    says(page, /Open a task/, /Public pages/, /2\.50\s*USD/, /The work has changed since this was asked/, /Open the task with its sources/);
+    assert.ok(page.all('a').some((one) => one.props.href?.startsWith('/workforce/work/39')));
     page.close();
 });
 
