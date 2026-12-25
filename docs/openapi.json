@@ -106250,6 +106250,89 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/workforce/mine/orders": {
+            "get": {
+                "operationId": "workforceMineOrders",
+                "summary": "What waits for this reader in every office they may enter, in four groups, each with its count: what asks them something, what they review, what they have, and what stands still.",
+                "tags": [
+                    "Records"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "One of meta.sortable for this endpoint. Anything else is rejected, not silently ignored.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "direction",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view"
+                ],
+                "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/workforce/offices/{office}/choices": {
             "get": {
                 "operationId": "workforceOfficesChoicesIndex",
@@ -108467,6 +108550,997 @@
                 }
             }
         },
+        "/api/v1/workforce/offices/{office}/orders": {
+            "get": {
+                "operationId": "workforceOfficesOrdersIndex",
+                "summary": "The work of one office, a page at a time: `stage` (`open`, `held_up`, `done` or one state), `who` (`me`, `nobody`, `d` and a number for an employee, `u` and a number for a person), `department`, `role`, `project`, `parent`, `entity`, `kind`, `risk`, `from`, `to`, `overdue`, `words`, `sort`, `page`, `per_page` (at most 100). Each row says who has it, and whether that is a person or an AI employee, its state, why it stands still, and how many of its steps are known to be done. `meta.may` says whether this reader may give work.",
+                "tags": [
+                    "Records"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view"
+                ],
+                "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "workforceOfficesOrdersStore",
+                "summary": "Give a piece of work of the office to an employee or a person: `to` is `d` and a number for an employee or `u` and a number for a person, or a `department` gives it to whoever leads it. `title`, `purpose` and `expects.result` are asked for, the rest is optional. A `task` that stands already is given as it is and stays the same task. 201 for new work, and 200 with `meta.stood_there` where the same work stands already, whose number it answers with. What is missing or not allowed is answered with 422 by field.",
+                "tags": [
+                    "Records"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view",
+                    "workforce.assign"
+                ],
+                "description": "Requires: workforce.view, workforce.assign. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/workforce/offices/{office}/orders/{order}": {
+            "get": {
+                "operationId": "workforceOfficesOrdersShow",
+                "summary": "One piece of work of the office with everything it was asked with: for whom, on whose rights, what it waits for, its parts, its earlier aims, what was said and what happened to it, and what this reader may do now with the reason for what they may not. One of another office is not found.",
+                "tags": [
+                    "Records"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view"
+                ],
+                "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/workforce/offices/{office}/orders/{order}/answer": {
+            "post": {
+                "operationId": "workforceOfficesOrdersAnswer",
+                "summary": "Answer what the work asked, and it goes on.",
+                "tags": [
+                    "Records"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view"
+                ],
+                "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/workforce/offices/{office}/orders/{order}/cancel": {
+            "post": {
+                "operationId": "workforceOfficesOrdersCancel",
+                "summary": "Stop the work for good, with the reason. Its open parts are stopped with it unless `with_parts` is false.",
+                "tags": [
+                    "Records"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view"
+                ],
+                "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/workforce/offices/{office}/orders/{order}/close": {
+            "post": {
+                "operationId": "workforceOfficesOrdersClose",
+                "summary": "Close work that was completed with a result that passed. What a person did by hand is finished with `finish` instead.",
+                "tags": [
+                    "Records"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view"
+                ],
+                "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/workforce/offices/{office}/orders/{order}/finish": {
+            "post": {
+                "operationId": "workforceOfficesOrdersFinish",
+                "summary": "A person finishes the work they have, with a note of what was done. Where somebody reviews it, it goes to them.",
+                "tags": [
+                    "Records"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view"
+                ],
+                "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/workforce/offices/{office}/orders/{order}/go-on": {
+            "post": {
+                "operationId": "workforceOfficesOrdersGoOn",
+                "summary": "Let work that rests go on, in the state it was in.",
+                "tags": [
+                    "Records"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view"
+                ],
+                "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/workforce/offices/{office}/orders/{order}/needs": {
+            "post": {
+                "operationId": "workforceOfficesOrdersNeeds",
+                "summary": "Say that the work waits for `order`, another piece of work of the same office. `kind` is `finished` or `result`. A circle is refused, also over several steps.",
+                "tags": [
+                    "Records"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view",
+                    "workforce.assign"
+                ],
+                "description": "Requires: workforce.view, workforce.assign. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/workforce/offices/{office}/orders/{order}/pause": {
+            "post": {
+                "operationId": "workforceOfficesOrdersPause",
+                "summary": "Let the work rest, with the reason.",
+                "tags": [
+                    "Records"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view"
+                ],
+                "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/workforce/offices/{office}/orders/{order}/reassign": {
+            "post": {
+                "operationId": "workforceOfficesOrdersReassign",
+                "summary": "Hand the work on `to` another employee or person, with `done` saying what is finished and `open` what is left. `seen` is the state it was read in. 409 where it changed meanwhile.",
+                "tags": [
+                    "Records"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view",
+                    "workforce.assign"
+                ],
+                "description": "Requires: workforce.view, workforce.assign. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/workforce/offices/{office}/orders/{order}/redirect": {
+            "post": {
+                "operationId": "workforceOfficesOrdersRedirect",
+                "summary": "Change what is asked for, `purpose`, `input`, `expects` or `due_on`, with the reason in `why`. The aim before stays readable with its number, and what was approved for it no longer counts.",
+                "tags": [
+                    "Records"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view"
+                ],
+                "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/workforce/offices/{office}/orders/{order}/reopen": {
+            "post": {
+                "operationId": "workforceOfficesOrdersReopen",
+                "summary": "Take up finished work again, with the reason.",
+                "tags": [
+                    "Records"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view"
+                ],
+                "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/workforce/offices/{office}/orders/{order}/start": {
+            "post": {
+                "operationId": "workforceOfficesOrdersStart",
+                "summary": "A person begins the work they have.",
+                "tags": [
+                    "Records"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view"
+                ],
+                "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/workforce/offices/{office}/people": {
             "get": {
                 "operationId": "workforceOfficesPeopleIndex",
@@ -109327,6 +110401,64 @@
                 }
             }
         },
+        "/api/v1/workforce/offices/{office}/search": {
+            "get": {
+                "operationId": "workforceOfficesSearch",
+                "summary": "What the office has under some words, at least two letters: its work, its people and employees, and what other parts of it add, each in a group with its own count and link.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view"
+                ],
+                "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/workforce/offices/{office}/state": {
             "put": {
                 "operationId": "workforceOfficesStateUpdate",
@@ -109393,6 +110525,64 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/workforce/offices/{office}/tasks": {
+            "get": {
+                "operationId": "workforceOfficesOrdersTasks",
+                "summary": "The tasks on the board this reader may open in the companies of the office, also those of the legal and the strategic center, with who has each and the piece of work it became here. `state`, `from` and `given` narrow it.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view"
+                ],
+                "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/workforce/offices/{office}/versions/{version}": {
@@ -109734,6 +110924,185 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/workforce/offices/{office}/views": {
+            "get": {
+                "operationId": "workforceOfficesViewsIndex",
+                "summary": "The views of the office this reader keeps.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view"
+                ],
+                "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "workforceOfficesViewsStore",
+                "summary": "Keep what a page of the office is narrowed to under a name. A name that is used already is refused.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view"
+                ],
+                "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/workforce/offices/{office}/views/{view}": {
+            "delete": {
+                "operationId": "workforceOfficesViewsDestroy",
+                "summary": "Delete a kept view of this reader. One of somebody else is not found.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "view",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view"
+                ],
+                "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         }
     },
