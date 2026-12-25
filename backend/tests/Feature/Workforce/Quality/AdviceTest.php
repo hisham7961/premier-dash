@@ -23,7 +23,7 @@ final class AdviceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->openTheQuality([P::WORKFORCE_STAFF]);
+        $this->openTheQuality([P::WORKFORCE_STAFF, P::WORKFORCE_APPOINT]);
     }
 
     #[Test]
@@ -104,6 +104,120 @@ final class AdviceTest extends TestCase
         self::assertSame([['financial_analyst', ['d'.$here->id, 'd'.$there->id]]], array_map(static fn (array $of): array => [$of['role'], array_column(array_column($of['staff'], 'who'), 'id')], $said));
         self::assertSame([], $this->callAs($this->stranger, 'GET', '/api/v1/workforce/center/advice/sharing')->assertOk()->json('data'));
         $this->callAs($this->userWith([P::WORKFORCE_VIEW], []), 'GET', '/api/v1/workforce/center/advice/sharing')->assertForbidden();
+    }
+
+    #[Test]
+    public function an_advice_opens_the_form_it_means_and_what_was_done_there_leads_back_to_it(): void
+    {
+        $one = $this->analyst();
+        $this->reviewed($one, 'wrong_figure', 3, 'critical');
+        $hold = $this->advice()[0];
+        self::assertSame("/workforce/employees/{$one->id}?act=suspended&advice={$hold['key']}", $hold['form']);
+        self::assertStringStartsWith("/workforce/academy/employees/{$one->id}?", $this->advice()[1]['form']);
+
+        $form = $this->callAs($this->insider, 'GET', $this->at('quality/advice/'.$hold['key']))->assertOk()->json('data');
+        self::assertSame('3 pieces of work with a critical finding in 90 days', $form['because'][0]['en']);
+        // Opened and nothing done: nothing is on record, and the note says so.
+        $this->callAs($this->insider, 'POST', $this->at('quality/advice/carried-out'), ['note' => $form['note']])->assertStatus(422)->assertJsonPath('problems', ['nothing_was_carried_out']);
+        self::assertSame(WorkforceDeployment::ACTIVE, $this->pastTheDoors(static fn () => $one->refresh()->state));
+
+        $this->callAs($this->insider, 'POST', $this->at("deployments/{$one->id}/moves"), ['to' => 'suspended', 'reason' => $form['because'][0]['en'], 'lock_version' => $this->pastTheDoors(static fn () => $one->refresh()->lock_version)])->assertOk();
+        $kept = $this->callAs($this->insider, 'POST', $this->at('quality/advice/carried-out'), ['note' => $form['note']])->assertCreated()->json('data');
+        self::assertSame(['hold', 'paused', "/workforce/employees/{$one->id}?part=history"], [$kept['kind']['code'], $kept['did']['code'], $kept['to']]);
+        // Said twice it is one, and somebody else's note says nothing.
+        self::assertSame($kept['id'], $this->callAs($this->insider, 'POST', $this->at('quality/advice/carried-out'), ['note' => $form['note']])->assertCreated()->json('data.id'));
+        $this->callAs($this->owner, 'POST', $this->at('quality/advice/carried-out'), ['note' => $form['note']])->assertStatus(422)->assertJsonPath('problems', ['no_such_advice']);
+        self::assertSame([$kept['id']], array_column($this->callAs($this->insider, 'GET', $this->at('quality/advice/carried-out'))->assertOk()->json('data'), 'id'));
+        // The history of the employee leads back to the advice.
+        $history = $this->callAs($this->insider, 'GET', $this->at("deployments/{$one->id}/history"))->assertOk()->json('data');
+        self::assertSame(['hold', "/workforce/performance/advice?done={$kept['id']}"], [$history[0]['advice']['kind']['code'], $history[0]['advice']['to']]);
+        self::assertNull($history[1]['advice'] ?? null);
+        // Nothing speaks for it any more, and the way in its form is closed.
+        $this->callAs($this->insider, 'GET', $this->at('quality/advice/'.$hold['key']))->assertNotFound();
+    }
+
+    #[Test]
+    public function whoever_may_not_change_the_staff_sees_the_advice_and_no_form(): void
+    {
+        $one = $this->analyst();
+        $this->reviewed($one, 'wrong_figure', 3, 'critical');
+        $reader = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_ASSIGN], [$this->books['ours']->id]);
+        $said = $this->callAs($reader, 'GET', $this->at('quality/advice'))->assertOk()->json('data.0');
+        self::assertNull($said['form']);
+        $this->callAs($reader, 'GET', $this->at('quality/advice/'.$said['key']))->assertForbidden();
+        $this->callAs($this->stranger, 'GET', $this->at('quality/advice/'.$said['key']))->assertNotFound();
+    }
+
+    #[Test]
+    public function specialising_begins_a_version_without_what_it_is_weak_at(): void
+    {
+        $one = $this->employ($this->oursOffice, ['skills' => [['key' => 'financial_analysis', 'version' => 1], ['key' => 'decision_draft', 'version' => 1]]], ['template_key' => 'financial_analyst', 'template_version' => 1]);
+        $this->reviewed($one, null, 10, work: 'sales');
+        foreach (['unclear', 'unclear', 'unclear', 'missed_point', 'missed_point'] as $issue) {
+            $this->reviewed($one, $issue, 1, work: 'financial_analysis');
+        }
+        $this->reviewed($one, null, 5, work: 'financial_analysis');
+
+        $said = collect($this->advice())->firstWhere('kind.code', 'specialise');
+        self::assertStringStartsWith("/workforce/studio?change={$one->id}&advice=", $said['form']);
+        $form = $this->callAs($this->insider, 'GET', $this->at('quality/advice/'.$said['key']))->assertOk()->json('data');
+        $held = array_column($this->pastTheDoors(static fn () => $one->version->terms['skills']), 'key');
+        self::assertContains('financial_analysis', $held);
+        self::assertSame(array_values(array_diff($held, ['financial_analysis'])), array_column($form['filled']['terms']['skills'], 'key'));
+        self::assertSame('financial_analysis', $form['filled']['without']);
+
+        $made = $this->callAs($this->insider, 'POST', $this->at("deployments/{$one->id}/versions"), ['terms' => $form['filled']['terms'], 'lock_version' => $one->lock_version])->assertCreated()->json('data');
+        $kept = $this->callAs($this->insider, 'POST', $this->at('quality/advice/carried-out'), ['note' => $form['note']])->assertCreated()->json('data');
+        self::assertSame(['version_begun', 'Version 2 was begun'], [$kept['did']['code'], $kept['did']['en']]);
+        self::assertSame("/workforce/studio/versions/{$made['id']}", $kept['to']);
+    }
+
+    #[Test]
+    public function joining_hands_the_work_of_one_to_the_other_and_moving_takes_half_of_what_is_too_much(): void
+    {
+        [$one, $other] = [$this->analyst(), $this->analyst()];
+        for ($i = 0; $i < 11; $i++) {
+            $this->order($this->oursOffice, $one, ['stage' => 'queued']);
+        }
+
+        $move = $this->advice()[0];
+        self::assertSame("/workforce/employees/{$one->id}?act=hand_over&advice={$move['key']}", $move['form']);
+        // Moving work takes the right to give work, and no right over the staff.
+        $giver = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_ASSIGN], [$this->books['ours']->id]);
+        $form = $this->callAs($giver, 'GET', $this->at('quality/advice/'.$move['key']))->assertOk()->json('data');
+        self::assertSame('d'.$other->id, $form['filled']['to']);
+        self::assertCount(11, $form['filled']['orders']);
+        $ticked = array_column(array_filter($form['filled']['orders'], static fn (array $of): bool => $of['ticked']), 'id');
+        self::assertCount(5, $ticked);
+
+        $this->callAs($giver, 'POST', $this->at("deployments/{$one->id}/hand-over"), ['to' => 'd'.$other->id, 'orders' => $ticked, 'done' => 'Nothing was begun'])->assertOk()->assertJsonPath('data.handed', 5);
+        self::assertSame([6, 5], [$this->openOf($one), $this->openOf($other)]);
+        $kept = $this->callAs($giver, 'POST', $this->at('quality/advice/carried-out'), ['note' => $form['note']])->assertCreated()->json('data');
+        self::assertSame(['5 pieces of work were moved', 'd'.$one->id, 'd'.$other->id], [$kept['did']['en'], $kept['who']['id'], $kept['with']['id']]);
+    }
+
+    #[Test]
+    public function the_later_of_two_retires_into_the_earlier_and_a_shared_one_is_begun_from_the_role(): void
+    {
+        [$one, $other, $there] = [$this->analyst(), $this->analyst(), $this->analyst(in: $this->twoBooksOffice)];
+        $this->pastTheDoors(static fn () => DB::table('workforce_deployments')->update(['created_at' => now()->subDays(120)]));
+        $this->order($this->oursOffice, $one);
+        $this->order($this->oursOffice, $other);
+        $join = collect($this->advice())->firstWhere('kind.code', 'join');
+        self::assertSame("/workforce/employees/{$other->id}?act=retired&advice={$join['key']}", $join['form']);
+        self::assertSame(['successor' => 'd'.$one->id, 'heir' => 'd'.$one->id], $this->callAs($this->insider, 'GET', $this->at('quality/advice/'.$join['key']))->assertOk()->json('data.filled'));
+
+        $share = $this->callAs($this->insider, 'GET', '/api/v1/workforce/center/advice/sharing')->assertOk()->json('data.0');
+        self::assertStringStartsWith('/workforce/studio/new?from=role:financial_analyst&kind=shared&advice='.$share['key'], $share['form']);
+        $form = $this->callAs($this->insider, 'GET', $this->at('quality/advice/'.$share['key']))->assertOk()->json('data');
+        self::assertSame('share', $form['kind']['code']);
+        $this->callAs($this->insider, 'POST', $this->at('quality/advice/carried-out'), ['note' => $form['note']])->assertStatus(422);
+        self::assertSame(WorkforceDeployment::ACTIVE, $this->pastTheDoors(static fn () => $there->refresh()->state));
+    }
+
+    private function openOf(WorkforceDeployment $one): int
+    {
+        return DB::table('workforce_orders')->where('deployment_id', $one->id)->whereNotIn('stage', ['completed', 'closed', 'cancelled'])->count();
     }
 
     private function analyst(string $role = 'financial_analyst', ?WorkforceOffice $in = null): WorkforceDeployment

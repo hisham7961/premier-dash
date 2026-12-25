@@ -130,11 +130,18 @@ export const beside = (comparable = true) => (comparable
     : { who: SALEM, version_id: null, comparable, why: w('no_work_in_common', 'They did no work of the same kind in these days.', 'لم ينجزا عملاً من النوع نفسه في هذه الأيام.'), works: [], this: [], other: [] });
 
 /** `GET quality/advice` and `GET center/advice/sharing` */
-export const advice = (may = ['change_staff']) => ({ data: [
+const KEY = { train: 'a1'.repeat(10), move_work: 'b2'.repeat(10), hold: 'c3'.repeat(10), share: 'd4'.repeat(10) };
+const opened = (all, may) => all.map((one) => ({ ...one, key: KEY[one.kind.code], form: may.length === 0 ? null : { train: `/workforce/academy/employees/12?advice=${KEY.train}`, move_work: `/workforce/employees/12?act=hand_over&advice=${KEY.move_work}` }[one.kind.code] }));
+/** `GET quality/advice/{key}`: one of them, with what its form has in it */
+export const adviceForm = (code, filled, because) => ({ data: { key: KEY[code], kind: { code, en: code, ar: code }, who: NOUR, with: null, leads_to: 'suspend', form: null, because: because.map((en) => ({ key: 'critical_findings', en, ar: en })), filled, note: 'sealed-note' }, meta: { days: 90 } });
+export const adviceKey = (code) => KEY[code];
+/** `GET quality/advice/carried-out` */
+export const carriedOut = () => ({ data: [{ id: 5, kind: w('hold', 'Pause until the reason is mended', 'إيقاف حتى معالجة السبب'), who: NOUR, with: null, because: [{ key: 'critical_findings', en: '3 pieces of work with a critical finding in 90 days', ar: '3 أعمال فيها ملاحظة حرجة خلال 90 يوماً' }], did: w('paused', 'Paused', 'أُوقف مؤقتاً'), done_to: NOUR, to: '/workforce/employees/12?part=history', by: SALEM, advised_at: '2026-12-20T08:00:00+00:00', at: '2026-12-20T08:10:00+00:00' }] });
+export const advice = (may = ['change_staff']) => ({ data: opened([
     { kind: w('train', 'Train', 'تدريب'), who: NOUR, with: null, leads_to: 'academy', because: [{ key: 'same_finding', count: 4, of: 12, share: null, issue: 'wrong_figure', en: 'The same finding on 4 of 12 reviewed: Wrong figure', ar: 'الملاحظة نفسها في 4 من أصل 12 روجعت: رقم خاطئ' }] },
     { kind: w('move_work', 'Move work to another', 'نقل عمل إلى آخر'), who: NOUR, with: SALEM, leads_to: 'orders', because: [{ key: 'open_work', count: 14, of: null, share: null, en: '14 open pieces of work here', ar: '14 عملاً مفتوحاً هنا' }, { key: 'open_work_there', count: 1, of: null, share: null, en: '1 open there', ar: '1 مفتوح هناك' }] },
-], meta: { days: 90, may } });
-export const sharing = () => ({ data: [{ kind: w('share', 'Share between offices', 'مشاركة بين المكاتب'), role: 'legal_reader', orders: 3, en: 'The same role in 2 offices, with 3 pieces of work together in 90 days', ar: 'الدور نفسه في 2 من المكاتب، مع 3 أعمال معاً خلال 90 يوماً', staff: [{ office_id: 21, who: SALEM }, { office_id: 22, who: AUDITOR }] }], meta: { days: 90 } });
+], may), meta: { days: 90, may } });
+export const sharing = () => ({ data: [{ kind: w('share', 'Share between offices', 'مشاركة بين المكاتب'), role: 'legal_reader', orders: 3, key: KEY.share, form: `/workforce/studio/new?from=role:legal_reader&kind=shared&advice=${KEY.share}&office=21`, en: 'The same role in 2 offices, with 3 pieces of work together in 90 days', ar: 'الدور نفسه في 2 من المكاتب، مع 3 أعمال معاً خلال 90 يوماً', staff: [{ office_id: 21, who: SALEM }, { office_id: 22, who: AUDITOR }] }], meta: { days: 90 } });
 
 const model = (id, name, state, over = {}) => ({
     id, name, name_ar: null, provider: 'Example Provider', is_local: false, state: { good_enough: w('good_enough', 'Good enough', 'يكفي'), not_good_enough: w('not_good_enough', 'Not good enough', 'لا يكفي'), cannot_say: w('cannot_say', 'Cannot be said', 'لا يمكن الحكم') }[state], why: null,

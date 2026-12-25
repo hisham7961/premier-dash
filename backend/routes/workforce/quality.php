@@ -16,7 +16,7 @@ return [
         $review = 'permission:'.Permissions::WORKFORCE_REVIEW;
         $govern = ['permission:'.Permissions::WORKFORCE_GOVERN, 'reauth'];
         // Opening the form an advice means takes what the form takes.
-        $follow = 'permission:'.Permissions::WORKFORCE_STAFF.'|'.Permissions::WORKFORCE_ASSIGN;
+        $follow = 'permission:'.Permissions::WORKFORCE_STAFF.'|'.Permissions::WORKFORCE_APPOINT.'|'.Permissions::WORKFORCE_ASSIGN;
 
         Route::prefix('quality')->name('quality.')->group(static function () use ($view, $review, $govern, $follow): void {
             Route::get('/', [QualityController::class, 'show'])->middleware($view)->name('show');

@@ -85,7 +85,9 @@ export default {
     beside: { not: 'They cannot be compared', works: { one: 'Over {n} kind of work both did.', other: 'Over {n} kinds of work both did.' }, nothing: 'Neither has a measure to compare yet.' },
     advice: {
         subtitle: 'What could be changed about the AI staff, and what speaks for it. Nothing changes by itself.', here: 'In this office', how: { one: 'Counted over the last {n} day.', other: 'Counted over the last {n} days.' },
-        none: 'Nothing speaks for a change now.', with: 'with', to: 'to', ways: { academy: 'Open the Academy', orders: 'Open the work', employee: 'Open the employee' },
+        none: 'Nothing speaks for a change now.', with: 'with', to: 'to', ways: { train: 'Open the training', specialise: 'Begin the version', join: 'Open the retiring', move_work: 'Choose the work', hold: 'Open the pause', retire: 'Open the retiring', share: 'Begin a shared employee', employee: 'Open the employee' },
+        speaks: 'What speaks for it', stillYours: 'It is filled in as the advice says. You decide, and may change any of it.', gone: 'Nothing speaks for this advice any more.', which: 'Which work', whichHint: 'The newest that nobody has begun are ticked, half of what is too much.', closedWork: 'Work that is closed to you',
+        carriedOut: 'Carried out', carriedOutHow: 'What was done about an advice, with what spoke for it then.', nothingCarriedOut: 'Nothing was carried out about an advice yet.', doneBy: '{when}, {who}',
         between: 'Between your offices', betweenHow: 'Roles that several offices have for themselves and use little.', noneBetween: 'No role is held twice with little work.', anOffice: 'An office',
     },
     models: {

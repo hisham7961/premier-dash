@@ -11,7 +11,7 @@ use App\Domain\Workforce\Quality\Advice;
 use App\Domain\Workforce\Quality\AdviceTaken;
 use App\Domain\Workforce\Who;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\Workforce\Refusal;
+use App\Http\Support\Refusal;
 use App\Http\Support\WorkforceOrderView;
 use App\Http\Support\WorkforceReviewView as View;
 use App\Models\User;

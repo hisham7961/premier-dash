@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Events\EventType;
 use App\Domain\Workforce\Offices\OfficesInReach;
+use App\Domain\Workforce\Orders\OrderList;
 use App\Domain\Workforce\Orders\OrderRights;
 use App\Domain\Workforce\Orders\Stage;
 use App\Models\User;
@@ -38,8 +39,8 @@ final readonly class AdviceTaken
     /** Older than so many hours, a note is no more what stood when it was done. */
     public const NOTE_HOURS = 24;
 
-    /** What each kind of advice takes, beyond reading it. */
-    private const TAKES = ['move_work' => P::WORKFORCE_ASSIGN];
+    /** What the act behind each takes. The rest takes the right to change the staff. */
+    private const TAKES = ['move_work' => P::WORKFORCE_ASSIGN, 'hold' => P::WORKFORCE_APPOINT, 'retire' => P::WORKFORCE_APPOINT, 'join' => P::WORKFORCE_APPOINT];
 
     public function __construct(private Advice $advice) {}
 
@@ -186,7 +187,7 @@ final readonly class AdviceTaken
      */
     private function someOf(array $one, User $reader, WorkforceOffice $office): array
     {
-        $open = WorkforceOrder::query()->with('task')->where('office_id', $office->id)->where('deployment_id', $one['deployment'])->whereNotIn('stage', [Stage::Completed, Stage::Closed, Stage::Cancelled])->workOfTheOffice($reader)->orderByDesc('id')->limit(100)->get()
+        $open = WorkforceOrder::query()->with([...OrderList::WITH, 'task.assignee:id,name'])->where('office_id', $office->id)->where('deployment_id', $one['deployment'])->whereNotIn('stage', [Stage::Completed, Stage::Closed, Stage::Cancelled])->workOfTheOffice($reader)->orderByDesc('id')->limit(100)->get()
             ->filter(static fn (WorkforceOrder $order): bool => OrderRights::of($order, $reader, $office)->whyNot('reassign') === null);
         $most = intdiv($one['because'][0]['count'] - $one['because'][1]['count'], 2);
         $ticked = $open->filter(static fn (WorkforceOrder $order): bool => in_array($order->stage, [Stage::Requested, Stage::Draft, Stage::Planned, Stage::Queued], true))->take($most)->modelKeys();

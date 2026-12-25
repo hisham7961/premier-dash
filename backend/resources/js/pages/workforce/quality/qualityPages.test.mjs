@@ -3,15 +3,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
-import { SALEM, advice, beside, byAnAi, checks, contradiction, line, models, noQuality, oneOf, performance, quality, review, reviews, rules, sentBack, sharing, workQuality } from '../../../testing/workforceQuality.mjs';
+import { SALEM, advice, beside, byAnAi, carriedOut, checks, contradiction, line, models, noQuality, oneOf, performance, quality, review, reviews, rules, sentBack, sharing, workQuality } from '../../../testing/workforceQuality.mjs';
 import { costOf } from '../../../testing/workforceCost.mjs';
 import { orderIn, resultLine, results, run, runs } from '../../../testing/workforceWork.mjs';
 
 const HERE = '/workforce/offices/21';
-const PAGES = ['quality', 'quality.reviews', 'quality.item', 'quality.rules', 'performance', 'performance.item', 'performance.advice', 'models', 'work', 'work.item', 'results.item', 'staff.item'].map((id) => `workforce.${id}`);
+const PAGES = ['quality', 'quality.reviews', 'quality.item', 'quality.rules', 'performance', 'performance.item', 'performance.advice', 'models', 'work', 'work.item', 'results.item', 'staff.item', 'employee'].map((id) => `workforce.${id}`);
 const refused = (status, message = 'Not here.') => () => new Response(JSON.stringify({ message, details: [{ en: message, ar: message }] }), { status });
 const open = (path, answers = {}, { locale = 'en', offices = workforceOffices(), ...held } = {}) => openPage(path, {
     locale, answers: { '/auth/me': holderOf(PAGES, { locale, ...held }), '/workforce/center/offices': offices, ...answers },
+    // The list of the server is written once for the whole center, and this goes with it.
+    invented: /\/quality\/advice\/([a-f0-9]{20}|carried-out)$/,
 });
 const read = (page) => page.text().replace(/[\u2060\u2066-\u2069]/g, '').replace(/\s+/g, ' ');
 const told = (page) => page.all('button').map((piece) => piece.text());
@@ -204,14 +206,18 @@ test('a finding of which no work came says so and why', async () => {
 });
 
 test('advice says what speaks for it and leads to where it is decided, and only whoever may change staff is led there', async () => {
-    const answers = { [`${HERE}/quality/advice`]: advice(), '/workforce/center/advice/sharing': sharing() };
+    const answers = { [`${HERE}/quality/advice`]: advice(), [`${HERE}/quality/advice/carried-out`]: carriedOut(), '/workforce/center/advice/sharing': sharing() };
     const page = await open('/workforce/performance/advice', answers);
     all(page, /Train.*Nour.*The same finding on 4 of 12 reviewed/, /Move work to another.*Nour.*to.*Salem.*14 open pieces/, /Between your offices.*The same role in 2 offices/);
-    assert.equal(leads(page, '/workforce/work'), true);
+    all(page, /Choose the work/, /Carried out.*Pause until the reason is mended.*Paused.*3 pieces of work with a critical finding/);
+    // The Academy is not open to this reader, so the advice leads to the employee and to no closed page.
+    assert.equal(read(page).includes('Open the training'), false);
+    assert.equal(read(page).includes('Open the employee'), true);
     page.close();
 
-    const reader = await open('/workforce/performance/advice', { [`${HERE}/quality/advice`]: advice([]) });
-    assert.equal(leads(reader, '/workforce/work') && read(reader).includes('Open the work'), false);
+    const reader = await open('/workforce/performance/advice', { [`${HERE}/quality/advice`]: advice([]), [`${HERE}/quality/advice/carried-out`]: { data: [] } });
+    assert.equal(/Choose the work|Open the employee/.test(read(reader)), false);
+    all(reader, /Nothing was carried out about an advice yet/);
     assert.equal(reader.asked.some(({ path }) => path.includes('sharing')), false);
     reader.close();
 });
@@ -247,7 +253,7 @@ test('every page speaks Arabic', async () => {
     const pages = [
         ['/workforce/quality', { [`${HERE}/quality`]: quality() }], ['/workforce/quality/reviews', { [`${HERE}/quality/reviews`]: reviews() }], ['/workforce/quality/reviews/42', { [`${HERE}/quality/reviews/42`]: contradiction() }],
         ['/workforce/quality/reviews/40', { [`${HERE}/quality/reviews/40`]: review({ may: [], before: [sentBack(39)] }, byAnAi(40)) }], ['/workforce/quality/rules', { [`${HERE}/quality/rules`]: rules() }], ['/workforce/performance', { [`${HERE}/performance`]: performance() }],
-        ['/workforce/performance/12?with=d13', { [`${HERE}/performance/12`]: oneOf({ beside: beside() }) }], ['/workforce/performance/advice', { [`${HERE}/quality/advice`]: advice(), '/workforce/center/advice/sharing': sharing() }], ['/workforce/models', { [`${HERE}/quality/models`]: models() }],
+        ['/workforce/performance/12?with=d13', { [`${HERE}/performance/12`]: oneOf({ beside: beside() }) }], ['/workforce/performance/advice', { [`${HERE}/quality/advice`]: advice(), [`${HERE}/quality/advice/carried-out`]: carriedOut(), '/workforce/center/advice/sharing': sharing() }], ['/workforce/models', { [`${HERE}/quality/models`]: models() }],
     ];
     for (const [path, answers] of pages) {
         const page = await open(path, answers, { locale: 'ar' });
