@@ -17,6 +17,7 @@ import { EMPLOYEE_PARTS } from '../../../lib/workforce/employeeParts.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useStaffActs } from '../../../composables/useStaffActs.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 
@@ -39,12 +40,15 @@ const parts = computed(() => EMPLOYEE_PARTS[tab.value]);
 const given = (part) => part.with?.(one.value) ?? { one: one.value };
 
 const isGiving = ref(false);
+const opens = useOpenable();
+const toLook = computed(() => (one.value ? opens(`/workforce/employees/${one.value.id}/look`) : null));
 const mayGive = computed(() => one.value !== null && one.value.state !== 'retired' && auth.can('workforce.assign'));
 </script>
 
 <template>
   <WorkforcePage v-if="one" :title="inLocale(one, 'name', locale)">
     <template #actions>
+      <UiButton v-if="toLook" variant="ghost" @click="router.push(toLook)">{{ t('workforce.arrange.look.change') }}</UiButton>
       <UiButton v-if="mayGive" variant="primary" @click="isGiving = true">{{ word('give') }}</UiButton>
     </template>
     <EmployeeHead :one="one" />

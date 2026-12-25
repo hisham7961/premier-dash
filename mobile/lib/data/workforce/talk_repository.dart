@@ -5,7 +5,7 @@ library;
 import '../../core/api_client.dart';
 import '../../models/json.dart';
 import '../../models/papers.dart';
-import 'work_repository.dart';
+import 'orders_repository.dart';
 import 'workforce_desk.dart';
 
 class TalkRepository {
@@ -14,7 +14,7 @@ class TalkRepository {
   final WorkforceDesk _desk;
 
   int? get office => _desk.office;
-  WorkRepository get work => WorkRepository(_desk);
+  OrdersRepository get work => OrdersRepository(_desk);
 
   // ─── Messages ───
 

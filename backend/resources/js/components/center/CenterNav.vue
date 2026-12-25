@@ -19,6 +19,8 @@ const props = defineProps({
     center: { type: Object, required: true },
     /** From `navigationOf()`. */
     groups: { type: Array, required: true },
+    /** The page beside it is a picture that needs the width: the line over it stands for the list until there is room for both. */
+    yields: { type: Boolean, default: false },
     /** Whom the search of the centre asks, or null where this reader has none. */
     ask: { type: Function, default: null },
     /** The pages it finds by name, from `useNamedPages()`. */
@@ -61,7 +63,7 @@ watch([siblings, () => route.path], ([bar]) => {
 </script>
 
 <template>
-  <div v-if="pageCount > (evenOne ? 0 : 1)" class="cnav">
+  <div v-if="pageCount > (evenOne ? 0 : 1)" class="cnav" :class="{ 'cnav--yields': yields }">
     <div class="cnav__rail">
       <SearchBox
         v-if="ask" class="cnav__find" :name="center.search.name" :ask="ask" :pages="named"
@@ -265,5 +267,11 @@ watch([siblings, () => route.path], ([bar]) => {
         padding-inline-start: 8px;
         border-inline-start: 1px solid var(--border);
     }
+}
+
+@media (min-width: 1280px) and (max-width: 1759px) {
+    .cnav--yields { width: auto; border-inline-end: 0; }
+    .cnav--yields .cnav__rail { display: none; }
+    .cnav--yields .cnav__bar { display: flex; padding-block-start: 12px; }
 }
 </style>

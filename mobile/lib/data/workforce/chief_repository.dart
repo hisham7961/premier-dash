@@ -3,7 +3,7 @@ library;
 
 import '../../models/json.dart';
 import '../../models/papers.dart';
-import 'work_repository.dart' show byPages;
+import 'orders_repository.dart' show byPages;
 import 'workforce_desk.dart';
 
 class ChiefRepository {

@@ -6,7 +6,7 @@
 #   scripts/tests/deployment.test.sh
 #
 # Needs Docker, the two images of this release (`docker compose … build php nginx`), age, curl, jq and
-# openssl, and the ports 80 and 443. It is for a machine nothing else runs on: the settings, the
+# openssl, and the ports 80 and 443 of 127.0.0.1. It is for a machine nothing else runs on: the settings, the
 # certificate and the owner's account are made up here, the containers belong to a project of their
 # own, and all of it is taken away again on the way out, the volumes with it.
 #
@@ -27,8 +27,18 @@ export COMPOSE_FILE="${root}/infrastructure/docker-compose.prod.yml"
 export PREMIER_ENV_FILE="${work}/env"
 
 compose() {
-    docker compose -f "${COMPOSE_FILE}" --env-file "${PREMIER_ENV_FILE}" "$@"
+    docker compose -f "${COMPOSE_FILE}" -f "${work}/ports.yml" --env-file "${PREMIER_ENV_FILE}" "$@"
 }
+
+# The release takes its two ports on every address of its server. A machine of the pipeline may have something of its
+# own on another loopback address, and then no port can be had on all of them: the drill takes them where it asks.
+cat > "${work}/ports.yml" <<'YAML'
+services:
+  nginx:
+    ports: !override
+      - '127.0.0.1:80:80'
+      - '127.0.0.1:443:443'
+YAML
 
 if [[ -e "${certificate}" ]]; then
     echo "There is a certificate in ${certificate}, so this machine is somebody's server. Nothing was started." >&2

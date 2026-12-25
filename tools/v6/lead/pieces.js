@@ -8,7 +8,7 @@ export const meta = {
     { title: 'Mend', detail: 'one engineer reproduces, repairs or refuses each finding' },
   ],
 }
-// args.pieces: [{ name, build: 'server' | 'engine' | 'web' | 'phone' | <text> | false, pages: bool, read: bool | 'engine', say: { build, pages, read } }]
+// args.pieces: [{ name, build: 'server' | 'engine' | 'web' | 'phone' | <text> | false, pages: bool, read: bool | 'engine' | 'phone', say: { build, pages, read } }]
 const line = (what) => ({ type: 'array', items: { type: 'string' }, description: what })
 const HAND = {
   type: 'object',
@@ -99,6 +99,14 @@ const engineReading =
   '4. The rules of the browser: nothing from another address, no WebAssembly, no worker made of a string, no fetch of a blob; run it under the policy of backend/app/Http/Middleware/SecurityHeaders.php as built by vite.\n' +
   '5. Its weight and its work a picture, measured, against the bounds of backend/resources/js/office/README.md; memory after closing.\n' +
   '6. Rights: every file under backend/resources/office named in NOTICES.md with source, revision and licence.\n'
+const phoneReading =
+  '1. Whose it is: another office chosen with an answer under way; a right taken away while a page is open; a page, link or notice of another office; 401, 403, 404, 409, 422, 429 and no connection on each kind of act; a button that `may` does not name.\n' +
+  '2. Does it read what the server says: take real answers of the server (the test world gives them, see how tools/v6/phone_answers.mjs and test/workforce_kept.dart got theirs) and hold every repository against them and against docs/openapi.json: a field read by a wrong name, a null, an empty list, a second page, a new code without a word.\n' +
+  '3. Is it true: a state, a count or a progress the server did not say, something unknown shown as nought or as "none", an old answer shown as now, "done" when it was not, an hour in the wrong zone, a figure cut or rounded.\n' +
+  '4. Twice and half: a double tap, a slow answer, a lost answer sent again, what was typed after a refusal, going back in the middle, the app put away and opened again; nothing asks the server while it is away.\n' +
+  '5. For whom it is: Arabic and English, both directions, dark, 320 points, doubled text, the longest names, a screen reader, what is said by colour alone, targets too small for a thumb.\n' +
+  '6. Beside the web page of the same name: a fact, a state, a reason or an act that is missing and that docs/v6/NAVIGATION_PARITY_AND_ACCESSIBILITY.md does not name.\n' +
+  '7. V1 to V5 on the phone: does anything that stood behave otherwise?\n'
 return await pipeline(
   args.pieces,
   (p) => (p.build === false ? { commit: 'it stood already' } : agent( // an item that is null is dropped by the pipeline
@@ -117,7 +125,7 @@ return await pipeline(
   (so, p) => (!p.read ? { ...so, found: null } : agent(
     `You read a piece of Premier Dash (Laravel, Vue, Flutter) that somebody else has just built for V6, the AI Workforce Center, and find what breaks its promises. The code stands ${where(p.name)}. You change nothing in it but probes of your own in backend/tests/Feature/Zz/ (or a folder of your own under /tmp/premier-v4/tmp/), which stay uncommitted.\n` +
     `Read first: docs/v6/handoff/RULES.md (how tests are run here), docs/v6/ARCHITECTURE_AND_REUSE.md, docs/v6/handoff/briefs/${p.name}.md, /tmp/premier-v4/reports6/${p.name}.md (and ${p.name}-server.md beside it if it is there), and the paragraphs of docs/specifications/MASTER_V6.md the brief names. Then try to break it, once through; this is one bounded reading and not an audit without an end:\n` +
-    (p.read === 'engine' ? engineReading : pieceReading) + say(p, 'read') +
+    (p.read === 'engine' ? engineReading : p.read === 'phone' ? phoneReading : pieceReading) + say(p, 'read') +
     'A finding counts when a probe shows it: write the probe, run it, say what it printed (for a picture: its path and what is wrong in it). What you only suspect goes in with shown=false. Do not report matters of taste, missing parts that another piece builds, or what the report already names as open. The more a fault could cost, the earlier it stands in the list.\n' + small + ' End with the structured answer.',
     { label: `${p.name}: read`, phase: 'Read', effort: 'high', schema: FOUND },
   ).then((found) => ({ ...so, found }))),

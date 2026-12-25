@@ -1,0 +1,52 @@
+<script setup>
+/* What one can do with the picture itself: nearer, the whole of it, names, a round through the house, how it is drawn, the full screen. */
+import SegmentedTabs from '../../SegmentedTabs.vue';
+import UiIcon from '../../UiIcon.vue';
+import { computed } from 'vue';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    drawing: { type: String, required: true },
+    names: { type: Boolean, default: false },
+    rounds: { type: Boolean, default: false },
+    /** Somebody works, so there is something to go round. */
+    canRound: { type: Boolean, default: false },
+    /** There is more than one house. */
+    hasHouses: { type: Boolean, default: false },
+    houses: { type: Boolean, default: false },
+    full: { type: Boolean, default: false },
+});
+const emit = defineEmits(['nearer', 'whole', 'update:names', 'update:rounds', 'update:houses', 'update:full', 'draw']);
+
+const { t } = useI18n();
+const word = (key) => t(`workforce.office.tools.${key}`);
+const drawings = computed(() => ['model', 'plan'].map((value) => ({ value, label: word(value) })));
+const acts = computed(() => [
+    ...(props.houses ? [] : [
+        { key: 'nearer', icon: 'plus', act: () => emit('nearer', 1) },
+        { key: 'further', icon: 'minus', act: () => emit('nearer', -1) },
+        { key: 'whole', icon: 'plan', act: () => emit('whole') },
+        { key: 'names', icon: 'nameTag', on: props.names, act: () => emit('update:names', !props.names) },
+        ...(props.canRound ? [{ key: 'round', icon: 'round', on: props.rounds, act: () => emit('update:rounds', !props.rounds) }] : []),
+    ]),
+    ...(props.hasHouses ? [{ key: 'houses', icon: 'house', on: props.houses, act: () => emit('update:houses', !props.houses) }] : []),
+    { key: props.full ? 'leave' : 'full', icon: props.full ? 'shrink' : 'expand', act: () => emit('update:full', !props.full) },
+]);
+</script>
+
+<template>
+  <div class="tools" role="group" :aria-label="word('label')">
+    <button v-for="one in acts" :key="one.key" type="button" class="tools__one" :class="{ 'tools__one--on': one.on }" :aria-pressed="one.on" :aria-label="word(one.key)" :title="word(one.key)" @click="one.act"><UiIcon :name="one.icon" :size="19" /></button>
+    <SegmentedTabs class="tools__draw" :model-value="drawing" :options="drawings" :aria-label="word('drawing')" @update:model-value="(value) => emit('draw', value)" />
+  </div>
+</template>
+
+<style scoped>
+.tools { display: flex; align-items: center; gap: 2px; width: fit-content; padding: 4px; background: var(--hq-card); border: 1px solid var(--hq-line); border-radius: 14px; box-shadow: var(--e2); }
+.tools__one { display: grid; place-items: center; width: 40px; height: 40px; color: var(--hq-ink); background: none; border: 0; border-radius: 10px; cursor: pointer; }
+.tools__one:hover { background: var(--hq-tint); }
+.tools__one--on, .tools__one--on:hover { color: var(--hq-on-teal); background: var(--hq-teal); }
+.tools__one:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: -2px; }
+.tools__draw { margin-inline-start: 6px; }
+@media (max-width: 480px) { .tools__one { width: 36px; } .tools__draw { margin-inline-start: 2px; } }
+</style>

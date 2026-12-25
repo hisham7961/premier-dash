@@ -4,7 +4,7 @@
 library;
 
 import '../../../../data/workforce/chief_repository.dart';
-import '../../../../data/workforce/work_repository.dart';
+import '../../../../data/workforce/orders_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
@@ -39,7 +39,7 @@ const letsProjectGoOn = {'accept', 'ask_for_yes', 'decide_yes', 'outcome'};
 List<(String, PageAct)> projectActs(
   Strings strings,
   ChiefRepository chief,
-  WorkRepository work,
+  OrdersRepository work,
   Json project, {
   required Object? Function() seen,
 }) {

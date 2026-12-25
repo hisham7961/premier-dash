@@ -57,3 +57,8 @@ office.setLayout(layout);
 office.setFigures(people.figures);
 office.setGatherings(people.gatherings);
 Object.assign(window, { office, layout, people });
+if (asked.has('arrange')) { // arrange=1: somebody arranges the office; `tools` stands in the page
+    await new Promise((done) => { const wait = setInterval(() => { if (window.isReady) { clearInterval(wait); done(); } }, 20); });
+    window.told = [];
+    window.tools = office.arrange({ onChange(next, problems, what) { window.changed = next; window.told.push({ ...what, problems: problems.length }); }, onProblems(list) { window.problems = list; }, onPick(pick) { window.taken = pick; }, onSpots(spots) { window.words = spots; } });
+}

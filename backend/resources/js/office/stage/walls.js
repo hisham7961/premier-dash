@@ -14,6 +14,7 @@ export const HIGH = WALL.solid.high;
 export const LOW = 0.86; // an outer wall
 export const SHELF = 2.06; // a wall between two rooms: what stands and hangs before it stays whole
 export const PARAPET = 1.04; // glass
+export const ARRANGED = 0.36; // all of them, while somebody arranges the floor: one sees over every wall
 const CAP = 0.075;
 const SILL = 0.34;
 const HEAD = 2.3;

@@ -33,6 +33,7 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
     const groups = new Map(); // id → the gathering he is in
     const voices = new Map();
     let gatherings = [];
+    let carried = null; // piece → how whoever sits at it is moved along, while somebody arranges
     let world = null;
     let anew = true;
     let ready = false;
@@ -90,17 +91,18 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
         if (!puppet) return;
         if (!p.shown || p.floor !== floor) { if (p.moved) { puppet.object.visible = p.shown; if (!p.shown) { stage.mark(p.id, null); one.marked = null; } } }
         if (!p.shown) { drawn.delete(p.id); p.moved = false; return; }
+        const at = (carried && p.phase === 'rest' && p.goal?.seat && carried(p.goal.seat.piece)?.(p)) || p;
         if (p.moved || one.floor !== p.floor) {
             if (one.floor !== p.floor) { stage.group(p.floor).add(puppet.object); one.floor = p.floor; }
             puppet.object.visible = p.alpha > 0.02;
-            puppet.object.position.set(p.x, 0, p.z);
-            puppet.object.rotation.y = (p.turn * Math.PI) / 180;
+            puppet.object.position.set(at.x, 0, at.z);
+            puppet.object.rotation.y = (at.turn * Math.PI) / 180;
             if (one.alpha !== p.alpha) { one.alpha = p.alpha; if (puppet.fade) puppet.fade(p.alpha); else veil(puppet.object, p.alpha); }
         }
         const mark = p.alpha < 0.5 ? 'none' : p.figure.mark ?? 'none';
-        if (p.moved || one.marked !== mark) { one.marked = mark; stage.mark(p.id, { floor: p.floor, x: p.x, z: p.z, mark }); }
+        if (p.moved || one.marked !== mark) { one.marked = mark; stage.mark(p.id, { floor: p.floor, x: at.x, z: at.z, mark, ...(at !== p && p.sitting ? { high: 1.5 } : {}) }); }
         p.moved = false;
-        Object.assign(place, { floor: p.floor, x: p.x, z: p.z, turn: p.turn, walking: p.walking, sitting: p.sitting, settled: p.settled });
+        Object.assign(place, { floor: p.floor, x: at.x, z: at.z, turn: at.turn, walking: p.walking, sitting: p.sitting, settled: p.settled });
         if (p.alpha < 0.4) drawn.delete(p.id); else if (!drawn.has(p.id)) drawn.set(p.id, place);
         if (!(p.floor === floor || floors.has(p.floor)) || !dt) return; // from outside everybody is seen, on every floor
         if ((beat + one.n) % 8 === 0 || !one.view) one.view = stage.seen(p.floor, p.x, p.z);
@@ -156,11 +158,32 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
             for (const one of people.values()) { one.floor = null; one.marked = null; }
         },
 
+        /** The same house, arranged another way: people go on with what they do, and who sits is taken along with his chair. */
+        changeWorld(next) {
+            if (!world || anew) { this.setWorld(next); return; }
+            world = next;
+            carried = null;
+            const touched = crowd.changeWorld(next);
+            if (touched.size) errands.drop(touched);
+            for (const one of people.values()) { if (touched.has(one.person)) { one.marked = null; one.view = null; } levelOf(one); }
+            showAll(0);
+            lightWork();
+            lightMeetings();
+            tellBusy();
+        },
+
+        /** Somebody holds furniture in his hand: `where(pieceId)` gives how a pose at that piece is moved, or null. In the picture only. */
+        carry(where) {
+            carried = where;
+            for (const one of people.values()) if (one.person.goal?.seat) one.person.moved = true;
+            showAll(0);
+        },
+
         /** The whole list each time. What is the same goes on; what is new is walked to. */
         async setFigures(list) {
             if (!world) return;
             const mine = ++round;
-            const here = list.filter((f) => f.posture !== 'away' && f.room && world.rooms.has(f.room));
+            const here = list.filter((f) => f.posture !== 'away' && ((f.room && world.rooms.has(f.room)) || (f.seat && world.seats.has(f.seat))));
             const ids = new Set(here.map((f) => f.id));
             const at = anew;
             for (const [id, one] of people) {
@@ -184,7 +207,10 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
                 if (at) one.first = true;
                 if (one.person.puppet || at) lay(one, figure);
                 else one.figure = figure; // still loading: he begins with the latest
-                if (one.person.puppet && JSON.stringify(look) !== JSON.stringify(figure.look)) one.person.puppet.wear(figure.look);
+                if (one.person.puppet && JSON.stringify(look) !== JSON.stringify(figure.look)) {
+                    if ((look?.cast ?? null) === (figure.look?.cast ?? null)) one.person.puppet.wear(figure.look);
+                    else { const old = one.person.puppet; load(one, figure).then((came) => { if (came) { old.free(); one.floor = null; one.person.moved = true; stage.invalidate(); } }); } // another person was chosen for him: he stands there as soon as he has come
+                }
             }
             gather();
             showAll(0);

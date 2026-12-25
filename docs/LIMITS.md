@@ -468,6 +468,12 @@ A version of an employee may ask for less and never for more. Lowered here, a ce
 | Real use before a month is looked ahead to | 7 whole days | `Outlook::LEAST_DAYS` | No figure is given, and the page says why |
 | Calls paid for in that time | 10 | `Outlook::LEAST_CALLS` | The same |
 | Whole days it looks back on | 28 | `Outlook::DAYS` | What is older is not looked at |
+| Seconds until a page asks what changed in an office where somebody works | 5 | `premier.workforce.picture.poll_busy` | It is asked later. A page that is hidden does not ask |
+| The same where nobody works | 20 | `premier.workforce.picture.poll_quiet` | The same |
+| How long whoever handed in work is shown so | 10 minutes | `premier.workforce.picture.handed_in_minutes` | They are shown as available |
+| How long what a page was given last is remembered | 10 minutes | `premier.workforce.picture.known_minutes` | The page is told to ask for the office anew |
+| Events told at one asking | 200 | `premier.workforce.picture.events` | The same |
+| Offices side by side on the table of the group | 12 to a page | `premier.workforce.picture.houses` | The next page is asked for |
 | Floors of the house of an office | 12 | `LayoutPlanner::FLOORS` | Whoever finds no desk stands in the lists, and whoever arranges is told |
 | Desks in the house of an office | 300 | `LayoutPlanner::PLACES` | The same |
 | Rooms on a floor somebody arranges | 20 | `LayoutBody::ROOMS` | The draft is refused in words |

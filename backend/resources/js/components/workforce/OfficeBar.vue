@@ -96,7 +96,7 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
 </script>
 
 <template>
-  <section class="bar" :aria-label="word('label')">
+  <section class="bar" :class="{ 'bar--wide': page.drawn }" :aria-label="word('label')">
     <UiField
       v-if="isAboutAnOffice" class="bar__one" :label="word('office')" :for-id="officeId"
       :hint="isGroup ? word('groupOf', { companies: formatList(store.office.companies.map((one) => asWritten(nameOf(one))), locale) }) : null"
@@ -128,6 +128,8 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
     margin: 0 auto;
     padding: 12px 16px 0;
 }
+/* Over a page that is a picture, which takes the width there is. */
+.bar--wide { max-width: 1760px; }
 .bar__one { flex: 1 1 220px; max-width: 420px; }
 /* Beside the two lists and not beside their labels. */
 .bar__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block-start: 23px; }
@@ -160,6 +162,13 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
     .bar__acts:not(:has(.seg)) { flex-basis: 0; gap: 0; }
     .bar__acts > :last-child { position: absolute; inset-block-start: 8px; inset-inline-end: 16px; }
     .bar__acts > :last-child :deep(> .btn) { min-height: 34px; padding-inline: 8px; font-size: 13px; color: var(--brand-ink); background: none; border-color: transparent; }
+}
+@media (max-width: 599px) {
+    /* The picture comes sooner where both lists stand in one line and the acts in the next. */
+    .bar--wide .bar__one { flex: 1 1 calc(50% - 8px); min-width: 0; }
+    .bar--wide .bar__one:first-child :deep(.field__label) { display: block; min-height: 0; }
+    .bar--wide .bar__acts:not(:has(.seg)), .bar--wide .bar__acts { flex-flow: nowrap; flex-basis: 100%; justify-content: space-between; gap: 4px; }
+    .bar--wide .bar__acts > :last-child { position: static; flex: none; }
 }
 @media (min-width: 900px) { .bar { padding: 20px 32px 0; } }
 </style>

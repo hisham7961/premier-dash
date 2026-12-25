@@ -36,10 +36,13 @@ State of the rows: `python3 tools/v6/matrix.py --count`. Order of the work: `han
 | 25 Dec 2026 | `people`: one tree of people and AI, the page of each, promotion, moving, leaving and handing over, colleagues, my work over all offices; the officers of V4 and V5 take their place as employees. Six pages | joined, read (twelve findings, two high) and mended with a test each |
 | 25 Dec 2026 | `chief`: one field to ask the Chief of Staff, the plan before anything is kept, projects in versions, their work carried out in the order of its needs, one joined result, the decision where it belongs. Three pages | joined, read (twelve findings, one critical, six high) and mended with a test each |
 | 25 Dec 2026 | A result is taken along as a document; whole pipeline 51831635692: three causes, settled | joined |
-| | At work: `ops`, `academy`, `arrange`, `office` | begun |
+| | At work: `ops`, `academy` | begun |
 | 25 Dec 2026 | `phone3`: writing an employee, skills and memory on the phone, the history, promotion and handing over of an employee. Fourteen pages | joined |
 | 25 Dec 2026 | `phone5`: costs, quality, performance, approvals, governance, stopping and the trail on the phone; one list of approvals for all centers. Seventeen pages | joined |
 | 25 Dec 2026 | `phone2`: my work, the lists and one piece of work, giving work, results and their files, asking the Chief of Staff and projects on the phone. Eight pages | joined |
 | 25 Dec 2026 | `talk`: messages that are about something, meetings whose minutes write themselves out of the record, the talk beside an employee, one's own assistant. Five pages | joined, read (twelve findings, four high) and mended with a test each |
-| | Wave C: `seams1`, `world`, a reading of the joined picture (`engine`); then `phone6`, `phone7`, `phone4`, `seams2` | begun with the first three |
+| 25 Dec 2026 | `arrange`: desks, rooms, doors, floors and the building moved by hand, by keys or by fields, in the model and on the plan; drafts, versions, going back; how somebody looks. Five pages | joined, read (eleven findings, three high) and mended with a test each |
+| 25 Dec 2026 | `office`: the Virtual Headquarters: one table from records to states, one answer about an office for the picture, the plan, the list and all houses of a group | joined, read (twelve findings, two high) and mended with a test each |
+| 25 Dec 2026 | The parts of the pipeline are dealt out by the time their files take: the longest ends after 28 minutes instead of 48 | done; whole pipeline 51847196028: four causes, settled |
+| | Wave C: `seams1`, `world`, a reading of the joined picture (`engine`), `phone6`, `phone4`, a reading of the phone (`phoneread`); then `phone7`, `seams2` | begun; the last two after `academy` and `ops` |
 | | Wave D: isolation and threats, speed, upgrade from V5 there and back, every page looked at, full regression, documents, Arabic report | not begun |

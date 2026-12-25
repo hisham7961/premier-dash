@@ -602,6 +602,20 @@ return [
      * lowered here holds at once for everybody.
      */
     'workforce' => [
+        // The office as it is seen.
+        'picture' => [
+            // It is asked for again after so many seconds: while somebody works, and otherwise.
+            'poll_busy' => 5,
+            'poll_quiet' => 20,
+            // Whoever handed in work without having more is shown so for as long.
+            'handed_in_minutes' => 10,
+            // What a page was given last is remembered for as long, so that only what changed is sent.
+            'known_minutes' => 10,
+            // After more events than this everything is sent anew.
+            'events' => 200,
+            // Houses on the table of the group at once.
+            'houses' => 12,
+        ],
         'ceilings' => [
             'at_once' => 3,
             'depth' => 3,

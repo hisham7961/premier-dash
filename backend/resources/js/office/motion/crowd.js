@@ -83,6 +83,57 @@ export class Crowd {
         this.riding = [];
     }
 
+    /**
+     * The same house, arranged another way. On a floor that is the same nobody notices. On one that is not, whoever sits is
+     * taken along with his chair and goes on with what he does, and whoever is on his way goes on from where he is.
+     * @returns {Set<Person>} those whose floor is another
+     */
+    changeWorld(world) {
+        const kept = new Set(world.floors.filter((f) => this.world.floors.includes(f)).map((f) => f.id));
+        const isKept = (id) => id === null || id === undefined || kept.has(id);
+        const touched = this.people.filter((p) => ![p.floor, p.goal?.floor, p.lift?.floor, p.stamped?.floor].every(isKept));
+        const were = touched.map((p) => {
+            const was = { x: p.x, z: p.z, turn: p.turn, floor: p.floor, key: p.goal?.key, rests: p.phase === 'rest' && !p.errand, walks: p.shown && ['go', 'walk', 'settle', 'wait', 'aside', 'queue'].includes(p.phase), habit: p.habit, since: p.since };
+            this.#forgetAll(p);
+            this.#freeSpot(p);
+            return was;
+        });
+        this.chairs.forget((seat) => !kept.has(seat.floor));
+        const before = { grounds: this.grounds, gates: this.gates, narrow: this.narrow, lifts: this.lifts, entrances: this.entrances };
+        const each = (what, make) => new Map(world.floors.map((f) => [f.id, kept.has(f.id) ? before[what].get(f.id) : make(f)]).filter(([, v]) => v));
+        this.world = world;
+        this.seats = [...world.seats.values()];
+        const seatsOf = (f) => this.seats.filter((s) => s.floor === f.id);
+        const wayOf = (f, kind) => world.ways.find((w) => w.floor === f.id && w.kind === kind);
+        this.grounds = each('grounds', (f) => new Ground(f, seatsOf(f)));
+        this.gates = each('gates', (f) => f.doors.map((d) => new Gate(d, this.grounds.get(f.id), seatsOf(f))));
+        this.byDoor = new Map([...this.gates.values()].flat().map((g) => [g.door, g]));
+        this.narrow = each('narrow', (f) => f.doors.filter((d) => this.byDoor.get(d).narrow));
+        this.lifts = each('lifts', (f) => (wayOf(f, 'lift') ? liftOf(wayOf(f, 'lift'), world, this.grounds.get(f.id)) : null));
+        this.entrances = each('entrances', (f) => (wayOf(f, 'entry') ? entranceOf(wayOf(f, 'entry'), world) : null));
+        const stays = (id) => { const seat = world.seats.get(id); return seat && kept.has(seat.floor); };
+        for (const known of [this.holder, this.entries, this.waits]) for (const id of [...known.keys()]) if (!stays(id)) known.delete(id);
+        for (const id of [...this.spots.keys()]) { const room = world.rooms.get(id); if (!room || !kept.has(room.floor)) this.spots.delete(id); }
+        if (this.ways.grow([...this.grounds.values()])) for (const p of this.people) if (p.asked) { p.asked = null; if (!touched.includes(p)) this.#aim(p); }
+        // who keeps his place first, so that nobody else is given it
+        const order = touched.map((p, n) => [p, were[n]]).sort((a, b) => b[1].rests - a[1].rests);
+        for (const [p, was] of order) {
+            p.goal = this.#goalOf(p);
+            const ground = this.grounds.get(was.floor);
+            const free = was.walks && ground && ground.nearest(was.x, was.z, 0.3) >= 0;
+            const gone = was.rests && p.goal.kind === 'stand' && was.key !== p.goal.key && ground && ground.nearest(was.x, was.z, 0.6) >= 0; // his desk was taken away: he gets up from where it was
+            if (free || (gone && p.goal.floor === was.floor)) {
+                Object.assign(p, { x: was.x, z: was.z, turn: was.turn, floor: was.floor, shown: true, phase: 'go', alpha: 1, moved: true, settled: false, tries: 0, rounds: 0, retry: 0 });
+                this.#act(p, 'stand');
+                this.#aim(p);
+                continue;
+            }
+            this.#place(p);
+            if (was.rests && was.key === p.goal.key) { p.since = was.since; if (was.habit) this.habit(p, was.habit); }
+        }
+        return new Set(touched);
+    }
+
     #entries(seat) {
         if (!this.entries.has(seat.id)) this.entries.set(seat.id, entriesOf(seat, this.world.pieces.get(seat.piece), this.grounds.get(seat.floor), this.seats));
         return this.entries.get(seat.id);
