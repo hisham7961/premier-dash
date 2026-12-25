@@ -1028,7 +1028,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.about?.title ?? strings('assistant.title')),
+        title: ScreenTitle(widget.about?.title ?? strings('assistant.title')),
         actions: [
           // Only once there is something to delete. A conversation is the reader's own
           // record, and deleting it takes the turns with it rather than hiding them behind
@@ -1195,7 +1195,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
                         tooltip: strings('assistant.attach'),
                         // Held to a 44pt tap target but no wider: two icons and a button either
                         // side of the box left the box itself too narrow to read a question in.
-                        visualDensity: VisualDensity.compact,
+                        visualDensity: VisualDensity.standard,
+                        style: IconButton.styleFrom(
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
                         constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                         padding: EdgeInsets.zero,
                         onPressed: _sending || _uploading ? null : _attach,
@@ -1217,24 +1220,30 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     if (_hears && !_listening)
                       IconButton(
                         tooltip: strings('assistant.speak'),
-                        visualDensity: VisualDensity.compact,
+                        visualDensity: VisualDensity.standard,
+                        style: IconButton.styleFrom(
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
                         constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                         padding: EdgeInsets.zero,
                         onPressed: _canListen ? _listen : null,
                         icon: const Icon(Icons.mic_rounded, size: 20),
                       ),
                     Expanded(
-                      child: TextField(
-                        controller: _question,
-                        enabled: !_sending,
-                        minLines: 1,
-                        maxLines: 4,
-                        textInputAction: TextInputAction.send,
-                        onSubmitted: (_) => _ask(),
-                        decoration: InputDecoration(
-                          hintText: widget.about?.placeholder ?? strings('assistant.placeholder'),
-                          border: const OutlineInputBorder(),
-                          isDense: true,
+                      child: Semantics(
+                        label: widget.about?.placeholder ?? strings('assistant.placeholder'),
+                        child: TextField(
+                          controller: _question,
+                          enabled: !_sending,
+                          minLines: 1,
+                          maxLines: 4,
+                          textInputAction: TextInputAction.send,
+                          onSubmitted: (_) => _ask(),
+                          decoration: InputDecoration(
+                            hintText: widget.about?.placeholder ?? strings('assistant.placeholder'),
+                            border: const OutlineInputBorder(),
+                            isDense: true,
+                          ),
                         ),
                       ),
                     ),
