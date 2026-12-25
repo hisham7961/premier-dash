@@ -7,7 +7,6 @@ namespace App\Http\Controllers\Api\V1\Workforce\Work;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Reporting\MissingPdfBrowser;
-use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
 use App\Domain\Workforce\Offices\OfficeClock;
@@ -68,8 +67,8 @@ final class ResultsController extends Controller
             $reader, $format,
             // `relies_on` is asked again when the file is fetched, for each of these companies.
             ['view' => ResultFile::VIEW, 'companies' => $books, 'legal_entity_ids' => $office->companyIds(), 'from' => $day, 'to' => $day, 'result_id' => (int) $made->id, 'digest' => $made->digest, 'relies_on' => $made->needs],
-            ['locale' => app()->getLocale(), 'period' => ReportMeta::period($day, $day, app()->getLocale()), 'generated' => CarbonImmutable::now(BusinessTime::zone())->format('Y-m-d H:i'), 'companies' => $office->displayName(app()->getLocale())],
-            static fn (string $locale): array => ResultFile::build($made, $table, $locale),
+            ['locale' => app()->getLocale(), 'generated' => CarbonImmutable::now(BusinessTime::zone())->format('Y-m-d H:i'), 'companies' => $office->displayName(app()->getLocale())],
+            static fn (string $locale): array => ResultFile::build($made, $table, $locale, $format),
         );
 
         return response()->json(['data' => [

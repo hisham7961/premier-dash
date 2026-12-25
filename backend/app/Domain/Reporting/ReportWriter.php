@@ -40,9 +40,11 @@ use ZipArchive;
  * calculated. The person reading it can convert a column if they want to.
  *
  * XML and JSON are for a program, so they are written to a shape the report declares and read back
- * against it before the file counts as made. A zip is a package: its rows are whole tables. XBRL is
- * written from named facts, and a document without them cannot be asked for. A file somebody else
- * decides the layout of comes put together, and is written as it is whatever its format is called.
+ * against it before the file counts as made. A zip is a package: its rows are whole tables. A PDF and
+ * a workbook are given tables where `is_of_tables` says so, and have each under its own heading or on
+ * a sheet of its own. XBRL is written from named facts, and a document without them cannot be asked
+ * for. A file somebody else decides the layout of comes put together, and is written as it is whatever
+ * its format is called.
  */
 final class ReportWriter
 {
@@ -51,7 +53,7 @@ final class ReportWriter
 
     /**
      * @param  list<string>  $headers
-     * @param  Generator<int, list<string|int|null>>|Generator<int, BundledTable>  $rows  tables only for a zip
+     * @param  Generator<int, list<string|int|null>>|Generator<int, BundledTable>  $rows  tables for a zip, a PDF or a workbook
      * @param  array<string, mixed>  $meta
      * @return array{path: string, bytes: int, rows: int, validation?: array<string, string>}
      */
@@ -128,8 +130,38 @@ final class ReportWriter
 
         $writer = new XlsxWriter($options);
         $writer->openToFile($path);
-        $writer->getCurrentSheet()->setName(self::sheetName($title));
+        $about = $this->provenance($meta);
+        $count = 0;
 
+        if ($meta['is_of_tables'] ?? false) {
+            $names = [];
+
+            foreach ($rows as $table) {
+                $names === [] || $writer->addNewSheetAndMakeItCurrent();
+                $names[] = $name = self::sheetName($table->title, $names);
+                $writer->getCurrentSheet()->setName($name);
+                $count += $this->sheet($writer, [...$about, ...$table->notes], $table->headings(), $table->lines());
+                // What is said of the whole workbook stands on its first sheet.
+                $about = [];
+            }
+        } else {
+            $writer->getCurrentSheet()->setName(self::sheetName($title));
+            $count = $this->sheet($writer, $about, $headers, $rows);
+        }
+
+        $writer->close();
+
+        return ['path' => $path, 'bytes' => (int) filesize($path), 'rows' => $count];
+    }
+
+    /**
+     * @param  list<string>  $about  what stands above the headings
+     * @param  list<string>  $headers
+     * @param  Generator<int, list<string|int|null>>  $rows
+     * @return int how many rows there were
+     */
+    private function sheet(XlsxWriter $writer, array $about, array $headers, Generator $rows): int
+    {
         $headerStyle = (new Style)
             ->setFontBold()
             ->setShouldWrapText(false)
@@ -137,15 +169,15 @@ final class ReportWriter
 
         $noteStyle = (new Style)->setFontItalic()->setFontColor('5B6176');
 
-        foreach ($this->provenance($meta) as $line) {
+        foreach ($about as $line) {
             $writer->addRow(Row::fromValues([$line], $noteStyle));
         }
 
-        if ($this->provenance($meta) !== []) {
+        if ($about !== []) {
             $writer->addRow(Row::fromValues(['']));
         }
 
-        $writer->addRow(Row::fromValues($headers, $headerStyle));
+        $headers === [''] || $writer->addRow(Row::fromValues($headers, $headerStyle));
 
         $count = 0;
 
@@ -154,17 +186,26 @@ final class ReportWriter
             $count++;
         }
 
-        $writer->close();
-
-        return ['path' => $path, 'bytes' => (int) filesize($path), 'rows' => $count];
+        return $count;
     }
 
-    /** The title without what a spreadsheet does not allow in the name of a sheet. */
-    private static function sheetName(string $title): string
+    /**
+     * The title without what a spreadsheet does not allow in the name of a sheet, and with a number
+     * where another sheet has the name.
+     *
+     * @param  list<string>  $taken
+     */
+    private static function sheetName(string $title, array $taken = []): string
     {
         $name = trim((string) preg_replace('~[\\\\/?*:\[\]\s]+~u', ' ', $title), " '");
+        $name = $name === '' ? 'Report' : rtrim(mb_substr($name, 0, 31), " '");
+        $taken = array_map(mb_strtolower(...), $taken);
 
-        return $name === '' ? 'Report' : rtrim(mb_substr($name, 0, 31), " '");
+        for ($free = $name, $number = 2; in_array(mb_strtolower($free), $taken, true); $number++) {
+            $free = rtrim(mb_substr($name, 0, 30 - strlen((string) $number)), " '").' '.$number;
+        }
+
+        return $free;
     }
 
     /**
@@ -185,10 +226,22 @@ final class ReportWriter
         $htmlPath = $path.'.html';
         $handle = self::open($htmlPath);
         $width = new PageWidth;
-        $width->table($headers);
 
-        fwrite($handle, $this->pdfHead($title, $headers, $meta));
-        $count = $this->pdfRows($handle, $rows, $meta, $width);
+        if ($meta['is_of_tables'] ?? false) {
+            fwrite($handle, $this->documentHead($title, $meta));
+            $count = 0;
+
+            foreach ($rows as $table) {
+                fwrite($handle, self::sectionHead($table, $meta));
+                $count += $this->sectionRows($handle, $table, $table->lines(), $meta, $width);
+                fwrite($handle, '</section>');
+            }
+        } else {
+            $width->table($headers);
+            fwrite($handle, $this->pdfHead($title, $headers, $meta));
+            $count = $this->pdfRows($handle, $rows, $meta, $width);
+        }
+
         fwrite($handle, $width->style(self::languageOf($meta)));
         fwrite($handle, self::pdfFoot($count, $meta));
         fclose($handle);
@@ -196,6 +249,41 @@ final class ReportWriter
         self::printToPdf($htmlPath, $path);
 
         return ['path' => $path, 'bytes' => (int) filesize($path), 'rows' => $count];
+    }
+
+    /** @param  array<string, mixed>  $meta */
+    private static function sectionHead(BundledTable $table, array $meta): string
+    {
+        return '<section><h2>'.e($table->title).'</h2>'.self::noteLines($table->notes, $meta);
+    }
+
+    /**
+     * What stands under the heading of one table of several. Sentences stand as they are, without a table
+     * around them.
+     *
+     * @param  resource  $handle
+     * @param  Generator<int, list<string|int|null>>  $lines
+     * @param  array<string, mixed>  $meta
+     * @return int how many there were
+     */
+    private function sectionRows($handle, BundledTable $table, Generator $lines, array $meta, PageWidth $width): int
+    {
+        if ($table->isProse()) {
+            $count = 0;
+
+            foreach ($lines as [$said]) {
+                fwrite($handle, '<p class="said">'.self::prose((string) $said, $meta).'</p>');
+                $count++;
+            }
+
+            return $count;
+        }
+
+        $types = ['column_types' => $table->types()];
+        $width->table($table->headings());
+        fwrite($handle, $this->tableHead($table->headings(), $types));
+
+        return $this->pdfRows($handle, $lines, $types, $width);
     }
 
     /**
@@ -220,7 +308,8 @@ final class ReportWriter
 
             $cells = '';
 
-            foreach (array_values($this->stringify($row)) as $index => $value) {
+            // As it is. On a printed page nothing is taken for a formula, and a mark against that would be read.
+            foreach (array_values(array_map(static fn ($value): string => Figures::plain((string) $value), $row)) as $index => $value) {
                 $class = $cellClasses[$index] ?? '';
                 $width->cell($index, (string) $value, $class !== '');
                 $cells .= '<td'.$class.'>'.self::isolated((string) $value, $class).'</td>';
@@ -494,15 +583,12 @@ final class ReportWriter
                     'sha256' => (string) hash_file('sha256', $workspace.'/'.$name),
                 ];
 
-                fwrite($handle, '<section><h2>'.e($table->title).'</h2>'.self::noteLines($table->notes, $meta));
+                fwrite($handle, self::sectionHead($table, $meta));
 
                 if ($table->appendix) {
                     fwrite($handle, '<p class="note">'.e(self::said($meta, 'See the file '.$name.'.', 'انظر الملف '.$name.'.')).'</p>');
                 } else {
-                    $types = ['column_types' => $table->types()];
-                    $width->table($table->headings());
-                    fwrite($handle, $this->tableHead($table->headings(), $types));
-                    $this->pdfRows($handle, self::stream($shown), $types, $width);
+                    $this->sectionRows($handle, $table, self::stream($shown), $meta, $width);
 
                     if ($length > self::READABLE_ROWS) {
                         fwrite($handle, '<p class="note">'.e(self::said(
@@ -1212,6 +1298,7 @@ final class ReportWriter
           section { margin: 0 0 14px; }
           h2 { font-size: 11pt; margin: 14px 0 4px; color: #1e2a5a; break-after: avoid; }
           section table { margin-top: 6px; }
+          .said { font-size: 9.5pt; line-height: 1.6; margin: 4px 0 0; max-width: 220mm; }
         </style>
         </head>
         <body>
