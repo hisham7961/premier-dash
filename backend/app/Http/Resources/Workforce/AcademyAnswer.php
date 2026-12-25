@@ -15,6 +15,7 @@ use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Knowledge\OfficeDay;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
+use App\Http\Support\WorkforceOrderView;
 use App\Models\User;
 use App\Models\WorkforceCurriculum;
 use App\Models\WorkforceDepartment;
@@ -193,13 +194,16 @@ final readonly class AcademyAnswer
     /** @return array<string, mixed> */
     public function feedback(WorkforceFeedback $one, WorkforceOffice $office, User $reader): array
     {
+        // Of work about a record that is closed to this reader it is told that something was said, and not what.
+        $isKept = $one->order !== null && WorkforceOrderView::closed([$one->order], $reader) !== [];
+
         return [
-            'id' => (int) $one->id, 'lock_version' => $one->lock_version, 'state' => self::say('feedback', $one->state), 'verdict' => self::say('said', $one->verdict), 'reason' => $one->reason, 'right_answer' => $one->right_answer, 'step' => $one->step_key,
-            'order' => ['id' => (int) $one->order_id, 'title' => $one->order?->task()->withoutGlobalScopes()->value('title')], 'result_id' => $one->deliverable_id, 'version_id' => $one->version_id, 'employee' => StaffAnswer::employee($one->deployment),
-            'said_by' => StaffAnswer::person($one->sayer), 'said_at' => $one->said_at->toIso8601String(), 'became' => $one->became === null ? null : self::say('became', $one->became), 'review_note' => $one->review_note,
+            'id' => (int) $one->id, 'lock_version' => $one->lock_version, 'is_kept' => $isKept, 'state' => self::say('feedback', $one->state), 'verdict' => self::say('said', $one->verdict), 'reason' => $isKept ? null : $one->reason, 'right_answer' => $isKept ? null : $one->right_answer, 'step' => $one->step_key,
+            'order' => ['id' => (int) $one->order_id, 'title' => $isKept ? null : $one->order?->task?->title], 'result_id' => $one->deliverable_id, 'version_id' => $one->version_id, 'employee' => StaffAnswer::employee($one->deployment),
+            'said_by' => StaffAnswer::person($one->sayer), 'said_at' => $one->said_at->toIso8601String(), 'became' => $one->became === null ? null : self::say('became', $one->became), 'review_note' => $isKept ? null : $one->review_note,
             'reviewed_by' => StaffAnswer::person($one->reviewer), 'reviewed_at' => $one->reviewed_at?->toIso8601String(), 'by_one_person' => $one->reviewed_by !== null && $one->reviewed_by === $one->said_by,
             'knowledge_id' => $one->knowledge_id, 'new_version_id' => $one->new_version_id, 'exercise_id' => FeedbackDesk::exerciseOf($one)?->id,
-            'may' => ['review' => $one->state === WorkforceFeedback::OPEN && OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_TRAIN, $office)],
+            'may' => ['review' => ! $isKept && $one->state === WorkforceFeedback::OPEN && OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_TRAIN, $office)],
         ];
     }
 

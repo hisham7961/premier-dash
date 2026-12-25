@@ -37,13 +37,13 @@ class WorkforceExercise extends Model
     /** @return BelongsTo<User, $this> */
     public function maker(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'made_by');
+        return $this->belongsTo(User::class, 'made_by')->withTrashed();
     }
 
     /** @return BelongsTo<User, $this> */
     public function approver(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'approved_by');
+        return $this->belongsTo(User::class, 'approved_by')->withTrashed();
     }
 
     /** @return BelongsTo<WorkforceDepartment, $this> */

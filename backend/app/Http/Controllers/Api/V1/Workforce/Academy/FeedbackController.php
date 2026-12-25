@@ -26,7 +26,7 @@ final class FeedbackController extends Controller
 {
     use Told;
 
-    private const WITH = ['order', 'deployment.employee', 'sayer:id,name', 'reviewer:id,name'];
+    private const WITH = ['order.task', 'deployment.employee', 'sayer:id,name', 'reviewer:id,name'];
 
     public function __construct(private readonly FeedbackDesk $desk, private readonly AcademyAnswer $answer) {}
 
@@ -60,6 +60,10 @@ final class FeedbackController extends Controller
 
     public function review(ReviewFeedbackRequest $request, WorkforceOffice $office, WorkforceFeedback $feedback): JsonResponse
     {
+        if ($feedback->order !== null && WorkforceOrderView::closed([$feedback->order], $request->user()) !== []) {
+            return Refusal::notFound(self::WORDS);
+        }
+
         return self::told($this->desk->review($feedback, $request->boolean('accepts'), $request->validated(), (int) $request->validated('lock_version'), $request->user()), $this->whole($request, $office, $feedback));
     }
 

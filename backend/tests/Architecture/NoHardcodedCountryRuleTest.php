@@ -69,9 +69,17 @@ final class NoHardcodedCountryRuleTest extends TestCase
             [self::NAMED],
             'What people call a country beside its name, so that a plan for it is known by any of them and does not leave. No country is treated otherwise than another.',
         ],
+        'app/Domain/Sync/Practice/StoryInOdooWords.php' => [
+            [self::NAMED],
+            'A company of invention lies somewhere, as one in Odoo does. Nothing follows from where.',
+        ],
         'app/Domain/Sync/Support/CountryCodes.php' => [
             [self::NAMED],
             'Odoo hands over the name of a country and not its code. This turns the one into the other.',
+        ],
+        'app/Domain/Workforce/Academy/Place/PlaceOfPractice.php' => [
+            [self::NAMED],
+            'Where the company of invention lies in which an employee is tried. Its law is of invention as well and stands beside it as an approved rule.',
         ],
         'app/Domain/Odoo/Fixtures/DemoDatasetGenerator.php' => [
             [self::NAMED, self::COMPARED, self::NUMBERED, self::TAXED],

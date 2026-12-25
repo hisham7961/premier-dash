@@ -103,7 +103,7 @@ final readonly class TrialDesk implements Trials
             $answers = $this->place->with($version->terms, $office->isOfAGroup(), fn (Practice $at, TakenBack $back): array => $this->examiner->examine($exercises, $at, $back));
         } catch (Throwable $broken) {
             $broken instanceof PlaceIsNotThere || report($broken);
-            $this->gaveUp($trial, $broken instanceof PlaceIsNotThere ? $broken->getMessage() : 'trial_broke');
+            $this->gaveUp($trial, $broken instanceof PlaceIsNotThere ? $broken->why : 'trial_broke');
 
             return;
         }

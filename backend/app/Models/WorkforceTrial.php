@@ -60,6 +60,6 @@ class WorkforceTrial extends Model
     /** @return BelongsTo<User, $this> */
     public function asker(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'asked_by');
+        return $this->belongsTo(User::class, 'asked_by')->withTrashed();
     }
 }

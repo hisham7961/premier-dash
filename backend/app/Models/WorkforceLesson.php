@@ -61,19 +61,19 @@ class WorkforceLesson extends Model
     /** @return BelongsTo<User, $this> */
     public function maker(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'made_by');
+        return $this->belongsTo(User::class, 'made_by')->withTrashed();
     }
 
     /** @return BelongsTo<User, $this> */
     public function reviewer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reviewed_by');
+        return $this->belongsTo(User::class, 'reviewed_by')->withTrashed();
     }
 
     /** @return BelongsTo<User, $this> */
     public function settler(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'settled_by');
+        return $this->belongsTo(User::class, 'settled_by')->withTrashed();
     }
 
     /** @return BelongsTo<Approval, $this> */

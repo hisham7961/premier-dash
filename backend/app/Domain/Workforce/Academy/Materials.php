@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Academy;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Ai\Attachments\LegalTextReader;
 use App\Domain\Support\Reading\Folded;
 use App\Domain\Workforce\ActingFor;
@@ -18,7 +17,7 @@ use App\Models\User;
 use App\Models\WorkforceKnowledge;
 use App\Models\WorkforceMaterial;
 use App\Models\WorkforceOffice;
-use Illuminate\Http\UploadedFile;
+use Closure;
 
 /**
  * The papers an office teaches from. A paper comes in, is read by the readers and the screen every file goes through,
@@ -29,26 +28,27 @@ final readonly class Materials
 {
     public const LONGEST = 200000;
 
-    public function __construct(private Shelf $shelf, private Attachments $files, private LegalTextReader $reader, private Keeper $keeper, private KnowledgeDesk $knowledge, private OfficeDay $day) {}
+    public function __construct(private Shelf $shelf, private LegalTextReader $reader, private Keeper $keeper, private KnowledgeDesk $knowledge, private OfficeDay $day) {}
 
     /**
      * @param  array{kind: string, title: string, language: string, needs?: list<string>, department_id?: int|null, role?: string|null, deployment_id?: int|null, replaces?: int|null}  $says
+     * @param  (Closure(int): AiAttachment)|null  $paper  keeps the file under a company, as every upload is kept, and gives it back
      * @return array{0: WorkforceMaterial|null, 1: list<string>}
      */
-    public function add(WorkforceOffice $office, array $says, ?UploadedFile $file, ?string $text, User $by): array
+    public function add(WorkforceOffice $office, array $says, ?Closure $paper, ?string $text, User $by): array
     {
         [$whose, $problems] = $this->shelf->whose($says);
         $before = isset($says['replaces']) ? WorkforceMaterial::query()->find($says['replaces']) : null;
         $this->shelf->may($by, $office) || $problems = ['not_permitted'];
         isset($says['replaces']) && $before?->state !== WorkforceMaterial::APPROVED && $problems[] = 'nothing_to_replace';
-        $file === null && trim((string) $text) === '' && $problems[] = 'a_paper_or_its_words';
+        $paper === null && trim((string) $text) === '' && $problems[] = 'a_paper_or_its_words';
 
         if ($problems !== []) {
             return [null, $problems];
         }
 
         // A group has no papers of its own: whoever enters its office holds every company of it, and so the first will do.
-        $paper = $file === null ? null : $this->files->storeForLegalEntity($office->companyIds()[0], $by, [], $file);
+        $paper = $paper === null ? null : $paper($office->companyIds()[0]);
 
         return [$this->shelf->make($office, $by, 'workforce.material.added', static fn (): WorkforceMaterial => WorkforceMaterial::query()->create([
             ...$whose, 'office_id' => $office->id, 'kind' => $says['kind'], 'title' => trim($says['title']), 'language' => $says['language'], 'needs' => array_values(array_unique($says['needs'] ?? [])),

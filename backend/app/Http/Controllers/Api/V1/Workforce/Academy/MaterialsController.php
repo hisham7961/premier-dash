@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Workforce\Academy;
 
+use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Workforce\Academy\Materials;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workforce\Academy\AddMaterialRequest;
 use App\Http\Requests\Workforce\Academy\MaterialActRequest;
 use App\Http\Resources\Workforce\AcademyAnswer;
+use App\Models\AiAttachment;
 use App\Models\WorkforceMaterial;
 use App\Models\WorkforceOffice;
 use Closure;
@@ -23,7 +25,7 @@ final class MaterialsController extends Controller
 
     private const WITH = ['maker:id,name', 'approver:id,name', 'reader:id,name', 'deployment.employee'];
 
-    public function __construct(private readonly Materials $materials, private readonly AcademyAnswer $answer) {}
+    public function __construct(private readonly Materials $materials, private readonly Attachments $files, private readonly AcademyAnswer $answer) {}
 
     public function index(Request $request, WorkforceOffice $office): JsonResponse
     {
@@ -40,7 +42,8 @@ final class MaterialsController extends Controller
 
     public function store(AddMaterialRequest $request, WorkforceOffice $office): JsonResponse
     {
-        [$made, $problems] = $this->materials->add($office, $request->safe()->except(['file', 'text']), $request->file('file'), $request->validated('text'), $request->user());
+        $file = $request->file('file');
+        [$made, $problems] = $this->materials->add($office, $request->safe()->except(['file', 'text']), $file === null ? null : fn (int $company): AiAttachment => $this->files->storeForLegalEntity($company, $request->user(), [], $file), $request->validated('text'), $request->user());
 
         return self::told($problems, fn (): array => $this->whole($request, $office, $made)(), 201);
     }

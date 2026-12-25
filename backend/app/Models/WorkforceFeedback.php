@@ -59,12 +59,12 @@ class WorkforceFeedback extends Model
     /** @return BelongsTo<User, $this> */
     public function sayer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'said_by');
+        return $this->belongsTo(User::class, 'said_by')->withTrashed();
     }
 
     /** @return BelongsTo<User, $this> */
     public function reviewer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reviewed_by');
+        return $this->belongsTo(User::class, 'reviewed_by')->withTrashed();
     }
 }

@@ -110,6 +110,9 @@ final class GuardrailBoundaryTest extends TestCase
         'app/Providers/Intelligence/BuyingDecisions.php' => ['api.v1.analytics.reorder.decisions.store' => ApprovalOperation::REORDER_APPROVE],
     ];
 
+    /** Agrees to a law of invention in a place that is always taken back: no door leads to it, and no answer comes of it. */
+    private const GRANTS_IN_PRACTICE = 'app/Domain/Workforce/Academy/Place/LawOfInvention.php';
+
     /**
      * Grants that are about the law, or about somebody's account, and belong to no company and no legal
      * person, which is as far as a policy reaches.
@@ -273,9 +276,15 @@ final class GuardrailBoundaryTest extends TestCase
         }
 
         self::assertEqualsCanonicalizing(
-            [...array_keys(self::GRANTS), ...array_keys(self::GRANTS_OF_NO_COMPANY)],
+            [...array_keys(self::GRANTS), ...array_keys(self::GRANTS_OF_NO_COMPANY), self::GRANTS_IN_PRACTICE],
             array_keys($granting),
             'Code grants an approval at a door nobody listed. Put `guardrail:approval.grant,<operation>` on its route and teach GuardedGrant to read it.',
+        );
+
+        self::assertSame(
+            ['app/Domain/Workforce/Academy/Place/LawOfInvention.php', 'app/Domain/Workforce/Academy/Place/PlaceOfPractice.php'],
+            array_keys(array_filter(iterator_to_array(self::files('app')), static fn (string $source): bool => str_contains($source, 'LawOfInvention'))),
+            'The law of invention is agreed to in the place of practice alone.',
         );
 
         foreach (array_merge(...array_values(self::GRANTS)) as $name => $operation) {
