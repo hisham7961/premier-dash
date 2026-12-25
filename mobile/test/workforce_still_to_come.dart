@@ -4,6 +4,7 @@ library;
 
 const workforceStillToCome = <String>{
   'workforce',
+  'workforce.office',
   'workforce.rooms',
   'workforce.rooms.arrange',
   'workforce.rooms.versions',

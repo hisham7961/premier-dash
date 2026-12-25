@@ -2,8 +2,6 @@
 import { LAYOUTS } from '../office/samples.js';
 
 export const OFFICE_PAGES = ['workforce.overview', 'workforce.office', 'workforce.employees', 'workforce.employee', 'workforce.orders', 'workforce.order', 'workforce.approvals', 'workforce.approvals.one', 'workforce.studio'];
-/** The addresses of this piece that the written interface does not hold until it is made anew. */
-export const OFFICE_NOT_THERE_YET = /^\/workforce\/(offices\/\d+\/(now|events|figures\/[du]\d+)|mine\/houses)$/;
 
 const both = (en, ar) => ({ en, ar });
 const DEPARTMENTS = { finance: { id: 1, key: 'finance', name: 'Finance', name_ar: 'المالية' }, legal: { id: 2, key: 'legal', name: 'Legal', name_ar: 'الشؤون القانونية' } };

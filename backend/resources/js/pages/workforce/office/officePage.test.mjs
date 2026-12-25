@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { openPage } from '../../../testing/openPage.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
-import { FIGURES, OFFICE_NOT_THERE_YET, OFFICE_PAGES, after, figure, houses, now, panel } from '../../../testing/workforceOffice.mjs';
+import { FIGURES, OFFICE_PAGES, after, figure, houses, now, panel } from '../../../testing/workforceOffice.mjs';
 
 const O = '/workforce/offices/21';
 const open = (path = '/workforce/office?office=21&at=f1', answers = {}, { locale = 'en', pages = [], ...options } = {}) => openPage(path, {
-    locale, invented: OFFICE_NOT_THERE_YET, ...options,
+    locale, ...options,
     answers: {
         '/auth/me': holderOf([...OFFICE_PAGES, ...pages], { locale }), '/workforce/center/offices': { data: workforceOffices() }, [`${O}/now`]: now(), [`${O}/events`]: after(), '/workforce/mine/houses': houses(), [`${O}/choices`]: { data: { department: [{ value: '2', name: 'Legal', name_ar: 'الشؤون القانونية' }], role: [] } },
         ...Object.fromEntries(FIGURES.map(({ id }) => [`${O}/figures/${id}`, panel(id)])), ...answers,
@@ -69,6 +69,15 @@ test('whoever may not act is offered nothing, and what is closed to them is said
     assert.match(clean(page.text()), /not yours to read/);
     assert.ok(!buttons(page).some((one) => ['Talk', 'Give work', 'Pause', 'Stop this work'].includes(one)));
     page.close();
+});
+
+test('the page leads to arranging the office and to its meetings, for whoever has those pages and may do it', async () => {
+    const led = (page) => page.all('nav').filter((one) => one.props.class === 'hq__links').flatMap((one) => one.all('a')).map((one) => one.props.href);
+    const pages = ['workforce.rooms', 'workforce.meetings'];
+    const seen = async (...asked) => { const page = await open(undefined, ...asked); const found = led(page); page.close(); return found; };
+    assert.deepEqual(await seen({}, { pages }), ['/workforce/rooms', '/workforce/meetings']);
+    assert.deepEqual(await seen(), []);
+    assert.deepEqual(await seen({ [`${O}/now`]: now({ office: { ...now().data.office, may: ['talk'] } }) }, { pages }), []);
 });
 
 test('a room tells who sits there and which meeting is held in it', async () => {
