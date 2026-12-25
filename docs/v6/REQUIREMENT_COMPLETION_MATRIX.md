@@ -6,10 +6,10 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | State | Rows |
 |---|---:|
-| planned | 294 |
-| partial | 20 |
-| implemented | 2 |
-| tested | 14 |
+| planned | 266 |
+| partial | 31 |
+| implemented | 6 |
+| tested | 27 |
 | verified | 0 |
 | externally blocked | 0 |
 | **all** | **330** |
@@ -24,12 +24,12 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | O3.1 | An extension: nothing rebuilt, renamed, replaced or built a second time; engines of V3, V4, V5, specialists, routing, memory, approvals, notices, tasks and events are used where they stand | planned |  |  |
 | O6.1 | Independent work side by side in trees of its own, five to eight engineers at a time, joined continuously | planned |  |  |
 | O7.1 | Tests in proportion while building, the complete regression, integration, performance and acceptance at the end; none weakened or removed | planned |  |  |
-| O8.1 | Lasting identities, typed events with versions and clean boundaries that a later version can stand on; nothing of V7 is built | planned |  |  |
+| O8.1 | Lasting identities, typed events with versions and clean boundaries that a later version can stand on; nothing of V7 is built | implemented | backend/app/Models/WorkforceEmployee.php backend/app/Domain/Workforce/Events/EventType.php backend/app/Domain/Workforce/Contracts/SkillCatalogue.php backend/tests/Architecture/WorkforceBoundaryTest.php<br>Tests: `the_numbers_of_an_office_have_no_gap_and_no_double_under_parallel_writes`, `nothing_in_it_reaches_odoo_the_mirror_or_anybody_outside` | The boundaries are proven for good when every piece stands behind its contract |
 | O9.1 | Verified work committed and pushed regularly; what the owner has to decide later is written down and stops nothing | planned |  |  |
 | O9.2 | No secret, customer, figure or private record in the public repository; no merge into main and no deployment without the owner's word | planned |  |  |
-| S0.1 | Everything of V1 to V5 stays as it was: functions, navigation, identities and data of Odoo, optional database name, connections, settings, roles, private conversations, reports, evidence and figures | planned |  |  |
+| S0.1 | Everything of V1 to V5 stays as it was: functions, navigation, identities and data of Odoo, optional database name, connections, settings, roles, private conversations, reports, evidence and figures | partial | backend/app/Domain/Workforce/Offices/WorkforceSwitch.php backend/tests/Feature/Workforce/BackToTheReleaseBeforeTest.php backend/tests/Feature/Workforce/Offices/OfficesInTheCenterTest.php<br>Tests: `the_board_goes_back_and_forward_with_its_tasks_and_only_work_of_the_workforce_is_gone`, `off_the_center_has_no_page_but_its_settings_and_every_other_page_stays` | The full regression of V1 to V5 is run once at the end |
 | S0.2 | Odoo is only read, by every version and account; no employee creates, writes, deletes, confirms, cancels or submits anything there | planned |  |  |
-| S0.3 | Companies without Odoo, with books kept here and only planned ones have an office like any other | planned |  |  |
+| S0.3 | Companies without Odoo, with books kept here and only planned ones have an office like any other | tested | backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php backend/tests/Feature/Workforce/Offices/OfficeDoorsTest.php<br>Tests: `every_role_can_be_drafted_in_every_kind_of_company_and_none_of_them_is_at_work_by_that`, `behind_the_door_one_office_and_its_companies_are_in_scope_whatever_was_chosen_elsewhere` |  |
 | S0.4 | No public sign-up, no billing, no separate product; no unauthorised paid call, test on production, account, outreach, publication or deployment | planned |  |  |
 
 ## Mission
@@ -37,7 +37,7 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
 | S1.1 | One workspace, AI Workforce Center, in which the owner and authorised managers create, give work, watch, review, train and govern employees and work with real colleagues | partial | backend/resources/js/pages/workforce/WorkforceCenter.vue backend/resources/js/lib/workforce/center.js<br>Tests: `the office and its filters are kept from page to page, and a company of a group is offered in a group alone` | The one workspace and its settings stand; creating, giving work, watching, reviewing, training and governing are the pages of the other pieces. |
-| S1.2 | An employee is a named identity on real shared abilities, with duties, approved tools, budget, runs, evidence, memory and measured results; no figure for decoration, no prompt alone, no model of its own | planned |  |  |
+| S1.2 | An employee is a named identity on real shared abilities, with duties, approved tools, budget, runs, evidence, memory and measured results; no figure for decoration, no prompt alone, no model of its own | partial | backend/app/Domain/Workforce/Staff/StaffDesk.php backend/app/Domain/Workforce/Staff/Terms.php backend/app/Domain/Workforce/Staff/TemplateCatalogue.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php<br>Tests: `every_role_speaks_both_languages_and_stands_on_what_exists`, `an_employee_begins_only_after_tests_and_an_approval_by_somebody_who_did_not_write_it` | Runs, memory and measured results come with the pieces work, memory and quality |
 | S1.3 | What a figure shows comes from what really happened to its work; the picture cannot make up productivity; an employee without work is shown without work; AI and people are told apart | planned |  |  |
 | S1.4 | The legal officer of V4 and the strategy officer of V5 are the same specialists in the workforce: one record, one mandate, one history, seen from both places | planned |  |  |
 | S1.5 | The pages of specialists, law and strategy lead to the employee, task or result, and the workforce leads into them; V2 to V5 go on without opening the office | planned |  |  |
@@ -48,7 +48,7 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
 | D01 | Hybrid intelligent workforce: ready executives, departments and employees that adapt to the activity of a company, employees of one's own, proposals for staff | planned |  |  |
-| D02 | Federated workforce: employees of one company, shared specialists held apart task by task, group executives with explicit authority; no blanket view of all | planned |  |  |
+| D02 | Federated workforce: employees of one company, shared specialists held apart task by task, group executives with explicit authority; no blanket view of all | tested | backend/app/Domain/Workforce/Staff/StaffDesk.php backend/app/Domain/Workforce/Offices/OfficesInReach.php backend/tests/Feature/Workforce/Staff/PlacesTest.php backend/tests/Feature/Workforce/Offices/OfficeIsolationTest.php backend/tests/Feature/Workforce/Offices/OfficeDoorsTest.php<br>Tests: `a_shared_employee_has_one_name_and_shows_in_an_office_nothing_of_another`, `a_shared_employee_shows_in_one_office_nothing_of_another`, `the_office_of_a_group_needs_every_company_of_it_and_both_permissions` |  |
 | D03 | Orchestration: direct, delegated, collaborative, scheduled, by event and self-initiated work, with what depends on what, reviews, handing over and following up | planned |  |  |
 | D04 | Continuous development: memory of company and employee, Academy, feedback, tests of skill, corrections, reviewed learning in versions | planned |  |  |
 | D05 | Adaptive optimisation: verified performance, real cost, useful results, comparison of models, better routing and load, reviewed changes of staff and training | planned |  |  |
@@ -63,14 +63,14 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| S3.1 | The same monolith, database, queue, sign-in, web and phone client; no second backend, mirror, user list, model gateway, task system, dashboard or arithmetic | planned |  |  |
+| S3.1 | The same monolith, database, queue, sign-in, web and phone client; no second backend, mirror, user list, model gateway, task system, dashboard or arithmetic | implemented | backend/tests/Architecture/WorkforceBoundaryTest.php ARCHITECTURE.md<br>Tests: `nothing_in_it_reaches_odoo_the_mirror_or_anybody_outside` | Holds as long as the pieces to come keep it; the guard runs with every one of them |
 | S3.2 | What is there is listed by class, table, address and tested behaviour; what is missing in an older module is finished there | planned |  |  |
 | S3.3 | Companies, profile, Odoo coverage, money and rates, metrics, ABC, forecast, reorder, cash, what-if, subscriptions, expenses, data quality, reports and exports are used by skills through their own services | planned |  |  |
 | S3.4 | Specialists, provider gateway, typed tools, privacy, voice, OCR, model benchmark are the ones that stand; a skill reaches a tool only through the registry | planned |  |  |
 | S3.5 | Law, rules, reviews and filings of V4 and research, brand, rivals, plans, decisions, briefs of V5 are used where they are; no second legal, tax or strategic conclusion | planned |  |  |
-| S3.6 | A control plane: organisation, skills, work, resolver of abilities, policy of review and cost, events out of kept state, projection of the office | planned |  |  |
-| S3.7 | Process and result are linked by number; no state is read out of the text of an answer | planned |  |  |
-| S3.8 | Guards in the tests: no change of Odoo, no raw call or query as a tool, no tool with an outward effect, no arithmetic of money in a client or a model, no credentials of a provider, no work without an office | planned |  |  |
+| S3.6 | A control plane: organisation, skills, work, resolver of abilities, policy of review and cost, events out of kept state, projection of the office | partial | backend/app/Domain/Workforce/Staff/StaffDesk.php backend/app/Domain/Workforce/Contracts/SkillCatalogue.php backend/app/Domain/Workforce/Offices/OfficeContext.php<br>Tests: `the_numbers_of_an_office_have_no_gap_and_no_double_under_parallel_writes` | Skills, orders, cost and the projection are pieces of their own |
+| S3.7 | Process and result are linked by number; no state is read out of the text of an answer | partial | backend/app/Domain/Workforce/Events/OfficeEvents.php backend/tests/Feature/Workforce/Events/OfficeEventsTest.php<br>Tests: `a_sentence_a_name_and_a_key_nobody_agreed_on_are_not_told` | The link from an order to its result is made by the board and the runner |
+| S3.8 | Guards in the tests: no change of Odoo, no raw call or query as a tool, no tool with an outward effect, no arithmetic of money in a client or a model, no credentials of a provider, no work without an office | tested | backend/tests/Architecture/WorkforceBoundaryTest.php backend/tests/Feature/Odoo/ReadOnlyGuaranteeTest.php<br>Tests: `nothing_in_it_reaches_odoo_the_mirror_or_anybody_outside` |  |
 | S3.9 | Approvals of law, strategy and finance stay where they are and are not overridden by a title | planned |  |  |
 
 ## Organisation (section 4)
@@ -78,11 +78,11 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
 | S4.1 | A hierarchy with executive coordination, departments, templates, reporting lines, assigned people and independent review; the owner is at the top and may delegate to real managers | planned |  |  |
-| S4.2 | Ten executives: Chief of Staff, CFO, CSO (the officer of V5), CLCO (the officer of V4), COO, CCO, CMO, CPO, CDO, Chief Auditor, each with duties and limits | planned |  |  |
+| S4.2 | Ten executives: Chief of Staff, CFO, CSO (the officer of V5), CLCO (the officer of V4), COO, CCO, CMO, CPO, CDO, Chief Auditor, each with duties and limits | tested | backend/resources/workforce/roles/direction.php backend/app/Domain/Workforce/Staff/TemplateCatalogue.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php<br>Tests: `every_role_that_was_ordered_is_there_in_its_department_and_ten_of_them_are_executives`, `every_role_speaks_both_languages_and_stands_on_what_exists` |  |
 | S4.3 | The Chief of Staff takes requests and alerts, plans, divides, gives work, follows, puts first things first and sums up; it is no chief over rights, budgets or approvals and uses the office and board of V5 for strategy | planned |  |  |
 | S4.4 | The Chief Auditor reviews risks, figures, evidence, scope and recommendations, reports to the authorised owner or reviewer and not to who is audited, and certifies nothing | planned |  |  |
-| S4.5 | One specialist may hold several duties; ten running models are not needed; a title gives no access; manager and reviewer are shown apart; circles and self-approval are refused | planned |  |  |
-| S4.6 | The roles of nine departments as templates: finance, strategy, law and compliance, operations, commerce, marketing, products and procurement, data and AI, audit, each role named in the specification | planned |  |  |
+| S4.5 | One specialist may hold several duties; ten running models are not needed; a title gives no access; manager and reviewer are shown apart; circles and self-approval are refused | tested | backend/app/Domain/Workforce/Staff/StaffPlaces.php backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Staff/PlacesTest.php backend/tests/Feature/Workforce/Staff/StaffMovesTest.php<br>Tests: `nobody_ends_up_over_themselves_and_nobody_reviews_their_own_work`, `to_stand_over_somebody_gives_a_person_no_right`, `whoever_wrote_in_a_version_does_not_approve_it_not_even_the_owner` |  |
+| S4.6 | The roles of nine departments as templates: finance, strategy, law and compliance, operations, commerce, marketing, products and procurement, data and AI, audit, each role named in the specification | tested | backend/resources/workforce/roles/finance.php backend/resources/workforce/roles/audit.php backend/app/Domain/Workforce/Staff/TemplateCatalogue.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php<br>Tests: `every_role_that_was_ordered_is_there_in_its_department_and_ten_of_them_are_executives`, `every_role_speaks_both_languages_and_stands_on_what_exists` |  |
 | S4.7 | Roles fit activity profiles: trade, wholesale, cosmetics and supplements, online shops and marketplaces, services, SaaS and subscriptions, apps, hosting, logistics, mixed | planned |  |  |
 | S4.8 | A role whose data are not there is told as unavailable with the reason; private figures of advertising, conversion or audience are never claimed | planned |  |  |
 | S4.9 | The catalogue grows through shared approved skills and templates | planned |  |  |
@@ -91,16 +91,16 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| S5.1 | Employees of one company with queue, memory, budget, goals, reports and results of that company | planned |  |  |
-| S5.2 | Shared specialists: one persona in several offices, each run with one company in context, memory, budget and rights apart; handing over carries no private data of the company before | planned |  |  |
-| S5.3 | Group executives and combined work only with explicit permission, a named set of companies, purpose, day and basis; sources named by company; only who holds all may approve or read the detail | planned |  |  |
-| S5.4 | Nothing is betrayed by totals, a small group, progress, number of employees, names, metadata or a shared feed | planned |  |  |
-| S5.5 | Each company its scoped office; one company is the default; a shared specialist is never shown as working in two places at once without saying what that means | planned |  |  |
-| S5.6 | Rights are asked anew at every task, run, handing over, search, export and click; no trust in a role name, an address or being in a room | planned |  |  |
+| S5.1 | Employees of one company with queue, memory, budget, goals, reports and results of that company | partial | backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Offices/OfficeDoorsTest.php backend/tests/Feature/Workforce/Staff/StaffAddressesTest.php<br>Tests: `a_record_of_another_office_is_not_there_whether_it_is_a_strangers_a_sisters_or_the_groups`, `nothing_of_another_office_is_there_at_any_address` | Queue, memory, budget and results of an employee come with board, memory, cost and quality |
+| S5.2 | Shared specialists: one persona in several offices, each run with one company in context, memory, budget and rights apart; handing over carries no private data of the company before | partial | backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Staff/PlacesTest.php backend/tests/Feature/Workforce/Offices/OfficeIsolationTest.php<br>Tests: `a_shared_employee_has_one_name_and_shows_in_an_office_nothing_of_another`, `a_shared_employee_shows_in_one_office_nothing_of_another` | That a run and its memory stay apart is proven with work and memory |
+| S5.3 | Group executives and combined work only with explicit permission, a named set of companies, purpose, day and basis; sources named by company; only who holds all may approve or read the detail | partial | backend/app/Domain/Workforce/Offices/OfficeDesk.php backend/tests/Feature/Workforce/Offices/OfficeDoorsTest.php<br>Tests: `the_office_of_a_group_needs_every_company_of_it_and_both_permissions`, `the_companies_of_an_office_do_not_change` | Purpose, day and basis of combined work stand on an order, which the board makes |
+| S5.4 | Nothing is betrayed by totals, a small group, progress, number of employees, names, metadata or a shared feed | partial | backend/app/Domain/Workforce/Offices/OfficesInReach.php backend/tests/Feature/Workforce/Offices/OfficesInTheCenterTest.php backend/tests/Feature/Workforce/Events/OfficeEventsTest.php<br>Tests: `the_list_names_the_offices_in_reach_and_the_companies_that_have_none_yet_and_nothing_of_a_stranger`, `a_sentence_a_name_and_a_key_nobody_agreed_on_are_not_told` | Totals over offices are told by cost, quality and the tower, which hold it there |
+| S5.5 | Each company its scoped office; one company is the default; a shared specialist is never shown as working in two places at once without saying what that means | partial | backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Staff/PlacesTest.php<br>Tests: `a_shared_employee_has_one_name_and_shows_in_an_office_nothing_of_another` | What the pages say of a shared employee is with the studio and the office |
+| S5.6 | Rights are asked anew at every task, run, handing over, search, export and click; no trust in a role name, an address or being in a room | partial | backend/app/Domain/Workforce/Offices/OfficeContext.php backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Offices/OfficeIsolationTest.php backend/tests/Feature/Workforce/Staff/StaffAddressesTest.php<br>Tests: `a_job_enters_on_the_authority_its_person_has_at_that_moment_and_leaves_as_it_came`, `nothing_of_another_office_is_there_at_any_address` | Search and export come with their pieces |
 | S5.7 | Organisation as a tree, matrix lines where needed, human supervisor, reviewer, days of effect, moving, archiving and former membership | planned |  |  |
 | S5.8 | Staff is proposed from the real profile, law and strategy of the company and gaps in the work, with reason, skills, needs, cost, risk and the alternative of a shared specialist; not where capacity exists | planned |  |  |
 | S5.9 | A proposal makes no employee and gives no access; the owner approves appointment, scope and budget | planned |  |  |
-| S5.10 | Planned companies and companies without Odoo use the same identity, closed when in doubt, without invented numbers | planned |  |  |
+| S5.10 | Planned companies and companies without Odoo use the same identity, closed when in doubt, without invented numbers | tested | backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php backend/tests/Feature/Workforce/Offices/OfficeDoorsTest.php<br>Tests: `every_role_can_be_drafted_in_every_kind_of_company_and_none_of_them_is_at_work_by_that`, `a_record_of_another_office_is_not_there_whether_it_is_a_strangers_a_sisters_or_the_groups` |  |
 
 ## Studio (section 6)
 
@@ -392,7 +392,7 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| S25.1 | Every private record has its office and source; group work its explicit set; none may be empty and mean all; a service identity without context reaches nothing | planned |  |  |
+| S25.1 | Every private record has its office and source; group work its explicit set; none may be empty and mean all; a service identity without context reaches nothing | tested | backend/app/Models/Concerns/KeptInAnOffice.php backend/tests/Feature/Workforce/Offices/OfficeIsolationTest.php<br>Tests: `with_no_office_in_scope_there_is_no_record_of_any`, `the_database_ties_no_record_to_one_of_another_office`, `a_job_enters_on_the_authority_its_person_has_at_that_moment_and_leaves_as_it_came` |  |
 | S25.2 | Size of office and rooms, names, counts, words, states, messages and events are private too, at the server, in the answers, in the events and in the client | planned |  |  |
 | S25.3 | A right taken away ends waiting work, kept answers, recall, delivery and following of an office; old data leave the client before a change of scope | planned |  |  |
 | S25.4 | No credentials or private facts in context, logs, searches or sources; minimised and masked as in V4 and V5 | planned |  |  |
@@ -404,17 +404,17 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| S26.1 | Existing records extended before new ones are made; no copy of documents, reports, memory, plans, decisions, tasks or people | planned |  |  |
-| S26.2 | Lasting numbers, keys that know their scope, versions that do not change, days of effect and observation, optimistic locking, keys against doubles, events with a version | planned |  |  |
-| S26.3 | Typed addresses with pages, filters and order, state and number, time and basis, links to results and evidence; nothing raw | planned |  |  |
-| S26.4 | Existing addresses stay as they were; migrations safe, back and forth, with the right of each role kept | planned |  |  |
-| S26.5 | A figure in the office is never the source of a state | planned |  |  |
+| S26.1 | Existing records extended before new ones are made; no copy of documents, reports, memory, plans, decisions, tasks or people | implemented | docs/v6/data/base.md backend/database/migrations/2027_07_01_096000_who_wrote_in_a_version_and_who_said_how_they_stand.php<br>Tests: `the_board_goes_back_and_forward_with_its_tasks_and_only_work_of_the_workforce_is_gone` | The pieces to come hold to it |
+| S26.2 | Lasting numbers, keys that know their scope, versions that do not change, days of effect and observation, optimistic locking, keys against doubles, events with a version | tested | backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Staff/TwoDecideAtOnceTest.php backend/tests/Feature/Workforce/WhatAnOfficeHoldsTest.php<br>Tests: `of_several_who_decide_at_once_one_is_first_and_the_others_look_again`, `a_version_that_was_approved_is_never_rewritten_and_never_removed`, `the_numbers_of_an_office_have_no_gap_and_no_double_under_parallel_writes` |  |
+| S26.3 | Typed addresses with pages, filters and order, state and number, time and basis, links to results and evidence; nothing raw | implemented | backend/routes/workforce/base.php backend/app/Http/Resources/Workforce/StaffAnswer.php backend/tests/Feature/Workforce/Staff/StaffAddressesTest.php<br>Tests: `a_list_is_narrowed_sorted_and_paged_and_costs_the_same_however_long_it_is`, `nothing_of_another_office_is_there_at_any_address` | The addresses of the other pieces |
+| S26.4 | Existing addresses stay as they were; migrations safe, back and forth, with the right of each role kept | tested | backend/database/migrations/2027_07_01_096000_who_wrote_in_a_version_and_who_said_how_they_stand.php backend/tests/Feature/Workforce/BackToTheReleaseBeforeTest.php<br>Tests: `the_board_goes_back_and_forward_with_its_tasks_and_only_work_of_the_workforce_is_gone` |  |
+| S26.5 | A figure in the office is never the source of a state | partial | backend/app/Domain/Workforce/Events/OfficeEvents.php backend/tests/Feature/Workforce/Events/OfficeEventsTest.php<br>Tests: `the_numbers_of_an_office_have_no_gap_and_no_double_under_parallel_writes` | The projection of the office reads kept state; it is a piece of its own |
 
 ## Running it (section 27)
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| S27.1 | A switch for the installation, for each office and each employee, off at first | planned |  |  |
+| S27.1 | A switch for the installation, for each office and each employee, off at first | tested | backend/app/Domain/Workforce/Offices/WorkforceSwitch.php backend/app/Domain/Workforce/Offices/OfficeDesk.php backend/tests/Feature/Workforce/Offices/OfficesInTheCenterTest.php backend/tests/Feature/Workforce/Staff/StaffAddressesTest.php<br>Tests: `it_is_off_until_somebody_turns_it_on_for_the_installation_and_then_for_each_office`, `turning_on_and_off_is_for_who_administers_and_a_stop_for_who_may_stop_and_each_says_why`, `off_the_staff_is_kept_and_no_address_of_it_answers`, `each_move_is_for_whoever_holds_its_permission_and_says_why_where_it_takes_something_away` |  |
 | S27.2 | The Control Tower shows workers, backlog, waiting, capacity, dependencies, time-outs, repeats, budget, coverage, health, quality, missed schedules, pauses | planned |  |  |
 | S27.3 | Runs name their company, version and person; logs without private words; alerts for failures, loops, unexpected cost, refused scope, stale state, replayed approvals, weak providers | planned |  |  |
 | S27.4 | A guide for operators: workers, schedules, capacity, models, sources, stopping, approvals, budgets, privacy, switches, way back | planned |  |  |
@@ -444,7 +444,7 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
 | M0 | Gate, inventory, threats, plan of drawing, switch and migrations written | planned |  |  |
-| M1 | The first specialists keep their identity; scoped roles and isolation proven; no shadow of users or companies | planned |  |  |
+| M1 | The first specialists keep their identity; scoped roles and isolation proven; no shadow of users or companies | tested | backend/app/Domain/Workforce/Staff/TemplateCatalogue.php backend/app/Domain/Workforce/Staff/PeopleDesk.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php backend/tests/Feature/Workforce/Staff/DepartmentsAndPeopleTest.php backend/tests/Feature/Workforce/Offices/OfficeIsolationTest.php<br>Tests: `every_role_speaks_both_languages_and_stands_on_what_exists`, `a_colleague_is_somebody_who_reaches_the_office_and_becomes_nothing_more_by_a_title`, `a_shared_employee_shows_in_one_office_nothing_of_another` |  |
 | M2 | An employee really uses shared tools with an approved version; a failed test blocks; no tool out of a prompt | planned |  |  |
 | M3 | Real finished work of several employees with verified results and no doubled records | planned |  |  |
 | M4 | Hard limits, races, taking back, budgets; nothing outward; nobody raises themselves | planned |  |  |
@@ -480,7 +480,7 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
 | S31.1 | One entry, single identities, real work and verified states; isolation, explicit group access, no raising of oneself, nothing outward, no unauthorised cost | planned |  |  |
-| A1.1 | The ten executives and nine departments with every role the appendix names, in Arabic | planned |  |  |
+| A1.1 | The ten executives and nine departments with every role the appendix names, in Arabic | tested | backend/resources/workforce/roles/strategy.php backend/resources/workforce/roles/law.php backend/app/Domain/Workforce/Staff/TemplateCatalogue.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php<br>Tests: `every_role_that_was_ordered_is_there_in_its_department_and_ten_of_them_are_executives`, `every_role_speaks_both_languages_and_stands_on_what_exists` |  |
 | A3.1 | A card for each employee: present and former tasks, last change, evidence, reports, cost, model, skills, training, results, review, and giving work and talking from it | planned |  |  |
 | A3.2 | Stopping an employee, task, department, company, sources, paid model or all of V6 is real and leaves the rest of the platform running | planned |  |  |
 | A3.3 | The proposed day: sync and quality, finance, market and strategy, the brief, watching during the day, a summary at its end; each company sets its own hours | planned |  |  |
