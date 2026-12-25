@@ -103,7 +103,7 @@ final class SchedulesTest extends TestCase
         self::assertSame(['missed', '2027-07-15', 1, 'nobody_looked_at_that_time'], [($then = $this->again($monthly))->last_came_to, $then->last_slot, $then->missed_in_a_row, $then->last_why]);
         self::assertCount(0, $this->comeOf($monthly));
         // Among its last times it says that it was missed, and not only that nothing was begun.
-        self::assertSame([['missed', 'nobody_looked_at_that_time']], array_map(static fn (array $one): array => [$one['came_to'], $one['why']['key'] ?? null], $this->pastTheDoors(fn (): array => ScheduleTurns::before($then, $this->groupOffice))));
+        self::assertSame([['missed', 'nobody_looked_at_that_time']], array_map(static fn (array $one): array => [$one['came_to'], $one['why']], $this->pastTheDoors(fn (): array => ScheduleTurns::before($then, $this->groupOffice))));
         self::assertSame(3, $this->pastTheDoors(static fn (): int => WorkforceEvent::query()->where('type', 'schedule.missed')->count()));
         // Of both somebody was told, once.
         self::assertSame(['Work did not begin at its time', 'Work did not begin at its time'], $this->toldTo($this->insider, NotificationTypes::WORKFORCE_WAITS)->filter(static fn (string $one): bool => str_contains($one, 'its time'))->values()->all());

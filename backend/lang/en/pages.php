@@ -70,6 +70,7 @@ return [
             'person' => ['staff' => 'Changing the place of a colleague', 'give' => 'Handing over their work'],
             'tower' => ['costs' => 'What the day cost'],
             'schedules' => ['set' => 'Setting schedules and quiet hours', 'item' => ['set' => 'Changing this schedule']],
+            'health' => ['installation' => 'How the whole installation runs'],
             'skill' => ['review' => 'Reviewing skills'],
             'group' => 'The office of a group',
             'performance' => ['item' => ['costs' => 'What the work cost'], 'costs' => 'What the work cost', 'advice' => ['staff' => 'Changing the staff']],
