@@ -199,6 +199,14 @@ final class EverySkillInEveryOfficeTest extends TestCase
     {
         foreach (array_filter(app(SkillLibrary::class)->all(), static fn (Ability $one): bool => $one->piece !== null) as $key => $skill) {
             $result = $this->use($this->oursOffice, $key, self::somethingFor($key));
+
+            // Those whose part has come. What each answers is held by the tests of that part.
+            if (in_array($key, ['ask_approval'], true)) {
+                $this->assertSame([SkillResult::REFUSED, 'it_asks_out_of_a_piece_of_work'], [$result->state, $result->why], $key);
+
+                continue;
+            }
+
             $this->assertSame([SkillResult::REFUSED, 'its_piece_is_not_there', ['missing:piece:'.$skill->piece]], [$result->state, $result->why, $result->unknown], $key);
         }
     }
