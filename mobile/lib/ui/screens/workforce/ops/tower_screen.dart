@@ -5,6 +5,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/api_client.dart';
 import '../../../../data/workforce/ops_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
@@ -211,6 +212,27 @@ class _ReadOut extends StatelessWidget {
   final OpsRepository ops;
   final Tap tap;
 
+  /// A list that does not come leaves the others where they are. Its number stands below all the same.
+  Future<List<(String, Json)>> _told(List<String> read) async {
+    ApiException? failed;
+    final told = await Future.wait([
+      for (final key in read)
+        () async {
+          try {
+            return (key, await ops.behind(key, most: _ofEach));
+          } on ApiException catch (cause) {
+            failed = cause;
+
+            return null;
+          }
+        }(),
+    ]);
+    final came = [...told.nonNulls];
+    if (failed case final cause? when came.isEmpty) throw cause;
+
+    return came;
+  }
+
   static bool _isClosed(String key, Json row) =>
       const {'work', 'quality', 'projects'}.contains(key.split('.').first) &&
       switch (row['title']) {
@@ -232,12 +254,7 @@ class _ReadOut extends StatelessWidget {
       key: ValueKey('$read'),
       title: opsPhone(strings, 'needs'),
       beside: answer,
-      load: () async => [
-        for (final (index, told) in (await Future.wait([
-          for (final key in read) ops.behind(key, most: _ofEach),
-        ])).indexed)
-          (read[index], told),
-      ],
+      load: () => _told(read),
       builder: (context, told) {
         final seen = <String>{};
 

@@ -56,6 +56,23 @@ Json _towerWith(Json counts, {Json over = const {}}) {
   });
 }
 
+/// What the web's tests are given, with an empty list behind each number they give none of.
+Map<String, Object> _answers() => {
+  for (final key in needsSomebody)
+    '$office/tower/$key': {
+      'data': <Object>[],
+      'meta': {
+        'count': key,
+        'kind': 'work',
+        'total': 0,
+        'page': 1,
+        'pages': 1,
+        'as_of': '2026-12-22T09:00:00+00:00',
+      },
+    },
+  ...kept('ops'),
+};
+
 /// Every number of what needs somebody at nought.
 final _calm = <String, dynamic>{
   for (final key in needsSomebody)
@@ -79,7 +96,7 @@ void main() {
     tester,
     page: page,
     pages: pages ?? everyPage,
-    answers: {...kept('ops'), ...answers},
+    answers: {..._answers(), ...answers},
     permissions: permissions,
     locale: locale,
     size: const Size(390, 9000),
@@ -111,7 +128,7 @@ void main() {
       'setting a schedule': _adding,
       'the health': _health,
     },
-    () => kept('ops'),
+    _answers,
     permissions: const ['workforce.view', 'workforce.schedule', 'workforce.administer'],
     latin: RegExp(
       r'Compare the prices of three rivals|Cash of the next month|The week of sales|Call the landlord|Read the price lists|Renew the licence|A second shop|What the new rule means|Work of Omar Adel|Nura Salem, version 3|Huda Nasser|Omar Adel|Nura Salem|[A-Z][a-z]+ [A-Z][a-z]+|KWD|Not before the audit|\bHN\b',
@@ -145,6 +162,19 @@ void main() {
       expect(screen.asked.any((one) => one.path.startsWith('$office/approvals/')), isTrue);
     });
 
+    testWidgets('reads out the others where one list does not come', (tester) async {
+      final screen = await open(
+        tester,
+        _tower,
+        answers: {
+          '$office/tower/approvals.for_you': const (403, {'message': 'Refused'}),
+        },
+      );
+
+      expect(screen.says('Compare the prices of three rivals'), isTrue);
+      expect(screen.says('Requests for you to decide'), isTrue);
+    });
+
     testWidgets('leads each number to the list it counts, asked for by the same query', (
       tester,
     ) async {
@@ -168,7 +198,6 @@ void main() {
         tester,
         _tower,
         answers: {
-          '$office/tower/schedules.stopped': kept('ops')['$office/tower/schedules.missed']!,
           '$office/tower': withData(
             _towerWith({
               'employees': {'at_work': null},
@@ -248,10 +277,15 @@ void main() {
     });
 
     testWidgets('names a number nobody counts by this name', (tester) async {
-      final screen = await open(tester, _count('work.invented'));
+      final screen = await open(
+        tester,
+        _count('work.invented'),
+        answers: {
+          '$office/tower/work.invented': const (404, {'message': 'Not here'}),
+        },
+      );
 
       expect(screen.says('Nothing is counted by this name.'), isTrue);
-      expect(screen.asked.where((one) => one.path.contains('invented')), isEmpty);
     });
 
     testWidgets('reads on through a long list until all of it is here', (tester) async {

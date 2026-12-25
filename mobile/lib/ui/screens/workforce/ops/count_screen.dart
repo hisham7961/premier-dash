@@ -3,7 +3,6 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/api_client.dart';
 import '../../../../data/workforce/ops_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
@@ -13,6 +12,7 @@ import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart';
+import '../../strategy/parts/record.dart' show RecordSection;
 import '../gov/approvals_screen.dart' show RequestRow;
 import '../parts/asking.dart' show QuietLine;
 import '../parts/moments.dart';
@@ -45,14 +45,11 @@ class CountScreen extends StatelessWidget {
       auth: auth,
       filters: filters,
       regions: (context, office) => [
-        if (isKnown)
-          _Rows(
-            count,
-            ops: opsOf(office, filters),
-            tap: tapFrom(context, office, auth: auth, filters: filters),
-          )
-        else
-          StateBlock(state: LoadState.empty, title: opsSay(strings, 'list.notThere')),
+        _Rows(
+          count,
+          ops: opsOf(office, filters),
+          tap: tapFrom(context, office, auth: auth, filters: filters),
+        ),
       ],
     );
   }
@@ -73,7 +70,6 @@ class _RowsState extends State<_Rows> {
   /// So many pages are here. A refresh asks for each of them again.
   int _pages = 1;
   bool _isAsking = false;
-  final _section = GlobalKey<AsyncSectionState<Json>>();
 
   Future<Json> _load() async {
     final told = await Future.wait([
@@ -92,33 +88,21 @@ class _RowsState extends State<_Rows> {
     };
   }
 
-  Future<void> _more() async {
+  Future<void> _more(BuildContext within) async {
     setState(() {
       _pages++;
       _isAsking = true;
     });
-    await _section.currentState?.refresh();
+    await within.findAncestorStateOfType<AsyncSectionState<Json?>>()?.refresh();
     if (mounted) setState(() => _isAsking = false);
   }
 
   @override
-  Widget build(BuildContext context) => AsyncSection<Json>(
-    key: _section,
-    rows: 6,
-    load: () async {
-      try {
-        return await _load();
-      } on ApiException catch (cause) {
-        if (cause.status != 404) rethrow;
-
-        return const {'gone': true};
-      }
-    },
+  Widget build(BuildContext context) => RecordSection(
+    missing: opsSay(Strings.of(context), 'list.notThere'),
+    load: _load,
     builder: (context, answer) {
       final strings = Strings.of(context);
-      if (answer['gone'] == true) {
-        return StateBlock(state: LoadState.empty, title: opsSay(strings, 'list.notThere'));
-      }
       final (rows, meta) = (rowsOf(answer['data']), mapOf(answer['meta']));
       final total = (meta['total'] as num? ?? 0).toInt();
       final hasMore = rows.length < total && _pages < ((meta['pages'] as num?) ?? 1);
@@ -128,10 +112,11 @@ class _RowsState extends State<_Rows> {
         spacing: 14,
         children: [
           OldNote(answer),
-          ProseText(
-            opsSay(strings, 'how.${widget.count}'),
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
+          if (isACount(strings, widget.count))
+            ProseText(
+              opsSay(strings, 'how.${widget.count}'),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
           RowsCard(
             title: strings.plural('workforce.ops.list.total', total),
             empty: opsSay(strings, 'list.none'),
@@ -146,7 +131,7 @@ class _RowsState extends State<_Rows> {
                   child: Center(child: CircularProgressIndicator()),
                 )
               else if (hasMore)
-                LinkLine(strings('app.more'), _more)
+                Builder(builder: (within) => LinkLine(strings('app.more'), () => _more(within)))
               else if (rows.isNotEmpty)
                 QuietLine(strings.plural('workforce.phone.ops.list.end', rows.length)),
             ],
