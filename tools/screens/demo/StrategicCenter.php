@@ -211,7 +211,7 @@ final class StrategicCenter
     /** The mirror was built once. On each day of the center it was read a little before, or no guardian would trust a figure. */
     private function theBooksWereRead(): void
     {
-        DB::table('sync_checkpoints')->update(['last_success_at' => now()->subMinutes(10), 'last_attempt_at' => now()->subMinutes(10)]);
+        DB::table('sync_checkpoints')->update(['last_success_at' => now()->subMinute(), 'last_attempt_at' => now()->subMinute()]);
     }
 
     private function workNobodyAsksFor(): void
