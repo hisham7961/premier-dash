@@ -11,7 +11,6 @@ use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Contracts\Seats;
 use App\Domain\Workforce\Events\EventType;
 use App\Domain\Workforce\Events\OfficeEvent;
-use App\Domain\Workforce\Events\OfficeEvents;
 use App\Domain\Workforce\Governance\VersionRequests;
 use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficesInReach;

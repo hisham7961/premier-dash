@@ -8,12 +8,10 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Strategy\Ports\StateOfTheBooks;
 use App\Domain\Workforce\ActingFor;
-use App\Domain\Workforce\Contracts\Capabilities;
 use App\Domain\Workforce\Contracts\Pulse;
 use App\Domain\Workforce\Contracts\Skill;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\SkillDesk;
-use App\Domain\Workforce\Governance\Verdict;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Skills\Figure;
 use App\Domain\Workforce\Skills\SkillCall;
@@ -54,15 +52,21 @@ final class WhatWasPaidForIsUsedAgainTest extends TestCase
         $this->openTheBooksOfCost();
         $this->budget($this->oursOffice, '50');
         $this->budget($this->twoBooksOffice, '50');
-        $this->desk = new class($this->priced) implements SkillDesk
+        $this->desk = new class($this->priced, $this->allowed) implements SkillDesk
         {
             public int $used = 0;
 
-            public function __construct(private readonly AiModel $model) {}
+            /** @var list<array<string, mixed>> what was asked of it before something kept was given */
+            public array $askedWhyNot = [];
+
+            /** @param  array<string, bool>  $allowed */
+            public function __construct(private readonly AiModel $model, private array &$allowed) {}
 
             public function whyNot(ActingFor $acting, string $skill, array $input, array $restsOn = []): ?string
             {
-                return null;
+                $this->askedWhyNot[] = [$skill, $input, $restsOn];
+
+                return $this->allowed['is'] && ($acting->ceiling === null || array_diff($restsOn, $acting->ceiling) === []) ? null : 'not_permitted';
             }
 
             public function use(ActingFor $acting, string $skill, array $input, ?Pulse $pulse = null): SkillResult
@@ -115,20 +119,9 @@ final class WhatWasPaidForIsUsedAgainTest extends TestCase
                 };
             }
         };
-        $capabilities = new class($this->allowed) implements Capabilities
-        {
-            /** @param  array<string, bool>  $allowed */
-            public function __construct(private array &$allowed) {}
-
-            public function of(ActingFor $acting, string $act, ?SkillDefinition $skill = null): Verdict
-            {
-                return $this->allowed['is'] ? Verdict::allowed() : Verdict::refused('not_permitted');
-            }
-        };
         $this->app->bind(SkillDesk::class, fn (): SkillDesk => $this->desk);
         $this->app->instance(SkillCatalogue::class, $catalogue);
         $this->app->instance(StateOfTheBooks::class, $this->state);
-        $this->app->instance(Capabilities::class, $capabilities);
     }
 
     #[Test]
@@ -173,6 +166,7 @@ final class WhatWasPaidForIsUsedAgainTest extends TestCase
         $this->allowed['is'] = false;
         $this->ask($this->employeeFor($this->oursOffice, $layla));
         self::assertSame(6, $this->desk->used, 'Whether it is let is asked where it always is.');
+        self::assertSame(['invented.reading', ['year' => 2027], [P::REPORTS_VIEW_COMBINED]], end($this->desk->askedWhyNot));
     }
 
     #[Test]

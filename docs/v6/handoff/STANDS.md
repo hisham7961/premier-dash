@@ -25,6 +25,21 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - **A new permission** goes into one half of `Staff\RightsOfEmployees` (an employee may hold it, or people only).
 - `DepartmentDesk`, `PeopleDesk`: departments and people of the platform as colleagues. `standsAs()` null means that nobody said, and is shown so.
 - Name, face and link of whoever it is: `Who`.
+- **Whether somebody still belongs to an office** (reaches it, last day not over): `StillHere`. Whoever names a person to manage, review or answer asks it.
+- A change of place is told by `StaffEvents::placed` with what of it changed and why (`DeploymentPlaced` is version 2). Reasons of acts on an employee are kept in `workforce_event_reasons` and never written over: `EmployeeHistory`, `GET deployments/{d}/history`, shown by `components/workforce/people/HistoryPart`.
+- **Whoever changes the name or the place of an employee calls `VersionRequests::renew($office, $deployment)`** in the same transaction: a waiting approval is of the name and place that were read.
+- Promotion (`PromotionOfAnEmployee`), handing over open work and reviews (`Handover`), leaving (`PeopleDesk::leave`). Work goes to another reviewer only through `OrderBoard::reviewsNow`.
+- `WhoWorksOn::find` (which employees stand behind an assistant, an officer, a task, a decision) needs its reader.
+- On the web: `MoveDialog` and `MoveChanges` before any move of an employee; a part of the page of an employee is one line in `lib/workforce/employeeParts.js`.
+
+## Writing an employee (`Studio`, `../WORKFORCE_ORGANIZATION_AND_STUDIO.md`)
+- `Beginnings::asked` turns a role, a template, a copy, a shared one or nothing into an `EmployeeDraft`; there is one address that makes employees, `POST employees`.
+- `Builder::of` is a version in ten steps with what is missing; `Preview::of` asks the `Resolver` itself (`wouldBe`), never a second list; `Comparison::of` is what the approval center shows as `about.compared`.
+- `Approvers`: who was named for law, audit or finance approves its employees, and nobody else; with nobody named, whoever governs. `whyNot`, `whyNotInto` (somebody with terms in force coming into such a field), `whoCan`. The field follows from the skills as well as from the role.
+- `$version->writers()` and `writersUnapproved()` say whose words it holds, also through copies and templates: nobody approves their own.
+- `Proposals::in` reads which staff an office could do with and makes nothing; `ProposalAnswers` puts aside, takes back, takes up.
+- `WordsThatGive::in` finds instructions that read as a permission. What slips past opens nothing.
+- A link begins somebody: `/workforce/studio/new?from=role:{key}|template:{id}|copy:{id}|shared:{id}|own`; a new version of somebody at work: `/workforce/studio?change={deployment}`.
 
 ## Work (`Orders`, on the one task board)
 - Give: `OrderBoard::give(new OrderDraft(title, purpose, to, …), ActingFor)` gives `Given {order, created, problems}`; the same work asked twice is one order. An alert gives `about` and `evidence`: it is taken up again only on other evidence.
