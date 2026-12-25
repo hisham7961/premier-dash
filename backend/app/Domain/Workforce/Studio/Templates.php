@@ -107,7 +107,7 @@ final readonly class Templates
             }
 
             $row->fill(['archived_at' => $closed ? now() : null]);
-            $this->trail->write('workforce.template.'.($closed ? 'closed' : 'reopened'), $office, $row, $by);
+            $this->trail->write($closed ? 'workforce.template.closed' : 'workforce.template.reopened', $office, $row, $by);
 
             return [];
         });

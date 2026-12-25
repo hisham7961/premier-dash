@@ -12,6 +12,7 @@ use App\Domain\Workforce\Studio\Beginnings;
 use App\Domain\Workforce\Studio\Builder;
 use App\Domain\Workforce\Studio\Steps;
 use App\Domain\Workforce\Studio\WordsThatGive;
+use App\Models\User;
 use App\Models\WorkforceDeployment as D;
 use App\Models\WorkforceDeploymentVersion as V;
 use App\Models\WorkforceEmployee;
@@ -236,7 +237,7 @@ final class FromANameToWorkTest extends TestCase
     }
 
     /** @return array<string, mixed> */
-    private function builder(D $one, ?\App\Models\User $reader = null): array
+    private function builder(D $one, ?User $reader = null): array
     {
         $reader ??= $this->writes;
 

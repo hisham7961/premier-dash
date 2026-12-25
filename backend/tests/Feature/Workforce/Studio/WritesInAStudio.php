@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Studio;
 
 use App\Domain\Access\Permissions as P;
-use App\Domain\Workforce\Staff\EmployeeDraft;
 use App\Domain\Workforce\Staff\StaffDesk;
 use App\Domain\Workforce\Studio\Beginnings;
 use App\Models\User;

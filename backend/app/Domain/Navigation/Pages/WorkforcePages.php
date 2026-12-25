@@ -32,6 +32,13 @@ final class WorkforcePages
             new Page('workforce.results', '/workforce/results', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.results.index']),
             new Page('workforce.results.item', '/workforce/results/:result', [P::WORKFORCE_VIEW], ['workforce.offices.results.show'], parts: ['file' => [P::REPORTS_EXPORT]]),
             // Workforce Management.
+            new Page('workforce.studio', '/workforce/studio', [P::WORKFORCE_VIEW, P::WORKFORCE_STAFF], ['workforce.offices.studio.show', 'workforce.offices.studio.proposals.index'], parts: ['approve' => [P::WORKFORCE_APPOINT], 'name' => [P::WORKFORCE_GOVERN]]),
+            new Page('workforce.studio.new', '/workforce/studio/new', [P::WORKFORCE_VIEW, P::WORKFORCE_STAFF], ['workforce.offices.studio.roles', 'workforce.offices.studio.beginning']),
+            new Page('workforce.studio.templates', '/workforce/studio/templates', [P::WORKFORCE_VIEW, P::WORKFORCE_STAFF], ['workforce.offices.studio.templates.index', 'workforce.offices.studio.roles']),
+            new Page('workforce.studio.template', '/workforce/studio/templates/:template', [P::WORKFORCE_VIEW, P::WORKFORCE_STAFF], ['workforce.offices.studio.templates.show', 'workforce.offices.studio.choices']),
+            new Page('workforce.studio.version', '/workforce/studio/versions/:version', [P::WORKFORCE_VIEW, P::WORKFORCE_STAFF], ['workforce.offices.versions.builder', 'workforce.offices.studio.choices'], parts: ['approve' => [P::WORKFORCE_APPOINT]]),
+            new Page('workforce.studio.preview', '/workforce/studio/versions/:version/preview', [P::WORKFORCE_VIEW], ['workforce.offices.versions.preview']),
+            new Page('workforce.studio.compare', '/workforce/studio/versions/:version/compare', [P::WORKFORCE_VIEW], ['workforce.offices.versions.compare']),
             new Page('workforce.skills', '/workforce/skills', [P::WORKFORCE_VIEW], ['workforce.offices.skills.index']),
             new Page('workforce.skillReviews', '/workforce/skills/review', [P::WORKFORCE_VIEW, P::WORKFORCE_GOVERN], ['workforce.center.skills.waiting']),
             new Page('workforce.skill', '/workforce/skills/:skill', [P::WORKFORCE_VIEW], ['workforce.offices.skills.show', 'workforce.center.skills.show'], parts: ['review' => [P::WORKFORCE_GOVERN]]),

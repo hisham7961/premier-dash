@@ -134,6 +134,6 @@ final readonly class ProposalAnswers
             'said' => ['kind' => $proposal['kind'], 'role' => $proposal['role'], 'deployments' => $proposal['deployments'], 'reasons' => $proposal['reasons']],
             'answered_by' => $by->id, 'answered_at' => now(),
         ] + $with);
-        $this->trail->write('workforce.proposal.'.$answer, $office, $row, $by, ['key' => $proposal['key']]);
+        $this->trail->write($answer === Answer::PUT_ASIDE ? 'workforce.proposal.put_aside' : 'workforce.proposal.taken_up', $office, $row, $by, ['key' => $proposal['key']]);
     }
 }
