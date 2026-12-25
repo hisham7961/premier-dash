@@ -10,6 +10,7 @@ use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Contracts\Gates;
 use App\Domain\Workforce\Contracts\Holds;
+use App\Domain\Workforce\Contracts\Projects;
 use App\Domain\Workforce\Contracts\PurseOfARun;
 use App\Domain\Workforce\Contracts\PursesOfRuns;
 use App\Domain\Workforce\Contracts\Recall;
@@ -379,7 +380,9 @@ final readonly class RunCarrier
             return RunEnd::blocked($why);
         }
 
-        $this->book->ends($run, $step, WorkforceRunStep::DONE, null, ['result' => ['results' => $found], 'digest' => WorkResult::digestOf($found), 'rests_on' => array_values(array_unique($rests))]);
+        // What was planned and is not there is said by whoever joins the rest.
+        $leftOut = $run->method_key === Methods::JOIN && $order->project_id !== null ? app(Projects::class)->leftOut($order) : [];
+        $this->book->ends($run, $step, WorkforceRunStep::DONE, null, ['result' => ['results' => $found, 'left_out' => $leftOut], 'digest' => WorkResult::digestOf([...$found, ...$leftOut]), 'rests_on' => array_values(array_unique($rests))]);
 
         return null;
     }
@@ -574,6 +577,7 @@ final readonly class RunCarrier
 
             return new Part($one->key, $step->title, $one->skill, $step->skill_version, $step->given(), $step->why, $one->advises);
         }, $method->steps);
+        $parts = [...$parts, ...array_map(static fn (array $one): Part => new Part($one['key'], $one['title'], null, null, SkillResult::without(SkillResult::FAILED, $one['why'])), $of('gather')['left_out'] ?? [])];
         $known = array_map(static fn (array $one): Known => new Known($one['layer'], $one['text'], $one['source'], $one['standing'], $one['asOf'] ?? null, $one['restsOn'] ?? [], $one['id'] ?? null), $of('recall')['known'] ?? []);
         $zone = $this->clock->zone($this->offices->office());
         $others = array_map(static function (array $one) use ($zone): array {

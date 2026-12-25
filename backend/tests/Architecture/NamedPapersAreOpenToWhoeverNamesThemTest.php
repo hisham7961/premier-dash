@@ -28,6 +28,7 @@ final class NamedPapersAreOpenToWhoeverNamesThemTest extends TestCase
         'app/Http/Controllers/Api/V1/Legal/LegalTaskController.php letter' => 'narrows the people work could be given to, to those who reach that letter; one the reader does not reach is not found',
         'app/Http/Controllers/Api/V1/Legal/DataRoomController.php document' => 'narrows the list of rooms to those that hold one paper',
         'app/Http/Controllers/Api/V1/Legal/LegalTaxCreditController.php documents' => 'invoices of the books a customer kept tax back from, looked for among those of the company the credit is for',
+        'app/Http/Requests/Workforce/Chief/AskRequest.php document' => 'the number a plan is about; nothing is told of the paper, and the step that reads it opens it with the rights of whoever asked',
     ];
 
     private const THE_CENTRE = 'app/Http/Controllers/Api/V1/Legal/';

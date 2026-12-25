@@ -123,7 +123,7 @@ return [
     'steps' => [
         'opened' => 'The question was opened.', 'proposed' => 'The center brought the question.', 'prepared' => 'A first version was made of the options that came with it.', 'written' => 'It was written on.', 'board_called' => 'The board was called.', 'board_heard' => 'The board was heard.',
         'board_failed' => 'The meeting could not be held.', 'submitted' => 'It was sent for approval.', 'withdrawn' => 'The request was taken back.', 'approved' => 'It was approved.', 'refused' => 'It was refused.', 'deferred' => 'It was put off until :until.',
-        'resumed' => 'It was taken up again.', 'its_day_came' => 'The day it was put off to has come.', 'given' => ':name has it now.', 'changed' => 'Its day, weight or reason was changed.', 'begun' => 'It is being carried out.', 'done' => 'It was carried out and closed.', 'dropped' => 'It was closed without being carried out.',
+        'resumed' => 'It was taken up again.', 'its_day_came' => 'The day it was put off to has come.', 'given' => ':name has it now.', 'changed' => 'Its day, weight or reason was changed.', 'begun' => 'It is being carried out.', 'done' => 'It was carried out and closed.', 'dropped' => 'It was closed without being carried out.', 'taken_back' => 'Whoever brought the question does not ask it any more.',
         'reopened' => 'It was opened again.', 'look_again' => 'What it rests on has changed.', 'not_the_same_any_more' => 'What it rested on has changed, so it has to be asked again.', 'measured' => 'Its outcome was measured.',
     ],
     'found' => ['decision' => 'Decisions'],

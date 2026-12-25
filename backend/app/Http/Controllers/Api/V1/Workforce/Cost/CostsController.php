@@ -20,6 +20,7 @@ use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use App\Models\WorkforceProject;
 use App\Models\WorkforcePurse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -47,7 +48,7 @@ final class CostsController extends Controller
             'order' => WorkforceOrder::query()->where('office_id', $office->id)->whereKey($number)->exists(),
             'deployment' => WorkforceDeployment::query()->where('office_id', $office->id)->whereKey($number)->exists(),
             'department' => WorkforceDepartment::query()->where('office_id', $office->id)->whereKey($number)->exists(),
-            'project' => WorkforceOrder::query()->where('office_id', $office->id)->where('project_id', $number)->exists(),
+            'project' => WorkforceProject::query()->where('office_id', $office->id)->whereKey($number)->exists(),
             default => WorkforcePurse::query()->where('office_id', $office->id)->where('run_id', $number)->exists(),
         };
 

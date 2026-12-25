@@ -34,6 +34,8 @@ final class Told
             $kind === 'missing' && $about !== null => self::missing($about),
             $kind === 'right' && $about !== null && isset(Permissions::catalogue()[$about]) => ['en' => SkillStandings::right($about)['name'], 'ar' => SkillStandings::right($about)['name_ar']],
             Words::has('why.'.$kind) => Words::both('why.'.$kind, ['about' => (string) $about]),
+            // What the board said to work an employee wanted to put on it.
+            trans()->has('workforce_board.problems.'.$kind, 'en', false) => ['en' => (string) __('workforce_board.problems.'.$kind, [], 'en'), 'ar' => (string) __('workforce_board.problems.'.$kind, [], 'ar')],
             default => null,
         };
     }
