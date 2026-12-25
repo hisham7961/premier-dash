@@ -12,11 +12,17 @@ import '../../../widgets/choice_menu.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
+import '../../legal/form_asks.dart' show Choice;
 import '../parts/asking.dart' show doneOrReadAgain, QuietLine;
+import 'hand_over.dart' show numberIn;
 import 'staff_words.dart';
 
 /// What was chosen on the sheet.
 typedef MoveChoice = ({int? office, int? successor, String? reason});
+
+/// What an employee that goes away leaves behind: how much of it is in its hands, how much it has to review,
+/// how much stands open with it in all, and whether it manages, reviews or leads anybody.
+typedef LeftBehind = ({int inHand, int toReview, int open, bool stands});
 
 class MoveSheet extends StatefulWidget {
   const MoveSheet({
@@ -30,6 +36,9 @@ class MoveSheet extends StatefulWidget {
     this.isDanger = false,
     this.offices,
     this.successors,
+    this.leaves,
+    this.handOver,
+    this.needsAReason = false,
   });
 
   /// The page the employee stands on, which is read again where the server refuses.
@@ -46,8 +55,17 @@ class MoveSheet extends StatefulWidget {
   /// The offices it can go to. Null for a move within its own.
   final List<(String, String, String?)>? offices;
 
-  /// Who could take over what it leads, manages, reviews and has in hand. Null where nothing is left behind.
-  final Future<List<(String, String, String?)>> Function()? successors;
+  /// Who could take over: the employees for what it leads, manages and reviews, and they and the people for its
+  /// work. Null where nothing is left behind.
+  final Future<({List<Choice> employees, List<Choice> people})> Function()? successors;
+  final LeftBehind? leaves;
+
+  /// Gives its work on before it goes, and answers what stayed and why.
+  final Future<List<String>> Function({String? to, String? reviews, required String done})?
+  handOver;
+
+  /// A reason is asked for whatever the server says of it.
+  final bool needsAReason;
 
   @override
   State<MoveSheet> createState() => _MoveSheetState();
@@ -55,10 +73,19 @@ class MoveSheet extends StatefulWidget {
 
 class _MoveSheetState extends State<MoveSheet> with Acts {
   int? _office;
-  int? _successor;
+
+  /// `d13`, whoever leads, manages and reviews in its place.
+  String? _heir;
+
+  /// `d13` or `u7`, whoever has its work from then on.
+  String? _worker;
+  String _done = '';
   String _reason = '';
   Json? _told;
-  List<(String, String, String?)> _others = const [];
+  ({List<Choice> employees, List<Choice> people})? _others;
+
+  /// The employee named for it, or the one its work goes to.
+  int? get _successor => numberIn(_heir ?? _worker, 'd');
 
   bool get _isAsked => widget.offices == null || _office != null;
 
@@ -74,21 +101,29 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
     return told;
   }
 
-  Future<void> _chooseSuccessor() => act(() async {
-    if (_others.isEmpty) _others = await widget.successors!();
+  List<Choice> get _workers => [...?_others?.employees, ...?_others?.people];
+
+  Future<void> _choose({required bool isWork}) => act(() async {
+    final others = _others ??= await widget.successors!();
     if (!mounted) return;
     final strings = Strings.of(context);
+    final choices = isWork ? _workers : others.employees;
     final chosen = await showChoiceSheet<String>(
       context,
-      title: peopleSay(strings, 'move.successor'),
-      note: _others.isEmpty ? peopleSay(strings, 'move.noSuccessor') : null,
-      value: _successor == null ? '' : '$_successor',
-      choices: [('', peopleSay(strings, 'move.nobodyTakesOver'), null), ..._others],
+      title: strings('workforce.parts.move.field.${isWork ? 'successor' : 'heir'}'),
+      note: choices.isEmpty
+          ? peopleSay(strings, 'move.noSuccessor')
+          : strings('workforce.parts.move.${isWork ? 'successorHint' : 'heirHint'}'),
+      value: (isWork ? _worker : _heir) ?? '',
+      choices: [('', peopleSay(strings, 'move.nobodyTakesOver'), null), ...choices],
     );
     if (chosen == null || !mounted) return;
+    final before = _successor;
     setState(() {
-      _successor = int.tryParse(chosen);
-      _told = null;
+      final who = chosen.isEmpty ? null : chosen;
+      isWork ? _worker = who : _heir = who;
+      // What it would change is asked again only where the server is asked with somebody else.
+      if (_successor != before) _told = null;
     });
   });
 
@@ -108,26 +143,51 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
 
   Future<void> _send() async {
     final strings = Strings.of(context);
-    final reason = _reason.trim();
-    if (mapOf(_told?['needs'])['reason'] == true && reason.isEmpty) {
+    String field(String key) => strings('workforce.parts.move.field.$key');
+    final (reason, done) = (_reason.trim(), _done.trim());
+    final leaves = widget.leaves;
+    final missing = [
+      if ((leaves?.inHand ?? 0) > 0 && _worker == null) field('successor'),
+      if ((leaves?.toReview ?? 0) > 0 && _successor == null) field('heir'),
+      if ((leaves?.open ?? 0) > 0 && done.isEmpty) field('done'),
+    ];
+    if (missing.isNotEmpty) {
+      setState(
+        () => refusals = [
+          strings('legal.form.needed', {'fields': missing.join(strings.isArabic ? '، ' : ', ')}),
+        ],
+      );
+
+      return;
+    }
+    if (_asksWhy && reason.isEmpty) {
       setState(() => refusals = [strings('workforce.parts.stop.reasonMissing')]);
 
       return;
     }
+    var stayed = const <String>[];
     final isDone = await act(
-      () => doneOrReadAgain(
-        widget.page,
-        () => widget.send((
+      () => doneOrReadAgain(widget.page, () async {
+        if ((leaves?.open ?? 0) > 0) {
+          stayed = await widget.handOver!(to: _worker, reviews: _heir ?? _worker, done: done);
+          // It keeps its place as long as something stays with it.
+          if (stayed.isNotEmpty) return;
+        }
+        await widget.send((
           office: _office,
           successor: _successor,
           reason: reason.isEmpty ? null : reason,
-        )),
-      ),
+        ));
+      }),
     );
-    if (isDone && mounted) Navigator.of(context).pop(true);
+    if (!mounted) return;
+    if (stayed.isNotEmpty) return setState(() => refusals = stayed);
+    if (isDone) Navigator.of(context).pop(true);
   }
 
-  static String? _called(List<(String, String, String?)> choices, int? id) =>
+  bool get _asksWhy => widget.needsAReason || mapOf(_told?['needs'])['reason'] == true;
+
+  static String? _called(List<Choice> choices, Object? id) =>
       choices.where((one) => one.$1 == '$id').firstOrNull?.$2;
 
   @override
@@ -135,11 +195,21 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
     final strings = Strings.of(context);
     String t(String key) => peopleSay(strings, 'move.$key');
     final told = _told;
+    // Its work goes to somebody first, so it no longer stands in the way once they are named.
+    bool stops(Object? code) => !(_worker != null && code == 'work_is_in_hand');
     final problems = [
-      for (final line in rowsOf(told?['details'])) ?inLanguage(strings, line['en'], line['ar']),
+      for (final line in rowsOf(told?['details']))
+        if (stops(line['code'])) ?inLanguage(strings, line['en'], line['ar']),
     ];
     final needs = mapOf(told?['needs']);
-    final isInTheWay = listOf(told?['problems']).isNotEmpty;
+    final isInTheWay = listOf(told?['problems']).any(stops);
+    final leaves = widget.leaves;
+    final needsAnHeir =
+        leaves != null &&
+        (leaves.stands ||
+            leaves.toReview > 0 ||
+            _heir != null ||
+            listOf(told?['problems']).contains('somebody_has_to_review_in_its_place'));
 
     return ActSheet(
       title: widget.title,
@@ -166,10 +236,10 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 12,
               children: [
-                if (listOf(told['problems']).isNotEmpty)
+                if (problems.isNotEmpty)
                   NoteBox(tone: Urgency.warning, title: t('inTheWay'), lines: problems),
                 if (idOf(told['open_orders'] ?? 0) case final many when many > 0)
-                  ProseText(strings.plural('workforce.people.move.inHand', many)),
+                  ProseText(strings.plural('workforce.phone.people.move.inHand', many)),
                 Text(t('changes'), style: Theme.of(context).textTheme.titleMedium),
                 ChangesList(told['changes']),
                 if (mapOf(told['needs'])['approval'] == true) QuietLine(t('approval')),
@@ -177,17 +247,33 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
               ],
             ),
           ),
-        if (widget.successors != null && _isAsked)
+        if (_isAsked && (leaves?.inHand ?? 0) > 0)
           ChooserRow(
-            label: t('successor'),
-            value: _called(_others, _successor) ?? t('nobodyTakesOver'),
-            empty: _successor == null,
-            onTap: busy ? null : _chooseSuccessor,
+            label: strings('workforce.parts.move.field.successor'),
+            value: _called(_workers, _worker) ?? t('nobodyTakesOver'),
+            empty: _worker == null,
+            onTap: busy ? null : () => _choose(isWork: true),
           ),
-        if (told != null && needs['reason'] == true)
+        if (_isAsked && needsAnHeir)
+          ChooserRow(
+            label: strings('workforce.parts.move.field.heir'),
+            value: _called(_others?.employees ?? const [], _heir) ?? t('nobodyTakesOver'),
+            empty: _heir == null,
+            onTap: busy ? null : () => _choose(isWork: false),
+          ),
+        if (_isAsked && (leaves?.open ?? 0) > 0)
+          WordsField(
+            label: strings('workforce.parts.move.field.done'),
+            hint: strings('workforce.parts.move.doneHint'),
+            lines: 3,
+            onChanged: (words) => _done = words,
+          ),
+        if (told != null)
           WordsField(
             label: strings('workforce.parts.stop.reason'),
-            hint: strings('workforce.parts.stop.reasonHint'),
+            hint: _asksWhy
+                ? strings('workforce.parts.stop.reasonHint')
+                : strings('workforce.parts.move.reasonHint'),
             lines: 2,
             onChanged: (words) => _reason = words,
           ),
