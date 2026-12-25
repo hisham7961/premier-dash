@@ -45,7 +45,7 @@ final class TowerController extends Controller
 {
     public function __construct(private readonly Tower $tower, private readonly OpsAnswer $answer, private readonly OfficeHours $hours) {}
 
-    public function show(Request $request, WorkforceOffice $office, SwitchDesk $switches, SourcesStand $sources): JsonResponse
+    public function show(Request $request, WorkforceOffice $office, SwitchDesk $switches, SourcesStand $sources, HealthOfRunning $health): JsonResponse
     {
         $counts = [];
 
@@ -59,10 +59,12 @@ final class TowerController extends Controller
 
         return response()->json(['data' => [
             'counts' => $counts,
+            // While nobody looks, nothing is found stuck or missed: that comes before every count.
+            'clock' => $health->clock(),
             // Of these nobody counts yet, and that is said: it is not nought.
             'not_counted' => array_map(static fn (string $group): array => ['group' => $group, 'why' => OpsAnswer::why('its_piece_is_not_there')], $this->tower->notCountedYet()),
             'cost_today' => $this->tower->costToday($office, $request->user()),
-            'next' => WorkforceSchedule::query()->where('office_id', $office->id)->with(['deployment.employee', 'deployment.department'])->inForce()->paused(false)->orderBy('next_at')->limit(5)->get()
+            'next' => WorkforceSchedule::query()->where('office_id', $office->id)->with(['deployment.employee', 'deployment.department'])->inForce()->paused(false)->where('next_at', '>=', Tower::longSince()->utc())->orderBy('next_at')->limit(5)->get()
                 ->map(static fn (WorkforceSchedule $one): array => ['schedule' => (int) $one->id, 'names' => $one->names, 'who' => $one->deployment === null ? null : Who::employee($one->deployment), 'at' => $one->next_at->toIso8601String()])->all(),
             'books_read' => ['oldest' => $reads === [] ? null : min($reads)->toIso8601String(), 'why' => $reads === [] ? OpsAnswer::why('no_books_are_read') : null],
             'models' => Breaker::state(), 'switches' => $switches->of($office, $request->user()),
@@ -116,9 +118,9 @@ final class TowerController extends Controller
         ]);
     }
 
-    public function health(WorkforceOffice $office, HealthOfRunning $health): JsonResponse
+    public function health(Request $request, WorkforceOffice $office, HealthOfRunning $health): JsonResponse
     {
-        return response()->json(['data' => $health->of($office) + ['what_is_done' => WhatIsDone::told()]]);
+        return response()->json(['data' => $health->of($office, $request->user()) + ['what_is_done' => WhatIsDone::told()]]);
     }
 
     public function healthOfThePlatform(HealthOfRunning $health, OfficeContext $offices): JsonResponse

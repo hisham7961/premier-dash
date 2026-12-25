@@ -25,8 +25,8 @@ final readonly class Cadence
      */
     public function __construct(public string $every, public string $at, public ?int $on, public string $zone, public array $offDays = [], public ?array $quiet = null, public ?string $fromOn = null) {}
 
-    /** The first time after this moment. */
-    public function after(\DateTimeInterface $moment): CarbonImmutable
+    /** The first time after this moment, and of a later day than the last one it is known to have had. */
+    public function after(\DateTimeInterface $moment, ?string $lastSlot = null): CarbonImmutable
     {
         $moment = CarbonImmutable::instance($moment);
         // One day back: quiet hours may put yesterday's time into this morning.
@@ -37,7 +37,7 @@ final readonly class Cadence
         }
 
         for ($i = 0; $i <= self::DAYS_AHEAD; $i++, $day = $day->addDay()) {
-            if ($this->isADay($day) && ($time = $this->timeOn($day))->greaterThan($moment)) {
+            if ($day->toDateString() > (string) $lastSlot && $this->isADay($day) && ($time = $this->timeOn($day))->greaterThan($moment)) {
                 return $time->utc();
             }
         }
@@ -65,10 +65,16 @@ final readonly class Cadence
         return $count;
     }
 
-    /** What one time is called: its day on the clock of the office. */
+    /**
+     * What one time is called: the day it belongs to, on the clock of the office. What the quiet hours of a night put
+     * into the morning belongs to the evening it was set for.
+     */
     public function slot(\DateTimeInterface $time): string
     {
-        return CarbonImmutable::instance($time)->setTimezone($this->zone)->toDateString();
+        $day = CarbonImmutable::instance($time)->setTimezone($this->zone)->startOfDay();
+        $before = $day->subDay();
+
+        return ($this->isADay($before) && $this->timeOn($before)->equalTo($time) ? $before : $day)->toDateString();
     }
 
     /** Until when a time that was missed is still worth making up. That of a day is over with its day. */

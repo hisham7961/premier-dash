@@ -456,6 +456,7 @@ A version of an employee may ask for less and never for more. Lowered here, a ce
 | A permission lent to an employee | 30 days | `premier.workforce.governance.grant_days` | It has to be asked for again |
 | Requests looked at for what waits for one reader | 300 of an office | `ApprovalCenter::LOOKED_AT` | The oldest are told |
 | Schedules of one office | 100 | `premier.workforce.schedules.of_an_office`, `WORKFORCE_SCHEDULES_OF_AN_OFFICE` | Refused with 422 |
+| Schedules one AI employee has proposed and nobody has answered | 10 | `premier.workforce.schedules.proposals_of_an_employee` | It proposes no other until a person has answered one |
 | How long a time that was missed is made up: of every day | 6 hours | `premier.workforce.schedules.worth_hours.day` | It is written down as missed, with its cause, and told, and never on another day |
 | How long a time that was missed is made up: of every working day | 6 hours | `premier.workforce.schedules.worth_hours.workday` | It is written down as missed, with its cause, and told, and never on another day |
 | How long a time that was missed is made up: of a week | 36 hours | `premier.workforce.schedules.worth_hours.week` | It is written down as missed, with its cause, and told |

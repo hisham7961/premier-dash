@@ -17,6 +17,7 @@ use App\Domain\Workforce\Rhythm\ProposesASchedule;
 use App\Domain\Workforce\Rhythm\ScheduleBook;
 use App\Domain\Workforce\Rhythm\ScheduleTurns;
 use App\Domain\Workforce\Skills\SkillCall;
+use App\Domain\Workforce\Skills\SkillResult;
 use App\Models\Notification;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
@@ -278,5 +279,63 @@ final class SchedulesTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2027-07-25 08:00', 'Asia/Kuwait'));
         $this->theClockLooks();
         self::assertSame('Look at what sells on Sundays', $this->comeOf($made)->sole()->input['question']);
+    }
+
+    #[Test]
+    public function whoever_says_what_is_done_even_by_its_name_has_it_done_for_themselves(): void
+    {
+        $one = $this->schedule($this->analyst, ['skill_key' => null, 'input' => ['question' => 'As usual']]);
+        $end = $this->inOffice($this->oursOffice, $this->insider, static fn (WorkforceOffice $office, User $by): WorkforceSchedule => app(ScheduleBook::class)->add($office, null, ['names' => ['en' => 'End', 'ar' => 'نهاية'], 'every' => 'day', 'at' => '18:00'], $by)[0]);
+        $change = fn (User $by, WorkforceSchedule $which, array $says): array => $this->inOffice($this->oursOffice, $by, fn (WorkforceOffice $office, User $by): array => app(ScheduleBook::class)->change($which, $office, $says, $by, $this->again($which)->lock_version));
+        $named = static fn (string $name): array => ['names' => ['en' => $name, 'ar' => $name]];
+
+        $moves = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_SCHEDULE], [$this->books['ours']->id]);
+        self::assertSame(['not_yours_to_give'], $change($moves, $one, $named('Health of our compliance')));
+        self::assertSame([], $change($moves, $one, ['at' => '09:00']));
+        self::assertSame(['Sales of the day', '09:00', $this->insider->id], [($now = $this->again($one))->names['en'], $now->at, $now->on_behalf_of]);
+
+        $gives = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_SCHEDULE, P::WORKFORCE_ASSIGN, P::DASHBOARD_VIEW], [$this->books['ours']->id]);
+        self::assertSame([], $change($gives, $one, $named('Another name')));
+        self::assertSame($gives->id, $this->again($one)->on_behalf_of);
+
+        // The end of a day is told to whom it was told before, whatever it is called.
+        self::assertSame([], $change($gives, $end, $named('The evening')));
+        self::assertSame($this->insider->id, $this->again($end)->on_behalf_of);
+    }
+
+    #[Test]
+    public function a_skill_and_a_kind_of_work_take_the_place_of_each_other(): void
+    {
+        $this->skillsDo(['sales' => self::found(), 'executive_brief' => self::found()]);
+        $one = $this->schedule($this->worker($this->oursOffice), ['skill_key' => null, 'method_key' => 'area_brief']);
+        $change = fn (array $says): array => $this->inOffice($this->oursOffice, $this->insider, fn (WorkforceOffice $office, User $by): array => app(ScheduleBook::class)->change($one, $office, $says, $by, $this->again($one)->lock_version));
+
+        self::assertSame([], $change(['skill_key' => 'sales']));
+        $this->travelTo(CarbonImmutable::parse('2027-07-14 08:00', 'Asia/Kuwait'));
+        $this->theClockLooks();
+        self::assertSame(['sales', []], [($order = $this->comeOf($one)->sole())->skill_key, $order->input]);
+        self::assertSame([], $change(['method_key' => 'area_brief']));
+        self::assertSame([null, 'area_brief'], [($now = $this->again($one))->skill_key, $now->method_key]);
+    }
+
+    #[Test]
+    public function the_same_proposal_waits_once_and_proposals_leave_the_room_of_an_office_to_people(): void
+    {
+        config(['premier.workforce.schedules.of_an_office' => 2, 'premier.workforce.schedules.proposals_of_an_employee' => 3]);
+        $propose = fn (string $what, string $every = 'week'): SkillResult => $this->inOffice($this->oursOffice, $this->insider, fn (WorkforceOffice $office, User $by): SkillResult => app(ProposesASchedule::class)
+            ->run(new SkillCall(ActingFor::employee($this->analyst, $by, $office, [P::DASHBOARD_VIEW]), ['what' => $what, 'every' => $every, 'from' => '2027-07-18'], $this->createStub(Pulse::class), $this->createStub(Purse::class))));
+
+        $first = $propose('Look at what sells')->made[0]['id'];
+        self::assertSame([$first, $first], [$propose('Look at what sells')->made[0]['id'], $propose('look at  what sells ')->made[0]['id']]);
+        $quarter = $propose('Look at what sells', 'quarter')->made[0]['id'];
+        $propose('Something else');
+        self::assertSame([SkillResult::REFUSED, 'too_many_proposals'], [($more = $propose('A fourth'))->state, $more->why]);
+
+        // Two may be on. The three that wait take no place, and the third that is to be on finds none.
+        $this->schedule($this->analyst);
+        $turn = fn (int $id): array => $this->inOffice($this->oursOffice, $this->insider, static fn (WorkforceOffice $office, User $by): array => app(ScheduleBook::class)->turnOn($one = WorkforceSchedule::query()->findOrFail($id), $office, $by, $one->lock_version));
+        self::assertSame([[], ['too_many_schedules']], [$turn($quarter), $turn($first)]);
+        // July is the first month of its quarter.
+        self::assertSame('2027-07-18 08:00', $this->pastTheDoors(static fn () => WorkforceSchedule::query()->findOrFail($quarter))->next_at->setTimezone('Asia/Kuwait')->format('Y-m-d H:i'));
     }
 }

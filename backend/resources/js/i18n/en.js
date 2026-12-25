@@ -15418,6 +15418,7 @@ export default {
                         waits_for_another: 'Work made to wait for other work',
                         answered: 'Question of a piece of work answered',
                         redirected: 'Aim of a piece of work changed',
+                        presses_more: 'Work became more urgent',
                         handed_on: 'Work handed on',
                         goes_without: 'Work told to go on without other work',
                         accepted: 'Work accepted by whoever was given it',

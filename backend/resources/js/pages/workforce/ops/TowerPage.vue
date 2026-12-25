@@ -15,7 +15,7 @@ import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
-import { listOf, nowIn, waitsForSomebody, waitsForYou, wrongIn } from '../../../lib/workforce/ops.js';
+import { clockStands, listOf, nowIn, waitsForSomebody, waitsForYou, wrongIn } from '../../../lib/workforce/ops.js';
 import { saidIn } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWhileUnderWay } from '../../../composables/useWhileUnderWay.js';
@@ -27,6 +27,8 @@ const read = useWorkforceResource((ask) => ask('/tower'));
 const now = computed(() => read.data.value?.data ?? null);
 const counts = computed(() => now.value.counts);
 const wrong = computed(() => wrongIn(counts.value));
+/** While the clock stands no number of what is wrong can be trusted, so that is said before any of them. */
+const stands = computed(() => clockStands(now.value.clock, t, locale.value));
 const yours = computed(() => waitsForYou(counts.value));
 const others = computed(() => waitsForSomebody(counts.value));
 const done = computed(() => [{ key: 'work.done_today', count: counts.value.work.done_today, tone: 'good' }, ...(counts.value.projects?.finished_today > 0 ? [{ key: 'projects.finished_today', count: counts.value.projects.finished_today, tone: 'good' }] : [])].filter(({ count }) => count > 0));
@@ -42,8 +44,9 @@ useWhileUnderWay(() => now.value !== null, () => read.load(), 60000);
         <div class="answers">
           <section aria-labelledby="tower-wrong">
             <h2 id="tower-wrong">{{ word('wrong') }}</h2>
-            <p v-if="wrong.length === 0" class="answers__none answers__none--good"><UiIcon name="check" :size="20" />{{ word('nothingWrong') }}</p>
-            <CountLinks v-else :counts="wrong" />
+            <p v-if="stands" class="answers__stands" role="alert"><UiIcon name="alert" :size="20" />{{ isolateFigures(stands) }}</p>
+            <CountLinks v-if="wrong.length > 0" :counts="wrong" />
+            <p v-else-if="!stands" class="answers__none answers__none--good"><UiIcon name="check" :size="20" />{{ word('nothingWrong') }}</p>
           </section>
           <section aria-labelledby="tower-yours">
             <h2 id="tower-yours">{{ word('yours') }}</h2>
@@ -73,7 +76,7 @@ useWhileUnderWay(() => now.value !== null, () => read.load(), 60000);
           </dl>
         </WorkforceRegion>
 
-        <NextTimes :next="now.next" :zone="read.data.value.meta.zone" />
+        <NextTimes v-if="now.next.length > 0 || !(counts.schedules.due_and_waiting > 0)" :next="now.next" :zone="read.data.value.meta.zone" />
         <RestsOn :now="now" />
       </div>
     </ResourceState>
@@ -90,6 +93,7 @@ useWhileUnderWay(() => now.value !== null, () => read.load(), 60000);
 .answers h3 { margin: 12px 0 2px; font-size: 13.5px; line-height: 1.6; font-weight: 600; color: var(--text-muted); }
 .answers__none { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 48px; font-size: 15px; line-height: 1.7; color: var(--text-muted); }
 .answers__none--good { color: var(--positive-text); font-weight: 600; }
+.answers__stands { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 6px; font-size: 15px; line-height: 1.7; font-weight: 600; color: var(--danger-text); }
 .answers__more { margin: 0; font-size: 14px; line-height: 1.7; }
 .answers__more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand-ink); }
 .counted { margin: -16px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }

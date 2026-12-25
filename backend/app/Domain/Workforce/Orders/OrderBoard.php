@@ -125,6 +125,8 @@ final readonly class OrderBoard
             [$to, $noHolder] = $this->rules->holder($draft, $office);
 
             if (($there = $this->stoodThere($draft, $by, $to)) !== null) {
+                $this->pressMore($there, $draft, $by, $office);
+
                 return Given::stoodThere($there);
             }
 
@@ -1010,6 +1012,21 @@ final readonly class OrderBoard
                 ->when($draft->department !== null, static fn ($some) => $some->where('department_id', $draft->department))
                 ->whereNotIn('stage', Stage::settled())->where('created_at', '>=', now()->subSeconds(self::DOUBLE_CLICK))
                 ->whereHas('task', static fn ($task) => $task->withoutGlobalScopes()->where('title', trim($draft->title))->where('assigned_to', $to?->person?->id))->first());
+    }
+
+    /** The same matter comes up once more by itself, and it presses more than before: what has not begun begins as soon as that asks for. */
+    private function pressMore(WorkforceOrder $there, OrderDraft $draft, ActingFor $by, WorkforceOffice $office): void
+    {
+        $rank = static fn (string $priority): int => (int) array_search($priority, WorkforceOrder::PRIORITIES, true);
+
+        if ($draft->cameFrom === null || $draft->about === null || $there->about !== $draft->about || $rank($draft->priority) <= $rank($there->priority)
+            || ! in_array($there->stage, [Stage::Requested, Stage::Draft, Stage::Planned, Stage::Queued, Stage::Waiting, Stage::RetryScheduled], true)) {
+            return;
+        }
+
+        $before = $there->priority;
+        $there->fill(['priority' => $draft->priority, 'lock_version' => $there->lock_version + 1])->save();
+        $this->onTheTrail('workforce.order.presses_more', $there, $office, Actor::platform(), ['priority' => ['before' => $before, 'after' => $draft->priority]]);
     }
 
     /** @return array{0: Task|null, 1: list<string>} a new task, or the one that stood on the board, with whoever has it */

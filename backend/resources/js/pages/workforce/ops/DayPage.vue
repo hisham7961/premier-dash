@@ -40,7 +40,8 @@ function go(day) {
 const name = computed(() => `${new Intl.DateTimeFormat(locale.value, { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${day.value.day}T00:00:00Z`))}${locale.value === 'ar' ? '' : ','} ${formatBucket(day.value.day, 'day', locale.value, { long: true })}`);
 /** Only of today a number of the tower is the number of the day. */
 const all = (count) => (isToday.value ? listOf(count) : null);
-const noTomorrow = computed(() => day.value.tomorrow.schedules.length === 0 && day.value.tomorrow.due.length === 0);
+/** Of a day that is over it is not known what was set for the next one. */
+const noTomorrow = computed(() => day.value.tomorrow === null || day.value.tomorrow.schedules.length === 0 && day.value.tomorrow.due.length === 0);
 </script>
 
 <template>
@@ -68,7 +69,7 @@ const noTomorrow = computed(() => day.value.tomorrow.schedules.length === 0 && d
         <DayPart :title="word('open')" :subtitle="day.is_over ? word('openNote') : null" :rows="day.open" :count="day.counts.open" :empty="word('noOpen')" :all="listOf('work.open')">
           <template #default="{ row }"><span v-if="row.due_on" class="note">{{ isolateFigures(t('workforce.parts.order.due', { day: formatDate(row.due_on, locale) })) }}</span> <StateMark of="order" :state="row.stage" /></template>
         </DayPart>
-        <WorkforceRegion :title="word(isToday ? 'tomorrow' : 'next')" :is-empty="() => noTomorrow" :empty="word('noTomorrow')">
+        <WorkforceRegion :title="word(isToday ? 'tomorrow' : 'next')" :is-empty="() => noTomorrow" :empty="saidIn(day.why_no_tomorrow, locale) ?? word('noTomorrow')">
           <div class="tomorrow">
             <div v-if="day.tomorrow.schedules.length > 0"><h3>{{ word('comes') }}</h3><NextTimes bare :next="day.tomorrow.schedules" :zone="day.zone" /></div>
             <DayPart v-if="day.tomorrow.due.length > 0" :title="word('due')" :rows="day.tomorrow.due" :count="day.counts.due_tomorrow" :empty="word('noTomorrow')" />

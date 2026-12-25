@@ -51,8 +51,8 @@ export const fits = () => ({ data: [
 ], meta: CLOCK });
 export const heard = () => ({ query }) => {
     const all = [
-        { id: 9, trigger: { key: 'law_changed', names: say('A law changed', 'تغيّر قانون') }, is_critical: true, happened_at: '2026-12-22T06:00:00+00:00', heard_at: '2026-12-22T06:01:00+00:00', state: 'given', why: null, facts: { law: 5 }, of: 2, orders: [orderIn(44, 'What the new rule means', 'running')] },
-        { id: 8, trigger: { key: 'sync_done', names: say('The books of the day are read', 'قُرئت دفاتر اليوم') }, is_critical: false, happened_at: '2026-12-22T03:00:00+00:00', heard_at: '2026-12-22T03:00:00+00:00', state: 'joined', why: null, facts: {}, of: 1, orders: [orderIn(45, null, 'queued')] },
+        { id: 9, trigger: { key: 'law_changed', names: say('A law changed', 'تغيّر قانون') }, is_critical: true, happened_at: '2026-12-22T06:00:00+00:00', heard_at: '2026-12-22T06:01:00+00:00', state: 'given', why: null, of: 2, orders: [orderIn(44, 'What the new rule means', 'running')] },
+        { id: 8, trigger: { key: 'sync_done', names: say('The books of the day are read', 'قُرئت دفاتر اليوم') }, is_critical: false, happened_at: '2026-12-22T03:00:00+00:00', heard_at: '2026-12-22T03:00:00+00:00', state: 'joined', why: null, of: 1, orders: [orderIn(45, null, 'queued')] },
         { id: 7, trigger: { key: 'public_changed', names: say('A public source changed', 'تغيّر مصدر عام') }, is_critical: false, happened_at: '2026-12-21T03:00:00+00:00', heard_at: '2026-12-21T03:00:00+00:00', state: 'nothing', why: why('enough_for_today', 'There were too many of these in a day. No more work was made of them.', 'ورد الكثير منها في يوم واحد. لم يُنشأ منها عمل آخر.'), facts: { pages: 7731 }, of: 1, orders: [] },
     ].filter(({ state }) => !query.get('state') || state === query.get('state'));
 
@@ -64,11 +64,11 @@ export const heard = () => ({ query }) => {
 const COUNTS = {
     employees: { at_work: 6, busy: 2, free: 4, suspended: 1, being_prepared: 0 },
     work: { open: 14, running: 2, queued: 3, waiting: 4, needs_answer: 2, needs_approval: 1, in_review: 2, stuck: 3, late: 1, at_risk: 2, critical: 1, high: 0, done_today: 5, done_with_a_result: 4, failed_today: 0 },
-    schedules: { today: 1, missed: 1, paused: 1, proposed: 1, stopped: 1 }, approvals: { for_you: 2 }, projects: { open: 3, stuck: 0, to_decide: 1, late: 0, finished_today: 0 }, quality: { waiting: 2, for_you: 1, waiting_long: 0, given_today: 3, sent_back_today: 1 },
+    schedules: { today: 1, missed: 1, due_and_waiting: 0, paused: 1, proposed: 1, stopped: 1 }, approvals: { for_you: 2 }, projects: { open: 3, stuck: 0, to_decide: 1, late: 0, finished_today: 0 }, quality: { waiting: 2, for_you: 1, waiting_long: 0, given_today: 3, sent_back_today: 1 },
 };
 const noughts = (counts) => Object.fromEntries(Object.entries(counts).map(([group, some]) => [group, Object.fromEntries(Object.keys(some).map((key) => [key, 0]))]));
 export const tower = ({ counts = COUNTS, zone = 'Asia/Kuwait', as_of = NOW, ...over } = {}) => ({ data: {
-    counts, not_counted: [], cost_today: { day: '2026-12-22', currency: 'USD', actual: '0.41', estimated: '0.10', held: '0.05', total: '0.56', unmeasured: 1 },
+    counts, clock: { late: false, last: null }, not_counted: [], cost_today: { day: '2026-12-22', currency: 'USD', actual: '0.41', estimated: '0.10', held: '0.05', total: '0.56', unmeasured: 1 },
     next: coming().data.slice(0, 3).map(({ schedule: id, names, who, at }) => ({ schedule: id, names, who, at })), books_read: { oldest: '2026-12-22T03:10:00+00:00', why: null }, models: { state: 'closed', failures: 0, threshold: 5, opens_in: null },
     switches: [{ what: 'research_company', id: 7, name: say('Rosalie Trading', 'روزالي للتجارة'), on: true, stopped: null }, { what: 'provider', id: 2, name: say('Invented provider', 'مزوّد مخترع'), on: false, stopped: null }], ...over,
 }, meta: { as_of, zone } });
@@ -94,13 +94,16 @@ const dayLine = (order, title, over = {}) => ({ order, title, to: `/workforce/wo
 export const day = ({ query } = { query: new URLSearchParams() }) => {
     const on = query.get('on') ?? '2026-12-22';
 
+    const isOver = on < '2026-12-22';
+
     return { data: {
-        day: on, zone: 'Asia/Kuwait', is_over: on < '2026-12-22', as_of: NOW, counts: { finished: 3, failed: 1, open: 60, late: 1, due_tomorrow: 1, tomorrow: 2 },
+        day: on, zone: 'Asia/Kuwait', is_over: isOver, as_of: NOW, counts: { finished: 3, failed: 1, open: 60, late: 1, due_tomorrow: isOver ? null : 1, tomorrow: isOver ? null : 2 },
         finished: [dayLine(39, 'The week of sales', { result: 71 }), dayLine(40, 'Call the landlord', { who: HUDA, result: null }), dayLine(43, null, { result: 72 })],
         failed: [dayLine(46, 'Read the price lists', { who: OMAR, why: why('went_wrong', 'It went wrong three times.', 'تعذر إنجازه ثلاث مرات.') })],
         open: [dayLine(41, 'Compare the prices of three rivals', { stage: 'blocked', due_on: '2026-12-21' }), dayLine(42, 'Cash of the next month', { stage: 'needs_answer', due_on: null })],
-        tomorrow: { schedules: [SCHEDULES.missed, SCHEDULES.dayEnd].map(({ id, names, who }, at) => ({ schedule: id, names, who, at: ['2026-12-23T04:30:00+00:00', '2026-12-23T15:00:00+00:00'][at] })), due: [dayLine(47, 'Renew the licence', { due_on: '2026-12-23' })] },
-        sentence: say('Finished: 3. Did not succeed: 1. Still open: 60, of which late: 1. Tomorrow: by schedule 2, due 1.', 'أُنجز: 3. لم ينجح: 1. لا يزال مفتوحاً: 60، منها متأخر: 1. غداً: حسب الجدول 2، ومستحق 1.'),
+        why_no_tomorrow: isOver ? why('what_was_set_is_not_kept', 'What was set for the day after is not kept. What comes next is on the page of schedules.', 'ما كان محددًا لليوم التالي لا يُحفظ. وما هو قادم يظهر في صفحة المواعيد الدورية.') : null,
+        tomorrow: isOver ? null : { schedules: [SCHEDULES.missed, SCHEDULES.dayEnd].map(({ id, names, who }, at) => ({ schedule: id, names, who, at: ['2026-12-23T04:30:00+00:00', '2026-12-23T15:00:00+00:00'][at] })), due: [dayLine(47, 'Renew the licence', { due_on: '2026-12-23' })] },
+        sentence: isOver ? say('Finished: 3. Did not succeed: 1. Open now: 60, of which late: 1.', 'أُنجز: 3. لم ينجح: 1. المفتوح الآن: 60، ومنها متأخر: 1.') : say('Finished: 3. Did not succeed: 1. Still open: 60, of which late: 1. Tomorrow: by schedule 2, due 1.', 'أُنجز: 3. لم ينجح: 1. لا يزال مفتوحاً: 60، منها متأخر: 1. غداً: حسب الجدول 2، ومستحق 1.'),
     } };
 };
 

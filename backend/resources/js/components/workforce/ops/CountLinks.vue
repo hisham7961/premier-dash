@@ -13,7 +13,7 @@ defineProps({
 
 const { t, tn, locale } = useI18n();
 /** What is a thing that is counted, and not only how some of them stand. */
-const BENDS = new Set(['work.needs_answer', 'work.needs_approval', 'projects.stuck', 'projects.to_decide', 'projects.late', 'schedules.missed', 'schedules.proposed', 'schedules.stopped', 'quality.for_you', 'quality.waiting_long', 'approvals.for_you']);
+const BENDS = new Set(['work.needs_answer', 'work.needs_approval', 'projects.stuck', 'projects.to_decide', 'projects.late', 'schedules.missed', 'schedules.due_and_waiting', 'schedules.proposed', 'schedules.stopped', 'quality.for_you', 'quality.waiting_long', 'approvals.for_you']);
 </script>
 
 <template>

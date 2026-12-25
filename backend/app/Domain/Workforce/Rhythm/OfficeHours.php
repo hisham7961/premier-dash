@@ -26,7 +26,7 @@ final readonly class OfficeHours
     {
         $company = LegalEntity::query()->withoutGlobalScopes()->findOrFail($office->companyIds()[0]);
         $zone = $this->clock->zoneOf($company);
-        $offDays = array_find(array_map(static fn ($place): ?array => $place->newQuery()->withoutGlobalScopes()->find($place->id)?->weekend_days, $company->jurisdiction?->lineage() ?? []), is_array(...));
+        $offDays = array_find(array_map(static fn ($place): ?array => $place->newQuery()->withoutGlobalScopes()->find($place->id)?->weekend_days, $company->jurisdiction?->lineage() ?? []), static fn (?array $one): bool => $one !== null);
 
         return [
             'zone' => $zone['zone'], 'zone_from' => $zone['from'], 'off_days' => $offDays === null ? null : array_map(intval(...), $offDays),
@@ -40,6 +40,12 @@ final readonly class OfficeHours
         $hours ??= $this->of($office);
 
         return new Cadence($of->every, $of->at, $of->on_day, $hours['zone'], $hours['off_days'] ?? [], $of->priority === 'urgent' ? null : $hours['quiet'], $of->from_on?->toDateString());
+    }
+
+    /** When it comes next: after this moment, and never a second time for the day of the last one. */
+    public function next(WorkforceSchedule $of, WorkforceOffice $office, ?array $hours = null): CarbonImmutable
+    {
+        return $this->cadence($of, $office, $hours)->after(now(), $of->last_slot);
     }
 
     public function isQuietNow(WorkforceOffice $office): bool
@@ -71,17 +77,24 @@ final readonly class OfficeHours
         return [];
     }
 
-    /** Whenever the clock, the weekend or the quiet hours are others, the next times are too. @return int how many moved */
+    /**
+     * Whenever the clock, the weekend or the quiet hours are others, the next times are too. The clock and the weekend
+     * are recorded elsewhere, so this is asked again every few minutes.
+     *
+     * @return int how many moved
+     */
     public function reckonAnew(WorkforceOffice $office): int
     {
         $hours = $this->of($office);
         $moved = 0;
 
         foreach (WorkforceSchedule::query()->where('office_id', $office->id)->inForce()->where('next_at', '>', now()->utc())->get() as $one) {
-            // From now on, but never a second time on the day of the last one.
-            $next = $this->cadence($one, $office, $hours)->after(now());
-            $moved += (int) ($one->next_at->ne($next) || $one->zone !== $hours['zone']);
-            $one->fill(['next_at' => $next, 'zone' => $hours['zone']])->save();
+            $next = $this->next($one, $office, $hours);
+
+            if ($one->next_at->ne($next) || $one->zone !== $hours['zone']) {
+                // Changed by somebody at this moment, it was reckoned there.
+                $moved += WorkforceSchedule::query()->whereKey($one->id)->where(['lock_version' => $one->lock_version, 'at' => $one->at, 'state' => $one->state, 'next_at' => $one->next_at->utc()])->update(['next_at' => $next->utc(), 'zone' => $hours['zone'], 'updated_at' => now()]);
+            }
         }
 
         return $moved;

@@ -16110,6 +16110,7 @@ export default {
                         waits_for_another: 'رُبط عمل بانتظار عمل آخر',
                         answered: 'أُجيب سؤال طرحه عمل',
                         redirected: 'تغيّر هدف عمل',
+                        presses_more: 'عمل صار أكثر استعجالًا',
                         handed_on: 'سُلّم عمل إلى غير من كان معه',
                         goes_without: 'استُغني في عمل عن عمل آخر',
                         accepted: 'قبِل العمل من أُسند إليه',

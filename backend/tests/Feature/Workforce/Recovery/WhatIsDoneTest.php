@@ -23,6 +23,7 @@ use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceRun;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Cache;
@@ -246,6 +247,8 @@ final class WhatIsDoneTest extends TestCase
     #[Test]
     public function a_worker_that_dies_is_followed_by_one_that_goes_on(): void
     {
+        // Far from midnight: what was read on one day is read again on the next.
+        $this->travelTo(CarbonImmutable::parse('2027-07-14 09:00', 'Asia/Kuwait'));
         $this->skillsDo(['executive_brief' => self::found(), 'business_signals' => static function (): SkillResult {
             static $times = 0;
 

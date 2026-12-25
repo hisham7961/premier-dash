@@ -10,6 +10,7 @@ use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Events\EventType;
 use App\Domain\Workforce\Events\OfficeEvent;
 use App\Domain\Workforce\Events\OfficeEvents;
+use App\Domain\Workforce\Governance\HoldBook;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
@@ -17,6 +18,7 @@ use App\Domain\Workforce\Orders\OrderStanding;
 use App\Domain\Workforce\Tower\EndOfDay;
 use App\Domain\Workforce\Work\Methods;
 use App\Models\User;
+use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceSchedule;
 use App\Models\WorkTurn;
@@ -50,6 +52,7 @@ final readonly class ScheduleTurns
         private OfficeEvents $events,
         private RhythmNotices $notices,
         private EndOfDay $days,
+        private HoldBook $holds,
     ) {}
 
     /** @return int how many pieces of work came of what is due in all offices */
@@ -114,6 +117,7 @@ final readonly class ScheduleTurns
             return match (true) {
                 ! $this->switch->worksFor($office) => OrderStanding::OFFICE_RESTS,
                 OfficesInReach::person($one->on_behalf_of, (int) $office->id) === null => OrderStanding::PERSON_IS_GONE,
+                $this->holds->standing($office, WorkforceHold::SCHEDULE, (int) $one->id) !== null => OrderStanding::HELD,
                 default => null,
             };
         }

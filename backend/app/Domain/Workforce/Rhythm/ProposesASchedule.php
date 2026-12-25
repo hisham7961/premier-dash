@@ -39,10 +39,14 @@ final readonly class ProposesASchedule implements AnswersASkill
         $one = $this->book->propose($call->for, [
             'names' => ['en' => mb_substr($what, 0, 120), 'ar' => mb_substr($what, 0, 120)], 'purpose' => mb_substr($what, 0, 1000), 'input' => ['question' => mb_substr($what, 0, 1000)], 'every' => $every, 'at' => config('premier.workforce.schedules.usual_at'),
             'on_day' => match ($every) {
-                'week' => $from->isoWeekday(), 'month' => min($from->day, 28), default => null,
+                'week' => $from->isoWeekday(), 'month', 'quarter' => min($from->day, 28), default => null,
             },
             'from_on' => $from->toDateString(),
         ]);
+
+        if ($one === null) {
+            return SkillResult::without(SkillResult::REFUSED, 'too_many_proposals');
+        }
 
         return new SkillResult(SkillResult::DONE, made: [['kind' => 'schedule', 'id' => (int) $one->id]], words: ['en' => 'Proposed: '.$what, 'ar' => 'اقتراح: '.$what]);
     }

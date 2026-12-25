@@ -660,6 +660,8 @@ return [
         // Work that comes again. A time that was missed is made up while it still makes sense, which is said in hours.
         'schedules' => [
             'of_an_office' => (int) env('WORKFORCE_SCHEDULES_OF_AN_OFFICE', 100),
+            // An employee proposes no more while so many of its proposals wait for an answer.
+            'proposals_of_an_employee' => 10,
             'usual_at' => '08:00',
             'grace_minutes' => 15,
             'worth_hours' => ['day' => 6, 'workday' => 6, 'week' => 36, 'month' => 72, 'quarter' => 168],

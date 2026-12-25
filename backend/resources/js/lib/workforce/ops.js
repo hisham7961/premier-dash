@@ -3,6 +3,7 @@
  * stand under which question, how a rhythm is said in words, and what the form of a schedule holds and sends.
  */
 import { asWritten, inLocale, saidIn } from '../bilingual.js';
+import { formatDateTime } from '../format.js';
 import { whatChanged } from '../formFields.js';
 
 /** The list a number of the tower opens, by the same query. */
@@ -11,7 +12,7 @@ export const listOf = (count) => `/workforce/tower/${count}`;
 /** What is wrong, that first which holds up most. `bad` wants somebody now, `waits` will if nobody looks. */
 const WRONG = [
     ['work.stuck', 'bad'], ['work.late', 'bad'], ['work.failed_today', 'bad'], ['projects.stuck', 'bad'], ['projects.late', 'bad'], ['schedules.stopped', 'bad'],
-    ['schedules.missed', 'waits'], ['work.at_risk', 'waits'], ['quality.waiting_long', 'waits'],
+    ['schedules.missed', 'waits'], ['schedules.due_and_waiting', 'waits'], ['work.at_risk', 'waits'], ['quality.waiting_long', 'waits'],
 ];
 /** What waits for this reader, and what for a word of somebody. */
 const FOR_YOU = ['approvals.for_you', 'quality.for_you'];
@@ -32,6 +33,8 @@ const countOf = (counts, key) => key.split('.').reduce((at, name) => at?.[name],
 const those = (counts, some) => some.map(([key, tone]) => ({ key, tone, count: countOf(counts, key) })).filter(({ count }) => count > 0);
 
 export const wrongIn = (counts) => those(counts, WRONG);
+/** The clock of the server does not look: nothing begins, and nothing is found stuck or missed. A sentence, or null while it does. */
+export const clockStands = (clock, t, locale) => (clock.late ? t(`workforce.ops.health.look.${clock.last ? 'late' : 'never'}`, { when: formatDateTime(clock.last, locale) }) : null);
 export const waitsForYou = (counts) => those(counts, FOR_YOU.map((key) => [key, 'plain']));
 export const waitsForSomebody = (counts) => those(counts, FOR_SOMEBODY.map((key) => [key, 'plain']));
 export const nowIn = (counts) => Object.entries(NOW).filter(([group]) => counts[group]).map(([group, keys]) => ({

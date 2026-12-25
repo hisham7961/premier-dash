@@ -24,12 +24,15 @@ use Illuminate\Support\Facades\DB;
  * least to do; the others who are set to hear of it read the same result. While that work has not begun, what is new
  * joins it; once it has begun, what is new waits for its end and is looked at after it.
  *
- * What is critical waits for nothing but the rights of whoever acts.
+ * What is critical waits for nothing but the rights of whoever acts: work that has not begun becomes urgent with it, and
+ * beside work that has begun it is a piece of work of its own. What waited until it was old is no reason for any.
  */
 final readonly class Triggers implements Contract
 {
     /** There are more changes of a kind in a day than work is made of. */
     public const ENOUGH = 'enough_for_today';
+
+    private const OLD = 'it_was_no_news_any_more';
 
     private const NOBODY = 'nobody_is_set_to_hear_of_it';
 
@@ -102,20 +105,25 @@ final readonly class Triggers implements Contract
             // One at a time in an office: of two looks at once the second finds nothing left.
             DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['workforce.heard.'.$office->id]);
             $all = WorkforceHeard::query()->where(['office_id' => $office->id, 'trigger' => $trigger, 'state' => WorkforceHeard::WAITING])->orderBy('id')->lockForUpdate()->get();
-            $isCritical = $all->contains('is_critical', true);
-            $isReady = $isCritical || $all->contains(static fn (WorkforceHeard $one): bool => $one->heard_at->lessThanOrEqualTo(now()->subMinutes((int) config('premier.workforce.heard.settle_minutes'))));
+            [$old, $news] = $all->partition(static fn (WorkforceHeard $one): bool => $one->heard_at->lessThan(now()->subDays((int) config('premier.workforce.heard.old_after_days'))));
+            $isCritical = $news->contains('is_critical', true);
+            $hasSettled = $isCritical || $news->contains(static fn (WorkforceHeard $one): bool => $one->heard_at->lessThanOrEqualTo(now()->subMinutes((int) config('premier.workforce.heard.settle_minutes'))));
 
-            if ($all->isEmpty() || ! $isReady || ! $this->switch->worksFor($office) || (! $isCritical && $this->hours->isQuietNow($office))) {
+            if (($old->isEmpty() && ! $hasSettled) || ! $this->switch->worksFor($office) || (! $isCritical && $this->hours->isQuietNow($office))) {
                 return 0;
             }
 
-            return $this->giveFor($office, $trigger, $all, $isCritical);
+            return $this->giveFor($office, $trigger, $old, $hasSettled ? $news : new Collection, $isCritical);
         });
     }
 
-    /** @param  Collection<int, WorkforceHeard>  $all */
-    private function giveFor(WorkforceOffice $office, string $trigger, Collection $all, bool $isCritical): int
+    /**
+     * @param  Collection<int, WorkforceHeard>  $old  what waited so long that it is no news any more
+     * @param  Collection<int, WorkforceHeard>  $all  what is news and has settled
+     */
+    private function giveFor(WorkforceOffice $office, string $trigger, Collection $old, Collection $all, bool $isCritical): int
     {
+        $first = (int) ($all->first() ?? $old->first())->id;
         $listening = $this->listening($office, $trigger);
         /** @var array<string, list<WorkforceDeployment>> $by who could do each kind of work */
         $by = [];
@@ -123,7 +131,7 @@ final readonly class Triggers implements Contract
 
         foreach ($listening as $who) {
             $work = TriggerCatalogue::workFor($trigger, array_keys(Terms::read($who->version->terms)->skills));
-            $why = $work === null ? 'has_no_way_to_do_it' : $this->waking->whyNot($office, $who, $who->responsible_user_id, Waking::HEARD, (int) $all->first()->id, null, $work->key);
+            $why = $work === null ? 'has_no_way_to_do_it' : $this->waking->whyNot($office, $who, $who->responsible_user_id, Waking::HEARD, $first, null, $work->key);
 
             if ($why === null) {
                 $by[$work->key][] = $who;
@@ -134,9 +142,13 @@ final readonly class Triggers implements Contract
 
         if ($by === []) {
             // What passes is waited for, as long as it is still news.
-            $isOld = $all->first()->heard_at->lessThan(now()->subDays((int) config('premier.workforce.heard.old_after_days')));
+            return $this->put(Waking::passes($whyNot) ? $old : $old->concat($all), WorkforceHeard::NOTHING, $whyNot, [], []);
+        }
 
-            return Waking::passes($whyNot) && ! $isOld ? 0 : $this->put($all, WorkforceHeard::NOTHING, $whyNot, [], []);
+        $this->put($old, WorkforceHeard::NOTHING, self::OLD, [], []);
+
+        if ($all->isEmpty()) {
+            return 0;
         }
 
         if (! $isCritical && $this->givenToday($office, $trigger) >= (int) config('premier.workforce.heard.a_day')) {
@@ -150,12 +162,17 @@ final readonly class Triggers implements Contract
         foreach ($by as $key => $some) {
             $who = $this->leastBusy($some);
             $about = 'heard:'.$trigger.':'.$key;
-            $open = WorkforceOrder::query()->whateverItNeeds()->where(['office_id' => $office->id, 'about' => $about])->whereNotIn('stage', Stage::settled())->orderByDesc('id')->first();
+            $open = WorkforceOrder::query()->whateverItNeeds()->where('office_id', $office->id)->where(static fn (Builder $some): Builder => $some->where('about', $about)->orWhere('about', 'like', addcslashes($about, '_%').':%'))
+                ->whereNotIn('stage', Stage::settled())->orderByDesc('id')->get(['id', 'about', 'stage']);
+            $notBegun = $open->first(static fn (WorkforceOrder $one): bool => in_array($one->stage, self::NOT_BEGUN, true));
 
-            if ($open !== null && ! in_array($open->stage, self::NOT_BEGUN, true) && ! $isCritical) {
+            if ($notBegun === null && $open->isNotEmpty() && ! $isCritical) {
                 // It is at work on what was known before. This is looked at when that is over.
                 return 0;
             }
+
+            // What has begun knows nothing of it, so what is critical stands beside that under a name of its own.
+            $about = $notBegun?->about ?? ($open->isEmpty() ? $about : $about.':'.$first);
 
             $answer = $this->orderFor($office, $who, $trigger, $all, (string) $key, $about, $isCritical);
 

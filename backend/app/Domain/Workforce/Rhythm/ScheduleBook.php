@@ -74,6 +74,7 @@ final readonly class ScheduleBook implements Schedules
      */
     public function add(WorkforceOffice $office, ?WorkforceDeployment $who, array $says, User $by): array
     {
+        $says = self::oneOfTheTwo($says);
         $one = new WorkforceSchedule(['office_id' => $office->id, 'does' => $who === null ? WorkforceSchedule::DAY_END : WorkforceSchedule::WORK, 'deployment_id' => $who?->id, 'on_behalf_of' => $by->id, 'created_by' => $by->id, 'state' => WorkforceSchedule::ON, 'state_at' => now()] + $says);
         $problems = [...$this->whyNotBy($office, $by), ...$this->whyNot($one, $office)];
 
@@ -84,7 +85,7 @@ final readonly class ScheduleBook implements Schedules
         return DB::transaction(function () use ($one, $office, $by): array {
             WorkforceOffice::query()->whereKey($office->id)->lockForUpdate()->first();
 
-            if (WorkforceSchedule::query()->where('office_id', $office->id)->where('state', '<>', WorkforceSchedule::ENDED)->count() >= (int) config('premier.workforce.schedules.of_an_office')) {
+            if (self::isFull($office)) {
                 return [null, ['too_many_schedules']];
             }
 
@@ -99,16 +100,32 @@ final readonly class ScheduleBook implements Schedules
         });
     }
 
-    /** By an employee, in the course of its work. It waits for a person. */
-    public function propose(ActingFor $acting, array $says): WorkforceSchedule
+    /**
+     * By an employee, in the course of its work. It waits for a person. The same once more is the one that is there
+     * already, and with so many that wait for an answer no other is made: null.
+     */
+    public function propose(ActingFor $acting, array $says): ?WorkforceSchedule
     {
+        $says = self::oneOfTheTwo($says);
         $one = new WorkforceSchedule($says + [
             'office_id' => $acting->office->id, 'deployment_id' => $acting->deployment?->id, 'does' => WorkforceSchedule::WORK, 'on_behalf_of' => $acting->user->id, 'proposed_by' => $acting->deployment?->id,
             'state' => WorkforceSchedule::PROPOSED, 'state_at' => now(),
         ]);
-        $one->fill(['zone' => $this->hours->of($acting->office)['zone'], 'next_at' => null])->save();
+        $one->fill(['zone' => $this->hours->of($acting->office)['zone'], 'next_at' => null]);
 
-        return $one->refresh();
+        return DB::transaction(static function () use ($one, $acting): ?WorkforceSchedule {
+            WorkforceOffice::query()->whereKey($acting->office->id)->lockForUpdate()->first();
+            $its = WorkforceSchedule::query()->where(['office_id' => $one->office_id, 'proposed_by' => $one->proposed_by])->where('state', '<>', WorkforceSchedule::ENDED)->orderBy('id')->get();
+            $there = $its->first(static fn (WorkforceSchedule $other): bool => [$other->every, $other->on_day, $other->skill_key, $other->method_key] === [$one->every, $one->on_day, $one->skill_key, $one->method_key] && self::isTheSame($other, $one));
+
+            if ($there !== null || $its->where('state', WorkforceSchedule::PROPOSED)->count() >= (int) config('premier.workforce.schedules.proposals_of_an_employee')) {
+                return $there;
+            }
+
+            $one->save();
+
+            return $one->refresh();
+        });
     }
 
     /**
@@ -128,9 +145,10 @@ final readonly class ScheduleBook implements Schedules
             }
 
             $before = $one->only(['every', 'at', 'on_day']);
-            $one->fill($says);
+            $one->fill(self::oneOfTheTwo($says));
             // Whoever says what is done has it done for themselves, and never with the rights of whoever set it first.
-            $one->version_id === null && array_diff(array_keys($says), ['at', 'on_day', 'every', 'from_on', 'names']) !== [] && $one->on_behalf_of = (int) $by->id;
+            // Its name says so too: the kind of work may be found by it. The end of a day stays with whom it is told to.
+            $one->version_id === null && $one->does === WorkforceSchedule::WORK && array_diff(array_keys($says), ['at', 'on_day', 'every', 'from_on']) !== [] && $one->on_behalf_of = (int) $by->id;
             $problems = $this->whyNot($one, $office);
 
             if ($problems !== []) {
@@ -154,7 +172,8 @@ final readonly class ScheduleBook implements Schedules
             }
 
             $one->version_id === null && $one->on_behalf_of = (int) $by->id;
-            $problems = $this->whyNot($one, $office);
+            WorkforceOffice::query()->whereKey($office->id)->lockForUpdate()->first();
+            $problems = [...$this->whyNot($one, $office), ...($one->state === WorkforceSchedule::PROPOSED && self::isFull($office) ? ['too_many_schedules'] : [])];
 
             if ($problems === []) {
                 $one->fill(['state' => WorkforceSchedule::ON, 'state_why' => null, 'state_at' => now(), 'created_by' => $one->created_by ?? ($one->version_id === null ? $by->id : null), 'missed_in_a_row' => 0]);
@@ -199,9 +218,37 @@ final readonly class ScheduleBook implements Schedules
 
     private function reckon(WorkforceSchedule $one, WorkforceOffice $office): WorkforceSchedule
     {
-        $cadence = $this->hours->cadence($one, $office);
+        $hours = $this->hours->of($office);
 
-        return $one->fill(['zone' => $cadence->zone, 'waits_why' => null] + ($one->state === WorkforceSchedule::ON ? ['next_at' => $cadence->after(now())] : []));
+        return $one->fill(['zone' => $hours['zone'], 'waits_why' => null] + ($one->state === WorkforceSchedule::ON ? ['next_at' => $this->hours->next($one, $office, $hours)] : []));
+    }
+
+    /** What somebody proposed and nobody answered takes the place of nothing a person sets. */
+    private static function isFull(WorkforceOffice $office): bool
+    {
+        return WorkforceSchedule::query()->where('office_id', $office->id)->whereNotIn('state', [WorkforceSchedule::ENDED, WorkforceSchedule::PROPOSED])->count() >= (int) config('premier.workforce.schedules.of_an_office');
+    }
+
+    private static function isTheSame(WorkforceSchedule $one, WorkforceSchedule $other): bool
+    {
+        $words = static fn (WorkforceSchedule $of): string => mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', (string) ($of->input['question'] ?? $of->names['en'] ?? ''))));
+
+        return $words($one) === $words($other);
+    }
+
+    /**
+     * It does what one skill does or one kind of work, so that whichever is said takes the place of the other.
+     *
+     * @param  array<string, mixed>  $says
+     * @return array<string, mixed>
+     */
+    private static function oneOfTheTwo(array $says): array
+    {
+        return $says + match (true) {
+            ($says['method_key'] ?? null) !== null => ['skill_key' => null],
+            ($says['skill_key'] ?? null) !== null => ['method_key' => null],
+            default => [],
+        };
     }
 
     /** @return list<string> */

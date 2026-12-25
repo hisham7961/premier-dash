@@ -11,6 +11,7 @@ use App\Domain\Workforce\Orders\OrderList;
 use App\Domain\Workforce\Orders\OrderNotices;
 use App\Domain\Workforce\Recovery\Alarm;
 use App\Domain\Workforce\Recovery\LateWork;
+use App\Domain\Workforce\Rhythm\OfficeHours;
 use App\Domain\Workforce\Rhythm\WhatIsLookedFor;
 use App\Domain\Workforce\Tower\HealthOfRunning;
 use App\Models\WorkforceOffice;
@@ -24,7 +25,7 @@ final class GoOverWorkforceOrders extends Command
 
     protected $description = 'Release what waits for nothing any more, put down what nobody can do, tell of what is overdue or goes wrong, and look for what an employee is set to hear of';
 
-    public function handle(OfficeContext $offices, WorkforceSwitch $switch, OrderBoard $board, OrderNotices $notices, WhatIsLookedFor $looks, LateWork $late, Alarm $alarm): int
+    public function handle(OfficeContext $offices, WorkforceSwitch $switch, OrderBoard $board, OrderNotices $notices, WhatIsLookedFor $looks, LateWork $late, Alarm $alarm, OfficeHours $hours): int
     {
         $changed = 0;
 
@@ -32,6 +33,9 @@ final class GoOverWorkforceOrders extends Command
             // What is wrong with one office keeps no other from its turn. One that rests keeps its work as it is.
             try {
                 $office = $offices->upkeep(static fn (): WorkforceOffice => WorkforceOffice::query()->findOrFail($id));
+
+                // Where its companies are, by which clock and with which weekend may have been recorded anew.
+                $offices->upkeep(static fn (): int => $hours->reckonAnew($office), $office);
 
                 if ($offices->upkeep(static fn (): bool => $switch->worksFor($office), $office)) {
                     $changed += $board->tidy($office);

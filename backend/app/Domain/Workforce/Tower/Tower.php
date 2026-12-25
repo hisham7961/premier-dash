@@ -76,7 +76,10 @@ final readonly class Tower
                 'failed_today' => EndOfDay::failed($office, $today, $today->addDay()),
             ],
             self::SCHEDULES => [
-                'today' => $schedules()->inForce()->paused(false)->where('next_at', '<', $today->addDay()->utc()), 'missed' => $schedules()->inForce()->where('missed_in_a_row', '>', 0), 'paused' => $schedules()->inForce()->paused(), 'proposed' => $schedules()->where('state', WorkforceSchedule::PROPOSED), 'stopped' => $schedules()->where('state', WorkforceSchedule::STOPPED),
+                'today' => $schedules()->inForce()->paused(false)->where('next_at', '<', $today->addDay()->utc()), 'missed' => $schedules()->inForce()->where('missed_in_a_row', '>', 0),
+                // Its time came and nothing began, whether the clock looked or not.
+                'due_and_waiting' => $schedules()->inForce()->paused(false)->where('next_at', '<', self::longSince()->utc()),
+                'paused' => $schedules()->inForce()->paused(), 'proposed' => $schedules()->where('state', WorkforceSchedule::PROPOSED), 'stopped' => $schedules()->where('state', WorkforceSchedule::STOPPED),
             ],
         ];
         $all = [];
@@ -97,6 +100,12 @@ final readonly class Tower
         }
 
         return $all;
+    }
+
+    /** A schedule whose time was before this has not begun at its time. */
+    public static function longSince(): CarbonImmutable
+    {
+        return now()->toImmutable()->subMinutes((int) config('premier.workforce.schedules.grace_minutes'));
     }
 
     /** @return list<string> the groups nobody counts yet */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Workforce;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Work\WorkIsAbout;
 use App\Domain\Workforce\Offices\OfficesInReach;
@@ -11,6 +12,7 @@ use App\Domain\Workforce\Orders\WhyItStands;
 use App\Domain\Workforce\Rhythm\TriggerCatalogue;
 use App\Domain\Workforce\Who;
 use App\Domain\Workforce\Work\Methods;
+use App\Models\StrategyIncident;
 use App\Models\User;
 use App\Models\WorkforceHeard;
 use App\Models\WorkforceHold;
@@ -63,6 +65,9 @@ final readonly class OpsAnswer
     }
 
     /**
+     * What it was about stays with the record it came from: which guardian, how grave, what was approved. That it is
+     * critical is told to whoever may read that record, and to others it is null.
+     *
      * @param  list<WorkforceHeard>  $some
      * @return list<array<string, mixed>>
      */
@@ -72,9 +77,13 @@ final readonly class OpsAnswer
         $numbers = array_values(array_unique(array_merge(...[[], ...array_map(static fn (WorkforceHeard $one): array => $one->orders ?? [], $some)])));
         $orders = $numbers === [] ? new Rows : WorkforceOrder::query()->whereKey($numbers)->with(['task' => self::anyTask(...)])->get();
 
+        $alerts = array_values(array_unique(array_map(static fn (WorkforceHeard $one): int => (int) $one->subject_id, array_filter($some, static fn (WorkforceHeard $one): bool => $one->subject_type === 'strategy_incident'))));
+        $open = $alerts === [] || ! $reader->hasPermission(Permissions::STRATEGY_VIEW) ? [] : StrategyIncident::query()->whereKey($alerts)->get(['id', 'legal_entity_id', 'needs'])
+            ->filter(static fn (StrategyIncident $one): bool => CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_VIEW, (int) $one->legal_entity_id) && $one->mayBeReadBy($reader))->modelKeys();
+
         return array_map(static fn (WorkforceHeard $one): array => [
-            'id' => (int) $one->id, 'trigger' => ['key' => $one->trigger, 'names' => TriggerCatalogue::isKnown($one->trigger) ? TriggerCatalogue::names($one->trigger) : null], 'is_critical' => $one->is_critical,
-            'happened_at' => $one->happened_at->toIso8601String(), 'heard_at' => $one->heard_at->toIso8601String(), 'state' => $one->state, 'why' => self::why($one->why), 'facts' => (object) $one->facts, 'of' => count($one->serves ?? []),
+            'id' => (int) $one->id, 'trigger' => ['key' => $one->trigger, 'names' => TriggerCatalogue::isKnown($one->trigger) ? TriggerCatalogue::names($one->trigger) : null], 'is_critical' => $one->trigger !== TriggerCatalogue::ALERT_RAISED || in_array($one->subject_id, $open, true) ? $one->is_critical : null,
+            'happened_at' => $one->happened_at->toIso8601String(), 'heard_at' => $one->heard_at->toIso8601String(), 'state' => $one->state, 'why' => self::why($one->why), 'of' => count($one->serves ?? []),
             'orders' => $orders->whereIn('id', $one->orders ?? [])->map(static fn (WorkforceOrder $order): array => self::orderOf($order, $about))->values()->all(),
         ], $some);
     }

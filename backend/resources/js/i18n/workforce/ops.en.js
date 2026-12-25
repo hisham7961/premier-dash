@@ -19,7 +19,7 @@ export default {
             critical: 'urgent', high: 'high priority', done_today: 'finished today', done_with_a_result: 'finished with a checked result', failed_today: 'failed today',
         },
         projects: { open: 'open', stuck: 'projects held up', to_decide: 'projects waiting for a decision', late: 'projects late', finished_today: 'finished today' },
-        schedules: { today: 'still to come today', missed: 'schedules that missed their time', paused: 'paused', proposed: 'proposed schedules', stopped: 'schedules stopped' },
+        schedules: { today: 'still to come today', missed: 'schedules that missed their time', due_and_waiting: 'schedules due and not begun', paused: 'paused', proposed: 'proposed schedules', stopped: 'schedules stopped' },
         quality: { waiting: 'waiting for a look', for_you: 'results for you to review', waiting_long: 'reviews waiting for more than a day', given_today: 'reviewed today', sent_back_today: 'sent back today' },
         approvals: { for_you: 'requests for you to decide' },
         /* Beside its number, where the words are a thing that is counted and bend with it. */
@@ -35,6 +35,7 @@ export default {
             },
             schedules: {
                 missed: { one: 'schedule that missed its time', other: 'schedules that missed their time' },
+                due_and_waiting: { one: 'schedule due and not begun', other: 'schedules due and not begun' },
                 proposed: { one: 'proposed schedule', other: 'proposed schedules' },
                 stopped: { one: 'schedule stopped', other: 'schedules stopped' },
             },
@@ -56,7 +57,7 @@ export default {
             done_today: 'Work finished since midnight, by the clock of the office. Its parts are not counted again.', done_with_a_result: 'Work finished since midnight with a result that passed its checks.', failed_today: 'Work that failed since midnight, after it was tried again.',
         },
         projects: { open: 'Projects that are planned, proposed, under way, held up or to be decided.', stuck: 'Projects of which a part goes no further.', to_decide: 'Projects whose plan or result waits for a decision.', late: 'Open projects whose due day is over.', finished_today: 'Projects finished since midnight, by the clock of the office.' },
-        schedules: { today: 'Schedules whose next time is today. Those that are paused are left out.', missed: 'Schedules whose last time was missed.', paused: 'Schedules somebody paused.', proposed: 'Schedules that begin once somebody turns them on.', stopped: 'Schedules that stopped because a right they rest on is gone.' },
+        schedules: { today: 'Schedules whose next time is today. Those that are paused are left out.', missed: 'Schedules whose last time was missed.', due_and_waiting: 'Schedules whose time has come and nothing has begun. Each says what it waits for.', paused: 'Schedules somebody paused.', proposed: 'Schedules that begin once somebody turns them on.', stopped: 'Schedules that stopped because a right they rest on is gone.' },
         quality: { waiting: 'Results that wait for a review.', for_you: 'Results you were asked to review.', waiting_long: 'Reviews asked for more than a day ago.', given_today: 'Reviews given since midnight.', sent_back_today: 'Results sent back or refused since midnight.' },
         approvals: { for_you: 'Requests of this office you may answer.' },
     },

@@ -186,4 +186,39 @@ final class TowerTest extends TestCase
         self::assertSame(['given', 'Sales of the day', 1, 'given'], [$told['last']['came_to'], $told['last']['order']['title'], count($told['before']), $told['before'][0]['came_to']]);
         self::assertSame(1, $this->pastTheDoors(static fn (): int => WorkforceOrder::query()->count()));
     }
+
+    #[Test]
+    public function a_clock_that_does_not_look_is_said_before_every_count_and_to_every_reader(): void
+    {
+        $this->schedule($this->analyst, ['at' => '15:00']);
+        $plain = $this->userWith([P::WORKFORCE_VIEW], [$this->books['ours']->id]);
+        $this->ask6($plain, 'GET', '/tower')->assertJsonPath('data.clock', ['late' => true, 'last' => null]);
+        $this->theClockLooks();
+        $this->artisan('premier:workforce-orders')->assertSuccessful();
+        $told = $this->ask6($plain, 'GET', '/tower')->assertJsonPath('data.clock', ['late' => false, 'last' => null])->json('data');
+        self::assertSame([0, 1], [$told['counts']['schedules']['due_and_waiting'], count($told['next'])]);
+
+        $this->travel(3)->days();
+        $told = $this->ask6($plain, 'GET', '/tower')->json('data');
+        self::assertSame([true, '2027-07-14T07:00:00+00:00'], [$told['clock']['late'], CarbonImmutable::parse($told['clock']['last'])->utc()->toIso8601String()]);
+        // Its time was three days ago, so it is none that comes.
+        self::assertSame([1, []], [$told['counts']['schedules']['due_and_waiting'], $told['next']]);
+        $this->ask6($plain, 'GET', '/tower/schedules.due_and_waiting')->assertOk()->assertJsonCount(1, 'data');
+    }
+
+    #[Test]
+    public function of_a_day_that_is_over_nothing_is_said_of_what_was_set_for_the_next(): void
+    {
+        $this->schedule($this->analyst, ['at' => '11:00']);
+        foreach (['2027-07-14 11:00', '2027-07-15 11:00', '2027-07-16 11:00'] as $time) {
+            $this->travelTo(CarbonImmutable::parse($time, 'Asia/Kuwait'));
+            $this->theClockLooks();
+            $this->aWorkerComes();
+        }
+        $told = $this->ask6($this->insider, 'GET', '/day?on=2027-07-14')->assertOk()->json('data');
+        self::assertSame([true, null, null, null, 'what_was_set_is_not_kept'], [$told['is_over'], $told['tomorrow'], $told['counts']['tomorrow'], $told['counts']['due_tomorrow'], $told['why_no_tomorrow']['key']]);
+        self::assertSame('Finished: 1. Nothing is open now.', $told['sentence']['en']);
+        $today = $this->ask6($this->insider, 'GET', '/day')->assertOk()->json('data');
+        self::assertSame([false, null, 'Finished: 1. Nothing is open. Tomorrow: by schedule 1, due 0.'], [$today['is_over'], $today['why_no_tomorrow'], $today['sentence']['en']]);
+    }
 }

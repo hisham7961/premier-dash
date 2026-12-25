@@ -9,9 +9,11 @@ use App\Domain\Ai\Gateway\Breaker;
 use App\Domain\Notifications\NotificationTypes;
 use App\Domain\Workforce\Costs\OfficeLedger;
 use App\Domain\Workforce\Offices\OfficeNotice;
+use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Rhythm\OfficeHours;
 use App\Domain\Workforce\Rhythm\Triggers;
+use App\Models\User;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceHeard;
@@ -98,6 +100,19 @@ final readonly class Alarm
         return $found;
     }
 
+    /**
+     * How many times the usual it has cost is a figure of money. Whoever may not read those is told that it is unusual.
+     *
+     * @param  list<array{key: string, count: int, of: int|null, words: array{en: string, ar: string}}>  $found  of {@see self::of()}
+     * @return list<array{key: string, count: int|null, of: int|null, words: array{en: string, ar: string}}>
+     */
+    public function toldTo(User $reader, WorkforceOffice $office, array $found): array
+    {
+        $sees = OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_VIEW_COSTS, $office) || OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_MANAGE_BUDGETS, $office);
+
+        return array_map(static fn (array $is): array => $sees || $is['key'] !== self::COST ? $is : ['count' => null, 'words' => ['en' => (string) __('workforce_ops.alarm.cost_without_figures', [], 'en'), 'ar' => (string) __('workforce_ops.alarm.cost_without_figures', [], 'ar')]] + $is, $found);
+    }
+
     /** @return int how many notices were made of it; of the same cause one a day */
     public function look(WorkforceOffice $office): int
     {
@@ -111,7 +126,7 @@ final readonly class Alarm
         $told = 0;
 
         foreach (OfficeNotice::whoHolds($office, [Permissions::WORKFORCE_STOP]) as $one) {
-            foreach ($found as $is) {
+            foreach ($this->toldTo($one, $office, $found) as $is) {
                 $title = ['en' => (string) __('workforce_ops.notices.alarm_'.$is['key'], [], 'en'), 'ar' => (string) __('workforce_ops.notices.alarm_'.$is['key'], [], 'ar')];
                 $told += (int) $this->notice->tell($office, $one, NotificationTypes::WORKFORCE_TROUBLE, "workforce_trouble:{$office->id}:{$is['key']}:".($is['of'] ?? 0).":{$day}:{$one->id}", $title, $is['words'],
                     $is['of'] === null ? '/workforce/health' : '/workforce/employees/'.$is['of'], $is['of'] === null ? [] : ['deployment_id' => $is['of']], 'warning');

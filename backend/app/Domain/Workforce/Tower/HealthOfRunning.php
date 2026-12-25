@@ -12,6 +12,7 @@ use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Recovery\Alarm;
 use App\Domain\Workforce\Recovery\Breakers;
 use App\Domain\Workforce\Work\RoomOnTheMachine;
+use App\Models\User;
 use App\Models\WorkforceHeard;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
@@ -43,13 +44,13 @@ final readonly class HealthOfRunning
     }
 
     /** @return array<string, mixed> */
-    public function of(WorkforceOffice $office): array
+    public function of(WorkforceOffice $office, User $reader): array
     {
         $load = $this->load->of($office);
 
         return $this->running((int) $office->id) + [
             'work' => ['open' => $load['open'], 'overdue' => OrderList::overdue(WorkforceOrder::query()->where('office_id', $office->id))->count(), 'waits_for_a_budget' => $load['waits_for_a_budget_in_all']] + $this->oldest((int) $office->id),
-            'alarms' => $this->alarm->of($office), 'looks' => $this->looks(), 'models' => Breaker::state(), 'left_in_peace' => $this->leftInPeace(), 'as_of' => now()->toIso8601String(), 'hours' => self::HOURS,
+            'alarms' => $this->alarm->toldTo($reader, $office, $this->alarm->of($office)), 'looks' => $this->looks(), 'models' => Breaker::state(), 'left_in_peace' => $this->leftInPeace(), 'as_of' => now()->toIso8601String(), 'hours' => self::HOURS,
         ];
     }
 
@@ -115,6 +116,15 @@ final readonly class HealthOfRunning
 
             return ['command' => $command, 'last' => $last, 'late' => $last === null || CarbonImmutable::parse($last)->lessThan(now()->subMinutes($minutes))];
         }, array_keys(self::LOOKS), self::LOOKS);
+    }
+
+    /** Whether the clock of the server still looks: without it nothing begins, and nothing is found stuck or missed. @return array{late: bool, last: string|null} the look that is longest ago of those that are late */
+    public function clock(): array
+    {
+        $late = array_column(array_filter($this->looks(), static fn (array $one): bool => $one['late']), 'last');
+        $known = array_filter($late);
+
+        return ['late' => $late !== [], 'last' => $known === [] ? null : min($known)];
     }
 
     /** @return list<array{skill: string, names: array{en: string, ar: string}|null, until: string}> */

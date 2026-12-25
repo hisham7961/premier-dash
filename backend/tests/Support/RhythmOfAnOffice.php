@@ -7,6 +7,8 @@ namespace Tests\Support;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\Rhythm\ScheduleBook;
 use App\Jobs\Workforce\CarryARun;
+use App\Models\Jurisdiction;
+use App\Models\LegalEntity;
 use App\Models\Notification;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
@@ -34,7 +36,19 @@ trait RhythmOfAnOffice
         $this->reviewsAreKept();
         $this->skillsDo(['sales' => self::found()]);
         Queue::fake([CarryARun::class]);
+        // The country of one company is recorded without its weekend, that of another with it, and of a third none is.
+        $this->isIn($this->ours, 'ZY');
+        $this->isIn($this->theirs, 'ZX', [5, 6]);
         $this->analyst = $this->worker($this->oursOffice);
+    }
+
+    /** @param  list<int>|null  $weekend  from Monday as 1, or null where nobody recorded it */
+    private function isIn(LegalEntity $company, string $country, ?array $weekend = null, string $zone = 'Asia/Kuwait'): void
+    {
+        $this->pastTheDoors(static function () use ($company, $country, $weekend, $zone): void {
+            $place = Jurisdiction::query()->updateOrCreate(['code' => $country], ['country_code' => $country, 'level' => 'country', 'name' => 'Country '.$country, 'name_ar' => 'بلد '.$country, 'timezone' => $zone, 'weekend_days' => $weekend, 'weekend_reference' => $weekend === null ? null : 'An invented calendar']);
+            $company->forceFill(['jurisdiction_id' => $place->id])->save();
+        });
     }
 
     /** @param  array<string, mixed>  $terms */

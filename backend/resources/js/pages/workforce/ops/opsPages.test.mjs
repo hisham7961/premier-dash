@@ -42,6 +42,16 @@ test('a quiet office says so in words and shows no row of noughts', async () => 
     page.close();
 });
 
+test('a clock that does not look is said first, and then nothing is told to be in order', async () => {
+    const page = await open('/workforce/tower?office=21', { '/tower': quietTower({ clock: { late: true, last: '2026-12-19T06:00:00+00:00' } }) });
+    says(page, /Is anything wrong\?\s*The clock of the server has not looked at schedules or work since [\s\S]*Nothing begins by itself until it runs\./);
+    saysNot(page, /Nothing is stuck, late or missed/);
+    page.close();
+    const never = await open('/workforce/tower?office=21', { '/tower': tower({ clock: { late: true, last: null } }) });
+    says(never, /The clock of the server has never looked[\s\S]*3 stuck/);
+    never.close();
+});
+
 test('the list behind a number is asked for by its own name, says how it is counted and as of when, and keeps closed work closed', async () => {
     const page = await open('/workforce/tower/work.stuck?office=21');
     says(page, /Work: stuck/, /goes no further by itself/, /3 at the moment/, /As of/, /Compare the prices of three rivals/, /Also has the skills for it: .?Omar/, /Work you may not see/);
@@ -162,7 +172,8 @@ test('a day says its sentence first, what a person closed without a result, and 
     says(page, /Finished: 3\. Did not succeed: 1\./, /Until now/, /Finished \(3\)/, /Closed by a person, without a result/, /Failed\s*It went wrong three times/, /and 58 more\s*See all/, /Tomorrow[\s\S]*By schedule[\s\S]*Due \(1\)/, /Work you may not see/);
     await page.click('The day before');
     assert.equal(page.where().query.on, '2026-12-21');
-    says(page, /The whole day/, /As it is now, not as it was on that day/, /The day after it/);
+    says(page, /The whole day/, /As it is now, not as it was on that day/, /The day after it\s*What was set for the day after is not kept/);
+    saysNot(page, /Nothing is planned/, /By schedule/);
     page.close();
 });
 
