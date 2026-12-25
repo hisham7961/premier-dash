@@ -15,8 +15,9 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * An employee goes to the office of another company: it ends here, with its work handed over first, and there it begins
- * as a draft with the terms of its role, which are written, tested and approved there. Nothing it knew, did or had
- * goes along, no desk either, and neither office tells of the other.
+ * as a draft with the terms of its role, which are written, tested and approved there. Its name and its look go along.
+ * Nothing it knew, did or had does, no desk either, nor what was written about it here; and neither office tells of
+ * the other.
  */
 final readonly class StaffTransfer
 {
@@ -74,7 +75,7 @@ final readonly class StaffTransfer
                 template: $employee->template_key,
                 kind: $isShared ? WorkforceEmployee::SHARED : ($office->isOfAGroup() ? WorkforceEmployee::GROUP : WorkforceEmployee::DEDICATED),
                 shared: $isShared ? (int) $employee->id : null,
-                words: $employee->only(['name_en', 'name_ar', 'title_en', 'title_ar', 'about_en', 'about_ar']),
+                words: $employee->only(['name_en', 'name_ar']) + ($employee->template_key !== null ? [] : ['title_en' => __('workforce_board.called.unnamed', locale: 'en'), 'title_ar' => __('workforce_board.called.unnamed', locale: 'ar')]),
                 look: $employee->look === [] ? null : $employee->look,
             ), $by));
         } catch (OfficeIsClosed $closed) {

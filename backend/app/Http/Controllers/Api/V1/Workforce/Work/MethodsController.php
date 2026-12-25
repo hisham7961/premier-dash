@@ -21,7 +21,7 @@ final class MethodsController extends Controller
     public function __invoke(MethodsRequest $request, WorkforceOffice $office, Fields $fields, SkillCatalogue $skills): JsonResponse
     {
         $to = $request->validated('to');
-        $employees = WorkforceDeployment::query()->with(['employee', 'version'])->where('office_id', $office->id)->when($to !== null, static fn ($query) => $query->whereKey((int) substr((string) $to, 1)))
+        $employees = WorkforceDeployment::query()->with(['employee', 'version', 'responsible.role', 'responsible.permissionOverrides'])->seenBy($request->user())->where('office_id', $office->id)->when($to !== null, static fn ($query) => $query->whereKey((int) substr((string) $to, 1)))
             ->get()->filter(static fn (WorkforceDeployment $one): bool => $one->isAtWork())->values();
         $can = [];
 

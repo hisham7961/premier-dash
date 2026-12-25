@@ -61,6 +61,11 @@ final readonly class KeptResults implements SkillDesk
         return $result;
     }
 
+    public function whyNot(ActingFor $acting, string $skill, array $input, array $restsOn = []): ?string
+    {
+        return $this->desk->whyNot($acting, $skill, $input, $restsOn);
+    }
+
     /** What would make it another question: the day, the books, whose rights it is seen with, and what was asked. */
     private function digest(ActingFor $acting, SkillDefinition $skill, array $input): string
     {

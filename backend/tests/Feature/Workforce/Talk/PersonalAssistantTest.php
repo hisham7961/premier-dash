@@ -91,10 +91,11 @@ final class PersonalAssistantTest extends TestCase
         $base = "/api/v1/workforce/offices/{$this->oursOffice->id}";
 
         foreach ([$this->insider, $this->owner] as $other) {
-            foreach (['orders', 'tasks', 'search?words=leave', 'results', 'messages?box=all', 'employees'] as $door) {
+            foreach (['orders', 'tasks', 'board', 'search?words=leave', 'results', 'messages?box=all', 'employees'] as $door) {
                 self::assertStringNotContainsString('leave', (string) $this->callAs($other, 'GET', "$base/$door")->getContent(), $door);
             }
 
+            self::assertSame(0, $this->callAs($other, 'GET', "$base/tasks?state=all")->assertOk()->json('meta.total'));
             $this->callAs($other, 'GET', "$base/orders/{$order->id}")->assertNotFound();
             $this->callAs($other, 'GET', "$base/results/{$result->id}")->assertNotFound();
             $this->callAs($other, 'GET', "$base/employees/{$this->hala->id}/talk")->assertNotFound();

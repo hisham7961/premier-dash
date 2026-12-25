@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Work;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Skills\SkillResult;
 use App\Jobs\Workforce\CarryARun;
@@ -12,6 +13,7 @@ use App\Models\ReportExport;
 use App\Models\User;
 use App\Models\WorkforceOffice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\WorkforceWorld;
@@ -71,6 +73,9 @@ final class WorkOverTheWireTest extends TestCase
 
         $line = $this->getJson($this->at('results'))->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('meta.withheld', 0)->json('data.0');
         self::assertSame([true, 'Cash to come'], [$line['is_final'], $line['title']]);
+        // A check is told by the name the piece that made it gave it, and by none where it gave none.
+        Lang::addLines(['workforce_quality.checks.invented.name' => 'Holds together'], 'en');
+        $this->getJson($this->at('results/'.$line['id']))->assertJsonPath('data.checks.0', ['key' => 'invented', 'name' => 'Holds together', 'name_ar' => null, 'passed' => true, 'why' => null])->assertJsonPath('data.figures.0.said', null);
         $this->getJson($this->at('results/'.$line['id']))->assertOk()->assertJsonPath('data.figures.0.value', '30')->assertJsonPath('data.may', ['file'])->assertJsonPath('data.asked.method.key', $offered[0]['key']);
         $this->getJson($this->at('results?order='.$order['id'].'&words=cash&state=passed'))->assertOk()->assertJsonPath('meta.total', 1);
         $this->getJson($this->at('results?state=elsewhere'))->assertUnprocessable();
@@ -98,6 +103,60 @@ final class WorkOverTheWireTest extends TestCase
         self::assertSame([P::FINANCE_VIEW], ReportExport::query()->sole()->filters['relies_on']);
         $this->postJson($this->at("results/{$made->id}/files"), ['format' => 'csv', 'table' => 'sales.nothing'])->assertNotFound();
         $this->postJson($this->at("results/{$made->id}/files"), ['format' => 'docx'])->assertUnprocessable();
+    }
+
+    #[Test]
+    public function each_question_is_answered_in_its_turn_and_none_of_them_uses_up_an_attempt(): void
+    {
+        $number = ['type' => 'integer'];
+        $this->skillsDo(['sales' => static function (ActingFor $acting, array $input): SkillResult {
+            $missing = array_find(['one', 'two', 'three', 'four'], static fn (string $name): bool => ! isset($input[$name]));
+
+            return $missing === null ? self::found() : new SkillResult(SkillResult::NEEDS_INPUT, 'say_first', unknown: ['input:'.$missing]);
+        }], ['sales' => ['input' => ['type' => 'object', 'properties' => ['one' => $number, 'two' => $number, 'three' => $number, 'four' => $number]]]]);
+        $order = $this->queued($this->oursOffice);
+        $this->work();
+
+        foreach (['one', 'two', 'three', 'four'] as $name) {
+            self::assertSame([Stage::NeedsAnswer, 1], [$this->stageOf($order), $order->attempts]);
+            $this->travel(1)->minutes();
+            $seen = $this->as($this->owner)->getJson($this->at("orders/{$order->id}/runs"))->json('meta.seen');
+            $this->postJson($this->at("orders/{$order->id}/details"), ['seen' => $seen, 'answers' => [$name => 5]])->assertOk();
+            $this->work();
+        }
+
+        self::assertSame([Stage::Completed, 1], [$this->stageOf($order), $order->attempts], (string) $order->stage_reason);
+    }
+
+    #[Test]
+    public function the_last_answer_is_the_one_that_is_used(): void
+    {
+        $this->skillsDo(['sales' => static fn (ActingFor $acting, array $input): SkillResult => ($input['days'] ?? 0) >= 10 ? self::found()
+            : new SkillResult(SkillResult::NEEDS_INPUT, isset($input['days']) ? 'input_does_not_fit' : 'say_first', unknown: ['input:days'])], ['sales' => ['input' => ['type' => 'object', 'properties' => ['days' => ['type' => 'integer', 'minimum' => 10]], 'required' => ['days']]]]);
+        $order = $this->queued($this->oursOffice);
+        $this->work();
+
+        foreach (['5', '30'] as $answer) {
+            $this->travel(1)->minutes();
+            $this->pastTheDoors(fn () => self::assertSame([], $this->boardOf()->answer($order->refresh(), ActingFor::person($this->insider, $this->oursOffice), $answer)));
+            $this->work();
+        }
+
+        self::assertSame(Stage::Completed, $this->stageOf($order), (string) $order->stage_reason);
+        self::assertSame([['days' => 5], ['days' => 30]], array_column($this->skillsHere->asked, 'input'));
+    }
+
+    #[Test]
+    public function the_days_of_the_list_are_those_of_the_office(): void
+    {
+        $this->travelTo('2027-07-04 22:30:00'); // 5 July, half past one in the night in Kuwait
+        $this->skillsDo(['sales' => self::found()]);
+        $this->queued($this->oursOffice);
+        $this->work();
+
+        foreach (['2027-07-04' => 0, '2027-07-05' => 1] as $day => $many) {
+            $this->as($this->insider)->getJson($this->at("results?from={$day}&to={$day}"))->assertOk()->assertJsonPath('meta.total', $many);
+        }
     }
 
     #[Test]
@@ -130,5 +189,11 @@ final class WorkOverTheWireTest extends TestCase
     private function at(string $path, ?WorkforceOffice $office = null): string
     {
         return '/api/v1/workforce/offices/'.($office ?? $this->oursOffice)->id.'/'.$path;
+    }
+
+    private function work(): void
+    {
+        $this->artisan('premier:workforce-turns');
+        $this->aWorkerComes();
     }
 }

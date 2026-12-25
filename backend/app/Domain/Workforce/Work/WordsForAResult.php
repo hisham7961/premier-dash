@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Work;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Wording\StrategyWriter;
 use App\Domain\Research\Limits\Errand;
@@ -12,7 +13,9 @@ use App\Domain\Strategy\Ports\ToWord;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Purse;
 use App\Domain\Workforce\Offices\OfficesInReach;
+use App\Models\Company;
 use App\Models\LegalEntity;
+use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceRun;
 
@@ -51,10 +54,39 @@ final readonly class WordsForAResult
         }
 
         $words = $this->writer->write(
-            new ToWord((int) $company->id, 'record', $result->answer, [(string) $company->displayName('en'), (string) $company->displayName('ar')], 'workforce.run.'.$run->id),
-            Errand::for($company, ResearchModule::OFFICER, 'workforce.run.'.$run->id, askedBy: $acting->user, paidBy: $acting->user), $acting->user, ($order->expects['language'] ?? null) === 'en' ? 'en' : 'ar', array_values($may['allowed'] ?? []),
+            new ToWord((int) $company->id, 'record', $result->answer, self::namesOf($acting->office), 'workforce.run.'.$run->id, self::mayNameOthers($result)),
+            Errand::for($company, ResearchModule::OFFICER, 'workforce.run.'.$run->id, askedBy: $acting->user, paidBy: $acting->user), $acting->user, ($order->expects['language'] ?? null) === 'en' ? 'en' : 'ar', array_values($may['allowed'] ?? []), $why,
         );
 
-        return $words === null ? [null, 'no_words_that_fit'] : [['text' => $words->text, 'language' => $words->language, 'model' => $words->model, 'provider' => $words->provider, 'at' => $words->writtenAt->format(DATE_ATOM)], null];
+        return $words === null ? [null, ['no_model' => 'no_model_is_there', 'nothing_to_say' => 'its_names_may_not_leave'][$why] ?? $why] : [['text' => $words->text, 'language' => $words->language, 'model' => $words->model, 'provider' => $words->provider, 'at' => $words->writtenAt->format(DATE_ATOM)], null];
+    }
+
+    /**
+     * Every name a line may carry by itself: each company of the office and each of its sets of books, which stand
+     * beside a figure where there are several.
+     *
+     * @return list<string>
+     */
+    private static function namesOf(WorkforceOffice $office): array
+    {
+        $companies = LegalEntity::query()->whereKey($office->companyIds())->get(['id', 'name', 'name_ar', 'short_name']);
+        $books = Company::query()->withoutGlobalScopes()->whereKey(array_merge([], ...array_map(CompanyAuthority::companiesBehind(...), $office->companyIds())))->get()->flatMap(static fn (Company $one): array => [$one->name, $one->display_name_override])->all();
+
+        return array_values(array_unique(array_filter(array_map(static fn (mixed $one): string => trim((string) $one), [
+            ...$companies->pluck('name'), ...$companies->pluck('name_ar'), ...$companies->pluck('short_name'), ...$books,
+        ]))));
+    }
+
+    /**
+     * A finding says what its engine found, and may name a customer, a product or anybody. Only the difference between
+     * two results is said in our own words.
+     *
+     * @return list<array{en: string, ar: string}>
+     */
+    private static function mayNameOthers(WorkResult $result): array
+    {
+        $said = array_column(array_filter($result->findings, static fn (array $one): bool => ! str_starts_with((string) $one['key'], 'disagree.')), 'words');
+
+        return array_values(array_filter($result->answer, static fn (array $line): bool => array_any($said, static fn (array $one): bool => $one['en'] === $line['en'] || $one['ar'] === $line['ar'])));
     }
 }

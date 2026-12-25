@@ -392,8 +392,7 @@ test('a finding can say what it assumes and which official text it was read in',
         await page.fill('It assumes that (In Arabic)', 'مالك واحد.');
         await page.fill('Where it was read', 'Page 2');
         await page.fill('Official text it was read in', 'banking');
-        await new Promise((resolve) => setTimeout(resolve, 300));
-        await page.settle();
+        await page.until(() => page.all('button').some((piece) => piece.text().startsWith('Example banking circular')));
         await page.fire(page.all('button').find((piece) => piece.text().startsWith('Example banking circular')), 'click');
         await page.fill('How it is known', 'observed');
         await page.click('Save');
