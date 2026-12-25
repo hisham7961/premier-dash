@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Strategy\Figures\CompanyFigures;
 use App\Domain\Workforce\Skills\Ability;
+use App\Domain\Workforce\Skills\AnswersASkill;
 use App\Domain\Workforce\Skills\Figure;
 use App\Domain\Workforce\Skills\SkillLibrary;
 use App\Domain\Workforce\Skills\SkillRegister;
@@ -196,7 +197,17 @@ final class EverySkillInEveryOfficeTest extends TestCase
     #[Test]
     public function what_belongs_to_another_part_says_that_it_waits_for_it(): void
     {
+        $answered = array_map(static fn (AnswersASkill $one): string => $one->key(), [...app()->tagged(AnswersASkill::class)]);
+        $this->assertContains('open_task', $answered);
+        $this->assertContains('ask_approval', $answered);
+
         foreach (array_filter(app(SkillLibrary::class)->all(), static fn (Ability $one): bool => $one->piece !== null) as $key => $skill) {
+            if (in_array($key, $answered, true)) {
+                $this->assertTrue($skill->standing($this->oursOffice)->ready, $key);
+
+                continue;
+            }
+
             $result = $this->use($this->oursOffice, $key, self::somethingFor($key));
             $this->assertSame([SkillResult::REFUSED, 'its_piece_is_not_there', ['missing:piece:'.$skill->piece]], [$result->state, $result->why, $result->unknown], $key);
         }

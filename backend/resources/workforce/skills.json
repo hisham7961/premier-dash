@@ -4,8 +4,8 @@
         "digest": "880c9012d1f6b43ea55025abcb556bcc4f672172cf52371b3426154d9655cae9"
     },
     "ask_approval": {
-        "version": 1,
-        "digest": "98fea0f57e8f1f261c807960efe8fe400ce9b091636f7af60a2200c378a70779"
+        "version": 2,
+        "digest": "705fbc94c983c2f5ff46d1397cf0059036c1ef53ca31bfa2bf83c18d500713b1"
     },
     "business_signals": {
         "version": 1,
@@ -116,8 +116,8 @@
         "digest": "89e0ddd001a53bf7fd3fa567516a21435bdcac1c45d5d0294b45378e97cb34de"
     },
     "open_task": {
-        "version": 1,
-        "digest": "e06194c589963d398b1c2c9ca76f978872aef8df86b2ebdd682324dfafdae662"
+        "version": 2,
+        "digest": "09ab22b368a401b7f9f8c22af3d72b1c3a4fc1a2393ef469c6f5fdaba2000a0f"
     },
     "opportunity_analysis": {
         "version": 1,

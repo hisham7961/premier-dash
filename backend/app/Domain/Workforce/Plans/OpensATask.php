@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Plans;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\Work\Assignee;
 use App\Domain\Support\Reading\Folded;
 use App\Domain\Workforce\ActingFor;
@@ -39,14 +40,13 @@ final readonly class OpensATask implements AnswersASkill
         $title = trim((string) $call->input['title']);
         $what = trim((string) ($call->input['what'] ?? '')) ?: $title;
         $isTheirs = $for->isAnEmployee();
-        $came = ! $isTheirs ? null : ($for->order === null ? ['deployment', (int) $for->deployment->id] : ['order', (int) $for->order->id]);
         $given = $this->board->give(new OrderDraft(
             $title, mb_substr($what, 0, 2000), $isTheirs ? Assignee::employee($for->deployment) : Assignee::person($for->user), kind: $isTheirs ? 'event' : 'self_initiated', detail: $what === $title ? null : $what,
-            input: ['instructions' => $what], expects: ['result' => mb_substr($what, 0, 1000)], dueOn: $call->input['due_on'] ?? null, cameFrom: $came[0] ?? null, cameFromId: $came[1] ?? null,
-            key: 'open_task:'.implode(':', [$for->deployment?->id ?? 'u'.$for->user->id, $came[1] ?? 0, mb_strtolower(Folded::text($title.'|'.$what)), $call->input['due_on'] ?? '']), begins: false,
+            input: ['instructions' => $what], expects: ['result' => mb_substr($what, 0, 1000)], dueOn: $call->input['due_on'] ?? null,
+            key: 'open_task:'.implode(':', [$for->deployment?->id ?? 'u'.$for->user->id, $for->order?->id ?? 0, mb_strtolower(Folded::text($title.'|'.$what)), $call->input['due_on'] ?? '']), begins: false,
         ), $isTheirs ? ActingFor::employee($for->deployment, $for->user, $for->office, $for->ceiling ?? []) : $for);
 
         return $given->order === null ? SkillResult::without(SkillResult::REFUSED, $given->problems[0] ?? 'went_wrong')
-            : new SkillResult(SkillResult::DONE, sources: [['kind' => 'order', 'id' => (int) $given->order->id, 'title' => $title, 'as_of' => now()->toDateString()]], restsOn: ['order:'.$given->order->id], made: [['kind' => 'order', 'id' => (int) $given->order->id]]);
+            : new SkillResult(SkillResult::DONE, sources: [['kind' => 'order', 'id' => (int) $given->order->id, 'title' => $title, 'as_of' => now()->toDateString()]], restsOn: [Permissions::WORKFORCE_VIEW], made: [['kind' => 'order', 'id' => (int) $given->order->id]]);
     }
 }

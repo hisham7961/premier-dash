@@ -51,7 +51,7 @@ final readonly class AsksForApproval implements AnswersASkill
 
         // It is asked once for each version of the work. A no holds the work, so nothing comes back here with one.
         return $yes === null ? SkillResult::without(SkillResult::REFUSED, 'needs_approval')
-            : new SkillResult(SkillResult::DONE, sources: [['kind' => 'approval', 'id' => (int) $yes->id, 'title' => mb_substr((string) $call->input['what'], 0, 200), 'as_of' => $yes->updated_at?->toDateString()]], restsOn: ['approval:'.$yes->id]);
+            : new SkillResult(SkillResult::DONE, sources: [['kind' => 'approval', 'id' => (int) $yes->id, 'title' => mb_substr((string) $call->input['what'], 0, 200), 'as_of' => $yes->updated_at?->toDateString()]], restsOn: [Permissions::WORKFORCE_VIEW]);
     }
 
     private function ofAPerson(SkillCall $call): SkillResult
@@ -66,6 +66,6 @@ final readonly class AsksForApproval implements AnswersASkill
         ), ActingFor::person($for->user, $for->office));
 
         return $given->order === null ? SkillResult::without(SkillResult::REFUSED, $given->problems[0] ?? 'went_wrong')
-            : new SkillResult(SkillResult::DONE, sources: [['kind' => 'order', 'id' => (int) $given->order->id, 'title' => mb_substr($what, 0, 200), 'as_of' => now()->toDateString()]], restsOn: ['order:'.$given->order->id], made: [['kind' => 'order', 'id' => (int) $given->order->id]]);
+            : new SkillResult(SkillResult::DONE, sources: [['kind' => 'order', 'id' => (int) $given->order->id, 'title' => mb_substr($what, 0, 200), 'as_of' => now()->toDateString()]], restsOn: [Permissions::WORKFORCE_VIEW], made: [['kind' => 'order', 'id' => (int) $given->order->id]]);
     }
 }
