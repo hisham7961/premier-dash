@@ -20,6 +20,7 @@ use App\Models\WorkforceOffice;
 use App\Models\WorkforcePerson;
 use App\Models\WorkforceSeat;
 use Closure;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -62,15 +63,14 @@ final readonly class Settlement
     }
 
     /**
-     * Brings house and desks in line with the registry. Called within {@see alone()}.
+     * The house and the desks as they would be. Nothing is written.
      *
      * @param  array<string, mixed>|null  $arranged  the house as somebody wants it from now on
-     * @param  array<string, array{room: string, seat: string, hand?: bool}>  $put  who is put where, by hand unless it says otherwise
-     * @param  array{from?: int|null, note?: string|null}  $with
+     * @param  array<string, array{room: string, seat: string, hand?: bool}>  $put
+     * @return array{rows: Collection<string, WorkforceSeat>, plan: array<string, mixed>}
      */
-    public function settle(WorkforceOffice $office, string $why, ?User $by = null, ?array $arranged = null, array $put = [], array $with = []): WorkforceLayout
+    public function plan(WorkforceOffice $office, ?WorkforceLayout $current, ?array $arranged = null, array $put = []): array
     {
-        $current = $this->current($office);
         $rows = WorkforceSeat::query()->where('office_id', $office->id)->orderBy('id')->get()->keyBy(static fn (WorkforceSeat $one): string => $one->key());
         $needs = $this->needs($office, $rows);
         $as = array_column(array_map(static fn (Occupant $one): array => [$one->key, $one], $needs->occupants), 1, 0);
@@ -88,13 +88,33 @@ final readonly class Settlement
             }
         }
 
-        $plan = LayoutPlanner::plan($needs, ['layout' => $arranged ?? $current?->body, 'seats' => $seats, 'empty' => $current->empty ?? []]);
+        return ['rows' => $rows, 'plan' => LayoutPlanner::plan($needs, ['layout' => $arranged ?? $current?->body, 'seats' => $seats, 'empty' => $current->empty ?? []])];
+    }
+
+    /**
+     * Brings house and desks in line with the registry. Called within {@see alone()}.
+     *
+     * @param  array<string, mixed>|null  $arranged  the house as somebody wants it from now on
+     * @param  array<string, array{room: string, seat: string, hand?: bool}>  $put  who is put where, by hand unless it says otherwise
+     * @param  array{from?: int|null, note?: string|null}  $with
+     *
+     * @throws HouseCannotStand
+     */
+    public function settle(WorkforceOffice $office, string $why, ?User $by = null, ?array $arranged = null, array $put = [], array $with = []): WorkforceLayout
+    {
+        // Read before the registry: what fails while this is at work is made up after it.
+        $failed = $this->failed($office)->value('house_failed_at');
+        $current = $this->current($office);
+        ['rows' => $rows, 'plan' => $plan] = $this->plan($office, $current, $arranged, $put);
         // As it comes back from the database, so that the same house is seen to be the same.
         $body = json_decode(json_encode($plan['layout'], JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
         $told = array_map(static fn (array $one): array => $one + ['at' => now()->utc()->toIso8601ZuluString()], $plan['told']);
         $actor = $by === null ? Actor::platform() : Actor::person($by);
 
-        if ($current === null || $current->body != $body) {
+        $changes = $current === null || $current->body != $body;
+        $this->holdUp($plan['seats'], $body, $changes && $arranged === null ? $current : null);
+
+        if ($changes) {
             $before = $current;
             $before?->update(['state' => WorkforceLayout::PAST]);
             $current = WorkforceLayout::query()->create([
@@ -114,7 +134,53 @@ final readonly class Settlement
             $this->events->tell($office, $event);
         }
 
+        if ($failed !== null) {
+            $this->failed($office)->where('house_failed_at', $failed)->update(['house_failed_at' => null]);
+        }
+
         return $current;
+    }
+
+    /** The house could not follow the registry. It is made up by whoever comes next, whatever it was that changed. */
+    public function remember(WorkforceOffice $office): void
+    {
+        $this->offices->upkeep(fn (): int => $this->failed($office)->update(['house_failed_at' => DB::raw('clock_timestamp()')]), $office);
+    }
+
+    private function failed(WorkforceOffice $office): Builder
+    {
+        return WorkforceOffice::query()->whereKey($office->id)->toBase();
+    }
+
+    /**
+     * Nobody is given a desk that is not in the house, and what the office lays by itself can be built. What a person
+     * arranged is held against the rules where it is published.
+     *
+     * @param  array<string, array{room: string, seat: string}>  $seats
+     * @param  array<string, mixed>  $body
+     * @param  WorkforceLayout|null  $by  the version it goes on from, where the office changes it by itself
+     *
+     * @throws HouseCannotStand
+     */
+    private function holdUp(array $seats, array $body, ?WorkforceLayout $by): void
+    {
+        $desks = [];
+
+        foreach ($body['floors'] as $floor) {
+            foreach ($floor['rooms'] as $room) {
+                $desks += array_fill_keys(Blueprint::desksIn($room['pieces'] ?? []), $room['id']);
+            }
+        }
+
+        $wrong = array_map(static fn (array $seat): string => 'seat '.$seat['seat'].': not there', array_values(array_filter($seats, static fn (array $seat): bool => ($desks[$seat['seat']] ?? null) !== $seat['room'])));
+
+        if ($by !== null && ($problems = LayoutRules::problems($body)) !== []) {
+            $wrong = [...$wrong, ...array_diff($problems, LayoutRules::problems($by->body))];
+        }
+
+        if ($wrong !== []) {
+            throw new HouseCannotStand($wrong);
+        }
     }
 
     /**
@@ -167,14 +233,17 @@ final readonly class Settlement
     }
 
     /**
-     * Whether somebody who belongs here has no desk of theirs, or somebody who does not has one, or a room has stood
-     * empty long enough: the registry changed and the house did not follow.
+     * Whether the house could not follow the registry when it changed, or somebody who belongs here has no desk of
+     * theirs in the house as it stands, or somebody who does not has one, or a room has stood empty long enough.
      */
     public function isBehind(WorkforceOffice $office): bool
     {
         $today = $this->clock->today($office);
 
-        return (bool) DB::scalar("select not exists (select 1 from workforce_layouts l where l.office_id = :o1 and l.state = 'current')
+        return $this->failed($office)->whereNotNull('house_failed_at')->exists() || (bool) DB::scalar("select not exists (select 1 from workforce_layouts l where l.office_id = :o1 and l.state = 'current')
+            or exists (select 1 from workforce_seats s where s.office_id = :o7 and s.left_at is null and (s.room, split_part(s.seat, ':', 1)) not in (
+                select r ->> 'id', p ->> 'id' from workforce_layouts l, jsonb_array_elements(l.body -> 'floors') f, jsonb_array_elements(f -> 'rooms') r, jsonb_array_elements(r -> 'pieces') p
+                where l.office_id = :o8 and l.state = 'current' and p ->> 'id' is not null))
             or exists (select 1 from workforce_layouts l, jsonb_each_text(case when jsonb_typeof(l.empty) = 'object' then l.empty else '{}'::jsonb end) e where l.office_id = :o2 and l.state = 'current' and e.value <= :long)
             or exists (select 1 from (select id, department_id from workforce_deployments where office_id = :o3 and state in ('active', 'limited', 'suspended')) d
                 full join (select deployment_id, department_id from workforce_seats where office_id = :o4 and left_at is null and deployment_id is not null) s on s.deployment_id = d.id
@@ -182,7 +251,8 @@ final readonly class Settlement
             or exists (select 1 from (select id, department_id from workforce_people where office_id = :o5 and coalesce(from_on, :t1) <= :t2 and coalesce(until_on, :t3) >= :t4) p
                 full join (select person_id, department_id from workforce_seats where office_id = :o6 and left_at is null and person_id is not null) s on s.person_id = p.id
                 where p.id is null or s.person_id is null or p.department_id is distinct from s.department_id)", [
-            'o1' => $office->id, 'o2' => $office->id, 'o3' => $office->id, 'o4' => $office->id, 'o5' => $office->id, 'o6' => $office->id, 'long' => $today->subDays(LayoutPlanner::EMPTY_DAYS)->toDateString(),
+            'o1' => $office->id, 'o2' => $office->id, 'o3' => $office->id, 'o4' => $office->id, 'o5' => $office->id, 'o6' => $office->id, 'o7' => $office->id, 'o8' => $office->id,
+            'long' => $today->subDays(LayoutPlanner::EMPTY_DAYS)->toDateString(),
             't1' => $today->toDateString(), 't2' => $today->toDateString(), 't3' => $today->toDateString(), 't4' => $today->toDateString(),
         ]);
     }

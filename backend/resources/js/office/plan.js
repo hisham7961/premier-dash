@@ -322,6 +322,7 @@ export function problemsOfLayout(layout) {
                 if (door.width < 2 * BODY + 0.2) found.push(`room ${r.id}: a door nobody fits through`);
             }
             if (!(r.doors ?? []).length && SIDES.every((s) => wallOf(r, s) !== 'open')) found.push(`room ${r.id}: no way in`);
+            if (r.cut !== undefined && !(r.cut >= 0 && r.cut <= Math.min(r.w, r.d) / 2)) found.push(`room ${r.id}: a cut of ${r.cut}`); // two cut corners of one side do not meet
         }
         if (floor.cut !== undefined && !(floor.cut >= 0 && floor.cut <= 4)) found.push(`floor ${floor.id}: a cut of ${floor.cut}`);
         const solid = [];

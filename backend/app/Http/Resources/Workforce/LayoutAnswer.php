@@ -57,7 +57,7 @@ final readonly class LayoutAnswer
     public function draft(WorkforceLayout $draft, WorkforceOffice $office): array
     {
         $problems = LayoutRules::pieces($draft->body);
-        $since = WorkforceLayout::query()->where('office_id', $office->id)->where('number', '>', (int) $draft->from_number)->whereNotNull('made_by')->with('maker')->orderByDesc('number')->first();
+        $since = WorkforceLayout::query()->where('office_id', $office->id)->where('number', '>', (int) $draft->seen_number)->whereNotNull('made_by')->with('maker')->orderByDesc('number')->first();
         $layout = $this->seats->named($draft, $office);
         $would = $problems === [] ? $this->desk->wouldMove($draft, $office) : null;
         $who = $would === null ? [] : $this->who($office, array_merge($would['moves'], $would['without'], array_filter(array_column($would['told'], 'who'))));
