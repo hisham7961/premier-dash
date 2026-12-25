@@ -62,6 +62,7 @@ final class CachedAnswersNameTheirReaderTest extends TestCase
         'Domain/Reporting/Definition/ReportAvailability.php' => 'whether the books hold what a report needs, and never a figure',
         'Domain/Sync/AccountCheck.php' => 'that an account carried over was asked how it is doing within the quarter hour, and no answer',
         'Domain/Sync/DataSource.php' => 'whether a connection holds demo rows beside live ones',
+        'Domain/Workforce/Office/Seats.php' => 'that the house of an office was tried to be brought up to date a moment ago, and no answer',
         'Http/Middleware/KeepAdvisersToTheirEngagement.php' => 'that a page an adviser opened was already written down this hour, and no answer',
         'Http/Middleware/RecordRefusedRecoveries.php' => 'that somebody met the limit of a recovery was already written down this hour, and no answer',
         'Jobs/Strategy/WriteABrief.php' => 'the company, the kind and the days of a brief somebody asked for: how far it is, which everybody who reads its list is told',
@@ -71,7 +72,7 @@ final class CachedAnswersNameTheirReaderTest extends TestCase
 
     /** Keeps only that something was done: a mark that says yes, with no answer in it. */
     private const ONLY_A_MARK = [
-        'Domain/Access/SecondFactorCheck.php', 'Domain/Legal/DataRooms/RoomGuests.php',
+        'Domain/Access/SecondFactorCheck.php', 'Domain/Legal/DataRooms/RoomGuests.php', 'Domain/Workforce/Office/Seats.php',
         'Http/Middleware/KeepAdvisersToTheirEngagement.php', 'Http/Middleware/RecordRefusedRecoveries.php',
     ];
 

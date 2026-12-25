@@ -8,7 +8,7 @@ export const meta = {
     { title: 'Mend', detail: 'one engineer reproduces, repairs or refuses each finding' },
   ],
 }
-// args.pieces: [{ name, build: 'server' | 'engine' | 'web' | <text> | false, pages: bool, read: bool | 'engine', say: { build, pages, read } }]
+// args.pieces: [{ name, build: 'server' | 'engine' | 'web' | 'phone' | <text> | false, pages: bool, read: bool | 'engine', say: { build, pages, read } }]
 const line = (what) => ({ type: 'array', items: { type: 'string' }, description: what })
 const HAND = {
   type: 'object',
@@ -75,6 +75,10 @@ const BUILD = {
   engine: (p) =>
     `You build the part "${p.name}" of the Premier Virtual Office Engine, ${where(p.name)}.\n${readFirst(p.name)}` +
     'You are the one who answers for how it looks and moves. Look at your own pictures again and again with a severe eye, and go on until a demanding owner would be proud of them. Commit as parts work.\n' + handIn(p.name) + '\n',
+  phone: (p) =>
+    `You build the part "${p.name}" of the workforce center on the phone (Flutter, mobile/), ${where(p.name)}. First take the joined tree in: git merge --no-edit wt/int, and DB_DATABASE=pd_${p.name} php artisan migrate --force.\n` +
+    'Read, in this order and once: .claude/skills/premier-ui-excellence/SKILL.md, docs/v6/handoff/RULES.md, docs/v6/handoff/STANDS.md, docs/v6/handoff/briefs/phone.md (your part and the lines above the parts), docs/v6/NAVIGATION_PARITY_AND_ACCESSIBILITY.md, and the strategic center on the phone as it is.\n' +
+    'Look at your pages once in rendered pictures (golden files of your own, not kept) in both languages, light and dark, narrow and wide, with large text, and mend what is wrong. Commit as parts work.\n' + handIn(p.name) + '\n',
   web: (p) =>
     `You build the piece "${p.name}" for the web, ${where(p.name)}.\n${readFirst(p.name)}` +
     'Look at your pages in a browser once with invented records, in both languages, light and dark, wide and narrow, and mend what is wrong. Commit as parts work.\n' + handIn(p.name) + '\n',
