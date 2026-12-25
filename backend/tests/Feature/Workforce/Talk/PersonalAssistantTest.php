@@ -91,7 +91,7 @@ final class PersonalAssistantTest extends TestCase
         $base = "/api/v1/workforce/offices/{$this->oursOffice->id}";
 
         foreach ([$this->insider, $this->owner] as $other) {
-            foreach (['orders', 'tasks', 'board', 'search?words=leave', 'results', 'messages?box=all', 'employees'] as $door) {
+            foreach (['orders', 'tasks', 'tasks/board', 'search?words=leave', 'results', 'messages?box=all', 'employees'] as $door) {
                 self::assertStringNotContainsString('leave', (string) $this->callAs($other, 'GET', "$base/$door")->getContent(), $door);
             }
 
@@ -104,6 +104,7 @@ final class PersonalAssistantTest extends TestCase
         }
 
         self::assertStringContainsString('Plan my leave quietly', (string) $this->callAs($this->person, 'GET', "$base/orders")->assertOk()->getContent());
+        self::assertStringNotContainsString("\"d{$this->hala->id}\"", (string) $this->callAs($this->insider, 'GET', "$base/whom")->assertOk()->getContent());
         self::assertSame(['it_is_somebody_elses_assistant'], $this->giveWork($this->hala, by: $this->insider)->problems);
     }
 

@@ -10,6 +10,7 @@ use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Keeper;
 use App\Domain\Workforce\Knowledge\ToKeep;
 use App\Models\Notification;
+use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceEvent;
 use App\Models\WorkforceMessage;
