@@ -17,11 +17,13 @@ use App\Domain\Workforce\Contracts\Recovery;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\SkillDesk;
 use App\Domain\Workforce\Costs\Amounts;
+use App\Domain\Workforce\Costs\WhyNot;
 use App\Domain\Workforce\Knowledge\Known;
 use App\Domain\Workforce\Knowledge\RecallLimits;
 use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficeIsClosed;
+use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\OrderStanding;
 use App\Domain\Workforce\Orders\Stage;
@@ -33,6 +35,7 @@ use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceRun;
 use App\Models\WorkforceRunStep;
+use Closure;
 use Throwable;
 
 /**
@@ -48,6 +51,9 @@ final readonly class RunCarrier
 {
     /** So often the same question is asked of the same aim. */
     private const MOST_QUESTIONS = 3;
+
+    /** What a finished result was made of is another by now. */
+    private const MOVED_ON = 'what_it_rests_on_changed';
 
     public function __construct(
         private RunBook $book,
@@ -101,7 +107,7 @@ final readonly class RunCarrier
             });
         } catch (OfficeIsClosed $closed) {
             $why = $this->offices->upkeep(fn (): ?string => $this->standing->whyNot($order, $office), $office) ?? Results::key($closed->why);
-            $this->offices->upkeep(fn () => $this->finish($run, $order, $why === OrderStanding::OFFICE_RESTS ? $this->rests($why) : RunEnd::blocked($why), $purse), $office);
+            $this->offices->upkeep(fn () => $this->finish($run, $order, OrderStanding::waits($why) ? $this->rests($why) : RunEnd::blocked($why), $purse), $office);
         } finally {
             $purse?->close();
         }
@@ -133,13 +139,17 @@ final readonly class RunCarrier
                 return RunEnd::stopped((string) $run->stop_why);
             }
 
+            if ($order->stage === Stage::Waiting) {
+                return $this->rests((string) $order->stage_reason);
+            }
+
             // It was finished, called off or given to somebody else while nobody was at work on it.
             if (! in_array($order->stage, [Stage::Queued, Stage::Running], true) || $order->deployment_id !== $run->deployment_id || $order->deployment_id === null) {
                 return RunEnd::stopped('the_work_went_on_without_it');
             }
 
             if (($why = $this->standing->whyNot($order, $office)) !== null) {
-                return $why === OrderStanding::OFFICE_RESTS ? $this->rests($why) : RunEnd::blocked($why);
+                return OrderStanding::waits($why) ? $this->rests($why) : RunEnd::blocked($why);
             }
 
             if (app(Holds::class)->on($this->actingFor($order, $office)) !== null) {
@@ -153,7 +163,8 @@ final readonly class RunCarrier
             if ($order->stage === Stage::Queued) {
                 $problems = $this->book->write($run, function (WorkforceRun $run) use ($order, $office): array {
                     $goesOn = $run->began_at !== null;
-                    $problems = $this->board->move($order, Stage::Running, $this->actingFor($order, $office), null, ['goes_on' => $goesOn]);
+                    // The attempts are for faults. Whoever only waited for a word goes on with the same one.
+                    $problems = $this->board->move($order, Stage::Running, $this->actingFor($order, $office), null, ['goes_on' => $goesOn || self::onlyWaited($this->runBefore($run))]);
 
                     if ($problems === []) {
                         $run->fill(['began_at' => $run->began_at ?? now(), 'attempt' => $order->attempts, 'version_id' => $order->version_id, 'plan_version' => $order->plan_version, 'input_digest' => $order->input_digest, 'why' => null])->save();
@@ -176,7 +187,7 @@ final readonly class RunCarrier
 
     private function steps(WorkforceRun $run, WorkforceOrder $order, ActingFor $acting, PurseOfARun $purse, RunPulse $pulse): RunEnd
     {
-        $said = $run->said + Questions::answered($order, $this->askedBefore($run));
+        $said = $run->said + Questions::answered($order, $this->runBefore($run));
 
         if ($said !== $run->said) {
             $this->book->write($run, static fn (WorkforceRun $run): bool => $run->fill(['said' => (object) $said])->save());
@@ -188,7 +199,10 @@ final readonly class RunCarrier
             return $end;
         }
 
-        for ($round = 0; ; $round++) {
+        // Once each time it is carried: the books of a busy day would otherwise be read for ever.
+        $isLookedAt = false;
+
+        while (true) {
             foreach ($run->steps()->get() as $step) {
                 if (in_array($step->state, WorkforceRunStep::BEHIND, true)) {
                     continue;
@@ -209,10 +223,21 @@ final readonly class RunCarrier
                     return RunEnd::blocked('cut_off_in_the_middle');
                 }
 
-                // Everything it rests on is looked at once more before it is put together. Only once: the books of
-                // a busy day would otherwise be read for ever.
-                if ($step->kind === 'result' && $round === 0 && $this->takeBackWhatMoved($run, $order, $method, $said)) {
-                    continue 2;
+                // Everything it rests on is looked at once more before it is put together, and before what was put
+                // together is checked where it lay by in between.
+                if (! $isLookedAt && in_array($step->kind, ['result', 'check'], true)) {
+                    $isLookedAt = true;
+                    $moved = $this->whatMoved($run, $order, $method, $said, $acting);
+
+                    if ($moved !== [] && $step->kind === 'check') {
+                        return $this->againWithWhatIsNow($run);
+                    }
+
+                    if ($moved !== []) {
+                        array_walk($moved, fn (WorkforceRunStep $one) => $this->book->takesBack($run, $one));
+
+                        continue 2;
+                    }
                 }
 
                 $end = $this->offices->within((int) $acting->office->id, (int) $acting->user->id, fn (): ?RunEnd => match ($step->kind) {
@@ -309,7 +334,7 @@ final readonly class RunCarrier
         $office = $this->offices->upkeep(static fn (): WorkforceOffice => WorkforceOffice::query()->findOrFail($acting->office->id), $acting->office);
 
         if (($why = $this->standing->whyNot($order, $office)) !== null) {
-            return $why === OrderStanding::OFFICE_RESTS ? $this->rests($why) : RunEnd::blocked($why);
+            return OrderStanding::waits($why) ? $this->rests($why) : RunEnd::blocked($why);
         }
 
         return match (true) {
@@ -344,21 +369,12 @@ final readonly class RunCarrier
     private function gather(WorkforceRun $run, WorkforceRunStep $step, WorkforceOrder $order): ?RunEnd
     {
         $this->book->begins($run, $step);
-        [$found, $rests] = [[], []];
+        [$found, $rests, $why] = $this->resultsBefore($run, $order);
 
-        foreach ($this->sourcesOf($order, $run->method_key === Methods::JOIN) as $one) {
-            $number = $this->results->passed($one);
-            $made = $number === null ? null : WorkforceDeliverable::query()->find($number);
+        if ($why !== null) {
+            $this->book->ends($run, $step, WorkforceRunStep::REFUSED, $why);
 
-            if ($made === null) {
-                $why = $number === null ? OrderBoard::NO_RESULT_BEFORE : 'a_result_is_kept_from_you';
-                $this->book->ends($run, $step, WorkforceRunStep::REFUSED, $why);
-
-                return RunEnd::blocked($why);
-            }
-
-            $found[] = ['deliverable' => $number, 'order' => (int) $one->id, 'digest' => $made->digest];
-            $rests = [...$rests, ...$made->needs];
+            return RunEnd::blocked($why);
         }
 
         $this->book->ends($run, $step, WorkforceRunStep::DONE, null, ['result' => ['results' => $found], 'digest' => WorkResult::digestOf($found), 'rests_on' => array_values(array_unique($rests))]);
@@ -366,10 +382,35 @@ final readonly class RunCarrier
         return null;
     }
 
+    /** @return array{0: list<array{deliverable: int, order: int, digest: string}>, 1: list<string>, 2: string|null} what counts now of the work before it, what that rests on, and what stands in the way */
+    private function resultsBefore(WorkforceRun $run, WorkforceOrder $order): array
+    {
+        [$found, $rests] = [[], []];
+
+        foreach ($this->sourcesOf($order, $run->method_key === Methods::JOIN) as $one) {
+            $number = $this->results->passed($one);
+            $made = $number === null ? null : WorkforceDeliverable::query()->find($number);
+
+            if ($made === null) {
+                return [[], [], $number === null ? OrderBoard::NO_RESULT_BEFORE : 'a_result_is_kept_from_you'];
+            }
+
+            $found[] = ['deliverable' => $number, 'order' => (int) $one->id, 'digest' => $made->digest];
+            $rests = [...$rests, ...$made->needs];
+        }
+
+        return [$found, $rests, null];
+    }
+
     private function skill(WorkforceRun $run, WorkforceRunStep $step, WorkforceOrder $order, Method $method, ActingFor $acting, PurseOfARun $purse, RunPulse $pulse, array $said): ?RunEnd
     {
         $digest = $this->digestOf($step, $order, $method, $said);
         $made = $this->madeBefore($run, $step, $order, $digest);
+
+        // Made with a right, a skill or a policy that is gone since, it is asked for at the desk like anything else.
+        if ($made !== null && $this->skills->whyNot($acting, (string) $step->skill_key, $step->input, $made->rests_on) !== null) {
+            $made = null;
+        }
 
         if ($made !== null) {
             $this->book->ends($run, $step, WorkforceRunStep::KEPT, null, ['digest' => $digest, 'result' => $made->result, 'rests_on' => $made->rests_on, 'kept_from' => $made->id, 'began_at' => $made->began_at]);
@@ -451,7 +492,7 @@ final readonly class RunCarrier
     private function check(WorkforceRun $run, WorkforceRunStep $step, WorkforceOrder $order, ActingFor $acting): RunEnd
     {
         $this->book->begins($run, $step);
-        $end = $this->results->check($run->deliverable()->withoutGlobalScopes()->firstOrFail(), $acting);
+        $end = $this->results->check($run->deliverable()->withoutGlobalScopes()->firstOrFail(), $acting, fn (Closure $do): RunEnd => $this->book->write($run, static fn (): RunEnd => $do()));
         $this->book->ends($run, $step, WorkforceRunStep::DONE, null, ['result' => ['outcome' => $end->outcome]]);
 
         return $end;
@@ -461,13 +502,18 @@ final readonly class RunCarrier
     private function finish(WorkforceRun $run, WorkforceOrder $order, RunEnd $end, ?PurseOfARun $purse): void
     {
         $this->book->write($run, function (WorkforceRun $run) use ($order, $end, $purse): void {
-            // Told to stop in the last moment: that comes first, and what was made is kept back.
-            if ($run->state === WorkforceRun::STOPPING && $end->to !== null) {
-                $end = RunEnd::stopped((string) $run->stop_why);
+            if ($run->state === WorkforceRun::STOPPING) {
+                $isHeld = $order->refresh()->stage === Stage::Running && $order->deployment_id === $run->deployment_id;
+                $end = match (true) {
+                    // The board knows of no halt, so something over it is held. What came to an end meanwhile has ended; the rest lies by.
+                    $isHeld => $end->to === null ? RunEnd::restsUntil(now(), OrderStanding::HELD) : $end,
+                    // Told to stop in the last moment: that comes first, and what was made is kept back.
+                    default => $end->to === null ? $end : RunEnd::stopped((string) $run->stop_why),
+                };
             }
 
             if ($end->to === null) {
-                $this->keepBack($run, $order, (string) $end->why);
+                $this->keepWhatCameTooLate($run, $order);
                 $this->book->close($run, $end, $purse);
                 $this->board->stopped($order);
 
@@ -478,12 +524,20 @@ final readonly class RunCarrier
 
             if ($end->outcome === null) {
                 $this->book->rest($run, $end);
-                $order->refresh()->stage === Stage::Running && $this->board->move($order, Stage::Queued, $by, $end->why);
+                // What rests or is held is said by the board, where it still is so.
+                $order->refresh()->stage === Stage::Running && $this->board->move($order, Stage::Queued, $by, OrderStanding::waits($end->why) ? null : $end->why);
+                $order->stage === Stage::Queued && OrderStanding::waits($end->why) && $this->board->move($order, Stage::Waiting, $by, $end->why);
 
                 return;
             }
 
-            $problems = $order->refresh()->stage === $end->to ? [] : $this->board->move($order, $end->to, $by, $end->why, $end->facts);
+            $problems = $order->refresh()->stage === $end->to ? [] : $this->board->move($order, $end->to, $by, $end->why, $end->facts + ['began_at' => $run->began_at]);
+
+            // Completed as far as it goes, and the board has it wait for a person: so the run and its result do too.
+            if ($problems === [] && $end->to === Stage::Completed && $order->refresh()->stage === Stage::InReview) {
+                $end = $this->results->waitsForAPerson($order, (int) $end->facts['deliverable'], $this->actingFor($order, $this->offices->office()));
+                $problems = $end->to === Stage::Blocked ? [(string) $end->why] : [];
+            }
 
             if ($problems !== []) {
                 // Put down already by the board itself, or by us: what could not be completed is not told as completed.
@@ -496,20 +550,16 @@ final readonly class RunCarrier
     }
 
     /** All steps were made and the work was called off or changed: what came of them is kept, and counts for nothing. */
-    private function keepBack(WorkforceRun $run, WorkforceOrder $order, string $why): void
+    private function keepWhatCameTooLate(WorkforceRun $run, WorkforceOrder $order): void
     {
-        $made = $run->deliverable()->withoutGlobalScopes()->first();
-
-        if ($made !== null) {
-            $made->state === WorkforceDeliverable::MADE || $made->state === WorkforceDeliverable::PASSED ? $made->fill(['state' => WorkforceDeliverable::KEPT_BACK, 'why' => 'came_too_late'])->save() : null;
-
+        if ($run->deliverable()->withoutGlobalScopes()->exists()) {
             return;
         }
 
         $method = $run->steps_known === null ? null : $this->methods->get((string) $run->method_key);
 
         if ($method !== null && $method->steps !== [] && ! $run->steps()->where('kind', 'skill')->whereNotIn('state', WorkforceRunStep::BEHIND)->exists()) {
-            $this->results->keep($order, $this->together($run, $order, $method), $run, $this->leastReview($method), 'came_too_late');
+            $this->results->keep($order, $this->together($run, $order, $method), $run, $this->leastReview($method), Results::TOO_LATE);
         }
     }
 
@@ -523,10 +573,11 @@ final readonly class RunCarrier
             return new Part($one->key, $step->title, $one->skill, $step->skill_version, $step->given(), $step->why, $one->advises);
         }, $method->steps);
         $known = array_map(static fn (array $one): Known => new Known($one['layer'], $one['text'], $one['source'], $one['standing'], $one['asOf'] ?? null, $one['restsOn'] ?? [], $one['id'] ?? null), $of('recall')['known'] ?? []);
-        $others = array_map(static function (array $one): array {
+        $zone = $this->clock->zone($this->offices->office());
+        $others = array_map(static function (array $one) use ($zone): array {
             $made = WorkforceDeliverable::query()->whateverItNeeds()->findOrFail($one['deliverable']);
 
-            return ['id' => (int) $made->id, 'order' => $made->order_id, 'title' => $made->content['asked']['title'] ?? null, 'as_of' => $made->created_at?->toDateString(), 'result' => $made->result()];
+            return ['id' => (int) $made->id, 'order' => $made->order_id, 'title' => $made->content['asked']['title'] ?? null, 'as_of' => $made->created_at?->setTimezone($zone)->toDateString(), 'result' => $made->result()];
         }, $of('gather')['results'] ?? []);
 
         return PutsTogether::of(Results::asked($order, $method), $parts, $known, $others, $method->key === Methods::JOIN, [], $of('words')['words'] ?? null);
@@ -574,23 +625,30 @@ final readonly class RunCarrier
             ->orderByDesc('id')->first();
     }
 
-    /** Whether something that a step rests on is another by now. Those steps wait again; the rest is kept. */
-    private function takeBackWhatMoved(WorkforceRun $run, WorkforceOrder $order, Method $method, array $said): bool
+    /**
+     * The steps whose ground is another by now, or is no longer theirs to read, and the words over them.
+     *
+     * @return list<WorkforceRunStep>
+     */
+    private function whatMoved(WorkforceRun $run, WorkforceOrder $order, Method $method, array $said, ActingFor $acting): array
     {
-        $moved = false;
+        $isMoved = fn (WorkforceRunStep $step): bool => match ($step->kind) {
+            'recall' => array_any($step->rests_on, static fn (string $right): bool => ! OfficesInReach::holdsFor($acting->user, explode('@', $right)[0], $acting->office)),
+            'gather' => ($now = $this->resultsBefore($run, $order))[2] !== null || $step->digest !== WorkResult::digestOf($now[0]),
+            'skill' => ! $this->leavesSomething($step) && ($step->digest !== $this->digestOf($step, $order, $method, $said) || $this->skills->whyNot($acting, (string) $step->skill_key, $step->input, $step->rests_on) !== null),
+            default => false,
+        };
+        $moved = $run->steps()->whereIn('state', [WorkforceRunStep::DONE, WorkforceRunStep::KEPT])->get()->filter($isMoved)->values()->all();
 
-        foreach ($run->steps()->where('kind', 'skill')->whereIn('state', [WorkforceRunStep::DONE, WorkforceRunStep::KEPT])->get() as $step) {
-            if (! $this->leavesSomething($step) && $step->digest !== $this->digestOf($step, $order, $method, $said)) {
-                $this->book->takesBack($run, $step);
-                $moved = true;
-            }
-        }
+        return $moved === [] ? [] : [...$moved, ...$run->steps()->where('kind', 'words')->get()->all()];
+    }
 
-        if ($moved && ($words = $run->steps()->where('kind', 'words')->first()) !== null) {
-            $this->book->takesBack($run, $words);
-        }
+    /** What was put together already is never written over, so it is kept back and the next run makes it anew. */
+    private function againWithWhatIsNow(WorkforceRun $run): RunEnd
+    {
+        $this->book->write($run, static fn (WorkforceRun $run) => Results::keepBack('run_id', (int) $run->id, why: self::MOVED_ON));
 
-        return $moved;
+        return RunEnd::again(self::MOVED_ON, now()->addSeconds(5));
     }
 
     private function askForInput(WorkforceRun $run, WorkforceRunStep $step, SkillResult $result, ActingFor $acting): RunEnd
@@ -612,9 +670,16 @@ final readonly class RunCarrier
         return $asked >= self::MOST_QUESTIONS ? RunEnd::blocked('no_answer_that_fits') : RunEnd::asks($why, Questions::inWords($fields), Questions::of($fields));
     }
 
-    private function askedBefore(WorkforceRun $run): ?WorkforceRun
+    private function runBefore(WorkforceRun $run): ?WorkforceRun
     {
         return WorkforceRun::query()->where('order_id', $run->order_id)->where('number', '<', $run->number)->orderByDesc('number')->first();
+    }
+
+    /** It ended without a fault: for an answer, for a yes, for the next day of its budget, or because something moved on. */
+    private static function onlyWaited(?WorkforceRun $before): bool
+    {
+        return $before !== null && (in_array($before->outcome, [WorkforceRun::NEEDS_ANSWER, WorkforceRun::NEEDS_APPROVAL], true)
+            || ($before->outcome === WorkforceRun::RETRY && ($before->why === self::MOVED_ON || in_array($before->why, array_diff(WhyNot::ALL, [WhyNot::OUT_OF_TIME]), true))));
     }
 
     private function noneLeft(PurseOfARun $purse): RunEnd

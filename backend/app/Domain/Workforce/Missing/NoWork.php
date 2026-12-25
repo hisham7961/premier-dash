@@ -57,4 +57,6 @@ final readonly class NoWork implements Deliverables, Planner, Playbooks, Runner
     {
         return null;
     }
+
+    public function calledOff(WorkforceOrder $order): void {}
 }
