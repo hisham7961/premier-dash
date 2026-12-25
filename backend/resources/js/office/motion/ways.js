@@ -88,6 +88,13 @@ export class Ways {
         this.#waiting.length = 0;
     }
 
+    /** Another floor may be larger: is there more room now? What was asked for is forgotten then. */
+    grow(grounds) {
+        if (Math.max(...grounds.map((g) => g.cells)) <= this.#g.length) return false;
+        this.prepare(grounds);
+        return true;
+    }
+
     way() { return this.#kept.pop() ?? new Way(); }
 
     giveBack(way) { if (way) this.#kept.push(way.empty()); }

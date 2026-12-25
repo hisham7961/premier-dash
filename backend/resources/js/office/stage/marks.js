@@ -160,9 +160,10 @@ void main() {
         shadeOf(t) {
             if (t.shadeAt === undefined || things[t.shadeAt] !== t) return;
             const { cell, ground: [x1, z1, x2, z2] } = shades.pieces[t.shape];
-            const a = (t.now.turn * Math.PI) / 180;
+            const now = t.at ?? t.now;
+            const a = (now.turn * Math.PI) / 180;
             const [cx, cz] = [(x1 + x2) / 2, (z1 + z2) / 2];
-            put(shade, t.shadeAt, t.now.x + cx * Math.cos(a) + cz * Math.sin(a), level + 0.017, t.now.z + cz * Math.cos(a) - cx * Math.sin(a), t.now.turn, x2 - x1, z2 - z1);
+            put(shade, t.shadeAt, now.x + cx * Math.cos(a) + cz * Math.sin(a), level + 0.017, now.z + cz * Math.cos(a) - cx * Math.sin(a), now.turn, x2 - x1, z2 - z1);
             shade.geometry.attributes.cell.setX(t.shadeAt, cell);
             shade.geometry.attributes.part.setX(t.shadeAt, 1);
             shade.instanceMatrix.needsUpdate = shade.geometry.attributes.cell.needsUpdate = shade.geometry.attributes.part.needsUpdate = true;
