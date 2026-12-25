@@ -58,7 +58,10 @@ class AnalysesScreen extends StatelessWidget {
           opening: Opening('state', all: 'all', said: _t(context, 'live')),
           // Without a state the server gives those in use, and the others are not among them.
           head: (rows, filters) => filters['state'] == null
-              ? PageNote(_t(context, 'inUseOnly'))
+              ? Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                  child: PageNote(_t(context, 'inUseOnly')),
+                )
               : const SizedBox.shrink(),
           none: (_, {required isNarrowed}) => _t(context, isNarrowed ? 'noneFound' : 'noneInUse'),
           row: (one) => _row(context, one, desk),

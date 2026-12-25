@@ -8,6 +8,7 @@ use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Strategy\Center\Turns;
+use App\Domain\Strategy\Contracts\BriefFact;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Presence\PresenceAtWork;
 use App\Domain\Strategy\Presence\PresencePlaces;
@@ -198,6 +199,23 @@ final class WhatWasNotReadTest extends TestCase
         $card = $this->readingAs($this->insider, static fn () => app(PresenceTold::class)->cards($ask)[0]);
         $this->assertSame(['unknown', 'strategy_presence.tower.shut_to_us', '0'], [$card->state, $card->said->key, $card->coverage]);
         $this->say('GET')->assertOk()->assertJsonPath('data.sites.0.answered.percent', null)->assertJsonPath('data.sites.0.answered.said.key', 'strategy_presence.availability.shut_out');
+    }
+
+    #[Test]
+    public function what_was_found_on_a_site_is_told_elsewhere_with_the_name_of_the_site(): void
+    {
+        $this->web($this->shop(['rosalie.example.test/contact' => ['status' => 404]]));
+        $this->present($this->ours);
+        $this->lookAround();
+        Finding::query()->withoutGlobalScopes()->where('state', Finding::OPEN)->update(['severity' => 'high']);
+        $told = $this->unattended($this->ours, fn (): array => app(PresenceTold::class)->standing(app(CompanyKnowledge::class)->of($this->ours)));
+        $found = array_values(array_filter($told, static fn (BriefFact $one): bool => $one->said->key === 'strategy_presence.waits.finding'));
+        $this->assertNotSame([], $found);
+
+        foreach ($found as $one) {
+            $this->assertSame('rosalie.example.test', $one->said->with['where']);
+            $this->assertStringContainsString('rosalie.example.test', $one->said->in('ar'));
+        }
     }
 
     #[Test]

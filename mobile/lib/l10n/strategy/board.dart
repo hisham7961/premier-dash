@@ -163,6 +163,7 @@ const Map<String, String> boardEn = {
   'strategy.board.room.decision': 'Question now',
   'strategy.board.room.none': 'The board has not met yet. Ask a question, write its options and call the board on its page.',
   'strategy.board.session.decision': 'Question',
+  'strategy.board.session.about': 'The meeting',
   'strategy.board.session.because': 'Why',
   'strategy.board.session.called': 'Called',
   'strategy.board.session.calledBy': '{who}, {when}',
@@ -815,6 +816,7 @@ const Map<String, String> boardAr = {
   'strategy.board.room.none':
       'لم يجتمع المجلس بعد. اطرح سؤالاً واكتب خياراته ثم ادعُ المجلس من صفحته.',
   'strategy.board.session.decision': 'السؤال',
+  'strategy.board.session.about': 'الجلسة',
   'strategy.board.session.because': 'السبب',
   'strategy.board.session.called': 'الدعوة',
   'strategy.board.session.calledBy': '{who}، {when}',

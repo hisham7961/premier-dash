@@ -106,7 +106,7 @@ class GoalCards extends StatelessWidget {
       ],
       acts: [if (notes && line['measure'] == 'counted') _count(context, line)],
       children: [
-        _place(context, 'baseline', amount('baseline'), [day(line['baseline_on'])]),
+        // Where it stands now comes first, and where it began last.
         _place(context, 'actual', amount('actual'), [
           daysNamed(Strings.of(context), line['days']) ??
               day(rowsOf(line['readings']).lastOrNull?['on']),
@@ -130,20 +130,22 @@ class GoalCards extends StatelessWidget {
           if (amount('forecast_against_target', signed: true) case final apart?)
             _t(context, 'against', {'amount': apart}),
         ]),
+        _place(context, 'baseline', amount('baseline'), [day(line['baseline_on'])]),
+        // Why something is not known stays in view. How the rest was worked out is there to be opened.
         SaidLines([
-          ?sentence(context, line['how_it_is_worked_out']),
           ?asSaid(line['note']),
-          ...notesOf(Strings.of(context), [
-            for (final (label, key) in const [
-              ('baseline', 'baseline'),
-              ('actual', 'actual'),
-              ('expected', 'expected_now'),
-              ('forecast', 'forecast'),
-            ])
-              // One the server does not send at all is not known without a reason.
-              if (line[key] != null) (_t(context, label), Metric.from(line[key])),
-          ]),
+          ...notesOf(Strings.of(context), _measured(context, line, isKnown: false)),
         ], isQuiet: true),
+        if ([
+              ?sentence(context, line['how_it_is_worked_out']),
+              ...notesOf(Strings.of(context), _measured(context, line, isKnown: true)),
+            ]
+            case final said when said.isNotEmpty)
+          Folded(
+            title: Strings.of(context)('hint.workedOut'),
+            bare: true,
+            children: [SaidLines(said, isQuiet: true)],
+          ),
         if (line['measure'] == 'metric')
           LinkLine(
             Strings.of(context)('strategy.parts.evidence.open'),
@@ -156,6 +158,20 @@ class GoalCards extends StatelessWidget {
       ],
     );
   }
+
+  /// Its figures that are known, or those that are not. One the server does not send at all is not known
+  /// without a reason.
+  List<(String, Metric)> _measured(BuildContext context, Json line, {required bool isKnown}) => [
+    for (final (label, key) in const [
+      ('actual', 'actual'),
+      ('expected', 'expected_now'),
+      ('forecast', 'forecast'),
+      ('baseline', 'baseline'),
+    ])
+      if (line[key] != null)
+        if (Metric.from(line[key]) case final its when its.isAvailable == isKnown)
+          (_t(context, label), its),
+  ];
 
   /// One of the five places of a goal, and what belongs to it beneath.
   Widget _place(BuildContext context, String key, String? value, List<String?> beneath) => FactRow(

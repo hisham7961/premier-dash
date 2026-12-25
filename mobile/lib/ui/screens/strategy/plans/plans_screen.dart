@@ -67,17 +67,6 @@ class _PlansScreenState extends State<PlansScreen> {
 
       return [
         PageNote(_t(context, 'subtitle')),
-        if (desk.mayPrepare)
-          SectionCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
-              children: [
-                PageNote(_t(context, 'beginOnTheWeb')),
-                ActBar(firm: false, first: _question(context, desk)),
-              ],
-            ),
-          ),
         if (_beside.length > 1)
           SectionCard(
             title: say(context, 'compare.title'),
@@ -108,9 +97,23 @@ class _PlansScreenState extends State<PlansScreen> {
           none: (_, {required isNarrowed}) => _t(context, isNarrowed ? 'noneFound' : 'none'),
           head: (rows, _) => rows.length < 2
               ? const SizedBox.shrink()
-              : LinkLine(_t(context, 'compare'), () => _choose(context, rows)),
+              : Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: LinkLine(_t(context, 'compare'), () => _choose(context, rows)),
+                ),
           row: (one) => PlanRow(one, desk: desk),
         ),
+        if (desk.mayPrepare)
+          SectionCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                PageNote(_t(context, 'beginOnTheWeb')),
+                ActBar(firm: false, first: _question(context, desk)),
+              ],
+            ),
+          ),
       ];
     },
   );

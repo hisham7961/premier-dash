@@ -129,6 +129,18 @@ class _SessionScreenState extends State<SessionScreen> {
     final isOlder = isHeard && one['asks_the_same_still'] == false;
     final decision = mapOf(one['decision']);
 
+    final called = BoardFacts([
+      fact(words('session.because'), words.named(one['because_name'])),
+      fact(
+        words('session.called'),
+        words('session.calledBy', {
+          'who': words.person(one['called_by']) ?? words('decision.byTheCenter'),
+          'when': words.moment(one['called_at']) ?? '',
+        }),
+      ),
+      if (isHeard) fact(words('session.finished'), words.moment(one['finished_at'])),
+    ]);
+
     return BoardParts([
       if (isUnderWay(one))
         NoteBox(title: words('session.underWay'), lines: [words('session.underWayBody')])
@@ -153,17 +165,7 @@ class _SessionScreenState extends State<SessionScreen> {
               WhileUnderWay(isOn: isUnderWay(one)),
             ],
           ),
-          BoardFacts([
-            fact(words('session.because'), words.named(one['because_name'])),
-            fact(
-              words('session.called'),
-              words('session.calledBy', {
-                'who': words.person(one['called_by']) ?? words('decision.byTheCenter'),
-                'when': words.moment(one['called_at']) ?? '',
-              }),
-            ),
-            if (isHeard) fact(words('session.finished'), words.moment(one['finished_at'])),
-          ]),
+          if (!isHeard) called,
           if (desk.tap(context, '/strategy/decisions/${one['decision_id']}') case final open?)
             LinkLine(words('answer.toDecision'), open),
           if (desk.can(mayPrepare) &&
@@ -187,6 +189,8 @@ class _SessionScreenState extends State<SessionScreen> {
         'question' => [DecisionContent(desk: desk, version: mapOrNull(one['version']))],
         _ => _answer(context, desk, words, one),
       },
+      // What it came to is read first, and who called it when below.
+      if (isHeard) BoardCard(title: words('session.about'), children: [called]),
     ]);
   }
 

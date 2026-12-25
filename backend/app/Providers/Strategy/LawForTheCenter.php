@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Expansion\AskedFor;
 use App\Domain\Legal\Expansion\ExpansionDimension;
 use App\Domain\Legal\Expansion\ExpansionProfile;
 use App\Domain\Legal\Expansion\ExpansionReading;
@@ -142,7 +143,7 @@ final readonly class LawForTheCenter implements ReadsTheLaw
                 ExpansionDimension::NOT_PERMITTED => $found->blockers[] = Said::of('strategy_bridges.law.not_permitted', $with),
                 ExpansionDimension::CAPPED => $row['cap_percent'] === null
                     ? $found->condition(Said::of('strategy_bridges.law.depends', $with), open: true)
-                    : $found->condition(Said::of('strategy_bridges.law.capped', [...$with, 'percent' => (string) $row['cap_percent']])),
+                    : $found->condition(Said::of('strategy_bridges.law.capped', [...$with, 'percent' => rtrim(AskedFor::percent((string) $row['cap_percent']), '%')])),
                 ExpansionDimension::UNKNOWN => $found->condition(Said::of('strategy_bridges.law.open', ['about' => $about, 'day' => $with['day']]), open: true),
                 default => $with['text']['en'] === '' || $outcome === ExpansionDimension::PERMITTED && $row['holds_where'] === []
                     ? null : $found->condition(Said::of('strategy_bridges.law.asked', $with)),

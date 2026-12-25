@@ -33,7 +33,7 @@ const known = (its) => ['known', 'unknown'].includes(its.state);
 const rows = computed(() => props.one.says.map((its) => ({
     key: its.field, its, name: sentenceOf(its.label, locale.value), tone: saidTone(its), state: its.state === 'known' && its.basis ? labelOf(its.basis, locale.value) : word(`states.${its.state}`), quote: its.text ?? null,
     about: [
-        judgementOf(its, tools.value), known(its) ? null : sentenceOf(its.why, locale.value),
+        judgementOf(its, tools.value), known(its) || its.state === 'nobody_said' ? null : sentenceOf(its.why, locale.value),
         its.evidence_ids?.length > 0 ? word('rests') : null,
         known(its) && its.on ? word(its.by ? 'by' : 'on', { name: its.by ? asWritten(its.by) : null, day: formatDate(its.on, locale.value) }) : null,
     ],
