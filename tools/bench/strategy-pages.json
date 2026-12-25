@@ -1,0 +1,507 @@
+{
+ "strategy.site": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/center/sources/sites/{host}?companies[]=1"
+ ],
+ "strategy.readPage": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/center/sources/pages/{page}?companies[]=1"
+ ],
+ "strategy.run": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/research/runs/{run}?companies[]=1"
+ ],
+ "strategy.portfolioRecord": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/group/records/{record}/versions?entities=1,2&companies[]=1",
+  "/api/v1/strategy/group/records/{record}?entities=1,2&companies[]=1"
+ ],
+ "strategy.request": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/requests/{approval}?companies[]=1"
+ ],
+ "strategy.portfolioCompare": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/group/ahead?figure=ledger_revenue&months=3&entities=1,2&companies[]=1",
+  "/api/v1/strategy/group/ground?entities=1,2&companies[]=1",
+  "/api/v1/strategy/group/performance?entities=1,2&companies[]=1",
+  "/api/v1/strategy/group/regions?entities=1,2&companies[]=1",
+  "/api/v1/strategy/group/reports?entities=1,2&companies[]=1"
+ ],
+ "strategy.portfolioCapital": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/group/capital?entities=1,2&companies[]=1"
+ ],
+ "strategy.portfolioRecords": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/group/records?entities=1,2&companies[]=1"
+ ],
+ "strategy.brand": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/brands/{brand}?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/profile/choices?companies[]=1"
+ ],
+ "strategy.find": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/finds/{find}?companies[]=1"
+ ],
+ "strategy.watchlist": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/choices?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/finds?per_page=100&sort=name&direction=asc&companies[]=1",
+  "/api/v1/strategy/companies/{entity}/watchlists/{watchlist}?companies[]=1"
+ ],
+ "strategy.watched": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/choices?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/finds?per_page=100&sort=name&direction=asc&companies[]=1",
+  "/api/v1/strategy/companies/{entity}/watched/{item}?companies[]=1"
+ ],
+ "strategy.presenceSite": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/presence/findings?place=1&companies[]=1",
+  "/api/v1/strategy/companies/{entity}/presence/sites/{place}/pages?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/presence/sites/{place}?companies[]=1"
+ ],
+ "strategy.rival": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/rivals/{party}?companies[]=1"
+ ],
+ "strategy.entry": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/market-entries/{entry}?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/markets/choices?companies[]=1"
+ ],
+ "strategy.market": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/markets/choices?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/markets/{market}/facts?in_words=1&companies[]=1",
+  "/api/v1/strategy/companies/{entity}/markets/{market}/offers?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/markets/{market}/series?measure=inflation&companies[]=1",
+  "/api/v1/strategy/companies/{entity}/markets/{market}?companies[]=1"
+ ],
+ "strategy.partner": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/markets/choices?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/papers?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/partners/{party}?companies[]=1"
+ ],
+ "strategy.opportunity": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/opportunities/choices?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/opportunities/{opportunity}?companies[]=1"
+ ],
+ "strategy.paper": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/opportunities/choices?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/opportunities/papers/choices?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/opportunities/papers/{paper}?companies[]=1"
+ ],
+ "strategy.guardian": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/guard/guardians/{guardian}/people?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/guard/guardians/{guardian}?companies[]=1"
+ ],
+ "strategy.incident": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/guard/incidents/{incident}/course?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/guard/incidents/{incident}/people?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/guard/incidents/{incident}?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/plan-material?only=places&companies[]=1"
+ ],
+ "strategy.plan": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/plans/{plan}?companies[]=1"
+ ],
+ "strategy.analysis": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/analyses/{analysis}?companies[]=1"
+ ],
+ "strategy.capitalOption": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/capital-options/{option}?companies[]=1"
+ ],
+ "strategy.boardSession": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/board-material?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/board-sessions/{session}?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/decisions/people?companies[]=1"
+ ],
+ "strategy.decision": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/board-material?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/decisions/people?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/decisions/{decision}?companies[]=1"
+ ],
+ "strategy.brief": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/office/briefs/{brief}?companies[]=1"
+ ],
+ "strategy.settings": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/center/settings?companies[]=1",
+  "/api/v1/strategy/center/switch?companies[]=1"
+ ],
+ "strategy.sources": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/center/sources/sites?companies[]=1",
+  "/api/v1/strategy/center/sources?companies[]=1"
+ ],
+ "strategy.budget": [
+  "/api/v1/ai/profiles/advice?companies[]=1",
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/center/research?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/budget?companies[]=1"
+ ],
+ "strategy.onboarding": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/facts?state=confirmed&section=identity&companies[]=1",
+  "/api/v1/strategy/companies/{entity}/facts?state=proposed&section=identity&companies[]=1",
+  "/api/v1/strategy/companies/{entity}/profile/choices?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/profile/questions?companies[]=1"
+ ],
+ "strategy.knowledge": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/profile/choices?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/profile?companies[]=1"
+ ],
+ "strategy.assets": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/assets?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/profile/choices?companies[]=1"
+ ],
+ "strategy.brands": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/brands?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/profile/choices?companies[]=1"
+ ],
+ "strategy.coverage": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/coverage?companies[]=1"
+ ],
+ "strategy.research": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/research/runs?per_page=10&companies[]=1",
+  "/api/v1/strategy/companies/{entity}/research/searches?per_page=10&companies[]=1",
+  "/api/v1/strategy/companies/{entity}/research?companies[]=1"
+ ],
+ "strategy.finds": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/finds?companies[]=1"
+ ],
+ "strategy.exclusions": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/exclusions?companies[]=1"
+ ],
+ "strategy.watchlists": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/choices?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/finds?per_page=100&sort=name&direction=asc&companies[]=1",
+  "/api/v1/strategy/companies/{entity}/watch-changes?per_page=10&companies[]=1",
+  "/api/v1/strategy/companies/{entity}/watchlists?companies[]=1"
+ ],
+ "strategy.presence": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/presence/findings?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/presence?companies[]=1"
+ ],
+ "strategy.channels": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/presence/channels?companies[]=1"
+ ],
+ "strategy.reputation": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/presence/mentions?companies[]=1"
+ ],
+ "strategy.brandScore": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/presence/score?days=90&companies[]=1",
+  "/api/v1/strategy/companies/{entity}/presence?companies[]=1"
+ ],
+ "strategy.presenceAdvice": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/presence/advice?companies[]=1"
+ ],
+ "strategy.rivals": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/rivals?companies[]=1"
+ ],
+ "strategy.rivalsCompare": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/rival-comparisons?price=list&companies[]=1"
+ ],
+ "strategy.rivalsChanges": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/rival-changes?companies[]=1"
+ ],
+ "strategy.expansion": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/market-comparison?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/market-entries?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/markets/choices?companies[]=1"
+ ],
+ "strategy.markets": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/markets/choices?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/markets?companies[]=1"
+ ],
+ "strategy.gaps": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/market-gaps?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/markets/choices?companies[]=1"
+ ],
+ "strategy.partners": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/markets/choices?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/partners?companies[]=1"
+ ],
+ "strategy.opportunities": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/opportunities/board?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/opportunities/choices?companies[]=1"
+ ],
+ "strategy.papers": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/opportunities/papers?companies[]=1"
+ ],
+ "strategy.guard": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/guard?companies[]=1"
+ ],
+ "strategy.incidents": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/guard/incidents?companies[]=1"
+ ],
+ "strategy.forecasts": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/guard/forecasts?companies[]=1"
+ ],
+ "strategy.remedies": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/guard/remedies?companies[]=1"
+ ],
+ "strategy.health": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/strategic-health?companies[]=1"
+ ],
+ "strategy.plans": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/plans?companies[]=1"
+ ],
+ "strategy.objectives": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/objectives?companies[]=1"
+ ],
+ "strategy.initiatives": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/initiatives?companies[]=1"
+ ],
+ "strategy.analyses": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/analyses?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/plans?companies[]=1"
+ ],
+ "strategy.capitalOptions": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/capital-options?companies[]=1"
+ ],
+ "strategy.portfolio": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/group/ground?entities=1,2&companies[]=1",
+  "/api/v1/strategy/group/overview?entities=1,2&companies[]=1"
+ ],
+ "strategy.warRoom": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/board-material?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/board-sessions?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/decisions/people?companies[]=1"
+ ],
+ "strategy.decisions": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/board-material?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/decisions/people?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/inbox?whose=all&companies[]=1"
+ ],
+ "strategy.accountability": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/accountability?companies[]=1"
+ ],
+ "strategy.briefing": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/office/today?companies[]=1"
+ ],
+ "strategy.office": [
+  "/api/v1/ai/capabilities?companies[]=1",
+  "/api/v1/ai/status?companies[]=1",
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/office/meetings/{meeting}?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/office/meetings?companies[]=1"
+ ],
+ "strategy.briefings": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/office/briefs?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/office/sent?companies[]=1"
+ ],
+ "strategy.workspace": [
+  "/api/v1/ai/capabilities?companies[]=1",
+  "/api/v1/ai/conversations?about=strategy_company:1&companies[]=1",
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/officer/workspace?companies[]=1"
+ ],
+ "strategy.officer": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/officer/mandates?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/officer/runs?per_page=10&companies[]=1",
+  "/api/v1/strategy/companies/{entity}/officer?companies[]=1"
+ ],
+ "strategy.tower": [
+  "/api/v1/analytics/metrics?companies[]=1",
+  "/api/v1/auth/me",
+  "/api/v1/strategy/center/companies?companies[]=1",
+  "/api/v1/strategy/companies/{entity}/office/tower?days=30&companies[]=1"
+ ]
+}

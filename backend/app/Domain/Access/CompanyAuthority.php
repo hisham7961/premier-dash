@@ -273,26 +273,42 @@ final class CompanyAuthority
                 LegalEntityContext::grantedTo($user),
                 static fn (int $id): bool => self::holdsForEntity($user, Permissions::STRATEGY_VIEW, $id),
             ));
-            $behind = $entities === [] ? collect() : DB::table('legal_entity_companies')->whereIn('legal_entity_id', $entities)
-                ->where('link_state', LegalEntityCompany::VERIFIED)->distinct()->get(['legal_entity_id', 'company_id']);
-            $held = CompanyContext::heldBy($user, $behind->pluck('company_id')->map(intval(...))->unique()->values()->all());
-            $inPart = $behind->reject(static fn (object $link): bool => in_array((int) $link->company_id, $held, true))->pluck('legal_entity_id')->map(intval(...))->all();
 
-            return array_values(array_diff($entities, $inPart));
+            return self::withAllTheirBooks($user, $entities);
         });
     }
 
-    /** @return list<int> every company this legal entity is known to be, whoever is asking */
+    /**
+     * Those of these legal entities of which this person has every set of books, asked once for all of them.
+     *
+     * @param  list<int>  $entities
+     * @return list<int>
+     */
+    public static function withAllTheirBooks(User $user, array $entities): array
+    {
+        $behind = $entities === [] ? collect() : DB::table('legal_entity_companies')->whereIn('legal_entity_id', $entities)
+            ->where('link_state', LegalEntityCompany::VERIFIED)->distinct()->get(['legal_entity_id', 'company_id']);
+        $held = CompanyContext::heldBy($user, $behind->pluck('company_id')->map(intval(...))->unique()->values()->all());
+        $inPart = $behind->reject(static fn (object $link): bool => in_array((int) $link->company_id, $held, true))->pluck('legal_entity_id')->map(intval(...))->all();
+
+        return array_values(array_diff($entities, $inPart));
+    }
+
+    /**
+     * A list of requests asks it again with each of them, and a page that only reads is told once.
+     *
+     * @return list<int> every company this legal entity is known to be, whoever is asking
+     */
     public static function companiesBehind(int $legalEntityId): array
     {
-        return DB::table('legal_entity_companies')
+        return ReadOnce::of('companies behind '.$legalEntityId, static fn (): array => DB::table('legal_entity_companies')
             ->where('legal_entity_id', $legalEntityId)
             ->where('link_state', LegalEntityCompany::VERIFIED)
             ->distinct()
             ->orderBy('company_id')
             ->pluck('company_id')
             ->map(intval(...))
-            ->all();
+            ->all());
     }
 
     /**

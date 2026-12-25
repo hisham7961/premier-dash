@@ -250,9 +250,9 @@ final readonly class Performance
         }
 
         return ['state' => 'told', 'books' => array_map(static fn (array $one): array => [
-            'name' => $one['name'], 'currency' => $one['currency'], 'total' => $one['result']->totals['invoiced_revenue'] ?? null,
-            'countries_in_all' => $one['result']->totalGroups, 'rows' => $one['result']->rows,
-        ], $this->figures->askEach($company, ['metrics' => ['invoiced_revenue'], 'dimensions' => ['country'], 'sort' => 'invoiced_revenue', 'limit' => self::REGIONS], $days))];
+            'name' => $one['name'], 'currency' => $one['currency'], 'total' => $one['shown']['totals']['invoiced_revenue'] ?? null,
+            'countries_in_all' => $one['shown']['total_groups'], 'rows' => $one['shown']['rows'],
+        ], $this->figures->shownOfEach($company, ['metrics' => ['invoiced_revenue'], 'dimensions' => ['country'], 'sort' => 'invoiced_revenue', 'limit' => self::REGIONS], $days))];
     }
 
     /** @return array{state: string, said: Said} */

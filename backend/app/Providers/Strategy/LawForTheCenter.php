@@ -18,11 +18,13 @@ use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\TaxType;
+use App\Domain\Legal\Tower\RestsOn;
 use App\Domain\Legal\Workspace\LawReading;
 use App\Domain\Strategy\Ports\LegalReference;
 use App\Domain\Strategy\Ports\LegalStanding;
 use App\Domain\Strategy\Ports\ReadsTheLaw;
 use App\Domain\Strategy\Said;
+use App\Domain\Support\KeptAnswer;
 use App\Models\ExpansionStudy;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -61,6 +63,7 @@ final readonly class LawForTheCenter implements ReadsTheLaw
         private ThresholdPosition $limits,
         private TaxesOwedOnRecord $taxes,
         private BetweenTwoCompanies $dealings,
+        private RestsOn $rests,
     ) {}
 
     public function between(LegalEntity $one, LegalEntity $other): LegalStanding
@@ -233,25 +236,60 @@ final readonly class LawForTheCenter implements ReadsTheLaw
             return;
         }
 
-        foreach ($this->limits->for($company, $this->clock->date($company), maySeeRegistrations: false)['thresholds'] as $limit) {
-            if ($limit['position'] === ThresholdPosition::CROSSED && in_array((int) ($limit['jurisdiction']['id'] ?? 0), $places, true)) {
-                $found->condition(Said::of('strategy_bridges.law.limit_passed', [
-                    'title' => ['en' => (string) $limit['title'], 'ar' => (string) ($limit['title_ar'] ?? $limit['title'])],
-                ]));
+        [$own] = $this->ownFigures($company, $reader);
+
+        foreach ($own['limits'] as $limit) {
+            if (in_array($limit['place'], $places, true)) {
+                $found->condition(Said::of('strategy_bridges.law.limit_passed', ['title' => $limit['title']]));
             }
         }
 
-        $to = $this->clock->date($company);
-
-        foreach ($this->taxes->of($company, $to->subYear()->toDateString(), $to->toDateString(), $reader) as $tax) {
-            $owed = $tax['outstanding'];
-
-            if ($owed instanceof Metric && $owed->money()?->isPositive() === true && $within->contains('name', $tax['place'])) {
+        foreach ($own['owed'] as $tax) {
+            if ($within->contains('name', $tax['place'])) {
                 $found->cost(Said::of('strategy_bridges.law.tax_owed', [
-                    'tax' => ['en' => (string) $tax['label'], 'ar' => (string) $tax['label_ar']], 'from' => (string) $tax['from'], 'to' => (string) $tax['to'],
-                ]), $owed, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE);
+                    'tax' => $tax['label'], 'from' => $tax['from'], 'to' => $tax['to'],
+                ]), Metric::fromKept($tax['outstanding']), Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE);
             }
         }
+    }
+
+    /**
+     * The limits it has passed and the tax it owes, wherever that is.
+     *
+     * A year of its sales is walked for them, and every plan, market and opportunity asks. So they are kept for
+     * this reader, under their rights and the state of every record and book behind them, until one of those is
+     * another.
+     *
+     * @return array{0: array{limits: list<array{place: int, title: array{en: string, ar: string}}>, owed: list<array{place: string, label: array{en: string, ar: string}, from: string, to: string, outstanding: array<string, mixed>}>}, 1: string}
+     */
+    private function ownFigures(LegalEntity $company, User $reader): array
+    {
+        $today = $this->clock->date($company);
+
+        return KeptAnswer::of(
+            'law-for-the-center',
+            implode('|', [$this->rests->behind(EntityBooks::verifiedCompanies($company), $reader, entityIds: [(int) $company->id]), $company->id, $today->toDateString()]),
+            function () use ($company, $reader, $today): array {
+                $limits = $owed = [];
+
+                foreach ($this->limits->for($company, $today, maySeeRegistrations: false)['thresholds'] as $limit) {
+                    if ($limit['position'] === ThresholdPosition::CROSSED) {
+                        $limits[] = ['place' => (int) ($limit['jurisdiction']['id'] ?? 0), 'title' => ['en' => (string) $limit['title'], 'ar' => (string) ($limit['title_ar'] ?? $limit['title'])]];
+                    }
+                }
+
+                foreach ($this->taxes->of($company, $today->subYear()->toDateString(), $today->toDateString(), $reader) as $tax) {
+                    if ($tax['outstanding'] instanceof Metric && $tax['outstanding']->money()?->isPositive() === true) {
+                        $owed[] = [
+                            'place' => (string) $tax['place'], 'label' => ['en' => (string) $tax['label'], 'ar' => (string) $tax['label_ar']],
+                            'from' => (string) $tax['from'], 'to' => (string) $tax['to'], 'outstanding' => $tax['outstanding']->toKept(),
+                        ];
+                    }
+                }
+
+                return ['limits' => $limits, 'owed' => $owed];
+            },
+        );
     }
 
     /**

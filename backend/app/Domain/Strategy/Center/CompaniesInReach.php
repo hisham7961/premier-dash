@@ -35,10 +35,7 @@ final readonly class CompaniesInReach
     /** @return list<int> legal entities */
     public static function of(User $reader): array
     {
-        return $reader->isFromOutside() ? [] : array_values(array_filter(
-            LegalEntityContext::grantedTo($reader),
-            static fn (int $id): bool => self::whyNot($reader, $id) === null,
-        ));
+        return $reader->isFromOutside() ? [] : CompanyAuthority::withAllTheirBooks($reader, LegalEntityContext::grantedTo($reader));
     }
 
     /** Who was named by a number to do something for this company. One who does not reach it is as nobody. */

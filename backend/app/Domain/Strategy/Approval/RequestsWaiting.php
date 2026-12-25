@@ -69,9 +69,17 @@ final readonly class RequestsWaiting implements SaysWhatWaits
     public function maySee(Approval $request, User $reader): bool
     {
         $record = $this->recordOf($request);
-        $needs = $record?->getAttribute('needs');
+        $needs = self::needsOf($record);
 
         return $record === null || ! is_array($needs) || Packet::mayRead($reader, (int) $request->legal_entity_id, $needs);
+    }
+
+    /** @return list<string>|null null for a record that keeps no permissions of its own, as a mandate */
+    public static function needsOf(?Model $record): ?array
+    {
+        $needs = $record !== null && array_key_exists('needs', $record->getAttributes()) ? $record->getAttribute('needs') : null;
+
+        return is_array($needs) ? array_values($needs) : null;
     }
 
     public function recordOf(Approval $request): ?Model

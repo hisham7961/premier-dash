@@ -182,9 +182,8 @@ final readonly class Inbox
     {
         if (self::isARequest($one)) {
             $request = Approval::query()->where('legal_entity_id', $company->id)->find($one->recordId);
-            $needs = $request === null ? null : $this->records->for((string) $request->operation)?->find($request)?->getAttribute('needs');
 
-            return is_array($needs) ? $needs : null;
+            return $request === null ? null : RequestsWaiting::needsOf($this->records->for((string) $request->operation)?->find($request));
         }
 
         $its = isset(self::TAKES[$one->kind]) ? (self::TAKES[$one->kind])::query()->where('legal_entity_id', $company->id)->find($one->recordId) : null;

@@ -14,6 +14,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Kpi\WhatWasRead;
+use App\Domain\Analytics\KpiCacheVersion;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
@@ -37,8 +38,12 @@ use App\Domain\Strategy\Ports\BooksOfACompany;
 use App\Domain\Strategy\Ports\CompanyBooks;
 use App\Domain\Strategy\Ports\OwnBooksFigures;
 use App\Domain\Strategy\Said;
+use App\Domain\Support\KeptAnswer;
 use App\Domain\Support\PeriodName;
+use App\Domain\Support\ReadOnce;
+use App\Models\Company;
 use App\Models\LegalEntity;
+use App\Models\SyncCheckpoint;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -98,7 +103,7 @@ final readonly class CompanyFigures
             return new Figure($id, $this->ownBooks->metric($company, $id, $days), $days, [], $needs);
         }
 
-        $read = fn (MetricContext $over): Metric => $this->read($id, $over);
+        $read = fn (MetricContext $over): Metric => $this->once($id, $over, fn (): array => [$this->read($id, $over)])[0];
 
         return new Figure(
             $id,
@@ -144,6 +149,27 @@ final readonly class CompanyFigures
             'result' => $why === null
                 ? $this->over([$one['company_id']], $one['currency'], $days, fn (MetricContext $over): QueryResult => $this->engine->run($this->question($query, $over), $over))
                 : self::noAnswer($query, $why),
+        ], $books->inOdoo);
+    }
+
+    /**
+     * The first of a list for each company in Odoo by itself, as it is shown and not to be reckoned with further,
+     * and kept like a figure.
+     *
+     * @param  array{metrics: list<string>, dimensions: list<string>, sort: string, limit: int}  $query
+     * @return list<array{name: string, currency: string, shown: array<string, mixed>}> `shown` as {@see QueryResult} is written out
+     */
+    public function shownOfEach(LegalEntity $company, array $query, DateRange $days): array
+    {
+        $books = $this->books->of($company);
+        $why = $this->whyNotAsked($company, $books, $query);
+        $plain = static fn (QueryResult $one): array => json_decode(json_encode($one, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION), true, 512, JSON_THROW_ON_ERROR);
+
+        return array_map(fn (array $one): array => [
+            'name' => $one['name'], 'currency' => $one['currency'],
+            'shown' => $why !== null ? $plain(self::noAnswer($query, $why)) : $this->over([$one['company_id']], $one['currency'], $days, fn (MetricContext $over): array => $this->kept(
+                json_encode($query, JSON_THROW_ON_ERROR), $over, fn (): array => $plain($this->engine->run($this->question($query, $over), $over)),
+            )),
         ], $books->inOdoo);
     }
 
@@ -365,7 +391,7 @@ final readonly class CompanyFigures
      */
     private function line(string $id, string $grain, array $spans, array $companyIds, string $currency, DateRange $days): array
     {
-        return $this->over($companyIds, $currency, $days, function (MetricContext $over) use ($id, $grain, $spans): array {
+        return $this->over($companyIds, $currency, $days, fn (MetricContext $over): array => $this->once($id.' by '.$grain, $over, function () use ($id, $grain, $spans, $over): array {
             if (isset(self::OF_A_PERIOD[$id])) {
                 return array_map(fn (DateRange $span): Metric => $this->read($id, $over->withRange($span)), $spans);
             }
@@ -382,7 +408,57 @@ final readonly class CompanyFigures
             return array_map(fn (DateRange $span): Metric => $this->beginsTooLate($begins, $over->withRange($span))
                 ?? $found[Grain::bucketStart($grain, $span->start)->toDateString()]
                 ?? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE), $spans);
-        });
+        }));
+    }
+
+    /**
+     * The same figure of the same days is asked by the tower, by each plan that aims at it and by the page of the
+     * group, and a year of lines is added up for it. So it is kept, {@see self::kept()}.
+     *
+     * @param  Closure(): non-empty-list<Metric>  $read
+     * @return non-empty-list<Metric>
+     */
+    private function once(string $what, MetricContext $over, Closure $read): array
+    {
+        return $over->user === null ? $read() : array_map(Metric::fromKept(...), $this->kept(
+            $what, $over, static fn (): array => array_map(static fn (Metric $one): array => $one->toKept(), $read()),
+        ));
+    }
+
+    /**
+     * An answer in plain values, held for whoever has the same rights, under the number of the books: one record
+     * read, one rate or one setting changed, and it is worked out again. What comes out is what would be worked out
+     * anew. Whether the reader may have it was asked before.
+     *
+     * Unattended work is told what the books say as it asks.
+     *
+     * @param  Closure(): array<array-key, mixed>  $read
+     * @return array<array-key, mixed>
+     */
+    private function kept(string $what, MetricContext $over, Closure $read): array
+    {
+        if ($over->user === null) {
+            return $read();
+        }
+
+        $may = $over->user->authorityOnRecord();
+        sort($may);
+        $companies = $over->companyIds;
+        sort($companies);
+        $books = ReadOnce::of('the books behind figures of '.implode(',', $companies), static fn (): string => implode('|', [
+            KpiCacheVersion::ofCompanies($companies), MetricRegistry::version(),
+            // How far back the books go and whether anybody read them can change without a record having come.
+            SyncCheckpoint::query()->whereIn('odoo_connection_id', Company::query()->withoutGlobalScopes()->whereKey($companies)->select('odoo_connection_id'))->orderBy('id')
+                ->get(['id', 'last_success_at', 'backfill_complete', 'backfill_oldest_date'])->map(static fn (SyncCheckpoint $one): string => implode(' ', [
+                    $one->id, (int) ($one->last_success_at !== null), (int) $one->backfill_complete, (string) $one->getRawOriginal('backfill_oldest_date'),
+                ]))->implode(','),
+        ]));
+
+        return KeptAnswer::of(
+            'figure-of-a-company',
+            implode('|', [$what, $over->fingerprint(hash('sha256', implode(',', $may))), $books, BusinessTime::zone(), CarbonImmutable::now(BusinessTime::zone())->toDateString()]),
+            $read,
+        )[0];
     }
 
     /** The day a figure is known from, where the books have not been read back to their beginning. */
