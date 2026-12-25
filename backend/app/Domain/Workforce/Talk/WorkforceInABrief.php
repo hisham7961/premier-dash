@@ -46,19 +46,19 @@ final readonly class WorkforceInABrief implements AddsToABrief
     {
         $title = Said::of('strategy_office.workforce.title');
         $of = static fn (): Builder => WorkforceOrder::query()->whateverItNeeds()->where('office_id', $office->id)->whereNull('private_to')->whereNotNull('deployment_id');
-        $days = [$ask->days->start->utc(), $ask->days->end->utc()];
+        $in = static fn (Builder $some, string $moment): Builder => $some->where($moment, '>=', $ask->days->utcStart())->where($moment, '<', $ask->days->utcEndExclusive());
         $at = static fn (string $stage): string => '/workforce/work?office='.$office->id.'&stage='.$stage;
         $facts = [];
         $add = static function (string $key, int $number, string $severity, string $link) use (&$facts, $ask): void {
             $number > 0 && $facts[] = new BriefFact(Said::of('strategy_office.workforce.'.$key, ['number' => $number]), $severity, $ask->days->endDate(), needs: [Permissions::WORKFORCE_VIEW], link: $link, about: 'workforce:'.$key);
         };
 
-        $add('finished', $of()->whereIn('stage', [Stage::Completed->value, Stage::Closed->value])->whereBetween('stage_at', $days)->count(), 'low', $at('completed'));
+        $add('finished', $in($of()->whereIn('stage', [Stage::Completed->value, Stage::Closed->value]), 'stage_at')->count(), 'low', $at('completed'));
         $add('did_not_succeed', $of()->where('stage', Stage::Failed->value)->count(), 'high', $at('failed'));
         $add('held_up', $of()->where('stage', Stage::Blocked->value)->count(), 'medium', $at('blocked'));
         $add('overdue', OrderList::overdue($of())->count(), 'medium', '/workforce/work?office='.$office->id.'&overdue=1', true);
         $add('waits_for_you', $of()->whereIn('stage', [Stage::NeedsAnswer->value, Stage::NeedsApproval->value, Stage::InReview->value])->count(), 'medium', '/workforce/work?office='.$office->id, true);
-        $add('decided', WorkforceMeetingItem::query()->whateverItNeeds()->where(['office_id' => $office->id, 'kind' => 'decision', 'state' => 'approved'])->whereBetween('decided_at', $days)->count(), 'low', '/workforce/meetings?office='.$office->id);
+        $add('decided', $in(WorkforceMeetingItem::query()->whateverItNeeds()->where(['office_id' => $office->id, 'kind' => 'decision', 'state' => 'approved']), 'decided_at')->count(), 'low', '/workforce/meetings?office='.$office->id);
         $add('comes_next', $of()->whereIn('stage', [Stage::Planned->value, Stage::Queued->value, Stage::Running->value, Stage::RetryScheduled->value])->count(), 'low', $at('queued'));
 
         foreach ($this->ledger->of($office, 'office', (int) $office->id)->actual as $one) {
