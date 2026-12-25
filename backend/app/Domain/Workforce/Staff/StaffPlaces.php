@@ -26,9 +26,9 @@ final readonly class StaffPlaces
      * Everything about who works in an office is decided one after the other, so that two at once cannot close a
      * circle that neither of them saw. Held until the transaction ends.
      */
-    public static function oneAtATime(WorkforceOffice $office): void
+    public static function oneAtATime(WorkforceOffice|int $office): void
     {
-        DB::select("select pg_advisory_xact_lock(hashtext('workforce staff'), ?)", [(int) $office->id]);
+        DB::select("select pg_advisory_xact_lock(hashtext('workforce staff'), ?)", [$office instanceof WorkforceOffice ? (int) $office->id : $office]);
     }
 
     /**

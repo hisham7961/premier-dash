@@ -21,6 +21,7 @@ return [
         'shared_employee_is_not_there' => 'This shared employee was not found.',
         'is_here_already' => 'This employee works in this office already.',
         'shared_name_is_kept_by_its_maker' => 'A shared employee has one name and one look. Whoever made it can change them.',
+        'shared_employee_stands_elsewhere' => 'This shared employee works in another office too. Its name and look are changed by whoever made it and may name it in each of its offices.',
         'name_it' => 'Give it a name and a title in at least one language.',
         'words_too_long' => 'The name, the title or the description is too long.',
         'name_of_a_colleague' => 'A colleague has this name. Choose another, so that nobody takes an employee for a person.',
@@ -116,6 +117,13 @@ return [
         'standing_not_known' => 'Say available, busy, away or not working, and an end that is still to come.',
         'work_is_open_on_their_name' => 'Work is open on the name of this person. Give it to somebody else first.',
         'somebody_has_to_take_over' => 'This person answers for employees, a department or colleagues. Say who takes that over.',
+    ],
+
+    // Why the platform suspended an employee by a rule of its own.
+    'reasons' => [
+        'its_time_is_over' => 'Its last day is over.',
+        'nobody_answers_for_it' => 'Whoever answered for it no longer reaches this office.',
+        'budget_spent' => 'Its budget is spent.',
     ],
 
     'needs' => [

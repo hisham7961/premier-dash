@@ -27,7 +27,8 @@ use Illuminate\Support\Facades\DB;
  * The only writer of departments: opened from the roles that fit the company or by a name of one's own, renamed,
  * moved, given a lead, and closed. A closed one is kept with everybody who was in it. To lead one gives no right.
  *
- * Every call gives back what stood in the way, in the keys of `workforce_staff.problems`.
+ * Every call gives back what stood in the way, in the keys of `workforce_staff.problems`. The department handed in is
+ * the one its reader saw: one that was read before somebody else changed it is refused with `changed_meanwhile`.
  */
 final readonly class DepartmentDesk
 {
@@ -61,7 +62,7 @@ final readonly class DepartmentDesk
                 $department = WorkforceDepartment::query()->firstOrCreate(['office_id' => $office->id, 'key' => $key], ['name_en' => $names['en'], 'name_ar' => $names['ar'], 'position' => $this->next($office)]);
 
                 if ($department->wasRecentlyCreated || $department->archived_at !== null) {
-                    $department->update(['archived_at' => null]);
+                    $department->update(['archived_at' => null] + ($department->wasRecentlyCreated ? [] : ['lock_version' => $department->lock_version + 1]));
                     $this->happened('opened', $office, $department, $by);
                 }
             }
@@ -113,6 +114,11 @@ final readonly class DepartmentDesk
 
         return $this->deciding($office, $by, function () use ($department, $office, $given, $by): array {
             $now = WorkforceDepartment::query()->lockForUpdate()->findOrFail($department->id);
+
+            if ($now->lock_version !== $department->lock_version) {
+                return ['changed_meanwhile'];
+            }
+
             $names = array_intersect_key($given, ['name_en' => true, 'name_ar' => true]);
 
             if ($names !== []) {
@@ -134,9 +140,10 @@ final readonly class DepartmentDesk
             if ($problems === []) {
                 $now->fill(array_intersect_key($given, array_flip(['name_en', 'name_ar', 'parent_id', 'position', 'lead_deployment_id', 'manager_user_id'])));
                 $changed = array_keys($now->getDirty());
-                $now->save();
 
                 if ($changed !== []) {
+                    $now->lock_version++;
+                    $now->save();
                     $this->happened('changed', $office, $now, $by, ['changed' => $changed]);
                 }
 
@@ -159,6 +166,11 @@ final readonly class DepartmentDesk
 
         return $this->deciding($office, $by, function () use ($department, $office, $to, $by): array {
             $now = WorkforceDepartment::query()->lockForUpdate()->findOrFail($department->id);
+
+            if ($now->lock_version !== $department->lock_version) {
+                return ['changed_meanwhile'];
+            }
+
             $employees = WorkforceDeployment::query()->where('office_id', $office->id)->where('department_id', $now->id)->where('state', '<>', WorkforceDeployment::RETIRED);
             $day = $this->clock->today($office)->toDateString();
             $people = WorkforcePerson::query()->where('office_id', $office->id)->where('department_id', $now->id)->where(static fn ($one) => $one->whereNull('until_on')->orWhere('until_on', '>=', $day));
@@ -179,9 +191,9 @@ final readonly class DepartmentDesk
 
             $moved = (clone $employees)->orderBy('id')->pluck('id')->map(intval(...))->all();
             $employees->update(['department_id' => $to?->id, 'lock_version' => DB::raw('lock_version + 1'), 'updated_at' => now()]);
-            $people->update(['department_id' => $to?->id, 'updated_at' => now()]);
-            $under->update(['parent_id' => $to?->id, 'updated_at' => now()]);
-            $now->update(['archived_at' => now(), 'lead_deployment_id' => null]);
+            $people->update(['department_id' => $to?->id, 'lock_version' => DB::raw('lock_version + 1'), 'updated_at' => now()]);
+            $under->update(['parent_id' => $to?->id, 'lock_version' => DB::raw('lock_version + 1'), 'updated_at' => now()]);
+            $now->update(['archived_at' => now(), 'lead_deployment_id' => null, 'lock_version' => $now->lock_version + 1]);
             $department->setRawAttributes($now->getAttributes(), true);
             $this->happened('closed', $office, $now, $by, ['to' => $to?->id, 'moved' => $moved], array_map(static fn (int $one): OfficeEvent => new OfficeEvent(
                 EventType::DeploymentPlaced, Actor::person($by), deployment: $one, department: (int) $to?->id, facts: ['department_from' => (int) $now->id, 'manager_changed' => false, 'reviewer_changed' => false],
@@ -199,6 +211,10 @@ final readonly class DepartmentDesk
         return $this->deciding($office, $by, function () use ($department, $office, $by): array {
             $now = WorkforceDepartment::query()->lockForUpdate()->findOrFail($department->id);
 
+            if ($now->lock_version !== $department->lock_version) {
+                return ['changed_meanwhile'];
+            }
+
             if ($now->archived_at === null) {
                 return [];
             }
@@ -207,7 +223,7 @@ final readonly class DepartmentDesk
                 return ['name_is_taken'];
             }
 
-            $now->update(['archived_at' => null, 'parent_id' => $now->parent_id !== null && $this->here($office, (int) $now->parent_id) ? $now->parent_id : null]);
+            $now->update(['archived_at' => null, 'parent_id' => $now->parent_id !== null && $this->here($office, (int) $now->parent_id) ? $now->parent_id : null, 'lock_version' => $now->lock_version + 1]);
             $department->setRawAttributes($now->getAttributes(), true);
             $this->happened('opened', $office, $now, $by);
 

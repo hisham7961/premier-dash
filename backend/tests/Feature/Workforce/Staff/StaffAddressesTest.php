@@ -179,7 +179,38 @@ final class StaffAddressesTest extends TestCase
         $this->asks($colleague, 'PUT', "people/{$id}/standing", ['standing' => 'busy'])->assertOk()->assertJsonPath('data.standing', 'busy');
         $this->asks($this->insider, 'POST', 'people', ['user_id' => $this->stranger->id])->assertUnprocessable()->assertJsonPath('problems', ['person_is_not_here']);
         $this->asks($this->insider, 'GET', 'people')->assertJsonPath('data.people.0.person.id', $colleague->id)->assertJsonPath('data.people.0.part', 'expert');
-        $this->asks($this->owner, 'POST', "people/{$id}/leave")->assertOk();
+        $this->asks($this->owner, 'POST', "people/{$id}/leave", ['lock_version' => 1])->assertOk();
+    }
+
+    #[Test]
+    public function a_form_that_was_opened_before_somebody_else_changed_it_is_refused_and_changes_nothing(): void
+    {
+        $this->asks($this->insider, 'POST', 'departments', ['keys' => ['finance', 'law']])->assertCreated();
+        $department = fn (): array => $this->asks($this->insider, 'GET', 'departments')->json('data.departments.0');
+        $old = $department();
+        $at = 'departments/'.$old['id'];
+        $this->asks($this->insider, 'PUT', $at, ['name_en' => 'Treasury'])->assertUnprocessable();
+        $this->asks($this->insider, 'PUT', $at, ['lock_version' => $old['lock_version'], 'name_en' => 'Treasury', 'manager_user_id' => $this->insider->id])->assertOk();
+
+        foreach ([['PUT', '', ['name_en' => $old['name'], 'manager_user_id' => null]], ['POST', '/close', []], ['POST', '/reopen', []]] as [$how, $act, $with]) {
+            $this->asks($this->owner, $how, $at.$act, $with + ['lock_version' => $old['lock_version']])->assertConflict()->assertJsonPath('problems', ['changed_meanwhile']);
+        }
+
+        $this->assertSame(['Treasury', (int) $this->insider->id, null], [$department()['name'], $department()['manager']['id'], $department()['closed_at']]);
+
+        $old = $this->asks($this->insider, 'POST', 'people', ['user_id' => $this->insider->id, 'part' => 'member'])->assertCreated()->json('data');
+        $at = 'people/'.$old['id'];
+        $this->asks($this->insider, 'PUT', $at, ['lock_version' => $old['lock_version'], 'part' => 'reviewer', 'department_id' => $department()['id']])->assertOk();
+        // What they say of themselves is on no form of anybody else.
+        $now = $this->asks($this->insider, 'PUT', $at.'/standing', ['standing' => 'busy'])->assertOk()->json('data.lock_version');
+        $this->asks($this->owner, 'PUT', $at, ['lock_version' => $old['lock_version'], 'part' => 'member', 'department_id' => null])->assertConflict();
+        $this->asks($this->owner, 'POST', $at.'/leave', ['lock_version' => $old['lock_version'], 'successor_user_id' => $this->owner->id])->assertConflict();
+        $this->asks($this->owner, 'GET', $at)->assertJsonPath('data.part', 'reviewer')->assertJsonPath('data.lock_version', $now);
+
+        // Changed in passing, it is another one as well: the department goes, and they go with it.
+        $law = $this->asks($this->insider, 'GET', 'departments')->json('data.departments.1.id');
+        $this->asks($this->owner, 'POST', 'departments/'.$department()['id'].'/close', ['lock_version' => $department()['lock_version'], 'to_department_id' => $law])->assertOk();
+        $this->asks($this->owner, 'PUT', $at, ['lock_version' => $now, 'title_en' => 'Clerk'])->assertConflict();
     }
 
     #[Test]
