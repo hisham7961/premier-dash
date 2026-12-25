@@ -22,27 +22,11 @@ const now = await offeredBy(fileURLToPath(new URL('../..', import.meta.url)));
 /** A page that stands somewhere else now, and where. Its old address leads there. */
 const MOVED = {};
 
-/**
- * A page that asks for something else than it did, and why. The owner divided tax into permissions of its
- * own: docs/UPGRADE.md, "Who may do what with tax".
- */
-const DECIDED_SINCE = {
-    // What its answer asks for. It asked for a permission of administration and then answered nobody who
-    // could not read tax as well. Who changes something there is asked for `tax.manage_settings`, which
-    // whoever could do it before was given.
-    '/legal/tax': ['finance.view', 'finance.view_tax', 'tax.view_registrations'],
-    // Amounts of tax. Given to whoever could read them, and what is not about tax asks for nothing more.
-    '/legal/tax-position': ['legal.view', 'tax.view_exposure'],
-    // What the page's own answer asked for already: with less, it opened on a refusal.
-    '/outlook': ['dashboard.view', 'dashboard.view_forecasts'],
-    '/subscriptions': ['sales.view', 'dashboard.view', 'sales.view_subscriptions'],
-    '/cash-flow': ['finance.view', 'dashboard.view'],
-    '/what-if': ['finance.view', 'dashboard.view', 'finance.view_simulations'],
-    '/reorder': ['inventory.view', 'dashboard.view'],
-};
+/** A page that asks for something else than it did, and why. */
+const DECIDED_SINCE = {};
 
-/** What is not asked any more. Both were written down in `api/endpoints.js` and no page ever asked them. */
-const NEVER_ASKED = ['delete /analytics/cash-flow/assumptions/{}', 'get /legal/tasks'];
+/** What is not asked any more, and why. */
+const NEVER_ASKED = [];
 
 /** Of what stands here, only what stood there: what came since is no difference. */
 const still = (all, of) => Object.fromEntries(Object.keys(of).filter((name) => name in all).map((name) => [name, all[name]]));

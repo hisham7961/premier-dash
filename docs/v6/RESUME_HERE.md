@@ -21,3 +21,12 @@ Read this first, then `IMPLEMENTATION_TRACKER.md` beside it. Everything needed t
 2. A machine for it: PHP 8.3, PostgreSQL 16, Redis, Node 22, Flutter 3.50; `README.md` says how it is set up. The lead's scripts expect their work in `/tmp/premier-v4` and make one work tree and one database for each piece (`tools/v4/lead/mkwt.sh NAME`).
 3. Not more than eight engineers at a time, short briefs, little printed: token use was the owner's one complaint.
 4. Whatever is finished is joined, checked and pushed at once (`tools/v4/lead/ship.sh`), and the tracker and this page say so.
+
+**To be settled before the gate**
+
+- `PermissionCatalogueTest::ITS_PIECE_COMES` is empty: every permission of the center is asked for by something.
+- `NOT_THERE_YET` in `backend/resources/js/testing/workforce.mjs` names only the pages of the tests.
+- `ModuleBoundaryTest`, `ARCHITECTURE.md` §2 and `WorkforceBoundaryTest::MAY_USE` agree on what the module uses.
+- The people, the rooms, the building and the ways are looked at together, by day and in the evening, by somebody who built none of them.
+- The numbers a picture may cost are measured on a machine with a graphics card, or said not to be measured: the container here has none.
+- Going back to V5 and returning, with orders on the board, on a copy of a database of V5.

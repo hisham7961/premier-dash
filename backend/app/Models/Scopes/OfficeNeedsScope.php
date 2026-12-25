@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Scopes;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,7 +13,8 @@ use Illuminate\Database\Eloquent\Scope;
 
 /**
  * A record is there for whoever holds, for every company of its office, each permission it names. In work with
- * nobody behind it nothing is asked: what comes out of it is asked for again where it is read.
+ * nobody behind it nothing is asked: what comes out of it is asked for again where it is read. What an employee
+ * may at most know holds for whoever it works for, an owner included, and for work with nobody behind it.
  */
 final class OfficeNeedsScope implements Scope
 {
@@ -20,12 +22,19 @@ final class OfficeNeedsScope implements Scope
     {
         $context = app(OfficeContext::class);
         $reader = $context->reader();
+        $table = $model->getTable();
 
-        if ($reader === null || $reader->is_owner) {
+        if ($reader === null) {
+            $ceiling = app(AuthorityCeiling::class)->permissions();
+            $ceiling === null || $builder->whereRaw($table.'.needs <@ ?::jsonb', [json_encode($ceiling, JSON_THROW_ON_ERROR)]);
+
             return;
         }
 
-        $table = $model->getTable();
+        if ($reader->actsAsOwner()) {
+            return;
+        }
+
         $builder->where(static function (Builder $any) use ($context, $reader, $table): void {
             $any->whereRaw('1 = 0');
 

@@ -2,7 +2,7 @@
 #
 # Writes down what the release before this one offered: backend/tests/Fixtures/release_before.json.
 #
-#   bash tools/release/fixture.sh             main before this release, d61d8c7
+#   bash tools/release/fixture.sh             main before this release, d52fdb57 (V5)
 #   bash tools/release/fixture.sh COMMIT
 #
 # That release is set up beside this one and read: its server by `offers.php`, its web by `pages.mjs` and
@@ -15,7 +15,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-OLD="$(git -C "$ROOT" rev-parse --verify "${1:-d61d8c7}^{commit}")"
+OLD="$(git -C "$ROOT" rev-parse --verify "${1:-d52fdb57}^{commit}")"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
