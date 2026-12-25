@@ -25,6 +25,10 @@ final readonly class Stands
         public ?int $stepsDone = null,
         public ?int $stepsKnown = null,
         public ?DateTimeImmutable $lastHeard = null,
+        /** The row of the table it was read from. */
+        public ?Seen $seen = null,
+        /** It is about work whose words the reader may not know. Nothing besides the state is told of it. */
+        public bool $isWithheld = false,
     ) {}
 
     public static function unknown(string $why): self

@@ -1,0 +1,324 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Workforce\Office;
+
+use App\Domain\Legal\Work\WorkIsAbout;
+use App\Domain\Workforce\Offices\OfficeClock;
+use App\Domain\Workforce\Offices\OfficesInReach;
+use App\Domain\Workforce\Orders\OrderWork;
+use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Staff\WorksToday;
+use App\Models\Task;
+use App\Models\User;
+use App\Models\WorkforceDepartment;
+use App\Models\WorkforceDeployment;
+use App\Models\WorkforceEmployee;
+use App\Models\WorkforceHold;
+use App\Models\WorkforceOffice;
+use App\Models\WorkforceOrder;
+use App\Models\WorkforcePerson;
+use App\Models\WorkforceReview;
+use App\Models\WorkforceRun;
+use App\Models\Scopes\OfficeNeedsScope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+
+/**
+ * Everything the picture of one or several offices is worked out from, read once each however many work there:
+ * who belongs to them, their work that is not over, the runs that are alive, what is held and which looks wait.
+ *
+ * All work is read, whatever its reader may know, or somebody busy with it would be shown as idle. What of it may be
+ * told stands in `open` and nowhere else, and whoever draws asks {@see isOpen()} before a word or a number.
+ */
+final class Records
+{
+    /** The least of an order and of its task that is needed to say how it stands. */
+    private const ORDER = ['id', 'office_id', 'task_id', 'parent_id', 'deployment_id', 'kind', 'stage', 'stage_reason', 'stage_at', 'came_from', 'came_from_id', 'priority', 'due_at'];
+
+    /** @param  array<int, true>  $open  work whose words the reader may know, by its number */
+    private function __construct(
+        /** @var Collection<int, WorkforceOffice> */
+        public readonly Collection $offices,
+        /** @var Collection<int, WorkforceDeployment> at work or paused, by number */
+        public readonly Collection $employees,
+        /** @var Collection<int, WorkforcePerson> colleagues of today, by number */
+        public readonly Collection $people,
+        /** @var Collection<int, WorkforceOrder> not over, or handed in just now */
+        private readonly Collection $orders,
+        /** @var array<int, WorkforceRun> alive, by the number of the order; with the kind, skill and title of its step */
+        private readonly array $runs,
+        private readonly array $open,
+        /** @var Collection<int, WorkforceHold> */
+        private readonly Collection $holds,
+        /** @var array<int, int|null> what each department belongs to */
+        private readonly array $above,
+        /** @var array<int, array{0: int|null, 1: string|null, 2: int|null}> work above the work that is open: what it is a part of and what it came from */
+        private readonly array $chain,
+        /** @var array<int, string> why an employee does not work today */
+        private readonly array $notToday,
+        /** @var array<int, int> looks that wait for an employee */
+        private readonly array $looks,
+        /** @var array<int, int> looks that wait in an office, as far as the reader may know of them */
+        public readonly array $looksWaiting,
+        /** @var array<int, true> employees who work for another office of the reader now */
+        private readonly array $elsewhere,
+    ) {}
+
+    /**
+     * Standing in the offices that are read.
+     *
+     * @param  list<WorkforceOffice>  $offices
+     */
+    public static function of(array $offices, User $reader, ?int $deployment = null): self
+    {
+        $offices = collect($offices)->keyBy('id');
+        $ids = $offices->keys()->all();
+        $employees = WorkforceDeployment::query()->whereIn('office_id', $ids)->when($deployment !== null, static fn (Builder $one): Builder => $one->whereKey($deployment))
+            ->whereIn('state', [WorkforceDeployment::ACTIVE, WorkforceDeployment::LIMITED, WorkforceDeployment::SUSPENDED])->with(['employee', 'department', 'responsible'])->orderBy('id')->get()->keyBy('id');
+        $people = $deployment !== null ? new Collection : WorkforcePerson::query()->whereIn('office_id', $ids)->with(['user', 'department'])->orderBy('id')->get()->keyBy('id');
+        $days = $offices->map(static fn (WorkforceOffice $one): string => app(OfficeClock::class)->today($one)->toDateString());
+        $people = $people->filter(static fn (WorkforcePerson $one): bool => $one->user !== null && ! $one->user->trashed() && $one->isHereOn($days[$one->office_id]));
+        $orders = self::ordersOf($ids, $employees->modelKeys(), $deployment !== null ? [] : $people->pluck('user_id')->all());
+        $holds = WorkforceHold::query()->whateverTheOffice()->standing()->where('scope', '<>', WorkforceHold::BUDGET)
+            ->where(static fn (Builder $either): Builder => $either->whereNull('office_id')->orWhereIn('office_id', $ids))->orderBy('id')->get();
+
+        return new self(
+            $offices, $employees, $people, $orders, self::runsOf($orders), self::openAmong($orders, $reader), $holds,
+            WorkforceDepartment::query()->whereIn('office_id', $ids)->pluck('parent_id', 'id')->all(),
+            self::chainOf($orders, $holds), self::whoRestsToday($employees, $offices),
+            WorkforceReview::query()->whateverItNeeds()->whereIn('office_id', $ids)->where('state', WorkforceReview::WAITING)->whereNotNull('reviewer_deployment_id')
+                ->toBase()->selectRaw('reviewer_deployment_id, count(*) as looks')->groupBy('reviewer_deployment_id')->pluck('looks', 'reviewer_deployment_id')->map(intval(...))->all(),
+            $deployment !== null ? [] : OfficeNeedsScope::openTo(WorkforceReview::query()->whereIn('office_id', $ids), $reader)->where('state', WorkforceReview::WAITING)
+                ->toBase()->selectRaw('office_id, count(*) as looks')->groupBy('office_id')->pluck('looks', 'office_id')->map(intval(...))->all(),
+            self::busyElsewhere($employees, $reader),
+        );
+    }
+
+    /** @return list<WorkforceOrder> of an employee, the oldest first */
+    public function workOf(WorkforceDeployment $one): array
+    {
+        return $this->byEmployee()->get($one->id)?->all() ?? [];
+    }
+
+    /** @return list<WorkforceOrder> what a person has in their own hands and began */
+    public function doneByHand(WorkforcePerson $one): array
+    {
+        return $this->byPerson()->get($one->office_id.':'.$one->user_id)?->all() ?? [];
+    }
+
+    public function isOpen(WorkforceOrder $order): bool
+    {
+        return isset($this->open[(int) $order->id]);
+    }
+
+    public function runOf(WorkforceOrder $order): ?WorkforceRun
+    {
+        return $this->runs[(int) $order->id] ?? null;
+    }
+
+    /** Whether a look waits for this employee. What it is about is not said. */
+    public function hasToLook(WorkforceDeployment $one): bool
+    {
+        return isset($this->looks[(int) $one->id]);
+    }
+
+    public function whyNotToday(WorkforceDeployment $one): ?string
+    {
+        return $this->notToday[(int) $one->id] ?? null;
+    }
+
+    public function worksElsewhere(WorkforceDeployment $one): bool
+    {
+        return isset($this->elsewhere[(int) $one->id]);
+    }
+
+    /** The hold nearest to the whole over an employee, or over a piece of its work. */
+    public function holdOver(WorkforceDeployment $one, ?WorkforceOrder $order = null): ?WorkforceHold
+    {
+        [$orders, $schedules] = $this->partsOf($order);
+        $departments = [];
+
+        for ($at = $one->department_id; $at !== null && ! in_array((int) $at, $departments, true); $at = $this->above[(int) $at] ?? null) {
+            $departments[] = (int) $at;
+        }
+
+        $over = $this->holds->filter(static fn (WorkforceHold $hold): bool => ($hold->office_id === null || $hold->office_id === $one->office_id) && match ($hold->scope) {
+            WorkforceHold::EVERYTHING, WorkforceHold::OFFICE => true,
+            WorkforceHold::DEPARTMENT => in_array($hold->department_id, $departments, true),
+            WorkforceHold::EMPLOYEE => $hold->deployment_id === (int) $one->id,
+            WorkforceHold::RUN => in_array($hold->order_id, $orders, true),
+            WorkforceHold::SCHEDULE => in_array($hold->schedule_id, $schedules, true),
+            default => false,
+        });
+
+        return $over->sortBy(static fn (WorkforceHold $hold): int => (int) array_search($hold->scope, WorkforceHold::SCOPES, true))->first();
+    }
+
+    /** @return list<WorkforceHold> what stands over a whole office */
+    public function holdsOver(WorkforceOffice $office): array
+    {
+        return $this->holds->filter(static fn (WorkforceHold $one): bool => $one->office_id === null || ($one->office_id === (int) $office->id && $one->scope === WorkforceHold::OFFICE))->values()->all();
+    }
+
+    /** @return array<string, int> how much work that has not begun lies before whom, by `d12` and `u7`, as far as the reader may know of it */
+    public function trays(WorkforceOffice $office): array
+    {
+        $trays = [];
+
+        foreach ($this->orders as $order) {
+            if ($order->office_id === (int) $office->id && in_array($order->stage, [Stage::Requested, Stage::Planned, Stage::Queued, Stage::Waiting, Stage::RetryScheduled, Stage::Reopened], true) && $this->isOpen($order)) {
+                $who = $order->deployment_id !== null ? 'd'.$order->deployment_id : 'u'.$order->assigned_to;
+                $trays[$who] = ($trays[$who] ?? 0) + 1;
+            }
+        }
+
+        return $trays;
+    }
+
+    /** @return Collection<int, Collection<int, WorkforceOrder>> */
+    private function byEmployee(): Collection
+    {
+        return $this->grouped['d'] ??= $this->orders->whereNotNull('deployment_id')->groupBy('deployment_id')->map->values();
+    }
+
+    /** @return Collection<string, Collection<int, WorkforceOrder>> */
+    private function byPerson(): Collection
+    {
+        return $this->grouped['u'] ??= $this->orders->whereNull('deployment_id')->where('stage', Stage::Running)->groupBy(static fn (WorkforceOrder $one): string => $one->office_id.':'.$one->assigned_to)->map->values();
+    }
+
+    /** @var array<string, Collection<int|string, Collection<int, WorkforceOrder>>> */
+    private array $grouped = [];
+
+    /** @return array{0: list<int>, 1: list<int>} the work and all it is a part of, and the schedules any of it came from */
+    private function partsOf(?WorkforceOrder $order): array
+    {
+        [$orders, $schedules] = [[], []];
+
+        for ($at = $order === null ? null : (int) $order->id; $at !== null && ! in_array($at, $orders, true); $at = $parent) {
+            $orders[] = $at;
+            [$parent, $from, $id] = $this->chain[$at] ?? [null, null, null];
+            $from === 'schedule' && $schedules[] = (int) $id;
+        }
+
+        return [$orders, $schedules];
+    }
+
+    /**
+     * @param  list<int>  $offices
+     * @param  list<int>  $employees
+     * @param  list<int>  $people
+     * @return Collection<int, WorkforceOrder>
+     */
+    private static function ordersOf(array $offices, array $employees, array $people): Collection
+    {
+        $lately = now()->subMinutes((int) config('premier.workforce.picture.handed_in_minutes'))->utc();
+
+        return WorkforceOrder::query()->whateverItNeeds()->whereIn('workforce_orders.office_id', $offices)
+            ->join('tasks', 'tasks.id', '=', 'workforce_orders.task_id')
+            ->select([...array_map(static fn (string $one): string => 'workforce_orders.'.$one, self::ORDER), 'tasks.kind as task_kind', 'tasks.title as title', 'tasks.assigned_to as assigned_to'])
+            ->where(static fn (Builder $whose): Builder => $whose->whereIn('workforce_orders.deployment_id', $employees)->orWhere(static fn (Builder $theirs): Builder => $theirs->whereNull('workforce_orders.deployment_id')->whereIn('tasks.assigned_to', $people)))
+            ->where(static fn (Builder $which): Builder => $which->whereNotIn('stage', Stage::settled())->orWhere(static fn (Builder $just): Builder => $just->where('stage', Stage::Completed->value)->where('stage_at', '>=', $lately)))
+            ->orderBy('workforce_orders.id')->get()->keyBy('id');
+    }
+
+    /**
+     * @param  Collection<int, WorkforceOrder>  $orders
+     * @return array<int, WorkforceRun>
+     */
+    private static function runsOf(Collection $orders): array
+    {
+        return $orders->isEmpty() ? [] : WorkforceRun::query()->whereIn('workforce_runs.order_id', $orders->modelKeys())->where('workforce_runs.state', '<>', WorkforceRun::ENDED)
+            ->leftJoin('workforce_run_steps as now', static fn ($step) => $step->on('now.run_id', '=', 'workforce_runs.id')->on('now.key', '=', 'workforce_runs.step'))
+            ->select(['workforce_runs.id', 'workforce_runs.order_id', 'workforce_runs.state', 'workforce_runs.lease_until', 'workforce_runs.heard_at', 'workforce_runs.began_at', 'workforce_runs.step', 'workforce_runs.steps_done', 'workforce_runs.steps_known', 'now.kind as step_kind', 'now.skill_key as step_skill', 'now.title as step_title'])
+            ->get()->keyBy('order_id')->all();
+    }
+
+    /**
+     * Two things keep the words of work from somebody: a permission it rests on, and the record of an older center it
+     * is about.
+     *
+     * @param  Collection<int, WorkforceOrder>  $orders
+     * @return array<int, true>
+     */
+    private static function openAmong(Collection $orders, User $reader): array
+    {
+        if ($orders->isEmpty()) {
+            return [];
+        }
+
+        $open = OfficeNeedsScope::openTo(WorkforceOrder::query()->whereKey($orders->modelKeys()), $reader)->pluck('id')->map(intval(...))->flip()->all();
+        $older = $orders->filter(static fn (WorkforceOrder $one): bool => $one->task_kind !== OrderWork::KIND && isset($open[(int) $one->id]))->pluck('task_id')->all();
+        $closed = $older === [] ? [] : WorkIsAbout::to($reader)->closedAmong(Task::query()->withoutGlobalScopes()->whereKey($older)->get());
+
+        return array_map(static fn (): bool => true, array_filter($open, static fn (int $n, int $id): bool => ! isset($closed[(int) $orders[$id]->task_id]), ARRAY_FILTER_USE_BOTH));
+    }
+
+    /**
+     * Only a hold over one piece of work or over a schedule asks what the work is a part of. Work above that is over
+     * already is read level by level.
+     *
+     * @param  Collection<int, WorkforceOrder>  $orders
+     * @param  Collection<int, WorkforceHold>  $holds
+     * @return array<int, array{0: int|null, 1: string|null, 2: int|null}>
+     */
+    private static function chainOf(Collection $orders, Collection $holds): array
+    {
+        if ($holds->whereIn('scope', [WorkforceHold::RUN, WorkforceHold::SCHEDULE])->isEmpty()) {
+            return [];
+        }
+
+        $line = static fn (object $one): array => [$one->parent_id === null ? null : (int) $one->parent_id, $one->came_from, $one->came_from_id === null ? null : (int) $one->came_from_id];
+        $chain = $orders->map($line)->all();
+
+        while (($above = array_values(array_diff(array_filter(array_column($chain, 0)), array_keys($chain)))) !== []) {
+            $more = WorkforceOrder::query()->whateverItNeeds()->whereKey($above)->toBase()->get(['id', 'parent_id', 'came_from', 'came_from_id'])->keyBy('id')->map($line)->all();
+            $chain += $more + array_fill_keys($above, [null, null, null]);
+        }
+
+        return $chain;
+    }
+
+    /**
+     * @param  Collection<int, WorkforceDeployment>  $employees
+     * @param  Collection<int, WorkforceOffice>  $offices
+     * @return array<int, string>
+     */
+    private static function whoRestsToday(Collection $employees, Collection $offices): array
+    {
+        [$rests, $known] = [[], []];
+
+        foreach ($employees as $one) {
+            // Asked once for all who are answered for by the same person and have the same days.
+            $alike = implode('|', [$one->office_id, $one->responsible_user_id, $one->from_on?->toDateString(), $one->until_on?->toDateString()]);
+            $known[$alike] ??= $one->isSetToWork() ? app(WorksToday::class)->whyNot($one, $offices[$one->office_id]) : [];
+            $known[$alike] !== [] && $rests[(int) $one->id] = $known[$alike][0];
+        }
+
+        return $rests;
+    }
+
+    /**
+     * A specialist whom several offices share is shown here with its work here. That it works for another one is said
+     * only where the reader may open that office as well, and not which, nor at what.
+     *
+     * @param  Collection<int, WorkforceDeployment>  $employees
+     * @return array<int, true>
+     */
+    private static function busyElsewhere(Collection $employees, User $reader): array
+    {
+        $shared = $employees->filter(static fn (WorkforceDeployment $one): bool => $one->employee?->kind === WorkforceEmployee::SHARED);
+
+        if ($shared->isEmpty()) {
+            return [];
+        }
+
+        $others = OfficesInReach::of($reader);
+        $busy = WorkforceRun::query()->whateverTheOffice()->join('workforce_deployments as at', 'at.id', '=', 'workforce_runs.deployment_id')->whereIn('at.employee_id', $shared->pluck('employee_id')->unique()->all())
+            ->whereIn('workforce_runs.office_id', $others)->where('workforce_runs.state', WorkforceRun::RUNNING)->where('workforce_runs.lease_until', '>', now()->utc())->toBase()->get(['at.employee_id', 'workforce_runs.office_id']);
+
+        return $shared->filter(static fn (WorkforceDeployment $one): bool => $busy->contains(static fn (object $run): bool => (int) $run->employee_id === $one->employee_id && (int) $run->office_id !== $one->office_id))->map(static fn (): bool => true)->all();
+    }
+}
