@@ -35,13 +35,15 @@ final class PeopleAnswer
         $who = array_map(static fn (array $one): array => $one['being'] === 'ai' ? Who::employee($one['record']) : self::who($one['record'], $one['colleague']), $nodes);
 
         return [
-            'nodes' => array_values(array_map(static function (string $id, array $one) use ($who): array {
+            'nodes' => array_values(array_map(static function (string $id, array $one) use ($who, $office): array {
                 // A person who is no colleague of the office has no days in it.
                 $here = $one['being'] === 'ai' ? $one['record'] : $one['colleague'];
 
                 return [
                     ...$who[$id], 'under' => $one['under'], 'line' => $one['by'], 'reviewer' => $one['reviewer'], 'department_id' => $one['department'],
                     'is_an_owner' => $one['being'] === 'human' && $one['record']->is_owner, 'part' => $one['colleague']?->part, 'reaches_the_office' => $one['here'],
+                    // Still named here after their last day, which is another thing than to have lost the company.
+                    'has_left' => $one['being'] === 'human' && ! $one['here'] && OfficesInReach::reaches($one['record'], $office),
                     'standing' => $one['colleague']?->standsAs(), 'level' => $one['being'] === 'ai' ? $one['record']->level : null, 'officer' => $one['being'] === 'ai' ? $one['record']->employee?->officer : null,
                     'from_on' => $here?->from_on?->toDateString(), 'until_on' => $here?->until_on?->toDateString(),
                 ];

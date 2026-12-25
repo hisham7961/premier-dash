@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\People;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Workforce\Offices\OfficeClock;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment as D;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforcePerson;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -107,6 +109,18 @@ class OrganisationOfAnOfficeTest extends TestCase
         $this->pastTheDoors(static fn () => WorkforcePerson::query()->where('user_id', $gone->id)->update(['until_on' => '2020-01-31']));
         $tree = $this->tree();
         $this->assertSame([1, 'Head of accounts', '2020-01-31'], [$tree['former']['total'], $tree['former']['people'][0]['title'], $tree['former']['people'][0]['until_on']]);
+    }
+
+    #[Test]
+    public function the_last_day_of_whoever_retired_is_told_by_the_clock_of_the_office(): void
+    {
+        $one = $this->employ($this->oursOffice);
+        // Half past ten in the evening in UTC is the next day where this company is.
+        $this->travelTo(CarbonImmutable::parse('2027-03-10 22:30:00', 'UTC'));
+        $this->assertSame('2027-03-11', app(OfficeClock::class)->today($this->oursOffice)->toDateString());
+        $this->pastTheDoors(static fn () => $one->update(['state' => 'retired', 'state_at' => now(), 'state_reason' => 'Another role']));
+
+        $this->assertSame('2027-03-11', $this->tree()['former']['employees'][0]['until_on']);
     }
 
     #[Test]

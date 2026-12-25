@@ -46,7 +46,7 @@ const terms = {
 export const whole = (id = 13, over = {}) => ({ data: {
     ...row(id), about: 'Keeps the books straight.', about_ar: 'يحافظ على انتظام الدفاتر.', in_force: { number: 3, approved_by: human(1), approved_at: '2027-02-10T08:00:00+00:00', terms }, open_version: null,
     skills: [{ key: 'read_the_books', name: 'Read the books', name_ar: 'قراءة الدفاتر', version: 1, ready: true, why: null, missing: [] }, { key: 'web', name: 'Search the web', name_ar: 'البحث في الشبكة', version: 1, ready: false, why: null, missing: [] }],
-    leads: [], manages: [], reviews: [short(14)], open_orders: 2, next_turn: '2027-07-09T04:00:00+00:00', ...over,
+    leads: [], manages: [], reviews: [short(14)], open_orders: 2, in_hand: 2, to_review: 0, next_turn: '2027-07-09T04:00:00+00:00', ...over,
 } });
 
 const order = (id, over = {}) => ({
@@ -54,11 +54,11 @@ const order = (id, over = {}) => ({
 });
 const colleague = (id, over = {}) => ({
     id: id * 10, person: { id, name: PEOPLE[id][0], name_ar: PEOPLE[id][1] }, part: 'member', title: 'Purchasing lead', title_ar: 'مسؤول المشتريات', look: { cast: null }, department: { id: 2, name: 'Purchasing', name_ar: 'المشتريات' }, manager: { id: 1, name: PEOPLE[1][0], name_ar: PEOPLE[1][1] },
-    standing: 'busy', standing_until: null, standing_at: '2027-07-01T08:00:00+00:00', from_on: '2027-01-04', until_on: null, here: true, reaches_the_office: true, lock_version: 2, may: ['change', 'leave'], ...over,
+    standing: 'busy', standing_until: null, standing_at: '2027-07-01T08:00:00+00:00', from_on: '2027-01-04', until_on: null, here: true, begins_later: false, reaches_the_office: true, lock_version: 2, may: ['change', 'leave'], ...over,
 });
 export const oneColleague = (over = {}, part = {}) => ({ data: {
     who: person(3, { title: 'Purchasing lead', title_ar: 'مسؤول المشتريات' }), is_you: false, colleague: colleague(3, part), reaches_the_office: true, is_an_owner: false, answers_for: [employee(14)], manages: [employee(14)], reviews: [], manages_people: [], departments: [{ id: 2, name: 'Purchasing', name_ar: 'المشتريات' }],
-    in_hand: 1, answered_for: 2, open_orders: 3, may: ['hand_over'],
+    assistants: [], in_hand: 1, answered_for: 2, to_review: 0, open_orders: 3, may: ['hand_over'],
     may_approve: [{ key: 'workforce_work_approve', may: true, why: null, permission: null }, { key: 'workforce_budget_raise', may: false, why: 'without_the_permission', permission: { name: 'Set budgets', name_ar: 'تحديد الميزانيات' } }], ...over,
 } });
 

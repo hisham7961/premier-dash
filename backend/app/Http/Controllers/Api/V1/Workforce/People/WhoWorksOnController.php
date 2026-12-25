@@ -20,7 +20,7 @@ final class WhoWorksOnController extends Controller
         $asked = $request->validate([
             'kind' => ['required', Rule::in(WhoWorksOn::KINDS)], 'which' => ['required', 'string', 'max:64', 'regex:/^[a-z0-9_]+$/D'], 'entity' => ['sometimes', 'integer', 'min:1'],
         ]);
-        $found = WhoWorksOn::find($asked['kind'], $asked['which'], isset($asked['entity']) ? (int) $asked['entity'] : null);
+        $found = WhoWorksOn::find($asked['kind'], $asked['which'], isset($asked['entity']) ? (int) $asked['entity'] : null, $request->user());
 
         return response()->json(['data' => $found->map(static fn (WorkforceDeployment $one): array => [
             ...Who::employee($one), 'office' => ['id' => (int) $one->office_id, 'name' => $one->office->displayName('en'), 'name_ar' => $one->office->displayName('ar')],

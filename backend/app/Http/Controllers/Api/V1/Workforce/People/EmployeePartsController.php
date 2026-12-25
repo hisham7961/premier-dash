@@ -72,9 +72,10 @@ final class EmployeePartsController extends Controller
         $asked = $request->validated();
         $to = WhoIsMeant::by($asked['to'] ?? null, $office);
         $answers = OfficesInReach::person($asked['answers'] ?? null, (int) $office->id);
+        $reviews = WhoIsMeant::by($asked['reviews'] ?? null, $office);
         $isThemselves = static fn (?Assignee $one): bool => $from instanceof WorkforceDeployment ? $one?->employee?->id === $from->id : $one?->person?->id === $from->user_id;
         $problems = array_keys(array_filter([
-            'successor_is_not_here' => isset($asked['to']) && ($to === null || $isThemselves($to)),
+            'successor_is_not_here' => (isset($asked['to']) && ($to === null || $isThemselves($to))) || (isset($asked['reviews']) && ($reviews === null || $isThemselves($reviews))),
             'person_is_not_here' => isset($asked['answers']) && ($answers === null || ($from instanceof WorkforcePerson && (int) $answers->id === (int) $from->user_id)),
         ]));
 
@@ -82,7 +83,7 @@ final class EmployeePartsController extends Controller
             return $this->refused($problems);
         }
 
-        $told = $handover->of($from, $office, $to, $answers, $asked['done'], $asked['open'] ?? null, $request->user());
+        $told = $handover->of($from, $office, $to, $answers, $reviews, $asked['done'], $asked['open'] ?? null, $request->user());
         $lines = array_column(WorkforceOrderView::lines(array_column($told['left'], 'order'), $request->user()), null, 'id');
 
         return response()->json(['data' => [

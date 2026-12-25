@@ -2,7 +2,8 @@
 /*
  * An employee is promoted, moved, paused, retired, brought back or sent to another company. It is read afresh, what
  * the move would change is asked of the server and shown before anything is done, and the reason is kept with it.
- * Whatever it has in hand goes to somebody first, so that nothing is lost.
+ * Whatever it has in hand goes to somebody first, and whom it reviews, manages and leads to another employee, so that
+ * nothing is lost.
  */
 import { computed, reactive, ref, watch } from 'vue';
 import ActDialog from '../../legal/ActDialog.vue';
@@ -41,12 +42,19 @@ const ends = computed(() => ENDS.includes(props.to));
 const others = computed(() => (read.data.value?.tree.nodes ?? []).filter((who) => who.id !== `d${props.deployment}` && who.reaches_the_office)
     .map((who) => ({ value: who.id, label: [own(who), own(who, 'title')].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ') })));
 const people = computed(() => others.value.filter(({ value }) => !isEmployee(value)));
+const employees = computed(() => others.value.filter(({ value }) => isEmployee(value)));
+/** Whether the server asks who reviews in its place. Whom it manages goes to the one above where nobody is named. */
+const needsAnHeir = computed(() => one.value?.to_review > 0 || (foreseen.data.value?.data.problems ?? []).includes('somebody_has_to_review_in_its_place'));
 const choice = (key, options, more = {}) => ({ key, type: 'choice', label: word(`field.${key}`), options, ...more });
 
 const fields = computed(() => {
     const reason = { key: 'reason', type: 'long', label: word('field.reason'), hint: word('reasonHint'), required: props.to !== PLACE };
-    const hands = one.value?.open_orders > 0
-        ? [choice('successor', others.value, { required: true, wide: true, hint: word('successorHint') }), { key: 'done', type: 'long', label: word('field.done'), hint: word('doneHint'), required: true }] : [];
+    const stands = [one.value?.reviews, one.value?.manages, one.value?.leads].some((list) => list?.length > 0) || one.value?.to_review > 0;
+    const hands = [
+        ...(one.value?.in_hand > 0 ? [choice('successor', others.value, { required: true, wide: true, hint: word('successorHint') })] : []),
+        ...(stands ? [choice('heir', employees.value, { required: needsAnHeir.value && !isEmployee(values.value.successor), wide: true, hint: word('heirHint') })] : []),
+        ...(one.value?.open_orders > 0 ? [{ key: 'done', type: 'long', label: word('field.done'), hint: word('doneHint'), required: true }] : []),
+    ];
 
     return ({
         [PLACE]: () => [choice('department_id', (read.data.value?.tree.departments ?? []).map((of) => ({ value: of.id, label: own(of) }))), choice('manager', others.value), choice('reviewer', others.value), choice('responsible', people.value), reason],
@@ -70,7 +78,7 @@ async function send(body) {
     const asked = changed(body);
     left.value = [];
     if (ends.value && one.value.open_orders > 0) {
-        const { data } = await office.post(`/deployments/${props.deployment}/hand-over`, { to: asked.successor, done: asked.done });
+        const { data } = await office.post(`/deployments/${props.deployment}/hand-over`, { to: asked.successor, reviews: asked.heir || asked.successor, done: asked.done });
         left.value = data.left.map(({ order, why }) => `${own(order, 'title') ?? word('closedWork')}: ${why.map((reason) => saidIn(reason, locale.value)).join(' ')}`);
         if (left.value.length > 0) return null;
     }
@@ -115,7 +123,7 @@ const kind = computed(() => back.value ?? (['suspended', 'retired', 'draft', PLA
         <FormFields v-model="values" :fields="fields" :errors="errors" />
         <section v-if="isAsked(to, asked)" class="moving__told" :aria-label="word('changes')" aria-live="polite">
           <h3>{{ word('changes') }}</h3>
-          <ResourceState :resource="foreseen" :rows="2"><MoveChanges v-if="foreseen.data.value" :told="foreseen.data.value.data" :handed="Boolean(asked.successor)" /></ResourceState>
+          <ResourceState :resource="foreseen" :rows="2"><MoveChanges v-if="foreseen.data.value" :told="foreseen.data.value.data" :handed="Boolean(asked.successor || asked.heir)" /></ResourceState>
         </section>
       </div>
     </ResourceState>

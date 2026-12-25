@@ -39,7 +39,7 @@ const reviewer = computed(() => props.everybody[props.node.reviewer] ?? null);
       <WhoLine :who="node" class="node__who" />
       <span class="node__marks">
         <StatusChip v-if="node.is_an_owner" tone="neutral" :label="word('owner')" />
-        <StatusChip v-if="!node.reaches_the_office" tone="warning" :label="word('gone')" />
+        <StatusChip v-if="!node.reaches_the_office" tone="warning" :label="word(node.has_left ? 'left' : 'gone')" />
         <StateMark v-if="node.being === 'ai'" of="deployment" :state="node.state" />
         <span v-if="node.line === 'by_the_department'" class="node__quiet">{{ word('byDepartment') }}</span>
         <span v-if="reviewer" class="node__quiet node__reviewer">{{ word('reviewedBy') }} <bdi>{{ inLocale(reviewer, 'name', locale) }}</bdi></span>

@@ -136,10 +136,10 @@ class WorkforceOrder extends Model
         return $this->hasMany(WorkforceOrderNote::class, 'order_id')->orderBy('id');
     }
 
-    /** When whoever has it now said that they do it, or null where they have not said so. */
+    /** When whoever has it now said that they do it, with the aim it has now, or null where they have not said so. */
     public function acceptedAt(): ?CarbonImmutable
     {
-        $last = $this->notes()->whereIn('kind', [WorkforceOrderNote::ACCEPTED, WorkforceOrderNote::HANDOVER, WorkforceOrderNote::DECLINED])->reorder()->orderByDesc('id')->first(['kind', 'created_at', 'by_user_id']);
+        $last = $this->notes()->whereIn('kind', [WorkforceOrderNote::ACCEPTED, WorkforceOrderNote::HANDOVER, WorkforceOrderNote::DECLINED, WorkforceOrderNote::REDIRECTED, WorkforceOrderNote::REOPENED])->reorder()->orderByDesc('id')->first(['kind', 'created_at', 'by_user_id']);
 
         return $last?->kind === WorkforceOrderNote::ACCEPTED ? $last->created_at : null;
     }

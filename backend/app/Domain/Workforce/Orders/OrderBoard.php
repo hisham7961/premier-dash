@@ -375,6 +375,8 @@ final readonly class OrderBoard
             $order->lock_version++;
             $order->save();
             $this->keepAim($order, $by->actor(), $why);
+            // Whoever said that they do it said so of the aim before.
+            $this->keepNote($order, WorkforceOrderNote::REDIRECTED, $why, $by->actor());
 
             if (array_key_exists('due_on', $days)) {
                 $this->board->setTarget($task, $days['due_on']);
@@ -643,6 +645,45 @@ final readonly class OrderBoard
             $this->notices->answersNow($order, $this->taskOf($order), $office, $to, $by->user);
 
             return $isBehind && $order->stage === Stage::Running && $order->deployment_id !== null ? $this->halt($order, $office, $by, 'to_hand_on') : [];
+        });
+    }
+
+    /**
+     * Whoever reviews it goes, and another reviews it from now on, by the rules a reviewer is chosen by. Everything
+     * else stays as it is: what was handed in waits for the word of the new one.
+     */
+    public function reviewsNow(WorkforceOrder $order, ActingFor $by, User|WorkforceDeployment $from, Assignee $to, string $done, ?int $seen = null): array
+    {
+        return $this->act($order, $seen, function (WorkforceOffice $office) use ($order, $by, $from, $to, $done): array {
+            $task = $this->taskOf($order);
+            $was = $order->only(['reviewer_user_id', 'reviewer_deployment_id']);
+            $holder = match (true) {
+                $order->deployment_id !== null => Assignee::employee(WorkforceDeployment::query()->findOrFail($order->deployment_id)),
+                $task->assignee !== null => Assignee::person($task->assignee),
+                default => null,
+            };
+            [$reviewer, $wrong] = $this->rules->reviewerOf($order, $to, $holder, $office);
+            $problems = [
+                ...array_keys(array_filter([
+                    'this_work_is_finished' => $order->stage->isSettled(),
+                    'say_what_is_done' => trim($done) === '',
+                    'this_cannot_happen_now' => $by->isAnEmployee(),
+                    'this_is_not_your_work' => ($from instanceof User ? $was['reviewer_user_id'] : $was['reviewer_deployment_id']) !== (int) $from->id,
+                ])),
+                ...$this->rules->keepsFrom($to, $office, $order->needs), ...$wrong,
+            ];
+
+            if ($problems !== []) {
+                return $problems;
+            }
+
+            $order->fill(['reviewer_user_id' => $reviewer?->person?->id, 'reviewer_deployment_id' => $reviewer?->employee?->id, 'lock_version' => $order->lock_version + 1])->save();
+            $order->unsetRelations();
+            $this->keepNote($order, WorkforceOrderNote::REASON, $done, $by->actor());
+            $this->onTheTrail('workforce.order.handed_on', $order, $office, $by->actor(), array_map(static fn (string $key): array => ['before' => $was[$key], 'after' => $order->{$key}], array_combine(array_keys($was), array_keys($was))));
+            $this->notices->reviewsNow($order, $task, $office, $by->user);
+
+            return [];
         });
     }
 
@@ -1095,10 +1136,11 @@ final readonly class OrderBoard
             'lock_version' => $order->lock_version + 1,
         ])->save();
 
-        if ($note !== '' && $note !== $said) {
+        if ($note !== '' && ($note !== $said || $to === Stage::Reopened)) {
             $this->keepNote($order, match (true) {
                 isset($facts['shown']) => WorkforceOrderNote::OUTSIDE,
                 $reason === self::DECLINED => WorkforceOrderNote::DECLINED,
+                $to === Stage::Reopened => WorkforceOrderNote::REOPENED,
                 $to === Stage::NeedsAnswer => WorkforceOrderNote::QUESTION,
                 $to === Stage::Closed, $reason === self::REVIEWED => WorkforceOrderNote::DONE,
                 default => WorkforceOrderNote::REASON,

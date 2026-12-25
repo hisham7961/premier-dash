@@ -135,6 +135,40 @@ test('somebody leaves to a person who is here, never to themselves or to whoever
     page.close();
 });
 
+test('a colleague who is yet to begin is told by the day they begin on, and one whose last day is over by what waits still', async () => {
+    const day = (over) => open('/workforce/people/3', { [`${O}/colleagues/3`]: oneColleague({ may: [] }, { here: false, ...over }) });
+    const comes = await day({ begins_later: true, from_on: '2027-08-01', may: ['change'] });
+    assert.match(clean(comes.text()), /Begins on [^.]*2027/);
+    assert.doesNotMatch(comes.text(), /Worked here until/);
+    comes.close();
+    const left = await day({ until_on: '2027-06-30', may: ['leave'] });
+    assert.match(clean(left.text()), /Worked here until [^.]*2027[\s\S]*waits for somebody to take it over/);
+    left.close();
+});
+
+test('work is handed over with a name for each respect there is some in, and for no other', async () => {
+    const page = await open('/workforce/people/3', { [`${O}/colleagues/3`]: oneColleague({ in_hand: 0, answered_for: 0, to_review: 1, open_orders: 1 }), [`POST ${O}/people/30/hand-over`]: { data: { handed: 1, left: [] } } });
+    await page.click('Hand over their work');
+    assert.doesNotMatch(clean(page.text()), /Who has it from now on|Who answers for it from now on/);
+    await page.fill('Who reviews from now on what they were to review', 'u1');
+    await page.fill('What is done so far', 'Handed in');
+    await page.click('Hand over');
+    assert.deepEqual(sent(page), [['POST', `${O}/people/30/hand-over`, { reviews: 'u1', done: 'Handed in' }]]);
+    page.close();
+});
+
+test('an employee that reviews others names who does so in its place when it retires, with or without work of its own', async () => {
+    const page = await open('/workforce/employees/13', { [`${O}/deployments/13`]: whole(13, { open_orders: 0, in_hand: 0, may: ['retired'] }), [`POST ${O}/deployments/13/moves`]: whole(),
+        [`${O}/deployments/13/moves`]: { data: { problems: ['somebody_has_to_review_in_its_place'], details: [], open_orders: 0, changes: [], needs: { held: true, handover: false } } } });
+    await page.click('Retire');
+    assert.doesNotMatch(clean(page.text()), /Who takes over its work/);
+    await page.fill('Who takes its place', 'd12');
+    await page.fill('Reason', 'Another role');
+    await page.fire(page.all('button').findLast((piece) => clean(piece.text()) === 'Retire'), 'click');
+    assert.deepEqual(sent(page), [['POST', `${O}/deployments/13/moves`, { lock_version: 5, reason: 'Another role', to: 'retired', successor_deployment_id: 12 }]]);
+    page.close();
+});
+
 test('taking somebody in chooses among those who reach the office already', async () => {
     const page = await open('/workforce/people', { [`POST ${O}/people`]: { data: {} } });
     await page.click('Take in a colleague');

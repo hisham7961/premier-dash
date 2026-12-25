@@ -20,6 +20,17 @@ final readonly class OfficeClock
 
     public function today(WorkforceOffice $office): CarbonImmutable
     {
-        return ReadOnce::of('today in the office '.$office->id, fn (): CarbonImmutable => $this->clock->today(LegalEntity::query()->withoutGlobalScopes()->findOrFail($office->companyIds()[0])));
+        return ReadOnce::of('today in the office '.$office->id, fn (): CarbonImmutable => $this->clock->today($this->company($office)));
+    }
+
+    /** By which clock a moment falls on a day of the office: `BusinessTime::dayOf()` takes it for a whole list. */
+    public function zone(WorkforceOffice $office): string
+    {
+        return $this->clock->zoneOf($this->company($office))['zone'];
+    }
+
+    private function company(WorkforceOffice $office): LegalEntity
+    {
+        return LegalEntity::query()->withoutGlobalScopes()->findOrFail($office->companyIds()[0]);
     }
 }

@@ -11,6 +11,7 @@ use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Staff\Foreseen;
+use App\Domain\Workforce\Staff\Handover;
 use App\Domain\Workforce\Staff\StaffDesk;
 use App\Domain\Workforce\Staff\StaffMoves;
 use App\Domain\Workforce\Staff\Template;
@@ -118,7 +119,8 @@ final readonly class StaffAnswer
             'skills' => $held === null ? [] : $this->holds(Terms::read($held->terms), $office),
             'leads' => WorkforceDepartment::query()->where('lead_deployment_id', $one->id)->orderBy('position')->get()->map(self::named(...))->all(),
             'manages' => $others('manager_deployment_id'), 'reviews' => $others('reviewer_deployment_id'),
-            'open_orders' => $this->desk->openOrders($one)->count(),
+            // What it reviews before it is finished goes to another one as well before it retires.
+            'open_orders' => $this->desk->openOrders($one)->count(), 'in_hand' => Handover::inHandOf($one)->count(), 'to_review' => Handover::reviewedBy($one)->count(),
             'next_turn' => $one->isAtWork() ? $this->schedules->next($one)?->format(DATE_ATOM) : null,
         ];
     }
@@ -232,10 +234,15 @@ final readonly class StaffAnswer
         ];
     }
 
-    /** @return array<string, mixed> */
-    public function colleague(WorkforcePerson $one, WorkforceOffice $office, User $reader): array
+    /**
+     * @param  bool  $behind  whether something is still theirs, which is asked of one and not of a list
+     * @return array<string, mixed>
+     */
+    public function colleague(WorkforcePerson $one, WorkforceOffice $office, User $reader, bool $behind = false): array
     {
-        $here = $one->isHereOn($this->clock->today($office)->toDateString());
+        $today = $this->clock->today($office)->toDateString();
+        $here = $one->isHereOn($today);
+        $left = $one->hasLeftBy($today);
         $stands = $here ? $one->standsAs() : null;
 
         return [
@@ -243,14 +250,14 @@ final readonly class StaffAnswer
             'department' => self::named($one->department), 'manager' => self::person($one->manager),
             // Said by themselves, or not known.
             'standing' => $stands, 'standing_until' => $stands === null || $stands === 'available' ? null : $one->standing_until?->toIso8601String(), 'standing_at' => $stands === null ? null : $one->standing_at?->toIso8601String(),
-            'from_on' => $one->from_on?->toDateString(), 'until_on' => $one->until_on?->toDateString(), 'here' => $here,
+            'from_on' => $one->from_on?->toDateString(), 'until_on' => $one->until_on?->toDateString(), 'here' => $here, 'begins_later' => ! $here && ! $left,
             // Whoever lost a book since still stands in the list, and may no longer be given anything.
             'reaches_the_office' => OfficesInReach::reaches($one->user, $office),
             'lock_version' => $one->lock_version,
             'may' => array_keys(array_filter([
                 'stand' => $here && (int) $one->user_id === (int) $reader->id,
-                'change' => $here && OfficesInReach::holdsFor($reader, P::WORKFORCE_STAFF, $office),
-                'leave' => $here && OfficesInReach::holdsFor($reader, P::WORKFORCE_APPOINT, $office),
+                'change' => ! $left && OfficesInReach::holdsFor($reader, P::WORKFORCE_STAFF, $office),
+                'leave' => ($here || ($left && $behind)) && OfficesInReach::holdsFor($reader, P::WORKFORCE_APPOINT, $office),
             ])),
         ];
     }

@@ -100,6 +100,7 @@ return [
         'this_paper_is_not_there' => 'This paper is not among those you may open here.',
         'it_has_not_happened_yet' => 'Name a day that has come already.',
         'name_who_takes_it' => 'Name who takes it over.',
+        'name_who_reviews' => 'Name who reviews it from now on.',
         'name_who_answers' => 'Name the person who answers for it from now on.',
     ],
     'why' => [

@@ -115,6 +115,18 @@ test('every type of event has its words, and one from a later release is not hid
     for (const words of [/Nura Salem\s*Work moved on\s*In review/, /A step was done, step 2 of 5/, /Something was recorded/]) assert.match(text, words);
 });
 
+test('another place is told by what of it changed, and by nothing that stayed', async () => {
+    const at = '2026-12-22T07:00:00Z';
+    const says = async (facts, more = {}) => (await told('EventLine', { events: [{ seq: 1, type: 'deployment.placed', at, who: sami, about: null, facts, ...more }] })).replace(/[\u2060\u2066-\u2069]/g, '');
+    const [finance, tax] = [{ id: 1, name: 'Finance', name_ar: 'المالية' }, { id: 2, name: 'Tax', name_ar: 'الضرائب' }];
+
+    assert.match(await says({ responsible_changed: true, manager_changed: false, days_changed: true }), /changed, another person answers for it, other days of work\s*$/);
+    assert.match(await says({ manager_changed: true, reviewer_changed: true, why: 'person_left' }), /another manager, another reviewer, because a colleague left the office/);
+    assert.match(await says({ leads: true }, { department: finance }), /changed, leads Finance from now on\s*$/);
+    assert.match(await says({ leads: false }, { department: finance }), /changed, no longer leads Finance\s*$/);
+    assert.match(await says({ leads: false }, { department: tax, department_from: finance }), /from Finance, to Tax, no longer leads Finance/);
+});
+
 test('whoever cannot be chosen stays in the list with the reason', async () => {
     let chosen = null;
     const ChooseWho = await part('ChooseWho');

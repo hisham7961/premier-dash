@@ -14,7 +14,7 @@ use Illuminate\Console\Command;
 use Throwable;
 
 /**
- * An employee whose last day is over, or for whom nobody answers any more, does nothing from that moment on. Here
+ * An employee whose last day is over, for whom nobody answers any more, or whose one person is gone, does nothing from that moment on. Here
  * its state comes to say so as well, with the reason, and whoever appoints decides what becomes of it.
  */
 final class SuspendWhoMayNotWork extends Command
@@ -33,7 +33,7 @@ final class SuspendWhoMayNotWork extends Command
                 $suspended += ! $switch->worksFor($office) ? 0 : $offices->upkeep(static function () use ($office, $desk, $today): int {
                     $done = 0;
 
-                    foreach (WorkforceDeployment::query()->whereIn('state', [WorkforceDeployment::ACTIVE, WorkforceDeployment::LIMITED])->with('responsible')->lazyById(100) as $one) {
+                    foreach (WorkforceDeployment::query()->whereIn('state', [WorkforceDeployment::ACTIVE, WorkforceDeployment::LIMITED])->with(['responsible', 'employee.assistantOf'])->lazyById(100) as $one) {
                         $why = array_values(array_intersect($today->whyNot($one, $office), WorksToday::OVER))[0] ?? null;
                         $done += $why !== null && $desk->move($one, WorkforceDeployment::SUSPENDED, null, $why) === [] ? 1 : 0;
                     }

@@ -49,6 +49,24 @@ class WorkOfAColleagueTest extends TestCase
     }
 
     #[Test]
+    public function an_acceptance_stands_for_the_aim_it_was_given_on(): void
+    {
+        $order = $this->given($this->insider, by: $this->owner);
+        $this->acts($this->insider, $order, 'accept')->assertOk();
+        $accepted = fn (): bool => $this->now($order)->acceptedAt() !== null;
+        $this->assertTrue($accepted());
+
+        $this->acts($this->owner, $order, 'redirect', ['why' => 'The bank asks for more', 'purpose' => 'Something wholly different'])->assertOk();
+        $this->assertSame([false, true], [$accepted(), in_array('accept', $this->mayDo($this->insider, $order), true)]);
+        $this->assertNotNull($this->acts($this->insider, $order, 'accept')->assertOk()->json('data.accepted_at'));
+
+        // Finished and taken up again, it is asked of them once more.
+        $this->acts($this->insider, $order, 'finish', ['done' => 'Done'])->assertOk();
+        $this->acts($this->owner, $order, 'reopen', ['why' => 'A page is missing'])->assertOk();
+        $this->assertFalse($accepted());
+    }
+
+    #[Test]
     public function what_somebody_gave_themselves_is_not_accepted_or_declined(): void
     {
         $order = $this->given($this->insider);

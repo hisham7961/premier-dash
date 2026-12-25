@@ -59,6 +59,11 @@ export default {
         approval_asked: 'طُلب اعتماد', approval_given: 'صدر اعتماد', meeting_opened: 'بدأ اجتماع', meeting_joined: 'انضم أحدهم إلى الاجتماع', meeting_ended: 'انتهى الاجتماع',
         message_sent: 'كُتبت رسالة', deployment_stage: 'تغيّر وضع الموظف', deployment_placed: 'تغيّر مكان الموظف', deployment_renamed: 'تغيّر اسم الموظف أو مسماه',
         version_stage: 'انتقلت شروط الموظف إلى مرحلة أخرى', seat_changed: 'تغيّر المكتب', from_department: 'من {name}', to_department: 'إلى {name}', to_level: 'المستوى {n}',
+        manager_changed: 'مدير آخر', reviewer_changed: 'مراجع آخر', responsible_changed: 'مسؤول آخر عنه', days_changed: 'مدة عمل أخرى', leads: 'يقود قسم {name} من الآن', leads_no_more: 'لم يعد يقود قسم {name}',
+        because: {
+            person_left: 'لأن زميلاً غادر المكتب', employee_retired: 'لأن موظفاً آخر أُنهي عمله', its_person_left: 'لأن الشخص الذي يعمل له غادر المكتب',
+            its_person_is_not_here: 'لأن الشخص الذي يعمل له لم يعد في المكتب', nobody_answers_for_it: 'لأنه لم يعد له مسؤول', its_time_is_over: 'لأن آخر يوم عمل له انتهى', budget_spent: 'لأن ميزانيته نفدت',
+        },
         hold_placed: 'أُوقف العمل', hold_lifted: 'يمكن استئناف العمل',
         schedule_missed: 'فات موعد مقرر', layout_changed: 'تغيّر توزيع الغرف', person_standing: 'حدّد زميل حالة وجوده',
     },
@@ -81,11 +86,11 @@ export default {
         act: { place: 'نقل', promotion: 'ترقية', transfer: 'نقل', suspended: 'إيقاف مؤقت', retired: 'إنهاء الخدمة', back: 'إعادة', draft: 'إعادة', other: 'تغيير' },
         field: {
             department_id: 'القسم', manager: 'المدير', reviewer: 'المراجع', responsible: 'المسؤول عنه', reason: 'السبب', title: 'المسمى', level: 'المستوى',
-            leads: 'يقود قسم {name}', office_id: 'الشركة', successor: 'من يستلم عمله', done: 'ما أُنجز حتى الآن',
+            leads: 'يقود قسم {name}', office_id: 'الشركة', successor: 'من يستلم عمله', heir: 'من يحل محله', done: 'ما أُنجز حتى الآن',
         },
-        reasonHint: 'يظهر في السجل مع اسمك.', levelHint: 'المدى الذي يعمل فيه من تلقاء نفسه.', successorHint: 'موظف أو زميل.', doneHint: 'أول ما يقرؤه من يستلم العمل.',
+        reasonHint: 'يظهر في السجل مع اسمك.', levelHint: 'المدى الذي يعمل فيه من تلقاء نفسه.', successorHint: 'موظف أو زميل.', heirHint: 'الموظف الذي يراجع ويدير ويقود من الآن ما كان لهذا الموظف.', doneHint: 'أول ما يقرؤه من يستلم العمل.',
         changes: 'ما الذي يتغيّر', was: 'كان', becomes: 'يصبح', none: 'لا يوجد', aDesk: 'مكتب', nothing: 'لا يتغيّر شيء آخر.', closedWork: 'عمل غير متاح لك',
-        inHand: { zero: 'لا عمل قيد التنفيذ.', one: 'لديه عمل واحد ينتقل إلى من تحدده.', two: 'لديه عملان ينتقلان إلى من تحدده.', few: 'لديه {n} أعمال تنتقل إلى من تحدده.', many: 'لديه {n} عملاً تنتقل إلى من تحدده.', other: 'لديه {n} عمل تنتقل إلى من تحدده.' },
+        inHand: { zero: 'لا عمل قيد التنفيذ.', one: 'لديه عمل واحد ينجزه أو يراجعه، ينتقل إلى من تحدده.', two: 'لديه عملان ينجزهما أو يراجعهما، ينتقلان إلى من تحدده.', few: 'لديه {n} أعمال ينجزها أو يراجعها، تنتقل إلى من تحدده.', many: 'لديه {n} عملاً ينجزها أو يراجعها، تنتقل إلى من تحدده.', other: 'لديه {n} عمل ينجزها أو يراجعها، تنتقل إلى من تحدده.' },
         approval: 'يحتاج إلى موافقة قبل أن يسري.', notYours: 'يمكنك الاطلاع، وينفذه من لديه الصلاحية.',
         what: {
             title: 'المسمى', state: 'الوضع', version: 'الشروط', level: 'المستوى', next_level: 'المستوى بعد الموافقة', department: 'القسم', manager: 'المدير', reviewer: 'المراجع', responsible: 'المسؤول عنه',

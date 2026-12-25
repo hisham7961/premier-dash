@@ -40,7 +40,7 @@ const acts = computed(() => {
 
     return [
         may.includes('stand') && ['stand', () => stand(part.value)], may.includes('change') && ['change', () => change(part.value)],
-        one.value.may.includes('take_in') && ['takeIn', () => takeIn(user)], one.value.may.includes('hand_over') && ['handOver', () => handOver(`/people/${part.value.id}`, one.value.who)],
+        one.value.may.includes('take_in') && ['takeIn', () => takeIn(user)], one.value.may.includes('hand_over') && ['handOver', () => handOver(`/people/${part.value.id}`, one.value.who, one.value)],
         may.includes('leave') && ['leave', () => leave(part.value)],
     ].filter(Boolean);
 });
@@ -53,7 +53,7 @@ const facts = computed(() => [
     { key: 'days', label: word('days'), value: part.value?.from_on && day(part.value.from_on) },
     { key: 'departments', label: word('departments'), value: formatList(one.value.departments.map((of) => inLocale(of, 'name', locale.value)), locale.value) },
 ].filter(({ value }) => value));
-const lines = computed(() => [['answersFor', one.value.answers_for], ['manages', [...one.value.manages, ...one.value.manages_people]], ['reviews', one.value.reviews]].filter(([, list]) => list.length > 0));
+const lines = computed(() => [['answersFor', one.value.answers_for], ['assistants', one.value.assistants ?? []], ['manages', [...one.value.manages, ...one.value.manages_people]], ['reviews', one.value.reviews]].filter(([, list]) => list.length > 0));
 </script>
 
 <template>
@@ -63,7 +63,8 @@ const lines = computed(() => [['answersFor', one.value.answers_for], ['manages',
       <div class="card__words">
         <p class="card__title"><span>{{ t('workforce.parts.being.human') }}<template v-if="one.is_an_owner"> · {{ word('isOwner') }}</template></span> <bdi v-if="inLocale(one.who, 'title', locale)">{{ inLocale(one.who, 'title', locale) }}</bdi></p>
         <StandingMark v-if="part && part.here" :one="part" />
-        <p v-if="part && !part.here" class="card__note">{{ isolateFigures(word('leftOn', { day: day(part.until_on) })) }}</p>
+        <p v-if="part && !part.here" class="card__note">{{ isolateFigures(part.begins_later ? word('beginsOn', { day: day(part.from_on) }) : word('leftOn', { day: day(part.until_on) })) }}</p>
+        <p v-if="part && !part.here && part.may.includes('leave')" class="card__warn" role="note">{{ word('stillTheirs') }}</p>
         <p v-if="!part" class="card__note">{{ word('noColleague') }}</p>
         <p v-if="!one.reaches_the_office" class="card__warn" role="note">{{ word('lost') }}</p>
         <p v-if="one.answered_for > 0" class="card__note">{{ isolateFigures(tn('workforce.people.person.answered', one.answered_for, { n: formatNumber(one.answered_for) })) }}</p>

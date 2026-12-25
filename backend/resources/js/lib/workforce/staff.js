@@ -55,10 +55,13 @@ export const promotionOf = ({ title, title_ar: arabic, leads, level }) => Object
     title_en: title, title_ar: arabic, leads: leads === true || leads === 'yes' ? true : null, level: Number(level) || null,
 }).filter(([, value]) => value !== null && value !== undefined && value !== ''));
 
+/** Who reviews, manages and leads in its place: whoever is named for that, or else the employee its work goes to. */
+const heirOf = ({ heir, successor }) => (isEmployee(heir) ? { successor_deployment_id: numberOf(heir) } : isEmployee(successor) ? { successor_deployment_id: numberOf(successor) } : {});
+
 /** What a move is asked with before it is done. Null in an address is an empty word. */
 export function questionOf(to, values = {}) {
     const own = { [PLACE]: placeOf, [PROMOTION]: promotionOf, [TRANSFER]: (its) => ({ office_id: Number(its.office_id) || null }) }[to]?.(values) ?? {};
-    const successor = isEmployee(values.successor) ? { successor_deployment_id: numberOf(values.successor) } : {};
+    const successor = heirOf(values);
 
     return Object.fromEntries(Object.entries({ to, ...own, ...successor }).map(([key, value]) => [key, value === true ? 1 : value ?? '']));
 }
@@ -72,7 +75,7 @@ export const isAsked = (to, values) => ({
 export function requestOf(deployment, to, values, seen) {
     const at = `/deployments/${deployment}`;
     const own = { lock_version: seen, ...(values.reason ? { reason: values.reason } : {}) };
-    const successor = isEmployee(values.successor) ? { successor_deployment_id: numberOf(values.successor) } : {};
+    const successor = heirOf(values);
 
     return {
         [PLACE]: ['put', `${at}/place`, { ...own, ...placeOf(values) }],

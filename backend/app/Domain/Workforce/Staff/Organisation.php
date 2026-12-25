@@ -18,7 +18,8 @@ use Illuminate\Support\Collection;
  * in it, people and employees in one tree. The line to a manager and the one to a reviewer are two and are told
  * apart. A line that nobody drew follows the department and says so; it never goes round in a circle.
  *
- * What is missing is told as well: a place nobody has, and somebody in one who no longer reaches the office.
+ * What is missing is told as well: a place nobody has, and somebody in one who no longer reaches the office or
+ * whose last day there is over.
  */
 final class Organisation
 {
@@ -28,9 +29,6 @@ final class Organisation
     public const BY_THE_DEPARTMENT = 'by_the_department';
 
     public const TO_THE_TOP = 'to_the_top';
-
-    /** What says of a person whether they reach the office, taken in one go for everybody. */
-    private const REACH = ['role.permissions', 'permissionOverrides', 'companyAccess'];
 
     /** @var array<string, array{being: string, record: WorkforceDeployment|User, colleague: WorkforcePerson|null, under: string|null, by: string, reviewer: string|null, department: int|null, here: bool}> */
     private array $nodes = [];
@@ -42,20 +40,20 @@ final class Organisation
     private array $reaches = [];
 
     /** @param  Collection<int, WorkforceDepartment>  $departments */
-    private function __construct(private readonly WorkforceOffice $office, public readonly Collection $departments) {}
+    private function __construct(private readonly WorkforceOffice $office, public readonly Collection $departments, private readonly StillHere $still) {}
 
-    public static function of(WorkforceOffice $office, OfficeClock $clock, Officers $officers): self
+    public static function of(WorkforceOffice $office, OfficeClock $clock, Officers $officers, StillHere $still): self
     {
-        $tree = new self($office, WorkforceDepartment::query()->with(self::whoIs('manager'))->where('office_id', $office->id)->whereNull('archived_at')->orderBy('position')->orderBy('id')->get()->keyBy('id'));
+        $tree = new self($office, WorkforceDepartment::query()->with(self::whoIs('manager'))->where('office_id', $office->id)->whereNull('archived_at')->orderBy('position')->orderBy('id')->get()->keyBy('id'), $still);
         $day = $clock->today($office)->toDateString();
-        $people = WorkforcePerson::query()->with(['department', ...self::whoIs('user'), ...self::whoIs('manager')])->orderBy('id')->get()->filter(static fn (WorkforcePerson $one): bool => $one->until_on === null || $one->until_on->toDateString() >= $day);
+        $people = WorkforcePerson::query()->with(['department', ...self::whoIs('user'), ...self::whoIs('manager')])->orderBy('id')->get()->filter(static fn (WorkforcePerson $one): bool => ! $one->hasLeftBy($day));
         $employees = WorkforceDeployment::query()->with(['employee', 'department', ...self::whoIs('managerPerson'), ...self::whoIs('reviewerPerson'), ...self::whoIs('responsible')])->where('state', '<>', WorkforceDeployment::RETIRED)->orderBy('id')->get();
 
         foreach ($people as $one) {
             $tree->person($one->user, $one);
         }
 
-        foreach (User::query()->where('is_active', true)->where('is_owner', true)->with(self::REACH)->orderBy('id')->get() as $owner) {
+        foreach (User::query()->where('is_active', true)->where('is_owner', true)->with(OfficesInReach::BY_PERSON)->orderBy('id')->get() as $owner) {
             $tree->reachesIt($owner) && $tree->person($owner, null);
         }
 
@@ -95,7 +93,7 @@ final class Organisation
     /** @return list<string> a person and what says whether they reach the office */
     private static function whoIs(string $person): array
     {
-        return array_map(static fn (string $of): string => $person.'.'.$of, self::REACH);
+        return array_map(static fn (string $of): string => $person.'.'.$of, OfficesInReach::BY_PERSON);
     }
 
     /** Somebody of flesh and blood, whether they are a colleague here or only named by one. */
@@ -113,7 +111,7 @@ final class Organisation
 
     private function reachesIt(User $person): bool
     {
-        return $this->reaches[(int) $person->id] ??= OfficesInReach::reaches($person, $this->office);
+        return $this->reaches[(int) $person->id] ??= $this->still->is($person, $this->office);
     }
 
     private function open(mixed $department): ?int

@@ -12,7 +12,7 @@ import { formatDateTime } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
 defineProps({
-    /** `[{ seq, type, at, who, about: { title, title_ar, to }, facts: { stage or to, state or to, step, steps }, department, department_from, level, said }]`. */
+    /** `[{ seq, type, at, who, about: { title, title_ar, to }, facts: { stage or to, state or to, step, steps }, department, department_from, level, said }]`. Of a place `facts` says what of it changed, and the departments are named where it went from one to another. */
     events: { type: Array, required: true },
     /** How many are in view until somebody asks for the others. */
     most: { type: Number, default: 12 },
@@ -25,7 +25,15 @@ function saysOf({ type, facts, department, department_from: from, level }) {
     const step = facts?.step && facts?.steps ? t('workforce.parts.events.step', { n: facts.step, of: facts.steps }) : null;
 
     const named = (one, key) => one && t(`workforce.parts.events.${key}`, { name: inLocale(one, 'name', locale.value) });
-    const more = [named(from, 'from_department'), named(department, 'to_department'), level && t('workforce.parts.events.to_level', { n: level })];
+    // Whoever leads a department stays in it, and is told of the department alone.
+    const leads = typeof facts?.leads === 'boolean' ? facts.leads : null;
+    const placed = String(type) === 'deployment.placed' ? [
+        named(from, 'from_department'), leads !== true && (leads === null || from) && named(department, 'to_department'),
+        ...['manager_changed', 'reviewer_changed', 'responsible_changed', 'days_changed'].map((what) => facts?.[what] === true && t(`workforce.parts.events.${what}`)),
+        leads !== null && named(leads ? department : from ?? department, leads ? 'leads' : 'leads_no_more'),
+    ] : [];
+    const because = facts?.why && t(`workforce.parts.events.because.${facts.why}`, {}, '');
+    const more = [...placed, level && t('workforce.parts.events.to_level', { n: level }), because];
 
     return isolateFigures([known, step, ...more].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '));
 }

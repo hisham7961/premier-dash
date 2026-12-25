@@ -33,6 +33,11 @@ class WorkforceOrderNote extends Model
 
     public const OUTSIDE = 'outside';
 
+    /** Why it has another aim, and why it was taken up again after it was finished. */
+    public const REDIRECTED = 'redirected';
+
+    public const REOPENED = 'reopened';
+
     public const UPDATED_AT = null;
 
     protected $guarded = ['id'];

@@ -56,6 +56,11 @@ export default {
         approval_asked: 'An approval was asked for', approval_given: 'An approval was given', meeting_opened: 'A meeting began', meeting_joined: 'Somebody joined the meeting', meeting_ended: 'The meeting ended',
         message_sent: 'A message was written', deployment_stage: 'The standing of the employee changed', deployment_placed: 'The place of the employee changed', deployment_renamed: 'The name or title of the employee changed',
         version_stage: 'The terms of the employee moved on', seat_changed: 'The desk changed', from_department: 'from {name}', to_department: 'to {name}', to_level: 'level {n}',
+        manager_changed: 'another manager', reviewer_changed: 'another reviewer', responsible_changed: 'another person answers for it', days_changed: 'other days of work', leads: 'leads {name} from now on', leads_no_more: 'no longer leads {name}',
+        because: {
+            person_left: 'because a colleague left the office', employee_retired: 'because another employee retired', its_person_left: 'because the person it worked for left the office',
+            its_person_is_not_here: 'because the person it worked for is no longer in the office', nobody_answers_for_it: 'because nobody answers for it any more', its_time_is_over: 'because its last day is over', budget_spent: 'because its budget is spent',
+        },
         hold_placed: 'Work was held', hold_lifted: 'Work may go on',
         schedule_missed: 'A planned time was missed', layout_changed: 'The rooms were changed', person_standing: 'A colleague said whether they are there',
     },
@@ -78,11 +83,11 @@ export default {
         act: { place: 'Move', promotion: 'Promote', transfer: 'Send', suspended: 'Pause', retired: 'Retire', back: 'Bring back', draft: 'Bring back', other: 'Move on' },
         field: {
             department_id: 'Department', manager: 'Manager', reviewer: 'Reviewer', responsible: 'Person who answers for it', reason: 'Reason', title: 'Title', level: 'Level',
-            leads: 'Leads the department {name}', office_id: 'Company', successor: 'Who takes over its work', done: 'What is done so far',
+            leads: 'Leads the department {name}', office_id: 'Company', successor: 'Who takes over its work', heir: 'Who takes its place', done: 'What is done so far',
         },
-        reasonHint: 'It stands in the history with your name.', levelHint: 'How far it may go by itself.', successorHint: 'An employee or a colleague.', doneHint: 'Whoever takes over reads this first.',
+        reasonHint: 'It stands in the history with your name.', levelHint: 'How far it may go by itself.', successorHint: 'An employee or a colleague.', heirHint: 'The employee who reviews, manages and leads from now on what this one did.', doneHint: 'Whoever takes over reads this first.',
         changes: 'What this changes', was: 'was', becomes: 'becomes', none: 'None', aDesk: 'A desk', nothing: 'Nothing else changes.', closedWork: 'Work that is not open to you',
-        inHand: { one: '{n} piece of work is in hand and goes to whoever you name.', other: '{n} pieces of work are in hand and go to whoever you name.' },
+        inHand: { one: '{n} piece of work is in hand or to be reviewed and goes to whoever you name.', other: '{n} pieces of work are in hand or to be reviewed and go to whoever you name.' },
         approval: 'It takes an approval before it holds.', notYours: 'You can look, and somebody with the permission does it.',
         what: {
             title: 'Title', state: 'Standing', version: 'Terms', level: 'Level', next_level: 'Level once approved', department: 'Department', manager: 'Manager', reviewer: 'Reviewer', responsible: 'Answers for it',

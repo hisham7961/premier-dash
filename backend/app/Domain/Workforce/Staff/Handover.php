@@ -18,8 +18,8 @@ use App\Models\WorkforcePerson;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * All open work of somebody goes to somebody else: what an employee has before it retires, and what a colleague has
- * in hand or answers for before they leave. The board does each piece by itself and by its own rules, so what cannot
+ * All open work of somebody goes to somebody else: what an employee has or reviews before it retires, and what a
+ * colleague has in hand, reviews or answers for before they leave. What their own assistant has is theirs. The board does each piece by itself and by its own rules, so what cannot
  * go stays where it is and says why. What runs is stopped and begun again by whoever has it then.
  */
 final readonly class Handover
@@ -30,7 +30,8 @@ final readonly class Handover
     public static function inHandOf(WorkforceDeployment|WorkforcePerson $from): Builder
     {
         return self::open($from)->when($from instanceof WorkforceDeployment, static fn (Builder $any): Builder => $any->where('deployment_id', $from->id),
-            static fn (Builder $any): Builder => $any->whereNull('deployment_id')->whereIn('task_id', Task::query()->withoutGlobalScopes()->where('workforce_office_id', $from->office_id)->where('assigned_to', $from->user_id)->select('id')));
+            static fn (Builder $any): Builder => $any->where(static fn (Builder $either): Builder => $either->whereIn('deployment_id', $from->assistants()->select('id'))
+                ->orWhere(static fn (Builder $own): Builder => $own->whereNull('deployment_id')->whereIn('task_id', Task::query()->withoutGlobalScopes()->where('workforce_office_id', $from->office_id)->where('assigned_to', $from->user_id)->select('id')))));
     }
 
     /** @return Builder<WorkforceOrder> what others do and a colleague answers for */
@@ -39,14 +40,28 @@ final readonly class Handover
         return self::open($from)->where(static fn (Builder $any): Builder => $any->where('responsible_user_id', $from->user_id)->orWhere('on_behalf_of', $from->user_id));
     }
 
+    /** @return Builder<WorkforceOrder> what others do and somebody looks at before it is finished */
+    public static function reviewedBy(WorkforceDeployment|WorkforcePerson $from): Builder
+    {
+        return $from instanceof WorkforceDeployment ? self::open($from)->where('reviewer_deployment_id', $from->id) : self::open($from)->where('reviewer_user_id', $from->user_id);
+    }
+
+    /** @return Builder<WorkforceOrder> every piece that stands on somebody's name, each once */
+    public static function everythingOf(WorkforceDeployment|WorkforcePerson $from): Builder
+    {
+        return self::open($from)->where(static fn (Builder $any): Builder => $any->whereIn('id', self::inHandOf($from)->select('id'))->orWhereIn('id', self::reviewedBy($from)->select('id'))
+            ->when($from instanceof WorkforcePerson, static fn (Builder $more): Builder => $more->orWhereIn('id', self::answeredForBy($from)->select('id'))));
+    }
+
     /**
      * @param  Assignee|null  $to  who has it from now on
      * @param  User|null  $answers  who answers for what the colleague answered for
+     * @param  Assignee|null  $reviews  who reviews from now on; where nobody is named, whoever answers or has the rest
      * @return array{handed: int, left: list<array{order: WorkforceOrder, problems: list<string>}>}
      */
-    public function of(WorkforceDeployment|WorkforcePerson $from, WorkforceOffice $office, ?Assignee $to, ?User $answers, string $done, ?string $open, User $by): array
+    public function of(WorkforceDeployment|WorkforcePerson $from, WorkforceOffice $office, ?Assignee $to, ?User $answers, ?Assignee $reviews, string $done, ?string $open, User $by): array
     {
-        [$handed, $left] = [0, []];
+        [$handed, $left] = [[], []];
         $acting = ActingFor::person($by, $office);
         $each = function (Builder $orders, \Closure $act) use ($office, $by, &$handed, &$left): void {
             // One after the other: handing on the first may already change what stands behind the next.
@@ -54,7 +69,12 @@ final readonly class Handover
                 $order = WorkforceOrder::query()->withoutGlobalScopes()->with(['task' => static fn ($task) => $task->withoutGlobalScopes()])->findOrFail($one);
                 $why = OrderRights::of($order, $by, $office)->whyNot('reassign');
                 $problems = $why === null ? $act($order) : [$why];
-                $problems === [] ? $handed++ : $left[(int) $order->id] = ['order' => $order, 'problems' => $problems];
+
+                if ($problems === []) {
+                    $handed[(int) $order->id] = true;
+                } else {
+                    $left[(int) $order->id] = ['order' => $order, 'problems' => array_values(array_unique([...$left[(int) $order->id]['problems'] ?? [], ...$problems]))];
+                }
             }
         };
 
@@ -63,9 +83,13 @@ final readonly class Handover
             $each(self::answeredForBy($from), fn (WorkforceOrder $order): array => $answers === null ? ['name_who_answers'] : $this->board->answersNow($order, $acting, $from->user, $answers, $done));
         }
 
+        // Then who reviews, judged beside whoever has it still.
+        $reviews ??= $answers === null ? $to : Assignee::person($answers);
+        $each(self::reviewedBy($from), fn (WorkforceOrder $order): array => $reviews === null ? ['name_who_reviews'] : $this->board->reviewsNow($order, $acting, $from instanceof WorkforcePerson ? $from->user : $from, $reviews, $done));
         $each(self::inHandOf($from), fn (WorkforceOrder $order): array => $to === null ? ['name_who_takes_it'] : $this->board->reassign($order, $acting, $to, $done, $open));
 
-        return ['handed' => $handed, 'left' => array_values($left)];
+        // A piece that stayed in one respect was not handed over, and one that changed in two is one piece.
+        return ['handed' => count(array_diff_key($handed, $left)), 'left' => array_values($left)];
     }
 
     /** @return Builder<WorkforceOrder> */

@@ -71,32 +71,38 @@ final readonly class PromotionOfAnEmployee
     private function done(WorkforceDeployment $row, array $to, ?string $reason, User $by): ?WorkforceDeploymentVersion
     {
         $stop = static fn (array $problems) => $problems === [] ? null : throw new NothingDone($problems);
-        $titles = array_filter(array_intersect_key($to, ['title_en' => true, 'title_ar' => true]), static fn (mixed $one): bool => trim((string) $one) !== '');
+        $titles = array_filter(array_intersect_key($to, ['title_en' => true, 'title_ar' => true]), static fn (mixed $one, string $key): bool => ! in_array(trim((string) $one), ['', (string) $row->employee->getAttribute($key)], true), ARRAY_FILTER_USE_BOTH);
         $level = $to['level'] ?? null;
-        $leads = $to['leads'] ?? false;
         $department = $row->department;
+        $leads = ($to['leads'] ?? false) && ($department === null || (int) $department->lead_deployment_id !== (int) $row->id);
+        // Said once, with the first of what it changes: each of the three is told in the history.
+        $why = static function () use (&$reason): ?string {
+            [$said, $reason] = [$reason, null];
+
+            return $said;
+        };
 
         if ($titles === [] && ! $leads && ($level === null || $level === $row->level)) {
             $stop(['say_what_changes']);
         }
 
         if ($titles !== []) {
-            $stop($this->desk->rename($row, $titles, null, $by, $reason));
+            $stop($this->desk->rename($row, $titles, null, $by, $why()));
         }
 
         if ($leads && $department === null) {
             $stop(['name_the_department']);
         }
 
-        if ($leads && (int) $department->lead_deployment_id !== (int) $row->id) {
-            $stop($this->departments->change($department, ['lead_deployment_id' => (int) $row->id], $by));
+        if ($leads) {
+            $stop($this->departments->change($department, ['lead_deployment_id' => (int) $row->id], $by, $why()));
         }
 
         if ($level === null || $level === $row->level) {
             return null;
         }
 
-        [$draft, $problems] = $this->desk->newVersion($row, ['level' => $level], $by);
+        [$draft, $problems] = $this->desk->newVersion($row, ['level' => $level], $by, $why());
         $stop($problems);
 
         return $draft;

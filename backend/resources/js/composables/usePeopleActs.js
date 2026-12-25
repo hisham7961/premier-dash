@@ -82,16 +82,18 @@ export function usePeopleActs(after) {
     /**
      * @param {string} at `/people/3` or `/deployments/12`
      * @param {{id: string}} who whose work it is; work that is handed over never comes back to them
+     * @param {{in_hand: number, answered_for: number, to_review: number}} has how much of each: what there is none of is not asked for
      */
-    const handOver = (at, who) => dialog.ask(async () => {
+    const handOver = (at, who, has) => dialog.ask(async () => {
         const nodes = (await office.get('/organisation')).data.nodes.filter((one) => one.id !== who.id && one.reaches_the_office && one.state !== 'retired');
         const name = asWritten(inLocale(who, 'name', locale.value));
 
         return {
             title: word('handTitle', { name }), body: word('handBody'), action: word('handAct'),
             fields: [
-                { key: 'to', type: 'choice', label: word('to'), wide: true, required: true, options: named(nodes) },
-                ...(isEmployee(who.id) ? [] : [{ key: 'answers', type: 'choice', label: word('answers'), wide: true, options: named(nodes.filter(({ id }) => !isEmployee(id))) }]),
+                ...(has.in_hand > 0 ? [{ key: 'to', type: 'choice', label: word('to'), wide: true, required: true, options: named(nodes) }] : []),
+                ...(has.answered_for > 0 ? [{ key: 'answers', type: 'choice', label: word('answers'), wide: true, required: true, options: named(nodes.filter(({ id }) => !isEmployee(id))) }] : []),
+                ...(has.to_review > 0 ? [{ key: 'reviews', type: 'choice', label: word('reviewsIt'), wide: true, required: true, options: named(nodes) }] : []),
                 { key: 'done', type: 'long', label: word('done'), required: true }, { key: 'open', type: 'long', label: word('open') },
             ],
             send: async ({ answers, ...body }) => {

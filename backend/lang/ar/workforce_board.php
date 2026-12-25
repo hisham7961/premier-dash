@@ -100,6 +100,7 @@ return [
         'this_paper_is_not_there' => 'هذا المستند ليس من المستندات المتاحة لك هنا.',
         'it_has_not_happened_yet' => 'اختر يوماً قد حل بالفعل.',
         'name_who_takes_it' => 'حدد من يستلم العمل.',
+        'name_who_reviews' => 'حدد من يراجعه من الآن.',
         'name_who_answers' => 'حدد من يكون مسؤولاً عنه من الآن.',
     ],
     'why' => [

@@ -46,8 +46,14 @@ final class EmployeeHistory
             'event' => $one, 'by' => $one->actor_kind === Actor::EMPLOYEE ? $employees->get($one->actor_id) : $people->get($one->actor_id),
             'said' => $said[$one->seq] ?? ($one->type === EventType::HoldPlaced ? $holds->get($one->facts['hold'] ?? 0)?->why : null),
             'level' => $levels[$one->facts['number'] ?? $one->facts['version'] ?? 0] ?? null,
-            'department' => $one->type === EventType::DeploymentPlaced ? $departments->get($one->department_id) : null,
-            'department_from' => $departments->get($one->facts['department_from'] ?? 0),
+            // Where it stood and stands, only of one that went elsewhere; and which department it leads or leads no longer.
+            'department' => $one->type === EventType::DeploymentPlaced && (self::isElsewhere($one) || ($one->facts['leads'] ?? null) !== null) ? $departments->get($one->department_id) : null,
+            'department_from' => self::isElsewhere($one) ? $departments->get($one->facts['department_from'] ?? 0) : null,
         ])->values()->all()];
+    }
+
+    private static function isElsewhere(WorkforceEvent $one): bool
+    {
+        return (int) ($one->facts['department_from'] ?? 0) !== (int) $one->department_id;
     }
 }

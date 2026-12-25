@@ -21,6 +21,7 @@ use App\Models\WorkforceEmployee;
 use App\Models\WorkforceEventReason;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforcePerson;
+use App\Models\WorkforceSkillUse;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -98,6 +99,53 @@ class PageOfAnEmployeeTest extends TestCase
 
         $this->asks($this->owner, 'POST', "deployments/{$this->layla->id}/promotion", ['lock_version' => $this->fresh()->lock_version, 'reason' => 'Nothing'])->assertUnprocessable()->assertJsonPath('problems', ['say_what_changes']);
         $this->asks($this->insider, 'POST', "deployments/{$this->layla->id}/promotion", ['lock_version' => 1, 'reason' => 'Mine', 'title_en' => 'X', 'title_ar' => 'س'])->assertForbidden();
+    }
+
+    #[Test]
+    public function each_kind_of_promotion_and_a_return_keeps_its_own_reason_in_the_history(): void
+    {
+        $finance = $this->department();
+        $this->pastTheDoors(fn () => $this->layla->update(['department_id' => $finance->id]));
+        $promote = fn (array $with): TestResponse => $this->asks($this->owner, 'POST', "deployments/{$this->layla->id}/promotion", ['lock_version' => $this->fresh()->lock_version, ...$with]);
+        $move = fn (string $to, string $why): TestResponse => $this->asks($this->owner, 'POST', "deployments/{$this->layla->id}/moves", ['lock_version' => $this->fresh()->lock_version, 'to' => $to, 'reason' => $why]);
+        $title = $this->pastTheDoors(fn (): string => $this->fresh()->employee->title_en);
+
+        $promote(['leads' => true, 'title_en' => $title, 'reason' => 'She leads already in all but name'])->assertOk();
+        $promote(['leads' => true, 'title_en' => $title, 'reason' => 'Again'])->assertUnprocessable()->assertJsonPath('problems', ['say_what_changes']);
+        $promote(['level' => (int) $this->fresh()->level + 1, 'reason' => 'Careful for a year'])->assertOk();
+        $promote(['title_en' => 'Head of finance', 'title_ar' => 'رئيسة المالية', 'reason' => 'The name of what she does'])->assertOk();
+        $move('retired', 'The season is over')->assertOk();
+        $move('draft', 'The audit begins')->assertOk();
+
+        $told = $this->asks($this->owner, 'GET', "deployments/{$this->layla->id}/history")->assertOk()->json('data');
+        $this->assertSame([
+            ['deployment.stage', 'The audit begins'], ['deployment.stage', 'The season is over'], ['deployment.renamed', 'The name of what she does'],
+            ['version.stage', 'Careful for a year'], ['deployment.placed', 'She leads already in all but name'],
+        ], array_map(static fn (array $one): array => [$one['type'], $one['said']], $told));
+        $this->assertSame([true, 'Finance', null], [$told[4]['facts']['leads'], $told[4]['department']['name'], $told[4]['department_from']]);
+    }
+
+    #[Test]
+    public function another_place_is_told_by_what_of_it_changed(): void
+    {
+        $place = fn (array $to): array => $this->asks($this->owner, 'PUT', "deployments/{$this->layla->id}/place", ['lock_version' => $this->fresh()->lock_version, ...$to])->assertOk()
+            ->json('data.id') === $this->layla->id ? $this->asks($this->owner, 'GET', "deployments/{$this->layla->id}/history")->json('data.0') : [];
+        $changed = static fn (array $one): array => array_keys(array_filter(array_intersect_key($one['facts'], ['manager_changed' => 1, 'reviewer_changed' => 1, 'responsible_changed' => 1, 'days_changed' => 1])));
+        $finance = $this->department();
+
+        $told = $place(['department_id' => $finance->id, 'reviewer_user_id' => $this->insider->id]);
+        $this->assertSame([['reviewer_changed'], 'Finance', null], [$changed($told), $told['department']['name'], $told['department_from']]);
+
+        foreach (['responsible_changed' => ['responsible_user_id' => $this->userWith([P::STRATEGY_VIEW, P::WORKFORCE_VIEW], [$this->books['ours']->id])->id], 'days_changed' => ['until_on' => now()->addMonth()->toDateString()], 'manager_changed' => ['manager_user_id' => $this->owner->id]] as $what => $to) {
+            $told = $place($to);
+            $this->assertSame([[$what], null, null], [$changed($told), $told['department'], $told['department_from']]);
+        }
+
+        // Whoever leads a department and goes to another reads where from, where to, and that it leads no longer.
+        $tax = $this->pastTheDoors(fn (): WorkforceDepartment => WorkforceDepartment::query()->create(['office_id' => $this->oursOffice->id, 'key' => 'tax', 'name_en' => 'Tax', 'name_ar' => 'الضرائب', 'position' => 2])->refresh());
+        $this->pastTheDoors(fn () => $finance->update(['lead_deployment_id' => $this->layla->id]));
+        $told = $place(['department_id' => $tax->id]);
+        $this->assertSame([[], 'Finance', 'Tax', false], [$changed($told), $told['department_from']['name'], $told['department']['name'], $told['facts']['leads']]);
     }
 
     #[Test]
@@ -247,6 +295,24 @@ class PageOfAnEmployeeTest extends TestCase
         $decision = app(LegalEntityContext::class)->runOnly((int) $company->id, fn (): int => (int) StrategyDecision::query()->create(['legal_entity_id' => $company->id, 'kind' => 'other', 'question' => 'Invented', 'language' => 'en', 'state' => 'draft', 'asked_by' => $this->owner->id])->id);
         $this->pastTheDoors(static fn () => Task::query()->withoutGlobalScopes()->whereKey($task->id)->update(['subject_type' => (new StrategyDecision)->getMorphClass(), 'subject_id' => $decision]));
         $this->assertSame(['d'.$this->layla->id], $who($this->insider, 'decision', $decision));
+    }
+
+    #[Test]
+    public function who_stands_behind_a_task_or_a_decision_is_told_to_whoever_may_open_it(): void
+    {
+        $company = $this->ours;
+        $task = $this->legalTask();
+        $this->given($this->layla, ['task' => $task, 'title' => ''], $this->owner);
+        $decision = app(LegalEntityContext::class)->runOnly((int) $company->id, fn (): int => (int) StrategyDecision::query()->create(['legal_entity_id' => $company->id, 'kind' => 'other', 'question' => 'Invented', 'language' => 'en', 'state' => 'draft', 'asked_by' => $this->owner->id])->id);
+        $this->pastTheDoors(fn () => WorkforceSkillUse::query()->create(['office_id' => $this->oursOffice->id, 'skill_key' => 'propose_decision', 'version' => 1, 'on_behalf_of' => $this->owner->id, 'deployment_id' => $this->layla->id, 'state' => 'done', 'took_ms' => 1,
+            'asked' => 'a decision', 'sources' => [], 'made' => [['kind' => 'strategy_decision', 'id' => $decision]], 'rests_on' => [], 'used_at' => now()]));
+        $who = fn (User $reader, string $kind, int $which): array => array_column($this->callAs($reader, 'GET', "/api/v1/workforce/mine/who-works-on?kind={$kind}&which={$which}&entity={$company->id}")->assertOk()->json('data'), 'id');
+        $viewer = $this->userWith([P::WORKFORCE_VIEW], [$this->books['ours']->id]);
+
+        $this->assertSame([['d'.$this->layla->id], ['d'.$this->layla->id]], [$who($this->owner, 'task', (int) $task->id), $who($this->owner, 'decision', $decision)]);
+        $this->assertSame(['d'.$this->layla->id], $who($this->userWith([P::STRATEGY_VIEW, P::WORKFORCE_VIEW], [$this->books['ours']->id]), 'decision', $decision));
+        // The same as for one that does not exist.
+        $this->assertSame([[], [], [], []], [$who($viewer, 'task', (int) $task->id), $who($viewer, 'task', (int) $task->id + 1000), $who($viewer, 'decision', $decision), $who($viewer, 'decision', $decision + 1000)]);
     }
 
     private function officer(string $officer): WorkforceDeployment

@@ -15,6 +15,8 @@ final class HandOverRequest extends FormRequest
             'to' => ['nullable', 'regex:/^[du][1-9][0-9]{0,14}$/D'],
             // Who answers from now on for what a colleague answered for.
             'answers' => ['nullable', 'integer', 'min:1'],
+            // Who reviews from now on what somebody was to review. Left out, it is whoever answers or has the rest.
+            'reviews' => ['nullable', 'regex:/^[du][1-9][0-9]{0,14}$/D'],
             'done' => ['required', 'string', 'max:4000'],
             'open' => ['nullable', 'string', 'max:4000'],
         ];

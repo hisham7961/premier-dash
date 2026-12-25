@@ -41,7 +41,7 @@ final class ColleaguesController extends Controller
         // Before they are taken in they may already manage, review or answer for somebody.
         $stand = $as ?? (new WorkforcePerson(['office_id' => $office->id, 'user_id' => $user]))->setRelation('user', $person);
         $behind = $desk->leavesBehind($stand);
-        $employees = WorkforceDeployment::query()->whereKey([...$behind['answers_for'], ...$behind['manages'], ...$behind['reviews']])->with(['employee', 'department'])->get()->keyBy('id');
+        $employees = WorkforceDeployment::query()->whereKey([...$behind['answers_for'], ...$behind['manages'], ...$behind['reviews'], ...$behind['assistants']])->with(['employee', 'department'])->get()->keyBy('id');
         $told = static fn (string $of): array => array_map(static fn (int $id): ?array => Who::employee($employees[$id]), $behind[$of]);
         $isTheirs = (int) $reader->id === $user;
         $seesRights = $isTheirs || array_any([P::WORKFORCE_STAFF, P::WORKFORCE_APPOINT, P::WORKFORCE_GOVERN], static fn (string $one): bool => OfficesInReach::holdsFor($reader, $one, $office));
@@ -49,15 +49,15 @@ final class ColleaguesController extends Controller
         return response()->json(['data' => [
             'who' => PeopleAnswer::who($person, $as), 'is_you' => $isTheirs,
             // Null for whoever reaches the office and is no colleague of it.
-            'colleague' => $as === null ? null : $answer->colleague($as, $office, $reader),
+            'colleague' => $as === null ? null : $answer->colleague($as, $office, $reader, PeopleDesk::isSomethingLeft($behind)),
             'reaches_the_office' => OfficesInReach::reaches($person, $office), 'is_an_owner' => $person->is_owner,
-            'answers_for' => $told('answers_for'), 'manages' => $told('manages'), 'reviews' => $told('reviews'),
+            'answers_for' => $told('answers_for'), 'manages' => $told('manages'), 'reviews' => $told('reviews'), 'assistants' => $told('assistants'),
             'manages_people' => WorkforcePerson::query()->with(['user', 'department'])->whereKey($behind['people'])->orderBy('id')->get()->map(static fn (WorkforcePerson $one): array => PeopleAnswer::who($one->user, $one))->all(),
             'departments' => WorkforceDepartment::query()->whereKey($behind['departments'])->orderBy('id')->get()->map(StaffAnswer::named(...))->all(),
-            'in_hand' => Handover::inHandOf($stand)->count(), 'answered_for' => Handover::answeredForBy($stand)->count(), 'open_orders' => $behind['open_orders'],
+            'in_hand' => Handover::inHandOf($stand)->count(), 'answered_for' => Handover::answeredForBy($stand)->count(), 'to_review' => Handover::reviewedBy($stand)->count(), 'open_orders' => $behind['open_orders'],
             'may_approve' => $seesRights ? PeopleAnswer::mayApprove($person, $office) : null,
             'may' => array_keys(array_filter([
-                'take_in' => ($as === null || ! $as->isHereOn($clock->today($office)->toDateString())) && OfficesInReach::reaches($person, $office) && OfficesInReach::holdsFor($reader, P::WORKFORCE_STAFF, $office),
+                'take_in' => ($as === null || $as->hasLeftBy($clock->today($office)->toDateString())) && OfficesInReach::reaches($person, $office) && OfficesInReach::holdsFor($reader, P::WORKFORCE_STAFF, $office),
                 'hand_over' => $as !== null && $behind['open_orders'] > 0 && OfficesInReach::holdsFor($reader, P::WORKFORCE_ASSIGN, $office),
             ])),
         ]]);
