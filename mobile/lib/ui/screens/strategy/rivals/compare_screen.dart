@@ -325,13 +325,34 @@ class _OfferCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final offer = mapOf(row['offer']);
+    // Whom nothing is known of that matches is named in one sentence. One alone keeps its own words.
+    final cells = rowsOf(row['cells']);
+    final without = [
+      for (final cell in cells)
+        if (cell['state'] == 'nothing_like_it') cell,
+    ];
+    final isGathered = without.length > 1;
 
     return SectionCard(
       title: _nameOf(strings, offer),
       subtitle: rivalSays(context, 'words.item_kinds.${offer['kind']}'),
       child: PartsBelow(spacing: 12, [
         _ours(context, mapOrNull(offer['price'])),
-        CompareCards(items: [for (final cell in rowsOf(row['cells'])) _theirs(context, cell)]),
+        if (cells.length > without.length || !isGathered)
+          CompareCards(
+            items: [
+              for (final cell in cells)
+                if (!isGathered || !without.contains(cell)) _theirs(context, cell),
+            ],
+          ),
+        if (isGathered)
+          ProseText(
+            rivalSays(context, 'compare.nothingAt', {
+              'names': formatsOf(context).list([
+                for (final cell in without) _nameOf(strings, _rivalOf(rivals, cell['party_id'])),
+              ]),
+            }),
+          ),
         if (onFull case final open?) LinkLine(rivalSays(context, 'compare.inFull'), open),
       ]),
     );

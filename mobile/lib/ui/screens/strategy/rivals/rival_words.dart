@@ -175,14 +175,18 @@ class PriceLine extends StatelessWidget {
         ProseText(rivalSays(context, 'chart.tooShort'), style: small)
       else ...[
         ProseText(
-          rivalSays(context, 'phone.line', {
-            'first': amountOf(readings.first),
-            'from': dayOf(context, readings.first.day),
-            'last': amountOf(readings.last),
-            'to': dayOf(context, readings.last.day),
-            'low': amountOf(byPrice.first),
-            'high': amountOf(byPrice.last),
-          }),
+          rivalSays(
+            context,
+            amountOf(byPrice.first) == amountOf(byPrice.last) ? 'phone.level' : 'phone.line',
+            {
+              'first': amountOf(readings.first),
+              'from': dayOf(context, readings.first.day),
+              'last': amountOf(readings.last),
+              'to': dayOf(context, readings.last.day),
+              'low': amountOf(byPrice.first),
+              'high': amountOf(byPrice.last),
+            },
+          ),
         ),
         ExcludeSemantics(
           child: TrendChart(

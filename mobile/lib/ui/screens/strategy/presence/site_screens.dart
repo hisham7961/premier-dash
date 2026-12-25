@@ -73,8 +73,57 @@ class _PresenceScreenState extends State<PresenceScreen> {
       ];
     }
     final score = pointsText(strings, mapOf(now['score'])['value']);
+    // The gravest first, as the findings below stand.
+    final found = mapOf(now['open_findings']);
+    final open = [
+      for (final severity in const ['critical', 'high', 'medium', 'low'])
+        if ((shareOf(found[severity]) ?? 0) > 0)
+          t('openOf', {
+            'n': countOf(context, found[severity]),
+            'severity': strings('strategy.parts.severity.$severity'),
+          }),
+    ];
 
     return [
+      RowsCard(
+        title: t('elsewhere'),
+        rows: [
+          for (final (key, lines, address) in [
+            (
+              'score',
+              score == null
+                  ? [t('noScore')]
+                  : [
+                      t('scoreIs', {'value': score}),
+                      if (dayOf(context, mapOf(now['score'])['on']) case final day?)
+                        t('scoreOn', {'day': day}),
+                    ],
+              '/strategy/brand-score',
+            ),
+            if (sites.isNotEmpty)
+              (
+                'openFindings',
+                [open.isEmpty ? t('noneOpen') : formatsOf(context).list(open)],
+                null,
+              ),
+            (
+              'mentions',
+              [countOf(context, now['mentions_to_look_at'])],
+              '/strategy/reputation?issue=any&state=open',
+            ),
+            (
+              'advice',
+              [countOf(context, now['advice_to_decide'])],
+              '/strategy/presence-advice?state=proposed',
+            ),
+          ])
+            RowTile(
+              title: t(key),
+              lines: lines,
+              onTap: address == null ? null : reader.tap(context, address),
+            ),
+        ],
+      ),
       RowsCard(
         title: t('sites'),
         empty: t('noSite'),
@@ -99,29 +148,6 @@ class _PresenceScreenState extends State<PresenceScreen> {
               ],
               onTap: reader.tap(context, '/strategy/channels?channel=${one['id']}'),
             ),
-        ],
-      ),
-      RowsCard(
-        title: t('elsewhere'),
-        rows: [
-          for (final (key, value, address) in [
-            (
-              'score',
-              score == null ? t('noScore') : t('scoreIs', {'value': score}),
-              '/strategy/brand-score',
-            ),
-            (
-              'mentions',
-              countOf(context, now['mentions_to_look_at']),
-              '/strategy/reputation?issue=any&state=open',
-            ),
-            (
-              'advice',
-              countOf(context, now['advice_to_decide']),
-              '/strategy/presence-advice?state=proposed',
-            ),
-          ])
-            RowTile(title: t(key), lines: [value], onTap: reader.tap(context, address)),
         ],
       ),
       if (readiness['state'] != 'ready') ...[

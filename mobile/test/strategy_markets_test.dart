@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show RowTile;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
 import 'legal_screen.dart';
@@ -467,7 +468,10 @@ void main() {
           'No number is written down yet for Salons that buy for their clients, Muscat and Qatar.',
         ),
       );
-      await tester.tap(find.textContaining('Kuwait').first);
+      expect(screen.says('In front: Kuwait, 63.6 of 100.'), isTrue);
+      await tester.tap(
+        find.descendant(of: find.byType(RowTile), matching: find.textContaining('Kuwait')).first,
+      );
       await screen.settle();
       expect(screen.says('Why Kuwait stands where it does'), isTrue);
     });

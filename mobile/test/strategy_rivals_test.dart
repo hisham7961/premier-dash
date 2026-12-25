@@ -222,7 +222,10 @@ void main() {
         tester,
         'strategy.rivals',
         at: const {'q': 'quay'},
-        answers: {'/strategy/companies/2/rivals': _only('rivals', (row) => row['id'] == 2)},
+        answers: {
+          '/strategy/companies/2/rivals': _only('rivals', (row) => row['id'] == 2),
+          '/strategy/companies/2/rival-changes': _only('rival-changes', (_) => false),
+        },
       );
       await screen.tap('First Trading');
       await screen.tap('Second Retail');
@@ -230,6 +233,17 @@ void main() {
       expect(asked.query, isNot(contains('words')));
       expect(screen.lines, isNot(contains('Quay Goods')));
       expect(screen.lines, contains('Dune Care'));
+      expect(screen.lines, contains('Nothing that weighs much was seen at them.'));
+    });
+
+    testWidgets('begins with the changes at them that weighed most', (tester) async {
+      final screen = await _open(tester, 'strategy.rivals');
+      final asked = screen.asked.firstWhere((one) => one.path == '$_at/rival-changes');
+      expect(asked.query, allOf(containsPair('weight', 'material'), containsPair('per_page', '3')));
+      expect(
+        screen.lines.indexOf('What weighed most at them lately'),
+        inExclusiveRange(0, screen.lines.indexOf('Whom the company follows')),
+      );
     });
 
     testWidgets('names a competitor, and says why it was refused', (tester) async {
@@ -337,6 +351,26 @@ void main() {
       // Two of four compare: two distances, whatever the prices say.
       expect(screen.times('% below ours') + screen.times('% above ours'), 2);
       expect(screen.says('Shown: 1 of 4 offers of ours and 4 of 4 competitors.'), isTrue);
+    });
+
+    testWidgets('name together whom nothing is known of that matches', (tester) async {
+      final answer = centerAnswer('rival-comparisons');
+      final data = answer['data'] as Map;
+      final row = (data['rows'] as List).first as Map<String, dynamic>;
+      for (final cell in (row['cells'] as List).skip(2)) {
+        (cell as Map)
+          ..['state'] = 'nothing_like_it'
+          ..['pair'] = null
+          ..['item'] = null;
+      }
+      data['rows'] = [row];
+      final screen = await _open(
+        tester,
+        'strategy.rivalsCompare',
+        answers: {'$_at/rival-comparisons': answer},
+      );
+      expect(screen.times('Nothing that matches it is known at: '), 1);
+      expect(screen.lines, contains('1 of 2'));
     });
 
     testWidgets('a price nobody stated gives its reason and no nought', (tester) async {

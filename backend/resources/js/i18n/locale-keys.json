@@ -5,8 +5,8 @@
         "mobile/lib/l10n/strings.dart"
     ],
     "count": 24936,
-    "web_count": 22514,
-    "handset_count": 19099,
+    "web_count": 22513,
+    "handset_count": 19111,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -23869,7 +23869,6 @@
         "strategy.rivals.compare.view",
         "strategy.rivals.compare.views.matches",
         "strategy.rivals.compare.views.prices",
-        "strategy.rivals.directory.allNews",
         "strategy.rivals.directory.columns.changes",
         "strategy.rivals.directory.columns.fit",
         "strategy.rivals.directory.columns.items",
@@ -24129,6 +24128,7 @@
         "strategy.rivals.phone.checked",
         "strategy.rivals.phone.choose",
         "strategy.rivals.phone.distance",
+        "strategy.rivals.phone.level",
         "strategy.rivals.phone.line",
         "strategy.rivals.phone.most",
         "strategy.rivals.phone.onTheWeb",

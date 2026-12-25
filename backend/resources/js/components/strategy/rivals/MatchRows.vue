@@ -7,7 +7,7 @@ import RowList from '../../legal/RowList.vue';
 import StatusChip from '../../StatusChip.vue';
 import { asWritten } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
-import { labelOf, MATCH_TONES } from '../../../lib/strategy/rivals.js';
+import { inTheWayOfThePage, labelOf, MATCH_TONES } from '../../../lib/strategy/rivals.js';
 import { sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -21,7 +21,7 @@ const center = useStrategyApi();
 const word = (key, values) => t(`strategy.rivals.match.${key}`, values);
 
 const rows = computed(() => props.matches.map((one) => ({
-    key: one.id, one, name: word('pair', { ours: asWritten(one.offer_name), theirs: asWritten(one.item.name) }), to: `/strategy/competitors/${one.item.party_id}?tab=items&item=${one.item.id}`,
+    key: one.id, one, name: inTheWayOfThePage(word('pair', { ours: asWritten(one.offer_name), theirs: asWritten(one.item.name) }), locale.value), to: `/strategy/competitors/${one.item.party_id}?tab=items&item=${one.item.id}`,
     about: [
         one.look_again ? sentenceOf(one.look_again, locale.value) : null,
         word('of', { who: asWritten(one.item.party) }),

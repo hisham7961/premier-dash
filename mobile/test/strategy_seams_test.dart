@@ -400,6 +400,7 @@ void main() {
         (null, true, false),
       ]) {
         final screen = await _open(tester, 'strategy.rivals', const {}, {
+          '$_at/rival-changes': centerAnswer('rival-changes'),
           '$_at/rivals': {
             ...answer,
             'data': [

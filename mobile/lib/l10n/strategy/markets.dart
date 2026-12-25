@@ -112,6 +112,7 @@ const Map<String, String> marketsEn = {
   'strategy.markets.offers.there': '{amount} there',
   'strategy.markets.offers.both': 'Channels we use too',
   'strategy.markets.offers.notOurs': 'Channels we do not use',
+  'strategy.markets.offers.openForAll': 'Still open for every one of our offers there',
   'strategy.markets.offers.open': 'Still open',
   'strategy.markets.offers.room': 'How much more the company could take on',
   'strategy.markets.offers.stock': 'Look into the warehouse',
@@ -151,6 +152,8 @@ const Map<String, String> marketsEn = {
       'Markets held against each other, and what going into one would take.',
   'strategy.markets.expansion.allMarkets': 'All markets',
   'strategy.markets.expansion.ranking': 'How markets stand to each other',
+  'strategy.markets.expansion.leads': 'In front: {market}, {value} of 100.',
+  'strategy.markets.expansion.noneRanked': 'Too little is known yet to put any market in order. Best known: {market}, {share} of what counts.',
   'strategy.markets.expansion.rankingNote': 'The score places a market among those shown here, so it changes with the filters. The order goes by the points that are sure without what is missing. It is not a chance of success.',
   'strategy.markets.expansion.forOffer': 'For which offer',
   'strategy.markets.expansion.firstOnes':
@@ -497,6 +500,7 @@ const Map<String, String> marketsAr = {
   'strategy.markets.offers.there': '{amount} بعملة السوق',
   'strategy.markets.offers.both': 'قنوات نستخدمها أيضاً',
   'strategy.markets.offers.notOurs': 'قنوات لا نستخدمها',
+  'strategy.markets.offers.openForAll': 'ما لا يُعرف بعد عن أي من عروضنا هناك',
   'strategy.markets.offers.open': 'ما لا يُعرف بعد',
   'strategy.markets.offers.room': 'ما يمكن للشركة أن تتحمله زيادة',
   'strategy.markets.offers.stock': 'عرض ما في المستودع',
@@ -534,6 +538,9 @@ const Map<String, String> marketsAr = {
   'strategy.markets.expansion.subtitle': 'مقارنة الأسواق بعضها ببعض، وما يتطلبه الدخول إلى أحدها.',
   'strategy.markets.expansion.allMarkets': 'كل الأسواق',
   'strategy.markets.expansion.ranking': 'ترتيب الأسواق فيما بينها',
+  'strategy.markets.expansion.leads': 'في المقدمة: {market}، {value} من 100.',
+  'strategy.markets.expansion.noneRanked':
+      'المعروف لا يكفي بعد لترتيب أي سوق. أكثرها معلومات: {market}، والمعروف عنها {share}.',
   'strategy.markets.expansion.rankingNote': 'تضع النتيجة السوق بين الأسواق المعروضة هنا، لذلك تتغير بتغير التصفية. والترتيب بحسب النقاط المؤكدة دون ما ينقص من المعلومات. وهي ليست احتمال نجاح.',
   'strategy.markets.expansion.forOffer': 'لأي عرض',
   'strategy.markets.expansion.firstOnes':

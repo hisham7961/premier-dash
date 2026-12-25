@@ -75,7 +75,7 @@ const whose = (fact) => fact.source_name ?? fact.entered_by;
 .what .what__apart { font-weight: 600; color: var(--warning-text); }
 .what a { color: var(--brand-ink); }
 .value { display: grid; gap: 2px; max-width: 11rem; margin-inline-start: auto; white-space: normal; }
-.value > bdi { font-weight: 600; }
+.value > bdi { font-weight: 600; white-space: normal; }
 .value small { font-size: 13px; color: var(--text-muted); }
 .acts { display: grid; justify-items: start; gap: 2px; white-space: nowrap; }
 </style>

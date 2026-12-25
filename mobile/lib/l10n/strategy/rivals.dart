@@ -84,6 +84,8 @@ const Map<String, String> rivalsEn = {
   'strategy.rivals.directory.columns.read': 'Last read',
   'strategy.rivals.directory.fit': '{value} of 100, {share} known',
   'strategy.rivals.directory.noFit': 'Not worked out',
+  'strategy.rivals.directory.news': 'What weighed most at them lately',
+  'strategy.rivals.directory.noNews': 'Nothing that weighs much was seen at them.',
   'strategy.rivals.directory.noChange': 'None',
   'strategy.rivals.directory.neverRead': 'Not read yet',
   'strategy.rivals.directory.noPage': 'No page is followed',
@@ -447,6 +449,7 @@ const Map<String, String> rivalsEn = {
       'We are {share} above the middle of {n} prices that compare. {basis}: {middle}.',
   'strategy.rivals.compare.among.same':
       'We are in the middle of {n} prices that compare. {basis}: {middle}.',
+  'strategy.rivals.compare.nothingAt': 'Nothing that matches it is known at: {names}.',
   'strategy.rivals.compare.none': 'Nothing of theirs has been laid beside an offer of ours yet. Choose an offer above, or lay an item beside it on the page of a competitor.',
   'strategy.rivals.compare.noRivals': 'No competitor is followed yet.',
   'strategy.rivals.compare.toDirectory': 'Go to the competitors',
@@ -494,6 +497,7 @@ const Map<String, String> rivalsEn = {
   'strategy.rivals.phone.most': 'At most {n} at a time.',
   'strategy.rivals.phone.distance': 'Beside our price',
   'strategy.rivals.phone.checked': 'Checked',
+  'strategy.rivals.phone.level': 'Stayed at {first} from {from} to {to}.',
   'strategy.rivals.phone.line':
       'From {first} in {from} to {last} in {to}. Lowest {low}, highest {high}.',
   'strategy.rivals.phone.whole': 'A whole number from {from} to {to}.',
@@ -587,6 +591,8 @@ const Map<String, String> rivalsAr = {
   'strategy.rivals.directory.columns.read': 'آخر قراءة',
   'strategy.rivals.directory.fit': '{value} من 100، والمعروف {share}',
   'strategy.rivals.directory.noFit': 'لم يُحسب',
+  'strategy.rivals.directory.news': 'أهم ما تغيّر لديهم',
+  'strategy.rivals.directory.noNews': 'لم يُرصد لديهم تغيير مهم.',
   'strategy.rivals.directory.noChange': 'لا يوجد',
   'strategy.rivals.directory.neverRead': 'لم تُقرأ بعد',
   'strategy.rivals.directory.noPage': 'لا صفحة متابَعة',
@@ -847,7 +853,8 @@ const Map<String, String> rivalsAr = {
   'strategy.rivals.effect.figures.recurring_revenue': 'الإيرادات المتكررة',
   'strategy.rivals.effect.figures.active': 'الاشتراكات النشطة',
   'strategy.rivals.effect.suppose.volume': 'تتغير مبيعاتنا بنسبة',
-  'strategy.rivals.effect.suppose.volumeHint': 'نسبة مئوية. استخدم السالب للانخفاض، مثل \u2066-15\u2069.',
+  'strategy.rivals.effect.suppose.volumeHint':
+      'نسبة مئوية. استخدم السالب للانخفاض، مثل \u2066-15\u2069.',
   'strategy.rivals.effect.suppose.price': 'يتغير سعرنا بنسبة',
   'strategy.rivals.effect.suppose.priceHint': 'نسبة مئوية. يمكن تركها فارغة.',
   'strategy.rivals.effect.suppose.act': 'احسب هذه الحالة',
@@ -928,6 +935,7 @@ const Map<String, String> rivalsAr = {
   'strategy.rivals.compare.among.above':
       'نحن أعلى بنسبة {share} من وسط {n} أسعار قابلة للمقارنة. {basis}: {middle}.',
   'strategy.rivals.compare.among.same': 'نحن عند وسط {n} أسعار قابلة للمقارنة. {basis}: {middle}.',
+  'strategy.rivals.compare.nothingAt': 'لا يُعرف ما يطابقه لدى: {names}.',
   'strategy.rivals.compare.none': 'لم يوضع بعد أي من عروضهم مقابل أحد عروضنا. اختر عرضاً في الأعلى، أو اربط أحد عروضهم به من صفحة المنافس.',
   'strategy.rivals.compare.noRivals': 'لا يوجد منافس متابَع بعد.',
   'strategy.rivals.compare.toDirectory': 'الانتقال إلى المنافسين',
@@ -974,6 +982,7 @@ const Map<String, String> rivalsAr = {
   'strategy.rivals.phone.most': '{n} على الأكثر في المرة الواحدة.',
   'strategy.rivals.phone.distance': 'بالنسبة إلى سعرنا',
   'strategy.rivals.phone.checked': 'المراجعة',
+  'strategy.rivals.phone.level': 'بقي عند {first} من {from} إلى {to}.',
   'strategy.rivals.phone.line':
       'من {first} في {from} إلى {last} في {to}. الأدنى {low} والأعلى {high}.',
   'strategy.rivals.phone.whole': 'عدد صحيح من {from} إلى {to}.',

@@ -26,7 +26,7 @@ export default {
     },
     directory: {
         subtitle: 'Who competes with the company, and what changed at them lately.',
-        title: 'Whom the company follows', news: 'What weighed most at them lately', noNews: 'Nothing that weighs much was seen at them.', allNews: 'All changes',
+        title: 'Whom the company follows', news: 'What weighed most at them lately', noNews: 'Nothing that weighs much was seen at them.',
         state: 'Which competitors', live: 'Followed',
         search: 'Name or address',
         columns: { name: 'Competitor', kind: 'Kind', fit: 'How close', markets: 'Countries', items: 'Items seen', changes: 'Weighty changes, 30 days', read: 'Last read' },
