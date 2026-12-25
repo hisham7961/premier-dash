@@ -67,7 +67,7 @@ final readonly class CommonKnowledge
                 return ['decided_already'];
             }
 
-            $isOwn = AuditLog::query()->where('action', 'workforce.public_knowledge.proposed')->where('subject_type', $held->getMorphClass())->where('subject_id', $held->id)->where('user_id', $by->id)->exists();
+            $isOwn = self::ownOf([(int) $held->id], $by) !== [];
             $problems = $agrees ? [...($isOwn && ! $by->actsAsOwner() ? ['not_ones_own'] : []), ...$this->problems($held->only(['title_en', 'title_ar', 'text_en', 'text_ar', 'source_name', 'source_url']), $by)] : [];
             $former = $agrees && $held->replaces_id !== null ? WorkforcePublicKnowledge::query()->lockForUpdate()->find($held->replaces_id) : null;
 
@@ -102,6 +102,37 @@ final readonly class CommonKnowledge
 
             return [];
         });
+    }
+
+    /**
+     * Which of these this person proposed. The record names nobody, the trail does.
+     *
+     * @param  list<int>  $ids
+     * @return list<int>
+     */
+    private static function ownOf(array $ids, User $by): array
+    {
+        return AuditLog::query()->where('action', 'workforce.public_knowledge.proposed')->where('subject_type', (new WorkforcePublicKnowledge)->getMorphClass())->whereIn('subject_id', $ids)->where('user_id', $by->id)
+            ->pluck('subject_id')->map(intval(...))->all();
+    }
+
+    /**
+     * What this person may do with each of them now.
+     *
+     * @param  iterable<WorkforcePublicKnowledge>  $these
+     * @return array<int, list<string>>
+     */
+    public static function mayOf(iterable $these, User $by): array
+    {
+        [$decides, $proposes] = [$by->hasPermission(Permissions::WORKFORCE_ADMINISTER), $by->hasPermission(Permissions::WORKFORCE_KNOWLEDGE)];
+        $waiting = collect($these)->where('state', WorkforcePublicKnowledge::PROPOSED)->pluck('id')->map(intval(...))->all();
+        $own = $decides && $waiting !== [] && ! $by->actsAsOwner() ? self::ownOf($waiting, $by) : [];
+
+        return collect($these)->mapWithKeys(static fn (WorkforcePublicKnowledge $one): array => [(int) $one->id => match ($one->state) {
+            WorkforcePublicKnowledge::PROPOSED => $decides ? [...(in_array((int) $one->id, $own, true) ? [] : ['approve']), 'refuse'] : [],
+            WorkforcePublicKnowledge::APPROVED => [...($proposes ? ['correct'] : []), ...($decides ? ['withdraw'] : [])],
+            default => [],
+        }])->all();
     }
 
     /** Those who run the center read what waits. @return list<string> */

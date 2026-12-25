@@ -21,6 +21,7 @@ use App\Http\Resources\Workforce\KnowledgeView;
 use App\Http\Support\Refusal;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
+use App\Models\WorkforceDeployment;
 use App\Models\WorkforceKnowledge;
 use App\Models\WorkforceKnowledgeRead;
 use App\Models\WorkforceOffice;
@@ -92,10 +93,13 @@ final class KnowledgeController extends Controller
         return response()->json([
             'data' => $rows->map(static fn (WorkforceKnowledge $one): array => $shown->of($one, $stand[(int) $one->id]))->all(),
             'meta' => [
-                'total' => $total, 'current_page' => $page, 'per_page' => $perPage, 'is_whole' => $isWhole, 'today' => $today,
+                'total' => $total, 'current_page' => $page, 'per_page' => $perPage, 'last_page' => max(1, (int) ceil($total / $perPage)), 'is_whole' => $isWhole, 'today' => $today,
                 'counts' => ['holds' => $counts('holds'), 'waiting' => $counts('waiting')],
                 'departments' => WorkforceDepartment::query()->whereNull('archived_at')->when(! $sight->keeps, static fn (Builder $its): Builder => $its->whereKey($sight->departments))->orderBy('position')->orderBy('id')->get()
                     ->map(static fn (WorkforceDepartment $one): array => ['id' => (int) $one->id, 'name' => $one->name_en, 'name_ar' => $one->name_ar])->all(),
+                // Whose memory one may look through, write to or preview: all of them for who manages it, otherwise those one answers for.
+                'employees' => WorkforceDeployment::query()->with('employee')->where('state', '!=', WorkforceDeployment::RETIRED)->when(! $sight->keeps, static fn (Builder $its): Builder => $its->whereKey($sight->employees))->orderBy('id')->get()
+                    ->map(KnowledgeView::employee(...))->filter()->values()->all(),
                 'may' => self::may($office, $reader, $sight),
             ],
         ]);
@@ -181,7 +185,8 @@ final class KnowledgeController extends Controller
         $stand = $this->restsOn->of($chain, $this->sources->ask($me, [], $today), $sight);
         $shown = new KnowledgeView($me->office, $me->user, $sight, $today);
         $its = array_find($chain, static fn (WorkforceKnowledge $one): bool => $one->id === $item->id) ?? $item->fresh(KnowledgeView::WITH) ?? $item;
-        $made = $sight->narrow(WorkforceKnowledge::query())->where('source_kind', WhatItRestsOn::KNOWLEDGE)->where('source_id', (string) $item->id)->orderBy('id')->pluck('id')->map(intval(...))->all();
+        $made = $sight->narrow(WorkforceKnowledge::query())->where('source_kind', WhatItRestsOn::KNOWLEDGE)->where('source_id', (string) $item->id)->orderBy('id')->get(['id', 'kind', 'about', 'forgotten_at'])
+            ->map(static fn (WorkforceKnowledge $one): array => ['id' => (int) $one->id, 'kind' => $one->kind, 'about' => $one->forgotten_at !== null || ($stand[(int) $item->id]->isGone ?? true) ? null : $one->about])->all();
 
         return response()->json(['data' => $shown->of($its, $stand[(int) $its->id] ?? $this->restsOn->of([$its], $this->sources->ask($me, [], $today), $sight)[(int) $its->id]) + [
             // The oldest first, with those that waited or were refused left out.

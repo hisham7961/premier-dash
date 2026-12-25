@@ -41,8 +41,11 @@ final class PublicKnowledgeController extends Controller
 
         $total = (clone $query)->count();
 
-        return response()->json(['data' => $query->orderByDesc('as_of')->orderByDesc('id')->forPage($page, $perPage)->get()->map(self::view(...))->all(), 'meta' => [
-            'total' => $total, 'current_page' => $page, 'per_page' => $perPage, 'states' => $states,
+        $rows = $query->orderByDesc('as_of')->orderByDesc('id')->forPage($page, $perPage)->get();
+        $may = CommonKnowledge::mayOf($rows, $request->user());
+
+        return response()->json(['data' => $rows->map(static fn (WorkforcePublicKnowledge $one): array => self::view($one, $may[(int) $one->id]))->all(), 'meta' => [
+            'total' => $total, 'current_page' => $page, 'per_page' => $perPage, 'last_page' => max(1, (int) ceil($total / $perPage)), 'states' => $states,
             'may' => array_keys(array_filter(['propose' => $request->user()->hasPermission(Permissions::WORKFORCE_KNOWLEDGE), 'decide' => $request->user()->hasPermission(Permissions::WORKFORCE_ADMINISTER)])),
         ]]);
     }
@@ -59,14 +62,14 @@ final class PublicKnowledgeController extends Controller
         ]);
         [$id, $problems] = $this->common->propose($said, $request->user());
 
-        return $problems === [] ? $this->one(WorkforcePublicKnowledge::query()->findOrFail($id), 201) : KnowledgeController::refused($problems);
+        return $problems === [] ? $this->one(WorkforcePublicKnowledge::query()->findOrFail($id), $request->user(), 201) : KnowledgeController::refused($problems);
     }
 
     public function decide(Request $request, WorkforcePublicKnowledge $public): JsonResponse
     {
         $request->validate(['agrees' => ['required', 'boolean']]);
 
-        return $this->answered($this->common->decide($public, $request->boolean('agrees'), $request->user()), $public);
+        return $this->answered($this->common->decide($public, $request->boolean('agrees'), $request->user()), $public, $request->user());
     }
 
     public function withdraw(Request $request, WorkforcePublicKnowledge $public): JsonResponse
@@ -74,26 +77,31 @@ final class PublicKnowledgeController extends Controller
         /** @var User $by */
         $by = $request->user();
 
-        return $this->answered($this->common->withdraw($public, $by), $public);
+        return $this->answered($this->common->withdraw($public, $by), $public, $by);
     }
 
     /** @param  list<string>  $problems */
-    private function answered(array $problems, WorkforcePublicKnowledge $one): JsonResponse
+    private function answered(array $problems, WorkforcePublicKnowledge $one, User $by): JsonResponse
     {
-        return $problems === [] ? $this->one($one->refresh()) : KnowledgeController::refused($problems);
+        return $problems === [] ? $this->one($one->refresh(), $by) : KnowledgeController::refused($problems);
     }
 
-    private function one(WorkforcePublicKnowledge $one, int $status = 200): JsonResponse
+    private function one(WorkforcePublicKnowledge $one, User $by, int $status = 200): JsonResponse
     {
-        return response()->json(['data' => self::view($one)], $status);
+        return response()->json(['data' => self::view($one, CommonKnowledge::mayOf([$one], $by)[(int) $one->id])], $status);
     }
 
-    /** @return array<string, mixed> */
-    private static function view(WorkforcePublicKnowledge $one): array
+    /**
+     * @param  list<string>  $may
+     * @return array<string, mixed>
+     */
+    private static function view(WorkforcePublicKnowledge $one, array $may): array
     {
         return [
             'id' => (int) $one->id, 'kind' => $one->kind, 'title' => $one->title_en, 'title_ar' => $one->title_ar, 'text' => $one->text_en, 'text_ar' => $one->text_ar, 'source' => ['name' => $one->source_name, 'url' => $one->source_url],
-            'as_of' => $one->as_of->toDateString(), 'valid_until' => $one->valid_until?->toDateString(), 'state' => $one->state, 'replaces_id' => $one->replaces_id === null ? null : (int) $one->replaces_id, 'decided_at' => $one->decided_at?->toIso8601String(),
+            // It belongs to no company and so to no clock: it is over once its last day is over everywhere.
+            'as_of' => $one->as_of->toDateString(), 'valid_until' => $one->valid_until?->toDateString(), 'is_over' => $one->valid_until !== null && $one->valid_until->toDateString() < now('-12:00')->toDateString(), 'state' => $one->state, 'replaces_id' => $one->replaces_id === null ? null : (int) $one->replaces_id, 'decided_at' => $one->decided_at?->toIso8601String(),
+            'may' => $may,
         ];
     }
 }

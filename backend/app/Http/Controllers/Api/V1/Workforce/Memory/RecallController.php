@@ -99,7 +99,7 @@ final class RecallController extends Controller
                     return ['kind' => $kind, 'id' => $kind === WhatItRestsOn::KNOWLEDGE && $names->has((int) $id) ? (int) $id : null, 'about' => $kind === WhatItRestsOn::KNOWLEDGE ? $names->get((int) $id) : null];
                 }, $one->items),
             ])->all(),
-            'meta' => ['total' => $total, 'current_page' => $page, 'per_page' => $perPage],
+            'meta' => ['total' => $total, 'current_page' => $page, 'per_page' => $perPage, 'last_page' => max(1, (int) ceil($total / $perPage))],
         ]);
     }
 

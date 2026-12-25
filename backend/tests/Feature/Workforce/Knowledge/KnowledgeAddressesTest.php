@@ -228,6 +228,60 @@ final class KnowledgeAddressesTest extends TestCase
         $this->assertSame([], $this->told($this->me($this->insider), 'stock turnover'));
     }
 
+    #[Test]
+    public function common_knowledge_offers_each_reader_only_what_they_may_do_with_it(): void
+    {
+        $url = '/api/v1/workforce/center/public-knowledge';
+        $said = ['kind' => 'law', 'title_en' => 'Notice of leave', 'title_ar' => 'إشعار الإجازة', 'text_en' => 'Leave is announced before it begins.', 'text_ar' => 'تُعلن الإجازة قبل بدئها.', 'source_name' => 'A gazette', 'as_of' => '2026-07-01', 'valid_until' => '2026-07-05'];
+        $id = $this->callAs($this->insider, 'POST', $url, $said)->assertCreated()->assertJsonPath('data.may', [])->json('data.id');
+        $this->callAs($this->owner, 'GET', $url.'?state=proposed')->assertOk()->assertJsonPath('data.0.may', ['approve', 'refuse'])->assertJsonPath('meta.last_page', 1);
+
+        // Somebody who decides and does not own the house has another person agree to their own words.
+        $runs = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_KNOWLEDGE, P::WORKFORCE_ADMINISTER], [$this->books['ours']->id]);
+        $own = $this->callAs($runs, 'POST', $url, ['title_en' => 'Notice', 'text_en' => 'Leave has a form.'] + $said)->assertCreated()->assertJsonPath('data.may', ['refuse'])->json('data.id');
+        $this->callAs($runs, 'GET', $url.'?state=proposed')->assertOk()->assertJsonPath('data.0.id', $own)->assertJsonPath('data.0.may', ['refuse'])->assertJsonPath('data.1.may', ['approve', 'refuse']);
+        $this->callAs($runs, 'POST', $url.'/'.$own.'/decision', ['agrees' => true])->assertUnprocessable()->assertJsonPath('problems', ['not_ones_own']);
+
+        $this->callAs($runs, 'POST', $url.'/'.$id.'/decision', ['agrees' => true])->assertOk()->assertJsonPath('data.may', ['correct', 'withdraw'])->assertJsonPath('data.is_over', false);
+        $this->callAs($this->member, 'GET', $url)->assertOk()->assertJsonPath('data.0.may', []);
+        // The sixth has begun here. The fifth is over everywhere from noon on.
+        $this->travelTo('2026-07-06 12:30:00');
+        $this->callAs($this->member, 'GET', $url)->assertOk()->assertJsonPath('data.0.is_over', true);
+    }
+
+    #[Test]
+    public function a_list_says_how_many_pages_it_has_and_whose_memory_one_may_choose(): void
+    {
+        $here = $this->employ($this->oursOffice);
+        $gone = $this->employ($this->oursOffice);
+        $gone->forceFill(['state' => 'retired'])->save();
+        $answered = $this->employ($this->oursOffice);
+        $answered->forceFill(['responsible_user_id' => $this->member->id])->save();
+        $this->employ($this->twoBooksOffice);
+
+        foreach (['One', 'Two', 'Three'] as $about) {
+            $this->kept($this->me($this->insider), new ToKeep('lesson', $about, $about.' was learned'));
+        }
+
+        $this->ask($this->insider, 'GET', '', ['per_page' => 2])->assertOk()->assertJsonCount(2, 'data')->assertJsonPath('meta.last_page', 2)
+            ->assertJsonPath('meta.employees.*.id', [$here->id, $answered->id]);
+        $this->ask($this->insider, 'GET', '', ['q' => 'nothing like it'])->assertOk()->assertJsonPath('meta.total', 0)->assertJsonPath('meta.last_page', 1);
+        // Somebody who does not manage the memory chooses among those they answer for.
+        $this->ask($this->member, 'GET', '')->assertOk()->assertJsonPath('meta.employees.*.id', [$answered->id]);
+    }
+
+    #[Test]
+    public function what_was_made_from_an_item_is_named_until_its_words_are_taken_away(): void
+    {
+        $from = $this->kept($this->me($this->insider), new ToKeep('observation', 'Shelves', 'Low ones sell'));
+        $made = $this->kept($this->me($this->insider), new ToKeep('lesson', 'Shops', 'Fill the low ones first', ['kind' => 'knowledge', 'id' => $from->id]));
+
+        $this->ask($this->insider, 'GET', $from->id)->assertOk()->assertJsonPath('data.made_from_it', [['id' => $made->id, 'kind' => 'lesson', 'about' => 'Shops']]);
+
+        $this->callAs($this->insider, 'POST', $this->url($made->id.'/forget'), ['why' => 'private'])->assertOk();
+        $this->ask($this->insider, 'GET', $from->id)->assertOk()->assertJsonPath('data.made_from_it.0.about', null);
+    }
+
     private function url(string|int $to = ''): string
     {
         return rtrim('/api/v1/workforce/offices/'.$this->oursOffice->id.'/knowledge/'.$to, '/');
