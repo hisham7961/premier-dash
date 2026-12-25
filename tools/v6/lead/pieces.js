@@ -97,7 +97,7 @@ const engineReading =
   '6. Rights: every file under backend/resources/office named in NOTICES.md with source, revision and licence.\n'
 return await pipeline(
   args.pieces,
-  (p) => (p.build === false ? null : agent( // build: false: it stands already and is only read
+  (p) => (p.build === false ? { commit: 'it stood already' } : agent( // an item that is null is dropped by the pipeline
     `${who} ` + (BUILD[p.build] ? BUILD[p.build](p) : `${where(p.name)}.\n${p.build}\n`) + say(p, 'build') + small + ' When it stands, is committed and tested, answer with the structured hand-in.',
     { label: `${p.name}: build`, phase: 'Build', effort: 'high', schema: HAND },
   )),
