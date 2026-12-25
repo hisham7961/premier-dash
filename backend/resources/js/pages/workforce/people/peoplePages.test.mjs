@@ -123,6 +123,18 @@ test('a colleague is found by the number of the account and offered what may be 
     lost.close();
 });
 
+test('somebody leaves to a person who is here, never to themselves or to whoever no longer reaches the office', async () => {
+    const page = await open('/workforce/people/3', { [`POST ${O}/people/30/leave`]: { data: {} } });
+    await page.click('Leaves the office');
+    assert.match(clean(page.text()), /Omar Saleh leaves the office/);
+    const choices = page.all('option').map((piece) => piece.text());
+    assert.ok(choices.includes('Lina Haddad') && !choices.includes('Huda Nasser') && !choices.includes('Omar Saleh'));
+    await page.fill('Who has it from now on', '1');
+    await page.click('Let them leave');
+    assert.deepEqual(sent(page), [['POST', `${O}/people/30/leave`, { successor_user_id: '1', lock_version: 2 }]]);
+    page.close();
+});
+
 test('taking somebody in chooses among those who reach the office already', async () => {
     const page = await open('/workforce/people', { [`POST ${O}/people`]: { data: {} } });
     await page.click('Take in a colleague');

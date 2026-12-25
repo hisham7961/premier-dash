@@ -69,7 +69,8 @@ export function usePeopleActs(after) {
     });
 
     const leave = (one) => dialog.ask(async () => {
-        const people = (await office.get('/people/candidates')).data.filter(({ id }) => id !== one.person.id);
+        const people = (await office.get('/organisation')).data.nodes.filter(({ id, reaches_the_office: is }) => is && !isEmployee(id) && numberOf(id) !== one.person.id)
+            .map((who) => ({ ...who, id: numberOf(who.id) }));
 
         return {
             title: word('leaveTitle', { name: asWritten(inLocale(one.person, 'name', locale.value)) }), body: word('leaveBody'), action: word('leaveAct'), said: word('left'), danger: true,

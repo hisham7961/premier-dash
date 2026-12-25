@@ -40,7 +40,7 @@ export default {
         duties: 'ما يقوم به', goals: 'ما يُقاس به',
         work: 'العمل الذي بين يديه', workNone: 'لا عمل بين يديه.', workAll: 'كل أعماله', results: 'النتائج', resultsNone: 'لا نتائج بعد.', resultsAll: 'كل نتائجه', closedWork: 'غير متاح لك',
         skills: 'المهارات', skillsNone: 'لا مهارات له بعد.', ready: 'جاهزة', notReady: 'غير جاهزة',
-        limits: 'المستوى والحدود', version: 'الشروط', approvedBy: 'وافق عليها {name} في {day}', openVersion: 'النسخة {n} قيد الإعداد', noTerms: 'لا شروط سارية له بعد، لذلك لا يعمل.', escalate: 'يرجع إلى',
+        limits: 'المستوى والحدود', version: 'الشروط', approvedBy: 'وافق عليها {name} في {day}', openVersion: 'النسخة {n} قيد الإعداد', noTerms: 'لا شروط سارية له بعد، لذلك لا يعمل.', model: 'النموذج الذي يعمل به', models: { none: 'بلا نموذج، خطوات ثابتة فقط', thrifty: 'أقلها كلفة مما يكفي', balanced: 'بحسب ما تحتاجه كل خطوة', careful: 'أدقها' }, escalate: 'يرجع إلى',
         limit: { at_once: 'أعمال في وقت واحد', depth: 'مستويات الإسناد', children: 'أجزاء العمل الواحد', attempts: 'المحاولات', seconds: 'دقائق لكل تشغيل', pages: 'صفحات عامة لكل عمل', tokens: 'رموز لكل عمل' },
         budget: { run: 'المبلغ لكل تشغيل', day: 'المبلغ في اليوم', month: 'المبلغ في الشهر' }, noMoney: 'لا يحق له إنفاق أي مبلغ.',
         toManager: 'مديره', toResponsible: 'المسؤول عنه', toReviewer: 'مراجعه', governance: 'ما يحق له يُحدد في الحوكمة',

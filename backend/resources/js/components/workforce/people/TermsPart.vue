@@ -29,6 +29,7 @@ const facts = computed(() => {
         ...Object.entries(limits).filter(([, value]) => value !== null).map(([key, value]) => ({ key, label: word(`limit.${key}`), value: count(key, value) })),
         ...money.map((key) => ({ key: `budget-${key}`, label: word(`budget.${key}`), value: written(budget[key], budget.currency ?? 'USD', locale.value) })),
         ...(money.length === 0 ? [{ key: 'none', label: word('budget.run'), value: word('noMoney'), sentence: true }] : []),
+        { key: 'model', label: word('model'), value: terms.value.model ? word(`models.${terms.value.model.policy}`) : null, sentence: true },
         { key: 'turns', label: word('escalate'), value: TURNS[turns] ? word(TURNS[turns]) : null, sentence: true },
     ];
 });

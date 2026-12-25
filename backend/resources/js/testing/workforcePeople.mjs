@@ -40,7 +40,7 @@ const row = (id, over = {}) => ({
 export const EMPLOYEE_ROWS = [row(12, { level: 3 }), row(13, { manager: short(12) }), row(14, { state: 'suspended', department: { id: 2, name: 'Purchasing', name_ar: 'المشتريات' } }), row(15, { officer: 'legal', department: null })];
 
 const terms = {
-    duties: [{ en: 'Reads the bank every morning', ar: 'تراجع البنك كل صباح' }], goals: [{ en: 'Open items', ar: 'البنود المعلقة', target: '< 10' }], escalate_to: 'manager', review: {},
+    duties: [{ en: 'Reads the bank every morning', ar: 'تراجع البنك كل صباح' }], goals: [{ en: 'Open items', ar: 'البنود المعلقة', target: '< 10' }], escalate_to: 'manager', review: {}, model: { policy: 'balanced', allowed: [] },
     limits: { at_once: 2, depth: 2, children: 5, attempts: 3, seconds: 900, pages: 40, tokens: 200000 }, budget: { run: '2.00', day: '10.00', month: null, currency: 'USD' },
 };
 export const whole = (id = 13, over = {}) => ({ data: {
