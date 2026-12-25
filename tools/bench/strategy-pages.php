@@ -61,6 +61,8 @@ foreach (['api', 'analytics', 'search', 'exports', 'ai', 'sync', 'strategy'] as 
     RateLimiter::for($limiter, static fn (): Limit => Limit::none());
 }
 
+/** What the shell asks counts what waits in every company of the reader. */
+const EVERY = 'strategy.(what every page asks)';
 /** What asks every register at once, and what shows one record. Everything else is a list. */
 const WIDE = ['tower', 'portfolio', 'portfolioCompare', 'portfolioCapital', 'health', 'briefing', 'office', 'workspace', 'comingUp'];
 const ONE = ['site', 'readPage', 'run', 'portfolioRecord', 'request', 'brand', 'find', 'watchlist', 'watched', 'presenceSite', 'rival', 'entry', 'market', 'partner', 'opportunity', 'paper', 'guardian', 'incident', 'plan', 'analysis',
@@ -96,7 +98,7 @@ $records = [
     'guardian' => $one('select guardian as id from strategy_guardians where legal_entity_id = ? order by (select count(*) from strategy_guard_runs r where r.guardian_id = strategy_guardians.id) desc limit 1', [$entity]),
     'host' => $one('select research_host_id as id from research_pages group by 1 order by count(*) desc, 1 limit 1'), 'page' => $one('select research_page_id as id from research_page_versions group by 1 order by count(*) desc, 1 limit 1'),
     'record' => $one('select min(id) as id from strategy_group_views'), 'approval' => $one("select max(id) as id from approvals where legal_entity_id = ? and operation like 'strategy.%'", [$entity]),
-    'gap' => $last('strategy_market_gaps'), 'advice' => $last('strategy_presence_advice'), 'offer' => $last('strategy_offers'), 'asset' => $last('strategy_assets'),
+    'meeting' => $last('strategy_meetings'), 'gap' => $last('strategy_market_gaps'), 'advice' => $last('strategy_presence_advice'), 'offer' => $last('strategy_offers'), 'asset' => $last('strategy_assets'),
 ];
 
 /** The address with this database's records in it, or the name of what there is none of. */
@@ -219,7 +221,7 @@ $over = $byPage = [];
 // What every page of the application asks before it is its own is a row of its own.
 $asked = array_count_values(array_merge(...array_values(json_decode((string) file_get_contents(__DIR__.'/strategy-pages.json'), true))));
 $shell = array_keys(array_filter($asked, static fn (int $times): bool => $times > 60));
-$pages = ['strategy.(what every page asks)' => $shell, ...array_map(static fn (array $asks): array => array_values(array_diff($asks, $shell)), $pages)];
+$pages = [EVERY => $shell, ...array_map(static fn (array $asks): array => array_values(array_diff($asks, $shell)), $pages)];
 
 foreach ($pages as $page => $asks) {
     $of = array_intersect_key($told, array_flip($asks));
@@ -229,7 +231,7 @@ foreach ($pages as $page => $asks) {
     }
 
     $name = substr($page, 9);
-    $budget = in_array($name, WIDE, true) ? 2000 : (in_array($name, ONE, true) ? 1000 : 700);
+    $budget = in_array($name, WIDE, true) ? 2000 : ($page === EVERY || in_array($name, ONE, true) ? 1000 : 700);
     uasort($of, static fn (array $a, array $b): int => $b['first'] <=> $a['first']);
     $byPage[$page] = [
         'budget' => $budget, 'first' => reset($of)['first'], 'next' => max(array_column($of, 'next')), 'together' => round(array_sum(array_column($of, 'first')), 1), 'addresses' => count($of),

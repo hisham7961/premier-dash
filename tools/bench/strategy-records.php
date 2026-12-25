@@ -433,6 +433,16 @@ do {
     }
 } while ($changed > 0);
 
+// What somebody set beside each other belongs to no one company, so it is written once: a view a month over all of them.
+$owner = (int) $bench->table('users')->where('is_owner', true)->min('id');
+
+for ($view = 0; $view < $options['months'] && count($into) > 1; $view++) {
+    $said = ['name' => 'Companies side by side '.($view + 1), 'state' => 'kept', 'content' => '{"note": null}', 'version' => 3];
+    $id = $bench->table('strategy_group_views')->insertGetId([...$said, 'kind' => 'selection', 'language' => 'en', 'companies_count' => count($into), 'needs' => '[]', 'created_by' => $owner, 'created_at' => now(), 'updated_at' => now()]);
+    $bench->table('strategy_group_view_members')->insert(array_map(static fn (int $company, int $at): array => ['strategy_group_view_id' => $id, 'legal_entity_id' => $company, 'position' => $at + 1], array_values($into), array_keys(array_values($into))));
+    $bench->table('strategy_group_view_versions')->insert(array_map(static fn (int $version): array => [...$said, 'strategy_group_view_id' => $id, 'version' => $version, 'made_by' => $owner, 'made_at' => now()], [1, 2, 3]));
+}
+
 $bench->statement('update public.strategy_companies set is_on = true, is_paused = false, is_stopped = false, paused_until = null');
 $bench->statement('drop schema world cascade');
 

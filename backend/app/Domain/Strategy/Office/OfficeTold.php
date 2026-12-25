@@ -15,6 +15,8 @@ use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Ports\BooksOfACompany;
 use App\Domain\Strategy\Said;
+use App\Domain\Support\PeriodName;
+use App\Domain\Support\ReadOnce;
 use App\Models\LegalEntity;
 use App\Models\StrategyBrief;
 use App\Models\User;
@@ -51,14 +53,31 @@ final readonly class OfficeTold implements IsFoundBySearch, TellsTheTower
             return [];
         }
 
-        return StrategyBrief::query()->select(['id', 'legal_entity_id', 'kind', 'slot', 'days_from', 'days_to'])->where('legal_entity_id', $company->id)->orderByDesc('days_to')->orderByDesc('id')->get()
-            ->unique(static fn (StrategyBrief $one): string => $one->kind.$one->slot)
-            ->filter(static function (StrategyBrief $one) use ($words): bool {
-                $title = self::titleOf($one);
+        $each = preg_split('/\s+/u', $words) ?: [];
 
-                return array_all(preg_split('/\s+/u', $words) ?: [], static fn (string $word): bool => str_contains(mb_strtolower($title->in('en').' '.$title->in('ar').' '.$one->slot), $word));
-            })->take($limit)
+        // A year of briefs is a thousand titles, and none of them holds anything but its kind and its days.
+        return StrategyBrief::query()->where('legal_entity_id', $company->id)->orderByDesc('days_to')->orderByDesc('id')->toBase()->get(['id', 'legal_entity_id', 'kind', 'slot', 'days_from', 'days_to'])
+            ->unique(static fn (object $one): string => $one->kind.$one->slot)
+            ->filter(static fn (object $one): bool => array_all($each, static fn (string $word): bool => str_contains(self::sayable($one), $word)))->take($limit)
+            ->map(static fn (object $one): StrategyBrief => StrategyBrief::query()->hydrate([$one])->sole())
             ->map(static fn (StrategyBrief $one): Found => new Found('brief', (int) $one->id, self::titleOf($one)->in(app()->getLocale()), OfficePages::brief($one)))->values()->all();
+    }
+
+    /** Its title in both languages, as {@see self::titleOf()} has it, and its slot. The sentence and each day are put into words once and not for each brief. */
+    private static function sayable(object $brief): string
+    {
+        $isOneDay = $brief->days_from === $brief->days_to;
+        $sentence = ReadOnce::of('the title of a brief of '.$brief->kind.' '.(int) $isOneDay, static function () use ($brief, $isOneDay): string {
+            $day = static fn (string $which): array => ['en' => "[{$which} en]", 'ar' => "[{$which} ar]"];
+            $title = Said::of('strategy_office.titled', ['kind' => BriefKinds::named($brief->kind), 'days' => $isOneDay
+                ? Said::of('strategy_office.one_day', ['day' => $day('from')]) : Said::of('strategy_office.some_days', ['from' => $day('from'), 'to' => $day('to')])]);
+
+            return mb_strtolower($title->in('en').' '.$title->in('ar'));
+        });
+        $named = static fn (string $on): array => ReadOnce::of('the names of '.$on, static fn (): array => [mb_strtolower(PeriodName::day($on, 'en')), mb_strtolower(PeriodName::day($on, 'ar'))]);
+        [$from, $to] = [$named($brief->days_from), $named($brief->days_to)];
+
+        return strtr($sentence, ['[from en]' => $from[0], '[from ar]' => $from[1], '[to en]' => $to[0], '[to ar]' => $to[1]]).' '.mb_strtolower($brief->slot);
     }
 
     public static function titleOf(StrategyBrief $brief): Said
