@@ -23,6 +23,7 @@ import { formatList } from '../../../lib/format.js';
 import { boxesOf, orderFrom } from '../../../lib/workforce/work.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useUiStore } from '../../../stores/ui.js';
 import { useWorkforceApi, useWorkforceView } from '../../../composables/useWorkforceView.js';
 
@@ -43,6 +44,7 @@ const word = (key, values) => t(`workforce.work.give.${key}`, values);
 const office = useWorkforceApi();
 const view = useWorkforceView();
 const router = useRouter();
+const opens = useOpenable();
 const isHeard = Boolean(getCurrentInstance()?.vnode.props?.onDone);
 const { busy, refusals, run, forget } = useAct();
 /** One press sent twice, or once more after the connection broke, is one piece of work. */
@@ -143,7 +145,7 @@ async function send() {
     useUiStore().toast(word(answer.meta?.stood_there ? 'stoodThere' : 'given'), answer.meta?.stood_there ? 'info' : 'success');
     emit('done', answer.data);
     emit('close');
-    if (!isHeard) router.push(answer.data.to);
+    if (!isHeard && opens(answer.data.to)) router.push(answer.data.to);
 }
 </script>
 

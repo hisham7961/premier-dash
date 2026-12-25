@@ -36,7 +36,7 @@ const act = (what) => t(`workforce.work.yours.act.${what}`);
 
 <style scoped>
 .nothing { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
-.yours { padding: 4px 16px; background: var(--surface); border: 1px solid var(--warning-border, var(--border-strong)); border-radius: var(--radius-lg); }
+.yours { padding: 4px 16px; background: var(--surface); border: 1px solid var(--warning); border-radius: var(--radius-lg); }
 .yours__group + .yours__group { border-block-start: 1px solid var(--border); }
 .yours__group h3 { margin: 0; padding-block-start: 12px; font-size: 13.5px; font-weight: 600; color: var(--text); }
 .yours__many { color: var(--text-muted); font-weight: 500; }
