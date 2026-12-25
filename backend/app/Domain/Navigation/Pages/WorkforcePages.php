@@ -26,6 +26,8 @@ final class WorkforcePages
 
         return [
             new Page('workforce', '/workforce', [P::WORKFORCE_VIEW], $offices, parts: ['group' => [P::WORKFORCE_VIEW_GROUP, P::REPORTS_VIEW_COMBINED]]),
+            // Learning and Performance.
+            new Page('workforce.costs', '/workforce/costs', [P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_COSTS], [...$offices, 'workforce.offices.costs.show', 'workforce.offices.costs.budgets.index'], parts: ['budgets' => [P::WORKFORCE_MANAGE_BUDGETS]]),
             // Governance and Control.
             new Page('workforce.settings', '/workforce/settings', [P::WORKFORCE_VIEW], $offices, parts: ['turn' => [P::WORKFORCE_ADMINISTER]]),
         ];

@@ -31,7 +31,7 @@ final readonly class Outlook
 
     public const NOT_ENOUGH = 'not_enough_use';
 
-    public function __construct(private CostLedger $ledger, private OfficeDay $days) {}
+    public function __construct(private OfficeLedger $ledger, private OfficeDay $days) {}
 
     /** @return array<string, mixed> */
     public function ofTheMonth(WorkforceOffice $office): array
@@ -42,7 +42,7 @@ final readonly class Outlook
         // The day the first call was made was no whole day.
         $since = $first === null ? $today : CarbonImmutable::parse($first, 'UTC')->setTimezone($now->getTimezone())->startOfDay()->addDay();
         $from = $since->greaterThan($today->subDays(self::DAYS)) ? $since : $today->subDays(self::DAYS);
-        $days = max(0, (int) round($from->diffInDays($today)));
+        $days = $from->greaterThan($today) ? 0 : (int) $from->diff($today)->days;
         $before = $this->ledger->sum($this->ledger->rows($office, between: [$from, $today]));
         $basis = ['days' => $days, 'calls' => $before['calls'], 'from' => $from->toDateString(), 'to' => $today->subDay()->toDateString(), 'estimated' => $before['estimated']];
 
@@ -51,7 +51,7 @@ final readonly class Outlook
         }
 
         $spent = BigDecimal::of($this->ledger->sum($this->ledger->rows($office, between: [$now->startOfMonth(), $now->addSecond()]))['total']);
-        $left = (int) round($today->addDay()->diffInDays($now->startOfMonth()->addMonth()));
+        $left = (int) $today->addDay()->diff($now->startOfMonth()->addMonth())->days;
         $weeks = $this->weeks($office, $from, $today);
         $atThisRate = static fn (BigDecimal $aDay): string => $spent->plus($aDay->multipliedBy($left))->toScale(2, RoundingMode::HalfUp)->__toString();
         $means = array_map(static fn (string $week): BigDecimal => BigDecimal::of($week)->dividedBy(7, 10, RoundingMode::HalfUp), $weeks);

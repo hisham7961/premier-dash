@@ -19,7 +19,7 @@ use InvalidArgumentException;
  * stands at an estimate because no bill named a price, and what is held for calls under way are three figures and are
  * never told as one. Everything is asked for one office; no other office is ever part of an answer.
  */
-final readonly class CostLedger implements Ledger
+final readonly class OfficeLedger implements Ledger
 {
     /** @var array<string, string> what can be told apart, by the column that says it */
     public const BY = [

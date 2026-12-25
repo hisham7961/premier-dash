@@ -7,6 +7,8 @@ namespace Tests\Architecture;
 use App\Domain\Workforce\Orders\Stage;
 use App\Models\Concerns\KeptInAnOffice;
 use App\Models\Scopes\EmployeeScope;
+use App\Models\WorkforceBudget;
+use App\Models\WorkforceCostShare;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceEmployee;
@@ -138,6 +140,10 @@ final class WorkforceBoundaryTest extends TestCase
             'workforce_orders_risk_known' => WorkforceOrder::RISKS,
             'workforce_order_needs_kind_known' => WorkforceOrderNeed::KINDS,
             'workforce_orders_stage_known' => array_column(Stage::cases(), 'value'),
+            'workforce_budgets_scope_known' => WorkforceBudget::SCOPES,
+            'workforce_budgets_state_known' => WorkforceBudget::STATES,
+            'workforce_budgets_when_near_known' => WorkforceBudget::WHEN_NEAR,
+            'workforce_cost_shares_how_known' => WorkforceCostShare::WAYS,
         ] as $constraint => $words) {
             $this->assertEqualsCanonicalizing($words, $known($constraint), $constraint);
         }

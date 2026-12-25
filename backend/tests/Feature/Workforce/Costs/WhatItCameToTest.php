@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Costs;
 
 use App\Domain\Ai\Budget\BudgetKeeper;
-use App\Domain\Workforce\Costs\CostLedger;
 use App\Domain\Workforce\Costs\Division;
 use App\Domain\Workforce\Costs\OfficeDay;
+use App\Domain\Workforce\Costs\OfficeLedger;
 use App\Domain\Workforce\Costs\Outlook;
 use App\Models\AiSpend;
 use App\Models\WorkforceCostShare;
@@ -49,13 +49,13 @@ final class WhatItCameToTest extends TestCase
         $this->paid($this->employeeFor($this->twoBooksOffice, $this->employ($this->twoBooksOffice)), '9');
 
         $this->inOffice($this->oursOffice, $this->insider, function (): void {
-            $ledger = app(CostLedger::class);
+            $ledger = app(OfficeLedger::class);
             $between = $this->march($this->oursOffice);
             $whole = $ledger->sum($ledger->rows($this->oursOffice, between: $between));
             self::assertSame((string) DB::table('ai_spend')->where('workforce_office_id', $this->oursOffice->id)->where('state', '<>', 'released')->selectRaw('sum('.AiSpend::CHARGE.') as s')->value('s'), $whole['total']);
             self::assertSame(['0.433341', '0.250000', '0.500001', '1.183342'], [$whole['actual'], $whole['estimated'], $whole['held'], $whole['total']]);
 
-            foreach (array_keys(CostLedger::BY) as $what) {
+            foreach (array_keys(OfficeLedger::BY) as $what) {
                 $rows = $ledger->by($this->oursOffice, $what, $between);
                 $sum = array_reduce($rows, static fn (BigDecimal $so, array $row): BigDecimal => $so->plus($row['total']), BigDecimal::zero());
                 self::assertSame($whole['total'], $sum->toScale(6)->__toString(), $what);
@@ -88,7 +88,7 @@ final class WhatItCameToTest extends TestCase
         // Before a rule: undivided. 0.333333 in two: 0.166667 and 0.166666. One dollar, one to two: 0.333333 and 0.666667.
         self::assertSame(['shares' => [$ours => '0.500000', $two => '0.833333'], 'undivided' => '1.000000', 'total' => '2.333333'], $told);
         // The office of the company shows neither its part nor that there is one.
-        self::assertSame('0.000000', $this->inOffice($this->oursOffice, $this->owner, fn (): string => app(CostLedger::class)->sum(app(CostLedger::class)->rows($this->oursOffice))['total']));
+        self::assertSame('0.000000', $this->inOffice($this->oursOffice, $this->owner, fn (): string => app(OfficeLedger::class)->sum(app(OfficeLedger::class)->rows($this->oursOffice))['total']));
         self::assertSame([], $this->inOffice($this->oursOffice, $this->owner, fn (): array => WorkforceCostShare::query()->get()->all()));
     }
 

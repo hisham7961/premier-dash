@@ -9,12 +9,12 @@ use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Research\Limits\RunAllowance;
 use App\Domain\Strategy\Ports\BooksOfACompany;
-use App\Domain\Workforce\Costs\CostLedger;
 use App\Domain\Workforce\Costs\Division;
 use App\Domain\Workforce\Costs\InDollars;
 use App\Domain\Workforce\Costs\Load;
 use App\Domain\Workforce\Costs\Named;
 use App\Domain\Workforce\Costs\OfficeDay;
+use App\Domain\Workforce\Costs\OfficeLedger;
 use App\Domain\Workforce\Costs\Outlook;
 use App\Domain\Workforce\Costs\Savings;
 use App\Domain\Workforce\Offices\OfficesInReach;
@@ -28,6 +28,7 @@ use App\Models\WorkforceBudget;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -39,7 +40,7 @@ use Illuminate\Support\Collection;
 final readonly class WorkforceCostView
 {
     public function __construct(
-        private CostLedger $ledger,
+        private OfficeLedger $ledger,
         private BudgetKeeper $keeper,
         private ApprovalGate $gate,
         private Named $named,
@@ -134,6 +135,7 @@ final readonly class WorkforceCostView
     public function budgets(WorkforceOffice $office, User $reader): array
     {
         $all = WorkforceBudget::query()->where('office_id', $office->id)->with(['approval', 'askedBy', 'decidedBy', 'held'])->orderByDesc('id')->limit(200)->get();
+        $this->lookUp($all);
         $in = fn (string ...$states): array => $all->whereIn('state', $states)->map(fn (WorkforceBudget $one): array => $this->budget($one, $office, $reader))->values()->all();
 
         return ['in_force' => $in(WorkforceBudget::IN_FORCE), 'waiting' => $in(WorkforceBudget::WAITING), 'before' => array_slice($in(WorkforceBudget::REPLACED, WorkforceBudget::ENDED, WorkforceBudget::REFUSED, WorkforceBudget::WITHDRAWN), 0, 50),
@@ -216,7 +218,7 @@ final readonly class WorkforceCostView
     {
         $today = $this->days->now($office)->toDateString();
 
-        return WorkforceBudget::query()->where('office_id', $office->id)->where('state', WorkforceBudget::IN_FORCE)->with('held')->orderBy('id')->get()
+        return WorkforceBudget::query()->where('office_id', $office->id)->where('state', WorkforceBudget::IN_FORCE)->with('held')->orderBy('id')->get()->tap($this->lookUp(...))
             ->filter(static fn (WorkforceBudget $one): bool => $one->until === null || $one->until->toDateString() >= $today)
             ->flatMap(function (WorkforceBudget $one): array {
                 $its = ['budget' => (int) $one->id, 'scope' => $one->scope, 'target' => $one->target(), 'provider' => $one->provider, ...self::named($this->named->budget($one)), 'when_near' => $one->when_near];
@@ -242,10 +244,24 @@ final readonly class WorkforceCostView
             'begins_again' => ($window === 'day' ? $held->windowStart()->addDay() : $held->windowStart()->addMonth())->toIso8601String()];
     }
 
+    /**
+     * The names of many at once, so that a page of budgets does not ask for each by itself.
+     *
+     * @param  Collection<int, WorkforceBudget>  $budgets
+     */
+    private function lookUp(Collection $budgets): void
+    {
+        foreach ($budgets->groupBy('scope') as $scope => $its) {
+            $this->named->all((string) $scope, $its->map(static fn (WorkforceBudget $one): int|string|null => $one->target())->filter()->unique()->values()->all());
+        }
+
+        $this->named->all('provider', $budgets->flatMap(static fn (WorkforceBudget $one): array => [...$one->paid_sources, $one->provider])->filter()->unique()->values()->all());
+    }
+
     private function paysForSomething(WorkforceOffice $office): bool
     {
         return AiBudget::query()->where('scope', AiBudget::WORKFORCE)->where('workforce_office_id', $office->id)->where('is_enabled', true)->get()
-            ->contains(static fn (AiBudget $one): bool => $one->isOfTheWholeOffice() && ($one->paid_sources ?? []) !== [] && (float) $one->limit_usd > 0 && $one->binds(null));
+            ->contains(static fn (AiBudget $one): bool => $one->isOfTheWholeOffice() && ($one->paid_sources ?? []) !== [] && BigDecimal::of((string) $one->limit_usd)->isPositive() && $one->binds(null));
     }
 
     /** @return array{amount: string, currency: string, rate_on: string}|null */

@@ -17,9 +17,12 @@ use App\Models\WorkforceOrder;
 use Illuminate\Support\Facades\DB;
 
 /** What the numbers and keys of the ledger are called, in both languages. Asked inside the office they belong to. */
-final readonly class Named
+final class Named
 {
-    public function __construct(private SkillCatalogue $skills) {}
+    /** @var array<string, array<array-key, array{en: string, ar: string}|null>> what was looked up once, null where it has no name */
+    private array $known = [];
+
+    public function __construct(private readonly SkillCatalogue $skills) {}
 
     /**
      * @param  list<int|string>  $keys
@@ -27,16 +30,27 @@ final readonly class Named
      */
     public function all(string $what, array $keys): array
     {
-        if ($keys === []) {
-            return [];
+        $new = array_values(array_filter($keys, fn (int|string $key): bool => ! array_key_exists($key, $this->known[$what] ?? [])));
+
+        if ($new !== []) {
+            $this->known[$what] = $this->find($what, $new) + ($this->known[$what] ?? []) + array_fill_keys($new, null);
         }
 
+        return array_filter(array_intersect_key($this->known[$what] ?? [], array_flip($keys)));
+    }
+
+    /**
+     * @param  non-empty-list<int|string>  $keys
+     * @return array<array-key, array{en: string, ar: string}>
+     */
+    private function find(string $what, array $keys): array
+    {
         return match ($what) {
             'department' => WorkforceDepartment::query()->whereKey($keys)->get()->mapWithKeys(static fn (WorkforceDepartment $one): array => [(int) $one->id => self::pair($one->name_en, $one->name_ar)])->all(),
             'deployment' => $this->employees($keys),
             'order' => WorkforceOrder::query()->whereKey($keys)->join('tasks', 'tasks.id', '=', 'workforce_orders.task_id')->pluck('tasks.title', 'workforce_orders.id')->map(static fn (?string $title): array => self::pair($title, $title))->all(),
             'model' => AiModel::query()->whereKey($keys)->get()->mapWithKeys(static fn (AiModel $one): array => [(int) $one->id => self::pair($one->name, $one->name_ar)])->all(),
-            'provider' => array_combine($keys, array_map(fn (int|string $key): array => $this->provider((string) $key), $keys)),
+            'provider' => $this->providers($keys),
             'skill' => array_filter(array_combine($keys, array_map(fn (int|string $key): ?array => $this->skills->get((string) $key)?->definition()->names, $keys))),
             'source' => self::known('strategy_spend.modules.', $keys),
             'role' => $this->roles($keys),
@@ -47,13 +61,7 @@ final readonly class Named
     /** @return array{en: string, ar: string} */
     public function provider(string $key): array
     {
-        if ($key === RunAllowance::PAID_SEARCH) {
-            return self::pair((string) __('strategy_spend.paid_search', [], 'en'), (string) __('strategy_spend.paid_search', [], 'ar'));
-        }
-
-        $provider = AiProvider::query()->where('key', $key)->first();
-
-        return self::pair($provider?->name ?? $key, $provider?->name_ar);
+        return $this->all('provider', [$key])[$key] ?? self::pair($key, $key);
     }
 
     /** @return array{en: string, ar: string} what a budget is for */
@@ -81,6 +89,16 @@ final readonly class Named
     public function projectsIn(WorkforceOffice $office): array
     {
         return WorkforceOrder::query()->where('office_id', $office->id)->whereNotNull('project_id')->distinct()->orderBy('project_id')->pluck('project_id')->map(intval(...))->all();
+    }
+
+    /**
+     * @param  list<int|string>  $keys
+     * @return array<string, array{en: string, ar: string}>
+     */
+    private function providers(array $keys): array
+    {
+        return AiProvider::query()->whereIn('key', $keys)->get()->mapWithKeys(static fn (AiProvider $one): array => [$one->key => self::pair($one->name, $one->name_ar)])->all()
+            + (in_array(RunAllowance::PAID_SEARCH, $keys, true) ? [RunAllowance::PAID_SEARCH => self::pair((string) __('strategy_spend.paid_search', [], 'en'), (string) __('strategy_spend.paid_search', [], 'ar'))] : []);
     }
 
     /**

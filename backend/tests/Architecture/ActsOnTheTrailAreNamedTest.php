@@ -46,11 +46,14 @@ use App\Domain\Strategy\Guard\IncidentDesk;
 use App\Domain\Strategy\Presence\Advice\AdviceDesk;
 use App\Domain\Strategy\Presence\Findings;
 use App\Domain\Strategy\Presence\Reputation\Mentions;
+use App\Domain\Workforce\Costs\BudgetDesk;
+use App\Domain\Workforce\Costs\Division;
 use App\Domain\Workforce\Offices\OfficeDesk;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use App\Http\Controllers\Api\V1\Strategy\Know\DecidesRows;
 use App\Http\Controllers\Api\V1\Strategy\Know\FactController;
+use App\Http\Controllers\Api\V1\Workforce\Cost\CostsController;
 use App\Providers\OdooServiceProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -115,6 +118,9 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         ],
         DocumentPrivilege::class => [DocumentPrivilege::MARKED, DocumentPrivilege::LIFTED, DocumentPrivilege::READ],
         OfficeDesk::class => ['workforce.office.opened', 'workforce.office.state_changed'],
+        BudgetDesk::class => ['workforce.budget.ended'],
+        Division::class => ['workforce.cost.divided'],
+        CostsController::class => ['workforce.cost.billed'],
         GroupOptionDesk::class => [
             'strategy.capital_option.asked', 'strategy.capital_option.withdrawn', 'strategy.capital_option.went_ahead', 'strategy.capital_option.turned_down',
             'strategy.capital_tie.said', 'strategy.capital_tie.taken_back',

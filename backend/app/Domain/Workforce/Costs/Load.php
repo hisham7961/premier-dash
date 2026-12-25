@@ -11,7 +11,6 @@ use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 /**
  * How much lies before an office and who has a hand free: counted from its orders and employees as they are. Urgent
@@ -19,6 +18,8 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class Load
 {
+    public function __construct(private Named $named) {}
+
     private const WAITS = [Stage::Queued, Stage::Waiting, Stage::RetryScheduled];
 
     /** @return array<string, mixed> */
@@ -70,10 +71,10 @@ final readonly class Load
     {
         /** @var Collection<int, WorkforceOrder> $rows */
         $rows = (clone $orders)->orderByRaw("case priority when 'urgent' then 0 when 'high' then 1 when 'normal' then 2 else 3 end")->orderByRaw('due_at nulls last')->orderBy('id')->limit($atMost)->get();
-        $titles = DB::table('tasks')->whereIn('id', $rows->pluck('task_id'))->pluck('title', 'id');
+        $titles = $this->named->all('order', $rows->modelKeys());
 
         return $rows->map(static fn (WorkforceOrder $one): array => [
-            'order' => (int) $one->id, 'title' => $titles->get($one->task_id), 'deployment' => $one->deployment_id === null ? null : (int) $one->deployment_id, 'priority' => $one->priority,
+            'order' => (int) $one->id, 'title' => $titles[$one->id]['en'] ?? null, 'deployment' => $one->deployment_id === null ? null : (int) $one->deployment_id, 'priority' => $one->priority,
             'stage' => $one->stage instanceof Stage ? $one->stage->value : (string) $one->stage, 'why' => in_array($one->stage_reason, WhyNot::ALL, true) ? $one->stage_reason : null,
             'due_at' => $one->due_at?->toIso8601String(), 'since' => $one->stage_at?->toIso8601String(),
         ])->values()->all();

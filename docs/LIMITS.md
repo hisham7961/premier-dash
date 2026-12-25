@@ -404,7 +404,23 @@ not fit is not made, and says so.
 | Strategic plans side by side | 4 | `PlanMaterialController::MOST_SIDE_BY_SIDE` | The comparison is refused |
 | How long a reading says how a goal of a plan stands | 45 days | `GoalProgress::READING_HOLDS_DAYS` | The goal is told as not known, with the day of the reading |
 
-## 12. What has no ceiling
+## 12. Work of the workforce
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Tries of one run | 3 | `premier.workforce.run.attempts` | The work stands as failed and a person decides |
+| How deep work is cut from work | 3 | `premier.workforce.run.depth` | Nothing more is cut from it |
+| Pieces cut from one piece of work | 12, of which 4 at the same time | `premier.workforce.run.children`, `premier.workforce.run.children_at_once` | The rest waits, or is not cut |
+| Time of one run | 30 minutes | `premier.workforce.run.seconds` | It stops with what it has, and says so |
+| Calls to models and paid sources in one run | 40 | `premier.workforce.run.calls` | The same |
+| Tokens of one run | 400,000 | `premier.workforce.run.tokens` | The same |
+| Pages of the web read in one run | 120 | `premier.workforce.run.pages` | The same |
+| How long a result that was paid for is given again | 12 hours | `premier.workforce.kept_result_hours` | It is worked out anew. It is also when the books, the day or the rights are others |
+| Real use before a month is looked ahead to | 7 whole days and 10 calls, of the last 28 days | A constant of the program | No figure is given, and the page says why |
+
+The terms of an employee, a piece of work and a budget can each say less, never more.
+
+## 13. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in

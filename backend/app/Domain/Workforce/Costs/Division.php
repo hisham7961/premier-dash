@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class Division
 {
-    public function __construct(private CostLedger $ledger, private OfficeDay $days, private AuditLogger $audit) {}
+    public function __construct(private OfficeLedger $ledger, private OfficeDay $days, private AuditLogger $audit) {}
 
     /**
      * @param  array{0: CarbonImmutable, 1: CarbonImmutable}  $between

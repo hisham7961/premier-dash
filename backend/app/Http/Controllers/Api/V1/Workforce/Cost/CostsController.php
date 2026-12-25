@@ -6,8 +6,8 @@ namespace App\Http\Controllers\Api\V1\Workforce\Cost;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Ai\Budget\BudgetKeeper;
-use App\Domain\Workforce\Costs\CostLedger;
 use App\Domain\Workforce\Costs\Division;
+use App\Domain\Workforce\Costs\OfficeLedger;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workforce\Cost\CostsOfAMonthRequest;
 use App\Http\Requests\Workforce\Cost\DivideCostsRequest;
@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\DB;
 /** What one office paid for models and research, what it was for, and what lies before it. */
 final class CostsController extends Controller
 {
-    public function __construct(private readonly WorkforceCostView $view, private readonly CostLedger $ledger) {}
+    public function __construct(private readonly WorkforceCostView $view, private readonly OfficeLedger $ledger) {}
 
     public function show(CostsOfAMonthRequest $request, WorkforceOffice $office): JsonResponse
     {

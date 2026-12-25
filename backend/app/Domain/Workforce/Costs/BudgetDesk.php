@@ -152,7 +152,6 @@ final readonly class BudgetDesk implements DecisionRule, HearsWhenDropped, Holds
             assumptions: $this->inLines($budget),
             responsibleId: (int) $budget->asked_by,
             until: $budget->until?->toDateString(),
-            scope: $budget->scope,
         );
     }
 

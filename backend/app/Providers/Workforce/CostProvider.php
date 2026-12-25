@@ -14,8 +14,8 @@ use App\Domain\Workforce\Contracts\PursesOfRuns;
 use App\Domain\Workforce\Contracts\SkillDesk;
 use App\Domain\Workforce\Costs\AccountInView;
 use App\Domain\Workforce\Costs\BudgetDesk;
-use App\Domain\Workforce\Costs\CostLedger;
 use App\Domain\Workforce\Costs\KeptResults;
+use App\Domain\Workforce\Costs\OfficeLedger;
 use App\Domain\Workforce\Costs\PagesAndPlaces;
 use App\Domain\Workforce\Costs\RunPurses;
 use Illuminate\Contracts\Foundation\Application;
@@ -33,7 +33,7 @@ final class CostProvider extends ServiceProvider
         $this->app->bind(CountsPagesToo::class, PagesAndPlaces::class);
         $this->app->bind(PursesOfRuns::class, RunPurses::class);
         $this->app->bind(Purses::class, RunPurses::class);
-        $this->app->bind(Ledger::class, CostLedger::class);
+        $this->app->bind(Ledger::class, OfficeLedger::class);
         // Whoever answers it, now or later.
         $this->app->extend(SkillDesk::class, static fn (SkillDesk $desk, Application $app): SkillDesk => $app->make(KeptResults::class, ['desk' => $desk]));
         $this->app->afterResolving(DecisionRules::class, static function (DecisionRules $rules): void {

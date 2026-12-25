@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
-use App\Domain\Workforce\Costs\CostLedger;
+use App\Domain\Workforce\Costs\OfficeLedger;
 use App\Http\Controllers\Api\V1\Workforce\Cost\BudgetsController;
 use App\Http\Controllers\Api\V1\Workforce\Cost\CostsController;
 use Illuminate\Support\Facades\Route;
@@ -13,7 +13,7 @@ return [
     'office' => static function (): void {
         Route::middleware('permission:'.Permissions::WORKFORCE_VIEW_COSTS)->name('costs.')->group(static function (): void {
             Route::get('costs', [CostsController::class, 'show'])->name('show');
-            Route::get('costs/by/{what}', [CostsController::class, 'by'])->whereIn('what', array_keys(CostLedger::BY))->name('by');
+            Route::get('costs/by/{what}', [CostsController::class, 'by'])->whereIn('what', array_keys(OfficeLedger::BY))->name('by');
             Route::get('costs/of/{what}/{number}', [CostsController::class, 'part'])->whereIn('what', ['department', 'deployment', 'project', 'order', 'run'])->whereNumber('number')->name('part');
             Route::get('costs/entries', [CostsController::class, 'entries'])->name('entries');
             Route::get('costs/load', [CostsController::class, 'load'])->name('load');
