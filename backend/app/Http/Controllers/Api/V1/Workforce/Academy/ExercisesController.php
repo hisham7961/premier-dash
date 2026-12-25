@@ -29,7 +29,7 @@ final class ExercisesController extends Controller
         $asked = $request->validate(['state' => ['nullable', 'string', Rule::in(WorkforceExercise::STATES)], 'page' => ['nullable', 'integer', 'min:1'], 'per_page' => ['nullable', 'integer', 'min:1', 'max:100']]);
 
         return self::page(WorkforceExercise::query()->with(self::WITH)->when($asked['state'] ?? null, static fn ($q, $state) => $q->where('state', $state))->orderByDesc('id')->paginate((int) ($asked['per_page'] ?? 25)),
-            fn (WorkforceExercise $one): array => $this->answer->ownExercise($one, $office, $request->user()), []);
+            fn (WorkforceExercise $one): array => $this->answer->ownExercise($one, $office, $request->user()), ['may' => self::mayTeach($request, $office)]);
     }
 
     public function show(Request $request, WorkforceOffice $office, WorkforceExercise $exercise): JsonResponse

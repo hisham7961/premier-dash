@@ -9,8 +9,11 @@ use App\Domain\Workforce\Academy\Curricula;
 use App\Domain\Workforce\Academy\Curriculum;
 use App\Domain\Workforce\Academy\Exercise;
 use App\Domain\Workforce\Academy\ExerciseKind;
+use App\Domain\Workforce\Academy\Exercises;
 use App\Domain\Workforce\Academy\OwnExercises;
+use App\Domain\Workforce\Academy\Place\PracticeBooks;
 use App\Domain\Workforce\Academy\Point;
+use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Staff\StaffDesk;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
@@ -40,7 +43,7 @@ final class AcademyController extends Controller
     /** A trial that ends within these days is said to be due. */
     public const DUE_DAYS = 30;
 
-    public function __construct(private readonly AcademyAnswer $answer, private readonly Curricula $curricula, private readonly StaffDesk $staff, private readonly TemplateCatalogue $templates) {}
+    public function __construct(private readonly AcademyAnswer $answer, private readonly Curricula $curricula, private readonly StaffDesk $staff, private readonly TemplateCatalogue $templates, private readonly SkillCatalogue $skills, private readonly PracticeBooks $books) {}
 
     public function index(Request $request, WorkforceOffice $office): JsonResponse
     {
@@ -78,14 +81,38 @@ final class AcademyController extends Controller
     }
 
     /** What the lists of a form are filled from. */
-    public function choices(): JsonResponse
+    public function choices(Request $request, WorkforceOffice $office): JsonResponse
     {
         $say = static fn (string $of, array $keys): array => array_map(static fn (string $key): array => AcademyAnswer::say($of, $key), $keys);
 
+        $rights = array_filter(array_keys(Permissions::catalogue()), static fn (string $one): bool => str_contains($one, '.view') && OfficesInReach::holdsFor($request->user(), $one, $office));
+
         return response()->json(['data' => [
+            'rights' => array_map(AcademyAnswer::right(...), array_values($rights)),
             'exercise_kinds' => array_map(static fn (string $key): array => AcademyAnswer::say('kind', $key) + ['may_be_set' => in_array($key, OwnExercises::KINDS, true)], ExerciseKind::names()),
             'places' => $say('place', Point::PLACES), 'material_kinds' => $say('material', WorkforceMaterial::KINDS), 'verdicts' => $say('said', WorkforceFeedback::VERDICTS), 'became' => $say('became', WorkforceFeedback::BECAME), 'causes' => $say('cause', WorkforceLesson::CAUSES),
             'roles' => array_values(array_map(fn ($one): ?array => $this->answer->role($one->key), $this->templates->all())),
+        ]]);
+    }
+
+    /**
+     * What somebody needs in front of them to set an exercise: the books of the invented company the answer is worked out
+     * from, and of the skill it is for, what it is asked with and which places of its answer are looked at already.
+     */
+    public function practice(Request $request, WorkforceOffice $office): JsonResponse
+    {
+        $asked = $request->validate(['skill' => ['nullable', 'string', 'max:64']]);
+        $skill = isset($asked['skill']) ? $this->skills->get($asked['skill'])?->definition() : null;
+
+        if (isset($asked['skill']) && $skill === null) {
+            return Refusal::notFound(self::WORDS);
+        }
+
+        $places = $skill === null ? [] : array_unique(array_merge(...array_map(static fn (Exercise $one): array => array_map(strval(...), array_keys($one->expects)), Exercises::of($skill->key))));
+
+        return response()->json(['data' => [
+            'companies' => $this->books->told(CarbonImmutable::parse($this->answer->today($office)), $office->isOfAGroup()),
+            'skill' => $skill === null ? null : $this->answer->skill($skill->key) + ['asks' => $this->books->asks($skill->input), 'places' => array_values(array_map(static fn (string $at): array => ['at' => $at, 'what' => AcademyAnswer::place($at)], $places))],
         ]]);
     }
 

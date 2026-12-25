@@ -24,6 +24,7 @@ return [
         Route::prefix('academy')->name('academy.')->middleware($view)->group(static function () use ($teach, $keep): void {
             Route::get('/', [AcademyController::class, 'index'])->name('index');
             Route::get('choices', [AcademyController::class, 'choices'])->name('choices');
+            Route::get('practice', [AcademyController::class, 'practice'])->name('practice');
             Route::get('roles/{role}', [AcademyController::class, 'role'])->where('role', '[a-z_]{2,64}')->name('role');
             Route::get('employees/{deployment}', [AcademyController::class, 'employee'])->whereNumber('deployment')->name('employee');
             Route::post('employees/{deployment}/trials', [TrialsController::class, 'store'])->whereNumber('deployment')->middleware($teach)->name('trials.store');

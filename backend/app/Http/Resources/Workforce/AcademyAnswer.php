@@ -14,6 +14,7 @@ use App\Domain\Workforce\Academy\Materials;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Knowledge\OfficeDay;
 use App\Domain\Workforce\Offices\OfficesInReach;
+use App\Domain\Workforce\Skills\SkillStandings;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Http\Support\WorkforceOrderView;
 use App\Models\User;
@@ -63,6 +64,14 @@ final readonly class AcademyAnswer
         return $key === null ? null : ['key' => $key, 'name' => $this->skills->get($key)?->definition()->names ?? ['en' => $key, 'ar' => $key]];
     }
 
+    /** @return array{key: string, name: array{en: string, ar: string}} */
+    public static function right(string $key): array
+    {
+        $its = SkillStandings::right($key);
+
+        return ['key' => $key, 'name' => ['en' => $its['name'], 'ar' => $its['name_ar']]];
+    }
+
     /** @return array{key: string, name: array{en: string, ar: string}}|null */
     public function role(?string $key): ?array
     {
@@ -78,22 +87,16 @@ final readonly class AcademyAnswer
         ];
     }
 
-    /** @return array{at: string, what: array{en: string, ar: string}, is: string} */
+    /** @return array{at: string, what: array{en: string, ar: string}, is: string, said: array{en: string, ar: string}|null} */
     private static function expected(string $at, string $is): array
     {
-        return ['at' => $at, 'what' => self::place($at), 'is' => $is];
+        return ['at' => $at, 'what' => self::place($at), 'is' => $is, 'said' => AcademyWords::value($at, $is)];
     }
 
     /** @return array{en: string, ar: string} a place of a result in words */
     public static function place(string $at): array
     {
-        [$place, $rest] = [...explode('.', $at, 2), ''];
-        $known = self::say('place', $place);
-        $rest = trim(str_replace(['.', '_'], [' ', ' '], $rest));
-        // A counter tells two of the same kind apart and is nothing to read.
-        $rest = ctype_digit($rest) ? '' : $rest;
-
-        return ['en' => trim($known['en'].($rest === '' ? '' : ': '.$rest)), 'ar' => trim($known['ar'].($rest === '' ? '' : ': '.$rest))];
+        return AcademyWords::place($at);
     }
 
     /** @return array<string, mixed> */
@@ -136,7 +139,7 @@ final readonly class AcademyAnswer
         return [
             'exercise' => $one->exercise, 'exercise_id' => $one->exercise_id, 'exercise_version' => $one->exercise_version, 'title' => $known->title ?? ['en' => $own->title ?? $one->exercise, 'ar' => $own->title ?? $one->exercise],
             'reckoning' => $known->reckoning ?? ['en' => $own->reckoning ?? '', 'ar' => $own->reckoning ?? ''], 'kind' => self::say('kind', $one->kind), 'skill' => $this->skill($one->skill), 'state' => self::say('answer', $one->state), 'why' => self::why($one->why),
-            'points' => array_map(static fn (array $its): array => ['at' => $its['at'], 'what' => self::place($its['at']), 'expected' => $its['expected'], 'got' => $its['got'], 'right' => $its['right']], $one->points), 'took_ms' => $one->took_ms,
+            'points' => array_map(static fn (array $its): array => ['at' => $its['at'], 'what' => self::place($its['at']), 'expected' => $its['expected'], 'expected_said' => AcademyWords::value($its['at'], $its['expected']), 'got' => $its['got'], 'got_said' => AcademyWords::value($its['at'], $its['got']), 'right' => $its['right']], $one->points), 'took_ms' => $one->took_ms,
         ];
     }
 
@@ -176,7 +179,7 @@ final readonly class AcademyAnswer
     public function material(WorkforceMaterial $one, WorkforceOffice $office, User $reader): array
     {
         return ['standing' => self::say('state', $this->materials->standing($one, $office))] + $this->made($one, 'material', $office, $reader) + [
-            'title' => $one->title, 'kind' => self::say('material', $one->kind), 'language' => $one->language, 'needs' => $one->needs, 'has_a_paper' => $one->attachment_id !== null, 'attempts_to_give_orders' => count($one->flags),
+            'title' => $one->title, 'kind' => self::say('material', $one->kind), 'language' => $one->language, 'needs' => $one->needs, 'needs_said' => array_map(self::right(...), $one->needs), 'has_a_paper' => $one->attachment_id !== null, 'attempts_to_give_orders' => count($one->flags),
             'read_by' => StaffAnswer::person($one->reader), 'read_at' => $one->read_at?->toIso8601String(), 'effective_from' => $one->effective_from?->toDateString(), 'until' => $one->until?->toDateString(), 'knowledge_id' => $one->knowledge_id,
         ];
     }

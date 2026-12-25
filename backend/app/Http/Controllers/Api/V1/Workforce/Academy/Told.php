@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Workforce\Academy;
 
+use App\Domain\Access\Permissions;
+use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Http\Support\Refusal;
+use App\Models\WorkforceOffice;
 use Closure;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 /** How every address of the academy answers: a page of rows, one row, or why not. */
 trait Told
@@ -31,6 +35,12 @@ trait Told
     private static function told(array $problems, Closure $row, int $status = 200): JsonResponse
     {
         return $problems === [] ? response()->json(['data' => $row()], $status) : self::refused($problems);
+    }
+
+    /** @return array{teach: bool} whether to offer writing something new, beside what each row says of itself */
+    private static function mayTeach(Request $request, WorkforceOffice $office): array
+    {
+        return ['teach' => OfficesInReach::holdsFor($request->user(), Permissions::WORKFORCE_TRAIN, $office)];
     }
 
     /**

@@ -32,7 +32,7 @@ final class MaterialsController extends Controller
         $asked = $request->validate(['state' => ['nullable', 'string', Rule::in(WorkforceMaterial::STATES)], 'kind' => ['nullable', 'string', Rule::in(WorkforceMaterial::KINDS)], 'page' => ['nullable', 'integer', 'min:1'], 'per_page' => ['nullable', 'integer', 'min:1', 'max:100']]);
 
         return self::page(WorkforceMaterial::query()->with(self::WITH)->when($asked['state'] ?? null, static fn ($q, $state) => $q->where('state', $state))->when($asked['kind'] ?? null, static fn ($q, $kind) => $q->where('kind', $kind))
-            ->orderByDesc('id')->paginate((int) ($asked['per_page'] ?? 25)), fn (WorkforceMaterial $one): array => $this->answer->material($one, $office, $request->user()), ['today' => $this->answer->today($office)]);
+            ->orderByDesc('id')->paginate((int) ($asked['per_page'] ?? 25)), fn (WorkforceMaterial $one): array => $this->answer->material($one, $office, $request->user()), ['today' => $this->answer->today($office), 'may' => self::mayTeach($request, $office)]);
     }
 
     public function show(Request $request, WorkforceOffice $office, WorkforceMaterial $material): JsonResponse
