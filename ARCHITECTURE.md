@@ -74,7 +74,7 @@ and held by `ModuleBoundaryTest`.
 | Module | Owns | May depend on |
 |---|---|---|
 | `Access` | Users, roles, permissions, company and legal-entity scope, 2FA, audit, and OPS5's federated sign-in: verifying a provider's ID token, and the links that are the only route from one to an account here | `Platform` |
-| `Ai` | The assistant: tools, grounding, privacy minimisation, benchmarks | `Access`, `Analytics`, `Business`, `Intelligence`, `Legal`, `Quality`, `Reporting` |
+| `Ai` | The assistant: tools, grounding, privacy minimisation, benchmarks | `Access`, `Analytics`, `Business`, `Intelligence`, `Legal`, `Quality`, `Reporting`, `Research`, `Strategy` |
 | `Analytics` | KPI service, aggregations, trends, P&L, ageing | `Access`, `Intelligence`, `Money`, `Odoo`, `Sync` |
 | `Approvals` | The shared approval primitive: payload digests, dual control, expiry, single use | `Access` |
 | `Budgeting` | Targets and plans the owner enters themselves | `Access`, `Analytics`, `Business`, `Intelligence`, `Money` |
@@ -82,7 +82,7 @@ and held by `ModuleBoundaryTest`.
 | `Consolidation` | Adding the books of a group's companies together across Odoo accounts: who belongs and how, the policy, the group's accounts, verified dealings, the group's own entries, and each report with every part it is made of | `Access`, `Approvals`, `Money`, `Reporting` |
 | `Dashboards` | Dashboards the owner composes, and their widgets | `Access`, `Analytics`, `Business`, `Intelligence` |
 | `Intelligence` | The analytics engine: dimensions, metrics, queries, insights, forecasts, reorder, ABC | `Access`, `Analytics`, `Budgeting`, `Business`, `Money`, `Quality`, `Reporting`, `Tax` |
-| `Legal` | V4's Legal & Compliance Center: legal entity onboarding, jurisdictions, authorities, dated legal facts, country packs and the rules in them, obligations, M4's tax position, and §18's governance acts — what a body decided here, kept in a separate table from the proof an authority registered it | `Access`, `Approvals`, `Money` |
+| `Legal` | V4's Legal & Compliance Center: legal entity onboarding, jurisdictions, authorities, dated legal facts, country packs and the rules in them, obligations, M4's tax position, and §18's governance acts — what a body decided here, kept in a separate table from the proof an authority registered it | `Access`, `Approvals`, `Money`, `Research` |
 | `Money` | Decimal arithmetic, currency precision, FX conversion, the rate calendar | — |
 | `Navigation` | Drilldown targets and the map from a figure to the list behind it | `Access` |
 | `Notifications` | Detectors, rule resolution, thresholds, quiet hours, dedupe, push transports | `Access`, `Analytics`, `Budgeting`, `Intelligence`, `Money` |
@@ -91,8 +91,8 @@ and held by `ModuleBoundaryTest`.
 | `Quality` | The Data Quality Center's conditions | `Analytics`, `Business`, `Money`, `Odoo`, `Reconciliation`, `Tax` |
 | `Reconciliation` | What Odoo and the mirror each make the money add up to | `Money`, `Odoo`, `Sync` |
 | `Reporting` | Report definitions, record sources, PDF/XLSX/CSV exporters, export jobs | `Access`, `Analytics`, `Budgeting`, `Business`, `Intelligence`, `Money`, `Quality`, `Tax` |
-| `Research` | V5's public retrieval, for law as for strategy: addresses and rules for hosts, reading, rendering, search, extraction, pages with their versions, public observations, visits, and the limits of all of it as a port. Its rows are shared and name nobody | — |
-| `Strategy` | V5's Strategic Intelligence Center: the switch, the profile of a company in versions, evidence, scores, outside parties, and the ports and interfaces its parts meet in | `Access`, `Approvals`, `Intelligence`, `Money` |
+| `Research` | V5's public retrieval, for law as for strategy: addresses and rules for hosts, reading, rendering, search, extraction, pages with their versions, public observations, visits, and the limits of all of it as a port. Its rows are shared and name nobody | `Access` |
+| `Strategy` | V5's Strategic Intelligence Center: the switch, the profile of a company in versions, evidence, scores, outside parties, and the ports and interfaces its parts meet in | `Access`, `Analytics`, `Approvals`, `Business`, `Intelligence`, `Money`, `Notifications`, `Research` |
 | `Support` | Redaction, figure formatting, data versioning | `Money` |
 | `Sync` | Jobs, checkpoints, cursors, mappers, error capture | `Business`, `Money`, `Odoo`, `Tax` |
 | `Tax` | Tax categories, classification, registration consistency | `Access` |
@@ -119,9 +119,7 @@ imports neither `Legal` nor `Odoo`.
 `Strategy` works no money out: a figure comes from the engines through `Strategy\Figures`, and nothing in
 it reads a mirrored table. It imports neither `Legal` nor `Ai` nor `Odoo`; what they know comes through the
 ports in `Strategy\Ports`, answered in `app/Providers/Strategy`, each with an answer of its own while nobody
-stands behind it. `Research` knows of neither officer, and no row of it says who asked or why. While the
-parts of both are being built, what else they may come to import stands in `ModuleBoundaryTest`, under
-`STILL_TO_COME`.
+stands behind it. `Research` knows of neither officer, and no row of it says who asked or why.
 
 **This table was wrong in both directions until the pre-V4 review.** It had nine rows for a tree
 with seventeen directories — silent about `Intelligence` and `Ai`, the two largest — and the

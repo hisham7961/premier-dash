@@ -24,7 +24,7 @@ the pieces be built side by side. A contract here is fixed; whoever needs it cha
 | Module | Owns | May use |
 |---|---|---|
 | `Research` | Addresses, rules for hosts, retrieval, rendering, search adapters, extraction, pages and their versions, public observations, visits, limits in pages, bytes, time and money (as a port) | `Access`, `Support` |
-| `Strategy` | Everything of the center | `Access`, `Analytics`, `Approvals`, `Budgeting`, `Business`, `Consolidation`, `Intelligence`, `Money`, `Notifications`, `Quality`, `Reporting`, `Research` |
+| `Strategy` | Everything of the center | `Access`, `Analytics`, `Approvals`, `Business`, `Intelligence`, `Money`, `Notifications`, `Research`. What budgets, statements, data quality and consolidation know comes through `Intelligence` and through ports |
 
 `Legal` and `Ai` may use `Research`; `Ai` may use `Strategy`. `Strategy` does not import `Legal`, `Ai` or `Odoo`. No class of either module may lead to an Odoo client (a test like `ConsolidationNeverReachesOdooTest`). What the center needs of them comes in one of three ways:
 

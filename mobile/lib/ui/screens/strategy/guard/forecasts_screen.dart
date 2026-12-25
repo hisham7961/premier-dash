@@ -144,7 +144,11 @@ class ForecastsScreen extends StatelessWidget {
         _ => StateChip(sentence(context, one['state_said']) ?? notKnown(context), Signal.none),
       },
     ],
-    lines: [spanOf(context, one['days']), _method(context, one), sentence(context, one['waits_for'])],
+    lines: [
+      spanOf(context, one['days']),
+      _method(context, one),
+      sentence(context, one['waits_for']),
+    ],
     children: [
       FiguresOf(
         [(_t(context, 'expected'), one['expected']), (_t(context, 'actual'), one['actual'])],
