@@ -8,6 +8,7 @@ const workforceStillToCome = <String>{
   'workforce.work.item',
   'workforce.results',
   'workforce.results.item',
+  'workforce.mine',
   'workforce.studio',
   'workforce.studio.new',
   'workforce.studio.templates',
@@ -44,10 +45,4 @@ const workforceStillToCome = <String>{
 /// Pages this app has and the table of the server names not yet, while the pieces of the center are joined one
 /// after another. Nobody can open one of them before it does. A page that has arrived there and still stands
 /// here fails `reader_pages_test.dart`.
-const workforceAheadOfTheServer = <String>{
-  'workforce.organisation',
-  'workforce.employees',
-  'workforce.employee',
-  'workforce.people',
-  'workforce.person',
-};
+const workforceAheadOfTheServer = <String>{};

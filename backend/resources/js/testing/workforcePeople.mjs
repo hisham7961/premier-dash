@@ -2,8 +2,9 @@
  * The people and employees of an invented office, as its addresses answer: a tree with a gap, somebody who no longer
  * reaches the office, employees, one of them an officer, colleagues, and the work of the reader over two offices.
  */
+import { measures } from './workforceQuality.mjs';
+
 export const PEOPLE_PAGES = ['workforce.overview', 'workforce.organisation', 'workforce.employees', 'workforce.employee', 'workforce.people', 'workforce.person', 'workforce.mine'];
-export const PEOPLE_NOT_THERE_YET = /^\/workforce\/(offices\/\d+\/(probe|organisation|colleagues|performance|people|deployments|orders).*|mine\/(orders|who-works-on))$/;
 
 const O = '/workforce/offices/21';
 const finance = { id: 1, name: 'Finance', name_ar: 'المالية', key: 'finance', under: null, lead: 'd12', manager: 'u1' };
@@ -86,10 +87,7 @@ export const peopleAnswers = () => ({
     [`${O}/deployments/13`]: whole(), [`${O}/deployments/15`]: whole(15, { officer: 'legal' }),
     [`${O}/deployments/13/history`]: history(), [`${O}/deployments/15/officer`]: officer(),
     [`${O}/deployments/13/moves`]: { data: { can: true, why: [], details: [], open_orders: 2, needs: { held: true, approval: true, handover: false }, changes: [{ what: 'level', from: 2, to: 3 }, { what: 'department', from: { id: 1, name: 'Finance', name_ar: 'المالية' }, to: { id: 2, name: 'Purchasing', name_ar: 'المشتريات' } }] } },
-    [`${O}/performance/13`]: { data: { measures: [
-        { key: 'accepted', name: 'Results accepted', name_ar: 'نتائج مقبولة', share: '92.5', numerator: 37, denominator: 40, state: { code: 'counted', en: 'Counted', ar: 'محسوب' }, why: null },
-        { key: 'sources', name: 'Sources that held', name_ar: 'مصادر ثبتت', share: null, numerator: 2, denominator: 3, state: { code: 'few', en: 'Too few', ar: 'قليل' }, why: { en: 'Too few were checked.', ar: 'ما فُحص قليل.' } },
-    ] } },
+    [`${O}/performance/13`]: { data: { measures: measures() } },
     [`${O}/orders`]: page([order(31), order(33, { stage: 'running', steps_done: 2, steps_known: 5 })]),
     [`${O}/results`]: page([{ id: 8, title: 'Week of the bank', is_closed_to_you: false, state: 'accepted', state_text: { text: 'Accepted', text_ar: 'مقبولة' }, first_line: { text: 'Three items are open.', text_ar: 'ثلاثة بنود معلقة.' }, who: employee(13), at: '2027-07-06T08:00:00+00:00', to: '/workforce/results/8' }]),
     [`${O}/knowledge`]: page([]),

@@ -1,15 +1,14 @@
 <script setup>
 /*
- * How good the work of an employee was where somebody checked it. It is told by the quality center of the workforce:
- * where that is not there yet, or not open to this reader, there is nothing here and nothing said about it.
+ * How good the work of an employee was where somebody checked it, as the page of its performance tells it. Where that
+ * is not open to this reader there is nothing here and nothing said about it.
  */
 import { computed } from 'vue';
 import FactList from '../../legal/FactList.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import WorkforceRegion from '../WorkforceRegion.vue';
-import { formatNumber } from '../../../lib/format.js';
-import { formatPercent } from '../../../lib/money.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
+import { measured } from '../../../lib/workforce/quality.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 
@@ -19,11 +18,8 @@ const { t, locale } = useI18n();
 const word = (key) => t(`workforce.people.employee.${key}`);
 const read = useWorkforceResource((ask) => ask(`/performance/${props.one.id}`));
 const isThere = computed(() => !(read.state.value === 'forbidden' || read.error.value?.status === 404));
-/** Its share, or the counts where too little was counted to make one, or that it is not known. */
-const comesTo = ({ share, numerator: n, denominator: of }) => (share !== null && share !== undefined ? formatPercent(share, { decimals: 1 })
-    : of > 0 && n !== null ? t('workforce.people.mine.of', { n: formatNumber(n), of: formatNumber(of) }) : word('unknown'));
 const facts = computed(() => (read.data.value?.data.measures ?? []).map((one) => ({
-    key: one.key, label: inLocale(one, 'name', locale.value), value: comesTo(one), sentence: true, note: saidIn(one.why ?? one.state, locale.value),
+    key: one.key, label: inLocale(one, 'name', locale.value), value: measured(one, t, locale.value) ?? word('unknown'), sentence: true, note: saidIn(one.why ?? one.state, locale.value),
 })));
 </script>
 
