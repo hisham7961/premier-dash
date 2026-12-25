@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Governance;
 
 use App\Domain\Access\CompanyAuthority;
-use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\DetectionWindow;
@@ -26,7 +25,7 @@ final readonly class ApprovalNotices
     /** Longer ago and it was told, or nobody could decide it then. */
     private const MINUTES = 60;
 
-    public function __construct(private NotificationDispatcher $dispatcher, private ApprovalGate $gate, private WorkforceSwitch $switch, private OfficeContext $offices) {}
+    public function __construct(private NotificationDispatcher $dispatcher, private ApprovalCenter $center, private WorkforceSwitch $switch, private OfficeContext $offices) {}
 
     /** @return int how many requests were gone over */
     public function tell(): int
@@ -43,7 +42,7 @@ final readonly class ApprovalNotices
             $office = $this->officeOf($one);
 
             foreach ($office === null ? [] : $people as $person) {
-                if (OfficesInReach::whyNot($person, (int) $office->id) === null && $this->gate->mayAnswer($person, $one)) {
+                if (OfficesInReach::whyNot($person, (int) $office->id) === null && $this->center->mayAnswer($person, $one)) {
                     $this->tellOne($one, $office, $person);
                 }
             }

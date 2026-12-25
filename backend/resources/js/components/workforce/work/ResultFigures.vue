@@ -14,7 +14,7 @@ const props = defineProps({ result: { type: Object, required: true } });
 const { t, locale } = useI18n();
 const word = (key) => t(`workforce.work.result.${key}`);
 const columns = computed(() => [
-    { key: 'label', label: word('figure'), primary: true, prose: true }, { key: 'value', label: word('value'), numeric: true, sentence: true }, { key: 'as_of', label: word('asOf'), nothing: (row) => !row.as_of },
+    { key: 'label', label: word('figure'), primary: true, prose: true }, { key: 'value', label: word('value'), numeric: true, sentence: true }, { key: 'as_of', label: word('asOf'), nowrap: true, nothing: (row) => !row.as_of },
 ]);
 const figures = computed(() => props.result.figures.map((one, at) => ({ ...one, id: `${one.part}-${one.key}-${at}` })));
 const tables = computed(() => props.result.tables.map((table) => ({

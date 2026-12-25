@@ -98,9 +98,15 @@ test('a result that nobody reviewed and whose coverage is not known says both', 
 
 test('a request is decided by whoever may, and read by everybody else', async () => {
     const approval = { id: 9, title: 'A new version of Nura Salem', status: 'pending', by: sami, on_behalf_of: 'Sami Hadi', risk: 'sensitive', asked_at: '2026-12-21T08:00:00Z', may_decide: true };
+    const row = await part('ApprovalRow');
     assert.match(await told('ApprovalRow', { approval }), /Waits for a decision\s*Sensitive[\s\S]*Decide/);
     assert.doesNotMatch(await told('ApprovalRow', { approval: { ...approval, may_decide: false } }), /Decide\b/);
     assert.doesNotMatch(await told('ApprovalRow', { approval: { ...approval, status: 'rejected' } }), /Decide\b/);
+    assert.match(await told('ApprovalRow', { approval: { ...approval, may_decide: false, kind: 'Set or raise a budget', why_not: 'You prepared this yourself.' } }), /Set or raise a budget[\s\S]*You prepared this yourself\./);
+    const elsewhere = { ...approval, may_decide: false, to: '/workforce/settings' };
+    const page = await shown(() => h(row, { approval: elsewhere }));
+    assert.ok(page.all('a').some((one) => one.text().startsWith('Open its page') && one.props.href.startsWith('/workforce/settings')));
+    page.close();
 });
 
 test('every type of event has its words, and one from a later release is not hidden', async () => {

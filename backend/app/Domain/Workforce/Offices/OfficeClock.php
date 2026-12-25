@@ -23,6 +23,12 @@ final readonly class OfficeClock
         return ReadOnce::of('today in the office '.$office->id, fn (): CarbonImmutable => $this->clock->today($this->company($office)));
     }
 
+    /** The moment a day begins there, as it is kept: in UTC. */
+    public function dayStart(WorkforceOffice $office, string $day): CarbonImmutable
+    {
+        return CarbonImmutable::parse($day, $this->zone($office))->startOfDay()->utc();
+    }
+
     /** By which clock a moment falls on a day of the office: `BusinessTime::dayOf()` takes it for a whole list. */
     public function zone(WorkforceOffice $office): string
     {

@@ -100,8 +100,8 @@
         "digest": "3c5d0dfa03a5ac6a06428ab4a2b33b5b10fdd46e8d4a3f30caff6de86ce288c5"
     },
     "model_benchmark": {
-        "version": 1,
-        "digest": "85d5052bf4350babe4498f4361e2dd18f2070aa69e08fa87ecc241e17bc91a91"
+        "version": 2,
+        "digest": "dd821869f1fd478ac56beba5bdfb5eba4350b923a79daf08c53b58c6662b9d5e"
     },
     "new_country_rules": {
         "version": 1,

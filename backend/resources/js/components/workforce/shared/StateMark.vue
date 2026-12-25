@@ -13,16 +13,19 @@ const props = defineProps({
     of: { type: String, default: 'figure' },
     /** A sentence of the server, `{ text, text_ar }`, or a text. */
     why: { type: [Object, String], default: null },
+    /** A state whose word came with the answer: `{ tone, icon, en, ar }`, in the place of `state` and `of`. */
+    told: { type: Object, default: null },
 });
 
 const { t, locale } = useI18n();
-const told = computed(() => toldAs(props.of, props.state));
+const mark = computed(() => props.told ?? toldAs(props.of, props.state));
+const word = computed(() => saidIn(props.told, locale.value) ?? t(props.told ? 'workforce.parts.states.figure.unknown' : `workforce.parts.states.${props.of}.${mark.value.key}`));
 const reason = computed(() => (props.why === null || typeof props.why === 'string' ? props.why : saidIn({ en: props.why.text, ar: props.why.text_ar }, locale.value)));
 </script>
 
 <template>
   <span class="state">
-    <span class="state__mark" :class="`state__mark--${told.tone}`"><UiIcon :name="told.icon" :size="14" />{{ t(`workforce.parts.states.${of}.${told.key}`) }}</span>{{ ' ' }}
+    <span class="state__mark" :class="`state__mark--${mark.tone}`"><UiIcon :name="mark.icon" :size="14" />{{ word }}</span>{{ ' ' }}
     <span v-if="reason" class="state__why">{{ isolateFigures(reason) }}</span>
   </span>
 </template>

@@ -28,7 +28,9 @@ State of the rows: `python3 tools/v6/matrix.py --count`. Order of the work: `han
 | 25 Dec 2026 | The roles name the skills of the library and ask for the rights those take, held by a test | done |
 | 25 Dec 2026 | `phone1`: the one entry on the phone, its frame and shared parts, settings, organisation, employees, colleagues | joined; 21 pages still to come are named in `mobile/test/workforce_still_to_come.dart` |
 | 25 Dec 2026 | First whole pipelines over the joined pieces: eleven causes where V6 met what stood before, settled where they arose | runs 51792905252 and 51802128816; 51809858950: every server test and the phone green, one test of the web waits for the pages of `gov` |
-| | At work: `quality`, `people`, `studio`, `chief`, `talk`, `ops`, `academy`, the pages of `gov` | begun |
-| | Then: `arrange`, `office` | not begun |
+| 25 Dec 2026 | `quality`: checks before a result counts, reviews by somebody who did not make it, performance with its sample, which model fits which work, with eight pages | joined, read (twelve findings, four high) and mended with a test each |
+| 25 Dec 2026 | The words of a result are asked of a cheaper model where the evaluation shows that it is good enough for that kind of work; an employee can read how the models do | done |
+| | At work: `people`, `studio`, `chief`, `talk`, `ops`, `academy`, `arrange`, the pages of `gov` | begun |
+| | Then: `office` | not begun |
 | | Wave C: `phone2` to `phone4`, seams | not begun |
 | | Wave D: isolation and threats, speed, upgrade from V5 there and back, every page looked at, full regression, documents, Arabic report | not begun |

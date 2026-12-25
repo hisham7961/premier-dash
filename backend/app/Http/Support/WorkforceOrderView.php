@@ -76,8 +76,8 @@ final class WorkforceOrderView
             'holds_up' => $related(WorkforceOrder::query()->whereIn('id', WorkforceOrderNeed::query()->where('needs_order_id', $order->id)->select('order_id'))->orderBy('id')),
             'waits_for' => self::waitsFor($order, $isClosed), 'decided_at' => self::decidedAt($order),
             'run' => $seen === null ? null : [
-                'id' => $seen->run, 'state' => $seen->state, 'attempt' => $seen->attempt, 'step' => $seen->step, 'steps_done' => $seen->stepsDone, 'steps_known' => $seen->stepsKnown,
-                'heard_at' => $seen->heardAt?->format(DATE_ATOM), 'outcome' => $seen->outcome, 'why' => $seen->why,
+                'id' => $seen->run, 'state' => $seen->state, 'attempt' => $seen->attempt, 'step' => $isClosed ? null : $seen->step, 'steps_done' => $seen->stepsDone, 'steps_known' => $seen->stepsKnown,
+                'heard_at' => $seen->heardAt?->format(DATE_ATOM), 'outcome' => $seen->outcome, 'why' => $isClosed ? null : $seen->why,
             ],
             'links' => self::links($order, $isClosed),
             'aims' => $isClosed ? [] : self::aims($order),

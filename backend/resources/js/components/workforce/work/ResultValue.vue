@@ -38,10 +38,11 @@ const isFigure = computed(() => !isSaid.value && ['count', 'percent', 'share'].i
   <MoneyText v-else-if="it.kind === 'money' && !isSaid" :value="it.value" :currency="it.currency" />
   <span v-else-if="it.kind === 'none' && !isSaid" class="value__none">{{ word('unknownValue') }}</span>
   <span v-else :class="{ num: isFigure }"><bdi>{{ shown ?? '' }}</bdi></span>
-  <span v-if="it.estimated" class="value__none">{{ ' ' }}({{ word('estimated') }})</span>
+  <small v-if="it.estimated" class="value__none value__how">{{ word('estimated') }}</small>
 </template>
 
 <style scoped>
 .value__none { color: var(--text-muted); }
 .value__open { color: var(--brand-ink); font-weight: 600; }
+.value__how { display: block; font-size: 13px; }
 </style>
