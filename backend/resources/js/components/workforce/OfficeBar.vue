@@ -25,7 +25,7 @@ const props = defineProps({
     page: { type: Object, required: true },
 });
 
-const { t, tn, locale } = useI18n();
+const { t, locale } = useI18n();
 const filters = useFilterStore();
 const store = useWorkforceStore();
 const route = useRoute();
@@ -41,7 +41,7 @@ const isGroup = computed(() => isAboutAnOffice.value && store.office?.kind === '
 
 /** An office by its name, a group as one, and in words whatever keeps it from opening. */
 function told(one) {
-    const name = one.kind === 'group' ? tn('workforce.shell.bar.group', one.companies.length, { name: nameOf(one) }) : nameOf(one);
+    const name = one.kind === 'group' ? word('group', { name: nameOf(one) }) : nameOf(one);
     const why = one.why ?? null;
     const state = why !== null && why !== 'off' ? 'closed' : one.id === null ? 'none' : one.state;
 
@@ -150,8 +150,16 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
 }
 .bar__words { min-width: 0; overflow-wrap: anywhere; }
 .bar__caret { flex: none; color: var(--text-muted); }
-@media (max-width: 599px) { .bar__one { flex-basis: 100%; max-width: none; } }
 /* Too narrow for all of it in one line, so the acts stand in a line of their own. */
 @media (max-width: 1259px) { .bar__acts { flex-basis: 100%; margin-block-start: 0; } }
+/* On a phone the saved views stand at the end of the line that names the office, and the page begins sooner. */
+@media (max-width: 599px) {
+    .bar { position: relative; padding-block-start: 8px; }
+    .bar__one { flex-basis: 100%; max-width: none; gap: 2px; }
+    .bar__one:first-child :deep(.field__label) { display: flex; align-items: center; min-height: 34px; }
+    .bar__acts:not(:has(.seg)) { flex-basis: 0; gap: 0; }
+    .bar__acts > :last-child { position: absolute; inset-block-start: 8px; inset-inline-end: 16px; }
+    .bar__acts > :last-child :deep(> .btn) { min-height: 34px; padding-inline: 8px; font-size: 13px; color: var(--brand-ink); background: none; border-color: transparent; }
+}
 @media (min-width: 900px) { .bar { padding: 20px 32px 0; } }
 </style>

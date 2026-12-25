@@ -18,11 +18,13 @@ const props = defineProps({
 
 const { locale } = useI18n();
 const isAi = computed(() => props.who.being === 'ai');
+/** Its letters are wider, and end where the mark stands. */
+const isArabic = computed(() => /[\u0600-\u06ff]/.test(inLocale(props.who, 'name', locale.value) ?? ''));
 const picture = computed(() => (isAi.value ? faceOf(props.who.look) : null));
 </script>
 
 <template>
-  <span class="face" :class="{ 'face--ai': isAi }" :style="{ width: `${size}px`, height: `${size}px`, fontSize: `${Math.round(size * 0.36)}px` }" aria-hidden="true">
+  <span class="face" :class="{ 'face--ai': isAi }" :style="{ width: `${size}px`, height: `${size}px`, fontSize: `${Math.round(size * (isArabic ? 0.32 : 0.36))}px` }" aria-hidden="true">
     <img v-if="picture" class="face__picture" :src="picture" alt="" loading="lazy" />
     <span v-else>{{ initialsOf(inLocale(who, 'name', locale)) }}</span>
     <span v-if="isAi" class="face__mark"><UiIcon name="assistant" :size="Math.max(10, Math.round(size * 0.3))" /></span>
@@ -47,8 +49,8 @@ const picture = computed(() => (isAi.value ? faceOf(props.who.look) : null));
 .face__picture { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .face__mark {
     position: absolute;
-    inset-block-end: -4px;
-    inset-inline-end: -4px;
+    inset-block-end: -7px;
+    inset-inline-end: -7px;
     display: inline-flex;
     padding: 2px;
     border: 1px solid var(--border);

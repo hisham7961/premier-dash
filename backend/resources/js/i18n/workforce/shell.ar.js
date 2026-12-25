@@ -12,7 +12,7 @@ export default {
     bar: {
         label: 'ما هو معروض',
         office: 'المكتب',
-        group: { one: '{name}، مجموعة من شركة واحدة', two: '{name}، مجموعة من شركتين', few: '{name}، مجموعة من {n} شركات', many: '{name}، مجموعة من {n} شركة', other: '{name}، مجموعة من {n} شركة' },
+        group: '{name}، مجموعة',
         groupOf: 'مكتب واحد يضم {companies}',
         states: {
             off: '{name}، متوقف عن العمل',

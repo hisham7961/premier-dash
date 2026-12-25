@@ -24,7 +24,7 @@ export default {
         verdict: { passed: 'Passed', changes: 'Changes asked for', rejected: 'Rejected', escalated: 'Handed on to somebody else', none: 'Not reviewed yet', unknown: 'Not known' },
     },
     steps: { of: { one: '{done} of {n} step', other: '{done} of {n} steps' }, done: { one: '{n} step done, how many follow is not known', other: '{n} steps done, how many follow is not known' }, unknown: 'Steps not known yet' },
-    when: { since: 'Since {when}', heard: 'Last heard of {when}', asOf: 'As of {when}', unknown: 'When is not known', stale: 'Older than it should be' },
+    when: { since: 'Since {when}', heard: 'Last heard of {when}', asOf: 'As of {when}', on: 'On {when}', unknown: 'When is not known', stale: 'Older than it should be' },
     priority: { high: 'High priority', urgent: 'Urgent' },
     risk: { routine: 'Routine', moderate: 'Moderate risk', sensitive: 'Sensitive' },
     order: { due: 'Due {day}', late: 'Overdue since {day}' },

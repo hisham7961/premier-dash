@@ -18,7 +18,7 @@ const kind = computed(() => (['checks', 'person', 'qualified'].includes(props.re
 
 <template>
   <div class="review">
-    <p class="review__head"><StateMark of="verdict" :state="review?.verdict ?? 'none'" /><span v-if="kind">{{ kind }}</span><SinceWhen v-if="review?.at" :as-of="review.at" /></p>
+    <p class="review__head"><StateMark of="verdict" :state="review?.verdict ?? 'none'" /><span v-if="kind">{{ kind }}</span><SinceWhen v-if="review?.at" :on="review.at" /></p>
     <WhoLine v-if="review?.by" :who="review.by" :size="28" />
     <SaidLines v-if="review?.said?.length" :said="review.said" />
   </div>

@@ -4,7 +4,10 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { NOT_YET, openPage } from '../../testing/openPage.mjs';
+import { EVERY_PAGE } from '../../lib/workforce/center.js';
+import { WORKFORCE_GROUPS } from '../../lib/workforce/sitemap.js';
 import { routes } from '../../router.js';
 import { GROUP, NOT_THERE_YET, holderOf, workforceOffices } from '../../testing/workforce.mjs';
 
@@ -64,6 +67,15 @@ test('a page asks behind the door of the office in view, with the filters it tak
     assert.equal(probes(page).length, 1, 'asked once');
     assert.match(page.text(), /Finance, This year/, 'by its name, and not by its key');
     page.close();
+});
+
+test('the main menu has one entry for the center, and five groups stand behind it', () => {
+    const entries = [...readFileSync(new URL('../../components/SideNav.vue', import.meta.url), 'utf8').matchAll(/\bto: '([^']+)'/g)].map(([, to]) => to);
+
+    assert.deepEqual(entries.filter((to) => to.startsWith('/workforce')), ['/workforce']);
+    assert.ok(['/legal', '/strategy', '/sales', '/finance'].every((to) => entries.includes(to)), 'and those that were there stay');
+    assert.deepEqual(WORKFORCE_GROUPS, ['headquarters', 'workforce', 'operations', 'learning', 'governance']);
+    assert.ok(EVERY_PAGE.every(({ to, group, within }) => to.startsWith('/workforce') && (group ? WORKFORCE_GROUPS.includes(group) : EVERY_PAGE.some(({ id }) => id === within))));
 });
 
 test('an address that names nobody is written out, so that it can be handed on', async () => {

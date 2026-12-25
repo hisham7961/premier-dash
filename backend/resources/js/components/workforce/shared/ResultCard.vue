@@ -33,7 +33,7 @@ const count = computed(() => props.result.evidence?.rows?.length ?? 0);
   <article class="result">
     <header class="result__head">
       <h3><OpenableName :to="result.to ?? null"><bdi>{{ inLocale(result, 'title', locale) }}</bdi></OpenableName></h3>
-      <p class="result__when"><span v-if="result.version">{{ isolateFigures(t('workforce.parts.result.version', { n: result.version })) }}</span><SinceWhen :as-of="result.made_at ?? null" /></p>
+      <p class="result__when"><span v-if="result.version">{{ isolateFigures(t('workforce.parts.result.version', { n: result.version })) }}</span><SinceWhen :on="result.made_at ?? null" /></p>
     </header>
     <WhoLine :who="result.by ?? null" :size="32" />
     <p v-if="summary" class="result__says" dir="auto">{{ isolateFigures(summary) }}</p>

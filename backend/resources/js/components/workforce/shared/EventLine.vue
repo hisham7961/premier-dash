@@ -61,6 +61,7 @@ const movedTo = ({ type, facts }) => (type === 'order.stage' && facts?.stage ? [
     background: var(--surface);
 }
 .line p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
+.line p :deep(.state) { vertical-align: middle; }
 .line__when { font-size: 12.5px; line-height: 1.8; color: var(--text-muted); }
 .line__who { font-weight: 600; }
 .line__who::after { content: ':'; }

@@ -143,6 +143,7 @@ export const leadsTo = ({ to }, opens, isFromOutside = false) => {
 <script setup>
 /* The navigation. A page that is not this reader's is simply absent from it. */
 import { computed } from 'vue';
+import { useRoute } from 'vue-router';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useTerminologyStore } from '../stores/terminology.js';
@@ -170,9 +171,13 @@ const opens = useOpenable();
 /** An adviser is told of what waits in the notices of this menu, and finds the rest in the center's own. */
 const addressOf = (item) => leadsTo(item, opens, auth.isFromOutside);
 
+/** A centre is marked on every page of it, also for a reader whose way in is not its first page. */
+const route = useRoute();
+const isWithin = ({ home }) => home in WAYS_IN && (route?.path === home || route?.path.startsWith(`${home}/`));
+
 const visibleGroups = computed(() =>
     groups.value
-        .map((group) => ({ ...group, items: group.items.map((item) => ({ ...item, to: addressOf(item) })).filter(({ to }) => to !== null) }))
+        .map((group) => ({ ...group, items: group.items.map((item) => ({ ...item, home: item.to, to: addressOf(item) })).filter(({ to }) => to !== null) }))
         .filter((group) => group.items.length > 0),
 );
 </script>
@@ -194,6 +199,7 @@ const visibleGroups = computed(() =>
                     :key="item.to"
                     :to="item.to"
                     class="nav__item"
+                    :class="{ 'nav__item--active': isWithin(item) }"
                     :exact-active-class="item.exact ? 'nav__item--active' : ''"
                     :active-class="item.exact ? '' : 'nav__item--active'"
                     @click="ui.toggleNav(false)"

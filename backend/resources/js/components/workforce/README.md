@@ -1,0 +1,94 @@
+# Building a page of the AI Workforce Center
+
+The frame says which office is in view, what it is narrowed to and why a page is closed. A page asks, shows and acts.
+Answers are read as the server sends them. What is null is said to be not known; a state is the server's and is never worked out here.
+
+## A page, from its line to its states
+
+`lib/workforce/pages/work.js` (the piece `work`; `index.js` beside it is joined already and is not edited):
+
+```js
+export default [
+    { id: 'workforce.work', to: '/workforce/work', key: 'work', group: 'operations', takes: ['entity', 'department', 'role', 'days'],
+      component: () => import('../../../pages/workforce/work/WorkPage.vue') },
+    { id: 'workforce.order', to: '/workforce/work/:order(\\d+)', key: 'order', within: 'workforce.work',
+      component: () => import('../../../pages/workforce/work/OrderPage.vue') },
+];
+```
+
+`id` is its row in `PageRegistry`, which decides who opens it. `key` is named in `i18n/workforce/work.{en,ar}.js` as `pages: { work: '…', order: '…' }`.
+`group` and the order in it: `lib/workforce/sitemap.js`. The other fields: `lib/workforce/center.js`. The office itself has the address `/workforce` and `drawn: true`.
+
+`pages/workforce/work/WorkPage.vue`:
+
+```vue
+<script setup>
+import OrderRow from '../../../components/workforce/shared/OrderRow.vue';
+import SearchField from '../../../components/legal/SearchField.vue';
+import TablePager from '../../../components/TablePager.vue';
+import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
+import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
+import { useWorkforceList } from '../../../composables/useWorkforceList.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const { t } = useI18n();
+const list = useWorkforceList((ask, params) => ask('/orders', params), ['q']);
+</script>
+
+<template>
+  <WorkforcePage :title="t('workforce.work.pages.work')">
+    <SearchField id="work-q" :model-value="list.filters.value.q" :label="t('workforce.work.find')" @update:model-value="(q) => list.set({ q })" />
+    <WorkforceRegion :title="t('workforce.work.open')" :resource="list.resource" :is-empty="(answer) => answer.data.length === 0" :empty="t('workforce.work.none')">
+      <ul><OrderRow v-for="order in list.rows.value" :key="order.id" :order="order" /></ul>
+      <TablePager :meta="list.meta.value" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" />
+    </WorkforceRegion>
+  </WorkforcePage>
+</template>
+```
+
+Waiting, empty, nothing for this choice, failed, offline, refused, off and an older answer are said by `WorkforceRegion`. Off, paused, stopped, held in part and a stranger's office are said by the frame.
+
+## Asking and acting (`composables/useWorkforceView.js`)
+
+| What | How |
+|---|---|
+| One answer | `useWorkforceResource((ask) => ask('/orders/4'), { also, ready, of })`: behind the door of the office, with the filters in `takes`, again when they change |
+| A list | `useWorkforceList((ask, params) => ask('/orders', params), ['state', 'q'], { also, under, of, opens })`: `rows, meta, filters, isNarrowed, set, clear`, kept in the address |
+| An act | `useWorkforceApi().post('/orders', body)` and `put, patch, delete, raw, get` |
+| What is in view | `useWorkforceView()`: `office, asked, isNarrowed, valueOf, narrow`, and on a `drawn` page `view` (`office` or `management`), `setView, picked, pick(id)` |
+| Again while something runs | `useWhileUnderWay(isUnderWay, again)` |
+
+- **Another office is another page.** The frame takes the old one away whole, with its answers, forms and dialogs; an act begun in it still goes to its own office. Do not watch the office, and keep nothing of a page outside it.
+- `of: 'mine'` asks `/workforce/mine/…`, `of: 'center'` asks `/workforce/center/…`; `of` as an option does so for a part of a page.
+- The names `office, entity, department, role, range, start, end, view, picked` in an address belong to the frame. No list filter is called so.
+- A link inside the center needs no office. One from outside, a notice or another center, names it: `/workforce/work/4?office=21`, or `?entity=7` for the office of a company. A link gives no right.
+- No page imports `api/client.js` or `api/workforce.js`. An answer of the server that the office is off has the error `workforce_is_off`.
+
+## Shared parts (`shared/`)
+
+Who: `{ id: 'd12'|'u7', being: 'ai'|'human', name, name_ar, title, title_ar, department, department_ar, look: { cast }, to }`.
+
+| Part | Takes | When |
+|---|---|---|
+| `WhoLine` | `who, size, plain` | Anybody, always with the words AI employee or colleague. `plain` inside something that is a link |
+| `WhoFace` | `who, size` | The face alone, only where the name stands beside it. Pictures: `resources/office/faces/<cast>.webp`, initials until then |
+| `StateMark` | `state, of, why` | Any state. `of`: `figure` (default), `order`, `deployment`, `office`, `approval`, `verdict`; the lists are in `lib/workforce/states.js` |
+| `StepsDone` | `done, known` | Progress. Never a percentage of one's own |
+| `SinceWhen` | `on, since, heard, as-of, stale` | Moments, and whether they are too old |
+| `OrderRow` | `order` `{ id, title, title_ar, who, stage, why, steps_done, steps_known, due, is_overdue, priority, to }`, `own` | A task in a `ul`. `own` leaves out who has it |
+| `ResultCard` | `result` `{ title, title_ar, summary, summary_ar, by, made_at, version, coverage, unknown, review, evidence, to }`; slot `acts` | A result with what it rests on and what stayed unknown |
+| `ReviewNote` | `review` `{ verdict, by, kind, at, said }` or null | `verdict`: `passed, changes, rejected, escalated`; `kind`: `checks, person, qualified` |
+| `LevelNote` | `level` 1 to 4, `short` | How far somebody may go by itself |
+| `LimitLine` | `label, used, limit, currency, estimated` | Used of a limit, in money or a count. Null is not nought |
+| `ApprovalRow` | `approval` `{ id, title, title_ar, status, by, on_behalf_of, risk, amount, currency, asked_at, expires_at, may_decide }`; emits `open(id)` | A request in a `ul`. It is decided in `ApprovalDialog` with a `desk` |
+| `EventLine` | `events` `[{ seq, type, at, who, about, facts }]`, `most` | What happened. A new type gets its words in `parts.{en,ar}.js` under `events` |
+| `ChooseWho` | `legend, people`, `v-model` (an id) | Choose somebody. `held` `{ text, text_ar }` on one says why not |
+| `StopDialog` | `kind` (`work, employee, department, office`), `name, pause, send(reason)`; emits `close, done` | Before anything is stopped or paused |
+
+From `components/strategy/`: `SaidLines, GapsNote, CoverageNote, ConfidenceNote, EvidenceList, CompareTable, CenterFigure, ChartFigure`, and `DecisionBar` with its `desk`.
+From the application: `DataTable, FirstFew, FoldedPart, PlainForm, LegalDialog` with `useDialog`, `RecordState` for a record that is not there, `OpenableLink` and `OpenableName` for every way elsewhere.
+
+## Tests and guards
+
+`testing/workforce.mjs` gives the offices (`workforceOffices`), a reader with named pages (`holderOf`) and what the server does not answer yet (`NOT_THERE_YET`, passed as `invented`). See `pages/workforce/workforceFrame.test.mjs`.
+`pages/workforce/workforceParts.test.mjs` holds: no table, chart, store, skeleton or colour of one's own, no request past the door, no file over 320 lines. Every text in both languages, logical properties only.

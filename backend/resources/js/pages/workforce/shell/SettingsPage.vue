@@ -73,7 +73,7 @@ const openGroup = () => dialog.ask({
     send: ({ name, name_ar: nameAr, entities }) => workforce.openOffice({ kind: 'group', name_en: name, name_ar: nameAr, entities }),
 });
 
-const columns = computed(() => [...['office', 'kind', 'companies', 'state'].map((key) => ({ key, label: word(key) })), ...(mayTurn.value ? [{ key: 'act', label: word('act') }] : [])]);
+const columns = computed(() => [...['office', 'kind', 'companies', 'state'].map((key) => ({ key, label: word(key), nothing: (row) => key === 'companies' && row.kind !== 'group' })), ...(mayTurn.value ? [{ key: 'act', label: word('act') }] : [])]);
 const rows = computed(() => (answer.value?.offices ?? []).map((one) => ({ ...one, key: keyOf(one), called: nameOf(one), isClosed: !['off', null].includes(one.why ?? null) })));
 
 const LINKS = { users: '/admin/users', companies: '/admin/companies', ai: '/admin/ai' };
@@ -94,7 +94,7 @@ const links = computed(() => Object.entries(LINKS).filter(([, to]) => opens(to) 
       <DataTable :columns="columns" :rows="rows" row-key="key">
         <template #cell-office="{ row }"><bdi>{{ row.called }}</bdi></template>
         <template #cell-kind="{ row }">{{ word(`kinds.${row.kind === 'group' ? 'group' : 'company'}`) }}</template>
-        <template #cell-companies="{ row }">{{ formatList(row.companies.map((one) => asWritten(nameOf(one))), locale) }}</template>
+        <template #cell-companies="{ row }">{{ row.kind === 'group' ? formatList(row.companies.map((one) => asWritten(nameOf(one))), locale) : '' }}</template>
         <template #cell-state="{ row }"><StateMark of="office" :state="row.state" /></template>
         <template #cell-act="{ row }">
           <UiButton v-if="row.id === null && isOn && !row.isClosed" size="sm" :aria-label="`${word('open')}: ${row.called}`" @click="openFor(row)">{{ word('open') }}</UiButton>

@@ -32,9 +32,9 @@ const count = (value) => formatNumber(value, { locale: locale.value });
     <p class="limit__says">
       <span v-if="used === null">{{ t('workforce.parts.limit.unknown') }}</span>
       <MoneyText v-else-if="currency" class="limit__used" :value="used" :currency="currency" /><span v-else class="limit__used num">{{ count(used) }}</span>
-      <span v-if="used !== null && estimated">{{ t('workforce.parts.limit.estimated') }}</span>
       <span v-if="limit === null">{{ t('workforce.parts.limit.none') }}</span>
       <span v-else>{{ t('workforce.parts.limit.of') }} <MoneyText v-if="currency" :value="limit" :currency="currency" /><span v-else class="num">{{ count(limit) }}</span></span>
+      <span v-if="used !== null && estimated">{{ t('workforce.parts.limit.estimated') }}</span>
     </p>
     <ProgressBar v-if="share !== null" :percent="share" :height="6" :tone="isOver ? 'danger' : 'brand'" aria-hidden="true" />
   </div>

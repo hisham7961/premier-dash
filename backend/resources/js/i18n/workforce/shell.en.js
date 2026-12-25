@@ -13,7 +13,7 @@ export default {
     bar: {
         label: 'What is in view',
         office: 'Office',
-        group: { one: '{name}, group of {n} company', other: '{name}, group of {n} companies' },
+        group: '{name}, a group',
         groupOf: 'One office for {companies}',
         states: {
             off: '{name}, turned off',

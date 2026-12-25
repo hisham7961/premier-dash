@@ -38,8 +38,7 @@ const about = computed(() => [own('title'), own('department')].filter(Boolean));
 .who__name { font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .who__name a { color: inherit; text-decoration: none; }
 .who__name a:hover { text-decoration: underline; }
-.who__about { display: flex; flex-wrap: wrap; gap: 0 8px; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); overflow-wrap: anywhere; }
+.who__about { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); overflow-wrap: anywhere; }
 .who__being { font-weight: 600; }
-.who__being:not(:last-child) { padding-inline-end: 8px; border-inline-end: 1px solid var(--border-strong); }
 .who__nobody { font-size: 13.5px; color: var(--text-muted); }
 </style>

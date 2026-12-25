@@ -54,7 +54,7 @@ const closed = computed(() => {
     return store.openId === null ? 'offHere' : null;
 });
 
-const hasBar = computed(() => of.value !== 'center' && store.state === 'ready' && store.isOn && store.offices.length > 0);
+const hasBar = computed(() => of.value !== 'center' && store.state === 'ready' && store.isOn && store.offices.length > 0 && !store.isRefused);
 const isHeld = computed(() => of.value === 'office' && closed.value === null && ['paused', 'stopped'].includes(store.office.state));
 
 /** Another office is another page. What stood in the first is taken away whole, and nothing of it fades out under the name of the next. */
