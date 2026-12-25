@@ -146,7 +146,9 @@ final readonly class Terms
 
     /**
      * What is different from another version, and which of it has to be tested and approved anew: whatever lets an
-     * employee do more, see more, cost more, be looked at less, or be told something else in instructions.
+     * employee do more, see more, cost more, be looked at less, know less than was required, or be told something
+     * else than before: in instructions, as a duty or a goal, when to begin and to whom to bring what it made. In
+     * which language and tone it speaks is neither. A word that is not decided here has to be tested.
      *
      * @param  array<string, mixed>  $before  `terms` of the other version
      * @param  array<string, mixed>  $after
@@ -161,13 +163,14 @@ final readonly class Terms
         $more = static fn (array $one, array $other): bool => array_diff(array_map($same, $other), array_map($same, $one)) !== [];
 
         return ['changed' => $changed, 'material' => array_values(array_filter($changed, static fn (string $key): bool => match ($key) {
-            'skills', 'permissions', 'sources', 'may_begin', 'triggers' => $more($before[$key], $after[$key]),
+            'skills', 'permissions', 'sources', 'may_begin', 'triggers', 'duties', 'goals', 'schedules', 'results' => $more($before[$key], $after[$key]),
             'level' => $after['level'] > $before['level'],
             // No limit named is the ceiling of the installation, and no budget named is no money at all.
             'limits' => array_any(self::LIMITS, static fn (string $one): bool => ($after['limits'][$one] ?? PHP_INT_MAX) > ($before['limits'][$one] ?? PHP_INT_MAX)),
             'review' => array_any(array_keys($after['review']), static fn (string $one): bool => array_search($after['review'][$one], self::REVIEWS, true) < array_search($before['review'][$one], self::REVIEWS, true)),
-            'instructions', 'budget', 'model', 'activities', 'brands', 'escalate_to' => true,
-            default => false,
+            'training' => $before['training']['curriculum'] !== $after['training']['curriculum'] || $more($after['training']['required'], $before['training']['required']),
+            'language', 'tone' => false,
+            default => true,
         }))];
     }
 }

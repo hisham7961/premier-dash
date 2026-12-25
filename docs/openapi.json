@@ -106432,7 +106432,7 @@
         "/api/v1/workforce/offices/{office}/departments/{department}": {
             "put": {
                 "operationId": "workforceOfficesDepartmentsUpdate",
-                "summary": "Rename a department, move it under another one or in the order, name its lead or its manager. Whoever leads a department works in it, and leading it gives no right. Answers with the whole list.",
+                "summary": "Rename a department, move it under another one or in the order, name its lead or its manager. Whoever leads a department works in it, and leading it gives no right. Answers with the whole list. `lock_version` is the one that was read; changed by somebody else since then, this answers 409.",
                 "tags": [
                     "Analytics"
                 ],
@@ -106505,7 +106505,7 @@
         "/api/v1/workforce/offices/{office}/departments/{department}/close": {
             "post": {
                 "operationId": "workforceOfficesDepartmentsClose",
-                "summary": "Close a department. `to_department_id` says where whoever works in it goes, with the departments under it. Those who retired or left before stay in it, so that what was is still read.",
+                "summary": "Close a department. `to_department_id` says where whoever works in it goes, with the departments under it. Those who retired or left before stay in it, so that what was is still read. `lock_version` is the one that was read; changed by somebody else since then, this answers 409.",
                 "tags": [
                     "Analytics"
                 ],
@@ -106578,7 +106578,7 @@
         "/api/v1/workforce/offices/{office}/departments/{department}/reopen": {
             "post": {
                 "operationId": "workforceOfficesDepartmentsReopen",
-                "summary": "Open a closed department again.",
+                "summary": "Open a closed department again. `lock_version` is the one that was read; changed by somebody else since then, this answers 409.",
                 "tags": [
                     "Analytics"
                 ],
@@ -106651,7 +106651,7 @@
         "/api/v1/workforce/offices/{office}/deployments/{deployment}": {
             "get": {
                 "operationId": "workforceOfficesDeploymentsShow",
-                "summary": "One employee in one office: its names, place, state, the version in force and the one that is open with what is missing in it, its skills with why one of them is not ready, whom it manages and reviews, its open work, its next turn and what this reader may do. The instructions are for whoever writes, approves or governs.",
+                "summary": "One employee in one office: its names, place, state, the version in force and the one that is open with what is missing in it, its skills with why one of them is not ready, whom it manages and reviews, its open work, its next turn and what this reader may do. `held_back` says why one that is set to work does not work today. The instructions are for whoever writes, approves or governs.",
                 "tags": [
                     "Analytics"
                 ],
@@ -106715,7 +106715,7 @@
             },
             "put": {
                 "operationId": "workforceOfficesDeploymentsUpdate",
-                "summary": "Another name, title, description or look. `lock_version` is the one that was read; changed by somebody else since then, this answers 409.",
+                "summary": "Another name, title, description or look. A shared employee is renamed by whoever made it, where they may in every office it stands in. `lock_version` is the one that was read; changed by somebody else since then, this answers 409.",
                 "tags": [
                     "Analytics"
                 ],
@@ -107558,7 +107558,7 @@
             },
             "put": {
                 "operationId": "workforceOfficesPeopleUpdate",
-                "summary": "Another part, title, department or manager.",
+                "summary": "Another part, title, department or manager. `lock_version` is the one that was read; changed by somebody else since then, this answers 409.",
                 "tags": [
                     "Analytics"
                 ],
@@ -107631,7 +107631,7 @@
         "/api/v1/workforce/offices/{office}/people/{person}/leave": {
             "post": {
                 "operationId": "workforceOfficesPeopleLeave",
-                "summary": "Somebody leaves the office. Open work on their name stands in the way, and `successor_user_id` takes over everything else they answered for. Their record stays.",
+                "summary": "Somebody leaves the office. Open work on their name stands in the way, and `successor_user_id` takes over everything else they answered for. Their record stays. `lock_version` is the one that was read; changed by somebody else since then, this answers 409.",
                 "tags": [
                     "Analytics"
                 ],

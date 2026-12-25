@@ -13,6 +13,8 @@ final class DepartmentRequest extends FormRequest
     public function rules(): array
     {
         return [
+            // The number of the department as it was read.
+            'lock_version' => [$this->isMethod('put') ? 'required' : 'exclude', 'integer', 'min:1'],
             'keys' => ['sometimes', 'array', 'min:1', 'max:10'],
             'keys.*' => ['string', 'max:48', 'distinct'],
             'name_en' => ['sometimes', 'nullable', 'string', 'max:120'],

@@ -26,11 +26,11 @@ class WorkforcePerson extends Model
 
     protected $guarded = ['id'];
 
-    protected $attributes = ['part' => 'member', 'standing' => 'available', 'look' => '{}'];
+    protected $attributes = ['lock_version' => 1, 'part' => 'member', 'standing' => 'available', 'look' => '{}'];
 
     protected function casts(): array
     {
-        return ['look' => 'array', 'standing_until' => 'immutable_datetime', 'standing_at' => 'immutable_datetime', 'from_on' => 'immutable_date', 'until_on' => 'immutable_date', 'user_id' => 'integer'];
+        return ['lock_version' => 'integer', 'look' => 'array', 'standing_until' => 'immutable_datetime', 'standing_at' => 'immutable_datetime', 'from_on' => 'immutable_date', 'until_on' => 'immutable_date', 'user_id' => 'integer'];
     }
 
     /**

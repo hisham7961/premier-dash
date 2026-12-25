@@ -16,6 +16,7 @@ use App\Domain\Workforce\Staff\StaffMoves;
 use App\Domain\Workforce\Staff\Template;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Domain\Workforce\Staff\Terms;
+use App\Domain\Workforce\Staff\WorksToday;
 use App\Http\Support\Refusal;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
@@ -25,6 +26,7 @@ use App\Models\WorkforceEmployee;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforcePerson;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * How the staff of an office is told: a person as a person and an employee as an employee, everywhere in the same
@@ -37,12 +39,26 @@ final readonly class StaffAnswer
     /** What a row of employees needs beside itself. @var list<string> */
     public const ROW = ['employee.assistantOf', 'department', 'managerPerson', 'managerEmployee.employee', 'reviewerPerson', 'reviewerEmployee.employee', 'responsible', 'version'];
 
-    public function __construct(private StaffDesk $desk, private SkillCatalogue $skills, private Schedules $schedules, private OfficeClock $clock) {}
+    public function __construct(private StaffDesk $desk, private SkillCatalogue $skills, private Schedules $schedules, private OfficeClock $clock, private WorksToday $today) {}
 
     /** @return array{kind: string, id: int, name: string, name_ar: string, title: null, title_ar: null}|null */
     public static function person(?User $person): ?array
     {
         return $person === null ? null : ['kind' => 'person', 'id' => (int) $person->id, 'name' => $person->name, 'name_ar' => $person->name, 'title' => null, 'title_ar' => null];
+    }
+
+    /** Somebody who has a part with an employee, and whether they still reach the office. @return array<string, mixed>|null */
+    private static function stands(?User $person, WorkforceOffice $office): ?array
+    {
+        return $person === null ? null : [...self::person($person), 'reaches_the_office' => OfficesInReach::reaches($person, $office)];
+    }
+
+    /** What a person wrote is told as they wrote it. The platform gives a word of its own, which is told in both languages. @return array{state_reason: string|null, state_reason_ar: string|null} */
+    private static function why(?string $reason): array
+    {
+        $told = static fn (string $language): ?string => $reason !== null && preg_match('/^[a-z_]+$/D', $reason) === 1 && Lang::has($key = self::WORDS.'.reasons.'.$reason, $language, false) ? (string) __($key, [], $language) : $reason;
+
+        return ['state_reason' => $told('en'), 'state_reason_ar' => $told('ar')];
     }
 
     /** @return array<string, mixed>|null by the number of the deployment, which is what an address takes */
@@ -71,11 +87,13 @@ final readonly class StaffAnswer
             'name' => $employee->name_en, 'name_ar' => $employee->name_ar, 'title' => $employee->title_en, 'title_ar' => $employee->title_ar, 'look' => (object) $employee->look,
             'role' => $employee->template_key, 'specialist' => $employee->specialist, 'officer' => $employee->officer, 'assistant_of' => self::person($employee->assistantOf),
             'department' => self::named($one->department),
-            'manager' => self::person($one->managerPerson) ?? self::employee($one->managerEmployee),
-            'reviewer' => self::person($one->reviewerPerson) ?? self::employee($one->reviewerEmployee),
-            'responsible' => self::person($one->responsible),
+            'manager' => self::stands($one->managerPerson, $office) ?? self::employee($one->managerEmployee),
+            'reviewer' => self::stands($one->reviewerPerson, $office) ?? self::employee($one->reviewerEmployee),
+            'responsible' => self::stands($one->responsible, $office),
             'level' => $one->level, 'at_once' => $one->at_once,
-            'state' => $one->state, 'state_reason' => $one->state_reason, 'state_at' => $one->state_at?->toIso8601String(),
+            'state' => $one->state, ...self::why($one->state_reason), 'state_at' => $one->state_at?->toIso8601String(),
+            // Set to work, and still not at work today: which of its days it is, or that nobody answers for it any more.
+            'held_back' => $one->isSetToWork() ? Refusal::sentences($this->today->whyNot($one, $office), self::WORDS) : [],
             'version' => StaffMoves::hasTerms($one->state) ? $one->version?->number : null,
             'from_on' => $one->from_on?->toDateString(), 'until_on' => $one->until_on?->toDateString(),
             'lock_version' => $one->lock_version, 'may' => $this->desk->may($one, $office, $reader),
@@ -210,7 +228,7 @@ final readonly class StaffAnswer
             ...self::named($one), 'key' => $one->key, 'under' => $one->parent_id === null ? null : (int) $one->parent_id, 'position' => $one->position,
             'lead' => self::employee($one->lead), 'manager' => self::person($one->manager),
             'employees' => (int) ($employees[$one->id] ?? 0), 'people' => (int) ($people[$one->id] ?? 0),
-            'closed_at' => $one->archived_at?->toIso8601String(), 'may' => ! $staffs ? [] : ($one->archived_at === null ? ['change', 'close'] : ['reopen']),
+            'closed_at' => $one->archived_at?->toIso8601String(), 'lock_version' => $one->lock_version, 'may' => ! $staffs ? [] : ($one->archived_at === null ? ['change', 'close'] : ['reopen']),
         ];
     }
 
@@ -227,7 +245,8 @@ final readonly class StaffAnswer
             'standing' => $stands, 'standing_until' => $stands === null || $stands === 'available' ? null : $one->standing_until?->toIso8601String(), 'standing_at' => $stands === null ? null : $one->standing_at?->toIso8601String(),
             'from_on' => $one->from_on?->toDateString(), 'until_on' => $one->until_on?->toDateString(), 'here' => $here,
             // Whoever lost a book since still stands in the list, and may no longer be given anything.
-            'reaches_the_office' => OfficesInReach::person($one->user_id, (int) $office->id) !== null,
+            'reaches_the_office' => OfficesInReach::reaches($one->user, $office),
+            'lock_version' => $one->lock_version,
             'may' => array_keys(array_filter([
                 'stand' => $here && (int) $one->user_id === (int) $reader->id,
                 'change' => $here && OfficesInReach::holdsFor($reader, P::WORKFORCE_STAFF, $office),

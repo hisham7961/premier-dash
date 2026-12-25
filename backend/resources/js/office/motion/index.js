@@ -8,6 +8,7 @@
 import { Crowd, Person } from './crowd.js';
 import { Errands } from './errands.js';
 import { Gaze } from './gaze.js';
+import { Habits } from './habits.js';
 import { seeded } from './random.js';
 
 const PER_PICTURE = 1300; // cells of the ways worked out at each picture
@@ -53,6 +54,7 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
     });
 
     const errands = new Errands(crowd, (id) => people.get(id));
+    const habits = new Habits(crowd);
     const lit = { work: new Set(), meeting: new Set() }; // what was told to the stage
 
     /** Screens and lamps where somebody works, light over the table once somebody of a meeting sits at it: only what changed is told. */
@@ -123,7 +125,7 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
     const tellBusy = () => stage.busy('motion', Boolean(world) && (crowd.busy || errands.busy || (motion === 'full' && drawn.size > 0)));
 
     const load = async (one, figure) => {
-        const puppet = await cast.puppet(figure.look, figure.being);
+        const puppet = await cast.puppet(figure.look, figure.being, figure.id);
         if (closed || people.get(figure.id) !== one) { puppet.free(); return false; }
         puppet.object.userData.figure = figure.id;
         puppet.object.visible = false;
@@ -172,7 +174,7 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
                 if (!one) {
                     const person = new Person(figure.id, null);
                     const random = seeded(figure.id);
-                    one = { person, figure, n: people.size, floor: null, alpha: 1, marked: null, place: { floor: null, x: 0, y: 0, z: 0, turn: 0, walking: false, sitting: false, settled: false }, view: null, sight: { seen: true, px: 100, calm: false }, gaze: new Gaze(person, random), group: null, level: 0, first: false };
+                    one = { person, figure, random, n: people.size, floor: null, alpha: 1, marked: null, place: { floor: null, x: 0, y: 0, z: 0, turn: 0, walking: false, sitting: false, settled: false }, view: null, sight: { seen: true, px: 100, calm: false }, gaze: new Gaze(person, random), group: null, level: 0, first: false };
                     people.set(figure.id, one);
                     if (at) { one.first = true; lay(one, figure); loads.push(load(one, figure)); } else loads.push(load(one, figure).then((is) => { if (is) { one.first = motion === 'still'; lay(one, one.figure); gather(); tellBusy(); stage.invalidate(); } }));
                     continue;
@@ -240,13 +242,14 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
             const whole = left;
             const seen = current();
             crowd.turn(left, PER_PICTURE);
-            for (; left > 1e-6; left -= FINEST) crowd.step(seen, Math.min(left, FINEST));
+            for (; left > 1e-6; left -= FINEST) for (const floor of world.floors) if (floor.id === seen || floors.has(floor.id)) crowd.step(floor.id, Math.min(left, FINEST));
             for (const floor of world.floors) {
-                if (floor.id === seen) { late.set(floor.id, 0); continue; }
+                if (floor.id === seen || floors.has(floor.id)) { late.set(floor.id, 0); continue; }
                 const due = (late.get(floor.id) ?? 0) + whole;
                 if (due >= UNSEEN) { crowd.step(floor.id, due); late.set(floor.id, 0); } else late.set(floor.id, due);
             }
             errands.step();
+            habits.step(people.values(), motion !== 'full');
             if ((beat & 7) === 0) { lightWork(); lightMeetings(); }
             showAll(whole);
             tellBusy();
