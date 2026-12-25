@@ -69,12 +69,16 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - `LayoutDesk` (draft, publish, go back, marks by hand, desks put and exchanged) and `RoomSetDesk` are the only writers besides; looks: `Staff\Looks`; into another company: `Staff\StaffTransfer`.
 - `HouseRule`, `LayoutRules`, `LayoutPlanner`: the rule of the floors and the law of what can be built, the same as `resources/js/office/plan.js` and `samples.js`; both read one file of cases, and both change together.
 - What a move would do, with desk and work in hand: `GET deployments/{d}/moves`.
+- What was arranged by hand and is given back is laid anew by its set, in the modes and in a draft alike; a room of one's own is not given back. A draft reads against the version it was begun from (`from`), and `would.move` names everybody whose desk changes.
 
 ## The picture (`resources/js/office`)
 The engine knows neither the server nor Vue: `openOffice(canvas, …)`, `openTable(…)`, what goes in and out in `contract.js` and the readme. Loaded only when it is shown. To look at it: `node tools/office/look.mjs`.
 
 ## Pages
 Shared parts, the frame and how a page is listed: `resources/js/components/workforce/README.md`. A page has its row in `Domain/Navigation/Pages/WorkforcePages.php` and none before it stands. Words in `resources/js/i18n/workforce/<piece>.{en,ar}.js`. The answer says in `may` what the reader may do: a button is shown by that alone.
+
+## The phone (`mobile/lib/ui/screens/workforce`)
+The frame, the shared parts and how a page is added: `README.md` there. A page of the server that the phone does not draw yet stands in `mobile/test/workforce_still_to_come.dart`, written by `python3 tools/v5/phone_waits.py`; words come over from the web with `node tools/v6/phone_words.mjs`.
 
 ## Tests
 `Tests\Support\WorkforceWorld`: offices `$oursOffice, $twoBooksOffice, $ownBooksOffice, $plannedOffice, $theirsOffice, $groupOffice`, people `$owner, $insider, $stranger, $half, $adviser`; `employ`, `order`, `inOffice`, `pastTheDoors`, `putOffice`, `callAs`, `skillsAreThere`, `testsSay`. Beside it `WorkInAnOffice`, `SkillWorld`, `PaysForTheWorkforce`, `RemembersInAnOffice`.
