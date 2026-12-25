@@ -123,7 +123,7 @@ export function createStage(canvas, options = {}) {
         const casts = care.shadow > 0;
         if (light.sun.castShadow !== casts) light.sun.castShadow = casts;
         renderer.shadowMap.enabled = casts;
-        marks.strength(casts ? 0.8 : 0.95);
+        marks.strength(casts ? 1.1 : 1.2);
         surfaces.anisotropy(Math.min(care.grain, renderer.capabilities.getMaxAnisotropy()));
         if (!care.mirror) mirror.off();
         if (current && casts) light.over(current, care.shadow);

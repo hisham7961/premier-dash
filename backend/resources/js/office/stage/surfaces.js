@@ -43,11 +43,36 @@ where_ = modelMatrix * where_;
 float top_ = standing(where_.xz);
 if (foot_ < 0.0) transformed.y += min(top_, -foot_) + foot_;
 else transformed.y = min(transformed.y, top_);`;
+/** Behind the glazing that is seen from within lies the town: in the day a pale one in the haze, in the evening its lights. From outside the same glass is clear. */
+const BEYOND = /* glsl */`
+vBeyond = step(0.0, _wall.z) * step(0.5, dot(_wall.xy, _wall.xy)) * smoothstep(0.1, 0.35, -dot(_wall.xy, uEye));`;
+const TOWN = /* glsl */`
+varying float vBeyond;
+uniform vec3 uSky;
+uniform vec3 uHaze;
+uniform vec3 uTown;
+uniform float uNight;
+float dice(float n) { return fract(sin(n * 91.7) * 4371.3); }
+vec3 town(float along, float up) {
+    vec3 c = mix(uHaze, uSky, smoothstep(0.7, 2.7, up));
+    for (int k = 0; k < 2; k++) {
+        float wide = k == 0 ? 0.62 : 0.95;
+        float n = floor(along / wide) + float(k) * 57.0;
+        float in_ = fract(along / wide);
+        float high = (k == 0 ? 1.25 : 0.72) + dice(n) * (k == 0 ? 0.95 : 0.7);
+        float house = smoothstep(high + 0.05, high - 0.05, up) * smoothstep(0.0, 0.07, in_) * smoothstep(1.0, 0.93, in_);
+        c = mix(c, mix(uHaze, uTown, k == 0 ? 0.5 : 0.95), house * 0.85);
+        vec2 cell = vec2(in_ * 6.0, up * 7.0);
+        float lit = step(0.84, dice(n * 7.0 + floor(cell.x) * 3.0 + floor(cell.y) * 17.0)) * smoothstep(0.5, 0.15, length(fract(cell) - 0.5));
+        c += vec3(1.0, 0.62, 0.28) * lit * house * uNight * 0.45;
+    }
+    return c;
+}`;
 
 export function createSurfaces() {
     const shared = {
         uEye: { value: new Vector2(0, 1) }, uHouse: { value: new Vector4(0, 0, 1, 1) }, uMap: { value: null }, uPlan: { value: new Vector4(0, 0, 1, 1) }, uLevel: { value: 0 },
-        uLamp: { value: new Vector3() }, uDay: { value: new Vector3() }, uGlow: { value: 1 }, uCorner: { value: 1 }, uMirror: { value: null }, uMirrorAt: { value: new Matrix4() }, uShine: { value: 0 }, uAbove: { value: new Color('#7d6a5a') },
+        uLamp: { value: new Vector3() }, uDay: { value: new Vector3() }, uGlow: { value: 1 }, uCorner: { value: 1 }, uGleam: { value: 0.7 }, uMirror: { value: null }, uMirrorAt: { value: new Matrix4() }, uShine: { value: 0 }, uSky: { value: new Color() }, uHaze: { value: new Color() }, uTown: { value: new Color() }, uNight: { value: 0 }, uAbove: { value: new Color('#7d6a5a') },
     };
     const textures = {};
     const own = [];
@@ -65,9 +90,9 @@ export function createSurfaces() {
                 .replace('#include <common>', `#include <common>
 varying vec3 vAt;
 ${toned ? 'attribute vec4 _tone;\nattribute vec4 _surf;\nvarying vec4 vTone;\nvarying vec4 vSurf;\nvarying float vOn;' : ''}
-${sinks ? SINK : ''}`)
+${sinks ? SINK : ''}${sinks && glass ? '\nvarying float vBeyond;' : ''}`)
                 .replace('#include <begin_vertex>', `#include <begin_vertex>
-${sinks ? SUNK : ''}
+${sinks ? SUNK : ''}${sinks && glass ? BEYOND : ''}
 ${toned ? `vec3 dye = vec3(1.0);
 vOn = 1.0;
 #ifdef USE_BATCHING_COLOR
@@ -99,7 +124,9 @@ uniform vec3 uDay;
 uniform float uLevel;
 uniform float uGlow;
 uniform float uCorner;
+${glass ? 'uniform float uGleam;' : ''}
 ${toned ? 'varying vec4 vTone;\nvarying vec4 vSurf;\nvarying float vOn;' : ''}
+${glass && sinks ? TOWN : ''}
 vec3 lampsAt(vec2 at) { vec4 m = texture2D(uMap, (at - uPlan.xy) * uPlan.zw); return vec3(m.r * m.r, m.a * m.a, m.g) * vec3(${MOST.toFixed(2)}, ${MOST.toFixed(2)}, 1.0); }`);
             if (toned) {
                 f = f.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vTone.rgb;\nfloat isScreen = step(0.02, vSurf.b) * step(0.5, vSurf.g);\ndiffuseColor.rgb *= mix(1.0, mix(0.035, 1.0, vOn), isScreen);')
@@ -137,13 +164,27 @@ diffuseColor.a = min(0.85, diffuseColor.a * 0.8 + edgeOn * 0.5);`);
     float smooth_ = 1.0 - roughnessFactor;
     float shine = pow(max(0.0, dot(reflect(-eye_, facing), from)), mix(5.0, 60.0, smooth_ * smooth_)) * smooth_ * smooth_;
     reflectedLight.indirectSpecular += uLamp * lamp * shine * own * mix(vec3(0.16), diffuseColor.rgb, metalnessFactor);
+${glass ? `{ // what a sheet of glass gives back: soft bands of light that wander as one moves
+        float slant = dot(vAt.xz, vec2(0.62, 0.46)) + up * 0.42 + (eye_.x - eye_.z) * 5.0;
+        float band = smoothstep(0.35, 0.8, sin(slant * 2.1)) * 0.6 + smoothstep(0.55, 0.85, sin(slant * 5.3 + 1.3)) * 0.4;
+        float gleam = band * (1.0 - abs(facing.y)) * smoothstep(-0.1, 1.2, up);
+        totalEmissiveRadiance += vec3(1.0, 0.95, 0.88) * gleam * uGleam;
+        diffuseColor.a += gleam * 0.16;
+    }` : ''}
+${glass && sinks ? `if (vBeyond > 0.0) {
+        vec3 way_ = vAt - cameraPosition;
+        vec3 far_ = town(atan(way_.x, -way_.z) * 34.0 + 40.0 + vAt.z * 0.35, up);
+        reflectedLight.directDiffuse *= 1.0 - vBeyond; reflectedLight.indirectDiffuse *= 1.0 - vBeyond; reflectedLight.directSpecular *= 1.0 - vBeyond;
+        totalEmissiveRadiance = totalEmissiveRadiance * mix(1.0, 0.35, vBeyond) + far_ * vBeyond;
+        diffuseColor.a = mix(diffuseColor.a, 0.96, vBeyond);
+    }` : ''}
 ${shines ? `if (uShine > 0.0) {
         vec4 back = uMirrorAt * vec4(vAt.x, uLevel, vAt.z, 1.0);
         float grain = dot(diffuseColor.rgb, vec3(0.6));
         vec2 spot = back.xy / back.w + (grain - 0.15) * 0.004;
         vec3 seen_ = textureLod(uMirror, spot, 1.6).rgb * 0.6 + textureLod(uMirror, spot, 3.2).rgb * 0.4;
-        float keen = 0.08 + 0.6 * pow(1.0 - max(0.0, eye_.y), 3.0);
-        reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, seen_, clamp(keen * smooth_ * 1.5, 0.0, 0.5) * facing.y);
+        float keen = 0.17 + 0.7 * pow(1.0 - max(0.0, eye_.y), 3.0);
+        reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, seen_, clamp(keen * smooth_ * 1.5, 0.0, 0.55) * facing.y);
     }` : ''}
 }`);
         };
@@ -157,7 +198,7 @@ ${shines ? `if (uShine > 0.0) {
         leaf: made({ side: DoubleSide }, { toned: true }),
         oak: made({}, { toned: true }), walnut: made({}, { toned: true }), cloth: made({}, { toned: true }), stone: made({}, { toned: true }),
         glass: made({ transparent: true, opacity: 0.28, depthWrite: false }, { toned: true, glass: true }),
-        floor_oak: made({}, { toned: true, shines: true }), floor_walnut: made({}, { toned: true, shines: true }), floor_stone: made({}, { toned: true, shines: true }), carpet: made({}, { toned: true }),
+        floor_oak: made({ color: '#f7ecdc' }, { toned: true, shines: true }), floor_walnut: made({}, { toned: true, shines: true }), floor_stone: made({}, { toned: true, shines: true }), carpet: made({}, { toned: true }),
         wall: made({}, { toned: true, sinks: true }), wall_stone: made({}, { toned: true, sinks: true }), wall_walnut: made({}, { toned: true, sinks: true }),
         pane: made({ transparent: true, opacity: 0.1, depthWrite: false, side: DoubleSide }, { toned: true, sinks: true, glass: true }),
     };

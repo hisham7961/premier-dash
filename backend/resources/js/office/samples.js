@@ -144,6 +144,11 @@ export const LAYOUTS = {
 };
 
 const EVERYBODY = Object.keys(cast.cast);
+/** What suits somebody best, and now and then another cloth, as in any office. */
+function dress(who, n) {
+    const [cloth, accent] = cast.cast[who].usual;
+    return { cast: who, cloth: n % 5 === 3 && cast.cast[who].dress !== 'gulf' ? ['slate', 'sand', 'olive', 'burgundy'][(n >> 2) % 4] : cloth, accent: n % 3 === 1 ? cast.accents[n % cast.accents.length] : accent };
+}
 
 /** `count` people at the places of a layout: most at their desks, one table in a meeting, a few standing. The same every time. `spread`: on all floors, and a second meeting at the top. */
 export function sampleFigures(layout, count, { spread = false } = {}) {
@@ -164,7 +169,7 @@ export function sampleFigures(layout, count, { spread = false } = {}) {
     const put = (seat, posture, mark) => {
         const n = figures.length;
         const being = n % 6 === 5 ? 'human' : 'ai';
-        figures.push({ id: being === 'human' ? `u${n + 1}` : `d${n + 1}`, being, look: { cast: EVERYBODY[n % EVERYBODY.length], cloth: cast.cloths[(n * 3) % cast.cloths.length], accent: cast.accents[n % cast.accents.length] }, room: seat.room, seat: seat.id, posture, mark });
+        figures.push({ id: being === 'human' ? `u${n + 1}` : `d${n + 1}`, being, look: dress(EVERYBODY[(n * 4) % EVERYBODY.length], n), room: seat.room, seat: seat.id, posture, mark });
     };
     inMeeting.forEach((seat, n) => put(seat, n === 0 ? 'speaks_in_meeting' : 'sits_in_meeting', 'busy'));
     const top = spread && layout.floors.length > 1 ? layout.floors.at(-1).rooms.find((r) => r.kind === 'meeting')?.id : null;
