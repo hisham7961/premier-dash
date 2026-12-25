@@ -3,7 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../data/workforce/work_repository.dart';
+import '../../../../data/workforce/orders_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../state/app_state.dart';
 import '../../../widgets/primitives.dart';
@@ -48,7 +48,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
     filters: widget.filters,
     regions: (context, office) {
       final strings = Strings.of(context);
-      final work = WorkRepository(office.desk);
+      final work = OrdersRepository(office.desk);
       String t(String key) => workSay(strings, 'results.$key');
       final who = mapOf(_first?['who']);
 

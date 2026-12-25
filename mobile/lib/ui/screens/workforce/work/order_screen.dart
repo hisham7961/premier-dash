@@ -5,7 +5,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../data/workforce/work_repository.dart';
+import '../../../../data/workforce/orders_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
@@ -64,7 +64,7 @@ class _OrderScreenState extends State<OrderScreen> {
     filters: widget.filters,
     foot: FootBar(_foot),
     regions: (context, office) {
-      final work = WorkRepository(office.desk);
+      final work = OrdersRepository(office.desk);
 
       return [
         RecordSection(
@@ -108,7 +108,7 @@ class _OrderScreenState extends State<OrderScreen> {
   List<Widget> _parts(
     BuildContext context,
     OfficeSubject office,
-    WorkRepository work,
+    OrdersRepository work,
     Json told,
     Json order,
   ) {
@@ -182,7 +182,7 @@ class _OrderScreenState extends State<OrderScreen> {
   }
 
   /// What it is, who has it, where it stands and what it waits for. The answer to its question is written here.
-  Widget _now(BuildContext context, WorkRepository work, Json told, Json order) {
+  Widget _now(BuildContext context, OrdersRepository work, Json told, Json order) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => workSay(strings, key, args);
     final isClosed = order['is_closed_to_you'] == true;

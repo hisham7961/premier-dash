@@ -5,7 +5,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../data/workforce/work_repository.dart';
+import '../../../../data/workforce/orders_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
@@ -68,7 +68,7 @@ class _WorkScreenState extends State<WorkScreen> {
     foot: FootBar(_foot),
     regions: (context, office) {
       final strings = Strings.of(context);
-      final work = WorkRepository(office.desk);
+      final work = OrdersRepository(office.desk);
       final tabs = CenterTabs(
         tabs: [
           for (final way in const ['board', 'list']) (way, workSay(strings, 'board.$way')),
@@ -205,7 +205,7 @@ class _WorkScreenState extends State<WorkScreen> {
 
   // ─── The list ───
 
-  Widget _all(BuildContext context, OfficeSubject office, WorkRepository work) {
+  Widget _all(BuildContext context, OfficeSubject office, OrdersRepository work) {
     final strings = Strings.of(context);
     String t(String key) => workSay(strings, key);
     final who = _opensWith['who'];

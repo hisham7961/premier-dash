@@ -6,7 +6,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/workforce/chief_repository.dart';
-import '../../../../data/workforce/work_repository.dart';
+import '../../../../data/workforce/orders_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
@@ -56,7 +56,7 @@ class _AskScreenState extends State<AskScreen> {
     foot: FootBar(_foot),
     regions: (context, office) {
       final chief = ChiefRepository(office.desk);
-      final work = WorkRepository(office.desk);
+      final work = OrdersRepository(office.desk);
       final gives = widget.auth.user?.can('workforce.assign') ?? false;
 
       return [
