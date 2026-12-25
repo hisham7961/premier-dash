@@ -10,6 +10,7 @@ import TrendChart from '../../TrendChart.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import { countsOf, markOf, shareText } from '../../../lib/workforce/quality.js';
+import { decimalsOf } from '../../../lib/money.js';
 import { formatBucket, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
@@ -33,6 +34,7 @@ const rows = computed(() => props.months.map((month, id) => ({ id, ...month, mea
 const method = computed(() => rows.value.at(-1)?.method_version ?? null);
 const alike = computed(() => rows.value.filter((one) => one.method_version === method.value));
 const points = computed(() => alike.value.map(({ from, measure }) => ({ bucket: from, value: measure.share })));
+const decimals = computed(() => decimalsOf(points.value.find(({ value }) => value !== null)?.value, 0));
 const isDrawn = computed(() => points.value.filter(({ value }) => value !== null).length > 1);
 const month = (row) => formatBucket(row.from, 'month', locale.value, { long: true });
 /** Where another version came to work. */
@@ -48,7 +50,7 @@ const columns = computed(() => [
   <div class="months">
     <UiField class="months__which" :label="word('which')" for-id="months-measure"><UiSelect id="months-measure" :model-value="key" :options="options" @update:model-value="(value) => { chosen = value; }" /></UiField>
     <ChartFigure v-if="isDrawn" :title="inLocale(about, 'name', locale)" :days="{ start: alike[0].from, end: alike.at(-1).until }" unit="%" :says="says" :method="inLocale(about, 'how', locale)">
-      <TrendChart :points="points" :label="inLocale(about, 'name', locale)" grain="month" :decimals="1" currency="%" :height="220" />
+      <TrendChart :points="points" :label="inLocale(about, 'name', locale)" grain="month" :decimals="decimals" currency="%" :height="220" />
     </ChartFigure>
     <p v-else class="months__note">{{ word('noLine') }}</p>
     <DataTable :columns="columns" :rows="[...rows].reverse()" :most="6" framed>
