@@ -69,7 +69,7 @@ final class PayingForAnEmployeeTest extends TestCase
     public function where_the_money_of_the_office_rests_nothing_is_paid(): void
     {
         $this->budget($this->oursOffice, '100');
-        $this->pastTheDoors(fn () => WorkforceHold::query()->create(['office_id' => $this->oursOffice->id, 'scope' => 'budget', 'kind' => 'pause', 'state' => 'asked', 'why' => 'Invented', 'asked_by' => $this->owner->id, 'asked_at' => now()]));
+        $this->pastTheDoors(fn () => WorkforceHold::query()->create(['office_id' => $this->oursOffice->id, 'scope' => 'budget', 'kind' => 'pause', 'why' => 'Invented', 'asked_by' => $this->owner->id, 'asked_at' => now()]));
 
         $this->assertSame(WhoPays::MONEY_OF_THE_OFFICE_RESTS, $this->whyNot());
     }

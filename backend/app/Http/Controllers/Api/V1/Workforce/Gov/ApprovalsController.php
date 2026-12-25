@@ -67,19 +67,19 @@ final class ApprovalsController extends Controller
         return $one === null ? Refusal::notFound(GovAnswer::WORDS) : response()->json(['data' => $this->answer->wholeRequest($one, $office, $request->user())]);
     }
 
-    public function approve(AnswerApprovalRequest $request, WorkforceOffice $office, Approval $approval): JsonResponse
+    public function approve(AnswerApprovalRequest $request, WorkforceOffice $office, int $approval): JsonResponse
     {
-        return $this->after($office, $approval, $request->user(), fn (User $by): array => $this->gate->approve((int) $approval->id, $by, $request->validated('digest'), $request->validated('note')));
+        return $this->after($office, $approval, $request->user(), fn (User $by): array => $this->gate->approve($approval, $by, $request->validated('digest'), $request->validated('note')));
     }
 
-    public function refuse(AnswerApprovalRequest $request, WorkforceOffice $office, Approval $approval): JsonResponse
+    public function refuse(AnswerApprovalRequest $request, WorkforceOffice $office, int $approval): JsonResponse
     {
-        return $this->after($office, $approval, $request->user(), fn (User $by): array => $this->gate->reject((int) $approval->id, $by, $request->validated('digest'), $request->validated('note')));
+        return $this->after($office, $approval, $request->user(), fn (User $by): array => $this->gate->reject($approval, $by, $request->validated('digest'), $request->validated('note')));
     }
 
-    public function withdraw(MaySayWhyRequest $request, WorkforceOffice $office, Approval $approval): JsonResponse
+    public function withdraw(MaySayWhyRequest $request, WorkforceOffice $office, int $approval): JsonResponse
     {
-        return $this->after($office, $approval, $request->user(), fn (User $by): array => $this->gate->withdraw((int) $approval->id, $by, $request->validated('why')));
+        return $this->after($office, $approval, $request->user(), fn (User $by): array => $this->gate->withdraw($approval, $by, $request->validated('why')));
     }
 
     /** What waits for this reader in every office they may enter. */
@@ -101,13 +101,15 @@ final class ApprovalsController extends Controller
     }
 
     /** @param  callable(User): array{0: Approval|null, 1: list<string>}  $answer */
-    private function after(WorkforceOffice $office, Approval $approval, User $by, callable $answer): JsonResponse
+    private function after(WorkforceOffice $office, int $approval, User $by, callable $answer): JsonResponse
     {
-        if ($this->center->of($office, $by)->whereKey($approval->id)->doesntExist()) {
+        $one = $this->center->of($office, $by)->find($approval);
+
+        if ($one === null) {
             return Refusal::notFound(GovAnswer::WORDS);
         }
 
-        if (! ApprovalCenter::isAnsweredHere($approval)) {
+        if (! ApprovalCenter::isAnsweredHere($one)) {
             return $this->refused(['answered_on_its_own_page']);
         }
 

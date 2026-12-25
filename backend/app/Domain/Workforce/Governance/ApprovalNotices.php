@@ -37,7 +37,7 @@ final readonly class ApprovalNotices
 
         $asked = Approval::query()->withoutGlobalScope(ApprovalScope::class)->pending()->whereIn('operation', ApprovalOperation::OF_THE_WORKFORCE)
             ->where('requested_at', '>=', now()->subMinutes(self::MINUTES))->orderBy('id')->get();
-        $people = $asked->isEmpty() ? collect() : User::query()->where('is_active', true)->with('role')->get();
+        $people = $asked->isEmpty() ? collect() : User::query()->where('is_active', true)->with(['role.permissions', 'permissionOverrides', 'companyAccess'])->get();
 
         foreach ($asked as $one) {
             $office = $this->officeOf($one);

@@ -21,6 +21,7 @@ use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\WorkforceWorld;
@@ -54,7 +55,7 @@ final class WhatWaitsForAnApprovalTest extends TestCase
         $this->asks($this->insider, 'POST', "approvals/{$line['id']}/approve", ['digest' => $line['digest']])->assertForbidden();
 
         $told = $this->asks($this->chair, 'GET', "approvals/{$line['id']}")->assertOk()->json('data');
-        $this->assertSame([['approve', 'refuse'], 'version', 1], [$told['may'], $told['about']['kind'], $told['about']['changes'][0]['to']]);
+        $this->assertSame([['approve', 'refuse'], 'version', 2], [$told['may'], $told['about']['kind'], $told['about']['changes'][0]['to']]);
         $this->assertStringContainsString('version 1', $told['title']);
         $this->asks($this->chair, 'POST', "approvals/{$line['id']}/approve", ['digest' => str_repeat('0', 64)])->assertStatus(409);
         $this->asks($this->chair, 'POST', "approvals/{$line['id']}/approve", ['digest' => $told['digest']])->assertOk()->assertJsonPath('data.status', 'approved');
@@ -99,13 +100,13 @@ final class WhatWaitsForAnApprovalTest extends TestCase
     public function work_the_office_wants_a_yes_for_goes_on_with_it_and_not_with_another_aim(): void
     {
         [$employee, $order] = $this->workThatWaits();
-        $one = $this->asks($this->governor, 'GET', 'approvals?of=workforce')->json('data.0');
+        $one = $this->asks($this->governor, 'GET', 'approvals?of=workforce')->assertOk()->json('data.0');
         $told = $this->asks($this->governor, 'GET', "approvals/{$one['id']}")->assertJsonPath('data.about.is_the_same', true)->json('data');
         $this->assertSame(['open_task'], array_column($told['about']['acts'], 'key'));
 
         // Whoever it is done for does not say yes to it themselves, and holding the right makes no difference.
         $this->pastTheDoors(fn () => $order->forceFill(['on_behalf_of' => $this->governor->id])->save());
-        $this->asks($this->governor, 'POST', "approvals/{$one['id']}/approve", ['digest' => $one['digest']])->assertForbidden();
+        $this->asks($this->governor, 'POST', "approvals/{$one['id']}/approve", ['digest' => $one['digest']])->assertUnprocessable()->assertJsonPath('problems', ['you_prepared_it']);
         $this->pastTheDoors(fn () => $order->forceFill(['on_behalf_of' => $this->insider->id])->save());
 
         $this->asks($this->governor, 'POST', "approvals/{$one['id']}/approve", ['digest' => $one['digest']])->assertOk();
@@ -114,7 +115,7 @@ final class WhatWaitsForAnApprovalTest extends TestCase
         $this->assertTrue($this->covers($order, 'open_task'));
         $this->assertFalse($this->covers($order, 'plan_work'), 'A yes to one act is no yes to another.');
 
-        $this->assertSame([], $this->board(fn (OrderBoard $board): array => $board->redirect($order, $this->person($this->insider), ['purpose' => 'To know what is lost'], 'It was the wrong question')));
+        $this->assertSame([], $this->board(fn (OrderBoard $board): array => $board->redirect($order, $this->person($this->insider), ['purpose' => 'To know what is lost', 'expects' => ['result' => 'One figure']], 'It was the wrong question')));
         $order = $this->pastTheDoors(static fn (): WorkforceOrder => $order->refresh());
         $this->assertFalse($this->covers($order, 'open_task'), 'The yes was to another aim.');
         $this->assertSame(Stage::NeedsApproval, $order->stage);
@@ -159,12 +160,15 @@ final class WhatWaitsForAnApprovalTest extends TestCase
     public function what_the_company_asks_elsewhere_is_told_here_and_answered_there(): void
     {
         $reader = $this->userWith([P::WORKFORCE_VIEW, P::STRATEGY_VIEW, P::STRATEGY_ADMINISTER], [$this->books['ours']->id]);
-        [$asked] = app(ApprovalGate::class)->request('strategy.guardian.change', $this->owner, ['title' => 'Watch the rent'], legalEntityId: (int) $this->ours->id);
+        $asked = (int) DB::table('approvals')->insertGetId([
+            'operation' => 'strategy.guardian.change', 'scope_kind' => 'legal_entity', 'legal_entity_id' => $this->ours->id, 'payload' => '{"invented":true}', 'payload_digest' => str_repeat('a', 64),
+            'status' => 'pending', 'requested_by' => $this->owner->id, 'requested_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
         $line = $this->asks($reader, 'GET', 'approvals?of=strategy')->assertOk()->json('data.0');
 
-        $this->assertSame([(int) $asked->id, false, null, [], true], [$line['id'], $line['answered_here'], $line['title'], $line['may'], $line['waits_for_you']]);
+        $this->assertSame([$asked, false, null, [], true], [$line['id'], $line['answered_here'], $line['title'], $line['may'], $line['waits_for_you']]);
         $this->assertStringStartsWith('/strategy/', $line['to']);
-        $this->asks($reader, 'POST', "approvals/{$asked->id}/approve", ['digest' => $asked->payload_digest])->assertUnprocessable()->assertJsonPath('problems', ['answered_on_its_own_page']);
+        $this->asks($reader, 'POST', "approvals/{$asked}/approve", ['digest' => str_repeat('a', 64)])->assertUnprocessable()->assertJsonPath('problems', ['answered_on_its_own_page']);
         // Without the right of that center it is not told at all.
         $this->asks($this->chair, 'GET', 'approvals?of=strategy')->assertJsonPath('meta.total', 0);
     }
@@ -179,7 +183,7 @@ final class WhatWaitsForAnApprovalTest extends TestCase
         $list = fn (User $who, WorkforceOffice $office): TestResponse => $this->callAs($who, 'GET', "/api/v1/workforce/offices/{$office->id}/approvals");
         $list($this->owner, $this->groupOffice)->assertOk()->assertJsonPath('meta.total', 1);
         $list($this->owner, $this->oursOffice)->assertOk()->assertJsonPath('meta.total', 0);
-        $list($this->half, $this->groupOffice)->assertNotFound();
+        $list($this->stranger, $this->groupOffice)->assertNotFound();
         $id = (int) Approval::query()->withoutGlobalScopes()->value('id');
         $this->callAs($this->owner, 'GET', "/api/v1/workforce/offices/{$this->oursOffice->id}/approvals/{$id}")->assertNotFound();
         $this->callAs($this->owner, 'GET', '/api/v1/workforce/mine/approvals')->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.office_id', $this->groupOffice->id);

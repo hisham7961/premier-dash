@@ -29,9 +29,8 @@ final class EmergencyController extends Controller
 
     public function __construct(private readonly HoldDesk $desk, private readonly HoldBook $book, private readonly SwitchDesk $switches, private readonly GovAnswer $answer) {}
 
-    public function show(Request $request): JsonResponse
+    public function show(Request $request, ?WorkforceOffice $office = null): JsonResponse
     {
-        $office = self::officeOf($request);
         $reader = $request->user();
         $this->book->settle($office);
         $scopes = $office === null ? [WorkforceHold::EVERYTHING] : array_values(array_diff(WorkforceHold::SCOPES, [WorkforceHold::EVERYTHING]));
@@ -48,26 +47,23 @@ final class EmergencyController extends Controller
         ]]);
     }
 
-    public function foreseen(ForeseeHoldRequest $request): JsonResponse
+    public function foreseen(ForeseeHoldRequest $request, ?WorkforceOffice $office = null): JsonResponse
     {
-        $office = self::officeOf($request);
         $told = $this->desk->foresee($office, $request->validated('scope'), $request->integer('target') ?: null, $request->user());
 
         return in_array('not_permitted', $told->problems, true) ? $this->refused(['not_permitted']) : response()->json(['data' => GovAnswer::reckoning($told)]);
     }
 
-    public function place(PlaceHoldRequest $request): JsonResponse
+    public function place(PlaceHoldRequest $request, ?WorkforceOffice $office = null): JsonResponse
     {
-        $office = self::officeOf($request);
         $asked = $request->validated();
         [$hold, $problems] = $this->desk->place($office, $asked['scope'], isset($asked['target']) ? (int) $asked['target'] : null, $asked['why'], $request->user(), $asked['kind'] ?? null, $asked['confirmed'] ?? []);
 
         return $hold === null ? $this->refused($problems) : response()->json(['data' => $this->answer->hold($hold, $office, $request->user())], 201);
     }
 
-    public function lift(MaySayWhyRequest $request): JsonResponse
+    public function lift(MaySayWhyRequest $request, ?WorkforceOffice $office = null): JsonResponse
     {
-        $office = self::officeOf($request);
         // What stands over everything is lifted where it was placed, and not out of one office.
         $one = WorkforceHold::query()->whateverTheOffice()->where('office_id', $office?->id)->find((int) $request->route('hold'));
 
@@ -81,21 +77,12 @@ final class EmergencyController extends Controller
     }
 
     /** The switch of the older page, turned from here. */
-    public function turn(TurnSwitchRequest $request): JsonResponse
+    public function turn(TurnSwitchRequest $request, ?WorkforceOffice $office = null): JsonResponse
     {
-        $office = self::officeOf($request);
         $asked = $request->validated();
         $problems = $this->switches->turn($asked['what'], isset($asked['id']) ? (int) $asked['id'] : null, (bool) $asked['on'], $asked['why'], $request->user(), $office, $asked['confirmed'] ?? []);
 
         return $problems !== [] ? $this->refused($problems) : response()->json(['data' => $this->switchesOf($office, $request->user())]);
-    }
-
-    /** The same addresses stand with an office before them and without one. */
-    private static function officeOf(Request $request): ?WorkforceOffice
-    {
-        $office = $request->route('office');
-
-        return $office instanceof WorkforceOffice ? $office : null;
     }
 
     /** @return list<array<string, mixed>> */

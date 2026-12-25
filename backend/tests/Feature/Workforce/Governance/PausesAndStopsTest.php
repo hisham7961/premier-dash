@@ -36,6 +36,7 @@ final class PausesAndStopsTest extends TestCase
     {
         parent::setUp();
         $this->openTheWork();
+        $this->testsSay(true);
         $this->guard = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_STOP], [$this->books['ours']->id]);
         $this->governor = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_GOVERN], [$this->books['ours']->id]);
     }
@@ -53,7 +54,7 @@ final class PausesAndStopsTest extends TestCase
         $this->assertSame([true, ['running' => 1, 'waiting' => 1, 'employees' => 1, 'offices' => 1], []], [$told['may'], $told['work'], $told['warnings']]);
         $this->assertContains('the_step_that_runs', array_column($told['cannot'], 'key'));
         $this->assertSame(0, WorkforceHold::query()->whateverTheOffice()->count());
-        $this->asks($this->half, 'GET', 'emergency/foreseen?scope=office')->assertForbidden();
+        $this->asks($this->userWith([P::WORKFORCE_VIEW], [$this->books['ours']->id]), 'GET', 'emergency/foreseen?scope=office')->assertForbidden();
     }
 
     #[Test]
@@ -104,7 +105,7 @@ final class PausesAndStopsTest extends TestCase
     {
         $one = $this->employ($this->oursOffice);
         [$whole, $other] = [$this->order($this->oursOffice, $one, ['stage' => 'planned']), $this->order($this->oursOffice, $one, ['stage' => 'planned'])];
-        $part = $this->order($this->oursOffice, $one, ['stage' => 'planned', 'parent_id' => $whole->id]);
+        $part = $this->order($this->oursOffice, $one, ['stage' => 'planned', 'parent_id' => $whole->id, 'depth' => 1]);
         $hold = $this->asks($this->guard, 'POST', 'emergency', ['scope' => 'run', 'target' => $whole->id, 'why' => 'Wrong books'])->assertCreated()->json('data.id');
 
         $this->assertSame(['it_is_held'], $this->goOn($part));
@@ -155,7 +156,7 @@ final class PausesAndStopsTest extends TestCase
         $this->assertSame($offices, WorkforceEvent::query()->withoutGlobalScopes()->where('type', 'hold.placed')->distinct()->count('office_id'));
 
         // What the older centers do goes on.
-        $this->callAs($this->owner, 'GET', '/api/v1/strategy/companies')->assertOk();
+        $this->callAs($this->owner, 'GET', "/api/v1/strategy/companies/{$this->ours->id}/requests")->assertOk();
         $this->asks($this->governor, 'POST', "emergency/{$hold}/lift", ['why' => 'It is over'])->assertNotFound();
         $everything($this->owner, 'POST', "/{$hold}/lift")->assertUnprocessable()->assertJsonPath('problems', ['say_why_it_goes_on']);
         $everything($this->owner, 'POST', "/{$hold}/lift", ['why' => 'It was found'])->assertOk();

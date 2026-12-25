@@ -93,7 +93,7 @@ final readonly class GovAnswer
             'decided_by' => StaffAnswer::person($one->decider), 'decided_at' => $one->decided_at?->toIso8601String(), 'answer' => $here ? $one->decision_note : null, 'expires_at' => $one->expires_at?->toIso8601String(),
             'may' => [...($mayAnswer && $here ? ['approve', 'refuse'] : []), ...($here && $one->isPending() && (int) $one->requested_by === (int) $reader->id ? ['withdraw'] : [])],
             'waits_for_you' => $mayAnswer,
-            'why_not_yours' => $why === null ? null : (Refusal::notes([$why], self::WORDS)[0] ?? null),
+            'why_not_yours' => $why === null ? null : self::sentences([$why])[0],
             'takes' => $one->isPending() && ! $mayAnswer && $why === null ? MissingPermission::field($this->gate->permissionMissingFor($reader, $one), $reader) : null,
         ];
     }

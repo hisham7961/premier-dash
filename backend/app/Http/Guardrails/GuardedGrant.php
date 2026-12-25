@@ -102,7 +102,8 @@ final class GuardedGrant
         }
 
         $approval = match ($operation) {
-            null => $request->route('approval'),
+            // The address of an office names it by its number: it is found once the office was entered.
+            null => is_string($request->route('approval')) ? Approval::query()->find((int) $request->route('approval')) : $request->route('approval'),
             ApprovalOperation::STATUS_OVERRIDE => self::behindAnOverride($request),
             ApprovalOperation::CLOSING_REVIEW, ApprovalOperation::CLOSING_APPROVE => self::behindAClose($request, $operation),
             FilingApproval::REVIEW, FilingApproval::APPROVE => self::behindAFiling($request, $operation),
