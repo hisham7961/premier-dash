@@ -61,7 +61,7 @@ const translate = async () => { if (await run(() => center.post(`/sources/pages/
 </script>
 
 <template>
-  <RecordState :resource="read" :title="t('strategy.fetch.page.missing')" :body="t('strategy.fetch.page.missingBody')">
+  <RecordState page :resource="read" :title="t('strategy.fetch.page.missing')" :body="t('strategy.fetch.page.missingBody')">
     <StrategyPage v-if="one" :title="one.title || one.host" :subtitle="t('strategy.fetch.page.subtitle')" :within="{ label: one.host }">
       <template #actions><UiButton v-if="mayTranslate" :loading="busy" @click="translate">{{ t('strategy.fetch.page.translate') }}</UiButton></template>
       <a class="address" :href="one.address" target="_blank" rel="noopener noreferrer"><bdi>{{ one.address }}</bdi></a>

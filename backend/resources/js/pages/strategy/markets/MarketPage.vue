@@ -84,7 +84,7 @@ const write = () => dialog.ask(forms.writeEntry((body) => center.post('/market-e
 </script>
 
 <template>
-  <RecordState :resource="market" :title="word('missing')" :body="word('missingBody')">
+  <RecordState page :resource="market" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="name" :subtitle="labelOf(one.relation, locale)">
       <template #actions>
         <OpenableLink class="way" :to="`/strategy/gaps?of=${one.id}`">{{ isolateFigures(tn('strategy.markets.market.gaps', one.gaps)) }}</OpenableLink>

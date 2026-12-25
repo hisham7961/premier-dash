@@ -64,7 +64,7 @@ const at = (name) => ({ query: { ...(route.query.entity ? { entity: route.query.
 </script>
 
 <template>
-  <RecordState :resource="read" :title="word('missing')" :body="word('missingBody')">
+  <RecordState page :resource="read" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="titleOf(one.decision, locale)" :subtitle="sentenceOf(one.decision.kind_name, locale)">
       <template #actions><StatusChip :tone="SESSION_TONES[one.state]" :label="sentenceOf(one.state_name, locale)" /></template>
       <AlertBanner v-if="isUnderWay(one)" tone="info" icon="i" :title="word('underWay')" :body="word('underWayBody')" />

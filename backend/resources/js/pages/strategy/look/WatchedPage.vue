@@ -101,7 +101,7 @@ const searches = computed(() => (one.value.searches ?? []).map((search) => ({
 </script>
 
 <template>
-  <RecordState :resource="item" :title="word('missing')" :body="word('missingBody')">
+  <RecordState page :resource="item" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="one.name" :subtitle="said(one.kind, locale)">
       <template v-if="mayWatch && one.state.code !== 'stopped'" #actions><UiButton @click="change">{{ word('change') }}</UiButton></template>
       <section class="stands">

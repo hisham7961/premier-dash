@@ -61,7 +61,7 @@ const at = (name) => ({ query: { ...(route.query.entity ? { entity: route.query.
 </script>
 
 <template>
-  <RecordState :resource="read" :title="word('missing')" :body="word('missingBody')">
+  <RecordState page :resource="read" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="titleOf(one, locale)" :subtitle="sentenceOf(one.kind_name, locale)">
       <DecisionStanding :one="one" :may-prepare="mayPrepare" :forms="forms" @ask="ask" @done="done" />
       <div class="tabs"><SegmentedTabs :options="tabs" :model-value="tab" :aria-label="word('view')" @update:model-value="router.replace(at($event))" /></div>

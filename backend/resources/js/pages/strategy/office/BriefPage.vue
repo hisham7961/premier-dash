@@ -22,7 +22,7 @@ const work = useBriefWork(() => brief.value);
 
 <template>
   <StateBlock v-if="read.error.value?.status === 404" state="empty" page :title="t('strategy.office.brief.missing')" :body="t('strategy.office.brief.missingBody')" :retryable="false" />
-  <ResourceState v-else :resource="read" :rows="8">
+  <ResourceState v-else page :resource="read" :rows="8">
     <StrategyPage v-if="brief" :title="sentenceOf(brief.title, locale)">
       <BriefHead :brief="brief" :work="work" @done="read.load()" />
       <BriefBody :brief="brief" :work="work" />

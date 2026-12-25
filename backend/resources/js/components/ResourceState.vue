@@ -16,6 +16,8 @@ import { useI18n } from '../i18n/index.js';
 const props = defineProps({
     resource: { type: Object, required: true },
     rows: { type: Number, default: 4 },
+    /** It stands in place of the whole page, so what it says until there is an answer names the page. */
+    page: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
@@ -44,6 +46,7 @@ const closed = computed(() => {
         v-else
         :state="state === 'idle' ? 'loading' : state"
         :rows="rows"
+        :page="page"
         v-bind="closed"
         @retry="resource.load()"
     />
