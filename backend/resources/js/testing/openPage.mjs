@@ -21,6 +21,7 @@ import { mock } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { compileScript, parse } from 'vue/compiler-sfc';
 import { whyClosed, withPages } from './pages.mjs';
+import { serverHas } from './server.mjs';
 
 /* ── The day it is ───────────────────────────────────────────────────────────────────── */
 
@@ -247,17 +248,19 @@ export const NOT_YET = Symbol('not yet');
 
 /**
  * @param {string} path the address, with its query
- * @param {{answers?: object, otherwise?: Function, locale?: 'ar'|'en', permissions?: string[], companies?: object[], selected?: number[], outside?: object, beside?: object}} options
+ * @param {{answers?: object, otherwise?: Function, locale?: 'ar'|'en', permissions?: string[], companies?: object[], selected?: number[], outside?: object, beside?: object, invented?: RegExp}} options
  *     `otherwise` is the answer to whatever `answers` does not name.
  *     `permissions` makes the reader somebody who holds only those; without it they are the owner.
  *     `selected` says which of the companies are chosen at the top; without it all of them are.
  *     `outside` is the component of a page for somebody with a link and no session, which stands in no
  *     router. What follows the `#` of the path is what opens it
  *     `beside` is a part of the shell that stands next to every page, such as the panel of the assistant
+ *     `invented` names the addresses of a page the test made up itself. Every other one has to be the server's
  */
-export async function openPage(path, { answers = {}, otherwise, locale = 'en', permissions, companies, selected, outside, beside } = {}) {
+export async function openPage(path, { answers = {}, otherwise, locale = 'en', permissions, companies, selected, outside, beside, invented } = {}) {
     const asked = [];
     const unanswered = [];
+    const strangers = [];
     let waiting = 0;
 
     globalThis.sessionStorage.clear();
@@ -285,6 +288,7 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
         const answer = known[`${method} ${at}`] ?? (method === 'GET' ? known[at] : undefined) ?? (closed && { data: closed }) ?? otherwise;
 
         asked.push(request);
+        if (!serverHas(method, at) && !invented?.test(at)) strangers.push(`${method} ${at}`);
         if (answer === NOT_YET) return new Promise(() => {});
         waiting += 1;
         try {
@@ -462,6 +466,7 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
 
         close() {
             app.unmount();
+            assert.deepEqual([...new Set(strangers)], [], 'the page asked for something the server does not have');
             assert.deepEqual([...new Set(unanswered)], [], 'the page asked for something the test does not answer');
         },
     };

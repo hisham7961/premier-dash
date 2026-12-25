@@ -312,7 +312,7 @@ final class GuardAnswer
      */
     private static function two(array $words): array
     {
-        return ['text' => $words['en'] ?? '', 'text_ar' => $words['ar'] ?? $words['en'] ?? ''];
+        return ['text' => Said::daysInWords($words['en'] ?? '', 'en'), 'text_ar' => Said::daysInWords($words['ar'] ?? $words['en'] ?? '', 'ar')];
     }
 
     /**

@@ -202,8 +202,7 @@ class _ScoreState extends State<_Score> {
             ExcludeSemantics(
               child: TrendChart(
                 points: [
-                  for (final one in line)
-                    {'bucket': one['on'], 'value': shareOf(one['value'])!.toStringAsFixed(1)},
+                  for (final one in line) {'bucket': one['on'], 'value': cutTo(one['value']!, 1)},
                 ],
                 decimals: 1,
                 unit: strings('metric.pointsUnit'),

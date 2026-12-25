@@ -2,6 +2,8 @@
 /// is: the small parts every page of the center tells the truth with.
 library;
 
+import 'dart:math' show min;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formats.dart';
@@ -34,12 +36,12 @@ String? shareText(Object? percent) => switch (shareOf(percent)) {
   null => null,
 };
 
-/// A score, which has one decimal at the most.
+/// A score, which has one decimal at the most: what comes after it is left out, as on the web. 59.96 has not come to 60.
 String? pointsText(Strings strings, Object? value) => _numberText(strings, value, most: 1);
 
 /// What a value on an axis or of a piece of evidence is written as: `percent`, or a plain number.
 String? valueText(Strings strings, Object? value, [Object? kind]) =>
-    switch (_numberText(strings, value, most: 2)) {
+    switch (_numberText(strings, value, most: 2, isRounded: kind == 'percent')) {
       null => null,
       final written => isolated(kind == 'percent' ? '$written%' : written),
     };
@@ -47,8 +49,18 @@ String? valueText(Strings strings, Object? value, [Object? kind]) =>
 /// The places after the point it was sent with, so that nothing is added to it or taken away.
 int placesOf(Object? value) => '$value'.split('.').elementAtOrNull(1)?.length ?? 0;
 
-String? _numberText(Strings strings, Object? value, {required int most}) {
-  final number = value == null ? null : Decimal.tryParse('$value');
+/// A number without the places it has too many of. They are cut off and nothing is rounded.
+String cutTo(Object value, int places) {
+  final [whole, ...rest] = '$value'.split('.');
+  final kept = rest.isEmpty || places == 0
+      ? ''
+      : rest.first.substring(0, min(places, rest.first.length));
+
+  return kept.isEmpty ? whole : '$whole.$kept';
+}
+
+String? _numberText(Strings strings, Object? value, {required int most, bool isRounded = false}) {
+  final number = value == null ? null : Decimal.tryParse(isRounded ? '$value' : cutTo(value, most));
   final trimmed = '$value'.contains('.') ? '$value'.replaceFirst(RegExp(r'0+$'), '') : '$value';
 
   return number == null

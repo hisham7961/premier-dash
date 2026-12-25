@@ -103,6 +103,18 @@ final readonly class StrategicHealth
         return null;
     }
 
+    /** @return Said|array{en: string, ar: string} what the company lives of, for whoever reads the name of the line */
+    public static function kindInWords(?string $model): Said|array
+    {
+        if ($model === null) {
+            return Said::of('strategy_plans.portfolio.unknown_kind');
+        }
+
+        $in = static fn (string $locale): string => implode($locale === 'ar' ? '، ' : ', ', array_map(static fn (string $one): string => Said::of('strategy_know.models.'.$one)->in($locale), explode('+', $model)));
+
+        return ['en' => $in('en'), 'ar' => $in('ar')];
+    }
+
     /** @return array{0: string|Said, 1: Said} the share of the months known that ended with a profit */
     private function monthsInProfit(Knowledge $who, DateRange $year): array
     {

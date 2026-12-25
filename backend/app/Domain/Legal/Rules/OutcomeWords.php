@@ -63,7 +63,8 @@ final class OutcomeWords
                 default => RuleWords::namedNeed((string) $outcome['names']),
             },
             RuleOutcome::CROSS_BORDER_TREATMENT => ! isset($outcome['answer']) ? null : self::both(isset($outcome['names']) ? 'says.cross_names' : 'says.cross', [
-                'answer' => (string) $outcome['answer'], 'names' => (string) ($outcome['names'] ?? ''),
+                'answer' => trans()->has('legal_rules.cross_border_answer.'.$outcome['answer'], 'en') ? RuleWords::say('cross_border_answer.'.$outcome['answer']) : (string) $outcome['answer'],
+                'names' => (string) ($outcome['names'] ?? ''),
             ]),
             RuleOutcome::LOSS_RELIEF => match ($outcome['carry_forward'] ?? null) {
                 RuleOutcome::CARRY_NONE => self::both('says.loss_none'),

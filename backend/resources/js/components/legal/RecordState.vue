@@ -17,6 +17,8 @@ const props = defineProps({
     /** What to say when it is not here. */
     title: { type: String, required: true },
     body: { type: String, required: true },
+    /** Nothing but the record is on the page. */
+    page: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
@@ -32,7 +34,7 @@ const withheld = computed(() => {
 </script>
 
 <template>
-  <StateBlock v-if="missing" state="empty" :title="title" :body="body" :retryable="false" />
-  <StateBlock v-else-if="withheld" state="forbidden" :title="t('legal.document.file.withheld')" :body="withheld" />
-  <ResourceState v-else :resource="resource" :rows="6"><slot /></ResourceState>
+  <StateBlock v-if="missing" :page="page" state="empty" :title="title" :body="body" :retryable="false" />
+  <StateBlock v-else-if="withheld" :page="page" state="forbidden" :title="t('legal.document.file.withheld')" :body="withheld" />
+  <ResourceState v-else :page="page" :resource="resource" :rows="6"><slot /></ResourceState>
 </template>

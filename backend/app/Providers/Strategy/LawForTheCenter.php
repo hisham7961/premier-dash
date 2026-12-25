@@ -64,6 +64,8 @@ final readonly class LawForTheCenter implements ReadsTheLaw
         private TaxesOwedOnRecord $taxes,
         private BetweenTwoCompanies $dealings,
         private RestsOn $rests,
+        /** What a company passed and owes, which one page asks for once for every country it names. */
+        private \ArrayObject $owed = new \ArrayObject,
     ) {}
 
     public function between(LegalEntity $one, LegalEntity $other): LegalStanding
@@ -236,7 +238,9 @@ final readonly class LawForTheCenter implements ReadsTheLaw
             return;
         }
 
-        [$own] = $this->ownFigures($company, $reader);
+        $asked = implode('|', [$company->id, $reader->id, $this->clock->date($company)->toDateString()]);
+        $this->owed[$asked] ??= $this->ownFigures($company, $reader)[0];
+        $own = $this->owed[$asked];
 
         foreach ($own['limits'] as $limit) {
             if (in_array($limit['place'], $places, true)) {

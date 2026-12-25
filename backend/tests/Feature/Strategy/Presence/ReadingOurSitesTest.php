@@ -143,7 +143,7 @@ final class ReadingOurSitesTest extends TestCase
 
         $found = collect($this->say('GET', 'findings')->assertOk()->json('data'))->keyBy('kind');
         $this->assertSame('high', $found['certificate_ends']['severity']);
-        $this->assertStringContainsString(now()->addDays(5)->toDateString(), $found['certificate_ends']['said']['text']);
+        $this->assertStringContainsString(now()->addDays(5)->isoFormat('D MMMM YYYY'), $found['certificate_ends']['said']['text']);
         $this->assertStringContainsString('1 of 2 article pages', $found['no_product_data']['said']['text']);
         $this->assertStringContainsString('1 of 2 pictures', $found['images_without_words']['said']['text']);
         $this->assertStringContainsString('1 of 1 fields', $found['fields_without_label']['said']['text']);

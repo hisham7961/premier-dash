@@ -21,6 +21,7 @@ use App\Domain\Ai\Tools\Definitions\ForecastTool;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolRegistry;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Intelligence\Forecast\Outlook;
 use App\Models\AiModel;
 use App\Models\AiProvider;
@@ -162,7 +163,7 @@ final class ForecastAnswerTest extends TestCase
         $this->risingMonths($this->alpha);
         // Today's order lands in a month that has not finished. A fit that read it would read
         // the part-month as a collapse and carry the collapse forward.
-        $this->order($this->alpha, 9400, CarbonImmutable::now()->subDay(), '50.000');
+        $this->order($this->alpha, 9400, CarbonImmutable::now(), '50.000');
 
         $payload = $this->forecast($this->reader(), ['metric' => 'revenue', 'grain' => 'month']);
 
@@ -171,7 +172,7 @@ final class ForecastAnswerTest extends TestCase
 
         // The unfinished month is not absent from the table — the projection's first bucket
         // is that same month — but it is never there as a *measurement*.
-        $thisMonth = CarbonImmutable::now()->startOfMonth()->format('Y-m-d');
+        $thisMonth = $this->monthBack(0)->format('Y-m-d');
 
         foreach ($payload['rows'] as $row) {
             if (substr((string) $row['period'], 0, 10) === $thisMonth) {
@@ -187,7 +188,7 @@ final class ForecastAnswerTest extends TestCase
         // Sixty days at a monthly grain is one whole month plus the part-elapsed one. The
         // stub at the start comes off, the unfinished month at the end comes off, and a single
         // observation is left — below the two the cheapest method needs.
-        $this->order($this->alpha, 9500, CarbonImmutable::now()->subMonthNoOverflow()->startOfMonth()->addDays(3), '400.000');
+        $this->order($this->alpha, 9500, $this->monthBack(1)->addDays(3), '400.000');
         $this->checkpoints($this->alpha);
 
         $payload = $this->forecast(
@@ -211,7 +212,7 @@ final class ForecastAnswerTest extends TestCase
     #[Test]
     public function the_refusal_reason_travels_as_the_note_the_answer_must_carry(): void
     {
-        $this->order($this->alpha, 9501, CarbonImmutable::now()->subMonthNoOverflow()->startOfMonth()->addDays(3), '400.000');
+        $this->order($this->alpha, 9501, $this->monthBack(1)->addDays(3), '400.000');
         $this->checkpoints($this->alpha);
 
         $result = (new ForecastTool(app(Outlook::class)))->run(
@@ -252,19 +253,19 @@ final class ForecastAnswerTest extends TestCase
             $this->order(
                 $this->alpha,
                 9700 + $back,
-                CarbonImmutable::now()->subMonthsNoOverflow($back)->startOfMonth()->addDays(5),
+                $this->monthBack($back)->addDays(5),
                 (string) ((5 - $back) * 100).'.000',
             );
         }
 
         $this->checkpoints($this->alpha, [
             'backfill_complete' => false,
-            'backfill_oldest_date' => CarbonImmutable::now()->subMonthsNoOverflow(6)->startOfMonth()->format('Y-m-d'),
+            'backfill_oldest_date' => $this->monthBack(6)->format('Y-m-d'),
         ]);
 
         $payload = $this->forecast($this->reader(), ['metric' => 'revenue', 'grain' => 'month']);
 
-        $boundary = CarbonImmutable::now()->subMonthsNoOverflow(6)->startOfMonth()->format('Y-m-d H:i:s');
+        $boundary = $this->monthBack(6)->format('Y-m-d H:i:s');
 
         // Nothing before the boundary is in the series at all. The engine marks a synthesised
         // bucket that precedes the imported history unavailable rather than zero, and `Outlook`
@@ -636,13 +637,19 @@ final class ForecastAnswerTest extends TestCase
             $this->order(
                 $company,
                 $firstOdooId + $back,
-                CarbonImmutable::now()->subMonthsNoOverflow($back)->startOfMonth()->addDays(5),
+                $this->monthBack($back)->addDays(5),
                 (string) (((12 - $back) * (float) $step)),
                 $customer,
             );
         }
 
         $this->checkpoints($company);
+    }
+
+    /** The month that lies so many months back, by the day of the business: for some hours another one than the server's. */
+    private function monthBack(int $months): CarbonImmutable
+    {
+        return CarbonImmutable::parse(BusinessTime::today()->toDateString())->startOfMonth()->subMonthsNoOverflow($months);
     }
 
     private function order(

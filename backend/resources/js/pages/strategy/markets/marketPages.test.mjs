@@ -78,6 +78,7 @@ test('nothing yet, not permitted, and not to be had now each say so', async () =
     for (const words of ['There is no market to compare yet.', 'No paper is written yet.']) assert.ok(none.text().includes(words), words);
     for (const [path, answer, words] of [['markets/3', '/markets/3', 'This market is not here'], ['expansion/1', '/market-entries/1', 'This paper is not here'], ['partners/1', '/partners/1', 'This business is not here']]) {
         assert.ok((await open(path, { answers: { [answer]: refused(404, 'missing', 'Not found') } })).text().includes(words), path);
+        for (const status of [404, 403, 500]) assert.equal((await open(path, { answers: { [answer]: refused(status, 'missing', 'Not found') } })).all('h1').length, 1, `${path} ${status}: the page is named`);
     }
 });
 

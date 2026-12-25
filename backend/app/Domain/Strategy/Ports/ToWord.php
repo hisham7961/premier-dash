@@ -18,12 +18,12 @@ final readonly class ToWord
      */
     public function __construct(public int $companyId, public string $kind, public array $sentences, public array $names, public string $runKey) {}
 
-    /** @return list<string> the sentences as they are read in one language */
+    /** @return list<string> the sentences in one language, as a model is given them */
     public function inWords(string $language): array
     {
         return array_values(array_filter(array_map(static fn (mixed $one): string => match (true) {
-            $one instanceof Said => $one->in($language),
-            is_array($one) && isset($one['key']) => Said::fromKept($one)->in($language),
+            $one instanceof Said => $one->withItsDaysAsKept($language),
+            is_array($one) && isset($one['key']) => Said::fromKept($one)->withItsDaysAsKept($language),
             is_array($one) => (string) ($one[$language] ?? $one['en'] ?? ''),
             default => (string) $one,
         }, $this->sentences), static fn (string $one): bool => trim($one) !== ''));

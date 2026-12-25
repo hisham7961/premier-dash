@@ -23,7 +23,8 @@ final class BridgesProvider extends ServiceProvider
         $this->app->bind(BooksOfACompany::class, BooksBehindACompany::class);
         $this->app->bind(StateOfTheBooks::class, BooksAsTheyStand::class);
         $this->app->bind(OwnBooksFigures::class, FiguresOfOwnBooks::class);
-        $this->app->bind(ReadsTheLaw::class, LawForTheCenter::class);
+        // One for the request: a page that names four countries asks what taxes are owed once.
+        $this->app->scoped(ReadsTheLaw::class, LawForTheCenter::class);
         $this->app->bind(StrategyTasks::class, WorkOfTheCenter::class);
         $this->app->tag([WorkOfTheCenter::class], SaysWhatWaits::class);
 

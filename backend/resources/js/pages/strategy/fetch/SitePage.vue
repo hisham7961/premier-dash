@@ -99,7 +99,7 @@ const TONES = { open: 'positive', paused: 'warning', excluded: 'neutral' };
 </script>
 
 <template>
-  <RecordState :resource="site" :title="t('strategy.fetch.site.missing')" :body="t('strategy.fetch.site.missingBody')">
+  <RecordState page :resource="site" :title="t('strategy.fetch.site.missing')" :body="t('strategy.fetch.site.missingBody')">
     <StrategyPage v-if="one" :title="one.host" :subtitle="t('strategy.fetch.site.subtitle')">
       <template #actions><UiButton @click="open = 'rules'">{{ t('strategy.fetch.site.change') }}</UiButton></template>
 

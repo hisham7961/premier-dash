@@ -12,10 +12,10 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { NOT_YET, openPage } from '../../testing/openPage.mjs';
 import { legalEntities } from '../../testing/legal.mjs';
 import { legalPages } from '../../testing/legalPages.mjs';
+import { serverHas } from '../../testing/server.mjs';
 import en from '../../i18n/en.js';
 
 const PAGES = legalPages();
@@ -29,10 +29,7 @@ const ASKS_ELSEWHERE = ['/legal/tax'];
 
 /* ── What the server has, and what a page may say without it ──────────────────────────── */
 
-const server = Object.entries(JSON.parse(readFileSync(new URL('../../../../../docs/openapi.json', import.meta.url), 'utf8')).paths)
-    .flatMap(([path, verbs]) => Object.keys(verbs).map((verb) => ({ verb: verb.toUpperCase(), fits: new RegExp(`^${path.replace('/api/v1', '').replace(/\{\w+\}/g, '[^/]+')}$`) })));
-
-const has = ({ method, path }) => server.some(({ verb, fits }) => verb === method && fits.test(path));
+const has = ({ method, path }) => serverHas(method, path);
 
 const every = (from) => (typeof from === 'string' ? [from] : Object.values(from ?? {}).flatMap(every));
 const tidy = (words) => words.replace(/[\u2060\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim();

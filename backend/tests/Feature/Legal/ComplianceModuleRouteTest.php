@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
@@ -318,7 +319,7 @@ final class ComplianceModuleRouteTest extends TestCase
                 $entity,
                 LegalCostVocabulary::INCURRED,
                 '500.000000',
-                incurredOn: now()->subMonths($month)->startOfMonth()->addDays(5)->toDateString(),
+                incurredOn: BusinessTime::today()->startOfMonth()->subMonths($month)->addDays(5)->toDateString(),
                 nth: $month,
             );
         }

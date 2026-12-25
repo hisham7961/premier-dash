@@ -208,8 +208,9 @@ final class LegalDemoWorld
     {
         $this->forgetTheCallBefore();
         Auth::guard('sanctum')->setUser($as);
-        // Unnamed, a request is about one company; this world has two. An adviser is held to one entity.
-        $path .= $as->isFromOutside() ? '' : (str_contains($path, '?') ? '&' : '?').'companies='.ScopeSelection::ALL;
+        // Unnamed, a request is about one company; this world has two. An adviser is held to one entity, and
+        // the strategic center names its company in the address.
+        $path .= $as->isFromOutside() || str_starts_with($path, '/strategy/') ? '' : (str_contains($path, '?') ? '&' : '?').'companies='.ScopeSelection::ALL;
         $files = array_filter($body, static fn (mixed $value): bool => $value instanceof UploadedFile);
         $request = Request::create('/api/v1'.$path, $method, array_diff_key($body, $files), files: $files, server: ['HTTP_ACCEPT' => 'application/json']);
         $request->setUserResolver(static fn (): User => $as);

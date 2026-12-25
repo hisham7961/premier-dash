@@ -6,6 +6,7 @@ namespace Tests\Feature\Strategy\Planning;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Budgeting\BudgetScope;
 use App\Domain\Strategy\Contracts\BriefAsk;
 use App\Domain\Strategy\Contracts\Found;
 use App\Domain\Strategy\Contracts\PutOff;
@@ -15,14 +16,17 @@ use App\Domain\Strategy\Planning\PlanLinks;
 use App\Domain\Strategy\Planning\PlansAtWork;
 use App\Domain\Strategy\Planning\PlansTold;
 use App\Domain\Strategy\Planning\ReviewsPlansWeekly;
+use App\Domain\Strategy\Planning\StrategicHealth;
 use App\Domain\Strategy\Ports\LegalStanding;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Knowledge;
+use App\Models\Budget;
 use App\Models\StrategyParty;
 use App\Models\StrategyPlan;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\PlansWorld;
 use Tests\TestCase;
@@ -55,6 +59,31 @@ final class WhatPlansTellTest extends TestCase
         $this->assertNotNull($parts['competitive']['missing']['text_ar'] ?? $parts['competitive']['why_missing']['text_ar'] ?? null);
         $this->assertNotNull($told->json('data.comparable.text'));
         $this->assertLessThan(100, (float) $told->json('data.score.coverage'));
+    }
+
+    /** The page shows one decimal and cuts what follows it. The control tower says the same figure. */
+    #[Test]
+    public function the_tower_says_how_healthy_the_company_is_with_the_figure_of_its_page(): void
+    {
+        $this->theLawSays(LegalStanding::CLEAR);
+        $this->weSold('2024-07-01', '2025-06-30', '1000');
+        $this->weSold('2025-07-01', '2026-06-30', '1200');
+        $this->unattended($this->ours, fn (): bool => app(PlansAtWork::class)->weigh($this->who()));
+        $worked = (array) DB::table('strategy_scores')->latest('id')->first();
+        DB::table('strategy_scores')->insert(['value' => '57.98', 'coverage' => '80', 'worked_on' => '2026-07-16'] + array_diff_key($worked, ['id' => 0]));
+
+        $cards = $this->readingAs($this->insider, fn (): array => app(PlansTold::class)->cards(new TowerAsk($this->who()->without($this->insider), $this->insider, DateRange::of('2026-07-01', '2026-07-31'))));
+        $this->assertSame('It stands at 57.9 of 100.', $cards[0]->said->in('en'));
+
+        $row = $this->readingAs($this->insider, fn () => app(PlansTold::class)->row($this->ours, $this->insider));
+        $this->assertSame('57.9', $row->facts[0]->value);
+    }
+
+    #[Test]
+    public function what_a_company_lives_of_is_named_in_words_beside_its_health(): void
+    {
+        $this->assertSame(['en' => 'Commission, Sells goods', 'ar' => 'عمولات، بيع البضائع'], StrategicHealth::kindInWords('commission+sells_goods'));
+        $this->assertSame('strategy_plans.portfolio.unknown_kind', StrategicHealth::kindInWords(null)->key);
     }
 
     #[Test]
@@ -196,6 +225,20 @@ final class WhatPlansTellTest extends TestCase
         $few = $this->userWith([P::STRATEGY_VIEW], [$this->books['ours']->id]);
         $this->say('GET', 'plan-material', by: $few)->assertOk()->assertJsonPath('data.figures', [])->assertJsonPath('data.budgets', []);
         $this->say('GET', 'plan-evidence')->assertOk()->assertJsonPath('meta.total', 0);
+    }
+
+    #[Test]
+    public function a_budget_a_plan_may_rest_on_is_offered_with_its_amount_and_its_currency(): void
+    {
+        $behind = (int) $this->books['ours']->id;
+        $budget = Budget::query()->create([
+            'company_id' => $behind, 'measure' => 'operating_expenses', 'scope' => BudgetScope::COMPANY, 'member_key' => (string) $behind,
+            'period_type' => 'month', 'period_start' => '2027-06-01', 'period_end' => '2027-06-30', 'amount' => '9000.000', 'currency_code' => 'KWD',
+        ]);
+
+        $offered = $this->say('GET', 'plan-material', by: $this->owner)->assertOk()->json('data.budgets');
+        $this->assertSame([[(int) $budget->id, 'KWD']], array_map(static fn (array $one): array => [$one['id'], $one['currency']], $offered));
+        $this->assertEqualsWithDelta(9000, (float) $offered[0]['amount'], 0.001);
     }
 
     #[Test]

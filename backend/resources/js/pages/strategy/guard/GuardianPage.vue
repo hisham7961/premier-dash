@@ -90,8 +90,8 @@ function askWhat() {
 </script>
 
 <template>
-  <StateBlock v-if="read.error.value?.status === 404" state="empty" :title="word('missing')" :body="word('missingBody')" :retryable="false" />
-  <ResourceState v-else :resource="read" :rows="8">
+  <StateBlock v-if="read.error.value?.status === 404" state="empty" page :title="word('missing')" :body="word('missingBody')" :retryable="false" />
+  <ResourceState v-else page :resource="read" :rows="8">
     <StrategyPage v-if="one" :title="said(one.name)" :subtitle="said(one.objective)">
       <template #actions><DecisionBar v-if="looks.length > 0" :acts="looks" :act="() => center.post(`${path}/look`)" @done="read.load()" /></template>
       <AlertBanner v-if="!one.is_on" :body="word('offBody')" />

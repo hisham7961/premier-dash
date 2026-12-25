@@ -36,7 +36,7 @@ const world = (over = {}) => ({
     '/strategy/companies/8/choices': { data: { activity: [], brand: [], product: [], category: [], market: [] } },
 });
 const companies = [{ id: 1, name: 'First Trading' }, { id: 2, name: 'Second Trading' }];
-const open = (path, answers = {}, over = {}) => openPage(path, { companies, selected: [1], answers: { ...world(), ...answers }, ...over });
+const open = (path, answers = {}, over = {}) => openPage(path, { companies, selected: [1], answers: { ...world(), ...answers }, invented: /\/probe$/, ...over });
 const probes = (page) => page.asked.filter(({ path }) => path.endsWith('/probe'));
 
 test('a page asks behind the door of the company in view, with the filters it takes and no other', async () => {

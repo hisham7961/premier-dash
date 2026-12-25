@@ -14,7 +14,7 @@ const ONE = '/strategy/companies/7';
 const GROUP = '/strategy/group';
 const answersOf = (over = {}) => ({
     '/strategy/center/companies': fixture('center-companies'), '/finance/groups': { data: [] },
-    [`${ONE}/capital-options`]: fixture('capital-options'), [`${ONE}/profile-choices`]: fixture('profile-choices'), [`${ONE}/evidence`]: { data: [], meta: {} },
+    [`${ONE}/capital-options`]: fixture('capital-options'), [`${ONE}/profile/choices`]: fixture('profile-choices'), [`${ONE}/evidence`]: { data: [], meta: {} },
     ...Object.fromEntries([1, 2, 3].map((id) => [`${ONE}/capital-options/${id}`, fixture(`capital-options-${id}`)])),
     ...Object.fromEntries(['overview', 'performance', 'ahead', 'regions', 'ground', 'reports', 'capital', 'records'].map((path) => [`${GROUP}/${path}`, fixture(`group-${path}`)])),
     [`POST ${GROUP}/capital/laid`]: fixture('group-capital-laid'),

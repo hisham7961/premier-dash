@@ -68,7 +68,7 @@ const about = computed(() => formatFacts([word('begun', { name: asWritten(one.va
 </script>
 
 <template>
-  <RecordState :resource="read" :title="word('missing')" :body="word('missingBody')">
+  <RecordState page :resource="read" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="one.name" :subtitle="t(`strategy.plans.kinds.${kind}.for`)">
       <section class="stands">
         <StatusChip tone="info" :label="t(`strategy.plans.kinds.${kind}.name`)" />

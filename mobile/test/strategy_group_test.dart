@@ -499,7 +499,7 @@ void main() {
     });
     expect(_sent(screen), isEmpty);
     expect(screen.lines, containsAll(['Fits', 'Need not known', 'Too much here']));
-    expect(screen.says('90.3'), isTrue);
+    expect(screen.says('90.2'), isTrue);
     expect(screen.says('These two may be one investment written down twice'), isTrue);
     expect(screen.says('Gulf Harbour General Trading and Contracting'), isTrue);
   });

@@ -59,7 +59,7 @@ const isWorse = computed(() => isAvailable(one.value.need_at_worst) && one.value
 </script>
 
 <template>
-  <RecordState :resource="read" :title="word('missing')" :body="word('missingBody')">
+  <RecordState page :resource="read" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="one.title" :subtitle="about">
       <template v-if="writes && one.may_be_written" #actions><UiButton :loading="forms.dialog.opening.value !== null" @click="forms.write(one)">{{ word('change') }}</UiButton></template>
       <div class="stands"><StatusChip :tone="toneOf(one.state)" :label="t(`strategy.group.states.${one.state}`)" /><p v-if="one.state_because"><bdi>{{ one.state_because }}</bdi></p></div>

@@ -106,7 +106,7 @@ const same = computed(() => one.value.may_be_the_same.map((other) => ({ key: oth
 </script>
 
 <template>
-  <RecordState :resource="find" :title="word('missing')" :body="word('missingBody')">
+  <RecordState page :resource="find" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="name" :subtitle="said(one.kind, locale)">
       <section class="stands">
         <StatusChip :tone="STRENGTH_TONES[one.strength.code]" :label="said(one.strength, locale)" />

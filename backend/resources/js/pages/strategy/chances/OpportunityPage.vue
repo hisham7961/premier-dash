@@ -50,7 +50,7 @@ const about = computed(() => formatFacts([...new Set([labelOf(one.value.type, lo
 </script>
 
 <template>
-  <RecordState :resource="chance" :title="word('missing')" :body="word('missingBody')">
+  <RecordState page :resource="chance" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="inLocale(one, 'title', locale)" :subtitle="about">
       <ChanceStanding :one="written" :choices="choices" @ask="ask" @done="again" />
       <ChanceWaits v-if="one.waits_for" :one="one" @done="again" />

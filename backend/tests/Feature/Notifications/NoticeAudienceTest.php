@@ -177,6 +177,23 @@ final class NoticeAudienceTest extends TestCase
         self::assertSame([[], [$this->emirates->id]], $companies($one));
     }
 
+    /** What a title is about has a name, and a name may be as long as it likes. */
+    #[Test]
+    public function a_title_longer_than_its_place_is_told_as_far_as_it_goes(): void
+    {
+        $this->userWith([Permissions::LEGAL_VIEW], [$this->kuwait->id]);
+        app(NotificationDispatcher::class)->dispatch(new Candidate(
+            type: NotificationTypes::LEGAL_DEADLINE_APPROACHING, companyId: null, dedupeKey: 'legal_event:long', severity: 'warning',
+            title: str_repeat('Name ', 80), titleAr: str_repeat('كلمة ', 80), ageExempt: true, legalEntityId: $this->entity->id,
+        ), $this->window());
+
+        $told = Notification::query()->sole();
+        $this->assertSame(255, mb_strlen($told->title));
+        $this->assertStringEndsWith('…', $told->title);
+        $this->assertLessThanOrEqual(255, mb_strlen($told->title_ar));
+        $this->assertStringStartsWith('كلمة كلمة', $told->title_ar);
+    }
+
     #[Test]
     public function a_permission_taken_away_takes_the_notice_with_it(): void
     {

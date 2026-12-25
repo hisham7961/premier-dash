@@ -128,6 +128,8 @@ final class PresenceDoorsTest extends TestCase
         $this->assertSame(['watch', 1, '2027-06-14'], [$cards[0]->state, $cards[0]->count, $cards[0]->asOf]);
         $this->assertContains('presence.finding', array_column($waiting, 'kind'));
         $this->assertFalse($waiting[0]->isTheirs);
+        // Beside what waits elsewhere it says which of the sites is meant.
+        $this->assertStringStartsWith('rosalie.example.test: ', $waiting[0]->title->in('en'));
         $this->assertSame(['our_site'], array_column($found, 'kind'));
         $this->assertSame(['presence.score', 'presence.open'], array_column($row->facts, 'key'));
         $this->assertSame('1', $row->facts[1]->value);

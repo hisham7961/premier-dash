@@ -4949,8 +4949,8 @@ final class AiEvaluationCorpus
                 'tool' => 'query_metrics',
                 'arguments' => ['metrics' => ['operating_expenses'], 'range' => 'last_90_days'],
                 'reader' => 'saas',
-                'expect' => ['figures' => ['operating_expenses' => '1700.000']],
-                'why' => 'Two of the three monthly entries fall inside the last ninety days — 800.000 and 900.000 — and the third is dated before the window opens. 1,700.000, not 2,500.000.',
+                'expect' => ['figures' => ['operating_expenses' => self::ninetyDaysOfExpenses()[0]]],
+                'why' => 'Each month was entered on its tenth. The two last months, 800.000 and 900.000, lie inside the last ninety days on every day of the calendar: 1,700.000. The 800.000 of three months back does so only in the first days of a month, and then the answer is 2,500.000.',
             ],
             [
                 'id' => 'opex-12',
@@ -5179,8 +5179,8 @@ final class AiEvaluationCorpus
                 'tool' => 'simulate_scenario',
                 'arguments' => ['assumptions' => [['lever' => 'operating_expenses', 'change_percent' => '10']], 'range' => 'last_90_days'],
                 'reader' => 'saas',
-                'expect' => ['holds' => ['"value":"1870.000"', '"measured":"1700.000"']],
-                'why' => 'Measured operating expenses over the window are 1,700.000 — the 800.000 and 900.000 months. 1,700 × 1.10 = 1,870.000. The lever moves the expense line and nothing else: revenue is reported unchanged beside it rather than adjusted for a relationship nobody measured.',
+                'expect' => ['holds' => ['"value":"'.self::ninetyDaysOfExpenses()[1].'"', '"measured":"'.self::ninetyDaysOfExpenses()[0].'"']],
+                'why' => 'Measured operating expenses over the window are 1,700.000 — the 800.000 and 900.000 months. 1,700 × 1.10 = 1,870.000. In the first days of a month the tenth of three months back is inside the ninety days as well: 2,500 × 1.10 = 2,750.000. The lever moves the expense line and nothing else: revenue is reported unchanged beside it rather than adjusted for a relationship nobody measured.',
             ],
             [
                 'id' => 'whatif-04',
@@ -5406,7 +5406,20 @@ final class AiEvaluationCorpus
     /** The month a case means by `M1`, `M2`, `M3`: a whole month, three, two and one back. */
     public static function month(int $back): CarbonImmutable
     {
-        return CarbonImmutable::now()->subMonthsNoOverflow($back)->startOfMonth();
+        // The reader's month and not the server's: they differ for some hours when a month ends.
+        return CarbonImmutable::parse(BusinessTime::today()->toDateString())->subMonthsNoOverflow($back)->startOfMonth();
+    }
+
+    /**
+     * What the ninety days that end today cost, and the same a tenth dearer.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private static function ninetyDaysOfExpenses(): array
+    {
+        $threeMonthsBackIsInside = self::dayIn(3)->diffInDays(BusinessTime::today()->toDateString()) <= 89;
+
+        return $threeMonthsBackIsInside ? ['2500.000', '2750.000'] : ['1700.000', '1870.000'];
     }
 
     /** A day inside that month, far enough in that no timezone reading can move it out. */

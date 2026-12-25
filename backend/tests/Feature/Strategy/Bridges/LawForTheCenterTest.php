@@ -22,6 +22,7 @@ use App\Models\LegalEntity;
 use App\Models\User;
 use App\Providers\Strategy\BridgesProvider;
 use Illuminate\Cache\Events\KeyWritten;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -174,7 +175,7 @@ final class LawForTheCenterTest extends TestCase
         config(['premier.legal.research_current_days' => 43]);
         $aged = $this->standing();
         $this->assertSame(LegalStanding::PARTLY_KNOWN, $aged->state);
-        $this->assertStringContainsString('2026-06-01', (string) collect($aged->conditions)->firstWhere('key', 'strategy_bridges.law.read_long_ago')?->in('ar'));
+        $this->assertStringContainsString('1 يونيو 2026', (string) collect($aged->conditions)->firstWhere('key', 'strategy_bridges.law.read_long_ago')?->in('ar'));
     }
 
     #[Test]
@@ -211,11 +212,11 @@ final class LawForTheCenterTest extends TestCase
         $this->known(ExpansionDimension::FORMATION_COST, ['amount_low' => '500', 'amount_high' => '500', 'currency' => 'KWD', 'as_of' => '2026-02-03']);
         $standing = $this->standing();
 
-        $this->assertStringContainsString('2009-06-01', $standing->blockers[0]->in('en'));
-        $this->assertStringContainsString('2009-06-01', $standing->blockers[0]->in('ar'));
-        $this->assertStringContainsString('2026-02-03', $standing->costs[0]['what']->in('en'));
+        $this->assertStringContainsString('1 June 2009', $standing->blockers[0]->in('en'));
+        $this->assertStringContainsString('1 يونيو 2009', $standing->blockers[0]->in('ar'));
+        $this->assertStringContainsString('3 February 2026', $standing->costs[0]['what']->in('en'));
         $asked = collect($standing->conditions)->firstWhere('key', 'strategy_bridges.law.asked');
-        $this->assertStringContainsString('2026-02-03', (string) $asked?->in('ar'));
+        $this->assertStringContainsString('3 فبراير 2026', (string) $asked?->in('ar'));
         // The day the rules were read, and beside it the oldest day of the research.
         $this->assertSame(['2026-07-15', '2009-06-01'], [$standing->asOf, $standing->jsonSerialize()['oldest_on']]);
         $this->assertNull($this->standing('ZZ')->oldestOn);
@@ -241,6 +242,25 @@ final class LawForTheCenterTest extends TestCase
         $this->assertSame(Unavailable::NOT_PERMITTED, $this->standing()->costs[0]['metric']->reason);
     }
 
+    /** A plan of four countries is read by one person at one moment, and the taxes of the company are the same for each. */
+    #[Test]
+    public function the_taxes_of_a_company_are_asked_for_once_in_a_request_and_again_for_another_reader(): void
+    {
+        $asked = 0;
+        DB::listen(static function (QueryExecuted $query) use (&$asked): void {
+            $asked += str_contains($query->sql, 'legal_tax_liability_events') ? 1 : 0;
+        });
+        $this->standing('KW');
+        $once = $asked;
+        $this->standing('BH');
+        $this->assertGreaterThan(0, $once);
+        $this->assertSame($once, $asked);
+
+        $this->reads(self::ALL);
+        $this->standing('KW');
+        $this->assertSame(2 * $once, $asked);
+    }
+
     #[Test]
     public function what_a_company_passed_and_owes_is_worked_out_once_for_each_reader_until_a_record_behind_it_is_another(): void
     {
@@ -250,6 +270,8 @@ final class LawForTheCenterTest extends TestCase
         });
         $worked = function () use (&$asked): bool {
             // Each time as in a request of its own.
+            $this->app->forgetScopedInstances();
+            app(CompanyContext::class)->resolve(auth()->user());
             app(LegalEntityContext::class)->resolveAll(auth()->user());
             $asked = 0;
             $this->standing();

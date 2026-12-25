@@ -66,7 +66,7 @@ final class PlanMaterialController extends Controller
             'people' => User::query()->with(['role', 'permissionOverrides'])->where('is_active', true)->orderBy('name')->get()->filter(static fn (User $one): bool => $holds($one, Permissions::STRATEGY_VIEW))->map(PlanAnswer::person(...))->values()->all(),
             'offers' => $named($who->offers()), 'segments' => $named($who->segments()), 'markets' => $named($who->markets()), 'goals' => $named($who->goals()), 'limits' => $named($who->limits()),
             'budgets' => PlanWriting::budgetsFor($who, $reader)->orderByDesc('period_start')->orderByDesc('id')->limit(100)->get()->map(static fn (Budget $one): array => [
-                'id' => (int) $one->id, 'measure' => $one->measure, 'scope' => $one->scope, 'member' => $one->member_label, 'from' => $one->period_start->toDateString(), 'to' => $one->period_end->toDateString(), 'amount' => $one->amount, 'currency' => $one->currency,
+                'id' => (int) $one->id, 'measure' => $one->measure, 'scope' => $one->scope, 'member' => $one->member_label, 'from' => $one->period_start->toDateString(), 'to' => $one->period_end->toDateString(), 'amount' => $one->amount, 'currency' => $one->currency_code,
             ])->all(),
             'parties' => StrategyParty::query()->where('state', StrategyParty::CONFIRMED)->orderBy('name')->limit(200)->get()->map(static fn (StrategyParty $one): array => ['id' => (int) $one->id, 'name' => $one->name])->all(),
             'can_hang' => array_map((new CenterSearch(app()->tagged(IsFoundBySearch::class), StrategyServiceProvider::PARTS))->called(...), $this->links->kindNames()),

@@ -26,3 +26,19 @@ test('the web and the phone say it in the same words', () => {
         assert.ok(phone.includes(`'strategy.look.phone.shownOf': '${words.strategy.look.value.shownOf}'`));
     }
 });
+
+test('every way to the web that the server knows is named on the web and on the phone, and what it does as well', () => {
+    const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+    const ways = [...read('../../../../app/Models/ResearchAdapter.php').matchAll(/public const \w+ = '(\w+)';/g)].map(([, key]) => key);
+    const [names, does] = ['fetch', 'parts'].map((piece) => read(`../../../../../mobile/lib/l10n/strategy/${piece}.dart`));
+    assert.ok(ways.length > 5);
+
+    for (const { strategy } of [en, ar]) {
+        for (const way of ways) {
+            assert.ok(strategy.fetch.ways[way].name, way);
+            assert.ok(names.includes(`'strategy.fetch.ways.${way}.name': '${strategy.fetch.ways[way].name}'`), way);
+        }
+        for (const [what, words] of Object.entries(strategy.look.ways.does)) assert.ok(does.includes(`'strategy.parts.ways.does.${what}': '${words}'`), what);
+        assert.equal(typeof strategy.fetch.ways.serviceField, 'string', 'the field where the service is chosen has a name of its own');
+    }
+});

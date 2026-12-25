@@ -31,6 +31,27 @@ Pictures land in `tools/screens/shots/`, which is not committed. `SHOT_DIR` move
 `SHOT_BASE` points at a different server, and `PLAYWRIGHT_PATH` names a Playwright that
 `import` cannot find on its own.
 
+## The part of the strategic center in the world
+
+`demo/legal.php` makes the center's part with the rest, in the same command. `demo/StrategicCenter.php` holds what
+the sections `demo/sections/s_*.php` share: the people, the clock, and what stands in the place of the outside world.
+
+- **Three companies.** The one that trades has seventy-five days of the center behind it. The second was
+  turned on yesterday and has hardly said anything. The others have their center off.
+- **Four readers** beside the first one: `owner` may do everything, `onlooker` reads and sees no margins, law or people,
+  `preparer` prepares and does not approve, `silent` has no right to the assistant. Their tokens are in the file with the others.
+- **Time.** A section says on which day before today something is done, with `$center->on(20, fn …)`. The days are lived in
+  their order over all sections: first what people do, then what the center does by itself (`premier:strategy-turns`).
+  So a guardian finds what the books held on that day, and an answer comes after its question. The clock is right again at the end.
+- **Nothing leaves the machine.** `$center->site([...])` gives invented pages, `searchFinds` what a search answers and `modelSays`
+  what a model says to a prompt with these words; a model that has no words for a prompt fails, and the page shows it. An address
+  that nobody invented is not there. Every name ends in `example`; accounts of networks are invented names on the hosts of the networks.
+- **One act that is refused stops the world**, with the section, the address and what the server answered, so the world does
+  not fall behind the application without anybody seeing it.
+
+To add a part, write `demo/sections/s_<part>.php`, take `StrategicCenter::in($world)` and say what is done through the
+addresses. Take a day that another section uses already: each day of its own costs some twenty seconds.
+
 ## Every page, opened by a machine
 
 `tour.mjs` opens every page of the application over a demonstration world, with the real API behind

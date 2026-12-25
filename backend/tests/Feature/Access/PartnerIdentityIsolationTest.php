@@ -64,6 +64,9 @@ final class PartnerIdentityIsolationTest extends TestCase
     {
         parent::setUp();
 
+        // Read ten days after the one day both accounts traded on, whenever the test is run.
+        $this->travelTo(CarbonImmutable::parse(self::TRADED_ON.' 09:00:00')->addDays(10));
+
         [$alpha, $alphaFirst, , $beta, $betaFirst] = $this->seedTwoConnections();
 
         $this->alpha = $alpha;

@@ -59,7 +59,7 @@ const facts = (way) => [
 const open = ref(null);
 const limit = computed(() => ({ key: 'searches_a_day', type: 'number', label: t('strategy.fetch.ways.searchesADay'), hint: t('strategy.fetch.ways.searchesADayHint') }));
 const fields = computed(() => (open.value?.key === 'service' ? [
-    { key: 'service', type: 'choice', label: t('strategy.fetch.ways.service'), required: true, options: props.services.map((one) => ({ value: one.key, label: one.name })) },
+    { key: 'service', type: 'choice', label: t('strategy.fetch.ways.serviceField'), required: true, options: props.services.map((one) => ({ value: one.key, label: one.name })) },
     { key: 'secret', type: 'password', autocomplete: 'new-password', label: t('strategy.fetch.ways.secret'), hint: t(open.value.has_key ? 'strategy.fetch.ways.secretHintKept' : 'strategy.fetch.ways.secretHint'), required: !open.value.has_key },
     { key: 'price', type: 'number', label: t('strategy.fetch.ways.priceField'), hint: t('strategy.fetch.ways.priceHint'), required: true },
     limit.value,
