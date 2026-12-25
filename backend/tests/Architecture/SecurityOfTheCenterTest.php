@@ -163,6 +163,18 @@ final class SecurityOfTheCenterTest extends TestCase
         }
     }
 
+    /** Merging and deploying are the owner's to order. What runs by itself reads the repository and does no more. */
+    #[Test]
+    public function the_pipeline_builds_a_release_and_sends_it_nowhere(): void
+    {
+        self::assertSame(['ci.yml'], array_map(basename(...), glob(base_path('../.github/workflows/*')) ?: []));
+        $pipeline = $this->document('.github/workflows/ci.yml');
+
+        self::assertSame(1, substr_count($pipeline, 'permissions:'));
+        self::assertMatchesRegularExpression('/^permissions:\n  contents: read\n\n/m', $pipeline);
+        self::assertDoesNotMatchRegularExpression('/\bsecrets\.|\bdocker push\b|\bpush: true\b|upload-artifact|\bgh (?:release|pr|api)\b|\bgit (?:push|merge)\b/', $pipeline);
+    }
+
     private function part(string $heading): string
     {
         self::assertSame(1, preg_match('/^## '.preg_quote($heading, '/').'$(.*?)(?=^## |\z)/ms', $this->document(self::PAGE), $found), "there is no part called {$heading}");

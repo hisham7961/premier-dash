@@ -108,10 +108,16 @@ well() {
     echo "   $(docker inspect -f '{{.Config.Image}}' "$(compose ps -q php)") is well, opens, and knows the owner"
 }
 
+# A release that has just been started takes a moment before it answers.
 sign_in() {
-    TOKEN="$(outside -H 'Content-Type: application/json' "https://$HOST/api/v1/auth/login" \
-        --data "{\"email\":\"owner@rehearsal.invalid\",\"password\":\"$WORD\",\"device_name\":\"rehearsal\"}" \
-        | jq -r '[.. | .token? // empty][0] // empty' 2>/dev/null)" || TOKEN=
+    local tries
+    for ((tries = 0; tries < 60; tries++)); do
+        TOKEN="$(outside -H 'Content-Type: application/json' "https://$HOST/api/v1/auth/login" \
+            --data "{\"email\":\"owner@rehearsal.invalid\",\"password\":\"$WORD\",\"device_name\":\"rehearsal\"}" \
+            | jq -r '[.. | .token? // empty][0] // empty' 2>/dev/null)" || TOKEN=
+        [ -z "$TOKEN" ] || return 0
+        sleep 5
+    done
 }
 
 code() {
@@ -247,11 +253,7 @@ rows
 ask 'delete from personal_access_tokens' >/dev/null
 code "$OLD" "$WAS"
 must old-restored compose up -d --no-build
-for ((tries = 0; tries < 60; tries++)); do
-    sign_in
-    [ -z "$TOKEN" ] || break
-    sleep 5
-done
+sign_in
 well
 
 printf '\nFrom %s to %s in containers, and back in each of the three ways.\n' "${OLD:0:8}" "${NEW:0:8}"

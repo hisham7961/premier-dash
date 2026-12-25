@@ -62,7 +62,7 @@ foreach (['api', 'analytics', 'search', 'exports', 'ai', 'sync', 'strategy'] as 
 }
 
 /** What the shell asks counts what waits in every company of the reader. */
-const EVERY = 'strategy.(what every page asks)';
+const EVERY = 'strategy.(what opening the platform asks)';
 /** What asks every register at once, and what shows one record. Everything else is a list. */
 const WIDE = ['tower', 'portfolio', 'portfolioCompare', 'portfolioCapital', 'health', 'briefing', 'office', 'workspace', 'comingUp'];
 const ONE = ['site', 'readPage', 'run', 'portfolioRecord', 'request', 'brand', 'find', 'watchlist', 'watched', 'presenceSite', 'rival', 'entry', 'market', 'partner', 'opportunity', 'paper', 'guardian', 'incident', 'plan', 'analysis',
@@ -218,7 +218,7 @@ $short = static fn (string $address): string => str_replace(['/api/v1/strategy/c
 printf("\n%-30s %8s %8s %8s %8s %6s %6s %5s  %s\n", 'page', 'first', 'next', 'together', 'budget', 'stmts', 'again', 'MB', 'slowest answer');
 $over = $byPage = [];
 
-// What every page of the application asks before it is its own is a row of its own.
+// What the application asks once, when it is opened, is a row of its own.
 $asked = array_count_values(array_merge(...array_values(json_decode((string) file_get_contents(__DIR__.'/strategy-pages.json'), true))));
 $shell = array_keys(array_filter($asked, static fn (int $times): bool => $times > 60));
 $pages = [EVERY => $shell, ...array_map(static fn (array $asks): array => array_values(array_diff($asks, $shell)), $pages)];

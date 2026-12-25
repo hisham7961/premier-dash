@@ -169,7 +169,8 @@ final class PlansStayTrueTest extends TestCase
         foreach (['plans/'.$made->json('data.id'), 'plans/'.$made->json('data.id').'/roadmap'] as $where) {
             $this->assertStringContainsString('24000', (string) $this->say('GET', $where)->getContent());
             $told = $this->say('GET', $where, by: $reader)->assertOk();
-            $this->assertDoesNotMatchRegularExpression('/24[,]?000|1[2-9]\d{3}\.\d/', (string) $told->getContent());
+            // The number of a person on record can hold the same digits as the figure.
+            $this->assertDoesNotMatchRegularExpression('/24[,]?000|1[2-9]\d{3}\.\d/', (string) preg_replace('/"id":\d+/', '', (string) $told->getContent()));
         }
     }
 

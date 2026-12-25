@@ -131,7 +131,7 @@ final class PlansLiveOnTest extends TestCase
         $this->reviews();
 
         $this->assertNotSame($first->versionId, $second->versionId);
-        $this->assertSame([1 => $first->versionId, 2 => $second->versionId], $this->unattended($this->ours, static fn (): array => StrategyPlanVersion::query()->whateverItNeeds()->pluck('profile_version_id', 'version')->all()));
+        $this->assertSame([1 => $first->versionId, 2 => $second->versionId], $this->unattended($this->ours, static fn (): array => StrategyPlanVersion::query()->whateverItNeeds()->orderBy('version')->pluck('profile_version_id', 'version')->all()));
     }
 
     #[Test]
