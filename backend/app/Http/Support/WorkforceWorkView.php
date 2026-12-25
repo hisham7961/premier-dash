@@ -60,6 +60,7 @@ final class WorkforceWorkView
             'first_line' => $isClosed || $answer === null ? null : ['text' => $answer['en'], 'text_ar' => $answer['ar']],
             'who' => Who::employee($made->deployment), 'plan_version' => $made->plan_version, 'is_of_a_former_aim' => $made->order !== null && $made->plan_version !== $made->order->plan_version,
             'at' => $made->created_at?->toIso8601String(), 'to' => '/workforce/results/'.$made->id, 'to_order' => '/workforce/work/'.$made->order_id,
+            'to_review' => $made->review_id === null ? null : '/workforce/quality/reviews/'.$made->review_id,
         ];
     }
 
