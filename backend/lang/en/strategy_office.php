@@ -131,6 +131,17 @@ return [
     ],
     'found' => ['brief' => 'Brief'],
     'not_saved' => 'This was not done.',
+    'workforce' => [
+        'title' => 'The AI workforce',
+        'finished' => 'Pieces of work AI employees finished: :number.',
+        'did_not_succeed' => 'Pieces of work that did not succeed and wait for somebody: :number.',
+        'held_up' => 'Pieces of work that are blocked: :number.',
+        'overdue' => 'Pieces of work past their day: :number.',
+        'waits_for_you' => 'Pieces of work that wait for an answer, an approval or a review: :number.',
+        'decided' => 'Decisions approved in meetings of the office: :number.',
+        'comes_next' => 'Pieces of work that are under way or come next: :number.',
+        'cost' => 'What the workforce was charged so far: :amount :currency.',
+    ],
     'problems' => [
         'the_day_has_gone' => 'That day is over. Choose today or a later one.',
         'nobody_who_may_see_it' => 'This person has no active account that may read about this company in the center.',

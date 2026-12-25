@@ -19,6 +19,7 @@ use App\Http\Requests\Workforce\Board\OrdersRequest;
 use App\Http\Support\Refusal;
 use App\Http\Support\WorkforceOrderView;
 use App\Models\Task;
+use App\Models\User;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use Closure;
@@ -44,7 +45,7 @@ final class OrdersController extends Controller
 
     public function show(Request $request, WorkforceOffice $office, int $order): JsonResponse
     {
-        return $this->told($request, $office, $this->found($office, $order));
+        return $this->told($request, $office, $this->found($office, $order, $request->user()));
     }
 
     /** Give work. 201 where it is new, 200 with `stood_there` where the same was given already. */
@@ -54,7 +55,7 @@ final class OrdersController extends Controller
         $to = WhoIsMeant::by($said['to'] ?? null, $office);
         $reviewer = WhoIsMeant::by($said['reviewer'] ?? null, $office);
         $task = isset($said['task']) ? Task::query()->find($said['task']) : null;
-        $parent = isset($said['parent']) ? WorkforceOrder::query()->where('office_id', $office->id)->find($said['parent']) : null;
+        $parent = isset($said['parent']) ? WorkforceOrder::query()->seenBy($request->user())->where('office_id', $office->id)->find($said['parent']) : null;
         // What is not there and what is not open to them are told in the same words.
         $problems = array_keys(array_filter([
             'this_person_cannot_have_it' => isset($said['to']) && $to === null,
@@ -76,7 +77,7 @@ final class OrdersController extends Controller
             needs: $said['needs_permissions'] ?? [], key: isset($said['key']) ? 'person:'.$request->user()->id.':'.$said['key'] : null, begins: $said['begins'] ?? true,
         ), ActingFor::person($request->user(), $office));
 
-        return $given->order === null ? Refusal::because($given->problems, self::WORDS) : $this->told($request, $office, $this->found($office, (int) $given->order->id), $given->created ? 201 : 200, ['stood_there' => ! $given->created]);
+        return $given->order === null ? Refusal::because($given->problems, self::WORDS) : $this->told($request, $office, $this->found($office, (int) $given->order->id, $request->user()), $given->created ? 201 : 200, ['stood_there' => ! $given->created]);
     }
 
     public function answer(OrderActRequest $request, WorkforceOffice $office, int $order): JsonResponse
@@ -150,7 +151,7 @@ final class OrdersController extends Controller
     public function needs(OrderActRequest $request, WorkforceOffice $office, int $order): JsonResponse
     {
         return $this->act($request, $office, $order, 'needs', function (WorkforceOrder $one, ActingFor $by, int $seen) use ($request, $office): array {
-            $other = WorkforceOrder::query()->where('office_id', $office->id)->find($request->validated('order'));
+            $other = WorkforceOrder::query()->seenBy($request->user())->where('office_id', $office->id)->find($request->validated('order'));
 
             return $other === null ? ['order_not_found'] : $this->board->needs($one, $other, $by, $request->validated('kind') ?? 'finished', $seen);
         });
@@ -159,7 +160,7 @@ final class OrdersController extends Controller
     /** @param  Closure(WorkforceOrder, ActingFor, int): list<string>  $act */
     private function act(OrderActRequest $request, WorkforceOffice $office, int $number, string $name, Closure $act): JsonResponse
     {
-        $order = $this->found($office, $number);
+        $order = $this->found($office, $number, $request->user());
         $seen = (int) $request->validated('seen');
         $why = OrderRights::of($order, $request->user(), $office)->whyNot($name);
 
@@ -176,12 +177,12 @@ final class OrdersController extends Controller
 
         $problems = $act($order, ActingFor::person($request->user(), $office), $seen);
 
-        return $problems === [] ? $this->told($request, $office, $this->found($office, $number)) : Refusal::because($problems, self::WORDS, $problems === [OrderBoard::CHANGED] ? 409 : 422);
+        return $problems === [] ? $this->told($request, $office, $this->found($office, $number, $request->user())) : Refusal::because($problems, self::WORDS, $problems === [OrderBoard::CHANGED] ? 409 : 422);
     }
 
-    private function found(WorkforceOffice $office, int $order): WorkforceOrder
+    private function found(WorkforceOffice $office, int $order, User $reader): WorkforceOrder
     {
-        return WorkforceOrder::query()->where('office_id', $office->id)->with(['task' => static fn ($task) => $task->withoutGlobalScopes()->with('assignee:id,name')])->findOrFail($order);
+        return WorkforceOrder::query()->seenBy($reader)->where('office_id', $office->id)->with(['task' => static fn ($task) => $task->withoutGlobalScopes()->with('assignee:id,name')])->findOrFail($order);
     }
 
     /** @param  array<string, mixed>  $meta */

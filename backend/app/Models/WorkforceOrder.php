@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Domain\Workforce\Orders\Stage;
 use App\Models\Concerns\KeptInAnOffice;
 use App\Models\Concerns\ReadWithItsNeedsInAnOffice;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -41,8 +42,20 @@ class WorkforceOrder extends Model
         return [
             'stage' => Stage::class, 'input' => 'array', 'expects' => 'array', 'sources' => 'array', 'limits' => 'array',
             'due_at' => 'immutable_datetime', 'stage_at' => 'immutable_datetime', 'retry_at' => 'immutable_datetime', 'look_on' => 'immutable_date', 'due_on' => 'immutable_date',
-            'office_id' => 'integer', 'task_id' => 'integer', 'parent_id' => 'integer', 'deployment_id' => 'integer', 'version_id' => 'integer', 'reviewer_user_id' => 'integer', 'reviewer_deployment_id' => 'integer', 'department_id' => 'integer', 'project_id' => 'integer', 'asked_by_user_id' => 'integer', 'asked_by_deployment_id' => 'integer', 'responsible_user_id' => 'integer', 'on_behalf_of' => 'integer', 'came_from_id' => 'integer', 'depth' => 'integer', 'attempts' => 'integer', 'plan_version' => 'integer', 'lock_version' => 'integer',
+            'office_id' => 'integer', 'task_id' => 'integer', 'parent_id' => 'integer', 'deployment_id' => 'integer', 'version_id' => 'integer', 'reviewer_user_id' => 'integer', 'reviewer_deployment_id' => 'integer', 'department_id' => 'integer', 'project_id' => 'integer', 'meeting_id' => 'integer', 'private_to' => 'integer', 'asked_by_user_id' => 'integer', 'asked_by_deployment_id' => 'integer', 'responsible_user_id' => 'integer', 'on_behalf_of' => 'integer', 'came_from_id' => 'integer', 'depth' => 'integer', 'attempts' => 'integer', 'plan_version' => 'integer', 'lock_version' => 'integer',
         ];
+    }
+
+    /**
+     * What this reader may be told of: the work of a personal assistant is told to its person alone. The engines ask
+     * without it, so that a stop and a limit hold for all of it.
+     *
+     * @param  Builder<static>  $orders
+     * @return Builder<static>
+     */
+    public function scopeSeenBy(Builder $orders, User $reader): Builder
+    {
+        return $orders->where(static fn (Builder $any): Builder => $any->whereNull($any->qualifyColumn('private_to'))->orWhere($any->qualifyColumn('private_to'), $reader->id));
     }
 
     /** @return BelongsTo<Task, $this> */

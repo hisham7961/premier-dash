@@ -299,7 +299,9 @@ final readonly class SkillDesk implements Contract
         // The version in force now, not the one that was in force when the work began.
         $names = array_intersect($acting->ceiling, (array) ($deployment?->version?->terms['permissions'] ?? $acting->ceiling));
 
-        return array_values(array_intersect($all, self::withWhatTheyStandOn([...$names, ...app(Grants::class)->besideTheCeiling($acting)])));
+        $rights = array_values(array_intersect($all, self::withWhatTheyStandOn([...$names, ...app(Grants::class)->besideTheCeiling($acting)])));
+
+        return $deployment === null ? $rights : $deployment->allowed($rights);
     }
 
     /**

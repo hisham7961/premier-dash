@@ -44,7 +44,7 @@ final class CostsController extends Controller
     public function part(WorkforceOffice $office, string $what, int $number): JsonResponse
     {
         $isThere = match ($what) {
-            'order' => WorkforceOrder::query()->where('office_id', $office->id)->whereKey($number)->exists(),
+            'order' => WorkforceOrder::query()->seenBy(request()->user())->where('office_id', $office->id)->whereKey($number)->exists(),
             'deployment' => WorkforceDeployment::query()->where('office_id', $office->id)->whereKey($number)->exists(),
             'department' => WorkforceDepartment::query()->where('office_id', $office->id)->whereKey($number)->exists(),
             'project' => WorkforceOrder::query()->where('office_id', $office->id)->where('project_id', $number)->exists(),

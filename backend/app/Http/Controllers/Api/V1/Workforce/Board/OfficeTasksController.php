@@ -49,7 +49,7 @@ final class OfficeTasksController extends Controller
             ->orderByRaw('target_on nulls last')->orderByDesc('id')->paginate((int) ($by['per_page'] ?? 25));
         $tasks = new Collection($page->items());
         $closed = WorkIsAbout::to($reader)->closedAmong($tasks);
-        $orders = WorkforceOrder::query()->where('office_id', $office->id)->whereIn('task_id', $tasks->modelKeys())->toBase()->pluck('id', 'task_id');
+        $orders = WorkforceOrder::query()->seenBy($reader)->where('office_id', $office->id)->whereIn('task_id', $tasks->modelKeys())->toBase()->pluck('id', 'task_id');
 
         return response()->json([
             'data' => $tasks->map(static fn (Task $task): array => self::told($task, isset($closed[(int) $task->id]), $orders->get($task->id), $office, $reader))->all(),

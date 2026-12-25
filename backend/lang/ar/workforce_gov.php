@@ -46,6 +46,7 @@ return [
     ],
 
     'why' => [
+        'works_for_its_person_alone' => 'يعمل هذا المساعد لصاحبه وحده.',
         'never_done_here' => 'لا يفعل أي موظف هذا أبداً.',
         'act_not_known' => 'ليس هذا مما يستطيع موظف فعله.',
         'person_has_lost_the_office' => 'من يُنجز هذا لأجله لم يعد يصل إلى المكتب.',

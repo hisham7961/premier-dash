@@ -31,7 +31,7 @@ final class ResultsController extends Controller
 {
     public function index(ResultsRequest $request, WorkforceOffice $office): JsonResponse
     {
-        [$page, $withheld] = ResultList::page($office, $request->validated());
+        [$page, $withheld] = ResultList::page($office, $request->validated(), $request->user());
         $closed = $this->closed(array_filter(array_map(static fn (WorkforceDeliverable $one): ?WorkforceOrder => $one->order, $page->items())), $request->user());
 
         return response()->json([

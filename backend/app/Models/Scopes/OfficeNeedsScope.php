@@ -53,6 +53,11 @@ final class OfficeNeedsScope implements Scope
         $offices = $reader === null ? [] : OfficesInReach::of($reader);
         $records->whereIn($table.'.office_id', $offices);
 
+        // What belongs to one person alone says so itself.
+        if ($reader !== null && $records->getModel()->hasNamedScope('seenBy')) {
+            $records->seenBy($reader);
+        }
+
         if ($reader !== null && ! $reader->actsAsOwner() && $offices !== []) {
             self::among($records, $table, $offices, $reader);
         }

@@ -53,8 +53,8 @@ final class WorkforceOrderView
         $withTask = ['task' => static fn ($task) => $task->withoutGlobalScopes()->with('assignee:id,name')];
         $order->loadMissing([...OrderList::WITH, ...$withTask, 'asker:id,name', 'askingEmployee.employee', 'behalf:id,name', 'responsible:id,name', 'reviewerPerson:id,name', 'reviewerEmployee.employee', 'version:id,number']);
         $isClosed = self::closed([$order], $reader) !== [];
-        $related = static fn ($query): array => self::lines($query->with([...OrderList::WITH, ...$withTask])->limit(self::PARTS)->get(), $reader);
-        $needs = $order->waitsFor()->with([...OrderList::WITH, ...$withTask])->limit(self::PARTS)->get();
+        $related = static fn ($query): array => self::lines($query->seenBy($reader)->with([...OrderList::WITH, ...$withTask])->limit(self::PARTS)->get(), $reader);
+        $needs = $order->waitsFor()->seenBy($reader)->with([...OrderList::WITH, ...$withTask])->limit(self::PARTS)->get();
         $of = $needs->mapWithKeys(static fn (WorkforceOrder $one): array => [(int) $one->id => $one->pivot->kind]);
         $seen = $order->deployment_id === null ? null : app(Runner::class)->seen($order);
 

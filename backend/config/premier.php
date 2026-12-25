@@ -629,6 +629,20 @@ return [
             'input_bytes' => 20_000,
             'sources' => 50,
         ],
+        'talk' => [
+            // One message, in characters, and how many records and people it may name.
+            'words' => 4000,
+            'references' => 20,
+            'mentions' => 10,
+            // An employee that goes on writing about one piece of work is stopped here.
+            'of_an_employee_about_one_order' => (int) env('WORKFORCE_MESSAGES_OF_AN_EMPLOYEE', 12),
+            'people_in_a_meeting' => 20,
+            'items_of_a_meeting' => 300,
+            // A person takes part who did something in the meeting within these minutes.
+            'present_minutes' => 30,
+            // A meeting in which nobody did anything for so long is over.
+            'quiet_minutes' => (int) env('WORKFORCE_MEETING_QUIET_MINUTES', 120),
+        ],
         // How long it is kept that a skill was used, by whom and how it ended.
         'skill_uses_keep_days' => (int) env('WORKFORCE_SKILL_USES_KEEP_DAYS', 400),
         // What runs of all offices share. The supervisor `workforce` has as many processes as `at_once`.
