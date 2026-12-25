@@ -13,6 +13,7 @@ final class CloseDepartmentRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'lock_version' => ['required', 'integer', 'min:1'],
             'to_department_id' => ['nullable', 'integer', 'min:1'],
         ];
     }
