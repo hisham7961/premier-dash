@@ -9,8 +9,8 @@ if (asked.has('steady')) { // time goes on only by tick(ms): a film shows every 
     window.requestAnimationFrame = (draw) => waiting.push(draw);
     let quiet = false; // what is not shown is worked out and not painted
     const mute = (gl) => { for (const name in gl) if (/^(draw(Elements|Arrays|Range)|multiDraw)/.test(name)) { const own = gl[name]; gl[name] = (...a) => (quiet ? undefined : own.apply(gl, a)); } return gl; };
-    const { getContext } = HTMLCanvasElement.prototype;
-    HTMLCanvasElement.prototype.getContext = function context(kind, ...more) {
+    const { getContext } = window.HTMLCanvasElement.prototype;
+    window.HTMLCanvasElement.prototype.getContext = function context(kind, ...more) {
         const gl = getContext.call(this, kind, ...more);
         if (!gl || !kind.startsWith('webgl') || gl.muted) return gl;
         const { getExtension } = gl;
