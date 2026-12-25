@@ -9,9 +9,14 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Actor;
+use App\Domain\Workforce\Contracts\Pulse;
+use App\Domain\Workforce\Contracts\Purse;
+use App\Domain\Workforce\Governance\AsksForApproval;
 use App\Domain\Workforce\Governance\WorkApprovals;
 use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Skills\SkillCall;
+use App\Domain\Workforce\Skills\SkillResult;
 use App\Models\Approval;
 use App\Models\Notification;
 use App\Models\User;
@@ -22,6 +27,7 @@ use App\Models\WorkforceOrder;
 use App\Models\WorkforcePolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\WorkforceWorld;
@@ -42,6 +48,8 @@ final class WhatWaitsForAnApprovalTest extends TestCase
         $this->openTheOffices([P::WORKFORCE_STAFF, P::WORKFORCE_ASSIGN]);
         $this->skillsAreThere();
         $this->testsSay(true);
+        // What a run does with the work that goes on is held by its own tests.
+        Queue::fake();
         $this->chair = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_APPOINT], [$this->books['ours']->id]);
         $this->governor = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_APPOINT, P::WORKFORCE_GOVERN], [$this->books['ours']->id]);
     }
@@ -120,6 +128,27 @@ final class WhatWaitsForAnApprovalTest extends TestCase
         $this->assertFalse($this->covers($order, 'open_task'), 'The yes was to another aim.');
         $this->assertSame(Stage::NeedsApproval, $order->stage);
         $this->assertSame(['approved', 'pending'], Approval::query()->withoutGlobalScopes()->where('operation', 'workforce.work.approve')->orderBy('id')->pluck('status')->all());
+    }
+
+    #[Test]
+    public function what_an_employee_asks_a_person_to_agree_to_waits_with_its_words_and_is_told_to_it_when_it_goes_on(): void
+    {
+        $employee = $this->employ($this->oursOffice, ['level' => 3]);
+        $order = $this->order($this->oursOffice, $employee, ['stage' => 'running', 'input_digest' => str_repeat('a', 64)]);
+        $asks = fn (string $what, ?WorkforceOrder $for): SkillResult => $this->inOffice($this->oursOffice, $this->insider, fn (): SkillResult => app(AsksForApproval::class)
+            ->run(new SkillCall(ActingFor::employee($employee, $this->insider, $this->oursOffice, [], $for), ['what' => $what], $this->createStub(Pulse::class), $this->createStub(Purse::class))));
+        $this->assertSame(AsksForApproval::NO_WORK, $asks('Leave out June', null)->why);
+        $this->assertSame([SkillResult::REFUSED, 'needs_approval'], [($first = $asks('Leave out June', $order))->state, $first->why]);
+
+        // The run ends there, and the board finds the request that was made.
+        $this->assertSame([], $this->board(fn (OrderBoard $board): array => $board->move($order, Stage::NeedsApproval, Actor::employee($employee), 'needs_approval')));
+        $this->assertSame(1, Approval::query()->withoutGlobalScopes()->count());
+        $one = $this->asks($this->governor, 'GET', 'approvals')->json('data.0');
+        $this->asks($this->governor, 'GET', "approvals/{$one['id']}")->assertJsonPath('data.about.questions.0.what', 'Leave out June')->assertJsonCount(1, 'data.about.questions');
+        $this->asks($this->governor, 'POST', "approvals/{$one['id']}/approve", ['digest' => $one['digest']])->assertOk();
+
+        $this->assertSame(SkillResult::DONE, $asks('Leave out June', $order)->state);
+        $this->assertSame('needs_approval', $asks('Leave out May', $order)->why, 'It was asked about June alone.');
     }
 
     #[Test]

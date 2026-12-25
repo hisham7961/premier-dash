@@ -32,6 +32,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'legal_screen.dart';
 import 'reader_pages.dart';
 import 'strategy_still_to_come.dart';
+import 'workforce_still_to_come.dart';
 
 class _Store extends SecureStore {
   @override
@@ -154,9 +155,13 @@ void main() {
 
   group('the table', () {
     test('has the same pages at the same addresses as the server', () {
-      expect(pageAddresses, {
+      const waits = {...strategyStillToCome, ...workforceStillToCome};
+      // What is still to come, on either side, is named one by one and stands there no longer than that.
+      expect(waits.where(pageAddresses.containsKey), isEmpty);
+      expect(workforceAheadOfTheServer.where(serverPages.containsKey), isEmpty);
+      expect({...pageAddresses}..removeWhere((id, _) => workforceAheadOfTheServer.contains(id)), {
         for (final MapEntry(key: id, value: page) in serverPages.entries)
-          if (page['address'] != null && !strategyStillToCome.contains(id)) id: page['address'],
+          if (page['address'] != null && !waits.contains(id)) id: page['address'],
       });
     });
 
@@ -210,6 +215,12 @@ void main() {
       'screens/strategy/strategy_nav.dart',
       'screens/strategy/strategy_page.dart',
       'screens/strategy/view_bar.dart',
+      'screens/workforce/workforce_modules.dart',
+      'screens/workforce/workforce_links.dart',
+      'screens/workforce/workforce_nav.dart',
+      'screens/workforce/workforce_page.dart',
+      'screens/workforce/office_bar.dart',
+      'screens/workforce/closed_office.dart',
     ]) {
       final asked = RegExp(r"\b(?:can|may|canAt|canSomewhere)\('([\w.]+)'")
           .allMatches(File('lib/ui/$file').readAsStringSync());

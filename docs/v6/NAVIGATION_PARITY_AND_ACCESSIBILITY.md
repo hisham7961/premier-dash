@@ -42,5 +42,18 @@ A page is drawn in the menu once it is built and its reader may open it (`PageRe
 |---|---|---|
 | Entry, groups and their order | `lib/workforce/sitemap.js` | the same keys |
 | Rights to pages | `PageRegistry` through `/auth/me` | the same answer |
-| Office, filters, two views | the bar above every page | to be entered by the piece that builds the phone |
-| Turning offices on and off | settings | to be entered by the piece that builds the phone |
+| Office, filters, two views | the bar above every page | the bar above every page; filters open in a sheet, the view is chosen beneath the office |
+| Turning offices on and off | settings | settings, with pausing, stopping and lifting; a reason is asked where the server asks it |
+| Saved views, search | beside the office | the same views, kept by the server; the search of the center and the search of the app both lead into it |
+| Why a page stays closed | one sentence for each state | the same sentence for the same state |
+| Organisation, employees, colleagues | their pages | the same pages; the tree is an indented list, a move shows first what it would change |
+| What may be done about a record | on the page | at the foot of the page, in reach of the thumb |
+
+Nothing of the frame, the settings, the organisation, the employees and the colleagues stays on the web alone.
+Only two things may, each with its reason in `workforceWebOnly` (`mobile/lib/ui/screens/workforce/workforce_modules.dart`):
+arranging rooms and furniture, which needs a wide surface and a pointer, and long
+forms of administration. The pages that are not on the phone yet are listed in `mobile/test/workforce_still_to_come.dart`;
+the test of the pages fails when one is missing without being named there, or is named there and stands.
+
+On the phone every state has a shape and a word, targets are at least 44 points high, and the pages were drawn in
+Arabic and English, light and dark, at 320, 340, 390 and 1000 points, with text up to twice its size.

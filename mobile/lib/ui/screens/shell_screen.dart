@@ -53,6 +53,7 @@ import 'settings_screen.dart';
 import 'statistics_screen.dart';
 import 'targets_screen.dart';
 import 'strategy/strategy_modules.dart';
+import 'workforce/workforce_modules.dart';
 import 'subscriptions_screen.dart';
 import 'suppliers_screen.dart';
 
@@ -263,6 +264,10 @@ class _ShellScreenState extends State<ShellScreen> {
   StrategyModule? get _strategy =>
       widget.auth.fromOutside ? null : wayIntoStrategy(widget.auth.user);
 
+  /// The first page of the workforce center that is theirs.
+  WorkforceModule? get _workforce =>
+      widget.auth.fromOutside ? null : wayIntoWorkforce(widget.auth.user);
+
   /// Everything that is not one of the four tabs, under the web's groups in the web's order, so that
   /// a reader who has learned one client has learned the other, and of that what this reader may open.
   List<(String, List<_Entry>)> _menu() {
@@ -353,6 +358,19 @@ class _ShellScreenState extends State<ShellScreen> {
             (
               Icons.radar_rounded,
               'nav.strategy',
+              way.page,
+              () => way.screen(widget.auth, widget.filters),
+            ),
+        ],
+      ),
+      // And one for who works on all of it: the employees that are not people, and the people beside them.
+      (
+        'nav.groupWorkforce',
+        [
+          if (_workforce case final way?)
+            (
+              Icons.groups_3_outlined,
+              'nav.workforce',
               way.page,
               () => way.screen(widget.auth, widget.filters),
             ),

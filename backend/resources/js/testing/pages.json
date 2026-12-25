@@ -290,7 +290,7 @@
     {"id":"workforce.quality.reviews","address":"/workforce/quality/reviews","all":["workforce.view"],"capability":"workforce"},
     {"id":"workforce.quality.rules","address":"/workforce/quality/rules","all":["workforce.view"],"parts":{"set":["workforce.govern"]},"capability":"workforce"},
     {"id":"workforce.approvals","address":"/workforce/approvals","all":["workforce.view"],"capability":"workforce"},
-    {"id":"workforce.approvals.one","address":"/workforce/approvals/{approval}","all":["workforce.view"],"capability":"workforce"},
+    {"id":"workforce.approvals.one","address":"/workforce/approvals/:approval","all":["workforce.view"],"capability":"workforce"},
     {"id":"workforce.governance","address":"/workforce/governance","all":["workforce.view"],"parts":{"set":["workforce.govern"]},"capability":"workforce"},
     {"id":"workforce.emergency","address":"/workforce/emergency","all":["workforce.view"],"parts":{"stop":["workforce.stop"]},"capability":"workforce"},
     {"id":"workforce.trail","address":"/workforce/trail","all":["workforce.view","workforce.view_audit"],"capability":"workforce"},

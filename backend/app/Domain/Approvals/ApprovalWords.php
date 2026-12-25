@@ -18,6 +18,7 @@ final class ApprovalWords
         'unknown:operation' => ['That is not something this platform asks approval for.', 'هذا ليس مما يُطلب له اعتماد في هذه المنصة.'],
         'unknown:legal_entity' => ['There is no such legal entity, or it is not yours to act for.', 'لا يوجد كيان قانوني بهذا المعرّف، أو لا يحق لك التصرف باسمه.'],
         'unknown:consolidation_group' => ['There is no such group, or not every company in it is yours to act for.', 'لا توجد مجموعة بهذا المعرّف، أو ليست كل شركاتها ضمن صلاحياتك.'],
+        'unknown:office' => ['There is no such office, or not every company in it is yours to act for.', 'لا يوجد مكتب بهذا المعرّف، أو ليست كل شركاته ضمن صلاحياتك.'],
         'unknown:jurisdiction' => ['There is no such jurisdiction on record.', 'لا توجد جهة اختصاص مسجّلة بهذا المعرّف.'],
         'scope_mismatch' => ['The request does not say whose it is.', 'لا يبيّن الطلب الجهة التي يخصّها.'],
         'idempotency_key_holds_another_payload' => ['This was already asked, about something that has changed since. Wait for that answer or take the request back.', 'سبق هذا الطلب عن أمر تغيّر بعده. انتظر الرد عليه أو اسحبه.'],

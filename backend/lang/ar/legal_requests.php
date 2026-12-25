@@ -217,6 +217,7 @@ return [
         'autonomy' => 'مستوى الاستقلالية',
         'permissions_asked' => 'الصلاحيات',
         'acts_asked' => 'ما يجوز له فعله',
+        'it_asks' => 'ما يطلب الموظف الموافقة عليه',
         'begins_itself' => 'ما يجوز له أن يبدأه من نفسه',
         'assumptions' => 'الافتراضات',
         'responsible' => 'المسؤول عنه',
