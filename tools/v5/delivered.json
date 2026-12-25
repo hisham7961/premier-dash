@@ -1,7 +1,10 @@
 {
  "P5.1": {
-  "state": "implemented",
-  "evidence": "docs/pre-v5-review/REVIEW_AND_REMEDIATION.md sections 1 and 2: eight specialists, one round, 73 findings with a probe each; two readers who had found none of them confirmed 65, narrowed 7 and refuted 1"
+  "state": "tested",
+  "evidence": "docs/pre-v5-review/REVIEW_AND_REMEDIATION.md sections 1 and 2: eight specialists, one round, 73 findings with a probe each; two readers who had found none of them confirmed 65, narrowed 7 and refuted 1; backend/tests/Architecture/TheRoundBeforeV5Test.php",
+  "tests": [
+   "the_round_counts_what_it_found_and_each_part_of_it_names_tests_that_are_there"
+  ]
  },
  "P5.2": {
   "state": "tested",
@@ -252,14 +255,19 @@
   "remaining": ""
  },
  "P18.1": {
-  "state": "implemented",
-  "evidence": "docs/pre-v5-review/EXTERNAL_PREREQUISITES.md: each with who can bring it, what the platform does until then, and how it is done"
+  "state": "tested",
+  "evidence": "docs/pre-v5-review/EXTERNAL_PREREQUISITES.md: each with who can bring it, what the platform does until then, and how it is done; backend/tests/Architecture/TheRoundBeforeV5Test.php",
+  "tests": [
+   "what_only_somebody_else_can_bring_is_off_until_they_bring_it"
+  ]
  },
  "P19.1": {
-  "state": "implemented",
-  "evidence": "docs/pre-v5-review/REVIEW_AND_REMEDIATION.md, OWNER_DECISIONS.md, PERFORMANCE_RESULTS.md, READINESS_DECISION.md, EXTERNAL_PREREQUISITES.md, WHAT_READS_DIFFERENTLY.md; whole pipeline green on d43778c3 (run 51520188437); known limits listed in the decision",
-  "tests": [],
-  "remaining": ""
+  "state": "tested",
+  "evidence": "docs/pre-v5-review/REVIEW_AND_REMEDIATION.md, OWNER_DECISIONS.md, PERFORMANCE_RESULTS.md, READINESS_DECISION.md, EXTERNAL_PREREQUISITES.md, WHAT_READS_DIFFERENTLY.md; whole pipeline green on d43778c3 (run 51520188437); known limits listed in the decision; backend/tests/Architecture/TheRoundBeforeV5Test.php",
+  "tests": [
+   "the_round_counts_what_it_found_and_each_part_of_it_names_tests_that_are_there",
+   "each_of_the_nine_decisions_says_what_was_settled_and_every_row_of_it_is_tested"
+  ]
  },
  "N1.1": {
   "state": "tested",
@@ -4757,8 +4765,13 @@
   ]
  },
  "S32.9": {
-  "state": "implemented",
-  "evidence": "docs/v5/RESEARCH_BUDGET_AND_AI_EVALUATION.md"
+  "state": "tested",
+  "evidence": "docs/v5/RESEARCH_BUDGET_AND_AI_EVALUATION.md, held against the code by backend/tests/Architecture/WhatTheEvaluationAsksIsDescribedTest.php",
+  "tests": [
+   "every_question_to_the_adviser_stands_there_once_among_those_of_its_kind",
+   "what_a_model_is_proposed_by_and_what_a_used_up_budget_does_are_the_ones_of_the_code",
+   "every_command_and_every_test_it_names_is_there"
+  ]
  },
  "S32.10": {
   "state": "tested",
