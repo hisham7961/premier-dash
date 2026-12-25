@@ -104,6 +104,17 @@ test('the whole of every floor is in the first picture, on a wide screen and on 
     }
 });
 
+test('whoever stands is at least 70 pixels tall wherever there is a place, on a picture of 1600 by 900', () => {
+    for (const make of Object.values(LAYOUTS)) {
+        const world = readPlan(make());
+        for (const floor of world.floors) {
+            const look = whole(floor, 16 / 9);
+            const at = (s, y) => onPicture({ x: s.x, y, z: s.z }, look, look.far, look.turn, look.tilt, 16 / 9).y * 450;
+            for (const s of world.seats.values()) if (s.floor === floor.id) assert.ok(at(s, 1.75) - at(s, 0) >= 70, `${s.id}: ${(at(s, 1.75) - at(s, 0)).toFixed(1)}`);
+        }
+    }
+});
+
 test('nobody loses the building, whatever is pressed', () => {
     const rig = createRig();
     rig.over(floors[0], 1.6);

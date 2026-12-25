@@ -304,7 +304,7 @@ export function createStage(canvas, options = {}) {
     }
 
     /** How high the head of somebody reaches: lower where there is a chair. */
-    const reaches = ({ floor, x, z }) => { for (const s of world?.seats.values() ?? []) if (s.floor === floor && s.kind !== 'stand' && Math.abs(s.x - x) < 0.3 && Math.abs(s.z - z) < 0.3) return 1.36; return 1.78; };
+    const reaches = ({ floor, x, z }) => { for (const s of world?.seats.values() ?? []) if (s.floor === floor && s.kind !== 'stand' && Math.abs(s.x - x) < 0.3 && Math.abs(s.z - z) < 0.3) return 1.5; return 1.8; };
 
     const project = (floorId, x, y, z) => {
         const level = world?.floors.find((f) => f.id === floorId)?.level ?? 0;

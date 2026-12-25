@@ -2,9 +2,9 @@
  * Where one looks from. A lens of thirty degrees, a little turned, as one bends over an architect's model on a table. Plain numbers, no graphics:
  * bounded so that nobody loses the building, eased so that every move can be followed by eye.
  */
-export const LENS = 30; // degrees, upright
-export const TILT = { least: 22, usual: 39, most: 74 };
-export const TURN = -15; // the usual side: before the entrance, a little to its left
+export const LENS = 22; // degrees, upright
+export const TILT = { least: 22, usual: 36, most: 74 };
+export const TURN = -13; // the usual side: before the entrance, a little to its left
 export const ROOM = 37; // so steep one looks into a single room
 export const NEAREST = 4;
 const rad = (d) => (d * Math.PI) / 180;
@@ -59,7 +59,7 @@ export function whole(floor, aspect, turn = null) {
     const box = { x1: -0.3, z1: -0.3, x2: floor.width + 0.3, z2: floor.depth + 0.3, y1: -0.4, y2: 1.2, cut: floor.cut ?? 0, back: 2.7 };
     const narrow = aspect < 0.9;
     const turns = turn !== null ? [turn] : narrow ? [TURN, -48, -64, -76] : [TURN];
-    const looks = turns.map((t) => ({ turn: t, tilt: narrow ? 48 : TILT.usual, ...frame(box, t, narrow ? 48 : TILT.usual, aspect, narrow ? { x: 0.03, top: 0.05, bottom: 0.05 } : { x: 0.02, top: 0.03, bottom: 0.03 }) }));
+    const looks = turns.map((t) => ({ turn: t, tilt: narrow ? 48 : TILT.usual, ...frame(box, t, narrow ? 48 : TILT.usual, aspect, narrow ? { x: 0.03, top: 0.05, bottom: 0.05 } : { x: 0.012, top: 0.03, bottom: 0.03 }) }));
     const best = looks.reduce((a, b) => (b.far < a.far * (narrow ? 0.99 : 0.88) ? b : a));
     return { ...best, y: 0 };
 }

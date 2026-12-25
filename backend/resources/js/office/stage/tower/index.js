@@ -188,7 +188,7 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
             if (dressed) for (const n of nightly) { n.was.copy(n.colour); n.colour.set(n.own); }
             const h = HOURS[name] ?? HOURS.light;
             inside.uStack.value.y = 1;
-            inside.uRoomLight.value.set(1, 0.8, 0.58).multiplyScalar(name === 'dark' ? 1.7 : 2);
+            inside.uRoomLight.value.set(1, name === 'dark' ? 0.75 : 0.8, name === 'dark' ? 0.49 : 0.58).multiplyScalar(name === 'dark' ? 1.45 : 1.75);
             inside.uCast.value.copy(u.uFrom.value);
             inside.uDeep.value.y = name === 'dark' ? 0 : 1;
             return h;
