@@ -81,5 +81,17 @@ Every number of the tower is the length of the list behind it, by the same query
 yet is named with its reason. The end of a day is counted from the records and written without a model. The health of the
 platform holds numbers alone.
 
+| Page | What it answers |
+|---|---|
+| `/workforce/tower` | Whether anything is wrong, what waits for its reader, what was finished today; beneath it what is so now, what comes next and what the page rests on |
+| `/workforce/tower/{count}` | The list behind one number, how it is worked out and as of when |
+| `/workforce/day?on=` | One day in a sentence, then what was finished, failed, is open and comes the day after. A month back |
+| `/workforce/schedules` | Each schedule as a sentence with its next time and what came of the last; the days ahead; events and what came of each |
+| `/workforce/schedules/{schedule}` | One schedule, whose rights it uses and each of its last times, with the reason where one was missed or refused |
+| `/workforce/health` | Whether the running is well, first in a sentence. For `workforce.administer` also over the whole installation, without the name of any company |
+
+A number of nought that is good news is left out and the block says so in words. Numbers are read again each minute while
+the page is looked at.
+
 What has no counterpart here: a client that is offline shows the last answer it had, and every answer carries `as_of` so
 that it can say how old it is.
