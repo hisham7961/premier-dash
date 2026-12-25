@@ -115,9 +115,7 @@ class _KeptViewsState extends State<KeptViews> with Acts {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(name),
-      subtitle: Text(
-        page == null || to == null ? strings('${widget.words}.gone') : strings(page),
-      ),
+      subtitle: Text(page == null || to == null ? strings('${widget.words}.gone') : strings(page)),
       onTap: to == null
           ? null
           : () {

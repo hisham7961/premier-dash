@@ -12,10 +12,9 @@ const leads = (page, to) => page.all('a').some((link) => [link.props.href, link.
 const choices = { data: { department: [{ value: 3, name: 'Finance', name_ar: 'المالية' }] } };
 const refused = (status, message = 'Not here.') => () => new Response(JSON.stringify({ message, details: [{ en: message, ar: message }] }), { status });
 /** What `docs/openapi.json` does not name yet; it is written out again when the pieces are joined. */
-const NEW = new RegExp(`${NOT_THERE_YET.source}|^${HERE}/(tasks/board|whom)$`);
 const giving = { [`${HERE}/whom`]: whom(), [`${HERE}/choices`]: choices, [`${HERE}/methods`]: methods() };
 const open = (path, answers, { locale = 'en', offices = workforceOffices(), ...held } = {}) => openPage(path, {
-    locale, answers: { '/auth/me': holderOf(PAGES, { locale, ...held }), '/workforce/center/offices': offices, ...answers }, invented: NEW,
+    locale, answers: { '/auth/me': holderOf(PAGES, { locale, ...held }), '/workforce/center/offices': offices, ...answers }, invented: NOT_THERE_YET,
 });
 // The address is the server's: an open page stands for that of the approval and of the review.
 const one = (order, more = {}) => ({
