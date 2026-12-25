@@ -34,6 +34,7 @@ enum EventType: string
     case HoldLifted = 'hold.lifted';
     case ScheduleMissed = 'schedule.missed';
     case LayoutChanged = 'layout.changed';
+    case SeatChanged = 'seat.changed';
     case PersonStanding = 'person.standing';
 
     public function version(): int
@@ -61,7 +62,8 @@ enum EventType: string
             self::DeploymentStage => ['from', 'to', 'why', 'version'],
             self::HoldPlaced, self::HoldLifted => ['hold', 'scope', 'why'],
             self::ScheduleMissed => ['schedule', 'slot', 'why'],
-            self::LayoutChanged => ['layout', 'number'],
+            self::LayoutChanged => ['layout', 'number', 'why'],
+            self::SeatChanged => ['room', 'seat', 'floor', 'why'],
             self::PersonStanding => ['from', 'to', 'until'],
         };
     }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Missing;
 
-use App\Domain\Workforce\Contracts\LayoutPlanner;
 use App\Domain\Workforce\Contracts\Projection;
+use App\Domain\Workforce\Contracts\Seats;
 use App\Domain\Workforce\Contracts\StateMapping;
 use App\Domain\Workforce\Office\Stands;
 use App\Models\User;
@@ -13,8 +13,8 @@ use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforcePerson;
 
-/** While nobody draws the office, nobody is in the picture and no state is told. */
-final readonly class NothingDrawn implements LayoutPlanner, Projection, StateMapping
+/** While nobody draws the office, nobody is in the picture, nobody has a desk and no state is told. */
+final readonly class NothingDrawn implements Projection, Seats, StateMapping
 {
     private const WHY = 'office_is_not_drawn';
 
@@ -40,7 +40,9 @@ final readonly class NothingDrawn implements LayoutPlanner, Projection, StateMap
         return Stands::unknown(self::WHY);
     }
 
-    public function plan(WorkforceOffice $office): ?array
+    public function settle(WorkforceOffice $office, string $why): void {}
+
+    public function of(WorkforceOffice $office): ?array
     {
         return null;
     }

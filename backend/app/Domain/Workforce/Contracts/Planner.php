@@ -8,7 +8,7 @@ use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Work\PlanDraft;
 
 /**
- * Makes a plan out of what somebody asked, for an order of a project, and starts nothing. Answered by `work`; until
+ * Makes a plan out of what somebody asked, for an order of a project, and starts nothing. Answered by `chief`; until
  * then there is no plan, with `plans_are_not_there`.
  */
 interface Planner

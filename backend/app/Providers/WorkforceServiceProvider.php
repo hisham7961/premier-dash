@@ -19,7 +19,7 @@ final class WorkforceServiceProvider extends ServiceProvider
 {
     /** Every part, in the order they are asked in. One that is not there yet is passed over. */
     public const PARTS = [
-        'Base', 'Gov', 'Cost', 'Skills', 'Studio', 'Work', 'Memory', 'Academy', 'Quality', 'Perf', 'Talk', 'Ops', 'People', 'Office',
+        'Base', 'Gov', 'Cost', 'Skills', 'Studio', 'Work', 'Chief', 'Memory', 'Academy', 'Quality', 'Perf', 'Talk', 'Ops', 'People', 'Provision', 'Arrange', 'Office', 'Tower',
     ];
 
     /** What answers a contract that no part answers. */
@@ -48,7 +48,7 @@ final class WorkforceServiceProvider extends ServiceProvider
         Contracts\Recovery::class => Missing\NoRhythm::class,
         Contracts\Projection::class => Missing\NothingDrawn::class,
         Contracts\StateMapping::class => Missing\NothingDrawn::class,
-        Contracts\LayoutPlanner::class => Missing\NothingDrawn::class,
+        Contracts\Seats::class => Missing\NothingDrawn::class,
     ];
 
     public function register(): void
