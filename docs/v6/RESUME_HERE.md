@@ -2,7 +2,7 @@
 
 Read this first, then `IMPLEMENTATION_TRACKER.md` beside it. Everything needed to go on from another account or machine is in the repository; nothing here depends on a conversation.
 
-**What is asked**: `docs/v6/OWNER_DIRECTIVE.md` (the owner's order, word for word) and `docs/specifications/MASTER_V6.md`. Branch `claude/v6-ai-workforce`, begun from the verified `main` at `d52fdb57`. Not to be merged into `main` and not to be deployed without the owner's own word.
+**What is asked**: `docs/v6/OWNER_DIRECTIVE.md` (the owner's order and what was added to it, word for word) and `docs/specifications/MASTER_V6.md` (as handed over, with §23.2 added on the owner's order). Branch `claude/v6-ai-workforce`, begun from the verified `main` at `d52fdb57`. Not to be merged into `main` and not to be deployed without the owner's own word.
 
 **How it is built**
 

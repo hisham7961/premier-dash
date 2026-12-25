@@ -11,3 +11,5 @@ Links both ways: from the pages of specialists, law, strategy, a task and a deci
 Pages: organisation (Virtual Headquarters), employees, one employee (what they are and for whom, manager, reviewer, now, work, results, skills, level and limits, memory, training, performance, cost, history, talk, give work, stop), colleagues and one colleague, my work (`mine/`).
 
 Hold by tests: every part of a page of an employee with and without its right; a shared employee from two offices; the officer's page beside the center's page: the same runs, state and approvals; handing over while something runs; a colleague who lost a company; the tree of an office with no departments, with 60 employees, with a manager who left.
+
+Since 25 December 2026 (§23.2): promotion, another department or manager, pause, retirement, return and the way to another company are acts of the page of an employee, through `StaffDesk` with what they will change said first (the shared dialog of `arrange`); the desk follows by itself (`provision`), and the history of the employee tells each with who and why.

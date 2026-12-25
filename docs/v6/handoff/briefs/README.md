@@ -6,7 +6,7 @@ Each file is one engineer's work: worktree `/tmp/premier-v4/wt/<piece>`, databas
 | Wave | Pieces |
 |---|---|
 | A, the ground | `base` (first its ground, then staff and orders), `gov` (first the ceiling), `shell`, `cost`, and the engine: `cast`, `space`, `move`, then `tower`, and a second half of `space`, `cast`, `move` by the approved look (`../../OFFICE_VISUAL_DIRECTION.md`) |
-| B, the engines and their pages on the web | `skills`, `work`, `chief`, `studio`, `people`, `memory`, `academy`, `quality`, `talk`, `ops`, `office` |
+| B, the engines and their pages on the web | `skills`, `work`, `chief`, `studio`, `people`, `memory`, `academy`, `quality`, `talk`, `ops`, `provision`, `office`, `arrange` |
 | C, the phone and the seams | `phone1` … `phone4`, `seams` |
 | D, the gate | `proof` |
 
