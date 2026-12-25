@@ -59,7 +59,7 @@ final readonly class LayoutDesk
                 return ['version_is_not_there'];
             }
 
-            $draft = WorkforceLayout::query()->create(['office_id' => $office->id, 'state' => WorkforceLayout::DRAFT, 'body' => $base->body, 'from_number' => $current->number, 'why' => 'arranged', 'made_by' => $by->id]);
+            $draft = WorkforceLayout::query()->create(['office_id' => $office->id, 'state' => WorkforceLayout::DRAFT, 'body' => $base->body, 'from_number' => $base->number, 'seen_number' => $current->number, 'why' => 'arranged', 'made_by' => $by->id]);
 
             return [];
         });
@@ -84,7 +84,10 @@ final readonly class LayoutDesk
                 return [$now === null ? 'draft_is_gone' : 'changed_meanwhile'];
             }
 
-            [$body, $problems] = LayoutBody::read($sent, $now->body, WorkforceDepartment::query()->where('office_id', $office->id)->whereNull('archived_at')->pluck('id')->map(intval(...))->all());
+            [$body, $problems] = LayoutBody::read(
+                $sent, $now->body, WorkforceDepartment::query()->where('office_id', $office->id)->whereNull('archived_at')->pluck('id')->map(intval(...))->all(),
+                $this->version($office, (int) $now->from_number)?->body,
+            );
 
             if ($problems === []) {
                 $now->update(['body' => $body, 'lock_version' => $now->lock_version + 1]);
@@ -128,7 +131,7 @@ final readonly class LayoutDesk
             $problems = match (true) {
                 $now === null => ['draft_is_gone'],
                 $now->lock_version !== $seen => ['changed_meanwhile'],
-                $this->somebodyWasQuicker($office, max((int) $now->from_number, (int) $known)) => ['another_was_published'],
+                $this->somebodyWasQuicker($office, max((int) $now->seen_number, (int) $known)) => ['another_was_published'],
                 LayoutRules::pieces($now->body) !== [] => ['layout_cannot_be_built'],
                 default => [],
             };
@@ -175,7 +178,7 @@ final readonly class LayoutDesk
                 return ['another_was_published'];
             }
 
-            [$body, $problems] = self::marked($current->body, $scope, $id, $byHand);
+            [$body, $problems] = LayoutBody::marked($current->body, $scope, $id, $byHand);
 
             return $problems !== [] || $body == $current->body ? $problems : $this->holds($office, $current, $body, $byHand ? 'kept_by_hand' : 'goes_by_itself', $by);
         });
@@ -248,19 +251,21 @@ final readonly class LayoutDesk
     }
 
     /**
-     * What publishing would do to those who sit in the office now. Nothing is changed by asking.
+     * What publishing would do to those who sit in the office now: planned as {@see holds()} plans it, and not written.
      *
-     * @return array{moves: list<string>, without: list<string>, told: list<array{what: string, room: string|null, who: string|null}>} whose room changes, and who would find none
+     * @return array{moves: list<string>, without: list<string>, told: list<array{what: string, room: string|null, who: string|null}>} whose desk changes or stands on another floor, and who would find none
      */
     public function wouldMove(WorkforceLayout $draft, WorkforceOffice $office): array
     {
         return $this->settlement->alone($office, function () use ($draft, $office): array {
+            $current = $this->settlement->current($office);
             $seats = $this->taken($office);
-            $rows = WorkforceSeat::query()->where('office_id', $office->id)->get()->keyBy(static fn (WorkforceSeat $one): string => $one->key());
-            $plan = LayoutPlanner::plan($this->settlement->needs($office, $rows), ['layout' => $draft->body, 'seats' => $seats]);
+            ['plan' => $plan] = $this->settlement->plan($office, $current, $current === null ? $draft->body : self::numbered($draft->body, $current));
+            [$was, $is] = [self::floorsOf($current->body ?? ['floors' => []]), self::floorsOf($plan['layout'])];
 
             return [
-                'moves' => array_values(array_filter(array_keys($plan['seats']), static fn (string $who): bool => isset($seats[$who]) && $seats[$who]['room'] !== $plan['seats'][$who]['room'])),
+                'moves' => array_values(array_filter(array_keys($plan['seats']), static fn (string $who): bool => isset($seats[$who])
+                    && ($seats[$who]['seat'] !== $plan['seats'][$who]['seat'] || ($was[$seats[$who]['room']] ?? null) !== ($is[$plan['seats'][$who]['room']] ?? null)))),
                 'without' => $plan['without'], 'told' => $plan['told'],
             ];
         });
@@ -279,9 +284,7 @@ final readonly class LayoutDesk
      */
     private function holds(WorkforceOffice $office, WorkforceLayout $current, array $body, string $why, User $by, array $with = []): array
     {
-        // Rooms the office opened in between keep their numbers for themselves.
-        $body['next'] = ['room' => max($body['next']['room'], $current->body['next']['room']), 'floor' => max($body['next']['floor'], $current->body['next']['floor'])];
-        $made = $this->settlement->settle($office, $why, $by, $body, with: $with);
+        $made = $this->settlement->settle($office, $why, $by, self::numbered($body, $current), with: $with);
 
         if (LayoutRules::problems($made->body) !== []) {
             return ['layout_cannot_be_built'];
@@ -292,53 +295,30 @@ final readonly class LayoutDesk
         return [];
     }
 
-    /** Whether a person made a version after the last one that was seen. What the office does by itself does not count. */
-    private function somebodyWasQuicker(WorkforceOffice $office, int $seen): bool
+    /**
+     * Rooms the office opened in between keep their numbers for themselves.
+     *
+     * @param  array<string, mixed>  $body
+     * @return array<string, mixed>
+     */
+    private static function numbered(array $body, WorkforceLayout $current): array
     {
-        return WorkforceLayout::query()->where('office_id', $office->id)->where('number', '>', $seen)->whereNotNull('made_by')->exists();
+        return ['next' => ['room' => max($body['next']['room'], $current->body['next']['room']), 'floor' => max($body['next']['floor'], $current->body['next']['floor'])]] + $body;
     }
 
     /**
      * @param  array<string, mixed>  $body
-     * @return array{0: array<string, mixed>, 1: list<string>}
+     * @return array<string, string> the floor of each room
      */
-    private static function marked(array $body, string $scope, ?string $id, bool $byHand): array
+    private static function floorsOf(array $body): array
     {
-        $mark = static fn (array $one): array => $byHand ? ['hand' => true] + $one : array_diff_key($one, ['hand' => 0]);
-        // What was built by hand has no set and no place of its own, so the office cannot lay it.
-        $isOfTheOffice = static fn (array $room): bool => ($room['set'] ?? null) !== null && ($room['slot'] ?? null) !== null;
+        return array_merge([], ...array_map(static fn (array $floor): array => array_fill_keys(array_column($floor['rooms'], 'id'), $floor['id']), $body['floors']));
+    }
 
-        if ($scope === 'office') {
-            return [$mark($body), []];
-        }
-
-        foreach ($body['floors'] as $n => $floor) {
-            if ($scope === 'floor' && $floor['id'] === $id) {
-                if (! $byHand && ! array_all($floor['rooms'], $isOfTheOffice)) {
-                    return [$body, ['has_a_room_of_ones_own']];
-                }
-
-                $body['floors'][$n] = $mark($floor);
-                // The walls are laid anew, so that they are those of the rule again.
-                $body['floors'][$n]['rooms'] = $byHand ? $floor['rooms'] : array_map(static fn (array $room): array => $room + (($room['hand'] ?? false) ? [] : ['relay' => true]), $floor['rooms']);
-
-                return [$body, []];
-            }
-
-            foreach ($scope === 'room' ? $floor['rooms'] : [] as $m => $room) {
-                if ($room['id'] === $id) {
-                    if (! $byHand && ! $isOfTheOffice($room)) {
-                        return [$body, ['is_a_room_of_ones_own']];
-                    }
-
-                    $body['floors'][$n]['rooms'][$m] = $mark($room) + (! $byHand && ($room['hand'] ?? false) ? ['relay' => true] : []);
-
-                    return [$body, []];
-                }
-            }
-        }
-
-        return [$body, [$scope === 'floor' ? 'floor_is_not_there' : 'room_is_not_there']];
+    /** Whether a person made a version after the last one that was seen. What the office does by itself does not count. */
+    private function somebodyWasQuicker(WorkforceOffice $office, int $seen): bool
+    {
+        return WorkforceLayout::query()->where('office_id', $office->id)->where('number', '>', $seen)->whereNotNull('made_by')->exists();
     }
 
     /** @return array<string, array{room: string, seat: string, department: int|null, as: string, hand: bool}> who sits where now */
@@ -393,6 +373,8 @@ final readonly class LayoutDesk
             });
         } catch (NothingDone $stopped) {
             return $stopped->problems;
+        } catch (HouseCannotStand) {
+            return ['layout_cannot_be_built'];
         }
 
         return [];
