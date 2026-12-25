@@ -35,13 +35,15 @@ final readonly class Savings
         // Whatever was cut from an order was asked for the order as well.
         $asked = AiSpend::query()->counted()->where('workforce_office_id', $office->id)->whereNotNull('workforce_orders')->selectRaw('jsonb_array_elements_text(workforce_orders)::bigint');
 
+        $orders = $done->toBase()->selectRaw('count(*) as done, count(*) filter (where workforce_orders.id not in ('.$asked->toSql().')) as without', $asked->getBindings())->first();
+
         // The days are those of the office already.
         $again = WorkforceResultUse::query()->where('office_id', $office->id)->where('on_day', '>=', $between[0]->toDateString())->where('on_day', '<', $between[1]->toDateString())
             ->toBase()->selectRaw('count(*) as uses, count(charged_usd) as known, coalesce(sum(charged_usd), 0) as charged, coalesce(sum(estimated_usd), 0) as estimated')->first();
 
         return [
-            'orders_done' => (clone $done)->count(),
-            'orders_without_a_model' => (clone $done)->whereNotIn('id', $asked)->count(),
+            'orders_done' => (int) $orders->done,
+            'orders_without_a_model' => (int) $orders->without,
             'results_used_again' => (int) $again->uses,
             // What those results had cost when they were worked out, as the ledger has it. What a piece of work without a model would have cost with one nobody knows, so nothing is said of it.
             'not_paid_again' => ['currency' => InDollars::CURRENCY, 'charged' => (string) BigDecimal::of($again->charged)->toScale(6), 'estimated' => (string) BigDecimal::of($again->estimated)->toScale(6), 'of_uses' => (int) $again->known, 'not_known' => (int) $again->uses - (int) $again->known],

@@ -80,8 +80,11 @@ final readonly class OfficesInReach
             return [];
         }
 
-        return self::rows()->orderBy('id')->get()
-            ->map(static fn (WorkforceOffice $office): array => [$office, self::whyNotThis($reader, $office)])
+        $offices = self::rows()->orderBy('id')->get();
+        // One question for all of them: this is asked with every list of tasks, however many offices there are.
+        $whole = CompanyAuthority::withAllTheirBooks($reader, $offices->flatMap(static fn (WorkforceOffice $office): array => $office->companyIds())->unique()->values()->all());
+
+        return $offices->map(static fn (WorkforceOffice $office): array => [$office, self::whyNotThis($reader, $office, $whole)])
             ->reject(static fn (array $one): bool => $one[1] === self::NOT_THERE)->values()->all();
     }
 
@@ -126,7 +129,8 @@ final readonly class OfficesInReach
         return $person !== null && ! $person->trashed() && ReadOnce::of("{$person->id} reaches the office {$office->id}", static fn (): bool => in_array(self::whyNotThis($person->loadMissing(self::BY_PERSON), $office), [null, self::OFF], true));
     }
 
-    private static function whyNotThis(User $reader, WorkforceOffice $office): ?string
+    /** @param  list<int>|null  $whole  the companies whose books are open to them in whole, where that was asked for many offices at once */
+    private static function whyNotThis(User $reader, WorkforceOffice $office, ?array $whole = null): ?string
     {
         $companies = $office->companyIds();
 
@@ -138,7 +142,7 @@ final readonly class OfficesInReach
 
         return match (true) {
             self::lacks($reader, $office) !== null => self::NOT_PERMITTED,
-            array_diff($companies, CompanyAuthority::withAllTheirBooks($reader, $companies)) !== [] => self::PART_OF_THE_BOOKS,
+            array_diff($companies, $whole ?? CompanyAuthority::withAllTheirBooks($reader, $companies)) !== [] => self::PART_OF_THE_BOOKS,
             ! app(WorkforceSwitch::class)->isOnFor($office) => self::OFF,
             default => null,
         };

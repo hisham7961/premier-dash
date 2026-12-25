@@ -203,7 +203,8 @@ final class EverySkillInEveryOfficeTest extends TestCase
         $this->assertContains('ask_approval', $answered);
 
         foreach (array_filter(app(SkillLibrary::class)->all(), static fn (Ability $one): bool => $one->piece !== null) as $key => $skill) {
-            if (in_array($key, $answered, true)) {
+            // To listen and to speak takes a model for that beside its part, and none is set up here: told below.
+            if (in_array($key, $answered, true) && ! in_array($key, ['listen', 'speak'], true)) {
                 $this->assertTrue($skill->standing($this->oursOffice)->ready, $key);
 
                 continue;
