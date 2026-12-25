@@ -3,12 +3,12 @@
 /**
  * `dense`: pixels of the screen drawn at most for one of the page; `shadow`: side of the shadow picture, 0 for none;
  * `rest`: pictures between two shadows while people only move where they are; `near`: how many pixels a metre has when
- * the fine shapes are taken.
+ * the fine shapes are taken; `mirror`: a polished floor gives back what stands on it.
  */
 export const STEPS = {
     low: { dense: 1, shadow: 0, rest: 0, near: Infinity, grain: 1 },
     middle: { dense: 1.5, shadow: 2048, rest: 3, near: 75, grain: 4 },
-    high: { dense: 2, shadow: 4096, rest: 1, near: 48, grain: 8 },
+    high: { dense: 2, shadow: 4096, rest: 1, near: 48, grain: 8, mirror: true },
 };
 
 const SLOW = 1000 / 28; // a picture that takes longer than this is seen

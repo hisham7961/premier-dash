@@ -2,6 +2,7 @@
  * Where people go. A first plain version: everybody is put at once where they belong.
  */
 const ACTION = { works_at_desk: 'type', reads_at_desk: 'read', waits_at_desk: 'wait', sits_at_desk: 'sit', sits_in_meeting: 'listen', speaks_in_meeting: 'talk_sitting', reviews_standing: 'consider', stands_by: 'stand', stands_idle: 'stand' };
+const WORKS = new Set(['works_at_desk', 'reads_at_desk']);
 
 export function createMotion({ stage, cast, onReady, onLoading }) {
     const people = new Map();
@@ -23,6 +24,7 @@ export function createMotion({ stage, cast, onReady, onLoading }) {
         async setFigures(list) {
             const mine = ++round;
             const here = list.filter((f) => f.posture !== 'away' && f.room);
+            for (const f of here) if (f.seat) stage.work(f.seat, WORKS.has(f.posture));
             const ids = new Set(here.map((f) => f.id));
             for (const [id, person] of people) if (!ids.has(id)) { person.puppet.free(); stage.mark(id, null); people.delete(id); }
             let done = 0;
@@ -39,7 +41,7 @@ export function createMotion({ stage, cast, onReady, onLoading }) {
             stage.invalidate();
             onReady?.();
         },
-        setGatherings() {}, setMotion() {}, setVoice() {}, select() {},
+        setGatherings(list) { for (const r of world?.rooms.keys() ?? []) stage.meeting(r, list.some((g) => g.room === r)); }, setMotion() {}, setVoice() {}, select() {},
         update(dt) { for (const p of people.values()) p.puppet.update(dt, { seen: true, px: 100, calm: false }); },
         places: () => people,
         close() { for (const p of people.values()) p.puppet.free(); people.clear(); },

@@ -1,47 +1,54 @@
-/** Day and evening: the sun or the late sky, what shines on wood and glass, and how warm the lamps are. */
-import { AmbientLight, BackSide, BoxGeometry, Color, DirectionalLight, Mesh, MeshBasicMaterial, Object3D, PMREMGenerator, Scene, ShaderChunk, SphereGeometry, Vector3 } from 'three';
+/** Day and evening: the sun or the late sky, the warm room that wood, stone and glass answer to, and how strong the lamps are. */
+import { BackSide, BoxGeometry, Color, DirectionalLight, HemisphereLight, Mesh, MeshBasicMaterial, Object3D, PMREMGenerator, Scene, ShaderChunk, SphereGeometry, Vector3 } from 'three';
 
 /**
- * How light becomes colour on the screen: as it is, up to where it would burn out, and gently from there on, going
- * white and not another colour. A tone of the product stays that tone. (After the neutral curve of Khronos, without its
- * darkening of deep colours.) Every material of the picture goes through it, the people as well.
+ * How light becomes colour on the screen: like a film, deep in the shade, full in the middle, and gently where it would
+ * burn out. (The filmic curve of K. Narkowicz, a little less steep, and with part of the colour given back that it takes from
+ * what is bright.) Every material of the picture goes through it, the people as well; rings and signs do not.
  */
 ShaderChunk.tonemapping_pars_fragment = ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `vec3 CustomToneMapping( vec3 color ) {
-    const float START = 0.72;
     color *= toneMappingExposure;
+    vec3 film = clamp((color * (2.51 * color + 0.03)) / (color * (2.43 * color + 0.59) + 0.14), 0.0, 1.0);
+    float bright = max(film.r, max(film.g, film.b));
     float peak = max(color.r, max(color.g, color.b));
-    if (peak < START) return color;
-    float d = 1.0 - START;
-    float next = 1.0 - d * d / (peak + d - START);
-    color *= next / peak;
-    float g = 1.0 - 1.0 / (0.15 * (peak - next) + 1.0);
-    return mix(color, next * vec3(1.0), g);
+    vec3 pure = color / max(peak, 1e-4) * bright;
+    return mix(film, pure, 0.35);
 }`);
 
 /** `ground` is what lies around the building: the calm ground of the page. */
 export const MOODS = {
     light: {
-        ground: '#e9ebea', sun: '#fff1dc', strong: 2.45, from: [-0.62, 1.25, 0.5], fill: '#f1f1ee', filled: 0.68, sky: ['#ffffff', '#cfd6dc', '#a89a88'], room: 0.75,
-        lamp: '#ffd9a0', lamps: 0.16, day: '#fff3e0', days: 0.34, glow: 0.95, corner: 0.95, exposure: 0.86, wall: '#ffffff', under: 0.3, pane: '#000000',
+        ground: '#f3ede8', sun: '#fff0de', strong: 1.55, from: [-0.78, 1.2, 0.42], fill: ['#f2ece6', '#8f7a68'], filled: 0.33, sky: ['#f6f0ea', '#b9a899', '#57453a'], room: 0.5, panes: 3.4,
+        lamp: '#ffd0a0', lamps: 1.35, day: '#fff6ea', days: 0.5, glow: 2.3, corner: 1, exposure: 0.8, wall: '#ffffff', under: 0.34, pane: '#000000', halo: 0.3, spill: '#1c1208',
     },
     dark: {
-        ground: '#0b1322', sun: '#a6bfd8', strong: 0.95, from: [-0.62, 1.25, 0.5], fill: '#84a9c4', filled: 0.62, sky: ['#2b3c5c', '#16233b', '#3a2a1c'], room: 1.0,
-        lamp: '#ffdaa6', lamps: 1.5, day: '#5f7fb8', days: 0.12, glow: 1.5, corner: 0.95, exposure: 1.05, wall: '#98a7bd', under: 0.55, pane: '#30466e',
+        ground: '#111d29', sun: '#8fa9cf', strong: 0.42, from: [-0.62, 1.25, 0.5], fill: ['#6f86a8', '#3c2c20'], filled: 0.3, sky: ['#25344c', '#1c2434', '#2c1c12'], room: 0.62, panes: 0.7,
+        lamp: '#ffb974', lamps: 2.7, day: '#5672a8', days: 0.1, glow: 3.2, corner: 1, exposure: 0.92, wall: '#ffffff', under: 0.6, pane: '#0c1626', halo: 0.62, spill: '#5a3a18',
     },
 };
 
+/** Where the sun stands at an hour, seen from the middle of the house, whose back is to the north: right in the morning, before it at noon, left in the evening. */
+export function sunAt(hour) {
+    const t = Math.min(1, Math.max(0, (hour - 5.5) / 13)); // from sunrise to sunset
+    const high = Math.sin(t * Math.PI);
+    return [Math.cos(t * Math.PI) * 1.1, 0.5 + 0.95 * high, 0.3 + 0.35 * high];
+}
+
 export function createLight(renderer, scene, shared) {
     const sun = new DirectionalLight();
-    const fill = new AmbientLight();
+    const fill = new HemisphereLight();
     const target = new Object3D();
     sun.target = target;
     sun.castShadow = true;
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.025;
-    sun.shadow.radius = 3.2;
+    sun.shadow.radius = 4.5;
     scene.add(sun, fill, target);
     let room = null;
     let mood = MOODS.light;
+    let hour = null;
+    let floor_ = null;
+    let pixels_ = 1024;
 
     /** A small room of light, only there to be reflected. */
     function reflect() {
@@ -60,13 +67,18 @@ export function createLight(renderer, scene, shared) {
         const add = (geometry, material) => { shapes.push(geometry, material); const m = new Mesh(geometry, material); small.add(m); return m; };
         add(ball, new MeshBasicMaterial({ vertexColors: true, side: BackSide }));
         const evening = mood === MOODS.dark;
-        for (const [x, y, z, w, h, d, strong] of [[-7, 3, 2, 0.1, 3, 7, evening ? 1.2 : 5], [2, 7, -3, 5, 0.1, 1.2, evening ? 5 : 4], [3, 7, 3, 5, 0.1, 1.2, evening ? 5 : 4], [5, 1.5, -6, 4, 2, 0.1, evening ? 1.6 : 1.4]]) {
+        // tall windows on one side, warm lamps all around, a pale ceiling light, and dark walnut between them
+        const panes = [[-8.5, 2.5, -4], [-8.5, 2.5, 0], [-8.5, 2.5, 4], [-4, 2.5, -8.5]].map(([x, y, z], n) => [x, y, z, n < 3 ? 0.1 : 2.6, 5, n < 3 ? 2.6 : 0.1, evening ? '#5f7ba8' : '#fff4e4', mood.panes]);
+        const lamps = [[6, 0.6, -5], [7, 1.2, 2], [2, 0.8, 8], [-3, 0.9, 7.5], [3, 1.6, -7.5], [-6, 0.4, 5]].map(([x, y, z]) => [x, y, z, 0.9, 1.1, 0.9, '#ffb469', evening ? 14 : 9]);
+        const ceiling = [[-2, 7, -2], [2.5, 7, 2]].map(([x, y, z]) => [x, y, z, 3.4, 0.1, 0.5, '#ffd9a8', evening ? 5 : 5]);
+        const wood = [[8.6, 0, 0], [0, 0, -8.8], [4, 0, 8.8]].map(([x, y, z], n) => [x, y - 1, z, n ? 5 : 0.1, 5, n ? 0.1 : 6, '#4a2f20', evening ? 0.5 : 1]);
+        for (const [x, y, z, w, h, d, tone, strong] of [...panes, ...lamps, ...ceiling, ...wood]) {
             const m = add(new BoxGeometry(w, h, d), new MeshBasicMaterial());
-            m.material.color.set(evening && y > 1 && x > 0 ? '#ffc98a' : x < 0 && evening ? '#7f9bd0' : '#fff6ea').multiplyScalar(strong);
+            m.material.color.set(tone).multiplyScalar(strong);
             m.position.set(x, y, z);
         }
         const maker = new PMREMGenerator(renderer);
-        const next = maker.fromScene(small, 0.03);
+        const next = maker.fromScene(small, 0.02);
         maker.dispose();
         for (const s of shapes) s.dispose();
         room?.dispose();
@@ -81,20 +93,25 @@ export function createLight(renderer, scene, shared) {
         set(name) {
             mood = MOODS[name] ?? MOODS.light;
             sun.color.set(mood.sun); sun.intensity = mood.strong;
-            sun.shadow.intensity = name === 'dark' ? 0.7 : 0.88;
-            fill.color.set(mood.fill); fill.intensity = mood.filled;
+            sun.shadow.intensity = name === 'dark' ? 0.7 : 0.8;
+            fill.color.set(mood.fill[0]); fill.groundColor.set(mood.fill[1]); fill.intensity = mood.filled * Math.PI;
             shared.uLamp.value.copy(new Vector3(...new Color(mood.lamp).multiplyScalar(mood.lamps).toArray()));
             shared.uDay.value.copy(new Vector3(...new Color(mood.day).multiplyScalar(mood.days).toArray()));
             shared.uGlow.value = mood.glow;
             shared.uCorner.value = mood.corner;
             renderer.toneMappingExposure = mood.exposure;
+            if (floor_) this.over(floor_, pixels_);
             reflect();
         },
+        /** The hour in the office moves the sun within the day; in the evening it is the late sky, which does not turn. */
+        hour(n) { hour = n; if (floor_) this.over(floor_, pixels_); },
         /** After a lost context what was only in the graphics memory is made anew. */
         renew() { room = null; sun.shadow.map = null; reflect(); }, // the old ones went with the context
         /** The shadow covers one floor and not more: then it is fine without being large. */
         over(floor, pixels) {
-            const [x, y, z] = mood.from;
+            [floor_, pixels_] = [floor, pixels];
+            const [x, y, z] = hour !== null && mood === MOODS.light ? sunAt(hour) : mood.from;
+            if (hour !== null && mood === MOODS.light) sun.color.set(mood.sun).lerp(new Color('#ffb066'), Math.max(0, 0.9 - y) * 0.9);
             const far = Math.hypot(floor.width, floor.depth) / 2 + 1.5;
             const long = Math.hypot(x, y, z);
             target.position.set(floor.width / 2, floor.level, floor.depth / 2);

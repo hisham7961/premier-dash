@@ -5,37 +5,55 @@
  * Every material of the office also reads the map of its floor (`lamps.js`): the warm light of the lamps, the shade
  * along the walls and the daylight below the windows. That costs one look into a small picture instead of a lamp a desk.
  */
-import { DoubleSide, MeshDepthMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, TextureLoader, Vector2, Vector3, Vector4 } from 'three';
+import { DoubleSide, Matrix4, MeshDepthMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, TextureLoader, Vector2, Vector3, Vector4 } from 'three';
 import { fileOf } from '../files.js';
-import { HIGH, LOW } from './walls.js';
+import { MOST } from './lamps.js';
+import { HIGH, SLOPE, TURNS } from './walls.js';
 
 export const REACH = 4; // metres at 1 in the files of `tools/office/space`
 /** Picture, its size in metres, and how often it is laid within REACH. */
 const PICTURES = { floor_oak: 1.7, floor_walnut: 1.7, floor_stone: 1.5, oak: 1.83, walnut: 1.8, cloth: 0.27, carpet: 0.9 };
 
+const f = (n) => n.toFixed(3);
+/** `standing` of walls.js for the shader. A part whose foot is below zero lies on its wall and goes down with it. */
 const SINK = /* glsl */`
-attribute vec4 _wall; // across x or z, floor behind it, floor before it, its foot
+attribute vec4 _wall; // the way it looks (x, z), how low it goes (below zero: floor on both sides), its foot
+#ifdef USE_INSTANCING
+attribute vec4 _part;
+#endif
 uniform vec2 uEye;
-float standing() {
-    float across = mix(uEye.y, uEye.x, _wall.x);
-    float hides = max(across, 0.0) * _wall.y + max(-across, 0.0) * _wall.z;
-    return mix(${HIGH.toFixed(2)}, ${LOW.toFixed(2)}, smoothstep(0.08, 0.42, hides));
+uniform vec4 uHouse; // the middle of the floor, half its width and depth
+float standing(vec2 at) {
+    float across = dot(_wall.xy, uEye);
+    float both = step(_wall.z, 0.0);
+    float part = smoothstep(${f(TURNS[0])}, ${f(TURNS[1])}, mix(max(across, 0.0), abs(across), both));
+    float outer = (1.0 - both) * step(0.5, dot(_wall.xy, _wall.xy));
+    float slope = dot(at - uHouse.xy, uEye) / dot(abs(uEye), uHouse.zw);
+    part = max(part, outer * smoothstep(${f(SLOPE[0])}, ${f(SLOPE[1])}, slope));
+    return mix(${f(HIGH)}, abs(_wall.z), part);
 }`;
 const SUNK = /* glsl */`
-float top_ = standing();
-if (_wall.w > top_ - 0.02) transformed = vec3(0.0, -50.0, 0.0);
+float foot_ = _wall.w;
+vec4 where_ = vec4(position, 1.0);
+#ifdef USE_INSTANCING
+foot_ = _part.w;
+where_ = instanceMatrix * where_;
+#endif
+where_ = modelMatrix * where_;
+float top_ = standing(where_.xz);
+if (foot_ < 0.0) transformed.y += min(top_, -foot_) + foot_;
 else transformed.y = min(transformed.y, top_);`;
 
 export function createSurfaces() {
     const shared = {
-        uEye: { value: new Vector2(0, 1) }, uMap: { value: null }, uPlan: { value: new Vector4(0, 0, 1, 1) }, uLevel: { value: 0 },
-        uLamp: { value: new Vector3() }, uDay: { value: new Vector3() }, uGlow: { value: 1 }, uCorner: { value: 1 },
+        uEye: { value: new Vector2(0, 1) }, uHouse: { value: new Vector4(0, 0, 1, 1) }, uMap: { value: null }, uPlan: { value: new Vector4(0, 0, 1, 1) }, uLevel: { value: 0 },
+        uLamp: { value: new Vector3() }, uDay: { value: new Vector3() }, uGlow: { value: 1 }, uCorner: { value: 1 }, uMirror: { value: null }, uMirrorAt: { value: new Matrix4() }, uShine: { value: 0 },
     };
     const textures = {};
     const own = [];
 
     /** Let a material take part in the light of its floor. `toned`: it carries _tone and _surf; `sinks`: it is a wall. */
-    function lit(material, { toned = false, sinks = false, glass = false } = {}) {
+    function lit(material, { toned = false, sinks = false, glass = false, shines = false } = {}) {
         if (material.userData.lit) return material;
         material.userData.lit = true;
         const before = material.onBeforeCompile;
@@ -46,13 +64,16 @@ export function createSurfaces() {
             shader.vertexShader = shader.vertexShader
                 .replace('#include <common>', `#include <common>
 varying vec3 vAt;
-${toned ? 'attribute vec4 _tone;\nattribute vec4 _surf;\nvarying vec4 vTone;\nvarying vec4 vSurf;' : ''}
+${toned ? 'attribute vec4 _tone;\nattribute vec4 _surf;\nvarying vec4 vTone;\nvarying vec4 vSurf;\nvarying float vOn;' : ''}
 ${sinks ? SINK : ''}`)
                 .replace('#include <begin_vertex>', `#include <begin_vertex>
 ${sinks ? SUNK : ''}
 ${toned ? `vec3 dye = vec3(1.0);
+vOn = 1.0;
 #ifdef USE_BATCHING_COLOR
-dye = getBatchingColor(getIndirectIndex(gl_DrawID)).rgb;
+vec4 own_ = getBatchingColor(getIndirectIndex(gl_DrawID));
+dye = own_.rgb;
+vOn = own_.a;
 #endif
 vTone = vec4(_tone.rgb * _tone.rgb * mix(vec3(1.0), dye, _surf.a), _tone.a);
 vSurf = _surf;` : ''}`)
@@ -70,6 +91,7 @@ vColor = vec4(1.0);
 #endif`);
             let f = shader.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vAt;
+${shines ? 'uniform sampler2D uMirror;\nuniform mat4 uMirrorAt;\nuniform float uShine;' : ''}
 uniform sampler2D uMap;
 uniform vec4 uPlan;
 uniform vec3 uLamp;
@@ -77,32 +99,55 @@ uniform vec3 uDay;
 uniform float uLevel;
 uniform float uGlow;
 uniform float uCorner;
-${toned ? 'varying vec4 vTone;\nvarying vec4 vSurf;' : ''}`);
+${toned ? 'varying vec4 vTone;\nvarying vec4 vSurf;\nvarying float vOn;' : ''}
+vec3 lampsAt(vec2 at) { vec4 m = texture2D(uMap, (at - uPlan.xy) * uPlan.zw); return vec3(m.r * m.r, m.a * m.a, m.g) * vec3(${MOST.toFixed(2)}, ${MOST.toFixed(2)}, 1.0); }`);
             if (toned) {
-                f = f.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vTone.rgb;')
+                f = f.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vTone.rgb;\nfloat isScreen = step(0.02, vSurf.b) * step(0.5, vSurf.g);\ndiffuseColor.rgb *= mix(1.0, mix(0.035, 1.0, vOn), isScreen);')
                     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = max(0.05, vSurf.r);')
-                    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = vSurf.g;')
-                    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vSurf.b * uGlow;');
+                    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = vSurf.g * (1.0 - isScreen);')
+                    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vSurf.b * uGlow * vOn;');
             }
             if (glass) f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 float edgeOn = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0);
-diffuseColor.a = min(0.85, diffuseColor.a + edgeOn * 0.3);`);
+diffuseColor.a = min(0.85, diffuseColor.a * 0.8 + edgeOn * 0.5);`);
             shader.fragmentShader = f.replace('#include <aomap_fragment>', `#include <aomap_fragment>
 {
     vec3 facing = (vec4(normal, 0.0) * viewMatrix).xyz;
-    vec3 map = texture2D(uMap, (vAt.xz + facing.xz * 0.3 - uPlan.xy) * uPlan.zw).rgb;
+    vec2 at = vAt.xz + facing.xz * 0.28;
+    vec3 here = lampsAt(at);
+    float day = texture2D(uMap, (at - uPlan.xy) * uPlan.zw).b;
     float up = vAt.y - uLevel;
-    float corner = mix(1.0, mix(map.g, 1.0, smoothstep(0.0, 1.3, up)), uCorner);
+    float corner = mix(1.0, mix(here.z, 1.0, smoothstep(0.0, 1.5, up)), uCorner);
     float own = ${toned ? 'vTone.a' : '1.0'};
     reflectedLight.indirectDiffuse *= own * corner;
-    reflectedLight.indirectSpecular *= own * corner;
+    reflectedLight.indirectSpecular *= mix(own, 1.0, 0.25) * corner;
     reflectedLight.directDiffuse *= mix(1.0, own, 0.55);
+    // the lamps: how much of them is here, and from where: towards where it gets brighter
+    float level = smoothstep(0.0, 1.25, up);
+    float lamp = mix(here.x, here.y, level) * mix(1.0, 0.42, smoothstep(1.7, 2.8, up));
+    vec2 rise = vec2(lampsAt(at + vec2(0.34, 0.0)).y, lampsAt(at + vec2(0.0, 0.34)).y) - here.y;
+    vec3 from = normalize(vec3(rise * 3.2 / (here.y + 0.12), mix(1.0, 0.2, smoothstep(0.7, 1.9, up))).xzy);
+    float upright = 1.0 - abs(facing.y);
+    lamp *= mix(1.0, 0.66 + 0.6 * exp(-pow((up - 1.72) * 1.35, 2.0)), upright * upright);
+    float turned = max(0.0, 0.42 + 0.58 * dot(facing, from));
     vec3 base = diffuseColor.rgb * (1.0 - metalnessFactor);
-    float fromAbove = 0.62 + 0.38 * facing.y;
-    reflectedLight.indirectDiffuse += base * own * corner * (uLamp * map.r * fromAbove * mix(1.0, 0.5, smoothstep(0.6, 2.7, up)) + uDay * map.b * max(0.0, facing.y) * smoothstep(1.2, 0.0, up));
+    reflectedLight.indirectDiffuse += base * own * corner * (uLamp * lamp * turned + uDay * day * max(0.0, facing.y) * smoothstep(1.4, 0.0, up));
+    // and their soft shine on wood, stone and leather
+    vec3 eye_ = (vec4(normalize(vViewPosition), 0.0) * viewMatrix).xyz;
+    float smooth_ = 1.0 - roughnessFactor;
+    float shine = pow(max(0.0, dot(reflect(-eye_, facing), from)), mix(5.0, 60.0, smooth_ * smooth_)) * smooth_ * smooth_;
+    reflectedLight.indirectSpecular += uLamp * lamp * shine * own * mix(vec3(0.16), diffuseColor.rgb, metalnessFactor);
+${shines ? `if (uShine > 0.0) {
+        vec4 back = uMirrorAt * vec4(vAt.x, uLevel, vAt.z, 1.0);
+        float grain = dot(diffuseColor.rgb, vec3(0.6));
+        vec2 spot = back.xy / back.w + (grain - 0.15) * 0.004;
+        vec3 seen_ = textureLod(uMirror, spot, 1.6).rgb * 0.6 + textureLod(uMirror, spot, 3.2).rgb * 0.4;
+        float keen = 0.05 + 0.5 * pow(1.0 - max(0.0, eye_.y), 3.0);
+        reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, seen_, clamp(keen * smooth_ * 1.5, 0.0, 0.5) * facing.y);
+    }` : ''}
 }`);
         };
-        material.customProgramCacheKey = () => `${key?.() ?? ''}|lit${+toned}${+sinks}${+glass}`;
+        material.customProgramCacheKey = () => `${key?.() ?? ''}|lit${+toned}${+sinks}${+glass}${+shines}`;
         return material;
     }
 
@@ -112,13 +157,13 @@ diffuseColor.a = min(0.85, diffuseColor.a + edgeOn * 0.3);`);
         leaf: made({ side: DoubleSide }, { toned: true }),
         oak: made({}, { toned: true }), walnut: made({}, { toned: true }), cloth: made({}, { toned: true }), stone: made({}, { toned: true }),
         glass: made({ transparent: true, opacity: 0.28, depthWrite: false }, { toned: true, glass: true }),
-        floor_oak: made({}, { toned: true }), floor_walnut: made({}, { toned: true }), floor_stone: made({}, { toned: true }), carpet: made({}, { toned: true }),
-        wall: made({}, { toned: true, sinks: true }), wall_oak: made({}, { toned: true, sinks: true }), wall_walnut: made({}, { toned: true, sinks: true }),
+        floor_oak: made({}, { toned: true, shines: true }), floor_walnut: made({}, { toned: true, shines: true }), floor_stone: made({}, { toned: true, shines: true }), carpet: made({}, { toned: true }),
+        wall: made({}, { toned: true, sinks: true }), wall_stone: made({}, { toned: true, sinks: true }), wall_walnut: made({}, { toned: true, sinks: true }),
         pane: made({ transparent: true, opacity: 0.1, depthWrite: false, side: DoubleSide }, { toned: true, sinks: true, glass: true }),
     };
     const sunkenShadow = new MeshDepthMaterial();
     sunkenShadow.onBeforeCompile = (shader) => {
-        shader.uniforms.uEye = shared.uEye;
+        Object.assign(shader.uniforms, { uEye: shared.uEye, uHouse: shared.uHouse });
         shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${SINK}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${SUNK}`);
     };
     own.push(sunkenShadow);
@@ -128,7 +173,7 @@ diffuseColor.a = min(0.85, diffuseColor.a + edgeOn * 0.3);`);
         /** The pictures. Resolves when all are there; one that does not come leaves its material plain and is told. */
         load(anisotropy, onTrouble) {
             const loader = new TextureLoader();
-            const wear = { floor_oak: ['floor_oak'], floor_walnut: ['floor_walnut'], floor_stone: ['floor_stone', 'stone'], oak: ['oak', 'wall_oak'], walnut: ['walnut', 'wall_walnut'], cloth: ['cloth', 'carpet'] };
+            const wear = { floor_oak: ['floor_oak'], floor_walnut: ['floor_walnut'], floor_stone: ['floor_stone', 'stone', 'wall_stone'], oak: ['oak'], walnut: ['walnut', 'wall_walnut'], cloth: ['cloth', 'carpet'] };
             return Promise.all(Object.entries(wear).map(async ([name, worn]) => {
                 try {
                     const file = fileOf(`rooms/${name}.webp`);

@@ -164,6 +164,8 @@ void main() {
             room.scale.set(r.w - 0.1, r.d - 0.1, 1);
             roomLook.uniforms.size.value.set(r.w - 0.1, r.d - 0.1);
         },
+        /** What lies on the floor and is not seen in its shine. */
+        flat: () => [shade, rings, room],
         strength(n) { shadeLook.uniforms.strong.value = n; },
         close() {
             for (const m of [shade, rings]) { m?.geometry.dispose(); m?.dispose(); }
