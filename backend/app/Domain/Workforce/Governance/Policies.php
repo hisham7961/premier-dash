@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Workforce\Governance;
+
+use App\Domain\Ai\Privacy\Classification;
+use App\Models\WorkforceDeployment;
+use App\Models\WorkforceOffice;
+use App\Models\WorkforcePolicy;
+
+/** What an office says of an act by one of its employees, whatever their terms and level say. A no goes before a yes that is wanted. */
+final readonly class Policies
+{
+    /**
+     * @param  string|null  $data  class of the data the act reads
+     * @return WorkforcePolicy|null the strictest that applies, or null where the office says nothing
+     */
+    public function over(WorkforceOffice $office, WorkforceDeployment $deployment, string $act, ?string $data = null): ?WorkforcePolicy
+    {
+        $departments = WorkChain::departments($deployment->department_id === null ? null : (int) $deployment->department_id, (int) $office->id);
+
+        return WorkforcePolicy::query()->whateverTheOffice()->inForce()->where('office_id', $office->id)
+            ->where(static fn ($about) => $about->whereNull('act')->orWhere('act', $act))
+            ->where(static fn ($where) => $where->whereNull('department_id')->orWhereIn('department_id', $departments))
+            ->orderByRaw("rule = 'forbid' desc, id")->get()
+            ->first(static fn (WorkforcePolicy $one): bool => $one->data === null || ($data !== null && Classification::rank($data) >= Classification::rank($one->data)));
+    }
+}

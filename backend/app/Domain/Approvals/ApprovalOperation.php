@@ -140,6 +140,33 @@ final class ApprovalOperation
 
     public const RESEARCH_BUDGET_APPROVE = 'research.budget.approve';
 
+    /** How much an office, or somebody in it, may spend on models and research. */
+    public const WORKFORCE_BUDGET_RAISE = 'workforce.budget.raise';
+
+    /** The terms of an employee, one version of them: what it may do, how, and from which level on by itself. */
+    public const WORKFORCE_VERSION_APPROVE = 'workforce.version.approve';
+
+    /** Permissions lent to an employee beside its terms, for one purpose and some days. */
+    public const WORKFORCE_GRANT_GIVE = 'workforce.grant.give';
+
+    /** One piece of work, with the aim it has, where the office wants somebody to say yes before it goes on. */
+    public const WORKFORCE_WORK_APPROVE = 'workforce.work.approve';
+
+    public const WORKFORCE_PLAN_START = 'workforce.plan.start';
+
+    public const WORKFORCE_LESSON_ADOPT = 'workforce.lesson.adopt';
+
+    public const WORKFORCE_DELIVERABLE_ACCEPT = 'workforce.deliverable.accept';
+
+    /**
+     * What an office of the workforce asks for. One of a company is about that company as one, and is there for
+     * whoever may enter its office; one of a group is about the office itself.
+     */
+    public const OF_THE_WORKFORCE = [
+        self::WORKFORCE_BUDGET_RAISE, self::WORKFORCE_VERSION_APPROVE, self::WORKFORCE_GRANT_GIVE, self::WORKFORCE_WORK_APPROVE,
+        self::WORKFORCE_PLAN_START, self::WORKFORCE_LESSON_ADOPT, self::WORKFORCE_DELIVERABLE_ACCEPT,
+    ];
+
     /** @var list<string> */
     public const OF_STRATEGY = [
         self::STRATEGY_PLAN_APPROVE, self::STRATEGY_DECISION_APPROVE, self::STRATEGY_OPPORTUNITY_ADVANCE,
@@ -1047,6 +1074,14 @@ final class ApprovalOperation
             self::STRATEGY_SCORE_MODEL_CHANGE => self::ofStrategy(Permissions::STRATEGY_ADMINISTER),
             self::STRATEGY_OFFICER_MANDATE => self::ofStrategy(Permissions::STRATEGY_ADMINISTER),
             self::RESEARCH_BUDGET_APPROVE => self::ofStrategy(Permissions::STRATEGY_MANAGE_RESEARCH),
+            self::WORKFORCE_BUDGET_RAISE => self::ofStrategy(Permissions::WORKFORCE_MANAGE_BUDGETS),
+            self::WORKFORCE_VERSION_APPROVE => self::ofAnEmployee(Permissions::WORKFORCE_APPOINT),
+            self::WORKFORCE_GRANT_GIVE => self::ofAnEmployee(Permissions::WORKFORCE_GOVERN),
+            // It holds for this piece of work with this aim, for as long as it takes, so it is not spent by one use.
+            self::WORKFORCE_WORK_APPROVE => ['single_use' => false, 'ttl_minutes' => null] + self::ofAnEmployee(Permissions::WORKFORCE_GOVERN),
+            self::WORKFORCE_PLAN_START => self::ofAnEmployee(Permissions::WORKFORCE_PLAN),
+            self::WORKFORCE_LESSON_ADOPT => self::ofAnEmployee(Permissions::WORKFORCE_KNOWLEDGE),
+            self::WORKFORCE_DELIVERABLE_ACCEPT => self::ofAnEmployee(Permissions::WORKFORCE_REVIEW),
             self::STRATEGY_GUARDIAN_CHANGE => self::ofStrategy(Permissions::STRATEGY_ADMINISTER),
             self::STRATEGY_REMEDY_APPROVE => self::ofStrategy(Permissions::STRATEGY_APPROVE),
         ];
@@ -1062,6 +1097,17 @@ final class ApprovalOperation
     private static function ofStrategy(string $permission): array
     {
         return ['permission' => $permission, 'second_person' => false, 'single_use' => true, 'ttl_minutes' => 60 * 24 * 14, 'qualified_reviewer' => false];
+    }
+
+    /**
+     * Nobody says yes to what they asked for themselves, an owner included: it would be the employee's own word,
+     * because it was asked for on their behalf.
+     *
+     * @return array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool}
+     */
+    private static function ofAnEmployee(string $permission): array
+    {
+        return ['permission' => $permission, 'second_person' => true, 'single_use' => true, 'ttl_minutes' => 60 * 24 * 14, 'qualified_reviewer' => false];
     }
 
     /** @return array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool} */

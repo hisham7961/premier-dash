@@ -60,6 +60,7 @@ return [
         'say_which_version' => 'Say which version you read before you approve it.',
         'version_is_another' => 'This is not the version you read. Read it as it is now.',
         'not_ones_own' => 'You wrote in this version, so somebody else approves it.',
+        'level_is_given_by_who_governs' => 'A version of the third or fourth level is approved by somebody who governs the office as well.',
         'skill_has_changed' => 'A skill has changed since this version was handed in. Write a new version and have it tested.',
         'not_tested' => 'This version was not tested yet.',
         'tests_not_passed' => 'This version passed none of its tests.',

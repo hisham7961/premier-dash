@@ -15,6 +15,7 @@ use App\Domain\Workforce\Contracts\Trials;
 use App\Domain\Workforce\Events\EventType;
 use App\Domain\Workforce\Events\OfficeEvent;
 use App\Domain\Workforce\Events\OfficeEvents;
+use App\Domain\Workforce\Governance\HoldBook;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\OfficeTrail;
@@ -24,6 +25,7 @@ use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment as D;
 use App\Models\WorkforceDeploymentVersion as V;
 use App\Models\WorkforceEmployee;
+use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePerson;
@@ -61,6 +63,7 @@ final readonly class StaffDesk
         private OfficeTrail $trail,
         private OfficeContext $offices,
         private WorksToday $today,
+        private HoldBook $holds,
     ) {}
 
     /**
@@ -471,6 +474,12 @@ final readonly class StaffDesk
         return $earlier === null ? $own : $this->trials->last($earlier);
     }
 
+    /** From the third level on an employee begins work by itself. Whoever approves that also governs the office. */
+    public static function mayGiveItsLevel(V $version, WorkforceOffice $office, User $by): bool
+    {
+        return ($version->terms['level'] ?? 1) < Terms::BEGINS_FROM || OfficesInReach::holdsFor($by, Permissions::WORKFORCE_GOVERN, $office);
+    }
+
     /** The version whose tests hold for one that has none of its own, or null where there is none. */
     private function testedAs(V $version): ?V
     {
@@ -541,7 +550,7 @@ final readonly class StaffDesk
         $problems = match ($state) {
             V::TESTING => $this->missing($version),
             V::IN_REVIEW => self::whyNotPassed($trial),
-            V::APPROVED => [...$this->whyNotApproved($version, $by, $with['seen'] ?? null), ...$this->missing($version), ...self::whyNotPassed($trial)],
+            V::APPROVED => [...$this->whyNotApproved($version, $office, $by, $with['seen'] ?? null), ...$this->missing($version), ...self::whyNotPassed($trial)],
             default => [],
         };
 
@@ -649,6 +658,11 @@ final readonly class StaffDesk
         }
 
         $this->happened('workforce.employee.state_changed', $office, $row, $by, ['state' => ['from' => $from, 'to' => $state]], $this->ofState($row, $from, $by === null ? Actor::platform() : Actor::person($by), $version->number));
+        match (true) {
+            $state === D::SUSPENDED => $this->holds->begins($office, WorkforceHold::EMPLOYEE, (int) $row->id, (string) $row->state_reason, $by),
+            $from === D::SUSPENDED => $this->holds->ends($office, WorkforceHold::EMPLOYEE, (int) $row->id, $by, $row->state_reason),
+            default => null,
+        };
 
         return [];
     }
@@ -706,6 +720,10 @@ final readonly class StaffDesk
 
         $this->happened('workforce.employee.retired', $office, $row, $by, ['state' => ['from' => $from, 'to' => D::RETIRED], 'successor' => $successor?->id, 'handed_over' => array_values(array_unique(array_map(static fn (array $one): int => (int) $one[0]->id, $handed)))],
             $this->ofState($row, $from, Actor::person($by), $row->version?->number));
+
+        if ($from === D::SUSPENDED) {
+            $this->holds->ends($office, WorkforceHold::EMPLOYEE, (int) $row->id, $by, $reason);
+        }
 
         return [];
     }
@@ -774,9 +792,10 @@ final readonly class StaffDesk
     }
 
     /** @return list<string> */
-    private function whyNotApproved(V $version, User $by, ?string $seen): array
+    private function whyNotApproved(V $version, WorkforceOffice $office, User $by, ?string $seen): array
     {
         return array_keys(array_filter([
+            'level_is_given_by_who_governs' => ! self::mayGiveItsLevel($version, $office, $by),
             'not_ones_own' => in_array((int) $by->id, [(int) $version->made_by, ...array_map(intval(...), $version->written_by)], true),
             'say_which_version' => $seen === null,
             'version_is_another' => $seen !== null && ! hash_equals((string) $version->digest, $seen),
