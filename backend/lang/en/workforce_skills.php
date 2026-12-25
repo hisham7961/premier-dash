@@ -90,6 +90,7 @@ return [
         'input_does_not_fit' => 'What was asked does not fit this skill.',
         'something_is_missing' => 'Something this skill needs is not there.',
         'its_piece_is_not_there' => 'The part of the platform that does this is not there yet.',
+        'it_asks_out_of_a_piece_of_work' => 'An approval is asked for out of a piece of work, so that it is known what goes on with it.',
         'budget' => 'There is not enough budget left for this.',
         'stopped' => 'The work was stopped.',
         'went_wrong' => 'Something went wrong. It was recorded for whoever looks after the platform.',

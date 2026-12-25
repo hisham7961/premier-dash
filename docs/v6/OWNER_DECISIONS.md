@@ -23,3 +23,4 @@ Settled by us within what is approved, and open to a word of the owner at any ti
 | An empty room | Given back after 30 days, unless it was arranged by hand |
 | Going on again after a suspension | Whoever may stop an employee (`workforce.stop`) may also let them go on, whoever stopped them: they come back exactly as they were before, never with more. Lifting a limit that belongs to their appointment asks for `workforce.appoint` |
 | What an employee may be allowed at all | A closed list. Reading how old the mirror is and what failed in it belongs to it, for whoever looks after the data; choosing and changing models, rights, budgets and users never does |
+| A bill for AI that is lower than what was estimated | Entered by the owner alone, because it frees money of a budget. A higher one is entered by whoever manages the budgets of the office |

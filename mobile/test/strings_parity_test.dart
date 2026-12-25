@@ -32,11 +32,12 @@ List<String> writtenIn(String map) {
   final language = map == '_en' ? 'En' : 'Ar';
   final tables = [
     source.substring(start, end),
-    for (final file in Directory('lib/l10n/strategy').listSync().whereType<File>())
-      for (final table in RegExp(
-        'const Map<String, String> \\w+$language = \\{([\\s\\S]*?)\\n?\\};',
-      ).allMatches(file.readAsStringSync()))
-        table[1]!,
+    for (final center in const ['strategy', 'workforce'])
+      for (final file in Directory('lib/l10n/$center').listSync().whereType<File>())
+        for (final table in RegExp(
+          'const Map<String, String> \\w+$language = \\{([\\s\\S]*?)\\n?\\};',
+        ).allMatches(file.readAsStringSync()))
+          table[1]!,
   ];
 
   // A key is a single-quoted string at the start of a line, followed by a colon. Values can

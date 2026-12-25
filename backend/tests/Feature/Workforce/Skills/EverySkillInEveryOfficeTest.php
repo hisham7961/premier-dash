@@ -100,6 +100,7 @@ final class EverySkillInEveryOfficeTest extends TestCase
     public function in_an_office_with_a_month_of_records_each_skill_answers_or_says_what_nobody_recorded(): void
     {
         $this->aMonthOfBooks();
+        $this->aSearchWithAPrice();
         $books = $this->mirror('ours');
         $books->invoice('S/2', '2026-05-07', ['untaxed' => '100.000', 'tax' => '5.000', 'tax_odoo_id' => $books->tax('Five', null)]);
         Http::fake();
@@ -198,6 +199,14 @@ final class EverySkillInEveryOfficeTest extends TestCase
     {
         foreach (array_filter(app(SkillLibrary::class)->all(), static fn (Ability $one): bool => $one->piece !== null) as $key => $skill) {
             $result = $this->use($this->oursOffice, $key, self::somethingFor($key));
+
+            // Those whose part has come. What each answers is held by the tests of that part.
+            if (in_array($key, ['ask_approval'], true)) {
+                $this->assertSame([SkillResult::REFUSED, 'it_asks_out_of_a_piece_of_work'], [$result->state, $result->why], $key);
+
+                continue;
+            }
+
             $this->assertSame([SkillResult::REFUSED, 'its_piece_is_not_there', ['missing:piece:'.$skill->piece]], [$result->state, $result->why, $result->unknown], $key);
         }
     }

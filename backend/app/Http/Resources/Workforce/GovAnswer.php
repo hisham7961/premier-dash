@@ -147,7 +147,7 @@ final readonly class GovAnswer
 
             return $order === null ? null : [
                 'kind' => 'work', 'id' => (int) $order->id, 'employee' => StaffAnswer::employee($order->deployment), 'state' => $order->stage->value,
-                'acts' => self::each('acts', (array) ($one->payload['acts'] ?? [])), 'limits' => $order->limits, 'risk' => $order->risk,
+                'acts' => self::each('acts', (array) ($one->payload['acts'] ?? [])), 'questions' => array_values((array) ($one->payload['questions'] ?? [])), 'limits' => $order->limits, 'risk' => $order->risk,
                 'is_the_same' => (string) $order->plan_version === (string) $one->subject_version && ($one->payload['deployment'] ?? null) === $order->deployment_id,
             ];
         }
