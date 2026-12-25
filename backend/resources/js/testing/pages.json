@@ -270,7 +270,7 @@
     {"id":"workforce.work.item","address":"/workforce/work/:order","all":["workforce.view"],"parts":{"give":["workforce.assign"],"costs":["workforce.view_costs"]},"capability":"workforce"},
     {"id":"workforce.ask","address":"/workforce/ask","all":["workforce.view"],"parts":{"plan":["workforce.assign"]},"capability":"workforce"},
     {"id":"workforce.projects","address":"/workforce/projects","all":["workforce.view"],"parts":{"ask":["workforce.assign"]},"capability":"workforce"},
-    {"id":"workforce.projects.item","address":"/workforce/projects/:project","all":["workforce.view"],"parts":{"ask":["workforce.assign"],"decide":["workforce.plan"]},"capability":"workforce"},
+    {"id":"workforce.projects.item","address":"/workforce/projects/:project","all":["workforce.view"],"parts":{"ask":["workforce.assign"],"decide":["workforce.plan"],"costs":["workforce.view_costs"]},"capability":"workforce"},
     {"id":"workforce.results","address":"/workforce/results","all":["workforce.view"],"capability":"workforce"},
     {"id":"workforce.results.item","address":"/workforce/results/:result","all":["workforce.view"],"parts":{"file":["reports.export"]},"capability":"workforce"},
     {"id":"workforce.skills","address":"/workforce/skills","all":["workforce.view"],"capability":"workforce"},

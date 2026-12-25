@@ -12,7 +12,7 @@ import { formatDateTime } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
 defineProps({
-    /** `[{ seq, type, at, who, about: { title, title_ar, to }, facts: { stage, state, step, steps } }]`. */
+    /** `[{ seq, type, at, who, about: { title, title_ar, to }, facts: { to, steps_done, steps_known } }]`; `to` is the stage or the standing it moved to. */
     events: { type: Array, required: true },
     /** How many are in view until somebody asks for the others. */
     most: { type: Number, default: 12 },
@@ -22,12 +22,13 @@ const { t, locale } = useI18n();
 
 function saysOf({ type, facts }) {
     const known = t(`workforce.parts.events.${String(type).replace('.', '_')}`, {}, '') || t('workforce.parts.events.other');
-    const step = facts?.step && facts?.steps ? t('workforce.parts.events.step', { n: facts.step, of: facts.steps }) : null;
+    const step = facts?.steps_done && facts?.steps_known ? t('workforce.parts.events.step', { n: facts.steps_done, of: facts.steps_known }) : null;
 
     return isolateFigures([known, step].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '));
 }
-/** The stage or the standing it moved to, where the event tells one. */
-const movedTo = ({ type, facts }) => (type === 'order.stage' && facts?.stage ? ['order', facts.stage] : type === 'deployment.stage' && facts?.state ? ['deployment', facts.state] : null);
+/** What moves, and where its states are told. */
+const MOVES = { 'order.stage': 'order', 'deployment.stage': 'deployment', 'project.stage': 'project' };
+const movedTo = ({ type, facts }) => (MOVES[type] && facts?.to ? [MOVES[type], facts.to] : null);
 </script>
 
 <template>
@@ -37,7 +38,7 @@ const movedTo = ({ type, facts }) => (type === 'order.stage' && facts?.stage ? [
       <li v-for="one in rows" :key="one.seq">
         <time class="line__when" :datetime="one.at">{{ isolateFigures(formatDateTime(one.at, locale)) }}</time>
         <div class="line__what">
-          <p><bdi v-if="one.who" class="line__who">{{ inLocale(one.who, 'name', locale) }}</bdi> {{ saysOf(one) }} <StateMark v-if="movedTo(one)" :of="movedTo(one)[0]" :state="movedTo(one)[1]" /></p>
+          <p><span v-if="one.who" class="line__who"><bdi>{{ inLocale(one.who, 'name', locale) }}</bdi></span> {{ saysOf(one) }} <StateMark v-if="movedTo(one)" :of="movedTo(one)[0]" :state="movedTo(one)[1]" :why="one.why ?? null" /></p>
           <p v-if="one.about" class="line__about"><OpenableName :to="one.about.to ?? null"><bdi>{{ inLocale(one.about, 'title', locale) }}</bdi></OpenableName></p>
         </div>
       </li>

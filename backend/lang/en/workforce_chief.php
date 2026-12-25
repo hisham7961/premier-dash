@@ -80,11 +80,11 @@ return [
         'change_rights' => 'It gives nobody more permissions or budget.',
     ],
     'priority' => [
-        'late' => 'It was due :days days ago',
-        'due' => 'It is due in :days days',
+        'late' => '{1} It was due yesterday|[2,*] It was due :days days ago',
+        'due' => '{0} It is due today|{1} It is due tomorrow|[2,*] It is due in :days days',
         'pressed' => 'Its priority is :priority',
         'waits_for_a_person' => 'It waits for a person',
-        'others_wait' => ':count pieces of work wait for it',
+        'others_wait' => '{1} One piece of work waits for it|[2,*] :count pieces of work wait for it',
         'risk' => 'Its risk is :risk',
     ],
     'priorities' => [

@@ -17,6 +17,9 @@ export default {
             needs_answer: 'يحتاج جواباً', needs_approval: 'يحتاج اعتماداً', blocked: 'متعثر', paused: 'موقوف مؤقتاً', failed: 'فشل', running: 'جارٍ', in_review: 'قيد المراجعة', stopping: 'قيد الإيقاف',
             completed: 'مكتمل', closed: 'مغلق', cancelled: 'ملغى', unknown: 'غير معروف',
         },
+        project: { planning: 'قيد التخطيط', proposed: 'بانتظار الموافقة', running: 'قيد التنفيذ', stuck: 'متعثر', to_decide: 'بانتظار قرار', completed: 'مكتمل', refused: 'مرفوض', cancelled: 'ملغى', unknown: 'غير معروف' },
+        plan: { asks: 'ينقصه شيء', proposed: 'بانتظار الموافقة', accepted: 'سارٍ', replaced: 'استُبدل', refused: 'مرفوض', unknown: 'غير معروف' },
+        part: { not_begun: 'لم يبدأ', left_out: 'مستبعد', unknown: 'غير معروف' },
         task: { open: 'لم يبدأ', in_progress: 'قيد التنفيذ', blocked: 'متعثر', done: 'أُنجز', cancelled: 'أُلغي', unknown: 'غير معروف' },
         result: { passed: 'نهائية', in_review: 'مسودة بانتظار المراجعة', made: 'مسودة لم تُفحص بعد', sent_back: 'أُعيدت للتصحيح', refused: 'مرفوضة', kept_back: 'محجوزة لأنها وصلت متأخرة', unknown: 'غير معروف' },
         run: {
@@ -58,7 +61,7 @@ export default {
         deliverable_made: 'صدرت نتيجة', check_failed: 'لم يُجتَز فحص', review_asked: 'طُلبت مراجعة', review_given: 'صدرت مراجعة',
         approval_asked: 'طُلب اعتماد', approval_given: 'صدر اعتماد', meeting_opened: 'بدأ اجتماع', meeting_joined: 'انضم أحدهم إلى الاجتماع', meeting_ended: 'انتهى الاجتماع',
         message_sent: 'كُتبت رسالة', deployment_stage: 'تغيّر وضع الموظف', hold_placed: 'أُوقف العمل', hold_lifted: 'يمكن استئناف العمل',
-        schedule_missed: 'فات موعد مقرر', layout_changed: 'تغيّر توزيع الغرف', person_standing: 'حدّد زميل حالة وجوده',
+        project_stage: 'تقدّم المشروع', schedule_missed: 'فات موعد مقرر', layout_changed: 'تغيّر توزيع الغرف', person_standing: 'حدّد زميل حالة وجوده',
     },
     choose: { find: 'الاسم أو المسمى أو القسم', kind: 'من يُعرض', all: 'الكل', ai: 'موظفو الذكاء الاصطناعي', human: 'الزملاء', nobody: 'لا يعمل أحد في هذا المكتب بعد.', noneFound: 'لا أحد يطابق هذه الكلمات.' },
     stop: {

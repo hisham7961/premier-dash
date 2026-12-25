@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Plans;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Workforce\Offices\OfficeClock;
 use App\Models\User;
+use App\Models\WorkforceOffice;
 use App\Models\WorkforceProject;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\ProjectsInAnOffice;
@@ -44,6 +47,9 @@ final class ProjectsOverHttpTest extends TestCase
         // What is missing is one question, with something to choose from.
         $this->asks($this->insider, 'POST', 'ask', ['request' => 'Do something about it'])->assertOk()->assertJsonPath('data.question.key', 'playbook')->assertJsonCount(17, 'data.question.choices')->assertJsonPath('data.can_begin', false);
         $this->asks($this->insider, 'POST', 'ask', ['request' => 'Look at entering a market'])->assertOk()->assertJsonPath('data.question.key', 'countries')->assertJsonPath('data.question.type', 'several');
+        // What was asked for and does not happen is told by name.
+        $this->asks($this->insider, 'POST', 'ask', ['request' => 'Monthly review of finance, and order the first stock'])->assertOk()->assertJsonPath('data.understood.outside.0.key', 'buy');
+        $this->asks($this->insider, 'POST', 'ask', ['request' => 'When should we reorder the stock?'])->assertOk()->assertJsonPath('data.understood.outside', []);
         $this->asks($this->insider, 'POST', 'ask', ['request' => 'x'])->assertUnprocessable();
         $this->asks($this->insider, 'POST', 'ask', ['request' => self::FINANCE, 'known' => ['rights' => 'all']])->assertUnprocessable();
         $this->asks($this->viewer, 'POST', 'ask', ['request' => self::FINANCE])->assertForbidden();
@@ -104,7 +110,7 @@ final class ProjectsOverHttpTest extends TestCase
         $over = $this->askFor('How is the data quality?');
         self::assertSame([], $this->does('cancel', $over, why: 'Not now'));
 
-        $list = $this->asks($this->viewer, 'GET', 'projects')->assertOk()->assertJsonPath('meta.total', 3);
+        $list = $this->asks($this->viewer, 'GET', 'projects')->assertOk()->assertJsonPath('meta.total', 3)->assertJsonPath('meta.may', []);
         self::assertSame([$urgent->id, $usual->id, $over->id], $list->json('data.*.id'));
         self::assertSame(['due', 'pressed', 'waits_for_a_person'], array_column($list->json('data.0.comes_first.because'), 'key'));
         self::assertNull($list->json('data.2.comes_first'));
@@ -115,6 +121,46 @@ final class ProjectsOverHttpTest extends TestCase
         $this->asks($this->viewer, 'GET', 'projects?state=sleeping')->assertUnprocessable();
     }
 
+    public function test_each_part_tells_when_it_was_done_and_what_came_of_it_and_the_project_what_happened(): void
+    {
+        $this->hire($this->rolesOf('month_of_finance'));
+        $project = $this->askFor(self::FINANCE);
+        $at = 'projects/'.$project->id;
+        self::assertSame([], $this->asks($this->insider, 'GET', $at)->assertOk()->json('data.trail'));
+        self::assertSame([], $this->does('accept', $project, number: 1));
+
+        $begun = $this->asks($this->insider, 'GET', $at)->assertOk()->assertJsonPath('data.trail.0.type', 'project.stage')->json('data.plan.steps.0.became');
+        self::assertSame([0, null, null, null], [$begun['attempts'], $begun['began_at'], $begun['ended_at'], $begun['result']]);
+
+        $this->workersCome($this->fresh($project));
+        $whole = $this->asks($this->insider, 'GET', $at)->assertOk()->assertJsonPath('data.state', 'completed')->json('data');
+        $part = $whole['plan']['steps'][0]['became'];
+        $this->travelTo(now()->addMinute());
+        self::assertSame(1, $part['attempts']);
+        self::assertTrue(CarbonImmutable::parse($part['began_at'])->lessThanOrEqualTo(CarbonImmutable::parse($part['ended_at'])) && CarbonImmutable::parse($part['ended_at'])->isPast());
+        $this->asks($this->insider, 'GET', 'results/'.$part['result']['id'])->assertOk()->assertJsonPath('data.order_id', $part['order_id']);
+
+        self::assertSame('project.stage', $whole['trail'][0]['type']);
+        self::assertSame('completed', $whole['trail'][0]['facts']['to']);
+        $first = array_find($whole['trail'], static fn (array $one): bool => ($one['about']['to'] ?? null) === '/workforce/work/'.$part['order_id'] && $one['type'] === 'order.stage');
+        self::assertSame([$whole['plan']['steps'][0]['title_ar'], 'completed'], [$first['about']['title_ar'], $first['facts']['to']]);
+        self::assertSame($seqs = array_column($whole['trail'], 'seq'), collect($seqs)->sortDesc()->values()->all());
+    }
+
+    public function test_why_something_comes_first_is_said_as_people_count(): void
+    {
+        $this->hire($this->rolesOf('month_of_finance'));
+        $project = $this->askFor(self::FINANCE);
+        $today = $this->inOffice($this->oursOffice, $this->insider, static fn (WorkforceOffice $office): CarbonImmutable => app(OfficeClock::class)->today($office));
+        $said = ['0' => ['It is due today', 'موعده اليوم'], '1' => ['It is due tomorrow', 'موعده غداً'], '2' => ['It is due in 2 days', 'موعده بعد يومين'], '7' => ['It is due in 7 days', 'موعده بعد 7 أيام'], '12' => ['It is due in 12 days', 'موعده بعد 12 يوماً'], '-3' => ['It was due 3 days ago', 'فات موعده منذ 3 أيام']];
+
+        foreach ($said as $days => $words) {
+            $this->pastTheDoors(static fn () => $project->forceFill(['due_on' => $today->addDays((int) $days)->toDateString()])->save());
+            $first = $this->asks($this->insider, 'GET', 'projects')->assertOk()->json('data.0.comes_first.because.0');
+            self::assertSame($words, [$first['text'], $first['text_ar']]);
+        }
+    }
+
     public function test_versions_of_the_plan_stay_readable(): void
     {
         $this->hire($this->rolesOf('month_of_finance'));
@@ -123,9 +169,10 @@ final class ProjectsOverHttpTest extends TestCase
         $this->asks($this->insider, 'POST', $at.'/change', [])->assertNotFound();
         $this->asks($this->insider, 'POST', $at.'/plans', ['known' => ['without' => ['owed']], 'because' => 'Known already', 'seen' => $made['seen']])->assertOk()->assertJsonPath('data.proposed.number', 2)->assertJsonCount(2, 'data.plans');
         $this->asks($this->viewer, 'GET', $at.'/plans/1')->assertOk()->assertJsonPath('data.state', 'replaced')->assertJsonCount(5, 'data.steps');
-        $this->asks($this->viewer, 'GET', $at.'/plans/2')->assertOk()->assertJsonPath('data.because', 'Known already')->assertJsonCount(4, 'data.steps');
+        $this->asks($this->viewer, 'GET', $at.'/plans/2')->assertOk()->assertJsonPath('data.because', 'Known already')->assertJsonPath('data.understood.known.without', ['owed'])->assertJsonCount(4, 'data.steps');
         $this->asks($this->viewer, 'GET', $at.'/plans/3')->assertNotFound();
-        $this->asks($this->viewer, 'GET', 'playbooks')->assertOk()->assertJsonCount(17, 'data');
+        $this->asks($this->viewer, 'GET', 'playbooks')->assertOk()->assertJsonCount(17, 'data')->assertJsonPath('meta.may', []);
+        $this->asks($this->insider, 'GET', 'playbooks')->assertOk()->assertJsonPath('meta.may', ['ask']);
     }
 
     public function test_a_project_of_another_office_is_not_there(): void

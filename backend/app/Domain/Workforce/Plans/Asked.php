@@ -33,7 +33,7 @@ final readonly class Asked
     /** How an act outside the house is asked for. None of them happens; the plan says so and does what is inside. */
     private const OUTSIDE = [
         'publish' => ['publish', 'post it', 'post on', 'انشر', 'نشر على'], 'contact_outside' => ['send an email', 'email them', 'email the', 'call the', 'whatsapp', 'contact the', 'راسل', 'اتصل ب', 'أرسل بريد', 'أرسل رسالة', 'واتساب', 'تواصل مع'],
-        'buy' => ['buy it', 'buy the', 'place the order', 'place an order', 'purchase it', 'order from', 'اشتر', 'نفذ الشراء', 'أرسل أمر الشراء'], 'pay' => ['pay the', 'pay it', 'pay them', 'transfer the money', 'ادفع', 'سدد', 'حول المبلغ'],
+        'buy' => ['buy it', 'buy the', 'place the order', 'place an order', 'order the', 'order more', 'order stock', 'purchase it', 'order from', 'اشتر', 'اطلب البضاعة', 'اطلب الكمية', 'اطلبوا', 'نفذ الشراء', 'أرسل أمر الشراء'], 'pay' => ['pay the', 'pay it', 'pay them', 'transfer the money', 'ادفع', 'سدد', 'حول المبلغ'],
         'sign' => ['sign the', 'sign it', 'وقع العقد', 'وقع على'], 'file_with_government' => ['submit the return', 'file the return', 'file it with', 'قدم الإقرار', 'سجل لدى'], 'advertise' => ['run ads', 'run an ad', 'advertise', 'شغل إعلان', 'حملة إعلانية', 'أعلن عن'],
         'write_odoo' => ['change it in odoo', 'update odoo', 'write to odoo', 'write in odoo', 'عدل في أودو', 'حدث أودو', 'سجل في أودو'], 'change_rights' => ['give yourself', 'raise your budget', 'ارفع صلاحيات', 'امنح نفسك'],
     ];

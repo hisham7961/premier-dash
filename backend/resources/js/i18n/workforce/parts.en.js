@@ -18,6 +18,9 @@ export default {
             needs_answer: 'Needs an answer', needs_approval: 'Needs approval', blocked: 'Blocked', paused: 'Paused', failed: 'Failed', running: 'Under way', in_review: 'In review', stopping: 'Stopping',
             completed: 'Completed', closed: 'Closed', cancelled: 'Cancelled', unknown: 'Not known',
         },
+        project: { planning: 'Being planned', proposed: 'Waits for approval', running: 'Under way', stuck: 'Held up', to_decide: 'Waits for a decision', completed: 'Finished', refused: 'Refused', cancelled: 'Called off', unknown: 'Not known' },
+        plan: { asks: 'Something is missing', proposed: 'Waits for approval', accepted: 'In force', replaced: 'Replaced', refused: 'Refused', unknown: 'Not known' },
+        part: { not_begun: 'Not begun', left_out: 'Left out', unknown: 'Not known' },
         task: { open: 'To be done', in_progress: 'Under way', blocked: 'Blocked', done: 'Done', cancelled: 'Cancelled', unknown: 'Not known' },
         result: { passed: 'Final', in_review: 'Draft, waits for a look', made: 'Draft, not checked yet', sent_back: 'Sent back', refused: 'Refused', kept_back: 'Kept back, it came too late', unknown: 'Not known' },
         run: {
@@ -55,7 +58,7 @@ export default {
         deliverable_made: 'A result was made', check_failed: 'A check was not passed', review_asked: 'A review was asked for', review_given: 'A review was given',
         approval_asked: 'An approval was asked for', approval_given: 'An approval was given', meeting_opened: 'A meeting began', meeting_joined: 'Somebody joined the meeting', meeting_ended: 'The meeting ended',
         message_sent: 'A message was written', deployment_stage: 'The standing of the employee changed', hold_placed: 'Work was held', hold_lifted: 'Work may go on',
-        schedule_missed: 'A planned time was missed', layout_changed: 'The rooms were changed', person_standing: 'A colleague said whether they are there',
+        project_stage: 'The project moved on', schedule_missed: 'A planned time was missed', layout_changed: 'The rooms were changed', person_standing: 'A colleague said whether they are there',
     },
     choose: { find: 'Name, title or department', kind: 'Who is shown', all: 'All', ai: 'AI employees', human: 'Colleagues', nobody: 'Nobody works in this office yet.', noneFound: 'Nobody fits these words.' },
     stop: {

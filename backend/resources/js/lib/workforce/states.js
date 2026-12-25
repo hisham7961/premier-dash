@@ -23,6 +23,14 @@ export const STATES = {
     },
     /** A piece of work another center has: the state of its task. */
     task: { open: [quiet, 'pending'], in_progress: [busy, 'running'], blocked: [bad, 'blocked'], done: [good, 'check'], cancelled: [quiet, 'close'], unknown: [quiet, 'unknown'] },
+    /** Where a project of the Chief of Staff stands, and one version of its plan. */
+    project: {
+        planning: [waits, 'definitions'], proposed: [waits, 'decisions'], running: [busy, 'running'], stuck: [bad, 'blocked'], to_decide: [waits, 'decisions'],
+        completed: [good, 'check'], refused: [bad, 'close'], cancelled: [quiet, 'close'], unknown: [quiet, 'unknown'],
+    },
+    plan: { asks: [waits, 'definitions'], proposed: [waits, 'decisions'], accepted: [good, 'check'], replaced: [quiet, 'sync'], refused: [bad, 'close'], unknown: [quiet, 'unknown'] },
+    /** A step of a plan that is no piece of work: not begun yet, or gone without. */
+    part: { not_begun: [quiet, 'pending'], left_out: [quiet, 'close'], unknown: [quiet, 'unknown'] },
     /** How a result stands. Only `passed` counts as one. */
     result: {
         passed: [good, 'check'], in_review: [busy, 'audit'], made: [quiet, 'pending'], sent_back: [waits, 'alert'], refused: [bad, 'close'], kept_back: [waits, 'stop'], unknown: [quiet, 'unknown'],

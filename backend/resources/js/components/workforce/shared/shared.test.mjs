@@ -104,12 +104,12 @@ test('a request is decided by whoever may, and read by everybody else', async ()
 });
 
 test('every type of event has its words, and one from a later release is not hidden', async () => {
-    const types = ['order.given', 'order.stage', 'run.began', 'run.step', 'run.ended', 'deliverable.made', 'check.failed', 'review.asked', 'review.given', 'approval.asked', 'approval.given', 'meeting.opened', 'meeting.joined', 'meeting.ended', 'message.sent', 'deployment.stage', 'hold.placed', 'hold.lifted', 'schedule.missed', 'layout.changed', 'person.standing'];
+    const types = ['order.given', 'order.stage', 'run.began', 'run.step', 'run.ended', 'deliverable.made', 'check.failed', 'review.asked', 'review.given', 'approval.asked', 'approval.given', 'project.stage', 'meeting.opened', 'meeting.joined', 'meeting.ended', 'message.sent', 'deployment.stage', 'hold.placed', 'hold.lifted', 'schedule.missed', 'layout.changed', 'person.standing'];
     assert.deepEqual(types.filter((type) => !en.events[type.replace('.', '_')]), []);
     const at = '2026-12-22T07:00:00Z';
     const text = await told('EventLine', { events: [
-        { seq: 3, type: 'order.stage', at, who: nura, about: { title: 'Cash plan' }, facts: { stage: 'in_review' } },
-        { seq: 2, type: 'run.step', at, who: nura, about: null, facts: { step: 2, steps: 5 } },
+        { seq: 3, type: 'order.stage', at, who: nura, about: { title: 'Cash plan' }, facts: { from: 'running', to: 'in_review', why: null } },
+        { seq: 2, type: 'run.step', at, who: nura, about: null, facts: { step: 2, state: 'done', steps_done: 2, steps_known: 5 } },
         { seq: 1, type: 'device.joined', at, who: null, about: null, facts: {} },
     ] });
     for (const words of [/Nura Salem\s*Work moved on\s*In review/, /A step was done, step 2 of 5/, /Something was recorded/]) assert.match(text, words);

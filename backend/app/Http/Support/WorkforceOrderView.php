@@ -175,8 +175,19 @@ final class WorkforceOrderView
     /** @return list<array<string, mixed>> the latest first */
     private static function trail(WorkforceOrder $order): array
     {
-        $events = WorkforceEvent::query()->where('order_id', $order->id)->orderByDesc('seq')->limit(self::MOST_EVENTS)->get();
-        $employees = WorkforceDeployment::query()->with('employee')->findMany($events->where('actor_kind', Actor::EMPLOYEE)->pluck('actor_id')->unique()->all())->keyBy('id');
+        return self::happened(WorkforceEvent::query()->where('order_id', $order->id)->orderByDesc('seq')->limit(self::MOST_EVENTS)->get());
+    }
+
+    /**
+     * What happened, as it is told to a reader who may see the work it is of.
+     *
+     * @param  Collection<int, WorkforceEvent>  $events
+     * @param  array<int, array{title: string, title_ar: string|null, to: string}>  $about  what each piece of work is called, by its number
+     * @return list<array<string, mixed>>
+     */
+    public static function happened(Collection $events, array $about = []): array
+    {
+        $employees = WorkforceDeployment::query()->with(['employee', 'department'])->findMany($events->where('actor_kind', Actor::EMPLOYEE)->pluck('actor_id')->unique()->all())->keyBy('id');
         $people = User::query()->withTrashed()->whereKey($events->where('actor_kind', Actor::PERSON)->pluck('actor_id')->unique()->all())->get(['id', 'name'])->keyBy('id');
 
         return $events->map(static fn (WorkforceEvent $one): array => [
@@ -186,8 +197,8 @@ final class WorkforceOrderView
                 Actor::PERSON => Who::person($people->get($one->actor_id)),
                 default => null,
             },
-            'about' => null, 'facts' => (object) $one->facts, 'why' => isset($one->facts['why']) ? self::why((string) $one->facts['why']) : null,
-        ])->all();
+            'about' => $about[$one->order_id] ?? null, 'facts' => (object) $one->facts, 'why' => isset($one->facts['why']) ? self::why((string) $one->facts['why']) : null,
+        ])->values()->all();
     }
 
     /**

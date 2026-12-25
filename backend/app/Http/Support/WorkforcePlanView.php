@@ -14,10 +14,13 @@ use App\Domain\Workforce\Work\PlanStep;
 use App\Domain\Workforce\Work\Playbook;
 use App\Models\LegalEntity;
 use App\Models\User;
+use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforcePlan;
 use App\Models\WorkforcePlanStep;
+use App\Models\WorkforceRun;
+use Carbon\CarbonImmutable;
 
 /** A plan as a page shows it: what was understood, the steps with who has each, what is missing, what it costs and what it will not do. */
 final class WorkforcePlanView
@@ -44,7 +47,14 @@ final class WorkforcePlanView
     /** @return array<string, mixed> one version that is kept, with how it stands */
     public static function version(WorkforcePlan $plan, WorkforceOffice $office): array
     {
-        return self::head($plan) + self::draft($plan->draft(), $office, $plan->steps()->with(['order.deployment'])->get()->keyBy('key')->all());
+        $steps = $plan->steps()->with(['order.deployment'])->get();
+        $orders = $steps->pluck('order_id')->filter()->unique()->all();
+
+        return self::head($plan) + self::draft($plan->draft(), $office, $steps->keyBy('key')->all(), [
+            'runs' => WorkforceRun::query()->toBase()->whereIn('order_id', $orders)->groupBy('order_id')->selectRaw("order_id, count(began_at) as many, min(began_at) as began, max(ended_at) as ended, bool_or(state <> 'ended') as goes_on")->get()->keyBy('order_id')->all(),
+            // Only one that passed, and only where this reader may open what it rests on.
+            'results' => WorkforceDeliverable::query()->whereIn('order_id', $orders)->where('state', WorkforceDeliverable::PASSED)->orderBy('number')->pluck('id', 'order_id')->all(),
+        ]);
     }
 
     /** @return array<string, mixed> a line of the versions of a project */
@@ -58,9 +68,10 @@ final class WorkforcePlanView
 
     /**
      * @param  array<string, WorkforcePlanStep>  $done  what each step became, by key
+     * @param  array{runs?: array<int, object>, results?: array<int, int>}  $of  the attempts and the result of each piece of work, by its number
      * @return array<string, mixed>
      */
-    public static function draft(PlanDraft $draft, WorkforceOffice $office, array $done = []): array
+    public static function draft(PlanDraft $draft, WorkforceOffice $office, array $done = [], array $of = []): array
     {
         $numbers = array_filter([$draft->chief, ...array_map(static fn (PlanStep $one): ?int => $one->deployment, $draft->steps), ...array_merge(...array_column($draft->missing, 'instead'))]);
         $staff = WorkforceDeployment::query()->where('office_id', $office->id)->with(['employee', 'department'])->whereKey(array_unique($numbers))->get()->keyBy('id');
@@ -73,7 +84,7 @@ final class WorkforcePlanView
             'can_begin' => $draft->canBegin(), 'made_by' => ['key' => $draft->by, ...Words::text(self::WORDS.'made_by.'.$draft->by)], 'chief' => $who($draft->chief),
             'understood' => [
                 'purpose' => isset($said['purpose']) ? self::pair('text', $said['purpose']) : null, 'playbook' => $said['playbook'] ?? null, 'version' => $said['version'] ?? null, 'language' => $said['language'] ?? null, 'period' => $said['period'] ?? null,
-                'inputs' => self::inputs($said, $office), 'outside' => array_map(self::willNot(...), $said['outside'] ?? []),
+                'inputs' => self::inputs($said, $office), 'known' => (object) ($said['known'] ?? []), 'outside' => array_map(self::willNot(...), $said['outside'] ?? []),
                 'decides' => ['key' => $said['decides'] ?? 'none', ...Words::text(self::WORDS.'decides.'.($said['decides'] ?? 'none'))],
                 'model' => $said['model'] ?? null, 'why_no_model' => isset($said['why_no_model']) ? ['key' => $said['why_no_model'], ...Words::text(self::WORDS.'model.'.$said['why_no_model'])] : null,
             ],
@@ -82,22 +93,31 @@ final class WorkforcePlanView
             'steps' => array_map(static fn (PlanStep $one): array => [
                 'key' => $one->key, ...self::pair('title', $one->title), 'method' => $one->method, 'skill' => $one->skill, 'role' => self::role($one->role), 'who' => $who($one->deployment), 'reviewer' => Who::person($people->get($one->reviewer ?? 0)),
                 'after' => $one->after, 'at' => $longest[$one->key] ?? 1, 'risk' => $one->risk, 'risk_text' => Words::text(self::WORDS.'risks.'.$one->risk), 'may_be_missing' => $one->mayBeMissing, 'why_nobody' => $one->why === null ? null : WorkforceOrderView::why($one->why),
-                'instead' => array_values(array_filter(array_map($who, $one->instead))), 'became' => isset($done[$one->key]) ? self::became($done[$one->key]) : null,
+                'instead' => array_values(array_filter(array_map($who, $one->instead))), 'became' => isset($done[$one->key]) ? self::became($done[$one->key], $of) : null,
             ], $draft->steps),
             'missing' => array_map(static fn (array $one): array => ['step' => $one['step'], 'role' => self::role($one['role']), 'needed' => $one['needed'], 'why' => WorkforceOrderView::why($one['why']), 'instead' => array_values(array_filter(array_map($who, $one['instead'])))], $draft->missing),
             'risk' => ChiefPlanner::risk($draft->steps), 'cost' => $draft->cost + self::cost($draft->cost), 'limits' => $draft->limits === [] ? null : $draft->limits, 'will_not' => array_map(self::willNot(...), $draft->willNot),
         ];
     }
 
-    /** @return array<string, mixed> how far a step is */
-    private static function became(WorkforcePlanStep $step): array
+    /**
+     * @param  array{runs?: array<int, object>, results?: array<int, int>}  $of
+     * @return array<string, mixed> how far a step is
+     */
+    private static function became(WorkforcePlanStep $step, array $of): array
     {
         $order = $step->order;
+        $runs = $of['runs'][$order?->id] ?? null;
+        $result = $of['results'][$order?->id] ?? null;
+        $at = static fn (?string $moment): ?string => $moment === null ? null : CarbonImmutable::parse($moment, 'UTC')->toIso8601String();
 
         return [
             // A piece of work whose records are closed to this reader is there and says nothing of itself.
             'order_id' => $order?->id, 'stage' => $order?->stage->value, 'why' => $order?->stage_reason === null ? null : WorkforceOrderView::why($order->stage_reason),
             'kept_from' => $step->kept_from, 'left_out' => $step->left_out === null ? null : WorkforceOrderView::why($step->left_out), 'left_out_at' => $step->left_out_at?->toIso8601String(), 'to' => $order === null ? null : '/workforce/work/'.$order->id,
+            // By the attempts that were made, and nothing where there was none.
+            'attempts' => (int) ($runs->many ?? 0), 'began_at' => $at($runs->began ?? null), 'ended_at' => ($runs->goes_on ?? false) ? null : $at($runs->ended ?? null),
+            'result' => $result === null ? null : ['id' => (int) $result, 'to' => '/workforce/results/'.$result],
         ];
     }
 

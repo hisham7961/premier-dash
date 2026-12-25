@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Access\Permissions;
+use App\Domain\Workforce\Events\EventType;
 use App\Domain\Workforce\Offices\OfficeClock;
+use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Plans\LaysBefore;
 use App\Domain\Workforce\Plans\Priority;
 use App\Domain\Workforce\Plans\ProjectRights;
 use App\Domain\Workforce\Who;
+use App\Domain\Workforce\Work\PlanStep;
 use App\Models\User;
 use App\Models\WorkforceDeliverable;
+use App\Models\WorkforceEvent;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePlan;
@@ -30,6 +35,11 @@ final class WorkforceProjectView
 
     /** As many open projects are put in the order of what comes first. An office holds no more of them than that. */
     private const MOST = 500;
+
+    /** What of its work is told on its own page. Single steps of an attempt are on the page of that work. */
+    private const TOLD = [EventType::ProjectStage, EventType::OrderStage, EventType::DeliverableMade, EventType::CheckFailed, EventType::ReviewAsked, EventType::ReviewGiven, EventType::ApprovalAsked, EventType::ApprovalGiven];
+
+    private const MOST_EVENTS = 80;
 
     /**
      * What is open comes first, in the order that is explained with each. What is over follows, the latest first.
@@ -63,8 +73,14 @@ final class WorkforceProjectView
 
         return [
             'data' => array_map(static fn (int $id): array => self::line($rows[$id], $here[$id] ?? null, $steps[$rows[$id]->plan_id] ?? null), [...array_keys($here), ...array_map(intval(...), $rest)]),
-            'meta' => ['total' => $total, 'page' => $page, 'pages' => $pages->lastPage(), 'counts' => array_map(static fn (string $one): array => ['state' => $one, ...Words::text(self::WORDS.'states.'.$one), 'count' => (int) ($counts[$one] ?? 0)], WorkforceProject::STATES)],
+            'meta' => ['may' => self::mayAsk($office, $reader), 'total' => $total, 'page' => $page, 'pages' => $pages->lastPage(), 'counts' => array_map(static fn (string $one): array => ['state' => $one, ...Words::text(self::WORDS.'states.'.$one), 'count' => (int) ($counts[$one] ?? 0)], WorkforceProject::STATES)],
         ];
+    }
+
+    /** @return list<string> whether this reader may ask the Chief of Staff for something here */
+    public static function mayAsk(WorkforceOffice $office, User $reader): array
+    {
+        return in_array(Permissions::WORKFORCE_ASSIGN, OfficesInReach::heldAt($reader, (int) $office->id), true) ? ['ask'] : [];
     }
 
     /** @return array<string, mixed> everything of one, with what its reader may do with it */
@@ -89,8 +105,19 @@ final class WorkforceProjectView
                 'order' => '/workforce/work/'.$one['id'], LaysBefore::ON_THE_BOARD => '/strategy/decisions/'.$one['id'], default => '/workforce/approvals/'.$one['id'],
             }], $project->led_to),
             'outcome' => $project->outcome === null ? null : ['key' => $project->outcome, ...Words::text(self::WORDS.'outcomes.'.$project->outcome), 'note' => $project->outcome_note, 'by' => Who::person($project->witness), 'at' => $project->outcome_at?->toIso8601String()],
+            'trail' => self::trail($project, $current ?? $last),
             'may' => ProjectRights::of($project, $last, $reader, $office),
         ];
+    }
+
+    /** @return list<array<string, mixed>> what happened to it and to each part of it, the latest first */
+    private static function trail(WorkforceProject $project, ?WorkforcePlan $plan): array
+    {
+        $titles = $plan === null ? [] : array_column(array_map(static fn (PlanStep $one): array => [$one->key, $one->title], $plan->draft()->steps), 1, 0);
+        $parts = WorkforcePlanStep::query()->where('project_id', $project->id)->whereNotNull('order_id')->pluck('key', 'order_id');
+        $events = WorkforceEvent::query()->whereIn('order_id', WorkforceOrder::query()->where('project_id', $project->id)->select('id'))->whereIn('type', array_column(self::TOLD, 'value'))->orderByDesc('seq')->limit(self::MOST_EVENTS)->get();
+
+        return WorkforceOrderView::happened($events, $parts->map(static fn (string $key, int $order): ?array => isset($titles[$key]) ? ['title' => $titles[$key]['en'], 'title_ar' => $titles[$key]['ar'], 'to' => '/workforce/work/'.$order] : null)->all());
     }
 
     /**
@@ -113,7 +140,8 @@ final class WorkforceProjectView
     /** @return array{key: string, weight: int, text: string, text_ar: string} */
     private static function because(array $one): array
     {
-        $in = static fn (string $locale): string => (string) __(self::WORDS.'priority.'.$one['key'], array_map(static fn (int|string $value): string => is_int($value) ? (string) $value : (string) __(self::WORDS.($one['key'] === 'risk' ? 'risks.' : 'priorities.').$value, [], $locale), array_diff_key($one['with'], ['state' => 1])), $locale);
+        $with = static fn (string $locale): array => array_map(static fn (int|string $value): string => is_int($value) ? (string) $value : (string) __(self::WORDS.($one['key'] === 'risk' ? 'risks.' : 'priorities.').$value, [], $locale), array_diff_key($one['with'], ['state' => 1]));
+        $in = static fn (string $locale): string => trans_choice(self::WORDS.'priority.'.$one['key'], $one['with']['days'] ?? $one['with']['count'] ?? 1, $with($locale), $locale);
 
         return ['key' => $one['key'], 'weight' => $one['weight'], 'text' => $in('en'), 'text_ar' => $in('ar')];
     }
