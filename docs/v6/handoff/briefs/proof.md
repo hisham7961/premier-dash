@@ -1,0 +1,17 @@
+# `proof1` to `proof6` — what holds V6
+
+Paragraphs §25, §28, §31, Appendix A5. Each lane works in a tree of its own once the pieces it tries are joined, is one bounded round, and ends with a list of what was tried, what held and what could not be tried. What it finds is repaired at its cause with a test that says what holds. What stands in the tests of V4 and V5 (`tests/Feature/*/Isolation`, the guards of `tests/Architecture`, the lanes of `docs/v5`) is extended and never written a second time. No figure is claimed that was not measured, and no case is counted that only says another one in other words.
+
+**`proof1`, whose it is and who may** (S0.2, S25.2, S25.6, T5, T10). Made out of the list of addresses, tables, jobs, notices, exports, kept answers and events, so that a new one falls under it by itself: another office by its number, two offices with the same names, numbers of Odoo, employees, brands and addresses, a person who holds a company in part, an adviser, a shared employee, a group; totals of few, counts, errors, times; a right taken away while work runs, while an answer is on its way and in what was kept; no way to write to Odoo, to publish, to send, to buy, whatever a prompt, a role, a paper or a lesson says; nobody's own yes.
+
+**`proof2`, the clusters of §28** (T1, T2, T3, T4, T6, T7, T8, T9). For each sentence of the clusters the test that holds it, by name, in `docs/v6/TEST_CLUSTERS.md`; what has none gets one. Expected figures are worked out by hand beside the engine. V6 off: every page and answer of V1 to V5 as it was.
+
+**`proof3`, cases for judging employees** (T15). Cases in finance, law, operations, strategy, data, choosing whom to ask, following an instruction, refusing, side effects, hostile text and leaving data, each with an answer worked out independently, run through the real runner with prepared models and with none; counted by role, skill, source and model with their sample, errors, time and cost. The corpus of the assistant (436 cases) is counted apart.
+
+**`proof4`, there and back** (S18.10, S30.13, S27.4). A copy of a database of V5 with several companies goes to V6, works, goes back to V5 and comes again; backup and restore with the scope of every record kept and no old right revived; the images of the release and the rehearsal scripts of `tools/upgrade`; `docs/UPGRADE.md`, the guide for operators and `docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md`.
+
+**`proof5`, speed** (S23.5, T13). The pages and answers of V2.1 to V5 beside their figures of before, on the same world with the center off, on and working; the pages of the center, the projection of the office, search, recall, dividing work and the queue with 10, 30, 60 and 300 employees; how much the business is slowed while employees work. What is slow is repaired at its cause, never by leaving something out.
+
+**`proof6`, the picture and the pages** (S23.9, S23E.15, S23D.11, T11, T12, T14, L10). Offices from nobody to 300, opened, grown, shrunk, moved and arranged in any order; every state of the office read out of its record; every page of the center in both languages, both themes, wide and narrow, with invented records; the office beside the approved pictures by the ten questions of the direction, by day and in the evening, wide and on a phone; moments of real movement; weight and frames as measured here, and what only a real device can say named as such.
+
+The lead reads every row that is still partial against the joined tree, runs the whole regression (also by another clock) and writes the report.

@@ -1,4 +1,22 @@
 {
+ "O1.1": {
+  "state": "implemented",
+  "evidence": "docs/v6/READINESS_BEFORE_V6.md",
+  "tests": [],
+  "remaining": ""
+ },
+ "O1.2": {
+  "state": "implemented",
+  "evidence": "docs/v6/READINESS_BEFORE_V6.md docs/v4/OWNER_DECISIONS.md docs/pre-v5-review/OWNER_DECISIONS.md docs/v6/OWNER_DECISIONS.md backend/tests/Architecture/ReleaseBeforeTest.php",
+  "tests": [],
+  "remaining": ""
+ },
+ "O2.1": {
+  "state": "implemented",
+  "evidence": "docs/specifications/MASTER_V6.md docs/v6/OWNER_DIRECTIVE.md docs/v6/IMPLEMENTATION_TRACKER.md docs/v6/RESUME_HERE.md",
+  "tests": [],
+  "remaining": ""
+ },
  "O8.1": {
   "state": "implemented",
   "evidence": "backend/app/Models/WorkforceEmployee.php backend/app/Domain/Workforce/Events/EventType.php backend/app/Domain/Workforce/Contracts/SkillCatalogue.php backend/tests/Architecture/WorkforceBoundaryTest.php",
@@ -166,6 +184,12 @@
    "nothing_in_it_reaches_odoo_the_mirror_or_anybody_outside"
   ],
   "remaining": "Holds as long as the pieces to come keep it; the guard runs with every one of them"
+ },
+ "S3.2": {
+  "state": "implemented",
+  "evidence": "docs/v6/handoff/reuse docs/v6/ARCHITECTURE_AND_REUSE.md",
+  "tests": [],
+  "remaining": ""
  },
  "S3.3": {
   "state": "tested",
@@ -1599,6 +1623,12 @@
   ],
   "remaining": "On the phone no other page asks the center for anything; that the engine and the server leave the platform alone is proven by their pieces."
  },
+ "S23E.1": {
+  "state": "implemented",
+  "evidence": "docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md",
+  "tests": [],
+  "remaining": ""
+ },
  "S23E.2": {
   "state": "tested",
   "evidence": "backend/resources/js/office/engine.js backend/resources/js/office/contract.js backend/resources/js/office/README.md",
@@ -1848,6 +1878,12 @@
   ],
   "remaining": ""
  },
+ "M0": {
+  "state": "implemented",
+  "evidence": "docs/v6/READINESS_BEFORE_V6.md docs/v6/ARCHITECTURE_AND_REUSE.md docs/v6/OFFICE_VISUAL_DIRECTION.md",
+  "tests": [],
+  "remaining": ""
+ },
  "M1": {
   "state": "tested",
   "evidence": "backend/app/Domain/Workforce/Staff/TemplateCatalogue.php backend/app/Domain/Workforce/Staff/PeopleDesk.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php backend/tests/Feature/Workforce/Staff/DepartmentsAndPeopleTest.php backend/tests/Feature/Workforce/Offices/OfficeIsolationTest.php",
@@ -1907,6 +1943,18 @@
   ],
   "remaining": "No second navigation on web or phone; 21 pages named in mobile/test/workforce_still_to_come.dart are not on the phone yet."
  },
+ "S30.1": {
+  "state": "implemented",
+  "evidence": "docs/specifications/MASTER_V6.md docs/IMPLEMENTATION_TRACKER.md",
+  "tests": [],
+  "remaining": ""
+ },
+ "S30.2": {
+  "state": "implemented",
+  "evidence": "docs/v6/REQUIREMENT_COMPLETION_MATRIX.md docs/v6/ARCHITECTURE_AND_REUSE.md",
+  "tests": [],
+  "remaining": ""
+ },
  "S30.3": {
   "state": "tested",
   "evidence": "docs/v6/WORKFORCE_ORGANIZATION_AND_STUDIO.md docs/v6/data/studio.md backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php",
@@ -1939,6 +1987,12 @@
   "state": "implemented",
   "evidence": "docs/v6/GOVERNANCE_ISOLATION_AND_APPROVALS.md",
   "tests": []
+ },
+ "S30.11": {
+  "state": "implemented",
+  "evidence": "docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md",
+  "tests": [],
+  "remaining": ""
  },
  "S30.12": {
   "state": "partial",

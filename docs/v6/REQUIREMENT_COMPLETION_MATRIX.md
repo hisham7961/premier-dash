@@ -6,9 +6,9 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | State | Rows |
 |---|---:|
-| planned | 124 |
+| planned | 115 |
 | partial | 89 |
-| implemented | 9 |
+| implemented | 18 |
 | tested | 108 |
 | verified | 0 |
 | externally blocked | 0 |
@@ -18,9 +18,9 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| O1.1 | main verified at d52fdb57, its pipeline read, the red test repaired at its cause, V5's report, open findings, decisions and trackers read; a focused readiness note | planned |  |  |
-| O1.2 | Every decision approved before stays and is not asked again: five of V4, nine before V5, twelve of V5 | planned |  |  |
-| O2.1 | A branch of its own from the verified main, the specification word for word, one tracker and one hand-over page kept current | planned |  |  |
+| O1.1 | main verified at d52fdb57, its pipeline read, the red test repaired at its cause, V5's report, open findings, decisions and trackers read; a focused readiness note | implemented | docs/v6/READINESS_BEFORE_V6.md |  |
+| O1.2 | Every decision approved before stays and is not asked again: five of V4, nine before V5, twelve of V5 | implemented | docs/v6/READINESS_BEFORE_V6.md docs/v4/OWNER_DECISIONS.md docs/pre-v5-review/OWNER_DECISIONS.md docs/v6/OWNER_DECISIONS.md backend/tests/Architecture/ReleaseBeforeTest.php |  |
+| O2.1 | A branch of its own from the verified main, the specification word for word, one tracker and one hand-over page kept current | implemented | docs/specifications/MASTER_V6.md docs/v6/OWNER_DIRECTIVE.md docs/v6/IMPLEMENTATION_TRACKER.md docs/v6/RESUME_HERE.md |  |
 | O3.1 | An extension: nothing rebuilt, renamed, replaced or built a second time; engines of V3, V4, V5, specialists, routing, memory, approvals, notices, tasks and events are used where they stand | planned |  |  |
 | O6.1 | Independent work side by side in trees of its own, five to eight engineers at a time, joined continuously | planned |  |  |
 | O7.1 | Tests in proportion while building, the complete regression, integration, performance and acceptance at the end; none weakened or removed | planned |  |  |
@@ -64,7 +64,7 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
 | S3.1 | The same monolith, database, queue, sign-in, web and phone client; no second backend, mirror, user list, model gateway, task system, dashboard or arithmetic | implemented | backend/tests/Architecture/WorkforceBoundaryTest.php ARCHITECTURE.md<br>Tests: `nothing_in_it_reaches_odoo_the_mirror_or_anybody_outside` | Holds as long as the pieces to come keep it; the guard runs with every one of them |
-| S3.2 | What is there is listed by class, table, address and tested behaviour; what is missing in an older module is finished there | planned |  |  |
+| S3.2 | What is there is listed by class, table, address and tested behaviour; what is missing in an older module is finished there | implemented | docs/v6/handoff/reuse docs/v6/ARCHITECTURE_AND_REUSE.md |  |
 | S3.3 | Companies, profile, Odoo coverage, money and rates, metrics, ABC, forecast, reorder, cash, what-if, subscriptions, expenses, data quality, reports and exports are used by skills through their own services | tested | backend/app/Domain/Workforce/Skills/Ways/AsksATool.php backend/app/Domain/Workforce/Skills/Ways/ReadsFigures.php backend/app/Domain/Workforce/Skills/Ways/ReadsAStatement.php backend/app/Domain/Workforce/Skills/Ways/MakesAFile.php backend/app/Domain/Workforce/Skills/Library/Finance.php backend/app/Domain/Workforce/Skills/Library/Trade.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php backend/tests/Feature/Workforce/Skills/HowFarTheBooksWereReadTest.php<br>Tests: `two_accounts_stand_side_by_side_with_the_figure_of_the_engine_and_are_never_added`, `a_file_is_made_for_the_person_and_holds_what_they_may_see`, `a_company_without_books_is_told_what_is_missing_and_never_a_nought`, `days_after_the_last_reading_are_not_known_and_a_balance_is_as_old_as_the_reading`, `figures_of_two_accounts_rest_on_the_same_rights_as_those_of_one` |  |
 | S3.4 | Specialists, provider gateway, typed tools, privacy, voice, OCR, model benchmark are the ones that stand; a skill reaches a tool only through the registry | partial | backend/app/Domain/Workforce/Skills/Ways/AsksATool.php backend/app/Domain/Workforce/Skills/ContractCheck.php backend/app/Domain/Workforce/Skills/Library/Everyday.php backend/tests/Feature/Workforce/Skills/WhatOthersWroteTest.php<br>Tests: `the_check_finds_what_a_skill_may_not_be`, `a_scan_is_not_read_where_recognition_is_not_set_up_and_says_so` | Listening and speaking wait for the piece talk, and the runtime that thinks with the gateway is of the piece work |
 | S3.5 | Law, rules, reviews and filings of V4 and research, brand, rivals, plans, decisions, briefs of V5 are used where they are; no second legal, tax or strategic conclusion | tested | backend/app/Domain/Workforce/Skills/Library/Law.php backend/app/Domain/Workforce/Skills/Library/Strategy.php backend/app/Domain/Workforce/Skills/Ways/OpensADecision.php backend/app/Domain/Workforce/Skills/Ways/DraftsAPlan.php backend/app/Domain/Workforce/Skills/Ways/AsksForAStudy.php backend/tests/Feature/Workforce/Skills/EverySkillInEveryOfficeTest.php<br>Tests: `every_skill_answers_in_every_office_and_none_of_them_acts_outside_or_tells_of_a_stranger`, `every_field_of_work_that_was_asked_for_is_there`, `what_nobody_looked_at_yet_is_nothing_found_and_says_why` |  |
@@ -363,7 +363,7 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| S23E.1 | The ten references examined at an exact revision: licence, rights in each asset, fit, care, quality, safety, weight, web and phone; what was taken, changed and refused, and why | planned |  |  |
+| S23E.1 | The ten references examined at an exact revision: licence, rights in each asset, fit, care, quality, safety, weight, web and phone; what was taken, changed and refused, and why | implemented | docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md |  |
 | S23E.2 | One engine in the web client, apart from AI, business, identity, orders, memory, meetings, rights and data; no copy of a whole project | tested | backend/resources/js/office/engine.js backend/resources/js/office/contract.js backend/resources/js/office/README.md<br>Tests: `the engine stands by itself: it takes in three.js and its own files, and nothing of the product` |  |
 | S23E.3 | Professional human figures with skeletons, real proportions and materials, dress and look that can be changed | tested | backend/resources/js/office/cast/puppet.js backend/resources/js/office/cast/library.js backend/resources/js/office/cast/dress.js backend/resources/office/people/w04.glb backend/resources/js/office/cast/cast.test.mjs<br>Tests: `four levels of every figure, each within what it may weigh, with what an AI and what a human wears apart`, `the colours that can be chosen are the colours that are there` |  |
 | S23E.4 | Natural movement with blended changes between standing, walking, sitting down, sitting, typing, meeting and getting up; right speed, turning and posture; a fallback where a clip is missing | tested | backend/resources/js/office/cast/movements.js backend/resources/js/office/cast/skeleton.js backend/resources/js/office/cast/plain.js backend/resources/office/people/moves.women.glb backend/resources/office/people/moves.men.glb backend/resources/js/office/cast/cast.test.mjs<br>Tests: `every action has its movement for women and for men, and what lasts comes round without a jump`, `going over from anything into anything, even interrupted, no hand and no head leaps`, `a foot that stands does not slide when one goes as fast as the steps say`, `seated at any desk the hands lie on it and never in it, and the feet stay on the floor`, `the last step ends with the feet beside each other`, `where a file is missing a plain figure stands in, with every door of a real one, and it is said once` |  |
@@ -443,7 +443,7 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| M0 | Gate, inventory, threats, plan of drawing, switch and migrations written | planned |  |  |
+| M0 | Gate, inventory, threats, plan of drawing, switch and migrations written | implemented | docs/v6/READINESS_BEFORE_V6.md docs/v6/ARCHITECTURE_AND_REUSE.md docs/v6/OFFICE_VISUAL_DIRECTION.md |  |
 | M1 | The first specialists keep their identity; scoped roles and isolation proven; no shadow of users or companies | tested | backend/app/Domain/Workforce/Staff/TemplateCatalogue.php backend/app/Domain/Workforce/Staff/PeopleDesk.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php backend/tests/Feature/Workforce/Staff/DepartmentsAndPeopleTest.php backend/tests/Feature/Workforce/Offices/OfficeIsolationTest.php<br>Tests: `every_role_speaks_both_languages_and_stands_on_what_exists`, `a_colleague_is_somebody_who_reaches_the_office_and_becomes_nothing_more_by_a_title`, `a_shared_employee_shows_in_one_office_nothing_of_another` |  |
 | M2 | An employee really uses shared tools with an approved version; a failed test blocks; no tool out of a prompt | partial | backend/app/Domain/Workforce/Skills/SkillDesk.php backend/app/Domain/Workforce/Governance/Resolver.php backend/app/Domain/Workforce/Studio/Preview.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/pages/workforce/studio/PreviewPage.vue<br>Tests: `nobody_works_because_they_have_a_name`, `words_that_got_through_still_open_nothing`, `what_is_promised_before_is_what_is_decided_at_work` | The academy answers Contracts/Trials in its own piece; until it is joined every test reads as not done, and nobody passes on. |
 | M3 | Real finished work of several employees with verified results and no doubled records | partial | backend/app/Domain/Workforce/Work/PutsTogether.php<br>Tests: `results_of_other_work_are_joined_side_by_side_and_a_difference_is_said`, `joined_work_holds_what_the_work_before_it_says_now`, `an_answer_begins_with_what_was_found_and_how_it_was_worked_out_stands_under_the_findings` | With the real skills the work of one employee is carried out in an office of one company and of a group; the results of several employees are joined with skills made up for a test |
@@ -459,8 +459,8 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| S30.1 | docs/specifications/MASTER_V6.md and a section of V6 in docs/IMPLEMENTATION_TRACKER.md | planned |  |  |
-| S30.2 | docs/v6: matrix, architecture and reuse | planned |  |  |
+| S30.1 | docs/specifications/MASTER_V6.md and a section of V6 in docs/IMPLEMENTATION_TRACKER.md | implemented | docs/specifications/MASTER_V6.md docs/IMPLEMENTATION_TRACKER.md |  |
+| S30.2 | docs/v6: matrix, architecture and reuse | implemented | docs/v6/REQUIREMENT_COMPLETION_MATRIX.md docs/v6/ARCHITECTURE_AND_REUSE.md |  |
 | S30.3 | docs/v6/WORKFORCE_ORGANIZATION_AND_STUDIO.md | tested | docs/v6/WORKFORCE_ORGANIZATION_AND_STUDIO.md docs/v6/data/studio.md backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php<br>Tests: `nothing_of_one_office_is_known_in_another` |  |
 | S30.4 | docs/v6/SKILL_REGISTRY_AND_AGENT_LIFECYCLE.md | tested | docs/v6/SKILL_REGISTRY_AND_AGENT_LIFECYCLE.md<br>Tests: `every_skill_holds_to_its_contract` |  |
 | S30.5 | docs/v6/ORCHESTRATION_AND_HUMAN_AI_COLLABORATION.md | implemented | docs/v6/ORCHESTRATION_AND_HUMAN_AI_COLLABORATION.md |  |
@@ -469,7 +469,7 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | S30.8 | docs/v6/GOVERNANCE_ISOLATION_AND_APPROVALS.md | implemented | docs/v6/GOVERNANCE_ISOLATION_AND_APPROVALS.md |  |
 | S30.9 | docs/v6/OPERATIONS_RECOVERY_AND_QUALITY.md | planned |  |  |
 | S30.10 | docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md | planned |  |  |
-| S30.11 | docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md | planned |  |  |
+| S30.11 | docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md | implemented | docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md |  |
 | S30.12 | docs/v6/NAVIGATION_PARITY_AND_ACCESSIBILITY.md | partial | docs/v6/NAVIGATION_PARITY_AND_ACCESSIBILITY.md | The two lines about the phone and what may stay on the web are written; the pages of the other pieces are added as they stand on the phone. |
 | S30.13 | docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md | planned |  |  |
 | S30.14 | docs/v6/FINAL_OWNER_REPORT_AR.md, in Arabic, with the ten decisions, what was reused, the staff, cost, security, both views, parity, limits, approvals and evidence | planned |  |  |
