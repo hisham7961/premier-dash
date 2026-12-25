@@ -51,7 +51,15 @@ enum Whose { office, mine, center }
 const workforceSitemap = <WorkforceGroup, List<String>>{
   WorkforceGroup.headquarters: ['office', 'organisation', 'rooms', 'meetings'],
   WorkforceGroup.workforce: ['employees', 'studio', 'templates', 'skills', 'people', 'assistant'],
-  WorkforceGroup.operations: ['tower', 'myWork', 'work', 'projects', 'schedules', 'results', 'messages'],
+  WorkforceGroup.operations: [
+    'tower',
+    'myWork',
+    'work',
+    'projects',
+    'schedules',
+    'results',
+    'messages',
+  ],
   WorkforceGroup.learning: ['academy', 'memory', 'lessons', 'performance', 'models', 'cost'],
   WorkforceGroup.governance: [
     'approvals',
