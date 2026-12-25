@@ -1,6 +1,7 @@
 import '../../core/api_client.dart';
 import '../../models/json.dart';
 import '../../models/records.dart' show SearchAnswer;
+import '../center_desk.dart';
 
 /// Where a page of the strategic center asks from: one company, several beside one another, or the
 /// installation, with what the page is narrowed to.
@@ -17,7 +18,7 @@ import '../../models/records.dart' show SearchAnswer;
 ///   Future<Json> confirm(int id) => _desk.post('brands/$id/confirm');
 /// }
 /// ```
-class StrategyDesk {
+class StrategyDesk extends CenterDesk {
   const StrategyDesk.ofCompany(this.api, int this.company, {this.view = const {}})
     : companies = const [];
 
@@ -25,6 +26,7 @@ class StrategyDesk {
 
   const StrategyDesk.ofTheCenter(this.api) : company = null, companies = const [], view = const {};
 
+  @override
   final ApiClient api;
 
   /// The one company read, or null.
@@ -38,42 +40,26 @@ class StrategyDesk {
 
   bool get isOfAGroup => companies.isNotEmpty;
 
-  /// The address of [path] at this desk.
+  @override
   String at(String path) => switch (company) {
     final id? => '/strategy/companies/$id/$path',
     null when isOfAGroup => '/strategy/group/$path',
     null => '/strategy/center/$path',
   };
 
-  /// What a request says beside its address.
+  @override
   Map<String, dynamic> asking([Map<String, dynamic>? more]) => {
     ...view,
     if (isOfAGroup) 'entities': companies.join(','),
     ...?more,
   };
 
-  Future<Map<String, dynamic>> read(String path, [Map<String, dynamic>? more]) =>
-      api.get(at(path), query: asking(more));
-
   /// The address of something done at this desk. The server reads which companies it is about out of
   /// the address and never out of what is sent.
-  String _doing(String path) =>
+  @override
+  String doing(String path) =>
       isOfAGroup ? '${at(path)}?entities=${companies.join(',')}' : at(path);
 
-  Future<Map<String, dynamic>> post(String path, [Map<String, dynamic>? body]) =>
-      api.post(_doing(path), body: body ?? const {});
-
-  Future<Map<String, dynamic>> put(String path, [Map<String, dynamic>? body]) =>
-      api.put(_doing(path), body: body ?? const {});
-
-  Future<Map<String, dynamic>> patch(String path, [Map<String, dynamic>? body]) =>
-      api.patch(_doing(path), body: body ?? const {});
-
-  Future<Map<String, dynamic>> delete(String path, [Map<String, dynamic>? body]) =>
-      api.delete(_doing(path), body: body);
-
-  @override
-  String toString() => '${at('')}?${asking()}';
 }
 
 /// What belongs to the center itself: whether it is on, for whom, and what somebody may choose in it.
