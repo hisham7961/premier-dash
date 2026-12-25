@@ -2,7 +2,7 @@
  * Invented offices, for whoever works on the engine and for its tests. No company, employee or figure in them is real,
  * and no page of the product shows one: there the server says who is where.
  */
-import { FURNITURE, readPlan } from './plan.js';
+import { FURNITURE, readPlan, tableOf } from './plan.js';
 import cast from '../../office/cast.json' with { type: 'json' };
 import roomsets from '../../office/roomsets.json' with { type: 'json' };
 
@@ -145,12 +145,18 @@ export const LAYOUTS = {
 
 const EVERYBODY = Object.keys(cast.cast);
 
-/** `count` people at the places of a layout: most at their desks, one table in a meeting, a few standing. The same every time. */
-export function sampleFigures(layout, count) {
-    const seats = [...readPlan(layout).seats.values()];
+/** `count` people at the places of a layout: most at their desks, one table in a meeting, a few standing. The same every time. `spread`: on all floors, and a second meeting at the top. */
+export function sampleFigures(layout, count, { spread = false } = {}) {
+    const world = readPlan(layout);
+    const seats = [...world.seats.values()];
     const work = seats.filter((s) => s.kind === 'work' && s.room);
+    if (spread) { // the first place of every floor, then the second of each
+        const nth = new Map();
+        const of = new Map(work.map((s) => { const n = nth.get(s.floor) ?? 0; nth.set(s.floor, n + 1); return [s, n]; }));
+        work.sort((a, b) => of.get(a) - of.get(b));
+    }
     const heart = layout.floors[0].rooms.find((r) => r.kind === 'meeting')?.id;
-    const table = seats.filter((s) => s.kind === 'meet' && s.room === heart).slice(0, 6);
+    const table = tableOf(world, heart).slice(0, 6);
     const stand = seats.filter((s) => s.kind === 'stand').slice(0, 3);
     const doing = [['works_at_desk', 'busy'], ['works_at_desk', 'busy'], ['reads_at_desk', 'review'], ['waits_at_desk', 'waits'], ['sits_at_desk', 'off'], ['works_at_desk', 'busy'], ['sits_at_desk', 'stopped']];
     const inMeeting = count >= 8 ? table : [];
@@ -161,8 +167,12 @@ export function sampleFigures(layout, count) {
         figures.push({ id: being === 'human' ? `u${n + 1}` : `d${n + 1}`, being, look: { cast: EVERYBODY[n % EVERYBODY.length], cloth: cast.cloths[(n * 3) % cast.cloths.length], accent: cast.accents[n % cast.accents.length] }, room: seat.room, seat: seat.id, posture, mark });
     };
     inMeeting.forEach((seat, n) => put(seat, n === 0 ? 'speaks_in_meeting' : 'sits_in_meeting', 'busy'));
+    const top = spread && layout.floors.length > 1 ? layout.floors.at(-1).rooms.find((r) => r.kind === 'meeting')?.id : null;
+    const above = top && count >= 20 ? tableOf(world, top).slice(0, 4) : [];
+    above.forEach((seat, n) => put(seat, n === 0 ? 'speaks_in_meeting' : 'sits_in_meeting', 'busy'));
     if (count >= 12) stand.slice(0, 2).forEach((seat) => put(seat, 'reviews_standing', 'review'));
     for (let n = 0; figures.length < count && n < work.length; n++) put(work[n], ...doing[n % doing.length]);
     const gatherings = inMeeting.length ? [{ id: 'g1', room: inMeeting[0].room, figures: figures.slice(0, inMeeting.length).map((f) => f.id), speaking: figures[0].id }] : [];
+    if (above.length) { const own = figures.slice(inMeeting.length, inMeeting.length + above.length).map((f) => f.id); gatherings.push({ id: 'g2', room: top, figures: own, speaking: own[0] }); }
     return { figures, gatherings };
 }

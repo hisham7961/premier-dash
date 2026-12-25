@@ -77,7 +77,7 @@ export function spotBy(to, ground, others, from) {
         const clear = ground.clearance(at.x, at.z);
         if (clear < BODY || others.some((o) => Math.hypot(o.x - at.x, o.z - at.z) < 0.6)) continue;
         const good = Math.min(clear, 0.45) + (front < -0.5 ? -0.25 : 0) - (from.floor === to.floor ? 0.12 * Math.hypot(from.x - at.x, from.z - at.z) : 0);
-        if (!best || good > best.good + 0.01) best = { ...at, good, turn: (Math.atan2(to.x - at.x, to.z - at.z) * 180) / Math.PI };
+        if (!best || good > best.good + 0.01) best = { ...at, good, turn: (Math.atan2(to.x - at.x, to.z - at.z) * 180) / Math.PI + (sits ? Math.sign(side) * 16 : -Math.sign(side) * 20) }; // half turned, as one stands with somebody
     }
     return best && { x: best.x, z: best.z, turn: best.turn };
 }

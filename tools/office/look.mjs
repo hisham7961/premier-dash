@@ -6,12 +6,15 @@
  *     node tools/office/look.mjs --shot OUT.png [office=company people=30 light=dark quality=high] [--do SCRIPT.js] [--size 1600x900] [--wait MS]
  *     node tools/office/look.mjs --film FOLDER [the same] [--frames 24 --every 120]      one picture after another
  *
+ * With `steady=1` time goes on by --every and not by the clock: a movement is filmed at its own pace, however slow this machine is.
+ * spread=1 puts the people on all floors.
+ *
  * --do runs a file in the page before the picture: `office`, `layout` and `people` stand there; it may return a promise,
  * and what it returns is printed. The numbers of the engine (draws, triangles, time) are printed with each picture. The graphics of
  * this container are worked out by the processor: a time measured here says nothing about a real screen.
  */
 import { createRequire } from 'node:module';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -38,15 +41,20 @@ if (!shot && !film) {
         page.on('pageerror', (e) => { failed = true; console.error('page:', e.message); });
         page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) console.error(`${m.type()}:`, m.text().slice(0, 400)); });
         await page.goto(address);
-        await page.waitForFunction('window.isReady || window.trouble', null, { timeout: 90_000 });
+        await page.waitForFunction('window.isReady || window.trouble', null, { timeout: 180_000, polling: 100 });
+        const steady = query.has('steady');
+        if (steady) await page.evaluate('clearInterval(window.pump)');
+        const wait = async (ms) => { if (!steady) await page.waitForTimeout(ms); else for (let left = ms; left > 0; left -= 50) await page.evaluate(`tick(${Math.min(50, left)}, false)`); }; // without a picture
         if (flag('do')) console.log('did:', JSON.stringify(await page.evaluate(`(async () => { ${readFileSync(flag('do'), 'utf8')} })()`)));
-        await page.waitForTimeout(Number(flag('wait', 600)));
+        await wait(Number(flag('wait', 600)));
         if (shot) await page.screenshot({ path: shot });
         if (film) {
             mkdirSync(film, { recursive: true });
             for (let n = 0; n < Number(flag('frames', 24)); n++) {
-                await page.screenshot({ path: join(film, `${String(n).padStart(3, '0')}.png`) });
-                await page.waitForTimeout(Number(flag('every', 120)));
+                const to = join(film, `${String(n).padStart(3, '0')}`);
+                if (!steady) { await page.screenshot({ path: `${to}.png` }); await wait(Number(flag('every', 120))); continue; }
+                await wait(Number(flag('every', 120)) - 50); // the canvas alone, in the moment it was drawn
+                writeFileSync(`${to}.jpg`, Buffer.from((await page.evaluate("tick(50); document.getElementById('office').toDataURL('image/jpeg', 0.92)")).split(',')[1], 'base64'));
             }
         }
         console.log(JSON.stringify(await page.evaluate('({ trouble: window.trouble ?? null, ...office.stats() })')));

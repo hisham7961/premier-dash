@@ -55,6 +55,7 @@ export class Bones {
         this.low = 0;
         this.hold = null; // how something is carried, and how far the arm has come to it
         this.held = 0;
+        this.gives = 0; // how far he holds it out to somebody
     }
 
     /** The seat and the table in the measure of this figure (its height taken out already); no table: null. */
@@ -100,12 +101,35 @@ export class Bones {
         }
     }
 
+    /** The toes of a foot on the floor, how high they are, and where it points: `[x, y, z, yaw]`. */
+    footOf(n) {
+        const { place } = this, toe = AFTER_FOOT[n][0] * 3, heel = LEGS[n][2] * 3;
+        return [place[toe], place[toe + 1], place[toe + 2], Math.atan2(place[toe] - place[heel], place[toe + 2] - place[heel + 2])];
+    }
+
+    /** Moves a foot by so much and turns it about its toes; the leg follows. */
+    putFoot(n, x, y, z, yaw) {
+        const { place, turn, t } = this, toe = AFTER_FOOT[n][0], f = LEGS[n][2];
+        const [tx, tz] = [place[toe * 3], place[toe * 3 + 2]];
+        const [hx, hz] = [place[f * 3] - tx, place[f * 3 + 2] - tz];
+        const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
+        this.reach(LEGS[n], tx + x + hx * c + hz * s, place[f * 3 + 1] + y, tz + z + hz * c - hx * s);
+        t[0] = t[2] = 0; t[1] = Math.sin(yaw / 2); t[3] = Math.cos(yaw / 2);
+        turnTimes(turn, f * 4, t, 0, turn, f * 4);
+        for (const i of AFTER_FOOT[n]) {
+            // the toes keep their bend against the foot
+            turnTimes(turn, i * 4, t, 0, turn, i * 4);
+            turnedOnto(place, i * 3, place, f * 3, turn, f * 4, this.places, i * 3);
+        }
+    }
+
     /** An arm that carries something: the wrist at its place by the hips, half of the turn of the hand in the forearm. */
     carry(pose) {
         const { place, turn, t, hold } = this;
         const arm = ARMS[hold.side], h = arm[2] * 3, w = this.held;
         const sway = (place[h + 2] - place[2]) * hold.swing;
-        const to = [place[0] + hold.at[0], place[1] + hold.at[1] + Math.abs(sway) * 0.1, place[2] + hold.at[2] + sway];
+        const g = this.gives, side = hold.side ? -1 : 1;
+        const to = [place[0] + hold.at[0] + (side * 0.13 - hold.at[0]) * g, place[1] + hold.at[1] + Math.abs(sway) * 0.1 + (0.2 - hold.at[1]) * g, place[2] + (hold.at[2] + sway) * (1 - g) + 0.45 * g];
         this.reach(arm, place[h] + (to[0] - place[h]) * w, place[h + 1] + (to[1] - place[h + 1]) * w, place[h + 2] + (to[2] - place[h + 2]) * w);
         const f = arm[1] * 4, k = arm[2] * 4;
         between(turn, k, turn, k, hold.turn, 0, w);
