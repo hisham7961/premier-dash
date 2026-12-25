@@ -86,16 +86,21 @@ Who: `{ id: 'd12'|'u7', being: 'ai'|'human', name, name_ar, title, title_ar, dep
 | `LimitLine` | `label, used, limit, currency, estimated, decimals, says`; slot | Used of a limit, in money or a count. Null is not nought. `says` is for one nothing is counted against; the slot is a line beneath |
 | `CostOf` | `what` (`order, deployment, department, project, run`), `id` | What one part of the work cost, with its limits. A section of its page; not there for whoever may not see costs |
 | `ApprovalRow` | `approval` `{ id, title, title_ar, status, by, on_behalf_of, risk, amount, currency, asked_at, expires_at, may_decide, kind, why_not, to }`; emits `open(id)` | A request in a `ul`, with why it is not the reader's (`why_not`) and the page it is decided on instead (`to`). `asRow` of `lib/workforce/gov.js` makes one out of what `/approvals` answers. It is decided in `ApprovalDialog` with a `desk` |
-| `EventLine` | `events` `[{ seq, type, at, who, about, facts }]`, `most` | What happened. A new type gets its words in `parts.{en,ar}.js` under `events` |
+| `EventLine` | `events` `[{ seq, type, at, who, about, facts }]`, `most` | What happened. A new type gets its words in `parts.{en,ar}.js` under `events`. Of another place `facts` says what of it changed (`manager_changed`, `reviewer_changed`, `responsible_changed`, `days_changed`, `leads`), and `why` what it came of, worded under `events.because` |
 | `LookChoice` | `v-model` `{ cast, cloth, accent }`, `legend` | The face and clothes of an AI employee, out of the cast of the engine. Nothing of the engine is loaded for it |
 | `VersionChanges` | `changes`, `isFirst` | What differs between two versions of an employee, by step: `changes` of `GET versions/{v}/compare`, and `about.compared` of an approval |
 | `ChooseWho` | `legend, people`, `v-model` (an id) | Choose somebody. `held` `{ text, text_ar }` on one says why not |
 | `work/GiveWork` | `to` (`d12`, `u7`), `task` `{ id, title }`, `about` `{ parent }`, `held` `{ purpose, method, title, due_on }`; emits `close, done(order)` | Give work from any page, with somebody chosen already. Without `done` it leads to the work. A link does the same: `/workforce/work?to=d12` |
 | `StopDialog` | `kind` (`work, employee, department, office`), `name, pause, send(reason)`; emits `close, done` | Before anything is stopped or paused |
 | `RestDialog` | `scope` (`run, employee, department, schedule, budget, office, everything`), `target` or `choices` `[{ value, label }]`, `name, kind` (`pause`, `stop`); emits `close, done(hold)` | Anything put to rest through `/emergency`: it says first what would stand still, what goes on and what cannot be called back, and has every warning confirmed. What comes back is asked for, and at rest only once `state` is `rests` |
+| `MoveDialog` | `deployment` (its number), `to` (`promotion, place, transfer`, or the state it is to have), `given` `{ department_id, manager, reviewer, responsible }`; emits `close, done(answer)` | Promotion, another department or manager, pause, retirement, return, another company: it asks `deployments/{d}/moves` and says what changes before anything is done, hands over what is in hand or to be reviewed, asks which employee takes its place where it reviews, manages or leads, and sends the act |
+| `MoveChanges` | `told` as `deployments/{d}/moves` answers, `handed` | What a move would change and why it cannot be, where it is asked for without the form |
+| `WhoWorksOn` | `kind` (`specialist, officer, task, decision`), `which`, `entity` | On a page outside the workforce: which employees stand behind it. Nothing where nobody does or the workforce is closed to the reader |
 
 From `components/strategy/`: `SaidLines, GapsNote, CoverageNote, ConfidenceNote, EvidenceList, CompareTable, CenterFigure, ChartFigure`, and `DecisionBar` with its `desk`.
 From the application: `DataTable, FirstFew, FoldedPart, PlainForm, LegalDialog` with `useDialog`, `RecordState` for a record that is not there, `OpenableLink` and `OpenableName` for every way elsewhere.
+
+The page of an employee is made of the parts in `lib/workforce/employeeParts.js`, by tab. A piece that has something to say of an employee adds a line there: a component given `one`, which reads its own address and bears its own refusal.
 
 ## Tests and guards
 

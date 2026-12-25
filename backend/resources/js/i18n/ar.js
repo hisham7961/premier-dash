@@ -16111,6 +16111,8 @@ export default {
                         answered: 'أُجيب سؤال طرحه عمل',
                         redirected: 'تغيّر هدف عمل',
                         handed_on: 'سُلّم عمل إلى غير من كان معه',
+                        accepted: 'قبِل العمل من أُسند إليه',
+                        evidence_added: 'أُضيف ما يثبت عملاً',
                     },
                     view: {
                         saved: 'حُفظ عرض لمكتب',

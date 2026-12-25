@@ -40,7 +40,7 @@ return [
         'say_where_they_go' => 'Somebody works in this department, or another one stands under it. Say to which department they go.',
         'too_many_departments' => 'An office has at most 40 departments. Close one first.',
 
-        'person_is_not_here' => 'This person does not reach this office. It takes every book of its companies and the permission to view the center.',
+        'person_is_not_here' => 'This person is not in this office: their last day is over, or they lack a book of its companies or the permission to view the center.',
         'employee_is_not_here' => 'This employee does not work in this office.',
         'one_manager' => 'An employee has one manager: a person or another employee.',
         'one_reviewer' => 'An employee has one reviewer: a person or another employee.',
@@ -70,8 +70,9 @@ return [
         'only_with_limits' => 'Not all tests were passed. The employee can begin with limits, for what it passed.',
         'begins_later' => 'The first day of this employee is still to come.',
         'its_time_is_over' => 'The last day of this employee is over. Set another one first.',
-        'nobody_answers_for_it' => 'Whoever answered for this employee no longer reaches this office. Name somebody else first.',
-        'work_is_in_hand' => 'This employee has work in hand. Give it to somebody else first.',
+        'nobody_answers_for_it' => 'Whoever answered for this employee is no longer in this office. Name somebody else first.',
+        'its_person_is_not_here' => 'This assistant works for one person, and that person is no longer in this office.',
+        'work_is_in_hand' => 'This employee has work in hand or work to review. Give it to somebody else first.',
         'successor_is_not_here' => 'Whoever is to take over does not work in this office.',
         'somebody_has_to_review_in_its_place' => 'This employee reviews the work of others. Say who takes that over.',
         'successor_cannot_take_over' => 'Whoever is to take over would end up reviewing their own work or managing themselves. Name somebody else, or change the places first.',
@@ -138,14 +139,19 @@ return [
         'there_name_of_a_colleague' => 'A colleague in the other office has this name. Rename the employee first.',
         'there_is_here_already' => 'This employee works in the other office already.',
         'standing_not_known' => 'Say available, busy, away or not working, and an end that is still to come.',
-        'work_is_open_on_their_name' => 'Work is open on the name of this person. Give it to somebody else first.',
+        'work_is_open_on_their_name' => 'Work is open on the name of this person, or waits for their review. Give it to somebody else first.',
         'somebody_has_to_take_over' => 'This person answers for employees, a department or colleagues. Say who takes that over.',
+        'say_what_changes' => 'Say what changes: the title, the level, or that it leads its department.',
+        'name_the_department' => 'It has no department to lead. Name one first.',
+        'this_is_no_officer' => 'This employee is no officer of law or strategy.',
     ],
 
     // Why the platform suspended an employee by a rule of its own.
     'reasons' => [
         'its_time_is_over' => 'Its last day is over.',
-        'nobody_answers_for_it' => 'Whoever answered for it no longer reaches this office.',
+        'nobody_answers_for_it' => 'Whoever answered for it is no longer in this office.',
+        'its_person_is_not_here' => 'The person it worked for is no longer in this office.',
+        'its_person_left' => 'The person it worked for left this office.',
         'budget_spent' => 'Its budget is spent.',
     ],
 

@@ -1,0 +1,47 @@
+<script setup>
+/*
+ * For a page of the assistant, the law or the strategy: which AI employees stand behind what it shows, each with a
+ * way to their page. Where nobody does, where the workforce is off or closed to this reader, there is nothing here.
+ */
+import { computed } from 'vue';
+import WhoLine from './WhoLine.vue';
+import { inLocale } from '../../../lib/bilingual.js';
+import { useAuthStore } from '../../../stores/auth.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
+
+const props = defineProps({
+    /** `specialist`, `officer`, `task` or `decision`. */
+    kind: { type: String, required: true },
+    /** Its key or number. */
+    which: { type: [String, Number], default: null },
+    /** The business the page is about, where it is about one. */
+    entity: { type: [String, Number], default: null },
+});
+
+const { t, locale } = useI18n();
+const auth = useAuthStore();
+const isOpen = computed(() => auth.pageOf('workforce.employee') !== null && props.which !== null);
+const query = () => ({ kind: props.kind, which: String(props.which), ...(props.entity ? { entity: props.entity } : {}) });
+const read = useWorkforceResource((ask) => ask('/who-works-on', query()), { of: 'mine', ready: () => isOpen.value, also: query });
+/** What cannot be told is left out: the page is about something else, and stands without it. */
+const found = computed(() => (isOpen.value ? read.data.value?.data ?? [] : []).map((one) => ({ ...one, to: `${one.to}?office=${one.office.id}` })));
+const offices = computed(() => new Set(found.value.map(({ office }) => office.id)).size);
+</script>
+
+<template>
+  <section v-if="found.length > 0" class="works" :aria-label="t('workforce.parts.worksOn.title')">
+    <h2>{{ t('workforce.parts.worksOn.title') }}</h2>
+    <ul>
+      <li v-for="one in found" :key="one.id"><WhoLine :who="one" :size="32" /><small v-if="offices > 1"><bdi>{{ inLocale(one.office, 'name', locale) }}</bdi></small></li>
+    </ul>
+  </section>
+</template>
+
+<style scoped>
+.works { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.works h2 { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.works ul { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; padding: 0; list-style: none; }
+.works li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 40px; }
+.works small { font-size: 12.5px; color: var(--text-muted); }
+</style>

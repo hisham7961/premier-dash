@@ -99,12 +99,12 @@ final class PeopleController extends Controller
         }
 
         $behind = $this->desk->leavesBehind($person);
-        $employees = WorkforceDeployment::query()->whereKey([...$behind['answers_for'], ...$behind['manages'], ...$behind['reviews']])->with('employee')->get()->keyBy('id');
+        $employees = WorkforceDeployment::query()->whereKey([...$behind['answers_for'], ...$behind['manages'], ...$behind['reviews'], ...$behind['assistants']])->with('employee')->get()->keyBy('id');
         $told = static fn (string $of): array => array_map(static fn (int $id): ?array => StaffAnswer::employee($employees[$id]), $behind[$of]);
 
         return response()->json(['data' => [
-            ...$this->answer->colleague($person->load(['user', 'manager', 'department']), $office, $reader),
-            'answers_for' => $told('answers_for'), 'manages' => $told('manages'), 'reviews' => $told('reviews'),
+            ...$this->answer->colleague($person->load(['user', 'manager', 'department']), $office, $reader, PeopleDesk::isSomethingLeft($behind)),
+            'answers_for' => $told('answers_for'), 'manages' => $told('manages'), 'reviews' => $told('reviews'), 'assistants' => $told('assistants'),
             'departments' => WorkforceDepartment::query()->whereKey($behind['departments'])->orderBy('id')->get()->map(StaffAnswer::named(...))->all(),
             'open_orders' => $behind['open_orders'],
         ]], $status);

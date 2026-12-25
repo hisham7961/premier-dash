@@ -47,6 +47,7 @@ final readonly class OrderRights
         $waitsForReview = $byHand && $stage === Stage::InReview && $order->reviewer_user_id !== null;
         $reviews = $waitsForReview && ! $isTheirs && $order->reviewer_user_id === $me;
         $isApproved = $order->awaits !== OrderMoves::APPROVAL;
+        $isToConfirm = $stage === Stage::InReview && $order->stage_reason === OrderBoard::CONFIRMED_OUTSIDE;
         $can = static fn (Stage $to): bool => OrderMoves::may($stage, $to, Actor::person($reader));
 
         return new self([
@@ -58,6 +59,14 @@ final readonly class OrderRights
             'go_on' => [$gives || $answersForIt || $isTheirs || $reviews, $reviews || ($order->awaits !== OrderMoves::ANSWER && in_array($stage, [Stage::Draft, Stage::Planned, Stage::Paused, Stage::Blocked, Stage::Failed, Stage::Reopened], true))],
             'start' => [$isTheirs, $byHand && $stage === Stage::Queued],
             'finish' => [$waitsForReview ? $reviews : ($isTheirs || $gives), $byHand && $open && $isApproved && $can(Stage::Closed) && ($order->reviewer_user_id === null || in_array($stage, [Stage::Queued, Stage::Running, Stage::InReview], true))],
+            // Whoever was given it by somebody else says whether they do it, and asks.
+            'accept' => [$isTheirs && ! $isAnswerable, $byHand && in_array($stage, [Stage::Queued, Stage::Waiting, Stage::Planned], true) && $isTheirs && $order->acceptedAt() === null],
+            'decline' => [$isTheirs && ! $isAnswerable, $byHand && $stage !== Stage::InReview && $order->stage_reason !== OrderBoard::DECLINED && $can(Stage::Blocked)],
+            'ask_back' => [$isTheirs && ! $isAnswerable, $byHand && $stage !== Stage::InReview && $order->awaits === null && $can(Stage::NeedsAnswer)],
+            'attach' => [$gives || $answersForIt || $isTheirs, $open],
+            // Bought, filed, signed or paid outside: said and shown by a person, whoever prepared it.
+            'done_outside' => $isToConfirm ? [$gives || $answersForIt, true]
+                : [$waitsForReview ? false : ($isTheirs || $gives), $byHand && $open && $isApproved && $can(Stage::Closed) && in_array($stage, [Stage::Queued, Stage::Running], true)],
             'cancel' => [$isLet && ($stops || $answersForIt), $can(Stage::Cancelled) || in_array($stage, [Stage::Running, Stage::Stopping], true)],
             'reopen' => [$gives || $answersForIt, $can(Stage::Reopened) && app(TaskSubjects::class)->kind((string) $order->task?->kind)?->opensAgain === true],
             'close' => [$gives || $answersForIt, $stage === Stage::Completed],

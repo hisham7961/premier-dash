@@ -32,7 +32,9 @@ const wordsOf = ({ takes, drawn }) => [...takes, ...(drawn ? ['picked'] : [])];
 export function useWorkforceView(of = null) {
     const store = useWorkforceStore();
     // As it was opened: the address changes before a page is gone, and that is not a question of this one.
-    const page = useRoute().meta.page ?? { of: 'office', takes: [] };
+    // On a page of another center a part of this one is narrowed by nothing: the words there are not of this frame.
+    const { path, meta } = useRoute();
+    const page = (path.startsWith('/workforce') ? meta.page : null) ?? { of: 'office', takes: [] };
 
     return {
         page,

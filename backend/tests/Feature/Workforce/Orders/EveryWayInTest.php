@@ -185,7 +185,7 @@ final class EveryWayInTest extends TestCase
         $does = $this->letInto($this->userWith([P::STRATEGY_VIEW, P::WORKFORCE_VIEW], $this->books()), $this->ours);
         $order = $this->given($does, ['risk' => 'sensitive', 'reviewer' => Assignee::person($this->owner)]);
         $next = $this->given($this->layla, ['title' => 'Next', 'after' => [(int) $order->id]]);
-        $this->ask("/{$order->id}/finish", ['seen' => 1, 'done' => 'The bank was called'], $does)->assertOk()->assertJsonPath('data.stage', 'in_review')->assertJsonPath('data.may', ['pause']);
+        $this->ask("/{$order->id}/finish", ['seen' => 1, 'done' => 'The bank was called'], $does)->assertOk()->assertJsonPath('data.stage', 'in_review')->assertJsonPath('data.may', ['pause', 'attach']);
         $this->assertStands('waiting', $next);
         $this->assertSame(['the_reviewer_says_whether_it_is_finished'], $this->board()->close($this->now($order), $this->as($this->insider), 'It is fine'));
         [, $problems] = app(TaskBoard::class)->move($this->now($order)->task, Task::DONE, $does, null, ['note' => 'It is fine']);

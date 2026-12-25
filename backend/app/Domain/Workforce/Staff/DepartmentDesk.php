@@ -36,7 +36,7 @@ final readonly class DepartmentDesk
 {
     public const MOST = 40;
 
-    public function __construct(private OfficeTrail $trail, private OfficeEvents $events, private Seats $seats, private OfficeClock $clock, private Approvers $approvers, private VersionRequests $requests) {}
+    public function __construct(private OfficeTrail $trail, private StaffEvents $events, private Seats $seats, private OfficeClock $clock, private StillHere $here, private Approvers $approvers, private VersionRequests $requests) {}
 
     /** What the companies of an office do, as far as somebody said. @return list<string> */
     public function activities(WorkforceOffice $office): array
@@ -108,14 +108,16 @@ final readonly class DepartmentDesk
      * Another name, place in the order or under another one, another lead or manager.
      *
      * @param  array{name_en?: string|null, name_ar?: string|null, parent_id?: int|null, position?: int, lead_deployment_id?: int|null, manager_user_id?: int|null}  $given  what is not named stays
+     * @param  string|null  $why  kept in the history of whoever leads it from now on
      * @return list<string>
      */
-    public function change(WorkforceDepartment $department, array $given, User $by): array
+    public function change(WorkforceDepartment $department, array $given, User $by, ?string $why = null): array
     {
         $office = $department->office()->with('members')->firstOrFail();
 
-        return $this->deciding($office, $by, function () use ($department, $office, $given, $by): array {
+        return $this->deciding($office, $by, function () use ($department, $office, $given, $by, $why): array {
             $now = WorkforceDepartment::query()->lockForUpdate()->findOrFail($department->id);
+            $led = $now->lead_deployment_id;
 
             if ($now->lock_version !== $department->lock_version) {
                 return ['changed_meanwhile'];
@@ -136,7 +138,7 @@ final readonly class DepartmentDesk
                 'departments_go_round_in_a_circle' => $under !== null && $this->isUnder($office, (int) $under, (int) $now->id),
                 // Whoever leads a department works in it.
                 'lead_is_not_in_the_department' => $lead !== null && ! WorkforceDeployment::query()->where('office_id', $office->id)->where('department_id', $now->id)->where('state', '<>', WorkforceDeployment::RETIRED)->whereKey($lead)->exists(),
-                'person_is_not_here' => $manager !== null && OfficesInReach::person($manager, (int) $office->id) === null,
+                'person_is_not_here' => $manager !== null && $this->here->named($manager, $office) === null,
             ]));
 
             if ($problems === []) {
@@ -146,7 +148,11 @@ final readonly class DepartmentDesk
                 if ($changed !== []) {
                     $now->lock_version++;
                     $now->save();
-                    $this->happened('changed', $office, $now, $by, ['changed' => $changed]);
+                    // Whoever leads it from now on and whoever does no longer each read so in their own history.
+                    $leads = ! in_array('lead_deployment_id', $changed, true) ? [] : array_filter([
+                        $lead === null ? null : StaffEvents::leads((int) $lead, (int) $now->id, true, $by), $led === null ? null : StaffEvents::leads((int) $led, (int) $now->id, false, $by),
+                    ]);
+                    $this->happened('changed', $office, $now, $by, ['changed' => $changed], array_values($leads), $why);
                 }
 
                 $department->setRawAttributes($now->getAttributes(), true);
@@ -196,6 +202,7 @@ final readonly class DepartmentDesk
                 return array_values(array_unique($problems));
             }
 
+            $led = $now->lead_deployment_id;
             $moved = (clone $employees)->orderBy('id')->pluck('id')->map(intval(...))->all();
             $employees->update(['department_id' => $to?->id, 'lock_version' => DB::raw('lock_version + 1'), 'updated_at' => now()]);
             WorkforceDeployment::query()->whereKey($moved)->orderBy('id')->get()->each(fn (WorkforceDeployment $one) => $this->requests->renew($office, $one));
@@ -203,9 +210,7 @@ final readonly class DepartmentDesk
             $under->update(['parent_id' => $to?->id, 'lock_version' => DB::raw('lock_version + 1'), 'updated_at' => now()]);
             $now->update(['archived_at' => now(), 'lead_deployment_id' => null, 'lock_version' => $now->lock_version + 1]);
             $department->setRawAttributes($now->getAttributes(), true);
-            $this->happened('closed', $office, $now, $by, ['to' => $to?->id, 'moved' => $moved], array_map(static fn (int $one): OfficeEvent => new OfficeEvent(
-                EventType::DeploymentPlaced, Actor::person($by), deployment: $one, department: (int) $to?->id, facts: ['department_from' => (int) $now->id, 'manager_changed' => false, 'reviewer_changed' => false],
-            ), $moved));
+            $this->happened('closed', $office, $now, $by, ['to' => $to?->id, 'moved' => $moved], array_map(static fn (int $one): OfficeEvent => StaffEvents::place($one, $now->id, $to?->id, $by, ['leads' => $one === (int) $led ? false : null]), $moved));
 
             return [];
         });
@@ -290,9 +295,9 @@ final readonly class DepartmentDesk
 
     /**
      * @param  array<string, mixed>  $changes
-     * @param  list<OfficeEvent>  $besides
+     * @param  list<OfficeEvent>  $besides  told first, and the first of them with why
      */
-    private function happened(string $what, WorkforceOffice $office, WorkforceDepartment $department, User $by, array $changes = [], array $besides = []): void
+    private function happened(string $what, WorkforceOffice $office, WorkforceDepartment $department, User $by, array $changes = [], array $besides = [], ?string $why = null): void
     {
         $this->trail->write(match ($what) {
             'opened' => 'workforce.department.opened',
@@ -301,8 +306,8 @@ final readonly class DepartmentDesk
         }, $office, $department, $by, $changes);
         $this->seats->settle($office, 'department_'.$what);
 
-        foreach ([...$besides, new OfficeEvent(EventType::DepartmentChanged, Actor::person($by), department: (int) $department->id, facts: ['what' => $what])] as $event) {
-            $this->events->tell($office, $event);
+        foreach ([...$besides, new OfficeEvent(EventType::DepartmentChanged, Actor::person($by), department: (int) $department->id, facts: ['what' => $what])] as $at => $event) {
+            $this->events->tell($office, $event, $at === 0 && $besides !== [] ? $why : null);
         }
     }
 
