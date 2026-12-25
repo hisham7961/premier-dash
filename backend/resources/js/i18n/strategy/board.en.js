@@ -26,7 +26,7 @@ export default {
         whose: 'For whom', whoseAll: 'Everything open to me', mine: 'Mine', others: 'Open to whoever takes it',
         shown: 'Shown', now: 'What is due now', put_off: 'What I put off', all: 'Both',
         kind: 'What it is', moreThan: 'more than {n}',
-        none: 'Nothing waits now.', noneKnown: 'Nothing is known to wait, but not every part could be asked.',
+        none: 'Nothing waits now.', noneKnown: 'Nothing is known to wait, but not every part could be asked.', noneSoFar: 'None is among what was gathered.',
         overdue: { one: 'One is past its day.', other: '{n} are past their day.' },
         due: 'Due on {day}', wasDue: 'Was due on {day}', since: 'Waits since {day}', notYours: 'Open to whoever takes it.', also: 'The same thing: {what}', putOffUntil: 'Put off until {day}', seenOn: 'Seen on {day}',
         of: '{act}: {what}',

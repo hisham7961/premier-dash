@@ -14,6 +14,7 @@ use App\Domain\Research\Limits\ResearchPauses;
 use App\Domain\Research\Limits\RunAllowance;
 use App\Domain\Research\Limits\Unit;
 use App\Domain\Research\PageRead;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Spend\ResearchInTheCenter;
@@ -223,9 +224,9 @@ final class BudgetPageTest extends TestCase
         $this->assertSame('watch', $this->card()->state);
         $this->research($this->ours, 'b')->take(Allowance::PAGES, 2);
 
-        $waiting = $this->unattended($this->ours, fn (): array => app(ResearchInTheCenter::class)->waiting($this->ours, $this->owner));
+        $waiting = $this->unattended($this->ours, fn (): array => app(ResearchInTheCenter::class)->waiting($this->ours, $this->owner, new PutOff));
         $this->assertSame([['spend.used_up', true]], array_map(static fn ($one): array => [$one->kind, $one->isTheirs], $waiting));
-        $theirs = $this->unattended($this->ours, fn (): array => app(ResearchInTheCenter::class)->waiting($this->ours, $this->insider));
+        $theirs = $this->unattended($this->ours, fn (): array => app(ResearchInTheCenter::class)->waiting($this->ours, $this->insider, new PutOff));
         $this->assertFalse($theirs[0]->isTheirs);
     }
 

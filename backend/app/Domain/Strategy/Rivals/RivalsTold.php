@@ -14,6 +14,7 @@ use App\Domain\Strategy\Contracts\Found;
 use App\Domain\Strategy\Contracts\IsFoundBySearch;
 use App\Domain\Strategy\Contracts\PortfolioFact;
 use App\Domain\Strategy\Contracts\PortfolioRow;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\SpeaksInABrief;
@@ -72,12 +73,12 @@ final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, Speak
         )];
     }
 
-    public function waiting(LegalEntity $company, User $reader): array
+    public function waiting(LegalEntity $company, User $reader, PutOff $putOff): array
     {
         $may = static fn (string $permission): bool => CompanyAuthority::holdsForEntity($reader, $permission, (int) $company->id);
-        $suggested = RivalBook::all()->where('state', StrategyParty::SUGGESTED)->orderBy('id')->limit(self::MOST_WAITING + 1)->get()
+        $suggested = RivalBook::all()->where('state', StrategyParty::SUGGESTED)->orderBy('id')->limit($putOff->reading(self::MOST_WAITING))->get()
             ->map(static fn (StrategyParty $party): Waiting => new Waiting('rivals.suggested', (int) $party->id, Said::of('strategy_rivals.waits.suggested', ['who' => self::name($party)]), Severity::LOW, $party->created_at->toDateString(), RivalLinks::party((int) $party->id), isTheirs: $may(Permissions::STRATEGY_EVALUATE_SOURCES)));
-        $terms = StrategyRival::query()->with('party')->whereHas('party', static fn (Builder $party): Builder => $party->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED]))->where('terms_disputed', '!=', '[]')->orderBy('id')->limit(self::MOST_WAITING + 1)->get()
+        $terms = StrategyRival::query()->with('party')->whereHas('party', static fn (Builder $party): Builder => $party->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED]))->where('terms_disputed', '!=', '[]')->orderBy('id')->limit($putOff->reading(self::MOST_WAITING))->get()
             ->map(static fn (StrategyRival $rival): Waiting => new Waiting('rivals.terms', (int) $rival->strategy_party_id, Said::of('strategy_rivals.waits.terms', ['who' => self::name($rival->party)]), Severity::MEDIUM, $rival->updated_at->toDateString(), RivalLinks::party((int) $rival->strategy_party_id), isTheirs: $may(Permissions::STRATEGY_EVALUATE_SOURCES)));
 
         // What our offers are called, and who may read of them, is asked of the profile of today.
@@ -85,7 +86,7 @@ final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, Speak
         $all = StrategyItemMatch::query()->with('item.party')->whereNotIn('offer_key', $withheld)
             ->whereHas('item.party', static fn (Builder $party): Builder => $party->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED]));
         $matches = (clone $all)->where('state', StrategyItemMatch::SUGGESTED)->where(static fn (Builder $any): Builder => $any->where('is_disputed', true)->orWhere('verdict', '!=', StrategyItemMatch::REFUSED))
-            ->orderByDesc('is_disputed')->orderByRaw("case verdict when 'exact' then 0 else 1 end")->orderBy('id')->limit(self::MOST_WAITING + 1)->get()
+            ->orderByDesc('is_disputed')->orderByRaw("case verdict when 'exact' then 0 else 1 end")->orderBy('id')->limit($putOff->reading(self::MOST_WAITING))->get()
             ->map(static fn (StrategyItemMatch $match): Waiting => new Waiting('rivals.match', (int) $match->id, Said::of($match->is_disputed ? 'strategy_rivals.waits.match_disputed' : 'strategy_rivals.waits.match', ['ours' => $told[$match->offer_key]->name ?? $match->offer_name, 'theirs' => $match->item->name, 'who' => self::name($match->item->party)]), Severity::LOW, $match->created_at->toDateString(), RivalLinks::matches(), isTheirs: $may(Permissions::STRATEGY_EVALUATE_SOURCES)));
         // Which of them is to be looked at again stands in no column, so they are gone through until enough are found.
         $decided = $all->where('state', StrategyItemMatch::CONFIRMED)->whereIn('offer_key', array_map(strval(...), array_keys($told)))->lazyById(self::READ_AT_ONCE)
@@ -93,10 +94,10 @@ final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, Speak
             ->map(static fn (StrategyItemMatch $match): Waiting => new Waiting('rivals.match', (int) $match->id, Said::of('strategy_rivals.waits.match_again', ['ours' => $told[$match->offer_key]->name, 'theirs' => $match->item->name, 'who' => self::name($match->item->party)]), Severity::MEDIUM, $match->decided_at->toDateString(), RivalLinks::matches(), isTheirs: $may(Permissions::STRATEGY_EVALUATE_SOURCES)));
 
         $today = $this->clock->today($company)->toDateString();
-        $due = StrategyRivalResponse::query()->with('party')->whereIn('state', [StrategyRivalResponse::CHOSEN, StrategyRivalResponse::CARRIED_OUT])->where('review_on', '<=', $today)->orderBy('review_on')->orderBy('id')->limit(self::MOST_WAITING + 1)->get()
+        $due = StrategyRivalResponse::query()->with('party')->whereIn('state', [StrategyRivalResponse::CHOSEN, StrategyRivalResponse::CARRIED_OUT])->where('review_on', '<=', $today)->orderBy('review_on')->orderBy('id')->limit($putOff->reading(self::MOST_WAITING))->get()
             ->map(static fn (StrategyRivalResponse $response): Waiting => new Waiting('rivals.response', (int) $response->id, Said::of('strategy_rivals.waits.response', ['who' => self::name($response->party), 'what' => Said::of("strategy_rivals.responses.{$response->chosen}.title")]), Severity::MEDIUM, $response->created_at->toDateString(), RivalLinks::response((int) $response->id), $response->review_on->toDateString(), $may(Permissions::STRATEGY_PREPARE)));
 
-        return array_merge(...array_map(static fn (iterable $all): array => Waiting::atMost(self::MOST_WAITING, $all), [$suggested, $terms, $matches, $decided, $due]));
+        return array_merge(...array_map(static fn (iterable $all): array => Waiting::atMost(self::MOST_WAITING, $all, $putOff), [$suggested, $terms, $matches, $decided, $due]));
     }
 
     public function find(LegalEntity $company, User $reader, string $words, int $limit): array

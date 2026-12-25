@@ -30,7 +30,7 @@ const router = useRouter();
 const { busy, refusals, run } = useAct();
 const made = ref(false);
 const drafts = useDraftsMade();
-/** Whoever went elsewhere while the draft was being made is not taken away from there. */
+/** Whoever left the answer, or the page it stood beside, while the draft was being made is not taken away from there. */
 let isHere = true;
 onBeforeUnmount(() => { isHere = false; });
 
@@ -49,18 +49,26 @@ const period = computed(() => {
 
 const key = computed(() => JSON.stringify([props.turn, props.offer.path, props.offer.parameters]));
 /** Where the draft of this offer stands, once it was made. It is not made a second time. */
-const drafted = computed(() => drafts.at[key.value] ?? null);
+const drafted = computed(() => drafts.at[key.value] ?? props.offer.made ?? null);
 
 const begin = () => run(async () => {
     const of = key.value;
-    if (opensAt.value !== null) {
-        const { data } = await strategy.draft(entity.value, address.value[2], props.offer.parameters);
-        drafts.at[of] = `${opensAt.value}/${data.id}?entity=${entity.value}`;
-    } else {
-        const { data } = await contractTexts.begin(entity.value, props.offer.parameters);
-        drafts.at[of] = router.resolve({ name: 'legal.contractText', params: { text: data.id }, query: { entity: data.legal_entity_id } }).fullPath;
+    const askedAt = router.currentRoute.value.fullPath;
+    // The answer it was offered in goes with it: the server makes one draft of one offer.
+    const asked = { ...props.offer.parameters, ...(props.turn === null ? {} : { offered_in: props.turn }) };
+    drafts.underWay[of] = true;
+    try {
+        if (opensAt.value !== null) {
+            const { data } = await strategy.draft(entity.value, address.value[2], asked);
+            drafts.at[of] = `${opensAt.value}/${data.id}?entity=${entity.value}`;
+        } else {
+            const { data } = await contractTexts.begin(entity.value, asked);
+            drafts.at[of] = router.resolve({ name: 'legal.contractText', params: { text: data.id }, query: { entity: data.legal_entity_id } }).fullPath;
+        }
+    } finally {
+        delete drafts.underWay[of];
     }
-    if (isHere) router.push(drafts.at[of]);
+    if (isHere && router.currentRoute.value.fullPath === askedAt) router.push(drafts.at[of]);
 });
 async function make() {
     made.value = await run(async () => {
@@ -89,7 +97,7 @@ async function make() {
     <p v-if="!offer.can_make" class="offer__line">{{ said(offer.why_not, locale) }}</p>
     <p v-else-if="drafted" class="offer__line"><RouterLink :to="drafted">{{ t('assistant.offer.openDraft') }}</RouterLink></p>
     <div v-else class="offer__act">
-      <UiButton size="sm" variant="secondary" :loading="busy" @click="isDraft ? begin() : make()">{{ t(opensAt ? 'assistant.offer.draft' : isDraft ? 'legal.contractText.begin.draftDo' : 'assistant.offer.make') }}</UiButton>
+      <UiButton size="sm" variant="secondary" :loading="busy || Boolean(drafts.underWay[key])" @click="isDraft ? begin() : make()">{{ t(opensAt ? 'assistant.offer.draft' : isDraft ? 'legal.contractText.begin.draftDo' : 'assistant.offer.make') }}</UiButton>
       <span v-if="made" role="status">{{ t('assistant.offer.made') }}</span>
     </div>
     <RefusalNote :reasons="refusals" />

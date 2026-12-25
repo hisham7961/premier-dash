@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Strategy\Rivals;
 
-use App\Domain\Intelligence\Comparable\PricePair;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Profile\Purpose;
 use App\Domain\Strategy\Rivals\Comparison;
@@ -72,23 +71,20 @@ final class RivalComparisonController extends Controller
         $rivals = $this->rivals($request, RivalBook::followed()->orderBy('name')->orderBy('id')->get());
         $row = $this->comparison->of($who, [$offer], $rivals->modelKeys(), $request->validated('price', StrategyRivalPrice::LIST), withRealized: false)[0];
         $since = now()->subMonths((int) $request->validated('months', 12))->toDateString();
+        $overTime = $this->comparison->overTime($row, $since, $this->offers->money($who)[1]);
         $lines = [];
 
-        foreach ($row['cells'] as $cell) {
+        foreach ($row['cells'] as $at => $cell) {
             $item = $cell['item'] ?? null;
             $lines[] = [
                 'rival_id' => $cell['party_id'], 'item' => $item instanceof StrategyRivalItem ? ['id' => (int) $item->id, 'name' => $item->name] : null, 'why' => $item === null ? $cell['why'] : [],
                 // Each point on the basis both share, where they share one, and as it stood on the page in any case.
-                'points' => $item === null ? [] : array_map(fn (StrategyRivalPrice $price): array => [
-                    'price' => RivalAnswer::price($price), 'on_basis' => $this->comparison->onTheSharedBasis($offer, $item, $price, $cell['match']->verdict, $row['currency'], $this->offers->money($who)[1]),
-                ], $this->comparison->history($item, $offer, $since)['points']),
+                'points' => array_map(static fn (array $point): array => ['price' => RivalAnswer::price($point['price']), 'on_basis' => $point['on_basis']], $overTime['lines'][$at]),
                 'basis' => RivalAnswer::pair($cell['pair'] ?? null)['basis'] ?? null,
             ];
         }
 
-        $ours = array_first(array_filter(array_map(static fn (array $cell): ?PricePair => $cell['pair'] ?? null, $row['cells'])));
-
-        return response()->json(['data' => ['offer' => RivalAnswer::offer($offer), 'ours_on_basis' => $ours?->ours, 'lines' => $lines, 'since' => $since]]);
+        return response()->json(['data' => ['offer' => RivalAnswer::offer($offer), 'ours_on_basis' => $overTime['ours'], 'lines' => $lines, 'since' => $since]]);
     }
 
     public function matches(Request $request, LegalEntity $entity): JsonResponse

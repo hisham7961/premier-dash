@@ -74,6 +74,7 @@ class AiMessage extends Model
             'asked_about' => 'array',
             'evidence' => 'array',
             'required_permissions' => 'array',
+            'drafts_made' => 'array',
             'cost_known' => 'boolean',
             'created_at' => 'datetime',
         ];

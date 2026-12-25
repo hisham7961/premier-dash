@@ -12,6 +12,7 @@ use App\Domain\Legal\Work\TaskSubjects;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Legal\Work\WorkIsAbout;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\Waiting;
@@ -157,14 +158,14 @@ final readonly class WorkOfTheCenter implements SaysWhatWaits, StrategyTasks, Ta
      * What this reader has to do in this company, and the work they may give out that nobody holds or that stands
      * in the name of somebody who can no longer do it.
      */
-    public function waiting(LegalEntity $company, User $reader): array
+    public function waiting(LegalEntity $company, User $reader, PutOff $putOff): array
     {
         $gives = array_keys(array_filter($this->kinds->all(), static fn (KindOfWork $kind): bool => $reader->hasPermission($kind->givenWith)));
 
         $ofTheCompany = static fn (): Builder => self::readableTo(Task::query(), $reader)->where('legal_entity_id', $company->id);
         $left = $gives === [] ? [] : self::leftBehind($ofTheCompany()->whereIn('kind', $gives));
         $told = static fn (Builder $of): array => Waiting::atMost(self::MOST_WAITING, $of->whereIn('state', Task::LIVE)->with('subject')
-            ->orderByRaw('target_on nulls last')->orderBy('id')->limit(self::MOST_WAITING + 1)->get()
+            ->orderByRaw('target_on nulls last')->orderBy('id')->limit($putOff->reading(self::MOST_WAITING))->get()
             ->map(static fn (Task $task): Waiting => new Waiting(
                 (int) $task->assigned_to === (int) $reader->id ? 'bridges.task' : 'bridges.task_nobody_holds',
                 (int) $task->id,
@@ -177,7 +178,7 @@ final readonly class WorkOfTheCenter implements SaysWhatWaits, StrategyTasks, Ta
                 $task->created_at->toDateString(),
                 self::pageOf($task),
                 $task->target_on?->toDateString(),
-            )));
+            )), $putOff);
 
         // Each for itself: many that nobody holds must not push out what is in the reader's own name.
         return [

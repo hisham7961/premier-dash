@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 24918,
-    "web_count": 22497,
-    "handset_count": 19091,
+    "count": 24920,
+    "web_count": 22499,
+    "handset_count": 19093,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -18043,6 +18043,7 @@
         "strategy.board.inbox.moreThan",
         "strategy.board.inbox.none",
         "strategy.board.inbox.noneKnown",
+        "strategy.board.inbox.noneSoFar",
         "strategy.board.inbox.notYours",
         "strategy.board.inbox.note",
         "strategy.board.inbox.now",
@@ -22149,6 +22150,7 @@
         "strategy.office.waiting.due",
         "strategy.office.waiting.none",
         "strategy.office.waiting.noneKnown",
+        "strategy.office.waiting.onlyMore",
         "strategy.office.waiting.others",
         "strategy.office.waiting.since",
         "strategy.office.waiting.title",

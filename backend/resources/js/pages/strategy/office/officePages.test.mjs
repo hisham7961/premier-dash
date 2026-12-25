@@ -60,6 +60,10 @@ test('a list that does not hold all that waits says so, also where no more than 
     assert.match(await said({ count: 240, has_more: true }), new RegExp(`More than 240 matters wait\\. The ${shown} that press most are shown`));
     assert.match(await said({ count: shown, has_more: true }), new RegExp(`More than ${shown} matters wait`));
     assert.doesNotMatch(await said({ count: shown, has_more: false }), /matters? waits?\b.*shown|More than/);
+
+    const none = await said({ first: [], count: 0, has_more: true, parts_that_could_not_say: 0 });
+    assert.match(none, /More waits than could be gathered here\./);
+    assert.doesNotMatch(none, /Nothing waits for you|More than 0|The 0 that/);
 });
 
 test('several companies stand side by side, and one that is left out is named', async () => {

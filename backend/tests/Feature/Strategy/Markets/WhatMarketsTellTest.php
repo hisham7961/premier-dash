@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Research\Statistics\WorldBank;
 use App\Domain\Strategy\Contracts\BriefAsk;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Contracts\TurnTold;
@@ -62,7 +63,7 @@ final class WhatMarketsTellTest extends TestCase
         $card = $in(fn () => $told->cards(new TowerAsk($who, $this->insider, $days)))[0];
         $this->assertSame(['watch', 1, '1 wait for a look, 1 are followed.'], [$card->state, $card->count, $card->said->in('en')]);
         $this->assertSame('New market worth a look: Oman', $in(fn () => $told->part(new BriefAsk($who, $days)))->facts[0]->said->in('en'));
-        $this->assertSame(['markets.suggested'], array_column(array_map(static fn ($one): array => ['kind' => $one->kind], $this->readingAs($this->insider, fn () => $told->waiting($this->ours, $this->insider))), 'kind'));
+        $this->assertSame(['markets.suggested'], array_column(array_map(static fn ($one): array => ['kind' => $one->kind], $this->readingAs($this->insider, fn () => $told->waiting($this->ours, $this->insider, new PutOff))), 'kind'));
         $found = $this->say('GET', 'search?q=oman')->assertOk()->json('data');
         $this->assertStringContainsString('/strategy/markets/', json_encode($found, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
         $this->assertSame(['1', '0', '0'], array_map(static fn ($one): ?string => $one->value, $in(fn () => $told->row($this->ours, $this->insider))->facts));

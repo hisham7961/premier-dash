@@ -39,6 +39,33 @@ final class WhatWaitsInTheCenterComesBackClosedTest extends TestCase
         'work_turns' => 'says that a piece of work was done, and the adviser asks for the piece itself',
     ];
 
+    /** What says until when somebody may do something, or whether something works by itself. */
+    private const LETS_OR_WORKS = '^(revoked_at|expires_at|enabled|is_enabled|is_on|until|closes_at)$';
+
+    /** @var array<string, string> */
+    private const LETS_NOBODY = [
+        'adviser_assignments' => 'opens a record only under the engagement it was given in, which comes back ended',
+        'legal_entity_module_decisions' => 'what was decided on which day about the parts of the legal center a company uses',
+        'legal_entity_module_switches' => 'which parts of the legal center a company uses: a page, and no permission to open it',
+        'legal_research_preferences' => 'without a row law is looked for as well, and what may be paid is in the budgets, which come back ended',
+        'strategy_guardians' => 'watches only where the strategic center of the company is on, and that comes back off',
+    ];
+
+    /** The legal center and the books are held to it as the strategic center is. */
+    #[Test]
+    public function every_record_that_lets_somebody_or_works_by_itself_says_how_it_comes_back(): void
+    {
+        $lets = array_column(DB::select(<<<'SQL'
+            select distinct c.table_name as name from information_schema.columns c
+            where c.table_schema = 'public' and c.column_name ~ ? and c.table_name in (select table_name from information_schema.columns where table_schema = 'public' and column_name = 'legal_entity_id') order by 1
+            SQL, [self::LETS_OR_WORKS]), 'name');
+        $named = array_map(static fn (string $said): string => (string) strstr($said, ':', true), array_keys(EntityRestore::COMES_BACK_CLOSED));
+
+        self::assertContains('user_entity_permissions', $lets);
+        self::assertSame([], array_values(array_diff($lets, $named, array_keys(self::LETS_NOBODY))), 'These let somebody do something or work by themselves, and nothing in '.EntityRestore::class.' says how they come back.');
+        self::assertSame([], array_values(array_diff(array_keys(self::LETS_NOBODY), $lets)), 'These are excused and let nobody do anything any more.');
+    }
+
     #[Test]
     public function every_record_of_the_center_with_unfinished_work_says_how_it_comes_back(): void
     {

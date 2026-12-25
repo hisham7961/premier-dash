@@ -14,6 +14,7 @@ use App\Domain\Strategy\Contracts\Found;
 use App\Domain\Strategy\Contracts\IsFoundBySearch;
 use App\Domain\Strategy\Contracts\PortfolioFact;
 use App\Domain\Strategy\Contracts\PortfolioRow;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\SpeaksInABrief;
@@ -63,16 +64,16 @@ final readonly class MarketsTold implements IsFoundBySearch, SaysWhatWaits, Spea
         ];
     }
 
-    public function waiting(LegalEntity $company, User $reader): array
+    public function waiting(LegalEntity $company, User $reader, PutOff $putOff): array
     {
         $may = static fn (string $permission): bool => CompanyAuthority::holdsForEntity($reader, $permission, (int) $company->id);
         $zone = $this->clock->today($company)->timezone;
-        $markets = StrategyMarket::query()->with('place')->where('state', StrategyMarket::SUGGESTED)->orderBy('id')->limit(self::MOST_WAITING + 1)->get()
+        $markets = StrategyMarket::query()->with('place')->where('state', StrategyMarket::SUGGESTED)->orderBy('id')->limit($putOff->reading(self::MOST_WAITING))->get()
             ->map(fn (StrategyMarket $market): Waiting => new Waiting('markets.suggested', (int) $market->id, Said::of('strategy_markets.waits.market', ['market' => $this->book->nameOf($market)]), Severity::LOW, $market->created_at->setTimezone($zone)->toDateString(), MarketLinks::market((int) $market->id), isTheirs: $may(Permissions::STRATEGY_MANAGE_WATCHLISTS)));
-        $gaps = StrategyMarketGap::query()->where('state', StrategyMarketGap::SUGGESTED)->orderBy('id')->limit(self::MOST_WAITING + 1)->get()
+        $gaps = StrategyMarketGap::query()->where('state', StrategyMarketGap::SUGGESTED)->orderBy('id')->limit($putOff->reading(self::MOST_WAITING))->get()
             ->map(static fn (StrategyMarketGap $gap): Waiting => new Waiting('markets.gap', (int) $gap->id, Said::of('strategy_markets.waits.gap', ['what' => self::subject($gap)]), Severity::LOW, $gap->first_seen_on->toDateString(), MarketLinks::gap((int) $gap->id), isTheirs: $may(Permissions::STRATEGY_EVALUATE_SOURCES)));
 
-        return [...Waiting::atMost(self::MOST_WAITING, $markets), ...Waiting::atMost(self::MOST_WAITING, $gaps)];
+        return [...Waiting::atMost(self::MOST_WAITING, $markets, $putOff), ...Waiting::atMost(self::MOST_WAITING, $gaps, $putOff)];
     }
 
     public function find(LegalEntity $company, User $reader, string $words, int $limit): array

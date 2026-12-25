@@ -7,6 +7,7 @@ namespace Tests\Feature\Strategy\Guard;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Strategy\Contracts\BriefAsk;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Contracts\Waiting;
@@ -238,7 +239,7 @@ final class GuardAddressesTest extends TestCase
             $surfaces = app(WhatTheGuardiansTell::class);
             $knows = app(CompanyKnowledge::class)->of($this->ours);
 
-            return [$surfaces->waiting($this->ours, $who), $surfaces->cards(new TowerAsk($knows, $who, $days))[0], $surfaces->part(new BriefAsk($knows, $days, $who)), $surfaces->row($this->ours, $who)->facts[0]];
+            return [$surfaces->waiting($this->ours, $who, new PutOff), $surfaces->cards(new TowerAsk($knows, $who, $days))[0], $surfaces->part(new BriefAsk($knows, $days, $who)), $surfaces->row($this->ours, $who)->facts[0]];
         });
 
         [$waits, $card, $brief, $row] = $tell($this->insider);
@@ -266,7 +267,7 @@ final class GuardAddressesTest extends TestCase
 
             $copy(99, ['severity' => 'low', 'state' => 'taken', 'holder_id' => $this->insider->id]);
         });
-        $waits = $this->readingAs($this->insider, fn (): array => app(WhatTheGuardiansTell::class)->waiting($this->ours, $this->insider));
+        $waits = $this->readingAs($this->insider, fn (): array => app(WhatTheGuardiansTell::class)->waiting($this->ours, $this->insider, new PutOff));
         $own = array_values(array_filter($waits, static fn (Waiting $one): bool => $one->kind === 'guard.incident'));
         $this->assertSame([1, true, false], [count($own), $own[0]->isTheirs, $own[0]->hasMoreBehind]);
         $free = array_values(array_filter($waits, static fn (Waiting $one): bool => $one->kind === 'guard.incident_nobody_took'));

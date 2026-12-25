@@ -13,6 +13,7 @@ use App\Domain\Strategy\Contracts\Found;
 use App\Domain\Strategy\Contracts\IsFoundBySearch;
 use App\Domain\Strategy\Contracts\PortfolioFact;
 use App\Domain\Strategy\Contracts\PortfolioRow;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\SpeaksInABrief;
@@ -43,15 +44,15 @@ final class WhatTheGuardiansTell implements IsFoundBySearch, SaysWhatWaits, Spea
 
     private const IN_A_BRIEF = 6;
 
-    public function waiting(LegalEntity $company, User $reader): array
+    public function waiting(LegalEntity $company, User $reader, PutOff $putOff): array
     {
         $prepares = CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_PREPARE, (int) $company->id);
         // Each kind for itself: many that nobody took must not push out those the reader has.
-        $incidents = fn (Builder $of): array => Waiting::atMost(self::AT_MOST, $of->limit(self::AT_MOST + 1)->get()
+        $incidents = fn (Builder $of): array => Waiting::atMost(self::AT_MOST, $of->limit($putOff->reading(self::AT_MOST))->get()
             ->map(static fn (StrategyIncident $one): Waiting => new Waiting(
                 $one->holder_id === null ? 'guard.incident_nobody_took' : 'guard.incident', (int) $one->id, self::titled($one), $one->severity,
                 $one->opened_at->toDateString(), GuardPages::incident($one), isTheirs: (int) $one->holder_id === (int) $reader->id,
-            )));
+            )), $putOff);
         $theirs = $incidents($this->live((int) $company->id)->where('holder_id', $reader->id));
         $free = $prepares ? $incidents($this->live((int) $company->id)->whereNull('holder_id')->whereIn('severity', [Severity::CRITICAL, Severity::HIGH, Severity::MEDIUM])) : [];
         $remedies = StrategyRemedy::query()->where('legal_entity_id', $company->id)->where('state', StrategyRemedy::APPROVED)
@@ -68,7 +69,7 @@ final class WhatTheGuardiansTell implements IsFoundBySearch, SaysWhatWaits, Spea
                     $one->created_at->toDateString(), GuardPages::ALL.'/'.$one->watcher->guardian.'?entity='.$company->id,
                 ));
 
-        return [...$theirs, ...$free, ...Waiting::atMost(self::AT_MOST, $remedies), ...$suggested->all()];
+        return [...$theirs, ...$free, ...Waiting::atMost(self::AT_MOST, $remedies, $putOff), ...$suggested->all()];
     }
 
     public function cards(TowerAsk $ask): array

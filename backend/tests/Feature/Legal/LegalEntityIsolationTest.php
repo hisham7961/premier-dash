@@ -1860,7 +1860,8 @@ final class LegalEntityIsolationTest extends TestCase
         $after = $this->rowsOf($lost->id);
         $different = array_keys(array_filter($kept, static fn (array $rows, string $table): bool => $rows !== $after[$table], ARRAY_FILTER_USE_BOTH));
         $comeBackClosed = [
-            'approvals', 'legal_data_room_links', 'legal_guardrail_releases', 'legal_officer_mandates', 'strategy_board_sessions', 'strategy_companies', 'strategy_research_runs', 'strategy_score_proposals',
+            'approvals', 'intercompany_relationships', 'legal_data_room_links', 'legal_data_rooms', 'legal_guardrail_releases', 'legal_obligation_overrides', 'legal_officer_mandates', 'legal_standing_tasks',
+            'strategy_board_sessions', 'strategy_companies', 'strategy_research_runs', 'strategy_score_proposals',
         ];
         self::assertSame([], array_values(array_diff($different, ['approval_events', ...$comeBackClosed])));
 

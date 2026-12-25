@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\EntityAuthorityDesk;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\Officer\OfficerMandates;
 use App\Domain\Legal\Restore\RestoredCopy;
+use App\Domain\Legal\Work\StandingTasks;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use App\Models\Jurisdiction;
@@ -190,6 +194,65 @@ final class EntityRestoreTest extends TestCase
         $leave = DB::table('legal_officer_mandates')->where('legal_entity_id', $this->lost->id)->sole();
         self::assertSame([false, true, null, $this->owner->id], [$leave->enabled, $leave->ended_at !== null, $leave->ended_by, $leave->granted_by]);
         $this->artisan('premier:run-legal-officer')->expectsOutputToContain('0 turns of the legal officer queued.')->assertSuccessful();
+    }
+
+    /** Each of them may have been taken back or removed since the copy was made. */
+    #[Test]
+    public function what_let_somebody_do_something_and_what_came_round_by_itself_come_back_closed(): void
+    {
+        $its = ['legal_entity_id' => $this->lost->id, 'created_at' => now(), 'updated_at' => now()];
+        $clerk = $this->userWith([Permissions::LEGAL_VIEW], []);
+        $letIn = fn () => DB::table('user_legal_entity_access')->insert($its + ['user_id' => $clerk->id]);
+        $letIn();
+        [$grant, $problems] = app(EntityAuthorityDesk::class)->give($this->owner, $clerk->refresh(), Permissions::BOOKS_APPROVE, $this->lost, 'Closes the year of 2025', null);
+        self::assertSame([], $problems);
+        self::assertSame([Permissions::BOOKS_APPROVE => [(int) $this->lost->id]], CompanyAuthority::standingAtEntities($clerk));
+
+        [$task, $problems] = app(LegalEntityContext::class)->runOnly((int) $this->lost->id, fn () => app(StandingTasks::class)->save($this->lost, ['title' => 'Pay the old agent', 'cadence' => 'daily', 'hour' => 0, 'assigned_to' => $this->owner->id], $this->owner));
+        self::assertSame([], $problems);
+
+        $agreed = (int) DB::table('approvals')->insertGetId($its + ['operation' => 'legal.intercompany.relate', 'scope_kind' => 'legal_entity', 'payload' => '{}', 'payload_digest' => str_repeat('b', 64), 'status' => 'approved', 'decided_by' => $this->owner->id, 'decided_at' => now(), 'consumed_at' => now(), 'consumed_by' => $this->owner->id]);
+        [$first, $second] = [min($this->lost->id, $this->other->id), max($this->lost->id, $this->other->id)];
+        $sideBySide = DB::table('intercompany_relationships')->insertGetId(['legal_entity_id' => $first, 'counterparty_legal_entity_id' => $second, 'state' => 'in_force', 'approval_id' => $agreed, 'approved_by' => $this->owner->id, 'approved_at' => now(), 'purpose' => 'The loan of 2025', 'created_at' => now(), 'updated_at' => now()]);
+
+        $room = fn (?string $letOut): int => (int) DB::table('legal_data_rooms')->insertGetId($its + ['name' => 'A room', 'recipient' => 'An auditor', 'purpose' => 'A review', 'opens_at' => now()->subDay(), 'closes_at' => now()->addYear(), 'released_at' => $letOut]);
+        [$letOut, $prepared] = [$room(now()->toDateTimeString()), $room(null)];
+
+        $period = fn (string $month, string $status): int => (int) DB::table('legal_closing_periods')->insertGetId($its + ['scope' => 'month', 'period_start' => $month.'-01', 'period_end' => $month.'-28', 'label' => $month, 'status' => $status, 'opened_at' => now()]);
+        $accepted = fn (int $of): int => (int) DB::table('legal_closing_exceptions')->insertGetId($its + [
+            'closing_period_id' => $of, 'hold_reason' => 'step_open', 'hold_subject' => 'bank', 'hold_digest' => str_repeat('d', 64), 'missing' => 'A statement', 'missing_ar' => 'كشف', 'because' => 'The bank is late', 'until' => now()->addYear()->toDateString(), 'asked_at' => now(), 'accepted_at' => now(),
+        ]);
+        [$ofAnOpenOne, $ofAClosedOne] = [$accepted($period('2026-01', 'in_review')), $accepted($period('2026-02', 'approved'))];
+
+        $duty = (int) DB::table('legal_obligations')->insertGetId($its + ['jurisdiction_id' => $this->lost->jurisdiction_id, 'obligation_key' => 'a.duty', 'topic' => 'licensing', 'recurrence' => 'one_off', 'period_key' => 'once', 'origin' => 'manual', 'manual_provenance' => 'A letter', 'manual_title' => 'A duty', 'applicability' => 'yes', 'compliance_status' => 'pending', 'computed_status' => 'non_compliant', 'lifecycle_state' => 'in_progress', 'determined_at' => now()]);
+        $judged = (int) DB::table('legal_obligation_overrides')->insertGetId($its + ['legal_obligation_id' => $duty, 'overridden_from' => 'non_compliant', 'status' => 'pending', 'override_reason' => 'The authority gave us a month', 'permission_held' => Permissions::LEGAL_MANAGE_OBLIGATIONS, 'state' => 'in_force', 'approval_id' => $agreed, 'decided_at' => now()]);
+
+        $this->travelTo(now()->addDay());
+        $this->takeACopy();
+        $this->lose($this->lost->id);
+        DB::table('tasks')->delete();
+
+        [$code, $said] = $this->restoreEntity($this->lost->id, ['--write' => true, '--by' => $this->owner->email]);
+        self::assertSame(0, $code, $said);
+
+        // Whoever is let into the company again is given what they may do there again.
+        $letIn();
+        self::assertSame([], CompanyAuthority::standingAtEntities($clerk->fresh()));
+        self::assertSame([$clerk->id, $this->owner->id, 'Closes the year of 2025'], array_values((array) DB::table('user_entity_permissions')->where('id', $grant->id)->sole(['user_id', 'granted_by', 'purpose'])));
+
+        $row = DB::table('intercompany_relationships')->where('id', $sideBySide)->sole();
+        self::assertSame(['revoked', $this->owner->id, true], [$row->state, $row->approved_by, $row->revoked_at !== null]);
+
+        self::assertFalse(DB::table('legal_standing_tasks')->where('id', $task->id)->value('enabled'));
+        $this->travelTo(now()->addDay());
+        $this->artisan('premier:open-standing-tasks')->assertSuccessful();
+        self::assertSame(0, DB::table('tasks')->count());
+
+        self::assertSame([$letOut => true, $prepared => false], DB::table('legal_data_rooms')->where('legal_entity_id', $this->lost->id)->orderBy('id')->get()->mapWithKeys(static fn (object $one): array => [$one->id => $one->ended_at !== null])->all());
+        self::assertSame([$ofAnOpenOne => 'taken_back', $ofAClosedOne => null], DB::table('legal_closing_exceptions')->orderBy('id')->pluck('ended_because', 'id')->all());
+
+        self::assertSame(['ended', 'taken_back'], array_values((array) DB::table('legal_obligation_overrides')->where('id', $judged)->sole(['state', 'ended_because'])));
+        self::assertSame('non_compliant', DB::table('legal_obligations')->where('id', $duty)->value('compliance_status'));
     }
 
     /** An old copy is no authority to search the web for a company, and none to pay for it. */

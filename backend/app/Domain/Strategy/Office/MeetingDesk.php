@@ -164,7 +164,7 @@ final readonly class MeetingDesk
         $line = match ($question) {
             'today' => match (true) {
                 $facts !== [] || $waiting->all !== [] => 'some',
-                $waiting->silent > 0 || $read->withheld || ! $isAllKnown || ! $isLookedFor => 'not_known',
+                $waiting->hasMore || $waiting->silent > 0 || $read->withheld || ! $isAllKnown || ! $isLookedFor => 'not_known',
                 default => 'none',
             },
             'missing' => $isAllKnown && $facts === [] && ! $read->withheld && $read->more() === 0 && $read->linesWithGaps() === [] && $read->sourcesNotRead() === [] ? 'none' : 'some',

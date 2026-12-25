@@ -18,6 +18,7 @@ export default {
         title: 'ما ينتظرك',
         none: 'لا شيء ينتظرك.',
         noneKnown: 'لا يُعرف شيء ينتظرك.',
+        onlyMore: 'ينتظر أكثر مما أمكن جمعه هنا.',
         since: 'منذ {day}',
         due: 'يستحق في {day}',
         others: 'ينتظر شخصًا آخر',

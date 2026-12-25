@@ -52,20 +52,24 @@ final readonly class Comparison
         $rows = [];
 
         foreach ($offers as $offer) {
-            $cells = [];
+            $best = array_map(static fn (int $partyId): ?StrategyItemMatch => self::best($matches->where('offer_key', $offer->key)->filter(static fn (StrategyItemMatch $one): bool => (int) $one->item->strategy_party_id === $partyId)), $partyIds);
+            $laidIn = fn (?string $in): array => array_map(fn (int $partyId, ?StrategyItemMatch $match): array => ['party_id' => $partyId] + ($match === null
+                ? ['state' => 'nothing_like_it', 'why' => [Said::of('strategy_rivals.compare.nothing_like_it')]]
+                : $this->judged($offer, $match, self::chosen($looks[(int) $match->strategy_rival_item_id] ?? [], $today, $offer->price?->place), $priceKind, $in, $companyId, $today)), $partyIds, $best);
+            $cells = $laidIn($currency);
 
-            foreach ($partyIds as $partyId) {
-                $match = self::best($matches->where('offer_key', $offer->key)->filter(static fn (StrategyItemMatch $one): bool => (int) $one->item->strategy_party_id === $partyId));
-                $cells[] = ['party_id' => $partyId] + ($match === null
-                    ? ['state' => 'nothing_like_it', 'why' => [Said::of('strategy_rivals.compare.nothing_like_it')]]
-                    : $this->judged($offer, $match, self::chosen($looks[(int) $match->strategy_rival_item_id] ?? [], $today, $offer->price?->place), $priceKind, $currency, $companyId, $today));
+            // Where a rate is known for some of the days only, the row stands in the currency ours is stated in:
+            // prices asked for in one currency are not split by the day they were seen on.
+            if (count(array_unique(array_map(static fn (array $cell): ?string => $cell['pair']?->theirs?->currency, self::thatCompare($cells)))) > 1) {
+                $cells = array_map(static fn (array $here, array $there): array => ($there['pair'] ?? null) === null ? $here : $there, $cells, $laidIn($offer->price->amount->currency));
             }
 
+            $told = $this->amongThem($cells);
             $rows[] = [
-                'offer' => $offer, 'currency' => $currency, 'price' => $offer->price,
+                'offer' => $offer, 'currency' => $told['currency'] ?? $currency, 'price' => $offer->price,
                 'why_no_price' => $offer->price === null ? Said::of('strategy_rivals.compare.no_price_of_ours') : null,
                 'realized' => $withRealized ? $this->offers->realized($who, $offer, $days) : [], 'realized_days' => $days,
-                ...$this->amongThem($cells),
+                'cells' => $told['cells'], 'among' => $told['among'],
             ];
         }
 
@@ -73,16 +77,40 @@ final readonly class Comparison
     }
 
     /**
-     * The prices of one item over time, and ours beside them where one is known: for a chart.
+     * What theirs came to over time on the basis both share, each on the day it was seen, and what ours comes to
+     * beside them. These are lines, and no comparison with a price of ours of another day. They have one currency:
+     * the one the row stands in, or the one ours is stated in where more of the readings lie on the lines so.
      *
-     * @return array{points: list<array<string, mixed>>, ours: ?StatedPrice}
+     * @param  array<string, mixed>  $row  one of {@see of}
+     * @return array{ours: ?Money, lines: list<list<array{price: StrategyRivalPrice, on_basis: ?Money}>>} one line for each cell
      */
-    public function history(StrategyRivalItem $item, ?OurOffer $offer, string $since): array
+    public function overTime(array $row, string $since, ?int $companyId): array
     {
+        $offer = $row['offer'];
+        $seen = array_map(static fn (array $cell): array => isset($cell['item']) ? StrategyRivalPrice::query()->where('strategy_rival_item_id', $cell['item']->id)->where('seen_on', '>=', $since)->orderBy('seen_on')->orderBy('id')->limit(2000)->get()->all() : [], $row['cells']);
+        $told = ['count' => -1, 'currency' => null, 'pairs' => array_map(static fn (array $prices): array => array_map(static fn (): ?PricePair => null, $prices), $seen)];
+
+        foreach (array_unique(array_filter([$row['currency'], $offer->price?->amount->currency])) as $currency) {
+            $pairs = array_map(fn (array $cell, array $prices): array => array_map(fn (StrategyRivalPrice $price): ?PricePair => $this->onItsDay($offer, $cell['item'], $price, $cell['match']->verdict, $currency, $companyId), $prices), $row['cells'], $seen);
+            $count = count(array_filter(array_merge(...$pairs)));
+            $told = $count > $told['count'] ? ['count' => $count, 'currency' => $currency, 'pairs' => $pairs] : $told;
+        }
+
+        $beside = array_filter([...array_map(static fn (array $cell): ?PricePair => $cell['pair'] ?? null, $row['cells']), ...array_reverse(array_merge(...$told['pairs']))]);
+
         return [
-            'points' => StrategyRivalPrice::query()->where('strategy_rival_item_id', $item->id)->where('seen_on', '>=', $since)->orderBy('seen_on')->orderBy('id')->limit(2000)->get()->all(),
-            'ours' => $offer?->price,
+            'ours' => array_find($beside, static fn (PricePair $one): bool => $one->ours?->currency === $told['currency'])?->ours,
+            'lines' => array_map(static fn (array $prices, array $pairs): array => array_map(static fn (StrategyRivalPrice $price, ?PricePair $pair): array => ['price' => $price, 'on_basis' => $pair?->theirs], $prices, $pairs), $seen, $told['pairs']),
         ];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $cells
+     * @return list<array<string, mixed>>
+     */
+    private static function thatCompare(array $cells): array
+    {
+        return array_values(array_filter($cells, static fn (array $cell): bool => ($cell['pair'] ?? null) instanceof PricePair));
     }
 
     /**
@@ -134,10 +162,10 @@ final readonly class Comparison
         return array_map(static fn (array $of): array => self::chosen($of, $today), self::looks($itemIds));
     }
 
-    /** What theirs came to on the basis both share, on the day it was seen: for a line over time, which is no comparison with a price of ours of another day. */
-    public function onTheSharedBasis(OurOffer $offer, StrategyRivalItem $item, StrategyRivalPrice $price, string $verdict, ?string $currency, ?int $companyId): ?Money
+    /** The two on the basis both share and in this one currency, as if ours had been stated on the day theirs was seen. */
+    private function onItsDay(OurOffer $offer, StrategyRivalItem $item, StrategyRivalPrice $price, string $verdict, string $currency, ?int $companyId): ?PricePair
     {
-        if ($offer->price === null || $currency === null) {
+        if ($offer->price === null) {
             return null;
         }
 
@@ -145,8 +173,7 @@ final readonly class Comparison
         $thatDay = new StatedPrice($ours->amount, $price->seen_on->toDateString(), $ours->measure, $ours->period, $ours->place, $ours->tax, $ours->shipping, $ours->shippingAmount, $ours->isSure);
         $pair = $this->prices->between($thatDay, self::stated($item, $price), $currency, $companyId, isTheSamePack: $verdict === StrategyItemMatch::EXACT && self::hasOurNumber($offer, $item));
 
-        // A line has one currency.
-        return $pair->compares() && $pair->theirs?->currency === $currency ? $pair->theirs : null;
+        return $pair->compares() && $pair->theirs?->currency === $currency ? $pair : null;
     }
 
     public static function stated(StrategyRivalItem $item, StrategyRivalPrice $price): StatedPrice
@@ -239,7 +266,7 @@ final readonly class Comparison
      * Where we stand among those that compare, on the basis and in the currency that most of them share.
      *
      * @param  list<array<string, mixed>>  $cells
-     * @return array{cells: list<array<string, mixed>>, among: array<string, mixed>}
+     * @return array{cells: list<array<string, mixed>>, among: array<string, mixed>, currency: ?string}
      */
     private function amongThem(array $cells): array
     {
@@ -263,7 +290,7 @@ final readonly class Comparison
         $pair = $shared === [] ? null : $cells[array_key_first($shared)]['pair'];
         $isEnough = $among['counted'] >= self::LEAST_FOR_A_PLACE;
 
-        return ['cells' => $cells, 'among' => [
+        return ['cells' => $cells, 'currency' => $pair?->theirs?->currency, 'among' => [
             'basis' => $pair?->basis, 'counted' => $among['counted'], 'middle' => $isEnough ? $among['middle'] : null, 'low' => $among['low'], 'high' => $among['high'],
             'percent' => $isEnough && $pair?->ours !== null ? ComparablePrices::percent($among['middle'], $pair->ours) : null,
             'why_none' => $isEnough ? null : Said::of('strategy_rivals.compare.too_few', ['count' => $among['counted'], 'least' => self::LEAST_FOR_A_PLACE]),

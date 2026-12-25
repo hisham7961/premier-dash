@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Ai\Agents\AgentRegistry;
 use App\Domain\Ai\Agents\TaskClass;
+use App\Domain\Ai\Answer\DraftsMade;
 use App\Domain\Ai\Attachments\AttachmentRefused;
 use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Ai\Attachments\AttachmentView;
@@ -75,6 +76,7 @@ class AiChatController extends Controller
         private readonly Recordings $recordings,
         private readonly Subjects $subjects,
         private readonly LegalEntityContext $entities,
+        private readonly DraftsMade $drafts,
     ) {}
 
     /** This reader's conversations, newest activity first. */
@@ -647,7 +649,7 @@ class AiChatController extends Controller
             'state' => $message->state,
             'failure' => $message->failure,
             // What has to be known of it today stands before what it said then.
-            'blocks' => [...($message->remark === null ? [] : [$message->remark]), ...($message->blocks ?? [])],
+            'blocks' => [...($message->remark === null ? [] : [$message->remark]), ...$this->drafts->shownIn($message)],
             // The user's own words go back verbatim; an assistant turn is read from its blocks,
             // so the raw model text never has to be rendered by anything.
             'content' => $message->role === AiMessage::USER ? $message->content : null,

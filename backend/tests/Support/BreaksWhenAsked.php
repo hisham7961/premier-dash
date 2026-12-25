@@ -6,6 +6,7 @@ namespace Tests\Support;
 
 use App\Domain\Strategy\Contracts\BriefAsk;
 use App\Domain\Strategy\Contracts\BriefPart;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\SpeaksInABrief;
 use App\Domain\Strategy\Contracts\TellsTheTower;
@@ -31,7 +32,7 @@ final class BreaksWhenAsked implements SaysWhatWaits, SpeaksInABrief, TellsTheTo
         return [];
     }
 
-    public function waiting(LegalEntity $company, User $reader): array
+    public function waiting(LegalEntity $company, User $reader, PutOff $putOff): array
     {
         DB::statement('select nothing_of_the_kind');
 

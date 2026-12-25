@@ -132,7 +132,7 @@ final readonly class BriefMaker
 
     public static function rank(string $severity): int
     {
-        return array_flip(Severity::ALL)[$severity] ?? count(Severity::ALL);
+        return Severity::rank($severity);
     }
 
     /** @param  array<string, mixed>  $section */

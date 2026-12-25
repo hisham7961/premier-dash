@@ -7,6 +7,7 @@ namespace Tests\Feature\Strategy\Know;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Strategy\Contracts\BriefAsk;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Contracts\Turn;
@@ -86,7 +87,7 @@ final class ProfileOnTheSurfacesTest extends TestCase
         });
 
         foreach ([[$this->insider, true], [$this->reader, false]] as [$person, $isTheirs]) {
-            $rows = $this->unattended($this->ours, fn (): array => $this->surfaces()->waiting($this->ours, $person));
+            $rows = $this->unattended($this->ours, fn (): array => $this->surfaces()->waiting($this->ours, $person, new PutOff));
             self::assertCount(1, $rows);
             self::assertSame(['know.facts', $isTheirs, '2027-06-15'], [$rows[0]->kind, $rows[0]->isTheirs, $rows[0]->since]);
             self::assertStringContainsString('3', $rows[0]->title->in('en'));

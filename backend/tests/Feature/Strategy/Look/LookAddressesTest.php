@@ -6,6 +6,7 @@ namespace Tests\Feature\Strategy\Look;
 
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Strategy\Contracts\BriefAsk;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Discovery\Aim;
@@ -284,9 +285,9 @@ final class LookAddressesTest extends TestCase
 
         $this->look($this->ours, new Aim('competitor', words: ['cosmetics']));
         $this->assertSame(['look.candidates', TowerCard::WATCH, 1], $cards()['look.candidates']);
-        $waiting = $this->readingAs($this->owner, fn () => $said->waiting($this->ours, $this->owner));
+        $waiting = $this->readingAs($this->owner, fn () => $said->waiting($this->ours, $this->owner, new PutOff));
         $this->assertSame([['look.candidate', true]], array_map(static fn ($one): array => [$one->kind, $one->isTheirs], $waiting));
-        $this->assertFalse($this->readingAs($this->insider, fn () => $said->waiting($this->ours, $this->insider))[0]->isTheirs);
+        $this->assertFalse($this->readingAs($this->insider, fn () => $said->waiting($this->ours, $this->insider, new PutOff))[0]->isTheirs);
         $this->assertSame(['find', 'watched'], array_slice(array_values(array_unique(array_map(static fn ($one): string => $one->kind, $this->readingAs($this->owner, fn () => $said->find($this->ours, $this->owner, 'lamia', 5))))), 0, 2));
         $part = $this->unattended($this->ours, fn () => $said->part(new BriefAsk($this->known($this->ours), $days)));
         $this->assertSame(['strategy_look.brief.found'], array_map(static fn ($one): string => $one->said->key, $part->facts));

@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import { openPage } from '../../../testing/openPage.mjs';
 import { strategyCompanies } from '../../../testing/strategy.mjs';
 
+const { default: AskPanel } = await import('../../../components/AskPanel.vue');
+
 const fixture = (name) => JSON.parse(readFileSync(new URL(`../../../../../../tools/screens/fixtures/strategy/${name}.json`, import.meta.url)));
 const AT = '/strategy/companies/7/officer';
 const officer = (over = {}) => ({ data: { ...fixture('officer').data, ...over } });
@@ -23,6 +25,7 @@ const open = (path, answers = {}, over = {}) => openPage(path, {
 const missing = () => new Response(JSON.stringify({ message: 'Not found.' }), { status: 404, headers: { 'Content-Type': 'application/json' } });
 const OFFICER = '/strategy/officer?entity=7';
 const WORKSPACE = '/strategy/workspace?entity=7';
+const waitFor = async (met) => { for (let turn = 0; turn < 500 && !met(); turn += 1) await new Promise((resolve) => setTimeout(resolve, 1)); assert.ok(met()); };
 const sent = (view, end) => view.asked.filter(({ path, method }) => method !== 'GET' && path.endsWith(end)).map(({ body }) => body);
 
 test('it says how it stands, what asks first, what was not possible and why, and holds back what is not theirs', async () => {
@@ -180,7 +183,7 @@ test('an earlier answer marks what kind of statement a line is, and what it offe
     for (const kind of ['Draft', 'Suggestion', 'Approved decision']) assert.ok(marks.includes(kind), kind);
     assert.equal(sent(view, '/decisions').length, 0);
     await view.click('Create the draft');
-    assert.deepEqual(sent(view, '/decisions'), [{ kind: 'other', language: 'en', question: 'Move the spring campaign?', why: 'Two competitors begin in March.' }]);
+    assert.deepEqual(sent(view, '/decisions'), [{ kind: 'other', language: 'en', question: 'Move the spring campaign?', why: 'Two competitors begin in March.', offered_in: 2 }]);
     assert.equal(view.where().path, '/strategy/decisions/12');
 
     // Whoever comes back to the answer finds the draft it made, and does not make another.
@@ -188,6 +191,59 @@ test('an earlier answer marks what kind of statement a line is, and what it offe
     assert.doesNotMatch(view.text(), /Create the draft/);
     assert.ok(view.all('a').some((one) => one.props.href === '/strategy/decisions/12?entity=7' && one.text().includes('Open the draft')));
     assert.equal(sent(view, '/decisions').length, 1);
+    view.close();
+});
+
+test('whoever leaves while a draft is being made finds it under way, then finds the draft', async () => {
+    let made = null;
+    const view = await open(`${WORKSPACE}&conversation=7001`, {
+        'POST /strategy/companies/7/decisions': () => new Promise((resolve) => { made = () => resolve({ data: { id: 12 } }); }),
+    });
+    const button = () => view.all('button').find((one) => one.text().includes('Create the draft'));
+    const pressed = view.click('Create the draft');
+    await view.leave(OFFICER);
+    await view.leave(`${WORKSPACE}&conversation=7001`);
+    await waitFor(() => button() !== undefined);
+    assert.equal(button().props['aria-busy'], 'true');
+
+    made();
+    await pressed;
+    assert.equal(sent(view, '/decisions').length, 1);
+    assert.equal(view.where().path, '/strategy/workspace');
+    assert.ok(view.all('a').some((one) => one.props.href === '/strategy/decisions/12?entity=7' && one.text().includes('Open the draft')));
+    view.close();
+});
+
+test('an answer that knows its draft leads there, also after the page was loaded again', async () => {
+    const talk = structuredClone(fixture('conversation'));
+    Object.assign(talk.data.messages[1].blocks.find(({ type }) => type === 'offer'), { made: '/strategy/decisions/12?entity=7' });
+    const view = await open(`${WORKSPACE}&conversation=7001`, { '/ai/conversations/7001': talk });
+
+    assert.doesNotMatch(view.text(), /Create the draft/);
+    assert.ok(view.all('a').some((one) => one.props.href === '/strategy/decisions/12?entity=7' && one.text().includes('Open the draft')));
+    view.close();
+});
+
+test('a draft made from the panel takes nobody away from the page they went to meanwhile', async () => {
+    let made = null;
+    const [, answered] = fixture('conversation').data.messages;
+    const view = await open(OFFICER, {
+        'POST /ai/conversations/ask': { data: { conversation: { id: 7001 }, question: { id: 8, role: 'user', state: 'answered', content: 'Move it?', blocks: [], sources: [] }, message: answered } },
+        'POST /strategy/companies/7/decisions': () => new Promise((resolve) => { made = () => resolve({ data: { id: 12 } }); }),
+    }, { beside: AskPanel });
+    await view.openPanel({ kind: 'strategy_company', id: '7', label: 'Gulf Harbour' });
+    const field = view.all('textarea').at(-1);
+    field.value = 'Move it?';
+    await view.fire(field, 'input');
+    await view.fire(view.all('form').at(-1), 'submit');
+
+    const pressed = view.click('Create the draft');
+    await waitFor(() => made !== null);
+    await view.leave(WORKSPACE);
+    made();
+    await pressed;
+    assert.equal(view.where().path, '/strategy/workspace');
+    assert.ok(view.all('a').some((one) => one.props.href === '/strategy/decisions/12?entity=7' && one.text().includes('Open the draft')));
     view.close();
 });
 

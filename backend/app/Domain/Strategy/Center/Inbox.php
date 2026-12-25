@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\EntityClock;
 use App\Domain\Strategy\Approval\ApprovedRecords;
 use App\Domain\Strategy\Approval\RequestsWaiting;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\Waiting;
@@ -60,37 +61,51 @@ final readonly class Inbox
     public function __construct(private iterable $parts, private EntityClock $clock, private ApprovedRecords $records, private AuditLogger $audit) {}
 
     /**
-     * @return array{entries: list<InboxEntry>, could_not_say: int, more: list<string>} how many parts failed to answer, and the kinds of which more wait than are told
+     * How many parts failed to answer, the kinds of which more wait than are told, and those of them of which
+     * something this reader put off is not told either.
+     *
+     * @return array{entries: list<InboxEntry>, could_not_say: int, more: list<string>, put_off_behind: list<string>}
      */
     public function of(LegalEntity $company, User $reader): array
     {
         $today = $this->clock->today($company)->toDateString();
-        [$all, $failed] = $this->ask($company, $reader);
         $marks = StrategyInboxMark::query()->where('legal_entity_id', $company->id)->where('user_id', $reader->id)->get()->keyBy(static fn (StrategyInboxMark $one): string => $one->kind.':'.$one->record_id);
+        $putOff = new PutOff($marks->filter(static fn (StrategyInboxMark $one): bool => $one->put_off_until !== null && $one->put_off_until->toDateString() > $today)
+            ->map(static fn (StrategyInboxMark $one): array => ['until' => $one->put_off_until->toDateString(), 'severity' => (string) $one->severity])->all());
+        [$all, $failed] = $this->ask($company, $reader, $putOff);
         $entries = [];
 
         foreach (self::together($all, (int) $company->id) as $things) {
-            usort($things, static fn (Waiting $a, Waiting $b): int => [! $a->isTheirs, ! self::isARequest($a), self::rank($a->severity)] <=> [! $b->isTheirs, ! self::isARequest($b), self::rank($b->severity)]);
+            usort($things, static fn (Waiting $a, Waiting $b): int => [! $a->isTheirs, ! self::isARequest($a), Severity::rank($a->severity)] <=> [! $b->isTheirs, ! self::isARequest($b), Severity::rank($b->severity)]);
             $first = $things[0];
-            $severity = array_reduce($things, static fn (string $worst, Waiting $one): string => self::rank($one->severity) < self::rank($worst) ? $one->severity : $worst, $first->severity);
+            $severity = array_reduce($things, static fn (string $worst, Waiting $one): string => Severity::rank($one->severity) < Severity::rank($worst) ? $one->severity : $worst, $first->severity);
             $due = array_filter(array_map(static fn (Waiting $one): ?string => $one->dueOn, $things));
             $mark = $marks->get($first->kind.':'.$first->recordId);
-            // Put off, it is back on its day, or earlier where it has become graver.
-            $putOff = $mark?->put_off_until?->toDateString();
-            $isPutOff = $putOff !== null && $putOff > $today && self::rank($severity) >= self::rank($mark->severity);
             $entries[] = new InboxEntry(
                 $first, array_slice($things, 1), $severity, $due === [] ? null : min($due), $due !== [] && min($due) < $today, array_any($things, static fn (Waiting $one): bool => $one->isTheirs),
-                $mark?->seen_at?->toIso8601String(), $isPutOff ? $putOff : null, $mark?->note,
+                $mark?->seen_at?->toIso8601String(), $putOff->until($first->kind, $first->recordId, $severity), $mark?->note, self::kindsWithMore($things),
             );
         }
 
-        usort($entries, static fn (InboxEntry $a, InboxEntry $b): int => [self::rank($a->severity), ! $a->isOverdue, $a->dueOn ?? '9999', $a->first->since, $a->first->kind, $a->first->recordId]
-            <=> [self::rank($b->severity), ! $b->isOverdue, $b->dueOn ?? '9999', $b->first->since, $b->first->kind, $b->first->recordId]);
+        usort($entries, static fn (InboxEntry $a, InboxEntry $b): int => [Severity::rank($a->severity), ! $a->isOverdue, $a->dueOn ?? '9999', $a->first->since, $a->first->kind, $a->first->recordId]
+            <=> [Severity::rank($b->severity), ! $b->isOverdue, $b->dueOn ?? '9999', $b->first->since, $b->first->kind, $b->first->recordId]);
+
+        $more = self::kindsWithMore($all);
+        $notTold = array_diff($putOff->things(), array_map(static fn (Waiting $one): string => $one->kind.':'.$one->recordId, $all));
 
         return [
-            'entries' => $entries, 'could_not_say' => $failed,
-            'more' => array_values(array_unique(array_map(static fn (Waiting $one): string => $one->kind, array_filter($all, static fn (Waiting $one): bool => $one->hasMoreBehind)))),
+            'entries' => $entries, 'could_not_say' => $failed, 'more' => $more,
+            'put_off_behind' => array_values(array_filter($more, static fn (string $kind): bool => array_any($notTold, static fn (string $thing): bool => str_starts_with($thing, $kind.':')))),
         ];
+    }
+
+    /**
+     * @param  list<Waiting>  $things
+     * @return list<string>
+     */
+    private static function kindsWithMore(array $things): array
+    {
+        return array_values(array_unique(array_map(static fn (Waiting $one): string => $one->kind, array_filter($things, static fn (Waiting $one): bool => $one->hasMoreBehind))));
     }
 
     /**
@@ -121,13 +136,13 @@ final readonly class Inbox
     }
 
     /** @return array{0: list<Waiting>, 1: int} */
-    private function ask(LegalEntity $company, User $reader): array
+    private function ask(LegalEntity $company, User $reader, PutOff $putOff): array
     {
         [$all, $failed] = [[], 0];
 
         foreach ($this->parts as $part) {
             try {
-                array_push($all, ...DB::transaction(static fn (): array => $part->waiting($company, $reader)));
+                array_push($all, ...DB::transaction(static fn (): array => $part->waiting($company, $reader, $putOff)));
             } catch (Throwable $e) {
                 report($e);
                 $failed++;
@@ -180,12 +195,5 @@ final readonly class Inbox
     private static function isARequest(Waiting $one): bool
     {
         return $one->kind === RequestsWaiting::KIND;
-    }
-
-    public static function rank(string $severity): int
-    {
-        $at = array_search($severity, Severity::ALL, true);
-
-        return $at === false ? count(Severity::ALL) : (int) $at;
     }
 }

@@ -69,6 +69,12 @@ test('a list that cannot hold all that waits says so, and a part that only had m
     assert.match(failed.text(), /Alerts could not be asked\./);
     assert.doesNotMatch(failed.text(), /More waits/);
     failed.close();
+
+    // Nothing in a list that was cut is neither nothing at all nor a part that failed.
+    const chosen = await open('decisions', { answers: { '/inbox': { data: [], meta: { ...meta, total: 0, is_whole: false, could_not_say: null, more } } } });
+    assert.match(chosen.text(), /More waits than is listed here\.[\s\S]*None is among what was gathered\./);
+    assert.doesNotMatch(chosen.text(), /not every part could be asked|Nothing waits now/);
+    chosen.close();
 });
 
 test('what waits stands the gravest first; it can be seen, put off, or made a question', async () => {

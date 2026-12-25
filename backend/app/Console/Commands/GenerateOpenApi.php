@@ -227,6 +227,12 @@ final class GenerateOpenApi extends Command
                 .' `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.';
         }
 
+        if (in_array('offer.once', $middleware, true)) {
+            $operation['description'] = trim(($operation['description'] ?? '').' With `offered_in`, the answer of the assistant'
+                .' that offered this draft, one offer makes one draft: asked for again it answers 200 with the draft that is there,'
+                .' and 409 while that one is still being written.');
+        }
+
         if ($throttle !== null) {
             $operation['x-rate-limit'] = $throttle;
         }
@@ -467,7 +473,7 @@ final class GenerateOpenApi extends Command
         'api.v1.strategy.companies.office.briefs.report' => ['201' => 'Envelope'],
         'api.v1.strategy.companies.office.meetings.open' => ['200' => 'Envelope', '201' => 'Envelope'],
         'api.v1.strategy.companies.officer.mandates.propose' => ['201' => 'Envelope'],
-        'api.v1.strategy.companies.opportunities.store' => ['201' => 'Envelope'],
+        'api.v1.strategy.companies.opportunities.store' => ['200' => 'Envelope', '201' => 'Envelope'],
         'api.v1.strategy.companies.opportunities.looks.store' => ['202' => 'Envelope'],
         'api.v1.strategy.companies.opportunities.readings.store' => ['201' => 'Envelope'],
         'api.v1.strategy.companies.opportunities.reviews.store' => ['201' => 'Envelope'],
@@ -475,7 +481,7 @@ final class GenerateOpenApi extends Command
         'api.v1.strategy.companies.opportunities.papers.versions.export' => ['201' => 'Envelope'],
         'api.v1.strategy.companies.guard.guardians.propose' => ['201' => 'Envelope'],
         'api.v1.strategy.companies.inbox.take' => ['201' => 'Envelope'],
-        'api.v1.strategy.companies.decisions.store' => ['201' => 'Envelope'],
+        'api.v1.strategy.companies.decisions.store' => ['200' => 'Envelope', '201' => 'Envelope'],
         'api.v1.strategy.companies.decisions.lessons.store' => ['201' => 'Envelope'],
         'api.v1.strategy.companies.decisions.tasks.store' => ['201' => 'Envelope'],
         'api.v1.strategy.companies.decisions.sessions.store' => ['200' => 'Envelope', '201' => 'Envelope'],
@@ -488,7 +494,7 @@ final class GenerateOpenApi extends Command
         'api.v1.strategy.companies.presence.mentions.store' => ['202' => 'Envelope'],
         'api.v1.strategy.companies.presence.channels.exports.store' => ['201' => 'Envelope'],
         'api.v1.strategy.companies.presence.advice.give' => ['201' => 'Envelope'],
-        'api.v1.strategy.companies.plans.store' => ['201' => 'Envelope'],
+        'api.v1.strategy.companies.plans.store' => ['200' => 'Envelope', '201' => 'Envelope'],
         'api.v1.strategy.companies.plans.ask' => ['201' => 'Envelope'],
         'api.v1.strategy.companies.plans.versions.store' => ['201' => 'Envelope'],
         'api.v1.strategy.companies.plans.steps.store' => ['201' => 'Envelope'],
@@ -676,7 +682,7 @@ final class GenerateOpenApi extends Command
         'api.v1.legal.filing-connections.destroy' => ['204' => 'None'],
         'api.v1.legal.entities.correspondence.approval-request' => ['201' => 'Envelope'],
         'api.v1.legal.entities.correspondence.store' => ['201' => 'Envelope'],
-        'api.v1.legal.entities.contract-texts.store' => ['201' => 'Envelope'],
+        'api.v1.legal.entities.contract-texts.store' => ['200' => 'Envelope', '201' => 'Envelope'],
         'api.v1.legal.entities.contract-texts.approval-request' => ['201' => 'Envelope'],
         'api.v1.legal.entities.documents.store' => ['201' => 'Envelope'],
         'api.v1.legal.entities.correspondence.drafts.store' => ['201' => 'Envelope'],
@@ -950,6 +956,9 @@ final class GenerateOpenApi extends Command
      * @var list<string>
      */
     private const CONFLICTS = [
+        'api.v1.legal.entities.contract-texts.store',
+        'api.v1.strategy.companies.decisions.store',
+        'api.v1.strategy.companies.plans.store',
         'api.v1.ai.conversations.ask',
         'api.v1.strategy.companies.officer.steps.answer',
         'api.v1.strategy.companies.markets.entries.decide',

@@ -31,21 +31,26 @@ final readonly class Waiting implements JsonSerializable
     ) {}
 
     /**
-     * So many of one kind and no more. A piece reads one more than it tells of; where that one is there, the
-     * last one told says that others wait behind it, or a list that was cut would read as all there is.
+     * So many of one kind and no more, not counting what the reader put off. A piece reads one more than it
+     * tells of ({@see PutOff::reading}); where that one is there, the last one told says that others wait
+     * behind it, or a list that was cut would read as all there is.
      *
      * @param  iterable<self>  $all
      * @return list<self>
      */
-    public static function atMost(int $most, iterable $all): array
+    public static function atMost(int $most, iterable $all, PutOff $putOff): array
     {
-        $told = [];
+        [$told, $count, $last] = [[], 0, 0];
 
         foreach ($all as $one) {
-            if (count($told) === $most) {
-                $told[$most - 1] = new self(...['hasMoreBehind' => true] + get_object_vars($told[$most - 1]));
+            if ($putOff->until($one->kind, $one->recordId, $one->severity) === null) {
+                if ($count === $most) {
+                    $told[$last] = new self(...['hasMoreBehind' => true] + get_object_vars($told[$last]));
 
-                break;
+                    break;
+                }
+
+                [$count, $last] = [$count + 1, count($told)];
             }
 
             $told[] = $one;

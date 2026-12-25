@@ -41,7 +41,7 @@ return [
             Route::get('{decision}/changes', [DecisionsController::class, 'changed'])->middleware('throttle:analytics')->name('changed');
 
             Route::middleware($prepare)->group(static function (): void {
-                Route::post('/', [DecisionsController::class, 'store'])->name('store');
+                Route::post('/', [DecisionsController::class, 'store'])->middleware('offer.once')->name('store');
                 Route::patch('{decision}', [DecisionsController::class, 'change'])->name('change');
                 Route::put('{decision}/version', [DecisionsController::class, 'write'])->name('write');
 

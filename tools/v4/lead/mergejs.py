@@ -30,7 +30,7 @@ def join(t,m):
     return a+mid+b
 left=subprocess.run(['git','diff','--name-only','--diff-filter=U'],capture_output=True,text=True).stdout.split()
 for f in left:
-    if not re.search(r'\.(js|mjs|css)$',f): continue
+    if not re.search(r'\.(js|mjs|css)$|lib/models/strategy_pages\.dart$',f): continue
     t=open(f,encoding='utf8').read(); n=len(H.findall(t))
     if not n: continue
     if SHARED.search(f):

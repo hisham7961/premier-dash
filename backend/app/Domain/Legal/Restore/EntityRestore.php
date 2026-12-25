@@ -56,8 +56,26 @@ final class EntityRestore
         'approvals: a request nobody had answered comes back withdrawn' => "update restoring_approvals set status = 'withdrawn', decided_at = :now, decision_note = :why where status = 'pending'",
         'approvals: an agreement nobody had used comes back with its time over' => "update restoring_approvals set expires_at = least(expires_at, :now::timestamptz) where status = 'approved' and consumed_at is null",
         'legal_data_room_links: a link that still opened a room comes back taken back' => 'update restoring_legal_data_room_links set revoked_at = :now where revoked_at is null and expires_at > :now::timestamptz',
+        // A link is given for as long as the room stands and was let out, and whoever gives one is asked for no second approval.
+        'legal_data_rooms: a room that had been let out comes back ended' => 'update restoring_legal_data_rooms set ended_at = :now, ended_by = null, ended_reason = :why where ended_at is null and released_at is not null and closes_at > :now::timestamptz',
         'legal_guardrail_releases: a release that still stood comes back taken back' => 'update restoring_legal_guardrail_releases set revoked_at = :now, revoked_reason = :why where revoked_at is null and expires_at > :now::timestamptz',
         'legal_officer_mandates: leave for the legal officer that stood comes back taken back' => 'update restoring_legal_officer_mandates set enabled = false, ended_at = :now, ended_by = null where enabled',
+        'legal_standing_tasks: work that came round again comes back switched off' => 'update restoring_legal_standing_tasks set enabled = false where enabled',
+        'user_entity_permissions: a permission on the books that still stood comes back taken back' => 'update restoring_user_entity_permissions set revoked_at = :now, revoked_by = null, revoked_reason = :why where revoked_at is null and (expires_at is null or expires_at > :now::timestamptz)',
+        'intercompany_relationships: leave to read two companies side by side comes back taken back' => "update restoring_intercompany_relationships set state = 'revoked', revoked_at = :now, revoked_by = null, revoked_because = :why where state <> 'revoked'",
+        // One a closed period rests on is part of that close.
+        'legal_closing_exceptions: what was accepted as missing from a period still open comes back taken back' => <<<'SQL'
+            update restoring_legal_closing_exceptions e set ended_at = :now, ended_by = null, ended_because = case when e.accepted_at is null then 'withdrawn' else 'taken_back' end
+            where e.ended_at is null and not exists (
+                select 1 from restoring_legal_closing_periods p where p.id = e.closing_period_id and p.status = 'approved'
+                union all select 1 from legal_closing_periods p where p.id = e.closing_period_id and p.status = 'approved')
+            SQL,
+        // What the platform worked out stands beside it all the while, and is what remains.
+        'legal_obligations: a duty somebody judged otherwise comes back with the status that was worked out' => <<<'SQL'
+            update restoring_legal_obligations d set compliance_status = d.computed_status
+            where d.computed_status is not null and exists (select 1 from restoring_legal_obligation_overrides o where o.legal_obligation_id = d.id and o.state = 'in_force')
+            SQL,
+        'legal_obligation_overrides: a judgement in the place of the one worked out comes back ended' => "update restoring_legal_obligation_overrides set state = 'ended', ended_at = :now, ended_because = 'taken_back' where state in ('awaiting', 'in_force')",
         'strategy_companies: a company whose strategic center was on comes back with it off' => 'update restoring_strategy_companies set is_on = false, turned_at = :now, turned_by = null, turned_because = :why where is_on',
         'research_budgets: a budget in force comes back ended' => "update restoring_research_budgets set state = 'ended', ended_at = :now where state = 'in_force'",
         'research_budgets: a budget nobody had approved comes back withdrawn' => "update restoring_research_budgets set state = 'withdrawn', ended_at = :now where state = 'waiting'",

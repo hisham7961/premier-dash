@@ -15,6 +15,7 @@ use App\Domain\Strategy\Contracts\Found;
 use App\Domain\Strategy\Contracts\IsFoundBySearch;
 use App\Domain\Strategy\Contracts\PortfolioFact;
 use App\Domain\Strategy\Contracts\PortfolioRow;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\SpeaksInABrief;
@@ -78,16 +79,16 @@ final readonly class PlansTold implements IsFoundBySearch, SaysWhatWaits, Speaks
         return $cards;
     }
 
-    public function waiting(LegalEntity $company, User $reader): array
+    public function waiting(LegalEntity $company, User $reader, PutOff $putOff): array
     {
         $holds = static fn (string $permission): bool => CompanyAuthority::holdsForEntity($reader, $permission, (int) $company->id);
-        $versions = StrategyPlanVersion::query()->with('plan')->where('state', StrategyPlanVersion::WAITING)->orderBy('submitted_at')->limit(self::MOST_WAITING + 1)->get()
+        $versions = StrategyPlanVersion::query()->with('plan')->where('state', StrategyPlanVersion::WAITING)->orderBy('submitted_at')->limit($putOff->reading(self::MOST_WAITING))->get()
             ->map(static fn (StrategyPlanVersion $one): Waiting => new Waiting('plans.version', (int) $one->id, Said::of('strategy_plans.waiting.version', ['plan' => $one->name, 'version' => $one->version]), Severity::HIGH, $one->submitted_at->toDateString(), PlanPages::version((int) $one->strategy_plan_id, $one->version), isTheirs: $holds(Permissions::STRATEGY_APPROVE) && ! in_array((int) $reader->id, $one->writers, true)));
-        $reviews = StrategyPlanReview::query()->with('plan')->where('state', StrategyPlanReview::OPEN)->orderBy('id')->limit(self::MOST_WAITING + 1)->get()
+        $reviews = StrategyPlanReview::query()->with('plan')->where('state', StrategyPlanReview::OPEN)->orderBy('id')->limit($putOff->reading(self::MOST_WAITING))->get()
             ->map(static fn (StrategyPlanReview $one): Waiting => new Waiting('plans.review', (int) $one->id, Said::of('strategy_plans.waiting.review', ['plan' => $one->plan->name, 'count' => count($one->found)]),
                 array_any($one->found, static fn (array $point): bool => $point['is_material']) ? Severity::MEDIUM : Severity::LOW, $one->on_day->toDateString(), PlanPages::plan((int) $one->strategy_plan_id), isTheirs: $holds(Permissions::STRATEGY_PREPARE)));
 
-        return [...Waiting::atMost(self::MOST_WAITING, $versions), ...Waiting::atMost(self::MOST_WAITING, $reviews)];
+        return [...Waiting::atMost(self::MOST_WAITING, $versions, $putOff), ...Waiting::atMost(self::MOST_WAITING, $reviews, $putOff)];
     }
 
     public function find(LegalEntity $company, User $reader, string $words, int $limit): array

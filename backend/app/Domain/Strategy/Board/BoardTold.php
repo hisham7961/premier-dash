@@ -7,13 +7,13 @@ namespace App\Domain\Strategy\Board;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
-use App\Domain\Strategy\Center\Inbox;
 use App\Domain\Strategy\Contracts\BriefAsk;
 use App\Domain\Strategy\Contracts\BriefFact;
 use App\Domain\Strategy\Contracts\BriefPart;
 use App\Domain\Strategy\Contracts\IsFoundBySearch;
 use App\Domain\Strategy\Contracts\PortfolioFact;
 use App\Domain\Strategy\Contracts\PortfolioRow;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\SpeaksInABrief;
@@ -46,7 +46,7 @@ final readonly class BoardTold implements IsFoundBySearch, SaysWhatWaits, Speaks
 
     public function __construct(private EntityClock $clock) {}
 
-    public function waiting(LegalEntity $company, User $reader): array
+    public function waiting(LegalEntity $company, User $reader, PutOff $putOff): array
     {
         $holds = static fn (string $permission): bool => CompanyAuthority::holdsForEntity($reader, $permission, (int) $company->id);
         [$prepares, $approves] = [$holds(Permissions::STRATEGY_PREPARE), $holds(Permissions::STRATEGY_APPROVE)];
@@ -132,7 +132,7 @@ final readonly class BoardTold implements IsFoundBySearch, SaysWhatWaits, Speaks
         $steps = $this->news($company, $ask)->with('decision')->orderByDesc('id')->limit($ask->most(self::IN_A_BRIEF * 4))->get()->unique('decision_id')->filter(static fn (StrategyDecisionStep $one): bool => $one->decision !== null);
 
         if ($steps->isNotEmpty()) {
-            return BriefPart::of(self::SECTION, $title, $steps->sortBy(static fn (StrategyDecisionStep $one): array => [Inbox::rank($one->decision->severity), -$one->id])->take($ask->most(self::IN_A_BRIEF))
+            return BriefPart::of(self::SECTION, $title, $steps->sortBy(static fn (StrategyDecisionStep $one): array => [Severity::rank($one->decision->severity), -$one->id])->take($ask->most(self::IN_A_BRIEF))
                 ->map(fn (StrategyDecisionStep $one): BriefFact => new BriefFact(
                     Said::of('strategy_board.brief.'.$one->step, ['title' => self::titleOf($one->decision)]), in_array($one->step, ['not_the_same_any_more', 'look_again'], true) ? $one->decision->severity : Severity::LOW,
                     $one->created_at->setTimezone($this->clock->zoneOf($company)['zone'])->toDateString(), needs: $one->needs ?? [], link: BoardPages::decision($one->decision),

@@ -248,6 +248,14 @@ void main() {
     );
     expect(arabic.says('أمور، والمعروض هو الأكثر إلحاحًا'), isTrue);
     expect(arabic.says('ينتظر أكثر من'), isTrue);
+
+    // With nothing to show it is no list of nothing, and no number is told.
+    final empty = waits(0, hasMore: true);
+    mapOf(mapOf(empty['data'])['waiting'])['first'] = <Json>[];
+    final none = await _open(tester, 'strategy.tower', answers: {'$_at/tower': empty});
+    expect(none.says('More waits than could be gathered here.'), isTrue);
+    expect(none.says('Nothing waits for you.'), isFalse);
+    expect(none.says('More than'), isFalse);
   });
 
   testWidgets('the tower is worked out again by hand only, and over the days chosen', (

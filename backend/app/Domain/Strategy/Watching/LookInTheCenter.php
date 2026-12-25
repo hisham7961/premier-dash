@@ -14,6 +14,7 @@ use App\Domain\Strategy\Contracts\Found;
 use App\Domain\Strategy\Contracts\IsFoundBySearch;
 use App\Domain\Strategy\Contracts\PortfolioFact;
 use App\Domain\Strategy\Contracts\PortfolioRow;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\SpeaksInABrief;
@@ -82,16 +83,16 @@ final readonly class LookInTheCenter implements IsFoundBySearch, SaysWhatWaits, 
         ];
     }
 
-    public function waiting(LegalEntity $company, User $reader): array
+    public function waiting(LegalEntity $company, User $reader, PutOff $putOff): array
     {
         $decides = $reader->hasPermission(Permissions::STRATEGY_EVALUATE_SOURCES);
         $steers = $reader->hasPermission(Permissions::STRATEGY_MANAGE_WATCHLISTS);
-        $finds = $this->suggested($company)->orderByDesc('relevance')->orderBy('id')->limit(self::MOST_WAITING + 1)->get()->map(static fn (StrategyFind $one): Waiting => new Waiting(
+        $finds = $this->suggested($company)->orderByDesc('relevance')->orderBy('id')->limit($putOff->reading(self::MOST_WAITING))->get()->map(static fn (StrategyFind $one): Waiting => new Waiting(
             'look.candidate', (int) $one->id, Said::of('strategy_look.waits.candidate', ['name' => $one->name, 'kind' => Said::of('strategy_look.kinds.'.$one->kind)]), Severity::LOW,
             $one->found_on->toDateString(), self::FINDS.'/'.$one->id, isTheirs: $decides,
         ));
         $stopped = ! $reader->hasPermission(Permissions::STRATEGY_VIEW_SOURCES) ? collect() : StrategyResearchRun::query()->where('legal_entity_id', $company->id)->where('state', StrategyResearchRun::FAILED)
-            ->where('ended_at', '>=', now()->subDays(7))->whereNotNull('asked_by')->orderBy('id')->limit(self::MOST_WAITING + 1)->get()->map(fn (StrategyResearchRun $one): Waiting => new Waiting(
+            ->where('ended_at', '>=', now()->subDays(7))->whereNotNull('asked_by')->orderBy('id')->limit($putOff->reading(self::MOST_WAITING))->get()->map(fn (StrategyResearchRun $one): Waiting => new Waiting(
                 'look.run', (int) $one->id, Said::of('strategy_look.waits.run', ['kind' => Said::of('strategy_look.kinds.'.$one->kind)]), Severity::MEDIUM,
                 CarbonImmutable::parse($one->ended_at)->setTimezone($this->clock->zoneOf($company)['zone'])->toDateString(), self::RESEARCH.'/runs/'.$one->id, isTheirs: $steers,
             ));
@@ -105,7 +106,7 @@ final readonly class LookInTheCenter implements IsFoundBySearch, SaysWhatWaits, 
         $left = JoinedParties::whoWent((int) $company->id)->whereNull('went_over_at')->where('decided_at', '<', now()->subHour())->lazyById(self::MOST_WAITING)
             ->filter(static fn (StrategyParty $one): bool => $one->mayBeReadBy($reader))->map(fn (StrategyParty $one): ?Waiting => $this->notOver($one, $company))->filter();
 
-        return array_merge(...array_map(static fn (iterable $all): array => Waiting::atMost(self::MOST_WAITING, $all), [$left, $stopped, $deaf, $finds]));
+        return array_merge(...array_map(static fn (iterable $all): array => Waiting::atMost(self::MOST_WAITING, $all, $putOff), [$left, $stopped, $deaf, $finds]));
     }
 
     /** Somebody was joined with another, and what is kept of them has not come over. Nobody has to decide it, and everybody has to know that something is missing. */

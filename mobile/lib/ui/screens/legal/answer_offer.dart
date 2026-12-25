@@ -43,8 +43,9 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts, AutomaticKeepAlive
   @override
   bool get wantKeepAlive => busy || _made || _drafted != null || refusals.isNotEmpty;
 
-  /// Where the draft this offer made stands. It is not made a second time, also when the conversation is opened again.
-  String? get _drafted => widget.filters.drafted[_key];
+  /// Where the draft this offer made stands. It is not made a second time: the answer itself says where it is,
+  /// also on another device.
+  String? get _drafted => widget.filters.drafted[_key] ?? widget.offer['made'] as String?;
 
   late final _key = '${widget.turn} ${widget.offer['path']} ${jsonEncode(_asked)}';
 
@@ -70,13 +71,15 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts, AutomaticKeepAlive
   Future<void> _draft(int entity) async {
     final said = Strings.of(context)('strategy.cso.phone.drafted');
     final done = await act(() async {
+      // The answer it was offered in goes with it: the server makes one draft of one offer.
+      final asked = {..._asked, 'offered_in': ?widget.turn};
       final Json draft;
       if (_address![2] == 'contract-texts') {
         final desk = Desk(auth: widget.auth, filters: widget.filters, entity: {'id': entity});
-        draft = await desk.papers.beginContract(_asked);
+        draft = await desk.papers.beginContract(asked);
       } else {
         final desk = StrategyDesk.ofCompany(widget.auth.api, entity);
-        draft = mapOf((await desk.post(_address[2]!, _asked))['data']);
+        draft = mapOf((await desk.post(_address[2]!, asked))['data']);
       }
       widget.filters.drafted[_key] = '$_opensAt/${draft['id']}?entity=$entity';
     });

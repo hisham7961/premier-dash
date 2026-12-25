@@ -699,8 +699,29 @@ void main() {
     final sent = _sent(screen).single;
     expect(sent.path, '/strategy/companies/7/decisions');
     expect(mapOf(sent.body)['question'], 'Move the spring campaign?');
+    // The server makes one draft of one offer, by the answer it stands in.
+    expect(mapOf(sent.body)['offered_in'], 2);
     expect(screen.lines, isNot(contains('Create the draft')));
     expect(screen.says('The draft is made.'), isTrue);
+  });
+
+  testWidgets('an offer that was taken on another device leads to its draft', (tester) async {
+    final talk = _answer('conversation', (talk) {
+      for (final block in rowsOf(rowsOf(talk['messages'])[1]['blocks'])) {
+        if (block['type'] == 'offer') block['made'] = '/strategy/decisions/12?entity=7';
+      }
+    });
+    final screen = await _open(
+      tester,
+      'strategy.workspace',
+      at: const {'conversation': '7001'},
+      pages: const {'strategy.workspace': 'open', 'strategy.decision': 'open'},
+      answers: {'/ai/conversations/7001': talk},
+    );
+
+    expect(screen.lines, isNot(contains('Create the draft')));
+    expect(screen.lines, contains('Open the draft'));
+    expect(_sent(screen), isEmpty);
   });
 
   testWidgets('the assistant leads into the workspace, and a talk about strategy goes on there', (

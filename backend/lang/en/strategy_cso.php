@@ -241,6 +241,7 @@ return [
 
     'notice' => [
         'title' => '{1} One matter waits for you|[2,*] :count matters wait for you',
+        'title_more' => '{1} More than one matter waits for you|[2,*] More than :count matters wait for you',
         'body' => 'Open the strategic center to see what it is and since when it waits.',
         'body_not_all' => 'Open the strategic center to see what it is. One part did not answer, so there may be more.',
     ],

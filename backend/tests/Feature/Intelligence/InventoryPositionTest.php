@@ -104,6 +104,31 @@ final class InventoryPositionTest extends TestCase
         self::assertSame(['0.000', true], [$this->figure($this->read(), 'on_hand'), $this->read()->isReadable()]);
     }
 
+    /** The plan of what to buy is what a page draws and what the assistant is given as facts. */
+    #[Test]
+    public function the_plan_of_what_to_buy_gives_no_figure_that_the_position_does_not_have(): void
+    {
+        $owner = $this->userWith([], [$this->companyId], true);
+        $told = fn (): array => array_intersect_key(
+            $this->actingAs($owner)->getJson('/api/v1/analytics/reorder?products[]='.$this->productId.'&companies='.$this->companyId)->assertOk()->json('data.0'),
+            array_flip(['on_hand', 'free', 'incoming', 'inventory_position']),
+        );
+        self::assertSame(['on_hand' => '100.000', 'free' => '60.000', 'incoming' => '25.000', 'inventory_position' => '85.000'], $told());
+
+        DB::table('inventory_balances')->delete();
+        DB::table('products')->update(['is_storable' => false, 'product_type' => 'service']);
+        self::assertSame(['on_hand' => null, 'free' => null, 'incoming' => '25.000', 'inventory_position' => null], $told());
+
+        // Units that do not convert into one another leave nothing to add up, the incoming neither.
+        $unit = fn (int $odooId, string $name, int $category): int => (int) DB::table('units_of_measure')->insertGetId([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => $odooId, 'name' => $name, 'category_odoo_id' => $category, 'unit_group' => 'category:'.$category,
+            'reference_name' => $name, 'factor' => '1', 'factor_inv' => '1', 'synced_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('products')->update(['is_storable' => true, 'product_type' => 'consu', 'uom_id' => $unit(12, 'Units', 1)]);
+        DB::table('sales_order_items')->update(['uom_id' => $unit(11, 'kg', 2)]);
+        self::assertSame(['on_hand' => null, 'free' => null, 'incoming' => null, 'inventory_position' => null], $told());
+    }
+
     #[Test]
     public function the_definition_travels_with_the_figure_in_both_languages(): void
     {

@@ -34465,6 +34465,16 @@
                     }
                 ],
                 "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
                     "201": {
                         "description": "Created",
                         "content": {
@@ -34487,6 +34497,9 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
                     },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
@@ -34495,7 +34508,7 @@
                     "legal.view",
                     "legal.manage_documents"
                 ],
-                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly. With `offered_in`, the answer of the assistant that offered this draft, one offer makes one draft: asked for again it answers 200 with the draft that is there, and 409 while that one is still being written.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -82862,6 +82875,16 @@
                     }
                 ],
                 "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
                     "201": {
                         "description": "Created",
                         "content": {
@@ -82884,6 +82907,9 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
                     },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
@@ -82892,7 +82918,7 @@
                     "strategy.view",
                     "strategy.prepare"
                 ],
-                "description": "Requires: strategy.view, strategy.prepare. The owner account holds every permission implicitly.",
+                "description": "Requires: strategy.view, strategy.prepare. The owner account holds every permission implicitly. With `offered_in`, the answer of the assistant that offered this draft, one offer makes one draft: asked for again it answers 200 with the draft that is there, and 409 while that one is still being written.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -92712,6 +92738,16 @@
                     }
                 ],
                 "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
                     "201": {
                         "description": "Created",
                         "content": {
@@ -92745,7 +92781,7 @@
                     "strategy.view",
                     "strategy.prepare"
                 ],
-                "description": "Requires: strategy.view, strategy.prepare. The owner account holds every permission implicitly.",
+                "description": "Requires: strategy.view, strategy.prepare. The owner account holds every permission implicitly. With `offered_in`, the answer of the assistant that offered this draft, one offer makes one draft: asked for again it answers 200 with the draft that is there, and 409 while that one is still being written.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -95498,6 +95534,16 @@
                     }
                 ],
                 "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
                     "201": {
                         "description": "Created",
                         "content": {
@@ -95520,6 +95566,9 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
                     },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
@@ -95528,7 +95577,7 @@
                     "strategy.view",
                     "strategy.prepare"
                 ],
-                "description": "Requires: strategy.view, strategy.prepare. The owner account holds every permission implicitly.",
+                "description": "Requires: strategy.view, strategy.prepare. The owner account holds every permission implicitly. With `offered_in`, the answer of the assistant that offered this draft, one offer makes one draft: asked for again it answers 200 with the draft that is there, and 409 while that one is still being written.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,

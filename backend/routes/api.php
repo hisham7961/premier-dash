@@ -2202,7 +2202,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::middleware('permission:legal.manage_documents')
                         ->prefix('{entity}/contract-texts')->name('contract-texts.')->whereNumber(['entity', 'text'])
                         ->group(function (): void {
-                            Route::post('/', [LegalContractTextController::class, 'store'])->name('store');
+                            Route::post('/', [LegalContractTextController::class, 'store'])->middleware('offer.once')->name('store');
                             Route::post('{text}/versions', [LegalContractTextController::class, 'save'])->name('versions.store');
                             Route::post('{text}/places', [LegalContractTextController::class, 'fill'])->name('places');
                             // A model is asked, so it is a use of the assistant as well, and is paid for by whoever asks.
