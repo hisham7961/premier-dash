@@ -93,7 +93,7 @@ final readonly class Triggers implements Contract
     private function listening(WorkforceOffice $office, string $trigger): Collection
     {
         return WorkforceDeployment::query()->where('office_id', $office->id)->whereIn('state', [WorkforceDeployment::ACTIVE, WorkforceDeployment::LIMITED])->where('level', '>=', 2)
-            ->whereHas('version', static fn (Builder $version): Builder => $version->withoutGlobalScopes()->whereJsonContains('terms->triggers', $trigger))->with('version')->orderBy('id')->get()->keyBy('id');
+            ->whereHas('version', static fn (Builder $version): Builder => $version->withoutGlobalScopes()->whereJsonContains('terms->triggers', $trigger))->with(['version', 'responsible'])->orderBy('id')->get()->keyBy('id');
     }
 
     private function settle(WorkforceOffice $office, string $trigger): int
@@ -159,7 +159,9 @@ final readonly class Triggers implements Contract
 
             $answer = $this->orderFor($office, $who, $trigger, $all, (string) $key, $about, $isCritical);
 
-            if ($answer === null) {
+            if (is_string($answer)) {
+                $whyNot = $answer;
+
                 continue;
             }
 
@@ -170,16 +172,16 @@ final readonly class Triggers implements Contract
             $isJoined = $isJoined && ! $isNew;
         }
 
-        $this->put($all, $orders === [] ? WorkforceHeard::NOTHING : ($isJoined ? WorkforceHeard::JOINED : WorkforceHeard::GIVEN), $orders === [] ? 'it_could_not_be_given' : null, $orders, array_values(array_unique($serves)));
+        $this->put($all, $orders === [] ? WorkforceHeard::NOTHING : ($isJoined ? WorkforceHeard::JOINED : WorkforceHeard::GIVEN), $orders === [] ? $whyNot : null, $orders, array_values(array_unique($serves)));
 
         return $given;
     }
 
     /**
      * @param  Collection<int, WorkforceHeard>  $all
-     * @return array{0: int, 1: bool}|null
+     * @return array{0: int, 1: bool}|string the order and whether it is a new one, or why there is none
      */
-    private function orderFor(WorkforceOffice $office, WorkforceDeployment $who, string $trigger, Collection $all, string $method, string $about, bool $isCritical): ?array
+    private function orderFor(WorkforceOffice $office, WorkforceDeployment $who, string $trigger, Collection $all, string $method, string $about, bool $isCritical): array|string
     {
         $work = Methods::all()[$method];
         $names = TriggerCatalogue::names($trigger);
@@ -196,7 +198,7 @@ final readonly class Triggers implements Contract
                 ->map(static fn (WorkforceHeard $one): array => ['type' => $one->subject_type, 'id' => $one->subject_id])->values()->all(),
         ]);
 
-        return $answer->order === null ? null : [(int) $answer->order->id, $answer->created];
+        return $answer->order === null ? ($answer->problems[0] ?? 'it_could_not_be_given') : [(int) $answer->order->id, $answer->created];
     }
 
     /** @param  list<WorkforceDeployment>  $some */
