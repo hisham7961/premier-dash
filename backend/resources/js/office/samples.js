@@ -54,7 +54,7 @@ function lounge(id, label) {
         pieces: [
             { id: `${id}.c1`, kind: 'coffee_bar', x: 1.6, z: 0.4 }, { id: `${id}.s1`, kind: 'sofa', x: 3.2, z: 4.9, turn: 180 }, { id: `${id}.t1`, kind: 'coffee_table', x: 3.2, z: 3.4 },
             { id: `${id}.a1`, kind: 'armchair', x: 0.8, z: 3.4, turn: 90 }, { id: `${id}.p1`, kind: 'plant_tall', x: 5.5, z: 0.5 },
-            { id: `${id}.g1`, kind: 'rug', x: 2.8, z: 3.7, tint: 'green' }, { id: `${id}.l1`, kind: 'floor_lamp', x: 5.4, z: 5.4 }, { id: `${id}.p2`, kind: 'planter', x: 4, z: 0.3 },
+            { id: `${id}.g1`, kind: 'rug', x: 2.8, z: 3.7, tint: 'green' }, { id: `${id}.l1`, kind: 'floor_lamp', x: 5.4, z: 5.4 }, { id: `${id}.p2`, kind: 'planter', x: 5.75, z: 2.4, turn: 270 },
         ],
     };
 }
