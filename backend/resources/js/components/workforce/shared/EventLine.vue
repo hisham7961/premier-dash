@@ -27,7 +27,7 @@ function saysOf({ type, facts }) {
     return isolateFigures([known, step].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '));
 }
 /** What moves, and where its states are told. */
-const MOVES = { 'order.stage': 'order', 'deployment.stage': 'deployment', 'project.stage': 'project' };
+const MOVES = { 'order.stage': 'order', 'deployment.stage': 'deployment', 'project.stage': 'project', 'version.stage': 'version' };
 const movedTo = ({ type, facts }) => (MOVES[type] && facts?.to ? [MOVES[type], facts.to] : null);
 </script>
 

@@ -50,6 +50,10 @@ export const STATES = {
         draft: [quiet, 'free'], testing: [busy, 'running'], in_review: [busy, 'audit'], approved: [good, 'decisions'],
         active: [good, 'check'], limited: [waits, 'sliders'], suspended: [bad, 'pause'], retired: [quiet, 'power'], unknown: [quiet, 'unknown'],
     },
+    /** How far a version of an employee has come. */
+    version: {
+        draft: [quiet, 'free'], testing: [busy, 'running'], in_review: [busy, 'audit'], approved: [good, 'check'], refused: [bad, 'close'], replaced: [quiet, 'power'], unknown: [quiet, 'unknown'],
+    },
     office: { on: [good, 'check'], off: [quiet, 'power'], paused: [waits, 'pause'], stopped: [bad, 'stop'], none: [quiet, 'free'], unknown: [quiet, 'unknown'] },
     approval: {
         pending: [waits, 'pending'], approved: [good, 'check'], rejected: [bad, 'close'], withdrawn: [quiet, 'close'],

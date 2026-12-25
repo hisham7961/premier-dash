@@ -250,6 +250,14 @@ an answer came back. A routing profile can also say what one request may cost at
 An answer kept before whom it names was written down beside it is not handed to a model again while names are
 withheld. The reader keeps it; a question that builds on such an answer is best asked again in full.
 
+### The studio of an office
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Templates an office keeps open | 200 | `Templates::MOST` | A new one is refused with the number until one is closed |
+| People named to approve one field | 10 | `Approvers::MOST` | The next one is refused with the number |
+| Proposals of staff shown at once | 8 | `Proposals::MOST` | Those that weigh less are told by their number |
+
 ### Work in an office of the workforce
 
 How deep it is divided, its attempts, time, pages and tokens stand with the ceilings of an employee, further down.

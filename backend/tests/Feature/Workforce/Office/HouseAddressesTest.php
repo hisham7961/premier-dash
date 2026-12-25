@@ -414,12 +414,12 @@ final class HouseAddressesTest extends TestCase
     public function what_a_move_would_do_is_told_with_desk_and_room_and_nothing_happens(): void
     {
         $layla = $this->seated();
-        $law = $this->department('law');
+        $data = $this->department('data');
         $before = $this->asks($this->both, 'GET', 'layout')->json('data');
-        $told = $this->asks($this->both, 'GET', "deployments/{$layla->id}/moves?to=place&department_id={$law->id}")->assertOk()->assertJsonPath('data.problems', [])->json('data');
+        $told = $this->asks($this->both, 'GET', "deployments/{$layla->id}/moves?to=place&department_id={$data->id}")->assertOk()->assertJsonPath('data.problems', [])->json('data');
         $changes = array_column($told['changes'], null, 'what');
-        $this->assertSame($law->id, $changes['department']['to']['id']);
-        $this->assertSame([$law->name_en, $before['seats'][0]['seat']], [$changes['desk']['to']['label'], $changes['desk']['from']['seat']]);
+        $this->assertSame($data->id, $changes['department']['to']['id']);
+        $this->assertSame([$data->name_en, $before['seats'][0]['seat']], [$changes['desk']['to']['label'], $changes['desk']['from']['seat']]);
         $this->assertSame([true, false, false], [$told['needs']['held'], $told['needs']['handover'], $told['needs']['reason']]);
 
         $this->order($this->oursOffice, $layla);

@@ -28,6 +28,7 @@ export default {
         },
         step: { waiting: 'لاحقاً', running: 'قيد التنفيذ', done: 'تمت', kept: 'أُنجزت سابقاً وما زالت صحيحة', skipped: 'تُركت', asks: 'تطلب معلومة', refused: 'رُفضت', failed: 'لم تنجح', stopped: 'أُوقفت', unclear: 'تحتاج إلى من يراجعها', unknown: 'غير معروف' },
         deployment: { draft: 'مسودة', testing: 'قيد الاختبار', in_review: 'قيد المراجعة', approved: 'معتمد', active: 'نشط', limited: 'نشط بحدود', suspended: 'معلّق', retired: 'متقاعد', unknown: 'غير معروف' },
+        version: { draft: 'مسودة', testing: 'قيد الاختبار', in_review: 'قيد المراجعة', approved: 'معتمد', refused: 'مرفوض', replaced: 'حل محله إصدار أحدث', unknown: 'غير معروف' },
         office: { on: 'يعمل', off: 'متوقف', paused: 'موقوف مؤقتاً', stopped: 'أُوقف', none: 'لم يُفتح', unknown: 'غير معروف' },
         approval: { pending: 'بانتظار القرار', approved: 'معتمد', rejected: 'مرفوض', withdrawn: 'مسحوب', superseded: 'حلّ محله طلب أحدث', expired: 'انتهت مهلته', consumed: 'اعتُمد ونُفّذ', unknown: 'غير معروف' },
         hold: { stopping: 'طُلب الإيقاف ولم يكتمل', rests: 'متوقف ومؤكَّد', lifted: 'استُؤنف العمل', unknown: 'غير معروف' },
@@ -50,6 +51,14 @@ export default {
     order: { due: 'يستحق في {day}', late: 'متأخر منذ {day}' },
     review: { checks: 'بالفحوص', person: 'من مراجع', qualified: 'من مختص مؤهل' },
     result: { version: 'الإصدار {n}', evidence: { one: 'مصدر واحد', two: 'مصدران', few: '{n} مصادر', many: '{n} مصدراً', other: '{n} مصدر' }, noEvidence: 'ما يقوم عليه' },
+    look: {
+        face: 'الوجه {n}: {shape} {dress}', cloth: 'الملابس', accent: 'القميص أو الوشاح', shapes: { woman: 'امرأة', man: 'رجل' }, dress: { suit: 'ببدلة رسمية', smart: 'بملابس عادية', headscarf: 'بحجاب', gulf: 'بدشداشة' },
+        colours: { navy: 'كحلي', charcoal: 'فحمي', sand: 'رملي', slate: 'رمادي مزرق', olive: 'زيتي', burgundy: 'عنابي', ivory: 'عاجي', black: 'أسود', teal: 'أخضر مزرق', white: 'أبيض', sky: 'سماوي', rose: 'وردي', silver: 'فضي' },
+    },
+    changes: {
+        unsaid: 'لم يُذكر', material: 'يستلزم اختباراً واعتماداً جديدين', kept: 'تغيّرت. لا يقرأ التعليمات إلا من يكتب أو يعتمد أو يدير الحوكمة.', from: 'من', to: 'إلى', added: 'أُضيف', takenAway: 'أُزيل',
+        steps: { who: 'الاسم والمظهر', where: 'المكان والأشخاص', duties: 'المهام والأهداف', skills: 'المهارات والمصادر', level: 'المستوى والحدود', costs: 'الميزانية والنموذج', rhythm: 'المواعيد', results: 'النتائج', voice: 'اللغة والتعليمات', training: 'التدريب والمراجعة' },
+    },
     level: {
         unknown: 'لم يُحدَّد المستوى',
         names: { 1: 'المستوى 1', 2: 'المستوى 2', 3: 'المستوى 3', 4: 'المستوى 4' },
@@ -62,7 +71,7 @@ export default {
         order_given: 'أُسند عمل', order_stage: 'تقدّم العمل', run_began: 'بدأ العمل', run_step: 'أُنجزت خطوة', run_ended: 'انتهى العمل',
         deliverable_made: 'صدرت نتيجة', check_failed: 'لم يُجتَز فحص', review_asked: 'طُلبت مراجعة', review_given: 'صدرت مراجعة',
         approval_asked: 'طُلب اعتماد', approval_given: 'صدر اعتماد', meeting_opened: 'بدأ اجتماع', meeting_joined: 'انضم أحدهم إلى الاجتماع', meeting_ended: 'انتهى الاجتماع',
-        message_sent: 'كُتبت رسالة', deployment_stage: 'تغيّر وضع الموظف', hold_placed: 'أُوقف العمل', hold_lifted: 'يمكن استئناف العمل',
+        message_sent: 'كُتبت رسالة', deployment_stage: 'تغيّر وضع الموظف', deployment_placed: 'تغيّر مكانه', version_stage: 'تقدّم إصدار', hold_placed: 'أُوقف العمل', hold_lifted: 'يمكن استئناف العمل',
         project_stage: 'تقدّم المشروع', schedule_missed: 'فات موعد مقرر', layout_changed: 'تغيّر توزيع الغرف', person_standing: 'حدّد زميل حالة وجوده',
     },
     choose: { find: 'الاسم أو المسمى أو القسم', kind: 'من يُعرض', all: 'الكل', ai: 'موظفو الذكاء الاصطناعي', human: 'الزملاء', nobody: 'لا يعمل أحد في هذا المكتب بعد.', noneFound: 'لا أحد يطابق هذه الكلمات.' },
