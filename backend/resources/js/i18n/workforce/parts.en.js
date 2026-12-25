@@ -18,6 +18,9 @@ export default {
             needs_answer: 'Needs an answer', needs_approval: 'Needs approval', blocked: 'Blocked', paused: 'Paused', failed: 'Failed', running: 'Under way', in_review: 'In review', stopping: 'Stopping',
             completed: 'Completed', closed: 'Closed', cancelled: 'Cancelled', unknown: 'Not known',
         },
+        project: { planning: 'Being planned', proposed: 'Waits for approval', running: 'Under way', stuck: 'Held up', to_decide: 'Waits for a decision', completed: 'Finished', refused: 'Refused', cancelled: 'Called off', unknown: 'Not known' },
+        plan: { asks: 'Something is missing', proposed: 'Waits for approval', accepted: 'In force', replaced: 'Replaced', refused: 'Refused', unknown: 'Not known' },
+        part: { not_begun: 'Not begun', left_out: 'Left out', unknown: 'Not known' },
         task: { open: 'To be done', in_progress: 'Under way', blocked: 'Blocked', done: 'Done', cancelled: 'Cancelled', unknown: 'Not known' },
         result: { passed: 'Final', in_review: 'Draft, waits for a look', made: 'Draft, not checked yet', sent_back: 'Sent back', refused: 'Refused', kept_back: 'Kept back, it came too late', unknown: 'Not known' },
         run: {
@@ -38,7 +41,7 @@ export default {
         use: { done: 'Done', nothing_found: 'Nothing found', needs_input: 'Needs an answer first', refused: 'Refused', failed: 'Did not work', unknown: 'Not known' },
         meeting: { asked: 'Asked for', planned: 'Planned', open: 'Running', ended: 'Ended', called_off: 'Called off', declined: 'Not agreed to', unknown: 'Not known' },
         point: { noted: 'Noted', open: 'Open', answered: 'Answered', proposed: 'Proposed', approved: 'Approved', refused: 'Turned down', given: 'Given as work', withdrawn: 'Taken back', unknown: 'Not known' },
-        part: {
+        attendance: {
             invited: 'Invited, did not join', joined: 'In the meeting', left: 'Joined and left', gave: 'Gave its part', works_on_it: 'Works on its part', gave_nothing: 'Ended without a result',
             could_not: 'Could not be asked', not_asked_yet: 'Asked when it begins', unknown: 'Not known',
         },
@@ -78,7 +81,7 @@ export default {
             person_left: 'because a colleague left the office', employee_retired: 'because another employee retired', its_person_left: 'because the person it worked for left the office',
             its_person_is_not_here: 'because the person it worked for is no longer in the office', nobody_answers_for_it: 'because nobody answers for it any more', its_time_is_over: 'because its last day is over', budget_spent: 'because its budget is spent',
         },
-        hold_placed: 'Work was held', hold_lifted: 'Work may go on',
+        project_stage: 'The project moved on', hold_placed: 'Work was held', hold_lifted: 'Work may go on',
         schedule_missed: 'A planned time was missed', layout_changed: 'The rooms were changed', person_standing: 'A colleague said whether they are there',
     },
     worksOn: { title: 'AI employees on this' },

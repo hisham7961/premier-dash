@@ -260,13 +260,125 @@ final peopleAnswer = <String, dynamic>{
   },
 };
 
-final wholeColleague = <String, dynamic>{
+/// Their part in the office, as the list tells it, with [over].
+Map<String, dynamic> colleagueRow([Map<String, Object?> over = const {}]) => {
   ..._colleague,
-  'answers_for': [_layla],
-  'manages': [_layla],
-  'reviews': <Object>[],
-  'departments': [_finance],
-  'open_orders': 1,
+  ...over,
+};
+
+/// `GET colleagues/{user}`: one person with everything that rests with them.
+Map<String, dynamic> wholePerson({
+  Map<String, Object?> over = const {},
+  Map<String, Object?> part = const {},
+}) => {
+  'data': {
+    'who': {..._huda, 'title': 'Head of accounts', 'title_ar': 'رئيسة الحسابات'},
+    'is_you': false,
+    'colleague': colleagueRow(part),
+    'reaches_the_office': true,
+    'is_an_owner': false,
+    'answers_for': [_layla],
+    'manages': [_layla],
+    'reviews': <Object>[],
+    'manages_people': <Object>[],
+    'departments': [_finance],
+    'assistants': <Object>[],
+    'in_hand': 0,
+    'answered_for': 0,
+    'to_review': 0,
+    'open_orders': 1,
+    'may': <String>[],
+    'may_approve': <Object>[],
+    ...over,
+  },
+};
+
+/// `GET deployments/{d}/history`.
+final historyOfLayla = <String, dynamic>{
+  'data': [
+    {
+      'seq': 9,
+      'type': 'deployment.placed',
+      'at': '2026-12-20T09:00:00+00:00',
+      'about': null,
+      'facts': <String, Object>{},
+      'who': {..._huda, 'being': 'human'},
+      'said': 'Its work was right for a quarter.',
+      'level': null,
+      'department': _finance,
+      'department_from': _treasury,
+    },
+  ],
+  'meta': {'more': false},
+};
+
+/// `GET deployments/{d}/officer`, an officer of two companies, of which one is closed to the reader.
+final officerOfLayla = <String, dynamic>{
+  'data': {
+    'officer': 'legal',
+    'companies': [
+      {
+        'company': {'id': 1, 'name': 'First Trading', 'name_ar': 'الأولى للتجارة'},
+        'why': null,
+        'to': '/legal/officer?entity=1',
+        'state': 'rests_until_due',
+        'mandate': {
+          'given_by': 'هدى',
+          'since': '2026-11-01',
+          'until': null,
+          'next_at': '2026-12-26T04:00:00+00:00',
+          'may': <String>[],
+        },
+        'pause': {'until': '2026-12-28'},
+        'waiting': 1,
+        'runs': [
+          {
+            'id': 5,
+            'at': '2026-12-20T04:00:00+00:00',
+            'state': 'finished',
+            'name': null,
+            'name_ar': null,
+            'to': '/legal/officer/runs/5',
+          },
+        ],
+      },
+      {
+        'company': {'id': 2, 'name': 'Second Retail', 'name_ar': 'الثانية للتجزئة'},
+        'why': 'not_permitted',
+      },
+    ],
+  },
+};
+
+/// `GET performance/{d}`: a share, a count too small for one, and nothing at all.
+final performanceOfLayla = <String, dynamic>{
+  'data': {
+    'measures': [
+      for (final (name, nameAr, share, n, all, en, ar) in const [
+        ('Accuracy', 'الدقة', '98.4', 246, 250, 'Checked', 'خضع للفحص'),
+        (
+          'Done again',
+          'أُعيد عمله',
+          null,
+          2,
+          9,
+          'Too few to give a share.',
+          'أقل من أن تُعطى نسبة.',
+        ),
+        ('Forecasts', 'التوقعات', null, null, null, 'Nothing was forecast.', 'لم يُتوقع شيء.'),
+      ])
+        {
+          'key': name,
+          'name': name,
+          'name_ar': nameAr,
+          'share': share,
+          'numerator': n,
+          'denominator': all,
+          'state': {'code': 'verified', 'en': en, 'ar': ar},
+          'why': null,
+        },
+    ],
+  },
 };
 
 final candidatesAnswer = <String, dynamic>{

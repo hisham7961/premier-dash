@@ -280,7 +280,12 @@ jobs:
           REDIS_HOST: 127.0.0.1
           CLOCK: ${{ inputs.clock }}
         # The clock of the database stays the real one: what a test compares with it may differ for that reason alone.
-        run: php tests/shard.php ${{ matrix.part }}/8 | xargs ${CLOCK:+faketime "$CLOCK"} vendor/bin/phpunit
+        run: php tests/shard.php ${{ matrix.part }}/8 | xargs ${CLOCK:+faketime "$CLOCK"} vendor/bin/phpunit --log-junit /tmp/times.xml
+
+      # So that the parts can be kept about as long as each other.
+      - name: Which files took longest
+        if: always()
+        run: php tests/longest.php /tmp/times.xml
 
   frontend:
     name: Dashboard — Vue 3

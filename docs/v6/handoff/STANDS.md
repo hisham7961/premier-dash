@@ -45,7 +45,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - Give: `OrderBoard::give(new OrderDraft(title, purpose, to, …), ActingFor)` gives `Given {order, created, problems}`; the same work asked twice is one order. An alert gives `about` and `evidence`: it is taken up again only on other evidence.
 - Every change goes through `OrderBoard` (`move, needs, answer, redirect, reassign, start, pause, goOn, cancel, reopen, close, stopped`), `$seen` is the `lock_version`. `OrderMoves` is the closed list. `Completed` needs a result that passed.
 - An approval that was given: `move($order, Stage::Queued, $by, facts: ['approval' => $id])`; its aim must be the present one.
-- Work of a project: bind `Contracts\Projects`. To be found by the search of the center: tag `Contracts\Searched`.
+- To be found by the search of the center: tag `Contracts\Searched`.
 - Who has a task, for older pages too: `WhoHasIt::of($task, $reader)`. A task of an employee says so by its name in the language of the reader.
 - `premier:before-older-release --to=v5|v4` hands the work of employees to whoever answers for them.
 
@@ -56,6 +56,14 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - An order that asks, waits for a yes or for the budget of the next day uses up no attempt.
 - `WorkResult::read($deliverable->content)` is the one reading of a result; how something was worked out carries `is_an_aside` and stands last.
 - What to know for plans, meetings, schedules and reviews: `docs/v6/ORCHESTRATION_AND_HUMAN_AI_COLLABORATION.md`.
+- A result as a file is `ResultFile::build($made, $table, $locale, $format)`: a document, a workbook with a sheet for each table, or lines. Any report may give whole tables to a PDF or a workbook: `is_of_tables` with `BundledTable`s as rows.
+
+## Several pieces of work under one plan (`Plans`, `../data/chief.md`)
+- What a request would become, without keeping anything: `Planner::for(request, ActingFor, known)`. To begin one, also from an alert, a meeting or a schedule: `ProjectDesk::open(request, ActingFor, known, about, begins)` with `came_from` and `came_from_id`; the same person asking the same is led to the project that is open. `begins` begins only what is routine and what the Chief of Staff may.
+- `Plans\Book` alone moves a project, `ProjectDesk` writes its versions, `CarriesOut` the work behind a step. A version never changes once it is written, and a yes is a yes to that version or to that one result.
+- The least risk of a kind of work and who decides on it stand with `Work\Method`. A plan may put the risk up and never down.
+- A legal or strategic result is decided at the gate or on the board: `lies_with` leads there. `Strategy\Contracts\TheBoard::takeBack` takes a question off it that is not asked any more.
+- On a page: `components/StepGraph.vue` for steps and what waits for what, `components/workforce/plan/PlanSteps.vue` and `PlanPart.vue` for a plan, `lib/workforce/plans.js`. From elsewhere: `POST projects` with `request` and `known`.
 
 ## Whether it is good enough (`Quality`)
 - `Contracts\Gates` runs before a result counts; `ReviewDesk` asks for a look and takes a verdict. Never judge a result anywhere else: lead to its review.

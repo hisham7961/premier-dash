@@ -1,0 +1,134 @@
+/*
+ * What a person does with one project: a yes or a no to its plan, another version of it, going on without a part,
+ * the decision on its result, what came of it, and calling it off. The server says which of them are theirs now
+ * (`may`); each goes with what was seen of the project, and where it changed meanwhile the page is read again and
+ * what was typed stays.
+ */
+import { asWritten, inLocale } from '../lib/bilingual.js';
+import { OUTCOMES, andKnown, changeFrom, wordsOf } from '../lib/workforce/plans.js';
+import { useAct } from './useAct.js';
+import { useDialog } from './useDialog.js';
+import { useI18n } from '../i18n/index.js';
+import { useUiStore } from '../stores/ui.js';
+import { useWorkforceApi } from './useWorkforceView.js';
+
+/** The buttons in the order they stand in. A decision is one act of the server and two of a person. */
+const ORDER = ['accept', 'ask_for_yes', 'decide_yes', 'decide_no', 'outcome', 'change', 'without', 'refuse', 'cancel'];
+export const FORWARD = ['accept', 'ask_for_yes', 'decide_yes', 'outcome'];
+export const HALTING = ['refuse', 'cancel', 'decide_no'];
+
+/** @returns {string[]} what is offered for a project, by what its reader may do with it */
+export const offeredFor = (may) => ORDER.filter((act) => may.includes(act.startsWith('decide_') ? 'decide' : act));
+
+/**
+ * @param {import('vue').Ref<object|null>} project the whole project in view
+ * @param {() => unknown} after reads it again
+ */
+export function useProjectActs(project, after) {
+    const { t, locale } = useI18n();
+    const office = useWorkforceApi();
+    const dialog = useDialog(after);
+    const { busy, refusals, run } = useAct();
+    const word = (key, values) => t(`workforce.chief.acts.${key}`, values);
+    const own = (one, key) => inLocale(one, key, locale.value);
+
+    async function send(act, body = {}) {
+        try {
+            return await office.post(`/projects/${project.value.id}/${act}`, { seen: project.value.seen, ...body });
+        } catch (error) {
+            if (error.status === 409) after();
+            throw error;
+        }
+    }
+
+    const latest = () => project.value.proposed ?? project.value.plan;
+    const parts = () => latest().steps.map((one) => ({ value: one.key, label: own(one, 'title') }));
+    const people = async (narrowed = () => true) => (await office.get('/whom')).data.filter((one) => !one.held && narrowed(one))
+        .map((one) => ({ value: one.id, label: [asWritten(own(one, 'name')), own(one, 'title') ?? t(`workforce.parts.being.${one.being}`)].join(locale.value === 'ar' ? '، ' : ', ') }));
+    /** Settle something of the plan, over what was settled before. */
+    const settles = (more) => send('plans', { known: andKnown(latest().understood.known ?? {}, more) });
+
+    const forms = {
+        accept: () => ({ title: word('acceptTitle', { n: project.value.proposed.number }), body: word(project.value.plan ? 'acceptNewBody' : 'acceptBody'), action: project.value.plan ? word('acceptNew', { n: project.value.proposed.number }) : word('accept'), said: word('accepted'), send: () => send('accept', { number: project.value.proposed.number }) }),
+        ask_for_yes: () => ({
+            title: word('ask_for_yes'), body: word('askBody'), action: word('ask_for_yes'), said: word('asked'),
+            fields: [{ key: 'note', type: 'long', label: word('note') }], send: (body) => send('ask_for_yes', { number: project.value.proposed.number, ...body }),
+        }),
+        refuse: () => ({
+            title: word('refuse'), action: word('refuse'), said: word('refused'), danger: true,
+            fields: [{ key: 'why', type: 'long', label: word('why'), required: true }], send: (body) => send('refuse', { number: project.value.proposed.number, ...body }),
+        }),
+        change: async () => {
+            const steps = parts();
+            const [staff, methods] = await Promise.all([people(({ being }) => being === 'ai'), office.get('/methods')]);
+
+            return {
+                title: word('change'), body: word('changeBody'), action: word('change'), said: word('changed'), size: 'lg', held: { request: wordsOf(project.value) },
+                fields: [
+                    { key: 'request', type: 'long', label: word('request') },
+                    ...(steps.length > 0 ? [
+                        { key: 'who', type: 'rows', label: word('who'), add: word('whoAdd'), startsEmpty: true, of: [{ key: 'step', type: 'choice', label: word('part'), options: steps, required: true }, { key: 'to', type: 'choice', label: word('to'), options: staff, required: true }] },
+                        { key: 'without', type: 'several', label: word('leaveOut'), options: steps },
+                        { key: 'add', type: 'rows', label: word('add'), add: word('addOne'), startsEmpty: true, of: [{ key: 'method', type: 'choice', label: word('method'), options: methods.data.map((one) => ({ value: one.key, label: own(one, 'name') })), required: true }, { key: 'title', type: 'text', label: word('partName') }] },
+                    ] : []),
+                    { key: 'because', type: 'text', label: word('because'), wide: true },
+                ],
+                send: async (body) => {
+                    const more = changeFrom(body, project.value, latest().understood.known);
+                    if (more === null) throw Object.assign(new Error(word('nothing')), { status: 422, payload: { details: [{ en: word('nothing'), ar: word('nothing') }] } });
+
+                    return send('plans', more);
+                },
+            };
+        },
+        without: () => ({
+            title: word('without'), body: word('withoutBody'), action: word('without'), said: word('withoutDone'),
+            fields: [
+                { key: 'step', type: 'choice', label: word('part'), required: true, wide: true, options: project.value.plan.steps.filter(({ became }) => became?.order_id && !became.left_out && !['completed', 'closed'].includes(became.stage)).map((one) => ({ value: one.key, label: own(one, 'title') })) },
+                { key: 'why', type: 'long', label: word('why'), required: true },
+            ],
+            send: (body) => send('without', body),
+        }),
+        decide_yes: async () => {
+            const everybody = await people();
+
+            return {
+                title: word('decide_yes'), body: word('yesBody'), action: word('decide_yes'), said: word('decidedYes'), size: 'lg',
+                fields: [
+                    { key: 'note', type: 'long', label: word('note') },
+                    { key: 'next', type: 'rows', label: word('next'), add: word('nextAdd'), startsEmpty: true, of: [
+                        { key: 'title', type: 'text', label: word('nextTitle'), required: true, wide: true }, { key: 'to', type: 'choice', label: word('nextTo'), options: everybody }, { key: 'due_on', type: 'date', label: word('nextDue') },
+                    ] },
+                ],
+                send: (body) => send('decide', { yes: true, ...body }),
+            };
+        },
+        decide_no: () => ({
+            title: word('decide_no'), action: word('decide_no'), said: word('decidedNo'), danger: true,
+            fields: [{ key: 'note', type: 'long', label: word('noWhy'), required: true }], send: (body) => send('decide', { yes: false, ...body }),
+        }),
+        outcome: () => ({
+            title: word('outcome'), body: project.value.expected_outcome, action: word('outcome'), said: word('outcomeDone'), held: { outcome: project.value.outcome?.key, note: project.value.outcome?.note },
+            fields: [{ key: 'outcome', type: 'choice', label: word('outcomeWhat'), required: true, options: OUTCOMES.map((value) => ({ value, label: word(`outcomes.${value}`) })) }, { key: 'note', type: 'long', label: word('note') }],
+            send: (body) => send('outcome', body),
+        }),
+        cancel: () => ({
+            title: word('cancel'), body: word('cancelBody'), action: word('cancel'), said: word('cancelled'), danger: true,
+            fields: [{ key: 'why', type: 'long', label: word('why'), required: true }], send: (body) => send('cancel', body),
+        }),
+    };
+
+    return {
+        dialog, busy, refusals,
+        act: (name) => dialog.ask(forms[name], name),
+        /** The answer to the question of a plan that cannot be made yet. The form it is written in says what is refused. */
+        answer: settles,
+        /** Something missing is settled by one press. */
+        async settle(more) {
+            if (await run(() => settles(more))) {
+                useUiStore().toast(word('changed'), 'success');
+                after();
+            }
+        },
+    };
+}

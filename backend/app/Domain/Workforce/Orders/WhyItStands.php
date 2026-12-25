@@ -11,7 +11,7 @@ use App\Domain\Workforce\Skills\Told;
 final class WhyItStands
 {
     /** Where a reason may have its words, the nearest first. */
-    private const WORDS = ['workforce_board', 'workforce_work', 'workforce_talk', 'workforce_skills', 'workforce_cost', 'workforce_gov', 'workforce_quality', 'workforce_ops'];
+    private const WORDS = ['workforce_board', 'workforce_work', 'workforce_talk', 'workforce_skills', 'workforce_chief', 'workforce_cost', 'workforce_gov', 'workforce_quality', 'workforce_ops'];
 
     public static function said(string $reason, string $locale): ?string
     {

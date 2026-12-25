@@ -16,9 +16,13 @@ import '../parts/moments.dart';
 import '../parts/states.dart';
 import '../parts/who.dart';
 
-/// A sentence of `workforce.people`.
-String peopleSay(Strings strings, String key, [Map<String, Object?>? args]) =>
-    strings('workforce.people.$key', args);
+/// A sentence of `workforce.people`. Where the phone says it in its own way, that is what is said.
+String peopleSay(Strings strings, String key, [Map<String, Object?>? args]) {
+  final own = 'workforce.phone.people.$key';
+  final said = strings(own, args);
+
+  return said == own ? strings('workforce.people.$key', args) : said;
+}
 
 /// `{id, name, name_ar}`, or null.
 String? namedIn(Strings strings, Object? row) => switch (mapOrNull(row)) {
@@ -34,7 +38,7 @@ String staffOf(Strings strings, Json department) {
   final said = [
     for (final kind in const ['employees', 'people'])
       if (idOf(department[kind] ?? 0) case final many when many > 0)
-        strings.plural('workforce.people.organisation.$kind', many),
+        strings.plural('workforce.phone.people.organisation.$kind', many),
   ];
 
   return said.isEmpty ? peopleSay(strings, 'organisation.nobody') : together(strings, said);
@@ -121,7 +125,16 @@ class StandingMark extends StatelessWidget {
     final theme = Theme.of(context).textTheme;
     final colors = PremierColors.of(context);
     if (colleague['here'] == false) {
-      return Text(peopleSay(strings, 'person.former'), style: theme.bodySmall);
+      final (key, day) = colleague['begins_later'] == true
+          ? ('beginsOn', colleague['from_on'])
+          : ('leftOn', colleague['until_on']);
+
+      return ProseText(
+        day == null
+            ? peopleSay(strings, 'person.former')
+            : peopleSay(strings, 'person.$key', {'day': dayOf(context, day)}),
+        style: theme.bodySmall,
+      );
     }
     final standing = _icons.containsKey(colleague['standing'])
         ? '${colleague['standing']}'
@@ -160,6 +173,12 @@ Json asSomebody(Json colleague) => {
   'title': colleague['title'],
   'title_ar': colleague['title_ar'],
   'department': colleague['department'],
+};
+
+/// Somebody the registry names without saying that they are a person, as [Somebody] reads one.
+Json? asPerson(Object? said) => switch (mapOrNull(said)) {
+  final one? => {'kind': 'person', ...one},
+  null => null,
 };
 
 String partTold(Strings strings, Object? part) =>
@@ -233,6 +252,8 @@ class ChangesList extends StatelessWidget {
   final Object? changes;
 
   static const _told = {
+    'title',
+    'next_level',
     'state',
     'version',
     'level',
@@ -263,7 +284,7 @@ class ChangesList extends StatelessWidget {
       children: [
         for (final one in rows)
           FactRow(
-            peopleSay(strings, 'move.what.${one['what']}'),
+            strings('workforce.parts.move.what.${one['what']}'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -292,7 +313,8 @@ class ChangesList extends StatelessWidget {
 
     return switch (what) {
       'state' => stateWord(strings, StateOf.deployment, value),
-      'level' => levelTold(strings, value, isShort: true),
+      'next_level' when value == null => none('thing'),
+      'level' || 'next_level' => levelTold(strings, value, isShort: true),
       'version' => value == null ? none('thing') : isolated(countOf(context, value)),
       'from_on' || 'until_on' => value == null ? none('day') : dayOf(context, value),
       'manager' || 'reviewer' || 'responsible' => nameOrNobody(strings, value),

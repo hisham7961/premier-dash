@@ -17,6 +17,9 @@ export default {
             needs_answer: 'يحتاج جواباً', needs_approval: 'يحتاج اعتماداً', blocked: 'متعثر', paused: 'موقوف مؤقتاً', failed: 'فشل', running: 'جارٍ', in_review: 'قيد المراجعة', stopping: 'قيد الإيقاف',
             completed: 'مكتمل', closed: 'مغلق', cancelled: 'ملغى', unknown: 'غير معروف',
         },
+        project: { planning: 'قيد التخطيط', proposed: 'بانتظار الموافقة', running: 'قيد التنفيذ', stuck: 'متعثر', to_decide: 'بانتظار قرار', completed: 'مكتمل', refused: 'مرفوض', cancelled: 'ملغى', unknown: 'غير معروف' },
+        plan: { asks: 'ينقصه شيء', proposed: 'بانتظار الموافقة', accepted: 'سارٍ', replaced: 'استُبدل', refused: 'مرفوض', unknown: 'غير معروف' },
+        part: { not_begun: 'لم يبدأ', left_out: 'مستبعد', unknown: 'غير معروف' },
         task: { open: 'لم يبدأ', in_progress: 'قيد التنفيذ', blocked: 'متعثر', done: 'أُنجز', cancelled: 'أُلغي', unknown: 'غير معروف' },
         result: { passed: 'نهائية', in_review: 'مسودة بانتظار المراجعة', made: 'مسودة لم تُفحص بعد', sent_back: 'أُعيدت للتصحيح', refused: 'مرفوضة', kept_back: 'محجوزة لأنها وصلت متأخرة', unknown: 'غير معروف' },
         run: {
@@ -37,7 +40,7 @@ export default {
         use: { done: 'اكتمل', nothing_found: 'لم يوجد شيء', needs_input: 'يحتاج إلى جواب أولاً', refused: 'رُفض', failed: 'لم ينجح', unknown: 'غير معروف' },
         meeting: { asked: 'مطلوب', planned: 'مجدول', open: 'جارٍ', ended: 'انتهى', called_off: 'أُلغي', declined: 'لم يُوافق عليه', unknown: 'غير معروف' },
         point: { noted: 'مدوَّن', open: 'مفتوح', answered: 'أُجيب عنه', proposed: 'مقترح', approved: 'معتمد', refused: 'مرفوض', given: 'أُسند عملاً', withdrawn: 'سُحب', unknown: 'غير معروف' },
-        part: {
+        attendance: {
             invited: 'مدعو ولم ينضم', joined: 'في الاجتماع', left: 'انضم وغادر', gave: 'قدّم ما طُلب منه', works_on_it: 'يعمل على ما طُلب منه', gave_nothing: 'انتهى عمله دون نتيجة',
             could_not: 'تعذر الطلب منه', not_asked_yet: 'يُطلب منه عند البدء', unknown: 'غير معروف',
         },
@@ -81,7 +84,7 @@ export default {
             person_left: 'لأن زميلاً غادر المكتب', employee_retired: 'لأن موظفاً آخر أُنهي عمله', its_person_left: 'لأن الشخص الذي يعمل له غادر المكتب',
             its_person_is_not_here: 'لأن الشخص الذي يعمل له لم يعد في المكتب', nobody_answers_for_it: 'لأنه لم يعد له مسؤول', its_time_is_over: 'لأن آخر يوم عمل له انتهى', budget_spent: 'لأن ميزانيته نفدت',
         },
-        hold_placed: 'أُوقف العمل', hold_lifted: 'يمكن استئناف العمل',
+        project_stage: 'تقدّم المشروع', hold_placed: 'أُوقف العمل', hold_lifted: 'يمكن استئناف العمل',
         schedule_missed: 'فات موعد مقرر', layout_changed: 'تغيّر توزيع الغرف', person_standing: 'حدّد زميل حالة وجوده',
     },
     worksOn: { title: 'موظفو الذكاء الاصطناعي المعنيون' },

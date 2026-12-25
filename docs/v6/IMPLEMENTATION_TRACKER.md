@@ -34,6 +34,10 @@ State of the rows: `python3 tools/v6/matrix.py --count`. Order of the work: `han
 | 25 Dec 2026 | What results cost is read from the one ledger; runs about a record that is closed to the reader tell nothing of it | done |
 | 25 Dec 2026 | `studio`: an employee is written from a role, a template, another one or nothing, looked at before anybody is asked, compared, proposed from what the office does; sensitive roles have a named approver. Seven pages | joined, read (ten findings, two high) and mended with a test each |
 | 25 Dec 2026 | `people`: one tree of people and AI, the page of each, promotion, moving, leaving and handing over, colleagues, my work over all offices; the officers of V4 and V5 take their place as employees. Six pages | joined, read (twelve findings, two high) and mended with a test each |
-| | At work: `chief`, `talk`, `ops`, `academy`, `arrange`, `office` | begun |
-| | Wave C: `phone3`, `phone5`; then `phone2`, `phone4`, seams | begun with the first two |
+| 25 Dec 2026 | `chief`: one field to ask the Chief of Staff, the plan before anything is kept, projects in versions, their work carried out in the order of its needs, one joined result, the decision where it belongs. Three pages | joined, read (twelve findings, one critical, six high) and mended with a test each |
+| 25 Dec 2026 | A result is taken along as a document; whole pipeline 51831635692: three causes, settled | joined |
+| | At work: `talk`, `ops`, `academy`, `arrange`, `office` | begun |
+| 25 Dec 2026 | `phone3`: writing an employee, skills and memory on the phone, the history, promotion and handing over of an employee. Fourteen pages | joined |
+| 25 Dec 2026 | `phone5`: costs, quality, performance, approvals, governance, stopping and the trail on the phone; one list of approvals for all centers. Seventeen pages | joined; 9 pages still to come |
+| | Wave C: `phone2`, `seams1`; then `phone6`, `phone7`, `phone4`, `seams2` | begun with the first two |
 | | Wave D: isolation and threats, speed, upgrade from V5 there and back, every page looked at, full regression, documents, Arabic report | not begun |

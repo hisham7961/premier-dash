@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Contracts;
 
 use App\Models\WorkforceOffice;
+use App\Models\WorkforceOrder;
 
 /**
  * Whether work can still be added to a project of an office. Answered by `chief`; until then there is no project,
@@ -13,4 +14,11 @@ use App\Models\WorkforceOffice;
 interface Projects
 {
     public function takesWork(int $project, WorkforceOffice $office): bool;
+
+    /**
+     * The steps of a project that are missing in its joined result, for whoever joins it.
+     *
+     * @return list<array{key: string, title: array{en: string, ar: string}, why: string}>
+     */
+    public function leftOut(WorkforceOrder $whole): array;
 }

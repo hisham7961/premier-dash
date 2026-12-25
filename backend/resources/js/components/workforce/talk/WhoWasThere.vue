@@ -24,7 +24,7 @@ const hours = ({ stays }) => stays.map(({ from, to }) => [from, to].map((at) => 
       <ul>
         <li v-for="one in minutes.people" :key="one.who.id">
           <WhoLine :who="one.who" :size="32" />
-          <p><StateMark of="part" :state="one.did" /><span v-for="(stay, i) in hours(one)" :key="i">{{ isolateFigures(stay) }}</span></p>
+          <p><StateMark of="attendance" :state="one.did" /><span v-for="(stay, i) in hours(one)" :key="i">{{ isolateFigures(stay) }}</span></p>
           <p v-if="one.keeps_words !== null">{{ word(one.keeps_words ? 'agreed' : 'agreedNot') }}</p>
         </li>
       </ul>
@@ -35,7 +35,7 @@ const hours = ({ stays }) => stays.map(({ from, to }) => [from, to].map((at) => 
         <li v-for="one in minutes.employees" :key="one.who.id">
           <WhoLine :who="one.who" :size="32" />
           <p class="there__asked"><bdi>{{ one.asked_for }}</bdi></p>
-          <p><StateMark of="part" :state="one.did" :why="saidIn(one.why_not, locale)" /><OpenableLink v-if="one.order?.to" :to="one.order.to">{{ t('workforce.talk.came.openWork') }}</OpenableLink></p>
+          <p><StateMark of="attendance" :state="one.did" :why="saidIn(one.why_not, locale)" /><OpenableLink v-if="one.order?.to" :to="one.order.to">{{ t('workforce.talk.came.openWork') }}</OpenableLink></p>
         </li>
       </ul>
     </template>
