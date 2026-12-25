@@ -419,6 +419,13 @@ A version of an employee may ask for less and never for more. Lowered here, a ce
 | Tokens of a model for one order | 200,000 | `premier.workforce.ceilings.tokens` | No further call is made for it |
 | The instructions of an employee | 4,000 characters | `TermsCheck::MOST_INSTRUCTIONS` | Refused with 422 |
 | Departments that are open in one office | 40 | `DepartmentDesk::MOST` | The same |
+| Floors of the house of an office | 12 | `LayoutPlanner::FLOORS` | Whoever finds no desk stands in the lists, and whoever arranges is told |
+| Desks in the house of an office | 300 | `LayoutPlanner::PLACES` | The same |
+| Rooms on a floor somebody arranges | 20 | `LayoutBody::ROOMS` | The draft is refused in words |
+| Pieces in a room somebody arranges | 120 | `LayoutBody::PIECES` | The draft is refused in words |
+| Length and depth of a house somebody arranges | 40 m | `LayoutBody::LONG` | The draft is refused in words |
+| Days a room stands empty before it is given back | 30 | `LayoutPlanner::EMPTY_DAYS` | The room goes, never one kept by hand |
+| Rooms an office keeps to use them again | 60 | `RoomSetDesk::MOST` | One has to be removed first |
 
 ## 13. What has no ceiling
 

@@ -45,6 +45,7 @@ final class EveryStateHasWordsTest extends TestCase
         'legal_sources.monitoring_state' => 'What is known of a source is said by `SourceHealth`.',
         'product_claim_verdicts.state' => 'The page lists the one in force and the ones suggested under headings of their own.',
         'what_if_scenarios.planning_status' => 'The page says whether it was adopted, from the approval.',
+        'workforce_layouts.state' => 'A draft has a place of its own, and of the versions the page marks the one that holds.',
     ];
 
     #[Test]
