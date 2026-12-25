@@ -10,6 +10,7 @@ use App\Domain\Ai\Chat\AskedAbout;
 use App\Domain\Ai\Chat\Colleagues;
 use App\Domain\Legal\Work\Assignee;
 use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Talk\AssistantDesk;
 use App\Domain\Workforce\Talk\MessageDraft;
 use App\Domain\Workforce\Talk\Messages;
@@ -116,6 +117,9 @@ final class PersonalAssistantTest extends TestCase
 
         self::assertStringContainsString('Sign the lease', $ask('What waits for me?'));
         self::assertStringContainsString('You have no unread messages.', $ask('هل لدي رسائل؟'));
+        self::assertStringContainsString('You have no meeting planned.', $ask('Which meetings do I have?'));
+        $this->meet(['people' => [(int) $this->person->id], 'startsAt' => now()->addDay()->setTime(9, 0)->toImmutable()]);
+        self::assertStringContainsString(now()->addDay()->setTime(9, 0)->setTimezone(app(OfficeClock::class)->zone($this->oursOffice))->format('Y-m-d H:i'), $ask('Which meetings do I have?'));
         self::assertStringContainsString('No language model is ready', $ask('Write me a poem about gloves'));
 
         $order = $this->given($this->hala, ['title' => 'Order my notes'], $this->person);

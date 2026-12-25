@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Talk;
 
 use App\Domain\Ai\Gateway\AiGateway;
+use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Orders\OrderList;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
@@ -86,7 +87,7 @@ final readonly class WithTheirAssistant
             return $reply->say('no_meetings');
         }
 
-        $zone = BusinessTime::zone();
+        $zone = app(OfficeClock::class)->zone($office);
         $reply->say('meetings', ['number' => $coming->count()])->list($coming->map(static fn (WorkforceMeeting $one): string => $one->subject.' ('.($one->state === WorkforceMeeting::OPEN ? $reply->in(TalkWords::say('talk.runs_now')) : (string) $one->starts_at?->setTimezone($zone)->format('Y-m-d H:i')).')')->all());
 
         foreach ($coming as $one) {

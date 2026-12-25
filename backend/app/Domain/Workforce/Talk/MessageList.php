@@ -18,6 +18,9 @@ use Illuminate\Database\Eloquent\Builder;
 /** The messages of an office as one person may read them: their inbox, what stands with a piece of work, and one thread. */
 final readonly class MessageList
 {
+    /** So many messages of one thread are shown at once. */
+    public const MOST = 200;
+
     public const BOXES = ['inbox', 'unread', 'sent', 'all'];
 
     public function __construct(private WhatItPointsTo $references) {}
@@ -81,8 +84,8 @@ final readonly class MessageList
         $all = [(int) $first->id];
         $next = $all;
 
-        while ($next !== [] && count($all) < 200) {
-            $next = array_map(intval(...), self::openTo($reader)->whereIn('answers_id', $next)->whereNotIn('id', $all)->orderBy('id')->limit(200)->pluck('id')->all());
+        while ($next !== [] && count($all) < self::MOST) {
+            $next = array_map(intval(...), self::openTo($reader)->whereIn('answers_id', $next)->whereNotIn('id', $all)->orderBy('id')->limit(self::MOST)->pluck('id')->all());
             $all = [...$all, ...$next];
         }
 
