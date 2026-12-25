@@ -55,6 +55,8 @@ const NO_MORE_THAN_ITSELF = {
     'pages/workforce/studio/NewEmployeePage.vue': ['workforce.studio.new', ['workforce.studio.new', 'workforce.studio.version']],
     'components/workforce/studio/StepsBoard.vue': ['workforce.studio.version', ['workforce.studio.version']],
     'components/workforce/plan/KeepPart.vue': ['workforce.ask', ['workforce.projects.item']],
+    'components/workforce/arrange/PublishDialog.vue': ['workforce.rooms.arrange', ['workforce.rooms.versions']],
+    'components/workforce/arrange/Workshop.vue': ['workforce.rooms.arrange', ['workforce.rooms']],
 };
 
 /** What is drawn or followed only after somebody was asked. */

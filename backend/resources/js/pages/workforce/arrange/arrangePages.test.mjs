@@ -7,10 +7,8 @@ import { desksOf } from '../../../lib/workforce/arrange.js';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 
 const O = '/workforce/offices/21';
-/** Built with these pages: the list of addresses is written again when the pieces are joined. */
-const OWN_LOOK = /^\/workforce\/mine\/look$/;
 const open = (path, answers = houseAnswers(), { locale = 'en', permissions } = {}) => openPage(path, {
-    locale, invented: OWN_LOOK, answers: { '/auth/me': holderOf(HOUSE_PAGES, { locale, permissions }), '/workforce/center/offices': { data: workforceOffices() }, ...answers },
+    locale, answers: { '/auth/me': holderOf(HOUSE_PAGES, { locale, permissions }), '/workforce/center/offices': { data: workforceOffices() }, ...answers },
 });
 const clean = (text) => text.replace(/[\u2060\u2066-\u2069]/g, '').trim();
 const sent = (page) => page.asked.filter(({ method, path }) => method !== 'GET' && path.startsWith('/workforce/')).map(({ method, path, body }) => [method, path, body]);

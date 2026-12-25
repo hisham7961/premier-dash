@@ -2365,6 +2365,40 @@
   ],
   "remaining": "The page that sets the marks"
  },
+ "S23D.4": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/arrange/index.js backend/resources/js/office/arrange/change.js backend/resources/js/office/arrange/cling.js backend/resources/js/office/arrange/catalogue.js backend/resources/js/office/arrange/index.test.mjs backend/resources/js/office/arrange/change.test.mjs backend/resources/js/office/arrange/groundwork.test.mjs backend/resources/js/office/arrange/catalogue.test.mjs backend/resources/js/pages/workforce/arrange/ArrangePage.vue backend/resources/js/components/workforce/arrange/Workshop.vue backend/resources/js/components/workforce/arrange/ChosenPanel.vue backend/resources/js/components/workforce/arrange/CataloguePart.vue backend/resources/js/office/flat.js backend/resources/js/office/flat.test.mjs backend/resources/js/composables/useOfficeDraft.js backend/resources/js/pages/workforce/arrange/arrangePages.test.mjs backend/resources/js/lib/workforce/arrange.js backend/resources/js/lib/workforce/arrange.test.mjs backend/tests/Feature/Workforce/Office/HouseAddressesTest.php",
+  "tests": [
+   "every tool gives back a layout and what was done, and undo goes to the beginning and redo forward again",
+   "where it cannot stand is told at once in words, and Escape puts it back",
+   "the keys: ten centimetres, half a metre with Shift, one step however long they are held; R turns, Delete removes, Ctrl Z brings back",
+   "somebody arranges: whoever sits is taken along with the desk and does not get up, and all others go on as if nothing had happened",
+   "a room is changed by its fields without the picture, and the draft keeps itself",
+   "what cannot stand is said with its place, and is not published",
+   "before it is published everybody whose desk changes is named, and it is sent with what was seen",
+   "what somebody else published meanwhile is shown first, and only then replaced",
+   "without a connection the change stays, is said not to be kept, and is sent again",
+   "a draft changed in another window is not written over; loaded again it is theirs that is gone on with, and it is kept",
+   "a name stays as it is typed while the one before it is being kept",
+   "a name taken back is taken back on the server too",
+   "a_name_and_a_character_that_are_taken_back_leave_the_draft_as_it_began",
+   "what was changed while another change is being kept is kept too when the page is left",
+   "in a narrow window the plan is looked at, and neither a hand nor a key changes anything in it",
+   "the Delete key asks like the button before a desk or a room goes from under somebody",
+   "where more people lose their desk than are named, the question says how many more",
+   "a measure there is no room for is said, and the field shows what holds",
+   "the name of a room is written within its own room, under its back wall on the plan and over its front edge in the model"
+  ]
+ },
+ "S23D.5": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/wardrobe.js backend/resources/js/office/arrange/wardrobe.js backend/resources/js/office/motion/index.js backend/resources/js/office/arrange/groundwork.test.mjs backend/resources/js/pages/workforce/arrange/EmployeeLookPage.vue backend/resources/js/pages/workforce/arrange/MyLookPage.vue backend/resources/js/components/workforce/arrange/FigureStage.vue backend/app/Http/Controllers/Api/V1/Workforce/Provision/MyLookController.php backend/tests/Feature/Workforce/Office/HouseAddressesTest.php backend/resources/js/pages/workforce/arrange/arrangePages.test.mjs",
+  "tests": [
+   "another person chosen for somebody stands in the same place, and the one before is given back",
+   "an employee is dressed with the state it was read in, and a person dresses themselves for every office",
+   "a_colleague_chooses_once_and_only_the_offices_they_belong_to_and_may_enter_follow"
+  ]
+ },
  "S23D.6": {
   "state": "partial",
   "evidence": "backend/app/Domain/Workforce/Staff/MoveAsked.php backend/app/Domain/Workforce/Staff/StaffTransfer.php backend/app/Domain/Workforce/Office/Settlement.php backend/tests/Feature/Workforce/Office/HouseAddressesTest.php",
@@ -2388,6 +2422,20 @@
    "a_draft_names_the_version_it_began_from_and_a_floor_keeps_the_name_it_was_given"
   ],
   "remaining": "The page that arranges"
+ },
+ "S23D.8": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/arrange/change.js backend/resources/js/office/arrange/index.js backend/resources/js/office/arrange/change.test.mjs backend/resources/js/pages/workforce/arrange/RoomsPage.vue backend/resources/js/pages/workforce/arrange/VersionsPage.vue backend/resources/js/components/workforce/arrange/SeatsPart.vue backend/resources/js/components/workforce/arrange/ModesPart.vue backend/resources/js/components/workforce/arrange/RoomSetsPart.vue backend/resources/js/components/workforce/arrange/FloorsPart.vue backend/resources/js/pages/workforce/arrange/arrangePages.test.mjs",
+  "tests": [
+   "a room becomes a set and a set becomes a room: the same furniture, no name, no department, new numbers",
+   "a floor is added with the outline of the house and its lift where the others have it; the ground floor stays below",
+   "the answer of the server holds without being a step; another draft begins anew",
+   "a free desk is given, that of somebody else is exchanged, and the choice goes back to the office",
+   "what goes back to the office is said to be laid anew before it is done, and an outrun page is told",
+   "whoever may not arrange is told so and offered nothing, and an office without rooms says when they come",
+   "two versions are compared in words, and going back says which was the newest",
+   "from any page of the list, going back names the version in force and counts no newer one as seen"
+  ]
  },
  "S23D.9": {
   "state": "tested",
