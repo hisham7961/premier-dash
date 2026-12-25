@@ -9,8 +9,8 @@ namespace App\Domain\Workforce\Office;
  * can be laid by {@see HouseRule}, and writes the whole layout at the end.
  *
  * What is kept by hand is taken over as it stands. A floor with something of that kind keeps its walls: its rooms
- * change only within them, and only a place beside the lantern or at the front that is empty is filled. As long as one
- * floor keeps its walls, the whole house keeps its measures.
+ * change only within them, and only a place beside the lantern or at the front that is empty is filled, where what is
+ * laid there stands in nobody's way. As long as one floor keeps its walls, the whole house keeps its measures.
  */
 final class Blueprint
 {
@@ -36,7 +36,7 @@ final class Blueprint
     /** @var list<array{id: string, hand: bool, auto: bool, slots: array<string, string>, back: list<string>, others: list<string>, stands: array<string, mixed>|null}> */
     private array $floors = [];
 
-    /** @var array<string, array{id: string, set: string|null, trade: string|null, for: string, department: int|null, hand: bool, names: array<string, string>|null, stands: array<string, mixed>|null}> */
+    /** @var array<string, array{id: string, set: string|null, trade: string|null, for: string, department: int|null, hand: bool, names: array<string, string>|null, relay: bool, stands: array<string, mixed>|null}> */
     private array $rooms = [];
 
     /** @var array{room: int, floor: int} */
@@ -65,7 +65,7 @@ final class Blueprint
                     'id' => $room['id'], 'set' => $room['set'] ?? null, 'trade' => $room['trade'] ?? null, 'for' => $room['for'] ?? 'other', 'department' => $room['department'] ?? null,
                     'hand' => $room['hand'] ?? false, 'names' => $room['names'] ?? null,
                     // One that was given back to the office is laid anew.
-                    'stands' => ($room['relay'] ?? false) ? ['set' => null] + $room : $room,
+                    'relay' => $room['relay'] ?? false, 'stands' => $room,
                 ];
 
                 if ($slot === 'back') {
@@ -187,13 +187,19 @@ final class Blueprint
             return [];
         }
 
-        return $this->desks[$id] ??= self::desksIn($room['stands'] !== null && ($room['stands']['set'] ?? null) === $room['set'] ? $room['stands']['pieces'] : array_map(static fn (array $p): array => ['id' => $id.'.'.$p['key']] + $p, Catalogue::set($room['set'])['pieces']));
+        return $this->desks[$id] ??= self::desksIn($this->pieces($id));
     }
 
     /** Whether somebody can go on sitting there: also at a desk they were put at by hand, such as that of the reception. */
     public function hasDesk(string $room, string $desk): bool
     {
-        return in_array($desk, $this->desks($room), true) || in_array($desk, self::desksIn($this->rooms[$room]['stands']['pieces'] ?? []), true);
+        return in_array($desk, $this->desks($room), true) || in_array($desk, self::desksIn($this->pieces($room)), true);
+    }
+
+    /** Whether a desk was added to those of the set of its room, so that it goes when the room becomes another set. */
+    public function isAdded(string $room, string $desk): bool
+    {
+        return ! in_array($desk, self::desksIn($this->ofItsSet($room)), true);
     }
 
     /** @return array<string, mixed>|null */
@@ -206,6 +212,7 @@ final class Blueprint
     public function giveTo(string $id, int $department, string $trade): void
     {
         $this->rooms[$id] = ['department' => $department, 'trade' => $trade, 'names' => null] + $this->rooms[$id];
+        unset($this->desks[$id]);
     }
 
     public function turnInto(string $id, string $set): bool
@@ -224,7 +231,7 @@ final class Blueprint
 
         $this->rooms[$id]['set'] = $set;
 
-        if (! $this->stands()) {
+        if (! $this->stands() || ! $this->isInNobodysWay($n)) {
             $this->rooms[$id] = $before;
 
             return false;
@@ -409,7 +416,7 @@ final class Blueprint
 
         return array_filter(['hand' => $this->hand, 'character' => $this->character], static fn (mixed $one): bool => (bool) $one) + [
             'house' => $measures, 'next' => $this->next,
-            'floors' => array_map(fn (int $n): array => array_filter(['hand' => $this->floors[$n]['hand'], 'auto' => $this->floors[$n]['auto']])
+            'floors' => array_map(fn (int $n): array => array_filter(['hand' => $this->floors[$n]['hand'], 'auto' => $this->floors[$n]['auto'], 'names' => $this->floors[$n]['stands']['names'] ?? null])
                 + ($this->keepsItsWalls($n) ? $this->asItStands($n, $measures) : $this->named(HouseRule::floor($this->specOf($n), $n === 0, $measures))), array_keys($this->floors)),
         ];
     }
@@ -464,7 +471,7 @@ final class Blueprint
         }
 
         $id = 'r'.$this->next['room'];
-        $this->rooms[$id] = ['id' => $id, 'set' => $set] + $as + ['hand' => false, 'names' => null, 'stands' => null];
+        $this->rooms[$id] = ['id' => $id, 'set' => $set] + $as + ['hand' => false, 'names' => null, 'relay' => false, 'stands' => null];
 
         if ($slot === 'back') {
             $this->floors[$n]['back'][] = $id;
@@ -472,7 +479,7 @@ final class Blueprint
             $this->floors[$n]['slots'][$slot] = $id;
         }
 
-        if (! $this->stands()) {
+        if (! $this->stands() || ! $this->isInNobodysWay($n)) {
             $this->floors[$n] = $own;
             unset($this->rooms[$id]);
 
@@ -492,7 +499,7 @@ final class Blueprint
     {
         $id = 'f'.$this->next['floor']++;
         $rest = 'r'.$this->next['room']++;
-        $this->rooms[$rest] = ['id' => $rest, 'set' => $at === 0 ? 'reception' : 'lounge', 'trade' => null, 'for' => $at === 0 ? 'welcome' : 'rest', 'department' => null, 'hand' => false, 'names' => null, 'stands' => null];
+        $this->rooms[$rest] = ['id' => $rest, 'set' => $at === 0 ? 'reception' : 'lounge', 'trade' => null, 'for' => $at === 0 ? 'welcome' : 'rest', 'department' => null, 'hand' => false, 'names' => null, 'relay' => false, 'stands' => null];
         array_splice($this->floors, $at, 0, [['id' => $id, 'hand' => false, 'auto' => $this->hand, 'slots' => ['right' => $rest], 'back' => [], 'others' => [], 'stands' => null]]);
     }
 
@@ -542,9 +549,49 @@ final class Blueprint
         return $this->floors[$n]['hand'] || ($this->hand && ! $this->floors[$n]['auto']);
     }
 
+    /** Also with a room the office has no place for: it would be gone if the floor were laid by the rule. */
     private function keepsItsWalls(int $n): bool
     {
-        return $this->isFloorByHand($n) || ($this->floors[$n]['stands'] !== null && array_any([...$this->floors[$n]['back'], ...$this->floors[$n]['slots'], ...$this->floors[$n]['others']], fn (string $id): bool => $this->rooms[$id]['hand']));
+        $floor = $this->floors[$n];
+
+        return $this->isFloorByHand($n) || ($floor['stands'] !== null && (array_any([...$floor['back'], ...$floor['slots'], ...$floor['others']], fn (string $id): bool => $this->rooms[$id]['hand'])
+            || array_any($floor['others'], fn (string $id): bool => ($this->rooms[$id]['stands']['slot'] ?? null) !== 'heart')));
+    }
+
+    /** Whether the furniture of a room is left as it stands, and is not laid by its set. */
+    private function isLeftAsItStands(string $id): bool
+    {
+        $room = $this->rooms[$id];
+
+        return $room['stands'] !== null && $this->keepsItsWalls($this->index($this->floorOf($id)))
+            && ($room['set'] === null || $this->isByHand($id) || (! $room['relay'] && $room['set'] === ($room['stands']['set'] ?? null) && $room['trade'] === ($room['stands']['trade'] ?? null)));
+    }
+
+    /** @return list<array<string, mixed>> what stands in a room once the house is laid, as far as somebody can sit there */
+    private function pieces(string $id): array
+    {
+        return $this->isLeftAsItStands($id) ? $this->rooms[$id]['stands']['pieces'] ?? [] : $this->ofItsSet($id);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function ofItsSet(string $id): array
+    {
+        $set = $this->rooms[$id]['set'];
+
+        return $set === null ? [] : array_map(static fn (array $p): array => ['id' => $id.'.'.$p['key']] + $p, Catalogue::set($set)['pieces']);
+    }
+
+    /** Whether a floor that keeps its walls can still be built with what was planned on it. */
+    private function isInNobodysWay(int $n): bool
+    {
+        if (! $this->keepsItsWalls($n)) {
+            return true;
+        }
+
+        $problems = LayoutRules::problems(['floors' => [$this->asItStands($n, $this->kept)]]);
+
+        // Most are laid well, so what was wrong before is only asked where something is.
+        return $problems === [] || array_diff($problems, LayoutRules::problems(['floors' => [$this->floors[$n]['stands']]])) === [];
     }
 
     /** Whether the house can be laid as it is planned now. */
@@ -603,7 +650,7 @@ final class Blueprint
 
             $stood = $room['stands'];
 
-            if (! $this->isByHand($stood['id']) && $room['set'] !== null && ($room['set'] !== ($stood['set'] ?? null) || $room['trade'] !== ($stood['trade'] ?? null))) {
+            if (! $this->isLeftAsItStands($stood['id'])) {
                 $slot = $stood['slot'] ?? 'back';
                 $mirrored = $slot === 'back' ? $stood['x'] + $stood['w'] / 2 > $outline['width'] / 2 : in_array($slot, ['east', 'right'], true) && Catalogue::set($room['set'])['walls']['w'] !== 'open';
                 $stood = HouseRule::room(array_filter(['id' => $room['id'], 'set' => $room['set'], 'trade' => $room['trade']]), array_intersect_key($stood, ['x' => 0, 'z' => 0, 'w' => 0, 'd' => 0]), $outline, $mirrored, $stood['doors'][0] ?? null) + ['slot' => $slot];
@@ -618,7 +665,7 @@ final class Blueprint
             }
         }
 
-        return $this->named(['rooms' => $rooms] + array_diff_key($floor, ['hand' => 0, 'auto' => 0]));
+        return $this->named(['rooms' => $rooms] + array_diff_key($floor, ['hand' => 0, 'auto' => 0, 'names' => 0]));
     }
 
     /**

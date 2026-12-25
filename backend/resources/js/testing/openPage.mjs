@@ -423,6 +423,12 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
             await settle();
         },
 
+        /** Until this holds, for what comes only after a moment's rest, such as what a field offers while one types. */
+        async until(holds) {
+            for (let turn = 0; turn < 500 && !holds(); turn += 1) await new Promise((resolve) => setTimeout(resolve, 10));
+            await settle();
+        },
+
         /** Go to another page without waiting for what is still being answered. */
         async leave(path) {
             await router.push(path);
