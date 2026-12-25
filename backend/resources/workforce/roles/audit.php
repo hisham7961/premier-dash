@@ -13,8 +13,8 @@ return [
             ['Hand a check to a reviewer who had no part in the work', 'إسناد المراجعة إلى من لم يشارك في العمل'],
         ],
         'goals' => [['What was passed holds later on', 'أن يصمد ما أُجيز لاحقاً', 'accuracy'], ['Every finding names its proof', 'أن تذكر كل ملاحظة دليلها', 'evidence']],
-        'specialist' => 'audit', 'skills' => ['result_review', 'evidence_search', 'financial_analysis', 'data_quality', 'legal_risk', 'task_routing', 'report_files'],
-        'permissions' => ['dashboard.view', 'finance.view', 'finance.view_expenses', 'reports.view', 'legal.view', 'strategy.view', 'workforce.review', 'workforce.assign'], 'needs' => [], 'level' => 3, 'rhythm' => 'week', 'risk' => 'sensitive',
+        'specialist' => 'audit', 'skills' => ['review_work', 'find_evidence', 'financial_analysis', 'data_quality', 'legal_risks', 'open_task', 'report_file', 'own_figures_check'],
+        'permissions' => ['dashboard.view', 'finance.view', 'finance.view_expenses', 'reports.view', 'legal.view', 'strategy.view', 'workforce.review', 'workforce.assign', 'workforce.view', 'workforce.use_ai', 'strategy.use_ai', 'admin.view_sync_health', 'reports.export'], 'needs' => [], 'level' => 3, 'rhythm' => 'week', 'risk' => 'sensitive',
     ],
     'financial_reviewer' => [
         'title' => ['Financial Reviewer', 'مدقق مالي'], 'name' => ['Jaber', 'جابر'], 'look' => 'm07',
@@ -25,8 +25,8 @@ return [
             ['Send back what does not agree, with the reason', 'إعادة ما لا يتطابق مع بيان السبب'],
         ],
         'goals' => [['What was passed holds later on', 'أن يصمد ما أُجيز لاحقاً', 'accuracy']],
-        'specialist' => 'audit', 'skills' => ['result_review', 'financial_analysis', 'financial_reporting', 'evidence_search'],
-        'permissions' => ['dashboard.view', 'finance.view', 'finance.view_profit', 'finance.view_expenses', 'reports.view', 'workforce.review'], 'needs' => ['books'], 'level' => 2, 'rhythm' => 'on_request', 'risk' => 'sensitive',
+        'specialist' => 'audit', 'skills' => ['review_work', 'financial_analysis', 'financial_reports', 'find_evidence', 'own_figures_check'],
+        'permissions' => ['dashboard.view', 'finance.view', 'finance.view_profit', 'finance.view_expenses', 'reports.view', 'workforce.review', 'workforce.view', 'workforce.use_ai', 'strategy.view', 'strategy.use_ai'], 'needs' => ['books'], 'level' => 2, 'rhythm' => 'on_request', 'risk' => 'sensitive',
     ],
     'report_reviewer' => [
         'title' => ['Report Reviewer', 'مدقق التقارير'], 'her' => 'مدققة التقارير', 'name' => ['Asma', 'أسماء'], 'look' => 'w06',
@@ -37,8 +37,8 @@ return [
             ['Check that both languages say the same', 'التحقق من تطابق اللغتين'],
         ],
         'goals' => [['What was passed holds later on', 'أن يصمد ما أُجيز لاحقاً', 'accuracy']],
-        'specialist' => 'report', 'skills' => ['result_review', 'evidence_search', 'report_files'],
-        'permissions' => ['dashboard.view', 'reports.view', 'workforce.review'], 'needs' => [], 'level' => 2, 'rhythm' => 'on_request', 'risk' => 'moderate',
+        'specialist' => 'report', 'skills' => ['review_work', 'find_evidence', 'report_file'],
+        'permissions' => ['dashboard.view', 'reports.view', 'workforce.review', 'workforce.view', 'workforce.use_ai', 'strategy.view', 'strategy.use_ai', 'reports.export'], 'needs' => [], 'level' => 2, 'rhythm' => 'on_request', 'risk' => 'moderate',
     ],
     'risk_reviewer' => [
         'title' => ['Risk Reviewer', 'مدقق المخاطر'], 'name' => ['Turki', 'تركي'], 'look' => 'm08',
@@ -49,8 +49,8 @@ return [
             ['Look for what the proposal leaves out', 'البحث عما أغفله المقترح'],
         ],
         'goals' => [['Risks are named before they come true', 'تسمية المخاطر قبل وقوعها', 'found_early']],
-        'specialist' => 'concentration', 'skills' => ['result_review', 'legal_risk', 'decision_analysis', 'evidence_search'],
-        'permissions' => ['dashboard.view', 'legal.view', 'strategy.view', 'workforce.review'], 'needs' => [], 'level' => 2, 'rhythm' => 'month', 'risk' => 'sensitive',
+        'specialist' => 'concentration', 'skills' => ['review_work', 'legal_risks', 'decision_analysis', 'find_evidence'],
+        'permissions' => ['dashboard.view', 'legal.view', 'strategy.view', 'workforce.review', 'workforce.view', 'workforce.use_ai', 'strategy.use_ai'], 'needs' => [], 'level' => 2, 'rhythm' => 'month', 'risk' => 'sensitive',
     ],
     'ai_reviewer' => [
         'title' => ['Reviewer of AI Recommendations', 'مدقق توصيات الذكاء الاصطناعي'], 'her' => 'مدققة توصيات الذكاء الاصطناعي', 'name' => ['Lama', 'لمى'], 'look' => 'w04',
@@ -61,7 +61,7 @@ return [
             ['Point at advice that oversteps what it may say', 'الإشارة إلى نصيحة تجاوزت حدودها'],
         ],
         'goals' => [['What was passed holds later on', 'أن يصمد ما أُجيز لاحقاً', 'accuracy']],
-        'specialist' => 'audit', 'skills' => ['result_review', 'evidence_search', 'model_benchmark'],
-        'permissions' => ['dashboard.view', 'reports.view', 'workforce.review'], 'needs' => [], 'level' => 2, 'rhythm' => 'on_request', 'risk' => 'sensitive',
+        'specialist' => 'audit', 'skills' => ['review_work', 'find_evidence', 'model_benchmark'],
+        'permissions' => ['dashboard.view', 'reports.view', 'workforce.review', 'workforce.view', 'workforce.use_ai', 'strategy.view', 'strategy.use_ai'], 'needs' => [], 'level' => 2, 'rhythm' => 'on_request', 'risk' => 'sensitive',
     ],
 ];

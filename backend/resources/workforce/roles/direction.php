@@ -14,8 +14,8 @@ return [
             ['Put a decision that belongs to a person in front of that person', 'عرض كل قرار يخص شخصاً على ذلك الشخص'],
         ],
         'goals' => [['Work is finished by the day agreed', 'إنجاز العمل في الموعد المتفق عليه', 'on_time'], ['Nothing waits without somebody who answers for it', 'ألا ينتظر عمل دون مسؤول عنه', 'answered_for']],
-        'specialist' => 'executive', 'skills' => ['task_routing', 'internal_messages', 'approval_request', 'evidence_search', 'report_files', 'decision_analysis', 'internal_notices'],
-        'permissions' => ['dashboard.view', 'reports.view', 'workforce.view', 'workforce.assign', 'workforce.plan'], 'needs' => [], 'level' => 4, 'rhythm' => 'workday', 'risk' => 'moderate',
+        'specialist' => 'executive', 'skills' => ['open_task', 'message_a_colleague', 'ask_approval', 'find_evidence', 'report_file', 'decision_analysis', 'notify', 'executive_brief', 'business_signals', 'decision_draft', 'schedule_work'],
+        'permissions' => ['dashboard.view', 'reports.view', 'workforce.view', 'workforce.assign', 'workforce.plan', 'workforce.use_ai', 'strategy.view', 'strategy.use_ai', 'reports.export', 'strategy.prepare', 'workforce.schedule'], 'needs' => [], 'level' => 4, 'rhythm' => 'workday', 'risk' => 'moderate',
     ],
     'personal_assistant' => [
         'title' => ['Personal Assistant', 'مساعد شخصي'], 'her' => 'مساعدة شخصية', 'name' => ['Hala', 'هلا'], 'look' => 'w03', 'for_one_person' => true,
@@ -26,7 +26,7 @@ return [
             ['Hand a request on to the right employee and follow it', 'إحالة الطلب إلى الموظف المناسب ومتابعته'],
         ],
         'goals' => [['Drafts are taken as they are', 'أن تُعتمد المسودات كما هي', 'accepted_first_time']],
-        'specialist' => 'executive', 'skills' => ['evidence_search', 'report_files', 'task_routing', 'internal_messages', 'internal_notices'],
-        'permissions' => ['dashboard.view', 'reports.view', 'workforce.view', 'workforce.assign'], 'needs' => [], 'level' => 1, 'rhythm' => 'on_request', 'risk' => 'routine',
+        'specialist' => 'executive', 'skills' => ['find_evidence', 'report_file', 'open_task', 'message_a_colleague', 'notify', 'executive_brief', 'schedule_work', 'listen', 'speak'],
+        'permissions' => ['dashboard.view', 'reports.view', 'workforce.view', 'workforce.assign', 'strategy.view', 'strategy.use_ai', 'reports.export', 'workforce.use_ai', 'workforce.schedule', 'ai.use', 'ai.use_voice'], 'needs' => [], 'level' => 1, 'rhythm' => 'on_request', 'risk' => 'routine',
     ],
 ];

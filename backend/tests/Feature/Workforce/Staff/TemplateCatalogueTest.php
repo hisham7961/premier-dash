@@ -7,11 +7,14 @@ namespace Tests\Feature\Workforce\Staff;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Ai\Agents\AgentRegistry;
 use App\Domain\Business\Profiles\ActivityRegistry;
+use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Staff\EmployeeDraft;
+use App\Domain\Workforce\Staff\RightsOfEmployees;
 use App\Domain\Workforce\Staff\StaffDesk;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Domain\Workforce\Staff\Terms;
 use App\Domain\Workforce\Staff\TermsCheck;
+use App\Domain\Workforce\Work\Methods;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceEmployee;
@@ -85,6 +88,32 @@ final class TemplateCatalogueTest extends TestCase
         $this->assertCount(count(TemplateCatalogue::all()), array_unique(array_map(static fn ($one): string => $one->name['ar'], TemplateCatalogue::all())));
     }
 
+    /**
+     * A role is of use only with skills that exist, and a skill only where the role asks for every right it takes. What
+     * a person alone may hold is not among them: the skill then runs for a person.
+     */
+    #[Test]
+    public function every_skill_a_role_names_is_in_the_library_with_the_rights_it_takes_and_none_is_held_by_nobody(): void
+    {
+        $library = app(SkillCatalogue::class)->all();
+        $held = [];
+
+        foreach (TemplateCatalogue::all() as $key => $role) {
+            $this->assertNotSame([], $role->skills, $key);
+
+            foreach ($role->skills as $skill) {
+                $this->assertArrayHasKey($skill, $library, $key.' names '.$skill);
+                $takes = array_intersect($library[$skill]->definition()->permissions, RightsOfEmployees::MAY_HOLD);
+                $this->assertSame([], array_values(array_diff($takes, $role->permissions)), $key.' cannot use '.$skill);
+                $held[$skill] = true;
+            }
+
+            $this->assertNotSame([], Methods::doneWith($role->skills, $key), $key.' has no method');
+        }
+
+        $this->assertSame([], array_keys(array_diff_key($library, $held)));
+    }
+
     #[Test]
     public function every_role_can_be_drafted_in_every_kind_of_company_and_none_of_them_is_at_work_by_that(): void
     {
@@ -98,8 +127,8 @@ final class TemplateCatalogueTest extends TestCase
 
                     $this->assertSame([], $problems, $key);
                     $this->assertSame(WorkforceDeployment::DRAFT, $one->state);
-                    // While nobody answers for the skills, it says that they are not there, and is not handed in.
-                    $this->assertContains('skill_is_not_there', app(StaffDesk::class)->missing($one->versions()->sole()));
+                    // Its duties and skills are all there. What it still lacks is its place, which a person has to say.
+                    $this->assertEqualsCanonicalizing($role->forOnePerson ? ['name_a_reviewer'] : ['name_a_department', 'name_a_reviewer'], app(StaffDesk::class)->missing($one->versions()->sole()), $key);
                 }
             });
         }
