@@ -1497,13 +1497,17 @@
  },
  "S20.4": {
   "state": "partial",
-  "evidence": "backend/resources/js/pages/workforce/people/EmployeePage.vue backend/resources/js/lib/workforce/employeeParts.js",
+  "evidence": "backend/resources/js/pages/workforce/people/EmployeePage.vue backend/resources/js/lib/workforce/employeeParts.js The phone: mobile/lib/ui/screens/workforce/people/employee_screen.dart mobile/lib/ui/screens/workforce/people/employee_parts.dart mobile/lib/ui/screens/workforce/people/history_part.dart mobile/lib/ui/screens/workforce/people/hand_over.dart",
   "tests": [
    "a_shared_employee_is_told_in_each_office_by_what_it_is_there",
    "an employee is told with its lines, its work and its results, and only the acts the server offers",
-   "who_stands_behind_a_task_or_a_decision_is_told_to_whoever_may_open_it"
+   "who_stands_behind_a_task_or_a_decision_is_told_to_whoever_may_open_it",
+   "is promoted after what it changes was read, with a reason",
+   "tells its history with the reasons, and what of its place changed",
+   "that is an officer tells what its own center says",
+   "has its performance told only to whoever may read it"
   ],
-  "remaining": "One page of an employee; those of a task, an approval and a report are of work and governance. The same on the phone"
+  "remaining": "The page of an employee stands on web and phone. On the phone those of a task, a report and an approval come with their own pieces"
  },
  "S21.1": {
   "state": "implemented",

@@ -15,11 +15,13 @@ import 'office.dart';
 import 'ops.dart';
 import 'parts.dart';
 import 'people.dart';
+import 'people_phone.dart';
 import 'quality.dart';
 import 'shell.dart';
 import 'shell_phone.dart';
 import 'skills.dart';
 import 'studio.dart';
+import 'studio_phone.dart';
 import 'talk.dart';
 import 'work.dart';
 
@@ -29,7 +31,9 @@ const Map<String, String> workforceEn = {
   ...partsEn,
   ...officeEn,
   ...peopleEn,
+  ...peoplePhoneEn,
   ...studioEn,
+  ...studioPhoneEn,
   ...skillsEn,
   ...workEn,
   ...opsEn,
@@ -50,7 +54,9 @@ const Map<String, String> workforceAr = {
   ...partsAr,
   ...officeAr,
   ...peopleAr,
+  ...peoplePhoneAr,
   ...studioAr,
+  ...studioPhoneAr,
   ...skillsAr,
   ...workAr,
   ...opsAr,

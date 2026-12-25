@@ -163,7 +163,7 @@ void main() {
   testWidgets('who has room is told apart from who has none, and what waits says why', (
     tester,
   ) async {
-    final screen = await open(tester, _pages['load']!);
+    final screen = await open(tester, 'load');
 
     expect(screen.lines, containsAll(['No room', 'Room for: 1', 'Not given to anybody']));
     expect(screen.says('The budget of the employee has no room left for it.'), isTrue);
