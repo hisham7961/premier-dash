@@ -6,13 +6,15 @@ that office is in scope.
 
 | What | Tables |
 |---|---|
-| What was paid: the office, department, employee, kind of work, project, order with everything it was cut from, run and skill beside the model, the provider and the source; how many calls; when a bill came late, who entered it and where it can be found again | columns of `ai_spend` |
-| The limits the keeper holds, in dollars. One of the workforce has the scope `workforce` and names what it is over | columns of `ai_budgets` |
 | What somebody asked for and another approved, by version, in the currency it was given in: money by month, day and run, tokens, calls, pages and seconds, how many at once, which sources may be paid. Never rewritten, only replaced or ended | `workforce_budgets` |
 | What one run took and the most it may take. A run that is taken up again finds its own | `workforce_purses` |
 | How a group divides what its office spent among its companies, by version and from a day on | `workforce_cost_shares` |
 | A result that cost something, given again for some hours to the same person with the same rights over the same books | `workforce_kept_results` |
-| The office of a group a request for approval belongs to | `approvals.workforce_office_id` |
+
+The ledger says of a call: the office, department, employee, kind of work, project, order with everything it was cut
+from, run and skill, beside the model, the provider and the source; how many calls it was; and when a bill came late,
+who entered it and where it can be found again. A limit of the workforce the keeper holds has the scope `workforce` and
+names what it is over. A request for approval names the office of a group it belongs to, in `workforce_office_id`.
 
 Money stands in US dollars, as providers charge it, with six digits after the point. A budget keeps the amount as it was
 given, its currency, the rate and the day of the rate.
