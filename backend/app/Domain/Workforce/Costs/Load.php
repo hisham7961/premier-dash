@@ -72,10 +72,13 @@ final readonly class Load
         /** @var Collection<int, WorkforceOrder> $rows */
         $rows = (clone $orders)->orderByRaw("case priority when 'urgent' then 0 when 'high' then 1 when 'normal' then 2 else 3 end")->orderByRaw('due_at nulls last')->orderBy('id')->limit($atMost)->get();
         $titles = $this->named->all('order', $rows->modelKeys());
+        $names = $this->named->all('deployment', $rows->pluck('deployment_id')->filter()->unique()->map(intval(...))->values()->all());
 
         return $rows->map(static fn (WorkforceOrder $one): array => [
-            'order' => (int) $one->id, 'title' => $titles[$one->id]['en'] ?? null, 'deployment' => $one->deployment_id === null ? null : (int) $one->deployment_id, 'priority' => $one->priority,
-            'stage' => $one->stage instanceof Stage ? $one->stage->value : (string) $one->stage, 'why' => in_array($one->stage_reason, WhyNot::ALL, true) ? $one->stage_reason : null,
+            'order' => (int) $one->id, 'title' => $titles[$one->id]['en'] ?? null, 'deployment' => $one->deployment_id === null ? null : (int) $one->deployment_id,
+            'employee' => $names[$one->deployment_id]['en'] ?? null, 'employee_ar' => $names[$one->deployment_id]['ar'] ?? null, 'priority' => $one->priority,
+            'stage' => $one->stage instanceof Stage ? $one->stage->value : (string) $one->stage, 'why' => $why = in_array($one->stage_reason, WhyNot::ALL, true) ? $one->stage_reason : null,
+            'said' => $why === null ? null : WhyNot::says($why),
             'due_at' => $one->due_at?->toIso8601String(), 'since' => $one->stage_at?->toIso8601String(),
         ])->values()->all();
     }

@@ -55,10 +55,12 @@ final class CostsController extends Controller
 
     public function entries(ListCostEntriesRequest $request, WorkforceOffice $office): JsonResponse
     {
-        $rows = $this->ledger->rows($office, between: $this->view->month($office, $request->validated('month')));
+        $between = $this->view->month($office, $request->validated('month'));
+        $rows = $this->ledger->rows($office, between: $between);
+        $narrowed = $request->narrowedBy();
 
-        foreach ($request->narrowedBy() as $column => $value) {
-            $rows->where($column, $value);
+        foreach ($narrowed as $what => $value) {
+            $rows->where(OfficeLedger::BY[$what], $value);
         }
 
         $page = match ($request->validated('state')) {
@@ -69,7 +71,8 @@ final class CostsController extends Controller
         };
         $page = $page->orderByDesc('reserved_at')->orderByDesc('id')->paginate((int) ($request->validated('per_page') ?? 50));
 
-        return response()->json(['data' => $this->view->entries($page->getCollection()), 'meta' => ['page' => $page->currentPage(), 'pages' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total()]]);
+        return response()->json(['data' => $this->view->entries($page->getCollection()), 'meta' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total(),
+            'period' => $this->view->period($office, $between), 'narrowed' => $this->view->narrowed($narrowed), 'may' => array_values(array_intersect(['bill'], $this->view->may($office, $request->user())))]]);
     }
 
     /** The bill of a call that nobody had priced. Entered by hand from what the provider sent. */

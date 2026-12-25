@@ -45,6 +45,12 @@ final class WhyNot
     public const ALL = [self::NO_BUDGET, self::OFFICE_LIMIT, self::DEPARTMENT_LIMIT, self::ROLE_LIMIT, self::EMPLOYEE_LIMIT, self::PROJECT_LIMIT, self::ORDER_LIMIT, self::RUN_LIMIT,
         self::INSTALLATION_LIMIT, self::OUT_OF_PAGES, self::OUT_OF_TIME, self::TOO_MANY_AT_ONCE, self::COST_NOT_KNOWN, self::OFFICE_RESTS];
 
+    /** @return array{text: string, text_ar: string} */
+    public static function says(string $why): array
+    {
+        return ['text' => (string) __('workforce_cost.why.'.$why, [], 'en'), 'text_ar' => (string) __('workforce_cost.why.'.$why, [], 'ar')];
+    }
+
     public static function of(AiBudget|Bound $full): string
     {
         if ($full instanceof Bound) {

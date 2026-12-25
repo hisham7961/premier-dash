@@ -1,0 +1,52 @@
+<script setup>
+/* What the month may come to, by real use alone and with what it rests on. Too little use is said, and no figure stands for it. */
+import { computed } from 'vue';
+import FactList from '../../legal/FactList.vue';
+import LeadFigure from '../../LeadFigure.vue';
+import NothingYet from '../../legal/NothingYet.vue';
+import WorkforceRegion from '../WorkforceRegion.vue';
+import { digitsFor, inDollars, written } from '../../../lib/workforce/cost.js';
+import { formatDate, formatNumber } from '../../../lib/format.js';
+import { inLocale } from '../../../lib/bilingual.js';
+import { isolateFigures } from '../../figureText.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({ outlook: { type: Object, required: true } });
+const { t, locale } = useI18n();
+const say = (key, words) => t(`workforce.cost.outlook.${key}`, words);
+const count = (value) => formatNumber(value, { locale: locale.value });
+const digits = computed(() => digitsFor(props.outlook.amount, props.outlook.low, props.outlook.high));
+const money = (amount) => written(amount, 'USD', locale.value, digits.value);
+const isKnown = computed(() => props.outlook.state === 'estimated');
+
+const lines = computed(() => {
+    const { basis, low, high, assumes = [], needs } = props.outlook;
+
+    return (isKnown.value ? [
+        low !== null && high !== null ? say('range', { low: money(low), high: money(high) }) : null,
+        say('basis', { calls: count(basis.calls), days: count(basis.days), from: formatDate(basis.from, locale.value), to: formatDate(basis.to, locale.value) }),
+        ...assumes.map((key) => say(`assumes.${key}`)),
+    ] : [
+        needs && say('needs', { days: count(needs.days), calls: count(needs.calls) }),
+        basis && say('had', { days: count(basis.days), calls: count(basis.calls) }),
+    ]).filter(Boolean);
+});
+const facts = computed(() => (isKnown.value ? [
+    { key: 'so_far', label: say('soFar'), value: money(props.outlook.so_far) },
+    { key: 'days', label: say('days'), value: count(props.outlook.days_left) },
+] : []));
+</script>
+
+<template>
+  <WorkforceRegion :title="say('title')">
+    <LeadFigure v-if="isKnown" :label="say('about')" :metric="{ ...inDollars(outlook.amount, digits), state: 'estimated' }">
+      <FactList :facts="facts" />
+    </LeadFigure>
+    <NothingYet v-else :text="inLocale(outlook.said, 'text', locale)" />
+    <ul class="said"><li v-for="line in lines" :key="line">{{ isolateFigures(line) }}</li></ul>
+  </WorkforceRegion>
+</template>
+
+<style scoped>
+.said { display: grid; gap: 4px; max-width: 46rem; margin: 10px 0 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+</style>

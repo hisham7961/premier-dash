@@ -1,0 +1,56 @@
+<script setup>
+/*
+ * What one part of the work cost since it began: a task with everything cut from it, an employee, a
+ * department, a project or a run. A section of the page that thing has. It is asked for by itself and is
+ * not there for whoever may not see costs.
+ */
+import { computed } from 'vue';
+import LeadFigure from '../../LeadFigure.vue';
+import LimitRows from '../cost/LimitRows.vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
+import PartsOfCost from '../cost/PartsOfCost.vue';
+import UsedLine from '../cost/UsedLine.vue';
+import WorkforceRegion from '../WorkforceRegion.vue';
+import { digitsFor, inDollars } from '../../../lib/workforce/cost.js';
+import { useAuthStore } from '../../../stores/auth.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
+
+const props = defineProps({
+    /** `order`, `deployment`, `department`, `project` or `run`. */
+    what: { type: String, required: true },
+    /** Its number, or null while it is not known. */
+    id: { type: Number, default: null },
+});
+const { t } = useI18n();
+const auth = useAuthStore();
+const say = (key) => t(`workforce.cost.of.${key}`);
+
+const mayRead = computed(() => auth.can('workforce.view_costs'));
+const cost = useWorkforceResource((ask) => ask(`/costs/of/${props.what}/${props.id}`), { ready: () => mayRead.value && props.id !== null, also: () => [props.what, props.id] });
+const now = computed(() => cost.data.value?.data ?? null);
+const nothing = computed(() => Number(now.value?.spent.total) === 0);
+</script>
+
+<template>
+  <WorkforceRegion v-if="mayRead" :title="say('title')" :resource="cost">
+    <div v-if="now" class="cost">
+      <LeadFigure :label="say('spent')" :metric="nothing ? null : inDollars(now.spent.total, digitsFor(now.spent.total))" :statement="nothing ? say('nothing') : null">
+        <template #answer>
+          <p v-if="now.with_what_is_under_it && !nothing" class="note">{{ say('under') }}</p>
+          <OpenableLink v-if="!nothing" class="see" :to="{ path: '/workforce/costs/lines', query: { [`of_${what}`]: String(id) } }">{{ say('see') }}</OpenableLink>
+        </template>
+        <UsedLine :used="now.used" />
+      </LeadFigure>
+      <PartsOfCost v-if="!nothing" :spent="now.spent" />
+      <LimitRows v-if="now.limits.length > 0" :limits="now.limits" />
+      <p v-else class="note">{{ say('noLimit') }}</p>
+    </div>
+  </WorkforceRegion>
+</template>
+
+<style scoped>
+.cost { display: grid; gap: 14px; }
+.note { margin: 4px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.see { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+</style>

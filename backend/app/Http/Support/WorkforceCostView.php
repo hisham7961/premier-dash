@@ -17,6 +17,7 @@ use App\Domain\Workforce\Costs\OfficeDay;
 use App\Domain\Workforce\Costs\OfficeLedger;
 use App\Domain\Workforce\Costs\Outlook;
 use App\Domain\Workforce\Costs\Savings;
+use App\Domain\Workforce\Costs\WhyNot;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Models\AiBudget;
 use App\Models\AiModel;
@@ -67,13 +68,21 @@ final readonly class WorkforceCostView
             'limits' => $this->limits($office),
             'pays_for_something' => $this->paysForSomething($office),
             'waits_for_a_budget' => $this->load->waitsForABudget($office),
-            'outlook' => $this->outlook->ofTheMonth($office),
+            'outlook' => $this->ahead($office),
             'savings' => $this->savings->of($office, $between),
             'division' => $office->isOfAGroup() ? $this->divided($office, $between) : null,
             'not_measured' => ['storage', 'computing'],
             'watching' => self::said('watching'),
             'may' => $this->may($office, $reader),
         ];
+    }
+
+    /** @return array<string, mixed> what the month is likely to come to, or in words why nobody can say */
+    private function ahead(WorkforceOffice $office): array
+    {
+        $its = $this->outlook->ofTheMonth($office);
+
+        return [...$its, 'said' => isset($its['why']) ? WhyNot::says($its['why']) : null];
     }
 
     /** @return array<string, mixed> one part of the work, for the page it belongs to */
@@ -173,8 +182,10 @@ final readonly class WorkforceCostView
     {
         $load = $this->load->of($office);
         $names = $this->named->all('deployment', array_column($load['employees'], 'deployment'));
+        $skills = $this->named->all('skill', array_values(array_unique(array_merge(...array_column($load['employees'], 'skills')))));
 
-        return [...$load, 'employees' => array_map(static fn (array $one): array => [...$one, 'name' => $names[$one['deployment']]['en'] ?? null, 'name_ar' => $names[$one['deployment']]['ar'] ?? null], $load['employees'])];
+        return [...$load, 'employees' => array_map(static fn (array $one): array => [...$one, 'name' => $names[$one['deployment']]['en'] ?? null, 'name_ar' => $names[$one['deployment']]['ar'] ?? null,
+            'skills' => array_map(static fn (string $key): array => ['key' => $key, 'name' => $skills[$key]['en'] ?? null, 'name_ar' => $skills[$key]['ar'] ?? null], $one['skills'])], $load['employees'])];
     }
 
     /** @return array<string, mixed> what a budget can be set for, and what it can pay */
@@ -191,6 +202,7 @@ final readonly class WorkforceCostView
             'deployments' => $listed('deployment', WorkforceDeployment::query()->where('office_id', $office->id)->whereNot('state', WorkforceDeployment::RETIRED)->orderBy('id')->pluck('id')->map(intval(...))->all()),
             'projects' => $listed('project', $this->named->projectsIn($office)),
             'providers' => [...$providers, ['key' => RunAllowance::PAID_SEARCH, ...self::named($this->named->provider(RunAllowance::PAID_SEARCH)), 'is_on' => null, 'has_a_price' => null]],
+            'currencies' => array_values(array_unique(array_filter([InDollars::CURRENCY, $this->beside($office, '1')['currency'] ?? null]))),
             'units' => WorkforceBudget::UNITS, 'when_near' => WorkforceBudget::WHEN_NEAR,
             'today' => $this->days->now($office)->toDateString(),
         ];
@@ -273,8 +285,8 @@ final readonly class WorkforceCostView
         return $currency === null ? null : $this->dollars->beside($office, $usd, $currency);
     }
 
-    /** @return list<string> */
-    private function may(WorkforceOffice $office, User $reader): array
+    /** @return list<string> what its reader may do with the costs of this office */
+    public function may(WorkforceOffice $office, User $reader): array
     {
         $manages = OfficesInReach::holdsFor($reader, P::WORKFORCE_MANAGE_BUDGETS, $office);
 
@@ -290,12 +302,33 @@ final readonly class WorkforceCostView
     }
 
     /**
+     * The month that is told, and which others can be: from the first anything was taken in to the one it is now.
+     *
      * @param  array{0: CarbonImmutable, 1: CarbonImmutable}  $between
      * @return array<string, string>
      */
-    private function period(WorkforceOffice $office, array $between): array
+    public function period(WorkforceOffice $office, array $between): array
     {
-        return ['month' => $between[0]->format('Y-m'), 'from' => $between[0]->toDateString(), 'to' => $between[1]->subDay()->toDateString(), 'zone' => $this->days->zone($office)];
+        $now = $this->days->now($office);
+        $first = AiSpend::query()->counted()->where('workforce_office_id', $office->id)->min('reserved_at');
+
+        return ['month' => $between[0]->format('Y-m'), 'from' => $between[0]->toDateString(), 'to' => $between[1]->subDay()->toDateString(), 'zone' => $this->days->zone($office),
+            'now' => $now->format('Y-m'), 'first' => ($first === null ? $now : CarbonImmutable::parse($first, 'UTC')->setTimezone($this->days->zone($office))->min($now))->format('Y-m')];
+    }
+
+    /**
+     * What the lines of the ledger are narrowed to, by its name. A name is looked up in this office alone.
+     *
+     * @param  array<string, int|string>  $to
+     * @return list<array{what: string, of: int|string, name: string|null, name_ar: string|null}>
+     */
+    public function narrowed(array $to): array
+    {
+        return array_map(function (string $what, int|string $of): array {
+            $its = $this->named->all($what, [$of])[$of] ?? null;
+
+            return ['what' => $what, 'of' => $of, 'name' => $its['en'] ?? null, 'name_ar' => $its['ar'] ?? null];
+        }, array_keys($to), array_values($to));
     }
 
     /**

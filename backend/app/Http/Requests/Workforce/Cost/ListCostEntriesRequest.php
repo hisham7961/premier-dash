@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Workforce\Cost;
 
-use App\Domain\Workforce\Costs\OfficeLedger;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,7 +14,7 @@ final class ListCostEntriesRequest extends FormRequest
     private const NUMBERS = ['department', 'deployment', 'project', 'order', 'run', 'model'];
 
     /** @var list<string> */
-    private const KEYS = ['role', 'provider', 'skill', 'source'];
+    private const KEYS = ['role', 'provider', 'skill', 'source', 'purpose'];
 
     /** @return array<string, list<mixed>> */
     public function rules(): array
@@ -26,13 +25,13 @@ final class ListCostEntriesRequest extends FormRequest
         ];
     }
 
-    /** @return array<string, int|string> the columns of the ledger and what they have to be */
+    /** @return array<string, int|string> what the ledger is told apart by, and what it has to be */
     public function narrowedBy(): array
     {
         $by = [];
 
         foreach (array_intersect_key($this->validated(), array_flip([...self::NUMBERS, ...self::KEYS])) as $what => $value) {
-            $by[OfficeLedger::BY[$what]] = in_array($what, self::NUMBERS, true) ? (int) $value : (string) $value;
+            $by[$what] = in_array($what, self::NUMBERS, true) ? (int) $value : (string) $value;
         }
 
         return $by;

@@ -180,6 +180,27 @@ final class BudgetsOfAnOfficeOverHttpTest extends TestCase
     }
 
     #[Test]
+    public function lines_say_what_they_are_narrowed_to_and_no_name_of_another_office(): void
+    {
+        $this->budget($this->oursOffice, '50');
+        $this->travelTo('2027-01-31 22:30:00');
+        $this->paid($this->employeeFor($this->oursOffice, $layla = $this->employ($this->oursOffice)), '0.25');
+        $this->travelTo('2027-03-20 09:00:00');
+        $stranger = $this->employ($this->twoBooksOffice, as: ['name_en' => 'Omar']);
+
+        // Half past ten in the evening in London is the first of February in Kuwait.
+        $meta = $this->at($this->insider, 'GET', "entries?month=2027-02&deployment={$layla->id}")->assertOk()->json('meta');
+        self::assertSame([1, 1, '2027-02', '2027-03'], [$meta['total'], $meta['last_page'], $meta['period']['first'], $meta['period']['now']]);
+        self::assertSame([['what' => 'deployment', 'of' => (int) $layla->id, 'name' => 'Layla, Financial Analyst', 'name_ar' => $meta['narrowed'][0]['name_ar']]], $meta['narrowed']);
+        self::assertSame('2027-02', $this->at($this->insider, 'GET', '')->json('data.period.first'));
+        self::assertSame(['bill'], $meta['may']);
+
+        $none = $this->at($this->insider, 'GET', "entries?deployment={$stranger->id}")->assertOk();
+        self::assertSame([0, null], [$none->json('meta.total'), $none->json('meta.narrowed.0.name')]);
+        self::assertStringNotContainsString('Omar', (string) $none->getContent());
+    }
+
+    #[Test]
     public function what_waits_is_told_with_the_most_pressing_first(): void
     {
         $layla = $this->employ($this->oursOffice);
@@ -188,7 +209,7 @@ final class BudgetsOfAnOfficeOverHttpTest extends TestCase
         $this->order($this->oursOffice, $layla, ['stage' => 'running']);
         $load = $this->at($this->insider, 'GET', 'load')->assertOk()->json('data');
         self::assertSame([3, 2, (int) $urgent->id, 1, 2], [$load['open'], $load['waiting'], $load['next'][0]['order'], $load['employees'][0]['running'], $load['employees'][0]['waiting']]);
-        self::assertSame(['no_budget'], array_column($load['waits_for_a_budget'], 'why'));
+        self::assertSame([['no_budget'], ['Layla, Financial Analyst']], [array_column($load['waits_for_a_budget'], 'why'), array_column($load['waits_for_a_budget'], 'employee')]);
         $choices = $this->at($this->insider, 'GET', 'budgets/choices')->assertOk()->json('data');
         self::assertSame([[(int) $layla->id], ['invented', 'search_service']], [array_column($choices['deployments'], 'id'), array_values(array_intersect(array_column($choices['providers'], 'key'), ['invented', 'search_service']))]);
     }
