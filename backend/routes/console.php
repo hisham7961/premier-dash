@@ -612,6 +612,16 @@ Schedule::command('premier:workforce-turns')
     ->onOneServer()
     ->description('Take up the work of AI employees that is due, was left lying or has nobody at it');
 
+// A project goes on the moment a piece of its work moves. This makes up for a word that got lost, takes up what the
+// board of the company decided, goes on without what nobody saw to in time, and asks on its day what became of it.
+Schedule::command('premier:workforce-projects')
+    ->everyFiveMinutes()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('workforce-projects')
+    ->withoutOverlapping(15)
+    ->onOneServer()
+    ->description('Carry on the projects of the offices of AI employees');
+
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();

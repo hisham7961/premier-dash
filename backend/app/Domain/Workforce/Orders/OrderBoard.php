@@ -23,6 +23,7 @@ use App\Domain\Workforce\Events\OfficeEvents;
 use App\Domain\Workforce\Governance\WorkRequests;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
+use App\Jobs\Workforce\FollowAProject;
 use App\Models\Approval;
 use App\Models\Task;
 use App\Models\User;
@@ -86,7 +87,7 @@ final readonly class OrderBoard
     public const AFTER_ANOTHER = 'after_another';
 
     /** @var list<string> the reasons above that end by themselves */
-    private const ENDS_WITH_WHAT_IT_NEEDS = [self::FAILED_BEFORE, self::CANCELLED_BEFORE, self::NO_RESULT_BEFORE];
+    public const ENDS_WITH_WHAT_IT_NEEDS = [self::FAILED_BEFORE, self::CANCELLED_BEFORE, self::NO_RESULT_BEFORE];
 
     public function __construct(
         private DraftRules $rules,
@@ -305,6 +306,32 @@ final readonly class OrderBoard
             $this->onTheTrail('workforce.order.waits_for_another', $order, $office, $actor, ['needs' => ['before' => null, 'after' => (int) $other->id]]);
 
             return $order->stage === Stage::Queued ? $this->release($order, $office) : [];
+        });
+    }
+
+    /**
+     * It goes on without what it waited for, which stays named beside it. For what may be missing: whoever joins the
+     * parts says that it was not there.
+     *
+     * @return list<string>
+     */
+    public function goesWithout(WorkforceOrder $order, WorkforceOrder $other, ActingFor|Actor $by): array
+    {
+        return $this->act($order, null, function (WorkforceOffice $office) use ($order, $other, $by): array {
+            $need = WorkforceOrderNeed::query()->where(['order_id' => $order->id, 'needs_order_id' => $other->id])->where('kind', '<>', WorkforceOrderNeed::WITHOUT)->first();
+
+            if ($need === null || $order->stage->isSettled()) {
+                return ['nothing_to_do'];
+            }
+
+            $need->newQuery()->whereKey($need->getKey())->update(['kind' => WorkforceOrderNeed::WITHOUT]);
+            $this->onTheTrail('workforce.order.goes_without', $order, $office, $by instanceof ActingFor ? $by->actor() : $by, ['needs' => ['before' => (int) $other->id, 'after' => null]]);
+
+            if ($this->holdsNoMore($order)) {
+                $this->release($order, $office);
+            }
+
+            return [];
         });
     }
 
@@ -1003,6 +1030,11 @@ final readonly class OrderBoard
 
         $this->whatFollows($order, $office);
 
+        // The plan it is a step of is carried on once this stands in the database.
+        if ($order->project_id !== null && ! in_array($to, [Stage::Running, Stage::Waiting, Stage::Planned], true)) {
+            FollowAProject::dispatch((int) $order->project_id)->afterCommit();
+        }
+
         return [];
     }
 
@@ -1050,7 +1082,7 @@ final readonly class OrderBoard
     /** @return array{0: Stage, 1: string|null} */
     private function whereTo(WorkforceOrder $order, WorkforceOffice $office): array
     {
-        $needs = $order->waitsFor()->get();
+        $needs = $order->waitsFor()->wherePivot('kind', '<>', WorkforceOrderNeed::WITHOUT)->get();
         $any = static fn (Closure $of): bool => $needs->contains($of);
         $isOver = static fn (WorkforceOrder $one): bool => in_array($one->stage, [Stage::Completed, Stage::Closed], true);
 
