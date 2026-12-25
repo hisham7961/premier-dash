@@ -51,7 +51,7 @@ final readonly class CeilingDesk
     {
         $companies = $says['reaches_all'] ? [] : array_values(array_unique($says['companies']));
         $problems = array_values(array_unique(array_filter([
-            $says['reaches_all'] && ! $by->is_owner ? 'not_permitted' : null,
+            $says['reaches_all'] && ! $by->actsAsOwner() ? 'not_permitted' : null,
             ! $says['reaches_all'] && count($companies) < 2 ? 'two_companies_at_least' : null,
             $says['month_usd'] === null && $says['month_pages'] === null ? 'bounds_nothing' : null,
             // Who answers is known of a payment and not of a page.
@@ -97,7 +97,7 @@ final readonly class CeilingDesk
     public function isOpenTo(ResearchCeiling $ceiling, User $reader): bool
     {
         return $ceiling->reaches_all
-            ? (bool) $reader->is_owner
+            ? $reader->actsAsOwner()
             : array_filter((array) $this->companiesUnder($ceiling), static fn (int $id): bool => CompaniesInReach::whyNot($reader, $id) !== null) === [];
     }
 }

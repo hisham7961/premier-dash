@@ -53,6 +53,15 @@
   "tests": [],
   "remaining": "Day and evening stand and are switched by setLight. The labels in the reader's language are drawn by the page (piece office)."
  },
+ "S22.2": {
+  "state": "partial",
+  "evidence": "backend/resources/js/office/motion/index.js backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/errands.js backend/resources/js/office/motion/motion.test.mjs",
+  "tests": [
+   "something is brought once: with it in the hand to the side of the other, a moment there, and back to his own chair",
+   "without movement nothing is brought, and it is not made up for later"
+  ],
+  "remaining": "The engine walks somebody only for a changed place or a handing over it was given, and has no way to write anything. That both come from real records is the projection of the piece office."
+ },
  "S23.1": {
   "state": "partial",
   "evidence": "backend/resources/js/composables/useWorkforceView.js backend/resources/js/components/workforce/OfficeBar.vue",
@@ -87,6 +96,37 @@
   ],
   "remaining": ""
  },
+ "S23E.7": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/motion/ground.js backend/resources/js/office/motion/ways.js backend/resources/js/office/motion/steer.js backend/resources/js/office/motion/doors.js backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/motion.test.mjs",
+  "tests": [
+   "every way keeps its distance from walls and furniture at each point, and is not much longer than it must be",
+   "to another floor by the lift: in through its door, out on the other floor, never seen on two",
+   "sixty people of whom twenty walk cost less than two thousandths of a second a picture",
+   "a chair that is still taken: he waits beside it, and takes it when it is free",
+   "a room without a way: after a few tries he is out of the picture and at his place, once, and it is counted"
+  ],
+  "remaining": "To be proved anew in the finished offices with the eight-sided meeting room."
+ },
+ "S23E.8": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/motion/places.js backend/resources/js/office/motion/chairs.js backend/resources/js/office/motion/doors.js backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/motion.test.mjs",
+  "tests": [
+   "from the desk to a meeting: up, the chair back, out, over there, down, and only then he listens",
+   "work that is held: he stands beside his desk, and sits down again when it goes on",
+   "a way goes through the middle of a door"
+  ],
+  "remaining": "To be looked at anew with the new furniture."
+ },
+ "S23E.9": {
+  "state": "partial",
+  "evidence": "backend/resources/js/office/motion/gaze.js backend/resources/js/office/motion/index.js backend/resources/js/office/motion/motion.test.mjs",
+  "tests": [
+   "in a meeting they look at whoever speaks, and at the next one as soon as he speaks",
+   "the light over a table burns once somebody of the meeting sits there, and until it is over"
+  ],
+  "remaining": "Seats, looking at the speaker and the light over the table follow the gatherings that are handed in. That these are real sessions and turns is the pieces talk and office."
+ },
  "S23E.10": {
   "state": "partial",
   "evidence": "backend/resources/js/office/stage/camera.js backend/resources/js/office/stage/gestures.js backend/resources/js/office/stage/index.js",
@@ -108,6 +148,15 @@
    "there is a chair at every place one sits at, not every desk is the same, and all is so again tomorrow"
   ],
   "remaining": "Any layout is drawn, with floors, rooms, finishes and tints. Planning and arranging a layout is the piece office."
+ },
+ "S23E.12": {
+  "state": "partial",
+  "evidence": "backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/index.js backend/resources/js/office/motion/motion.test.mjs",
+  "tests": [
+   "another posture at the same place is no reason to get up",
+   "whoever is given another place on the way goes there, and nobody leaves a meeting to bring something"
+  ],
+  "remaining": "Postures given are shown, and a late or failed picture changes nothing outside the engine. The table from employee, task, run, meeting and approval to posture is the piece office."
  },
  "S23E.13": {
   "state": "partial",
@@ -137,5 +186,14 @@
   "evidence": "tools/office/space/furniture.py tools/office/space/build.py backend/resources/office/NOTICES.md",
   "tests": [],
   "remaining": "Shapes and composition of the rooms are made here; six CC0 surfaces are recorded with author and hash. The people are the piece cast."
+ },
+ "L5": {
+  "state": "partial",
+  "evidence": "backend/resources/js/office/motion/errands.js backend/resources/js/office/motion/places.js backend/resources/js/office/motion/motion.test.mjs",
+  "tests": [
+   "something is brought once: with it in the hand to the side of the other, a moment there, and back to his own chair",
+   "two bring each other something, and three bring something to one: one after the other, and everybody is back"
+  ],
+  "remaining": "The folder is not seen until the people of the piece cast have hold(); the lantern, two beside each other and people on all floors of the building seen from outside are the second half; the events come from the piece office."
  }
 }

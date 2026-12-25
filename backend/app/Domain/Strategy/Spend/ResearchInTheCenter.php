@@ -75,7 +75,7 @@ final readonly class ResearchInTheCenter implements SaysWhatWaits, TellsTheTower
             ->map(fn (ResearchBudget $one): Waiting => new Waiting(
                 'spend.budget', (int) $one->id, Said::of('strategy_spend.waits.budget', ['work' => self::work($one)]),
                 Severity::MEDIUM, $this->dayOf($company, $one->created_at), self::PAGE, $one->approval?->expires_at === null ? null : $this->dayOf($company, $one->approval->expires_at),
-                $mayDecide && ($reader->is_owner || (int) $one->asked_by !== (int) $reader->id),
+                $mayDecide && ($reader->actsAsOwner() || (int) $one->asked_by !== (int) $reader->id),
             ));
         $stopped = $this->pauses->open((int) $company->id)->where('cause', ResearchPause::ASKS)->orderBy('id')->get()
             ->map(fn (ResearchPause $one): Waiting => new Waiting(

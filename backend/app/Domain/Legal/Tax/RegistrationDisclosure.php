@@ -66,7 +66,7 @@ final class RegistrationDisclosure
     {
         return match (true) {
             $this->reader === null => false,
-            (bool) $this->reader->is_owner => true,
+            $this->reader->actsAsOwner() => true,
             $this->reader->isFromOutside() => CompanyAuthority::holdsForEntity($this->reader, $permission, $legalEntityId),
             // The page has found the entity within this reader's scope already.
             in_array($permission, $this->reader->grantedPermissionKeys(), true) => true,

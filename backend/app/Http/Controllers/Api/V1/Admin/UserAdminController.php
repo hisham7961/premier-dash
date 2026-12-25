@@ -388,7 +388,7 @@ final class UserAdminController extends Controller
         // The owner's own password is the owner's own business. An administrator who could set
         // it would hold the owner's account, and with it every permission and every company —
         // which is precisely what `OWNER_FIELDS_A_NON_OWNER_MAY_CHANGE` being empty is for.
-        if ($user->is_owner && ! (bool) $actor?->is_owner) {
+        if ($user->is_owner && ! (bool) $actor?->actsAsOwner()) {
             return response()->json([
                 'error' => 'owner_account_protected',
                 'message' => 'Only the owner can set the owner account\'s password.',
@@ -655,7 +655,7 @@ final class UserAdminController extends Controller
         $user = User::onlyTrashed()->with(['role', 'permissionOverrides'])->findOrFail($id);
         $actor = $request->user();
 
-        if ($user->is_owner && ! (bool) $actor?->is_owner) {
+        if ($user->is_owner && ! (bool) $actor?->actsAsOwner()) {
             return response()->json([
                 'error' => 'owner_account_protected',
                 'message' => 'Only the owner can restore the owner account.',
@@ -711,7 +711,7 @@ final class UserAdminController extends Controller
      */
     private function refuseNonOwnerEditingOwner(?User $actor, User $subject, array $data): ?JsonResponse
     {
-        if (! $subject->is_owner || (bool) $actor?->is_owner) {
+        if (! $subject->is_owner || (bool) $actor?->actsAsOwner()) {
             return null;
         }
 
@@ -805,7 +805,7 @@ final class UserAdminController extends Controller
      */
     private function refuseTheAccount(string $act, User $actor, User $user): ?JsonResponse
     {
-        if ($actor->is_owner) {
+        if ($actor->actsAsOwner()) {
             return null;
         }
 

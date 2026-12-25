@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Chat;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
@@ -95,9 +96,9 @@ final readonly class ReadScope
             array_values($companies->ids()),
             array_values($companies->connectionIds()),
             app(LegalEntityContext::class)->ids(),
-            $reader->is_owner ? [] : $reader->grantedPermissionKeys(),
+            $reader->actsAsOwner() ? [] : $reader->grantedPermissionKeys(),
             $reader->companyPermissions(),
-            (bool) $reader->is_owner,
+            $reader->actsAsOwner(),
             $reader->entityPermissions(),
             $reader,
         );
@@ -117,9 +118,9 @@ final readonly class ReadScope
             $held,
             Company::query()->whereKey($held)->distinct()->pluck('odoo_connection_id')->map(intval(...))->values()->all(),
             app(LegalEntityContext::class)->grantedIds(),
-            $reader->is_owner ? [] : $reader->grantedPermissionKeys(),
+            $reader->actsAsOwner() ? [] : $reader->grantedPermissionKeys(),
             $reader->companyPermissions(),
-            (bool) $reader->is_owner,
+            $reader->actsAsOwner(),
             $reader->entityPermissions(),
             $reader,
         );
@@ -251,6 +252,10 @@ final readonly class ReadScope
      */
     public function holds(string $permission, array $companyIds = [], array $legalEntityIds = []): bool
     {
+        if (! app(AuthorityCeiling::class)->allows($permission)) {
+            return false;
+        }
+
         if ($this->isOwner || in_array($permission, $this->permissions, true)) {
             return true;
         }

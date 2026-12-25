@@ -9,6 +9,7 @@ Paths are under `backend/`; AC is `app/Domain/Access`. "Demands" is the test tha
 - In a job, or for one company: `CompanyAuthority::holds($user, $key, $companyId)`, `holdsForAll`, `companyIdsHolding($user, $key)`, `holdsForEntity($user, $key, $entityId)`, `holdsAt($user, $key, Book)`, `peopleHoldingAt($key, Book)`, `reaches($user, Book)`.
 - Withheld is said, in both languages: `MissingPermission::of($key)` (exception, 403), `::field($key, $user)` beside an empty figure, `::leftOut($key)` inside a file.
 - **Lines of the ledger are given one by one**: `Permissions::overJournals()` (tax, stock, cost of sales, owners and loans, reconciliations, details of an entry, sensitive files), by company, on no role. An amount beside Odoo's own costs what `ComparedWithOdoo::permissionsFor($measure)` says; `lacks($reader)` answers per company.
+- **Less than the person holds**: `app(AuthorityCeiling::class)->within([$keys], fn () => …)`. No right outside the list is held by anybody inside it, an owner included; it gives nothing, nests by intersection, and a queued job runs without it. Put in what each key refines. What an owner alone may do without a named right is asked by `$user->actsAsOwner()`; `is_owner` is left for whose companies and records something is.
 - Giving authority: `Escalation::beyond($actor, $keys)`, `beyondFor($actor, $key, $companyIds)`, `isOwnAuthority($actor, $subject)`. **Companies are authority too**: `Escalation::companiesAfter($actor, $asked, $had)` is the list somebody has once a form is saved, `companiesBeyond(…)` what the actor may not give. Nobody but an owner opens a company they do not hold. A page about people names only what its reader holds (`CompanyContext::heldBy($reader, $ids)`) and counts the rest.
 - Route: `permission:a|b` is any of; two entries are both. Then `reauth` (password), `reauth.strong` (password and code), last `guardrail:<operation>,<what>`.
 
@@ -60,6 +61,7 @@ The key holds what changed (`KpiCacheVersion::of($connectionIds)`, or `::current
 | Route with `{record}` | 404 in the same words for a stranger's as for none, before 422; parent and child checked |
 | Filter with a number | `NARROWED_BY` or `HOW_MUCH` in `LegalEntityIsolationTest` |
 | Field withheld from some | `WITHHELD`: count, order and total give nothing away; sorting by it needs the right |
+| A right read from the account itself | `EveryRightIsAskedUnderTheCeilingTest::PASSES_IT_BY`, with what for |
 | Permission, notice, export, cache, queue | §1, `arch` §4, `arch` §6, §7, `arch` §5 |
 | Page, key of a dictionary | `ux` §1, §3 |
 | Tool of the assistant | `ai` §4 |

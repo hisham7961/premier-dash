@@ -52,7 +52,7 @@ final readonly class OfficerTells implements IsFoundBySearch, SaysWhatWaits, Spe
             ->map(fn (StrategyOfficerMandate $one): Waiting => new Waiting(
                 'cso.mandate', (int) $one->id, Said::of('strategy_cso.waits.mandate', ['version' => $one->version]), Severity::MEDIUM, $this->dayOf($company, $one->created_at),
                 OfficerPages::mandate($id, (int) $one->id), $one->approval?->expires_at === null ? null : $this->dayOf($company, $one->approval->expires_at),
-                $administers && ($reader->is_owner || (int) $one->proposed_by !== (int) $reader->id),
+                $administers && ($reader->actsAsOwner() || (int) $one->proposed_by !== (int) $reader->id),
             ))->all();
 
         $steps = StrategyOfficerStep::query()->where('legal_entity_id', $id)->where('state', StrategyOfficerStep::WAITS_FOR_A_YES)->orderBy('due_on')->orderBy('id')->get()

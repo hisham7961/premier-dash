@@ -34,7 +34,7 @@ final class KeptAnswer
      */
     public static function of(string $what, string $rests, Closure $workOut): array
     {
-        $key = implode(':', ['kept-answer', self::SHAPE, $what, hash('sha256', $rests)]);
+        $key = implode(':', ['kept-answer', self::SHAPE, $what, hash('sha256', $rests), ...array_filter([ReadOnce::mark()])]);
         $held = Cache::get($key);
 
         if (is_array($held) && isset($held['at'], $held['answer']) && is_string($held['at'])) {

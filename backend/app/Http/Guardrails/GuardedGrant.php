@@ -285,7 +285,7 @@ final class GuardedGrant
     {
         $company = self::companyIn($request);
 
-        return ! $user->is_owner || ! $this->mayGrant($user, ApprovalOperation::RESEARCH_BUDGET_APPROVE, null) ? null : self::grant(
+        return ! $user->actsAsOwner() || ! $this->mayGrant($user, ApprovalOperation::RESEARCH_BUDGET_APPROVE, null) ? null : self::grant(
             $user,
             ApprovalOperation::RESEARCH_BUDGET_APPROVE,
             'research_budget:'.$company,

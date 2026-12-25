@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Scopes;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\LegalEntityContext;
 use App\Models\StrategyGroupView;
@@ -36,12 +37,16 @@ final class HoldsAllItsCompaniesScope implements Scope
         self::allAmong($builder, $ids);
         $reader = $context->user();
 
-        if ($reader === null || $reader->is_owner) {
+        $ceiling = app(AuthorityCeiling::class);
+
+        if ($reader === null ? ! $ceiling->stands() : $reader->actsAsOwner()) {
             return;
         }
 
         foreach (StrategyGroupView::MAY_NEED as $permission) {
-            $held = array_values(array_filter($ids, static fn (int $id): bool => CompanyAuthority::holdsForEntity($reader, $permission, $id)));
+            $held = array_values(array_filter($ids, static fn (int $id): bool => $reader === null
+                ? $ceiling->allows($permission)
+                : CompanyAuthority::holdsForEntity($reader, $permission, $id)));
 
             if ($held !== $ids) {
                 $builder->where(static fn (Builder $either): Builder => self::allAmong(

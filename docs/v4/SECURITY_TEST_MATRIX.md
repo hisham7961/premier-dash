@@ -334,6 +334,12 @@ What the officer is, and what it may never do, is told in [AI_CLCO_AND_APPROVALS
 | 207 | Removing an account | What another account holds is not touched, the act takes the password and the name of the account, and one that legal evidence rests on keeps its data | `ConnectionRetentionTest::purging_one_account_leaves_the_other_untouched`, `ConnectionRetentionTest::a_wrong_connection_name_stops_the_right_action_hitting_the_wrong_account`, `ConnectionRetentionTest::a_wrong_password_stops_a_purge`, `ConnectionRetentionTest::an_account_that_legal_evidence_rests_on_keeps_its_data_and_says_why` |
 | 208 | A public repository | No file names the owner's business, a real server or a key | `NoLiveOdooHostTest::no_file_in_this_repository_names_a_real_odoo_tenant`, `NoLiveOdooHostTest::no_file_names_the_owners_own_business`, `NoLiveOdooHostTest::the_endpoint_has_no_default_at_all` |
 
+## 17. Work done in somebody's name
+
+| # | Asked for | What has to happen | Held by |
+|---|---|---|---|
+| 209 | More than whoever works in somebody's name was allowed | While a ceiling stands nobody holds a right outside its list, an owner included, however the right is asked. One inside another leaves what is on both, it ends with the work and with an error in it, no job takes it along, and nothing kept on one side is told on the other | `AuthorityCeilingTest::no_way_of_asking_finds_a_right_outside_the_list_with_anybody_and_what_is_on_it_is_held_as_before`, `AuthorityCeilingTest::one_inside_another_leaves_what_is_on_both_lists`, `AuthorityCeilingTest::it_is_lifted_when_the_work_breaks`, `AuthorityCeilingTest::a_job_put_on_the_queue_under_it_runs_without_it`, `AuthorityCeilingTest::nothing_read_or_kept_on_one_side_is_told_on_the_other`, `EveryRightIsAskedUnderTheCeilingTest::each_place_that_reads_an_account_past_the_ceiling_is_known_and_says_what_for` |
+
 ## What is not proven here
 
 - **The law.** Every rule, form and taxonomy these tests use is invented and says so. That they pass

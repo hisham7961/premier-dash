@@ -495,14 +495,14 @@ final class LegalEntityContext
      */
     public function cacheFingerprint(): string
     {
-        return 'le:'.($this->user?->id ?? 0).':'.implode(',', $this->entityIds);
+        return 'le:'.($this->user?->id ?? 0).':'.implode(',', $this->entityIds).app(AuthorityCeiling::class)->mark();
     }
 
     /**
      * {@see ReadOnce} for a question whose answer depends on what is in view.
      *
      * A page looks at less or at more than it was asked for while it works out some of its parts, so what
-     * was read for one view is never told in another.
+     * was read for one view is never told in another. {@see ReadOnce::apart()} does the same for a ceiling.
      *
      * @template T
      *

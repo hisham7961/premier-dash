@@ -239,7 +239,7 @@ final class ChecklistRegistry
     {
         // Whoever may not see the amounts of a step cannot say it was done, and an amount of tax takes
         // a permission more than the part of finance it is in.
-        return $actor->is_owner || $actor->mayReadFiguresOf($item->responsibility);
+        return $actor->actsAsOwner() || $actor->mayReadFiguresOf($item->responsibility);
     }
 
     /**

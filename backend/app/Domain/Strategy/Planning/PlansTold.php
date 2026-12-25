@@ -123,7 +123,7 @@ final readonly class PlansTold implements IsFoundBySearch, SaysWhatWaits, Speaks
 
         foreach ($all(StrategyPlanReview::query())->with(['plan' => static fn ($its) => $its->whateverItNeeds()])->where('state', StrategyPlanReview::OPEN)->whereBetween('on_day', [$from, $to])->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get() as $review) {
             foreach (array_filter($review->found, static fn (array $point): bool => $point['is_material']) as $point) {
-                if ($ask->reader === null || Needed::holds($ask->reader, $point['needs'], (int) $ask->who->company->id)) {
+                if (Needed::holds($ask->reader, $point['needs'], (int) $ask->who->company->id)) {
                     $facts[] = new BriefFact(Said::fromKept($point['said']), Severity::HIGH, $review->on_day->toDateString(), needs: $point['needs'], link: PlanPages::plan((int) $review->strategy_plan_id));
                 }
             }
