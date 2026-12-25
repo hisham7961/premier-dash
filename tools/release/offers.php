@@ -122,6 +122,8 @@ $offers = [
     'addresses' => $addresses,
     'before_every_address' => array_values($app['router']->getMiddlewareGroups()['api']),
     'permissions' => $permissions,
+    // What nobody but an owner hands on. A release that did not say so handed on what it could.
+    'only_an_owner_gives' => method_exists(Permissions::class, 'givenByAnOwnerOnly') ? Permissions::givenByAnOwnerOnly() : [],
     'roles' => array_map(static fn (array $role): array|string => $role['permissions'], Roles::catalogue()),
     'metrics' => $behind(MetricRegistry::all()),
     'metric_dimensions' => array_map(static fn (object $metric): array => $metric->supportedDimensions(), MetricRegistry::all()),

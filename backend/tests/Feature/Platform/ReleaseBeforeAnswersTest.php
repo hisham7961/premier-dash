@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Platform;
 
+use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Tax\TaxCategory;
+use App\Models\Approval;
+use App\Models\Company;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -13,6 +17,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClassConstant;
 use Tests\Architecture\LegalBoundaryTest;
+use Tests\Support\AgreesToTaxChanges;
 use Tests\TestCase;
 
 /**
@@ -22,6 +27,7 @@ use Tests\TestCase;
  */
 final class ReleaseBeforeAnswersTest extends TestCase
 {
+    use AgreesToTaxChanges;
     use RefreshDatabase;
 
     /**
@@ -74,11 +80,31 @@ final class ReleaseBeforeAnswersTest extends TestCase
             ]);
             $reader->companies()->sync([$company->id]);
 
+            $waiting = str_contains($path, '{approval}') ? $this->aChangeThatWaits($company, $tax) : null;
+
+            // Only whoever asked for something takes it back, and needs to fill in nothing for it.
+            $takesBack = str_ends_with($path, '/withdrawal');
+            $takesBack && DB::table('approvals')->where('id', $waiting)->update(['requested_by' => $reader->id]);
+
             // A form with nothing in it is refused for that, once whoever sent it has been let in.
             $this->actingAs($reader->refresh())
-                ->json($verb, '/api/'.strtr($path, ['{company}' => $company->id, '{tax}' => $tax]))
-                ->assertStatus($verb === 'GET' ? 200 : 422);
+                ->json($verb, '/api/'.strtr($path, ['{company}' => $company->id, '{tax}' => $tax, '{approval}' => $waiting]))
+                ->assertStatus($verb === 'GET' || $takesBack ? 200 : 422);
         }
+    }
+
+    /** What a colleague asked to be changed about a tax, for somebody else to decide. */
+    private function aChangeThatWaits(Company $company, int $tax): int
+    {
+        $waiting = Approval::query()->withoutGlobalScopes()->forOperation(ApprovalOperation::TAX_SETTINGS_CHANGE)->where('status', Approval::PENDING);
+
+        if ((clone $waiting)->doesntExist()) {
+            $this->callAs($this->userWith(self::KEEPS_THE_TAX_SETTINGS, [$company->id]), 'PUT', "/api/v1/tax/taxes/{$tax}/category", ['category' => TaxCategory::REDUCED])->assertAccepted();
+            $this->withoutHeader('Authorization');
+            $this->app['auth']->forgetGuards();
+        }
+
+        return (int) $waiting->valueOrFail('id');
     }
 
     /** The phone app of that release shows `message` alone, whichever language it is set to. */
