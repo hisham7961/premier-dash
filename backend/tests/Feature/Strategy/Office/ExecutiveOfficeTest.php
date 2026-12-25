@@ -327,6 +327,8 @@ final class ExecutiveOfficeTest extends TestCase
 
                 return 5;
             }
+
+            public function takeBack(int $decision, ?User $by = null): void {}
         });
         $ask(['fact' => $key])->assertCreated()->assertJsonPath('data.decision_id', 5);
         $this->assertSame(["office.brief:{$brief->id}:{$key}", 'high'], [$asked[0]->origin, $asked[0]->severity]);

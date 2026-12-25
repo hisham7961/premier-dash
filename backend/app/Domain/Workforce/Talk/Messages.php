@@ -78,6 +78,12 @@ final readonly class Messages
                 return [null, array_values(array_unique($problems))];
             }
 
+            $people = $this->whoIsTold($draft, $by, $about, $answered);
+
+            if (! $this->isOpenToAll(array_keys($people), $draft, $by)) {
+                return [null, ['not_open_to_all_of_them']];
+            }
+
             [$asked, $problems] = $draft->kind === WorkforceMessage::REQUEST ? $this->ask($draft, $by, $about) : [null, []];
 
             if ($problems !== []) {
@@ -91,7 +97,7 @@ final readonly class Messages
                 'words' => Redactor::string(trim($draft->words)), 'refs' => array_map(static fn (array $one): array => ['kind' => $one['kind'], 'id' => (int) $one['id']], $draft->refs),
                 'needs' => $this->needs($by, $answered), 'asked_order_id' => $asked?->id, 'dedupe_key' => $key, 'created_at' => now(),
             ]);
-            $this->putInTheInboxes($message, $draft, $by, $about, $answered);
+            $this->putInTheInboxes($message, $people, $by);
             $this->events->tell($by->office, new OfficeEvent(EventType::MessageSent, $by->actor(), deployment: $message->to_deployment_id ?? $message->from_deployment_id, order: $message->order_id, meeting: $message->meeting_id, department: $message->department_id, facts: ['message' => (int) $message->id, 'kind' => $message->kind]));
             $by->isAnEmployee() || $this->trail->write('workforce.message.sent', $by->office, $message, $by->user, ['kind' => ['before' => null, 'after' => $message->kind], 'references' => ['before' => null, 'after' => count($draft->refs)]]);
 
@@ -162,7 +168,8 @@ final readonly class Messages
     /** @return array{0: WorkforceOrder|null, 1: list<string>} */
     private function ask(MessageDraft $draft, ActingFor $by, ?WorkforceOrder $about): array
     {
-        $words = trim($draft->words);
+        // The title of the work and what it is asked for are read by more than the one it was written to.
+        $words = Redactor::string(trim($draft->words));
         $parent = $by->order ?? $about;
 
         if ($about !== null && ! $by->isAnEmployee()) {
@@ -181,7 +188,7 @@ final readonly class Messages
             kind: $by->isAnEmployee() ? 'delegated' : ($parent === null ? 'direct' : 'collaborative'), parent: $parent,
             project: $draft->about[0] === 'project' ? $draft->about[1] : null, meeting: $draft->about[0] === 'meeting' ? $draft->about[1] : null,
             input: ['question' => mb_substr($words, 0, 4000)], expects: ['result' => $draft->expects ?? (string) __('workforce_talk.expects', locale: $by->user->locale === 'en' ? 'en' : 'ar')],
-            dueOn: $draft->dueOn, key: $draft->key === null ? null : 'message:'.$draft->key,
+            dueOn: $draft->dueOn, key: $draft->key === null ? null : 'message:'.hash('sha256', json_encode([$by->actor(), $draft->key], JSON_THROW_ON_ERROR)),
         ), $by);
 
         return [$given->order, $given->problems];
@@ -204,7 +211,8 @@ final readonly class Messages
         return array_values(array_unique([...$read, ...($answered->needs ?? [])]));
     }
 
-    private function putInTheInboxes(WorkforceMessage $message, MessageDraft $draft, ActingFor $by, ?WorkforceOrder $about, ?WorkforceMessage $answered): void
+    /** @return array<int, string> why each person has it in their inbox, by their number */
+    private function whoIsTold(MessageDraft $draft, ActingFor $by, ?WorkforceOrder $about, ?WorkforceMessage $answered): array
     {
         $people = array_fill_keys($draft->mentions, 'mention');
 
@@ -223,6 +231,33 @@ final readonly class Messages
             unset($people[(int) $by->user->id]);
         }
 
+        return $people;
+    }
+
+    /**
+     * Whether each of them will be able to open it: a message stands with what it is about, and opens where that does.
+     *
+     * @param  list<int>  $people
+     */
+    private function isOpenToAll(array $people, MessageDraft $draft, ActingFor $by): bool
+    {
+        [$what, $id] = $draft->about;
+        $assistant = array_find([$by->deployment, $draft->to?->employee], static fn (?WorkforceDeployment $one): bool => $one?->isPersonal() === true);
+
+        return array_all($people, static function (int $one) use ($what, $id, $assistant, $by): bool {
+            $person = OfficesInReach::person($one, (int) $by->office->id);
+
+            return $person !== null && ($assistant === null || (int) $assistant->employee?->for_user_id === $one) && match ($what) {
+                'order' => WorkforceOrder::query()->whateverItNeeds()->seenBy($person)->whereKey($id)->exists(),
+                'meeting' => MeetingRights::openTo($person)->whereKey($id)->exists(),
+                default => true,
+            };
+        });
+    }
+
+    /** @param  array<int, string>  $people */
+    private function putInTheInboxes(WorkforceMessage $message, array $people, ActingFor $by): void
+    {
         foreach ($people as $person => $why) {
             $told = $this->notices->ofAMessage($message, $by, (int) $person);
             WorkforceMessageRead::query()->create(['office_id' => $message->office_id, 'message_id' => $message->id, 'user_id' => $person, 'why' => $why, 'told_at' => $told ? now() : null, 'created_at' => now()]);

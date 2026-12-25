@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Talk\MeetingRights;
 use App\Models\Concerns\KeptInAnOffice;
 use App\Models\Concerns\ReadWithItsNeedsInAnOffice;
 use Carbon\CarbonImmutable;
@@ -48,13 +49,26 @@ class WorkforceOrder extends Model
     }
 
     /**
-     * What this reader may be told of: the work of a personal assistant is told to its person alone. The engines ask
-     * without it, so that a stop and a limit hold for all of it.
+     * What this reader may be told of: the work of a personal assistant is told to its person alone, and what a meeting
+     * gave to whoever may open the meeting or has a part in that work. The engines ask without it, so that a stop and a
+     * limit hold for all of it.
      *
      * @param  Builder<static>  $orders
      * @return Builder<static>
      */
     public function scopeSeenBy(Builder $orders, User $reader): Builder
+    {
+        return $orders->workOfTheOffice($reader)->where(static fn (Builder $any): Builder => MeetingRights::amongWork($any, $reader));
+    }
+
+    /**
+     * All of it but what an assistant does for somebody else. For acts on the work of the whole office, which hand it on
+     * and do not tell of it.
+     *
+     * @param  Builder<static>  $orders
+     * @return Builder<static>
+     */
+    public function scopeWorkOfTheOffice(Builder $orders, User $reader): Builder
     {
         return $orders->where(static fn (Builder $any): Builder => $any->whereNull($any->qualifyColumn('private_to'))->orWhere($any->qualifyColumn('private_to'), $reader->id));
     }

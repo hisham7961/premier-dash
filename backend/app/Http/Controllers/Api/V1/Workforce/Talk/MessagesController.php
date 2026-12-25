@@ -32,8 +32,7 @@ final class MessagesController extends Controller
         $page = $this->list->page($office, $request->user(), $request->validated());
 
         return response()->json(['data' => $this->list->lines($page->items(), $request->user()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()] + $this->list->counts($office, $request->user())
-            // A request is work that is given, and takes the right to give it.
-            + ['may' => OfficesInReach::holdsFor($request->user(), Permissions::WORKFORCE_ASSIGN, $office) ? ['write', 'request'] : ['write']]]);
+            + ['may' => self::may($request, $office)]]);
     }
 
     /** The whole thread it belongs to. */
@@ -41,7 +40,13 @@ final class MessagesController extends Controller
     {
         $one = MessageList::openTo($request->user())->where('office_id', $office->id)->findOrFail($message);
 
-        return response()->json(['data' => ['id' => (int) $one->id, 'thread' => $this->list->lines($this->list->thread($one, $request->user()), $request->user())]]);
+        return response()->json(['data' => ['id' => (int) $one->id, 'thread' => $this->list->lines($this->list->thread($one, $request->user()), $request->user()), 'may' => self::may($request, $office)]]);
+    }
+
+    /** @return list<string> a request is work that is given, and takes the right to give it */
+    private static function may(Request $request, WorkforceOffice $office): array
+    {
+        return OfficesInReach::holdsFor($request->user(), Permissions::WORKFORCE_ASSIGN, $office) ? ['write', 'request'] : ['write'];
     }
 
     /** 201 where it is new, 200 where the same click was heard already. */

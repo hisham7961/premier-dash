@@ -45,4 +45,27 @@ final readonly class WhatCameOut
 
         return $told;
     }
+
+    /**
+     * How each piece of work stands, whoever reads it: whether it is over, and by which result. Another mark says that
+     * something else came out of it.
+     *
+     * @param  list<int>  $orders
+     * @return array<int, array{0: bool, 1: int|null, 2: string|null}>
+     */
+    public static function marksOf(array $orders): array
+    {
+        if ($orders === []) {
+            return [];
+        }
+
+        $counts = WorkforceDeliverable::query()->whateverItNeeds()->whereIn('order_id', $orders)->where('state', WorkforceDeliverable::PASSED)->orderBy('number')->get(['id', 'order_id', 'plan_version', 'digest'])
+            ->keyBy(static fn (WorkforceDeliverable $one): string => $one->order_id.':'.$one->plan_version);
+
+        return WorkforceOrder::query()->whateverItNeeds()->whereKey($orders)->get(['id', 'stage', 'plan_version'])->mapWithKeys(static function (WorkforceOrder $one) use ($counts): array {
+            $result = $counts->get($one->id.':'.$one->plan_version);
+
+            return [(int) $one->id => [$one->stage->isSettled(), $result === null ? null : (int) $result->id, $result?->digest]];
+        })->all();
+    }
 }

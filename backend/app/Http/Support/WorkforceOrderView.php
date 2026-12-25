@@ -210,8 +210,9 @@ final class WorkforceOrderView
      */
     public static function closed(iterable $orders, User $reader): array
     {
-        $older = collect($orders)->map(static fn (WorkforceOrder $order) => $order->task)->filter(static fn ($task): bool => $task !== null && $task->kind !== OrderWork::KIND);
+        // What a meeting gave is asked as well: it can be handed on by whoever may not open the meeting.
+        $asked = collect($orders)->filter(static fn (WorkforceOrder $order): bool => $order->task !== null && ($order->task->kind !== OrderWork::KIND || $order->meeting_id !== null))->map(static fn (WorkforceOrder $order) => $order->task);
 
-        return $older->isEmpty() ? [] : WorkIsAbout::to($reader)->closedAmong($older);
+        return $asked->isEmpty() ? [] : WorkIsAbout::to($reader)->closedAmong($asked);
     }
 }

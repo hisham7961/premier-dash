@@ -14047,6 +14047,7 @@ export default {
         // A file an answer offers to make. The reader makes it, as a request of their own.
         offer: {
             kicker: 'Can be made for you',
+            asWork: 'Can be taken as work', given: 'Given as work', giveWork: 'Give this as work', openWork: 'Open the work',
             drafted: 'Made as a draft',
             period: 'For {from} to {to}',
             make: 'Make the file',

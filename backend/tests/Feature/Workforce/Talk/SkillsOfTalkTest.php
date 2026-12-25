@@ -15,6 +15,7 @@ use App\Domain\Workforce\Talk\MessagesAColleague;
 use App\Domain\Workforce\Talk\NotifiesItsPerson;
 use App\Domain\Workforce\Talk\SpeaksAloud;
 use App\Models\WorkforceDeployment;
+use App\Models\WorkforceMeeting;
 use App\Models\WorkforceMessage;
 use App\Models\WorkforceOrder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -73,6 +74,12 @@ final class SkillsOfTalkTest extends TestCase
         $url = "/api/v1/workforce/offices/{$this->oursOffice->id}/meetings/{$asked->made[0]['id']}";
         $this->callAs($this->insider, 'GET', $url)->assertOk()->assertJsonPath('data.state', 'asked')->assertJsonPath('data.asked_by.being', 'ai')->assertJsonPath('data.may', ['agree', 'decline'])->assertJsonCount(1, 'data.minutes.people');
         $this->callAs($this->insider, 'POST', "$url/decline", ['seen' => 1, 'why' => 'A message is enough'])->assertOk()->assertJsonPath('data.state', 'declined');
+
+        // A no is told to it as a no. Another matter in the same work can be asked for.
+        self::assertSame('the_person_said_no', $this->use(AsksForAMeeting::class, ['about' => 'Gloves', 'why' => 'To choose a supplier'])->why);
+        $other = $this->use(AsksForAMeeting::class, ['about' => 'The rent', 'why' => 'It ends in March']);
+        self::assertTrue($other->isDone());
+        self::assertSame(['The rent', 'asked'], $this->pastTheDoors(static fn (): array => array_values(WorkforceMeeting::query()->findOrFail($other->made[0]['id'])->only(['subject', 'state']))));
     }
 
     #[Test]

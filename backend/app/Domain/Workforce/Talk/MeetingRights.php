@@ -5,14 +5,19 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Talk;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
+use App\Domain\Workforce\Orders\OrderMoves;
+use App\Models\Task;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceMeeting as M;
 use App\Models\WorkforceMeetingPerson;
 use App\Models\WorkforceOffice;
+use App\Models\WorkforceOrder;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as Query;
 
 /**
  * What one person may do with one meeting, and what of it can be done as it stands. Whoever is asked into it, leads it
@@ -71,11 +76,52 @@ final readonly class MeetingRights
     /** @return Builder<M> the meetings this reader may open, in the offices in scope */
     public static function openTo(User $reader): Builder
     {
-        $context = app(OfficeContext::class);
-        $office = $context->office();
+        return self::among(M::query(), $reader);
+    }
 
-        return M::query()->when($office === null || ! OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_VIEW_AUDIT, $office), static fn (Builder $any): Builder => $any->where(static fn (Builder $one): Builder => $one
-            ->where('called_by', $reader->id)->orWhereIn('id', WorkforceMeetingPerson::query()->where('user_id', $reader->id)->select('meeting_id'))));
+    /**
+     * Narrows work to what this reader may be told of where a meeting gave it: its title and its question say what the
+     * meeting is about. Besides whoever may open the meeting it is told to whoever has a part in that work: who asked for
+     * it, does it, answers for it, looks at it or has to approve it now.
+     *
+     * @param  Builder<WorkforceOrder>  $any  a condition of its own on orders
+     * @return Builder<WorkforceOrder>
+     */
+    public static function amongWork(Builder $any, User $reader): Builder
+    {
+        $of = $any->qualifyColumn(...);
+        $any->whereNull($of('meeting_id'));
+
+        foreach (['asked_by_user_id', 'on_behalf_of', 'responsible_user_id', 'reviewer_user_id'] as $part) {
+            $any->orWhere($of($part), $reader->id);
+        }
+
+        return $any
+            ->orWhereIn($of('task_id'), Task::query()->withoutGlobalScopes()->where('assigned_to', $reader->id)->select('id'))
+            ->orWhereExists(static fn (Query $its): Query => $its->selectRaw('1')->from('workforce_reviews as look')->whereColumn('look.order_id', $of('id'))->where('look.reviewer_user_id', $reader->id))
+            ->orWhere(static fn (Builder $asked): Builder => $asked->where($of('awaits'), OrderMoves::APPROVAL)->whereIn($of('office_id'), self::officesWith(Permissions::WORKFORCE_GOVERN, $reader)))
+            ->orWhereIn($of('meeting_id'), self::among(M::query()->withoutGlobalScopes(), $reader)->select('id'));
+    }
+
+    /**
+     * @param  Builder<M>  $meetings
+     * @return Builder<M>
+     */
+    private static function among(Builder $meetings, User $reader): Builder
+    {
+        return $meetings->where(static fn (Builder $any): Builder => $any->where('called_by', $reader->id)
+            ->orWhereIn('id', WorkforceMeetingPerson::query()->withoutGlobalScopes()->where('user_id', $reader->id)->select('meeting_id'))
+            ->orWhereIn('office_id', self::officesWith(Permissions::WORKFORCE_VIEW_AUDIT, $reader)));
+    }
+
+    /** @return list<int> of the office in scope, or of all that are open to them where none is */
+    private static function officesWith(string $permission, User $reader): array
+    {
+        $here = app(OfficeContext::class)->office();
+        $holds = static fn (WorkforceOffice $one): bool => OfficesInReach::holdsFor($reader, $permission, $one);
+
+        return $here !== null ? ($holds($here) ? [(int) $here->id] : []) : ReadOnce::of("offices where {$reader->id} holds {$permission}", static fn (): array => WorkforceOffice::query()->whateverTheOffice()->with('members')
+            ->whereKey(OfficesInReach::of($reader))->get()->filter($holds)->map(static fn (WorkforceOffice $one): int => (int) $one->id)->values()->all());
     }
 
     /**

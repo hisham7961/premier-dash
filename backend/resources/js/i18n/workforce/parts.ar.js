@@ -38,6 +38,12 @@ export default {
             ready: 'جاهزة', on: 'مشغّلة', missing: 'ينقصها شيء', refused: 'غير مسموحة لك', elsewhere: 'غير متوفرة بعد', waiting: 'تنتظر المراجعة', failed: 'لم تجتز الفحص', off: 'موقوفة', unknown: 'غير معروف',
         },
         use: { done: 'اكتمل', nothing_found: 'لم يوجد شيء', needs_input: 'يحتاج إلى جواب أولاً', refused: 'رُفض', failed: 'لم ينجح', unknown: 'غير معروف' },
+        meeting: { asked: 'مطلوب', planned: 'مجدول', open: 'جارٍ', ended: 'انتهى', called_off: 'أُلغي', declined: 'لم يُوافق عليه', unknown: 'غير معروف' },
+        point: { noted: 'مدوَّن', open: 'مفتوح', answered: 'أُجيب عنه', proposed: 'مقترح', approved: 'معتمد', refused: 'مرفوض', given: 'أُسند عملاً', withdrawn: 'سُحب', unknown: 'غير معروف' },
+        attendance: {
+            invited: 'مدعو ولم ينضم', joined: 'في الاجتماع', left: 'انضم وغادر', gave: 'قدّم ما طُلب منه', works_on_it: 'يعمل على ما طُلب منه', gave_nothing: 'انتهى عمله دون نتيجة',
+            could_not: 'تعذر الطلب منه', not_asked_yet: 'يُطلب منه عند البدء', unknown: 'غير معروف',
+        },
         verdict: { passed: 'اجتاز المراجعة', changes: 'طُلبت تعديلات', rejected: 'مرفوض', escalated: 'أُحيل إلى غيره', none: 'لم يُراجَع بعد', unknown: 'غير معروف' },
     },
     steps: {

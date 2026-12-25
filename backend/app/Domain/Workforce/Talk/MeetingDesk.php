@@ -75,12 +75,19 @@ final readonly class MeetingDesk
         }
 
         $key = $draft->key === null ? null : hash('sha256', json_encode([$by->actor(), $draft->key], JSON_THROW_ON_ERROR));
+        // What it is about becomes work of others and stands in their notices. A secret in it goes no further.
+        [$subject, $aim] = [Redactor::string(trim($draft->subject)), Redactor::string(trim($draft->aim))];
 
-        return DB::transaction(function () use ($draft, $by, $key): array {
+        return DB::transaction(function () use ($draft, $by, $key, $subject, $aim): array {
             $this->hold($by->office);
 
             if ($key !== null && ($there = M::query()->where(['office_id' => $by->office->id, 'dedupe_key' => $key])->first()) !== null) {
-                return [$there, []];
+                return $by->isAnEmployee() && $there->state === M::DECLINED ? [null, ['the_person_said_no']] : [$there, []];
+            }
+
+            // What an employee asked its person for waits for their word. Until then it is one meeting, in whatever words it asks again.
+            if ($by->isAnEmployee() && $by->order !== null && ($asked = M::query()->where(['office_id' => $by->office->id, 'order_id' => $by->order->id, 'asked_by_deployment_id' => $by->deployment->id, 'state' => M::ASKED])->first()) !== null) {
+                return [$asked, []];
             }
 
             $problems = $this->problems($draft, $by);
@@ -90,7 +97,7 @@ final readonly class MeetingDesk
             }
 
             $meeting = M::query()->create([
-                'office_id' => $by->office->id, 'kind' => $draft->kind, 'subject' => trim($draft->subject), 'aim' => trim($draft->aim), 'agenda' => array_values(array_map(trim(...), $draft->agenda)), 'evidence' => $draft->evidence,
+                'office_id' => $by->office->id, 'kind' => $draft->kind, 'subject' => mb_substr($subject, 0, 200), 'aim' => $aim, 'agenda' => array_values(array_map(static fn (string $one): string => Redactor::string(trim($one)), $draft->agenda)), 'evidence' => $draft->evidence,
                 'order_id' => $draft->about !== null && $draft->about[0] === 'order' ? $draft->about[1] : null, 'project_id' => $draft->about !== null && $draft->about[0] === 'project' ? $draft->about[1] : null, 'department_id' => $draft->about !== null && $draft->about[0] === 'department' ? $draft->about[1] : null,
                 'state' => $by->isAnEmployee() ? M::ASKED : M::PLANNED, 'called_by' => $by->user->id, 'asked_by_deployment_id' => $by->deployment?->id, 'starts_at' => $draft->startsAt?->utc(), 'limits' => $draft->limits, 'keeps_words' => $draft->keepsWords, 'dedupe_key' => $key,
             ]);
@@ -100,7 +107,7 @@ final readonly class MeetingDesk
             }
 
             foreach ($draft->employees as $employee => $asked) {
-                Part::query()->create(['office_id' => $meeting->office_id, 'meeting_id' => $meeting->id, 'deployment_id' => $employee, 'asked_for' => trim($asked) === '' ? null : trim($asked)]);
+                Part::query()->create(['office_id' => $meeting->office_id, 'meeting_id' => $meeting->id, 'deployment_id' => $employee, 'asked_for' => self::askedFor($asked)]);
             }
 
             $this->wrote($by->isAnEmployee() ? 'asked_for' : 'called', $meeting, $by->office, $by->isAnEmployee() ? null : $by->user);
@@ -127,6 +134,10 @@ final readonly class MeetingDesk
         return $this->change($meeting, $by, 'agree', $seen, function (M $row, WorkforceOffice $office) use ($by, $startsAt): array {
             if ($startsAt !== null && $startsAt->isPast()) {
                 return ['that_moment_is_over'];
+            }
+
+            if ($startsAt === null && ! $this->switch->worksFor($office)) {
+                return ['the_office_rests'];
             }
 
             $row->update(['state' => M::PLANNED, 'called_by' => $by->id, 'starts_at' => $startsAt?->utc()]);
@@ -188,8 +199,7 @@ final readonly class MeetingDesk
     {
         return $this->change($meeting, $by, 'join', null, function (M $row, WorkforceOffice $office) use ($by, $agreesToKeep): array {
             $mine = $this->partOf($row, $by);
-            $mine->update(['joined_at' => $mine->joined_at ?? now(), 'last_did_at' => now(), 'left_at' => null, 'agrees_to_keep' => $row->keeps_words && $agreesToKeep]);
-            $row->update(['last_did_at' => now()]);
+            $mine->update(['joined_at' => $mine->joined_at ?? now(), 'last_did_at' => now(), 'left_at' => null, 'stays' => [...$mine->stays, ['from' => now()->toIso8601ZuluString(), 'to' => null]], 'agrees_to_keep' => $row->keeps_words && $agreesToKeep]);
             $this->events->tell($office, new OfficeEvent(EventType::MeetingJoined, Actor::person($by), meeting: (int) $row->id, department: $row->department_id, facts: ['kind' => $row->kind, 'people' => $this->present($row)]));
 
             return [];
@@ -200,8 +210,7 @@ final readonly class MeetingDesk
     public function leave(M $meeting, User $by): array
     {
         return $this->change($meeting, $by, 'leave', null, function (M $row) use ($by): array {
-            $this->partOf($row, $by)->update(['left_at' => now(), 'last_did_at' => now()]);
-            $row->update(['last_did_at' => now()]);
+            $this->partOf($row, $by)->leaves(now()->toImmutable());
 
             return [];
         });
@@ -244,8 +253,6 @@ final readonly class MeetingDesk
                 },
             ]);
             $answered?->kind === 'question' && $answered->state === 'open' && $answered->update(['state' => 'answered', 'lock_version' => $answered->lock_version + 1]);
-            $this->partOf($row, $by)->update(['last_did_at' => now()]);
-            $row->update(['last_did_at' => now()]);
 
             return [];
         });
@@ -268,6 +275,7 @@ final readonly class MeetingDesk
                 'it_is_decided_elsewhere' => $held !== null && $held->belongs_to !== 'here',
                 self::CHANGED => $held !== null && $held->lock_version !== $seen,
                 'decided_already' => $held !== null && $held->state !== 'proposed',
+                'not_ones_own' => $held !== null && ! Minutes::mayJudge($held, $by),
                 'say_why' => ! $yes && trim((string) $note) === '',
             ]));
 
@@ -341,6 +349,11 @@ final readonly class MeetingDesk
 
             $held->update(['state' => 'withdrawn', 'lock_version' => $held->lock_version + 1]);
 
+            // A question is answered for as long as an answer to it stands.
+            if ($held->answers_id !== null && ! Item::query()->whateverItNeeds()->where(['meeting_id' => $row->id, 'answers_id' => $held->answers_id])->where('state', '<>', 'withdrawn')->exists()) {
+                Item::query()->whateverItNeeds()->where(['kind' => 'question', 'state' => 'answered'])->whereKey($held->answers_id)->increment('lock_version', 1, ['state' => 'open']);
+            }
+
             return [];
         });
     }
@@ -367,11 +380,11 @@ final readonly class MeetingDesk
             }
 
             foreach ($employees as $employee => $asked) {
-                $part = Part::query()->firstOrCreate(['office_id' => $office->id, 'meeting_id' => $row->id, 'deployment_id' => $employee], ['asked_for' => trim($asked) ?: null]);
+                $part = Part::query()->firstOrCreate(['office_id' => $office->id, 'meeting_id' => $row->id, 'deployment_id' => $employee], ['asked_for' => self::askedFor($asked)]);
 
                 // One whose work is not begun can be asked otherwise. What it works on already is changed there.
                 if (! $part->wasRecentlyCreated && $part->order_id === null) {
-                    $part->update(['asked_for' => trim($asked) ?: null, 'why_not' => null]);
+                    $part->update(['asked_for' => self::askedFor($asked), 'why_not' => null]);
                 } elseif (! $part->wasRecentlyCreated) {
                     return ['it_works_on_that_already'];
                 }
@@ -428,8 +441,14 @@ final readonly class MeetingDesk
         DB::transaction(function () use ($meeting, $office): void {
             $this->hold($office);
             $row = M::query()->lockForUpdate()->find($meeting->id);
-            $row?->state === M::OPEN && $this->over($row, $office, M::WENT_QUIET, Actor::platform());
+            $row?->state === M::OPEN && $row->last_did_at < self::quietSince() && $this->over($row, $office, M::WENT_QUIET, Actor::platform());
         });
+    }
+
+    /** The moment before which somebody has to have done something last for a meeting to be over by itself. */
+    public static function quietSince(): CarbonImmutable
+    {
+        return now()->toImmutable()->subMinutes((int) config('premier.workforce.talk.quiet_minutes'));
     }
 
     /** @param  Closure(M, WorkforceOffice): list<string>  $work */
@@ -451,7 +470,9 @@ final readonly class MeetingDesk
             };
 
             if ($problems === []) {
-                $row->update(['lock_version' => $row->lock_version + 1]);
+                // Whatever somebody does in it keeps it going, and whoever does it is there.
+                $row->update(['lock_version' => $row->lock_version + 1] + ($row->state === M::OPEN ? ['last_did_at' => now()] : []));
+                $row->state === M::OPEN && Part::query()->where(['meeting_id' => $row->id, 'user_id' => $by->id])->whereNotNull('joined_at')->whereNull('left_at')->update(['last_did_at' => now()]);
                 in_array($act, ['write', 'decide', 'give', 'join', 'leave'], true) || $this->wrote($act, $row, $office, $by);
             }
 
@@ -495,7 +516,11 @@ final readonly class MeetingDesk
     private function over(M $row, WorkforceOffice $office, string $outcome, Actor $by): void
     {
         $row->update(['state' => M::ENDED, 'outcome' => $outcome, 'ended_at' => now(), 'room' => null]);
-        Part::query()->where('meeting_id', $row->id)->whereNotNull('joined_at')->whereNull('left_at')->update(['left_at' => now()]);
+
+        // Whoever ends it closes it for all who are in it. Where nobody did, each was there until what they did last.
+        foreach (Part::query()->where('meeting_id', $row->id)->whereNotNull('joined_at')->whereNull('left_at')->get() as $part) {
+            $part->leaves($outcome === M::WENT_QUIET ? ($part->last_did_at ?? $part->joined_at) : now()->toImmutable());
+        }
 
         // What was said is kept of those who agreed to it. Decisions, actions, options and questions are the outcome and stay.
         $agreed = Part::query()->where('meeting_id', $row->id)->where('agrees_to_keep', true)->pluck('user_id');
@@ -591,6 +616,11 @@ final readonly class MeetingDesk
         foreach (Part::query()->where('meeting_id', $meeting->id)->whereNotNull('user_id')->pluck('user_id') as $person) {
             $this->notices->ofAMeeting($meeting, $office, (int) $person, $what, $by);
         }
+    }
+
+    private static function askedFor(string $words): ?string
+    {
+        return trim($words) === '' ? null : Redactor::string(trim($words));
     }
 
     /** @param  array<string, mixed>  $changes */

@@ -11,6 +11,7 @@ use App\Domain\Workforce\Contracts\Keeper;
 use App\Domain\Workforce\Knowledge\ToKeep;
 use App\Models\Notification;
 use App\Models\User;
+use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceEvent;
 use App\Models\WorkforceMessage;
@@ -101,6 +102,8 @@ final class MessagesTest extends TestCase
         $sent = $this->written($this->owner, 'Look at this', ['about' => ['order', (int) $order->id], 'refs' => $refs, 'to' => Assignee::person($reader)]);
         $line = $this->callAs($reader, 'GET', "/api/v1/workforce/offices/{$this->oursOffice->id}/messages/{$sent->id}")->assertOk()->json('data.thread.0');
         self::assertSame([1, 'withheld', null, null], [$line['withheld'], $line['refs'][0]['kind'], $line['refs'][0]['id'], $line['refs'][0]['title']]);
+        // The one message says as well what its reader may do, so that nothing is offered that is refused.
+        $this->callAs($reader, 'GET', "/api/v1/workforce/offices/{$this->oursOffice->id}/messages/{$sent->id}")->assertJsonPath('data.may', ['write']);
 
         // What an employee writes after it read something carries what that takes.
         $own = $this->written($this->layla, 'The margin fell by 4 points.', ['about' => ['order', (int) $order->id]], $order->refresh());
@@ -174,6 +177,58 @@ final class MessagesTest extends TestCase
         $this->callAs($named, 'GET', $url)->assertOk()->assertJsonPath('data.0.id', $sent->id)->assertJsonPath('data.0.in_your_inbox.why', 'mention')->assertJsonPath('meta.may', ['write']);
         $this->callAs($asked, 'GET', $url)->assertOk()->assertJsonPath('data', []);
         $this->callAs($this->insider, 'GET', $url)->assertOk()->assertJsonPath('data', [])->assertJsonPath('meta.may', ['write', 'request']);
+    }
+
+    #[Test]
+    public function what_a_message_is_about_is_named_to_whoever_may_open_that_work(): void
+    {
+        $order = $this->given($this->layla, ['title' => 'Margin of the second shop']);
+        $this->pastTheDoors(static fn () => $order->forceFill(['needs' => [P::FINANCE_VIEW_PROFIT]])->save());
+        $reader = $this->colleague();
+        $this->written($this->owner, 'Have a look', ['about' => ['order', (int) $order->id], 'to' => Assignee::person($reader)]);
+        $url = "/api/v1/workforce/offices/{$this->oursOffice->id}";
+
+        $this->callAs($reader, 'GET', "$url/orders/{$order->id}")->assertNotFound();
+        $told = $this->callAs($reader, 'GET', "$url/messages")->assertOk()->assertJsonPath('data.0.words', 'Have a look')->json('data.0.about');
+        self::assertSame(['order', null, null], [$told['kind'], $told['title'], $told['to']]);
+        $this->callAs($this->owner, 'GET', "$url/messages?box=sent")->assertJsonPath('data.0.about.title', 'Margin of the second shop');
+    }
+
+    #[Test]
+    public function a_message_goes_only_to_those_who_can_open_what_it_is_about(): void
+    {
+        [$in, $out] = [$this->colleague(), $this->colleague()];
+        $meeting = $this->meet(['people' => [(int) $in->id]]);
+        $about = ['about' => ['meeting', (int) $meeting->id]];
+
+        foreach ([['to' => Assignee::person($out)], ['mentions' => [(int) $in->id, (int) $out->id]]] as $to) {
+            self::assertSame([null, ['not_open_to_all_of_them']], $this->write($this->insider, 'Come and see', $about + $to));
+        }
+
+        self::assertSame(0, $this->pastTheDoors(static fn (): int => Notification::query()->where('user_id', $out->id)->count()));
+        $this->written($this->insider, 'Come and see', $about + ['to' => Assignee::person($in)]);
+
+        // What the assistant of somebody does for them is not written about to others either.
+        $private = $this->given($this->assistantOf($this->insider), ['title' => 'Plan my leave'], $this->insider);
+        self::assertSame(['not_open_to_all_of_them'], $this->write($this->insider, 'See this', ['about' => ['order', (int) $private->id], 'to' => Assignee::person($in)])[1]);
+    }
+
+    #[Test]
+    public function each_sender_has_work_of_their_own_and_a_secret_in_a_request_goes_no_further(): void
+    {
+        $about = ['kind' => 'request', 'about' => ['department', (int) $this->pastTheDoors(fn () => WorkforceDepartment::query()->create(['office_id' => $this->oursOffice->id, 'key' => 'shop', 'name_en' => 'Shop', 'name_ar' => 'المتجر']))->id], 'to' => Assignee::employee($this->layla)];
+        [$one, $again] = [$this->written($this->insider, 'Price of gloves', $about + ['key' => 'k1']), $this->written($this->insider, 'Price of gloves', $about + ['key' => 'k1'])];
+        $two = $this->written($this->colleague([P::WORKFORCE_ASSIGN]), 'Rent of the shop', $about + ['key' => 'k1']);
+        self::assertSame($one->id, $again->id);
+        self::assertNotSame($one->asked_order_id, $two->asked_order_id);
+
+        $secret = $this->written($this->insider, 'Look at the shop, password: hunter2hunter2 please', $about + ['key' => 'k2']);
+        $order = $this->pastTheDoors(static fn (): WorkforceOrder => WorkforceOrder::query()->findOrFail($secret->asked_order_id));
+        $title = $this->pastTheDoors(static fn (): string => (string) $order->task()->withoutGlobalScopes()->value('title'));
+        $met = $this->meet(['subject' => 'Till, password: hunter2hunter2', 'aim' => 'To use password: hunter2hunter2', 'employees' => [(int) $this->omar->id => 'With password: hunter2hunter2']]);
+        $said = json_encode([$secret->words, $title, $order->purpose, $order->input, $met->subject, $met->aim, $this->pastTheDoors(static fn (): array => WorkforceOrder::query()->where('meeting_id', $met->id)->get()->toArray())], JSON_THROW_ON_ERROR);
+        self::assertStringNotContainsString('hunter2', $said);
+        self::assertStringContainsString('Look at the shop', $title);
     }
 
     #[Test]
