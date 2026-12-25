@@ -74,11 +74,13 @@ tbody tr + tr > * { border-block-start: 1px solid var(--border); }
     tbody tr { margin-block-end: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
     tbody tr + tr > * { border-block-start: 0; }
     .compare__line { position: static; width: auto; padding: 12px 14px 2px; font-size: 15px; background: none; }
-    td { padding: 10px 14px 12px; }
+    /* A short answer stands beside the name of whose it is, all of them under one another. A longer one goes under it. */
+    td { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 5%; padding: 10px 14px; }
+    td > * { flex: 999 1 auto; max-width: 100%; min-width: 0; }
     tbody tr > td + td { border-block-start: 1px solid var(--border); }
+    .compare__whose { display: block; flex: 1 0 42%; margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); }
     /* Those of whom nothing is known on this line are named in one sentence, and not in a cell each. */
     .compare__cell--none { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); border: 0; }
-    .compare__rest { display: block; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-    .compare__whose { display: block; margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+    tbody tr > .compare__rest { display: block; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 }
 </style>
