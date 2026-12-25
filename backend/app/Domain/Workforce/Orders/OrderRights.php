@@ -35,10 +35,10 @@ final readonly class OrderRights
         $answersForIt = in_array($me, [$order->responsible_user_id, $order->on_behalf_of], true);
         $isTheirs = (int) $order->task?->assigned_to === $me;
         $byHand = $order->deployment_id === null && $order->task?->assigned_to !== null;
-        $can = static fn (Stage $to): bool => Stages::may($stage, $to, Actor::person($reader));
+        $can = static fn (Stage $to): bool => OrderMoves::may($stage, $to, Actor::person($reader));
 
         return new self([
-            'answer' => [$gives || $answersForIt || $order->asked_by_user_id === $me, $order->awaits === Stages::ANSWER],
+            'answer' => [$gives || $answersForIt || $order->asked_by_user_id === $me, $order->awaits === OrderMoves::ANSWER],
             'redirect' => [$gives || $answersForIt, $open],
             'reassign' => [$gives, $open],
             'pause' => [$stops || $answersForIt || $isTheirs, $can(Stage::Paused) || ($stage === Stage::Running && ! $byHand)],

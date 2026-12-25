@@ -165,7 +165,7 @@ final readonly class OrderBoard
     /**
      * Move a piece of work. Whoever runs it uses this, and so does every act below.
      *
-     * @param  array{note?: string|null, answer?: int, approval?: int, deliverable?: int, retry_at?: DateTimeInterface}  $facts  what the move asks for: {@see Stages::asks()}
+     * @param  array{note?: string|null, answer?: int, approval?: int, deliverable?: int, retry_at?: DateTimeInterface}  $facts  what the move asks for: {@see OrderMoves::asks()}
      * @param  int|null  $seen  the version whoever moves it looked at
      * @return list<string> what stood in the way
      */
@@ -175,7 +175,7 @@ final readonly class OrderBoard
             $actor = $by instanceof ActingFor ? $by->actor() : $by;
             $from = $order->stage;
 
-            if (! Stages::may($from, $to, $actor) || ($to === Stage::Closed && $from !== Stage::Completed && ! $this->isWorkOfAPerson($order))) {
+            if (! OrderMoves::may($from, $to, $actor) || ($to === Stage::Closed && $from !== Stage::Completed && ! $this->isWorkOfAPerson($order))) {
                 return ['this_cannot_happen_now'];
             }
 
@@ -188,7 +188,7 @@ final readonly class OrderBoard
                 return $missing;
             }
 
-            $why = in_array($to, [Stage::Running, Stage::Completed], true) || (Stages::goesOn($to) && ! $actor->isPerson()) ? $this->standing->whyNot($order, $office) : null;
+            $why = in_array($to, [Stage::Running, Stage::Completed], true) || (OrderMoves::goesOn($to) && ! $actor->isPerson()) ? $this->standing->whyNot($order, $office) : null;
 
             // What was finished while the office went to rest is finished. Nothing new begins.
             if ($why === OrderStanding::OFFICE_RESTS && $to !== Stage::Running) {
@@ -197,7 +197,7 @@ final readonly class OrderBoard
 
             if ($why !== null) {
                 // Refused, and put down so that whoever answers for it sees it.
-                if (OrderStanding::stops($why) && Stages::may($from, Stage::Blocked, Actor::platform())) {
+                if (OrderStanding::stops($why) && OrderMoves::may($from, Stage::Blocked, Actor::platform())) {
                     $this->put($order, $office, Stage::Blocked, Actor::platform(), $why);
 
                     return ['kept' => $why];
@@ -258,7 +258,7 @@ final readonly class OrderBoard
     public function answer(WorkforceOrder $order, ActingFor $by, string $answer, ?int $seen = null): array
     {
         return $this->act($order, $seen, function (WorkforceOffice $office) use ($order, $by, $answer): array {
-            if ($order->awaits !== Stages::ANSWER) {
+            if ($order->awaits !== OrderMoves::ANSWER) {
                 return ['nothing_was_asked'];
             }
 
@@ -307,7 +307,7 @@ final readonly class OrderBoard
 
             $task = $this->taskOf($order);
             $order->fill($aim + $days + ['input_digest' => $digest, 'plan_version' => $order->plan_version + 1, 'found_by' => self::foundBy((string) $task->title, (string) $aim['purpose'])]);
-            $order->awaits = $order->awaits === Stages::ANSWER ? null : $order->awaits;
+            $order->awaits = $order->awaits === OrderMoves::ANSWER ? null : $order->awaits;
             $order->lock_version++;
             $order->save();
             $this->keepAim($order, $by->actor(), $why);
@@ -394,7 +394,7 @@ final readonly class OrderBoard
         return $this->act($order, $seen, fn (WorkforceOffice $office): array => match (true) {
             trim($why) === '' => ['say_why'],
             $order->stage === Stage::Running && ! $this->isWorkOfAPerson($order) => $this->halt($order, $office, $by, 'to_pause', $why),
-            ! Stages::may($order->stage, Stage::Paused, $by->actor()) => ['this_cannot_happen_now'],
+            ! OrderMoves::may($order->stage, Stage::Paused, $by->actor()) => ['this_cannot_happen_now'],
             default => $this->put($order, $office, Stage::Paused, $by->actor(), 'paused_by_a_person', ['note' => $why], $by->user),
         });
     }
@@ -434,7 +434,7 @@ final readonly class OrderBoard
         return $this->act($order, $seen, function (WorkforceOffice $office) use ($order, $by, $why): array {
             $problems = array_keys(array_filter([
                 'say_why' => trim($why) === '',
-                'this_cannot_happen_now' => ! Stages::may($order->stage, Stage::Reopened, $by->actor()),
+                'this_cannot_happen_now' => ! OrderMoves::may($order->stage, Stage::Reopened, $by->actor()),
                 'its_whole_is_finished' => $order->parent?->stage->isSettled() === true,
             ]));
 
@@ -502,7 +502,7 @@ final readonly class OrderBoard
             $this->act($order, null, function (WorkforceOffice $held) use ($order): array {
                 $why = $order->stage->isSettled() ? null : $this->standing->whyNot($order, $held);
 
-                return $why !== null && OrderStanding::stops($why) && Stages::may($order->stage, Stage::Blocked, Actor::platform())
+                return $why !== null && OrderStanding::stops($why) && OrderMoves::may($order->stage, Stage::Blocked, Actor::platform())
                     ? $this->put($order, $held, Stage::Blocked, Actor::platform(), $why) : ['nothing_to_do'];
             }) === [] && $changed++;
         }
@@ -690,7 +690,7 @@ final readonly class OrderBoard
     private function firstStage(WorkforceOrder $order, OrderDraft $draft, ?string $why, bool $needsApproval, array $needed): array
     {
         return match (true) {
-            $needsApproval => [Stage::NeedsApproval, $why, Stages::APPROVAL],
+            $needsApproval => [Stage::NeedsApproval, $why, OrderMoves::APPROVAL],
             ! $draft->begins => [Stage::Planned, null, null],
             array_any($needed, static fn (WorkforceOrder $one): bool => ! in_array($one->stage, [Stage::Completed, Stage::Closed], true)) => [Stage::Waiting, self::AFTER_ANOTHER, null],
             ! $this->hasItsTurn($order) => [Stage::Waiting, self::ITS_TURN, null],
@@ -710,14 +710,14 @@ final readonly class OrderBoard
     {
         $missing = [];
 
-        foreach (Stages::asks($from, $to, $order->awaits) as $asked) {
+        foreach (OrderMoves::asks($from, $to, $order->awaits) as $asked) {
             $isThere = match ($asked) {
-                Stages::REASON => $reason !== null && preg_match('/^[a-z][a-z0-9_]{1,79}$/D', $reason) === 1,
-                Stages::MOMENT => ($facts['retry_at'] ?? null) instanceof DateTimeInterface && $facts['retry_at'] > now(),
-                Stages::DELIVERABLE => isset($facts['deliverable']) && app(Deliverables::class)->passed($order) === $facts['deliverable'],
-                Stages::ANSWER => isset($facts['answer']) && $this->isAnswered($order, (int) $facts['answer']),
-                Stages::APPROVAL => isset($facts['approval']) && $this->isApproved($order, (int) $facts['approval']),
-                Stages::BY_HAND => trim((string) ($facts['note'] ?? '')) !== '',
+                OrderMoves::REASON => $reason !== null && preg_match('/^[a-z][a-z0-9_]{1,79}$/D', $reason) === 1,
+                OrderMoves::MOMENT => ($facts['retry_at'] ?? null) instanceof DateTimeInterface && $facts['retry_at'] > now(),
+                OrderMoves::DELIVERABLE => isset($facts['deliverable']) && app(Deliverables::class)->passed($order) === $facts['deliverable'],
+                OrderMoves::ANSWER => isset($facts['answer']) && $this->isAnswered($order, (int) $facts['answer']),
+                OrderMoves::APPROVAL => isset($facts['approval']) && $this->isApproved($order, (int) $facts['approval']),
+                OrderMoves::BY_HAND => trim((string) ($facts['note'] ?? '')) !== '',
             };
             $isThere || $missing[] = ['reason' => 'say_why', 'retry_at' => 'say_when_it_is_tried_again', 'deliverable' => 'no_result_has_passed', 'answer' => 'it_waits_for_an_answer', 'approval' => 'it_waits_for_an_approval', 'by_hand' => 'say_what_is_done'][$asked];
         }
@@ -777,9 +777,9 @@ final readonly class OrderBoard
             'stage' => $to, 'stage_reason' => $reason, 'stage_note' => $note === '' ? null : mb_substr($note, 0, 2000), 'stage_at' => now(),
             'retry_at' => $to === Stage::RetryScheduled ? $facts['retry_at'] : null,
             'awaits' => match (true) {
-                $to === Stage::NeedsAnswer => Stages::ANSWER,
-                $to === Stage::NeedsApproval => Stages::APPROVAL,
-                $to->isSettled() || Stages::goesOn($to) || $to === Stage::Reopened => null,
+                $to === Stage::NeedsAnswer => OrderMoves::ANSWER,
+                $to === Stage::NeedsApproval => OrderMoves::APPROVAL,
+                $to->isSettled() || OrderMoves::goesOn($to) || $to === Stage::Reopened => null,
                 default => $order->awaits,
             },
             'lock_version' => $order->lock_version + 1,
@@ -884,14 +884,14 @@ final readonly class OrderBoard
 
         // Laid by with a question or an approval still open, it comes back to where that is asked.
         if ($order->awaits !== null && $facts === []) {
-            $asks = $order->awaits === Stages::ANSWER ? Stage::NeedsAnswer : Stage::NeedsApproval;
+            $asks = $order->awaits === OrderMoves::ANSWER ? Stage::NeedsAnswer : Stage::NeedsApproval;
 
-            return $order->stage === $asks || ! Stages::may($order->stage, $asks, $by->actor())
-                ? [$order->awaits === Stages::ANSWER ? 'it_waits_for_an_answer' : 'it_waits_for_an_approval']
+            return $order->stage === $asks || ! OrderMoves::may($order->stage, $asks, $by->actor())
+                ? [$order->awaits === OrderMoves::ANSWER ? 'it_waits_for_an_answer' : 'it_waits_for_an_approval']
                 : $this->put($order, $office, $asks, $by->actor(), 'still_open', [], $by->user);
         }
 
-        if (! Stages::may($order->stage, $to, $by->actor()) && ! ($order->stage === Stage::Running && $to === Stage::Queued)) {
+        if (! OrderMoves::may($order->stage, $to, $by->actor()) && ! ($order->stage === Stage::Running && $to === Stage::Queued)) {
             return ['this_cannot_happen_now'];
         }
 
@@ -940,7 +940,7 @@ final readonly class OrderBoard
             $order->stage === Stage::Stopping => $this->put($order, $office, Stage::Stopping, $by->actor(), 'to_cancel', ['note' => $note], $by->user),
             $order->stage === Stage::Running && ! $this->isWorkOfAPerson($order) => $this->halt($order, $office, $by, 'to_cancel', $note),
             // An employee calls off what it asked for itself, and nothing else.
-            ! Stages::may($order->stage, Stage::Cancelled, $by->actor()) || ($by->isAnEmployee() && $order->asked_by_deployment_id !== (int) $by->deployment->id && $order->parent?->deployment_id !== (int) $by->deployment->id) => ['this_cannot_happen_now'],
+            ! OrderMoves::may($order->stage, Stage::Cancelled, $by->actor()) || ($by->isAnEmployee() && $order->asked_by_deployment_id !== (int) $by->deployment->id && $order->parent?->deployment_id !== (int) $by->deployment->id) => ['this_cannot_happen_now'],
             default => $this->put($order, $office, Stage::Cancelled, $by->actor(), $reason, ['note' => $note], $by->user),
         };
     }

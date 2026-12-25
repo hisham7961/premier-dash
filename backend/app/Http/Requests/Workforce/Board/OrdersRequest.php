@@ -13,6 +13,8 @@ use Illuminate\Validation\Rule;
 /** What the list of work is narrowed to. */
 final class OrdersRequest extends FormRequest
 {
+    public const MOST_ROWS = 100;
+
     protected function prepareForValidation(): void
     {
         $this->has('overdue') && $this->merge(['overdue' => $this->boolean('overdue')]);
@@ -37,7 +39,7 @@ final class OrdersRequest extends FormRequest
             'words' => ['sometimes', 'nullable', 'string', 'max:120'],
             'sort' => ['sometimes', Rule::in(OrderList::SORTS)],
             'page' => ['sometimes', 'integer', 'min:1', 'max:100000'],
-            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:'.self::MOST_ROWS],
         ];
     }
 }

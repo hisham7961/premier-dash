@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Orders;
 
 use App\Domain\Workforce\Actor;
+use App\Domain\Workforce\Orders\OrderMoves;
 use App\Domain\Workforce\Orders\Stage;
-use App\Domain\Workforce\Orders\Stages;
 use App\Models\Approval;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
@@ -44,7 +44,7 @@ final class MovesOfAnOrderTest extends TestCase
                     $problems = $this->board()->move($this->now($order), $to, $actor, 'invented_reason', $facts);
                     $now = $this->now($order);
                     // Only the work of a person is finished by a word.
-                    $may = Stages::may($from, $to, $actor) && ! ($to === Stage::Closed && $from !== Stage::Completed);
+                    $may = OrderMoves::may($from, $to, $actor) && ! ($to === Stage::Closed && $from !== Stage::Completed);
                     $case = "{$from->value} to {$to->value} by {$actor->kind}: ".implode(', ', $problems);
 
                     if ($may) {
@@ -71,14 +71,14 @@ final class MovesOfAnOrderTest extends TestCase
     public function an_end_is_left_only_by_a_person_who_opens_it_again(): void
     {
         foreach ([Stage::Completed, Stage::Closed, Stage::Cancelled] as $end) {
-            $this->assertSame([], Stages::from($end, Actor::employee((new WorkforceDeployment)->forceFill(['id' => 1]))));
-            $this->assertNotContains(Stage::Reopened, Stages::from($end, Actor::platform()));
-            $this->assertContains(Stage::Reopened, Stages::from($end, Actor::person((new User)->forceFill(['id' => 1]))));
+            $this->assertSame([], OrderMoves::from($end, Actor::employee((new WorkforceDeployment)->forceFill(['id' => 1]))));
+            $this->assertNotContains(Stage::Reopened, OrderMoves::from($end, Actor::platform()));
+            $this->assertContains(Stage::Reopened, OrderMoves::from($end, Actor::person((new User)->forceFill(['id' => 1]))));
         }
 
         // Nobody gives an employee the word over its own approval, its pause or its end.
         foreach (Stage::cases() as $from) {
-            $byItself = Stages::from($from, Actor::employee((new WorkforceDeployment)->forceFill(['id' => 1])));
+            $byItself = OrderMoves::from($from, Actor::employee((new WorkforceDeployment)->forceFill(['id' => 1])));
             $this->assertSame([], array_intersect(array_column($byItself, 'value'), ['paused', 'closed', 'reopened', 'retry_scheduled', 'stopping']));
             $from === Stage::NeedsApproval && $this->assertSame([Stage::Cancelled], $byItself);
         }

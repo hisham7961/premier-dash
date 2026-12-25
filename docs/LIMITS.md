@@ -257,8 +257,9 @@ How deep it is divided, its attempts, time, pages and tokens stand with the ceil
 |---|---|---|---|
 | Work not finished yet in one office | 500 | `premier.workforce.orders.open`, `WORKFORCE_OPEN_ORDERS` | New work is refused with the number until some of it is finished |
 | Parts of one piece of work that are worked on at once | 4 | `premier.workforce.orders.children_at_once` | The fifth waits for its turn |
-| What a piece of work is given to work with | 20,000 bytes and 50 sources | `premier.workforce.orders.input_bytes`, `sources` | Refused with the number |
-| Rows of a page of work | 100 | `OrdersRequest` | Refused with 422 |
+| What a piece of work is given to work with | 20,000 bytes | `premier.workforce.orders.input_bytes` | Refused with the number |
+| Sources a piece of work may name | 50 | `premier.workforce.orders.sources` | The same |
+| Rows of a page of work | 100 | `OrdersRequest::MOST_ROWS` | Refused with 422 |
 
 ## 9. The legal centre
 

@@ -15380,7 +15380,10 @@ export default {
                         redirected: 'Aim of a piece of work changed',
                         handed_on: 'Work handed on',
                     },
-                    view: { saved: 'View of an office kept', deleted: 'Kept view of an office deleted' },
+                    view: {
+                        saved: 'View of an office kept',
+                        deleted: 'Kept view of an office deleted',
+                    },
                     employee: {
                         drafted: 'Employee drafted',
                         renamed: 'Name or look of an employee changed',

@@ -11,7 +11,7 @@ use App\Domain\Workforce\Orders\Stage as S;
  * The closed list of moves: from where to where, who may make each, and what it asks for. What is not written here
  * cannot happen to a piece of work.
  */
-final class Stages
+final class OrderMoves
 {
     /** A key that says why. */
     public const REASON = 'reason';
