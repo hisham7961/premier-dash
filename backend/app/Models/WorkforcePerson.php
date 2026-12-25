@@ -26,11 +26,30 @@ class WorkforcePerson extends Model
 
     protected $guarded = ['id'];
 
-    protected $attributes = ['part' => 'member', 'standing' => 'available', 'look' => '{}'];
+    protected $attributes = ['lock_version' => 1, 'part' => 'member', 'standing' => 'available', 'look' => '{}'];
 
     protected function casts(): array
     {
-        return ['look' => 'array', 'standing_until' => 'immutable_datetime', 'from_on' => 'immutable_date', 'until_on' => 'immutable_date', 'user_id' => 'integer'];
+        return ['lock_version' => 'integer', 'look' => 'array', 'standing_until' => 'immutable_datetime', 'standing_at' => 'immutable_datetime', 'from_on' => 'immutable_date', 'until_on' => 'immutable_date', 'user_id' => 'integer'];
+    }
+
+    /**
+     * How they said they stand, or null where they never said. After the moment they named they are back, by their
+     * own word.
+     */
+    public function standsAs(): ?string
+    {
+        return match (true) {
+            $this->standing_at === null => null,
+            $this->standing_until !== null && $this->standing_until->isPast() => 'available',
+            default => $this->standing,
+        };
+    }
+
+    /** Whether they are a colleague on a day of the office. */
+    public function isHereOn(string $day): bool
+    {
+        return ($this->from_on === null || $this->from_on->toDateString() <= $day) && ($this->until_on === null || $this->until_on->toDateString() >= $day);
     }
 
     /** @return BelongsTo<User, $this> */

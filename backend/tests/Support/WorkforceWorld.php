@@ -5,9 +5,19 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Workforce\Academy\Trial;
+use App\Domain\Workforce\Contracts\Skill;
+use App\Domain\Workforce\Contracts\SkillCatalogue;
+use App\Domain\Workforce\Contracts\Trials;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficeDesk;
 use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Skills\SkillCall;
+use App\Domain\Workforce\Skills\SkillDefinition;
+use App\Domain\Workforce\Skills\SkillResult;
+use App\Domain\Workforce\Skills\Standing;
+use App\Domain\Workforce\Staff\Template;
+use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Models\AppSetting;
 use App\Models\Task;
 use App\Models\User;
@@ -16,7 +26,9 @@ use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceEmployee;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use Carbon\CarbonImmutable;
 use Closure;
+use LogicException;
 
 /**
  * The offices the workforce is tried in, over the companies of {@see StrategyWorld}. All of it is invented.
@@ -148,6 +160,69 @@ trait WorkforceWorld
                 'office_id' => $office->id, 'task_id' => $task->id, 'kind' => 'direct', 'asked_by_user_id' => $by->id, 'on_behalf_of' => $by->id,
                 'deployment_id' => $for?->id, 'version_id' => $for?->version_id, 'purpose' => 'To know what is earned',
             ])->refresh();
+        });
+    }
+
+    /** Every skill the catalogue of roles names is there and ready, in this version. None of them does anything. */
+    private function skillsAreThere(int $version = 1): void
+    {
+        $keys = array_values(array_unique(array_merge(...array_map(static fn (Template $one): array => $one->skills, array_values(TemplateCatalogue::all())))));
+        $this->app->instance(SkillCatalogue::class, new class($keys, $version) implements SkillCatalogue
+        {
+            /** @param  list<string>  $keys */
+            public function __construct(private readonly array $keys, private readonly int $version) {}
+
+            public function all(): array
+            {
+                return array_combine($this->keys, array_map($this->get(...), $this->keys));
+            }
+
+            public function get(string $key): ?Skill
+            {
+                return ! in_array($key, $this->keys, true) ? null : new class($key, $this->version) implements Skill
+                {
+                    public function __construct(private readonly string $key, private readonly int $version) {}
+
+                    public function definition(): SkillDefinition
+                    {
+                        return new SkillDefinition($this->key, $this->version, ['en' => $this->key, 'ar' => $this->key], ['en' => 'Invented', 'ar' => 'مبتكرة'], [], [], [], [P::DASHBOARD_VIEW], 'internal');
+                    }
+
+                    public function standing(WorkforceOffice $office): Standing
+                    {
+                        return Standing::ready();
+                    }
+
+                    public function run(SkillCall $call): SkillResult
+                    {
+                        throw new LogicException('An invented skill does nothing.');
+                    }
+                };
+            }
+        });
+    }
+
+    /**
+     * What the tests of a version say from now on: passed, failed but for the skills named, or never made.
+     *
+     * @param  list<string>  $covers
+     */
+    private function testsSay(?bool $passed, array $covers = []): void
+    {
+        $this->app->instance(Trials::class, new class($passed, $covers) implements Trials
+        {
+            /** @param  list<string>  $covers */
+            public function __construct(private readonly ?bool $passed, private readonly array $covers) {}
+
+            public function run(WorkforceDeploymentVersion $version, array $exercises, User $by): Trial
+            {
+                return $this->last($version);
+            }
+
+            public function last(WorkforceDeploymentVersion $version): Trial
+            {
+                return $this->passed === null ? Trial::never('never_made') : new Trial(1, $this->passed, $this->covers, [], CarbonImmutable::now());
+            }
         });
     }
 }

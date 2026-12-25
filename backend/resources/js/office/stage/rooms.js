@@ -1,29 +1,41 @@
 /** The floors of the building: ground, walls, doors, lift, entrance, and the edge of the whole as if it had been cut. */
-import { Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, PlaneGeometry, Quaternion, ShaderMaterial, Color, Vector2, Vector3 } from 'three';
-import { drawMap } from './lamps.js';
-import { geometryOf, joined } from './solid.js';
+import { Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, PlaneGeometry, Quaternion, ShaderMaterial, Color, Vector2, Vector3, Vector4 } from 'three';
+import { mapOf } from './lamps.js';
+import { geometryOf, joined, moved, sinkOf } from './solid.js';
 import { HIGH, PAINT, wallBoxes } from './walls.js';
 
-const CARPET = { carpet_navy: '#4b5a74', carpet_sand: '#cfc2aa', carpet_grey: '#9a9c9d' };
-const FLOORS = { oak: ['floor_oak', 1.7, 0.42], walnut: ['floor_walnut', 1.7, 0.38], stone: ['floor_stone', 1.5, 0.32] };
+const CARPET = { carpet_navy: '#46536a', carpet_sand: '#a08f7f', carpet_grey: '#9b948b' };
+const FLOORS = { oak: ['floor_oak', 1.7, 0.3], walnut: ['floor_walnut', 1.7, 0.28], stone: ['floor_stone', 1.5, 0.2] };
 const THICK = 0.42;
 const UP = new Vector3(0, 1, 0);
 
 /** The ground of a room, or of what lies between the rooms. */
-function ground(finish, x1, z1, x2, z2, y) {
-    const [mat, unit, rough] = FLOORS[finish] ?? (CARPET[finish] ? ['carpet', 0.9, 0.97] : FLOORS.stone);
-    return { mat, unit, rough, tone: CARPET[finish] ?? '#ffffff', a: { x: x1, y: y - 0.02, z: z1 }, b: { x: x2, y, z: z2 }, bare: ['y-', 'x+', 'x-', 'z+', 'z-'], grain: 'x' };
+function ground(finish, outline, y, how = {}) {
+    const [mat, unit, rough] = FLOORS[finish] ?? (CARPET[finish] ? ['carpet', 0.9, 0.97] : FLOORS.oak);
+    return { mat, unit, rough, tone: CARPET[finish] ?? '#ffffff', outline, y1: y - 0.02, y2: y, sides: false, grain: 'x', ...how };
+}
+const strip = (x1, z1, x2, z2) => [{ x: x1, z: z1 }, { x: x2, z: z1 }, { x: x2, z: z2 }, { x: x1, z: z2 }];
+const line = (outline, y) => ({ mat: 'plain', tone: PAINT.brass, metal: 0.9, rough: 0.32, outline, y1: y - 0.01, y2: y, sides: false });
+
+/** The floor as a cut model shows it: the finish, a line of brass, the slab of stone, and a shadow line it rests on. */
+function edge(floor) {
+    const layer = (out, y1, y2, tone, how = {}) => ({ mat: 'plain', tone, rough: 0.55, outline: moved(floor.outline, out), y1, y2, ...how });
+    return [
+        layer(0.3, -0.07, -0.008, '#cbbba8'),
+        layer(0.29, -0.095, -0.07, PAINT.brass, { metal: 0.85, rough: 0.35 }),
+        layer(0.3, -THICK + 0.08, -0.095, '#6f6258'),
+        layer(0.16, -THICK, -THICK + 0.08, '#2b2724'),
+    ];
 }
 
-/** The floor as a cut model shows it: the finish, the screed, the slab, and a shadow line it rests on. */
-function edge(floor) {
-    const layer = (out, y1, y2, tone, how = {}) => ({ mat: 'plain', tone, rough: 0.8, a: { x: -out, y: y1, z: -out }, b: { x: floor.width + out, y: y2, z: floor.depth + out }, bare: ['y-'], ...how });
-    return [
-        layer(0.16, -0.05, -0.006, '#cfc6b7', { rough: 0.5 }),
-        layer(0.15, -0.11, -0.05, '#8d8375', { bare: ['y-', 'y+'] }),
-        layer(0.16, -THICK + 0.07, -0.11, '#dedad2'),
-        layer(0.05, -THICK, -THICK + 0.07, '#3b3a3b', { bare: ['y-', 'y+'] }),
-    ];
+/** What lies on the way in: a path of stone between two lines of brass, from the entrance to the lantern. */
+function path(floor, entrance) {
+    if (!entrance || Math.round((entrance.turn ?? 0) / 90) % 2) return [];
+    const from = entrance.z > floor.depth / 2 ? Math.max(0, ...floor.rooms.filter((r) => r.cut && Math.abs(r.centre.x - entrance.x) < 1).map((r) => r.z + r.d)) : null;
+    if (!from || entrance.z - from < 1) return [];
+    const [x, w] = [entrance.x, entrance.w / 2 + 0.1];
+    const to = entrance.z + 0.25;
+    return [ground('stone', strip(x - w, from, x + w, to), 0.004), line(strip(x - w - 0.03, from, x - w, to), 0.005), line(strip(x + w, from, x + w + 0.03, to), 0.005)];
 }
 
 /** A lift in its shaft. Sides, back and front in its own measure, then turned to where it stands. */
@@ -35,17 +47,19 @@ function liftBoxes(piece) {
     const box = (x1, x2, y1, y2, z1, z2, look, how) => {
         const [p, q] = [spin(x1, z1), spin(x2, z2)];
         const [nx, nz] = face[(turn + look) % 4]; // which way this side looks out
-        return { mat: 'wall', rough: 0.6, tone: '#dcd6cb', grain: 'y', a: { x: piece.x + Math.min(p[0], q[0]), y: y1, z: piece.z + Math.min(p[1], q[1]) }, b: { x: piece.x + Math.max(p[0], q[0]), y: y2, z: piece.z + Math.max(p[1], q[1]) }, tones: { 'y+': PAINT.cut }, wall: [nx ? 1 : 0, nx + nz > 0 ? 1 : 0, nx + nz < 0 ? 1 : 0], ...how };
+        return { mat: 'wall_stone', unit: 4, rough: 0.42, tone: PAINT.stone, grain: 'y', a: { x: piece.x + Math.min(p[0], q[0]), y: y1, z: piece.z + Math.min(p[1], q[1]) }, b: { x: piece.x + Math.max(p[0], q[0]), y: y2, z: piece.z + Math.max(p[1], q[1]) }, tones: { 'y+': PAINT.cut }, wall: [nx ? 1 : 0, nx + nz > 0 ? 1 : 0, nx + nz < 0 ? 1 : 0, nx ? 0 : 1, 0.86], ...(look === 0 ? { wall: [0, 0, 0] } : {}), ...how };
     };
-    const steel = { tone: '#a7abb0', metal: 0.85, rough: 0.35 };
-    const wood = { mat: 'wall_walnut', tone: '#ffffff', unit: 1.8, rough: 0.45 };
+    const steel = { mat: 'wall', tone: PAINT.brass, metal: 0.9, rough: 0.32 };
+    const wood = { mat: 'wall_walnut', tone: '#ffffff', unit: 4, rough: 0.45 };
     return [
         box(-w, w, 0, HIGH, -d, -d + 0.1, 2, {}), box(-w, -w + 0.1, 0, HIGH, -d + 0.1, d, 3, {}), box(w - 0.1, w, 0, HIGH, -d + 0.1, d, 1, {}),
         box(-w + 0.1, w - 0.1, 0, 2.3, -d + 0.1, -d + 0.13, 2, wood), box(-w + 0.1, -w + 0.13, 0, 2.3, -d + 0.13, d - 0.12, 3, wood), box(w - 0.13, w - 0.1, 0, 2.3, -d + 0.13, d - 0.12, 1, wood),
         box(-w + 0.13, w - 0.13, 0.9, 0.94, -d + 0.16, -d + 0.19, 2, { ...steel, tones: {} }),
-        box(-w + 0.1, -0.56, 0, HIGH, d - 0.12, d, 0, { tone: '#3d4d63' }), box(0.56, w - 0.1, 0, HIGH, d - 0.12, d, 0, { tone: '#3d4d63' }),
-        box(-0.56, 0.56, 2.12, HIGH, d - 0.12, d, 0, { tone: '#3d4d63' }),
+        box(-w + 0.1, -0.56, 0, HIGH, d - 0.12, d, 0, {}), box(0.56, w - 0.1, 0, HIGH, d - 0.12, d, 0, {}),
+        box(-0.56, 0.56, 2.12, HIGH, d - 0.12, d, 0, {}),
         box(-0.56, -0.52, 0, 2.12, d - 0.14, d + 0.02, 0, steel), box(0.52, 0.56, 0, 2.12, d - 0.14, d + 0.02, 0, steel), box(-0.56, 0.56, 2.08, 2.12, d - 0.14, d + 0.02, 0, steel),
+        box(-w - 0.04, w + 0.04, HIGH, HIGH + 0.075, -d - 0.04, d + 0.04, 2, { tone: PAINT.cap, rides: HIGH }),
+        box(0.66, 0.7, 1.0, 1.16, d, d + 0.012, 0, { ...steel }),
         { mat: 'plain', tone: '#6b625a', rough: 0.5, a: { x: piece.x - (turn % 2 ? d : w) + 0.1, y: 0, z: piece.z - (turn % 2 ? w : d) + 0.1 }, b: { x: piece.x + (turn % 2 ? d : w) - 0.1, y: 0.012, z: piece.z + (turn % 2 ? w : d) - 0.1 }, bare: ['y-'] },
     ];
 }
@@ -54,12 +68,12 @@ function liftBoxes(piece) {
 const LEAVES = {
     glass: (high) => [
         { mat: 'pane', tone: PAINT.pane, rough: 0.06, shade: 0.2, a: { x: 0.01, y: 0.01, z: 0 }, b: { x: 0.99, y: high, z: 0 }, bare: ['y+', 'y-', 'x+', 'x-', 'z-'], wall: [0, 0, 0] },
-        { mat: 'pane', tone: PAINT.frost, rough: 0.6, shade: 0.3, a: { x: 0.01, y: 0.92, z: 0.002 }, b: { x: 0.99, y: 1.16, z: 0.002 }, bare: ['y+', 'y-', 'x+', 'x-', 'z-'], wall: [0, 0, 0] },
-        ...[0, high - 0.06].map((y) => ({ mat: 'wall', tone: PAINT.post, metal: 0.45, rough: 0.45, a: { x: 0.01, y: y + 0.005, z: -0.014 }, b: { x: 0.99, y: y + 0.06, z: 0.014 }, wall: [0, 0, 0] })),
+        ...[0, high - 0.06].map((y) => ({ mat: 'wall', tone: PAINT.post, metal: 0.55, rough: 0.38, a: { x: 0.01, y: y + 0.005, z: -0.016 }, b: { x: 0.99, y: y + 0.06, z: 0.016 }, wall: [0, 0, 0], ...(y ? { rides: high } : {}) })),
+        ...[0.01, 0.96].map((x) => ({ mat: 'wall', tone: PAINT.post, metal: 0.55, rough: 0.38, a: { x, y: 0.06, z: -0.016 }, b: { x: x + 0.03, y: high - 0.05, z: 0.016 }, wall: [0, 0, 0] })),
         ...[-0.045, 0.03].map((z) => ({ mat: 'wall', tone: '#b8935a', metal: 0.9, rough: 0.35, a: { x: 0.9, y: 0.7, z }, b: { x: 0.915, y: 1.5, z: z + 0.015 }, wall: [0, 0, 0] })),
     ],
     solid: (high) => [
-        { mat: 'wall_walnut', tone: '#ffffff', unit: 1.8, rough: 0.45, grain: 'y', a: { x: 0.036, y: 0.008, z: -0.02 }, b: { x: 0.964, y: high, z: 0.02 }, tones: { 'y+': PAINT.cut }, wall: [0, 0, 0] },
+        { mat: 'wall_walnut', tone: '#ffffff', unit: 4, rough: 0.45, grain: 'y', a: { x: 0.036, y: 0.008, z: -0.02 }, b: { x: 0.964, y: high, z: 0.02 }, tones: { 'y+': PAINT.cut }, wall: [0, 0, 0] },
         ...[-0.055, 0.04].map((z) => ({ mat: 'wall', tone: '#b8935a', metal: 0.9, rough: 0.35, a: { x: 0.8, y: 0.98, z }, b: { x: 0.92, y: 0.998, z: z + 0.015 }, wall: [0, 0, 0] })),
     ],
 };
@@ -85,8 +99,10 @@ export function createRooms({ scene, surfaces }) {
     /** Doors of one kind of leaf, each with the way its wall sinks. */
     function leaves(list, boxes) {
         return [...joined(boxes)].map(([mat, geometry]) => {
+            // the way it sinks is told by each door, the height of a part by the shape
             const own = new Float32Array(list.length * 4);
-            list.forEach((d, n) => own.set([...d.sinks, 0], n * 4));
+            list.forEach((d, n) => own.set(sinkOf(d.sinks, 0), n * 4));
+            geometry.setAttribute('_part', geometry.getAttribute('_wall'));
             geometry.setAttribute('_wall', new InstancedBufferAttribute(own, 4));
             const m = new InstancedMesh(geometry, surfaces.materials[mat], list.length);
             const plain = mesh(geometry, mat);
@@ -120,13 +136,22 @@ export function createRooms({ scene, surfaces }) {
         const group = new Group();
         group.position.y = floor.level;
         const { boxes, windows, doors } = wallBoxes(floor);
-        const all = [...boxes, ...edge(floor), ground('stone', 0, 0, floor.width, floor.depth, -0.003)];
-        for (const r of floor.rooms) all.push(ground(r.finish ?? 'oak', r.x, r.z, r.x + r.w, r.z + r.d, 0));
         const lift = floor.pieces.find((p) => p.kind === 'lift');
         const entrance = floor.pieces.find((p) => p.kind === 'entrance');
+        const all = [...boxes, ...edge(floor), ground('oak', floor.outline, -0.004), ...path(floor, entrance)];
+        for (const r of floor.rooms) {
+            const finish = r.finish ?? 'oak';
+            if (r.cut) all.push(line(r.outline, 0.001), ground(finish, moved(r.outline, -0.05), 0.003));
+            else if (finish !== 'oak') all.push(ground(finish, r.outline, 0));
+        }
         if (lift) all.push(...liftBoxes(lift));
         const own = { group, doors: new Map(), lift: null, entrance: null };
-        for (const [mat, geometry] of joined(all)) group.add(mesh(geometry, mat, mat === 'plain' || mat.startsWith('wall')));
+        own.flat = []; // what lies flat and is polished: not seen in its own shine
+        for (const [mat, geometry] of joined(all)) {
+            const m = mesh(geometry, mat, mat === 'plain' || mat.startsWith('wall'));
+            if (mat.startsWith('floor')) own.flat.push(m);
+            group.add(m);
+        }
         for (const kind of ['glass', 'solid']) {
             const list = doors.filter((d) => d.leaf && d.kind === kind);
             if (!list.length) continue;
@@ -148,20 +173,15 @@ export function createRooms({ scene, surfaces }) {
             return pair;
         };
         if (lift) {
-            const steel = [{ mat: 'wall', tone: '#b9bdc2', metal: 0.85, rough: 0.32, a: { x: 0.004, y: 0.01, z: -0.015 }, b: { x: 0.996, y: 2.08, z: 0.015 }, tones: { 'y+': PAINT.cut }, wall: [0, 0, 0] }];
-            const front = Math.round(lift.turn / 90) & 3;
-            own.lift = sliding(lift, lift.d / 2 - 0.06, 0.52, steel, [[0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1]][front]);
+            const steel = [{ mat: 'wall', tone: '#b79a72', metal: 0.88, rough: 0.34, a: { x: 0.004, y: 0.01, z: -0.015 }, b: { x: 0.996, y: 2.08, z: 0.015 }, tones: { 'y+': PAINT.cut }, wall: [0, 0, 0] }];
+                        own.lift = sliding(lift, lift.d / 2 - 0.06, 0.52, steel, [0, 0, 0]);
         }
         if (entrance) {
-            own.entrance = sliding(entrance, 0, entrance.w / 2 - 0.02, LEAVES.glass(2.2).filter((b) => b.tone !== '#b8935a'), [0, 0, 0]);
-            const frame = [];
-            const h = entrance.w / 2;
-            const [ax, az] = Math.round(entrance.turn / 90) % 2 ? [0, 1] : [1, 0];
-            const bar = (from, to, y1, y2) => frame.push({ mat: 'wall', tone: PAINT.post, metal: 0.45, rough: 0.45, wall: [0, 0, 0], a: { x: entrance.x + ax * from - 0.06 * az, y: y1, z: entrance.z + az * from - 0.06 * ax }, b: { x: entrance.x + ax * to + 0.06 * az, y: y2, z: entrance.z + az * to + 0.06 * ax } });
-            bar(-h, -h + 0.05, 0, 2.4); bar(h - 0.05, h, 0, 2.4); bar(-h, h, 2.24, 2.4);
-            group.add(mesh(geometryOf(frame), 'wall'));
+            const front = Math.round(entrance.turn / 90) & 3; // it looks into the house
+            own.entrance = sliding(entrance, 0, entrance.w / 2 - 0.02, LEAVES.glass(2.2).map((b) => (b.tone === PAINT.post ? { ...b, tone: PAINT.brass, metal: 0.9, rough: 0.3 } : b)), [[0, 0, 1, 1, 1.46], [1, 0, 1, 0, 1.46], [0, 1, 0, 1, 1.46], [1, 1, 0, 0, 1.46]][front]);
         }
-        Object.assign(own, drawMap(floor, windows));
+        own.windows = windows;
+        own.map = () => (own.lit ??= mapOf(floor, windows)); // reckoned when the floor is first shown
         return own;
     }
 
@@ -169,7 +189,7 @@ export function createRooms({ scene, surfaces }) {
         for (const guest of [...(own.guests ?? [])]) own.group.remove(guest); // people are given back by whoever brought them
         own.group.removeFromParent();
         own.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); });
-        own.texture.dispose();
+        own.lit?.texture.dispose();
     };
 
     return {
@@ -226,13 +246,18 @@ export function createRooms({ scene, surfaces }) {
 export function createGround(scene) {
     const look = new ShaderMaterial({
         toneMapped: false, depthWrite: false,
-        uniforms: { tone: { value: new Color() }, half_: { value: new Vector2(1, 1) }, middle: { value: new Vector2() }, away: { value: new Vector2(0.55, -0.45) }, strong: { value: 0.3 } },
+        uniforms: { tone: { value: new Color() }, half_: { value: new Vector2(1, 1) }, middle: { value: new Vector2() }, away: { value: new Vector2(0.55, -0.45) }, strong: { value: 0.3 }, cut: { value: 0 }, door: { value: new Vector4(0, 9999, 0, 1) }, warm: { value: new Color(0, 0, 0) } },
         vertexShader: 'varying vec2 vAt; void main() { vec4 at = modelMatrix * vec4(position, 1.0); vAt = at.xz; gl_Position = projectionMatrix * viewMatrix * at; }',
         fragmentShader: `uniform vec3 tone; uniform vec2 half_; uniform vec2 middle; uniform vec2 away; uniform float strong; varying vec2 vAt;
-float shade(vec2 off, float soft) { vec2 d = abs(vAt - middle - off) - half_ + soft * 0.35; float out_ = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); float t = clamp(1.0 - out_ / soft, 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
+uniform float cut; uniform vec4 door; uniform vec3 warm;
+float shade(vec2 off, float soft) { vec2 at = abs(vAt - middle - off); vec2 d = at - half_ + soft * 0.35; float out_ = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); out_ = max(out_, (at.x + at.y - half_.x - half_.y + cut) * 0.7071 + soft * 0.35); float t = clamp(1.0 - out_ / soft, 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 void main() {
     float a = shade(vec2(0.0), 1.1) * 0.55 + shade(away, 4.5) * 0.45;
-    gl_FragColor = vec4(tone * (1.0 - strong * a), 1.0);
+    vec2 lit = vAt - door.xy;
+    float along = dot(lit, door.zw);
+    float side = abs(dot(lit, vec2(-door.w, door.z)));
+    float pool = smoothstep(-0.2, 0.3, along) * exp(-along * 0.62) * smoothstep(1.3 + along * 0.55, 0.5 + along * 0.1, side);
+    gl_FragColor = vec4(tone * (1.0 - strong * a) + warm * pool, 1.0);
     #include <colorspace_fragment>
 }`,
     });
@@ -242,12 +267,18 @@ void main() {
     sheet.frustumCulled = false;
     scene.add(sheet);
     return {
+        sheet,
         under(floor) {
             sheet.position.set(floor.width / 2, floor.level - THICK, floor.depth / 2);
             look.uniforms.half_.value.set(floor.width / 2, floor.depth / 2);
             look.uniforms.middle.value.set(floor.width / 2, floor.depth / 2);
+            look.uniforms.cut.value = floor.cut;
+            // warm light falls out of the entrance
+            const door = floor.pieces.find((p) => p.kind === 'entrance');
+            const turn = ((door?.turn ?? 0) * Math.PI) / 180;
+            look.uniforms.door.value.set(door?.x ?? 0, door?.z ?? 9999, -Math.sin(turn), -Math.cos(turn));
         },
-        tone(code, strong) { look.uniforms.tone.value.set(code); look.uniforms.strong.value = strong; },
+        tone(code, strong, warm = '#000000') { look.uniforms.tone.value.set(code); look.uniforms.strong.value = strong; look.uniforms.warm.value.set(warm); },
         close() { sheet.geometry.dispose(); look.dispose(); },
     };
 }

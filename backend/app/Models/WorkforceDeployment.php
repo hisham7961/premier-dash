@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Workforce\Staff\WorksToday;
 use App\Models\Concerns\KeptInAnOffice;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -46,10 +47,19 @@ class WorkforceDeployment extends Model
         return ['office_id' => 'integer', 'employee_id' => 'integer', 'level' => 'integer', 'at_once' => 'integer', 'lock_version' => 'integer', 'state_at' => 'immutable_datetime', 'from_on' => 'immutable_date', 'until_on' => 'immutable_date'];
     }
 
-    /** Whether it is at work at all. What a limited one may take on is asked of its tests. */
-    public function isAtWork(): bool
+    /** Whether somebody set it to work. That it works today as well is asked with {@see isAtWork()}. */
+    public function isSetToWork(): bool
     {
         return in_array($this->state, [self::ACTIVE, self::LIMITED], true);
+    }
+
+    /**
+     * Whether it works today: set to work, within its days, with somebody who answers for it. What a limited one may
+     * take on is asked of its tests.
+     */
+    public function isAtWork(): bool
+    {
+        return $this->isSetToWork() && app(WorksToday::class)->whyNot($this) === [];
     }
 
     /** @return BelongsTo<WorkforceEmployee, $this> */

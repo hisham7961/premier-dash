@@ -49,12 +49,12 @@ test('a way goes through the middle of a door', () => {
     const ways = new Ways();
     ways.prepare([ground]);
     let way = null;
-    ways.ask({ ground, x: 3.5, z: 4.5, goals: [{ x: 12, z: 5 }], doors: floor.doors, done: (w) => { way = w; } });
+    ways.ask({ ground, x: 8.7, z: 3.9, goals: [{ x: 12.7, z: 3.9 }], doors: floor.doors, done: (w) => { way = w; } });
     ways.work(1e6);
     assert.equal(way.gates.length, 2);
     for (const g of way.gates) { const at = way.at(g.s, {}); assert.ok(Math.abs(at.x - g.door.x) < 0.24, `${at.x} beside ${g.door.x}`); }
-    // By hand: 1.70 to the first door, 10.50 along the corridor, 1.56 from the second to the spot.
-    assert.ok(way.length < 13.76 * 1.06, `${way.length} m`);
+    // By hand: 1.10 to the first door, 4.00 along the back way, 1.10 from the second to the spot.
+    assert.ok(way.length < 6.2 * 1.06, `${way.length} m`);
 });
 
 test('a search goes on at the next picture and is not worked out at once', () => {
@@ -63,7 +63,7 @@ test('a search goes on at the next picture and is not worked out at once', () =>
     const ways = new Ways();
     ways.prepare([ground]);
     let done = 0;
-    ways.ask({ ground, x: 1, z: 3.5, goals: [{ x: 33, z: 4.5 }], doors: [], done: () => { done += 1; } });
+    ways.ask({ ground, x: 4, z: 3.9, goals: [{ x: 20, z: 3.9 }], doors: [], done: () => { done += 1; } });
     ways.work(200);
     assert.equal(done, 0);
     assert.ok(ways.worked <= 200);
@@ -282,7 +282,7 @@ test('a floor nobody looks at goes on, and looking at another one moves nobody',
 
 test('a room without a way: after a few tries he is out of the picture and at his place, once, and it is counted', async () => {
     const layout = LAYOUTS.small();
-    const shut = layout.floors[0].rooms.find((r) => r.id === 'r3');
+    const shut = layout.floors[0].rooms.find((r) => r.kind === 'meeting');
     shut.doors = [];
     shut.walls = { n: 'solid', e: 'solid', s: 'solid', w: 'solid' };
     const { figures } = sampleFigures(layout, 5);
@@ -416,7 +416,7 @@ const desks = (world, list) => list.map((seat, n) => ({ id: `d${n + 1}`, being: 
 
 test('something is brought once: with it in the hand to the side of the other, a moment there, and back to his own chair', async () => {
     const layout = LAYOUTS.small();
-    const list = desks(readPlan(layout), ['r1.d1:1', 'r5.d2:1', 'r1.d3:1']);
+    const list = desks(readPlan(layout), ['r1.d1:1', 'r2.d2:1', 'r1.d3:1']);
     const o = await open(layout, list);
     o.run(1);
     assert.ok(o.told.work.has('r1.d1:1'), 'his screen is lit while he works');
@@ -450,12 +450,12 @@ test('something is brought once: with it in the hand to the side of the other, a
 
 test('whoever is given another place on the way goes there, and nobody leaves a meeting to bring something', async () => {
     const layout = LAYOUTS.small();
-    const list = desks(readPlan(layout), ['r1.d1:1', 'r5.d2:1', 'r1.d3:1']);
+    const list = desks(readPlan(layout), ['r1.d1:1', 'r2.d2:1', 'r1.d3:1']);
     const o = await open(layout, list);
     o.m.bring({ id: 'h1', from: 'd1', to: 'd2' });
     o.run(6);
     assert.ok(o.m.places().get('d1').walking);
-    const next = list.map((f) => (f.id === 'd1' ? { ...f, room: 'r3', seat: 'r3.t1:2', posture: 'sits_in_meeting' } : f));
+    const next = list.map((f) => (f.id === 'd1' ? { ...f, room: 'f1.m', seat: 'f1.m.t1:2', posture: 'sits_in_meeting' } : f));
     await o.figures(next);
     let near = Infinity;
     assert.ok(o.until(next, 60, (p) => { const [a, b] = [p.get('d1'), p.get('d2')]; near = Math.min(near, Math.hypot(a.x - b.x, a.z - b.z)); }) < 60);
@@ -489,7 +489,7 @@ test('two bring each other something, and three bring something to one: one afte
 
 test('without movement nothing is brought, and it is not made up for later', async () => {
     const layout = LAYOUTS.small();
-    const list = desks(readPlan(layout), ['r1.d1:1', 'r5.d2:1']);
+    const list = desks(readPlan(layout), ['r1.d1:1', 'r2.d2:1']);
     const o = openMotion(layout, { motion: 'still' });
     await o.figures(list);
     o.m.bring({ id: 'h1', from: 'd1', to: 'd2' });
@@ -502,16 +502,16 @@ test('without movement nothing is brought, and it is not made up for later', asy
 
 test('the light over a table burns once somebody of the meeting sits there, and until it is over', async () => {
     const layout = LAYOUTS.small();
-    const list = desks(readPlan(layout), ['r1.d1:1', 'r5.d2:1']);
+    const list = desks(readPlan(layout), ['r1.d1:1', 'r2.d2:1']);
     const o = await open(layout, list);
-    o.m.setGatherings([{ id: 'm1', room: 'r3', figures: ['d1', 'd2'] }]);
+    o.m.setGatherings([{ id: 'm1', room: 'f1.m', figures: ['d1', 'd2'] }]);
     o.run(1);
     assert.equal(o.told.meeting.size, 0, 'nobody is there yet');
-    const next = list.map((f, n) => ({ ...f, room: 'r3', seat: `r3.t1:${n + 1}`, posture: 'sits_in_meeting' }));
+    const next = list.map((f, n) => ({ ...f, room: 'f1.m', seat: `f1.m.t1:${n + 1}`, posture: 'sits_in_meeting' }));
     await o.figures(next);
     assert.ok(o.until(next, 60) < 60);
     o.run(0.5);
-    assert.deepEqual([...o.told.meeting], ['r3']);
+    assert.deepEqual([...o.told.meeting], ['f1.m']);
     assert.equal(o.told.work.size, 0);
     o.m.setGatherings([]);
     assert.equal(o.told.meeting.size, 0);

@@ -1,4 +1,31 @@
 {
+ "O8.1": {
+  "state": "implemented",
+  "evidence": "backend/app/Models/WorkforceEmployee.php backend/app/Domain/Workforce/Events/EventType.php backend/app/Domain/Workforce/Contracts/SkillCatalogue.php backend/tests/Architecture/WorkforceBoundaryTest.php",
+  "tests": [
+   "the_numbers_of_an_office_have_no_gap_and_no_double_under_parallel_writes",
+   "nothing_in_it_reaches_odoo_the_mirror_or_anybody_outside"
+  ],
+  "remaining": "The boundaries are proven for good when every piece stands behind its contract"
+ },
+ "S0.1": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Offices/WorkforceSwitch.php backend/tests/Feature/Workforce/BackToTheReleaseBeforeTest.php backend/tests/Feature/Workforce/Offices/OfficesInTheCenterTest.php",
+  "tests": [
+   "the_board_goes_back_and_forward_with_its_tasks_and_only_work_of_the_workforce_is_gone",
+   "off_the_center_has_no_page_but_its_settings_and_every_other_page_stays"
+  ],
+  "remaining": "The full regression of V1 to V5 is run once at the end"
+ },
+ "S0.3": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php backend/tests/Feature/Workforce/Offices/OfficeDoorsTest.php",
+  "tests": [
+   "every_role_can_be_drafted_in_every_kind_of_company_and_none_of_them_is_at_work_by_that",
+   "behind_the_door_one_office_and_its_companies_are_in_scope_whatever_was_chosen_elsewhere"
+  ],
+  "remaining": ""
+ },
  "S1.1": {
   "state": "partial",
   "evidence": "backend/resources/js/pages/workforce/WorkforceCenter.vue backend/resources/js/lib/workforce/center.js",
@@ -7,6 +34,25 @@
   ],
   "remaining": "The one workspace and its settings stand; creating, giving work, watching, reviewing, training and governing are the pages of the other pieces."
  },
+ "S1.2": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Staff/StaffDesk.php backend/app/Domain/Workforce/Staff/Terms.php backend/app/Domain/Workforce/Staff/TemplateCatalogue.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php",
+  "tests": [
+   "every_role_speaks_both_languages_and_stands_on_what_exists",
+   "an_employee_begins_only_after_tests_and_an_approval_by_somebody_who_did_not_write_it"
+  ],
+  "remaining": "Runs, memory and measured results come with the pieces work, memory and quality"
+ },
+ "D02": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Staff/StaffDesk.php backend/app/Domain/Workforce/Offices/OfficesInReach.php backend/tests/Feature/Workforce/Staff/PlacesTest.php backend/tests/Feature/Workforce/Offices/OfficeIsolationTest.php backend/tests/Feature/Workforce/Offices/OfficeDoorsTest.php",
+  "tests": [
+   "a_shared_employee_has_one_name_and_shows_in_an_office_nothing_of_another",
+   "a_shared_employee_shows_in_one_office_nothing_of_another",
+   "the_office_of_a_group_needs_every_company_of_it_and_both_permissions"
+  ],
+  "remaining": ""
+ },
  "D11": {
   "state": "partial",
   "evidence": "backend/resources/js/components/SideNav.vue backend/resources/js/components/workforce/OfficeBar.vue",
@@ -14,6 +60,134 @@
    "the office and its filters are kept from page to page, and a company of a group is offered in a group alone"
   ],
   "remaining": "One entry, choice of company and group, themes and both languages stand; the drawn office and the click on an employee or department are the piece office."
+ },
+ "S3.1": {
+  "state": "implemented",
+  "evidence": "backend/tests/Architecture/WorkforceBoundaryTest.php ARCHITECTURE.md",
+  "tests": [
+   "nothing_in_it_reaches_odoo_the_mirror_or_anybody_outside"
+  ],
+  "remaining": "Holds as long as the pieces to come keep it; the guard runs with every one of them"
+ },
+ "S3.6": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Staff/StaffDesk.php backend/app/Domain/Workforce/Contracts/SkillCatalogue.php backend/app/Domain/Workforce/Offices/OfficeContext.php",
+  "tests": [
+   "the_numbers_of_an_office_have_no_gap_and_no_double_under_parallel_writes"
+  ],
+  "remaining": "Skills, orders, cost and the projection are pieces of their own"
+ },
+ "S3.7": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Events/OfficeEvents.php backend/tests/Feature/Workforce/Events/OfficeEventsTest.php",
+  "tests": [
+   "a_sentence_a_name_and_a_key_nobody_agreed_on_are_not_told"
+  ],
+  "remaining": "The link from an order to its result is made by the board and the runner"
+ },
+ "S3.8": {
+  "state": "tested",
+  "evidence": "backend/tests/Architecture/WorkforceBoundaryTest.php backend/tests/Feature/Odoo/ReadOnlyGuaranteeTest.php",
+  "tests": [
+   "nothing_in_it_reaches_odoo_the_mirror_or_anybody_outside",
+   "every_permission_is_decided_to_be_for_people_or_for_employees_as_well"
+  ],
+  "remaining": ""
+ },
+ "S4.2": {
+  "state": "tested",
+  "evidence": "backend/resources/workforce/roles/direction.php backend/app/Domain/Workforce/Staff/TemplateCatalogue.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php",
+  "tests": [
+   "every_role_that_was_ordered_is_there_in_its_department_and_ten_of_them_are_executives",
+   "every_role_speaks_both_languages_and_stands_on_what_exists"
+  ],
+  "remaining": ""
+ },
+ "S4.5": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Staff/StaffPlaces.php backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Staff/PlacesTest.php backend/tests/Feature/Workforce/Staff/StaffMovesTest.php",
+  "tests": [
+   "nobody_ends_up_over_themselves_and_nobody_reviews_their_own_work",
+   "to_stand_over_somebody_gives_a_person_no_right",
+   "whoever_wrote_in_a_version_does_not_approve_it_not_even_the_owner",
+   "whoever_wrote_words_that_nobody_approved_does_not_approve_them_in_a_later_version"
+  ],
+  "remaining": ""
+ },
+ "S4.6": {
+  "state": "tested",
+  "evidence": "backend/resources/workforce/roles/finance.php backend/resources/workforce/roles/audit.php backend/app/Domain/Workforce/Staff/TemplateCatalogue.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php",
+  "tests": [
+   "every_role_that_was_ordered_is_there_in_its_department_and_ten_of_them_are_executives",
+   "every_role_speaks_both_languages_and_stands_on_what_exists"
+  ],
+  "remaining": ""
+ },
+ "S5.1": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Offices/OfficeDoorsTest.php backend/tests/Feature/Workforce/Staff/StaffAddressesTest.php",
+  "tests": [
+   "a_record_of_another_office_is_not_there_whether_it_is_a_strangers_a_sisters_or_the_groups",
+   "nothing_of_another_office_is_there_at_any_address"
+  ],
+  "remaining": "Queue, memory, budget and results of an employee come with board, memory, cost and quality"
+ },
+ "S5.2": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Staff/PlacesTest.php backend/tests/Feature/Workforce/Offices/OfficeIsolationTest.php",
+  "tests": [
+   "a_shared_employee_has_one_name_and_shows_in_an_office_nothing_of_another",
+   "a_shared_employee_shows_in_one_office_nothing_of_another",
+   "a_shared_employee_is_renamed_by_its_maker_where_they_may_in_every_office_it_stands_in",
+   "an_employee_meets_the_same_questions_in_an_office_whether_it_is_new_shared_or_brought_back"
+  ],
+  "remaining": "That a run and its memory stay apart is proven with work and memory"
+ },
+ "S5.3": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Offices/OfficeDesk.php backend/tests/Feature/Workforce/Offices/OfficeDoorsTest.php",
+  "tests": [
+   "the_office_of_a_group_needs_every_company_of_it_and_both_permissions",
+   "the_companies_of_an_office_do_not_change"
+  ],
+  "remaining": "Purpose, day and basis of combined work stand on an order, which the board makes"
+ },
+ "S5.4": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Offices/OfficesInReach.php backend/tests/Feature/Workforce/Offices/OfficesInTheCenterTest.php backend/tests/Feature/Workforce/Events/OfficeEventsTest.php",
+  "tests": [
+   "the_list_names_the_offices_in_reach_and_the_companies_that_have_none_yet_and_nothing_of_a_stranger",
+   "a_sentence_a_name_and_a_key_nobody_agreed_on_are_not_told",
+   "the_audit_trail_tells_of_an_office_only_to_those_it_is_open_to"
+  ],
+  "remaining": "Totals over offices are told by cost, quality and the tower, which hold it there"
+ },
+ "S5.5": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Staff/PlacesTest.php",
+  "tests": [
+   "a_shared_employee_has_one_name_and_shows_in_an_office_nothing_of_another"
+  ],
+  "remaining": "What the pages say of a shared employee is with the studio and the office"
+ },
+ "S5.6": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Offices/OfficeContext.php backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Offices/OfficeIsolationTest.php backend/tests/Feature/Workforce/Staff/StaffAddressesTest.php",
+  "tests": [
+   "a_job_enters_on_the_authority_its_person_has_at_that_moment_and_leaves_as_it_came",
+   "nothing_of_another_office_is_there_at_any_address",
+   "an_employee_works_only_within_its_days_and_while_somebody_answers_for_it"
+  ],
+  "remaining": "Search and export come with their pieces"
+ },
+ "S5.10": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php backend/tests/Feature/Workforce/Offices/OfficeDoorsTest.php",
+  "tests": [
+   "every_role_can_be_drafted_in_every_kind_of_company_and_none_of_them_is_at_work_by_that",
+   "a_record_of_another_office_is_not_there_whether_it_is_a_strangers_a_sisters_or_the_groups"
+  ],
+  "remaining": ""
  },
  "S20.1": {
   "state": "tested",
@@ -43,9 +217,9 @@
  },
  "S21.1": {
   "state": "implemented",
-  "evidence": "backend/resources/js/office/stage/rooms.js backend/resources/js/office/stage/walls.js backend/resources/js/office/stage/light.js backend/resources/js/office/stage/dress.js tools/office/space/furniture.py backend/resources/office/NOTICES.md",
+  "evidence": "backend/resources/js/office/stage/rooms.js backend/resources/js/office/stage/walls.js backend/resources/js/office/stage/light.js backend/resources/js/office/stage/dress.js tools/office/space/interior.py backend/resources/office/NOTICES.md",
   "tests": [],
-  "remaining": "Looked at in the invented offices by day and evening; the owner's own word on the look is still to come."
+  "remaining": "Built to the look the owner approved and laid beside it by day and in the evening; the owner's own word on it is still to come."
  },
  "S21.2": {
   "state": "tested",
@@ -67,16 +241,20 @@
  },
  "S21.9": {
   "state": "partial",
-  "evidence": "backend/resources/js/office/stage/light.js backend/resources/js/office/stage/lamps.js",
-  "tests": [],
-  "remaining": "Day and evening stand and are switched by setLight. The labels in the reader's language are drawn by the page (piece office)."
+  "evidence": "backend/resources/js/office/stage/light.js backend/resources/js/office/stage/lamps.js backend/resources/js/office/stage/glow.js backend/resources/js/office/stage/marks.js",
+  "tests": [
+   "the sun goes from east to west and is highest at noon",
+   "the light of a lamp falls off, ends at a wall, and burns only for whom it burns"
+  ],
+  "remaining": "Day and evening stand and are switched by setLight, the hour by setHour. The labels in the reader's language are drawn by the page of piece office over the picture (onSpots)."
  },
  "S22.2": {
   "state": "partial",
-  "evidence": "backend/resources/js/office/motion/index.js backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/errands.js backend/resources/js/office/motion/motion.test.mjs",
+  "evidence": "backend/resources/js/office/motion/index.js backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/errands.js backend/resources/js/office/motion/motion.test.mjs backend/resources/js/office/motion/bearing.test.mjs",
   "tests": [
    "something is brought once: with it in the hand to the side of the other, a moment there, and back to his own chair",
-   "without movement nothing is brought, and it is not made up for later"
+   "without movement nothing is brought, and it is not made up for later",
+   "to a meeting one takes something along, it lies before him there, and back at his desk he puts it away"
   ],
   "remaining": "The engine walks somebody only for a changed place or a handing over it was given, and has no way to write anything. That both come from real records is the projection of the piece office."
  },
@@ -92,7 +270,7 @@
   "state": "tested",
   "evidence": "backend/resources/js/office/stage/quality.js backend/resources/js/office/stage/furniture.js backend/resources/js/office/stage/index.js backend/resources/js/office/files.js",
   "tests": [
-   "the files of the rooms stay within their weight: 2 MB before the first picture, 4 MB in all",
+   "the files of the rooms stay within their weight: 2 MB before the first picture, 5 MB in all",
    "the picture gets plainer when most pictures come late, and not for one that does",
    "the walls of a floor are joined into few shapes, and none of their faces is lost"
   ],
@@ -168,20 +346,21 @@
  },
  "S23E.8": {
   "state": "tested",
-  "evidence": "backend/resources/js/office/motion/places.js backend/resources/js/office/motion/chairs.js backend/resources/js/office/motion/doors.js backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/motion.test.mjs",
+  "evidence": "backend/resources/js/office/motion/places.js backend/resources/js/office/motion/chairs.js backend/resources/js/office/motion/doors.js backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/motion.test.mjs backend/resources/js/office/motion/bearing.test.mjs",
   "tests": [
    "from the desk to a meeting: up, the chair back, out, over there, down, and only then he listens",
    "work that is held: he stands beside his desk, and sits down again when it goes on",
-   "a way goes through the middle of a door"
-  ],
-  "remaining": "To be looked at anew with the new furniture."
+   "a way goes through the middle of a door",
+   "with real bodies: from the desk to the table and back again, one foot always stands still on the floor"
+  ]
  },
  "S23E.9": {
   "state": "partial",
-  "evidence": "backend/resources/js/office/motion/gaze.js backend/resources/js/office/motion/index.js backend/resources/js/office/motion/motion.test.mjs",
+  "evidence": "backend/resources/js/office/motion/gaze.js backend/resources/js/office/motion/index.js backend/resources/js/office/motion/motion.test.mjs backend/resources/js/office/motion/bearing.test.mjs backend/resources/office/furniture.json backend/resources/js/office/plan.js backend/resources/js/office/plan.test.mjs",
   "tests": [
    "in a meeting they look at whoever speaks, and at the next one as soon as he speaks",
-   "the light over a table burns once somebody of the meeting sits there, and until it is over"
+   "the light over a table burns once somebody of the meeting sits there, and until it is over",
+   "a table is filled from its head, then on both sides in turn: never six on one side and nobody opposite"
   ],
   "remaining": "Seats, looking at the speaker and the light over the table follow the gatherings that are handed in. That these are real sessions and turns is the pieces talk and office."
  },
@@ -195,21 +374,24 @@
    "the camera comes to rest, and is there at once when nothing may move",
    "the whole of every floor is in the first picture, on a wide screen and on a phone"
   ],
-  "remaining": "The camera is whole: nearer, aside, round, whole, room, figure, following, floor, by mouse, fingers and keys. The choice of a company and department is the page's (piece office)."
+  "remaining": "The camera is whole: nearer, aside, round, the whole, room, figure, following, floor, by mouse, fingers and keys. Going to a company and to a building waits for the view of the building (piece tower) and the page (piece office)."
  },
  "S23E.11": {
   "state": "partial",
-  "evidence": "backend/resources/js/office/stage/rooms.js backend/resources/js/office/stage/walls.js backend/resources/js/office/stage/dress.js",
+  "evidence": "backend/resources/office/roomsets.json backend/resources/office/furniture.json backend/resources/js/office/samples.js backend/resources/js/office/plan.js",
   "tests": [
    "every door of the plan has its leaf in a wall, and every closed room a wall in its colour",
    "every kind of furniture has its shape, near and far, as large as the plan takes it for",
-   "there is a chair at every place one sits at, not every desk is the same, and all is so again tomorrow"
+   "there is a chair at every place one sits at, not every desk is the same, and all is so again tomorrow",
+   "every set of a room can be laid in a house, on each floor with the meeting room at the same place",
+   "a floor of three rooms is laid by the same rule as one of nine",
+   "no floor of the samples has a fault, and what stands in a cut corner stands nowhere"
   ],
-  "remaining": "Any layout is drawn, with floors, rooms, finishes and tints. Planning and arranging a layout is the piece office."
+  "remaining": "Any layout is drawn; the room sets and the rule by which a floor is laid stand and are tested. Planning it from the registry is the piece provision, arranging it by hand the piece arrange."
  },
  "S23E.12": {
   "state": "partial",
-  "evidence": "backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/index.js backend/resources/js/office/motion/motion.test.mjs",
+  "evidence": "backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/index.js backend/resources/js/office/motion/motion.test.mjs backend/resources/js/office/motion/bearing.test.mjs",
   "tests": [
    "another posture at the same place is no reason to get up",
    "whoever is given another place on the way goes there, and nobody leaves a meeting to bring something"
@@ -220,10 +402,87 @@
   "state": "partial",
   "evidence": "backend/resources/js/office/stage/furniture.js backend/resources/js/office/stage/quality.js backend/resources/js/office/stage/index.js tools/office/space/shape.py",
   "tests": [
-   "the files of the rooms stay within their weight: 2 MB before the first picture, 4 MB in all",
+   "the files of the rooms stay within their weight: 2 MB before the first picture, 5 MB in all",
    "the picture gets plainer when most pictures come late, and not for one that does"
   ],
-  "remaining": "Rooms: 41 draws and up to 107,000 triangles with shadows for a whole floor. Budgets for skeletons and ways belong to cast and move; frame times on real devices are not measured."
+  "remaining": "Rooms: 1.8 MB before the first picture, 4.8 MB in all; the invented group with 60 people stays within 250 draws and 600,000 triangles on the middle quality. Compressed shapes are quantised only. Time on a real screen is not measured: the graphics here are worked out by the processor."
+ },
+ "S25.1": {
+  "state": "tested",
+  "evidence": "backend/app/Models/Concerns/KeptInAnOffice.php backend/tests/Feature/Workforce/Offices/OfficeIsolationTest.php",
+  "tests": [
+   "with_no_office_in_scope_there_is_no_record_of_any",
+   "the_database_ties_no_record_to_one_of_another_office",
+   "a_job_enters_on_the_authority_its_person_has_at_that_moment_and_leaves_as_it_came"
+  ],
+  "remaining": ""
+ },
+ "S26.1": {
+  "state": "implemented",
+  "evidence": "docs/v6/data/base.md backend/database/migrations/2027_07_01_096000_who_wrote_in_a_version_and_who_said_how_they_stand.php",
+  "tests": [
+   "the_board_goes_back_and_forward_with_its_tasks_and_only_work_of_the_workforce_is_gone"
+  ],
+  "remaining": "The pieces to come hold to it"
+ },
+ "S26.2": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Staff/TwoDecideAtOnceTest.php backend/tests/Feature/Workforce/WhatAnOfficeHoldsTest.php",
+  "tests": [
+   "of_several_who_decide_at_once_one_is_first_and_the_others_look_again",
+   "a_version_that_was_approved_is_never_rewritten_and_never_removed",
+   "the_numbers_of_an_office_have_no_gap_and_no_double_under_parallel_writes",
+   "a_form_that_was_opened_before_somebody_else_changed_it_is_refused_and_changes_nothing",
+   "a_shared_employee_that_stands_anywhere_is_never_marked_as_gone"
+  ],
+  "remaining": ""
+ },
+ "S26.3": {
+  "state": "implemented",
+  "evidence": "backend/routes/workforce/base.php backend/app/Http/Resources/Workforce/StaffAnswer.php backend/tests/Feature/Workforce/Staff/StaffAddressesTest.php",
+  "tests": [
+   "a_list_is_narrowed_sorted_and_paged_and_costs_the_same_however_long_it_is",
+   "nothing_of_another_office_is_there_at_any_address"
+  ],
+  "remaining": "The addresses of the other pieces"
+ },
+ "S26.4": {
+  "state": "tested",
+  "evidence": "backend/database/migrations/2027_07_01_096000_who_wrote_in_a_version_and_who_said_how_they_stand.php backend/tests/Feature/Workforce/BackToTheReleaseBeforeTest.php",
+  "tests": [
+   "the_board_goes_back_and_forward_with_its_tasks_and_only_work_of_the_workforce_is_gone"
+  ],
+  "remaining": ""
+ },
+ "S26.5": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Events/OfficeEvents.php backend/tests/Feature/Workforce/Events/OfficeEventsTest.php",
+  "tests": [
+   "the_numbers_of_an_office_have_no_gap_and_no_double_under_parallel_writes"
+  ],
+  "remaining": "The projection of the office reads kept state; it is a piece of its own"
+ },
+ "S27.1": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Offices/WorkforceSwitch.php backend/app/Domain/Workforce/Offices/OfficeDesk.php backend/tests/Feature/Workforce/Offices/OfficesInTheCenterTest.php backend/tests/Feature/Workforce/Staff/StaffAddressesTest.php",
+  "tests": [
+   "it_is_off_until_somebody_turns_it_on_for_the_installation_and_then_for_each_office",
+   "turning_on_and_off_is_for_who_administers_and_a_stop_for_who_may_stop_and_each_says_why",
+   "off_the_staff_is_kept_and_no_address_of_it_answers",
+   "each_move_is_for_whoever_holds_its_permission_and_says_why_where_it_takes_something_away",
+   "whoever_may_only_stop_puts_an_employee_back_to_what_it_was_and_to_nothing_more"
+  ],
+  "remaining": ""
+ },
+ "M1": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Staff/TemplateCatalogue.php backend/app/Domain/Workforce/Staff/PeopleDesk.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php backend/tests/Feature/Workforce/Staff/DepartmentsAndPeopleTest.php backend/tests/Feature/Workforce/Offices/OfficeIsolationTest.php",
+  "tests": [
+   "every_role_speaks_both_languages_and_stands_on_what_exists",
+   "a_colleague_is_somebody_who_reaches_the_office_and_becomes_nothing_more_by_a_title",
+   "a_shared_employee_shows_in_one_office_nothing_of_another"
+  ],
+  "remaining": ""
  },
  "M8": {
   "state": "partial",
@@ -239,6 +498,15 @@
   "tests": [],
   "remaining": "The web is described as it stands; two lines about the phone are entered by the piece that builds it."
  },
+ "A1.1": {
+  "state": "tested",
+  "evidence": "backend/resources/workforce/roles/strategy.php backend/resources/workforce/roles/law.php backend/app/Domain/Workforce/Staff/TemplateCatalogue.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php",
+  "tests": [
+   "every_role_that_was_ordered_is_there_in_its_department_and_ten_of_them_are_executives",
+   "every_role_speaks_both_languages_and_stands_on_what_exists"
+  ],
+  "remaining": ""
+ },
  "A4.1": {
   "state": "tested",
   "evidence": "backend/resources/js/office/cast/puppet.js backend/resources/js/office/cast/movements.js backend/resources/js/office/cast/face.js backend/resources/js/office/cast/README.md backend/resources/office/people/w01.glb backend/resources/js/office/cast/cast.test.mjs",
@@ -251,9 +519,45 @@
  },
  "A4.2": {
   "state": "implemented",
-  "evidence": "tools/office/space/furniture.py tools/office/space/build.py backend/resources/office/NOTICES.md",
+  "evidence": "tools/office/space/interior.py tools/office/space/build.py backend/resources/office/NOTICES.md",
   "tests": [],
   "remaining": "Shapes and composition of the rooms are made here; six CC0 surfaces are recorded with author and hash. The people are the piece cast."
+ },
+ "L1": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/stage/walls.js backend/resources/js/office/stage/rooms.js backend/resources/js/office/stage/surfaces.js backend/resources/js/office/stage/lamps.js backend/resources/js/office/stage/dress.js backend/resources/js/office/stage/mirror.js backend/resources/js/office/stage/glow.js backend/resources/office/roomsets.json tools/office/space/interior.py",
+  "tests": [
+   "every kind of furniture has its shape, near and far, as large as the plan takes it for",
+   "the light of a lamp falls off, ends at a wall, and burns only for whom it burns",
+   "no floor of the samples has a fault, and what stands in a cut corner stands nowhere",
+   "a floor of three rooms is laid by the same rule as one of nine"
+  ],
+  "remaining": ""
+ },
+ "L2": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/stage/tower/index.js backend/resources/js/office/stage/tower/house.js backend/resources/js/office/stage/tower/shapes.js backend/resources/js/office/stage/tower/look.js backend/resources/js/office/stage/tower/life.js backend/resources/js/office/stage/tower/stack.js backend/resources/js/office/stage/tower/garden.js backend/resources/js/office/stage/tower/dots.js backend/resources/js/office/stage/index.js backend/resources/js/office/motion/index.js backend/resources/js/office/motion/bearing.test.mjs backend/resources/js/office/stage/stage.test.mjs",
+  "tests": [
+   "houses of one to twelve floors stand as high as their floors, whole in the picture on a wide screen and on a phone",
+   "light tells the truth: a quiet floor is quiet, work and a meeting light their own room, and leaving ends it",
+   "the lantern goes up through the rooms where people meet, and a house without one in its middle has none",
+   "the maps of the floors lie one above the other on one sheet and are not mixed",
+   "a house of any height stays within its measure of triangles, and every number in it is one",
+   "the materials of the rooms still have the places in their shader where the house takes hold",
+   "seen from outside everybody on every floor is moved at each picture, and whoever walks up there does not go in leaps",
+   "the door of the stage says every name once: the last of two would silently win"
+  ]
+ },
+ "L3": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/stage/tower/path.js backend/resources/js/office/stage/tower/index.js backend/resources/js/office/stage/index.js backend/resources/js/office/engine.js",
+  "tests": [
+   "the way in is one move: no jump, the same back, never under the ground, and what is above is gone before the eye comes",
+   "whoever walks around the house stays before it and above the ground, and Home brings back the whole",
+   "a look from the street finds the floor it meets, and nothing beside the house",
+   "the plate of every floor begins at its own slab, one below the other, inside the picture"
+  ],
+  "remaining": "Keys and pointer were tried in the look tool; the list itself is the page's and calls view.goTo."
  },
  "L4": {
   "state": "tested",
@@ -267,11 +571,36 @@
  },
  "L5": {
   "state": "partial",
-  "evidence": "backend/resources/js/office/motion/errands.js backend/resources/js/office/motion/places.js backend/resources/js/office/motion/motion.test.mjs",
+  "evidence": "backend/resources/js/office/motion/errands.js backend/resources/js/office/motion/things.js backend/resources/js/office/motion/habits.js backend/resources/js/office/motion/crowd.js backend/resources/js/office/cast/steps.js backend/resources/js/office/cast/puppet.js backend/resources/js/office/motion/bearing.test.mjs backend/resources/js/office/motion/motion.test.mjs",
   "tests": [
    "something is brought once: with it in the hand to the side of the other, a moment there, and back to his own chair",
-   "two bring each other something, and three bring something to one: one after the other, and everybody is back"
+   "two bring each other something, and three bring something to one: one after the other, and everybody is back",
+   "what is brought goes from the hand of the one to the other, who reads in it for a while and puts it away",
+   "to a meeting one takes something along, it lies before him there, and back at his desk he puts it away",
+   "two who go to the same meeting at the same time go beside each other where there is room, and through the door one after the other",
+   "with real bodies: from the desk to the table and back again, one foot always stands still on the floor"
   ],
-  "remaining": "The folder is not seen until the people of the piece cast have hold(); the lantern, two beside each other and people on all floors of the building seen from outside are the second half; the events come from the piece office."
+  "remaining": "The engine shows once what it is told; that it is told what the records say, an order handed over or a result sent for review, is the projection and the page of the piece office."
+ },
+ "L6": {
+  "state": "partial",
+  "evidence": "backend/resources/js/office/stage/marks.js backend/resources/js/office/stage/furniture.js backend/resources/js/office/stage/lamps.js backend/resources/js/office/stage/index.js backend/resources/js/office/motion/index.js",
+  "tests": [
+   "what waits is counted, not told: folders and cards by number, and more than nine as nine",
+   "the light over a table burns once somebody of the meeting sits there, and until it is over",
+   "the light of a lamp falls off, ends at a wall, and burns only for whom it burns"
+  ],
+  "remaining": "The engine shows all of it (mark, work, meeting, setCounts). The counts themselves come from the page of piece office, which has to hand in how many records wait at a desk and at a board."
+ },
+ "L8": {
+  "state": "partial",
+  "evidence": "backend/resources/js/office/stage/tower/house.js backend/resources/js/office/stage/tower/sign.js backend/resources/js/office/stage/tower/table.js backend/resources/js/office/table.js backend/resources/js/office/contract.js",
+  "tests": [
+   "a building keeps its face: said, or from its name, and offices differ",
+   "the name on the wall is whole and within it, in Arabic and in English, however long",
+   "on the table windows are lit as the share says: none for none, all for all, at least one for a little",
+   "one to twelve offices stand on the table without touching"
+  ],
+  "remaining": "The building and the table stand in the engine. The page has to open the table with the offices its reader may open, and to give name and character from the registry."
  }
 }

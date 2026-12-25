@@ -21,6 +21,9 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * see those figures. What was done to accounts, roles and the platform itself belongs to no company and
  * is read by everybody who may read the trail.
  *
+ * An entry that names an office is read by those to whom that office is open, whoever holds one company of it
+ * ({@see OfficeDoors}).
+ *
  * What an entry covers is read from the entry and, for one written before entries said it, from the
  * record it is about.
  */
@@ -30,6 +33,8 @@ final class TrailReaders
     private const COMPANIES = ["context->'filters'->'companies'"];
 
     private const ENTITIES = ["context->'filters'->'legal_entity_ids'", "context->'filters'->'legal_entity_id'", "context->'legal_entity_ids'"];
+
+    private const OFFICES = ["context->'workforce_office_id'"];
 
     /** Records that hold their own company, by the table they stand in. */
     private const OF_A_COMPANY = [InventoryThreshold::class => 'inventory_thresholds', NotificationRule::class => 'notification_rules'];
@@ -52,7 +57,7 @@ final class TrailReaders
                 ->whereNull('legal_entity_id')
                 ->where(static fn (Builder $company) => $company->whereNull('company_id')->orWhereIn('company_id', $companies))));
 
-        foreach ([[self::COMPANIES, $companies], [self::ENTITIES, $entities]] as [$places, $held]) {
+        foreach ([[self::COMPANIES, $companies], [self::ENTITIES, $entities], [self::OFFICES, app(OfficeDoors::class)->openTo($reader)]] as [$places, $held]) {
             foreach ($places as $place) {
                 $entries->whereRaw(self::within($place), [self::list($held)]);
             }

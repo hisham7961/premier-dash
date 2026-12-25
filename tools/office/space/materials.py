@@ -14,12 +14,12 @@ from PIL import Image
 OUT = Path(__file__).resolve().parents[3] / 'backend/resources/office/rooms'
 # name: asset, size in metres, pixels, mean colour, how much of its own colour it keeps, contrast, quarter turned, quality
 WANTED = {
-    'floor_oak': ('laminate_floor_02', 1.7, 1024, (193, 172, 147), 0.6, 1.0, False, 74),
-    'floor_walnut': ('wood_floor', 1.7, 1024, (124, 90, 66), 0.85, 0.9, True, 70),
-    'floor_stone': ('marble_01', 1.5, 1024, (192, 190, 185), 0.25, 0.8, False, 70),
+    'floor_oak': ('laminate_floor_02', 1.7, 1024, (154, 121, 95), 0.6, 1.25, False, 74),
+    'floor_walnut': ('wood_floor', 1.7, 1024, (104, 72, 52), 0.75, 1.1, True, 68),
+    'floor_stone': ('marble_01', 1.5, 1024, (200, 190, 178), 0.3, 1.3, False, 66),
     'oak': ('oak_veneer_01', 1.83, 512, (201, 173, 138), 0.7, 0.8, True, 74),
-    'walnut': ('walnut_veneer', 1.8, 512, (112, 76, 54), 0.9, 1.25, True, 76),
-    'cloth': ('poly_wool_herringbone', 0.27, 512, (206, 206, 206), 0.0, 1.5, False, 62),
+    'walnut': ('walnut_veneer', 1.8, 512, (108, 72, 50), 0.8, 1.5, True, 80),
+    'cloth': ('poly_wool_herringbone', 0.27, 512, (206, 206, 206), 0.0, 1.5, False, 56),
 }
 
 
