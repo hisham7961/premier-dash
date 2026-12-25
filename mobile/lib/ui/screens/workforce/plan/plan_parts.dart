@@ -359,9 +359,8 @@ class _Missing extends StatelessWidget {
                 QuietLine(t(one['needed'] == true ? 'needed' : 'goesOn')),
                 if (rowsOf(one['instead']).isEmpty) QuietLine(t('nobody')),
                 if (settle != null)
-                  ActBar(
-                    firm: false,
-                    others: [
+                  () {
+                    final [first, ...others] = [
                       for (final who in rowsOf(one['instead']).take(_most))
                         settles(
                           t('give', {
@@ -376,8 +375,10 @@ class _Missing extends StatelessWidget {
                       settles(t('without'), {
                         'without': [one['step']],
                       }),
-                    ],
-                  ),
+                    ];
+
+                    return ActBar(first: first, others: others, firm: false);
+                  }(),
                 if (rowsOf(one['instead']).isEmpty)
                   if (tap('/workforce/employees') case final open?) LinkLine(t('hire'), open),
               ],

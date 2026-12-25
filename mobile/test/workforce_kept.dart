@@ -49,6 +49,16 @@ final everyPage = <String, String>{
     'employee',
     'organisation',
     'settings',
+    'mine',
+    'work',
+    'work.item',
+    'results',
+    'results.item',
+    'ask',
+    'projects',
+    'projects.item',
+    'people',
+    'person',
   ])
     'workforce.$page': 'open',
 };
