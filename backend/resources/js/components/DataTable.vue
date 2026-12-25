@@ -7,7 +7,7 @@
  * emits the field and lets the page re-query.
  *
  * Columns are declared by the page as
- *   { key, label, sortable, align, width, mono, numeric, sentence, prose }
+ *   { key, label, sortable, align, width, mono, numeric, sentence, prose, pick, nothing }
  *
  * `numeric` says a column holds figures: it right-aligns, stops the cell wrapping, and
  * gives it lining digits through `.num`. `.num` also forces the run left to right, which is
@@ -16,6 +16,11 @@
  * reader got the words in the wrong order with the figure at the wrong end. A numeric column
  * whose cells are sentences declares `sentence: true` and takes the digits without the
  * direction.
+ *
+ * `pick` is the column of boxes that choose rows: on a phone the box stands in the corner of the card.
+ * `nothing` says of a row that the column does not apply to it or was left empty, `(row) => boolean`:
+ * its card on a phone leaves the line out. What is not known is not nothing, and stays.
+ *
  * and the row cell is rendered by a named slot `cell-<key>` when the page needs more than
  * plain text.
  */
@@ -65,6 +70,8 @@ const props = defineProps({
     addsUp: { type: Function, default: null },
     /** How many rows are in view until somebody asks for the others. What decides is to be among the first. */
     most: { type: Number, default: null },
+    /** In a frame of its own, where nothing round it has drawn one. On a phone each card has its own. */
+    framed: { type: Boolean, default: false },
 });
 const emit = defineEmits(['sort', 'retry']);
 
@@ -116,7 +123,7 @@ function ariaSort(column) {
 </script>
 
 <template>
-    <div class="table-wrap">
+    <div class="table-wrap" :class="{ 'table-wrap--framed': framed }">
         <StateBlock v-if="loading" state="loading" :rows="6" />
         <!-- `:retryable` follows the state: there is nothing to try again for a permission
              the reader has not been granted, and offering it is how a refusal reads as a
@@ -176,7 +183,8 @@ function ariaSort(column) {
                                 'td--nowrap': column.nowrap || column.numeric,
                                 'td--prose': column.prose,
                                 'td--primary': column.key === primaryKey,
-                                'td--nothing': addsUp?.(row) && row[column.key] == null,
+                                'td--pick': column.pick,
+                                'td--nothing': (addsUp?.(row) && row[column.key] == null) || column.nothing?.(row),
                             },
                         ]"
                     >
@@ -232,6 +240,13 @@ function ariaSort(column) {
         linear-gradient(to left, var(--surface) 30%, transparent) right / 32px 100% no-repeat local,
         radial-gradient(farthest-side at 0 50%, var(--edge-shade), transparent) left / 14px 100% no-repeat scroll,
         radial-gradient(farthest-side at 100% 50%, var(--edge-shade), transparent) right / 14px 100% no-repeat scroll;
+}
+@media (min-width: 641px) {
+    .table-wrap--framed {
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+    }
 }
 /* A date is a unit; breaking "Dec 13, 2026" over three lines doubles the row height. */
 .table td.td--nowrap {
@@ -451,6 +466,7 @@ html:not([dir='rtl']) .table td.num :deep(.money__figure) { justify-content: fle
        others takes a line of its own, and a state longer than the card goes on in a second line. */
     .table td:has(> * + *) {
         flex-wrap: wrap;
+        row-gap: 2px;
     }
     .table td:not(.td--primary):has(> * + *) > :deep(*) {
         margin-inline-start: auto;
@@ -476,6 +492,11 @@ html:not([dir='rtl']) .table td.num :deep(.money__figure) { justify-content: fle
     .table td.td--primary::before {
         content: none;
     }
+    .table tr:has(> .td--pick) { position: relative; }
+    .table td.td--pick { position: absolute; inset-block-start: 8px; inset-inline-end: 12px; }
+    .table td.td--pick::before { content: none; }
+    .table td.td--pick > :deep(input) { width: 24px; height: 24px; }
+    .table tr:has(> .td--pick) > .td--primary { padding-inline-end: 40px; }
     /* A total under some of the columns: on its card, a heading of one of the others names nothing. */
     .table td.td--nothing:not(.td--primary) {
         display: none;

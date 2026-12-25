@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/json.dart';
+import 'package:premier_dashboard/ui/screens/legal/paper_pieces.dart' show FoldedPart;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
 import 'legal_screen.dart';
@@ -99,6 +100,19 @@ Future<LegalScreen> _open(
   brightness: brightness,
 );
 
+/// Opens every part that is folded, so that what it holds is read as well.
+Future<void> _unfold(WidgetTester tester) async {
+  for (var part = 0; part < find.byType(FoldedPart).evaluate().length; part++) {
+    final tile = find.descendant(
+      of: find.byType(FoldedPart).at(part),
+      matching: find.byType(ListTile),
+    );
+    await tester.ensureVisible(tile.first);
+    await tester.tap(tile.first);
+    await tester.pumpAndSettle();
+  }
+}
+
 Iterable<Asked> _sent(LegalScreen screen) => screen.asked.where((one) => one.method != 'GET');
 
 void main() {
@@ -117,6 +131,7 @@ void main() {
         textScale: 1.6,
         brightness: Brightness.dark,
       );
+      await _unfold(tester);
       expect(tester.takeException(), isNull);
       expect(screen.driftingFigures(), isEmpty);
       for (final line in screen.lines) {
@@ -131,6 +146,9 @@ void main() {
     expect(screen.lines, contains('Left to spend this month'));
     expect(screen.says('Of 50.38 USD, with 11 days left in the month.'), isTrue);
     expect(screen.says('About 9.766 KWD at the rate of today.'), isTrue);
+    expect(screen.says('Pages read: 769 of 6,000'), isTrue);
+
+    await _unfold(tester);
     expect(screen.lines, contains('769 of 6,000'));
     expect(screen.says('2.4 GB of 15 GB'), isTrue);
     expect(screen.lines, contains('1,194'));

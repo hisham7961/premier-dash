@@ -656,11 +656,15 @@ class FoldedPart extends StatelessWidget {
     required this.children,
     this.inset = 16,
     this.rows = false,
+    this.open = false,
   });
 
   final String title;
   final String? said;
   final List<Widget> children;
+
+  /// It stands open from the start, where what it holds is what a reader came for.
+  final bool open;
 
   /// How far in from the edges. Nought where what holds it stands clear of them already.
   final double inset;
@@ -675,6 +679,7 @@ class FoldedPart extends StatelessWidget {
     return ExpansionTile(
       shape: const Border(),
       collapsedShape: const Border(),
+      initiallyExpanded: open,
       tilePadding: EdgeInsets.symmetric(horizontal: inset, vertical: 2),
       childrenPadding: rows ? EdgeInsets.zero : EdgeInsets.fromLTRB(inset, 0, inset, 14),
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,

@@ -17,6 +17,7 @@ import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
+import '../../legal/paper_pieces.dart' show FoldedPart;
 import '../parts/said.dart' show shareOf;
 import '../parts/ways.dart';
 import '../strategy_links.dart';
@@ -92,26 +93,9 @@ class BudgetScreen extends StatelessWidget {
             ],
           ),
         if (hasBudgets) budgets,
-        _Limits(rowsOf(now['units'])),
+        _use(context, now),
         // It speaks of the limits above it.
         if (!hasBudgets) budgets,
-        SectionCard(
-          title: told(context, 'told.title'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final MapEntry(:key, :value) in mapOf(now['told']).entries)
-                FactRow(told(context, 'told.$key'), value: countOf(context, value)),
-            ],
-          ),
-        ),
-        _works(context, rowsOf(now['by_module'])),
-        RowsCard(
-          title: told(context, 'sources.title'),
-          note: told(context, 'sources.note'),
-          rows: [for (final one in rowsOf(now['sources'])) _source(context, one)],
-          foot: [WaysOut(rowsOf(now['ways']), auth: auth, filters: filters)],
-        ),
         if (wasSpent) _days(context, now),
       ],
     );
@@ -156,21 +140,92 @@ class BudgetScreen extends StatelessWidget {
     );
   }
 
-  Widget _works(BuildContext context, List<Json> rows) => RowsCard(
-    title: told(context, 'work.title'),
-    empty: told(context, 'work.none'),
-    rows: [
-      for (final one in rows)
-        RowTile(
-          title: nameHere(context, one['module']),
-          figure: MetricText(Metric.from(one['cost'])),
-          children: [
-            for (final key in const ['calls', 'tokens', 'pages', 'searches'])
-              FactRow(told(context, 'work.$key'), value: countOf(context, one[key])),
+  /// What research may take besides money and what it took. Each part says its first line while it is folded.
+  Widget _use(BuildContext context, Json now) {
+    final units = rowsOf(now['units']);
+    // The one that is used up, if one is: it is why nothing more is read.
+    final first =
+        units.where((one) => mapOf(one['month'])['left'] == 0).firstOrNull ?? units.firstOrNull;
+    final counted = mapOf(now['told']);
+    final works = rowsOf(now['by_module']);
+
+    final parts = [
+      (
+        title: told(context, 'limits.title'),
+        said: first == null
+            ? null
+            : '${told(context, 'units.${first['unit']}')}: ${_of(context, first['unit'], first['month'])}',
+        open: mapOf(first?['month'])['left'] == 0,
+        children: _limits(context, units),
+      ),
+      (
+        title: told(context, 'told.title'),
+        said: counted.isEmpty
+            ? null
+            : '${told(context, 'told.${counted.keys.last}')}: ${countOf(context, counted.values.last)}',
+        open: false,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final MapEntry(:key, :value) in counted.entries)
+                  FactRow(told(context, 'told.$key'), value: countOf(context, value)),
+              ],
+            ),
+          ),
+        ],
+      ),
+      (
+        title: told(context, 'work.title'),
+        said: works.isEmpty ? told(context, 'work.none') : nameHere(context, works.first['module']),
+        open: false,
+        children: [
+          for (final one in works)
+            RowTile(
+              title: nameHere(context, one['module']),
+              figure: MetricText(Metric.from(one['cost'])),
+              children: [
+                for (final key in const ['calls', 'tokens', 'pages', 'searches'])
+                  FactRow(told(context, 'work.$key'), value: countOf(context, one[key])),
+              ],
+            ),
+        ],
+      ),
+      (
+        title: told(context, 'sources.title'),
+        said: told(context, 'sources.note'),
+        open: false,
+        children: [
+          for (final one in rowsOf(now['sources'])) _source(context, one),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+            child: WaysOut(rowsOf(now['ways']), auth: auth, filters: filters),
+          ),
+        ],
+      ),
+    ];
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (final (index, part) in parts.indexed) ...[
+            if (index > 0) const Divider(),
+            FoldedPart(
+              key: ValueKey(part.title),
+              title: part.title,
+              said: part.said,
+              rows: true,
+              open: part.open,
+              children: part.children,
+            ),
           ],
-        ),
-    ],
-  );
+        ],
+      ),
+    );
+  }
 
   Widget _source(BuildContext context, Json one) {
     final rests = shareOf(one['rests_seconds']) ?? 0;
@@ -293,66 +348,61 @@ String _of(BuildContext context, Object? unit, Object? window) {
 }
 
 /// What may be taken in kind, whether it costs anything or not.
-class _Limits extends StatelessWidget {
-  const _Limits(this.units);
-
-  final List<Json> units;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    // By which method they are expected, said once under them. Each has a first day of its own, so one can
-    // be too young while the others are estimated: only where none is, it is said why.
-    String? method, reason;
-    final rows = <Widget>[];
-    for (final one in units) {
-      final (unit, month, expected) = (one['unit'], mapOf(one['month']), mapOf(one['expected']));
-      final isUnknown = expected['state'] == 'unavailable';
-      final (left, taken, most) = (month['left'], shareOf(month['taken']), shareOf(month['most']));
-      method ??= inLanguage(strings, expected['basis'], expected['basis_ar']);
-      if (isUnknown) reason ??= inLanguage(strings, expected['detail'], expected['detail_ar']);
-      rows.add(
-        RowTile(
-          title: told(context, 'units.$unit'),
-          chips: [
-            if (left == 0)
-              StateChip(
-                '${told(context, 'limits.left')}: ${amountIn(context, unit, left)}',
-                Signal.danger,
-              ),
-          ],
-          children: [
-            if (taken != null && most != null && most > 0)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: ProgressBar(percent: taken / most * 100, height: 6),
-              ),
-            FactRow(told(context, 'limits.month'), value: _of(context, unit, month)),
-            if (left != null && left != 0)
-              FactRow(told(context, 'limits.left'), value: amountIn(context, unit, left)),
-            FactRow(told(context, 'limits.day'), value: _of(context, unit, one['day'])),
-            if (one['run_most'] != null)
-              FactRow(told(context, 'limits.run'), value: amountIn(context, unit, one['run_most'])),
-            FactRow(
-              told(context, 'limits.expected'),
-              value: amountIn(context, unit, isUnknown ? null : expected['value']),
-              quiet: isUnknown,
+List<Widget> _limits(BuildContext context, List<Json> units) {
+  final strings = Strings.of(context);
+  // By which method they are expected, said once under them. Each has a first day of its own, so one can
+  // be too young while the others are estimated: only where none is, it is said why.
+  String? method, reason;
+  final rows = <Widget>[];
+  for (final one in units) {
+    final (unit, month, expected) = (one['unit'], mapOf(one['month']), mapOf(one['expected']));
+    final isUnknown = expected['state'] == 'unavailable';
+    final (left, taken, most) = (month['left'], shareOf(month['taken']), shareOf(month['most']));
+    method ??= inLanguage(strings, expected['basis'], expected['basis_ar']);
+    if (isUnknown) reason ??= inLanguage(strings, expected['detail'], expected['detail_ar']);
+    rows.add(
+      RowTile(
+        title: told(context, 'units.$unit'),
+        chips: [
+          if (left == 0)
+            StateChip(
+              '${told(context, 'limits.left')}: ${amountIn(context, unit, left)}',
+              Signal.danger,
             ),
-          ],
-        ),
-      );
-    }
-
-    return RowsCard(
-      title: told(context, 'limits.title'),
-      note: told(context, 'limits.note'),
-      rows: rows,
-      foot: [
-        if (method ?? reason case final said?)
-          ProseText(said, style: Theme.of(context).textTheme.bodySmall),
-      ],
+        ],
+        children: [
+          if (taken != null && most != null && most > 0)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: ProgressBar(percent: taken / most * 100, height: 6),
+            ),
+          FactRow(told(context, 'limits.month'), value: _of(context, unit, month)),
+          if (left != null && left != 0)
+            FactRow(told(context, 'limits.left'), value: amountIn(context, unit, left)),
+          FactRow(told(context, 'limits.day'), value: _of(context, unit, one['day'])),
+          if (one['run_most'] != null)
+            FactRow(told(context, 'limits.run'), value: amountIn(context, unit, one['run_most'])),
+          FactRow(
+            told(context, 'limits.expected'),
+            value: amountIn(context, unit, isUnknown ? null : expected['value']),
+            quiet: isUnknown,
+          ),
+        ],
+      ),
     );
   }
+
+  final small = Theme.of(context).textTheme.bodySmall;
+  Widget note(String said) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+    child: ProseText(said, style: small),
+  );
+
+  return [
+    note(told(context, 'limits.note')),
+    ...rows,
+    if (method ?? reason case final said?) note(said),
+  ];
 }
 
 /// The limits and ceilings that hold for every company, for whoever minds them.

@@ -190,5 +190,17 @@
         "kinds": ["language"],
         "what": "\"[a-z0-9.-]+\\.example/[^\" ]*\"",
         "why": "The address of a page is written as it is, in a sentence of either language."
+    },
+    {
+        "file": "backend/resources/js/components/legal/FactList.vue",
+        "kinds": ["language"],
+        "what": "/brands/\\d+\\.data\\.name_ar",
+        "why": "The page of a brand has a line for its name in Arabic, and that name is Arabic for every reader."
+    },
+    {
+        "file": "backend/resources/js/components/legal/RowList.vue",
+        "kinds": ["code"],
+        "what": "\"gov\\.uk\"",
+        "why": "It is the site of a public body, said beside its name before it is taken over."
     }
 ]

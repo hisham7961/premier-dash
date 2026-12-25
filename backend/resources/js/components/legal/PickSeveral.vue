@@ -60,7 +60,7 @@ const drop = (value) => { chosen.value = chosen.value.filter((one) => one !== va
       </li>
     </ul>
     <template v-if="free">
-      <input :id="id" v-model="typed" type="text" dir="auto" autocomplete="off" class="pick__box" :list="list" :placeholder="t('legal.form.addWord')" @change="takeWords" @keydown.enter.prevent="takeWords" />
+      <input :id="id" v-model="typed" type="text" :dir="typed === '' ? null : 'auto'" autocomplete="off" class="pick__box" :list="list" :placeholder="t('legal.form.addWord')" @change="takeWords" @keydown.enter.prevent="takeWords" />
       <datalist :id="list"><option v-for="one in left" :key="one.value" :value="one.label" /></datalist>
     </template>
     <select v-else :id="id" class="pick__box" @change="choose">

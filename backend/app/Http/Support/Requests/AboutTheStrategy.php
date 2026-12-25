@@ -7,7 +7,7 @@ namespace App\Http\Support\Requests;
 use App\Domain\Strategy\Said as Sentence;
 use App\Models\Approval;
 
-/** A plan, a decision, a stage, a budget: whatever the strategic center asks a yes for, out of `WhatIsApproved`. */
+/** A plan, a decision, a stage: whatever the strategic center asks a yes for, out of `WhatIsApproved`. */
 final class AboutTheStrategy implements SaysWhatIsAsked
 {
     public function say(Approval $request, array $asked, Said $said): void

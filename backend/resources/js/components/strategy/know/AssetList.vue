@@ -58,13 +58,15 @@ function called({ key, rows }) {
 const groups = computed(() => (list.filters.value.by ? groupsOf(list.rows.value, list.filters.value.by).map((group) => ({ ...group, name: called(group) })) : [{ key: null, name: null, rows: list.rows.value }]));
 
 const columns = computed(() => [
-    ...(mayDecide.value ? [{ key: 'chosen', label: word('choose'), width: '64px' }] : []),
-    { key: 'address', label: word('address'), primary: true, prose: true }, { key: 'kind', label: word('kind') }, { key: 'brand', label: word('groups.brand') },
-    { key: 'ours', label: word('ours') }, { key: 'look', label: word('look') }, { key: 'state', label: word('state') },
+    ...(mayDecide.value ? [{ key: 'chosen', label: word('choose'), pick: true, width: '64px' }] : []),
+    { key: 'address', label: word('address'), primary: true, prose: true }, { key: 'kind', label: word('kind') }, { key: 'brand', label: word('groups.brand'), nothing: (row) => !row.brand },
+    { key: 'ours', label: word('ours'), nothing: (row) => ours(row) === null }, { key: 'look', label: word('look'), nothing: isWords }, { key: 'state', label: word('state') },
 ]);
 const TONES = { proposed: 'warning', confirmed: 'positive' };
-const ours = (row) => (['alias', 'keyword'].includes(row.kind) ? null : row.role === 'reseller' ? word('ofReseller') : word(row.is_supported ? 'supported' : 'ownWord'));
-const looked = (row) => (['alias', 'keyword'].includes(row.kind) ? '—' : row.looked_at ? formatFacts([know.nameOf('look_states', row.look_state), formatDate(row.looked_at, locale.value)], locale.value) : word('neverLooked'));
+/** A name and a word to search by are no place: nobody owns them and nothing is read there. */
+const isWords = (row) => ['alias', 'keyword'].includes(row.kind);
+const ours = (row) => (isWords(row) ? null : row.role === 'reseller' ? word('ofReseller') : word(row.is_supported ? 'supported' : 'ownWord'));
+const looked = (row) => (isWords(row) ? '—' : row.looked_at ? formatFacts([know.nameOf('look_states', row.look_state), formatDate(row.looked_at, locale.value)], locale.value) : word('neverLooked'));
 const place = (row) => formatFacts([row.address ? inLocale(row, 'name', locale.value) : null, row.country ? countryName(row.country, locale.value) : null, row.language ? languageName(row.language, locale.value) : null], locale.value);
 
 defineExpose({ reload: () => list.resource.load() });
@@ -85,8 +87,8 @@ defineExpose({ reload: () => list.resource.load() });
         <DecideChosen v-if="mayDecide" :count="chosen.length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/assets', chosen, 'confirm', { is_public: $event })" @refuse="decide('/assets', chosen, 'refuse')" />
         <section v-for="group in groups" :key="group.key ?? 'none'" class="group">
           <h3 v-if="group.name"><bdi>{{ group.name }}</bdi></h3>
-          <DataTable :columns="columns" :rows="group.rows" :row-to="(row) => opened.at(row.id)">
-            <template #cell-chosen="{ row }"><input v-if="row.state === 'proposed'" type="checkbox" class="tick" :aria-label="`${word('choose')}: ${row.address ?? row.name}`" :checked="chosen.includes(row.id)" @click.stop @change="tick(row.id, $event.target.checked)" /></template>
+          <DataTable framed :columns="columns" :rows="group.rows" :row-to="(row) => opened.at(row.id)">
+            <template #cell-chosen="{ row }"><input v-if="row.state === 'proposed'" type="checkbox" class="tick" :aria-label="`${word('choose')}: ${row.address ?? inLocale(row, 'name', locale)}`" :checked="chosen.includes(row.id)" @click.stop @change="tick(row.id, $event.target.checked)" /></template>
             <template #cell-address="{ row }">
               <router-link class="name" :to="opened.at(row.id)" @click.stop><bdi>{{ row.address ? shortAddress(row.address) : inLocale(row, 'name', locale) }}</bdi></router-link>
               <span v-if="place(row)" class="more">{{ isolateFigures(place(row)) }}</span>

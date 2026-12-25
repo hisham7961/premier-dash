@@ -65,6 +65,8 @@ class _ResearchScreenState extends State<ResearchScreen> with NamedByItsList {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 14,
             children: [
+              if (mayAsk)
+                _Asking(known, repository: repository, auth: widget.auth, filters: widget.filters),
               SectionCard(
                 title: words('research.ready'),
                 subtitle: words('research.readySubtitle'),
@@ -79,8 +81,6 @@ class _ResearchScreenState extends State<ResearchScreen> with NamedByItsList {
                 ),
               ),
               GapsNote(mapOf(known['readiness'])['gaps']),
-              if (mayAsk)
-                _Asking(known, repository: repository, auth: widget.auth, filters: widget.filters),
             ],
           ),
         ),
@@ -136,10 +136,11 @@ class _ResearchScreenState extends State<ResearchScreen> with NamedByItsList {
       words.line([
         _askedBy(words, run['asked_by']),
         words.counted('finds.count', run['finds']),
-        words('research.steps', {
-          'over': words.count(run['steps_over']),
-          'all': words.count(run['steps']),
-        }),
+        if (run['steps_over'] != run['steps'])
+          words('research.steps', {
+            'over': words.count(run['steps_over']),
+            'all': words.count(run['steps']),
+          }),
       ]),
       words.said(run['reason']),
       if (run['is_exploratory'] == true) words('exploratory'),

@@ -84,7 +84,7 @@ const TONES = { proposed: 'warning', confirmed: 'positive' };
         <div v-if="one" class="parts">
           <RecordHead :name="one.role ? know.nameOf('roles', one.role) : word('noRole')" :about="word('roleIs')" :state="one.state" :state-name="know.nameOf('states', one.state)" :why="one.why">
             <div class="acts">
-              <UiButton v-if="may" size="sm" @click="dialog.ask(forms.changeBrand(one))">{{ t('strategy.know.record.change') }}</UiButton>
+              <UiButton v-if="may" class="acts__first" @click="dialog.ask(forms.changeBrand(one))">{{ t('strategy.know.record.change') }}</UiButton>
               <DecisionBar :acts="acts" :act="act" @done="brand.load()" />
             </div>
           </RecordHead>
@@ -128,6 +128,7 @@ const TONES = { proposed: 'warning', confirmed: 'positive' };
 <style scoped>
 .parts { display: grid; gap: 28px; min-width: 0; }
 .acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+@media (pointer: coarse) { .acts__first { min-height: 44px; } }
 .way { justify-self: start; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
 .name { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 </style>

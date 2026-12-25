@@ -72,4 +72,7 @@ done now) and `approval` (it opens a request and does nothing itself). While a r
 `AskingTalk` with `useAsking(subject)` wherever something can be asked about: turns, offered questions, the box and
 the microphone; what stands before the first question is its slot `start`. `DataTable` for every list, with `TablePager`, `SearchField` and `FilterBar`; `FirstFew` and `FoldedPart` for
 what is long; `PlainForm` and `LegalDialog` for writing; `OpenableLink` for whatever leads to another record.
+A column of `DataTable` with `pick` stands in the corner of its card on a phone, one with `nothing` leaves its line out of a
+card where the row has nothing to say, and `framed` draws the frame where nothing around the table does. `FoldedPart` with
+`says` is a card of its own that tells its first line while it is folded.
 Cards of unequal height in one row stand in a grid; the parts keep their contents at the top.

@@ -35,9 +35,9 @@ const filters = computed(() => [
 const { chosen, isAll, all, tick } = useChosen(() => list.rows.value, (one) => one.state === 'proposed');
 const mayDecide = computed(() => know.may.value.profile && list.rows.value.some((one) => one.state === 'proposed'));
 const columns = computed(() => [
-    ...(mayDecide.value ? [{ key: 'chosen', label: word('choose'), width: '64px' }] : []),
-    { key: 'name', label: word('name'), primary: true, prose: true }, { key: 'kind', label: word('kind') }, { key: 'brand', label: word('brand') },
-    { key: 'sku', label: word('sku'), mono: true }, { key: 'gtin', label: word('gtin'), mono: true }, { key: 'state', label: word('state') },
+    ...(mayDecide.value ? [{ key: 'chosen', label: word('choose'), pick: true, width: '64px' }] : []),
+    { key: 'name', label: word('name'), primary: true, prose: true }, { key: 'kind', label: word('kind') }, { key: 'brand', label: word('brand'), nothing: (row) => !row.brand },
+    { key: 'sku', label: word('sku'), mono: true, nothing: (row) => !row.sku }, { key: 'gtin', label: word('gtin'), mono: true, nothing: (row) => !row.gtin }, { key: 'state', label: word('state') },
 ]);
 const TONES = { proposed: 'warning', confirmed: 'positive' };
 const words = computed(() => ({ t, locale: locale.value, nameOf: know.nameOf }));
@@ -56,8 +56,8 @@ defineExpose({ reload: () => list.resource.load() });
       <NothingHere v-if="list.rows.value.length === 0" :list="list" :none="word('none')" :none-so="word('noneSo')" :opens-with="word('alive')" />
       <template v-else>
         <DecideChosen v-if="mayDecide" :count="chosen.length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/offers', chosen, 'confirm', { is_public: $event })" @refuse="decide('/offers', chosen, 'refuse')" />
-        <DataTable :columns="columns" :rows="list.rows.value" :row-to="(row) => opened.at(row.id)">
-          <template #cell-chosen="{ row }"><input v-if="row.state === 'proposed'" type="checkbox" class="tick" :aria-label="`${word('choose')}: ${row.name}`" :checked="chosen.includes(row.id)" @click.stop @change="tick(row.id, $event.target.checked)" /></template>
+        <DataTable framed :columns="columns" :rows="list.rows.value" :row-to="(row) => opened.at(row.id)">
+          <template #cell-chosen="{ row }"><input v-if="row.state === 'proposed'" type="checkbox" class="tick" :aria-label="`${word('choose')}: ${inLocale(row, 'name', locale)}`" :checked="chosen.includes(row.id)" @click.stop @change="tick(row.id, $event.target.checked)" /></template>
           <template #cell-name="{ row }"><router-link class="name" :to="opened.at(row.id)" @click.stop><bdi>{{ inLocale(row, 'name', locale) }}</bdi></router-link><span v-if="more(row)" class="more">{{ isolateFigures(more(row)) }}</span></template>
           <template #cell-kind="{ row }">{{ know.nameOf('offer_kinds', row.kind) }}</template>
           <template #cell-brand="{ row }"><bdi>{{ row.brand ? inLocale(row.brand, 'name', locale) : '—' }}</bdi></template>

@@ -106,7 +106,7 @@ final readonly class RequestInWords
         ApprovalOperation::STRATEGY_OFFICER_MANDATE => AboutTheStrategy::class,
         ApprovalOperation::STRATEGY_GUARDIAN_CHANGE => AboutTheStrategy::class,
         ApprovalOperation::STRATEGY_REMEDY_APPROVE => AboutTheStrategy::class,
-        ApprovalOperation::RESEARCH_BUDGET_APPROVE => AboutTheStrategy::class,
+        ApprovalOperation::RESEARCH_BUDGET_APPROVE => AboutABudget::class,
     ];
 
     /** These say themselves which entities they are for. */

@@ -6,6 +6,7 @@ import DataTable from '../../DataTable.vue';
 import TablePager from '../../TablePager.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { paidOf, whereOf } from '../../../lib/strategy/look.js';
+import { asWritten } from '../../../lib/bilingual.js';
 import { said } from '../../../lib/legalDuty.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
@@ -24,7 +25,7 @@ const columns = computed(() => [
 ]);
 const shown = computed(() => rows.value.map((one) => ({
     id: one.id, words: one.words, where: whereOf(one, locale.value),
-    origin: one.origin.map((part) => t('strategy.look.plan.from', { text: part.text, from: said(part.from, locale.value) })).join('. '),
+    origin: one.origin.map((part) => t('strategy.look.plan.from', { text: asWritten(part.text), from: said(part.from, locale.value) })).join('. '),
     state: said(one.state, locale.value), why: said(one.reason, locale.value),
     hits: one.state.code === 'answered' ? formatNumber(one.hits.length, { locale: locale.value }) : '–',
     cost: one.cost === null ? word('free') : paidOf({ [one.currency]: one.cost }, locale.value),
@@ -34,8 +35,10 @@ const shown = computed(() => rows.value.map((one) => ({
 
 <template>
   <CenterRegion framed :title="word('title')" :subtitle="word('subtitle')" :resource="resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
-    <DataTable :columns="columns" :rows="shown">
+    <DataTable :columns="columns" :rows="shown" :most="4">
       <template #cell-words="{ row }"><bdi>{{ row.words }}</bdi><small class="under">{{ row.where }}</small></template>
+      <!-- A sentence of the page with words in it that somebody wrote, and so in the direction of the page. -->
+      <template #cell-origin="{ row }">{{ row.origin }}</template>
       <template #cell-state="{ row }">{{ row.state }}<small v-if="row.why && row.why !== row.state" class="under">{{ row.why }}</small></template>
     </DataTable>
     <TablePager v-if="meta && meta.last_page > 1" :meta="meta" :per-page-options="[meta.per_page]" @page="set({ page: $event })" />

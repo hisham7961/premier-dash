@@ -46,7 +46,7 @@ const rows = computed(() => list.rows.value.map((one) => {
     return { ...one, title: words.title, says: words.text ?? t('strategy.parts.notKnown'), notes: formatFacts([...words.notes, sentenceOf(one.found_as, locale.value)], locale.value) };
 }));
 const columns = computed(() => [
-    ...(mayDecide.value ? [{ key: 'chosen', label: word('choose'), width: '64px' }] : []),
+    ...(mayDecide.value ? [{ key: 'chosen', label: word('choose'), pick: true, width: '64px' }] : []),
     { key: 'title', label: word('about') }, { key: 'says', label: word('says'), prose: true, primary: true },
     { key: 'standing', label: word('standing') }, { key: 'said_on', label: word('on'), nowrap: true },
     ...(state.value === 'proposed' ? [] : [{ key: 'state', label: word('state') }]),
@@ -66,7 +66,7 @@ const TONES = { proposed: 'warning', confirmed: 'positive' };
       <ConflictPairs v-else-if="state === 'conflicts'" :facts="list.rows.value" @changed="list.resource.load(); emit('changed')" />
       <template v-else>
         <DecideChosen v-if="mayDecide" :count="chosen.length" :is-all="isAll" :may-be-public="mayBePublic" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/facts', chosen, 'confirm', { is_public: $event })" @refuse="decide('/facts', chosen, 'refuse')" />
-        <DataTable :columns="columns" :rows="rows" :row-to="(row) => opened.at(row.id)">
+        <DataTable framed :columns="columns" :rows="rows" :row-to="(row) => opened.at(row.id)">
           <template #cell-chosen="{ row }"><input v-if="row.state === 'proposed'" type="checkbox" class="tick" :aria-label="`${word('choose')}: ${row.says}`" :checked="chosen.includes(row.id)" @click.stop @change="tick(row.id, $event.target.checked)" /></template>
           <template #cell-title="{ row }"><bdi>{{ row.title }}</bdi></template>
           <template #cell-says="{ row }">

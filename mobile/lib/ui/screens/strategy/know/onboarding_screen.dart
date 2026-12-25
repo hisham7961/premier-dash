@@ -117,7 +117,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ],
           ),
         ),
-        if (desk.words.mayWrite) _AskTheBooks(desk),
         KeyedSubtree(
           key: _now,
           child: now == null
@@ -140,6 +139,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   onNext: following == null ? null : () => _open(_idOf(following)),
                 ),
         ),
+        if (desk.words.mayWrite) _AskTheBooks(desk),
         for (final group in const ['first', 'then', 'later', 'done'])
           if ([
                 for (final one in questions)

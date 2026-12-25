@@ -178,16 +178,19 @@ class _SourcesScreenState extends State<SourcesScreen> {
               ],
               lines: [
                 together(strings, [
-                  ?saidOf(strings, one['kind']),
+                  if (mapOf(one['kind'])['code'] != 'unknown') ?saidOf(strings, one['kind']),
                   if (one['publisher'] case final String name) isolated(name),
                 ]),
-                _t(context, 'sites.readLast', {
-                  'pages': strings.plural(
-                    'strategy.fetch.sites.pages',
-                    (one['pages'] as num?)?.toInt() ?? 0,
-                  ),
-                  'date': _at(context, went) ?? _t(context, 'neverYet'),
-                }),
+                if (one['pages'] == 0)
+                  _t(context, 'sites.notRead')
+                else
+                  _t(context, 'sites.readLast', {
+                    'pages': strings.plural(
+                      'strategy.fetch.sites.pages',
+                      (one['pages'] as num?)?.toInt() ?? 0,
+                    ),
+                    'date': _at(context, went) ?? _t(context, 'neverYet'),
+                  }),
                 if (isTroubled) saidOf(strings, one['last_error']),
               ],
               onTap: centerTap(
@@ -448,7 +451,12 @@ class _Lists extends StatelessWidget {
     final known = rowsOf(now['known_lists']);
     List<String?> about(Json list) => [
       _t(context, 'lists.kinds.${list['kind']}'),
-      isolated('${list['address']}'),
+      // An open search has a place for the words in its address. Whose it is says more than that.
+      isolated(
+        list['kind'] == 'open_search'
+            ? Uri.parse('${list['address']}'.split('?').first).host
+            : '${list['address']}',
+      ),
       if (list['finds'] == 'official') _t(context, 'lists.found.official'),
       if (_at(context, list['read_at']) case final date?)
         _t(context, 'lists.readAt', {'date': date}),
@@ -856,6 +864,19 @@ class ReadPageScreen extends StatelessWidget {
   }
 }
 
+/// What a page may say of the stock of a product, in a word of a program.
+const _stock = {
+  'in_stock',
+  'out_of_stock',
+  'limited',
+  'in_store_only',
+  'pre_order',
+  'back_order',
+  'made_to_order',
+  'reserved',
+  'discontinued',
+};
+
 /// What a page says about one thing.
 class _Thing extends StatelessWidget {
   const _Thing(this.facts, {required this.formats});
@@ -868,6 +889,12 @@ class _Thing extends StatelessWidget {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
     final name = facts.map((one) => one['about']).nonNulls.firstOrNull;
+    String codeOf(Json fact) => '${mapOf(fact['attribute'])['code']}';
+    // A name that only repeats the heading over it says nothing, unless it is all that is said.
+    final more = [
+      for (final fact in facts)
+        if (codeOf(fact) != 'name' || fact['value'] != name) fact,
+    ];
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -880,7 +907,7 @@ class _Thing extends StatelessWidget {
               header: true,
               child: ProseText(isolated('$name'), style: theme.textTheme.titleMedium),
             ),
-          for (final fact in facts)
+          for (final fact in more.isEmpty ? facts : more)
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 4,
@@ -889,8 +916,12 @@ class _Thing extends StatelessWidget {
                 ProseText(
                   isolated(
                     [
-                      fact['value'],
-                      fact['currency'] ?? fact['unit'],
+                      if (codeOf(fact) == 'availability' && _stock.contains(fact['value']))
+                        strings('strategy.presence.stock.${fact['value']}')
+                      else ...[
+                        fact['value'],
+                        fact['currency'] ?? fact['unit'],
+                      ],
                     ].nonNulls.where((one) => '$one'.isNotEmpty).join(' '),
                   ),
                   style: theme.textTheme.bodyLarge,
@@ -911,7 +942,10 @@ class _Thing extends StatelessWidget {
                         StateChip(saidOf(strings, doubt) ?? '', Signal.warning),
                     ],
                   ),
-                if (fact['excerpt'] case final String words when words.isNotEmpty) QuoteText(words),
+                // The words it was read from, where they are more than the value once more.
+                if (fact['excerpt'] case final String words
+                    when words.isNotEmpty && words != '${fact['value']}')
+                  QuoteText(words),
                 for (final other in rowsOf(fact['translations'])) ...[
                   QuoteText('${other['words'] ?? ''}'),
                   ProseText(

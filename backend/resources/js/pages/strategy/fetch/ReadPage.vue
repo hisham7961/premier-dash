@@ -13,7 +13,8 @@ import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import UiButton from '../../../components/UiButton.vue';
-import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatDateTime, formatFacts, formatNumber } from '../../../lib/format.js';
+import { readValue } from '../../../lib/strategy/look.js';
 import { said } from '../../../lib/legalDuty.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
@@ -46,11 +47,21 @@ const things = computed(() => {
     const found = new Map();
     one.value.facts.forEach((fact) => found.set(fact.item, [...(found.get(fact.item) ?? []), fact]));
 
-    return [...found].map(([key, rows]) => ({ key, name: rows.find(({ about }) => about)?.about ?? null, rows }));
-});
-const valueOf = (fact) => (fact.currency ? `${fact.value} ${fact.currency}` : [fact.value, fact.unit].filter(Boolean).join(' '));
+    return [...found].map(([key, all]) => {
+        const name = all.find(({ about }) => about)?.about ?? null;
+        // A name that only repeats the heading over it says nothing, unless it is all that is said.
+        const rows = all.filter((fact) => fact.attribute.code !== 'name' || fact.value !== name);
 
-const columns = computed(() => ['number', 'observed', 'published', 'why'].map((key) => ({ key, label: t(`strategy.fetch.versions.${key}`) })));
+        return { key, name, rows: rows.length > 0 ? rows : all };
+    });
+});
+const STOCK = ['in_stock', 'out_of_stock', 'limited', 'in_store_only', 'pre_order', 'back_order', 'made_to_order', 'reserved', 'discontinued'];
+const isStock = (fact) => fact.attribute.code === 'availability' && STOCK.includes(fact.value);
+const valueOf = (fact) => (isStock(fact) ? t(`strategy.presence.stock.${fact.value}`) : readValue(fact, locale.value, fact.attribute.code));
+/** The words it was read from, where they are more than the value once more. */
+const quoted = (fact) => (isStock(fact) || fact.excerpt === String(fact.value) ? null : fact.excerpt);
+
+const columns = computed(() => ['number', 'observed', 'published', 'why'].map((key) => ({ key, label: t(`strategy.fetch.versions.${key}`), nothing: (row) => !row[key] })));
 const versions = computed(() => one.value.versions.map((version) => ({
     id: version.number, number: formatNumber(version.number, { locale: locale.value }), observed: at(version.observed_at), published: day(version.published_on), why: t(`strategy.fetch.versions.because.${version.because}`),
 })));
@@ -80,9 +91,9 @@ const translate = async () => { if (await run(() => center.post(`/sources/pages/
                   <dt>{{ said(fact.attribute, locale) }}</dt>
                   <dd>
                     <bdi class="fact__value">{{ valueOf(fact) }}</bdi>
-                    <span class="fact__how">{{ said(fact.nature, locale) }}, {{ said(fact.method, locale) }}</span>
+                    <span class="fact__how">{{ formatFacts([said(fact.nature, locale), said(fact.method, locale)], locale) }}</span>
                     <StatusChip v-for="doubt in fact.doubts" :key="doubt.code" tone="warning" :label="said(doubt, locale)" />
-                    <q v-if="fact.excerpt" :lang="fact.language"><bdi>{{ fact.excerpt }}</bdi></q>
+                    <q v-if="quoted(fact)" :lang="fact.language"><bdi>{{ quoted(fact) }}</bdi></q>
                     <p v-for="other in fact.translations" :key="other.language" class="fact__translated"><bdi :lang="other.language">{{ other.words }}</bdi><span>{{ t('strategy.fetch.page.translatedBy', { name: other.by, date: day(other.on) }) }}</span></p>
                   </dd>
                 </div>

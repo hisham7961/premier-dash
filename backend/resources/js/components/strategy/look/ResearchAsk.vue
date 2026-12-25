@@ -4,7 +4,7 @@
  * plan: nothing leaves before the words were read (`ResearchPlanned`).
  */
 import { computed, ref } from 'vue';
-import PageSection from '../../PageSection.vue';
+import FoldedPart from '../../legal/FoldedPart.vue';
 import PlainForm from '../../legal/PlainForm.vue';
 import ResearchPlanned from './ResearchPlanned.vue';
 import { countryOptions } from '../../../lib/countries.js';
@@ -16,6 +16,8 @@ const emit = defineEmits(['begun']);
 const props = defineProps({
     /** The answer of `research`: kinds, public words, limits. */
     known: { type: Object, required: true },
+    /** Unfolded from the beginning. */
+    open: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
@@ -54,13 +56,8 @@ async function plan({ own_limits: _own, searches, pages, sites, renders, ...rest
 </script>
 
 <template>
-  <PageSection framed :title="word('title')" :subtitle="word('subtitle')">
-    <div class="inside"><PlainForm :action="word('plan')" :fields="fields" :send="plan" about="ask" /></div>
-  </PageSection>
+  <FoldedPart :label="word('title')" :says="word('subtitle')" :open="open">
+    <PlainForm :action="word('plan')" :fields="fields" :send="plan" about="ask" />
+  </FoldedPart>
   <ResearchPlanned v-if="planned" :asked="planned.asked" :plan="planned.plan" @begun="(id) => emit('begun', id)" />
 </template>
-
-<style scoped>
-.inside { padding: 16px 20px 20px; }
-@media (max-width: 640px) { .inside { padding: 0; } }
-</style>

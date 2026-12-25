@@ -154,7 +154,7 @@ const Map<String, String> webAr = {
   'strategy.web.view.companyClosed': '{company}، غير مفتوحة لك',
   'strategy.web.view.companyOff': '{company}، المركز متوقف عنها',
   'strategy.web.view.oneHere': 'تعرض هذه الصفحة شركة واحدة في كل مرة.',
-  'strategy.web.view.shownFor': 'معروض لـ',
+  'strategy.web.view.shownFor': 'نطاق العرض',
   'strategy.web.view.everything': 'كل ما هو مسجل',
   'strategy.web.view.change': 'تغيير المعروض',
   'strategy.web.view.apply': 'عرض',

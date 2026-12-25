@@ -147,9 +147,10 @@ class _FindsScreenState extends State<FindsScreen> with NamedByItsList {
   );
 
   RowTile _row(BuildContext context, LookWords words, Json one, VoidCallback? open) {
-    String? lines(String key, Object? said) => switch (sentencesOf(words.strings, said)) {
+    // Enough to know which one to open. The page of a find says all of it.
+    String? lines(String key, Object? said, int most) => switch (sentencesOf(words.strings, said)) {
       [] => null,
-      final all => words('finds.$key', {'why': all.take(3).join(' ')}),
+      final all => words('finds.$key', {'why': all.take(most).join(' ')}),
     };
 
     return RowTile(
@@ -175,8 +176,8 @@ class _FindsScreenState extends State<FindsScreen> with NamedByItsList {
         else
           words('finds.noFit'),
         if (codeOf(one['strength']) == 'weak') words('finds.weak'),
-        lines('for', one['why']),
-        lines('against', one['against']),
+        lines('for', one['why'], 2),
+        lines('against', one['against'], 1),
         if (one['is_exploratory'] == true) words('exploratory'),
       ],
     );
