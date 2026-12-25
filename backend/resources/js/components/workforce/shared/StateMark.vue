@@ -1,0 +1,48 @@
+<script setup>
+/* A state of the center as a mark and a word, `why` it is so, and nothing by colour alone. One this client does not know is said to be not known. */
+import { computed } from 'vue';
+import UiIcon from '../../UiIcon.vue';
+import { isolateFigures } from '../../figureText.js';
+import { saidIn } from '../../../lib/bilingual.js';
+import { toldAs } from '../../../lib/workforce/states.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    state: { type: String, default: null },
+    /** Whose state: `figure`, `order`, `deployment`, `office`, `approval` or `verdict`. */
+    of: { type: String, default: 'figure' },
+    /** A sentence of the server, `{ text, text_ar }`, or a text. */
+    why: { type: [Object, String], default: null },
+});
+
+const { t, locale } = useI18n();
+const told = computed(() => toldAs(props.of, props.state));
+const reason = computed(() => (props.why === null || typeof props.why === 'string' ? props.why : saidIn({ en: props.why.text, ar: props.why.text_ar }, locale.value)));
+</script>
+
+<template>
+  <span class="state">
+    <span class="state__mark" :class="`state__mark--${told.tone}`"><UiIcon :name="told.icon" :size="14" />{{ t(`workforce.parts.states.${of}.${told.key}`) }}</span>{{ ' ' }}
+    <span v-if="reason" class="state__why">{{ isolateFigures(reason) }}</span>
+  </span>
+</template>
+
+<style scoped>
+.state { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.state__mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    line-height: 18px;
+    font-weight: 600;
+}
+.state__mark--positive { background: var(--positive-tint); color: var(--positive-text); }
+.state__mark--warning { background: var(--warning-tint); color: var(--warning-text); }
+.state__mark--danger { background: var(--danger-tint); color: var(--danger-text); }
+.state__mark--info { background: var(--info-tint); color: var(--info-text); }
+.state__mark--neutral { background: var(--neutral-tint); color: var(--neutral-text); }
+.state__why { font-size: 13px; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
+</style>

@@ -147,3 +147,16 @@ Do not declare V6 complete while internally actionable requirements remain unfin
 Provide the final implementation, verification and readiness report in Arabic.
 
 Begin now.
+
+---
+
+# Added on 25 December 2026: the look of the Virtual Headquarters
+
+With three pictures (a floor by day, a building in the evening, people walking from near):
+
+These are the approved visual references for Premier Dash V6. Use them as the visual direction for the Premier Virtual Office Engine. Maintain the luxurious architectural identity, realistic human 3D characters, natural animations, interactive offices, departments and multiple floors. Improve upon these concepts rather than treating them as static illustrations. All employee activities must reflect actual system tasks and events.
+
+And, after the first plan for it had been told:
+
+هذا شكل تصوري انت ابدع فيه
+مو الزامي الشكل 100%

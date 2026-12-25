@@ -1,5 +1,7 @@
 # Premier Virtual Office Engine
 
+How it has to look: `docs/v6/OFFICE_VISUAL_DIRECTION.md`, the look the owner approved.
+
 People in rooms, drawn from what they are given. `contract.js` is the outside: what a page hands in and gets back. This page is the inside. No file here imports Vue, the API, the router, a store or a word of the interface.
 
 `engine.js` joins three parts, each in a folder of its own, each with one door (`index.js`). `plan.js` is the one reading of a layout that all of them, the light plan of the page and the tests stand on.
@@ -10,16 +12,29 @@ Metres; x right, z to the front, y up; a turn in degrees, 0 faces +z, 90 faces +
 | | |
 |---|---|
 | `setWorld(world)` | the reading of `plan.js`; builds the floors anew |
-| `group(floorId): Object3D` | where people of that floor are added |
+| `ready(): Promise` | everything stands that the first picture needs |
+| `group(floorId): Object3D` | where people of that floor are added. Their materials take part in the light of the rooms from then on; one that comes later is given to `lit(material)` |
 | `onFrame(fn(dt))`, `onDrawn(fn)` | before and after each picture; both give back a function that ends it |
 | `busy(key, yes)` | while anybody is busy a picture follows the next; otherwise nothing is drawn |
 | `invalidate()` | one more picture |
 | `seen(floorId, x, z): {seen, px}` | is it in view, and how many pixels a metre has there: for levels of detail |
 | `project(floorId, x, y, z): {x, y, seen, far}` | on the canvas, in CSS pixels |
-| `pick(clientX, clientY)`, `select(id)` | people carry `userData.figure = id` on their root |
+| `pick(clientX, clientY, coarse?)`, `select(id)` | people carry `userData.figure = id` on their root |
 | `mark(id, {floor, x, z, mark}\|null)` | the ring under somebody |
 | `door(id, 0…1)`, `lift(floorId, 0…1)`, `chair(seatId, {x, z, turn}\|null)` | what moves with people; `null`: back in its place |
-| `view`, `setLight`, `setQuality`, `pause`, `resume`, `stats`, `close` | as in `contract.js`; `view.goTo({floor?, room?, point?})`, `view.follow(() => place\|null)` |
+| `work(seatId, yes)`, `meeting(roomId, yes)` | the screens and the lamp of a place, the wall screen and the light over a table: lit only while somebody works there, or a meeting is held (`motion` tells it, from what it was given) |
+| `counts({pieceId: n})` | folders on a desk, cards on a board: 0 to 9 |
+| `shown(): string[]` | the floors that are drawn now: one, or all while the building is seen |
+| `view`, `setLight`, `setMotion`, `setQuality`, `pause`, `resume`, `stats`, `close` | as in `contract.js`; `view.goTo({floor?, room?, point?})`, `view.follow(() => place\|null)` |
+
+Inside: `walls.js` (what walls are made of, and how far one sinks), `rooms.js` (floors, doors, lift, the cut edge), `dress.js` (which shape stands where, from the seed of its name), `furniture.js` (one stroke a material, near and far shapes), `surfaces.js` (materials), `lamps.js` (the map of a floor: lamps, shade, daylight), `light.js` (day and evening), `marks.js` (rings, shade under things), `camera.js`, `gestures.js`, `quality.js`.
+
+- A seat is 0.47 m high on every chair, 0.42 on sofa and armchair; a desk 0.74. A chair stands with its middle on its seat. A keyboard lies 0.2 behind the middle of a desk.
+- A wall that hides a room sinks to 0.86 m by the direction of the look alone. The same sum stands in `walls.js` (tested) and in the shader.
+- The light of the lamps is a small picture of the floor that every material reads, not a lamp a desk: it ends at the walls and costs nothing for more desks.
+- Shadows are drawn again when something moved or the camera turned, on the middle quality at every third picture while people move. On the lowest there are none, only the shade under things.
+- Mouse: drag moves, right button or shift turns, wheel goes nearer to where it points. Fingers: one moves, two go nearer, turn and move. Keys on the canvas: arrows move, with shift turn and tilt, `+` `-` nearer and further, `0` or Home the whole, Page Up and Down the floors. `moveBy` goes as it is seen, `follow` ends when somebody moves the picture.
+- Shapes and pictures are made by `tools/office/space/` (`build.py`, `materials.py`); what was taken from others stands in `resources/office/NOTICES.md`.
 
 **cast** — `createCast({quality, invalidate})`: the people. Loading, dress, movements and how one goes over into the next, head, eyes, hands, face, mouth, levels of detail.
 
@@ -32,6 +47,7 @@ Metres; x right, z to the front, y up; a turn in degrees, 0 faces +z, 90 faces +
 | `Puppet.sitting(height, table)` | the height of the seat and how far the table is, for hands and feet |
 | `Puppet.pace`, `Puppet.turnPace` | metres and degrees a second that match the steps |
 | `Puppet.look(point\|null)` | head and eyes to a point of the world, as far as a neck goes |
+| `Puppet.hold(thing\|null)` | a folder, a tablet or a cup in the hand, also while walking |
 | `Puppet.voice(voice\|null)`, `Puppet.wear(look)`, `Puppet.update(dt, {seen, px, calm})`, `Puppet.free()` | |
 | `setQuality`, `stats(): {bytes, drawn}`, `close` | |
 
@@ -41,7 +57,7 @@ Metres; x right, z to the front, y up; a turn in degrees, 0 faces +z, 90 faces +
 
 | | |
 |---|---|
-| `setWorld`, `setFigures`, `setGatherings`, `setMotion`, `setVoice`, `select` | as in `contract.js` |
+| `setWorld`, `setFigures`, `setGatherings`, `bring`, `setMotion`, `setVoice`, `select` | as in `contract.js` |
 | `update(dt)` | once before each picture |
 | `places(): Map<id, {floor, x, y, z, turn, walking, settled}>` | where they are drawn now, not where they belong |
 | `close` | |
