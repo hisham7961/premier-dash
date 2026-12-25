@@ -79,7 +79,7 @@ export function layHouse({ id, lantern, floors }) {
     let side = (width - heart.w) / 2 - house.way;
     while (side > wing && floors.some((f) => long(f, side) > width + 0.001)) side = Math.max(wing, side - 0.05);
     side = cm(side);
-    const depth = cm(Math.max(house.back + house.way + heart.d + house.front, house.back + house.wing + 5.9));
+    const depth = cm(Math.max(house.back + house.way + heart.d + house.front, house.back + house.wing + house.fore));
     const front = depth - house.back - house.wing;
     const outline = { width, depth, cut: house.cut };
     return {
@@ -128,17 +128,17 @@ export const LAYOUTS = {
         id: 'company', lantern: 'lantern_10',
         floors: [
             { id: 'f1', label: 'Ground floor', back: [r('r1', 'Strategy', 'dept_3', 'strategy'), r('r2', 'Finance', 'dept_3', 'finance'), r('r3', 'Law', 'dept_4', 'law')], west: r('r4', 'Marketing', 'dept_4', 'marketing'), east: r('r5', 'Operations', 'dept_4', 'operations'), left: r('r6', 'Chief of Staff', 'executive', 'direction'), right: r('r7', 'Reception', 'reception') },
-            { id: 'f2', label: 'First floor', back: [r('r8', 'Commerce', 'dept_6', 'commerce'), r('r9', 'Products', 'dept_2', 'products'), r('r10', 'Data', 'dept_4', 'data')], west: r('r11', 'People', 'dept_3', 'people'), east: r('r12', 'Specialists', 'shared_4', 'direction'), left: r('r13', 'Audit', 'audit_2', 'audit'), right: r('r14', 'Lounge', 'lounge') },
+            { id: 'f2', label: 'First floor', back: [r('r8', 'Commerce', 'dept_6', 'commerce'), r('r9', 'Products', 'dept_2', 'products'), r('r13', 'Audit', 'audit_2', 'audit')], west: r('r11', 'People', 'dept_3', 'people'), east: r('r14', 'Head of Commerce', 'executive_small', 'direction'), left: r('r10', 'Data', 'dept_4', 'data'), right: r('r12', 'Specialists', 'shared_4', 'direction') },
         ],
     }),
     group: () => layHouse({
         id: 'group', lantern: 'lantern_14',
         floors: [
             { id: 'f1', label: 'Growth', back: [r('r1', 'Marketing', 'dept_6', 'marketing'), r('r2', 'People', 'dept_2', 'people'), r('r3', 'Commerce', 'dept_8', 'commerce')], west: r('r4', 'Partnerships', 'dept_3', 'commerce'), east: r('r5', 'Products', 'dept_4', 'products'), left: r('r6', 'Head of Growth', 'executive', 'direction'), right: r('r7', 'Reception', 'reception') },
-            { id: 'f2', label: 'Operations', back: [r('r8', 'Operations', 'dept_8', 'operations'), r('r9', 'Service', 'dept_2', 'people'), r('r10', 'Purchasing', 'dept_6', 'products')], west: r('r11', 'Logistics', 'dept_4', 'operations'), east: r('r12', 'Quality', 'dept_3', 'audit'), left: r('r13', 'Head of Operations', 'executive', 'direction'), right: r('r14', 'Lounge', 'lounge') },
-            { id: 'f3', label: 'Finance and law', back: [r('r15', 'Finance', 'dept_6', 'finance'), r('r16', 'Treasury', 'dept_2', 'finance'), r('r17', 'Law', 'dept_6', 'law')], west: r('r18', 'Accounts', 'dept_4', 'finance'), east: r('r19', 'Research', 'dept_3', 'law'), left: r('r20', 'Finance director', 'executive', 'finance'), right: r('r21', 'Lounge', 'lounge') },
-            { id: 'f4', label: 'Technology', back: [r('r22', 'Data', 'dept_8', 'data'), r('r23', 'Studio', 'dept_2', 'products'), r('r24', 'Systems', 'dept_6', 'data')], west: r('r25', 'Specialists', 'shared_4', 'direction'), east: r('r26', 'Audit', 'audit_2', 'audit'), left: r('r27', 'Head of Technology', 'executive', 'data'), right: r('r28', 'Lounge', 'lounge') },
-            { id: 'f5', label: 'Executive floor', back: [r('r29', 'Chief of Staff', 'executive_small', 'direction'), r('r30', 'Strategy', 'dept_3', 'strategy'), r('r31', 'Secretary of the board', 'executive_small', 'direction')], west: r('r32', 'Planning', 'dept_3', 'strategy'), east: r('r33', 'Finance partner', 'executive_small', 'finance'), left: r('r34', 'Board room', 'board'), right: r('r35', 'Lounge', 'lounge') },
+            { id: 'f2', label: 'Operations', back: [r('r8', 'Operations', 'dept_8', 'operations'), r('r9', 'Service', 'dept_2', 'people'), r('r10', 'Purchasing', 'dept_6', 'products')], west: r('r14', 'Contracts', 'dept_2', 'law'), east: r('r13', 'Head of Operations', 'executive_small', 'direction'), left: r('r11', 'Logistics', 'dept_4', 'operations'), right: r('r12', 'Quality', 'dept_3', 'audit') },
+            { id: 'f3', label: 'Finance and law', back: [r('r15', 'Finance', 'dept_6', 'finance'), r('r16', 'Treasury', 'dept_2', 'finance'), r('r17', 'Law', 'dept_6', 'law')], west: r('r20', 'Finance director', 'executive_small', 'finance'), east: r('r21', 'Archive', 'dept_2', 'audit'), left: r('r19', 'Research', 'dept_3', 'law'), right: r('r18', 'Accounts', 'dept_4', 'finance') },
+            { id: 'f4', label: 'Technology', back: [r('r22', 'Data', 'dept_8', 'data'), r('r23', 'Studio', 'dept_2', 'products'), r('r24', 'Systems', 'dept_6', 'data')], west: r('r26', 'Audit', 'audit_2', 'audit'), east: r('r27', 'Head of Technology', 'executive_small', 'data'), left: r('r25', 'Specialists', 'shared_4', 'direction'), right: r('r28', 'Quality of data', 'dept_4', 'data') },
+            { id: 'f5', label: 'Executive floor', back: [r('r29', 'Chief of Staff', 'executive_small', 'direction'), r('r30', 'Strategy', 'dept_3', 'strategy'), r('r31', 'Secretary of the board', 'executive_small', 'direction')], west: r('r35', 'Cabinet', 'dept_2', 'strategy'), east: r('r33', 'Finance partner', 'executive_small', 'finance'), left: r('r34', 'Board room', 'board'), right: r('r32', 'Planning', 'dept_4', 'strategy') },
         ],
     }),
 };

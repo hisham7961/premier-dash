@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Workforce\Office;
 
+use App\Domain\Workforce\Office\HouseRule;
 use App\Domain\Workforce\Office\LayoutPlanner;
 use App\Domain\Workforce\Office\LayoutRules;
 use App\Domain\Workforce\Office\Needs;
@@ -127,6 +128,49 @@ final class LayoutRulesTest extends TestCase
         $said = shell_exec('node --input-type=module -e '.escapeshellarg($script).' '.escapeshellarg($file));
         unlink($file);
         $this->assertSame(array_fill(0, count($layouts), []), json_decode((string) $said, true));
+    }
+
+    #[Test]
+    public function a_house_is_laid_the_same_to_the_centimetre_on_both_sides(): void
+    {
+        $room = static fn (string $id, string $set, string $trade): array => ['id' => $id, 'set' => $set, 'trade' => $trade];
+        $floors = [
+            ['id' => 'f1', 'back' => [$room('r1', 'dept_3', 'strategy'), $room('r2', 'dept_1', 'finance'), $room('r3', 'dept_4', 'law')], 'west' => $room('r4', 'dept_2', 'marketing'), 'left' => $room('r5', 'executive', 'direction'), 'right' => $room('r6', 'reception', 'direction')],
+            ['id' => 'f2', 'back' => [$room('r7', 'dept_8', 'commerce'), $room('r8', 'audit_2', 'audit')], 'east' => $room('r9', 'executive_small', 'finance'), 'left' => $room('r10', 'dept_4', 'data'), 'right' => $room('r11', 'dept_3', 'products')],
+        ];
+
+        foreach (['lantern_6', 'lantern_10', 'lantern_14'] as $lantern) {
+            $measures = HouseRule::measures($lantern, $floors);
+            $here = array_map(static fn (array $floor, int $n): array => HouseRule::floor($floor, $n === 0, $measures), $floors, array_keys($floors));
+            $script = 'import {layHouse} from '.json_encode('file://'.resource_path('js/office/samples.js')).'; console.log(JSON.stringify(layHouse(JSON.parse(process.argv[1])).floors));';
+            $there = json_decode((string) shell_exec('node --input-type=module -e '.escapeshellarg($script).' '.escapeshellarg((string) json_encode(['id' => 'h', 'lantern' => $lantern, 'floors' => $floors]))), true, flags: JSON_THROW_ON_ERROR);
+
+            foreach ($there as $n => $floor) {
+                $this->assertEquals([$floor['width'], $floor['depth'], $floor['cut']], [$here[$n]['width'], $here[$n]['depth'], $here[$n]['cut']], $lantern);
+                $this->assertEqualsWithDelta($this->standing($floor), $this->standing($here[$n]), 0.0101, $lantern);
+            }
+        }
+    }
+
+    /**
+     * Every room with its walls and doors and every piece with its place, by their names.
+     *
+     * @param  array<string, mixed>  $floor
+     * @return array<string, array<string, mixed>>
+     */
+    private function standing(array $floor): array
+    {
+        $all = ['between' => array_column($floor['pieces'], null, 'id')];
+
+        foreach ($floor['rooms'] as $room) {
+            $pieces = array_column($room['pieces'], null, 'id');
+            ksort($pieces);
+            $all[$room['id']] = ['at' => [$room['x'], $room['z'], $room['w'], $room['d']], 'door' => $room['doors'][0]['at'] ?? null, 'side' => $room['doors'][0]['side'] ?? null, 'pieces' => $pieces];
+        }
+
+        ksort($all);
+
+        return $all;
     }
 
     #[Test]
