@@ -250,10 +250,11 @@
  },
  "S22.2": {
   "state": "partial",
-  "evidence": "backend/resources/js/office/motion/index.js backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/errands.js backend/resources/js/office/motion/motion.test.mjs",
+  "evidence": "backend/resources/js/office/motion/index.js backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/errands.js backend/resources/js/office/motion/motion.test.mjs backend/resources/js/office/motion/bearing.test.mjs",
   "tests": [
    "something is brought once: with it in the hand to the side of the other, a moment there, and back to his own chair",
-   "without movement nothing is brought, and it is not made up for later"
+   "without movement nothing is brought, and it is not made up for later",
+   "to a meeting one takes something along, it lies before him there, and back at his desk he puts it away"
   ],
   "remaining": "The engine walks somebody only for a changed place or a handing over it was given, and has no way to write anything. That both come from real records is the projection of the piece office."
  },
@@ -345,20 +346,21 @@
  },
  "S23E.8": {
   "state": "tested",
-  "evidence": "backend/resources/js/office/motion/places.js backend/resources/js/office/motion/chairs.js backend/resources/js/office/motion/doors.js backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/motion.test.mjs",
+  "evidence": "backend/resources/js/office/motion/places.js backend/resources/js/office/motion/chairs.js backend/resources/js/office/motion/doors.js backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/motion.test.mjs backend/resources/js/office/motion/bearing.test.mjs",
   "tests": [
    "from the desk to a meeting: up, the chair back, out, over there, down, and only then he listens",
    "work that is held: he stands beside his desk, and sits down again when it goes on",
-   "a way goes through the middle of a door"
-  ],
-  "remaining": "To be looked at anew with the new furniture."
+   "a way goes through the middle of a door",
+   "with real bodies: from the desk to the table and back again, one foot always stands still on the floor"
+  ]
  },
  "S23E.9": {
   "state": "partial",
-  "evidence": "backend/resources/js/office/motion/gaze.js backend/resources/js/office/motion/index.js backend/resources/js/office/motion/motion.test.mjs",
+  "evidence": "backend/resources/js/office/motion/gaze.js backend/resources/js/office/motion/index.js backend/resources/js/office/motion/motion.test.mjs backend/resources/js/office/motion/bearing.test.mjs backend/resources/office/furniture.json backend/resources/js/office/plan.js backend/resources/js/office/plan.test.mjs",
   "tests": [
    "in a meeting they look at whoever speaks, and at the next one as soon as he speaks",
-   "the light over a table burns once somebody of the meeting sits there, and until it is over"
+   "the light over a table burns once somebody of the meeting sits there, and until it is over",
+   "a table is filled from its head, then on both sides in turn: never six on one side and nobody opposite"
   ],
   "remaining": "Seats, looking at the speaker and the light over the table follow the gatherings that are handed in. That these are real sessions and turns is the pieces talk and office."
  },
@@ -389,7 +391,7 @@
  },
  "S23E.12": {
   "state": "partial",
-  "evidence": "backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/index.js backend/resources/js/office/motion/motion.test.mjs",
+  "evidence": "backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/index.js backend/resources/js/office/motion/motion.test.mjs backend/resources/js/office/motion/bearing.test.mjs",
   "tests": [
    "another posture at the same place is no reason to get up",
    "whoever is given another place on the way goes there, and nobody leaves a meeting to bring something"
@@ -533,17 +535,18 @@
   "remaining": ""
  },
  "L2": {
-  "state": "partial",
-  "evidence": "backend/resources/js/office/stage/tower/index.js backend/resources/js/office/stage/tower/house.js backend/resources/js/office/stage/tower/shapes.js backend/resources/js/office/stage/tower/look.js backend/resources/js/office/stage/tower/life.js backend/resources/js/office/stage/tower/stack.js backend/resources/js/office/stage/tower/garden.js backend/resources/js/office/stage/tower/dots.js",
+  "state": "tested",
+  "evidence": "backend/resources/js/office/stage/tower/index.js backend/resources/js/office/stage/tower/house.js backend/resources/js/office/stage/tower/shapes.js backend/resources/js/office/stage/tower/look.js backend/resources/js/office/stage/tower/life.js backend/resources/js/office/stage/tower/stack.js backend/resources/js/office/stage/tower/garden.js backend/resources/js/office/stage/tower/dots.js backend/resources/js/office/stage/index.js backend/resources/js/office/motion/index.js backend/resources/js/office/motion/bearing.test.mjs backend/resources/js/office/stage/stage.test.mjs",
   "tests": [
    "houses of one to twelve floors stand as high as their floors, whole in the picture on a wide screen and on a phone",
    "light tells the truth: a quiet floor is quiet, work and a meeting light their own room, and leaving ends it",
    "the lantern goes up through the rooms where people meet, and a house without one in its middle has none",
    "the maps of the floors lie one above the other on one sheet and are not mixed",
    "a house of any height stays within its measure of triangles, and every number in it is one",
-   "the materials of the rooms still have the places in their shader where the house takes hold"
-  ],
-  "remaining": "The house, its floors, day and evening and the lantern stand. The people of the upper floors take their places only once motion moves the bodies of all floors that stage.shown() names; it moves those of one floor. Five lines in motion/index.js, tried and handed over."
+   "the materials of the rooms still have the places in their shader where the house takes hold",
+   "seen from outside everybody on every floor is moved at each picture, and whoever walks up there does not go in leaps",
+   "the door of the stage says every name once: the last of two would silently win"
+  ]
  },
  "L3": {
   "state": "tested",
@@ -568,12 +571,16 @@
  },
  "L5": {
   "state": "partial",
-  "evidence": "backend/resources/js/office/motion/errands.js backend/resources/js/office/motion/places.js backend/resources/js/office/motion/motion.test.mjs",
+  "evidence": "backend/resources/js/office/motion/errands.js backend/resources/js/office/motion/things.js backend/resources/js/office/motion/habits.js backend/resources/js/office/motion/crowd.js backend/resources/js/office/cast/steps.js backend/resources/js/office/cast/puppet.js backend/resources/js/office/motion/bearing.test.mjs backend/resources/js/office/motion/motion.test.mjs",
   "tests": [
    "something is brought once: with it in the hand to the side of the other, a moment there, and back to his own chair",
-   "two bring each other something, and three bring something to one: one after the other, and everybody is back"
+   "two bring each other something, and three bring something to one: one after the other, and everybody is back",
+   "what is brought goes from the hand of the one to the other, who reads in it for a while and puts it away",
+   "to a meeting one takes something along, it lies before him there, and back at his desk he puts it away",
+   "two who go to the same meeting at the same time go beside each other where there is room, and through the door one after the other",
+   "with real bodies: from the desk to the table and back again, one foot always stands still on the floor"
   ],
-  "remaining": "The folder is not seen until the people of the piece cast have hold(); the lantern, two beside each other and people on all floors of the building seen from outside are the second half; the events come from the piece office."
+  "remaining": "The engine shows once what it is told; that it is told what the records say, an order handed over or a result sent for review, is the projection and the page of the piece office."
  },
  "L6": {
   "state": "partial",
