@@ -34,6 +34,18 @@ as unknown and not as missing.
 
 There is no other way. A name, a copy, a proposal, a template or a sentence gives nobody work.
 
+## On the screen
+
+| Page | What it is for |
+|---|---|
+| `/workforce/studio` | Who is on the way, stage by stage, and what each waits for; proposals with their reasons; who approves sensitive roles. `?change={deployment}` opens the writing of a new version |
+| `/workforce/studio/new` | Three questions: whom to begin with, who it is, where it works. Beside them, in words, what it will do, see and cost. Nobody is made before the last one. `?from=role:{key}`, `template:{id}`, `copy:{id}`, `shared:{id}` or `own`, with `for` and `proposal`, begins at the second |
+| `/workforce/studio/versions/{version}` | What comes next and what is in its way, the ten steps in words, or one of them as a question (`?step=`). Each is saved by itself. What somebody else saved meanwhile is shown beside what was written |
+| `…/preview`, `…/compare` | Act by act what it may do for the reader; what differs from another version, and the history |
+| `/workforce/studio/templates`, `…/{template}` | The patterns of the office, with the same steps but without place, money and people |
+
+A step has its boxes in `lib/workforce/studio.js` (`fieldsOf`), and goes there and back with `heldIn` and `saidIn`.
+
 ## What is held by rules
 
 | Rule | Where |
