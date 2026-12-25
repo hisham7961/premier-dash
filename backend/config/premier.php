@@ -534,6 +534,24 @@ return [
      * Reading the public web: official texts, shops, feeds, whatever is open to everybody. One reader for
      * every part that wants something from there, with one name, one pace and one switch.
      */
+    /*
+     * What one run of an employee may take at the most. Its version and the order may say less and never more.
+     */
+    'workforce' => [
+        'run' => [
+            'attempts' => 3,
+            'depth' => 3,
+            'children' => 12,
+            'children_at_once' => 4,
+            'seconds' => 1800,
+            'calls' => 40,
+            'tokens' => 400_000,
+            'pages' => 120,
+        ],
+        // A result that cost something is given again for as long, while the books behind it are the same.
+        'kept_result_hours' => 12,
+    ],
+
     'research' => [
         // Off keeps every request in. Pausing for a while is done on the page and needs no change here.
         'enabled' => (bool) env('RESEARCH_ENABLED', true),

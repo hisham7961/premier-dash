@@ -195,7 +195,7 @@ final class BudgetKeeper
 
             $full = $this->firstWithoutRoom($this->budgetsFor($payer, $for, $provider, $account), BigDecimal::of($cost), runKey: $for->runKey, account: $account);
 
-            if ($full === null && $account !== null && self::isBeyond($account, BigDecimal::of($cost))) {
+            if ($full === null && $account !== null && self::fullBound($account, BigDecimal::of($cost)) !== null) {
                 return null;
             }
 
@@ -511,7 +511,7 @@ final class BudgetKeeper
     {
         $full = $this->firstWithoutRoom($budgets, $wanted, $except, $tokens, $for?->runKey, $account, $calls);
 
-        if ($full?->scope === AiBudget::WORKFORCE || ($full === null && $account !== null && self::isBeyond($account, $wanted, $except, $tokens, $calls))) {
+        if ($full?->scope === AiBudget::WORKFORCE || ($full === null && $account !== null && self::fullBound($account, $wanted, $except, $tokens, $calls) !== null)) {
             throw new AiGatewayException(AiFailure::BUDGET_EXCEEDED, 'A limit over this work leaves no room for '.self::held($wanted).' USD.', said: self::A_LIMIT_OF_THE_OFFICE);
         }
 
@@ -533,12 +533,12 @@ final class BudgetKeeper
     }
 
     /** @param  list<AiBudget>  $budgets */
-    private function firstWithoutRoom(array $budgets, BigDecimal $wanted, ?int $except = null, int $tokens = 0, ?string $runKey = null, ?ChargedTo $account = null, int $calls = 1): ?AiBudget
+    private function firstWithoutRoom(array $budgets, BigDecimal $wanted, ?int $except = null, int $tokens = 0, ?string $runKey = null, ?ChargedTo $account = null, int $calls = 1, bool $isHeld = true): ?AiBudget
     {
         foreach ($budgets as $budget) {
             // Everyone reserving against this budget queues here. Without the lock, two
             // readers see the same remaining balance and both spend it.
-            $locked = AiBudget::query()->whereKey($budget->id)->lockForUpdate()->firstOrFail();
+            $locked = $isHeld ? AiBudget::query()->whereKey($budget->id)->lockForUpdate()->firstOrFail() : $budget;
 
             if ($this->spentIn($locked, $except, $runKey, $account)->plus($wanted)->isGreaterThan($locked->limitFor($account))
                 || ($locked->limit_tokens !== null && $this->tokensIn($locked, $except, $runKey, $account) + $tokens > $locked->limit_tokens)
@@ -550,10 +550,20 @@ final class BudgetKeeper
         return null;
     }
 
-    /** Whether a limit on the work itself has no room for this. Asked with the office held. */
-    private static function isBeyond(ChargedTo $account, BigDecimal $wanted, ?int $except = null, int $tokens = 0, int $calls = 1): bool
+    /**
+     * What would leave no room for something of this size now, or null. Nothing is held by asking: the call itself is
+     * held to it again.
+     */
+    public function whatIsFull(ChargedTo $account, string $usd, int $tokens = 0, int $calls = 0): AiBudget|Bound|null
     {
-        return array_any($account->bounds, static function (Bound $bound) use ($wanted, $except, $tokens, $calls): bool {
+        return $this->firstWithoutRoom($this->budgetsFor(null, null, null, $account), BigDecimal::of($usd), tokens: $tokens, account: $account, calls: $calls, isHeld: false)
+            ?? self::fullBound($account, BigDecimal::of($usd), null, $tokens, $calls);
+    }
+
+    /** The first limit on the work itself without room for this. */
+    private static function fullBound(ChargedTo $account, BigDecimal $wanted, ?int $except = null, int $tokens = 0, int $calls = 1): ?Bound
+    {
+        return array_find($account->bounds, static function (Bound $bound) use ($wanted, $except, $tokens, $calls): bool {
             $rows = static fn () => $bound->rows()->when($except !== null, static fn ($rows) => $rows->where('id', '<>', $except));
 
             return ($bound->usd !== null && BigDecimal::of((string) ($rows()->sum(DB::raw(AiSpend::CHARGE)) ?: '0'))->plus($wanted)->isGreaterThan($bound->usd))

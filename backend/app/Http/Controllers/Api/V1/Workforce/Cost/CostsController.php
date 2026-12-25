@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Workforce\Cost;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Ai\Budget\BudgetKeeper;
+use App\Domain\Workforce\Costs\CostLedger;
+use App\Domain\Workforce\Costs\Division;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Workforce\Cost\CostsOfAMonthRequest;
+use App\Http\Requests\Workforce\Cost\DivideCostsRequest;
+use App\Http\Requests\Workforce\Cost\ListCostEntriesRequest;
+use App\Http\Requests\Workforce\Cost\RecordBillRequest;
+use App\Http\Support\Refusal;
+use App\Http\Support\WorkforceCostView;
+use App\Models\AiSpend;
+use App\Models\WorkforceDepartment;
+use App\Models\WorkforceDeployment;
+use App\Models\WorkforceOffice;
+use App\Models\WorkforceOrder;
+use App\Models\WorkforcePurse;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
+
+/** What one office paid for models and research, what it was for, and what lies before it. */
+final class CostsController extends Controller
+{
+    public function __construct(private readonly WorkforceCostView $view, private readonly CostLedger $ledger) {}
+
+    public function show(CostsOfAMonthRequest $request, WorkforceOffice $office): JsonResponse
+    {
+        return response()->json(['data' => $this->view->overview($office, $request->user(), $request->validated('month'))]);
+    }
+
+    public function by(CostsOfAMonthRequest $request, WorkforceOffice $office, string $what): JsonResponse
+    {
+        return response()->json(['data' => $this->view->by($office, $what, $request->validated('month'))]);
+    }
+
+    /** One order, employee, department, project or run, for the page it has. */
+    public function part(WorkforceOffice $office, string $what, int $number): JsonResponse
+    {
+        $isThere = match ($what) {
+            'order' => WorkforceOrder::query()->where('office_id', $office->id)->whereKey($number)->exists(),
+            'deployment' => WorkforceDeployment::query()->where('office_id', $office->id)->whereKey($number)->exists(),
+            'department' => WorkforceDepartment::query()->where('office_id', $office->id)->whereKey($number)->exists(),
+            'project' => WorkforceOrder::query()->where('office_id', $office->id)->where('project_id', $number)->exists(),
+            default => WorkforcePurse::query()->where('office_id', $office->id)->where('run_id', $number)->exists(),
+        };
+
+        return $isThere ? response()->json(['data' => $this->view->part($office, $what, $number)]) : Refusal::notFound('workforce_cost');
+    }
+
+    public function entries(ListCostEntriesRequest $request, WorkforceOffice $office): JsonResponse
+    {
+        $rows = $this->ledger->rows($office, between: $this->view->month($office, $request->validated('month')));
+
+        foreach ($request->narrowedBy() as $column => $value) {
+            $rows->where($column, $value);
+        }
+
+        $page = match ($request->validated('state')) {
+            'held' => $rows->where('state', AiSpend::RESERVED),
+            'charged' => $rows->where('state', AiSpend::SETTLED)->where('cost_known', true),
+            'estimated' => $rows->where('state', AiSpend::SETTLED)->where('cost_known', false),
+            default => $rows,
+        };
+        $page = $page->orderByDesc('reserved_at')->orderByDesc('id')->paginate((int) ($request->validated('per_page') ?? 50));
+
+        return response()->json(['data' => $this->view->entries($page->getCollection()), 'meta' => ['page' => $page->currentPage(), 'pages' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total()]]);
+    }
+
+    /** The bill of a call that nobody had priced. Entered by hand from what the provider sent. */
+    public function bill(RecordBillRequest $request, WorkforceOffice $office, int $entry, BudgetKeeper $keeper, AuditLogger $audit): JsonResponse
+    {
+        $row = AiSpend::query()->where('workforce_office_id', $office->id)->findOrFail($entry);
+
+        $isBilled = DB::transaction(function () use ($request, $office, $row, $keeper, $audit): bool {
+            $done = $keeper->billed((int) $row->id, $request->validated('amount'), $request->validated('receipt'), $request->user());
+
+            foreach ($done ? $office->companyIds() : [] as $company) {
+                $audit->log('workforce.cost.billed', $row, ['actual_cost' => ['from' => null, 'to' => $request->validated('amount')]],
+                    ['legal_entity_id' => $company] + ($office->isOfAGroup() ? ['legal_entity_ids' => $office->companyIds()] : []), $request->user());
+            }
+
+            return $done;
+        });
+
+        return $isBilled ? response()->json(['data' => $this->view->entries(AiSpend::query()->whereKey($row->id)->get())[0]]) : Refusal::because(['not_waiting_for_a_bill'], 'workforce_cost');
+    }
+
+    public function load(WorkforceOffice $office): JsonResponse
+    {
+        return response()->json(['data' => $this->view->load($office)]);
+    }
+
+    public function divide(DivideCostsRequest $request, WorkforceOffice $office, Division $division): JsonResponse
+    {
+        [$rule, $problems] = $division->decide($office, $request->validated(), $request->user());
+
+        return $rule === null ? Refusal::because($problems, 'workforce_cost') : response()->json(['data' => $this->view->overview($office, $request->user(), null)], 201);
+    }
+}

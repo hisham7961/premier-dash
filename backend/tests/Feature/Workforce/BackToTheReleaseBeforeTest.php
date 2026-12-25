@@ -33,8 +33,9 @@ final class BackToTheReleaseBeforeTest extends TestCase
         $before = $this->rows($open, $done);
         $columns = Schema::getColumnListing('tasks');
 
-        $files = glob(database_path('migrations/2027_07_01_09[1-5]*.php')) ?: [];
-        $this->assertCount(5, $files);
+        // What later parts of the center put on top of it goes first, and comes back after it.
+        $files = array_values(array_filter(glob(database_path('migrations/2027_07_*.php')) ?: [], static fn (string $file): bool => basename($file) >= '2027_07_01_091'));
+        $this->assertCount(5, preg_grep('/2027_07_01_09[1-5]/', $files) ?: []);
         $steps = array_map(static fn (string $file): Migration => require $file, $files);
 
         foreach (array_reverse($steps) as $step) {

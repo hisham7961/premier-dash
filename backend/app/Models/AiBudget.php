@@ -142,7 +142,7 @@ class AiBudget extends Model
     private function zone(): string
     {
         // The office of a group has the clock of the business, because it is of none of its companies alone.
-        $company = $this->legal_entity_id === null ? $this->office?->legalEntity()->withoutGlobalScopes()->first() : $this->legalEntity;
+        $company = $this->legal_entity_id === null ? $this->office()->first()?->legalEntity()->withoutGlobalScopes()->first() : $this->legalEntity;
 
         return $company === null ? BusinessTime::zone() : (new EntityClock)->zoneOf($company)['zone'];
     }
