@@ -20,6 +20,7 @@ import '../../legal/paper_pieces.dart' show QuoteText;
 import '../../strategy/parts/record.dart' show RecordSection;
 import '../../strategy/parts/words.dart' show countOf;
 import '../closed_office.dart' show listOfActs;
+import '../cost/cost_parts.dart' show CostOf;
 import '../parts/asking.dart';
 import '../parts/foot.dart';
 import '../parts/moments.dart';
@@ -186,6 +187,14 @@ class _OfficeApprovalScreenState extends State<OfficeApprovalScreen> {
           ),
         ),
       if (about?['kind'] == 'version') VersionChanges(about!),
+      if (about?['kind'] == 'work' && about?['id'] != null)
+        CostOf(
+          'order',
+          idOf(about!['id']),
+          office: office,
+          auth: widget.auth,
+          filters: widget.filters,
+        ),
       if (waits) _WhoDecides(mapOf(request['decides'])),
       _Steps(rowsOf(request['steps'])),
     ];

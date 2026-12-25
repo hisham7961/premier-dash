@@ -1,0 +1,269 @@
+/// The quality of an office and the performance of its AI employees on the phone: nobody is ranked, what is not
+/// measured is not nought, and a verdict is given to the result that was read.
+library;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/models/json.dart';
+import 'package:premier_dashboard/models/papers.dart';
+import 'package:premier_dashboard/ui/screens/workforce/quality/advice_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/quality/models_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/quality/performance_of_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/quality/performance_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/quality/quality_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/quality/review_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/quality/reviews_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/quality/rules_screen.dart';
+import 'package:premier_dashboard/ui/widgets/metrics.dart' show TrendChart;
+
+import 'legal_screen.dart';
+import 'workforce_kept.dart';
+import 'workforce_screen.dart';
+
+Opens _review(int id) =>
+    (auth, filters) => ReviewScreen(id, auth: auth, filters: filters);
+
+final _pages = <String, Opens>{
+  'quality': (auth, filters) => QualityScreen(auth: auth, filters: filters),
+  'reviews': (auth, filters) => ReviewsScreen(auth: auth, filters: filters),
+  'a review': _review(41),
+  'a contradiction': _review(42),
+  'rules': (auth, filters) => QualityRulesScreen(auth: auth, filters: filters),
+  'performance': (auth, filters) => PerformanceScreen(auth: auth, filters: filters),
+  'one employee': (auth, filters) => PerformanceOfScreen(12, auth: auth, filters: filters),
+  'advice': (auth, filters) => AdviceScreen(auth: auth, filters: filters),
+  'models': (auth, filters) => ModelsScreen(auth: auth, filters: filters),
+};
+
+final _latin = RegExp(
+  r'Example [A-Za-z ]+|example-[a-z]+|House Model|Own Server|KWD|EUR|Test reader|\b[A-Z]{2}\b|Bridge[^\n]*|req_[a-z0-9]+',
+);
+
+void main() {
+  Future<LegalScreen> open(
+    WidgetTester tester,
+    Opens page, {
+    Map<String, Object> answers = const {},
+    String locale = 'en',
+  }) => openWorkforce(
+    tester,
+    page: page,
+    pages: everyPage,
+    answers: {...kept('quality'), ...answers},
+    permissions: const ['workforce.view', 'workforce.view_costs'],
+    locale: locale,
+    size: const Size(390, 9000),
+  );
+
+  standsEverywhere(_pages, () => kept('quality'), latin: _latin);
+
+  testWidgets('a count of the overview opens the reviews it counts', (tester) async {
+    final screen = await open(tester, _pages['quality']!);
+    await screen.tap('Contradictions');
+
+    expect(find.byType(ReviewsScreen), findsOneWidget);
+    expect(
+      screen.asked.last.query,
+      allOf(containsPair('state', 'waiting'), containsPair('kind', 'third_look')),
+    );
+  });
+
+  testWidgets('a result an AI looked at is said to be that', (tester) async {
+    final screen = await open(tester, _pages['reviews']!);
+    final byAnAi = rowsOf((kept('quality')['$office/quality/reviews']! as Map)['data'])
+        .firstWhere((one) => rowsOf(one['remarks']).isNotEmpty);
+
+    expect(screen.says('${rowsOf(byAnAi['remarks']).first['en']}'), isTrue);
+  });
+
+  testWidgets('a verdict goes with the result that was read and names what was found', (
+    tester,
+  ) async {
+    final screen = await open(
+      tester,
+      _review(41),
+      answers: {
+        'POST $office/quality/reviews/41/give': {'data': <String, Object>{}},
+      },
+    );
+    await screen.tap('Give the verdict');
+    // Nothing goes out without a verdict.
+    await screen.tap('Give the verdict');
+    expect(sentTo(screen, 'POST', '$office/quality/reviews/41/give'), isEmpty);
+
+    await screen.tap('Verdict');
+    await screen.tap('Sent back');
+    await screen.enter('Note', 'Read the books again.');
+    await screen.tap('Give the verdict');
+
+    expect(sentTo(screen, 'POST', '$office/quality/reviews/41/give'), [
+      {'verdict': 'returned', 'note': 'Read the books again.', 'seen': 3, 'digest': 'a' * 64},
+    ]);
+  });
+
+  testWidgets('a verdict on a result that changed is not taken, and what was written stays', (
+    tester,
+  ) async {
+    final screen = await open(
+      tester,
+      _review(41),
+      answers: {
+        'POST $office/quality/reviews/41/give': (Asked _) async =>
+            (409, {'message': 'Nothing was saved.', 'problems': <String>[]}),
+      },
+    );
+    await screen.tap('Give the verdict');
+    await screen.tap('Verdict');
+    await screen.tap('Accepted');
+    await screen.enter('Note', 'It is right.');
+    await screen.tap('Give the verdict');
+
+    expect(screen.says('It changed since you read it'), isTrue);
+    expect(screen.asked.where((one) => one.path == '$office/quality/reviews/41').length, 2);
+    await screen.tap('Give the verdict');
+    expect(find.text('It is right.'), findsOneWidget);
+  });
+
+  testWidgets('whoever may not give it reads why, and finds no button', (tester) async {
+    final review = kept('quality')['$office/quality/reviews/41'];
+    final screen = await open(
+      tester,
+      _review(41),
+      answers: {
+        '$office/quality/reviews/41': withData(review, {
+          'may': <String>[],
+          'why_not': [
+            {'code': 'did_the_work', 'en': 'You asked for this work.', 'ar': 'طلبت هذا العمل.'},
+          ],
+        }),
+      },
+    );
+
+    expect(screen.lines, isNot(contains('Give the verdict')));
+    expect(screen.says('You asked for this work.'), isTrue);
+  });
+
+  testWidgets('a figure without a value is not known, and never nought', (tester) async {
+    final screen = await open(tester, _review(41));
+
+    expect(screen.says('Not known'), isTrue);
+    expect(screen.lines.where((line) => RegExp(r'^0(\.0+)? KWD$').hasMatch(line)), isEmpty);
+    expect(screen.lines, contains('1,250.500 KWD'));
+  });
+
+  testWidgets(
+    'employees stand by department and are not ranked, and what is not measured is said',
+    (tester) async {
+      final screen = await open(tester, _pages['performance']!);
+      final staff = rowsOf(
+        mapOf((kept('quality')['$office/performance']! as Map)['data'])['staff'],
+      );
+      final names = [for (final one in staff) '${mapOf(one['who'])['name']}'];
+
+      expect([
+        for (final line in screen.lines)
+          if (names.contains(line)) line,
+      ], names);
+      expect(
+        screen.lines.any(
+          (line) =>
+              line.startsWith('Cannot be said yet:') ||
+              line.startsWith('Nothing can be said about'),
+        ),
+        isTrue,
+      );
+      for (final word in const ['best', 'worst', 'rank', 'score']) {
+        expect(screen.lines.where((line) => line.toLowerCase().contains(word)), isEmpty);
+      }
+    },
+  );
+
+  testWidgets('months counted in another way do not stand on the line', (tester) async {
+    final screen = await open(tester, _pages['one employee']!);
+    final months = rowsOf(
+      mapOf((kept('quality')['$office/performance/12']! as Map)['data'])['months'],
+    );
+    final last = months.last['method_version'];
+    final chart = tester.widget<TrendChart>(find.byType(TrendChart));
+
+    expect(chart.points.length, months.where((one) => one['method_version'] == last).length);
+    expect(chart.points.length, lessThan(months.length));
+    expect(screen.says('Earlier months were counted in another way'), isTrue);
+  });
+
+  testWidgets('what cannot be compared says why instead of figures', (tester) async {
+    final screen = await open(
+      tester,
+      _pages['one employee']!,
+      answers: {
+        '$office/performance/12': (Asked one) async => withData(
+          kept('quality')['$office/performance/12'],
+          one.query['with'] == null
+              ? {}
+              : {
+                  'beside': {
+                    'who': {'id': 'd13', 'being': 'ai', 'name': 'Salem', 'name_ar': 'سالم'},
+                    'comparable': false,
+                    'why': {
+                      'code': 'no_like_work',
+                      'en': 'They did no work of the same kind.',
+                      'ar': 'لم يؤديا عملاً من النوع نفسه.',
+                    },
+                    'works': <Object>[],
+                    'this': <Object>[],
+                    'other': <Object>[],
+                  },
+                },
+        ),
+      },
+    );
+    await screen.tap('Beside');
+    await screen.tap('Salem');
+
+    expect(screen.asked.last.query, containsPair('with', 'd13'));
+    expect(screen.says('They cannot be compared'), isTrue);
+    expect(screen.says('They did no work of the same kind.'), isTrue);
+  });
+
+  testWidgets('what only a part of the runs cost is said to be at least that', (tester) async {
+    final screen = await open(tester, _pages['one employee']!);
+
+    expect(screen.says('At least 6.72 USD'), isTrue);
+    expect(screen.says('What 2 runs cost is not known.'), isTrue);
+  });
+
+  testWidgets('a model that was not asked enough is not called bad', (tester) async {
+    final models = kept('quality')['$office/quality/models']! as Map;
+    final screen = await open(tester, _pages['models']!);
+
+    expect(screen.says('proves nothing'), isTrue);
+    expect((models['meta'] as Map)['never_cheaper'], isNotEmpty);
+    expect(screen.says('Never handed to a cheaper model to save money'), isTrue);
+  });
+
+  testWidgets('what offices could share is only asked for whoever may change the staff', (
+    tester,
+  ) async {
+    final screen = await open(
+      tester,
+      _pages['advice']!,
+      answers: {
+        '$office/quality/advice': {
+          'data': <Object>[],
+          'meta': {'days': 90, 'may': <String>[]},
+        },
+      },
+    );
+
+    expect(
+      screen.asked.map((one) => one.path),
+      isNot(contains('/workforce/center/advice/sharing')),
+    );
+  });
+
+  test('the rules go out as they came in when nothing was changed', () {
+    final rules = mapOf(mapOf((kept('quality')['$office/quality/rules']! as Map)['data'])['rules']);
+
+    expect(rulesSaid(rulesHeld(rules)), rules);
+  });
+}

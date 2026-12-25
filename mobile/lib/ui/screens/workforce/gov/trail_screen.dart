@@ -64,7 +64,7 @@ class _TrailScreenState extends State<TrailScreen> {
       final gov = GovRepository(office.desk);
       String t(String key) => govSay(strings, 'trail.$key');
       final actions = [
-        for (final key in listOf(_choices['actions']))
+        for (final key in {...listOf(_choices['actions']), ?widget.start['action']})
           ('$key', _called(strings, key), null as String?),
       ]..sort((one, other) => one.$2.compareTo(other.$2));
 
@@ -77,6 +77,9 @@ class _TrailScreenState extends State<TrailScreen> {
             FormAsk.choice('person', t('person'), [
               for (final one in rowsOf(_choices['people']))
                 ('${one['id']}', '${one['name']}', null),
+              // What a link named is a choice before the first answer has said whom it is about.
+              if (widget.start['person'] case final named? when _choices.isEmpty)
+                (named, '…', null),
             ]),
             FormAsk.day('from', t('from')),
             FormAsk.day('to', t('to')),
