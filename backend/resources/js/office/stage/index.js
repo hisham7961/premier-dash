@@ -408,7 +408,7 @@ export function createStage(canvas, options = {}) {
         onDrawn(fn) { after.add(fn); return () => after.delete(fn); },
         busy(key, yes) { if (yes) busy.add(key); else busy.delete(key); if (yes) invalidate(); },
         invalidate,
-        seen(floorId, x, z) { const p = project(floorId, x, 1, z); return { seen: p.seen, px: rig.measure(canvas.clientHeight * renderer.getPixelRatio(), p.far) }; },
+        seen(floorId, x, z) { const p = project(floorId, x, 1, z); return { seen: p.seen, px: rig.measure(canvas.clientHeight * renderer.getPixelRatio(), p.far) * (tower?.on() ? 0.6 : 1) }; }, // tower: behind the glass of the house a plainer figure is enough
         project, pick,
         select(id) {
             chosen = id;
