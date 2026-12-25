@@ -41,7 +41,7 @@ export function standing(wall, eye, place = null) {
 }
 
 export const PAINT = {
-    plaster: '#c5bab1', skirting: '#5a4232', cap: '#ebe5df', cut: '#ebe5df', post: '#3a3532', rail: '#e6ddd2', pane: '#dbe6e8', stone: '#c9beb6', facade: '#d2c8c0', lining: '#3a2b22', brass: '#b28a50',
+    plaster: '#c5bab1', skirting: '#5a4232', cap: '#ebe5df', cut: '#ebe5df', post: '#3a3532', rail: '#e6ddd2', pane: '#dbe6e8', stone: '#ccc8c8', facade: '#d6d0cc', lining: '#3a2b22', brass: '#b28a50',
 };
 export const ACCENT = { navy: '#2b3547', teal: '#465b59', sand: '#b9a48e', stone: '#a89989', walnut: '#8a6c55', green: '#6d7860' };
 const FACED = { walnut: 'panels', stone: 'slabs' }; // what the wall of a room is made of, by its tint
