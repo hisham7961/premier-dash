@@ -1,6 +1,6 @@
 /*
  * What makes a centre out of its list of pages: one entry in the main menu, and its pages in groups
- * inside it. The legal centre and the strategic centre are the two there are.
+ * inside it. There are three: the legal centre, the strategic centre and the centre of the workforce.
  *
  * A centre is `{ home, groups, pages, within, title, groupName, pageName }`:
  *

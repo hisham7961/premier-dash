@@ -1,0 +1,55 @@
+<script setup>
+/*
+ * One piece of work in a line: what, who has it, where it stands, how far it is and until when. It leads to
+ * the one page of that task. `rows` of them stand in a `ul`; a long list is a `DataTable`.
+ */
+import { computed } from 'vue';
+import OpenableName from '../../OpenableName.vue';
+import StateMark from './StateMark.vue';
+import StatusChip from '../../StatusChip.vue';
+import StepsDone from './StepsDone.vue';
+import WhoLine from './WhoLine.vue';
+import { isolateFigures } from '../../figureText.js';
+import { inLocale } from '../../../lib/bilingual.js';
+import { formatDate } from '../../../lib/format.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    /** `{ id, title, title_ar, who, stage, why, steps_done, steps_known, due, is_overdue, priority, to }`; `priority` is `low|normal|high|urgent`, null is not said. */
+    order: { type: Object, required: true },
+    /** Without who has it, on the page of that person. */
+    own: { type: Boolean, default: false },
+});
+
+const { t, locale } = useI18n();
+const isMarked = computed(() => ['high', 'urgent'].includes(props.order.priority));
+const isOver = computed(() => ['completed', 'closed', 'cancelled'].includes(props.order.stage));
+</script>
+
+<template>
+  <li class="order">
+    <div class="order__what">
+      <p class="order__title"><OpenableName :to="order.to ?? null"><bdi>{{ inLocale(order, 'title', locale) }}</bdi></OpenableName></p>
+      <p class="order__about">
+        <StateMark of="order" :state="order.stage" :why="order.why" />
+        <StatusChip v-if="isMarked" :tone="order.priority === 'urgent' ? 'danger' : 'warning'" :label="t(`workforce.parts.priority.${order.priority}`)" />
+        <span v-if="order.due" class="order__due" :class="{ 'order__due--late': order.is_overdue }">{{ isolateFigures(t(order.is_overdue ? 'workforce.parts.order.late' : 'workforce.parts.order.due', { day: formatDate(order.due, locale) })) }}</span>
+      </p>
+    </div>
+    <WhoLine v-if="!own" :who="order.who" :size="32" />
+    <StepsDone v-if="!isOver" :done="order.steps_done ?? null" :known="order.steps_known ?? null" />
+  </li>
+</template>
+
+<style scoped>
+.order { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 20px; padding: 12px 0; border-block-end: 1px solid var(--border); }
+.order:last-child { border-block-end: 0; }
+.order p { margin: 0; }
+.order__title { font-size: 14.5px; line-height: 1.6; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.order__about { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-block-start: 4px !important; }
+.order__due { font-size: 13px; color: var(--text-muted); }
+.order__due--late { color: var(--danger-text); font-weight: 600; }
+@media (min-width: 760px) {
+    .order { grid-template-columns: minmax(0, 1fr) minmax(180px, 260px) 150px; align-items: center; }
+}
+</style>
