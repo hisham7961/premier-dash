@@ -6,7 +6,6 @@ namespace App\Domain\Workforce\Knowledge\Sources;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Strategy\Board\BoardPages;
-use App\Domain\Strategy\Center\CompaniesInReach;
 use App\Domain\Strategy\Standing;
 use App\Domain\Workforce\Knowledge\AtSource;
 use App\Domain\Workforce\Knowledge\Known;
@@ -46,7 +45,7 @@ final readonly class LessonsOfDecisions implements Source
      */
     private function lessons(SourceAsk $ask, ?array $ids = null): Collection
     {
-        return StrategyLesson::query()->with('decision')->whereIn('legal_entity_id', array_intersect(array_map(static fn ($one): int => (int) $one->id, $ask->companies), CompaniesInReach::of($ask->acting->user)))
+        return StrategyLesson::query()->with('decision')->whereIn('legal_entity_id', OpenStrategy::for($ask))
             ->where('state', StrategyLesson::APPROVED)->when($ids !== null, static fn ($its) => $its->whereKey(array_map(intval(...), $ids ?? [])))->orderByDesc('id')->limit(self::LATELY)->get();
     }
 

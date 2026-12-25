@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Knowledge\Sources;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Strategy\Center\CompaniesInReach;
 use App\Domain\Strategy\Planning\PlanPages;
 use App\Domain\Strategy\Standing;
 use App\Domain\Workforce\Knowledge\AtSource;
@@ -43,7 +42,7 @@ final readonly class PlansInForce implements Source
      */
     private function versions(SourceAsk $ask, ?array $ids = null): Collection
     {
-        return StrategyPlanVersion::query()->with('objectives')->whereIn('legal_entity_id', array_intersect(array_map(static fn ($one): int => (int) $one->id, $ask->companies), CompaniesInReach::of($ask->acting->user)))
+        return StrategyPlanVersion::query()->with('objectives')->whereIn('legal_entity_id', OpenStrategy::for($ask))
             ->where('state', StrategyPlanVersion::IN_FORCE)->when($ids !== null, static fn ($its) => $its->whereIn('strategy_plan_id', array_map(intval(...), $ids ?? [])))->get();
     }
 

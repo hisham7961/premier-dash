@@ -59,6 +59,9 @@ return [
         ],
         'workforce' => [
             'group' => 'The office of a group',
+            'memory' => ['keep' => 'Approving, ending and removing what is remembered', 'log' => 'Who was told what', 'terms' => 'What the office keeps and for how long'],
+            'memoryItem' => ['keep' => 'Approving, ending and removing what is remembered', 'hold' => 'Legal hold'],
+            'publicKnowledge' => ['propose' => 'Proposing common knowledge', 'decide' => 'Approving common knowledge'],
             'settings' => ['turn' => 'Turning the center and an office on and off'],
         ],
         'legal' => [

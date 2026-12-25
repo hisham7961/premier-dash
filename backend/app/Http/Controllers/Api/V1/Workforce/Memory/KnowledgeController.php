@@ -87,7 +87,7 @@ final class KnowledgeController extends Controller
 
         $shown = new KnowledgeView($office, $reader, $sight, $today);
         $this->log->leave($me, WorkforceKnowledgeRead::SEARCH, $asked['q'] ?? '', $rows->map(Recalling::key(...))->values()->all());
-        $counts = static fn (string $of): array => array_replace(array_fill_keys(WorkforceKnowledge::LAYERS, 0), self::inView($sight->narrow(WorkforceKnowledge::query()), $of, $today)->groupBy('layer')->selectRaw('layer, count(*) as many')->pluck('many', 'layer')->map(intval(...))->all());
+        $counts = static fn (string $of): array => array_replace(array_fill_keys(WorkforceKnowledge::LAYERS, 0), self::inView($sight->narrow(WorkforceKnowledge::query()), $of, $today)->groupBy('layer')->selectRaw('layer, count(*) as many')->pluck('many', 'layer')->map(static fn (mixed $many): int => (int) $many)->all());
 
         return response()->json([
             'data' => $rows->map(static fn (WorkforceKnowledge $one): array => $shown->of($one, $stand[(int) $one->id]))->all(),

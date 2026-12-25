@@ -23,7 +23,7 @@ final class KeepWorkforceKnowledge extends Command
     {
         [$ended, $forgotten] = [0, 0];
         /** @var Collection<int, WorkforceOffice> $all */
-        $all = $offices->upkeep(static fn (): Collection => WorkforceOffice::query()->orderBy('id')->get());
+        $all = $offices->upkeep(static fn (): Collection => WorkforceOffice::query()->with('members')->orderBy('id')->get());
 
         foreach ($all->filter($switch->isOnFor(...)) as $office) {
             // What is wrong in one office keeps no other from its turn.

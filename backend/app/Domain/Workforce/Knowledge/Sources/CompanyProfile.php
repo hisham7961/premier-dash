@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Knowledge\Sources;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Strategy\Center\CompaniesInReach;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Knowledge as Profile;
 use App\Domain\Strategy\Profile\Section;
@@ -15,7 +14,6 @@ use App\Domain\Workforce\Knowledge\Known;
 use App\Domain\Workforce\Knowledge\Source;
 use App\Domain\Workforce\Knowledge\SourceAsk;
 use App\Models\LegalEntity;
-use App\Models\User;
 
 /** What the company says of itself: its profile in the version that was approved. */
 final readonly class CompanyProfile implements Source
@@ -34,7 +32,7 @@ final readonly class CompanyProfile implements Source
         $found = [];
 
         foreach ($ask->companies as $company) {
-            $profile = $this->readable($company, $ask->acting->user);
+            $profile = $this->readable($company, $ask);
 
             foreach ($profile?->sections() ?? [] as $section => $statements) {
                 $names = self::sectionNames($section);
@@ -63,7 +61,7 @@ final readonly class CompanyProfile implements Source
 
         foreach ($ask->companies as $company) {
             $mine = array_filter($ids, static fn (string $id): bool => str_starts_with($id, $company->id.':'));
-            $profile = $mine === [] ? null : $this->readable($company, $ask->acting->user);
+            $profile = $mine === [] ? null : $this->readable($company, $ask);
 
             foreach ($profile?->sections() ?? [] as $section => $statements) {
                 foreach ($statements as $one) {
@@ -78,9 +76,9 @@ final readonly class CompanyProfile implements Source
         return $stand;
     }
 
-    private function readable(LegalEntity $company, User $reader): ?Profile
+    private function readable(LegalEntity $company, SourceAsk $ask): ?Profile
     {
-        return CompaniesInReach::whyNot($reader, (int) $company->id) === null ? $this->knowledge->of($company)->without($reader) : null;
+        return in_array((int) $company->id, OpenStrategy::for($ask), true) ? $this->knowledge->of($company)->without($ask->acting->user) : null;
     }
 
     /** @return array{en: string, ar: string} */
