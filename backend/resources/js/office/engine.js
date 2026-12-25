@@ -3,6 +3,7 @@
  * and out, and README.md for its three parts. Loaded only when an office is opened.
  */
 import { createArranging } from './arrange/index.js';
+import { fitted } from './arrange/people.js';
 import { createStage } from './stage/index.js';
 import { createCast } from './cast/index.js';
 import { createMotion } from './motion/index.js';
@@ -18,6 +19,7 @@ export function openOffice(canvas, options = {}) {
     let layout = null; // as it was given last
     let open = true;
     let figures = [];
+    let peopled = false; // an empty list is an answer too: nobody works here yet
     let still = options.motion === 'still';
     let arranging = null;
     let lightNow = options.light ?? 'light';
@@ -33,20 +35,8 @@ export function openOffice(canvas, options = {}) {
         Object.assign(world, { character: layout.character, of: layout });
         stage.setWorld(world);
         if (before && before.id === layout.id) motion.changeWorld(world); else motion.setWorld(world);
-        if (figures.length) motion.setFigures(figures);
+        if (peopled) motion.setFigures(figures);
     }
-    /** Whoever sat at a desk that is not there while somebody arranges stands in a room of the house until it is known where he goes; nobody is shown working without a desk. */
-    const fitted = (list) => {
-        const spare = world.floors[0]?.rooms.find((r) => r.kind === 'reception' || r.kind === 'lounge') ?? world.floors[0]?.rooms[0];
-        return list.map((f) => {
-            if (f.posture === 'away') return f;
-            const seat = f.seat && world.seats.get(f.seat);
-            if (seat) return seat.room === f.room ? f : { ...f, room: seat.room };
-            if (!f.seat && world.rooms.has(f.room)) return f;
-            const room = world.rooms.has(f.room) ? f.room : spare?.id;
-            return room ? { ...f, room, seat: null, posture: 'stands_idle' } : { ...f, posture: 'away' };
-        });
-    };
     const whoSits = (piece) => figures.filter((f) => f.seat?.startsWith(`${piece}:`)).map((f) => f.id);
 
     const tellSpots = () => {
@@ -61,7 +51,7 @@ export function openOffice(canvas, options = {}) {
 
     return {
         setLayout,
-        setFigures(list) { figures = list; if (world) motion.setFigures(arranging ? fitted(list) : list); },
+        setFigures(list) { figures = list; peopled = true; if (world) motion.setFigures(arranging ? fitted(list, world) : list); },
         /**
          * Somebody arranges the office in the picture; see `Arranging` in contract.js for what this gives back. It writes nothing: what
          * comes of it is told to `onChange`. What `setLayout` is given meanwhile is kept, and holds when `arrange(null)` ends it.
@@ -74,7 +64,7 @@ export function openOffice(canvas, options = {}) {
             const from = settled(how.layout ?? layout, layout);
             arranging = createArranging({
                 stage, motion, canvas, reader, light: lightNow, still: () => still,
-                settle(next, of) { world = next; Object.assign(world, { character: of.character, of }); motion.changeWorld(world); if (figures.length) motion.setFigures(fitted(figures)); },
+                settle(next, of) { world = next; Object.assign(world, { character: of.character, of }); motion.changeWorld(world); if (figures.length) motion.setFigures(fitted(figures, world)); },
             }, { whoSits, ...how, layout: from });
             return arranging;
         },

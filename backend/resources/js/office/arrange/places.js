@@ -3,7 +3,7 @@ import { FURNITURE, footprint, turned } from '../plan.js';
 import { cling, BACKED, INWARD, wallsFor } from './cling.js';
 import { fits } from './change.js';
 
-const TRIES = 48; // so many are shown to the law, a few milliseconds each
+const TRIES = 32; // so many are shown to the law, a few milliseconds each
 const meets = (a, b, by = 0) => Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1) > by && Math.min(a.z2, b.z2) - Math.max(a.z1, b.z1) > by;
 
 /**

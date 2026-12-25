@@ -6,7 +6,7 @@
  * meanwhile. What is held is moved in the picture alone; only when it is let go is the floor it stands on read, drawn and
  * walked anew, and no other.
  */
-import { FURNITURE, footprint, readPlan, turned } from '../plan.js';
+import { FURNITURE, footprint, settled, turned } from '../plan.js';
 import * as change from './change.js';
 import { cling, clingLine } from './cling.js';
 import { createDrawing } from './drawing.js';
@@ -610,7 +610,7 @@ export function createArranging({ stage, motion, canvas, reader, light, still, s
         const rounds = [];
         for (const p of shownProblems) {
             if (p.on === 'piece') { pieces(p.id); if (p.other) pieces(p.other); } else if (p.on === 'seat') {
-                for (const id of [p.id, p.other]) { const s = id && read.seats.get(id); if (s && s.floor === floor.id) { const base = read.pieces.get(s.piece); const at = drawn.has(s.piece) ? taken(poseOf(base), drawn.get(s.piece))(s) : s; rounds.push({ kind: 'spot', x: at.x, z: at.z, w: 0.95, d: 0.95, wrong: true }); } }
+                for (const id of [p.id, p.other]) { const s = id && read.seats.get(id); if (s && s.floor === floor.id) { const base = read.pieces.get(s.piece); const at = drawn.has(s.piece) ? taken(poseOf(base), drawn.get(s.piece))(s) : s; rounds.push({ kind: 'spot', x: at.x, z: at.z, w: 0.95, d: 0.95, wrong: true }); out.set(s.id, { x: at.x, z: at.z, turn: at.turn, w: 0.62, d: 0.62, h: 1.02 }); } }
             } else if (p.on === 'room') {
                 const r = read.rooms.get(p.id);
                 const o = p.other && read.rooms.get(p.other);
@@ -884,7 +884,7 @@ export function createArranging({ stage, motion, canvas, reader, light, still, s
         take(next, { anew = false } = {}) {
             letGo();
             if (anew) { past.length = 0; future.length = 0; }
-            hold(next);
+            hold(settled(next, layout));
         },
         /** Only looking, with the walls up and without tools, by day, in the evening and from outside; `false`: on with it. */
         look(yes = true) { letGo(); looking = Boolean(yes); hover(null); meant = null; stage.raises(looking); steady(); },
@@ -913,6 +913,3 @@ export function createArranging({ stage, motion, canvas, reader, light, still, s
         },
     };
 }
-
-/** For tests and the light plan of the page: the tools of `change.js` and the law, without a picture. */
-export { change, readPlan };

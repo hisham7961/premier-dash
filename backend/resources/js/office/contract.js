@@ -66,6 +66,7 @@ export const MOTIONS = ['still', 'calm', 'full'];
  * @property {(id: string, voice: Voice|null) => void} setVoice   moves the lips of somebody while a sound that the page plays can be heard
  * @property {{home: () => void, fit: () => void, zoomBy: (n: number) => void, turnBy: (degrees: number) => void, moveBy: (x: number, z: number) => void, goTo: (what: {building?: true, floor?: string, room?: string, figure?: string}) => void, follow: (id: string|null) => void, floor: () => string}} view
  * @property {(id: string|null) => void} select                a figure or a room: ringed, nothing else
+ * @property {(options: ArrangeOptions|null) => Arranging|null} arrange   somebody arranges the office in the picture; null ends it. Meanwhile figures and light may be set as always; a layout that `setLayout` is given is kept and holds when it ends
  * @property {() => void} pause    nothing is drawn or worked out until resume()
  * @property {() => void} resume
  * @property {() => Stats} stats
@@ -88,6 +89,83 @@ export const MOTIONS = ['still', 'calm', 'full'];
  * @property {(spots: {figures: Spot[], rooms: Spot[], floors: Spot[]}) => void} [onSpots]   when anything the page writes beside has moved; the page draws the words. A floor has a spot only while the building is seen: there its line to a plate begins
  * @property {(part: number) => void} [onLoading]               0 to 1
  * @property {() => void} [onReady]                             the first whole picture stands
+ * @property {(what: 'no_graphics'|'lost'|'back'|'files_missing') => void} [onTrouble]
+ */
+
+/**
+ * What `office.arrange(options)` gives back while somebody arranges: tools that take a layout to the next one and tell it with
+ * `onChange`. Nothing is written anywhere, and no layout that was given in or out is ever changed in place: one may be kept, compared
+ * and sent as it is. `ids`: one id, several, or nothing for what is chosen. An id is that of a piece, a room, a floor, or `<room>/<n>`
+ * for its n-th door, counted from 1. Lengths in metres, turns in degrees. A tool gives back false, null or [] when nothing came of it.
+ *
+ * @typedef {{code: string, on: 'house'|'floor'|'room'|'piece'|'door'|'seat', id: string|null, other: string|null, line: string, floor: string|null}} Problem   `code`: the same word as the server's, for the sentence of the page; `line`: as `problemsOfLayout` says it
+ * @typedef {{what: 'added'|'moved'|'turned'|'exchanged'|'copied'|'removed'|'set'|'resized'|'undone'|'redone', id?: string|null, undo: number, redo: number}} Step   how many steps lead back and forward now
+ * @typedef {{kind: 'piece'|'room'|'door'|'floor', id: string, floor: string, room: string|null, all?: string[], piece?: Piece, figures?: string[], value?: Room|Floor, door?: Door}} Taken   what is chosen, with everything a panel beside it needs; `figures`: who sits at the piece
+ *
+ * @typedef {Object} ArrangeOptions
+ * @property {Layout} [layout]                                   a draft to go on with; otherwise the one that is shown
+ * @property {(layout: Layout, problems: Problem[], step: Step) => void} [onChange]   after each step, also of undo and redo; not while something is in the hand
+ * @property {(problems: Problem[]) => void} [onProblems]        whenever they are others, also while something is in the hand
+ * @property {(taken: Taken|null) => void} [onPick]
+ * @property {(taken: Taken|null) => void} [onHover]
+ * @property {(spots: {problems: (Problem & {x: number, y: number, seen: boolean})[], chosen: {id: string, x: number, y: number, seen: boolean}|null, held: boolean}) => void} [onSpots]   after each picture: where the page writes what is wrong, and where a small bar of tools may stand; CSS pixels of the canvas
+ * @property {boolean} [snap]                                    clinging to walls and neighbours, on unless false; the Alt key is without it for a moment
+ *
+ * @typedef {Object} Arranging
+ * @property {() => Layout} layout
+ * @property {() => Problem[]} problems
+ * @property {() => string[]} chosen
+ * @property {(id: string) => Taken|null} find
+ * @property {(ids: string|string[]|null) => void} choose
+ * @property {(id: string) => boolean} goTo                      chooses it and goes there, on whatever floor it is; also the seat of a problem
+ * @property {(yes?: boolean) => boolean} snap
+ * @property {(kind: string, at?: {x?: number, z?: number, turn?: number, tint?: string, room?: string}) => string|null} add   without a place it finds one that the law has nothing against
+ * @property {(what: string|object, event?: PointerEvent|null, more?: {tint?: string}) => void} hold   from a catalogue: a kind or a room set is in the hand from this pointerdown on and stands where it is let go; a mere press lets it find its place. Without an event it goes with the mouse until the next click. Escape puts it away
+ * @property {(ids: string|string[]|undefined, to: {x?: number, z?: number, dx?: number, dz?: number}) => boolean} move
+ * @property {(ids?: string|string[], degrees?: number) => boolean} turn
+ * @property {(ids: string|string[]|undefined, kind: string) => boolean} exchange   the number of the piece stays, and with it whoever sits there
+ * @property {(ids?: string|string[]) => string[]} copy
+ * @property {(ids?: string|string[]) => boolean} remove          a room with what is in it; never the lift, the entrance or the ground floor
+ * @property {(id: string, fields: object) => boolean} set        by numbers and words: of a piece `x z turn kind tint`, of a door `side at width leaf`, of a room `x z w d finish tint kind trade walls names department cut`, of a floor `names`; null takes a field away
+ * @property {(room: string, side: 'n'|'e'|'s'|'w', by: number, how?: {alone?: boolean}) => boolean} wall   along x or z; the room behind it gives way unless `alone`
+ * @property {(room: string, door?: Partial<Door>) => string|null} addDoor
+ * @property {(set: object, at?: {x?: number, z?: number, floor?: string, force?: boolean}) => string[]} addRoom   a room set, or `{kind, w, d}`
+ * @property {(room: string) => object|null} asSet                the room as a set to be kept: from its corner, without names, people or a department
+ * @property {(how?: {at?: number, like?: string, names?: {en: string, ar: string}}) => string} addFloor
+ * @property {(id: string, to: number) => boolean} moveFloor
+ * @property {(fields: Character) => boolean} character
+ * @property {(fields: {width?: number, depth?: number, cut?: number}) => boolean} house   of all floors
+ * @property {() => boolean} undo
+ * @property {() => boolean} redo
+ * @property {() => {undo: number, redo: number}} can
+ * @property {(layout: Layout, how?: {anew?: boolean}) => void} take   what the server gave back holds and is no step; `anew`: another draft, with nothing to go back to
+ * @property {(yes?: boolean) => void} look                      walls up and no tools, to look at it by day, in the evening and from outside; false goes on
+ */
+
+/**
+ * What `openWardrobe(canvas, options)` of `wardrobe.js` gives back: one person from near, for choosing how somebody looks.
+ *
+ * @typedef {Object} Wardrobe
+ * @property {(look: Look, being?: 'ai'|'human') => Promise<void>} wear
+ * @property {(light: 'light'|'dark') => void} setLight
+ * @property {(motion: 'full'|'calm'|'still') => void} setMotion
+ * @property {(what: 'whole'|'near') => void} view               head and shoulders, or the whole person
+ * @property {(degrees: number) => void} turnBy                  as a hand on the picture and the arrows left and right do
+ * @property {() => void} turn                                   once around
+ * @property {() => void} steps                                  a few steps, seen from the side
+ * @property {() => void} pause
+ * @property {() => void} resume
+ * @property {() => {draws: number, triangles: number, geometries: number, textures: number}} stats
+ * @property {() => void} close
+ *
+ * @typedef {Object} WardrobeOptions
+ * @property {Look} [look]
+ * @property {'ai'|'human'} [being]
+ * @property {'light'|'dark'} [light]
+ * @property {'full'|'calm'|'still'} [motion]
+ * @property {'whole'|'near'} [view]
+ * @property {boolean} [turns]                                   turns once around by itself in the beginning, unless false
+ * @property {() => void} [onReady]
  * @property {(what: 'no_graphics'|'lost'|'back'|'files_missing') => void} [onTrouble]
  */
 

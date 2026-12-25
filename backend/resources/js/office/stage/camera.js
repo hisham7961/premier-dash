@@ -74,7 +74,7 @@ export function createRig() {
     let atHome = true;
     let pace = 1;
     let lean = null; // the usual side and slope for as long as somebody arranges
-    const usual = () => whole(floor, aspect, lean?.turn ?? null, lean?.tilt ?? null);
+    const usual = () => whole(floor, aspect, lean ? (aspect < 0.9 && floor.width > floor.depth * 1.1 ? lean.turn - 90 : lean.turn) : null, lean?.tilt ?? null); // on a phone a wide house lies along the picture
 
     const bound = () => {
         want.far = clamp(want.far, NEAREST, home.far * 1.25);
