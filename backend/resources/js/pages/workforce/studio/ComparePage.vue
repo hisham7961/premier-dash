@@ -2,7 +2,7 @@
 /* What a version changes beside another one, which of it has to be tested and approved anew, and what happened to the employee so far. */
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import EventLine from '../../../components/workforce/shared/EventLine.vue';
+import HistoryPart from '../../../components/workforce/people/HistoryPart.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import StateMark from '../../../components/workforce/shared/StateMark.vue';
@@ -26,9 +26,7 @@ const resource = useWorkforceResource((ask) => ask(`/versions/${id}/compare`, be
 const told = computed(() => resource.data.value?.data ?? null);
 const deployment = computed(() => told.value?.employee?.id ?? null);
 const versions = useWorkforceResource((ask) => ask(`/deployments/${deployment.value}/versions`), { ready: () => deployment.value !== null });
-const history = useWorkforceResource((ask) => ask(`/deployments/${deployment.value}/history`), { ready: () => deployment.value !== null });
 const others = computed(() => (versions.data.value?.data ?? []).filter((one) => one.id !== id).map((one) => ({ value: String(one.number), label: word('one', { n: one.number, state: t(`workforce.parts.states.version.${one.state}`) }) })));
-const events = computed(() => (history.data.value?.data ?? []).map(({ by, facts, ...one }) => ({ ...one, who: by, about: null, facts: { ...facts, state: facts.state ?? facts.to } })));
 const sides = computed(() => [told.value.with, told.value.version].filter(Boolean));
 </script>
 
@@ -42,7 +40,7 @@ const sides = computed(() => [told.value.with, told.value.version].filter(Boolea
           <UiField v-if="others.length > 0" :label="word('beside')" for-id="beside"><UiSelect id="beside" v-model="beside" :options="others" :placeholder="word('usual')" /></UiField>
         </section>
         <WorkforceRegion :title="told.with ? word('changes', { n: told.version.number, with: told.with.number }) : word('first')" :subtitle="told.with ? word(told.changes.length === 0 ? 'same' : told.material ? 'material' : 'light') : word('firstNote')" :is-empty="() => told.changes.length === 0" :empty="word('same')"><VersionChanges :changes="told.changes" :is-first="told.with === null" /></WorkforceRegion>
-        <WorkforceRegion :title="word('history')" :resource="history" :rows="4"><EventLine :events="events" /></WorkforceRegion>
+        <HistoryPart v-if="told.employee" :one="told.employee" />
       </div>
     </RecordState>
   </WorkforcePage>

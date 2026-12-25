@@ -177,7 +177,7 @@ test('the preview says act by act what it may do, what never happens and what it
 
 test('two versions are compared step by step, and a first one stands beside nothing', async () => {
     const page = await open(`/workforce/studio/versions/${LATER}/compare`);
-    says(page.text(), /Version 2 beside version 1/, /tested and approved anew/, /Added: New duty/, /Taken away: Prepare the financial statements as a draft/, /Taken away: Profitability/, /What happened so far/);
+    says(page.text(), /Version 2 beside version 1/, /tested and approved anew/, /Added: New duty/, /Taken away: Prepare the financial statements as a draft/, /Taken away: Profitability/, /History/, /Its work was right for a quarter/);
     page.close();
 
     const first = await open(`/workforce/studio/versions/${REEM}/compare`);

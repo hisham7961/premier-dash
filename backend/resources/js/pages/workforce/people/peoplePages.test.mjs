@@ -5,11 +5,11 @@ import { readFileSync } from 'node:fs';
 import { openPage } from '../../../testing/openPage.mjs';
 import { strategyCompanies } from '../../../testing/strategy.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
-import { PEOPLE_NOT_THERE_YET, PEOPLE_PAGES, oneColleague, organisation, peopleAnswers, whole } from '../../../testing/workforcePeople.mjs';
+import { PEOPLE_PAGES, oneColleague, organisation, peopleAnswers, whole } from '../../../testing/workforcePeople.mjs';
 
 const O = '/workforce/offices/21';
 const open = (path, answers = {}, { locale = 'en', pages = [], permissions } = {}) => openPage(path, {
-    locale, invented: PEOPLE_NOT_THERE_YET,
+    locale,
     answers: { '/auth/me': holderOf([...PEOPLE_PAGES, ...pages], { locale, permissions }), '/workforce/center/offices': { data: workforceOffices() }, ...peopleAnswers(), ...answers },
 });
 const sent = (page) => page.asked.filter(({ method, path }) => method !== 'GET' && path.startsWith('/workforce/')).map(({ method, path, body }) => [method, path, body]);
@@ -78,7 +78,7 @@ test('a part that fails, is closed or is not there yet never takes the page with
     assert.match(page.text(), /Read the books/);
     page.close();
     const told = await open('/workforce/employees/13?part=learned');
-    assert.match(clean(told.text()), /Results accepted\s*92.5%[\s\S]*2 of 3\s*Too few were checked/);
+    assert.match(clean(told.text()), /Right results\s*98.4%[\s\S]*Accepted the first time\s*90%[\s\S]*2 of 9\s*Too few to give a share[\s\S]*Finished on time\s*92.5%[\s\S]*Not known yet\s*Nothing was forecast/);
     told.close();
     const later = await open('/workforce/employees/13?part=learned', { [`${O}/performance/13`]: refusal(404) });
     assert.match(later.text(), /Majed/);
@@ -194,7 +194,7 @@ test('what is mine is accepted and declined in the office it belongs to', async 
 test('the page of a decision leads to the employee behind it, in its own office, and asks nothing where the workforce is closed', async () => {
     const fixture = (name) => JSON.parse(readFileSync(new URL(`../../../../../../tools/screens/fixtures/strategy/${name}.json`, import.meta.url)));
     const at = '/strategy/companies/7/decisions/1';
-    const decision = (pages) => openPage('/strategy/decisions/1?entity=7', { invented: PEOPLE_NOT_THERE_YET, answers: {
+    const decision = (pages) => openPage('/strategy/decisions/1?entity=7', { answers: {
         '/auth/me': holderOf(['strategy.decision', ...pages]), '/strategy/center/companies': strategyCompanies(), [at]: fixture('decisions-one'), [`${at}/evidence`]: fixture('decisions-one-evidence'),
         '/strategy/companies/7/board-material': fixture('board-material'), '/strategy/companies/7/decisions/people': fixture('decisions-people'),
         '/workforce/mine/who-works-on': { data: [{ ...organisation().data.nodes[3], office: { id: 22, name: 'Gulf Harbour', name_ar: 'ميناء الخليج' } }] },
