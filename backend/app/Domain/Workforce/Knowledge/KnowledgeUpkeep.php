@@ -12,7 +12,7 @@ use App\Models\WorkforceOffice;
 use Illuminate\Support\Facades\DB;
 
 /** What time does to knowledge, for one office on the clock of its company: an end is written down, words go, old lines of the log go. */
-final readonly class Upkeep
+final readonly class KnowledgeUpkeep
 {
     /** How long it is kept who was told what. */
     private const LOG_KEPT_DAYS = 400;

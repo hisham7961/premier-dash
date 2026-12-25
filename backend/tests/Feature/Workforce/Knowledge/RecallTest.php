@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Knowledge;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Strategy\Profile\Section;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Knowledge\KnowledgeDesk;
 use App\Domain\Workforce\Knowledge\Known;
 use App\Domain\Workforce\Knowledge\RecallLimits;
 use App\Domain\Workforce\Knowledge\ToKeep;
+use App\Models\Jurisdiction;
+use App\Models\LegalCorrespondence;
+use App\Models\LegalEntity;
 use App\Models\StrategyDecision;
 use App\Models\StrategyLesson;
 use App\Models\StrategyPlan;
@@ -22,12 +26,14 @@ use App\Models\WorkforceOffice;
 use App\Models\WorkforcePerson;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\RemembersInAnOffice;
 use Tests\TestCase;
 
 /** What somebody or an employee is told: of one office, by today's rights, the record before the memory. */
 final class RecallTest extends TestCase
 {
+    use BuildsAnApprovedRule;
     use RefreshDatabase;
     use RemembersInAnOffice;
 
@@ -35,7 +41,7 @@ final class RecallTest extends TestCase
     {
         parent::setUp();
         $this->travelTo('2026-07-06 08:00:00');
-        $this->openTheMemory([P::FINANCE_VIEW, P::FINANCE_VIEW_PROFIT, P::SALES_VIEW]);
+        $this->openTheMemory([P::FINANCE_VIEW, P::FINANCE_VIEW_PROFIT, P::SALES_VIEW, P::LEGAL_VIEW_SENSITIVE_PARTIES]);
     }
 
     #[Test]
@@ -230,6 +236,42 @@ final class RecallTest extends TestCase
         $this->assertSame(['Soap buyers accept small steps'], $this->told($this->me($this->member), 'soap'));
         $this->assertSame([], $this->told($this->me($this->insider, $this->twoBooksOffice), 'soap'));
         $this->assertSame(0, $this->pastTheDoors(static fn (): int => WorkforceKnowledge::query()->count()), 'it was copied');
+    }
+
+    #[Test]
+    public function the_law_in_force_and_the_history_of_the_company_are_read_there_by_who_may_open_them(): void
+    {
+        $place = Jurisdiction::query()->create(['code' => 'ZZ', 'level' => 'country', 'country_code' => 'ZZ', 'name' => 'Invented place', 'name_ar' => 'مكان مخترع', 'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN]);
+        $rule = $this->approvedRule($place, RuleOutcome::RATE, ['rate' => '10', 'unit' => 'percent', 'tax' => 'vat'], key: 'vat.standard');
+        $letter = $this->unattended($this->ours, function () use ($place): LegalCorrespondence {
+            LegalEntity::query()->whereKey($this->ours->id)->update(['jurisdiction_id' => $place->id]);
+
+            return LegalCorrespondence::query()->create(['legal_entity_id' => $this->ours->id, 'jurisdiction_id' => $place->id, 'direction' => 'incoming', 'classification' => 'information_request', 'subject' => 'Lease of the warehouse', 'subject_ar' => 'إيجار المستودع', 'received_on' => '2026-05-02', 'state' => 'received']);
+        });
+        $this->app->forgetScopedInstances();
+        $me = $this->me($this->insider);
+
+        [$law] = $this->recalled($me, 'fixture rule');
+        $this->assertSame(['rule', 'source', '/legal/rules/versions/'.$rule->id, [P::LEGAL_VIEW]], [$law->source['kind'], $law->authority, $law->link, $law->restsOn]);
+        $told = $this->recalled($me, 'warehouse lease');
+        $this->assertSame([['history', '2026-05-02']], array_map(static fn (Known $one): array => [$one->source['kind'], $one->asOf], $told));
+
+        // Noted from the letter, it costs what the letter costs.
+        $noted = $this->kept($me, new ToKeep('observation', 'Warehouse', 'The owner wants an answer', ['kind' => 'history', 'id' => $told[0]->source['id'], 'title' => null]));
+        $this->assertSame([P::LEGAL_VIEW, P::LEGAL_VIEW_SENSITIVE_PARTIES], $noted->needs);
+        $this->assertCount(2, $this->recalled($me, 'warehouse'));
+        $this->unattended($this->ours, static fn () => LegalCorrespondence::query()->whereKey($letter->id)->update(['subject' => 'Lease of the old warehouse']));
+        $this->app->forgetScopedInstances();
+        $this->assertSame(Known::MOVED_ON, collect($this->recalled($me, 'warehouse'))->firstWhere('id', $noted->id)->outOfDate);
+
+        // Somebody who may read the law and not who a letter is about sees neither it nor what was made of it.
+        $lawyer = $this->userWith([P::WORKFORCE_VIEW, P::LEGAL_VIEW], [$this->books['ours']->id]);
+        $this->assertCount(1, $this->recalled($this->me($lawyer), 'fixture rule'));
+        $this->assertSame([], $this->recalled($this->me($lawyer), 'warehouse'));
+
+        foreach (['fixture rule', 'warehouse'] as $about) {
+            $this->assertSame([], $this->recalled($this->me($this->member), $about), $about);
+        }
     }
 
     #[Test]

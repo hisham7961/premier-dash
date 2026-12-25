@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Domain\Workforce\Knowledge\Upkeep;
+use App\Domain\Workforce\Knowledge\KnowledgeUpkeep;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
 use App\Models\WorkforceOffice;
@@ -19,7 +19,7 @@ final class KeepWorkforceKnowledge extends Command
 
     protected $description = 'End what an office remembers on its last day, and forget what it agreed to forget';
 
-    public function handle(OfficeContext $offices, WorkforceSwitch $switch, Upkeep $upkeep): int
+    public function handle(OfficeContext $offices, WorkforceSwitch $switch, KnowledgeUpkeep $upkeep): int
     {
         [$ended, $forgotten] = [0, 0];
         /** @var Collection<int, WorkforceOffice> $all */

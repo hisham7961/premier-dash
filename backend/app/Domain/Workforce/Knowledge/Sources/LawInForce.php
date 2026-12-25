@@ -58,7 +58,7 @@ final readonly class LawInForce implements Source
 
             foreach ($mine === [] ? [] : $this->governing($company, $ask) as [$rule, $version]) {
                 if (in_array($company->id.':'.$rule->key, $mine, true)) {
-                    $stand[$company->id.':'.$rule->key] = new AtSource(AtSource::markOf((int) $version->id), $rule->title, $version->version_label, $version->effective_from?->toDateString(), [Permissions::LEGAL_VIEW], '/legal/rules/versions/'.$version->id);
+                    $stand[$company->id.':'.$rule->key] = new AtSource(AtSource::markOf((int) $version->id), $rule->title, $version->version_label, $version->effective_from?->toDateString(), [Permissions::LEGAL_VIEW], RecordPage::about($version));
                 }
             }
         }
