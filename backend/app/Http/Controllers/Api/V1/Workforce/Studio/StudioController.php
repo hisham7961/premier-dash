@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Offices\OfficesInReach;
+use App\Domain\Workforce\Rhythm\TriggerCatalogue;
 use App\Domain\Workforce\Skills\SkillStandings;
 use App\Domain\Workforce\Staff\RightsOfEmployees;
 use App\Domain\Workforce\Staff\StaffDesk;
@@ -90,7 +91,7 @@ final class StudioController extends Controller
             'steps' => array_map(static fn (string $key): array => StudioAnswer::said('steps', $key), array_keys((array) __('workforce_studio.steps', [], 'en'))),
             'languages' => $words('language', Terms::LANGUAGES), 'tones' => $words('tone', Terms::TONES), 'sources' => $words('sources', Terms::SOURCES), 'may_begin' => $words('may_begin', Terms::MAY_BEGIN),
             'levels' => array_map(static fn (int $level): array => ['key' => $level] + Arr::mapWithKeys(['name' => 'en', 'name_ar' => 'ar'], static fn (string $language, string $as): array => [$as => (string) __('workforce_gov.levels.'.$level.'.name', [], $language), str_replace('name', 'says', $as) => (string) __('workforce_gov.levels.'.$level.'.says', [], $language)]), [1, 2, 3, 4]),
-            'models' => $words('model', Terms::MODELS), 'rhythms' => $words('rhythms', Terms::RHYTHMS), 'results' => $words('results', Terms::RESULTS), 'recipients' => $words('recipients', Terms::RECIPIENTS),
+            'models' => $words('model', Terms::MODELS), 'rhythms' => $words('rhythms', Terms::RHYTHMS), 'triggers' => array_map(static fn (string $key): array => ['key' => $key, 'name' => ($names = TriggerCatalogue::names($key))['en'], 'name_ar' => $names['ar']], TriggerCatalogue::all()), 'results' => $words('results', Terms::RESULTS), 'recipients' => $words('recipients', Terms::RECIPIENTS),
             'reviews' => $words('review', Terms::REVIEWS), 'risks' => $words('risks', array_keys(Terms::UNSAID['review'])),
             'limits' => array_map(static fn (array $one): array => $one + ['most' => Terms::ceilings()[$one['key']]], $words('limits', Terms::LIMITS)),
             'permissions' => array_map(SkillStandings::right(...), RightsOfEmployees::MAY_HOLD),

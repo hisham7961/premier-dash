@@ -46,6 +46,14 @@ function blocksOf(piece, kind) {
     });
 }
 
+const CHAIR = 0.24; // half as wide as a chair stands on the floor, less what nobody sees
+const ON_LEGS = new Set(['work', 'meet', 'visit']); // the places with a chair of their own; one sits on a sofa itself
+/** How far a place lies from the nearest edge of a piece, however that is turned; 0 on it. */
+function besideOf(seat, piece) {
+    const at = turned(seat.x - piece.x, seat.z - piece.z, -(piece.turn ?? 0));
+    return Math.min(...blocksOf({ id: piece.id, x: 0, z: 0 }, FURNITURE[piece.kind]).map((b) => Math.hypot(Math.max(b.x1 - at.x, 0, at.x - b.x2), Math.max(b.z1 - at.z, 0, at.z - b.z2))));
+}
+
 const clip = (points, keep) => { // what is left of an outline on one side of a line
     const out = [];
     points.forEach((p, n) => {
@@ -283,7 +291,7 @@ export function createReader() {
             });
             if (found.length) return found;
             const walked = floors.map((floor, index) => keep(floor, 'walked', () => walkedWrong(partOf(floor, index))));
-            for (const what of ['seats', 'chairs', 'ways']) found.push(...walked.flatMap((w) => w[what]));
+            for (const what of ['seats', 'chairs', 'legs', 'ways']) found.push(...walked.flatMap((w) => w[what]));
             const ways = floors.map((floor, index) => partOf(floor, index).ways);
             if (floors.length > 1) floors.forEach((f, n) => { if (!ways[n].some((w) => w.kind === 'lift')) found.push({ code: 'no_lift', on: 'floor', id: f.id, other: null, line: `floor ${f.id}: no lift`, floor: f.id }); });
             if (floors.length && !ways[0].length) found.push({ code: 'no_entrance', on: 'floor', id: floors[0].id, other: null, line: 'no entrance and no lift on the ground floor', floor: floors[0].id });
@@ -426,6 +434,7 @@ function walkedWrong(part) {
     return {
         seats: seats.filter((s) => !s.approach.length).map((s) => say('no_spot_beside_it', s, `seat ${s.id}: no spot beside it to sit down from`)),
         chairs: chairs.flatMap((a, n) => chairs.slice(n + 1).filter((b) => Math.hypot(a.x - b.x, a.z - b.z) < 0.6).map((b) => say('one_on_the_other', a, `seats ${a.id} and ${b.id}: one on the other`, b.id))),
+        legs: chairs.filter((s) => ON_LEGS.has(s.kind)).flatMap((s) => floor.pieces.filter((p) => FURNITURE[p.kind].solid && p.id !== s.piece && besideOf(s, p) < CHAIR).map((p) => say('one_on_the_other', s, `seat ${s.id} and piece ${p.id}: one on the other`, p.id))),
         ways: unreached(part).map((s) => say('no_way_to_it', s, `seat ${s.id}: no way to it from the entrance or the lift`)),
     };
 }

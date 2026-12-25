@@ -67,6 +67,15 @@ class Somebody {
   ]);
 }
 
+/// A name with the word that it is an AI employee, so that nobody takes it for a colleague.
+String calledWho(Strings strings, Object? who) {
+  final one = mapOrNull(who);
+  if (one == null) return strings('workforce.parts.nobody');
+  final name = isolated(inLanguage(strings, one['name'], one['name_ar']) ?? '');
+
+  return one['being'] == 'ai' ? '$name (${strings('workforce.parts.being.ai')})' : name;
+}
+
 /// Whoever a record names in one line, or that nobody is.
 String nameOrNobody(Strings strings, Object? said) =>
     Somebody.from(said)?.told(strings) ?? strings('workforce.parts.nobody');

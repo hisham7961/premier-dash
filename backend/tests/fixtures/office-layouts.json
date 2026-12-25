@@ -421,6 +421,54 @@
             ]
         },
         {
+            "name": "a plant that stands in the chair of a desk",
+            "set": {
+                "floors.0.rooms.0.pieces.4": {
+                    "id": "r2.p1",
+                    "kind": "plant_tall",
+                    "x": 4.25,
+                    "z": 1.33
+                }
+            },
+            "lines": [
+                "seat r2.d1:1 and piece r2.p1: one on the other"
+            ],
+            "codes": [
+                "one_on_the_other"
+            ]
+        },
+        {
+            "name": "a plant right beside the chair of a desk",
+            "set": {
+                "floors.0.rooms.0.pieces.4": {
+                    "id": "r2.p1",
+                    "kind": "plant_tall",
+                    "x": 4.35,
+                    "z": 1.33
+                }
+            },
+            "lines": [],
+            "codes": []
+        },
+        {
+            "name": "an armchair whose turned corner stands in the chair of a desk",
+            "set": {
+                "floors.0.rooms.0.pieces.4": {
+                    "id": "r2.p1",
+                    "kind": "armchair",
+                    "x": 4.5,
+                    "z": 1.33,
+                    "turn": 45
+                }
+            },
+            "lines": [
+                "seat r2.d1:1 and piece r2.p1: one on the other"
+            ],
+            "codes": [
+                "one_on_the_other"
+            ]
+        },
+        {
             "name": "one room over the other",
             "set": {
                 "floors.0.rooms.3.z": 4

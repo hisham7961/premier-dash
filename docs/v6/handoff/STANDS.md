@@ -80,6 +80,14 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - Nobody decides in a meeting what they proposed there, but the owner. A legal or strategic decision is never made in a meeting: the point leads to where it is.
 - On a page: `<TalkWith :employee />` beside an employee, `<MessagesAbout :about="{ kind, id, name }" />` on what is written about, `useWriting()`, `useRecords()`; `ChooseWho` takes `several`, `FormFields` the type `moment`.
 
+## When it begins, and what is done after a failure (`Rhythm`, `Recovery`, `Tower`, `../OPERATIONS_RECOVERY_AND_QUALITY.md`)
+- A schedule: `Contracts\Schedules` (`follow, next, add, change, turnOn, end`), kept by `Rhythm\ScheduleBook`. When something comes next is said by `Rhythm\OfficeHours::next()` alone: clock, weekend and quiet hours of the place.
+- Something happened that an employee may begin at: `Contracts\Triggers::heard(new Heard(...))`. What there is to hear of stands in `Rhythm\TriggerCatalogue`: a new event gets its line there, with both names and what it is about. The same change told a hundred times is one piece of work.
+- Neither an hour nor an event gives a right: work begins with the rights of whoever turned it on, asked for again when it is due.
+- What is done after a failure is one table, `Recovery\WhatIsDone::TABLE`, each line with its test and its words. Whose turn it is when much waits: `Work\RunTurns::claim()`.
+- A piece that has something for the control tower tags a class with `Tower\TellsTheTower` (`group, counts, lines`); each number leads to the list behind it.
+- On a page: `lib/workforce/ops.js` (`rhythmOf`, `clockOf`), `useScheduleActs`, `ScheduleRow`, `StateMark` of `schedule`, `turn`, `heard`, `look`.
+
 ## Skills (`Skills`)
 - `SkillDesk::use(ActingFor, string $key, array $input, ?Pulse): SkillResult` is the only way to run one. `SkillCatalogue::{all,get,has}`; whether one is ready in an office for a reader: `SkillStandings::in($office, $reader)`.
 - A result says `state, why, figures, tables, findings, sources, coverage, unknown, made, words`; for people `Told::result`, for a model `Told::forAModel` and nothing else.
@@ -132,6 +140,7 @@ Shared parts, the frame and how a page is listed: `resources/js/components/workf
 
 ## The phone (`mobile/lib/ui/screens/workforce`)
 The frame, the shared parts and how a page is added: `README.md` there. A page of the server that the phone does not draw yet stands in `mobile/test/workforce_still_to_come.dart`, written by `python3 tools/v5/phone_waits.py`; words come over from the web with `node tools/v6/phone_words.mjs`.
+Parts that others may use: `giveWork(page, …)`, `WorkOfSomebody`, `ResultsOfSomebody`, `CostOf`, `ReviewRow`, `CheckRows`, `TalkWith(employee, …)`, `MessagesAbout(about, …)`, `writeMessage(page, talk, …)`, `callMeeting(page, …)`, `calledWho(strings, who)`. Answers of the real shape for its tests: `node tools/v6/phone_answers.mjs <piece>`.
 
 ## Tests
 `Tests\Support\WorkforceWorld`: offices `$oursOffice, $twoBooksOffice, $ownBooksOffice, $plannedOffice, $theirsOffice, $groupOffice`, people `$owner, $insider, $stranger, $half, $adviser`; `employ`, `order`, `inOffice`, `pastTheDoors`, `putOffice`, `callAs`, `skillsAreThere`, `testsSay`. Beside it `WorkInAnOffice`, `SkillWorld`, `PaysForTheWorkforce`, `RemembersInAnOffice`.

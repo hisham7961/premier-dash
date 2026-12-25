@@ -8,6 +8,7 @@ use App\Domain\Support\CanonicalJson;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\Trials;
 use App\Domain\Workforce\Offices\OfficesInReach;
+use App\Domain\Workforce\Rhythm\TriggerCatalogue;
 use App\Domain\Workforce\Staff\EmployeeDraft;
 use App\Domain\Workforce\Staff\OnlyForeseen;
 use App\Domain\Workforce\Staff\StaffDesk;
@@ -147,13 +148,14 @@ final readonly class Builder
             'goals_without_a_measure' => $terms['goals'] !== [] && array_all($terms['goals'], static fn (array $one): bool => $one['measure'] === null),
             'governs_who_approves_this_level' => $terms['level'] >= Terms::BEGINS_FROM,
             'may_begin_nothing_named' => $terms['level'] >= Terms::BEGINS_FROM && $terms['may_begin'] === [],
+            'hears_of_what_it_has_no_work_for' => array_any($terms['triggers'], static fn (string $one): bool => TriggerCatalogue::isKnown($one) && TriggerCatalogue::workFor($one, array_column($terms['skills'], 'key')) === null),
             'approved_in_its_field' => $this->approvers->fieldOf($version) !== null,
         ])), 'workforce_studio.thoughts', self::STEP_OF_A_THOUGHT);
     }
 
     private const STEP_OF_A_THOUGHT = [
         'does_not_fit_what_the_company_does' => 'where', 'nobody_said_what_the_company_does' => 'where', 'what_it_needs_is_not_there' => 'skills', 'skills_are_not_ready' => 'skills', 'skills_read_beyond_its_ceiling' => 'skills',
-        'paid_skills_without_money' => 'costs', 'no_result_is_named' => 'results', 'goals_without_a_measure' => 'duties', 'governs_who_approves_this_level' => 'level', 'may_begin_nothing_named' => 'level', 'approved_in_its_field' => 'who',
+        'paid_skills_without_money' => 'costs', 'no_result_is_named' => 'results', 'goals_without_a_measure' => 'duties', 'governs_who_approves_this_level' => 'level', 'may_begin_nothing_named' => 'level', 'hears_of_what_it_has_no_work_for' => 'rhythm', 'approved_in_its_field' => 'who',
     ];
 
     /**

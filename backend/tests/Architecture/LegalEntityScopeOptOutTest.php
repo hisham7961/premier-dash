@@ -69,6 +69,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'what an owner needs to resolve a duplicate, and who holds it is a company fact §29 '
                 .'keeps out of a validation message.',
         ],
+        'Domain/Workforce/Academy/Place/PlaceOfPractice.php::company' => [
+            'kinds' => ['creates'],
+            'why' => 'A company of invention, for an employee to be tried on. It is written in a transaction '
+                .'that is always taken back, so it is never there for anybody.',
+        ],
         'Domain/Legal/LegalEntityDirectory.php::create' => [
             'kinds' => ['creates'],
             'why' => 'The entity does not exist yet. Every scope is a predicate on rows, and there is '
@@ -726,6 +731,8 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'Domain/Strategy/Parties/PartyBook.php',
             // Writes which of their companies stand under a common ceiling of research. No figure is read.
             'Domain/Strategy/Spend/CeilingDesk.php',
+            // Opens what an employee is tried on, whose companies and law are of invention and are taken back.
+            'Domain/Workforce/Academy/Place/LawOfInvention.php',
             // Whether a text for everybody names one of the companies or brands its writer may open. No figure is read.
             'Domain/Workforce/Knowledge/CommonKnowledge.php',
             'Http/Controllers/Api/V1/Legal/LegalChoiceController.php',

@@ -64,6 +64,18 @@ says in `may`; the phone works out no right, no state and no sum.
 - The words of the web come from `tools/v6/phone_words.mjs`. What the phone says alone, or in its own way, stands in
   `l10n/workforce/*_phone.dart` under `workforce.phone.`
 
+## Messages, meetings, talking (`talk/`)
+
+- `MessagesAbout({'kind': 'order', 'id': 4, 'name': …}, office:, auth:, filters:)` (`message_parts.dart`) is what was
+  written about one thing, on the page of that thing. `writeAct` and `writeMessage` (`write_message.dart`) are the one
+  form a message is written in, `/workforce/messages?to=d12` opens it from a link.
+- A meeting is drawn from `minutes` alone: `recordOf`, `answersTo` and `onTheirOwn` (`talk_words.dart`) put what the
+  server recorded in its order and add nothing. `meetingActs` and `pointActs` (`meeting_acts.dart`) draw what `may`
+  lists and read `seen` when they send.
+- `TalkWith(12, office:, auth:, filters:)` (`talk_with.dart`) is the talk with one employee. It opens
+  `ConversationScreen`, the one conversation of the app, about that employee; there is no second one. What an answer
+  offers as work is given by `AnswerOffer` (`legal/answer_offer.dart`).
+
 ## Links
 
 Every link the server names goes through `workforceLink` (`workforce_links.dart`). It asks first whether the reader

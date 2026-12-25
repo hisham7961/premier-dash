@@ -20,6 +20,9 @@ export const TERMS_OF = {
 /** The skills of the library, and those a version names that are not in it any more, by the name the server gave them. */
 export const withNamed = (library, named = []) => [...library, ...named.filter(({ key }) => !library.some((one) => one.key === key)).map((one) => ({ ...one, ready: false, why: 'its_piece_is_not_there', said: null, isGone: true }))];
 
+/** What comes on a day of the month; of a quarter it is a day of its first month. */
+const ON_A_DAY = ['month', 'quarter'];
+
 /** From this level on an employee begins work of its own, and from the second one it works on a schedule. */
 export const BEGINS_FROM = 3;
 /** Whether an employee in this state has terms in force, as `StaffMoves::hasTerms` says it. */
@@ -95,12 +98,11 @@ export function fieldsOf(step, { word, locale, choices, office = {}, held = {} }
                     { key: 'every', type: 'choice', label: say('every'), options: named(choices.rhythms), required: true },
                     { key: 'at', type: 'text', label: say('at'), placeholder: '08:00', options: ['07:00', '08:00', '12:00', '16:00'].map((at) => ({ value: at, label: at })), required: true },
                     { key: 'weekday', type: 'choice', label: say('weekday'), options: [7, 1, 2, 3, 4, 5, 6].map((day) => ({ value: String(day), label: say(`days.${day}`) })), when: ({ every }) => every === 'week' },
-                    { key: 'day', type: 'number', label: say('day'), hint: say('dayHint'), when: ({ every }) => every === 'month' },
+                    { key: 'day', type: 'number', label: say('day'), hint: say('dayHint'), when: ({ every }) => ON_A_DAY.includes(every) },
                     { key: 'skill', type: 'choice', label: say('withSkill'), options: (held.skills ?? []).map(({ key }) => ({ value: key, label: inLocale((office.skills ?? []).find((one) => one.key === key), 'name', locale) ?? key })) },
                 ],
             },
-            // What it hears of is named by whoever tells it. Here one can only be taken away.
-            ...(held.triggers?.length > 0 ? [{ key: 'triggers', type: 'several', label: say('triggers'), options: held.triggers.map((one) => ({ value: one, label: one })) }] : []),
+            ...(held.level < ON_A_SCHEDULE_FROM ? [] : [{ key: 'triggers', type: 'several', label: say('triggers'), hint: say('triggersHint'), options: named(choices.triggers) }]),
         ];
         case 'results': return [{
             key: 'results', type: 'rows', label: say('results'), add: say('addResult'), startsEmpty: true,
@@ -137,7 +139,7 @@ export function heldIn(step, { terms = {}, words = {} }) {
         case 'where': return { ...words, ...terms, responsible_user_id: words.responsible_user_id, ...Object.fromEntries(PEOPLE.map((what) => [what, calledIn(words, what)])) };
         case 'level': return { level: terms.level, may_begin: terms.may_begin, ...terms.limits, more: LIMITS.some((key) => (terms.limits?.[key] ?? null) !== null) };
         case 'costs': return { ...terms.budget, currency: terms.budget?.currency ?? 'USD', pays: AMOUNTS.some((key) => (terms.budget?.[key] ?? null) !== null) ? 'yes' : 'no', policy: terms.model?.policy, allowed: terms.model?.allowed };
-        case 'rhythm': return { ...terms, schedules: (terms.schedules ?? []).map(({ on, ...one }) => ({ ...one, weekday: one.every === 'week' ? String(on) : '', day: one.every === 'month' ? String(on) : '' })) };
+        case 'rhythm': return { ...terms, schedules: (terms.schedules ?? []).map(({ on, ...one }) => ({ ...one, weekday: one.every === 'week' ? String(on) : '', day: ON_A_DAY.includes(one.every) ? String(on) : '' })) };
         case 'results': return { results: (terms.results ?? []).map(({ kind, to }) => ({ kind, to: String(to) })) };
         case 'training': return { ...terms.review, escalate_to: String(terms.escalate_to ?? '') };
         case 'skills': return { ...terms, skills: (terms.skills ?? []).map(({ key }) => key) };
@@ -190,7 +192,7 @@ export function saidIn(step, fields, values, held = {}) {
             model: { policy: body.policy ?? held.policy, allowed: (fields.some(({ key }) => key === 'allowed') ? body.allowed : held.allowed) ?? [] },
         } };
         case 'rhythm': return { terms: {
-            schedules: keyed(body.schedules ?? []).map(({ key, every, at, weekday, day, skill }) => ({ key, every, at, on: every === 'week' ? whole(weekday) : every === 'month' ? whole(day) : null, skill: skill ?? null })),
+            schedules: keyed(body.schedules ?? []).map(({ key, every, at, weekday, day, skill }) => ({ key, every, at, on: every === 'week' ? whole(weekday) : ON_A_DAY.includes(every) ? whole(day) : null, skill: skill ?? null })),
             triggers: (fields.some(({ key }) => key === 'triggers') ? body.triggers : held.triggers) ?? [],
         } };
         case 'results': return { terms: { results: (body.results ?? []).map(({ kind, to }) => ({ kind, to: orAPerson(to) })) } };

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Workforce\Costs;
 
+use App\Domain\Workforce\Rhythm\TriggerCatalogue;
 use App\Models\AiSpend;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
@@ -27,7 +28,8 @@ final class AnIdleOfficeCostsNothingTest extends TestCase
         Http::fake();
         Http::preventStrayRequests();
         $this->budget($this->oursOffice, '50');
-        $this->employ($this->oursOffice, ['schedule' => [['days' => 'every', 'at' => '08:00']], 'budget' => ['day' => '5', 'currency' => 'USD']]);
+        // One that hears of everything there is to hear of, and may spend.
+        $this->employ($this->oursOffice, ['level' => 2, 'triggers' => TriggerCatalogue::all(), 'budget' => ['day' => '5', 'currency' => 'USD']]);
         // Whatever any piece of the center put on the clock, by its command or its name.
         $clock = array_filter(app(Schedule::class)->events(), static fn (Event $one): bool => str_contains($one->command.$one->description, 'workforce'));
 
@@ -39,7 +41,7 @@ final class AnIdleOfficeCostsNothingTest extends TestCase
             }
         }
 
-        self::assertSame([0, 0], [AiSpend::query()->count(), DB::table('workforce_purses')->count()]);
+        self::assertSame([0, 0, 0], [AiSpend::query()->count(), DB::table('workforce_purses')->count(), DB::table('workforce_runs')->count()]);
         Http::assertNothingSent();
         $told = $this->callAs($this->insider, 'GET', "/api/v1/workforce/offices/{$this->oursOffice->id}/costs")->assertOk()->json('data');
         self::assertSame(['0.000000', 0], [$told['spent']['total'], $told['used']['calls']]);

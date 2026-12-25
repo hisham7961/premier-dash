@@ -103,6 +103,7 @@ class LegalApprovalController extends Controller
         ApprovalOperation::WORKFORCE_VERSION_APPROVE => 'workforce_staff',
         ApprovalOperation::WORKFORCE_GRANT_GIVE => 'workforce_gov',
         ApprovalOperation::WORKFORCE_WORK_APPROVE => 'workforce_gov',
+        ApprovalOperation::WORKFORCE_LESSON_ADOPT => 'workforce_academy',
         ApprovalOperation::WORKFORCE_PLAN_START => 'workforce_chief',
         ApprovalOperation::WORKFORCE_DELIVERABLE_ACCEPT => 'workforce_chief',
     ];

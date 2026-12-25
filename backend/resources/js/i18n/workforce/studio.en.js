@@ -74,7 +74,7 @@ export default {
         sources: 'What it may draw on', sourcesHint: 'Beside what its skills read by themselves.', most: 'At most {n}', narrower: 'Narrower limits than usual',
         pays: 'May its work cost money?', paysHint: 'Without a budget it works with what costs nothing.', paysNo: 'No, nothing that is paid for', paysYes: 'Yes, within a budget',
         budget: { month: 'At most in a month', day: 'At most in a day', run: 'At most for one piece of work' }, currency: 'Currency', policy: 'Choice of model', policyHint: 'Which model writes for it, where one is needed.', allowed: 'Only these models',
-        schedules: 'It begins by itself', addSchedule: 'Add a time', every: 'How often', at: 'At', weekday: 'On', day: 'Day of the month', dayHint: '1 to 28', withSkill: 'With this skill', triggers: 'Also when this happens',
+        schedules: 'It begins by itself', addSchedule: 'Add a time', every: 'How often', at: 'At', weekday: 'On', day: 'Day of the month', dayHint: '1 to 28. Of a quarter: in its first month', withSkill: 'With this skill', triggers: 'Also when this happens', triggersHint: 'Several at once become one piece of work.',
         days: { 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday', 5: 'Friday', 6: 'Saturday', 7: 'Sunday' },
         results: 'Results', addResult: 'Add a result', kind: 'What', to: 'For',
         language: 'Language', tone: 'Tone', instructions: 'Instructions of your own', instructionsHint: 'At most {n} characters. They say how it works and give it no right, tool or exception. No passwords or keys.', escalateTo: 'Who hears of difficulties',

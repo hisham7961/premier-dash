@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import GiveFeedback from '../../../components/workforce/shared/GiveFeedback.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
@@ -67,12 +68,14 @@ const takeFile = () => dialog.ask({
           <ResultAnswer :result="result" />
           <ResultFigures v-if="result.figures.length > 0 || result.tables.length > 0" :result="result" />
           <p v-else class="result__none">{{ word('noFigures') }}</p>
+          <GiveFeedback :order="result.order_id" :result="result.id" />
           <WorkQuality :order="result.order_id" :result="result.id" @changed="record.load()" />
         </div>
         <div class="result__side">
           <p class="result__ways">
             <OpenableLink :to="result.to_order">{{ word('toWork') }}</OpenableLink>
             <OpenableLink v-if="result.to_review" :to="result.to_review">{{ word('review') }}</OpenableLink>
+            <OpenableLink :to="`/workforce/lessons?result=${result.id}&of=${result.order_id}`">{{ t('workforce.academy.lessons.fromResult') }}</OpenableLink>
           </p>
           <WorkforceRegion :title="word('basis')"><ResultBasis :result="result" /></WorkforceRegion>
         </div>

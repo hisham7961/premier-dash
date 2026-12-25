@@ -7,6 +7,7 @@ namespace App\Domain\Workforce\Governance;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Workforce\Academy\LessonDecision;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\Stage;
@@ -41,6 +42,10 @@ final class WhatIsAsked
             default => null,
         };
 
+        if (self::isAKeptLesson($request)) {
+            return ['en' => (string) __('workforce_gov.about.kept', [], 'en'), 'ar' => (string) __('workforce_gov.about.kept', [], 'ar')];
+        }
+
         if ($says === null) {
             $given = trim((string) ($request->payload['title'] ?? ''));
 
@@ -70,9 +75,13 @@ final class WhatIsAsked
         return $order === null || self::isKept($order) ? [] : (array) ($request->payload['questions'] ?? []);
     }
 
-    /** Whether a request is about work that is not open to somebody. Of nothing but work: what else an office asks is read by whoever may read the request. */
+    /** Whether a request is about work, or about a lesson, that is not open to somebody. What else an office asks is read by whoever may read the request. */
     public static function isKeptFrom(Approval $request, User $reader): bool
     {
+        if ($request->operation === ApprovalOperation::WORKFORCE_LESSON_ADOPT) {
+            return LessonDecision::rests($request, $reader);
+        }
+
         if ($request->operation !== ApprovalOperation::WORKFORCE_WORK_APPROVE) {
             return false;
         }
@@ -114,6 +123,19 @@ final class WhatIsAsked
 
             return [$employee, $order];
         });
+    }
+
+    /** @return string|null what is to be remembered of a lesson, for whom the lesson is open to */
+    public static function better(Approval $request): ?string
+    {
+        return self::isAKeptLesson($request) ? null : ($request->payload['purpose'] ?? null);
+    }
+
+    private static function isAKeptLesson(Approval $request): bool
+    {
+        $reader = app(CompanyContext::class)->user();
+
+        return $request->operation === ApprovalOperation::WORKFORCE_LESSON_ADOPT && ($reader === null || LessonDecision::rests($request, $reader));
     }
 
     private static function isKept(WorkforceOrder $order): bool

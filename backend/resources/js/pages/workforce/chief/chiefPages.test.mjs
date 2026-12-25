@@ -5,15 +5,16 @@ import { openPage } from '../../../testing/openPage.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 import { asks, became, plan, planFor, playbooks, project, projectLine, projects, SAMI, steps, versionOf } from '../../../testing/workforceChief.mjs';
 import { costOf } from '../../../testing/workforceCost.mjs';
+import { message, messages } from '../../../testing/workforceTalk.mjs';
 import { methods, result, resultLine, whom } from '../../../testing/workforceWork.mjs';
 
 const HERE = '/workforce/offices/21';
-const PAGES = ['workforce.ask', 'workforce.projects', 'workforce.projects.item', 'workforce.work', 'workforce.work.item', 'workforce.results.item', 'workforce.staff.item', 'workforce.staff'];
+const PAGES = ['workforce.ask', 'workforce.projects', 'workforce.projects.item', 'workforce.work', 'workforce.work.item', 'workforce.results.item', 'workforce.staff.item', 'workforce.staff', 'workforce.messages.one'];
 const refused = (status, message = 'Not here.', more = {}) => () => new Response(JSON.stringify({ message, details: [{ en: message, ar: message }], ...more }), { status });
 const open = (path, answers, { locale = 'en', offices = workforceOffices(), ...held } = {}) => openPage(path, {
     locale, answers: { '/auth/me': holderOf(PAGES, { locale, ...held }), '/workforce/center/offices': offices, [`${HERE}/playbooks`]: playbooks(), [`${HERE}/whom`]: whom(), [`${HERE}/methods`]: methods(), ...answers },
 });
-const one = (answer, more = {}) => ({ [`${HERE}/projects/4`]: answer, [`${HERE}/costs/of/project/4`]: costOf(), ...more });
+const one = (answer, more = {}) => ({ [`${HERE}/projects/4`]: answer, [`${HERE}/costs/of/project/4`]: costOf(), [`${HERE}/messages`]: messages([]), ...more });
 const read = (page) => page.text().replace(/\s+/g, ' ');
 const told = (page) => page.all('button').map((piece) => piece.text());
 const leads = (page, to) => page.all('a').some((link) => [link.props.href, link.props.to].includes(to));
@@ -231,6 +232,13 @@ test('the result is decided with a note and what follows; where the board or an 
     assert.equal(leads(lies, '/workforce/work/41'), true);
     assert.match(read(lies), /The joined result/, 'a result that cannot be read does not take the project away');
     lies.close();
+});
+
+test('what was written about a project stands on its page, and is written from there', async () => {
+    const page = await open('/workforce/projects/4', one(project('completed', { plan: versionOf(1, 'accepted') }), { [`${HERE}/messages`]: messages([message(50, { words: 'The launch moves to March.' })]) }));
+    assert.match(read(page), /Messages about this.*Write a message.*The launch moves to March\./);
+    assert.ok(page.asked.some(({ path, query }) => path === `${HERE}/messages` && query.get('project') === '4'));
+    page.close();
 });
 
 test('a change needs a change, and becomes a version with what was settled before', async () => {

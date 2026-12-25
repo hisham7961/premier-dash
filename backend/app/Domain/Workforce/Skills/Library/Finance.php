@@ -25,8 +25,8 @@ final class Finance extends Shelf
             ], opens: [Permissions::STRATEGY_VIEW_FINANCE, Permissions::REPORTS_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_BANK_BALANCES], needs: [OfficeNeeds::BOOKS], instead: ['financial_reports', 'own_figures_check']),
 
             self::skill('own_figures_check', 'read_records', ['finance', 'audit'], [Permissions::DASHBOARD_VIEW], [
-                self::tool('financial_audit', AsksATool::BOOKS, twice: true),
-            ], opens: [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE, Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_RECEIVABLES], needs: [OfficeNeeds::BOOKS_IN_ODOO], instead: ['financial_analysis'], version: 2),
+                self::tool('financial_audit', AsksATool::BOOKS, takes: ['range'], twice: true),
+            ], opens: [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE, Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_RECEIVABLES], needs: [OfficeNeeds::BOOKS_IN_ODOO], instead: ['financial_analysis'], version: 3),
 
             self::skill('financial_reports', 'read_figures', ['finance'], [Permissions::REPORTS_VIEW, Permissions::FINANCE_VIEW], [
                 new ReadsAStatement(self::STATEMENTS),
