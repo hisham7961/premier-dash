@@ -31,6 +31,11 @@ export const STATES = {
         pending: [waits, 'pending'], approved: [good, 'check'], rejected: [bad, 'close'], withdrawn: [quiet, 'close'],
         expired: [quiet, 'pending'], consumed: [good, 'check'], unknown: [quiet, 'unknown'],
     },
+    /** Whether something remembered is told: the state of an item of the memory or of what is common. */
+    knowledge: {
+        proposed: [waits, 'pending'], approved: [good, 'check'], coming: [quiet, 'pending'], refused: [bad, 'close'], expired: [quiet, 'power'], replaced: [quiet, 'sync'],
+        withdrawn: [quiet, 'close'], unknown: [quiet, 'unknown'],
+    },
     /** What a review said. */
     verdict: { passed: [good, 'check'], changes: [waits, 'alert'], rejected: [bad, 'close'], escalated: [waits, 'decisions'], none: [quiet, 'unknown'], unknown: [quiet, 'unknown'] },
 };

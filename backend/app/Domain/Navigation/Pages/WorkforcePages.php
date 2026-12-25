@@ -31,6 +31,10 @@ final class WorkforcePages
             new Page('workforce.costs.budgets', '/workforce/costs/budgets', [P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_COSTS], [...$offices, 'workforce.offices.costs.budgets.index']),
             new Page('workforce.costs.lines', '/workforce/costs/lines', [P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_COSTS], [...$offices, 'workforce.offices.costs.entries']),
             new Page('workforce.costs.load', '/workforce/costs/load', [P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_COSTS], [...$offices, 'workforce.offices.costs.load']),
+            new Page('workforce.memory', '/workforce/memory', [P::WORKFORCE_VIEW], ['workforce.offices.knowledge.index'], parts: ['keep' => [P::WORKFORCE_KNOWLEDGE], 'log' => [P::WORKFORCE_VIEW_AUDIT], 'terms' => [P::WORKFORCE_GOVERN]]),
+            new Page('workforce.memoryItem', '/workforce/memory/:knowledge', [P::WORKFORCE_VIEW], ['workforce.offices.knowledge.show'], parts: ['keep' => [P::WORKFORCE_KNOWLEDGE], 'hold' => [P::LEGAL_MANAGE_SETTINGS]]),
+            new Page('workforce.publicKnowledge', '/workforce/public-knowledge', [P::WORKFORCE_VIEW], ['workforce.center.public_knowledge.index'], parts: ['propose' => [P::WORKFORCE_KNOWLEDGE], 'decide' => [P::WORKFORCE_ADMINISTER]]),
+            new Page('workforce.preferences', '/workforce/preferences', [P::WORKFORCE_VIEW], ['workforce.mine.preferences.index']),
             // Governance and Control.
             new Page('workforce.settings', '/workforce/settings', [P::WORKFORCE_VIEW], $offices, parts: ['turn' => [P::WORKFORCE_ADMINISTER]]),
         ];

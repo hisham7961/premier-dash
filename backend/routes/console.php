@@ -556,6 +556,14 @@ Schedule::command('premier:strategy-turns')
     ->onOneServer()
     ->description('Queue the unattended work of the strategic center that is due for each company');
 
+// What an office remembers has a last day on the clock of its company, and words it agreed to forget.
+Schedule::command('premier:workforce-knowledge')
+    ->hourlyAt(17)
+    ->name('workforce-knowledge')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('End what an office of the workforce remembers on its last day, and forget what it agreed to forget');
+
 // Everybody who works in an office has a desk. What changes the registry sees to it at once; this makes up what
 // failed, takes in whoever begins today and gives back rooms that stood empty for thirty days.
 Schedule::command('premier:workforce-desks')

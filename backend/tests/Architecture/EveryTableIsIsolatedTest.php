@@ -38,6 +38,7 @@ final class EveryTableIsIsolatedTest extends TestCase
      * @var array<string, list<string>>
      */
     private const SHARED = [
+        'What everybody may know: it names no company, no person and nobody who looked for it' => ['workforce_public_knowledge'],
         'What the law says, which is public and belongs to nobody' => [
             'country_packs', 'country_pack_versions', 'jurisdictions', 'legal_authorities',
             'legal_rules', 'legal_rule_versions', 'legal_rule_version_sources', 'legal_rule_merge_reviews',
