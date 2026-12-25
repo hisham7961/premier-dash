@@ -44,7 +44,9 @@ export function openOffice(canvas, options = {}) {
         if (!options.onSpots || !world) return;
         const people = [];
         for (const [id, at] of motion.places()) people.push({ id, ...stage.project(at.floor, at.x, at.y + 1.95, at.z) });
-        const rooms = [...world.rooms.values()].map((r) => ({ id: r.id, ...stage.project(r.floor, r.centre.x, 0, r.z + r.d) }));
+        // The edge of a room is the one the reader looks over into it, from whichever side they stand.
+        const edge = (r) => [r.z + r.d, r.z].map((z) => stage.project(r.floor, r.centre.x, 0, z)).reduce((front, back) => (back.far < front.far ? back : front));
+        const rooms = [...world.rooms.values()].map((r) => ({ id: r.id, ...edge(r), wall: stage.project(r.floor, r.centre.x, 2.6, r.z + 0.1) }));
         options.onSpots({ figures: people, rooms, floors: stage.floorSpots() });
     };
     const offFrame = stage.onFrame((dt) => { motion.update(dt); arranging?.frame(dt); });

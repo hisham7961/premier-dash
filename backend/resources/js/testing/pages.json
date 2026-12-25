@@ -266,6 +266,7 @@
     {"id":"strategy.partner","address":"/strategy/partners/:party","all":["strategy.view"],"parts":{"judge":["strategy.evaluate_sources"]},"capability":"strategy"},
     {"id":"strategy.settings","address":"/strategy/settings","all":["strategy.view","strategy.administer"]},
     {"id":"workforce","address":"/workforce","all":["workforce.view"],"parts":{"group":["workforce.view_group","reports.view_combined"]},"capability":"workforce"},
+    {"id":"workforce.office","address":"/workforce/office","all":["workforce.view"],"parts":{"arrange":["workforce.design_office"],"give":["workforce.assign"],"costs":["workforce.view_costs"]},"capability":"workforce"},
     {"id":"workforce.organisation","address":"/workforce/organisation","all":["workforce.view"],"parts":{"staff":["workforce.staff"]},"capability":"workforce"},
     {"id":"workforce.rooms","address":"/workforce/rooms","all":["workforce.view","workforce.design_office"],"capability":"workforce"},
     {"id":"workforce.rooms.arrange","address":"/workforce/rooms/arrange","all":["workforce.view","workforce.design_office"],"capability":"workforce"},

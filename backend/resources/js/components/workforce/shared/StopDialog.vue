@@ -20,6 +20,8 @@ const props = defineProps({
     pause: { type: Boolean, default: false },
     /** `(reason) => Promise`: the request. */
     send: { type: Function, required: true },
+    /** What changed about it while this is open. */
+    note: { type: String, default: null },
 });
 const emit = defineEmits(['close', 'done']);
 
@@ -46,6 +48,11 @@ async function go() {
     open danger :title="word(`${way}Title.${kind}`, { name: asWritten(name) })" :body="word(`${way}Body.${kind}`)" :action="word(way)"
     :busy="busy" :refusals="refusals" @close="$emit('close')" @done="go"
   >
+    <p v-if="note" class="note" role="status">{{ note }}</p>
     <UiField required :label="word('reason')" :hint="word('reasonHint')" :error="missing" :for-id="id"><UiTextArea :id="id" v-model="reason" @input="missing = null" /></UiField>
   </ActDialog>
 </template>
+
+<style scoped>
+.note { margin: 0; font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--warning-text); }
+</style>

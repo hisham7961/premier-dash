@@ -58,6 +58,7 @@ return [
             'analysis' => ['prepare' => 'Writing plans and saying how they go'],
         ],
         'workforce' => [
+            'office' => ['arrange' => 'Arranging the office', 'give' => 'Giving work', 'costs' => 'What the work cost'],
             'studio' => [
                 'proposals' => 'Which staff the office could do with',
                 'approvers' => 'Naming who approves a field',

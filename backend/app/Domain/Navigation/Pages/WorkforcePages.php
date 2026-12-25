@@ -26,6 +26,8 @@ final class WorkforcePages
 
         return [
             new Page('workforce', '/workforce', [P::WORKFORCE_VIEW], $offices, parts: ['group' => [P::WORKFORCE_VIEW_GROUP, P::REPORTS_VIEW_COMBINED]]),
+            // The office as it is seen. Its page is led to from here and drawn by the piece that builds the pages.
+            new Page('workforce.office', '/workforce/office', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.now', 'workforce.offices.events', 'workforce.offices.figures.show', 'workforce.offices.layout.show', 'workforce.mine.houses'], parts: ['arrange' => [P::WORKFORCE_DESIGN_OFFICE], 'give' => [P::WORKFORCE_ASSIGN], 'costs' => [P::WORKFORCE_VIEW_COSTS]]),
             // Virtual Headquarters: who works for whom.
             new Page('workforce.organisation', '/workforce/organisation', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.organisation', 'workforce.offices.departments.index'], parts: ['staff' => [P::WORKFORCE_STAFF]]),
             // The house of the office: what stands, the draft somebody arranges, and its versions. Arranging is one right.

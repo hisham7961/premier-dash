@@ -38,7 +38,7 @@ final class WhoWorksOn
             return new Collection;
         }
 
-        $found = WorkforceDeployment::query()->with(['employee', 'department', 'office.members'])->where('state', '<>', WorkforceDeployment::RETIRED)
+        $found = WorkforceDeployment::query()->seenBy($reader)->with(['employee', 'department', 'office.members'])->where('state', '<>', WorkforceDeployment::RETIRED)
             ->when($company !== null, static fn (Builder $any): Builder => $any->whereIn('office_id', WorkforceOffice::query()->where(static fn (Builder $one): Builder => $one->where('legal_entity_id', $company)->orWhereHas('members', static fn (Builder $of): Builder => $of->where('legal_entity_id', $company)))->select('id')));
 
         $asked = match ($kind) {

@@ -75,7 +75,7 @@ Who: `{ id: 'd12'|'u7', being: 'ai'|'human', name, name_ar, title, title_ar, dep
 | `WhoFace` | `who, size` | The face alone, only where the name stands beside it. Pictures: `resources/office/faces/<cast>.webp`, initials until then |
 | `StateMark` | `state, of, why` or `told` | Any state. `of`: `figure` (default), `order`, `project`, `plan`, `part`, `deployment`, `office`, `approval`, `hold`, `grant`, `knowledge`, `verdict`, `task` (work of another center), `result`, `run`, `step`, `skill` (by `standingOf` of `lib/workforce/skills.js`), `use`, `meeting`, `point` (of its minutes), `attendance` (what somebody did there); the lists are in `lib/workforce/states.js`. `told` is a state whose word came with the answer: `{ tone, icon, en, ar }` |
 | `StepsDone` | `done, known` | Progress. Never a percentage of one's own |
-| `SinceWhen` | `on, since, heard, as-of, stale` | Moments, and whether they are too old |
+| `SinceWhen` | `on, since, heard, as-of, zone, stale` | Moments, by the clock of an office where `zone` is given, and whether they are too old |
 | `OrderRow` | `order` `{ id, title, title_ar, who, stage, why, steps_done, steps_known, due, is_overdue, priority, to }`, `own, compact`, slot | A task in a `ul`. `own` leaves out who has it, `compact` stays in one column, the slot stands under it. For a row of `GET tasks`, which holds work of every center, use `work/WorkRow` |
 | `ResultCard` | `result` `{ title, title_ar, summary, summary_ar, by, made_at, version, coverage, unknown, review, evidence, to }`; slot `acts` | A result with what it rests on and what stayed unknown |
 | `ReviewNote` | `review` `{ verdict, by, kind, at, said }` or null | `verdict`: `passed, changes, rejected, escalated`; `kind`: `checks, person, qualified` |
@@ -93,17 +93,26 @@ Who: `{ id: 'd12'|'u7', being: 'ai'|'human', name, name_ar, title, title_ar, dep
 | `TalkWith` | `employee` (number), `plain, alone`, `@given` (work), `@speaking` (bool) | The talk beside an AI employee: the one conversation about them, starter questions, what they do, what holds it up, what came out, what it cost, and work offered and given after a press. `plain` where the page says who it is, `alone` without what stands beside it. It is as wide as its place. `speaking` moves the lips in the picture |
 | `MessagesAbout` | `about` `{ kind, id, name }`, `to` | What was written about `order`, `project`, `department` or `meeting`, and writing about it; asks for its own messages |
 | `work/GiveWork` | `to` (`d12`, `u7`), `task` `{ id, title }`, `about` `{ parent }`, `held` `{ purpose, method, title, due_on }`; emits `close, done(order)` | Give work from any page, with somebody chosen already. Without `done` it leads to the work. A link does the same: `/workforce/work?to=d12` |
-| `StopDialog` | `kind` (`work, employee, department, office`), `name, pause, send(reason)`; emits `close, done` | Before anything is stopped or paused |
+| `StopDialog` | `kind` (`work, employee, department, office`), `name, pause, note, send(reason)`; emits `close, done` | Before anything is stopped or paused |
 | `plan/PlanSteps` | `plan` (a version as `GET projects/{project}` has it), `result` (an address or null) | Who does what and what waits for what: columns with lines where there is room, else a list. How a part stands is told by its piece of work alone |
 | `plan/PlanPart` | `plan, title, may, busy`, slot `correct`; emits `settle` | A whole plan: understood, cost and limits, parts, what is missing |
 | `../StepGraph` | `columns` `[{ key, title, nodes: [{ key }] }]`, `edges` `[[from, to]]`, `label`; slot `{ node }` | Any steps of which some wait for others |
-| `RestDialog` | `scope` (`run, employee, department, schedule, budget, office, everything`), `target` or `choices` `[{ value, label }]`, `name, kind` (`pause`, `stop`); emits `close, done(hold)` | Anything put to rest through `/emergency`: it says first what would stand still, what goes on and what cannot be called back, and has every warning confirmed. What comes back is asked for, and at rest only once `state` is `rests` |
+| `RestDialog` | `scope` (`run, employee, department, schedule, budget, office, everything`), `target` or `choices` `[{ value, label }]`, `name, kind` (`pause`, `stop`), `note` (what changed meanwhile); emits `close, done(hold)`. What it was opened for stays its target and its title | Anything put to rest through `/emergency`: it says first what would stand still, what goes on and what cannot be called back, and has every warning confirmed. What comes back is asked for, and at rest only once `state` is `rests` |
 | `MoveDialog` | `deployment` (its number), `to` (`promotion, place, transfer`, or the state it is to have), `given` `{ department_id, manager, reviewer, responsible }`; emits `close, done(answer)` | Promotion, another department or manager, pause, retirement, return, another company: it asks `deployments/{d}/moves` and says what changes before anything is done, hands over what is in hand or to be reviewed, asks which employee takes its place where it reviews, manages or leads, and sends the act |
 | `MoveChanges` | `told` as `deployments/{d}/moves` answers, `handed` | What a move would change and why it cannot be, where it is asked for without the form |
 | `WhoWorksOn` | `kind` (`specialist, officer, task, decision`), `which`, `entity` | On a page outside the workforce: which employees stand behind it. Nothing where nobody does or the workforce is closed to the reader |
 
 `WhoFace` takes `pictured` and `LookChoice` takes `being="human"` where a colleague chooses the figure they are drawn as.
 The house of an office (`arrange/`): `HousePlan` (`layout, seats, label`) is a floor to look at with its names and people, by plan alone; `lib/workforce/arrange.js` names its rooms (`namesIn`: two of one name are numbered) and counts its desks (`desksOf`); `useOfficeDraft` keeps a draft by itself, one request at a time, and says whether it is kept; `useHouseWords` says a version in a sentence.
+
+The page of the office (`office/`) is drawn with parts another picture of an office takes as they are. They speak no word and stand on the palette `--hq-…` of `app.css`, which every page with `drawn: true` has:
+
+| Part | Takes | When |
+|---|---|---|
+| `components/office/MarkSign` | `sign` (a mark of `office/contract.js`, or `free`), `size` | The sign of a state as the model draws it. Always with its word beside it |
+| `components/office/PlanDrawing` | `floor` of `readPlan`, `seats, chosen, lit, held, rim` | A floor from above, in metres. What can be pressed is laid over it |
+| `components/office/HouseFront` | `lit` (a share for each floor), `height` | A house from outside without a model |
+| `components/office/LeadLines` | `lines` as `lib/workforce/plates.js` lays them | The lines from floors to their plates |
 
 From `components/strategy/`: `SaidLines, GapsNote, CoverageNote, ConfidenceNote, EvidenceList, CompareTable, CenterFigure, ChartFigure`, and `DecisionBar` with its `desk`.
 From the application: `DataTable, FirstFew, FoldedPart, PlainForm, LegalDialog` with `useDialog`, `RecordState` for a record that is not there, `OpenableLink` and `OpenableName` for every way elsewhere.
