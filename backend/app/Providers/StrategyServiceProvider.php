@@ -23,6 +23,7 @@ use App\Domain\Strategy\Ports\NoWords;
 use App\Domain\Strategy\Ports\OwnBooksFigures;
 use App\Domain\Strategy\Ports\PutsIntoWords;
 use App\Domain\Strategy\Ports\ReadsTheLaw;
+use App\Domain\Strategy\Ports\StateOfTheBooks;
 use App\Domain\Strategy\Ports\StrategyTasks;
 use App\Domain\Strategy\Scoring\ScoreModels;
 use App\Domain\Strategy\Work\KindsOfWork;
@@ -49,6 +50,7 @@ final class StrategyServiceProvider extends ServiceProvider
         ReadsTheLaw::class => NobodyAnswers::class,
         BooksOfACompany::class => NobodyAnswers::class,
         OwnBooksFigures::class => NobodyAnswers::class,
+        StateOfTheBooks::class => NobodyAnswers::class,
         StrategyTasks::class => NoTaskBoard::class,
         PutsIntoWords::class => NoWords::class,
         PageReader::class => NothingIsRead::class,

@@ -14,7 +14,7 @@ use App\Models\LegalEntity;
  * What the ports of law and books say while nothing stands behind it: that nothing is known, and never that nothing is
  * there. What answers for real is bound over it in `app/Providers/Strategy`.
  */
-final readonly class NobodyAnswers implements BooksOfACompany, OwnBooksFigures, ReadsTheLaw
+final readonly class NobodyAnswers implements BooksOfACompany, OwnBooksFigures, ReadsTheLaw, StateOfTheBooks
 {
     public function standing(LegalEntity $company, string $country, ?string $activity = null): LegalStanding
     {
@@ -40,5 +40,11 @@ final readonly class NobodyAnswers implements BooksOfACompany, OwnBooksFigures, 
     public function needs(string $id, ?LegalEntity $company = null): array
     {
         return [];
+    }
+
+    /** Another one each time, so that nothing is kept of books nobody can tell apart. */
+    public function stateOf(array $companyIds): string
+    {
+        return bin2hex(random_bytes(16));
     }
 }

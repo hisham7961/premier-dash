@@ -21,8 +21,10 @@ use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\User;
 use App\Providers\Strategy\BridgesProvider;
+use Illuminate\Cache\Events\KeyWritten;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\RecordsALegalEntity;
@@ -237,6 +239,30 @@ final class LawForTheCenterTest extends TestCase
 
         $this->reads([Permissions::LEGAL_VIEW]);
         $this->assertSame(Unavailable::NOT_PERMITTED, $this->standing()->costs[0]['metric']->reason);
+    }
+
+    #[Test]
+    public function what_a_company_passed_and_owes_is_worked_out_once_for_each_reader_until_a_record_behind_it_is_another(): void
+    {
+        $asked = 0;
+        Event::listen(KeyWritten::class, static function (KeyWritten $one) use (&$asked): void {
+            $asked += (int) str_contains($one->key, 'law-for-the-center');
+        });
+        $worked = function () use (&$asked): bool {
+            // Each time as in a request of its own.
+            app(LegalEntityContext::class)->resolveAll(auth()->user());
+            $asked = 0;
+            $this->standing();
+
+            return $asked > 0;
+        };
+        $this->rateInForce();
+
+        $this->assertSame([true, false], [$worked(), $worked()]);
+        $this->reads(self::ALL);
+        $this->assertSame([true, false], [$worked(), $worked()]);
+        $this->entity->update(['name' => 'Example Trading and Sons']);
+        $this->assertSame([true, false], [$worked(), $worked()]);
     }
 
     #[Test]

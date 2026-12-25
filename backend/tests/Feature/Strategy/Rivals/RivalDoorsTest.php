@@ -63,6 +63,16 @@ final class RivalDoorsTest extends TestCase
     }
 
     #[Test]
+    public function a_competitor_whose_name_or_site_another_party_has_is_told_with_that_one_beside_it(): void
+    {
+        $first = $this->named('Quay Beauty');
+        $second = $this->named('Harbour Cosmetics', ['markets' => ['BH']]);
+        $this->unattended($this->ours, static fn (): int => StrategyParty::query()->whereKey($second)->update(['name' => 'Quay Beauty']));
+
+        $this->assertSame([['id' => $second, 'name' => 'Quay Beauty', 'domain' => null]], $this->say('GET', "rivals/{$first}")->assertOk()->json('data.may_be_the_same'));
+    }
+
+    #[Test]
     public function each_thing_takes_the_permission_that_is_named_for_it(): void
     {
         [$quay, $item] = $this->seenTwice();

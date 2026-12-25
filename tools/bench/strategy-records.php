@@ -273,8 +273,12 @@ $written = [];
 
 foreach ($filled as $table) {
     $kind = $copied($table);
-    $copy = match ($kind) { ONCE => 'g.g', BROAD => "(g.g * {$breadth} + k)", MONTHLY => 'g.g', BOTH => "(g.g * {$breadth} + k)" };
-    $which = match ($kind) { ONCE => 'g.g', BROAD => "(g.g * {$breadth} + k)", MONTHLY => "(g.g * {$months} + n)", BOTH => "((g.g * {$breadth} + k) * {$months} + n)" };
+    $copy = match ($kind) {
+        ONCE => 'g.g', BROAD => "(g.g * {$breadth} + k)", MONTHLY => 'g.g', BOTH => "(g.g * {$breadth} + k)"
+    };
+    $which = match ($kind) {
+        ONCE => 'g.g', BROAD => "(g.g * {$breadth} + k)", MONTHLY => "(g.g * {$months} + n)", BOTH => "((g.g * {$breadth} + k) * {$months} + n)"
+    };
     $inTime = in_array($kind, [MONTHLY, BOTH], true);
     // What somebody published in another month stands at another address.
     $copy = in_array($table, ['strategy_social_posts', 'strategy_mentions'], true) ? $which : $copy;
@@ -429,7 +433,7 @@ do {
     }
 } while ($changed > 0);
 
-$bench->statement("update public.strategy_companies set is_on = true, is_paused = false, is_stopped = false, paused_until = null");
+$bench->statement('update public.strategy_companies set is_on = true, is_paused = false, is_stopped = false, paused_until = null');
 $bench->statement('drop schema world cascade');
 
 foreach ([...$filled] as $table) {

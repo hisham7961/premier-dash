@@ -7,6 +7,7 @@ namespace Tests\Feature\Strategy\Figures;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions as P;
+use App\Domain\Analytics\KpiCacheVersion;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
@@ -19,8 +20,13 @@ use App\Domain\Strategy\Standing;
 use App\Http\Resources\Strategy\EvidenceAnswer;
 use App\Models\LegalEntity;
 use App\Models\StrategyProfileVersion;
+use App\Models\SyncCheckpoint;
+use App\Models\User;
+use Illuminate\Cache\Events\KeyWritten;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\StrategyWorld;
 use Tests\TestCase;
@@ -68,6 +74,41 @@ final class CompanyFiguresTest extends TestCase
         $this->assertSame([], $read->parts);
         $this->assertSame($read->digest(), $kept->digest());
         $this->assertEqualsCanonicalizing([P::STRATEGY_VIEW_FINANCE, P::FINANCE_VIEW], $kept->needs);
+    }
+
+    #[Test]
+    public function a_figure_asked_again_is_told_without_the_books_until_one_record_a_right_or_an_answer_of_the_account_is_another(): void
+    {
+        $asked = 0;
+        DB::listen(static function (QueryExecuted $one) use (&$asked): void {
+            $asked += preg_match('/invoices|accounting_/', $one->sql);
+        });
+        $of = function (User $reader) use (&$asked): array {
+            $asked = 0;
+            [$figure, $line] = $this->readingAs($reader, fn (): array => [
+                $this->figures()->metric($this->ours, self::SALES, $this->may), $this->figures()->series($this->ours, 'invoiced_revenue', 'month', $this->may),
+            ]);
+
+            return [$figure->metric->decimal(), $line[0]->metric->decimal(), $asked > 0];
+        };
+        $this->assertSame(['1200.750', '1200.750', true], $of($this->insider));
+        $this->assertSame(['1200.750', '1200.750', false], $of($this->insider));
+
+        // Somebody with other rights is never told out of what was kept for the first.
+        $this->assertTrue($of($this->userWith([P::STRATEGY_VIEW, P::STRATEGY_VIEW_FINANCE, P::FINANCE_VIEW], [$this->books['ours']->id]))[2]);
+
+        $this->mirror('ours')->invoice('S/4', '2026-05-25', ['untaxed' => '1.000']);
+        KpiCacheVersion::raise((int) $this->books['ours']->odoo_connection_id);
+        $this->assertSame(['1201.750', '1201.750', true], $of($this->insider));
+        $this->assertFalse($of($this->insider)[2]);
+
+        // What unattended work was told is kept for nobody.
+        Event::fake([KeyWritten::class]);
+        $this->unattended($this->ours, fn (): Figure => $this->figures()->metric($this->ours, self::SALES, DateRange::of('2026-05-02', '2026-05-30')));
+        Event::assertNotDispatched(KeyWritten::class, static fn (KeyWritten $one): bool => str_contains($one->key, 'figure-of-a-company'));
+
+        SyncCheckpoint::query()->where('odoo_connection_id', $this->books['ours']->odoo_connection_id)->update(['backfill_oldest_date' => '2026-05-10', 'backfill_complete' => false]);
+        $this->assertTrue($of($this->insider)[2]);
     }
 
     #[Test]

@@ -14,7 +14,6 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Kpi\WhatWasRead;
-use App\Domain\Analytics\KpiCacheVersion;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
@@ -37,13 +36,12 @@ use App\Domain\Strategy\Center\CompaniesInReach;
 use App\Domain\Strategy\Ports\BooksOfACompany;
 use App\Domain\Strategy\Ports\CompanyBooks;
 use App\Domain\Strategy\Ports\OwnBooksFigures;
+use App\Domain\Strategy\Ports\StateOfTheBooks;
 use App\Domain\Strategy\Said;
 use App\Domain\Support\KeptAnswer;
 use App\Domain\Support\PeriodName;
 use App\Domain\Support\ReadOnce;
-use App\Models\Company;
 use App\Models\LegalEntity;
-use App\Models\SyncCheckpoint;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -86,6 +84,7 @@ final readonly class CompanyFigures
         private OwnBooksFigures $ownBooks,
         private ReorderEngine $reorder,
         private SourcesStand $sources,
+        private StateOfTheBooks $moved,
     ) {}
 
     /** @param  string  $id  of the registry of metrics, or of the figures of a period ({@see self::ids()}) */
@@ -426,7 +425,7 @@ final readonly class CompanyFigures
     }
 
     /**
-     * An answer in plain values, held for whoever has the same rights, under the number of the books: one record
+     * An answer in plain values, held for whoever has the same rights, under the state of the books: one record
      * read, one rate or one setting changed, and it is worked out again. What comes out is what would be worked out
      * anew. Whether the reader may have it was asked before.
      *
@@ -445,14 +444,7 @@ final readonly class CompanyFigures
         sort($may);
         $companies = $over->companyIds;
         sort($companies);
-        $books = ReadOnce::of('the books behind figures of '.implode(',', $companies), static fn (): string => implode('|', [
-            KpiCacheVersion::ofCompanies($companies), MetricRegistry::version(),
-            // How far back the books go and whether anybody read them can change without a record having come.
-            SyncCheckpoint::query()->whereIn('odoo_connection_id', Company::query()->withoutGlobalScopes()->whereKey($companies)->select('odoo_connection_id'))->orderBy('id')
-                ->get(['id', 'last_success_at', 'backfill_complete', 'backfill_oldest_date'])->map(static fn (SyncCheckpoint $one): string => implode(' ', [
-                    $one->id, (int) ($one->last_success_at !== null), (int) $one->backfill_complete, (string) $one->getRawOriginal('backfill_oldest_date'),
-                ]))->implode(','),
-        ]));
+        $books = ReadOnce::of('the books behind figures of '.implode(',', $companies), fn (): string => $this->moved->stateOf($companies));
 
         return KeptAnswer::of(
             'figure-of-a-company',
