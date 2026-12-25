@@ -160,3 +160,26 @@ And, after the first plan for it had been told:
 
 هذا شكل تصوري انت ابدع فيه
 مو الزامي الشكل 100%
+
+---
+
+# Added on 25 December 2026: Dynamic Office Provisioning
+
+V6 — Approved Additional Requirement
+
+Continue the current V6 implementation without interruption.
+
+Incorporate Dynamic Office Provisioning into the existing V6 specification and implementation tracker.
+
+- Automatically allocate desks when new AI employees are activated.
+- Dynamically expand departments, rooms, floors and company headquarters.
+- Support automatic and manual office layouts.
+- Allow furniture, desks, rooms and employee appearance customization.
+- Support employee relocation, promotion, reassignment and deactivation.
+- Provide visual office management without requiring source-code changes.
+- Preserve strict company isolation.
+- Reuse the existing workforce registry and Virtual Office Engine.
+
+This is an extension of the approved V6 scope, not a separate system.
+
+Continue all remaining milestones autonomously without waiting for further confirmation.

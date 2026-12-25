@@ -93,7 +93,8 @@ Types: `order.given, order.stage, run.began, run.step, run.ended, deliverable.ma
 | `Academy\Trials::run(deployment version, exercises): Trial`; `Academy\Feedback::give(…)` | `academy` | `studio`, `talk` |
 | `Knowledge\Recall::for(ActingFor, string $about, limits): list<Known>`; `Knowledge\Keeper::propose(…)`, `remember(…)` | `memory` | `skills`, `work`, `academy`, `talk` |
 | `Rhythm\Schedules`, `Rhythm\Triggers::heard(change)`, `Recovery` | `ops` | `studio` |
-| `Office\Projection::now(office, reader)`, `::after(office, reader, seq)`; `Office\StateMapping`; `Office\LayoutPlanner` | `office` | the web, the phone |
+| `Office\Projection::now(office, reader)`, `::after(office, reader, seq)`; `Office\StateMapping` | `office` | the web, the phone |
+| `Office\LayoutPlanner::plan(Needs, ?layout as it stands): layout` (pure), `Office\Seats::settle(office)`, `::of(office)`, `Office\LayoutRules::problems(layout)` | `provision` | `office`, `arrange`, `people`, `studio` |
 
 Each interface has a file with an honest empty answer from the first day (`base` writes them all), so that a piece runs before its neighbour stands: no skill is ready, nothing is allowed that needs the resolver, a gate that is missing does not pass.
 
@@ -116,7 +117,7 @@ Each interface has a file with an honest empty answer from the first day (`base`
 | `quality` | `workforce_checks`, `workforce_reviews`, `workforce_measures` |
 | `talk` | `workforce_messages`, `workforce_message_reads`, `workforce_meetings`, `workforce_meeting_people`, `workforce_meeting_items` |
 | `ops` | `workforce_schedules`, `workforce_heard` (what was heard and what came of it) |
-| `office` | `workforce_layouts` |
+| `provision` | `workforce_layouts`, `workforce_seats`, `workforce_room_sets` |
 
 A piece adds what it needs beyond this list and says so in its report. Versions, events, trials and reviews are only added to.
 
@@ -196,3 +197,16 @@ Progress is steps done of steps known, or nothing. People of flesh and blood sho
 ## 13. Not built, on purpose
 
 No V7: no new connector, no device, no marketplace of skills. No fine-tuning. No calls, video or voices of real people. No watching of people. No ranking by number of tasks. No rented 3D service.
+
+## 14. Dynamic Office Provisioning (§23.2)
+
+The registry says who works in an office: departments, deployments, people. The office is drawn from it, and nobody has to draw it. There is no second list of employees, departments or states, and no act of work waits for a picture.
+
+- **A place for everybody.** `Office\Seats` keeps one row for whoever belongs to an office (`workforce_seats`: the deployment or the person, the desk, since when, whether by hand), unique both ways in the database. `settle(office)` compares the registry with the seats and gives, frees or enlarges; run twice it changes nothing. It is called in the step in which the registry changes, inside a savepoint: what fails is made up at the next reading and by the minute's command, and the employee is active all the same.
+- **The planner is a function**: who needs a place, and the layout as it stands, give the layout. No clock, no chance, no database. It puts floors together out of the room sets of `resources/office/roomsets.json`. Whoever is not concerned stays: a room keeps its number, floor and place, grows to the next set, then gets a second room beside it, then the next floor begins. An empty room is given back after 30 days, never under anybody.
+- **By hand** is a mark on the office, a floor or a room. What carries it stays as it was set while the rest goes on by itself. A new employee in a room kept by hand takes a free desk, or one is added where it fits without moving anything, or a room beside it is opened by itself, and whoever arranges is told.
+- **Versions.** A layout is a draft, the current one or a past one, with who, when and why. A draft names the version it began from; two who arrange at once are told, and none is overwritten. Going back makes a new version, settled anew, since people may have come in the meantime.
+- **What can be built** is said by one set of rules in two languages (`problemsOfLayout` in `plan.js` for the picture, `Office\LayoutRules` for what is stored), held to one file of cases.
+- **What happens to somebody happens in the registry** (`StaffDesk`, approvals of `gov` where rights or level change), and the office follows: moved to another desk (nothing else changes), given to another department or manager, promoted (title, level, leads: a room of its own where it leads), paused (the desk stays, the chair is empty), retired (work is handed over first, the desk is free), brought back (the old desk if it is free). To another company is an end here and a beginning there with terms of its own: no memory, order or desk goes along, and neither office tells of the other.
+- **Rights**: `workforce.design_office` for rooms, furniture, desks and looks of employees; a person sets their own look; the acts of the registry keep the rights they have. A layout is read by whoever may read the office, and carries no name they may not see.
+- A copied arrangement or room set is furniture: no department, person, name or number goes with it.

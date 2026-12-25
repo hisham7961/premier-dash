@@ -6,13 +6,13 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | State | Rows |
 |---|---:|
-| planned | 302 |
+| planned | 313 |
 | partial | 11 |
 | implemented | 2 |
 | tested | 4 |
 | verified | 0 |
 | externally blocked | 0 |
-| **all** | **319** |
+| **all** | **330** |
 
 ## Before V6, and how the work is led
 
@@ -502,3 +502,19 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | L8 | Every office has a building of its own (name, height, stone, wood, accent), and the table of the group shows the buildings of those a reader may open | planned |  |  |
 | L9 | Nobody sees a floor, a light, a folder or a name of an office, a department or an order they may not open | planned |  |  |
 | L10 | Our pictures beside the approved ones, judged by the ten questions of the direction, by day and in the evening, wide and on a phone | planned |  |  |
+
+## Dynamic Office Provisioning (§23.2), added by the owner on 25 December 2026
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S23D.1 | An employee that is activated in an office gets a desk there by itself, at once and only once; nobody active is without a place, and two never hold one | planned |  |  |
+| S23D.2 | Departments, rooms, floors and the house of an office grow by themselves with who works there and give back what stays empty; whoever is not concerned stays where they are | planned |  |  |
+| S23D.3 | Automatic and by hand, for an office, a floor or a room: what was set by hand is kept while the rest goes on by itself, and the way back to automatic is open | planned |  |  |
+| S23D.4 | Furniture, desks, rooms, floors, finishes and the character of the building are changed in the picture itself (add, move, turn, exchange, remove); what cannot stand is said at once; the same by keyboard and by fields | planned |  |  |
+| S23D.5 | How an employee looks (figure, clothes, accent) is chosen before a live picture; a person chooses their own | planned |  |  |
+| S23D.6 | Moved, promoted, given to another department or company, paused, retired, brought back: said once in the registry; desk, room and way follow, and nothing is lost of work or history | planned |  |  |
+| S23D.7 | Drafts, preview, publishing, versions with who and when, comparing, going back; two who arrange at once do not overwrite each other | planned |  |  |
+| S23D.8 | All of it on the pages by whoever may, without a change of the code: room sets of one's own, names, order of floors, who sits where | planned |  |  |
+| S23D.9 | The house of one office is not seen, counted, copied or guessed from another; a copied arrangement carries furniture and no name, person or number | planned |  |  |
+| S23D.10 | One registry and one engine: no second list of employees, departments or states; moving a chair changes nothing of the work | planned |  |  |
+| S23D.11 | Offices from nobody to 300, opened, grown, shrunk, moved and arranged by hand in any order: always a place for everybody, nothing through a wall, the same answer twice | planned |  |  |
