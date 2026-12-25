@@ -7,6 +7,7 @@ namespace App\Domain\Workforce\Quality;
 use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Orders\Stage;
 use App\Models\WorkforceDeployment;
+use App\Models\WorkforceEmployee;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceReview;
@@ -53,6 +54,24 @@ final readonly class Advice
         }
 
         return $found;
+    }
+
+    /**
+     * The same role in several offices, each with little to do: one employee could work in all of them, with the terms
+     * and the memory of each office for itself. Asked with every office named open to the reader.
+     *
+     * @param  list<int>  $offices  those whose staff the reader may change
+     * @return list<array{role: string, orders: int, staff: list<WorkforceDeployment>}>
+     */
+    public function sharing(array $offices): array
+    {
+        $staff = WorkforceDeployment::query()->with(['employee', 'department', 'office'])->whereIn('office_id', $offices)->whereIn('state', [WorkforceDeployment::ACTIVE, WorkforceDeployment::LIMITED])->where('created_at', '<', now()->subDays(self::DAYS))->orderBy('office_id')->orderBy('id')->get()
+            ->filter(static fn (WorkforceDeployment $one): bool => $one->employee?->template_key !== null && $one->employee->kind !== WorkforceEmployee::SHARED);
+        $given = WorkforceOrder::query()->whateverItNeeds()->whereIn('deployment_id', $staff->modelKeys())->where('created_at', '>=', now()->subDays(self::DAYS))->toBase()->selectRaw('deployment_id, count(*) as n')->groupBy('deployment_id')->pluck('n', 'deployment_id');
+
+        return $staff->filter(static fn (WorkforceDeployment $one): bool => (int) ($given[$one->id] ?? 0) < self::LITTLE)->groupBy(static fn (WorkforceDeployment $one): string => $one->employee->template_key)
+            ->filter(static fn (Collection $of): bool => $of->pluck('office_id')->unique()->count() >= 2)
+            ->map(static fn (Collection $of, string $role): array => ['role' => $role, 'orders' => (int) $of->sum(static fn (WorkforceDeployment $one): int => (int) ($given[$one->id] ?? 0)), 'staff' => $of->values()->all()])->values()->all();
     }
 
     /** @return list<array<string, mixed>> */

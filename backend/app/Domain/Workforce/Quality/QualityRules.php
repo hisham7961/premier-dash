@@ -113,6 +113,7 @@ final readonly class QualityRules
             'look_is_not_known' => array_any($parts, static fn (array $one): bool => ! $known($one['look'] ?? [], $risks) || array_diff($one['look'] ?? [], WhoLooks::LEVELS) !== []),
             'less_than_the_least' => array_any($parts, static fn (array $one): bool => array_any($one['look'] ?? [], static fn (string $asks, string $risk): bool => WhoLooks::stricter($asks, self::DEFAULT['look'][$risk] ?? 'checks') !== $asks)
                 || array_any($one['sample'] ?? [], static fn (mixed $drawn, string $risk): bool => ! is_int($drawn) || $drawn < (self::LEAST_DRAWN[$risk] ?? 0) || $drawn > 100)),
+            'less_than_the_least_of_a_kind' => array_any($body['kinds'], static fn (mixed $one, string $kind): bool => array_any($one['look'] ?? [], static fn (string $asks, string $risk): bool => WhoLooks::stricter($asks, self::FLOOR[$kind][$risk] ?? 'checks') !== $asks)),
             'number_out_of_bounds' => array_any(self::BOUNDS, static fn (array $of, string $key): bool => ! is_int($body[$key]) || $body[$key] < $of[0] || $body[$key] > $of[1]),
         ]));
     }

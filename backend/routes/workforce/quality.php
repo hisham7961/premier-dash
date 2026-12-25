@@ -34,6 +34,9 @@ return [
         Route::get('performance', [PerformanceController::class, 'index'])->middleware($view)->name('performance.index');
         Route::get('performance/{deployment}', [PerformanceController::class, 'show'])->whereNumber('deployment')->middleware($view)->name('performance.show');
     },
+    'center' => static function (): void {
+        Route::get('advice/sharing', [PerformanceController::class, 'sharing'])->middleware('permission:'.Permissions::WORKFORCE_STAFF)->name('advice.sharing');
+    },
     'mine' => static function (): void {
         Route::get('reviews', MyReviewsController::class)->middleware('permission:'.Permissions::WORKFORCE_VIEW)->name('reviews');
     },

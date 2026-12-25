@@ -72,7 +72,10 @@ final readonly class ReviewDesk implements Contract
     {
         $result = $this->inspection->ofResult($made, $order, $by->office, askAgain: false);
 
-        return $this->open($made, $order, $by->office, WorkforceReview::SAMPLE, WhoLooks::stricter($this->inspection->level($made, $order, $result), 'person'), 'asked_by_hand', $by, $result->about);
+        [$id, $problems] = $this->open($made, $order, $by->office, WorkforceReview::SAMPLE, WhoLooks::stricter($this->inspection->level($made, $order, $result), 'person'), 'asked_by_hand', $by, $result->about);
+        $id === null || $this->trail->write('workforce.review.asked', $by->office, WorkforceReview::query()->whateverItNeeds()->findOrFail($id), $by->user, ['deliverable' => ['before' => null, 'after' => (int) $made->id]]);
+
+        return [$id, $problems];
     }
 
     /** Two results that contradict each other are laid side by side for a person. @return array{0: int|null, 1: list<string>} */

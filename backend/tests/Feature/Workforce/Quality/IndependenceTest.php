@@ -1,0 +1,158 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Workforce\Quality;
+
+use App\Domain\Access\Permissions as P;
+use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Quality\KindOfWork;
+use App\Domain\Workforce\Quality\ReviewDesk;
+use App\Domain\Workforce\Quality\WhoMayReview;
+use App\Models\User;
+use App\Models\WorkforceDeliverable;
+use App\Models\WorkforceDeployment;
+use App\Models\WorkforceOrder;
+use App\Models\WorkforceReview;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\ChecksWork;
+use Tests\TestCase;
+
+/** Every way in which somebody could look at their own work, or at the work of whoever they answer for. */
+final class IndependenceTest extends TestCase
+{
+    use ChecksWork;
+    use RefreshDatabase;
+
+    private WorkforceDeployment $worker;
+
+    private WorkforceOrder $order;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->openTheQuality();
+        $this->worker = $this->ready(self::found());
+        $this->order = $this->done(self::found(), order: ['risk' => 'sensitive'], for: $this->worker);
+    }
+
+    #[Test]
+    public function no_employee_reviews_itself_its_manager_its_team_or_whoever_reviews_it(): void
+    {
+        self::assertContains('made_it_themselves', $this->keeps($this->worker));
+
+        foreach (['manager_deployment_id' => 'stands_over_whoever_made_it', 'reviewer_deployment_id' => null] as $as => $why) {
+            $one = $this->colleague('report_reviewer');
+            $this->pastTheDoors(fn () => $this->worker->forceFill([$as => $one->id])->save());
+            self::assertSame($why === null ? [] : [$why], $this->keeps($one), $as);
+            $this->pastTheDoors(fn () => $this->worker->forceFill([$as => null])->save());
+        }
+
+        $under = $this->colleague('report_reviewer');
+        $this->pastTheDoors(fn () => $under->forceFill(['manager_deployment_id' => $this->worker->id])->save());
+        self::assertSame(['works_for_whoever_made_it'], $this->keeps($under));
+
+        $each = $this->colleague('report_reviewer');
+        $this->pastTheDoors(fn () => $each->forceFill(['reviewer_deployment_id' => $this->worker->id])->save());
+        $this->pastTheDoors(fn () => $this->worker->forceFill(['reviewer_deployment_id' => $each->id])->save());
+        self::assertSame(['they_review_each_other'], $this->keeps($each));
+    }
+
+    #[Test]
+    public function no_employee_reviews_a_whole_it_made_a_part_of_or_what_it_asked_for_or_sensitive_work(): void
+    {
+        $one = $this->colleague('report_reviewer');
+        $this->order($this->oursOffice, $one, ['parent_id' => $this->order->id, 'depth' => 1, 'stage' => 'completed']);
+        self::assertSame(['made_a_part_of_it'], $this->keeps($one));
+
+        $asked = $this->colleague('report_reviewer');
+        $this->order->asked_by_deployment_id = $asked->id;
+        self::assertSame(['asked_for_it_themselves'], $this->keeps($asked));
+        $this->order->asked_by_deployment_id = null;
+
+        $free = $this->colleague('report_reviewer');
+        self::assertSame([[], ['only_a_person_may'], ['only_a_person_may']], [$this->keeps($free), $this->keeps($free, 'person'), $this->keeps($free, 'qualified')]);
+        self::assertContains('works_in_another_office', $this->keeps($this->employ($this->plannedOffice, ['permissions' => []])));
+        self::assertContains('is_not_at_work', $this->keeps($this->employ($this->oursOffice, ['permissions' => []], state: WorkforceDeployment::SUSPENDED)));
+    }
+
+    #[Test]
+    public function an_employee_cannot_give_the_word_a_person_was_asked_for(): void
+    {
+        $review = $this->reviewsOf($this->order)->sole();
+        $colleague = $this->colleague('report_reviewer');
+        $problems = $this->inOffice($this->oursOffice, $this->half, fn (): array => app(ReviewDesk::class)->give($review, ActingFor::employee($colleague, $this->half, $this->oursOffice, [P::WORKFORCE_REVIEW]), 'accepted', [], 1, ReviewDesk::BY_CHECKS));
+
+        self::assertContains('only_a_person_may', $problems);
+        self::assertSame('waiting', $this->reviewsOf($this->order)->sole()->state);
+    }
+
+    #[Test]
+    public function a_person_reviews_neither_what_they_did_themselves_nor_what_they_may_not_see(): void
+    {
+        $made = $this->results($this->order)->sole();
+        $keeps = fn (User $one, string $level = 'person', string $kind = KindOfWork::OTHER): array => $this->inOffice($this->oursOffice, $one, fn (): array => app(WhoMayReview::class)->keepsPerson($one, $made, $this->order, $this->oursOffice, $level, $kind));
+
+        self::assertSame([], $keeps($this->half));
+        self::assertSame(['is_not_qualified_for_it'], $keeps($this->half, 'qualified', KindOfWork::LAW));
+        $made->needs = [P::LEGAL_VIEW];
+        self::assertSame(['may_not_see_it'], $keeps($this->half));
+        foreach ([[[P::LEGAL_VIEW], []], [[], ['may_not_see_it']]] as [$permissions, $why]) {
+            $one = $this->employ($this->oursOffice, ['permissions' => $permissions]);
+            self::assertSame($why, $this->inOffice($this->oursOffice, $this->insider, fn (): array => app(WhoMayReview::class)->keepsEmployee($one, $made, $this->order, $this->oursOffice)));
+        }
+
+        // And it is not told that there is such a review.
+        $guarded = $this->done(self::found(restsOn: [P::LEGAL_VIEW]), order: ['risk' => 'sensitive', 'asked_by_user_id' => $this->owner->id, 'on_behalf_of' => $this->owner->id]);
+        $review = $this->reviewsOf($guarded)->sole();
+        self::assertSame([$this->owner->id, true], [$review->reviewer_user_id, $review->asked_for_it]);
+        $this->callAs($this->half, 'GET', $this->at('quality/reviews/'.$review->id))->assertNotFound();
+        self::assertNotContains($review->id, array_column($this->callAs($this->half, 'GET', $this->at('quality/reviews'))->assertOk()->json('data'), 'id'));
+
+        // Work a person handed in has no employee behind it.
+        $by = (new WorkforceDeliverable)->forceFill(['id' => 0, 'needs' => []] + $made->getAttributes());
+        $by->forceFill(['needs' => [], 'deployment_id' => null, 'version_id' => null]);
+        $this->pastTheDoors(fn () => DB::table('tasks')->where('id', $this->order->task_id)->update(['assigned_deployment_id' => null, 'assigned_to' => $this->half->id]));
+        self::assertSame(['made_it_themselves'], $this->inOffice($this->oursOffice, $this->half, fn (): array => app(WhoMayReview::class)->keepsPerson($this->half, $by, $this->order->refresh(), $this->oursOffice)));
+    }
+
+    #[Test]
+    public function the_database_itself_keeps_a_given_review_and_refuses_a_review_of_ones_own_work(): void
+    {
+        $review = $this->reviewsOf($this->order)->sole();
+        $this->give($this->reviewerOf($review), $review, 'accepted')->assertOk();
+
+        foreach ([['verdict' => 'refused'], ['said' => 'Something else'], ['reviewer_user_id' => $this->insider->id]] as $change) {
+            $this->refusedByTheDatabase(static fn () => DB::table('workforce_reviews')->where('id', $review->id)->update($change));
+        }
+
+        $this->refusedByTheDatabase(static fn () => DB::table('workforce_checks')->update(['state' => 'passed', 'why' => null]));
+        $this->refusedByTheDatabase(static fn () => DB::table('workforce_checks')->delete());
+        $this->refusedByTheDatabase(fn () => $this->pastTheDoors(fn () => WorkforceReview::query()->create(['kind' => 'sample', 'level' => 'reviewer', 'reviewer_user_id' => null, 'reviewer_deployment_id' => $this->worker->id, 'answers_to' => $this->owner->id]
+            + array_intersect_key($review->getAttributes(), array_flip(['office_id', 'order_id', 'deliverable_id', 'why', 'digest', 'plan_version', 'worker_id', 'worker_version_id'])))));
+    }
+
+    /** @return list<string> */
+    private function keeps(WorkforceDeployment $one, string $level = 'reviewer'): array
+    {
+        return $this->inOffice($this->oursOffice, $this->insider, fn (): array => app(WhoMayReview::class)->keepsEmployee(
+            WorkforceDeployment::query()->withoutGlobalScopes()->findOrFail($one->id), WorkforceDeliverable::query()->where('order_id', $this->order->id)->sole(), $this->order, $this->oursOffice, $level,
+        ));
+    }
+
+    private function refusedByTheDatabase(\Closure $does): void
+    {
+        try {
+            DB::transaction($does);
+        } catch (QueryException) {
+            $this->addToAssertionCount(1);
+
+            return;
+        }
+
+        self::fail('The database let it happen.');
+    }
+}

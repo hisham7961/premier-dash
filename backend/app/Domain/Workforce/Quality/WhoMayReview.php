@@ -71,6 +71,8 @@ final readonly class WhoMayReview
             'only_a_person_may' => WhoLooks::stricter($level, 'reviewer') !== 'reviewer',
             'works_in_another_office' => (int) $one->office_id !== (int) $office->id,
             'is_not_at_work' => ! $one->isAtWork(),
+            // Its version names what it may use. Being asked to look opens nothing besides.
+            'may_not_see_it' => array_diff($made->needs, $one->version->terms['permissions'] ?? []) !== [],
             // The same employee under another number is the same employee.
             'made_it_themselves' => $worker !== null && ((int) $worker->id === (int) $one->id || (int) $worker->employee_id === (int) $one->employee_id),
             'made_a_part_of_it' => in_array((int) $one->id, array_map(intval(...), array_filter($parts)), true),

@@ -45,13 +45,13 @@ final readonly class Auditing
         }
 
         $did['asked_again'] = $this->askAgain($office);
-        $auditors = WorkforceDeployment::query()->with('employee')->where('office_id', $office->id)->whereNotNull('version_id')->get()
+        $auditors = WorkforceDeployment::query()->with(['employee', 'version', 'responsible', 'office'])->where('office_id', $office->id)->whereNotNull('version_id')->get()
             ->filter(static fn (WorkforceDeployment $one): bool => in_array($one->employee?->template_key, self::AUDITORS, true) && $one->isAtWork())
             ->sortBy(static fn (WorkforceDeployment $one): int => (int) array_search($one->employee?->template_key, self::AUDITORS, true))->values();
         // Each is gone over once. Forgotten, it begins with the days anew, and nothing is asked for twice.
         $place = 'workforce.quality.gone_over.'.$office->id;
         $since = max(CarbonImmutable::parse(Cache::get($place, '2000-01-01')), now()->subDays(self::DAYS)->toImmutable());
-        $finished = WorkforceDeliverable::query()->whateverItNeeds()->with(['deployment.department', 'run.steps'])->where('office_id', $office->id)->where('state', WorkforceDeliverable::PASSED)->where('settled_at', '>=', $since)
+        $finished = WorkforceDeliverable::query()->whateverItNeeds()->with(['deployment.department', 'deployment.responsible', 'deployment.version', 'deployment.office', 'deployment.employee', 'run.steps'])->where('office_id', $office->id)->where('state', WorkforceDeliverable::PASSED)->where('settled_at', '>=', $since)
             ->whereNotIn('id', WorkforceReview::query()->whateverItNeeds()->whereIn('kind', [WorkforceReview::SAMPLE, WorkforceReview::THIRD_LOOK])->select('deliverable_id'))->orderBy('settled_at')->orderBy('id')->limit(500)->get();
 
         foreach ($finished as $made) {

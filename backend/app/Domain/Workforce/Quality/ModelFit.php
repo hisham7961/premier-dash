@@ -65,7 +65,7 @@ final readonly class ModelFit
 
         return array_map(fn (string $kind): array => [
             'kind' => $kind, 'floor' => self::FLOOR[$kind], 'least_cases' => self::LEAST_CASES,
-            'models' => $models->map(fn (AiModel $one): array => $this->fit($one, $kind, $runs->get($one->id)) + ['work' => $reviewed->get($kind.'|'.$one->gateway_name, ['looked_at' => 0, 'accepted' => 0])])->values()->all(),
+            'models' => $models->map(fn (AiModel $one): array => array_diff_key($this->fit($one, $kind, self::last($runs, $one, $kind)), ['asked' => true]) + ['work' => $reviewed->get($kind.'|'.$one->gateway_name, ['looked_at' => 0, 'accepted' => 0])])->values()->all(),
         ], KindOfWork::ALL);
     }
 
@@ -86,10 +86,10 @@ final readonly class ModelFit
             return null;
         }
 
-        $its = $this->fit($first, $kind, $runs->get($first->id));
+        $its = $this->fit($first, $kind, self::last($runs, $first, $kind));
         $isGuarded = in_array($kind, [KindOfWork::LAW, KindOfWork::FINANCE], true) || in_array($classification, ['confidential', 'restricted'], true);
-        $fits = $steps->slice(1)->map(fn (AiModel $one): array => ['model' => $one] + $this->fit($one, $kind, $runs->get($one->id)))
-            ->filter(static fn (array $one): bool => $one['state'] === self::GOOD_ENOUGH && ($runs->get($first->id) === null || self::wereAskedTheSame($runs->get($one['id']), $runs->get($first->id))))
+        $fits = $steps->slice(1)->map(fn (AiModel $one): array => ['model' => $one] + $this->fit($one, $kind, self::last($runs, $one, $kind)))
+            ->filter(static fn (array $one): bool => $one['state'] === self::GOOD_ENOUGH && (self::last($runs, $first, $kind) === null || $one['asked'] === $its['asked'] && self::wereAskedTheSame(self::last($runs, $one['model'], $kind), self::last($runs, $first, $kind))))
             ->filter(static fn (array $one): bool => ! $isGuarded || ($its['share'] !== null && bccomp($one['share'], $its['share'], 1) >= 0))
             // Where the first is good enough, another has to cost less. Where it is not, any that is good enough is better.
             ->filter(static fn (array $one): bool => $its['state'] !== self::GOOD_ENOUGH || ($one['cost_micros'] !== null && $its['cost_micros'] !== null && $one['cost_micros'] < $its['cost_micros']))
@@ -122,15 +122,23 @@ final readonly class ModelFit
             'id' => (int) $model->id, 'name' => $model->name, 'name_ar' => $model->name_ar, 'provider' => $model->provider?->name, 'is_local' => (bool) $run?->provider_is_local,
             'state' => $why === null ? self::GOOD_ENOUGH : (in_array($why, ['not_careful_with_data', 'below_the_floor'], true) ? self::NOT_GOOD_ENOUGH : self::CANNOT_SAY), 'why' => $why,
             'cases' => $rows->count(), 'right' => $rows->where('state', 'passed')->count(), 'broke' => $rows->where('state', 'errored')->count(), 'share' => $percent, 'margin' => $share['margin'] ?? null,
+            // The very cases, so that two models are only compared over the same.
+            'asked' => hash('sha256', $rows->pluck('case_id')->sort()->implode(',')),
             'cost_micros' => ($cost['known'] ?? false) ? $cost['per_case_micros'] : null, 'milliseconds' => $measures[BenchmarkMeasure::LATENCY]['median'] ?? null, 'evaluated_on' => $run?->finished_at?->toDateString(), 'cases_version' => $run?->corpus_version,
         ];
     }
 
-    /** @return Collection<int, AiBenchmarkRun> the last whole one of each model that is still the model that answers */
+    /** @return Collection<int, Collection<int, AiBenchmarkRun>> the whole ones of each model that is still the model that answers, the last first */
     private function runs(): Collection
     {
         return AiBenchmarkRun::query()->with('model')->where('state', AiBenchmarkRun::COMPLETE)->orderByDesc('id')->get()
-            ->filter(static fn (AiBenchmarkRun $run): bool => $run->model !== null && $run->model_identifier === $run->model->gateway_name)->unique('ai_model_id')->keyBy('ai_model_id');
+            ->filter(static fn (AiBenchmarkRun $run): bool => $run->model !== null && $run->model_identifier === $run->model->gateway_name)->groupBy('ai_model_id')->toBase();
+    }
+
+    /** The last one in which cases of this kind were asked. */
+    private static function last(Collection $runs, AiModel $model, string $kind): ?AiBenchmarkRun
+    {
+        return $runs->get($model->id)?->first(static fn (AiBenchmarkRun $run): bool => ($run->categories ?? []) === [] || array_intersect($run->categories, self::LIKE[$kind]) !== []);
     }
 
     private static function wereAskedTheSame(?AiBenchmarkRun $one, ?AiBenchmarkRun $other): bool

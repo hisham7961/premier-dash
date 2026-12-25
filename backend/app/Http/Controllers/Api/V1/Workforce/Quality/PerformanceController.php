@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Workforce\Quality;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Workforce\Offices\OfficeClock;
+use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Quality\Advice;
@@ -90,6 +91,20 @@ final class PerformanceController extends Controller
                 return $why + ['en' => $said('en'), 'ar' => $said('ar')];
             }, $one['because']),
         ], $found), 'meta' => ['days' => Advice::DAYS, 'may' => OfficesInReach::holdsFor($request->user(), Permissions::WORKFORCE_STAFF, $office) ? ['change_staff'] : []]]);
+    }
+
+    /** Roles that several offices have for themselves and hardly use. Nothing is said of an office whose staff the reader may not change. */
+    public function sharing(Request $request, Advice $advice, OfficeContext $context): JsonResponse
+    {
+        $offices = $context->upkeep(static fn (): array => WorkforceOffice::query()->with(['members', 'legalEntity'])->whereKey(OfficesInReach::of($request->user()))->get()
+            ->filter(static fn (WorkforceOffice $one): bool => OfficesInReach::holdsFor($request->user(), Permissions::WORKFORCE_STAFF, $one))->modelKeys());
+
+        return response()->json(['data' => $context->upkeep(static fn (): array => array_map(static function (array $one): array {
+            $with = ['count' => (string) $one['orders'], 'of' => (string) count(array_unique(array_column($one['staff'], 'office_id'))), 'days' => (string) Advice::DAYS];
+
+            return ['kind' => View::word('advice', 'share'), 'role' => $one['role'], 'orders' => $one['orders'], 'en' => View::say('advice_because.offices_with_little_work', 'en', $with), 'ar' => View::say('advice_because.offices_with_little_work', 'ar', $with),
+                'staff' => array_map(static fn (WorkforceDeployment $of): array => ['office_id' => (int) $of->office_id, 'who' => Who::employee($of)], $one['staff'])];
+        }, $advice->sharing($offices))), 'meta' => ['days' => Advice::DAYS]]);
     }
 
     public function models(Request $request, WorkforceOffice $office, ModelFit $fit): JsonResponse

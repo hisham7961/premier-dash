@@ -43,6 +43,7 @@ return [
         'rule_has_an_unknown_part' => 'A part of these rules is not known.',
         'look_is_not_known' => 'Who looks can be the checks, a second look, a person or a qualified person.',
         'less_than_the_least' => 'An office may ask for more than the platform does, and not for less.',
+        'less_than_the_least_of_a_kind' => 'For law and finance the platform asks for more than this.',
         'number_out_of_bounds' => 'One of the numbers is outside what is allowed.',
         'results_wait_already' => 'Somebody has been asked to look at it already.',
         'the_result_does_not_count' => 'Only an accepted result can be looked at again.',

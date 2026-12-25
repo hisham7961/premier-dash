@@ -79,7 +79,7 @@ trait ChecksWork
 
     private function colleague(string $role): WorkforceDeployment
     {
-        return $this->employ($this->oursOffice, ['skills' => [], 'permissions' => [P::WORKFORCE_REVIEW]], ['name_en' => 'Salem', 'name_ar' => 'سالم', 'template_key' => $role, 'template_version' => 1]);
+        return $this->employ($this->oursOffice, ['skills' => [], 'permissions' => []], ['name_en' => 'Salem', 'name_ar' => 'سالم', 'template_key' => $role, 'template_version' => 1]);
     }
 
     /** @return Collection<int, WorkforceReview> */
