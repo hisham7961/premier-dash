@@ -1,6 +1,6 @@
 # Privacy policy
 
-**Premier Dashboard** · last updated 14 December 2026
+**Premier Dashboard** · last updated 25 December 2026
 
 Premier Dashboard is a private management tool. It is not a public service: there is no
 sign-up, no trial, and no way to create an account. Every account is created by the
@@ -32,6 +32,14 @@ data; it never writes back to Odoo and never changes a business record there.
 A copy of what has been read is kept in the installation's own database so the app stays
 usable and fast between synchronisations. That copy lives on the operator's
 infrastructure.
+
+Beside it stands what people of the operator write and file in the app itself: legal papers,
+plans, decisions and notes. And, where the operator uses this, what was read on public pages
+of the web: official texts of the law, and pages of businesses and markets the operator
+follows. The installation asks for such a page under its own name. It has no account on any
+site, posts nothing, and does not go past a sign-in, a payment wall or a test for visitors.
+It does not look for people. What the public writes about the operator's businesses, such as
+reviews, is kept in sums only, without who wrote it.
 
 ## What the app holds about the people who use it
 
@@ -77,8 +85,7 @@ This part arrives switched off, and what it does depends on whether the operator
 it on.
 
 **While it is off.** There is nothing to ask, no question leaves the installation, and the
-microphone is never opened. The rest of this document is then the whole picture: the
-installation talks to the operator's Odoo system and to nothing else.
+microphone is never opened. The rest of this document is then the whole picture.
 
 **Once the operator switches it on.** Answering a question means sending it to a language
 model, and that model is the one part of this app that need not be the operator's own system.
@@ -114,6 +121,10 @@ the operator can switch protected mode off and approve a provider for named reco
 personal details, instead. Every provider starts approved for nothing until the operator
 raises it, and that choice is theirs; the contact above is the place to ask what it is set to.
 
+**The two advisers.** For legal matters and for strategy the app has an adviser that can also
+work without being asked. Each does only what a mandate names that the operator approved, and
+where it uses a model, the same rules hold for what is sent.
+
 ## What the app does not do
 
 * It contains no advertising, and no advertising identifier is read or sent.
@@ -124,19 +135,19 @@ raises it, and that choice is theirs; the contact above is the place to ask what
   assistant above is switched on and the operator has approved a model that may hear one. It
   does not listen at any other time, there is no wake word, and the recording indicator moves
   while it is listening so you can tell at a glance.
-* It does not sell or rent data, and it shares none of it for anybody else's purposes. With
-  the assistant switched off there is nobody to share it with at all: the installation talks
-  to the operator's Odoo system and to nothing else. With the assistant switched on, what
-  reaches a model provider is what the section above describes, and nothing beyond it.
+* It does not sell or rent data, and it shares none of it for anybody else's purposes. What
+  leaves the installation at all is listed in the next section. With the assistant switched on,
+  what reaches a model provider is what the section above describes, and nothing beyond it.
 * It does not profile you or make automated decisions about you.
 
 ## Where data goes
 
-Nowhere outside the operator's own systems, with three exceptions:
+Nowhere outside the operator's own systems, with these exceptions:
 
-1. **Push notifications.** If the operator enables them, the text described above passes
-   through Apple's and Google's notification services, because that is the only way a
-   notification reaches a phone.
+1. **Notifications.** If the operator enables push, the text described above passes through
+   Apple's and Google's notification services, because that is the only way a notification
+   reaches a phone. If the operator enables e-mail, the same text goes to your address through
+   the mail service they chose.
 2. **Sharing an export.** When you share a report you have generated, the file goes to
    whichever app you pick in the share sheet. What happens to it then is governed by that
    app.
@@ -144,13 +155,26 @@ Nowhere outside the operator's own systems, with three exceptions:
    answering is not running on their own hardware. What is sent, and what is replaced by a
    reference first, is described above. With the assistant off, or with the model on the
    operator's own machine, this exception does not arise.
+4. **Public pages**, where the operator has them read. A site sees a request from the
+   installation, as from any visitor, and not who asked or why. A search service is asked only
+   where the operator entered a key for it and approved a budget. It receives the words that are
+   searched for: common words, a place, and names the operator marked as public. No customer,
+   no figure and nothing about you is among them.
+5. **A filing handed to an authority's own system**, where the operator has set up that
+   connection. Each sending is approved and confirmed by a person.
+6. **Signing in through another provider**, where the operator allows it and you choose it.
+   That provider then knows that you signed in here.
 
-The first is the operator's setting; the other two happen only when you ask for them.
+The first is the operator's setting, and so is whether the last three exist at all. The second
+and the third happen when somebody asks for them, or within the mandate of an adviser.
 
 ## How long data is kept
 
 Business data mirrored from Odoo is kept for as long as the installation is running, and
-is replaced by each synchronisation. Audit records and sign-in history are kept so the
+is replaced by each synchronisation. What people file and decide in the app stays, and a
+correction stands beside it. The words of a public page are dropped after a time the operator
+sets, 180 days as delivered; the fact that was taken from it stays, with its day and its
+address. Audit records and sign-in history are kept so the
 operator can answer questions about who did what. Session tokens expire on their own and
 are deleted when you sign out. The operator can delete any account and its records at any
 time.
@@ -158,14 +182,18 @@ time.
 For the AI assistant, four different answers:
 
 * **Conversations.** Your questions and the answers to them are kept in the installation's
-  own database until you delete the conversation, together with the list of what each
-  reference stood for, so that an old answer can still be read back with real names in it.
+  own database until you delete the conversation, or until the time is over that the operator
+  has set for all of them. As delivered none is set, and the contact above can tell you. The
+  list of what each reference stood for is kept with them, so that an old answer can still be
+  read back with real names in it. What an open meeting or decision rests on stays as long as
+  that is open.
 * **Recordings.** Not kept. The audio is streamed from the request's own temporary file to
   the gateway and is never written to a disk of the installation's; on the handset the file
   is deleted as soon as the transcription returns.
 * **Files you attach.** Kept on the installation's private storage, reachable only through a
   download that checks it is yours, until you remove the file or delete the conversation it
-  belongs to — either of which deletes the stored bytes. There is no automatic expiry.
+  belongs to — either of which deletes the stored bytes. Where a time is set for conversations,
+  a file goes with its conversation. It has no end of its own.
 * **The record of a request.** Which model answered, what it cost and what it was for. Not
   its contents.
 

@@ -1,8 +1,8 @@
 # Premier Dashboard
 
 A private executive management platform for the owner's companies: sales, finance, stock and customers
-in one dashboard, and one Legal & Compliance Center beside them. It reads Odoo and is **strictly
-read-only** there.
+in one dashboard, one Legal & Compliance Center beside them, and one Strategic Intelligence Center over
+both. It reads Odoo and is **strictly read-only** there.
 
 | Surface | Stack |
 |---|---|
@@ -21,9 +21,14 @@ authoritative source of business data, and this platform **never writes to it**.
 
 | Document | What it covers |
 |---|---|
-| [docs/v4/FINAL_OWNER_REPORT_AR.md](docs/v4/FINAL_OWNER_REPORT_AR.md) | The state of this release, in Arabic: what is built, tested and open, and what the owner has to do and decide |
-| [docs/v4/REQUIREMENT_COMPLETION_MATRIX.md](docs/v4/REQUIREMENT_COMPLETION_MATRIX.md) | Every requirement of V4 with its state, evidence and tests |
-| [docs/UPGRADE.md](docs/UPGRADE.md), [docs/v4/DEPLOYMENT_AND_ROLLBACK.md](docs/v4/DEPLOYMENT_AND_ROLLBACK.md) | From the release before to this one, and back |
+| [docs/v5/FINAL_OWNER_REPORT_AR.md](docs/v5/FINAL_OWNER_REPORT_AR.md) | The state of this release, in Arabic: what is built, tested and open, and what the owner has to do and decide |
+| [docs/v5/REQUIREMENT_COMPLETION_MATRIX.md](docs/v5/REQUIREMENT_COMPLETION_MATRIX.md) | Every requirement of V5 with its state, evidence and tests |
+| [docs/UPGRADE.md](docs/UPGRADE.md), [docs/v5/UPGRADE.md](docs/v5/UPGRADE.md), [docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md](docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md) | From the release before to this one, turning the strategic center on, and the ways back |
+| [docs/v5/NAVIGATION_AND_PARITY.md](docs/v5/NAVIGATION_AND_PARITY.md) | The pages of the Strategic Intelligence Center on both clients |
+| [docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md](docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md), [docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md](docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md) | What is read on public pages and how, what leaves the platform, and what holds each threat |
+| [docs/v5/ARCHITECTURE_AND_REUSE.md](docs/v5/ARCHITECTURE_AND_REUSE.md) | What V5 reuses of the platform, and what it added |
+| [docs/pre-v5-review/READINESS_DECISION.md](docs/pre-v5-review/READINESS_DECISION.md) | The round before V5: what was found, corrected, decided and measured |
+| [docs/v4/FINAL_OWNER_REPORT_AR.md](docs/v4/FINAL_OWNER_REPORT_AR.md), [docs/v4/REQUIREMENT_COMPLETION_MATRIX.md](docs/v4/REQUIREMENT_COMPLETION_MATRIX.md) | The release before, V4, which `main` holds |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | System shape, module boundaries, read-only guarantee, decisions |
 | [SECURITY.md](SECURITY.md) | Threat model, Odoo user setup, key rotation, hardening checklist |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | VPS deployment, Docker, backups, rollback |
@@ -103,10 +108,11 @@ a real sync fails: a failure is reported as a failure.
 
 ## Status
 
-The [final report](docs/v4/FINAL_OWNER_REPORT_AR.md) is the honest account of V4: what is built, what was run
-and with what result, and what nobody has tried. In short: no law of any country is shipped as approved,
-no government service, real model or real phone was used, and nothing of V4 is deployed until the owner
-orders it. [PROJECT_STATUS.md](PROJECT_STATUS.md) is the state of the first release and is kept as it was.
+The [final report](docs/v5/FINAL_OWNER_REPORT_AR.md) is the honest account of V5: what is built, what was run
+and with what result, and what nobody has tried. In short: the strategic center arrives off and empty, publishes,
+buys and contacts nothing, and pays for nothing without an approved budget. No law of any country is shipped as
+approved, no government service, paid search, real model or real phone was used, and nothing is merged into `main`
+or deployed until the owner orders it. [PROJECT_STATUS.md](PROJECT_STATUS.md) is the state of the first release and is kept as it was.
 
 ## Tests
 

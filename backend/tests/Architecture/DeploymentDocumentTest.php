@@ -109,10 +109,16 @@ final class DeploymentDocumentTest extends TestCase
 
         self::assertArrayHasKey('AUDIT_SEAL_KEY', $asked);
         $environment = explode("\nx-app-base:", explode("\nx-app-env:", $this->file(self::COMPOSE))[1])[0];
+        $onlyWhereSet = explode("\n}", explode("\nx-app-settings:", $this->file(self::COMPOSE))[1])[0];
+        $example = $this->file('infrastructure/.env.prod.example');
         $missing = [];
 
         foreach ($asked as $setting => $document) {
-            if (preg_match("/^  {$setting}: \\$\\{{$setting}[:}]/m", $environment) !== 1 || preg_match("/^{$setting}=/m", $this->file('infrastructure/.env.prod.example')) !== 1) {
+            $isHandedOver = preg_match("/^  {$setting}: \\$\\{{$setting}[:}]/m", $environment) === 1 && preg_match("/^{$setting}=/m", $example) === 1;
+            // A name of the short list goes in only where the server's file gives it a value, so the example offers it.
+            $isOffered = preg_match("/^(?! *#).*\\b{$setting}\\b/m", $onlyWhereSet) === 1 && preg_match("/^#?{$setting}=/m", $example) === 1;
+
+            if (! $isHandedOver && ! $isOffered) {
                 $missing[$setting] = $document;
             }
         }
