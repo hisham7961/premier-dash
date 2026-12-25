@@ -88,26 +88,37 @@ export function geometryOf(boxes) {
     const wall = new Float32Array(faces * 16);
     const index = faces * 4 > 65535 ? new Uint32Array(faces * 6) : new Uint16Array(faces * 6);
     let n = 0;
+    // Plain numbers and no lists: a floor has some ten thousand of these, and it is built anew while somebody arranges it.
+    const AXES = { x: 0, y: 1, z: 2 };
     const put = (box, corners, toward, axis, colour, foot) => {
         const unit = box.unit ?? 1;
         const { place } = box;
         const [c, s] = place ? [Math.cos(place.turn), Math.sin(place.turn)] : [1, 0];
         const sink = box.wall ? sinkOf(box.wall, foot, box.rides) : null;
-        const rest = ['x', 'y', 'z'].filter((l) => l !== axis);
-        const u = rest.includes(box.grain ?? 'x') ? (box.grain ?? 'x') : rest[0];
-        const over = rest.find((l) => l !== u);
-        corners.forEach(([x, y, z], k) => {
+        const grain = AXES[box.grain ?? 'x'];
+        const across = AXES[axis];
+        const u = grain !== across ? grain : across === 0 ? 1 : 0;
+        const over = 3 - across - u;
+        const [nx, ny, nz] = [place ? toward[0] * c + toward[2] * s : toward[0], toward[1], place ? toward[2] * c - toward[0] * s : toward[2]].map((d) => Math.round(d * 127));
+        const [red, green, blue] = [Math.round(colour[0] * 255), Math.round(colour[1] * 255), Math.round(colour[2] * 255)];
+        const [rough, metal, glow] = [Math.round((box.rough ?? 0.7) * 255), Math.round((box.metal ?? 0) * 255), Math.round((box.glow ?? 0) * 255)];
+        for (let k = 0; k < 4; k++) {
+            const at = corners[k];
             const v = n * 4 + k;
-            position.set(place ? [place.x + x * c + z * s, y, place.z + z * c - x * s] : [x, y, z], v * 3);
-            normal.set((place ? [toward[0] * c + toward[2] * s, toward[1], toward[2] * c - toward[0] * s] : toward).map((d) => Math.round(d * 127)), v * 4);
-            const along = { x, y, z };
-            uv.set([along[u] / unit, along[over] / unit], v * 2);
-            const shade = (box.shade ?? 1) * (y === foot && box.low !== undefined ? box.low : 1);
-            tone.set([colour[0] * 255, colour[1] * 255, colour[2] * 255, shade * 255].map(Math.round), v * 4);
-            surf.set([box.rough ?? 0.7, box.metal ?? 0, box.glow ?? 0, 0].map((m) => Math.round(m * 255)), v * 4);
-            if (sink) wall.set(sink, v * 4);
-        });
-        index.set([0, 1, 2, 0, 2, 3].map((i) => i + n * 4), n * 6);
+            position[v * 3] = place ? place.x + at[0] * c + at[2] * s : at[0];
+            position[v * 3 + 1] = at[1];
+            position[v * 3 + 2] = place ? place.z + at[2] * c - at[0] * s : at[2];
+            const w = v * 4;
+            normal[w] = nx; normal[w + 1] = ny; normal[w + 2] = nz;
+            uv[v * 2] = at[u] / unit;
+            uv[v * 2 + 1] = at[over] / unit;
+            tone[w] = red; tone[w + 1] = green; tone[w + 2] = blue;
+            tone[w + 3] = Math.round((box.shade ?? 1) * (at[1] === foot && box.low !== undefined ? box.low : 1) * 255);
+            surf[w] = rough; surf[w + 1] = metal; surf[w + 2] = glow;
+            if (sink) { wall[w] = sink[0]; wall[w + 1] = sink[1]; wall[w + 2] = sink[2]; wall[w + 3] = sink[3]; }
+        }
+        const [i, v] = [n * 6, n * 4];
+        index[i] = v; index[i + 1] = v + 1; index[i + 2] = v + 2; index[i + 3] = v; index[i + 4] = v + 2; index[i + 5] = v + 3;
         n++;
     };
     for (const box of boxes) {

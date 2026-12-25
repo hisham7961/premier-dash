@@ -41,7 +41,7 @@ final class QualityController extends Controller
     public function show(Request $request, WorkforceOffice $office): JsonResponse
     {
         $since = now()->subDays(self::DAYS);
-        $reviews = static fn () => WorkforceReview::query()->where('office_id', $office->id);
+        $reviews = static fn () => WorkforceReview::query()->seenBy($request->user())->where('office_id', $office->id);
         $count = static fn ($of, string $by) => $of->toBase()->selectRaw($by.' as k, count(*) as n')->groupBy($by)->pluck('n', 'k')->map(static fn (mixed $one): int => (int) $one);
         $waiting = $count($reviews()->where('state', WorkforceReview::WAITING), 'kind');
         $given = $reviews()->where('state', WorkforceReview::GIVEN)->where('given_at', '>=', $since);
@@ -100,19 +100,19 @@ final class QualityController extends Controller
 
     public function order(Request $request, WorkforceOffice $office, int $order): JsonResponse
     {
-        return response()->json(['data' => View::ofOrder(self::found($office, $order), $office, $request->user())]);
+        return response()->json(['data' => View::ofOrder(self::found($office, $order, $request->user()), $office, $request->user())]);
     }
 
     /** What came of the work, by the person who followed it. Said again, both stay. */
     public function outcome(OutcomeRequest $request, WorkforceOffice $office, int $order, ReviewDesk $desk): JsonResponse
     {
-        [$review, $problems] = $desk->outcome(self::found($office, $order), ActingFor::person($request->user(), $office), $request->validated('verdict'), $request->validated('note'));
+        [$review, $problems] = $desk->outcome(self::found($office, $order, $request->user()), ActingFor::person($request->user(), $office), $request->validated('verdict'), $request->validated('note'));
 
         return $review === null ? ReviewsController::refused($problems) : response()->json($this->order($request, $office, $order)->getData(), 201);
     }
 
-    private static function found(WorkforceOffice $office, int $order): WorkforceOrder
+    private static function found(WorkforceOffice $office, int $order, User $reader): WorkforceOrder
     {
-        return WorkforceOrder::query()->where('office_id', $office->id)->findOrFail($order);
+        return WorkforceOrder::query()->seenBy($reader)->where('office_id', $office->id)->findOrFail($order);
     }
 }

@@ -10,6 +10,7 @@ use App\Domain\Workforce\Orders\OrderRights;
 use App\Http\Requests\Workforce\Board\OrderActRequest;
 use App\Http\Support\Refusal;
 use App\Http\Support\WorkforceOrderView;
+use App\Models\User;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use Closure;
@@ -22,7 +23,7 @@ trait ActsOnOrders
     /** @param  Closure(WorkforceOrder, ActingFor, int): list<string>  $act */
     private function act(OrderActRequest $request, WorkforceOffice $office, int $number, string $name, Closure $act): JsonResponse
     {
-        $order = $this->found($office, $number);
+        $order = $this->found($office, $number, $request->user());
         $seen = (int) $request->validated('seen');
         $why = OrderRights::of($order, $request->user(), $office)->whyNot($name);
 
@@ -39,12 +40,12 @@ trait ActsOnOrders
 
         $problems = $act($order, ActingFor::person($request->user(), $office), $seen);
 
-        return $problems === [] ? $this->told($request, $office, $this->found($office, $number)) : Refusal::because($problems, 'workforce_board', $problems === [OrderBoard::CHANGED] ? 409 : 422);
+        return $problems === [] ? $this->told($request, $office, $this->found($office, $number, $request->user())) : Refusal::because($problems, 'workforce_board', $problems === [OrderBoard::CHANGED] ? 409 : 422);
     }
 
-    private function found(WorkforceOffice $office, int $order): WorkforceOrder
+    private function found(WorkforceOffice $office, int $order, User $reader): WorkforceOrder
     {
-        return WorkforceOrder::query()->where('office_id', $office->id)->with(['task' => static fn ($task) => $task->withoutGlobalScopes()->with('assignee:id,name')])->findOrFail($order);
+        return WorkforceOrder::query()->seenBy($reader)->where('office_id', $office->id)->with(['task' => static fn ($task) => $task->withoutGlobalScopes()->with('assignee:id,name')])->findOrFail($order);
     }
 
     /** @param  array<string, mixed>  $meta */

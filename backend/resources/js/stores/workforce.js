@@ -17,6 +17,8 @@ import { OF_AN_OFFICE, VIEWS, numberIn, wordIn } from '../lib/workforce/filters.
 import { RANGE_PRESETS, useFilterStore } from './filters.js';
 
 const STORAGE_KEY = 'premier.workforce';
+/** How the office itself is drawn once somebody chose: the model, or the plan that needs no graphics card. */
+const DRAWINGS = ['model', 'plan'];
 /** `under` is the company that was chosen in the application when the office was: another one since then leads to its own office. */
 const nothing = () => ({ office: null, under: null, entity: null, department: null, role: null, picked: null });
 const readable = (name, value) => (name === 'entity' ? numberIn(value) : wordIn(value));
@@ -26,7 +28,7 @@ export const keyOf = (office) => (office === null ? null : office.id === null ? 
 
 function restored() {
     try {
-        const { kept, view } = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '{}');
+        const { kept, view, drawing } = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '{}');
 
         return {
             kept: {
@@ -34,9 +36,10 @@ function restored() {
                 ...Object.fromEntries(OF_AN_OFFICE.map((name) => [name, readable(name, kept?.[name] == null ? null : String(kept[name]))])),
             },
             view: VIEWS.includes(view) ? view : VIEWS[0],
+            drawing: DRAWINGS.includes(drawing) ? drawing : null,
         };
     } catch {
-        return { kept: nothing(), view: VIEWS[0] };
+        return { kept: nothing(), view: VIEWS[0], drawing: null };
     }
 }
 
@@ -49,6 +52,7 @@ export const useWorkforceStore = defineStore('workforce', () => {
     const before = restored();
     const kept = ref(before.kept);
     const view = ref(before.view);
+    const drawing = ref(before.drawing);
     /** What an address names, until the list says whether it is theirs: `{ office }` or `{ entity }`. */
     const named = ref(null);
     const isRefused = ref(false);
@@ -133,9 +137,9 @@ export const useWorkforceStore = defineStore('workforce', () => {
         else if (said.length > 0) narrow(Object.fromEntries(said));
     }
 
-    watch([kept, view], () => {
+    watch([kept, view, drawing], () => {
         try {
-            sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ kept: kept.value, view: view.value }));
+            sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ kept: kept.value, view: view.value, drawing: drawing.value }));
         } catch {
             // Without storage the choice lasts as long as the page does.
         }
@@ -155,14 +159,16 @@ export const useWorkforceStore = defineStore('workforce', () => {
         named.value = null;
         isRefused.value = false;
         view.value = VIEWS[0];
+        drawing.value = null;
         center.clear();
     }
 
     return {
-        state: center.state, error: center.error, answer, isOn, offices, office, openId, named, isRefused, view, isOpenFor,
+        state: center.state, error: center.error, answer, isOn, offices, office, openId, named, isRefused, view, drawing, isOpenFor,
         choose, valueOf, narrow, inAddress, read, enter, leave, reset,
         reload: () => center.load(),
         setView: (chosen) => { if (VIEWS.includes(chosen)) view.value = chosen; },
+        setDrawing: (chosen) => { if (DRAWINGS.includes(chosen)) drawing.value = chosen; },
         forgetNamed: () => { isRefused.value = false; },
     };
 });

@@ -274,6 +274,15 @@ How deep it is divided, its attempts, time, pages and tokens stand with the ceil
 | Time a step is kept instead of made again | 240 minutes | `premier.workforce.runs.keep_minutes` | It is read anew |
 | First pause before a fault is tried again | 60 seconds | `premier.workforce.runs.pause_seconds` | Five times as long after each further attempt |
 | Times a result that did not pass is worked over by itself | 1 | `premier.workforce.runs.rework` | A person looks at it |
+| Characters of one message or point of a meeting | 4,000 | `premier.workforce.talk.words` | Refused with 422 |
+| Records one message points to | 20 | `premier.workforce.talk.references` | Refused with 422 |
+| People one message names | 10 | `premier.workforce.talk.mentions` | Refused with 422 |
+| Messages one employee writes about one piece of work | 12 | `premier.workforce.talk.of_an_employee_about_one_order`, `WORKFORCE_MESSAGES_OF_AN_EMPLOYEE` | The next is refused with the reason, and the work goes on |
+| People and employees in one meeting | 20 | `premier.workforce.talk.people_in_a_meeting` | Refused with 422 |
+| Points laid before one meeting | 300 | `premier.workforce.talk.items_of_a_meeting` | Refused with 422 |
+| Time somebody who did nothing still counts as present in a meeting | 30 minutes | `premier.workforce.talk.present_minutes` | The picture of the office does not show them there any more |
+| Time a meeting nobody does anything in stays open | 120 minutes | `premier.workforce.talk.quiet_minutes`, `WORKFORCE_MEETING_QUIET_MINUTES` | It ends and says that nobody ended it |
+| Messages of one thread shown at once | 200 | `MessageList::MOST` | The first 200 are shown |
 | Rows of a page of work | 100 | `OrdersRequest::MOST_ROWS` | Refused with 422 |
 | Words of a paper an office teaches from | 200,000 characters | `Materials::LONGEST` | Refused with 422 |
 | Part of a paper that is told at once | 600 characters | `TaughtPapers::LETTERS` | The part that speaks of what was asked, and a link to the whole |
@@ -464,6 +473,12 @@ A version of an employee may ask for less and never for more. Lowered here, a ce
 | Real use before a month is looked ahead to | 7 whole days | `Outlook::LEAST_DAYS` | No figure is given, and the page says why |
 | Calls paid for in that time | 10 | `Outlook::LEAST_CALLS` | The same |
 | Whole days it looks back on | 28 | `Outlook::DAYS` | What is older is not looked at |
+| Seconds until a page asks what changed in an office where somebody works | 5 | `premier.workforce.picture.poll_busy` | It is asked later. A page that is hidden does not ask |
+| The same where nobody works | 20 | `premier.workforce.picture.poll_quiet` | The same |
+| How long whoever handed in work is shown so | 10 minutes | `premier.workforce.picture.handed_in_minutes` | They are shown as available |
+| How long what a page was given last is remembered | 10 minutes | `premier.workforce.picture.known_minutes` | The page is told to ask for the office anew |
+| Events told at one asking | 200 | `premier.workforce.picture.events` | The same |
+| Offices side by side on the table of the group | 12 to a page | `premier.workforce.picture.houses` | The next page is asked for |
 | Floors of the house of an office | 12 | `LayoutPlanner::FLOORS` | Whoever finds no desk stands in the lists, and whoever arranges is told |
 | Desks in the house of an office | 300 | `LayoutPlanner::PLACES` | The same |
 | Rooms on a floor somebody arranges | 20 | `LayoutBody::ROOMS` | The draft is refused in words |

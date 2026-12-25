@@ -212,7 +212,13 @@ final class EverySkillInEveryOfficeTest extends TestCase
             $result = $this->use($this->oursOffice, $key, self::somethingFor($key));
 
             // Those whose part has come. What each answers is held by the tests of that part.
-            if (in_array($key, ['ask_approval'], true)) {
+            if (in_array($key, ['listen', 'speak'], true)) {
+                $this->assertSame([SkillResult::REFUSED, 'something_is_missing'], [$result->state, $result->why], $key);
+
+                continue;
+            }
+
+            if (in_array($key, ['ask_approval', 'message_a_colleague', 'notify', 'ask_for_a_meeting'], true)) {
                 $this->assertSame([SkillResult::REFUSED, 'it_asks_out_of_a_piece_of_work'], [$result->state, $result->why], $key);
 
                 continue;

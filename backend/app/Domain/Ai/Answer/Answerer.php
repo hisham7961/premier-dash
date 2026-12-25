@@ -11,6 +11,7 @@ use App\Domain\Ai\Agents\TaskClassifier;
 use App\Domain\Ai\Attachments\Attached;
 use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Ai\Chat\AskedAbout;
+use App\Domain\Ai\Chat\Colleagues;
 use App\Domain\Ai\Chat\ReadScope;
 use App\Domain\Ai\Gateway\AiAnswer;
 use App\Domain\Ai\Gateway\AiChat;
@@ -139,6 +140,34 @@ final class Answerer implements Answers
         private readonly SecondFactorGuard $signIn = new SecondFactorGuard,
     ) {}
 
+    /**
+     * Whether it may be answered at all. Before a model is chosen and before anything is sent: a refusal left to a
+     * prompt is a refusal the next model may not give.
+     */
+    private function stopped(string $question, User $user, ToolContext $context): ?Answer
+    {
+        $refused = $this->guard->inspectQuestion($question);
+
+        if (! $refused['permitted']) {
+            $this->guard->record($refused['refusals'], $user);
+
+            return $this->unlawful($refused['refusals'], $context);
+        }
+
+        // Nor is anybody told how to get past the second step of signing in, by us or by a model.
+        $stopped = $this->signIn->stops($question);
+
+        if ($stopped !== null) {
+            if ($stopped['why'] === SecondFactorGuard::REFUSED) {
+                $this->signIn->record($user);
+            }
+
+            return Answer::refused($stopped['why'], $stopped['said'], $context->companyIds());
+        }
+
+        return null;
+    }
+
     /** The same answerer, asking one named model. */
     public function pinnedTo(AiModel $model): self
     {
@@ -163,6 +192,15 @@ final class Answerer implements Answers
         //    and never from anything the model said.
         $context = new ToolContext($user, $companies, $locale);
 
+        // Somebody of an office is asked. What stands in its records is told without a model, also where there is none.
+        if ($about?->isOfAnOffice() === true) {
+            $told = $this->stopped($question, $user, $context) ?? app(Colleagues::class)->answer($about, $user, $question, $locale);
+
+            if ($told !== null) {
+                return $told;
+            }
+        }
+
         if (! AiGateway::enabled() || ! AiGateway::probePassed()) {
             return Answer::refused(
                 AiFailure::NOT_VERIFIED,
@@ -182,25 +220,10 @@ final class Answerer implements Answers
             );
         }
 
-        // 1b. Whether it may be answered at all. Before a model is chosen and before anything is
-        //     sent: a refusal left to a prompt is a refusal the next model may not give.
-        $refused = $this->guard->inspectQuestion($question);
-
-        if (! $refused['permitted']) {
-            $this->guard->record($refused['refusals'], $user);
-
-            return $this->unlawful($refused['refusals'], $context);
-        }
-
-        // Nor is anybody told how to get past the second step of signing in, by us or by a model.
-        $stopped = $this->signIn->stops($question);
+        $stopped = $this->stopped($question, $user, $context);
 
         if ($stopped !== null) {
-            if ($stopped['why'] === SecondFactorGuard::REFUSED) {
-                $this->signIn->record($user);
-            }
-
-            return Answer::refused($stopped['why'], $stopped['said'], $context->companyIds());
+            return $stopped;
         }
 
         // 2. What will it take to answer? Classified by the tools this reader could use, not

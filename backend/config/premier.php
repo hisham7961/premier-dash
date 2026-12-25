@@ -602,6 +602,20 @@ return [
      * lowered here holds at once for everybody.
      */
     'workforce' => [
+        // The office as it is seen.
+        'picture' => [
+            // It is asked for again after so many seconds: while somebody works, and otherwise.
+            'poll_busy' => 5,
+            'poll_quiet' => 20,
+            // Whoever handed in work without having more is shown so for as long.
+            'handed_in_minutes' => 10,
+            // What a page was given last is remembered for as long, so that only what changed is sent.
+            'known_minutes' => 10,
+            // After more events than this everything is sent anew.
+            'events' => 200,
+            // Houses on the table of the group at once.
+            'houses' => 12,
+        ],
         'ceilings' => [
             'at_once' => 3,
             'depth' => 3,
@@ -628,6 +642,20 @@ return [
             // What it is given to work with, in bytes, and how many sources it may name.
             'input_bytes' => 20_000,
             'sources' => 50,
+        ],
+        'talk' => [
+            // One message, in characters, and how many records and people it may name.
+            'words' => 4000,
+            'references' => 20,
+            'mentions' => 10,
+            // An employee that goes on writing about one piece of work is stopped here.
+            'of_an_employee_about_one_order' => (int) env('WORKFORCE_MESSAGES_OF_AN_EMPLOYEE', 12),
+            'people_in_a_meeting' => 20,
+            'items_of_a_meeting' => 300,
+            // A person takes part who did something in the meeting within these minutes.
+            'present_minutes' => 30,
+            // A meeting in which nobody did anything for so long is over.
+            'quiet_minutes' => (int) env('WORKFORCE_MEETING_QUIET_MINUTES', 120),
         ],
         // What takes several pieces of work, under one plan.
         'projects' => [

@@ -90,7 +90,24 @@ final class Answer
          * @var list<array{kind: string, id: int|string, name: string}>
          */
         public readonly array $identities = [],
+        /** @var list<string> permissions its reader has to hold besides those of the tools it was made with */
+        public readonly array $restsOn = [],
     ) {}
+
+    /**
+     * An answer read out of records by the product itself. No model was asked, and nothing was sent anywhere.
+     *
+     * @param  list<array<string, mixed>>  $blocks
+     * @param  list<int>  $companyIds
+     * @param  list<string>  $restsOn
+     * @param  list<array<string, mixed>>  $sources
+     */
+    public static function outOfRecords(array $blocks, string $text, array $companyIds, array $restsOn, array $sources = []): self
+    {
+        return new self(
+            state: AiMessage::ANSWERED, blocks: $blocks, text: $text, sources: $sources, evidence: [], notes: [], unverifiedFigures: [], inventedReferences: [], companyIds: $companyIds, restsOn: $restsOn,
+        );
+    }
 
     /**
      * @param  array{en: string, ar: string}  $said

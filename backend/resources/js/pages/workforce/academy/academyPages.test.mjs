@@ -41,7 +41,7 @@ test('what an employee may do is told of the test that counts, with a later one 
     const [first, ...rest] = its.overview().data;
     const row = { ...first, trial: its.trialRow('not_run', { id: 9 }), holds: its.holdsOf(its.trialRow('passed_in_part')) };
     const page = await open('/workforce/academy', { [`${HERE}/academy`]: { ...its.overview(), data: [row, ...rest] } });
-    all(page, /Nour.*Passed in part/, /Financial analysis/, /Last test: Not run/);
+    all(page, /Nour.*Passed in part/, /Financial analysis/, /Last test: Not tested/);
     page.close();
 });
 

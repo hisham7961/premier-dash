@@ -13,6 +13,18 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const office = '/workforce/offices/21';
 /** Where the tests of the web name each answer beside its page, the addresses stand here. */
 const ADDRESSES = {
+    work: (its) => ({
+        [`${office}/tasks/board`]: its.board(), [`${office}/tasks`]: its.tasks(), [`${office}/orders`]: { data: [its.lineOf(5, 'تكلفة التوصيل', { steps_done: 2, steps_known: 6 })], meta: { total: 1, page: 1, pages: 1 } },
+        [`${office}/orders/4`]: its.orderIn('running', { run: { id: 31, state: 'running', steps_done: 1, steps_known: 3, heard_at: '2026-12-22T08:59:00Z' } }), [`${office}/orders/4/runs`]: its.runs(), [`${office}/orders/4/runs/31`]: { data: its.run() },
+        [`${office}/results`]: its.results(), [`${office}/results/9`]: its.result(), [`${office}/whom`]: its.whom(), [`${office}/methods`]: its.methods(), [`${office}/choices`]: { data: { department: [{ value: 3, name: 'Purchasing', name_ar: 'المشتريات' }] } },
+    }),
+    chief: (its) => ({
+        [`${office}/playbooks`]: its.playbooks(), [`${office}/ask`]: { data: its.plan() }, [`${office}/ask?question`]: { data: its.asks() },
+        [`${office}/projects`]: its.projects([its.projectLine(4, 'proposed', { due_on: '2027-01-20', priority: 'high' }), its.projectLine(5, 'running', { steps: { all: 3, done: 1, without: 1 }, comes_first: { because: [{ key: 'due', text: 'It is due soon', text_ar: 'موعده قريب' }] } })], { counts: { proposed: 1, running: 1, completed: 2 } }),
+        [`${office}/projects/4`]: its.project('proposed', { proposed: its.versionOf(1, 'proposed'), may: ['accept', 'refuse', 'change', 'cancel'] }), [`${office}/projects/4/plans/1`]: { data: its.versionOf(1, 'proposed') },
+        [`${office}/projects/5`]: its.project('running', { id: 5, title: 'Project 5', steps: { all: 3, done: 1, without: 1 }, plan: its.versionOf(1, 'accepted', { steps: its.steps({ market: its.became('completed', { ended_at: '2026-12-22T09:00:00Z', result: { id: 9, to: '/workforce/results/9' } }), demand: its.became(null, { left_out: { key: 'nobody_has_this_role', text: 'Nobody in this office has this role.', text_ar: 'لا أحد في هذا المكتب يشغل هذا الدور.' }, to: null }), fit: its.became('running', { began_at: '2026-12-22T09:00:00Z', attempts: 2 }) }) }), may: ['change', 'without', 'cancel'] }),
+        [`${office}/whom`]: { data: [{ ...its.SAMI, held: null, may_review: false }, { ...its.HUDA, held: null, may_review: true }], meta: { may: ['give'] } }, [`${office}/methods`]: { data: [{ key: 'market_picture', name: 'Market picture', name_ar: 'صورة السوق', fields: [], is_ready: true, why: null }] },
+    }),
     quality: (its) => ({
         [`${office}/quality`]: its.quality(), [`${office}/quality/reviews`]: its.reviews(), [`${office}/quality/reviews/41`]: its.review(), [`${office}/quality/reviews/42`]: its.contradiction(),
         [`${office}/quality/rules`]: its.rules(), [`${office}/orders/4/quality`]: its.workQuality(), [`${office}/performance`]: its.performance(), [`${office}/performance/12`]: its.oneOf(),

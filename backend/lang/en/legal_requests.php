@@ -226,6 +226,7 @@ return [
         'expected_cost' => 'Expected cost',
         'stock' => 'Stock',
         'lines' => 'Lines',
+        'steps' => 'Steps',
         'named_gaps' => 'Gaps that are named',
     ],
 

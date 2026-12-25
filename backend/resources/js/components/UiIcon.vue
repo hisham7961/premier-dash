@@ -152,6 +152,24 @@ const PATHS = {
     // Three sliders: the settings of one thing, not of the application.
     sliders: ['M4 7.6h8.4', 'M16.4 7.6H20', 'M14.4 5.4v4.4', 'M4 16.4h4.4', 'M12.4 16.4H20', 'M10.4 14.2v4.4'],
     plus: ['M12 5.2v13.6', 'M5.2 12h13.6'],
+    minus: ['M5.4 12h13.2'],
+    // A house seen from the street, and one storey of it: the two ways an office is looked at.
+    house: ['M5.2 20.4V4.8h9.6v15.6', 'M14.8 9.6h4v10.8', 'M3.4 20.4h17.2', 'M8 8.4h1.2M11 8.4h1.2M8 12h1.2M11 12h1.2M8 15.6h1.2M11 15.6h1.2'],
+    floors: ['M12 3.8 20.4 8 12 12.2 3.6 8z', 'M4.6 12 12 15.8l7.4-3.8', 'M4.6 16 12 19.8l7.4-3.8'],
+    // A plan on paper, against the model of the same rooms.
+    plan: ['M4 4.6h16v14.8H4z', 'M4 11.4h7.2', 'M11.2 4.6v3.6M11.2 11.4v8', 'M15 13.2h5'],
+    expand: ['M4.4 9.2V4.4h4.8', 'M14.8 4.4h4.8v4.8', 'M19.6 14.8v4.8h-4.8', 'M9.2 19.6H4.4v-4.8'],
+    shrink: ['M9.2 4.4v4.8H4.4', 'M19.6 9.2h-4.8V4.4', 'M14.8 19.6v-4.8h4.8', 'M4.4 14.8h4.8v4.8'],
+    // From one to the next through the house, on request.
+    round: ['M6.4 17.6a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z', 'M17.6 10.8a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z', 'M8.6 15.4h6.6a3 3 0 0 0 2.4-4.6', 'M15.4 8.6H10'],
+    nameTag: ['M4 6.4h16v11.2H4z', 'M8 10.4h8M8 13.8h5'],
+    // The tools an office is arranged with.
+    undo: ['M8.4 5 4.4 9l4 4', 'M4.4 9h9.4a5 5 0 0 1 0 10H8.4'],
+    redo: ['M15.6 5l4 4-4 4', 'M19.6 9h-9.4a5 5 0 0 0 0 10h5.4'],
+    turn: ['M18.8 12a6.8 6.8 0 1 1-2-4.8', 'M19.4 3.8v4h-4'],
+    duplicate: ['M8.6 8.6h11v11h-11z', 'M5.4 15.4h-1V4.4h11v1'],
+    bin: ['M5 7.2h14', 'M9.4 7.2V4.6h5.2v2.6', 'M7 7.2l.8 12.2h8.4L17 7.2', 'M10.4 10.6v5.4M13.6 10.6v5.4'],
+    magnet: ['M5.6 4.6v7.8a6.4 6.4 0 0 0 12.8 0V4.6h-4v7.8a2.4 2.4 0 0 1-4.8 0V4.6z', 'M5.6 8.4h4M14.4 8.4h4'],
     // A tick on its own: a part somebody went through.
     check: ['M5.4 12.6l4.4 4.4 8.8-9.8'],
     // One chevron, pointing the way the page reads. Rotated for the other direction and

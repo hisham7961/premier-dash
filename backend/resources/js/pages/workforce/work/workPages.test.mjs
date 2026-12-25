@@ -20,7 +20,7 @@ const open = (path, answers, { locale = 'en', offices = workforceOffices(), ...h
 });
 // The address is the server's: an open page stands for that of the approval and of the review.
 const one = (order, more = {}) => ({
-    [`${HERE}/orders/4`]: order, [`${HERE}/orders/4/runs`]: runs(), [`${HERE}/orders/4/runs/31`]: { data: run() }, [`${HERE}/results`]: results([]), [`${HERE}/costs/of/order/4`]: costOf(), [`${HERE}/orders/4/quality`]: workQuality(), ...more,
+    [`${HERE}/orders/4`]: order, [`${HERE}/orders/4/runs`]: runs(), [`${HERE}/orders/4/runs/31`]: { data: run() }, [`${HERE}/results`]: results([]), [`${HERE}/costs/of/order/4`]: costOf(), [`${HERE}/orders/4/quality`]: workQuality(), [`${HERE}/messages`]: { data: [], meta: { total: 0, may: [] } }, ...more,
 });
 const sent = (page) => page.asked.filter(({ method, path }) => method !== 'GET' && path.startsWith('/workforce/')).map(({ method, path, body }) => [method, path.replace(HERE, ''), body]);
 const askedOf = (page, path) => page.asked.filter((it) => it.path === HERE + path).map(({ query }) => Object.fromEntries(query));

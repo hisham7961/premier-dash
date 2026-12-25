@@ -35,7 +35,7 @@ final readonly class OrderList
      */
     public static function page(WorkforceOffice $office, User $reader, array $by, string $zone): LengthAwarePaginator
     {
-        $orders = self::told(WorkforceOrder::query()->where('workforce_orders.office_id', $office->id));
+        $orders = self::told(WorkforceOrder::query()->seenBy($reader)->where('workforce_orders.office_id', $office->id));
         $stage = $by['stage'] ?? null;
 
         if ($stage === 'open') {
@@ -96,7 +96,7 @@ final readonly class OrderList
      */
     public static function waitingFor(User $person): array
     {
-        $open = static fn (): Builder => self::told(WorkforceOrder::query()->whereNotIn('stage', Stage::settled()));
+        $open = static fn (): Builder => self::told(WorkforceOrder::query()->seenBy($person)->whereNotIn('stage', Stage::settled()));
         $answers = static fn (Builder $any): Builder => $any->where('responsible_user_id', $person->id)->orWhere(static fn (Builder $or): Builder => $or->whereNull('responsible_user_id')->where('on_behalf_of', $person->id));
         // What stands still and is with a person is that person's own, and they are told of it once.
         $isWithNobodyElse = static fn (Builder $one): Builder => $one->whereHas('task', static fn (Builder $task): Builder => $task->withoutGlobalScopes()->where(static fn (Builder $any): Builder => $any->whereNull('assigned_to')->orWhere('assigned_to', '!=', $person->id)));

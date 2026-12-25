@@ -10,7 +10,11 @@ import UiSelect from '../../UiSelect.vue';
 import WhoFace from './WhoFace.vue';
 import { useI18n } from '../../../i18n/index.js';
 
-defineProps({ legend: { type: String, required: true } });
+defineProps({
+    legend: { type: String, required: true },
+    /** `ai`, or `human` for a colleague who chooses for themselves. */
+    being: { type: String, default: 'ai' },
+});
 /** `{ cast, cloth, accent }`, or null where nobody has chosen. */
 const look = defineModel({ type: Object, default: null });
 
@@ -32,7 +36,7 @@ const choose = ({ key, usual: [cloth, accent] }) => { look.value = { cast: key, 
     <div class="look__faces">
       <label v-for="one in faces" :key="one.key" class="look__one">
         <input type="radio" class="sr-only" :name="id" :value="one.key" :checked="one.key === chosen" @change="choose(one)" />
-        <WhoFace :who="{ being: 'ai', look: { cast: one.key }, name: one.n }" :size="60" />
+        <WhoFace :who="{ being, look: { cast: one.key }, name: one.n }" :size="60" pictured />
         <span class="sr-only">{{ one.says }}</span>
       </label>
     </div>

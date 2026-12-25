@@ -22,6 +22,21 @@ enum StateOf {
   skill,
   use,
   verdict,
+
+  /// Work of another center, which says less than an order does.
+  task,
+
+  /// A project of the Chief of Staff, one version of its plan, and a part of it that is no piece of work.
+  project,
+  plan,
+  part,
+
+  /// Only `passed` counts as a result.
+  result,
+
+  /// One attempt at a piece of work, and a step of it.
+  run,
+  step,
 }
 
 const _check = Icons.check_rounded;
@@ -141,6 +156,66 @@ const _states = <StateOf, Map<String, (Signal, IconData)>>{
     'rejected': (Signal.danger, _close),
     'escalated': (Signal.warning, _decide),
     'none': (Signal.none, _unknown),
+  },
+  StateOf.task: {
+    'open': (Signal.none, _pending),
+    'in_progress': (Signal.info, _running),
+    'blocked': (Signal.danger, _blocked),
+    'done': (Signal.positive, _check),
+    'cancelled': (Signal.none, _close),
+  },
+  StateOf.project: {
+    'planning': (Signal.warning, _ask),
+    'proposed': (Signal.warning, _decide),
+    'running': (Signal.info, _running),
+    'stuck': (Signal.danger, _blocked),
+    'to_decide': (Signal.warning, _decide),
+    'completed': (Signal.positive, _check),
+    'refused': (Signal.danger, _close),
+    'cancelled': (Signal.none, _close),
+  },
+  StateOf.plan: {
+    'asks': (Signal.warning, _ask),
+    'proposed': (Signal.warning, _decide),
+    'accepted': (Signal.positive, _check),
+    'replaced': (Signal.none, Icons.sync_rounded),
+    'refused': (Signal.danger, _close),
+  },
+  StateOf.part: {'not_begun': (Signal.none, _pending), 'left_out': (Signal.none, _close)},
+  StateOf.result: {
+    'passed': (Signal.positive, _check),
+    'in_review': (Signal.info, _audit),
+    'made': (Signal.none, _pending),
+    'sent_back': (Signal.warning, _alert),
+    'refused': (Signal.danger, _close),
+    'kept_back': (Signal.warning, _stop),
+  },
+  StateOf.run: {
+    'queued': (Signal.none, _pending),
+    'running': (Signal.info, _running),
+    'stopping': (Signal.warning, _stop),
+    'left': (Signal.warning, _alert),
+    'completed': (Signal.positive, _check),
+    'in_review': (Signal.info, _audit),
+    'needs_answer': (Signal.warning, _ask),
+    'needs_approval': (Signal.warning, _decide),
+    'retry': (Signal.warning, _pending),
+    'blocked': (Signal.danger, _blocked),
+    'failed': (Signal.danger, _alert),
+    'cancelled': (Signal.none, _close),
+    'stopped': (Signal.warning, _pause),
+  },
+  StateOf.step: {
+    'waiting': (Signal.none, _free),
+    'running': (Signal.info, _running),
+    'done': (Signal.positive, _check),
+    'kept': (Signal.positive, _check),
+    'skipped': (Signal.none, _close),
+    'asks': (Signal.warning, _ask),
+    'refused': (Signal.warning, _blocked),
+    'failed': (Signal.danger, _alert),
+    'stopped': (Signal.warning, _pause),
+    'unclear': (Signal.warning, _alert),
   },
 };
 

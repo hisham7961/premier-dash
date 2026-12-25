@@ -15,6 +15,7 @@ use App\Domain\Workforce\Skills\SkillLibrary;
 use App\Domain\Workforce\Skills\SkillRegister;
 use App\Domain\Workforce\Skills\SkillResult;
 use App\Domain\Workforce\Skills\Standing;
+use App\Domain\Workforce\Talk\NotifiesItsPerson;
 use App\Models\AuditLog;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceSkill;
@@ -153,7 +154,8 @@ final class SkillRegisterTest extends TestCase
     #[Test]
     public function another_part_answers_for_its_own_skill_and_the_desk_asks_all_the_same(): void
     {
-        $this->app->instance('invented.notify', new class implements AnswersASkill
+        // It stands where the part that has come answers for this skill.
+        $this->app->instance(NotifiesItsPerson::class, new class implements AnswersASkill
         {
             public function key(): string
             {
@@ -170,7 +172,6 @@ final class SkillRegisterTest extends TestCase
                 return new SkillResult(SkillResult::DONE, words: ['en' => 'Said.', 'ar' => 'قيل.']);
             }
         });
-        $this->app->tag(['invented.notify'], AnswersASkill::class);
         $input = self::somethingFor('notify');
         $this->letEveryActBeAsked();
         $this->insider = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_USE_AI], [$this->books['ours']->id]);

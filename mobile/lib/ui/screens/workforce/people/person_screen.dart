@@ -18,6 +18,8 @@ import '../parts/asking.dart';
 import '../parts/foot.dart';
 import '../parts/moments.dart';
 import '../parts/who.dart';
+import '../work/give_work.dart' show giveWork;
+import '../work/work_of_somebody.dart';
 import '../workforce_links.dart';
 import '../workforce_page.dart';
 import 'hand_over.dart';
@@ -62,12 +64,32 @@ class _PersonScreenState extends State<PersonScreen> {
           load: () => staff.person(widget.user),
           builder: (context, one) => SaysItsActs(
             _foot,
-            acts: _acts(strings, staff, one),
+            acts: [
+              if (mapOrNull(one['colleague'])?['here'] == true &&
+                  (widget.auth.user?.can('workforce.assign') ?? false))
+                PageAct.taking(
+                  strings('workforce.people.employee.give'),
+                  (page) => giveWork(
+                    page,
+                    auth: widget.auth,
+                    filters: widget.filters,
+                    to: 'u${widget.user}',
+                  ),
+                ),
+              ..._acts(strings, staff, one),
+            ],
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 14,
               children: [
                 _head(context, strings, one),
+                WorkOfSomebody(
+                  'u${widget.user}',
+                  words: 'person',
+                  office: subject,
+                  auth: widget.auth,
+                  filters: widget.filters,
+                ),
                 for (final (part, also) in const [
                   ('answers_for', null),
                   ('assistants', null),

@@ -36,6 +36,7 @@ final readonly class OrderDraft
      * @param  string|null  $key  of the click, the turn or the event it came with: the same one twice is one order
      * @param  string|null  $about  the matter it is about, where a rule or an alert gives it
      * @param  string|null  $evidence  a digest of what speaks for it. The same matter is taken up again on another one only
+     * @param  int|null  $meeting  the meeting it is a part of, or came out of
      * @param  bool  $begins  whether it goes to work at once, or stands as planned until somebody says so
      */
     public function __construct(
@@ -70,6 +71,7 @@ final readonly class OrderDraft
         public ?string $about = null,
         public ?string $evidence = null,
         public bool $begins = true,
+        public ?int $meeting = null,
     ) {}
 
     /** What the work rests on, so that a change of it is seen. */

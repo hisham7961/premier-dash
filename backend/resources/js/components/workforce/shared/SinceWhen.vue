@@ -11,13 +11,15 @@ const props = defineProps({
     asOf: { type: String, default: null },
     /** When something was made or said, and is over. */
     on: { type: String, default: null },
+    /** The clock it is told by. An office is told by its own. */
+    zone: { type: String, default: undefined },
     /** The server says it is older than it should be. */
     stale: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
 const lines = computed(() => {
-    const said = ['on', 'since', 'heard', 'asOf'].filter((name) => props[name]).map((name) => t(`workforce.parts.when.${name}`, { when: formatDateTime(props[name], locale.value) }));
+    const said = ['on', 'since', 'heard', 'asOf'].filter((name) => props[name]).map((name) => t(`workforce.parts.when.${name}`, { when: formatDateTime(props[name], locale.value, props.zone) }));
 
     return [...(said.length > 0 ? said : [t('workforce.parts.when.unknown')]), ...(props.stale ? [t('workforce.parts.when.stale')] : [])];
 });

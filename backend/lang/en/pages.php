@@ -58,6 +58,7 @@ return [
             'analysis' => ['prepare' => 'Writing plans and saying how they go'],
         ],
         'workforce' => [
+            'office' => ['arrange' => 'Arranging the office', 'give' => 'Giving work', 'costs' => 'What the work cost'],
             'studio' => [
                 'proposals' => 'Which staff the office could do with',
                 'approvers' => 'Naming who approves a field',
@@ -85,6 +86,9 @@ return [
             'feedback' => ['review' => 'Deciding what becomes of feedback'],
             'lessons' => ['keep' => 'Writing and reviewing lessons'],
             'lesson' => ['keep' => 'Writing and reviewing lessons'],
+            'messages' => ['ask' => 'Asking for work in a message', 'one' => ['ask' => 'Asking for work in a message']],
+            'meetings' => ['call' => 'Calling meetings and giving work', 'one' => ['call' => 'Calling meetings and giving work', 'decide' => 'Approving decisions', 'speak' => 'Writing into it from the conversation']],
+            'assistant' => ['speak' => 'Speaking with the assistant'],
             'governance' => ['set' => 'Setting rules for an office'],
             'emergency' => ['stop' => 'Pausing and stopping work'],
             'settings' => ['turn' => 'Turning the center and an office on and off'],

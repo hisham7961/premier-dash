@@ -30,12 +30,13 @@ void main() {
     let lamps = [];
     let is = () => true;
     let eye = { x: 0, z: 1 };
+    let low = 0;
     const matrix = new Matrix4();
     const light = () => {
         if (!mesh) return;
         const halo = mesh.geometry.attributes.halo;
         lamps.forEach((l, n) => {
-            const gone = l.hangs && standing([l.hangs.x, 0, 1, l.hangs.z], eye) < (HIGH + LOW) / 2;
+            const gone = low > 0.05 && l.y > 1.6 ? true : l.hangs && standing([l.hangs.x, 0, 1, l.hangs.z], eye) < (HIGH + LOW) / 2;
             halo.setXY(n, l.halo, !gone && (l.when === 'always' || is(l.when, l.key)) ? 1 : 0);
         });
         halo.needsUpdate = true;
@@ -57,6 +58,8 @@ void main() {
         },
         light(now) { is = now; light(); },
         turned(from) { eye = { x: from.x, z: from.y }; light(); },
+        /** The walls go down: what hangs on them comes down, and its halo is gone. */
+        low(part) { const was = low > 0.05; low = part; if (was !== low > 0.05) light(); },
         strength(n) { look.uniforms.strong.value = n; },
         close() { clear(); look.dispose(); },
     };
