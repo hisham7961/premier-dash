@@ -596,4 +596,9 @@ return [
         'keep_days' => (int) env('RESEARCH_KEEP_DAYS', 180),
         'visit_days' => 90,
     ],
+
+    'workforce' => [
+        // How long it is kept that a skill was used, by whom and how it ended.
+        'skill_uses_keep_days' => (int) env('WORKFORCE_SKILL_USES_KEEP_DAYS', 400),
+    ],
 ];

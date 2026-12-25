@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Skills\Ways;
 
 use App\Domain\Access\EntityClock;
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
@@ -61,7 +62,7 @@ final readonly class ReadsAStatement implements Way
         $report = ReportCatalogue::get(count($this->reports) > 1 ? $call->input['report'] : $this->reports[0]);
 
         $read = function (Part $part) use ($call, $reading, $report): void {
-            if (! $report->permits($call->for->user)) {
+            if (! $call->for->user->hasPermission(Permissions::REPORTS_VIEW) || ! $report->permits($call->for->user)) {
                 $reading->without($part, SkillResult::REFUSED, 'not_permitted');
 
                 return;
@@ -71,7 +72,7 @@ final readonly class ReadsAStatement implements Way
                 : DateRange::preset($call->input['range'] ?? $this->usual, app(EntityClock::class)->today($part->company));
             $filters = ['from' => $days->startDate(), 'to' => $days->endDate(), ...$part->book === null ? [] : ['currency' => $part->book['currency'], 'companies' => [$part->book['company_id']]]];
             $file = app(ReportFile::class)->build($report, $filters, $call->for->user, $reading->language);
-            $reading->restsOn(array_filter([$report->permission, $report->alsoRequires]));
+            $reading->restsOn(array_filter([Permissions::REPORTS_VIEW, $report->permission, $report->alsoRequires]));
 
             if ($file['unavailable'] ?? false) {
                 $reading->without($part, SkillResult::REFUSED, 'report_cannot_answer');

@@ -40,13 +40,23 @@ final readonly class Ability implements Skill
 
     public function standing(WorkforceOffice $office): Standing
     {
+        return $this->standingWithout(app(WhatIsThere::class)->missing($this->definition->needs, $office), $office);
+    }
+
+    /**
+     * The same, where somebody who asks for many of them looked up already what is not there.
+     *
+     * @param  list<string>  $notThere  needs the office does not meet, of any skill
+     */
+    public function standingWithout(array $notThere, WorkforceOffice $office): Standing
+    {
         $answer = $this->answeredElsewhere();
 
         if ($this->piece !== null && $answer === null) {
             return Standing::notReady('its_piece_is_not_there', ['piece:'.$this->piece]);
         }
 
-        $missing = app(WhatIsThere::class)->missing($this->definition->needs, $office);
+        $missing = array_values(array_intersect($this->definition->needs, $notThere));
 
         return $missing === [] ? ($answer?->standing($office) ?? Standing::ready()) : Standing::notReady('something_is_missing', $missing);
     }

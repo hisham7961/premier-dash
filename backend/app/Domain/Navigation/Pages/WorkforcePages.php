@@ -26,6 +26,8 @@ final class WorkforcePages
 
         return [
             new Page('workforce', '/workforce', [P::WORKFORCE_VIEW], $offices, parts: ['group' => [P::WORKFORCE_VIEW_GROUP, P::REPORTS_VIEW_COMBINED]]),
+            // Workforce Management.
+            new Page('workforce.skills', '/workforce/skills', [P::WORKFORCE_VIEW], ['workforce.center.skills.index'], parts: ['review' => [P::WORKFORCE_GOVERN]]),
             // Governance and Control.
             new Page('workforce.settings', '/workforce/settings', [P::WORKFORCE_VIEW], $offices, parts: ['turn' => [P::WORKFORCE_ADMINISTER]]),
         ];

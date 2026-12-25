@@ -13,7 +13,7 @@ final class Reading
     /** Rows of one table. What is left out is said. */
     public const MOST_ROWS = 200;
 
-    private const MOST_SOURCES = 200;
+    private const MOST_SOURCES = 1000;
 
     private const GRAVEST = [SkillResult::FAILED, SkillResult::REFUSED, SkillResult::NEEDS_INPUT, SkillResult::NOTHING_FOUND];
 

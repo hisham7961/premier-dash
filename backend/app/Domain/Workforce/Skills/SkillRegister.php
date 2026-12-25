@@ -64,38 +64,81 @@ final class SkillRegister
     }
 
     /**
-     * Checks the version that is there now and puts it on in the name of whoever read it.
+     * Checks the versions that are there now and puts them on in the name of whoever read them. All of them or none.
      *
+     * @param  array<string, int>  $versions  the version that was read, by the key of the skill
      * @return list<string> what stands in the way
      */
-    public function review(Skill $skill, int $version, string $note, User $by): array
+    public function review(array $versions, string $note, User $by): array
     {
-        $is = $skill->definition();
+        $skills = array_map(fn (string $key): ?Skill => $this->catalogue->get($key), array_combine(array_keys($versions), array_keys($versions)));
+        $problems = [];
 
-        if ($is->version !== $version) {
-            return ['another_version'];
+        foreach ($skills as $key => $skill) {
+            $problems = [...$problems, ...match (true) {
+                $skill === null => ['skill_not_known:'.$key],
+                $skill->definition()->version !== $versions[$key] => ['another_version:'.$key],
+                default => array_map(static fn (string $one): string => 'found:'.$one, $this->check->of($skill)),
+            }];
         }
 
-        $found = $this->check->of($skill);
-        DB::transaction(function () use ($skill, $is, $note, $by, $found): void {
-            $row = $this->locked($skill);
-            $before = $row->is_on;
-            $row->forceFill([
-                'digest' => self::digest($skill), 'effect' => $is->effect, 'checked_at' => now(), 'found' => $found, 'is_on' => $found === [], 'off_because' => null,
-                'reviewed_by' => $by->id, 'reviewed_at' => now(), 'review_note' => $note,
-            ])->save();
-            $this->audit->log('workforce.skill.reviewed', $row, ['is_on' => ['from' => $before, 'to' => $row->is_on]], ['skill' => $is->key, 'version' => $is->version, 'effect' => $is->effect, 'found' => $found], $by);
+        if ($problems !== []) {
+            return array_values(array_unique($problems));
+        }
+
+        // In one order, so that two who review the same ones wait for each other and not for ever.
+        ksort($skills);
+        DB::transaction(function () use ($skills, $note, $by): void {
+            foreach ($skills as $skill) {
+                $is = $skill->definition();
+                $row = $this->locked($skill);
+                $before = $row->is_on;
+                $row->forceFill([
+                    'digest' => self::digest($skill), 'effect' => $is->effect, 'checked_at' => now(), 'found' => [], 'is_on' => true, 'off_because' => null,
+                    'reviewed_by' => $by->id, 'reviewed_at' => now(), 'review_note' => $note,
+                ])->save();
+                $this->audit->log('workforce.skill.reviewed', $row, ['is_on' => ['from' => $before, 'to' => true]], ['skill' => $is->key, 'version' => $is->version, 'effect' => $is->effect], $by);
+            }
         });
 
-        return $found === [] ? [] : [self::DID_NOT_PASS, ...array_map(static fn (string $one): string => 'found:'.$one, $found)];
+        return [];
     }
 
     /**
-     * Takes a skill out of use in every office at once, with a reason. The next use of it is refused.
+     * Goes through all of them once a day: one that no longer holds to its contract goes off, and one that comes on by
+     * itself gets its row. Nothing that waits for a person is put on by it.
      *
-     * @return list<string>
+     * @return int how many went off
      */
-    public function turnOff(Skill $skill, string $because, User $by): array
+    public function settle(): int
+    {
+        $off = 0;
+
+        foreach ($this->catalogue->all() as $skill) {
+            $found = $this->check->of($skill);
+            DB::transaction(function () use ($skill, $found, &$off): void {
+                $row = $this->locked($skill);
+                $goesOff = $found !== [] && $row->is_on;
+                $off += (int) $goesOff;
+                $row->forceFill([
+                    'checked_at' => now(), 'found' => $found,
+                    'is_on' => $found === [] && ($row->is_on || (! self::needsAReview($skill) && $row->off_because === null && $row->digest === self::digest($skill) && $this->whyOff($skill) !== self::IS_OFF)),
+                ])->save();
+
+                if ($goesOff) {
+                    $this->audit->log('workforce.skill.did_not_pass', $row, ['is_on' => ['from' => true, 'to' => false]], ['skill' => $row->skill_key, 'version' => $row->version, 'found' => $found]);
+                }
+            });
+        }
+
+        return $off;
+    }
+
+    /**
+     * Takes a skill out of use in every office at once, with a reason. The next use of it is refused. It comes on again
+     * by a review.
+     */
+    public function turnOff(Skill $skill, string $because, User $by): void
     {
         $is = $skill->definition();
         DB::transaction(function () use ($skill, $is, $because, $by): void {
@@ -104,8 +147,6 @@ final class SkillRegister
             $row->forceFill(['is_on' => false, 'off_because' => $because])->save();
             $this->audit->log('workforce.skill.turned_off', $row, ['is_on' => ['from' => $wasOn, 'to' => false]], ['skill' => $is->key, 'version' => $is->version], $by);
         });
-
-        return [];
     }
 
     /** What makes it do what it does, in a few letters. */

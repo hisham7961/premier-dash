@@ -559,3 +559,12 @@ Schedule::command('premier:strategy-turns')
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();
+
+// Every skill is held to its contract once a day, and what was used long ago is forgotten.
+Schedule::command('premier:workforce-skills')
+    ->dailyAt('03:52')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('workforce-skills')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Hold every skill to its contract, and forget old uses');

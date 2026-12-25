@@ -7,6 +7,7 @@ namespace Tests\Support;
 use App\Domain\Access\Permissions;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Capabilities;
+use App\Domain\Workforce\Contracts\Skill;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\SkillDesk;
 use App\Domain\Workforce\Governance\Verdict;
@@ -35,9 +36,8 @@ trait SkillWorld
         $this->openTheOffices(array_values(array_diff($permissions ?? self::everyRight(), [Permissions::STRATEGY_VIEW, Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_VIEW_GROUP, Permissions::REPORTS_VIEW_COMBINED])));
         $this->letEveryActBeAsked();
 
-        foreach (app(SkillCatalogue::class)->all() as $one) {
-            $this->assertSame([], app(SkillRegister::class)->review($one, $one->definition()->version, 'Invented', $this->owner), $one->definition()->key);
-        }
+        $versions = array_map(static fn (Skill $one): int => $one->definition()->version, app(SkillCatalogue::class)->all());
+        $this->assertSame([], app(SkillRegister::class)->review($versions, 'Invented', $this->owner));
     }
 
     /** What `gov` answers is its own to test. Here it says yes, or what a test wants it to say. */
@@ -72,7 +72,7 @@ trait SkillWorld
     {
         $by ??= $this->insider;
 
-        return app(SkillDesk::class)->use($employee === null ? ActingFor::person($by, $office) : ActingFor::employee($employee, $by, $office, $employee->version->terms['permissions'] ?? []), $skill, $input);
+        return app(SkillDesk::class)->use($employee === null ? ActingFor::person($by, $office) : ActingFor::employee($employee, $by, $office, $this->pastTheDoors(static fn (): array => WorkforceDeployment::query()->with('version')->findOrFail($employee->id)->version->terms['permissions'] ?? [])), $skill, $input);
     }
 
     private function useAs(WorkforceDeployment $employee, WorkforceOffice $office, string $skill, array $input = [], ?User $by = null): SkillResult
