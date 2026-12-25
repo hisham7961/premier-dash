@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Workforce\Work;
+
+use App\Domain\Workforce\Contracts\SkillCatalogue;
+use App\Models\LegalEntity;
+use App\Models\WorkforceOffice;
+use App\Models\WorkforceOrder;
+
+/**
+ * What a kind of work has to be told, field by field, as its skills ask for it: with a name a person reads, the kind
+ * of answer and, where only some answers are possible, those.
+ */
+final readonly class Fields
+{
+    /** What an order says in general and a skill asks for by its own name. */
+    private const SAID_AS = ['words' => 'question', 'question' => 'question'];
+
+    public function __construct(private SkillCatalogue $skills) {}
+
+    /**
+     * @return list<array{name: string, label: array{en: string, ar: string}, type: string, choices: list<array{value: int|string, label: array{en: string, ar: string}}>|null, is_needed: bool}>
+     */
+    public function of(Method $method, WorkforceOffice $office): array
+    {
+        $fields = [];
+
+        foreach ($method->steps as $step) {
+            $schema = $this->skills->get($step->skill)?->definition()->input ?? [];
+
+            foreach ($schema['properties'] ?? [] as $name => $is) {
+                $isNeeded = in_array($name, $schema['required'] ?? [], true) && ! $step->mayBeMissing;
+
+                if (! isset($step->with[$name]) && ($isNeeded || in_array($name, $method->offers, true))) {
+                    $fields[$name] = ['is_needed' => $isNeeded || ($fields[$name]['is_needed'] ?? false)] + $this->field((string) $name, $is, $office);
+                }
+            }
+        }
+
+        return array_values($fields);
+    }
+
+    /**
+     * One field as it is asked for.
+     *
+     * @param  array<string, mixed>  $is  JSON schema
+     * @return array{name: string, label: array{en: string, ar: string}, type: string, choices: list<array<string, mixed>>|null, is_needed: bool}
+     */
+    public function field(string $name, array $is, WorkforceOffice $office): array
+    {
+        $types = (array) ($is['type'] ?? 'string');
+        $choices = match (true) {
+            $name === 'company' => array_map(static fn (LegalEntity $one): array => ['value' => (int) $one->id, 'label' => self::nameOf($one)], LegalEntity::query()->whereKey($office->companyIds())->orderBy('id')->get()->all()),
+            isset($is['enum']) => array_map(static fn (int|string $one): array => ['value' => $one, 'label' => self::words('choices.'.$name.'.'.$one, (string) $one)], array_values(array_filter($is['enum'], static fn (mixed $one): bool => $one !== null))),
+            default => null,
+        };
+
+        return [
+            'name' => $name, 'label' => self::words('fields.'.$name, $name),
+            'type' => match (true) {
+                $choices !== null => 'choice',
+                ($is['format'] ?? null) === 'date' => 'day',
+                in_array('integer', $types, true) => 'number',
+                in_array('boolean', $types, true) => 'yes_or_no',
+                in_array('array', $types, true) => 'list',
+                default => 'text',
+            },
+            'choices' => $choices, 'is_needed' => true,
+        ];
+    }
+
+    /**
+     * What one step is asked with: what is fixed, what was said, and nothing the skill does not know.
+     *
+     * @param  array<string, mixed>  $said  what was answered on the way
+     * @return array<string, mixed>
+     */
+    public function input(MethodStep $step, WorkforceOrder $order, array $said): array
+    {
+        $known = $this->skills->get($step->skill)?->definition()->input['properties'] ?? [];
+        $period = array_filter((array) ($order->input['period'] ?? []), static fn (mixed $one): bool => $one !== null);
+        $companies = (array) ($order->input['companies'] ?? []);
+        $general = $period + (count($companies) === 1 ? ['company' => (int) $companies[0]] : []);
+
+        foreach (self::SAID_AS as $field => $from) {
+            isset($order->input[$from]) && in_array('string', (array) ($known[$field]['type'] ?? []), true) && $general[$field] = $order->input[$from];
+        }
+
+        return array_intersect_key($step->with + $said + (array) ($order->input['skill'] ?? []) + $general, $known);
+    }
+
+    /**
+     * What is still to be said before it can be done.
+     *
+     * @param  array<string, mixed>  $said
+     * @return list<array<string, mixed>>
+     */
+    public function missing(Method $method, WorkforceOrder $order, array $said, WorkforceOffice $office): array
+    {
+        $given = array_merge([], ...array_map(fn (MethodStep $one): array => $this->input($one, $order, $said), $method->steps));
+
+        return array_values(array_filter($this->of($method, $office), static fn (array $one): bool => $one['is_needed'] && ! isset($given[$one['name']])));
+    }
+
+    /** @return array{en: string, ar: string} */
+    public static function words(string $key, string $otherwise): array
+    {
+        $in = static function (string $locale) use ($key, $otherwise): string {
+            foreach (['workforce_work.'.$key, 'workforce_skills.'.str_replace('fields.', 'takes.', $key)] as $one) {
+                if (trans()->has($one, $locale, false) && is_string($said = trans()->get($one, [], $locale, false))) {
+                    return $said;
+                }
+            }
+
+            return str_replace('_', ' ', $otherwise);
+        };
+
+        return ['en' => $in('en'), 'ar' => $in('ar')];
+    }
+
+    /** @return array{en: string, ar: string} */
+    private static function nameOf(LegalEntity $one): array
+    {
+        return ['en' => (string) $one->displayName('en'), 'ar' => (string) $one->displayName('ar')];
+    }
+}

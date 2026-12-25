@@ -343,6 +343,25 @@ $settings = [
         ],
 
         /*
+         * workforce — the runs of AI employees, of all offices together. As many as may be under way at once;
+         * which office comes next is settled by whoever takes a run, not by the order of the queue.
+         */
+        'supervisor-workforce' => [
+            'connection' => 'redis',
+            'queue' => ['workforce'],
+            'balance' => 'auto',
+            'autoScalingStrategy' => 'time',
+            'maxProcesses' => (int) env('WORKFORCE_RUNS_AT_ONCE', 3),
+            'minProcesses' => 1,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 512,
+            'tries' => 1,
+            'timeout' => 960,
+            'nice' => 10,
+        ],
+
+        /*
          * research — reading public pages. A lane of its own, because a slow site holds its worker for as
          * long as it likes, and no figure should wait behind it.
          */
@@ -405,6 +424,7 @@ $settings = [
             'supervisor-reading' => ['maxProcesses' => 1],
             'supervisor-strategy' => ['maxProcesses' => 2, 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
             'supervisor-research' => ['maxProcesses' => 2, 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
+            'supervisor-workforce' => ['maxProcesses' => (int) env('WORKFORCE_RUNS_AT_ONCE', 3), 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
             'supervisor-default' => ['maxProcesses' => 3, 'balanceMaxShift' => 1, 'balanceCooldown' => 3],
         ],
 
@@ -416,6 +436,7 @@ $settings = [
             'supervisor-reading' => ['maxProcesses' => 1],
             'supervisor-strategy' => ['maxProcesses' => 1],
             'supervisor-research' => ['maxProcesses' => 1],
+            'supervisor-workforce' => ['maxProcesses' => 1],
             'supervisor-default' => ['maxProcesses' => 2],
         ],
 
@@ -429,6 +450,7 @@ $settings = [
             'supervisor-reading' => ['maxProcesses' => 1],
             'supervisor-strategy' => ['maxProcesses' => 1],
             'supervisor-research' => ['maxProcesses' => 1],
+            'supervisor-workforce' => ['maxProcesses' => 1],
             'supervisor-default' => ['maxProcesses' => 1],
         ],
     ],
