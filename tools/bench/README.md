@@ -283,7 +283,7 @@ RUNS=1 WHAT=center tools/bench/center.sh premier_bench_all pd_demo /tmp/center  
 ```
 
 `premier_bench_all` is what `KEEP=1 bash tools/bench/all.sh large` leaves behind, and `pd_demo` a world with the center
-in it, from [`tools/screens/world.sh`](../screens/README.md). The tables are in `speed.md` in the folder named.
+in it, as the top of [`tools/screens/demo/legal.php`](../screens/demo/legal.php) says. The tables are in `speed.md` in the folder named.
 
 `strategy-records.php` writes the records. As with the legal centre it takes what the invented world has, which is
 right in every detail and small, and repeats it. What a competitor sells and what was seen of it is in no world in

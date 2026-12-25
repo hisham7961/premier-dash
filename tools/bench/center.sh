@@ -4,7 +4,7 @@
 #   tools/bench/center.sh <a database for measuring> <a world with the center> [folder]
 #   tools/bench/center.sh premier_bench_all pd_demo storage/bench/center
 #
-# The first is what `dataset.php` and `legal-records.php` filled, the second what `tools/screens/world.sh` built. Both
+# The first is what `dataset.php` and `legal-records.php` filled, the second what `tools/screens/demo/legal.php` built. Both
 # stay as they are: a copy of each is made, brought to this release and dropped at the end, whatever happens. That
 # takes as much disk as the two together and 4 GB for the records of the center.
 #
