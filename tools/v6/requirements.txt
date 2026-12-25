@@ -1,5 +1,5 @@
 # Every requirement of V6, one a line: ID | piece | what is asked
-# S = docs/specifications/MASTER_V6.md by section (T = its test clusters, section 28), D = its ten decisions, A = its Arabic appendix, O = docs/v6/OWNER_DIRECTIVE.md by section.
+# S = docs/specifications/MASTER_V6.md by section (T = its test clusters, section 28), D = its ten decisions, A = its Arabic appendix, O = docs/v6/OWNER_DIRECTIVE.md by section, L = the approved look (docs/v6/OFFICE_VISUAL_DIRECTION.md).
 # A piece is one engineer's work. State and evidence stand in delivered.json; `python3 tools/v6/matrix.py` writes the matrix from both.
 
 ## Before V6, and how the work is led
@@ -376,3 +376,15 @@ A3.3 | ops | The proposed day: sync and quality, finance, market and strategy, t
 A4.1 | cast | People of high quality, realistic and original, not cartoon or cube; walking, sitting, standing, typing; head, hands and faces; lips where possible, with limits said
 A4.2 | space | An exclusive, fine and original look of Premier Dash; no copy of a reference project or its assets without right
 A5.1 | proof | What could not be tried is written down and not claimed; after V6 the work goes on with stability, speed, real tests and quality
+
+## The approved look of the Virtual Headquarters, 25 December 2026
+L1 | space | A floor as a compact, full and warm cut model: rooms around the glass meeting room in the middle, wood, stone, glass in slim frames, walnut, lamps, shelves, plants; each department known by its room
+L2 | tower | The whole building with all its floors and the people in them, by day and in the evening, from one floor to twelve; the lantern lit only where a meeting is held
+L3 | tower | From the building to a floor, a room, a person and back as one move; by pointer, finger, keys and from a list
+L4 | cast | Realistic people in business dress, the dress of the Gulf and headscarf included, with natural movements, something in the hand when they walk, a portrait for the pages
+L5 | move | People walk only for what happened: to a meeting, a review, to hand over a folder, once; on a ring of light in the colour of their state
+L6 | space | State over the head and at the feet, never by colour alone; screens, lamps, wall screens lit only where work goes on; folders and cards as many as records wait
+L7 | office | The page around it: Office and Management, plates, lines to the floors, list of floors, panel, counts and legend, in both languages and lights, with counted steps and no invented figure
+L8 | tower | Every office has a building of its own (name, height, stone, wood, accent), and the table of the group shows the buildings of those a reader may open
+L9 | office | Nobody sees a floor, a light, a folder or a name of an office, a department or an order they may not open
+L10 | proof | Our pictures beside the approved ones, judged by the ten questions of the direction, by day and in the evening, wide and on a phone
