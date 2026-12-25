@@ -54,6 +54,9 @@ class AiSpend extends Model
             'reserved_at' => 'datetime',
             'settled_at' => 'datetime',
             'units' => 'array',
+            'workforce_orders' => 'array',
+            'calls' => 'integer',
+            'billed_at' => 'datetime',
         ];
     }
 

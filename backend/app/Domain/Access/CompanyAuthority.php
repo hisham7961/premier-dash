@@ -289,6 +289,28 @@ final class CompanyAuthority
         });
     }
 
+    /** @return list<int> the legal entities whose office of the workforce this person may enter, asked once for a page */
+    public static function whereTheWorkforceIsOpen(User $user): array
+    {
+        return ReadOnce::of('entities whose office is open to '.$user->id, static fn (): array => self::withAllTheirBooks($user, $user->isFromOutside() ? [] : array_values(array_filter(
+            LegalEntityContext::grantedTo($user),
+            static fn (int $id): bool => self::holdsForEntity($user, Permissions::WORKFORCE_VIEW, $id),
+        ))));
+    }
+
+    /**
+     * Whether somebody holds a permission for the office of a group: for each of its companies, with every book of
+     * each, and with the right to see several of them together.
+     */
+    public static function holdsForAnOffice(User $user, string $permission, int $officeId): bool
+    {
+        $companies = DB::table('workforce_office_members')->where('office_id', $officeId)->orderBy('legal_entity_id')->pluck('legal_entity_id')->map(intval(...))->all();
+
+        return $companies !== [] && ! $user->isFromOutside() && self::withAllTheirBooks($user, $companies) === $companies
+            && array_all([Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_VIEW_GROUP, Permissions::REPORTS_VIEW_COMBINED, $permission],
+                static fn (string $each): bool => array_all($companies, static fn (int $company): bool => in_array($company, LegalEntityContext::grantedTo($user), true) && self::holdsForEntity($user, $each, $company)));
+    }
+
     /**
      * Those of these legal entities of which this person has every set of books, asked once for all of them.
      *

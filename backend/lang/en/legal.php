@@ -510,6 +510,7 @@ return [
         'strategy.score_model.change' => 'Change what each part of a score weighs',
         'strategy.officer.mandate' => 'Set what the strategy adviser may do',
         'research.budget.approve' => 'Approve a budget for research',
+        'workforce.budget.raise' => 'Approve what an office of the workforce may spend',
         // The two claims §18 keeps apart, named apart here too: one is what a body here decided,
         // the other is what an authority did about it.
         'legal.governance_act.record' => 'Record a governance decision',

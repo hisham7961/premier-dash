@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Access\TwoPeople;
 use App\Domain\Support\HeldRow;
 use App\Models\Approval;
@@ -109,6 +110,7 @@ final class ApprovalGate
         ?string $note = null,
         ?string $idempotencyKey = null,
         ?int $consolidationGroupId = null,
+        ?int $workforceOfficeId = null,
     ): array {
         $problems = [];
 
@@ -120,7 +122,7 @@ final class ApprovalGate
             $problems[] = 'empty:payload';
         }
 
-        if (count(array_filter([$companyId, $legalEntityId, $consolidationGroupId], is_int(...))) > 1) {
+        if (count(array_filter([$companyId, $legalEntityId, $consolidationGroupId, $workforceOfficeId], is_int(...))) > 1) {
             // Two scopes would mean two answers to "who may see this", and the CHECK constraints
             // would refuse the row anyway. Refuse here, with a reason, rather than let PostgreSQL
             // raise an exception a caller cannot read.
@@ -141,6 +143,10 @@ final class ApprovalGate
             $problems[] = 'unknown:consolidation_group';
         }
 
+        if ($workforceOfficeId !== null && ! CompanyAuthority::holdsForAnOffice($by, Permissions::WORKFORCE_VIEW, $workforceOfficeId)) {
+            $problems[] = 'unknown:office';
+        }
+
         if ($jurisdictionId !== null && ! Jurisdiction::query()->whereKey($jurisdictionId)->exists()) {
             $problems[] = 'unknown:jurisdiction';
         }
@@ -155,13 +161,14 @@ final class ApprovalGate
             $companyId !== null => Approval::SCOPE_COMPANY,
             $legalEntityId !== null => Approval::SCOPE_LEGAL_ENTITY,
             $consolidationGroupId !== null => Approval::SCOPE_CONSOLIDATION,
+            $workforceOfficeId !== null => Approval::SCOPE_OFFICE,
             default => Approval::SCOPE_GLOBAL,
         };
 
         $raise = fn (): array => DB::transaction(function () use (
             $operation, $by, $payload, $digest, $scopeKind, $companyId, $legalEntityId,
             $jurisdictionId, $subjectType, $subjectId, $subjectVersion, $recipient, $note, $idempotencyKey,
-            $consolidationGroupId,
+            $consolidationGroupId, $workforceOfficeId,
         ): array {
             $raised = self::alreadyRaised($idempotencyKey, $digest);
 
@@ -179,6 +186,7 @@ final class ApprovalGate
                 'company_id' => $companyId,
                 'legal_entity_id' => $legalEntityId,
                 'consolidation_group_id' => $consolidationGroupId,
+                'workforce_office_id' => $workforceOfficeId,
                 'jurisdiction_id' => $jurisdictionId,
                 'recipient' => $recipient,
                 'payload' => $payload,
@@ -582,6 +590,7 @@ final class ApprovalGate
         ];
 
         return array_filter($companies, static fn (int $company): bool => ! $by->canAccessCompany($company)) === []
+            && ($given->workforce_office_id === null || CompanyAuthority::holdsForAnOffice($by, Permissions::WORKFORCE_VIEW, (int) $given->workforce_office_id))
             && ($given->legal_entity_id === null || in_array((int) $given->legal_entity_id, LegalEntityContext::grantedTo($by), true));
     }
 
@@ -716,6 +725,12 @@ final class ApprovalGate
 
         if (in_array($request->operation, ApprovalOperation::OF_STRATEGY, true) && ! CompanyAuthority::holdsTheWhole($actor, (int) $request->legal_entity_id)) {
             return false;
+        }
+
+        if (in_array($request->operation, ApprovalOperation::OF_THE_WORKFORCE, true)) {
+            return $permission !== null && ($request->workforce_office_id !== null
+                ? CompanyAuthority::holdsForAnOffice($actor, $permission, (int) $request->workforce_office_id)
+                : $request->legal_entity_id !== null && CompanyAuthority::holdsTheWhole($actor, (int) $request->legal_entity_id) && CompanyAuthority::holdsForEntity($actor, $permission, (int) $request->legal_entity_id));
         }
 
         if (! $actor->actsAsOwner() && $actor->firstMissing(ApprovalOperation::alsoCosts($request->operation)) !== null) {
@@ -924,10 +939,21 @@ final class ApprovalGate
             'occurred_at' => now(),
         ]);
 
+        // On the trail of each company of a group, because the office is of none of them alone.
+        $companies = $row->workforce_office_id === null ? [] : DB::table('workforce_office_members')->where('office_id', $row->workforce_office_id)->orderBy('legal_entity_id')->pluck('legal_entity_id')->map(intval(...))->all();
+
+        foreach ($companies === [] ? [null] : $companies as $of) {
+            $this->onTheTrail($row, $action, $to, $digest, $actor, $note, $of === null ? [] : ['legal_entity_id' => $of, 'legal_entity_ids' => $companies]);
+        }
+    }
+
+    /** @param  array<string, mixed>  $of */
+    private function onTheTrail(Approval $row, string $action, ?string $to, ?string $digest, ?User $actor, ?string $note, array $of): void
+    {
         $this->audit->log(
             self::ON_THE_TRAIL[$action],
             $row,
-            context: ['operation' => (string) $row->operation, 'payload_digest' => (string) $row->payload_digest]
+            context: $of + ['operation' => (string) $row->operation, 'payload_digest' => (string) $row->payload_digest]
                 + ($row->consolidation_group_id === null ? [] : ['consolidation_group_id' => (int) $row->consolidation_group_id])
                 + ($action === ApprovalEvent::REFUSED ? ['attempted' => $to ?? 'used', 'problems' => explode(' ', (string) $note)] : [])
                 // What they had in front of them, where it is not what the request says: both are on record.

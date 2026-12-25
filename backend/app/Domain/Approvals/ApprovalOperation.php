@@ -140,6 +140,15 @@ final class ApprovalOperation
 
     public const RESEARCH_BUDGET_APPROVE = 'research.budget.approve';
 
+    /** How much an office, or somebody in it, may spend on models and research. */
+    public const WORKFORCE_BUDGET_RAISE = 'workforce.budget.raise';
+
+    /**
+     * What an office of the workforce asks for. One of a company is about that company as one, and is there for
+     * whoever may enter its office; one of a group is about the office itself.
+     */
+    public const OF_THE_WORKFORCE = [self::WORKFORCE_BUDGET_RAISE];
+
     /** @var list<string> */
     public const OF_STRATEGY = [
         self::STRATEGY_PLAN_APPROVE, self::STRATEGY_DECISION_APPROVE, self::STRATEGY_OPPORTUNITY_ADVANCE,
@@ -1047,6 +1056,7 @@ final class ApprovalOperation
             self::STRATEGY_SCORE_MODEL_CHANGE => self::ofStrategy(Permissions::STRATEGY_ADMINISTER),
             self::STRATEGY_OFFICER_MANDATE => self::ofStrategy(Permissions::STRATEGY_ADMINISTER),
             self::RESEARCH_BUDGET_APPROVE => self::ofStrategy(Permissions::STRATEGY_MANAGE_RESEARCH),
+            self::WORKFORCE_BUDGET_RAISE => self::ofStrategy(Permissions::WORKFORCE_MANAGE_BUDGETS),
             self::STRATEGY_GUARDIAN_CHANGE => self::ofStrategy(Permissions::STRATEGY_ADMINISTER),
             self::STRATEGY_REMEDY_APPROVE => self::ofStrategy(Permissions::STRATEGY_APPROVE),
         ];

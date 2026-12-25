@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Access\EntityClock;
+use App\Domain\Ai\Budget\ChargedTo;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Research\Limits\Errand;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -37,6 +41,12 @@ class AiBudget extends Model
 
     public const MODULE = 'module';
 
+    /** Of an office of the workforce, or of a department, an employee, a kind of work or a project in it. Made of a `WorkforceBudget`. */
+    public const WORKFORCE = 'workforce';
+
+    /** @var list<string> whose work it bounds, by the columns that `ai_spend` has as well */
+    public const OF_THE_WORK = ['workforce_office_id', 'workforce_department_id', 'workforce_deployment_id', 'workforce_role', 'workforce_project_id'];
+
     public const DAILY = 'daily';
 
     public const MONTHLY = 'monthly';
@@ -50,7 +60,7 @@ class AiBudget extends Model
 
     protected function casts(): array
     {
-        return ['is_enabled' => 'boolean', 'paid_sources' => 'array', 'limit_tokens' => 'integer', 'ends_on' => 'immutable_date'];
+        return ['is_enabled' => 'boolean', 'paid_sources' => 'array', 'limit_tokens' => 'integer', 'limit_calls' => 'integer', 'rest_for_urgent' => 'boolean', 'ends_on' => 'immutable_date'];
     }
 
     /** @return BelongsTo<User, $this> */
@@ -59,10 +69,43 @@ class AiBudget extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<WorkforceOffice, $this> */
+    public function office(): BelongsTo
+    {
+        return $this->belongsTo(WorkforceOffice::class, 'workforce_office_id')->withoutGlobalScopes();
+    }
+
     /** @return BelongsTo<LegalEntity, $this> */
     public function legalEntity(): BelongsTo
     {
         return $this->belongsTo(LegalEntity::class);
+    }
+
+    /**
+     * Those that stand over a piece of work, whoever does it and however it was cut.
+     *
+     * @param  Builder<self>  $budgets
+     */
+    public static function overTheWork(Builder $budgets, ChargedTo $account): void
+    {
+        $budgets->where('scope', self::WORKFORCE)->where('workforce_office_id', $account->office);
+
+        foreach (['workforce_department_id' => $account->department, 'workforce_deployment_id' => $account->deployment, 'workforce_role' => $account->role, 'workforce_project_id' => $account->project] as $column => $of) {
+            $budgets->where(static fn (Builder $either): Builder => $either->whereNull($column)->when($of !== null, static fn (Builder $or): Builder => $or->orWhere($column, $of)));
+        }
+    }
+
+    public function isOfTheWholeOffice(): bool
+    {
+        return $this->scope === self::WORKFORCE && array_all(array_slice(self::OF_THE_WORK, 1), fn (string $column): bool => $this->getAttribute($column) === null);
+    }
+
+    /** How far this work may go into it: work that is not urgent ends where the part kept for urgent work begins. */
+    public function limitFor(?ChargedTo $account): string
+    {
+        $isKept = $this->rest_for_urgent && $this->warn_at_fraction !== null && $account !== null && ! $account->urgent;
+
+        return $isKept ? BigDecimal::of((string) $this->limit_usd)->multipliedBy((string) $this->warn_at_fraction)->toScale(6, RoundingMode::Down)->__toString() : (string) $this->limit_usd;
     }
 
     /**
@@ -98,7 +141,8 @@ class AiBudget extends Model
 
     private function zone(): string
     {
-        $company = $this->legal_entity_id === null ? null : $this->legalEntity;
+        // The office of a group has the clock of the business, because it is of none of its companies alone.
+        $company = $this->legal_entity_id === null ? $this->office?->legalEntity()->withoutGlobalScopes()->first() : $this->legalEntity;
 
         return $company === null ? BusinessTime::zone() : (new EntityClock)->zoneOf($company)['zone'];
     }

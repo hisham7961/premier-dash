@@ -10,15 +10,18 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\OnItsOwnPage;
+use App\Domain\Support\ReadOnce;
 use App\Models\Approval;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
+use Illuminate\Support\Facades\DB;
 
 /**
  * An approval is visible to a reader who holds what it is about.
  *
- * Four branches, because an approval has four kinds of subject and they are not interchangeable:
+ * Five branches, because an approval has five kinds of subject and they are not interchangeable:
  *
  * - `global` — public legal knowledge. A country pack, an accepted source version, a published
  *   rule. §29 permits sharing these "without company facts", and the route that lists them is
@@ -26,6 +29,8 @@ use Illuminate\Database\Eloquent\Scope;
  * - `company` — bound to one `companies` row, and visible to a reader who holds that company.
  * - `legal_entity` — bound to one `legal_entities` row, and visible to a reader whose legal
  *   entity scope holds it.
+ * - `office` — bound to the office a group of companies has in the workforce center, and visible to
+ *   whoever may enter that office.
  * - `consolidation` — bound to one group of companies, and visible to a reader who holds every
  *   company in it and may see it consolidated. The companies of a group are kept in several Odoo
  *   accounts, which no selection reaches over, so this one asks what the reader was given.
@@ -81,6 +86,11 @@ final class ApprovalScope implements Scope
             $builder->where(static fn (Builder $either): Builder => $either
                 ->whereNotIn($table.'.operation', ApprovalOperation::OF_STRATEGY)
                 ->orWhereIn($table.'.legal_entity_id', CompanyAuthority::whereStrategyIsOpen($reader)));
+            // The same of what an office of the workforce asks for. One of a group is held to its office below.
+            $builder->where(static fn (Builder $either): Builder => $either
+                ->whereNotIn($table.'.operation', ApprovalOperation::OF_THE_WORKFORCE)
+                ->orWhereNotNull($table.'.workforce_office_id')
+                ->orWhereIn($table.'.legal_entity_id', CompanyAuthority::whereTheWorkforceIsOpen($reader)));
         }
 
         $companyIds = $companies->ids();
@@ -88,7 +98,9 @@ final class ApprovalScope implements Scope
 
         $held = $companies->user()?->hasPermission(Permissions::FINANCE_VIEW_CONSOLIDATION) === true ? $companies->heldIds() : [];
 
-        $builder->where(function (Builder $outer) use ($table, $companyIds, $entityIds, $held): void {
+        $offices = $reader === null ? [] : self::officesOf($reader);
+
+        $builder->where(function (Builder $outer) use ($table, $companyIds, $entityIds, $held, $offices): void {
             $outer->where($table.'.scope_kind', '=', Approval::SCOPE_GLOBAL);
 
             if ($companyIds !== []) {
@@ -105,6 +117,10 @@ final class ApprovalScope implements Scope
                 });
             }
 
+            if ($offices !== []) {
+                $outer->orWhere(static fn (Builder $inner): Builder => $inner->where($table.'.scope_kind', '=', Approval::SCOPE_OFFICE)->whereIn($table.'.workforce_office_id', $offices));
+            }
+
             if ($held !== []) {
                 $outer->orWhere(function (Builder $inner) use ($table, $held): void {
                     $inner->where($table.'.scope_kind', '=', Approval::SCOPE_CONSOLIDATION)
@@ -112,5 +128,14 @@ final class ApprovalScope implements Scope
                 });
             }
         });
+    }
+
+    /** @return list<int> the offices of groups this person may enter, asked once for a page */
+    private static function officesOf(User $reader): array
+    {
+        return ReadOnce::of('offices of groups open to '.$reader->id, static fn (): array => $reader->hasPermission(Permissions::WORKFORCE_VIEW_GROUP)
+            ? DB::table('workforce_offices')->where('kind', 'group')->orderBy('id')->pluck('id')->map(intval(...))
+                ->filter(static fn (int $office): bool => CompanyAuthority::holdsForAnOffice($reader, Permissions::WORKFORCE_VIEW, $office))->values()->all()
+            : []);
     }
 }
