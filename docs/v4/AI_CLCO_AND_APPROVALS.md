@@ -351,6 +351,12 @@ for their own permission as well.
 | `strategy.officer.mandate` | Set what the strategy adviser may do | `strategy.administer` | no | once | 14 days | no |
 | `research.budget.approve` | Approve a budget for research | `strategy.manage_research` | no | once | 14 days | no |
 | `workforce.budget.raise` | Approve what an office of the workforce may spend | `workforce.manage_budgets` | no | once | 14 days | no |
+| `workforce.version.approve` | Approve the terms of an AI employee | `workforce.appoint` | yes | once | 14 days | no |
+| `workforce.grant.give` | Give an AI employee more permissions for a time | `workforce.govern` | yes | once | 14 days | no |
+| `workforce.work.approve` | Let work of an AI employee go on | `workforce.govern` | yes | as long as it stands | no end of its own | no |
+| `workforce.plan.start` | Begin the plan of a project | `workforce.plan` | yes | once | 14 days | no |
+| `workforce.lesson.adopt` | Adopt a lesson the workforce learned | `workforce.knowledge` | yes | once | 14 days | no |
+| `workforce.deliverable.accept` | Accept a result of an AI employee | `workforce.review` | yes | once | 14 days | no |
 | `strategy.guardian.change` | Change what a guardian looks for | `strategy.administer` | no | once | 14 days | no |
 | `strategy.remedy.approve` | Go ahead with a remedy | `strategy.approve`, `strategy.view_finance` | no | once | 14 days | no |
 

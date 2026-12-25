@@ -4,18 +4,23 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Workforce\Base;
 
+use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Workforce\Governance\VersionRequests;
 use App\Domain\Workforce\Staff\StaffDesk;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workforce\Staff\ApproveVersionRequest;
 use App\Http\Requests\Workforce\Staff\MoveRequest;
 use App\Http\Requests\Workforce\Staff\WriteTermsRequest;
 use App\Http\Resources\Workforce\StaffAnswer;
+use App\Http\Support\GateWords;
+use App\Models\Approval;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceOffice;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /** What an employee may do in an office, by version. `lock_version` is that of the employee, whose versions they are. */
 final class VersionsController extends Controller
@@ -24,7 +29,7 @@ final class VersionsController extends Controller
 
     private const PER_PAGE = 25;
 
-    public function __construct(private readonly StaffDesk $desk, private readonly StaffAnswer $answer) {}
+    public function __construct(private readonly StaffDesk $desk, private readonly StaffAnswer $answer, private readonly VersionRequests $requests, private readonly ApprovalGate $gate) {}
 
     public function index(Request $request, WorkforceOffice $office, WorkforceDeployment $deployment): JsonResponse
     {
@@ -70,10 +75,20 @@ final class VersionsController extends Controller
             : $this->after($this->desk->moveVersion($version, $asked['to'], $request->user(), $this->asSeen($version->deployment, (int) $asked['lock_version']), $asked['reason'] ?? null), $office, $version, $request->user());
     }
 
-    /** By somebody who did not write in it, by the digest of what they read. */
+    /** By somebody who did not write in it, by the digest of what they read, through the one gate. */
     public function approve(ApproveVersionRequest $request, WorkforceOffice $office, WorkforceDeploymentVersion $version): JsonResponse
     {
-        $problems = $this->desk->moveVersion($version, WorkforceDeploymentVersion::APPROVED, $request->user(), $this->asSeen($version->deployment, $request->integer('lock_version')), null, ['seen' => $request->validated('digest')]);
+        $employee = $version->deployment;
+        $problems = $employee->lock_version === $request->integer('lock_version') ? $this->desk->whyNotToBeApproved($version, $office, $request->user(), $request->validated('digest')) : ['changed_meanwhile'];
+        $asked = $problems === [] ? DB::transaction(fn (): ?Approval => $this->requests->ask($office, $employee, $version)) : null;
+
+        if ($asked !== null) {
+            [, $problems] = $this->gate->approve((int) $asked->id, $request->user(), (string) $asked->payload_digest);
+
+            if ($problems !== []) {
+                return GateWords::refusal($problems, StaffAnswer::WORDS);
+            }
+        }
 
         return $this->after($problems, $office, $version, $request->user());
     }

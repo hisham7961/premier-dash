@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domain\Access\Permissions;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Http\Controllers\Api\V1\Workforce\Base\ChoicesController;
 use App\Http\Controllers\Api\V1\Workforce\Base\DepartmentsController;
 use App\Http\Controllers\Api\V1\Workforce\Base\DeploymentsController;
@@ -61,7 +62,7 @@ return [
             Route::put('/', [VersionsController::class, 'update'])->middleware($staff)->name('update');
             Route::delete('/', [VersionsController::class, 'destroy'])->middleware($staff)->name('destroy');
             Route::post('moves', [VersionsController::class, 'move'])->name('move');
-            Route::post('approve', [VersionsController::class, 'approve'])->middleware([$appoint, 'reauth'])->name('approve');
+            Route::post('approve', [VersionsController::class, 'approve'])->middleware([$appoint, 'reauth', 'guardrail:approval.grant,'.ApprovalOperation::WORKFORCE_VERSION_APPROVE])->name('approve');
         });
 
         Route::prefix('people')->name('people.')->whereNumber('person')->group(static function () use ($staff, $appoint): void {

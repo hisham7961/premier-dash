@@ -44,6 +44,9 @@ final class WorkforceBoundaryTest extends TestCase
     /** What somebody said of themselves, for one office or for all of theirs: it names its person always and is found by nobody else. */
     private const ONE_PERSONS = ['workforce_preferences'];
 
+    /** One kind of row in it stands over every office, and the database holds that no other may name none. */
+    private const ALSO_OF_EVERY_OFFICE = ['workforce_holds' => "((scope)::text = 'everything'::text) = (office_id IS NULL)"];
+
     /** Every module it may ever use. Which of them it does use is the row of `ModuleBoundaryTest`. */
     private const MAY_USE = ['Access', 'Ai', 'Analytics', 'Approvals', 'Budgeting', 'Business', 'Dashboards', 'Intelligence', 'Legal', 'Money', 'Navigation', 'Notifications', 'Quality', 'Reporting', 'Research', 'Strategy', 'Support', 'Workforce'];
 
@@ -69,7 +72,9 @@ final class WorkforceBoundaryTest extends TestCase
                 $this->assertFalse($columns['user_id'] ?? null, $table.' may hold a row of nobody');
                 $this->assertTrue($models[$table]::hasGlobalScope(OnesOwnScope::class), $table);
             } elseif (! in_array($table, self::NAMED_OTHERWISE, true)) {
-                $this->assertFalse($columns['office_id'] ?? null, $table.' may hold a row of no office');
+                isset(self::ALSO_OF_EVERY_OFFICE[$table])
+                    ? $this->assertContains('CHECK (('.self::ALSO_OF_EVERY_OFFICE[$table].'))', array_column(DB::select('select pg_get_constraintdef(oid) as held from pg_constraint where conrelid = ?::regclass', [$table]), 'held'), $table)
+                    : $this->assertFalse($columns['office_id'] ?? null, $table.' may hold a row of no office');
                 $this->assertContains(KeptInAnOffice::class, class_uses_recursive($models[$table]), $table);
             }
 

@@ -10,7 +10,9 @@ use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\NobodySpends;
 use App\Domain\Access\Permissions;
+use App\Domain\Access\SpendsForAnEmployee;
 use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Intelligence\SqlMoneyFold;
 use App\Domain\Money\CurrencyConverter;
@@ -63,6 +65,8 @@ class OdooServiceProvider extends ServiceProvider
         // Whose companies this request is about, for a permission that was given for one of them.
         $this->app->scoped(AuthorityInView::class);
         $this->app->scoped(AuthorityCeiling::class);
+        // The workforce center answers it, where it is there.
+        $this->app->bindIf(SpendsForAnEmployee::class, NobodySpends::class);
 
         $this->app->scoped(CurrencyConverter::class, fn () => CurrencyConverter::make());
 

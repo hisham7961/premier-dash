@@ -1,0 +1,255 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Workforce\Governance;
+
+use App\Domain\Access\AuthorityCeiling;
+use App\Domain\Access\Permissions as P;
+use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Actor;
+use App\Domain\Workforce\Governance\WorkApprovals;
+use App\Domain\Workforce\Orders\OrderBoard;
+use App\Domain\Workforce\Orders\Stage;
+use App\Models\Approval;
+use App\Models\Notification;
+use App\Models\User;
+use App\Models\WorkforceDeployment;
+use App\Models\WorkforceDeploymentVersion;
+use App\Models\WorkforceOffice;
+use App\Models\WorkforceOrder;
+use App\Models\WorkforcePolicy;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\WorkforceWorld;
+use Tests\TestCase;
+
+final class WhatWaitsForAnApprovalTest extends TestCase
+{
+    use RefreshDatabase;
+    use WorkforceWorld;
+
+    private User $chair;
+
+    private User $governor;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->openTheOffices([P::WORKFORCE_STAFF, P::WORKFORCE_ASSIGN]);
+        $this->skillsAreThere();
+        $this->testsSay(true);
+        $this->chair = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_APPOINT], [$this->books['ours']->id]);
+        $this->governor = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_APPOINT, P::WORKFORCE_GOVERN], [$this->books['ours']->id]);
+    }
+
+    #[Test]
+    public function a_version_that_came_to_its_review_waits_for_somebody_who_did_not_write_it(): void
+    {
+        $version = $this->inReview();
+        $line = $this->asks($this->insider, 'GET', 'approvals')->assertOk()->assertJsonPath('meta.total', 1)->json('data.0');
+        $this->assertSame(['workforce', 'pending', ['withdraw'], false, 'you_prepared_it'], [$line['of'], $line['status'], $line['may'], $line['waits_for_you'], $line['why_not_yours']['code'] ?? null]);
+        $this->asks($this->insider, 'POST', "approvals/{$line['id']}/approve", ['digest' => $line['digest']])->assertForbidden();
+
+        $told = $this->asks($this->chair, 'GET', "approvals/{$line['id']}")->assertOk()->json('data');
+        $this->assertSame([['approve', 'refuse'], 'version', 2], [$told['may'], $told['about']['kind'], $told['about']['changes'][0]['to']]);
+        $this->assertStringContainsString('version 1', $told['title']);
+        $this->asks($this->chair, 'POST', "approvals/{$line['id']}/approve", ['digest' => str_repeat('0', 64)])->assertStatus(409);
+        $this->asks($this->chair, 'POST', "approvals/{$line['id']}/approve", ['digest' => $told['digest']])->assertOk()->assertJsonPath('data.status', 'approved');
+
+        // It is the same decision that the page of the employee takes.
+        $this->assertSame([WorkforceDeployment::APPROVED, (int) $this->chair->id], $this->pastTheDoors(static fn (): array => [$version->refresh()->state, (int) $version->deployment()->firstOrFail()->versions()->firstOrFail()->approved_by]));
+        $this->asks($this->chair, 'POST', "approvals/{$line['id']}/approve", ['digest' => $told['digest']])->assertStatus(409);
+    }
+
+    #[Test]
+    public function decided_on_the_page_of_the_employee_it_waits_nowhere_any_more(): void
+    {
+        $version = $this->inReview();
+        $lock = $this->pastTheDoors(static fn (): int => $version->deployment()->firstOrFail()->lock_version);
+        $this->asks($this->chair, 'POST', "versions/{$version->id}/approve", ['digest' => trim($version->digest), 'lock_version' => $lock])->assertOk();
+
+        $this->assertSame(['approved'], Approval::query()->withoutGlobalScopes()->where('operation', 'workforce.version.approve')->pluck('status')->all());
+    }
+
+    #[Test]
+    public function the_third_level_is_given_by_who_governs(): void
+    {
+        $version = $this->inReview(['level' => 3, 'may_begin' => ['open_task']]);
+        $one = $this->asks($this->chair, 'GET', 'approvals')->json('data.0');
+
+        $this->asks($this->chair, 'POST', "approvals/{$one['id']}/approve", ['digest' => $one['digest']])->assertUnprocessable()->assertJsonPath('problems', ['level_is_given_by_who_governs']);
+        $this->asks($this->governor, 'POST', "approvals/{$one['id']}/approve", ['digest' => $one['digest']])->assertOk();
+        $this->assertSame('approved', $this->pastTheDoors(static fn (): string => $version->refresh()->state));
+    }
+
+    #[Test]
+    public function refused_a_version_is_refused_in_the_registry_with_the_reason(): void
+    {
+        $version = $this->inReview();
+        $one = $this->asks($this->chair, 'GET', 'approvals')->json('data.0');
+        $this->asks($this->chair, 'POST', "approvals/{$one['id']}/refuse", ['digest' => $one['digest'], 'note' => 'It says too little of the source.'])->assertOk()->assertJsonPath('data.status', 'rejected');
+
+        $this->assertSame(['refused', 'It says too little of the source.'], $this->pastTheDoors(static fn (): array => [$version->refresh()->state, $version->state_reason]));
+    }
+
+    #[Test]
+    public function work_the_office_wants_a_yes_for_goes_on_with_it_and_not_with_another_aim(): void
+    {
+        [$employee, $order] = $this->workThatWaits();
+        $one = $this->asks($this->governor, 'GET', 'approvals?of=workforce')->assertOk()->json('data.0');
+        $told = $this->asks($this->governor, 'GET', "approvals/{$one['id']}")->assertJsonPath('data.about.is_the_same', true)->json('data');
+        $this->assertSame(['open_task'], array_column($told['about']['acts'], 'key'));
+
+        // Whoever it is done for does not say yes to it themselves, and holding the right makes no difference.
+        $this->pastTheDoors(fn () => $order->forceFill(['on_behalf_of' => $this->governor->id])->save());
+        $this->asks($this->governor, 'POST', "approvals/{$one['id']}/approve", ['digest' => $one['digest']])->assertUnprocessable()->assertJsonPath('problems', ['you_prepared_it']);
+        $this->pastTheDoors(fn () => $order->forceFill(['on_behalf_of' => $this->insider->id])->save());
+
+        $this->asks($this->governor, 'POST', "approvals/{$one['id']}/approve", ['digest' => $one['digest']])->assertOk();
+        $order = $this->pastTheDoors(static fn (): WorkforceOrder => $order->refresh());
+        $this->assertSame([Stage::Queued, null], [$order->stage, $order->awaits]);
+        $this->assertTrue($this->covers($order, 'open_task'));
+        $this->assertFalse($this->covers($order, 'plan_work'), 'A yes to one act is no yes to another.');
+
+        $this->assertSame([], $this->board(fn (OrderBoard $board): array => $board->redirect($order, $this->person($this->insider), ['purpose' => 'To know what is lost', 'expects' => ['result' => 'One figure']], 'It was the wrong question')));
+        $order = $this->pastTheDoors(static fn (): WorkforceOrder => $order->refresh());
+        $this->assertFalse($this->covers($order, 'open_task'), 'The yes was to another aim.');
+        $this->assertSame(Stage::NeedsApproval, $order->stage);
+        $this->assertSame(['approved', 'pending'], Approval::query()->withoutGlobalScopes()->where('operation', 'workforce.work.approve')->orderBy('id')->pluck('status')->all());
+    }
+
+    #[Test]
+    public function what_changed_after_somebody_read_it_is_not_approved_as_they_read_it(): void
+    {
+        [, $order] = $this->workThatWaits();
+        $one = $this->asks($this->governor, 'GET', 'approvals')->json('data.0');
+        $this->pastTheDoors(static fn () => $order->forceFill(['input_digest' => str_repeat('b', 64)])->save());
+
+        $this->asks($this->governor, 'POST', "approvals/{$one['id']}/approve", ['digest' => $one['digest']])->assertStatus(409)->assertJsonPath('problems', ['state_moved']);
+        $this->assertSame(Stage::NeedsApproval, $this->pastTheDoors(static fn (): Stage => $order->refresh()->stage));
+    }
+
+    #[Test]
+    public function refused_work_stands_still_with_the_reason_until_something_else_is_asked(): void
+    {
+        [, $order] = $this->workThatWaits();
+        $one = $this->asks($this->governor, 'GET', 'approvals')->json('data.0');
+        $this->asks($this->governor, 'POST', "approvals/{$one['id']}/refuse", ['digest' => $one['digest'], 'note' => 'Not before the books are closed.'])->assertOk();
+
+        $order = $this->pastTheDoors(static fn (): WorkforceOrder => $order->refresh());
+        $this->assertSame([Stage::Blocked, 'its_approval_was_refused', 'Not before the books are closed.'], [$order->stage, $order->stage_reason, $order->stage_note]);
+        $this->assertSame(['it_waits_for_an_approval'], $this->board(fn (OrderBoard $board): array => $board->move($order, Stage::Queued, $this->person($this->owner)->actor())));
+    }
+
+    #[Test]
+    public function an_employee_says_yes_to_nothing_whoever_it_works_for(): void
+    {
+        $this->inReview();
+        $one = Approval::query()->withoutGlobalScopes()->firstOrFail();
+        $answer = app(AuthorityCeiling::class)->within([P::WORKFORCE_VIEW, P::FINANCE_VIEW], fn (): array => app(ApprovalGate::class)->approve((int) $one->id, $this->owner, (string) $one->payload_digest));
+
+        $this->assertNull($answer[0]);
+        $this->assertSame('pending', $one->refresh()->status);
+    }
+
+    #[Test]
+    public function what_the_company_asks_elsewhere_is_told_here_and_answered_there(): void
+    {
+        $reader = $this->userWith([P::WORKFORCE_VIEW, P::STRATEGY_VIEW, P::STRATEGY_ADMINISTER], [$this->books['ours']->id]);
+        $asked = (int) DB::table('approvals')->insertGetId([
+            'operation' => 'strategy.guardian.change', 'scope_kind' => 'legal_entity', 'legal_entity_id' => $this->ours->id, 'payload' => '{"invented":true}', 'payload_digest' => str_repeat('a', 64),
+            'status' => 'pending', 'requested_by' => $this->owner->id, 'requested_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $line = $this->asks($reader, 'GET', 'approvals?of=strategy')->assertOk()->json('data.0');
+
+        $this->assertSame([$asked, false, null, [], true], [$line['id'], $line['answered_here'], $line['title'], $line['may'], $line['waits_for_you']]);
+        $this->assertStringStartsWith('/strategy/', $line['to']);
+        $this->asks($reader, 'POST', "approvals/{$asked}/approve", ['digest' => str_repeat('a', 64)])->assertUnprocessable()->assertJsonPath('problems', ['answered_on_its_own_page']);
+        // Without the right of that center it is not told at all.
+        $this->asks($this->chair, 'GET', 'approvals?of=strategy')->assertJsonPath('meta.total', 0);
+    }
+
+    #[Test]
+    public function what_a_group_asks_is_there_for_whoever_reaches_its_office_and_in_no_office_of_a_company(): void
+    {
+        $this->pastTheDoors(fn () => WorkforcePolicy::query()->create(['office_id' => $this->groupOffice->id, 'act' => 'open_task', 'rule' => 'approve', 'because' => 'Invented', 'set_by' => $this->owner->id, 'set_at' => now()]));
+        $order = $this->order($this->groupOffice, $this->employ($this->groupOffice, ['level' => 3]), ['stage' => 'running']);
+        $this->assertSame([], $this->board(fn (OrderBoard $board): array => $board->move($order, Stage::NeedsApproval, Actor::platform(), 'policy_wants_approval', ['acts' => ['open_task']]), $this->groupOffice));
+
+        $list = fn (User $who, WorkforceOffice $office): TestResponse => $this->callAs($who, 'GET', "/api/v1/workforce/offices/{$office->id}/approvals");
+        $list($this->owner, $this->groupOffice)->assertOk()->assertJsonPath('meta.total', 1);
+        $list($this->owner, $this->oursOffice)->assertOk()->assertJsonPath('meta.total', 0);
+        $list($this->stranger, $this->groupOffice)->assertNotFound();
+        $id = (int) Approval::query()->withoutGlobalScopes()->value('id');
+        $this->callAs($this->owner, 'GET', "/api/v1/workforce/offices/{$this->oursOffice->id}/approvals/{$id}")->assertNotFound();
+        $this->callAs($this->owner, 'GET', '/api/v1/workforce/mine/approvals')->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.office_id', $this->groupOffice->id);
+    }
+
+    #[Test]
+    public function whoever_can_decide_is_told_once_and_nobody_else(): void
+    {
+        $this->inReview();
+        $this->artisan('premier:workforce-governance')->assertSuccessful();
+        $this->artisan('premier:workforce-governance')->assertSuccessful();
+
+        $told = Notification::query()->where('type', 'workforce_waits')->pluck('user_id')->map(intval(...))->sort()->values()->all();
+        $this->assertSame(array_values(array_unique($told)), $told, 'Nobody is told twice.');
+        $this->assertSame([], array_diff([(int) $this->chair->id, (int) $this->governor->id], $told));
+        $this->assertNotContains((int) $this->insider->id, $told);
+        $this->assertNotContains((int) $this->stranger->id, $told);
+    }
+
+    /** @param  array<string, mixed>  $terms */
+    private function inReview(array $terms = []): WorkforceDeploymentVersion
+    {
+        $this->asks($this->insider, 'POST', 'departments', ['keys' => ['finance']])->assertCreated();
+        $one = $this->asks($this->insider, 'POST', 'employees', ['role' => 'financial_analyst', 'place' => ['reviewer_user_id' => $this->owner->id]])->assertCreated()->json('data');
+
+        if ($terms !== []) {
+            $one = $this->asks($this->insider, 'PUT', 'versions/'.$one['open_version']['id'], ['lock_version' => $one['lock_version'], 'terms' => $terms])->assertOk()->json('data') + $one;
+        }
+
+        foreach (['testing', 'in_review'] as $to) {
+            $lock = $this->asks($this->insider, 'GET', 'deployments/'.$one['id'])->json('data.lock_version');
+            $this->asks($this->insider, 'POST', "deployments/{$one['id']}/moves", ['to' => $to, 'lock_version' => $lock])->assertOk();
+        }
+
+        return $this->pastTheDoors(static fn () => WorkforceDeploymentVersion::query()->where('deployment_id', $one['id'])->firstOrFail());
+    }
+
+    /** @return array{0: WorkforceDeployment, 1: WorkforceOrder} an employee of the third level that wants to open a task in an office that asks for a yes */
+    private function workThatWaits(): array
+    {
+        $this->pastTheDoors(fn () => WorkforcePolicy::query()->create(['office_id' => $this->oursOffice->id, 'act' => 'open_task', 'rule' => 'approve', 'because' => 'Invented', 'set_by' => $this->owner->id, 'set_at' => now()]));
+        $employee = $this->employ($this->oursOffice, ['level' => 3]);
+        $order = $this->order($this->oursOffice, $employee, ['stage' => 'running', 'input_digest' => str_repeat('a', 64)]);
+        $this->assertSame([], $this->board(fn (OrderBoard $board): array => $board->move($order, Stage::NeedsApproval, Actor::employee($employee), 'policy_wants_approval', ['acts' => ['open_task']])));
+
+        return [$employee, $this->pastTheDoors(static fn (): WorkforceOrder => $order->refresh())];
+    }
+
+    private function covers(WorkforceOrder $order, string $act): bool
+    {
+        return app(WorkApprovals::class)->covers($order, $act);
+    }
+
+    private function board(\Closure $does, ?WorkforceOffice $office = null): array
+    {
+        return $this->inOffice($office ?? $this->oursOffice, $this->owner, static fn (): array => $does(app(OrderBoard::class)));
+    }
+
+    private function person(User $who): ActingFor
+    {
+        return ActingFor::person($who, $this->oursOffice);
+    }
+
+    /** @param  array<string, mixed>  $with */
+    private function asks(User $who, string $how, string $where, array $with = []): TestResponse
+    {
+        return $this->callAs($who, $how, "/api/v1/workforce/offices/{$this->oursOffice->id}/{$where}", $with);
+    }
+}

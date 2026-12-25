@@ -100,6 +100,9 @@ class LegalApprovalController extends Controller
         ApprovalOperation::TAX_REGISTER_SWITCH => 'legal_modules',
         ApprovalOperation::OWN_BOOKS_RECORD => 'legal_books',
         ApprovalOperation::OWN_BOOKS_COMPLETE => 'legal_books',
+        ApprovalOperation::WORKFORCE_VERSION_APPROVE => 'workforce_staff',
+        ApprovalOperation::WORKFORCE_GRANT_GIVE => 'workforce_gov',
+        ApprovalOperation::WORKFORCE_WORK_APPROVE => 'workforce_gov',
     ];
 
     /** The requests that say who something goes to, who is paid or whom somebody deals with. A note beside one does too. */

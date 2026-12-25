@@ -48,6 +48,7 @@ use App\Domain\Strategy\Presence\Findings;
 use App\Domain\Strategy\Presence\Reputation\Mentions;
 use App\Domain\Workforce\Costs\BudgetDesk;
 use App\Domain\Workforce\Costs\Division;
+use App\Domain\Workforce\Governance\SwitchDesk;
 use App\Domain\Workforce\Knowledge\KnowledgeDesk;
 use App\Domain\Workforce\Offices\OfficeTrail;
 use App\Domain\Workforce\Orders\OrderBoard;
@@ -88,6 +89,7 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
             'workforce.knowledge.proposed', 'workforce.knowledge.kept', 'workforce.knowledge.approved', 'workforce.knowledge.refused',
             'workforce.knowledge.ended', 'workforce.knowledge.forgotten', 'workforce.knowledge.held', 'workforce.knowledge.released',
         ],
+        SwitchDesk::class => ['ai.provider_saved', 'ai.model_saved'],
         AdviceDesk::class => [
             'strategy.presence_advice.taken', 'strategy.presence_advice.done', 'strategy.presence_advice.dropped',
         ],

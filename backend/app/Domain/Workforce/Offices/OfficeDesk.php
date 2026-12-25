@@ -8,8 +8,10 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Workforce\Contracts\Seats;
+use App\Domain\Workforce\Governance\HoldBook;
 use App\Models\LegalEntity;
 use App\Models\User;
+use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOfficeMember;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 /** The only writer of offices: makes them, and turns them on, off, to a pause and to a stop. */
 final readonly class OfficeDesk
 {
-    public function __construct(private OfficeTrail $trail, private WorkforceSwitch $switch, private OfficeContext $offices, private Seats $seats) {}
+    public function __construct(private OfficeTrail $trail, private WorkforceSwitch $switch, private OfficeContext $offices, private Seats $seats, private HoldBook $holds) {}
 
     /** The office of a company. It is made off where there is none yet, and two at once make one. */
     public function forCompany(LegalEntity $company, ?User $by = null): WorkforceOffice
@@ -114,6 +116,9 @@ final readonly class OfficeDesk
                 $before = $row->state;
                 $row->forceFill(['state' => $state, 'state_reason' => $reason, 'state_by' => $by->id, 'state_at' => now(), 'lock_version' => $row->lock_version + 1])->save();
                 $this->trail->write('workforce.office.state_changed', $row, $row, $by, ['state' => ['from' => $before, 'to' => $state]]);
+                in_array($state, [WorkforceOffice::PAUSED, WorkforceOffice::STOPPED], true)
+                    ? $this->holds->begins($row, WorkforceHold::OFFICE, null, (string) $reason, $by, $state === WorkforceOffice::STOPPED ? WorkforceHold::STOP : WorkforceHold::PAUSE)
+                    : $this->holds->ends($row, WorkforceHold::OFFICE, null, $by, $reason);
             }
 
             // Whoever asked goes on with what stands now.

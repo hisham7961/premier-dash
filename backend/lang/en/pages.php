@@ -64,6 +64,8 @@ return [
             'memory' => ['keep' => 'Approving, ending and removing what is remembered', 'log' => 'Who was told what', 'terms' => 'What the office keeps and for how long'],
             'memoryItem' => ['keep' => 'Approving, ending and removing what is remembered', 'hold' => 'Legal hold'],
             'publicKnowledge' => ['propose' => 'Proposing common knowledge', 'decide' => 'Approving common knowledge'],
+            'governance' => ['set' => 'Setting rules for an office'],
+            'emergency' => ['stop' => 'Pausing and stopping work'],
             'settings' => ['turn' => 'Turning the center and an office on and off'],
             'work' => ['give' => 'Giving work', 'item' => ['give' => 'Giving work', 'costs' => 'What it cost']],
             'results' => ['item' => ['file' => 'Taking a result along as a file']],

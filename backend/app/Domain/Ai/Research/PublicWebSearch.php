@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Research;
 
+use App\Domain\Access\AuthorityCeiling;
+use App\Domain\Access\Permissions;
+use App\Domain\Access\WhoPays;
 use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Ai\Budget\Reservation;
 use App\Domain\Ai\Gateway\AiChat;
@@ -59,6 +62,8 @@ final class PublicWebSearch implements FindsPages
         private readonly AiChat $chat,
         private readonly Router $router,
         private readonly BudgetKeeper $budgets,
+        private readonly WhoPays $pays,
+        private readonly AuthorityCeiling $ceiling,
     ) {}
 
     public function key(): string
@@ -90,7 +95,7 @@ final class PublicWebSearch implements FindsPages
             // A stand-in would make up an address.
             ! AiGateway::enabled(), $choice === null, $choice->isMock() => SearchWhy::NO_MODEL,
             ! $choice->model->costKnown(), $choice->model->cost_per_web_search === null => SearchWhy::NO_PRICE,
-            $payer === null => SearchWhy::NO_PAYER,
+            $payer === null => $this->desk->whyNobodyPays($this->key()) ?? SearchWhy::NO_PAYER,
             // Whose budget it is, and what is left of it, is asked where the money is taken.
             ! $this->budgets->hasAny() => SearchWhy::NO_BUDGET,
             default => null,
@@ -117,7 +122,7 @@ final class PublicWebSearch implements FindsPages
         $isOfficial = $request->kind === SearchRequest::OFFICIAL;
 
         if ($choice === null || $choice->isMock() || $payer === null) {
-            return $this->failed($payer === null ? SearchWhy::NO_PAYER : SearchWhy::NO_MODEL);
+            return $this->failed($payer === null ? $this->desk->whyNobodyPays($this->key()) ?? SearchWhy::NO_PAYER : SearchWhy::NO_MODEL);
         }
 
         if (! $this->desk->counts($this->key())) {
@@ -185,7 +190,11 @@ final class PublicWebSearch implements FindsPages
 
     private function payer(?Allowance $for): ?User
     {
-        return ($for instanceof NamesItsPayer ? $for->payer() : null) ?? $this->desk->payerOf($this->key());
+        $named = $for instanceof NamesItsPayer ? $for->payer() : null;
+
+        // Somebody who pays for their own work pays for that of an employee by the same right as anybody else.
+        return $named !== null && (! $this->ceiling->stands() || $this->pays->whyNot($named, static fn (User $one): bool => $one->hasPermission(Permissions::STRATEGY_MANAGE_RESEARCH)) === null)
+            ? $named : $this->desk->payerOf($this->key());
     }
 
     private function failed(string $why): SearchAnswer

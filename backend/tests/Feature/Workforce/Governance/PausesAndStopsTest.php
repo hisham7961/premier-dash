@@ -1,0 +1,205 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Workforce\Governance;
+
+use App\Domain\Access\Permissions as P;
+use App\Domain\Research\Limits\ResearchPauses;
+use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Actor;
+use App\Domain\Workforce\Orders\OrderBoard;
+use App\Domain\Workforce\Orders\Stage;
+use App\Models\AiProvider;
+use App\Models\User;
+use App\Models\WorkforceDeployment;
+use App\Models\WorkforceEvent;
+use App\Models\WorkforceHold;
+use App\Models\WorkforceOffice;
+use App\Models\WorkforceOrder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\WorkInAnOffice;
+use Tests\TestCase;
+
+final class PausesAndStopsTest extends TestCase
+{
+    use RefreshDatabase;
+    use WorkInAnOffice;
+
+    private User $guard;
+
+    private User $governor;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->openTheWork();
+        $this->testsSay(true);
+        $this->guard = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_STOP], [$this->books['ours']->id]);
+        $this->governor = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_GOVERN], [$this->books['ours']->id]);
+    }
+
+    #[Test]
+    public function a_stop_says_before_what_it_would_do_and_changes_nothing_by_that(): void
+    {
+        $one = $this->employ($this->oursOffice);
+        $this->order($this->oursOffice, $one, ['stage' => 'running']);
+        $this->order($this->oursOffice, $one, ['stage' => 'queued']);
+        $this->order($this->oursOffice, $one, ['stage' => 'completed']);
+        $this->order($this->theirsOffice, $this->employ($this->theirsOffice), ['stage' => 'running'], $this->stranger);
+
+        $told = $this->asks($this->guard, 'GET', 'emergency/foreseen?scope=office')->assertOk()->json('data');
+        $this->assertSame([true, ['running' => 1, 'waiting' => 1, 'employees' => 1, 'offices' => 1], []], [$told['may'], $told['work'], $told['warnings']]);
+        $this->assertContains('the_step_that_runs', array_column($told['cannot'], 'key'));
+        $this->assertSame(0, WorkforceHold::query()->whateverTheOffice()->count());
+        $this->asks($this->userWith([P::WORKFORCE_VIEW], [$this->books['ours']->id]), 'GET', 'emergency/foreseen?scope=office')->assertForbidden();
+    }
+
+    #[Test]
+    public function a_stop_is_asked_first_and_confirmed_when_the_last_work_has_come_to_rest(): void
+    {
+        $order = $this->order($this->oursOffice, $this->employ($this->oursOffice), ['stage' => 'running']);
+        $this->runs = true;
+        $hold = $this->asks($this->guard, 'POST', 'emergency', ['scope' => 'office', 'kind' => 'stop', 'why' => 'The figures are wrong'])->assertCreated()->json('data');
+
+        $this->assertSame(['stopping', 1, 1, 'stop'], [$hold['state'], $hold['ran'], $hold['still_running'], $hold['kind']['key']]);
+        $this->assertSame([[(int) $order->id, 'The figures are wrong']], $this->toldToStop);
+        $this->assertSame(WorkforceOffice::STOPPED, $this->pastTheDoors(fn (): string => $this->oursOffice->refresh()->state), 'It is the one state of the office, wherever it was pressed.');
+
+        $this->pastTheDoors(static fn () => $order->forceFill(['stage' => 'queued'])->save());
+        $this->artisan('premier:workforce-governance')->assertSuccessful();
+        $this->asks($this->guard, 'GET', 'emergency')->assertJsonPath('data.standing.0.state', 'rests');
+    }
+
+    #[Test]
+    public function whoever_may_pause_lets_go_on_and_a_stop_is_lifted_by_who_governs_with_a_reason(): void
+    {
+        $pause = $this->asks($this->guard, 'POST', 'emergency', ['scope' => 'office', 'why' => 'Lunch'])->assertCreated()->assertJsonPath('data.kind.key', 'pause')->json('data.id');
+        $this->asks($this->guard, 'POST', 'emergency', ['scope' => 'office', 'why' => 'Lunch'])->assertUnprocessable()->assertJsonPath('problems', ['it_rests_already']);
+        $this->asks($this->guard, 'POST', "emergency/{$pause}/lift")->assertOk()->assertJsonPath('data.state', 'lifted');
+
+        $stop = $this->asks($this->guard, 'POST', 'emergency', ['scope' => 'office', 'kind' => 'stop', 'why' => 'Smoke'])->assertCreated()->json('data');
+        $this->assertSame([], $stop['may']);
+        $this->asks($this->guard, 'POST', "emergency/{$stop['id']}/lift", ['why' => 'It is over'])->assertForbidden();
+        $this->asks($this->governor, 'POST', "emergency/{$stop['id']}/lift")->assertUnprocessable()->assertJsonPath('problems', ['say_why_it_goes_on']);
+        $this->asks($this->governor, 'POST', "emergency/{$stop['id']}/lift", ['why' => 'It is over'])->assertOk()->assertJsonPath('data.lifted_why', 'It is over');
+        $this->assertSame(WorkforceOffice::ON, $this->pastTheDoors(fn (): string => $this->oursOffice->refresh()->state));
+    }
+
+    #[Test]
+    public function a_paused_employee_is_the_suspended_one_of_the_registry_and_comes_back_as_it_was(): void
+    {
+        $one = $this->employ($this->oursOffice);
+        $hold = $this->asks($this->guard, 'POST', 'emergency', ['scope' => 'employee', 'target' => $one->id, 'why' => 'It repeats itself'])->assertCreated()->json('data');
+        $state = fn (): string => $this->pastTheDoors(static fn (): string => $one->refresh()->state);
+
+        $this->assertSame([WorkforceDeployment::SUSPENDED, (int) $one->id], [$state(), $hold['about']['id']]);
+        $this->asks($this->guard, 'POST', "emergency/{$hold['id']}/lift")->assertOk();
+        $this->assertSame(WorkforceDeployment::ACTIVE, $state());
+    }
+
+    #[Test]
+    public function under_a_paused_piece_of_work_nothing_of_it_begins_and_the_rest_goes_on(): void
+    {
+        $one = $this->employ($this->oursOffice);
+        [$whole, $other] = [$this->order($this->oursOffice, $one, ['stage' => 'planned']), $this->order($this->oursOffice, $one, ['stage' => 'planned'])];
+        $part = $this->order($this->oursOffice, $one, ['stage' => 'planned', 'parent_id' => $whole->id, 'depth' => 1]);
+        $hold = $this->asks($this->guard, 'POST', 'emergency', ['scope' => 'run', 'target' => $whole->id, 'why' => 'Wrong books'])->assertCreated()->json('data.id');
+
+        $this->assertSame(['it_is_held'], $this->goOn($part));
+        $this->assertSame([], $this->goOn($other));
+        $this->asks($this->guard, 'POST', "emergency/{$hold}/lift")->assertOk();
+        $this->assertSame(Stage::Planned, $this->stageOf($part), 'Lifting begins nothing.');
+        $this->assertSame([], $this->goOn($part));
+    }
+
+    #[Test]
+    public function a_result_that_comes_after_an_emergency_stop_waits_for_a_person(): void
+    {
+        $one = $this->employ($this->oursOffice);
+        $order = $this->order($this->oursOffice, $one, ['stage' => 'running', 'stage_at' => now()->subMinutes(5)]);
+        $this->passed[(int) $order->id] = 1;
+        $hold = $this->asks($this->guard, 'POST', 'emergency', ['scope' => 'office', 'kind' => 'stop', 'why' => 'Smoke'])->assertCreated()->json('data.id');
+        $this->asks($this->governor, 'POST', "emergency/{$hold}/lift", ['why' => 'It is over'])->assertOk();
+
+        $done = fn (): array => $this->board(static fn (OrderBoard $board): array => $board->move($order, Stage::Completed, Actor::platform(), facts: ['deliverable' => 1]));
+        $this->assertSame([], $done());
+        $this->assertSame([Stage::InReview, OrderBoard::AFTER_A_STOP], $this->pastTheDoors(static fn (): array => [$order->refresh()->stage, $order->stage_reason]));
+        $this->assertSame(['a_person_looks_at_it_first'], $done());
+    }
+
+    #[Test]
+    public function whoever_puts_the_legal_officer_to_rest_reads_first_what_nobody_follows_up_meanwhile(): void
+    {
+        $legal = $this->employ($this->oursOffice);
+        $this->pastTheDoors(static fn () => $legal->employee()->firstOrFail()->forceFill(['officer' => 'legal'])->save());
+        $asked = ['scope' => 'office', 'kind' => 'stop', 'why' => 'Smoke'];
+
+        $this->asks($this->guard, 'GET', 'emergency/foreseen?scope=office')->assertJsonPath('data.warnings.0.key', 'the_law_is_followed_up_by_nobody');
+        $this->asks($this->guard, 'POST', 'emergency', $asked)->assertUnprocessable()->assertJsonPath('problems', ['confirm_what_it_means']);
+        $this->asks($this->guard, 'POST', 'emergency', $asked + ['confirmed' => ['the_law_is_followed_up_by_nobody']])->assertCreated();
+    }
+
+    #[Test]
+    public function everything_is_stopped_by_who_reaches_every_office_and_told_in_each_without_who_and_why(): void
+    {
+        $everything = fn (User $who, string $how, string $where = '', array $with = []): TestResponse => $this->callAs($who, $how, '/api/v1/workforce/center/emergency'.$where, $with);
+        $asked = ['scope' => 'everything', 'why' => 'A key was lost'];
+        $everything($this->guard, 'POST', '', $asked)->assertForbidden();
+        $hold = $everything($this->owner, 'POST', '', $asked)->assertCreated()->assertJsonPath('data.kind.key', 'stop')->json('data.id');
+
+        $told = $this->asks($this->guard, 'GET', 'emergency')->assertOk()->json('data.standing.0');
+        $this->assertSame(['everything', null, null, []], [$told['scope']['key'], $told['why'], $told['asked_by'], $told['may']]);
+        $offices = $this->pastTheDoors(static fn (): int => WorkforceOffice::query()->where('state', '<>', 'off')->count());
+        $this->assertSame($offices, WorkforceEvent::query()->withoutGlobalScopes()->where('type', 'hold.placed')->distinct()->count('office_id'));
+
+        // What the older centers do goes on.
+        $this->callAs($this->owner, 'GET', "/api/v1/strategy/companies/{$this->ours->id}/requests")->assertOk();
+        $this->asks($this->governor, 'POST', "emergency/{$hold}/lift", ['why' => 'It is over'])->assertNotFound();
+        $everything($this->owner, 'POST', "/{$hold}/lift")->assertUnprocessable()->assertJsonPath('problems', ['say_why_it_goes_on']);
+        $everything($this->owner, 'POST', "/{$hold}/lift", ['why' => 'It was found'])->assertOk();
+    }
+
+    #[Test]
+    public function research_a_provider_and_a_model_have_one_switch_seen_from_two_pages(): void
+    {
+        $provider = AiProvider::query()->create(['key' => 'invented', 'name' => 'Invented', 'name_ar' => 'مبتكر', 'kind' => AiProvider::KIND_MOCK, 'is_enabled' => true]);
+        $turn = fn (User $who, array $what): TestResponse => $this->asks($who, 'PUT', 'emergency/switches', $what + ['why' => 'Smoke']);
+
+        $turn($this->guard, ['what' => 'provider', 'id' => $provider->id, 'on' => false])->assertForbidden();
+        $turn($this->owner, ['what' => 'provider', 'id' => $provider->id, 'on' => false])->assertOk();
+        $this->assertFalse($provider->refresh()->is_enabled);
+
+        $turn($this->owner, ['what' => 'research_everywhere', 'on' => false])->assertUnprocessable()->assertJsonPath('problems', ['confirm_what_it_means']);
+        $turn($this->owner, ['what' => 'research_everywhere', 'on' => false, 'confirmed' => ['the_law_is_not_read_meanwhile']])->assertOk();
+        $this->assertTrue(app(ResearchPauses::class)->stopsEverything());
+        app(ResearchPauses::class)->everywhereIs(null, $this->owner);
+        $switches = $this->asks($this->owner, 'GET', 'emergency')->json('data.switches');
+        $this->assertTrue($switches[0]['on'], 'What the older page lets go on is on here as well.');
+        $this->asks($this->guard, 'GET', 'emergency')->assertJsonPath('data.switches', []);
+    }
+
+    /** @return array<int|string, string> */
+    private function goOn(WorkforceOrder $order): array
+    {
+        return $this->board(fn (OrderBoard $board): array => $board->goOn($order, ActingFor::person($this->insider, $this->oursOffice)));
+    }
+
+    private function stageOf(WorkforceOrder $order): Stage
+    {
+        return $this->pastTheDoors(static fn (): Stage => $order->refresh()->stage);
+    }
+
+    private function board(\Closure $does): array
+    {
+        return $this->inOffice($this->oursOffice, $this->insider, static fn (): array => $does(app(OrderBoard::class)));
+    }
+
+    /** @param  array<string, mixed>  $with */
+    private function asks(User $who, string $how, string $where, array $with = []): TestResponse
+    {
+        return $this->callAs($who, $how, "/api/v1/workforce/offices/{$this->oursOffice->id}/{$where}", $with);
+    }
+}

@@ -9,6 +9,9 @@ return [
     'own_role' => 'A role of our own',
 
     'problems' => [
+        'unknown:record' => 'What this request was about is not there any more.',
+        'state_moved' => 'What this request was about has changed since. Look at it as it is now.',
+        'office_is_closed_to_you' => 'This office is not open to you now.',
         'not_permitted' => 'You may not do this in this office.',
         'changed_meanwhile' => 'Somebody changed this while you were looking at it. Look at it as it is now, and then decide again.',
         'say_why' => 'Say why. Whoever works with this employee will read it.',
@@ -60,6 +63,7 @@ return [
         'say_which_version' => 'Say which version you read before you approve it.',
         'version_is_another' => 'This is not the version you read. Read it as it is now.',
         'not_ones_own' => 'You wrote in this version, so somebody else approves it.',
+        'level_is_given_by_who_governs' => 'A version of the third or fourth level is approved by somebody who governs the office as well.',
         'skill_has_changed' => 'A skill has changed since this version was handed in. Write a new version and have it tested.',
         'not_tested' => 'This version was not tested yet.',
         'tests_not_passed' => 'This version passed none of its tests.',

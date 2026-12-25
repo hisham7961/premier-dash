@@ -290,7 +290,7 @@ final class TaskBoard
             $task->company_id === null ? null : (int) $task->company_id,
             (string) $task->kind,
             // Whoever hands it on may not open it themselves, and the person named is asked all the same.
-            $task->subject ?? (self::subjects()->kind((string) $task->kind) === null ? null : $task->subject()->withoutGlobalScopes()->first()),
+            $task->subject ?? ($task->subject_type === null || self::subjects()->kind((string) $task->kind) === null ? null : $task->subject()->withoutGlobalScopes()->first()),
         ) ?: self::against(self::askedForIn($task), $person);
     }
 

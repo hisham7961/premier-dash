@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Packs\Research;
 
+use App\Domain\Access\WhoPays;
 use App\Domain\Legal\Industries\BusinessScope;
 use App\Domain\Legal\Industries\UsualSubjects;
 use App\Domain\Legal\LegalRegistrationKind;
@@ -67,6 +68,7 @@ final readonly class TextsToRead
         private ExplainsChanges $budgets,
         private UncoveredRegister $uncovered,
         private UsualSubjects $usual,
+        private WhoPays $pays,
     ) {}
 
     /**
@@ -147,9 +149,13 @@ final readonly class TextsToRead
 
         $payer = User::query()->find(PaidResearch::switchedOnBy());
 
-        return $payer instanceof User && PaidResearch::mayAnswerFor($payer) && PlaceResearch::mayAsk($payer) && $this->budgets->canBePaidForBy($payer)
-            ? [$payer, null]
-            : [null, self::NOBODY_PAYS];
+        $missing = $this->pays->whyNot($payer, static fn (User $one): bool => PaidResearch::mayAnswerFor($one) && PlaceResearch::mayAsk($one));
+
+        return match (true) {
+            $missing !== null && $missing !== WhoPays::NOBODY => [null, $missing],
+            $missing !== null, ! $this->budgets->canBePaidForBy($payer) => [null, self::NOBODY_PAYS],
+            default => [$payer, null],
+        };
     }
 
     /**

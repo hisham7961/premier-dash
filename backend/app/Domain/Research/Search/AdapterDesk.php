@@ -6,6 +6,7 @@ namespace App\Domain\Research\Search;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
+use App\Domain\Access\WhoPays;
 use App\Models\ResearchAdapter;
 use App\Models\User;
 
@@ -15,7 +16,7 @@ final class AdapterDesk
     /** On from the start: they cost nothing and ask nobody who has to be paid. */
     private const FREE = [ResearchAdapter::BROWSER, ResearchAdapter::LISTS, ResearchAdapter::NAMED];
 
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(private readonly AuditLogger $audit, private readonly WhoPays $pays) {}
 
     /** How one way stands. Looking at one that nobody has touched yet writes nothing down. */
     public function of(string $key): ResearchAdapter
@@ -58,9 +59,13 @@ final class AdapterDesk
      */
     public function payerOf(string $key): ?User
     {
-        $payer = $this->of($key)->payer;
+        return $this->whyNobodyPays($key) === null ? $this->of($key)->payer : null;
+    }
 
-        return $payer !== null && ! $payer->trashed() && $payer->is_active && $payer->hasPermission(Permissions::STRATEGY_MANAGE_RESEARCH) ? $payer : null;
+    /** What is missing for it to be paid, or null: a reason of `WhoPays`. For an employee its office has to pay as well. */
+    public function whyNobodyPays(string $key): ?string
+    {
+        return $this->pays->whyNot($this->of($key)->payer, static fn (User $payer): bool => ! $payer->trashed() && $payer->is_active && $payer->hasPermission(Permissions::STRATEGY_MANAGE_RESEARCH));
     }
 
     /** Counts one asking towards the day, and says no when the day has had as many as are allowed. */

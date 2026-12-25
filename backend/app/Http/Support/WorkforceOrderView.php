@@ -119,7 +119,7 @@ final class WorkforceOrderView
         $what = match (true) {
             $order->stage->isSettled() => null,
             $order->awaits !== null => $order->awaits,
-            $order->stage === Stage::Waiting && $order->stage_reason === OrderStanding::OFFICE_RESTS => 'office',
+            $order->stage === Stage::Waiting && OrderStanding::waits($order->stage_reason) => $order->stage_reason === OrderStanding::HELD ? 'hold' : 'office',
             $order->stage === Stage::Waiting => $order->stage_reason === OrderBoard::ITS_TURN ? 'turn' : 'work',
             $order->stage === Stage::RetryScheduled => 'moment',
             $order->stage === Stage::InReview => $order->stage_reason === OrderBoard::CONFIRMED_OUTSIDE ? 'decision' : 'review',

@@ -20,6 +20,7 @@ use App\Domain\Workforce\Contracts\Runner;
 use App\Domain\Workforce\Events\EventType;
 use App\Domain\Workforce\Events\OfficeEvent;
 use App\Domain\Workforce\Events\OfficeEvents;
+use App\Domain\Workforce\Governance\WorkRequests;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Models\Approval;
@@ -63,6 +64,9 @@ final readonly class OrderBoard
     /** Somebody finished it with their own hands, and its reviewer looks at it. */
     public const REVIEWED = 'its_reviewer_looks_at_it';
 
+    /** The result came while everything or its office was stopped, or was begun before that. */
+    public const AFTER_A_STOP = 'it_came_after_a_stop';
+
     public const CHANGED_SINCE_APPROVED = 'it_changed_since_it_was_approved';
 
     /** Kept in place of what was approved, where the handing on itself takes an approval. */
@@ -94,6 +98,7 @@ final readonly class OrderBoard
         private OfficeContext $offices,
         private AuditLogger $audit,
         private ApprovalGate $approvals,
+        private WorkRequests $requests,
     ) {}
 
     /** Give work. The same twice is one order, and the answer says that it stood there. */
@@ -171,6 +176,7 @@ final readonly class OrderBoard
             $this->onTheTrail('workforce.order.given', $order, $office, $by->actor(), ['kind' => ['before' => null, 'after' => $order->kind], 'deployment_id' => ['before' => null, 'after' => $order->deployment_id]]);
             $this->notices->given($order, $task, $office, $asks);
             $this->notices->moved($order, $task, $office, $asks);
+            $this->requests->follow($office, $order, $asks);
             $this->beginAfterwards($order);
 
             return Given::made($order);
@@ -180,7 +186,7 @@ final readonly class OrderBoard
     /**
      * Move a piece of work. Whoever runs it uses this, and so does every act below.
      *
-     * @param  array{note?: string|null, answer?: int, approval?: int, deliverable?: int, retry_at?: DateTimeInterface, goes_on?: bool}  $facts  what the move asks for: {@see OrderMoves::asks()}
+     * @param  array{note?: string|null, answer?: int, approval?: int, acts?: list<string>, deliverable?: int, retry_at?: DateTimeInterface, goes_on?: bool}  $facts  what the move asks for: {@see OrderMoves::asks()}
      * @param  int|null  $seen  the version whoever moves it looked at
      * @return list<string> what stood in the way
      */
@@ -208,7 +214,7 @@ final readonly class OrderBoard
             $why = in_array($to, [Stage::Running, Stage::Completed], true) || (OrderMoves::goesOn($to) && ! $actor->isPerson()) ? $this->standing->whyNot($order, $office) : null;
 
             // What was finished while the office went to rest is finished. Nothing new begins.
-            if ($why === OrderStanding::OFFICE_RESTS && $to !== Stage::Running) {
+            if (OrderStanding::waits($why) && $to !== Stage::Running) {
                 $why = null;
             }
 
@@ -246,6 +252,17 @@ final readonly class OrderBoard
                 }
 
                 [$to, $reason] = [Stage::InReview, self::REVIEWED];
+            }
+
+            // What was begun before an emergency stop is no result until a person has looked at it.
+            if (! $actor->isPerson() && in_array($to, [Stage::InReview, Stage::Completed], true)) {
+                if ($order->stage_reason === self::AFTER_A_STOP) {
+                    return ['a_person_looks_at_it_first'];
+                }
+
+                if ($from === Stage::Running && $this->standing->wasStoppedSince($order)) {
+                    [$to, $reason] = [Stage::InReview, self::AFTER_A_STOP];
+                }
             }
 
             // A result is no act outside the house. The task stays open until a person says that it happened.
@@ -978,6 +995,7 @@ final readonly class OrderBoard
         $this->events->tell($office, new OfficeEvent(EventType::OrderStage, $actor, deployment: $order->deployment_id, order: (int) $order->id, department: $order->department_id, facts: ['from' => $from->value, 'to' => $to->value, 'why' => $reason]));
         $this->onTheTrail('workforce.order.moved', $order, $office, $actor, ['stage' => ['before' => $from->value, 'after' => $to->value]], $reason);
         $this->notices->moved($order, $task, $office, $person);
+        $this->requests->follow($office, $order, $person, $facts['acts'] ?? null, $facts['approval'] ?? null);
 
         if ($to === Stage::Queued) {
             $this->beginAfterwards($order);
@@ -1008,7 +1026,7 @@ final readonly class OrderBoard
     /** Whether it stands only because of what it needs, or for its turn. */
     private function holdsNoMore(WorkforceOrder $order): bool
     {
-        return $order->awaits === null && ($order->stage === Stage::Waiting ? in_array($order->stage_reason, [self::AFTER_ANOTHER, self::ITS_TURN, OrderStanding::OFFICE_RESTS], true)
+        return $order->awaits === null && ($order->stage === Stage::Waiting ? in_array($order->stage_reason, [self::AFTER_ANOTHER, self::ITS_TURN, OrderStanding::OFFICE_RESTS, OrderStanding::HELD], true)
             : $order->stage === Stage::Blocked && in_array($order->stage_reason, self::ENDS_WITH_WHAT_IT_NEEDS, true));
     }
 
@@ -1052,7 +1070,7 @@ final readonly class OrderBoard
     private function holdsBack(WorkforceOrder $order, WorkforceOffice $office): ?string
     {
         return match (true) {
-            $this->standing->rests($office) => OrderStanding::OFFICE_RESTS,
+            ($rests = $this->standing->whyItRests($order, $office)) !== null => $rests,
             ! $this->hasItsTurn($order) => self::ITS_TURN,
             default => null,
         };
@@ -1076,7 +1094,7 @@ final readonly class OrderBoard
             return ['this_cannot_happen_now'];
         }
 
-        if (($to === Stage::Queued || $why === OrderStanding::OFFICE_RESTS) && ($standing = $this->standing->whyNot($order, $office)) !== null) {
+        if (($to === Stage::Queued || OrderStanding::waits($why)) && ($standing = $this->standing->whyNot($order, $office)) !== null) {
             return [$standing];
         }
 
