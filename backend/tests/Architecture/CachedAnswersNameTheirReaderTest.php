@@ -65,6 +65,7 @@ final class CachedAnswersNameTheirReaderTest extends TestCase
         'Domain/Sync/AccountCheck.php' => 'that an account carried over was asked how it is doing within the quarter hour, and no answer',
         'Domain/Sync/DataSource.php' => 'whether a connection holds demo rows beside live ones',
         'Domain/Workforce/Quality/Auditing.php' => 'up to which moment the finished work of an office was gone over, and no answer',
+        'Domain/Workforce/Tower/HealthOfRunning.php' => 'when a command of the clock looked last, the same for everybody who may read the health of the running, and no answer',
         'Domain/Workforce/Office/Seats.php' => 'that the house of an office was tried to be brought up to date a moment ago, and no answer',
         'Http/Middleware/KeepAdvisersToTheirEngagement.php' => 'that a page an adviser opened was already written down this hour, and no answer',
         'Http/Middleware/RecordRefusedRecoveries.php' => 'that somebody met the limit of a recovery was already written down this hour, and no answer',

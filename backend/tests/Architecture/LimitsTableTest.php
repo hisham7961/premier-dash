@@ -13,6 +13,11 @@ final class LimitsTableTest extends TestCase
 {
     /** Numbers that hold nothing back. A name with a dot at its end stands for all under it. */
     private const NO_LIMITS = [
+        // When an hour that went by counts as missed, how far a look goes back and ahead, and what is worth an alarm.
+        'premier.workforce.schedules.grace_minutes',
+        'premier.workforce.heard.old_after_days',
+        'premier.workforce.heard.days_ahead',
+        'premier.workforce.recovery.alarm.',
         // Versions of the interface, and how money is written.
         'premier.api.',
         'premier.currency_decimals.',

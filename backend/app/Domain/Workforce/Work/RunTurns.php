@@ -18,9 +18,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Whose turn it is. The lane is shared by all offices: the one with the fewest runs under way comes first, then the
- * one that waited longest, and no office takes the whole of it. Inside an office it goes by urgency, by day and by
- * age, and an employee works on no more at once than its terms say.
+ * Whose turn it is, for whatever begins a run: the board, a yes, a second try, a schedule or something that was heard.
+ * The lane is shared by all offices. The one with the fewest runs under way comes first, then critical work, though of
+ * one office never twice in a row while others wait, then whoever waited longest, and no office takes the whole of it.
+ * Inside an office it goes by what is critical, by what is due within a day, by priority, by day and by age, and an
+ * employee works on no more at once than its terms say.
  */
 final readonly class RunTurns
 {
@@ -42,7 +44,7 @@ final readonly class RunTurns
         AND (SELECT count(*) FROM workforce_runs e WHERE e.deployment_id = r.deployment_id AND e.state IN ('running', 'stopping') AND e.lease_until > :now5) < greatest(1, d.at_once)
         SQL;
 
-    public function __construct(private OfficeContext $offices, private WorkforceSwitch $switch, private RunBook $book, private OrderBoard $board) {}
+    public function __construct(private OfficeContext $offices, private WorkforceSwitch $switch, private RunBook $book, private OrderBoard $board, private RoomOnTheMachine $room) {}
 
     /** @return array{run: int, lease: string}|null the next one, now held by whoever asked; null where nobody's turn has come */
     public function claim(): ?array
@@ -50,12 +52,12 @@ final readonly class RunTurns
         return DB::transaction(function (): ?array {
             DB::select("SELECT pg_advisory_xact_lock(hashtextextended('workforce.turns', 0))");
 
-            if ($this->underWay() >= (int) config('premier.workforce.runs.at_once')) {
+            if ($this->underWay() >= $this->room->places()) {
                 return null;
             }
 
-            $next = DB::selectOne('SELECT r.id, r.state '.self::WAITING." ORDER BY (r.state = 'stopping') DESC, a.under_way, s.last_served NULLS FIRST,
-                array_position(ARRAY['urgent', 'high', 'normal', 'low'], o.priority::text), o.due_at NULLS LAST, r.queued_at, r.id LIMIT 1 FOR UPDATE OF r SKIP LOCKED", $this->asked(), false);
+            $next = DB::selectOne('SELECT r.id, r.state '.self::WAITING." ORDER BY (r.state = 'stopping') DESC, a.under_way, (o.priority::text = 'urgent' AND s.last_served IS DISTINCT FROM (SELECT max(b.heard_at) FROM workforce_runs b)) DESC, s.last_served NULLS FIRST,
+                (o.priority::text = 'urgent') DESC, (o.due_at IS NOT NULL AND o.due_at <= :soon) DESC, array_position(ARRAY['urgent', 'high', 'normal', 'low'], o.priority::text), o.due_at NULLS LAST, r.queued_at, r.id LIMIT 1 FOR UPDATE OF r SKIP LOCKED", $this->asked() + ['soon' => now()->addDay()->utc()->toIso8601String()], false);
 
             if ($next === null) {
                 return null;
@@ -74,7 +76,7 @@ final readonly class RunTurns
     /** How many could be begun now, no more than there are places. */
     public function waiting(): int
     {
-        $free = max(0, (int) config('premier.workforce.runs.at_once') - $this->underWay());
+        $free = max(0, $this->room->places() - $this->underWay());
 
         return $free === 0 ? 0 : min($free, (int) DB::selectOne('SELECT count(*) AS n '.self::WAITING, $this->asked(), false)->n);
     }
@@ -100,6 +102,12 @@ final readonly class RunTurns
             }
         }
 
+        return $this->call();
+    }
+
+    /** Asks for one worker for each run that may begin now. */
+    public function call(): int
+    {
         $called = $this->waiting();
 
         for ($i = 0; $i < $called; $i++) {

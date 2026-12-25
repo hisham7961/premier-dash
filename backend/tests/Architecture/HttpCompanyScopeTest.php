@@ -118,6 +118,16 @@ final class HttpCompanyScopeTest extends TestCase
             'why' => 'The number of the approval an order of the office in scope waits for, bounded by that order. '
                 .'Nothing of the approval is told, and its own page asks again who may open it.',
         ],
+        'Controllers/Api/V1/Workforce/Ops/TowerController.php::work' => [
+            'kind' => 'narrowed',
+            'why' => 'The tasks beside the orders a number of the tower was counted from, all of the office in scope. '
+                .'Those about a record kept from this reader are told without their words, as `WorkIsAbout` says.',
+        ],
+        'Resources/Workforce/OpsAnswer.php::anyTask' => [
+            'kind' => 'narrowed',
+            'why' => 'The task beside an order that came of a schedule or of something heard, all of the office in scope. '
+                .'Its title is told only when it is about nothing kept from this reader, as `WorkIsAbout` says.',
+        ],
         'Support/WorkforceOrderView.php::whole' => [
             'kind' => 'narrowed',
             'why' => 'The tasks beside orders of the office in scope, and of no other. Those about a record kept '
