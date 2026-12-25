@@ -73,5 +73,5 @@ export const methods = (fits = true) => ({
     data: !fits ? [] : [{
         key: 'margins', name: 'Margins of a period', name_ar: 'هوامش فترة', for: 'Says why a margin changed.', for_ar: 'يوضح سبب تغير الهامش.', form: 'report', skills: ['finance'], who: [], is_ready: true, why: null,
         fields: [{ name: 'market', label: { en: 'Market', ar: 'السوق' }, type: 'text', choices: [], is_needed: true }, { name: 'depth', label: { en: 'How deep', ar: 'مدى التفصيل' }, type: 'choice', choices: [{ value: 'short', label: { en: 'Short', ar: 'مختصر' } }], is_needed: false }],
-    }, { key: 'cash', name: 'Cash in sight', name_ar: 'النقد المتوقع', for: 'Looks ahead.', for_ar: 'ينظر إلى المقبل.', form: 'report', skills: ['cash'], who: [], is_ready: false, why: [said('source_missing', 'No bank account is connected.', 'لا يوجد حساب بنكي مرتبط.')], fields: [] }],
+    }, { key: 'cash', name: 'Cash in sight', name_ar: 'النقد المتوقع', for: 'Looks ahead.', for_ar: 'ينظر إلى المقبل.', form: 'report', skills: ['cash'], who: [], is_ready: false, why: said('source_missing', 'No bank account is connected.', 'لا يوجد حساب بنكي مرتبط.'), fields: [] }],
 });
