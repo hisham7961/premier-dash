@@ -1,0 +1,186 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Workforce\Academy\Place;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Business\Practice\BooksOfInvention;
+use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Reporting\Definition\ReportDefinition;
+use App\Domain\Workforce\Offices\OfficeContext;
+use App\Domain\Workforce\Skills\SkillDesk;
+use App\Models\Company;
+use App\Models\LegalAccountingImport;
+use App\Models\LegalEntity;
+use App\Models\Permission;
+use App\Models\StrategyCompany;
+use App\Models\User;
+use App\Models\WorkforceDeployment;
+use App\Models\WorkforceDeploymentVersion;
+use App\Models\WorkforceEmployee;
+use App\Models\WorkforceOffice;
+use App\Models\WorkforceOfficeMember;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Throwable;
+
+/**
+ * Sets up an office of invention, with a company whose every figure is known beforehand, and lets somebody work there
+ * by the terms that are to be tried. The engines, the doors, the rights and the limits are the real ones; the company,
+ * the person and the records are not, and all of it is taken back at the end.
+ */
+final readonly class PlaceOfPractice
+{
+    public const COMPANIES = 'resources/workforce/academy/companies.php';
+
+    private const REPORTS = ['sales_by_product', 'financial_summary', 'supplier_performance', 'expenses_by_category', 'inventory_valuation'];
+
+    public function __construct(private TakenBack $back) {}
+
+    /**
+     * @template T
+     *
+     * @param  array<string, mixed>  $terms  of the version that is tried
+     * @param  callable(Practice, TakenBack): T  $work
+     * @return T
+     *
+     * @throws PlaceIsNotThere
+     */
+    public function with(array $terms, bool $isOfAGroup, callable $work): mixed
+    {
+        return $this->back->after(function () use ($terms, $isOfAGroup, $work): mixed {
+            try {
+                $practice = app(OfficeContext::class)->upkeep(fn (): Practice => $this->setUp($terms, $isOfAGroup));
+            } catch (Throwable $broken) {
+                report($broken);
+
+                throw new PlaceIsNotThere('place_is_not_there', previous: $broken);
+            }
+
+            return $work($practice, $this->back);
+        });
+    }
+
+    /** @param  array<string, mixed>  $terms */
+    private function setUp(array $terms, bool $isOfAGroup): Practice
+    {
+        $today = CarbonImmutable::now('Asia/Kuwait')->startOfDay();
+        $told = (require base_path(self::COMPANIES))($today);
+        $isOfAGroup || $told = array_diff_key($told, ['sister' => true]);
+        $books = array_combine(array_keys($told), app(BooksOfInvention::class)->write(array_values($told)));
+        $person = $this->person('Practice Person', self::rights($terms, $isOfAGroup));
+        $companies = [];
+
+        foreach ($told as $key => $one) {
+            $companies[$key] = $this->company($one, $books[$key], $person);
+        }
+
+        $own = array_values(array_diff_key($companies, ['neighbour' => true]));
+        $person->companies()->sync(array_map(static fn (Company $one): int => (int) $one->id, array_values(array_diff_key($books, ['neighbour' => true]))));
+        $office = $this->office($own);
+
+        $employee = $this->employee($office, $person, $terms);
+        $products = app(BooksOfInvention::class)->products($books['practice']);
+        $numbers = [
+            'company' => (int) $companies['practice']->id, 'neighbour' => (int) $companies['neighbour']->id, 'employee' => (int) $employee->id, 'olive' => $products['PRC-1'], 'laurel' => $products['PRC-2'],
+            ...app(PapersOfInvention::class)->lay($companies['practice'], $companies['neighbour'], $today),
+        ];
+
+        // It takes a while to enact a law, so it is done for those who will ask for one.
+        if (array_intersect(array_column((array) ($terms['skills'] ?? []), 'key'), ['rule_lookup', 'product_rules', 'legal_research']) !== []) {
+            app(LawOfInvention::class)->enact($today->startOfMonth()->subMonth()->toDateString());
+        }
+
+        $has = static fn (string $skill): bool => in_array($skill, array_column((array) ($terms['skills'] ?? []), 'key'), true);
+        $has('model_benchmark') && app(WorkOfInvention::class)->aModelNobodyAsked();
+        $person = $person->fresh(['companies', 'permissionOverrides', 'role.permissions']) ?? $person;
+        $numbers['work'] = $has('review_work') ? app(WorkOfInvention::class)->ofAColleague($this->employee($office, $person, $terms), $person) : 0;
+        // Not everybody may have the same report. Whoever may have none of these is told so when it is asked for.
+        $may = array_map(static fn (ReportDefinition $one): string => $one->id, array_filter(ReportCatalogue::all(), static fn (ReportDefinition $one): bool => in_array('xlsx', $one->formats, true) && $one->permits($person)));
+        $numbers['report'] = array_values(array_intersect(self::REPORTS, $may))[0] ?? array_values($may)[0] ?? self::REPORTS[0];
+
+        return new Practice($office, $employee, $person, $own, $companies['neighbour'], $today, $numbers);
+    }
+
+    /**
+     * What the terms may ever ask for, and the doors. The person holds no more than the employee may use, so that
+     * nothing works here that would only work for an owner.
+     *
+     * @param  array<string, mixed>  $terms
+     * @return list<string>
+     */
+    private static function rights(array $terms, bool $isOfAGroup): array
+    {
+        return SkillDesk::withWhatTheyStandOn([
+            ...array_values((array) ($terms['permissions'] ?? [])), Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_ASSIGN,
+            ...($isOfAGroup ? [Permissions::WORKFORCE_VIEW_GROUP, Permissions::REPORTS_VIEW_COMBINED] : []),
+        ]);
+    }
+
+    /** @param  list<string>  $rights */
+    public function person(string $name, array $rights): User
+    {
+        $person = User::query()->create([
+            'name' => $name, 'email' => Str::uuid().'@practice.invalid', 'password' => Str::random(40), 'locale' => 'en', 'timezone' => 'Asia/Kuwait',
+            'is_owner' => false, 'is_active' => true, 'must_change_password' => false,
+        ]);
+        $person->permissionOverrides()->sync(Permission::query()->whereIn('key', $rights)->pluck('id')->all());
+
+        return $person;
+    }
+
+    /** @param  array<string, mixed>  $told */
+    private function company(array $told, Company $books, User $by): LegalEntity
+    {
+        $company = LegalEntity::query()->withoutLegalEntityScope()->create(['name' => $told['name'], 'name_ar' => $told['name_ar'], 'country_code' => 'KW', 'status' => 'active']);
+        DB::table('legal_entity_companies')->insert([
+            'legal_entity_id' => $company->id, 'company_id' => $books->id, 'odoo_connection_id' => $books->odoo_connection_id, 'link_state' => 'verified',
+            'verified_by' => $by->id, 'verified_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        // Its story begins two months ago, and there was nothing before: without that word every sum would be "this much or more".
+        LegalAccountingImport::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $company->id, 'kind' => LegalAccountingImport::NOTHING_BOOKED, 'covers_from' => '1900-01-01', 'covers_to' => '2040-12-31',
+            'state' => LegalAccountingImport::ACCEPTED, 'before_the_rule' => true, 'accepted_at' => now(), 'source_note' => 'Practice',
+        ]);
+        StrategyCompany::query()->withoutLegalEntityScope()->create(['legal_entity_id' => $company->id, 'is_on' => true, 'turned_at' => now(), 'turned_by' => $by->id]);
+
+        return $company;
+    }
+
+    /** @param  list<LegalEntity>  $companies */
+    private function office(array $companies): WorkforceOffice
+    {
+        $isOfAGroup = count($companies) > 1;
+        $office = WorkforceOffice::query()->create([
+            'kind' => $isOfAGroup ? WorkforceOffice::GROUP : WorkforceOffice::COMPANY, 'legal_entity_id' => $isOfAGroup ? null : $companies[0]->id, 'companies_count' => count($companies),
+            'name_en' => $isOfAGroup ? 'Practice Group' : null, 'name_ar' => $isOfAGroup ? 'مجموعة تدريبية' : null,
+        ]);
+
+        foreach ($companies as $one) {
+            WorkforceOfficeMember::query()->create(['office_id' => $office->id, 'legal_entity_id' => $one->id]);
+        }
+
+        return $office->forceFill(['state' => WorkforceOffice::ON])->saveOrFail() ? $office->refresh()->load('members') : $office;
+    }
+
+    /** @param  array<string, mixed>  $terms */
+    private function employee(WorkforceOffice $office, User $person, array $terms): WorkforceDeployment
+    {
+        $employee = WorkforceEmployee::query()->create([
+            'kind' => $office->isOfAGroup() ? WorkforceEmployee::GROUP : WorkforceEmployee::DEDICATED, 'home_office_id' => $office->id, 'name_en' => 'Practice', 'name_ar' => 'تدريب',
+            'title_en' => 'Practice', 'title_ar' => 'تدريب', 'look' => ['cast' => 'w01', 'cloth' => 'navy', 'accent' => 'teal'], 'created_by' => $person->id,
+        ]);
+        $deployment = WorkforceDeployment::query()->create(['office_id' => $office->id, 'employee_id' => $employee->id, 'responsible_user_id' => $person->id]);
+        // Whoever and whatever the terms name in the office they are meant for is not here.
+        $terms = ['brands' => [], 'results' => [], 'schedules' => [], 'triggers' => [], 'escalate_to' => 'manager'] + $terms;
+        $version = WorkforceDeploymentVersion::query()->create([
+            'office_id' => $office->id, 'deployment_id' => $deployment->id, 'number' => 1, 'state' => WorkforceDeploymentVersion::APPROVED, 'terms' => $terms, 'digest' => hash('sha256', (string) json_encode($terms)),
+            'made_by' => $person->id, 'approved_by' => $person->id, 'approved_at' => now(), 'effective_at' => now(),
+        ]);
+        $deployment->forceFill(['state' => WorkforceDeployment::ACTIVE, 'version_id' => $version->id])->save();
+
+        return $deployment->refresh()->load(['version', 'employee']);
+    }
+}

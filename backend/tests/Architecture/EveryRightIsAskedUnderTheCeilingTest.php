@@ -35,6 +35,7 @@ final class EveryRightIsAskedUnderTheCeilingTest extends TestCase
     /** @var array<string, array<string, array{int, string}>> how often each file reads the account past the ceiling, and what for */
     private const PASSES_IT_BY = [
         'is_owner' => [
+            'Domain/Workforce/Academy/Place/PlaceOfPractice.php' => [1, 'writes down that the person of invention owns nothing'],
             'Console/Commands/BringInExistingCompanies.php' => [1, self::ABOUT_THEM],
             'Console/Commands/CreateOwner.php' => [2, self::ABOUT_THEM],
             'Console/Commands/ResetPassword.php' => [1, self::ABOUT_THEM],

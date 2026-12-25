@@ -21,6 +21,7 @@ use App\Domain\Reporting\ReportWriter;
 use App\Domain\Research\Search\SearchService;
 use App\Domain\Research\Way\BrowserService;
 use App\Domain\Research\Way\Door;
+use App\Domain\Workforce\Academy\Place\TakenBack;
 use App\Providers\OdooServiceProvider;
 
 /**
@@ -49,6 +50,7 @@ final class WhatMayLeave
         SentryVerifier::class => 'the monitoring of errors: whether it answers',
         ClamAvScanner::class => 'the scanner of the house: a file that came in',
         BoundedProgram::class => 'a program on this machine: a file to be read',
+        TakenBack::class => 'nobody: it puts the way out aside while something of invention is done',
         ReportWriter::class => 'a program on this machine: a page to be printed',
     ];
 
