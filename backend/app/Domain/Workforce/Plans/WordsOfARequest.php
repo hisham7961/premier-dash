@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Plans;
 
+use App\Domain\Strategy\Discovery\Vocabulary;
 use App\Domain\Strategy\Profile\Facts\CountryCodes;
 use App\Domain\Support\Reading\Folded;
 use Carbon\CarbonImmutable;
@@ -14,12 +15,6 @@ use Carbon\CarbonImmutable;
  */
 final class WordsOfARequest
 {
-    /** How a country is called beside its name in the language data. */
-    private const ALSO = [
-        'SA' => ['saudi', 'saudi arabia', 'ksa', 'السعودية'], 'AE' => ['uae', 'emirates', 'الإمارات'], 'US' => ['usa', 'united states', 'america', 'أمريكا', 'الولايات المتحدة'],
-        'GB' => ['uk', 'britain', 'england', 'بريطانيا'], 'OM' => ['سلطنة عمان'], 'TR' => ['turkey', 'تركيا'], 'KR' => ['south korea', 'كوريا الجنوبية'],
-    ];
-
     /** In Arabic the name of the country is a common word as well: `مالي` is what has to do with money. */
     private const NOT_BY_NAME = ['ML'];
 
@@ -172,8 +167,8 @@ final class WordsOfARequest
             foreach (range('A', 'Z') as $one) {
                 foreach (range('A', 'Z') as $other) {
                     if (CountryCodes::known($one.$other)) {
-                        $names = in_array($one.$other, self::NOT_BY_NAME, true) ? [CountryCodes::names($one.$other)['name']] : array_values(CountryCodes::names($one.$other));
-                        self::$places[$one.$other] = [...$names, ...self::ALSO[$one.$other] ?? []];
+                        $names = CountryCodes::names($one.$other);
+                        self::$places[$one.$other] = in_array($one.$other, self::NOT_BY_NAME, true) ? [$names['name']] : [...array_values($names), ...Vocabulary::namesOfPlace($one.$other)];
                     }
                 }
             }
