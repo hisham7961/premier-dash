@@ -1,0 +1,15 @@
+# `talk` — messages, conversations, meetings, a personal assistant (migrations `2027_07_12`)
+
+Paragraphs: §9, §10 (assistant), §11, §24, §28.9. Sheets: `docs/v5/handoff/reuse/ai.md`, `docs/v5/handoff/reuse/ux.md`. Stands on `base`, `work`, `memory`; the one conversation of the product stays the only one (`OneAssistantTest`).
+
+`Talk\Messages`: between employees and people of an office, always about something (order, project, department): request, answer, evidence, clarification, review, escalation, handing over, note; by reference to results; every reference is asked for the rights of who receives it, when sent and when opened, and where one is missing it says that something is withheld. A request to a colleague is an order through `OrderBoard`, not a chat; depth, budget and time hold; nobody answers for ever.
+Inbox, mentions, read, timeline, for people; notices through the dispatcher, said to be delivered only when they were. A message to several companies only in a group office.
+`Talk\WithAnEmployee`: talking to an employee is a conversation of `Ai\Chat\Conversations` about it (`Subjects`): what it is doing, results, evidence, cost if allowed, a new request that becomes an order after a yes. Without a model it answers from records in finished sentences. By voice where the platform has it (`Ai\Voice`); the page can hand the sound to the office for the lips.
+`Talk\Meetings`: called by a person, or asked for by an employee within policy; office, subject, agenda, aim, people and employees, evidence, budget, time or now. Employees contribute through orders of their own with results and sources, at their own pace; people through what they write; attendance of a person is what they did (joined, wrote, left) and otherwise "invited". Contributions, checked figures, open questions, disagreements, options, decisions, action points with who and when (orders).
+Minutes are drawn from these records; a decision is approved where it belongs: strategy at V5's board, law in V4, the rest by the person who may. Strategic rooms and the morning meeting are V5's and appear here as they are. Voice and minutes kept only with a yes; retention as the platform's; nobody from outside.
+`Talk\Assistant`: one for each person who wants it, an employee of kind `personal`, seen by that person alone. What it may use is what they tick, inside what they may; it prepares, sums up, drafts, reminds, opens tasks for them; approves nothing and speaks for nobody. A right taken away takes it from the assistant, its memory, results and waiting work.
+The Chief of Staff's part of V5's briefs (`SpeaksInABrief` through a port): progress, obstacles, decisions, cost, what is next.
+
+Pages: meetings and one meeting (Virtual Headquarters), messages (Operations Center), my assistant (Workforce Management), the talk beside an employee as a shared part.
+
+Hold by tests: a message as a way round a right, by reference, by quoting, by asking the next; a circle of requests; hostile text in a message; attendance never invented; minutes for who was not there; the assistant after a right is gone; the conversation stays private to its person.

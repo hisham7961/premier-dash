@@ -17,14 +17,14 @@ function department(id, label, desks, tint) {
         const left = n % 2 === 0;
         pieces.push({ id: `${id}.d${n + 1}`, kind: 'desk', x: 0.4 + column * 4.6 + (left ? 1.85 : 2.75), z: 1.75 + Math.floor((n % 4) / 2) * 2.1, turn: left ? 90 : 270 });
     }
-    pieces.push({ id: `${id}.p1`, kind: 'plant_tall', x: w - 0.5, z: 0.5 });
+    pieces.push({ id: `${id}.p1`, kind: 'plant_tall', x: w - 0.5, z: 0.5 }, { id: `${id}.k1`, kind: 'cabinet', x: w - 1.6, z: 5.7, turn: 180 });
     return { id, label, kind: 'open', w, pieces, finish: 'oak', tint };
 }
 
 function executive(id, label) {
     return {
         id, label, kind: 'executive', w: 4.8, finish: 'walnut', tint: 'navy',
-        pieces: [{ id: `${id}.d1`, kind: 'executive_desk', x: 2.4, z: 2.1 }, { id: `${id}.b1`, kind: 'bookshelf', x: 1.4, z: 0.3 }, { id: `${id}.p1`, kind: 'plant_tall', x: 4.3, z: 0.6 }],
+        pieces: [{ id: `${id}.d1`, kind: 'executive_desk', x: 2.4, z: 2.1 }, { id: `${id}.b1`, kind: 'bookshelf', x: 1.4, z: 0.3 }, { id: `${id}.p1`, kind: 'plant_tall', x: 4.3, z: 0.6 }, { id: `${id}.g1`, kind: 'rug', x: 2.4, z: 3.1, tint: 'sand' }, { id: `${id}.l1`, kind: 'floor_lamp', x: 0.4, z: 0.5 }],
     };
 }
 
@@ -42,6 +42,7 @@ function reception(id, label) {
         pieces: [
             { id: `${id}.d1`, kind: 'reception_desk', x: 3.5, z: 1.7 }, { id: `${id}.s1`, kind: 'sofa', x: 0.7, z: 3.6, turn: 90 },
             { id: `${id}.c1`, kind: 'coffee_table', x: 2.1, z: 3.6, turn: 90 }, { id: `${id}.a1`, kind: 'armchair', x: 3.5, z: 3.6, turn: 270 }, { id: `${id}.p1`, kind: 'plant_tall', x: 6.4, z: 0.6 },
+            { id: `${id}.g1`, kind: 'rug', x: 2.1, z: 3.6, tint: 'navy' }, { id: `${id}.l1`, kind: 'floor_lamp', x: 0.45, z: 5.2 },
         ],
     };
 }
@@ -52,6 +53,7 @@ function lounge(id, label) {
         pieces: [
             { id: `${id}.c1`, kind: 'coffee_bar', x: 1.6, z: 0.4 }, { id: `${id}.s1`, kind: 'sofa', x: 3.2, z: 4.9, turn: 180 }, { id: `${id}.t1`, kind: 'coffee_table', x: 3.2, z: 3.4 },
             { id: `${id}.a1`, kind: 'armchair', x: 0.8, z: 3.4, turn: 90 }, { id: `${id}.p1`, kind: 'plant_tall', x: 5.5, z: 0.5 },
+            { id: `${id}.g1`, kind: 'rug', x: 2.8, z: 3.7, tint: 'green' }, { id: `${id}.l1`, kind: 'floor_lamp', x: 5.4, z: 5.4 }, { id: `${id}.p2`, kind: 'planter', x: 4, z: 0.3 },
         ],
     };
 }

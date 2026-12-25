@@ -508,11 +508,11 @@ Whoever goes on begins with [`docs/v6/RESUME_HERE.md`](v6/RESUME_HERE.md). The c
 | M0, baseline | `lead` | Design, contracts, rows and briefs stand |
 | M1, identity and organisation | `base`, `people` | Begun |
 | M2, Studio and skills | `studio`, `skills` | |
-| M3, orchestration | `work` | |
+| M3, orchestration | `work`, `chief` | |
 | M4, governance, budgets, stopping | `gov`, `cost` | Begun |
 | M5, memory and Academy | `memory`, `academy` | |
 | M6, people and AI, meetings | `people`, `talk` | |
-| M7, performance, quality, reliability | `perf`, `quality`, `ops` | |
+| M7, performance, quality, reliability | `quality`, `ops` | |
 | M8, the center and its tower | `shell`, `ops`, `phone1` … `phone3` | Begun |
 | M9, the Virtual Office Engine | `cast`, `space`, `move`, `office`, `phone4` | Begun |
 | M10, final proof | `proof`, `lead` | |

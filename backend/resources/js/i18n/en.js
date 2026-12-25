@@ -1,7 +1,9 @@
 import strategy from './strategy/en.js';
+import workforce from './workforce/en.js';
 
 export default {
     strategy,
+    workforce,
     search: {
         label: 'Search',
         placeholder: 'Search pages, orders, customers, legal records…',
@@ -193,12 +195,14 @@ export default {
         adminAccounts: 'Account categories',
         legal: 'Legal & Compliance Center',
         strategy: 'Strategic Intelligence Center',
+        workforce: 'AI Workforce Center',
         waiting: { one: '1 waits for you', other: '{n} wait for you' },
         groupAnalytics: 'Overview',
         groupRecords: 'Records',
         groupPlanning: 'Planning',
         groupCompliance: 'Compliance',
         groupStrategy: 'Strategy',
+        groupWorkforce: 'Workforce',
         groupTools: 'Tools',
     },
     legal: {

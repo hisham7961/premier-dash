@@ -1,0 +1,14 @@
+# `chief` — the Chief of Staff: understanding, planning, dividing, joining (migrations `2027_07_06`)
+
+Paragraphs: §4 (Chief of Staff), §8, §9, §11 (V5's board), §28.4, A2 decision 3. Stands on `base` (`OrderBoard`, `needs`), beside `work` (which carries out one order) and `skills`.
+
+`Plans\Asked`: what somebody writes in Arabic or English ("assess launching a hair care brand in Saudi Arabia") is read into a purpose, a playbook and its inputs, by rules and by what the company profile knows; what is missing is asked for in one short question with choices, not guessed. A model may propose the same structure when one is allowed; it passes the same check.
+`Plans\Playbooks`: launch of a brand or line, entering a market, monthly review of finance, pressure on cash, collecting what is owed, reorder, a dear month of expenses, compliance health, a new product and its rules, a contract, a rival's move, keeping subscribers, quality of data, a quarter's plan, an investment, the morning, the end of the day.
+Each is a graph of steps: which role, which method or skill, what it needs from which step, how risky, who reviews, what may be missing without stopping the rest. A role nobody holds in the office is said to be missing, with who could do it instead; nothing is given to somebody not deployed.
+`Plans\Planner`: a plan is a version with steps, people, limits, cost expected (or unknown) and what it will not do; circles, depth, width and doubles are refused; accepted by a person (`workforce.plan`), or by policy where every step is routine. Changing the aim or scope is a new version; what is done and still fits is kept.
+`Plans\Projects`: carries the plan out through orders with `needs`, starts what is ready, joins what came back into one result with its sources, disagreements side by side and what is missing, has it reviewed by risk, and lays before a person what has to be decided: a strategic decision goes to V5's board (`TheBoard::propose`), a legal one to V4's approval, a task to the board. It follows up what was promised and looks at the outcome on its day.
+What puts first things first (due day, effect, what waits for it, risk) is written down and explainable. The Chief of Staff holds no more rights than anybody: it hands out work within the person's rights, each step is asked again.
+
+Pages (Operations Center): asking the Chief of Staff (one field, what it understood, the plan before it begins), projects, one project with its graph, who does what, what waits for whom, joined result, versions of the plan.
+
+Hold by tests: each playbook in an office with all roles, with half of them, and with none; the same request in both languages; a request that names another company, an outward act, somebody else's figures; a circle, a step that fails, one that is refused, one that is late; the join says what is missing; asking the same twice; a plan changed after approval.

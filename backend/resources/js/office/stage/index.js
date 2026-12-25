@@ -1,9 +1,17 @@
-/**
- * The picture: rooms, furniture, light and camera. A first plain version: walls and furniture as boxes of the right size.
- */
-import { AmbientLight, BoxGeometry, Color, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, RingGeometry, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
+/** The picture: rooms, furniture, light and camera. What it promises to its neighbours stands in ../README.md. */
+import { Color, Mesh, CustomToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Raycaster, Plane, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderer } from 'three';
+import { fileNames, fileOf } from '../files.js';
+import { createFurniture } from './furniture.js';
+import { listen } from './gestures.js';
+import { createLight } from './light.js';
+import { createMarks } from './marks.js';
+import { createRig, LENS, towards } from './camera.js';
+import { createWatch, firstStep, STEPS } from './quality.js';
+import { createGround, createRooms } from './rooms.js';
+import { createSurfaces } from './surfaces.js';
 
-const LOOKS = { light: { ground: '#eef0ee', floor: '#d9c7ae', wall: '#f4f1ec', piece: '#9a7b5b' }, dark: { ground: '#0d1524', floor: '#4a4038', wall: '#2b3446', piece: '#5d4c3d' } };
+const VEIL = 0.2; // seconds the picture takes to go, and again to come, between two floors
+const TALL = 1.55; // of whoever is looked for under a pointer
 
 export function createStage(canvas, options = {}) {
     let renderer;
@@ -13,151 +21,356 @@ export function createStage(canvas, options = {}) {
         options.onTrouble?.('no_graphics');
         throw new Error('no_graphics');
     }
+    renderer.toneMapping = CustomToneMapping; // light.js
+    renderer.shadowMap.type = PCFShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.info.autoReset = false;
+
     const scene = new Scene();
-    const camera = new PerspectiveCamera(22, 1, 1, 400);
-    const sun = new DirectionalLight('#fff4e4', 2.4);
-    sun.position.set(-12, 24, 16);
-    scene.add(sun, new AmbientLight('#ffffff', 1.1));
-    const floors = new Map();
-    const marks = new Map();
+    const camera = new PerspectiveCamera(LENS, 1, 1, 400);
+    const surfaces = createSurfaces();
+    const light = createLight(renderer, scene, surfaces.shared);
+    const ground = createGround(scene);
+    const rooms = createRooms({ scene, surfaces });
+    const furniture = createFurniture({ scene, surfaces, onTrouble: options.onTrouble });
+    const marks = createMarks({ scene, colours: options.marks });
+    const rig = createRig();
+    const veil = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
+        transparent: true, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { tone: { value: new Color() }, part: { value: 0 } },
+        vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
+        fragmentShader: 'uniform vec3 tone; uniform float part; void main() { gl_FragColor = vec4(tone, part);\n#include <colorspace_fragment>\n}',
+    }));
+    veil.frustumCulled = false; veil.renderOrder = 100; veil.visible = false;
+    scene.add(veil);
+
     const before = new Set();
     const after = new Set();
     const busy = new Set();
+    const at = new Vector3();
     let world = null;
     let current = null;
-    let light = options.light ?? 'light';
-    let wanted = true;
-    let asleep = false;
-    let frame = 0;
-    let last = 0;
-    let took = 0;
-    const eye = { x: 0, z: 0, far: 60, turn: 35, tilt: 38 };
+    let next = null; // the floor that comes when the veil is closed
+    let mood = options.light ?? 'light';
+    let still = options.motion === 'still';
+    let chosen = null;
+    let followed = null;
+    let asked = options.quality ?? 'auto';
+    let step = asked === 'auto' ? firstStep({ small: Math.min(screen.width, screen.height) < 600, cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory }) : asked;
+    let [asleep, lost, closed, wanted, stale] = [false, false, false, true, true];
+    let [frame, last, took, drawn, since] = [0, 0, 0, 0, 0];
+    let ringsStale = true;
+    let looked = { far: 0, x: 0, z: 0 };
 
-    const paint = () => { for (const [mesh, key] of painted) mesh.material.color.set(LOOKS[light][key]); scene.background = new Color(LOOKS[light].ground); };
-    const painted = [];
-    const box = (into, key, w, h, d, x, y, z, turn = 0) => {
-        const mesh = new Mesh(new BoxGeometry(w, h, d), new MeshStandardMaterial({ roughness: 0.8 }));
-        mesh.position.set(x, y, z);
-        mesh.rotation.y = (turn * Math.PI) / 180;
-        painted.push([mesh, key]);
-        into.add(mesh);
-        return mesh;
-    };
-    const aim = () => {
-        const [t, u] = [(eye.turn * Math.PI) / 180, (eye.tilt * Math.PI) / 180];
-        const y = current?.level ?? 0;
-        camera.position.set(eye.x + eye.far * Math.cos(u) * Math.sin(t), y + eye.far * Math.sin(u), eye.z + eye.far * Math.cos(u) * Math.cos(t));
-        camera.lookAt(eye.x, y, eye.z);
-        invalidate();
-    };
-    const invalidate = () => { wanted = true; if (!frame && !asleep) frame = requestAnimationFrame(draw); };
-    const size = () => {
+    const watch = createWatch(step, (lower) => { step = lower; fitQuality(); });
+
+    const invalidate = () => { wanted = true; if (!frame && !asleep && !lost && !closed) frame = requestAnimationFrame(draw); };
+    const recast = () => { stale = true; invalidate(); };
+
+    function fitQuality() {
+        const care = STEPS[step];
+        const casts = care.shadow > 0;
+        if (light.sun.castShadow !== casts) light.sun.castShadow = casts;
+        renderer.shadowMap.enabled = casts;
+        marks.strength(casts ? 0.8 : 0.95);
+        surfaces.anisotropy(Math.min(care.grain, renderer.capabilities.getMaxAnisotropy()));
+        if (current && casts) light.over(current, care.shadow);
+        size();
+        nearer();
+        recast();
+    }
+    const nearer = () => { if (STEPS[step].near < Infinity && furniture.has('plain') && !furniture.has('fine')) furniture.load('fine').then((yes) => { if (yes && !closed) { looked.far = 0; under(); recast(); } }); };
+
+    function size() {
         const { clientWidth: w, clientHeight: h } = canvas;
         if (!w || !h) return;
-        renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio ?? 1, 2));
+        renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio ?? 1, STEPS[step].dense));
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
-        camera.updateProjectionMatrix();
+        rig.over(null, camera.aspect);
+        if (!drawn) rig.jump();
         invalidate();
-    };
-    const watch = new ResizeObserver(size);
-    watch.observe(canvas);
-    function draw(now) {
+    }
+    const watchSize = new ResizeObserver(size);
+    watchSize.observe(canvas);
+
+    function look() {
+        const { now } = rig;
+        const back = towards(now.turn, now.tilt);
+        const y = (current?.level ?? 0) + now.y;
+        camera.position.set(now.x + back.x * now.far, y + back.y * now.far, now.z + back.z * now.far);
+        camera.lookAt(now.x, y, now.z);
+        const reach = current ? Math.hypot(current.width, current.depth) : 20;
+        camera.near = Math.max(0.5, now.far - reach);
+        camera.far = now.far + reach * 3;
+        camera.updateProjectionMatrix();
+        camera.updateMatrixWorld();
+        const flat = Math.hypot(back.x, back.z) || 1;
+        const eye = surfaces.shared.uEye.value;
+        if (Math.abs(eye.x - back.x / flat) + Math.abs(eye.y - back.z / flat) > 1e-4) { eye.set(back.x / flat, back.z / flat); stale = true; }
+        if (current && (Math.abs(looked.far - now.far) > now.far * 0.04 || Math.hypot(looked.x - now.x, looked.z - now.z) > now.far * 0.03)) {
+            looked = { far: now.far, x: now.x, z: now.z };
+            const high = canvas.clientHeight * renderer.getPixelRatio();
+            furniture.look((x, z) => rig.measure(high, camera.position.distanceTo(at.set(x, y, z))), STEPS[step].near);
+        }
+    }
+
+    /** Whoever stands on the shown floor. */
+    function people() {
+        const own = rooms.floors.get(current?.id);
+        const out = [];
+        for (const o of own?.guests ?? []) if (o.userData.figure && o.visible) out.push({ id: o.userData.figure, x: o.position.x, y: o.position.y, z: o.position.z });
+        return out;
+    }
+
+    function draw(time) {
         frame = 0;
-        if (asleep) return;
-        const dt = Math.min(0.1, last ? (now - last) / 1000 : 0.016);
-        last = busy.size ? now : 0;
+        if (asleep || lost || closed) return;
+        const flowing = last > 0;
+        const dt = Math.min(0.1, flowing ? (time - last) / 1000 : 0.016);
+        if (flowing && asked === 'auto') watch.saw(time - last);
         const began = performance.now();
         for (const fn of before) fn(dt);
-        if (wanted || busy.size) { wanted = false; renderer.render(scene, camera); for (const fn of after) fn(); }
-        took = took * 0.9 + (performance.now() - began) * 0.1;
-        if (busy.size || wanted) frame = requestAnimationFrame(draw);
+        if (followed) {
+            const place = followed();
+            if (place) { if (place.floor && place.floor !== (next ?? current)?.id) show(place.floor); rig.near(place); }
+        }
+        const moving = rig.step(dt);
+        const veiled = lift(dt);
+        const here = people();
+        const own = rooms.floors.get(current?.id);
+        const opening = rooms.entrance(own, here, dt);
+        if (opening) stale = true;
+        look();
+        if (world && canvas.clientWidth) {
+            marks.people(here);
+            if (ringsStale || chosen) { marks.rings(current.id, chosen, here.find((p) => p.id === chosen)); ringsStale = false; }
+            const care = STEPS[step];
+            if (care.shadow && (stale || (busy.size && (since += 1) >= care.rest))) { renderer.shadowMap.needsUpdate = true; stale = false; since = 0; }
+            renderer.info.reset();
+            renderer.render(scene, camera);
+            drawn += 1;
+            wanted = false;
+            for (const fn of after) fn();
+        }
+        took = took ? took * 0.9 + (performance.now() - began) * 0.1 : performance.now() - began;
+        const goesOn = busy.size || moving || veiled || opening || wanted;
+        last = goesOn ? time : 0;
+        if (goesOn && !frame) frame = requestAnimationFrame(draw);
     }
-    const show = (id) => { current = world.floors.find((f) => f.id === id) ?? world.floors[0]; for (const [key, group] of floors) group.visible = key === current.id; };
-    const fit = () => { if (!current) return; Object.assign(eye, { x: current.width / 2, z: current.depth / 2, far: Math.max(current.width / Math.min(camera.aspect, 2), current.depth) * 2.9, turn: 35 }); aim(); };
-    const at = new Vector3();
+
+    /** The veil between two floors. */
+    function lift(dt) {
+        const part = veil.material.uniforms.part;
+        if (next) {
+            part.value = still ? 1 : Math.min(1, part.value + dt / VEIL);
+            if (part.value >= 1) { stand(next); next = null; rig.jump(); }
+        } else if (part.value > 0) {
+            part.value = still ? 0 : Math.max(0, part.value - dt / VEIL);
+        }
+        veil.visible = part.value > 0;
+        return Boolean(next) || part.value > 0;
+    }
+
+    function stand(floor) {
+        current = floor;
+        for (const [id, own] of rooms.floors) own.group.visible = id === floor.id;
+        const own = rooms.floors.get(floor.id);
+        surfaces.shared.uMap.value = own.texture;
+        surfaces.shared.uPlan.value.set(own.plan.x, own.plan.z, 1 / own.plan.w, 1 / own.plan.d);
+        surfaces.shared.uLevel.value = floor.level;
+        furniture.show(floor.id);
+        under();
+        ground.under(floor);
+        light.over(floor, STEPS[step].shadow || 1024);
+        looked.far = 0;
+        const room = world.rooms.get(chosen);
+        marks.room(room?.floor === floor.id ? room : null, floor.level);
+        ringsStale = true;
+        recast();
+    }
+    const under = () => { if (current) marks.under(furniture.standing(), current.level); };
+
+    function show(id) {
+        const floor = world?.floors.find((f) => f.id === id);
+        if (!floor || floor === (next ?? current)) return false;
+        rig.over(floor);
+        if (!current || !drawn || asleep) { stand(floor); return true; }
+        next = floor === current ? null : floor;
+        invalidate();
+        return true;
+    }
+
+    function paint() {
+        light.set(mood);
+        const { ground: tone, under: strong, wall, pane } = light.mood();
+        renderer.setClearColor(tone, 1);
+        ground.tone(tone, strong);
+        veil.material.uniforms.tone.value.set(tone);
+        surfaces.materials.wall.color.set(wall);
+        surfaces.materials.pane.emissive.set(pane);
+        recast();
+    }
+
     const project = (floorId, x, y, z) => {
         const level = world?.floors.find((f) => f.id === floorId)?.level ?? 0;
         at.set(x, level + y, z);
         const far = at.distanceTo(camera.position);
         at.project(camera);
-        const seen = floorId === current?.id && Math.abs(at.x) <= 1 && Math.abs(at.y) <= 1 && at.z < 1;
+        const seen = floorId === current?.id && !next && Math.abs(at.x) <= 1 && Math.abs(at.y) <= 1 && at.z < 1;
         return { x: ((at.x + 1) / 2) * canvas.clientWidth, y: ((1 - at.y) / 2) * canvas.clientHeight, seen, far };
     };
+
     const ray = new Raycaster();
+    const sheet = new Plane(new Vector3(0, 1, 0), 0);
+    const under_ = (clientX, clientY, y = 0) => {
+        const r = canvas.getBoundingClientRect();
+        ray.setFromCamera(new Vector2(((clientX - r.left) / r.width) * 2 - 1, 1 - ((clientY - r.top) / r.height) * 2), camera);
+        sheet.constant = -((current?.level ?? 0) + y);
+        return ray.ray.intersectPlane(sheet, new Vector3());
+    };
+
+    /** Whoever is nearest to the pointer, then the room under it. A finger is told by `coarse`: it means more than it covers. */
+    function pick(clientX, clientY, coarse = false) {
+        if (!current) return null;
+        const r = canvas.getBoundingClientRect();
+        const [px, py] = [clientX - r.left, clientY - r.top];
+        let best = null;
+        for (const p of people()) {
+            const foot = project(current.id, p.x, p.y + 0.1, p.z);
+            const head = project(current.id, p.x, p.y + TALL, p.z);
+            const [dx, dy] = [head.x - foot.x, head.y - foot.y];
+            const t = Math.min(1, Math.max(0, ((px - foot.x) * dx + (py - foot.y) * dy) / (dx * dx + dy * dy || 1)));
+            const off = Math.hypot(px - foot.x - dx * t, py - foot.y - dy * t);
+            const wide = Math.max(rig.measure(canvas.clientHeight, foot.far) * 0.3, coarse ? 24 : 8);
+            if (off <= wide && (!best || off / wide + foot.far * 0.002 < best.score)) best = { id: p.id, score: off / wide + foot.far * 0.002 };
+        }
+        if (best) return { kind: 'figure', id: best.id };
+        for (const y of [0, 1]) {
+            const spot = under_(clientX, clientY, y);
+            const room = spot && current.rooms.find((o) => spot.x >= o.x && spot.x <= o.x + o.w && spot.z >= o.z && spot.z <= o.z + o.d);
+            if (room) return { kind: 'room', id: room.id };
+        }
+        return null;
+    }
+
+    const boxOf = (r) => ({ x1: r.x, z1: r.z, x2: r.x + r.w, z2: r.z + r.d, y1: 0, y2: 1.6 });
+    const seen = (fn) => (...what) => { fn(...what); if (still) rig.jump(); invalidate(); };
+    const view = {
+        home: seen(() => { followed = null; rig.home(); }),
+        fit: seen(() => { followed = null; rig.fit(); }),
+        zoomBy: seen((n, point) => rig.zoomBy(n, followed ? null : point)),
+        turnBy: seen((degrees, tilt) => rig.turnBy(degrees, tilt)),
+        moveBy: seen((x, z) => { followed = null; rig.moveBy(x, z); }),
+        goTo: seen(({ floor, room, point } = {}) => {
+            followed = null;
+            const r = room ? world?.rooms.get(room) : null;
+            const id = r?.floor ?? floor ?? point?.floor;
+            const changed = id ? show(id) : false;
+            if (r) rig.goTo(boxOf(r));
+            else if (point) rig.near(point, 11);
+            else if (changed || floor) rig.home();
+        }),
+        follow: seen((fn) => { followed = fn; const place = fn?.(); if (place) rig.near(place, Math.min(rig.want.far, 13)); }),
+        floor: () => (next ?? current)?.id,
+        look: () => ({ turn: rig.want.turn, tilt: rig.want.tilt }),
+    };
+
+    const hush = listen(canvas, {
+        view, under: under_, reach: () => 1 / rig.measure(Math.max(1, canvas.clientHeight)),
+        onTap: (e) => options.onPick?.(pick(e.clientX, e.clientY, e.pointerType !== 'mouse')),
+        onHover: (e) => { if (options.onHover) options.onHover(e ? pick(e.clientX, e.clientY) : null); },
+        floor(n) { const k = world?.floors.indexOf(next ?? current) ?? -1; const f = world?.floors[k + n]; if (f) view.goTo({ floor: f.id }); },
+    });
+
+    const onLost = (e) => { e.preventDefault(); lost = true; cancelAnimationFrame(frame); frame = 0; last = 0; if (!closed) options.onTrouble?.('lost'); };
+    const onBack = () => { if (closed) return; lost = false; light.renew(); recast(); options.onTrouble?.('back'); };
+    canvas.addEventListener('webglcontextlost', onLost);
+    canvas.addEventListener('webglcontextrestored', onBack);
+    const onHidden = () => { last = 0; if (document.hidden) { cancelAnimationFrame(frame); frame = 0; } else invalidate(); };
+    document.addEventListener('visibilitychange', onHidden);
+
+    const loaded = Promise.all([surfaces.load(1, options.onTrouble), marks.load(options.onTrouble), furniture.load('plain')]).then(() => { if (!closed) { under(); fitQuality(); } });
+    paint();
+    fitQuality();
 
     return {
-        setWorld(next) {
-            for (const group of floors.values()) { scene.remove(group); group.traverse((o) => { if (o.userData.own) { o.geometry?.dispose(); o.material?.dispose(); } }); }
-            floors.clear();
-            painted.length = 0;
-            world = next;
-            for (const floor of world.floors) {
-                const group = new Group();
-                group.position.y = floor.level;
-                for (const r of floor.rooms) box(group, 'floor', r.w, 0.1, r.d, r.x + r.w / 2, -0.05, r.z + r.d / 2).userData.room = r.id;
-                for (const w of floor.walls) box(group, 'wall', w.axis === 'x' ? w.x2 - w.x1 : w.thick, 1.1, w.axis === 'x' ? w.thick : w.z2 - w.z1, (w.x1 + w.x2) / 2, 0.55, (w.z1 + w.z2) / 2);
-                for (const p of floor.pieces) box(group, 'piece', p.w, p.h, p.d, p.x, p.h / 2, p.z, p.turn);
-                group.traverse((o) => { o.userData.own = true; });
-                floors.set(floor.id, group);
-                scene.add(group);
+        /** Resolves when everything stands that the first picture needs. */
+        ready: () => loaded,
+        setWorld(nextWorld) {
+            const [was, first] = [current?.id, !world];
+            world = nextWorld;
+            next = null;
+            veil.material.uniforms.part.value = 0;
+            rooms.setWorld(world);
+            for (const own of rooms.floors.values()) {
+                own.group.addEventListener('childadded', ({ child }) => {
+                    child.traverse((o) => { if (o.isMesh) for (const m of [o.material].flat()) if (m?.isMeshStandardMaterial) surfaces.lit(m); });
+                    recast();
+                });
+                own.group.addEventListener('childremoved', recast);
             }
-            paint();
-            show(current?.id);
-            fit();
+            furniture.setWorld(world);
+            const floor = world.floors.find((f) => f.id === was) ?? world.floors[0];
+            rig.over(floor);
+            if (first) rig.jump();
+            stand(floor);
         },
-        group: (id) => floors.get(id),
+        group: (id) => rooms.floors.get(id)?.group,
+        /** Lets a material that is not from here take part in the light of the rooms. Done by itself for whoever is added to a floor. */
+        lit: (material) => surfaces.lit(material),
         onFrame(fn) { before.add(fn); return () => before.delete(fn); },
         onDrawn(fn) { after.add(fn); return () => after.delete(fn); },
         busy(key, yes) { if (yes) busy.add(key); else busy.delete(key); if (yes) invalidate(); },
         invalidate,
-        seen(floorId, x, z) { const p = project(floorId, x, 1, z); return { seen: p.seen, px: canvas.clientHeight / (2 * p.far * Math.tan((camera.fov * Math.PI) / 360)) }; },
-        project,
-        pick(clientX, clientY) {
-            const r = canvas.getBoundingClientRect();
-            ray.setFromCamera(new Vector2(((clientX - r.left) / r.width) * 2 - 1, 1 - ((clientY - r.top) / r.height) * 2), camera);
-            for (const hit of ray.intersectObjects(scene.children, true)) {
-                for (let o = hit.object; o; o = o.parent) {
-                    if (!o.visible) break;
-                    if (o.userData.figure) return { kind: 'figure', id: o.userData.figure };
-                    if (o.userData.room) return { kind: 'room', id: o.userData.room };
-                }
-            }
-            return null;
+        seen(floorId, x, z) { const p = project(floorId, x, 1, z); return { seen: p.seen, px: rig.measure(canvas.clientHeight * renderer.getPixelRatio(), p.far) }; },
+        project, pick,
+        select(id) {
+            chosen = id;
+            const room = world?.rooms.get(id);
+            marks.room(room && room.floor === current?.id ? room : null, current?.level ?? 0);
+            ringsStale = true;
+            invalidate();
         },
-        select() { invalidate(); },
-        mark(id, what) {
-            let ring = marks.get(id);
-            if (!what || what.mark === 'none') { ring?.removeFromParent(); marks.delete(id); return; }
-            if (!ring) { ring = new Mesh(new RingGeometry(0.34, 0.42, 32), new MeshBasicMaterial({ transparent: true, opacity: 0.8 })); ring.rotation.x = -Math.PI / 2; marks.set(id, ring); }
-            ring.material.color.set(options.marks?.[what.mark] ?? '#0f766e');
-            ring.position.set(what.x, 0.015, what.z);
-            floors.get(what.floor)?.add(ring);
+        mark(id, what) { marks.mark(id, what); ringsStale = true; invalidate(); },
+        door(id, part) { if (rooms.door(id, part)) recast(); },
+        lift(floorId, part) { if (rooms.lift(floorId, part)) recast(); },
+        chair(seatId, place) { const t = furniture.chair(seatId, place); if (t && t.floor === current?.id) { marks.shadeOf(t); recast(); } },
+        setLight(name) { if (name !== mood) { mood = name; paint(); } },
+        setMotion(motion) { still = motion === 'still'; },
+        setQuality(quality) { asked = quality; if (quality !== 'auto') step = quality; watch.restart(step); fitQuality(); },
+        quality: () => step,
+        view,
+        pause() { asleep = true; last = 0; cancelAnimationFrame(frame); frame = 0; },
+        resume() { asleep = false; invalidate(); },
+        stats: () => ({
+            frame_ms: took, frames: drawn, draws: renderer.info.render.calls, triangles: renderer.info.render.triangles,
+            geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, bytes: bytesOfRooms(),
+        }),
+        close() {
+            if (closed) return;
+            closed = true;
+            cancelAnimationFrame(frame);
+            hush();
+            watchSize.disconnect();
+            canvas.removeEventListener('webglcontextlost', onLost);
+            canvas.removeEventListener('webglcontextrestored', onBack);
+            document.removeEventListener('visibilitychange', onHidden);
+            before.clear(); after.clear(); busy.clear();
+            for (const part of [furniture, rooms, marks, ground, light, surfaces]) part.close();
+            veil.geometry.dispose(); veil.material.dispose();
+            renderer.renderLists.dispose();
+            renderer.dispose();
+            // A browser holds few drawings at a time. One whose canvas is gone is let go at once, one that stays can be opened again.
+            setTimeout(() => { if (!canvas.isConnected) renderer.forceContextLoss(); }, 0);
         },
-        door() {}, lift() {}, chair() {},
-        setLight(next) { light = next; paint(); invalidate(); },
-        setQuality() { size(); },
-        view: {
-            home: fit, fit,
-            zoomBy(n) { eye.far = Math.min(200, Math.max(6, eye.far / n)); aim(); },
-            turnBy(degrees) { eye.turn += degrees; aim(); },
-            moveBy(x, z) { eye.x += x; eye.z += z; aim(); },
-            goTo({ floor, room, point }) {
-                const r = room ? world.rooms.get(room) : null;
-                const id = floor ?? r?.floor ?? point?.floor;
-                if (id) show(id);
-                if (r) Object.assign(eye, { x: r.centre.x, z: r.centre.z, far: Math.max(r.w, r.d) * 3.4 });
-                else if (point) Object.assign(eye, { x: point.x, z: point.z, far: 14 });
-                else return fit();
-                return aim();
-            },
-            follow() {},
-            floor: () => current?.id,
-        },
-        pause() { asleep = true; cancelAnimationFrame(frame); frame = 0; },
-        resume() { asleep = false; last = 0; invalidate(); },
-        stats: () => ({ frame_ms: took, frames: renderer.info.render.frame, draws: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }),
-        close() { asleep = true; cancelAnimationFrame(frame); watch.disconnect(); renderer.dispose(); },
         canvas, scene, camera, renderer, // for the look tool and the tests of this folder only
     };
+}
+
+/** What has come over the line for the rooms so far. */
+function bytesOfRooms() {
+    return fileNames().filter((name) => name.startsWith('rooms/')).reduce((sum, name) => {
+        const [entry] = performance.getEntriesByName(new URL(fileOf(name), location.href).href);
+        return sum + (entry?.decodedBodySize ?? 0);
+    }, 0);
 }

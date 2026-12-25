@@ -14,3 +14,14 @@ Paragraphs: §22, §23.1, §28.11, §28.14. Read `backend/resources/js/office/{R
 
 **Prove it** by tests without graphics (`node --test`), in the invented offices and in layouts made at random from a seed: every way is free of walls and furniture at each step; everybody arrives within a bounded time, also when all get up at once, when all change places, when new places come every second; no two in one place; nobody moves without a new place; no step longer than the pace allows (nobody jumps); same seed, same way; floors; blocked rooms; pause.
 Then a row of pictures by `node tools/office/look.mjs --film` of somebody going from the desk to a meeting, in `/tmp/claude-0/s/917611822860/scratchpad/office/move/`, looked at by yourself.
+
+## Second half: the approved look
+
+Read `docs/v6/OFFICE_VISUAL_DIRECTION.md` (§3 above all) and the readme of the engine again: `Floor.cut`, `Room.cut`, `bring`, `work`, `meeting`, `shown` are new. Take in the finished rooms, building and people. Row L5 and the open ones of `move`.
+
+- **What happened is walked, once**: `bring({id, from, to, thing})`: gets up, takes the folder, goes to the other, hands it over or lays it into the tray (both look at it and at each other for a moment), goes back. Several wait for each other. Who is moved elsewhere on the way goes there. With `still` nothing walks; an id is never played twice.
+- **Light follows work**: `stage.work(seat, yes)` when somebody whose posture is work has settled at their place, and off when they leave or their posture changes; `stage.meeting(room, yes)` while a gathering sits in it.
+- **The lantern**: eight sides, a door on one of them; people come in one by one, take the free place nearest to their own, and leave without a jam.
+- **The building seen from outside**: everybody on every floor that is `shown()`, in their place and posture, with what costs little; whoever walks goes on walking.
+- **Bearing**: whoever talks to somebody stands at a natural distance and half turned; two who go to the same meeting may go beside each other where it is wide enough; nobody stands on a ring of another; a colleague who comes to a desk is looked at.
+- Prove it anew in the new offices (small, company, group), and by rows of pictures: into the lantern and out, a folder brought, two passing in a corridor.
