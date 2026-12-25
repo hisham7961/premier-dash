@@ -18,6 +18,8 @@ fresh() { bash $S/tools/fresh.sh $W/backend | sed 's/^/fresh:  /'; }
 dart()  { cd $W/mobile; echo "dart:   $(python3 $S/tools/dartdup.py | tail -1)"; [ -f .dart_tool/package_config.json ] || /opt/flutter/bin/flutter pub get --offline >/dev/null 2>&1
           /opt/flutter/bin/dart analyze lib test 2>&1 | grep -v "root\|superuser\|📎\|^  /$\|^$" | head -30 | sed 's/^/dart:   /'; }
 rows()  { cd $W; { python3 tools/v4/record.py --all; python3 tools/v5/matrix.py --all; python3 tools/v6/matrix.py --all; } 2>&1 | grep -v 'nothing wrong' | cut -c1-220 | head -12 | sed 's/^/rows:   /'; }
-for n in vue uses callsapp callsrest callstests pint api build fresh dart rows; do part $n $n & done
+# What two pieces break in each other without a conflict: a name without a value, a relation, a module, an address.
+guards() { cd $W/backend; timeout 500 php vendor/bin/phpunit --no-progress --colors=never tests/Architecture/{EveryNameHasAValue,EagerLoadColumn,ModuleBoundary,WorkforceBoundary,OpenApiResponseContract,ReleaseBefore}Test.php 2>&1 | grep -E '^[0-9]+\) |^OK|^Tests:|^app/|answers [0-9]+' | cut -c1-260 | head -20 | sed 's/^/guards: /'; }
+for n in vue uses callsapp callsrest callstests pint api build fresh dart rows guards; do part $n $n & done
 wait
-cat "$O"/{vue,uses,callsapp,callsrest,callstests,pint,api,build,fresh,dart,rows}
+cat "$O"/{vue,uses,callsapp,callsrest,callstests,pint,api,build,fresh,dart,rows,guards}

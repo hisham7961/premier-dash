@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Offices;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
@@ -48,6 +49,21 @@ final readonly class OfficesInReach
             static fn (array $one): int => (int) $one[0]->id,
             array_filter(self::known($reader), static fn (array $one): bool => $one[1] === null),
         )));
+    }
+
+    /**
+     * Where work of an office may be read in what is being asked now. Null is wherever the work reaches: it is
+     * done for nobody, and no ceiling keeps it from the workforce.
+     *
+     * @return list<int>|null
+     */
+    public static function whereWorkIsRead(?User $reader): ?array
+    {
+        return match (true) {
+            $reader !== null => self::of($reader),
+            app(AuthorityCeiling::class)->allows(Permissions::WORKFORCE_VIEW) => null,
+            default => [],
+        };
     }
 
     /**
