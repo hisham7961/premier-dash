@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Business\LedgerDisclosure;
 use App\Models\AccountingEntryLine;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -27,6 +28,9 @@ use Tests\TestCase;
  */
 final class LedgerDisclosureTest extends TestCase
 {
+    // What somebody was given for one company is asked of the database, also of somebody who is on no record.
+    use RefreshDatabase;
+
     #[Test]
     public function an_unknown_segment_narrows_to_nothing_rather_than_to_everything(): void
     {
