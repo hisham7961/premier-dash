@@ -108,8 +108,8 @@ test('the newest report of a group is read on the page, and what older ones came
     const reports = fixture('group-reports');
     const [newest] = reports.data.reports;
     const page = await open('portfolio/compare', { answers: { [`${GROUP}/reports`]: { ...reports, data: { ...reports.data, reports: [newest, { ...newest, id: newest.id + 1 }] } } } });
-    const folds = page.findAll('.reports article details');
-    assert.deepEqual(folds.map((one) => [one.find('summary').text(), one.attributes('open') !== undefined]), [['What they come to together', true], ['What they come to together', false]]);
+    const folds = page.all('details').map((one) => [one.text(), one.props.open]).filter(([text]) => text.startsWith('What they come to together'));
+    assert.deepEqual(folds.map(([, isOpen]) => isOpen === true || isOpen === ''), [true, false]);
 });
 
 test('a group report that somebody may not see is told as that, and none at all as none', async () => {
