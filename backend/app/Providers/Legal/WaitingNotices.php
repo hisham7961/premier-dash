@@ -174,13 +174,13 @@ final class WaitingNotices
 
     /**
      * Not the ones for an operation a guardrail holds: the guardrail says that itself, and says it
-     * again when nobody has answered.
+     * again when nobody has answered. What an office of the workforce asks is told by that office.
      *
      * @return Builder<Approval>
      */
     private static function pending(): Builder
     {
-        return Approval::query()->pending()->where('operation', '!=', ApprovalOperation::GUARDRAIL_RELEASE);
+        return Approval::query()->pending()->where('operation', '!=', ApprovalOperation::GUARDRAIL_RELEASE)->whereNotIn('operation', ApprovalOperation::OF_THE_WORKFORCE);
     }
 
     /** @return list<Candidate> */

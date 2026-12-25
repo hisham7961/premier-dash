@@ -8,6 +8,7 @@ declare(strict_types=1);
 return [
     'not_saved' => 'Nothing was changed.',
     'not_found' => 'That was not found.',
+    'a_decision_waits' => 'A decision waits for you.',
 
     'problems' => [
         'not_permitted' => 'You may not do this in this office.',

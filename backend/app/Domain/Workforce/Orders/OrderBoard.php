@@ -64,6 +64,9 @@ final readonly class OrderBoard
     /** Somebody finished it with their own hands, and its reviewer looks at it. */
     public const REVIEWED = 'its_reviewer_looks_at_it';
 
+    /** The result came while everything or its office was stopped, or was begun before that. */
+    public const AFTER_A_STOP = 'it_came_after_a_stop';
+
     public const CHANGED_SINCE_APPROVED = 'it_changed_since_it_was_approved';
 
     /** Kept in place of what was approved, where the handing on itself takes an approval. */
@@ -246,6 +249,17 @@ final readonly class OrderBoard
                 }
 
                 [$to, $reason] = [Stage::InReview, self::REVIEWED];
+            }
+
+            // What was begun before an emergency stop is no result until a person has looked at it.
+            if (! $actor->isPerson() && in_array($to, [Stage::InReview, Stage::Completed], true)) {
+                if ($order->stage_reason === self::AFTER_A_STOP) {
+                    return ['a_person_looks_at_it_first'];
+                }
+
+                if ($from === Stage::Running && $this->standing->wasStoppedSince($order)) {
+                    [$to, $reason] = [Stage::InReview, self::AFTER_A_STOP];
+                }
             }
 
             // A result is no act outside the house. The task stays open until a person says that it happened.

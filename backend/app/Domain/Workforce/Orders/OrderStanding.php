@@ -54,6 +54,11 @@ final readonly class OrderStanding
         };
     }
 
+    public function wasStoppedSince(WorkforceOrder $order): bool
+    {
+        return $this->holds->stoppedSince($order, $order->stage_at ?? $order->created_at) !== null;
+    }
+
     /** Whether it has to be put down, and not only to wait until its office goes on. */
     public static function stops(string $why): bool
     {

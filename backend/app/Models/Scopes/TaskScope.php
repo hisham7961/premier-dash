@@ -91,7 +91,7 @@ final class TaskScope implements Scope
         }
 
         // Work of an office is there for whoever that office is open to, whichever company it is filed under.
-        if ($reader !== null && ($ofAnOffice = app(TaskSubjects::class)->ofAnOffice()) !== []) {
+        if ($companies->user() !== null && ($ofAnOffice = app(TaskSubjects::class)->ofAnOffice()) !== []) {
             $builder->where(static fn (Builder $either): Builder => $either
                 ->whereNotIn($table.'.kind', $ofAnOffice)
                 ->orWhereIn($table.'.workforce_office_id', $offices));

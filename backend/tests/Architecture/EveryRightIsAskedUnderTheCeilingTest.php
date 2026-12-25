@@ -102,6 +102,8 @@ final class EveryRightIsAskedUnderTheCeilingTest extends TestCase
             'Domain/Access/CompanyAuthority.php' => [2, self::THE_GATE],
         ],
         'ofTheirOwn' => [
+            'Domain/Workforce/Governance/GrantsInForce.php' => [1, self::THEIR_WORD],
+            'Domain/Access/WhoPays.php' => [1, self::THEIR_WORD],
             'Domain/Access/AuthorityCeiling.php' => [1, 'where it is worked out'],
             'Domain/Approvals/ApprovalGate.php' => [1, self::THEIR_WORD],
             'Domain/Strategy/Board/Holder.php' => [1, self::THEIR_WORD],

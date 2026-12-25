@@ -60,6 +60,8 @@ return [
         'workforce' => [
             'group' => 'The office of a group',
             'costs' => ['budgets' => 'Setting budgets for an office'],
+            'governance' => ['set' => 'Setting rules for an office'],
+            'emergency' => ['stop' => 'Pausing and stopping work'],
             'settings' => ['turn' => 'Turning the center and an office on and off'],
         ],
         'legal' => [

@@ -40,6 +40,7 @@ use App\Models\StrategyOpportunityMove;
 use App\Models\StrategyPlanVersion;
 use App\Models\User;
 use App\Models\WorkforceBudget;
+use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceOffice;
 use App\Providers\Intelligence\BuyingDecisions;
 use App\Providers\Intelligence\PlannedCashDecisions;
@@ -116,6 +117,8 @@ final class GuardedGrant
             ApprovalOperation::CONSOLIDATION_CHART_APPROVE, ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE => $this->behindAGroup($request, $operation),
             ApprovalOperation::RESEARCH_BUDGET_APPROVE => ResearchBudget::query()->where('legal_entity_id', self::companyIn($request))->with('approval')
                 ->find($request->route('budget') instanceof ResearchBudget ? $request->route('budget')->id : (int) $request->route('budget'))?->approval,
+            ApprovalOperation::WORKFORCE_VERSION_APPROVE => Approval::query()->pending()->forOperation($operation)
+                ->forSubject((new WorkforceDeploymentVersion)->getMorphClass(), $request->route('version') instanceof WorkforceDeploymentVersion ? $request->route('version')->id : (int) $request->route('version'))->first(),
             ApprovalOperation::WORKFORCE_BUDGET_RAISE => WorkforceBudget::query()->where('office_id', self::officeIn($request)->id)->with('approval')
                 ->find($request->route('budget') instanceof WorkforceBudget ? $request->route('budget')->id : (int) $request->route('budget'))?->approval,
             // What waits is the step, and it names the version of the paper that was read.

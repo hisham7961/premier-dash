@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     'not_saved' => 'لم يتغير شيء.',
     'not_found' => 'لم يُعثر على ذلك.',
+    'a_decision_waits' => 'قرار بانتظارك.',
 
     'problems' => [
         'not_permitted' => 'لا يحق لك هذا في هذا المكتب.',

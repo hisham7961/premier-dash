@@ -46,6 +46,13 @@ final readonly class HoldsInForce implements Holds
         return $this->on($acting) ?? $this->nearestToTheWhole($this->over($acting)->where('kind', WorkforceHold::STOP)->where('asked_at', '>=', $moment))?->told();
     }
 
+    /** An emergency stop over this work, standing or lifted again, that was pressed after a moment. */
+    public function stoppedSince(WorkforceOrder $order, DateTimeInterface $moment): ?Hold
+    {
+        return $order->deployment_id === null ? null : $this->nearestToTheWhole(self::above((int) $order->office_id, $order, (int) $order->deployment_id)->where('kind', WorkforceHold::STOP)
+            ->where(static fn (Builder $either): Builder => $either->whereNull('lifted_at')->orWhere('asked_at', '>=', $moment)))?->told();
+    }
+
     /** @return Builder<WorkforceHold> */
     private function over(ActingFor $acting): Builder
     {

@@ -34,7 +34,7 @@ final readonly class WorkDecision implements DecisionRule, HoldsItsRecord, Names
     {
         $order = $this->order($request);
 
-        return $order === null ? [] : array_values(array_unique(array_filter([(int) $order->asked_by, (int) $order->on_behalf_of])));
+        return $order === null ? [] : array_values(array_unique(array_filter([(int) $order->asked_by_user_id, (int) $order->on_behalf_of])));
     }
 
     public function objections(Approval $request, User $by, string $decision): array
