@@ -38,6 +38,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Laravel\Sanctum\PersonalAccessToken;
 use Tests\Support\InventedWeb;
@@ -194,6 +195,7 @@ final class StrategicCenter
         if ($daysAgo === 0) {
             Carbon::setTestNow();
             CarbonImmutable::setTestNow();
+            $this->theBooksWereRead();
 
             return;
         }
@@ -203,6 +205,13 @@ final class StrategicCenter
         $clock = static fn (): CarbonImmutable => $at->addMicroseconds((int) round(1_000_000 * (microtime(true) - $from)));
         Carbon::setTestNow($clock);
         CarbonImmutable::setTestNow($clock);
+        $this->theBooksWereRead();
+    }
+
+    /** The mirror was built once. On each day of the center it was read a little before, or no guardian would trust a figure. */
+    private function theBooksWereRead(): void
+    {
+        DB::table('sync_checkpoints')->update(['last_success_at' => now()->subMinutes(10), 'last_attempt_at' => now()->subMinutes(10)]);
     }
 
     private function workNobodyAsksFor(): void

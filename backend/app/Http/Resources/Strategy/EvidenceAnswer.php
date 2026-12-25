@@ -96,7 +96,7 @@ final class EvidenceAnswer
     }
 
     /** The digits that were read, and not the noughts the column fills up with. An amount keeps the places of its currency. */
-    private static function written(?string $value, ?string $currency): ?string
+    public static function written(?string $value, ?string $currency): ?string
     {
         if ($value === null) {
             return null;

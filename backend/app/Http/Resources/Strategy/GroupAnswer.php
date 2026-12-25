@@ -77,7 +77,7 @@ final class GroupAnswer
             ...self::option($one, $in),
             'because' => $one->because, 'state_because' => $one->state_because, 'plan' => $one->plan, 'worked_out' => $in->figures,
             'stated' => $one->amount === null ? null : [
-                'amount' => $one->amount, 'low' => $one->amount_low, 'high' => $one->amount_high, 'currency' => $one->currency, 'basis' => $one->amount_basis, 'source' => $one->amount_source,
+                'amount' => EvidenceAnswer::written($one->amount, $one->currency), 'low' => EvidenceAnswer::written($one->amount_low, $one->currency), 'high' => EvidenceAnswer::written($one->amount_high, $one->currency), 'currency' => $one->currency, 'basis' => $one->amount_basis, 'source' => $one->amount_source,
             ],
             'written_by' => $one->writer?->name, 'written_at' => $one->created_at->toIso8601String(), 'changed_at' => $one->updated_at->toIso8601String(), 'asked_at' => $one->asked_at?->toIso8601String(),
             'evidence' => EvidenceAnswer::of($evidence->of($one, $reader)), 'next' => OptionDesk::next($one),
