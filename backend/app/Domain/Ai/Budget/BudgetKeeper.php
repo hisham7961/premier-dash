@@ -543,8 +543,10 @@ final class BudgetKeeper
     {
         $full = $this->firstWithoutRoom($budgets, $wanted, $except, $tokens, $for?->runKey, $account, $calls);
 
-        if ($full?->scope === AiBudget::WORKFORCE || ($full === null && $account !== null && self::fullBound($account, $wanted, $except, $tokens, $calls) !== null)) {
-            throw new AiGatewayException(AiFailure::BUDGET_EXCEEDED, 'A limit over this work leaves no room for '.self::held($wanted).' USD.', said: self::A_LIMIT_OF_THE_OFFICE);
+        $over = $full ?? ($account === null ? null : self::fullBound($account, $wanted, $except, $tokens, $calls));
+
+        if ($over instanceof Bound || $full?->scope === AiBudget::WORKFORCE) {
+            throw new AiGatewayException(AiFailure::BUDGET_EXCEEDED, 'A limit over this work leaves no room for '.self::held($wanted).' USD.', said: self::A_LIMIT_OF_THE_OFFICE, full: $over);
         }
 
         if ($full === null) {

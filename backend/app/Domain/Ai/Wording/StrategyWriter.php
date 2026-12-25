@@ -9,6 +9,7 @@ use App\Domain\Ai\Answer\FigureCheck;
 use App\Domain\Ai\Attachments\Quoted;
 use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Ai\Budget\KeepsPaidAnswers;
+use App\Domain\Ai\Budget\NamesTheAccount;
 use App\Domain\Ai\Budget\Reservation;
 use App\Domain\Ai\Gateway\AiAnswer;
 use App\Domain\Ai\Gateway\AiChat;
@@ -42,6 +43,9 @@ final readonly class StrategyWriter
 
     private const TOKENS_BACK = 1_500;
 
+    /** So many models are asked for one text before it goes without. */
+    private const MOST_IN_TURN = 3;
+
     private const MOST_LETTERS = 24_000;
 
     public function __construct(private AiChat $chat, private Router $router, private BudgetKeeper $budgets, private AuditLogger $audit) {}
@@ -71,6 +75,30 @@ final readonly class StrategyWriter
      */
     public function write(ToWord $asked, Errand $errand, User $reader, string $language, array $only = [], ?string &$why = null, ?AiModel $rather = null): ?Words
     {
+        $down = [];
+
+        do {
+            $isDown = null;
+            $words = $this->writeOnce($asked, $errand, $reader, $language, $only, $why, $down === [] ? $rather : null, $down, $isDown);
+            $isDown === null || $down[] = $isDown;
+        } while ($words === null && $isDown !== null && count($down) < self::MOST_IN_TURN && $this->isInARun());
+
+        return $words;
+    }
+
+    /** Work that somebody waits for goes on with the next model of the profile it is allowed. Whoever only looks at a page reads the figures without words. */
+    private function isInARun(): bool
+    {
+        return app()->bound(NamesTheAccount::class) && app(NamesTheAccount::class)->now()?->run !== null;
+    }
+
+    /**
+     * @param  list<string>  $only
+     * @param  list<int>  $down  the models that did not answer it before
+     * @param  int|null  $isDown  the one that does not answer now
+     */
+    private function writeOnce(ToWord $asked, Errand $errand, User $reader, string $language, array $only, ?string &$why, ?AiModel $rather, array $down, ?int &$isDown): ?Words
+    {
         $why = 'no_model';
 
         if (! AiGateway::enabled()) {
@@ -78,7 +106,7 @@ final readonly class StrategyWriter
         }
 
         try {
-            $choice = $this->choice($rather);
+            $choice = $this->choice($rather, $down);
         } catch (AiGatewayException) {
             return null;
         }
@@ -121,6 +149,8 @@ final readonly class StrategyWriter
         $answer ??= $this->ask($choice, $messages, $held, fn () => $this->audit->log('strategy.words.asked', null, [], ['legal_entity_id' => $asked->companyId, 'kind' => $asked->kind, 'language' => $language, 'model' => $choice->model->gateway_name], actor: $reader));
 
         if ($answer === null) {
+            $isDown = (int) $choice->model->id;
+
             return null;
         }
 
@@ -244,12 +274,13 @@ final readonly class StrategyWriter
         }
     }
 
-    private function choice(?AiModel $rather = null): Choice
+    /** @param  list<int>  $down */
+    private function choice(?AiModel $rather = null, array $down = []): Choice
     {
         try {
-            return $this->router->choose(self::PROFILE, Classification::CONFIDENTIAL, pin: $rather);
+            return $this->router->choose(self::PROFILE, Classification::CONFIDENTIAL, pin: $rather, down: $down);
         } catch (AiGatewayException $refusal) {
-            $reduced = $this->router->choose(self::PROFILE, Classification::INTERNAL, pin: $rather);
+            $reduced = $this->router->choose(self::PROFILE, Classification::INTERNAL, pin: $rather, down: $down);
 
             return $reduced->mustMinimise() ? $reduced : throw $refusal;
         }

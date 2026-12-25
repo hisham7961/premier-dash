@@ -71,6 +71,8 @@ return [
     ],
 
     'why' => [
+        'no_model_it_may_use' => 'None of the AI models its terms name could be asked.',
+        'terms_name_no_model' => 'Its terms let it use no AI model.',
         'skill_not_known' => 'There is no such skill.',
         'skills_are_not_there' => 'Skills are not available yet.',
         'skill_is_off' => 'Somebody turned this skill off for every office.',

@@ -72,6 +72,7 @@ final class Router
      * @param  int  $tokensIn  about how much one call will read, and `$tokensOut` the most it may
      *                         write: a model that could charge more for that than the profile
      *                         allows for one request is passed over for one that could not.
+     * @param  list<int>  $down  models that were asked for this very request just now and did not answer
      *
      * @throws AiGatewayException
      */
@@ -82,6 +83,7 @@ final class Router
         ?AiModel $pin = null,
         int $tokensIn = 0,
         int $tokensOut = 0,
+        array $down = [],
     ): Choice {
         $profile = AiRoutingProfile::query()
             ->where('key', $profileKey)
@@ -138,6 +140,12 @@ final class Router
 
             if (! $model instanceof AiModel) {
                 $passedOver[] = ['position' => $step->position, 'why' => 'the model is no longer on record'];
+
+                continue;
+            }
+
+            if (in_array((int) $model->id, $down, true)) {
+                $passedOver[] = ['position' => $step->position, 'model' => $model->name, 'why' => 'it did not answer a moment ago'];
 
                 continue;
             }

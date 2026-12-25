@@ -18,6 +18,8 @@ use App\Models\AiSpend;
 use App\Models\WorkforcePaidAnswer;
 use App\Models\WorkforceRunStep;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
@@ -153,6 +155,31 @@ final class WordsOfAModelTest extends TestCase
         self::assertCount(1, $this->sentToTheModel(), 'The model is not asked a second time.');
         self::assertSame(1, AiSpend::query()->where('workforce_run_id', $step->run_id)->count(), 'And it is on the ledger once.');
         self::assertSame(0, $this->pastTheDoors(static fn (): int => WorkforcePaidAnswer::query()->count()), 'With the step written down nothing of it is kept beside it.');
+    }
+
+    #[Test]
+    public function a_model_that_is_down_is_followed_by_the_next_its_terms_name_and_by_no_other(): void
+    {
+        $this->budget($this->groupOffice, '100.00', ['paid_sources' => ['scripted', 'cheap']]);
+        $next = $this->model('cheap');
+        $next->provider->forceFill(['approved_at' => now()])->save();
+        $next->forceFill(['supports_tools' => true, 'supports_json' => true])->save();
+        AiRoutingProfile::query()->where('key', 'chat')->sole()->steps()->create(['ai_model_id' => $next->id, 'position' => 2]);
+        $isDown = function (): void {
+            $this->gateway = new Factory;
+            $this->gateway->fake(['127.0.0.1:4000/*' => fn (Request $request) => $request['model'] === 'test-model' ? $this->gateway->response(['error' => ['message' => 'invented']], 503) : $this->gateway->response($this->modelSays('Both stand well.'))]);
+            $this->instance(AiChat::class, new AiChat($this->gateway));
+        };
+        $sales = new SkillResult(SkillResult::DONE, figures: [self::sales('Any', '10.000')]);
+
+        $isDown();
+        $step = $this->words($sales);
+        self::assertSame(['done', 'test-model', 'cheap-model'], [$step->state, ...array_values(array_unique(array_column($this->sentToTheModel(), 'model')))], (string) $step->why);
+
+        $isDown();
+        $step = $this->words($sales, ['test-model']);
+        self::assertSame(['skipped', ['test-model']], [$step->state, array_values(array_unique(array_column($this->sentToTheModel(), 'model')))], 'The one its terms do not name is not asked instead.');
+        self::assertSame('completed', $this->pastTheDoors(static fn (): ?string => $step->run()->withoutGlobalScopes()->value('outcome')), 'The figures stand without the words.');
     }
 
     private function words(SkillResult $result, array $allowed = []): WorkforceRunStep

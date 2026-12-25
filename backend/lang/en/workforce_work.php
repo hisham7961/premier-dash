@@ -55,6 +55,7 @@ return [
         'skills_are_not_there' => 'AI employees cannot do anything here yet.',
         'no_budget' => 'No budget covers it.',
         'budget' => 'The budget does not allow it.',
+        'no_model_it_may_use' => 'None of the AI models its terms name could be asked.',
         'terms_name_no_model' => 'Its terms let it use no AI model.',
         'may_not_ask_a_model' => 'The person it is done for may not use an AI model for this.',
         'no_model_is_there' => 'No AI model is set up here.',
