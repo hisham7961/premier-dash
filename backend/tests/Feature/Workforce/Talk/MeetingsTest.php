@@ -230,6 +230,20 @@ final class MeetingsTest extends TestCase
         $this->callAs($this->insider, 'POST', $url, ['key' => 'k2', 'starts_at' => now()->subDay()->toIso8601String()] + $body)->assertUnprocessable()->assertJsonPath('details.0.code', 'that_moment_is_over');
     }
 
+    #[Test]
+    public function a_result_laid_before_it_is_what_the_employees_work_with(): void
+    {
+        $done = $this->take($this->given($this->layla, ['title' => 'Margin of gloves']));
+        $result = $this->cameOut($done);
+        $this->complete($done, (int) $result->id);
+        $omar = $this->employ($this->oursOffice, as: ['name_en' => 'Omar', 'name_ar' => 'عمر']);
+        $meeting = $this->meet(['employees' => [(int) $omar->id => 'What follows from it?'], 'evidence' => [['kind' => 'result', 'id' => (int) $result->id], ['kind' => 'order', 'id' => (int) $done->id]]]);
+
+        $part = $this->partOf($meeting);
+        self::assertSame([(int) $done->id], $this->pastTheDoors(static fn (): array => $part->waitsFor()->wherePivot('kind', 'result')->pluck('workforce_orders.id')->map(intval(...))->all()));
+        self::assertSame(['Margin of gloves', 'Margin of gloves'], array_column($this->minutes($meeting, $this->insider)['evidence'], 'title'));
+    }
+
     /** @return list<string> what each did, in the order they were asked in */
     private function whoDid(WorkforceMeeting $meeting): array
     {

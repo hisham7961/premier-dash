@@ -6,6 +6,9 @@ namespace Tests\Feature\Workforce\Talk;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Legal\Work\Assignee;
+use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Contracts\Keeper;
+use App\Domain\Workforce\Knowledge\ToKeep;
 use App\Models\Notification;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceEvent;
@@ -105,6 +108,20 @@ final class MessagesTest extends TestCase
 
         // Asking an employee is giving work, and whoever may not give work does not do it by a message.
         self::assertSame(['not_yours_to_give'], $this->write($reader, 'What is the margin?', ['kind' => 'request', 'to' => Assignee::employee($this->omar), 'about' => ['order', (int) $order->id]])[1]);
+    }
+
+    #[Test]
+    public function it_points_to_what_the_office_knows_and_to_meetings_by_the_rights_of_whoever_reads(): void
+    {
+        $order = $this->given($this->layla);
+        [$known, $problems] = app(Keeper::class)->remember(ActingFor::person($this->owner, $this->oursOffice), new ToKeep('lesson', 'Gloves', 'Count them on Sundays'));
+        self::assertSame([], $problems);
+        $meeting = $this->meet(['people' => [(int) $this->owner->id]]);
+        $sent = $this->written($this->insider, 'See these', ['about' => ['order', (int) $order->id], 'refs' => [['kind' => 'knowledge', 'id' => (int) $known], ['kind' => 'meeting', 'id' => (int) $meeting->id], ['kind' => 'order', 'id' => (int) $order->id]]]);
+        $kinds = fn (User $reader): array => array_column($this->callAs($reader, 'GET', "/api/v1/workforce/offices/{$this->oursOffice->id}/messages/{$sent->id}")->assertOk()->json('data.thread.0.refs'), 'kind');
+
+        self::assertSame(['knowledge', 'meeting', 'order'], $kinds($this->insider));
+        self::assertSame(['knowledge', 'withheld', 'order'], $kinds($this->colleague()));
     }
 
     #[Test]

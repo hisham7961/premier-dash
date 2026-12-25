@@ -22,6 +22,7 @@ use App\Domain\Workforce\Offices\WorkforceSwitch;
 use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\OrderDraft;
 use App\Models\User;
+use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceMeeting as M;
@@ -477,12 +478,15 @@ final readonly class MeetingDesk
     private function askTheEmployees(M $meeting, WorkforceOffice $office, User $by): void
     {
         $sources = array_values(array_map(static fn (array $one): array => ['type' => $one['kind'], 'id' => $one['id']], $meeting->evidence));
+        // Results laid before the meeting are given to each as what it works with, and the rest is named to it.
+        $results = array_column(array_filter($meeting->evidence, static fn (array $one): bool => $one['kind'] === 'result'), 'id');
+        $resultsOf = $results === [] ? [] : WorkforceDeliverable::query()->whereKey($results)->orderBy('order_id')->distinct()->pluck('order_id')->map(intval(...))->all();
 
         foreach (Part::query()->where('meeting_id', $meeting->id)->whereNotNull('deployment_id')->whereNull('order_id')->with('deployment.employee')->get() as $part) {
             $asked = $part->asked_for ?? $meeting->aim;
             $given = $this->board->give(new OrderDraft(
                 title: mb_strimwidth($meeting->subject, 0, 200, '…'), purpose: mb_substr($meeting->aim, 0, 2000), to: Assignee::employee($part->deployment), kind: 'collaborative', project: $meeting->project_id, meeting: (int) $meeting->id,
-                input: ['question' => mb_substr($asked, 0, 4000)], expects: ['result' => self::says('expects', $by)], sources: $sources, limits: $meeting->limits, key: "meeting:{$meeting->id}:part:{$part->id}",
+                input: ['question' => mb_substr($asked, 0, 4000)], expects: ['result' => self::says('expects', $by)], sources: $sources, limits: $meeting->limits, resultsOf: $resultsOf, key: "meeting:{$meeting->id}:part:{$part->id}",
             ), ActingFor::person($by, $office));
             $part->update(['order_id' => $given->order?->id, 'why_not' => $given->problems[0] ?? null]);
         }
