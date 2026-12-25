@@ -22,6 +22,7 @@ const HEIGHT = { work: 0.48, meet: 0.46, visit: 0.46, rest: 0.42 };
 const WAITING = new Set(['wait', 'aside', 'queue']);
 const SPEED_UP = 2.4;
 const SLOW_DOWN = 3.6;
+const BENDS = 230; // degrees a second, walking
 const STOREY = 1.4; // seconds from one floor to the next
 
 export const angle = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
@@ -47,7 +48,7 @@ export class Crowd {
         this.gone = gone;
         this.people = [];
         this.ways = new Ways();
-        this.chairs = new Chairs(stage, (floor) => this.grounds.get(floor));
+        this.chairs = new Chairs(stage, (floor) => this.grounds.get(floor), (seat, x, z) => { const p = this.holder.get(seat.id); return p?.seat === seat && (p.phase === 'back' || p.phase === 'in') && Boolean(this.#inSomebody(p, x, z)); });
         this.now = 0;
         this.faded = 0;
         this.walked = 0;
@@ -535,7 +536,7 @@ export class Crowd {
         p.think -= dt;
         if (p.think <= 0 || want === 0) {
             p.think = 0.1;
-            if (want === 0) { this.go.x = 0; this.go.z = 0; } else if (p.through) { this.go.x = dx * want; this.go.z = dz * want; } else choose(p, dx * want, dz * want, this.near, this.#around(p, 2.8), ground, this.go);
+            if (want === 0) { this.go.x = 0; this.go.z = 0; } else if (p.through || left < 0.35) { this.go.x = dx * want; this.go.z = dz * want; } else choose(p, dx * want, dz * want, this.near, this.#around(p, 2.8), ground, this.go);
             p.wantX = this.go.x; p.wantZ = this.go.z;
         }
         const [ax, az] = [p.wantX - p.vx, p.wantZ - p.vz];
@@ -551,7 +552,7 @@ export class Crowd {
         if (!this.#step(p, p.vx * dt, p.vz * dt, ground)) { p.vx = 0; p.vz = 0; p.think = 0; }
         this.walked += Math.hypot(p.x - ox, p.z - oz);
         const v = Math.hypot(p.vx, p.vz);
-        if (v > 0.14) this.#turnTo(p, heading(p.vx, p.vz), dt, 0.9);
+        if (v > 0.14) this.#follow(p, heading(p.vx, p.vz), dt);
         if (v > 0.2) this.#act(p, 'walk', Math.max(0.45, Math.round((v / pace) * 10) / 10), 0.25);
         else if (v < 0.08) { p.quiet = (p.quiet ?? 0) + dt; if (p.quiet > 0.12) this.#act(p, 'stand', 1, 0.25); }
         if (v > 0.14) p.quiet = 0;
@@ -657,12 +658,11 @@ export class Crowd {
         if (to > 0.01 && !this.#step(p, p.vx * dt, p.vz * dt, this.grounds.get(p.floor))) { p.vx = 0; p.vz = 0; }
     }
 
-    #turnTo(p, to, dt, part = 1) {
+    /** While he walks the body follows the way. */
+    #follow(p, to, dt) {
         const off = angle(to - p.turn);
-        const most = (p.puppet?.turnPace ?? 200) * part * dt;
-        p.turn = angle(p.turn + Math.max(-most, Math.min(most, off * Math.min(1, dt * 9))));
+        p.turn = angle(p.turn + Math.max(-BENDS * dt, Math.min(BENDS * dt, off * Math.min(1, dt * 9))));
         if (Math.abs(off) > 0.2) p.moved = true;
-        return off;
     }
 
     /** Turns on the spot. @returns {boolean} does he face there? */
@@ -670,8 +670,7 @@ export class Crowd {
         const off = angle(to - p.turn);
         if (Math.abs(off) < 2) { if (Math.abs(off) > 0) { p.turn = angle(to); p.moved = true; } if (p.action !== 'stand') this.#act(p, 'stand'); return true; }
         if (Math.abs(off) > 40) this.#act(p, off > 0 ? 'turn_left' : 'turn_right', 1, 0.2);
-        const most = (p.puppet?.turnPace ?? 200) * 0.8;
-        const v = Math.min(most, Math.abs(off) * 4 + 25);
+        const v = Math.min(p.puppet?.turnPace ?? 110, Math.abs(off) * 4 + 25);
         p.turn = angle(p.turn + Math.sign(off) * Math.min(Math.abs(off), v * dt));
         p.moved = true;
         return false;

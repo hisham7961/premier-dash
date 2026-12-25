@@ -50,7 +50,7 @@ export function openOffice(canvas, options = {}) {
         select(id) { stage.select(id); motion.select(id); },
         pause: stage.pause,
         resume: stage.resume,
-        stats: () => ({ ...stage.stats(), ...cast.stats(), figures: motion.places().size }),
+        stats: () => ({ ...stage.stats(), ...cast.stats(), ...motion.stats(), figures: motion.places().size }),
         close() {
             canvas.removeEventListener('pointerdown', press);
             canvas.removeEventListener('pointerup', release);

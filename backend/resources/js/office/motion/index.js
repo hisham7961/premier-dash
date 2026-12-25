@@ -13,6 +13,17 @@ const PER_PICTURE = 1300; // cells of the ways worked out at each picture
 const UNSEEN = 0.1; // seconds: the step of a floor nobody looks at
 const FINEST = 0.05;
 
+/** Somebody comes into the picture or goes out of it: what he is made of lets the light through. */
+function veil(object, part) {
+    object.traverse?.((o) => {
+        const m = o.material;
+        if (!m || m.visible === false) return;
+        const clear = part < 1;
+        if (m.transparent !== clear) { m.transparent = clear; m.needsUpdate = true; }
+        m.opacity = part;
+    });
+}
+
 export function createMotion({ stage, cast, motion = 'full', onReady, onLoading }) {
     const people = new Map(); // everybody who was given, loaded or not
     const drawn = new Map(); // who is in the picture now: what places() gives
@@ -61,7 +72,7 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
             puppet.object.visible = p.alpha > 0.02;
             puppet.object.position.set(p.x, 0, p.z);
             puppet.object.rotation.y = (p.turn * Math.PI) / 180;
-            if (one.alpha !== p.alpha) { one.alpha = p.alpha; puppet.fade?.(p.alpha); }
+            if (one.alpha !== p.alpha) { one.alpha = p.alpha; if (puppet.fade) puppet.fade(p.alpha); else veil(puppet.object, p.alpha); }
         }
         const mark = p.alpha < 0.5 ? 'none' : p.figure.mark ?? 'none';
         if (p.moved || one.marked !== mark) { one.marked = mark; stage.mark(p.id, { floor: p.floor, x: p.x, z: p.z, mark }); }

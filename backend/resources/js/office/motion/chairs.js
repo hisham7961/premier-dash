@@ -5,7 +5,7 @@ const short = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
 export class Chairs {
     #out = new Map();
 
-    constructor(stage, ground) { this.stage = stage; this.ground = ground; }
+    constructor(stage, ground, blocked) { this.stage = stage; this.ground = ground; this.blocked = blocked; }
 
     /** To `pose` in `takes` seconds; without a pose back in its place. */
     move(seat, pose, takes = 0.8) {
@@ -38,10 +38,12 @@ export class Chairs {
     step(dt, floor) {
         for (const [id, c] of this.#out) {
             if (c.seat.floor !== floor || c.t >= 1) continue;
-            c.t = Math.min(1, c.t + dt / c.takes);
-            const u = ease(c.t);
-            c.x = c.from.x + (c.to.x - c.from.x) * u;
-            c.z = c.from.z + (c.to.z - c.from.z) * u;
+            const t = Math.min(1, c.t + dt / c.takes);
+            const u = ease(t);
+            const x = c.from.x + (c.to.x - c.from.x) * u;
+            const z = c.from.z + (c.to.z - c.from.z) * u;
+            if (this.blocked(c.seat, x, z)) continue; // somebody passes behind it
+            c.t = t; c.x = x; c.z = z;
             c.turn = c.from.turn + short(c.to.turn - c.from.turn) * u;
             if (c.t >= 1 && c.home) { this.#out.delete(id); this.stage.chair(id, null); } else this.stage.chair(id, c);
         }

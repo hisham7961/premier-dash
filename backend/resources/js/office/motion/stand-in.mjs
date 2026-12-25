@@ -24,7 +24,7 @@ export function openMotion(layout, { motion = 'full', shown = null } = {}) {
             const name = { id: null };
             const object = { userData: {}, visible: true, position: { set() {} }, rotation: {} };
             return {
-                object, pace: 1.25, turnPace: 200,
+                object, pace: 1.25, turnPace: 95,
                 act(action, { speed } = {}) { const { figure } = object.userData; if (!told.acts.has(figure)) told.acts.set(figure, []); told.acts.get(figure).push({ at: now, action, speed }); return { length: ['sit_down', 'stand_up'].includes(action) ? 1.4 : Infinity }; },
                 sitting() {}, voice(v) { told.log.push(['voice', object.userData.figure, v]); }, wear(l) { told.log.push(['wear', object.userData.figure, l]); }, update() {}, fade() {},
                 look(at) { told.looks.set(object.userData.figure, at ? { ...at } : null); }, free() { told.freed += 1; }, name,

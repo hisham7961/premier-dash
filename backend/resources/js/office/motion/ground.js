@@ -154,7 +154,7 @@ export class Ground {
             const off = Math.abs((x - front.x) * dir.z - (z - front.z) * dir.x);
             if (along < behind || off < aside) return;
             if (avoid.some((a) => Math.hypot(a.x - x, a.z - z) < (a.r ?? 0.8))) return;
-            if (!this.straight(front.x, front.z, x, z)) return;
+            if (!this.straight(front.x, front.z, x, z, BODY + 0.04)) return;
             found.push({ x, z, far: far + Math.max(0, 0.45 - this.clear[n]) });
         });
         found.sort((a, b) => a.far - b.far || a.x - b.x || a.z - b.z);

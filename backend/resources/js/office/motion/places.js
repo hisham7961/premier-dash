@@ -4,7 +4,7 @@
  */
 import { BODY, FURNITURE, turned } from '../plan.js';
 
-export const STEP = 0.3; // from the middle of a chair to where the feet are before one sits down
+export const STEP = 0.45; // from the middle of a chair to where one stands who sits down on it without a step (`sit_down` of the cast)
 const SITS = new Set(['work', 'meet', 'visit', 'rest']);
 const SOFT = new Set(['rest']);
 
@@ -24,7 +24,7 @@ export function entriesOf(seat, piece, ground, seats) {
     if (SOFT.has(seat.kind)) {
         const own = kind.seats.find((s) => `${piece.id}:${s.key}` === seat.id);
         const stand = add(seat, 0, kind.d / 2 - (own?.z ?? 0) + 0.27, seat.turn);
-        const free = ground.clearance(stand.x, stand.z) > BODY - 0.04;
+        const free = ground.clearance(stand.x, stand.z) > BODY - 0.03;
         for (const [n, a] of seat.approach.entries()) {
             const at = free ? stand : a;
             found.push({ x: a.x, z: a.z, extra: n * 0.15 + crowded(a), then: free ? [stand] : [], chair: null, stand: at, turn: seat.turn });
@@ -38,10 +38,10 @@ export function entriesOf(seat, piece, ground, seats) {
             const open = back >= 0.3 ? 28 : back >= 0.2 ? 60 : 78; // where there is no room behind, the chair turns to the side instead
             const chair = { ...add(seat, 0, -back, seat.turn), turn: seat.turn + side * open };
             const stand = add(chair, 0, STEP, chair.turn);
-            if (ground.clearance(stand.x, stand.z) < 0.2) continue;
+            if (ground.clearance(stand.x, stand.z) < 0.225) continue;
             let at = a;
             if (here.z < -0.4 && Math.abs(here.x) < 0.45) { // from behind: around the chair, not over it
-                const beside = add(seat, side * 0.56, -0.46, seat.turn);
+                const beside = add(seat, side * 0.62, -0.42, seat.turn);
                 if (ground.clearance(beside.x, beside.z) < BODY || !ground.straight(a.x, a.z, beside.x, beside.z)) continue;
                 at = beside;
             }
