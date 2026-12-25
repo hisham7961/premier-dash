@@ -88,6 +88,7 @@ const _states = <StateOf, Map<String, (Signal, IconData)>>{
     'withdrawn': (Signal.none, _close),
     'expired': (Signal.none, _pending),
     'consumed': (Signal.positive, _check),
+    'superseded': (Signal.none, Icons.sync_rounded),
   },
   StateOf.knowledge: {
     'proposed': (Signal.warning, _pending),
