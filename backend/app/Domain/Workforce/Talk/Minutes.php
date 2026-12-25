@@ -25,7 +25,7 @@ final readonly class Minutes
         $parts = Part::query()->where('meeting_id', $meeting->id)->with(['user:id,name', 'deployment.employee', 'deployment.department', 'order' => static fn ($order) => $order->whateverItNeeds()])->orderBy('id')->get();
         $items = Item::query()->where('meeting_id', $meeting->id)->with(['byPerson:id,name', 'byEmployee.employee', 'toPerson:id,name', 'toEmployee.employee', 'decidedBy:id,name', 'order' => static fn ($order) => $order->whateverItNeeds()])->orderBy('id')->get();
         $came = WhatCameOut::of([...$parts->pluck('order_id')->filter()->map(intval(...))->all(), ...$items->pluck('order_id')->filter()->map(intval(...))->all()], $reader);
-        $references = app(References::class);
+        $references = app(WhatItPointsTo::class);
         $of = static fn (string $kind): array => array_values(array_map(static fn (Item $one): array => self::item($one, $reader, $references), $items->where('kind', $kind)->all()));
 
         return [
@@ -95,7 +95,7 @@ final readonly class Minutes
     }
 
     /** @return array<string, mixed> */
-    private static function item(Item $one, User $reader, References $references): array
+    private static function item(Item $one, User $reader, WhatItPointsTo $references): array
     {
         return [
             'id' => (int) $one->id, 'words' => $one->words, 'words_are_gone' => $one->words_gone_at !== null, 'by' => Who::person($one->byPerson) ?? Who::employee($one->byEmployee), 'at' => $one->created_at?->toIso8601ZuluString(),

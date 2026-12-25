@@ -50,7 +50,7 @@ final readonly class MeetingDesk
     public function __construct(
         private Capabilities $capabilities,
         private WorkforceSwitch $switch,
-        private References $references,
+        private WhatItPointsTo $references,
         private OrderBoard $board,
         private Seats $seats,
         private Projects $projects,

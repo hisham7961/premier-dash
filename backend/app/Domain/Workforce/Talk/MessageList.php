@@ -20,7 +20,7 @@ final readonly class MessageList
 {
     public const BOXES = ['inbox', 'unread', 'sent', 'all'];
 
-    public function __construct(private References $references) {}
+    public function __construct(private WhatItPointsTo $references) {}
 
     /** @return Builder<WorkforceMessage> whatever this reader may open: not what an assistant of somebody else is told, nor a meeting they are not in */
     public static function openTo(User $reader): Builder

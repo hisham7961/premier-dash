@@ -14,7 +14,7 @@ final readonly class MessageDraft
      * @param  string  $kind  one of {@see WorkforceMessage::KINDS}
      * @param  array{0: string, 1: int}  $about  a key of {@see WorkforceMessage::ABOUT} and its number
      * @param  Assignee|null  $to  nobody named: it stands with the work, for whoever looks there
-     * @param  list<array{kind: string, id: int}>  $refs  {@see References::KINDS}
+     * @param  list<array{kind: string, id: int}>  $refs  {@see WhatItPointsTo::KINDS}
      * @param  list<int>  $mentions  people of the office by their number
      * @param  string|null  $dueOn  of a request: the day it is asked for
      * @param  string|null  $expects  of a request: what is to come out

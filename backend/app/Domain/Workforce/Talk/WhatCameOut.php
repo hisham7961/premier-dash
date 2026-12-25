@@ -34,7 +34,7 @@ final readonly class WhatCameOut
                 continue;
             }
 
-            $mayOpen = References::holds($reader, null, $one->needs);
+            $mayOpen = WhatItPointsTo::holds($reader, null, $one->needs);
             $result = $mayOpen ? $one->result() : null;
             $told[(int) $one->order_id] = [
                 'result' => $mayOpen ? (int) $one->id : null, 'withheld' => ! $mayOpen, 'lines' => $result instanceof WorkResult ? $result->answer : [], 'sources' => count($result->sources ?? []), 'unknown' => count($result->unknown ?? []),

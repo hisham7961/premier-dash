@@ -23,7 +23,7 @@ use App\Models\WorkforceOrder;
  * a meeting. Whoever sends it has to be able to open it, and whoever opens it is asked again at that moment. Where
  * they may not, they are told that something is withheld, and not what.
  */
-final readonly class References
+final readonly class WhatItPointsTo
 {
     /** @var list<string> */
     public const KINDS = ['result', 'order', 'knowledge', 'meeting'];
