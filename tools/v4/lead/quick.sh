@@ -17,7 +17,7 @@ build() { cd $W/backend; npm run build 2>&1 | grep -A6 'PARSE_ERROR\|MISSING_EXP
 fresh() { bash $S/tools/fresh.sh $W/backend | sed 's/^/fresh:  /'; }
 dart()  { cd $W/mobile; echo "dart:   $(python3 $S/tools/dartdup.py | tail -1)"; [ -f .dart_tool/package_config.json ] || /opt/flutter/bin/flutter pub get --offline >/dev/null 2>&1
           /opt/flutter/bin/dart analyze lib test 2>&1 | grep -v "root\|superuser\|📎\|^  /$\|^$" | head -30 | sed 's/^/dart:   /'; }
-rows()  { cd $W; { python3 tools/v4/record.py --all; python3 tools/v5/matrix.py --all; } 2>&1 | grep -v 'nothing wrong' | cut -c1-220 | head -12 | sed 's/^/rows:   /'; }
+rows()  { cd $W; { python3 tools/v4/record.py --all; python3 tools/v5/matrix.py --all; python3 tools/v6/matrix.py --all; } 2>&1 | grep -v 'nothing wrong' | cut -c1-220 | head -12 | sed 's/^/rows:   /'; }
 for n in vue uses callsapp callsrest callstests pint api build fresh dart rows; do part $n $n & done
 wait
 cat "$O"/{vue,uses,callsapp,callsrest,callstests,pint,api,build,fresh,dart,rows}
