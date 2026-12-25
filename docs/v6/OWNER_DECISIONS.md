@@ -11,3 +11,11 @@ Open, none of them stops the work:
 | 2 | Turning the workforce on, for the installation and then office by office | It is off. V1 to V5 work as before |
 | 3 | A budget for words of a model and for paid research by employees | None is set: every employee works with the engines, and says where words of a model would have been added |
 | 4 | Whether the three approved pictures may lie in this public repository, for whoever goes on from another account | They do not; the direction says in words what is in them |
+
+Settled by us within what is approved, and open to a word of the owner at any time:
+
+| What | How it stands |
+|---|---|
+| Lifting an emergency stop of an office | Only by whoever governs or administers the center, with a reason. A pause is lifted by whoever may set it |
+| Who arranges an office, moves desks and chooses looks | `workforce.design_office`, which nobody has until the owner gives it. A person chooses their own look |
+| An empty room | Given back after 30 days, unless it was arranged by hand |

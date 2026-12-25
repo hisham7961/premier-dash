@@ -19,7 +19,7 @@ final class WorkforceServiceProvider extends ServiceProvider
 {
     /** Every part, in the order they are asked in. One that is not there yet is passed over. */
     public const PARTS = [
-        'Base', 'Gov', 'Cost', 'Skills', 'Studio', 'Work', 'Chief', 'Memory', 'Academy', 'Quality', 'Perf', 'Talk', 'Ops', 'People', 'Provision', 'Arrange', 'Office', 'Tower',
+        'Base', 'Board', 'Gov', 'Cost', 'Skills', 'Studio', 'Work', 'Chief', 'Memory', 'Academy', 'Quality', 'Perf', 'Talk', 'Ops', 'People', 'Provision', 'Arrange', 'Office', 'Tower',
     ];
 
     /** What answers a contract that no part answers. */

@@ -1125,8 +1125,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { release: the release before, commit: fb44e9e6 }
-          - { release: the one before that, commit: d61d8c7 }
+          - { release: the release before, commit: d52fdb57 }
+          - { release: the one before that, commit: fb44e9e6 }
 
     steps:
       - uses: actions/checkout@v4

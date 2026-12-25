@@ -52,7 +52,7 @@ Where an older module must tell it something, it does so by an event of its own 
 - Rows of an office that rest on more than the door (a figure of profit, a letter of a lawyer) carry `needs` and the trait `ReadWithItsNeeds`, as in V5.
 - Shared rows (`workforce_skills`, `workforce_public_knowledge`) name no office, no company and no person.
 
-## 4. Contracts of `base`
+## 4. Contracts of `base` and `board`
 
 **Offices and people.** Models `WorkforceOffice`, `WorkforceDepartment`, `WorkforcePerson` (a user as colleague of an office: part `manager|reviewer|member|expert`, title, standing set by themselves), `WorkforceEmployee`, `WorkforceDeployment`, `WorkforceDeploymentVersion`.
 `Offices\OfficeDesk`: `forCompany(LegalEntity): WorkforceOffice`, `forGroup(list<LegalEntity>, names, User)`, `turn(WorkforceOffice, bool $on, User, ?string $reason)`. `Offices\WorkforceSwitch::isOn()`, `isOnFor(WorkforceOffice)`.
