@@ -78,7 +78,9 @@ final class WhichModelsAnEmployeeMayUseTest extends TestCase
     {
         $third = $this->pricedModel('third');
         $profile = AiRoutingProfile::query()->create(['key' => 'chat', 'name' => 'Chat', 'name_ar' => 'محادثة', 'purpose' => 'chat', 'max_classification' => Classification::CONFIDENTIAL, 'is_enabled' => true]);
+
         foreach ([$this->priced, $this->other, $third] as $at => $model) {
+            $model->update(['supports_tools' => true]);
             $profile->steps()->create(['ai_model_id' => $model->id, 'position' => $at + 1]);
         }
         $layla = $this->employeeFor($this->oursOffice, $this->with(['policy' => 'balanced', 'allowed' => ['invented-model', 'third-model']]));
@@ -90,6 +92,7 @@ final class WhichModelsAnEmployeeMayUseTest extends TestCase
         self::assertSame('another-model', (string) app(Router::class)->choose('chat', Classification::INTERNAL)->model->gateway_name, 'Outside the workforce the profile decides as before.');
 
         $third->provider->update(['is_enabled' => false]);
+
         try {
             $chosen();
             self::fail('A model its terms do not name was chosen.');

@@ -16,6 +16,7 @@ use App\Domain\Workforce\Contracts\Skill;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\SkillDesk as Contract;
 use App\Domain\Workforce\Costs\Amounts;
+use App\Domain\Workforce\Governance\FieldsLent;
 use App\Domain\Workforce\Missing\NoPulse;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficeIsClosed;
@@ -203,7 +204,7 @@ final readonly class SkillDesk implements Contract
                 default => $this->ceiling->within($this->mayUse($acting, $deployment, $skill), static fn (): SkillResult => Parts::apart(static fn (): SkillResult => $skill->run(new SkillCall($acting, $input, $pulse, $purse, $before)))),
             };
 
-            return [$this->held($skill, $result), $purse->taken()];
+            return [$this->ofWhatWasLent($this->held($skill, $result), $acting, $deployment, $skill), $purse->taken()];
         } catch (Throwable $broken) {
             // The fault goes to the errors of the platform. Whoever asked hears that it went wrong, and nothing of it.
             report($broken);
@@ -323,7 +324,29 @@ final readonly class SkillDesk implements Contract
         // The version in force now, not the one that was in force when the work began.
         $names = array_intersect($acting->ceiling, (array) ($deployment?->version?->terms['permissions'] ?? $acting->ceiling));
 
-        return array_values(array_intersect($all, self::withWhatTheyStandOn([...$names, ...app(Grants::class)->besideTheCeiling($acting, self::actOf($skill))])));
+        // Out of a file or a record nothing can be left out afterwards, so only what was lent whole counts there.
+        $lent = array_filter(app(Grants::class)->fields($acting, self::actOf($skill)), static fn (?array $fields): bool => $fields === null || $skill->definition()->effect === 'none');
+
+        return array_values(array_intersect($all, self::withWhatTheyStandOn([...$names, ...array_keys($lent)])));
+    }
+
+    /** What was read with a permission that was lent for some kinds of data alone is given without the others, and says so. */
+    private function ofWhatWasLent(SkillResult $result, ActingFor $acting, ?WorkforceDeployment $deployment, Skill $skill): SkillResult
+    {
+        $lent = $acting->ceiling === null ? [] : array_filter($fields = app(Grants::class)->fields($acting, self::actOf($skill)), is_array(...));
+
+        if ($lent === []) {
+            return $result;
+        }
+
+        $whole = [...array_intersect($acting->ceiling, (array) ($deployment?->version?->terms['permissions'] ?? $acting->ceiling)), ...array_keys(array_filter($fields, is_null(...)))];
+        $rests = array_diff(array_map(static fn (string $right): string => explode('@', $right)[0], $result->restsOn), self::withWhatTheyStandOn($whole));
+
+        foreach ($lent as $permission => $may) {
+            array_intersect($rests, self::withWhatTheyStandOn([$permission])) === [] || $result = FieldsLent::only($result, $may);
+        }
+
+        return $result;
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation as O;
 use App\Domain\Approvals\ApprovalWords;
+use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Strategy\Board\BoardPages;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Costs\InDollars;
@@ -245,12 +246,20 @@ final readonly class GovAnswer
         }, $keys));
     }
 
+    /** @return array{key: string, name: string, name_ar: string} */
+    public static function activity(string $key): array
+    {
+        return ['key' => $key, 'name' => ActivityRegistry::get($key)->label ?? $key, 'name_ar' => ActivityRegistry::get($key)->labelAr ?? $key];
+    }
+
     /** @return array<string, mixed> */
     public static function policy(WorkforcePolicy $one, bool $governs): array
     {
         return [
             'id' => (int) $one->id, 'act' => self::said('acts', $one->act), 'rule' => self::said('rules', $one->rule), 'data' => $one->data,
-            'department' => $one->department === null ? null : StaffAnswer::named($one->department), 'because' => $one->because,
+            'department' => $one->department === null ? null : StaffAnswer::named($one->department),
+            // A brand this reader may not open is told as one, without its name.
+            'brand' => $one->brand_id === null ? null : ['id' => $one->brand_id, 'name' => $one->brand?->name, 'name_ar' => $one->brand?->name_ar], 'activity' => $one->activity === null ? null : self::activity($one->activity), 'because' => $one->because,
             'set_by' => StaffAnswer::person($one->setter), 'set_at' => $one->set_at?->toIso8601String(),
             'ended_by' => StaffAnswer::person($one->ender), 'ended_at' => $one->ended_at?->toIso8601String(), 'ended_because' => $one->ended_because,
             'may' => $governs && $one->ended_at === null ? ['end'] : [],
@@ -263,7 +272,7 @@ final readonly class GovAnswer
         $takesBack = $reader !== null && array_any([P::WORKFORCE_GOVERN, P::WORKFORCE_STOP], static fn (string $right): bool => OfficesInReach::holdsFor($reader, $right, $office));
 
         return [
-            'id' => (int) $one->id, 'employee' => StaffAnswer::employee($one->deployment), 'order_id' => $one->order_id, 'permissions' => self::permissions($one->permissions), 'acts' => self::each('acts', $one->acts),
+            'id' => (int) $one->id, 'employee' => StaffAnswer::employee($one->deployment), 'order_id' => $one->order_id, 'permissions' => self::permissions($one->permissions), 'acts' => self::each('acts', $one->acts), 'fields' => self::each('fields', $one->fields),
             'purpose' => $one->purpose, 'because' => $one->because, 'state' => self::said('grants', $one->stateNow()), 'ends_at' => $one->ends_at?->toIso8601String(),
             'asked_by' => StaffAnswer::person($one->asker), 'asked_by_itself' => $one->asked_by_deployment_id !== null, 'asked_at' => $one->asked_at?->toIso8601String(),
             'given_by' => StaffAnswer::person($one->giver), 'given_at' => $one->given_at?->toIso8601String(),

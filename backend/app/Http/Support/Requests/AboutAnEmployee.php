@@ -23,6 +23,7 @@ final class AboutAnEmployee implements SaysWhatIsAsked
                 ->money('budget', $asked['budget']['month'] ?? null, $asked['budget']['currency'] ?? null),
             ApprovalOperation::WORKFORCE_GRANT_GIVE => $said->items('permissions_asked', self::permissions($asked['permissions'] ?? []))
                 ->items('acts_asked', self::acts($asked['acts'] ?? []))
+                ->items('fields_asked', self::said('fields', $asked['fields'] ?? []))
                 ->typed('purpose', $asked['purpose'] ?? null)->typed('why', $asked['because'] ?? null)
                 ->day('until', $asked['ends_at'] ?? null),
             ApprovalOperation::WORKFORCE_WORK_APPROVE => $said->typed('purpose', WhatIsAsked::purpose($request))
@@ -68,6 +69,15 @@ final class AboutAnEmployee implements SaysWhatIsAsked
      */
     private static function acts(array $keys): array
     {
-        return array_values(array_map(static fn (mixed $key): array => ['en' => (string) __('workforce_gov.acts.'.$key, [], 'en'), 'ar' => (string) __('workforce_gov.acts.'.$key, [], 'ar')], $keys));
+        return self::said('acts', $keys);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $keys
+     * @return list<array{en: string, ar: string}>
+     */
+    private static function said(string $group, array $keys): array
+    {
+        return array_values(array_map(static fn (mixed $key): array => ['en' => (string) __('workforce_gov.'.$group.'.'.$key, [], 'en'), 'ar' => (string) __('workforce_gov.'.$group.'.'.$key, [], 'ar')], $keys));
     }
 }

@@ -7,11 +7,13 @@ namespace App\Domain\Workforce\Costs;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Strategy\Ports\StateOfTheBooks;
 use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Contracts\Grants;
 use App\Domain\Workforce\Contracts\Pulse;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\SkillDesk;
 use App\Domain\Workforce\Skills\Figure;
 use App\Domain\Workforce\Skills\SkillDefinition;
+use App\Domain\Workforce\Skills\SkillDesk as Skills;
 use App\Domain\Workforce\Skills\SkillResult;
 use App\Models\WorkforceKeptResult;
 use Carbon\CarbonImmutable;
@@ -24,20 +26,21 @@ use Carbon\CarbonImmutable;
 final readonly class KeptResults implements SkillDesk
 {
     /** Raised when a kept row can no longer be read as it was written. */
-    private const SHAPE = 1;
+    private const SHAPE = 2;
 
-    public function __construct(private SkillDesk $desk, private SkillCatalogue $catalogue, private AccountInView $accounts, private StateOfTheBooks $books, private OfficeDay $days) {}
+    public function __construct(private SkillDesk $desk, private SkillCatalogue $catalogue, private AccountInView $accounts, private StateOfTheBooks $books, private OfficeDay $days, private Grants $grants) {}
 
     public function use(ActingFor $acting, string $skill, array $input, ?Pulse $pulse = null): SkillResult
     {
         $work = fn (): SkillResult => $this->accounts->during($skill, fn (): SkillResult => $this->desk->use($acting, $skill, $input, $pulse));
-        $definition = $this->catalogue->get($skill)?->definition();
+        $known = $this->catalogue->get($skill);
+        $definition = $known?->definition();
 
         if ($definition === null || $definition->cost === 'none' || $definition->effect !== 'none') {
             return $work();
         }
 
-        $digest = $this->digest($acting, $definition, $input);
+        $digest = $this->digest($acting, $definition, $input, Skills::actOf($known));
         $kept = WorkforceKeptResult::query()->where('office_id', $acting->office->id)->where('skill_key', $skill)->where('skill_version', $definition->version)->where('digest', $digest)
             ->where('good_until', '>', now())->first();
 
@@ -66,8 +69,8 @@ final readonly class KeptResults implements SkillDesk
         return $this->desk->whyNot($acting, $skill, $input, $restsOn);
     }
 
-    /** What would make it another question: the day, the books, whose rights it is seen with, and what was asked. */
-    private function digest(ActingFor $acting, SkillDefinition $skill, array $input): string
+    /** What would make it another question: the day, the books, whose rights it is seen with and what was lent beside them, and what was asked. */
+    private function digest(ActingFor $acting, SkillDefinition $skill, array $input, string $act): string
     {
         $rights = $acting->user->authorityOnRecord();
         sort($rights);
@@ -76,7 +79,7 @@ final readonly class KeptResults implements SkillDesk
         $books = array_values(array_unique(array_merge(...array_map(CompanyAuthority::companiesBehind(...), $acting->office->companyIds()))));
         sort($books);
 
-        return hash('sha256', json_encode([self::SHAPE, $skill->key, $skill->version, self::ordered($input), (int) $acting->user->id, $rights, $ceiling, $books, $this->books->stateOf($books), $this->days->now($acting->office)->toDateString(), $acting->office->state], JSON_THROW_ON_ERROR));
+        return hash('sha256', json_encode([self::SHAPE, $skill->key, $skill->version, self::ordered($input), (int) $acting->user->id, $rights, $ceiling, $this->grants->fields($acting, $act), $books, $this->books->stateOf($books), $this->days->now($acting->office)->toDateString(), $acting->office->state], JSON_THROW_ON_ERROR));
     }
 
     /** @return array<string, mixed> */

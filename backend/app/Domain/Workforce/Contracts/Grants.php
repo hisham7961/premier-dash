@@ -17,4 +17,11 @@ interface Grants
      * @return list<string> the permissions that stand beside the ceiling now
      */
     public function besideTheCeiling(ActingFor $acting, ?string $act = null): array;
+
+    /**
+     * The same permissions, each with the kinds of data that may be read with it.
+     *
+     * @return array<string, list<string>|null> null: everything the permission opens
+     */
+    public function fields(ActingFor $acting, ?string $act = null): array;
 }
