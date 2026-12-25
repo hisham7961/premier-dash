@@ -182,7 +182,7 @@
     {
         "file": "backend/lang/ar/strategy_cso.php",
         "kinds": ["language"],
-        "what": "",
+        "what": "يقوم وحده بما يلي|عدد أيام الانتظار قبل التذكير|لا يرسل تذكير",
         "why": "A request for approval keeps the words it was made with, because those are what is signed."
     }
 ]
