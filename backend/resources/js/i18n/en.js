@@ -15359,6 +15359,16 @@ export default {
                     cancelled: 'Report stopped',
                     held: 'Report kept past its end',
                 },
+                workforce: {
+                    center: {
+                        turned_on: 'Workforce center turned on',
+                        turned_off: 'Workforce center turned off',
+                    },
+                    office: {
+                        opened: 'Office of the workforce opened',
+                        state_changed: 'Office of the workforce turned on, off, paused or stopped',
+                    },
+                },
                 strategy: {
                     decision: {
                         opened: 'Decision opened',
@@ -17158,6 +17168,7 @@ export default {
             legal: 'Legal and compliance',
             tax: 'Tax',
             strategy: 'Strategic Intelligence Center',
+            workforce: 'AI Workforce Center',
         },
     },
 

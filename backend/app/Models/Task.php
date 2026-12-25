@@ -176,8 +176,11 @@ class Task extends Model
 
     public const SCOPE_LEGAL_ENTITY = 'legal_entity';
 
+    /** Of a group. Work of one company stays filed under that company, whoever does it. */
+    public const SCOPE_OFFICE = 'office';
+
     /** @var list<string> */
-    public const SCOPE_KINDS = [self::SCOPE_GLOBAL, self::SCOPE_COMPANY, self::SCOPE_LEGAL_ENTITY];
+    public const SCOPE_KINDS = [self::SCOPE_GLOBAL, self::SCOPE_COMPANY, self::SCOPE_LEGAL_ENTITY, self::SCOPE_OFFICE];
 
     /** Somebody opened it. */
     public const BY_A_PERSON = 'person';
@@ -188,8 +191,11 @@ class Task extends Model
     /** The legal officer opened it by itself, in the run it names. */
     public const BY_THE_OFFICER = 'officer';
 
+    /** An employee opened it, inside a piece of work somebody had asked for. */
+    public const BY_THE_WORKFORCE = 'workforce';
+
     /** @var list<string> */
-    public const ORIGINS = [self::BY_A_PERSON, self::BY_A_SCHEDULE, self::BY_THE_OFFICER];
+    public const ORIGINS = [self::BY_A_PERSON, self::BY_A_SCHEDULE, self::BY_THE_OFFICER, self::BY_THE_WORKFORCE];
 
     protected $guarded = ['id'];
 

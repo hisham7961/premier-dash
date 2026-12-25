@@ -57,6 +57,10 @@ return [
             'analyses' => ['prepare' => 'Writing plans and saying how they go'],
             'analysis' => ['prepare' => 'Writing plans and saying how they go'],
         ],
+        'workforce' => [
+            'group' => 'The office of a group',
+            'settings' => ['turn' => 'Turning the center and an office on and off'],
+        ],
         'legal' => [
             'thresholds' => ['forecast' => 'The forecast of when a limit is reached'],
             'tax' => ['consistency' => 'The check of what was charged against these settings'],

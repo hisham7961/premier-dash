@@ -96,6 +96,7 @@ and held by `ModuleBoundaryTest`.
 | `Support` | Redaction, figure formatting, data versioning | `Money` |
 | `Sync` | Jobs, checkpoints, cursors, mappers, error capture | `Business`, `Money`, `Odoo`, `Tax` |
 | `Tax` | Tax categories, classification, registration consistency | `Access` |
+| `Workforce` | V6's AI Workforce Center: offices of one company or of a group, who works in them, on what, for whom and with which result, and the events of all that. It holds no figure, no rule of law, no strategy and no model of its own | `Access` |
 
 `Access` depends on `Platform` for one thing only: federated sign-in reads Google's and
 Apple's `client_id` — and whether the owner has enabled either at all — from the integration
@@ -120,6 +121,11 @@ imports neither `Legal` nor `Odoo`.
 it reads a mirrored table. It imports neither `Legal` nor `Ai` nor `Odoo`; what they know comes through the
 ports in `Strategy\Ports`, answered in `app/Providers/Strategy`, each with an answer of its own while nobody
 stands behind it. `Research` knows of neither officer, and no row of it says who asked or why.
+
+`Workforce` stands above all of them: it may use what `WorkforceBoundaryTest` lists, and none of them imports it. Where an older module has
+something to tell it, that is an event or an interface of the older one, answered in `app/Providers/Workforce`.
+Its pieces meet in `Workforce\Contracts`, each with an empty answer in `Workforce\Missing` while nobody stands
+behind it.
 
 **This table was wrong in both directions until the pre-V4 review.** It had nine rows for a tree
 with seventeen directories — silent about `Intelligence` and `Ai`, the two largest — and the
