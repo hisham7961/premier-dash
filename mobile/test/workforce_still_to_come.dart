@@ -7,16 +7,13 @@ const workforceStillToCome = <String>{
   'workforce.rooms',
   'workforce.rooms.arrange',
   'workforce.rooms.versions',
-  'workforce.work',
-  'workforce.work.item',
-  'workforce.ask',
-  'workforce.projects',
-  'workforce.projects.item',
-  'workforce.results',
-  'workforce.results.item',
   'workforce.employee.look',
-  'workforce.mine',
   'workforce.look',
+  'workforce.messages',
+  'workforce.messages.one',
+  'workforce.meetings',
+  'workforce.meetings.one',
+  'workforce.assistant',
 };
 
 /// Pages this app has and the table of the server names not yet, while the pieces of the center are joined one

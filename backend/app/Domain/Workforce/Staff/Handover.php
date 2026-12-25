@@ -65,7 +65,9 @@ final readonly class Handover
         $acting = ActingFor::person($by, $office);
         $each = function (Builder $orders, \Closure $act) use ($office, $by, &$handed, &$left): void {
             // One after the other: handing on the first may already change what stands behind the next.
-            foreach ($orders->orderBy('id')->pluck('id') as $one) {
+            // What an assistant does for its person alone is no work of the office: it is neither shown nor handed to others.
+            // What a closed meeting gave is handed on like the rest, and its title is not told.
+            foreach ($orders->workOfTheOffice($by)->orderBy('id')->pluck('id') as $one) {
                 $order = WorkforceOrder::query()->withoutGlobalScopes()->with(['task' => static fn ($task) => $task->withoutGlobalScopes()])->findOrFail($one);
                 $why = OrderRights::of($order, $by, $office)->whyNot('reassign');
                 $problems = $why === null ? $act($order) : [$why];

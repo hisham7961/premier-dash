@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Workforce\Base;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Support\Reading\Folded;
+use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Staff\StaffDesk;
 use App\Domain\Workforce\Studio\Beginnings;
 use App\Domain\Workforce\Studio\ProposalAnswers;
@@ -36,7 +38,9 @@ final class EmployeesController extends Controller
         $asked = $request->validated();
         $direction = $asked['direction'] ?? 'asc';
         $language = $request->user()->locale === 'en' ? 'en' : 'ar';
-        $found = WorkforceDeployment::query()->with(StaffAnswer::ROW)
+        // Whoever staffs the office tests and approves assistants as well. Everybody else is shown their own.
+        $staffs = array_any([Permissions::WORKFORCE_STAFF, Permissions::WORKFORCE_APPOINT], static fn (string $one): bool => OfficesInReach::holdsFor($request->user(), $one, $office));
+        $found = WorkforceDeployment::query()->with(StaffAnswer::ROW)->when(! $staffs, static fn (Builder $all): Builder => $all->seenBy($request->user()))
             ->join('workforce_employees', 'workforce_employees.id', '=', 'workforce_deployments.employee_id')
             ->leftJoin('workforce_departments', 'workforce_departments.id', '=', 'workforce_deployments.department_id')
             ->select('workforce_deployments.*')

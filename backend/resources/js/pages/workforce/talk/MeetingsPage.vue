@@ -1,0 +1,67 @@
+<script setup>
+/* The meetings of an office: what runs now, what is asked for or planned, and what was held, with its minutes. Strategic ones are held in their own center. */
+import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import CallMeeting from '../../../components/workforce/talk/CallMeeting.vue';
+import FilterBar from '../../../components/legal/FilterBar.vue';
+import MeetingRow from '../../../components/workforce/talk/MeetingRow.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import SearchField from '../../../components/legal/SearchField.vue';
+import SegmentedTabs from '../../../components/SegmentedTabs.vue';
+import TablePager from '../../../components/TablePager.vue';
+import UiButton from '../../../components/UiButton.vue';
+import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
+import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
+import { isolateFigures } from '../../../components/figureText.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
+import { useWhileUnderWay } from '../../../composables/useWhileUnderWay.js';
+import { useWorkforceList } from '../../../composables/useWorkforceList.js';
+import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
+
+const { t, tn } = useI18n();
+const word = (key) => t(`workforce.talk.meetings.${key}`);
+const router = useRouter();
+const opens = useOpenable();
+const list = useWorkforceList(async (ask, { part, q, page, per_page: size }) => {
+    const { data, meta } = await ask('/meetings', { state: part || 'coming', ...(q ? { words: q } : {}), ...(page ? { page } : {}), ...(size ? { per_page: size } : {}) });
+
+    return { data, meta: { ...meta, last_page: meta.pages, per_page: Number(size ?? 25) } };
+}, ['part', 'q']);
+const { filters, rows, meta, set } = list;
+const part = computed(() => filters.value.part || 'coming');
+const parts = computed(() => ['coming', 'past'].map((value) => ({ value, label: word(value) })));
+const mayCall = computed(() => meta.value?.may?.includes('call') === true);
+
+/** Which run in this moment, those that are not the reader's with no more than that they run. */
+const now = useWorkforceResource((ask) => ask('/meetings/now'));
+const closed = computed(() => (now.data.value?.data ?? []).filter((one) => !one.is_yours_to_open).length);
+useWhileUnderWay(() => (now.data.value?.data.length ?? 0) > 0, () => { now.load(); list.resource.load(); }, 20000);
+
+const isCalling = ref(false);
+const called = (meeting) => { if (opens(meeting.to)) router.push(meeting.to); else list.resource.load(); };
+</script>
+
+<template>
+  <WorkforcePage :title="t('workforce.talk.pages.meetings')" :subtitle="word('subtitle')">
+    <template v-if="mayCall" #actions><UiButton variant="primary" @click="isCalling = true">{{ word('call') }}</UiButton></template>
+    <SegmentedTabs :model-value="part" :options="parts" :aria-label="t('workforce.talk.pages.meetings')" @update:model-value="set({ part: $event === 'coming' ? '' : $event })" />
+    <FilterBar>
+      <SearchField id="meetings-q" :model-value="filters.q" :label="word('find')" @update:model-value="set({ q: $event })" />
+    </FilterBar>
+    <WorkforceRegion quiet :title="word(part)" :resource="list.resource" :rows="5" :is-empty="(answer) => answer.data.length === 0" :empty="filters.q ? word('noneFits') : word(part === 'past' ? 'nonePast' : 'none')">
+      <ul class="meetings"><MeetingRow v-for="one in rows" :key="one.id" :meeting="one" /></ul>
+      <TablePager v-if="meta && meta.total > 25" :meta="meta" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" />
+      <template #empty><UiButton v-if="filters.q" size="sm" @click="list.clear()">{{ word('showAll') }}</UiButton></template>
+    </WorkforceRegion>
+    <p v-if="closed > 0" class="aside">{{ isolateFigures(tn('workforce.talk.meetings.closed', closed)) }}</p>
+    <p class="aside"><span>{{ word('strategic') }}</span><OpenableLink to="/strategy/decisions">{{ word('warRoom') }}</OpenableLink><OpenableLink to="/strategy/office">{{ word('morning') }}</OpenableLink></p>
+    <CallMeeting v-if="isCalling" @close="isCalling = false" @done="called" />
+  </WorkforcePage>
+</template>
+
+<style scoped>
+.meetings { margin: 0; padding: 4px 18px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.aside { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.aside a { display: inline-flex; align-items: center; min-height: 32px; font-weight: 600; color: var(--brand-ink); }
+</style>

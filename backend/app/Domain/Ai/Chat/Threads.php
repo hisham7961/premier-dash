@@ -98,7 +98,7 @@ final readonly class Threads
     private static function keyOf(CompanyContext $companies, ?AskedAbout $about): string
     {
         return hash('sha256', (string) json_encode([
-            self::sorted($companies->ids()), $about?->kind, $about?->id, $about?->legalEntityId,
+            self::sorted($companies->ids()), $about?->kind, $about?->id, $about === null || ! $about->isOfAnOffice() ? $about?->legalEntityId : $about->legalEntityIds,
             $about?->range->start->toDateString(), $about?->range->end->toDateString(),
         ]));
     }

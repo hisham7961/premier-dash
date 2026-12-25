@@ -1,0 +1,1932 @@
+{
+ "/workforce/offices/21/playbooks": {
+  "data": [
+   {
+    "key": "launch",
+    "version": 1,
+    "name": "Launch of a brand or a line",
+    "name_ar": "إطلاق علامة أو خط منتجات",
+    "result": "Whether it is worth launching",
+    "result_ar": "هل يستحق الإطلاق",
+    "decides": {
+     "key": "strategic",
+     "text": "The decision board decides",
+     "text_ar": "يُحسم في لوحة القرارات"
+    },
+    "takes": [
+     {
+      "key": "subject",
+      "required": true
+     },
+     {
+      "key": "country",
+      "required": true
+     }
+    ],
+    "steps": [
+     {
+      "key": "market",
+      "title": "What is known of the market",
+      "title_ar": "ما يُعرف عن السوق",
+      "method": "market_picture",
+      "after": [],
+      "may_be_missing": false,
+      "role": {
+       "key": "market_role",
+       "name": "Market Researcher",
+       "name_ar": "باحث أسواق"
+      }
+     },
+     {
+      "key": "demand",
+      "title": "What public sources say",
+      "title_ar": "ما تقوله المصادر العامة",
+      "method": "demand_picture",
+      "after": [],
+      "may_be_missing": true,
+      "role": {
+       "key": "demand_role",
+       "name": "Opportunity Scout",
+       "name_ar": "مكتشف الفرص"
+      }
+     },
+     {
+      "key": "fit",
+      "title": "How it fits",
+      "title_ar": "مدى الانسجام",
+      "method": "fit_picture",
+      "after": [
+       "market"
+      ],
+      "may_be_missing": false,
+      "role": {
+       "key": "fit_role",
+       "name": "Chief Strategy Officer",
+       "name_ar": "مدير الاستراتيجية"
+      }
+     }
+    ]
+   }
+  ],
+  "meta": {
+   "may": [
+    "ask"
+   ]
+  }
+ },
+ "/workforce/offices/21/ask": {
+  "data": {
+   "can_begin": true,
+   "made_by": {
+    "key": "playbook",
+    "text": "From a playbook",
+    "text_ar": "من دليل عمل"
+   },
+   "chief": {
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "id": "d48",
+    "being": "ai",
+    "name": "Nour",
+    "name_ar": "نور",
+    "title": "Chief of Staff",
+    "title_ar": "مدير المكتب التنفيذي",
+    "state": "active",
+    "to": "/workforce/employees/48?office=21"
+   },
+   "understood": {
+    "purpose": {
+     "text": "Launch of a brand or a line: hair care",
+     "text_ar": "إطلاق علامة أو خط منتجات: العناية بالشعر"
+    },
+    "playbook": "launch",
+    "version": 1,
+    "language": "en",
+    "period": {
+     "range": "last_365_days"
+    },
+    "inputs": [
+     {
+      "key": "subject",
+      "value": "hair care",
+      "text": "hair care",
+      "text_ar": "العناية بالشعر",
+      "from": {
+       "key": "said",
+       "text": "You said it",
+       "text_ar": "ذكرته في الطلب"
+      }
+     },
+     {
+      "key": "country",
+      "value": "SA",
+      "text": "Saudi Arabia",
+      "text_ar": "السعودية",
+      "from": {
+       "key": "said",
+       "text": "You said it",
+       "text_ar": "ذكرته في الطلب"
+      }
+     }
+    ],
+    "known": {},
+    "outside": [
+     {
+      "key": "buy",
+      "text": "It orders nothing.",
+      "text_ar": "لا يطلب شراء أي شيء."
+     }
+    ],
+    "decides": {
+     "key": "strategic",
+     "text": "The decision board decides",
+     "text_ar": "يُحسم في لوحة القرارات"
+    },
+    "model": null,
+    "why_no_model": null
+   },
+   "question": null,
+   "problems": [],
+   "steps": [
+    {
+     "key": "market",
+     "title": "What is known of the market",
+     "title_ar": "ما يُعرف عن السوق",
+     "method": "market_picture",
+     "skill": null,
+     "role": {
+      "key": "market_role",
+      "name": "Market Researcher",
+      "name_ar": "باحث أسواق"
+     },
+     "who": {
+      "department": null,
+      "department_ar": null,
+      "look": {
+       "cast": null
+      },
+      "id": "d49",
+      "being": "ai",
+      "name": "Sami",
+      "name_ar": "سامي",
+      "title": "Market Researcher",
+      "title_ar": "باحث أسواق",
+      "state": "active",
+      "to": "/workforce/employees/49?office=21"
+     },
+     "reviewer": null,
+     "after": [],
+     "at": 1,
+     "risk": "routine",
+     "risk_text": {
+      "text": "usual",
+      "text_ar": "معتاد"
+     },
+     "may_be_missing": false,
+     "why_nobody": null,
+     "instead": [],
+     "became": null
+    },
+    {
+     "key": "demand",
+     "title": "What public sources say",
+     "title_ar": "ما تقوله المصادر العامة",
+     "method": "demand_picture",
+     "skill": null,
+     "role": {
+      "key": "demand_role",
+      "name": "Opportunity Scout",
+      "name_ar": "مكتشف الفرص"
+     },
+     "who": null,
+     "reviewer": null,
+     "after": [],
+     "at": 1,
+     "risk": "routine",
+     "risk_text": {
+      "text": "usual",
+      "text_ar": "معتاد"
+     },
+     "may_be_missing": true,
+     "why_nobody": {
+      "key": "nobody_has_this_role",
+      "text": "Nobody in this office has this role.",
+      "text_ar": "لا أحد في هذا المكتب يشغل هذا الدور."
+     },
+     "instead": [
+      {
+       "department": null,
+       "department_ar": null,
+       "look": {
+        "cast": null
+       },
+       "id": "d49",
+       "being": "ai",
+       "name": "Sami",
+       "name_ar": "سامي",
+       "title": "Market Researcher",
+       "title_ar": "باحث أسواق",
+       "state": "active",
+       "to": "/workforce/employees/49?office=21"
+      }
+     ],
+     "became": null
+    },
+    {
+     "key": "fit",
+     "title": "How it fits",
+     "title_ar": "مدى الانسجام",
+     "method": "fit_picture",
+     "skill": null,
+     "role": {
+      "key": "fit_role",
+      "name": "Chief Strategy Officer",
+      "name_ar": "مدير الاستراتيجية"
+     },
+     "who": {
+      "department": null,
+      "department_ar": null,
+      "look": {
+       "cast": null
+      },
+      "id": "d50",
+      "being": "ai",
+      "name": "Reem",
+      "name_ar": "ريم",
+      "title": "Chief Strategy Officer",
+      "title_ar": "مدير الاستراتيجية",
+      "state": "active",
+      "to": "/workforce/employees/50?office=21"
+     },
+     "reviewer": null,
+     "after": [
+      "market"
+     ],
+     "at": 2,
+     "risk": "routine",
+     "risk_text": {
+      "text": "usual",
+      "text_ar": "معتاد"
+     },
+     "may_be_missing": false,
+     "why_nobody": null,
+     "instead": [],
+     "became": null
+    }
+   ],
+   "missing": [
+    {
+     "step": "demand",
+     "role": {
+      "key": "opportunity_scout",
+      "name": "Opportunity Scout",
+      "name_ar": "مكتشف الفرص"
+     },
+     "needed": false,
+     "why": {
+      "key": "nobody_has_this_role",
+      "text": "Nobody in this office has this role.",
+      "text_ar": "لا أحد في هذا المكتب يشغل هذا الدور."
+     },
+     "instead": [
+      {
+       "department": null,
+       "department_ar": null,
+       "look": {
+        "cast": null
+       },
+       "id": "d49",
+       "being": "ai",
+       "name": "Sami",
+       "name_ar": "سامي",
+       "title": "Market Researcher",
+       "title_ar": "باحث أسواق",
+       "state": "active",
+       "to": "/workforce/employees/49?office=21"
+      }
+     ]
+    }
+   ],
+   "risk": "moderate",
+   "cost": {
+    "state": "nothing",
+    "amount": null,
+    "currency": null,
+    "why": null,
+    "text": "No cost: only the built-in engines work",
+    "text_ar": "بلا تكلفة"
+   },
+   "limits": {
+    "steps": 12,
+    "at_once": 4,
+    "attempts": 3,
+    "seconds": 900
+   },
+   "will_not": [
+    {
+     "key": "buy",
+     "text": "It orders nothing.",
+     "text_ar": "لا يطلب شراء أي شيء."
+    },
+    {
+     "key": "pay",
+     "text": "It pays nothing.",
+     "text_ar": "لا يدفع أي مبلغ."
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/ask?question": {
+  "data": {
+   "can_begin": false,
+   "made_by": {
+    "key": "playbook",
+    "text": "From a playbook",
+    "text_ar": "من دليل عمل"
+   },
+   "chief": {
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "id": "d48",
+    "being": "ai",
+    "name": "Nour",
+    "name_ar": "نور",
+    "title": "Chief of Staff",
+    "title_ar": "مدير المكتب التنفيذي",
+    "state": "active",
+    "to": "/workforce/employees/48?office=21"
+   },
+   "understood": {
+    "purpose": {
+     "text": "Launch of a brand or a line: hair care",
+     "text_ar": "إطلاق علامة أو خط منتجات: العناية بالشعر"
+    },
+    "playbook": "launch",
+    "version": 1,
+    "language": "en",
+    "period": {
+     "range": "last_365_days"
+    },
+    "inputs": [
+     {
+      "key": "subject",
+      "value": "hair care",
+      "text": "hair care",
+      "text_ar": "العناية بالشعر",
+      "from": {
+       "key": "said",
+       "text": "You said it",
+       "text_ar": "ذكرته في الطلب"
+      }
+     },
+     {
+      "key": "country",
+      "value": "SA",
+      "text": "Saudi Arabia",
+      "text_ar": "السعودية",
+      "from": {
+       "key": "said",
+       "text": "You said it",
+       "text_ar": "ذكرته في الطلب"
+      }
+     }
+    ],
+    "known": {},
+    "outside": [
+     {
+      "key": "buy",
+      "text": "It orders nothing.",
+      "text_ar": "لا يطلب شراء أي شيء."
+     }
+    ],
+    "decides": {
+     "key": "strategic",
+     "text": "The decision board decides",
+     "text_ar": "يُحسم في لوحة القرارات"
+    },
+    "model": null,
+    "why_no_model": null
+   },
+   "question": {
+    "key": "countries",
+    "step": null,
+    "field": null,
+    "type": "several",
+    "more": true,
+    "text": "Which countries are meant?",
+    "text_ar": "ما البلدان المقصودة؟",
+    "choices": [
+     {
+      "value": "KW",
+      "label": "Kuwait",
+      "label_ar": "الكويت"
+     },
+     {
+      "value": "SA",
+      "label": "Saudi Arabia",
+      "label_ar": "السعودية"
+     }
+    ]
+   },
+   "problems": [],
+   "steps": [],
+   "missing": [],
+   "risk": "moderate",
+   "cost": {
+    "state": "nothing",
+    "amount": null,
+    "currency": null,
+    "why": null,
+    "text": "No cost: only the built-in engines work",
+    "text_ar": "بلا تكلفة"
+   },
+   "limits": {
+    "steps": 12,
+    "at_once": 4,
+    "attempts": 3,
+    "seconds": 900
+   },
+   "will_not": [
+    {
+     "key": "buy",
+     "text": "It orders nothing.",
+     "text_ar": "لا يطلب شراء أي شيء."
+    },
+    {
+     "key": "pay",
+     "text": "It pays nothing.",
+     "text_ar": "لا يدفع أي مبلغ."
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/projects": {
+  "data": [
+   {
+    "id": 4,
+    "title": "Project 4",
+    "playbook": "launch",
+    "state": "proposed",
+    "state_text": {
+     "text": "Waits for approval",
+     "text_ar": "Waits for approval"
+    },
+    "state_at": "2026-12-22T09:00:00Z",
+    "why": null,
+    "steps": null,
+    "priority": "high",
+    "priority_text": {
+     "text": "normal",
+     "text_ar": "عادية"
+    },
+    "risk": "routine",
+    "risk_text": {
+     "text": "usual",
+     "text_ar": "معتاد"
+    },
+    "decides": {
+     "key": "strategic",
+     "text": "The decision board decides",
+     "text_ar": "يُحسم في لوحة القرارات"
+    },
+    "comes_first": null,
+    "due_on": "2027-01-20",
+    "look_on": null,
+    "chief": {
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "id": "d48",
+     "being": "ai",
+     "name": "Nour",
+     "name_ar": "نور",
+     "title": "Chief of Staff",
+     "title_ar": "مدير المكتب التنفيذي",
+     "state": "active",
+     "to": "/workforce/employees/48?office=21"
+    },
+    "asked_by": {
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "id": "u7",
+     "being": "human",
+     "name": "Huda",
+     "name_ar": "هدى",
+     "title": null,
+     "title_ar": null,
+     "state": null,
+     "to": "/workforce/people/7"
+    },
+    "responsible": {
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "id": "u7",
+     "being": "human",
+     "name": "Huda",
+     "name_ar": "هدى",
+     "title": null,
+     "title_ar": null,
+     "state": null,
+     "to": "/workforce/people/7"
+    },
+    "order_id": null,
+    "at": "2026-12-22T09:00:00Z",
+    "seen": 3,
+    "to": "/workforce/projects/4"
+   },
+   {
+    "id": 5,
+    "title": "Project 5",
+    "playbook": "launch",
+    "state": "running",
+    "state_text": {
+     "text": "Under way",
+     "text_ar": "Under way"
+    },
+    "state_at": "2026-12-22T09:00:00Z",
+    "why": null,
+    "steps": {
+     "all": 3,
+     "done": 1,
+     "without": 1
+    },
+    "priority": "normal",
+    "priority_text": {
+     "text": "normal",
+     "text_ar": "عادية"
+    },
+    "risk": "routine",
+    "risk_text": {
+     "text": "usual",
+     "text_ar": "معتاد"
+    },
+    "decides": {
+     "key": "strategic",
+     "text": "The decision board decides",
+     "text_ar": "يُحسم في لوحة القرارات"
+    },
+    "comes_first": {
+     "because": [
+      {
+       "key": "due",
+       "text": "It is due soon",
+       "text_ar": "موعده قريب"
+      }
+     ]
+    },
+    "due_on": null,
+    "look_on": null,
+    "chief": {
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "id": "d48",
+     "being": "ai",
+     "name": "Nour",
+     "name_ar": "نور",
+     "title": "Chief of Staff",
+     "title_ar": "مدير المكتب التنفيذي",
+     "state": "active",
+     "to": "/workforce/employees/48?office=21"
+    },
+    "asked_by": {
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "id": "u7",
+     "being": "human",
+     "name": "Huda",
+     "name_ar": "هدى",
+     "title": null,
+     "title_ar": null,
+     "state": null,
+     "to": "/workforce/people/7"
+    },
+    "responsible": {
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "id": "u7",
+     "being": "human",
+     "name": "Huda",
+     "name_ar": "هدى",
+     "title": null,
+     "title_ar": null,
+     "state": null,
+     "to": "/workforce/people/7"
+    },
+    "order_id": null,
+    "at": "2026-12-22T09:00:00Z",
+    "seen": 3,
+    "to": "/workforce/projects/5"
+   }
+  ],
+  "meta": {
+   "total": 2,
+   "page": 1,
+   "pages": 1,
+   "may": [
+    "ask"
+   ],
+   "counts": [
+    {
+     "state": "planning",
+     "text": "Being planned",
+     "text_ar": "Being planned",
+     "count": 0
+    },
+    {
+     "state": "proposed",
+     "text": "Waits for approval",
+     "text_ar": "Waits for approval",
+     "count": 1
+    },
+    {
+     "state": "running",
+     "text": "Under way",
+     "text_ar": "Under way",
+     "count": 1
+    },
+    {
+     "state": "stuck",
+     "text": "Held up",
+     "text_ar": "Held up",
+     "count": 0
+    },
+    {
+     "state": "to_decide",
+     "text": "Waits for a decision",
+     "text_ar": "Waits for a decision",
+     "count": 0
+    },
+    {
+     "state": "completed",
+     "text": "Finished",
+     "text_ar": "Finished",
+     "count": 2
+    },
+    {
+     "state": "refused",
+     "text": "Refused",
+     "text_ar": "Refused",
+     "count": 0
+    },
+    {
+     "state": "cancelled",
+     "text": "Called off",
+     "text_ar": "Called off",
+     "count": 0
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/projects/4": {
+  "data": {
+   "id": 4,
+   "title": "Project 4",
+   "playbook": "launch",
+   "state": "proposed",
+   "state_text": {
+    "text": "Waits for approval",
+    "text_ar": "Waits for approval"
+   },
+   "state_at": "2026-12-22T09:00:00Z",
+   "why": null,
+   "steps": null,
+   "priority": "normal",
+   "priority_text": {
+    "text": "normal",
+    "text_ar": "عادية"
+   },
+   "risk": "routine",
+   "risk_text": {
+    "text": "usual",
+    "text_ar": "معتاد"
+   },
+   "decides": {
+    "key": "strategic",
+    "text": "The decision board decides",
+    "text_ar": "يُحسم في لوحة القرارات"
+   },
+   "comes_first": null,
+   "due_on": null,
+   "look_on": null,
+   "chief": {
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "id": "d48",
+    "being": "ai",
+    "name": "Nour",
+    "name_ar": "نور",
+    "title": "Chief of Staff",
+    "title_ar": "مدير المكتب التنفيذي",
+    "state": "active",
+    "to": "/workforce/employees/48?office=21"
+   },
+   "asked_by": {
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "id": "u7",
+    "being": "human",
+    "name": "Huda",
+    "name_ar": "هدى",
+    "title": null,
+    "title_ar": null,
+    "state": null,
+    "to": "/workforce/people/7"
+   },
+   "responsible": {
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "id": "u7",
+    "being": "human",
+    "name": "Huda",
+    "name_ar": "هدى",
+    "title": null,
+    "title_ar": null,
+    "state": null,
+    "to": "/workforce/people/7"
+   },
+   "order_id": null,
+   "at": "2026-12-22T09:00:00Z",
+   "seen": 3,
+   "to": "/workforce/projects/4",
+   "request": "Assess launching hair care in Saudi Arabia",
+   "language": "en",
+   "note": null,
+   "expected_outcome": null,
+   "came_from": null,
+   "plan": null,
+   "proposed": {
+    "can_begin": true,
+    "made_by": {
+     "key": "playbook",
+     "text": "From a playbook",
+     "text_ar": "من دليل عمل"
+    },
+    "chief": {
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "id": "d48",
+     "being": "ai",
+     "name": "Nour",
+     "name_ar": "نور",
+     "title": "Chief of Staff",
+     "title_ar": "مدير المكتب التنفيذي",
+     "state": "active",
+     "to": "/workforce/employees/48?office=21"
+    },
+    "understood": {
+     "purpose": {
+      "text": "Launch of a brand or a line: hair care",
+      "text_ar": "إطلاق علامة أو خط منتجات: العناية بالشعر"
+     },
+     "playbook": "launch",
+     "version": 1,
+     "language": "en",
+     "period": {
+      "range": "last_365_days"
+     },
+     "inputs": [
+      {
+       "key": "subject",
+       "value": "hair care",
+       "text": "hair care",
+       "text_ar": "العناية بالشعر",
+       "from": {
+        "key": "said",
+        "text": "You said it",
+        "text_ar": "ذكرته في الطلب"
+       }
+      },
+      {
+       "key": "country",
+       "value": "SA",
+       "text": "Saudi Arabia",
+       "text_ar": "السعودية",
+       "from": {
+        "key": "said",
+        "text": "You said it",
+        "text_ar": "ذكرته في الطلب"
+       }
+      }
+     ],
+     "known": {},
+     "outside": [
+      {
+       "key": "buy",
+       "text": "It orders nothing.",
+       "text_ar": "لا يطلب شراء أي شيء."
+      }
+     ],
+     "decides": {
+      "key": "strategic",
+      "text": "The decision board decides",
+      "text_ar": "يُحسم في لوحة القرارات"
+     },
+     "model": null,
+     "why_no_model": null
+    },
+    "question": null,
+    "problems": [],
+    "steps": [
+     {
+      "key": "market",
+      "title": "What is known of the market",
+      "title_ar": "ما يُعرف عن السوق",
+      "method": "market_picture",
+      "skill": null,
+      "role": {
+       "key": "market_role",
+       "name": "Market Researcher",
+       "name_ar": "باحث أسواق"
+      },
+      "who": {
+       "department": null,
+       "department_ar": null,
+       "look": {
+        "cast": null
+       },
+       "id": "d49",
+       "being": "ai",
+       "name": "Sami",
+       "name_ar": "سامي",
+       "title": "Market Researcher",
+       "title_ar": "باحث أسواق",
+       "state": "active",
+       "to": "/workforce/employees/49?office=21"
+      },
+      "reviewer": null,
+      "after": [],
+      "at": 1,
+      "risk": "routine",
+      "risk_text": {
+       "text": "usual",
+       "text_ar": "معتاد"
+      },
+      "may_be_missing": false,
+      "why_nobody": null,
+      "instead": [],
+      "became": null
+     },
+     {
+      "key": "demand",
+      "title": "What public sources say",
+      "title_ar": "ما تقوله المصادر العامة",
+      "method": "demand_picture",
+      "skill": null,
+      "role": {
+       "key": "demand_role",
+       "name": "Opportunity Scout",
+       "name_ar": "مكتشف الفرص"
+      },
+      "who": null,
+      "reviewer": null,
+      "after": [],
+      "at": 1,
+      "risk": "routine",
+      "risk_text": {
+       "text": "usual",
+       "text_ar": "معتاد"
+      },
+      "may_be_missing": true,
+      "why_nobody": {
+       "key": "nobody_has_this_role",
+       "text": "Nobody in this office has this role.",
+       "text_ar": "لا أحد في هذا المكتب يشغل هذا الدور."
+      },
+      "instead": [
+       {
+        "department": null,
+        "department_ar": null,
+        "look": {
+         "cast": null
+        },
+        "id": "d49",
+        "being": "ai",
+        "name": "Sami",
+        "name_ar": "سامي",
+        "title": "Market Researcher",
+        "title_ar": "باحث أسواق",
+        "state": "active",
+        "to": "/workforce/employees/49?office=21"
+       }
+      ],
+      "became": null
+     },
+     {
+      "key": "fit",
+      "title": "How it fits",
+      "title_ar": "مدى الانسجام",
+      "method": "fit_picture",
+      "skill": null,
+      "role": {
+       "key": "fit_role",
+       "name": "Chief Strategy Officer",
+       "name_ar": "مدير الاستراتيجية"
+      },
+      "who": {
+       "department": null,
+       "department_ar": null,
+       "look": {
+        "cast": null
+       },
+       "id": "d50",
+       "being": "ai",
+       "name": "Reem",
+       "name_ar": "ريم",
+       "title": "Chief Strategy Officer",
+       "title_ar": "مدير الاستراتيجية",
+       "state": "active",
+       "to": "/workforce/employees/50?office=21"
+      },
+      "reviewer": null,
+      "after": [
+       "market"
+      ],
+      "at": 2,
+      "risk": "routine",
+      "risk_text": {
+       "text": "usual",
+       "text_ar": "معتاد"
+      },
+      "may_be_missing": false,
+      "why_nobody": null,
+      "instead": [],
+      "became": null
+     }
+    ],
+    "missing": [
+     {
+      "step": "demand",
+      "role": {
+       "key": "opportunity_scout",
+       "name": "Opportunity Scout",
+       "name_ar": "مكتشف الفرص"
+      },
+      "needed": false,
+      "why": {
+       "key": "nobody_has_this_role",
+       "text": "Nobody in this office has this role.",
+       "text_ar": "لا أحد في هذا المكتب يشغل هذا الدور."
+      },
+      "instead": [
+       {
+        "department": null,
+        "department_ar": null,
+        "look": {
+         "cast": null
+        },
+        "id": "d49",
+        "being": "ai",
+        "name": "Sami",
+        "name_ar": "سامي",
+        "title": "Market Researcher",
+        "title_ar": "باحث أسواق",
+        "state": "active",
+        "to": "/workforce/employees/49?office=21"
+       }
+      ]
+     }
+    ],
+    "risk": "moderate",
+    "cost": {
+     "state": "nothing",
+     "amount": null,
+     "currency": null,
+     "why": null,
+     "text": "No cost: only the built-in engines work",
+     "text_ar": "بلا تكلفة"
+    },
+    "limits": {
+     "steps": 12,
+     "at_once": 4,
+     "attempts": 3,
+     "seconds": 900
+    },
+    "will_not": [
+     {
+      "key": "buy",
+      "text": "It orders nothing.",
+      "text_ar": "لا يطلب شراء أي شيء."
+     },
+     {
+      "key": "pay",
+      "text": "It pays nothing.",
+      "text_ar": "لا يدفع أي مبلغ."
+     }
+    ],
+    "number": 1,
+    "state": "proposed",
+    "state_text": {
+     "text": "proposed",
+     "text_ar": "proposed"
+    },
+    "because": null,
+    "by": {
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "id": "u7",
+     "being": "human",
+     "name": "Huda",
+     "name_ar": "هدى",
+     "title": null,
+     "title_ar": null,
+     "state": null,
+     "to": "/workforce/people/7"
+    },
+    "accepted_as": null,
+    "accepted_by": null,
+    "accepted_at": null,
+    "approval_id": null,
+    "at": "2026-12-22T09:00:00Z"
+   },
+   "plans": [
+    {
+     "number": 1,
+     "state": "proposed",
+     "state_text": {
+      "text": "proposed",
+      "text_ar": "proposed"
+     },
+     "because": null,
+     "by": {
+      "department": null,
+      "department_ar": null,
+      "look": {
+       "cast": null
+      },
+      "id": "u7",
+      "being": "human",
+      "name": "Huda",
+      "name_ar": "هدى",
+      "title": null,
+      "title_ar": null,
+      "state": null,
+      "to": "/workforce/people/7"
+     },
+     "accepted_as": null,
+     "accepted_by": null,
+     "accepted_at": null,
+     "approval_id": null,
+     "at": "2026-12-22T09:00:00Z"
+    }
+   ],
+   "result": null,
+   "verdict": null,
+   "led_to": [],
+   "lies_with": null,
+   "outcome": null,
+   "trail": [],
+   "may": [
+    "accept",
+    "refuse",
+    "change",
+    "cancel"
+   ]
+  }
+ },
+ "/workforce/offices/21/projects/4/plans/1": {
+  "data": {
+   "can_begin": true,
+   "made_by": {
+    "key": "playbook",
+    "text": "From a playbook",
+    "text_ar": "من دليل عمل"
+   },
+   "chief": {
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "id": "d48",
+    "being": "ai",
+    "name": "Nour",
+    "name_ar": "نور",
+    "title": "Chief of Staff",
+    "title_ar": "مدير المكتب التنفيذي",
+    "state": "active",
+    "to": "/workforce/employees/48?office=21"
+   },
+   "understood": {
+    "purpose": {
+     "text": "Launch of a brand or a line: hair care",
+     "text_ar": "إطلاق علامة أو خط منتجات: العناية بالشعر"
+    },
+    "playbook": "launch",
+    "version": 1,
+    "language": "en",
+    "period": {
+     "range": "last_365_days"
+    },
+    "inputs": [
+     {
+      "key": "subject",
+      "value": "hair care",
+      "text": "hair care",
+      "text_ar": "العناية بالشعر",
+      "from": {
+       "key": "said",
+       "text": "You said it",
+       "text_ar": "ذكرته في الطلب"
+      }
+     },
+     {
+      "key": "country",
+      "value": "SA",
+      "text": "Saudi Arabia",
+      "text_ar": "السعودية",
+      "from": {
+       "key": "said",
+       "text": "You said it",
+       "text_ar": "ذكرته في الطلب"
+      }
+     }
+    ],
+    "known": {},
+    "outside": [
+     {
+      "key": "buy",
+      "text": "It orders nothing.",
+      "text_ar": "لا يطلب شراء أي شيء."
+     }
+    ],
+    "decides": {
+     "key": "strategic",
+     "text": "The decision board decides",
+     "text_ar": "يُحسم في لوحة القرارات"
+    },
+    "model": null,
+    "why_no_model": null
+   },
+   "question": null,
+   "problems": [],
+   "steps": [
+    {
+     "key": "market",
+     "title": "What is known of the market",
+     "title_ar": "ما يُعرف عن السوق",
+     "method": "market_picture",
+     "skill": null,
+     "role": {
+      "key": "market_role",
+      "name": "Market Researcher",
+      "name_ar": "باحث أسواق"
+     },
+     "who": {
+      "department": null,
+      "department_ar": null,
+      "look": {
+       "cast": null
+      },
+      "id": "d49",
+      "being": "ai",
+      "name": "Sami",
+      "name_ar": "سامي",
+      "title": "Market Researcher",
+      "title_ar": "باحث أسواق",
+      "state": "active",
+      "to": "/workforce/employees/49?office=21"
+     },
+     "reviewer": null,
+     "after": [],
+     "at": 1,
+     "risk": "routine",
+     "risk_text": {
+      "text": "usual",
+      "text_ar": "معتاد"
+     },
+     "may_be_missing": false,
+     "why_nobody": null,
+     "instead": [],
+     "became": null
+    },
+    {
+     "key": "demand",
+     "title": "What public sources say",
+     "title_ar": "ما تقوله المصادر العامة",
+     "method": "demand_picture",
+     "skill": null,
+     "role": {
+      "key": "demand_role",
+      "name": "Opportunity Scout",
+      "name_ar": "مكتشف الفرص"
+     },
+     "who": null,
+     "reviewer": null,
+     "after": [],
+     "at": 1,
+     "risk": "routine",
+     "risk_text": {
+      "text": "usual",
+      "text_ar": "معتاد"
+     },
+     "may_be_missing": true,
+     "why_nobody": {
+      "key": "nobody_has_this_role",
+      "text": "Nobody in this office has this role.",
+      "text_ar": "لا أحد في هذا المكتب يشغل هذا الدور."
+     },
+     "instead": [
+      {
+       "department": null,
+       "department_ar": null,
+       "look": {
+        "cast": null
+       },
+       "id": "d49",
+       "being": "ai",
+       "name": "Sami",
+       "name_ar": "سامي",
+       "title": "Market Researcher",
+       "title_ar": "باحث أسواق",
+       "state": "active",
+       "to": "/workforce/employees/49?office=21"
+      }
+     ],
+     "became": null
+    },
+    {
+     "key": "fit",
+     "title": "How it fits",
+     "title_ar": "مدى الانسجام",
+     "method": "fit_picture",
+     "skill": null,
+     "role": {
+      "key": "fit_role",
+      "name": "Chief Strategy Officer",
+      "name_ar": "مدير الاستراتيجية"
+     },
+     "who": {
+      "department": null,
+      "department_ar": null,
+      "look": {
+       "cast": null
+      },
+      "id": "d50",
+      "being": "ai",
+      "name": "Reem",
+      "name_ar": "ريم",
+      "title": "Chief Strategy Officer",
+      "title_ar": "مدير الاستراتيجية",
+      "state": "active",
+      "to": "/workforce/employees/50?office=21"
+     },
+     "reviewer": null,
+     "after": [
+      "market"
+     ],
+     "at": 2,
+     "risk": "routine",
+     "risk_text": {
+      "text": "usual",
+      "text_ar": "معتاد"
+     },
+     "may_be_missing": false,
+     "why_nobody": null,
+     "instead": [],
+     "became": null
+    }
+   ],
+   "missing": [
+    {
+     "step": "demand",
+     "role": {
+      "key": "opportunity_scout",
+      "name": "Opportunity Scout",
+      "name_ar": "مكتشف الفرص"
+     },
+     "needed": false,
+     "why": {
+      "key": "nobody_has_this_role",
+      "text": "Nobody in this office has this role.",
+      "text_ar": "لا أحد في هذا المكتب يشغل هذا الدور."
+     },
+     "instead": [
+      {
+       "department": null,
+       "department_ar": null,
+       "look": {
+        "cast": null
+       },
+       "id": "d49",
+       "being": "ai",
+       "name": "Sami",
+       "name_ar": "سامي",
+       "title": "Market Researcher",
+       "title_ar": "باحث أسواق",
+       "state": "active",
+       "to": "/workforce/employees/49?office=21"
+      }
+     ]
+    }
+   ],
+   "risk": "moderate",
+   "cost": {
+    "state": "nothing",
+    "amount": null,
+    "currency": null,
+    "why": null,
+    "text": "No cost: only the built-in engines work",
+    "text_ar": "بلا تكلفة"
+   },
+   "limits": {
+    "steps": 12,
+    "at_once": 4,
+    "attempts": 3,
+    "seconds": 900
+   },
+   "will_not": [
+    {
+     "key": "buy",
+     "text": "It orders nothing.",
+     "text_ar": "لا يطلب شراء أي شيء."
+    },
+    {
+     "key": "pay",
+     "text": "It pays nothing.",
+     "text_ar": "لا يدفع أي مبلغ."
+    }
+   ],
+   "number": 1,
+   "state": "proposed",
+   "state_text": {
+    "text": "proposed",
+    "text_ar": "proposed"
+   },
+   "because": null,
+   "by": {
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "id": "u7",
+    "being": "human",
+    "name": "Huda",
+    "name_ar": "هدى",
+    "title": null,
+    "title_ar": null,
+    "state": null,
+    "to": "/workforce/people/7"
+   },
+   "accepted_as": null,
+   "accepted_by": null,
+   "accepted_at": null,
+   "approval_id": null,
+   "at": "2026-12-22T09:00:00Z"
+  }
+ },
+ "/workforce/offices/21/projects/5": {
+  "data": {
+   "id": 5,
+   "title": "Project 5",
+   "playbook": "launch",
+   "state": "running",
+   "state_text": {
+    "text": "Under way",
+    "text_ar": "Under way"
+   },
+   "state_at": "2026-12-22T09:00:00Z",
+   "why": null,
+   "steps": {
+    "all": 3,
+    "done": 1,
+    "without": 1
+   },
+   "priority": "normal",
+   "priority_text": {
+    "text": "normal",
+    "text_ar": "عادية"
+   },
+   "risk": "routine",
+   "risk_text": {
+    "text": "usual",
+    "text_ar": "معتاد"
+   },
+   "decides": {
+    "key": "strategic",
+    "text": "The decision board decides",
+    "text_ar": "يُحسم في لوحة القرارات"
+   },
+   "comes_first": null,
+   "due_on": null,
+   "look_on": null,
+   "chief": {
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "id": "d48",
+    "being": "ai",
+    "name": "Nour",
+    "name_ar": "نور",
+    "title": "Chief of Staff",
+    "title_ar": "مدير المكتب التنفيذي",
+    "state": "active",
+    "to": "/workforce/employees/48?office=21"
+   },
+   "asked_by": {
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "id": "u7",
+    "being": "human",
+    "name": "Huda",
+    "name_ar": "هدى",
+    "title": null,
+    "title_ar": null,
+    "state": null,
+    "to": "/workforce/people/7"
+   },
+   "responsible": {
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "id": "u7",
+    "being": "human",
+    "name": "Huda",
+    "name_ar": "هدى",
+    "title": null,
+    "title_ar": null,
+    "state": null,
+    "to": "/workforce/people/7"
+   },
+   "order_id": null,
+   "at": "2026-12-22T09:00:00Z",
+   "seen": 3,
+   "to": "/workforce/projects/4",
+   "request": "Assess launching hair care in Saudi Arabia",
+   "language": "en",
+   "note": null,
+   "expected_outcome": null,
+   "came_from": null,
+   "plan": {
+    "can_begin": true,
+    "made_by": {
+     "key": "playbook",
+     "text": "From a playbook",
+     "text_ar": "من دليل عمل"
+    },
+    "chief": {
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "id": "d48",
+     "being": "ai",
+     "name": "Nour",
+     "name_ar": "نور",
+     "title": "Chief of Staff",
+     "title_ar": "مدير المكتب التنفيذي",
+     "state": "active",
+     "to": "/workforce/employees/48?office=21"
+    },
+    "understood": {
+     "purpose": {
+      "text": "Launch of a brand or a line: hair care",
+      "text_ar": "إطلاق علامة أو خط منتجات: العناية بالشعر"
+     },
+     "playbook": "launch",
+     "version": 1,
+     "language": "en",
+     "period": {
+      "range": "last_365_days"
+     },
+     "inputs": [
+      {
+       "key": "subject",
+       "value": "hair care",
+       "text": "hair care",
+       "text_ar": "العناية بالشعر",
+       "from": {
+        "key": "said",
+        "text": "You said it",
+        "text_ar": "ذكرته في الطلب"
+       }
+      },
+      {
+       "key": "country",
+       "value": "SA",
+       "text": "Saudi Arabia",
+       "text_ar": "السعودية",
+       "from": {
+        "key": "said",
+        "text": "You said it",
+        "text_ar": "ذكرته في الطلب"
+       }
+      }
+     ],
+     "known": {},
+     "outside": [
+      {
+       "key": "buy",
+       "text": "It orders nothing.",
+       "text_ar": "لا يطلب شراء أي شيء."
+      }
+     ],
+     "decides": {
+      "key": "strategic",
+      "text": "The decision board decides",
+      "text_ar": "يُحسم في لوحة القرارات"
+     },
+     "model": null,
+     "why_no_model": null
+    },
+    "question": null,
+    "problems": [],
+    "steps": [
+     {
+      "key": "market",
+      "title": "What is known of the market",
+      "title_ar": "ما يُعرف عن السوق",
+      "method": "market_picture",
+      "skill": null,
+      "role": {
+       "key": "market_role",
+       "name": "Market Researcher",
+       "name_ar": "باحث أسواق"
+      },
+      "who": {
+       "department": null,
+       "department_ar": null,
+       "look": {
+        "cast": null
+       },
+       "id": "d49",
+       "being": "ai",
+       "name": "Sami",
+       "name_ar": "سامي",
+       "title": "Market Researcher",
+       "title_ar": "باحث أسواق",
+       "state": "active",
+       "to": "/workforce/employees/49?office=21"
+      },
+      "reviewer": null,
+      "after": [],
+      "at": 1,
+      "risk": "routine",
+      "risk_text": {
+       "text": "usual",
+       "text_ar": "معتاد"
+      },
+      "may_be_missing": false,
+      "why_nobody": null,
+      "instead": [],
+      "became": {
+       "order_id": 31,
+       "stage": "completed",
+       "why": null,
+       "left_out": null,
+       "attempts": 0,
+       "began_at": null,
+       "ended_at": "2026-12-22T09:00:00Z",
+       "result": {
+        "id": 9,
+        "to": "/workforce/results/9"
+       },
+       "to": "/workforce/work/31"
+      }
+     },
+     {
+      "key": "demand",
+      "title": "What public sources say",
+      "title_ar": "ما تقوله المصادر العامة",
+      "method": "demand_picture",
+      "skill": null,
+      "role": {
+       "key": "demand_role",
+       "name": "Opportunity Scout",
+       "name_ar": "مكتشف الفرص"
+      },
+      "who": null,
+      "reviewer": null,
+      "after": [],
+      "at": 1,
+      "risk": "routine",
+      "risk_text": {
+       "text": "usual",
+       "text_ar": "معتاد"
+      },
+      "may_be_missing": true,
+      "why_nobody": {
+       "key": "nobody_has_this_role",
+       "text": "Nobody in this office has this role.",
+       "text_ar": "لا أحد في هذا المكتب يشغل هذا الدور."
+      },
+      "instead": [
+       {
+        "department": null,
+        "department_ar": null,
+        "look": {
+         "cast": null
+        },
+        "id": "d49",
+        "being": "ai",
+        "name": "Sami",
+        "name_ar": "سامي",
+        "title": "Market Researcher",
+        "title_ar": "باحث أسواق",
+        "state": "active",
+        "to": "/workforce/employees/49?office=21"
+       }
+      ],
+      "became": {
+       "order_id": 31,
+       "stage": null,
+       "why": null,
+       "left_out": {
+        "key": "nobody_has_this_role",
+        "text": "Nobody in this office has this role.",
+        "text_ar": "لا أحد في هذا المكتب يشغل هذا الدور."
+       },
+       "attempts": 0,
+       "began_at": null,
+       "ended_at": null,
+       "result": null,
+       "to": null
+      }
+     },
+     {
+      "key": "fit",
+      "title": "How it fits",
+      "title_ar": "مدى الانسجام",
+      "method": "fit_picture",
+      "skill": null,
+      "role": {
+       "key": "fit_role",
+       "name": "Chief Strategy Officer",
+       "name_ar": "مدير الاستراتيجية"
+      },
+      "who": {
+       "department": null,
+       "department_ar": null,
+       "look": {
+        "cast": null
+       },
+       "id": "d50",
+       "being": "ai",
+       "name": "Reem",
+       "name_ar": "ريم",
+       "title": "Chief Strategy Officer",
+       "title_ar": "مدير الاستراتيجية",
+       "state": "active",
+       "to": "/workforce/employees/50?office=21"
+      },
+      "reviewer": null,
+      "after": [
+       "market"
+      ],
+      "at": 2,
+      "risk": "routine",
+      "risk_text": {
+       "text": "usual",
+       "text_ar": "معتاد"
+      },
+      "may_be_missing": false,
+      "why_nobody": null,
+      "instead": [],
+      "became": {
+       "order_id": 31,
+       "stage": "running",
+       "why": null,
+       "left_out": null,
+       "attempts": 2,
+       "began_at": "2026-12-22T09:00:00Z",
+       "ended_at": null,
+       "result": null,
+       "to": "/workforce/work/31"
+      }
+     }
+    ],
+    "missing": [
+     {
+      "step": "demand",
+      "role": {
+       "key": "opportunity_scout",
+       "name": "Opportunity Scout",
+       "name_ar": "مكتشف الفرص"
+      },
+      "needed": false,
+      "why": {
+       "key": "nobody_has_this_role",
+       "text": "Nobody in this office has this role.",
+       "text_ar": "لا أحد في هذا المكتب يشغل هذا الدور."
+      },
+      "instead": [
+       {
+        "department": null,
+        "department_ar": null,
+        "look": {
+         "cast": null
+        },
+        "id": "d49",
+        "being": "ai",
+        "name": "Sami",
+        "name_ar": "سامي",
+        "title": "Market Researcher",
+        "title_ar": "باحث أسواق",
+        "state": "active",
+        "to": "/workforce/employees/49?office=21"
+       }
+      ]
+     }
+    ],
+    "risk": "moderate",
+    "cost": {
+     "state": "nothing",
+     "amount": null,
+     "currency": null,
+     "why": null,
+     "text": "No cost: only the built-in engines work",
+     "text_ar": "بلا تكلفة"
+    },
+    "limits": {
+     "steps": 12,
+     "at_once": 4,
+     "attempts": 3,
+     "seconds": 900
+    },
+    "will_not": [
+     {
+      "key": "buy",
+      "text": "It orders nothing.",
+      "text_ar": "لا يطلب شراء أي شيء."
+     },
+     {
+      "key": "pay",
+      "text": "It pays nothing.",
+      "text_ar": "لا يدفع أي مبلغ."
+     }
+    ],
+    "number": 1,
+    "state": "accepted",
+    "state_text": {
+     "text": "accepted",
+     "text_ar": "accepted"
+    },
+    "because": null,
+    "by": {
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "id": "u7",
+     "being": "human",
+     "name": "Huda",
+     "name_ar": "هدى",
+     "title": null,
+     "title_ar": null,
+     "state": null,
+     "to": "/workforce/people/7"
+    },
+    "accepted_as": null,
+    "accepted_by": null,
+    "accepted_at": null,
+    "approval_id": null,
+    "at": "2026-12-22T09:00:00Z"
+   },
+   "proposed": null,
+   "plans": [
+    {
+     "number": 1,
+     "state": "proposed",
+     "state_text": {
+      "text": "proposed",
+      "text_ar": "proposed"
+     },
+     "because": null,
+     "by": {
+      "department": null,
+      "department_ar": null,
+      "look": {
+       "cast": null
+      },
+      "id": "u7",
+      "being": "human",
+      "name": "Huda",
+      "name_ar": "هدى",
+      "title": null,
+      "title_ar": null,
+      "state": null,
+      "to": "/workforce/people/7"
+     },
+     "accepted_as": null,
+     "accepted_by": null,
+     "accepted_at": null,
+     "approval_id": null,
+     "at": "2026-12-22T09:00:00Z"
+    }
+   ],
+   "result": null,
+   "verdict": null,
+   "led_to": [],
+   "lies_with": null,
+   "outcome": null,
+   "trail": [],
+   "may": [
+    "change",
+    "without",
+    "cancel"
+   ]
+  }
+ },
+ "/workforce/offices/21/whom": {
+  "data": [
+   {
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "id": "d49",
+    "being": "ai",
+    "name": "Sami",
+    "name_ar": "سامي",
+    "title": "Market Researcher",
+    "title_ar": "باحث أسواق",
+    "state": "active",
+    "to": "/workforce/employees/49?office=21",
+    "held": null,
+    "may_review": false
+   },
+   {
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "id": "u7",
+    "being": "human",
+    "name": "Huda",
+    "name_ar": "هدى",
+    "title": null,
+    "title_ar": null,
+    "state": null,
+    "to": "/workforce/people/7",
+    "held": null,
+    "may_review": true
+   }
+  ],
+  "meta": {
+   "may": [
+    "give"
+   ]
+  }
+ },
+ "/workforce/offices/21/methods": {
+  "data": [
+   {
+    "key": "market_picture",
+    "name": "Market picture",
+    "name_ar": "صورة السوق",
+    "fields": [],
+    "is_ready": true,
+    "why": null
+   }
+  ]
+ }
+}

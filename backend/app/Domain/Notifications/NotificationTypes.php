@@ -128,6 +128,10 @@ final class NotificationTypes
     /** Work of the workforce center that goes on only when somebody does something. */
     public const WORKFORCE_WAITS = 'workforce_waits';
 
+    public const WORKFORCE_MESSAGE = 'workforce_message';
+
+    public const WORKFORCE_MEETING = 'workforce_meeting';
+
     /**
      * The alerts that are worked out of what came from Odoo, and the datasets each one is read from.
      *
@@ -708,6 +712,30 @@ final class NotificationTypes
                 'description_ar' => 'عمل أنت مسؤول عنه يحتاج إلى جواب أو موافقة أو مراجعة، أو توقف، أو لم ينجح، أو تجاوز موعده. ويُبلَّغ عن كل حالة مرة واحدة.',
                 'push_body' => 'Work in the workforce center waits for you.',
                 'push_body_ar' => 'عمل في مركز القوى العاملة ينتظرك.',
+            ],
+            self::WORKFORCE_MESSAGE => [
+                'name' => 'Messages of the workforce',
+                'name_ar' => 'رسائل القوى العاملة',
+                'permission' => Permissions::WORKFORCE_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'about' => 'legal_entity',
+                'description' => 'A person or an AI employee wrote to you about work of an office, or mentioned you.',
+                'description_ar' => 'كتب إليك شخص أو موظف ذكاء اصطناعي عن عمل في أحد المكاتب، أو ذكرك.',
+                'push_body' => 'There is a message for you in the workforce center.',
+                'push_body_ar' => 'توجد رسالة لك في مركز القوى العاملة.',
+            ],
+            self::WORKFORCE_MEETING => [
+                'name' => 'Meetings of the workforce',
+                'name_ar' => 'اجتماعات القوى العاملة',
+                'permission' => Permissions::WORKFORCE_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'about' => 'legal_entity',
+                'description' => 'You are invited to a meeting, it began, moved or was called off, or it was held without you.',
+                'description_ar' => 'دُعيت إلى اجتماع، أو بدأ أو تغيّر موعده أو أُلغي، أو عُقد دون حضورك.',
+                'push_body' => 'There is news about a meeting in the workforce center.',
+                'push_body_ar' => 'يوجد جديد عن اجتماع في مركز القوى العاملة.',
             ],
             self::ACCOUNT_RECOVERY => [
                 'name' => 'Account recovery',

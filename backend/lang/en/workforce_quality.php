@@ -22,6 +22,7 @@ return [
         'a_check_still_does_not_hold' => 'A check still does not hold. Send the result back, or have the check set aside where that is allowed.',
         'say_your_qualification' => 'This needs a qualified review. State your qualification as you would sign it.',
         'may_not_review' => 'Reviewing in this office takes the right to review.',
+        'it_is_private' => 'It belongs to one person alone.',
         'may_not_see_it' => 'It rests on something you may not see.',
         'made_it_themselves' => 'Nobody reviews their own work.',
         'made_a_part_of_it' => 'Whoever made a part of it does not review the whole.',

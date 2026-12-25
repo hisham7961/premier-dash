@@ -274,6 +274,15 @@ How deep it is divided, its attempts, time, pages and tokens stand with the ceil
 | Time a step is kept instead of made again | 240 minutes | `premier.workforce.runs.keep_minutes` | It is read anew |
 | First pause before a fault is tried again | 60 seconds | `premier.workforce.runs.pause_seconds` | Five times as long after each further attempt |
 | Times a result that did not pass is worked over by itself | 1 | `premier.workforce.runs.rework` | A person looks at it |
+| Characters of one message or point of a meeting | 4,000 | `premier.workforce.talk.words` | Refused with 422 |
+| Records one message points to | 20 | `premier.workforce.talk.references` | Refused with 422 |
+| People one message names | 10 | `premier.workforce.talk.mentions` | Refused with 422 |
+| Messages one employee writes about one piece of work | 12 | `premier.workforce.talk.of_an_employee_about_one_order`, `WORKFORCE_MESSAGES_OF_AN_EMPLOYEE` | The next is refused with the reason, and the work goes on |
+| People and employees in one meeting | 20 | `premier.workforce.talk.people_in_a_meeting` | Refused with 422 |
+| Points laid before one meeting | 300 | `premier.workforce.talk.items_of_a_meeting` | Refused with 422 |
+| Time somebody who did nothing still counts as present in a meeting | 30 minutes | `premier.workforce.talk.present_minutes` | The picture of the office does not show them there any more |
+| Time a meeting nobody does anything in stays open | 120 minutes | `premier.workforce.talk.quiet_minutes`, `WORKFORCE_MEETING_QUIET_MINUTES` | It ends and says that nobody ended it |
+| Messages of one thread shown at once | 200 | `MessageList::MOST` | The first 200 are shown |
 | Rows of a page of work | 100 | `OrdersRequest::MOST_ROWS` | Refused with 422 |
 | Projects not finished yet in one office | 60 | `premier.workforce.projects.open`, `WORKFORCE_OPEN_PROJECTS` | A new request is refused until one is finished |
 | Versions of the plan of one project | 30 | `premier.workforce.projects.versions` | The plan is not changed any more |

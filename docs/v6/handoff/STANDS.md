@@ -72,6 +72,14 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - On a page: `<WorkQuality :order :result />` in `components/workforce/shared/`; checks and one review as `CheckRows` and `ReviewSaid`.
 - Measures come from `MeasureCatalogue` with their sample. What cannot be measured is `unavailable` and never nought; nothing is sorted or ranked by a measure.
 
+## Talking and meeting (`Talk`)
+- The conversation of the platform stays the only one: `POST /ai/conversations/ask` with a `context.kind` of `workforce_employee`, `workforce_assistant` or `workforce_meeting`; `Ai\Chat\Colleagues` answers for them. Without a model an employee answers out of its records. What it cannot answer becomes one offer, and one offer is one piece of work.
+- A message: `Talk\Messages::send(MessageDraft, ActingFor)`. A meeting: `Talk\MeetingDesk::call(MeetingDraft, ActingFor)`. Both give back the record, or in codes what stands against it. A message goes only to those who can open what it is about.
+- What really runs now, in which room and who has a part in it: `Talk\GoingOn::in($office)`, one query however many there are. Minutes: `Talk\Minutes`; what came out of work, in words for a reader: `Talk\WhatCameOut::of(orders, reader)`.
+- **What is private stays private at every door**: the work of a personal assistant belongs to its person, what a meeting gave to whoever may open it or has a part in that work. The rule stands in `seenBy(User)` of `WorkforceOrder`, `WorkforceDeployment` and `WorkforceReview`: every list, sum of lines, search or notice that names one of them asks it.
+- Nobody decides in a meeting what they proposed there, but the owner. A legal or strategic decision is never made in a meeting: the point leads to where it is.
+- On a page: `<TalkWith :employee />` beside an employee, `<MessagesAbout :about="{ kind, id, name }" />` on what is written about, `useWriting()`, `useRecords()`; `ChooseWho` takes `several`, `FormFields` the type `moment`.
+
 ## Skills (`Skills`)
 - `SkillDesk::use(ActingFor, string $key, array $input, ?Pulse): SkillResult` is the only way to run one. `SkillCatalogue::{all,get,has}`; whether one is ready in an office for a reader: `SkillStandings::in($office, $reader)`.
 - A result says `state, why, figures, tables, findings, sources, coverage, unknown, made, words`; for people `Told::result`, for a model `Told::forAModel` and nothing else.

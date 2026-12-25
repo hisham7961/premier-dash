@@ -10,6 +10,7 @@ import '../people/employees_screen.dart';
 import '../people/organisation_screen.dart';
 import '../people/people_screen.dart';
 import '../people/person_screen.dart';
+import '../work/mine_screen.dart';
 import '../workforce_modules.dart';
 
 const peoplePages = <WorkforceModule>[
@@ -50,7 +51,19 @@ const peoplePages = <WorkforceModule>[
     behind: 'workforce.people',
     opens: _person,
   ),
+  WorkforceModule(
+    'workforce.mine',
+    piece: 'people',
+    name: 'myWork',
+    group: WorkforceGroup.operations,
+    whose: Whose.mine,
+    opens: _mine,
+  ),
 ];
+
+/// What waits for the reader over all their offices. It is drawn with the work it is about.
+Widget _mine(AuthController auth, FiltersController filters, Map<String, String> at) =>
+    MineScreen(auth: auth, filters: filters);
 
 /// A department has no address of its own. It opens in the organisation, and here on a screen of its own.
 Widget _organisation(AuthController auth, FiltersController filters, Map<String, String> at) =>

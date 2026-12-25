@@ -17,12 +17,11 @@ import { EMPLOYEE_PARTS } from '../../../lib/workforce/employeeParts.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
-import { useOpenable } from '../../../composables/useOpenable.js';
 import { useStaffActs } from '../../../composables/useStaffActs.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 
 const { t, locale } = useI18n();
-const [route, router, opens, auth] = [useRoute(), useRouter(), useOpenable(), useAuthStore()];
+const [route, router, auth] = [useRoute(), useRouter(), useAuthStore()];
 const id = Number(route.params.deployment);
 const word = (key) => t(`workforce.people.employee.${key}`);
 
@@ -30,23 +29,23 @@ const read = useWorkforceResource((ask) => ask(`/deployments/${id}`));
 const one = computed(() => read.data.value?.data ?? null);
 const { acts, act, name, dialog, moving, moved } = useStaffActs(one, () => read.load());
 
-const tabs = computed(() => Object.keys(EMPLOYEE_PARTS).map((value) => ({ value, label: word(`part.${value}`) })));
-const tab = computed(() => (Object.hasOwn(EMPLOYEE_PARTS, route.query.part ?? '') ? route.query.part : 'now'));
+/** Talking takes a permission of its own, and an assistant answers its own person alone, on their page of it. */
+const mayTalk = auth.can('workforce.use_ai');
+const offered = computed(() => Object.keys(EMPLOYEE_PARTS).filter((key) => key !== 'talk' || (mayTalk && one.value?.state !== 'retired' && !one.value?.assistant_of)));
+const tabs = computed(() => offered.value.map((value) => ({ value, label: word(`part.${value}`) })));
+const tab = computed(() => (offered.value.includes(route.query.part) ? route.query.part : 'now'));
 const go = (part) => router.replace({ query: { ...route.query, part: part === 'now' ? undefined : part } });
 const parts = computed(() => EMPLOYEE_PARTS[tab.value]);
 const given = (part) => part.with?.(one.value) ?? { one: one.value };
 
 const isGiving = ref(false);
 const mayGive = computed(() => one.value !== null && one.value.state !== 'retired' && auth.can('workforce.assign'));
-/** Talk is held on its own page. Where that is not one of the reader's it is not offered. */
-const talk = computed(() => (one.value === null || one.value.state === 'retired' ? null : opens(`/workforce/messages?to=d${id}`)));
 </script>
 
 <template>
   <WorkforcePage v-if="one" :title="inLocale(one, 'name', locale)">
     <template #actions>
       <UiButton v-if="auth.can('workforce.design_office')" variant="ghost" @click="router.push(`/workforce/employees/${one.id}/look`)">{{ t('workforce.arrange.look.change') }}</UiButton>
-      <UiButton v-if="talk" @click="router.push(talk)">{{ word('talk') }}</UiButton>
       <UiButton v-if="mayGive" variant="primary" @click="isGiving = true">{{ word('give') }}</UiButton>
     </template>
     <EmployeeHead :one="one" />

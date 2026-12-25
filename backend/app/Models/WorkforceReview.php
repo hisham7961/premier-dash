@@ -6,6 +6,8 @@ namespace App\Models;
 
 use App\Models\Concerns\KeptInAnOffice;
 use App\Models\Concerns\ReadWithItsNeedsInAnOffice;
+use App\Models\Scopes\OfficeNeedsScope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -70,6 +72,17 @@ class WorkforceReview extends Model
     public function beside(): BelongsTo
     {
         return $this->belongsTo(WorkforceDeliverable::class, 'beside_id');
+    }
+
+    /**
+     * What is looked at in the work of a personal assistant is told to its person alone.
+     *
+     * @param  Builder<covariant self>  $reviews
+     * @return Builder<covariant self>
+     */
+    public function scopeSeenBy(Builder $reviews, User $reader): Builder
+    {
+        return $reviews->whereHas('order', static fn (Builder $its): Builder => $its->withoutGlobalScope(OfficeNeedsScope::class)->seenBy($reader));
     }
 
     /** @return BelongsTo<WorkforceOrder, $this> */
