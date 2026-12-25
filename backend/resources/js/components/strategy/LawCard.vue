@@ -3,14 +3,16 @@
  * What the compliance center has on record about something a company thinks of doing. It is told as it
  * stands there, read and decided there, and never concluded here.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import FigureValue from '../FigureValue.vue';
 import FreshNote from './FreshNote.vue';
 import OpenableName from '../OpenableName.vue';
 import SaidLines from './SaidLines.vue';
 import StatusChip from '../StatusChip.vue';
+import UiButton from '../UiButton.vue';
 import { inLocale } from '../../lib/bilingual.js';
-import { sentenceOf } from '../../lib/strategy/words.js';
+import { sentenceOf, sentencesOf } from '../../lib/strategy/words.js';
+import { formatNumber } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -22,6 +24,10 @@ const props = defineProps({
 const TONES = { clear: 'positive', blocked: 'danger', partly_known: 'warning' };
 const { t, locale } = useI18n();
 const word = (key) => t(`strategy.parts.law.${key}`);
+/** What stands in the way is shown whole. Of what is to be met there can be forty, and the first of them say what kind it is. */
+const FIRST = 5;
+const conditions = computed(() => sentencesOf(props.standing.conditions ?? [], locale.value));
+const showsAll = ref(false);
 const costs = computed(() => (props.standing.costs ?? []).map(({ what, metric }) => ({ label: sentenceOf(what, locale.value), metric })));
 </script>
 
@@ -33,7 +39,8 @@ const costs = computed(() => (props.standing.costs ?? []).map(({ what, metric })
     </div>
     <SaidLines :said="standing.said" />
     <SaidLines :said="standing.blockers ?? []" :title="word('blockers')" tone="danger" />
-    <SaidLines :said="standing.conditions ?? []" :title="word('conditions')" />
+    <SaidLines :said="showsAll ? conditions : conditions.slice(0, FIRST)" :title="word('conditions')" />
+    <UiButton v-if="conditions.length > FIRST" class="law__more" size="sm" variant="ghost" :aria-expanded="showsAll ? 'true' : 'false'" @click="showsAll = !showsAll">{{ showsAll ? t('legal.compliance.showFewer') : t('legal.compliance.showAll', { n: formatNumber(conditions.length, { locale }) }) }}</UiButton>
     <div v-if="costs.length > 0" class="law__costs">
       <p>{{ word('costs') }}</p>
       <dl><div v-for="one in costs" :key="one.label"><dt>{{ one.label }}</dt><dd><FigureValue :metric="one.metric" /></dd></div></dl>
