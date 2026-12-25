@@ -47,7 +47,7 @@ const nearer = () => { isNear.value = !isNear.value; figure?.view(isNear.value ?
 
 <template>
   <figure class="figure">
-    <div class="figure__ground">
+    <div class="figure__ground" :class="{ 'is-portrait': cannot }">
       <canvas v-if="!cannot" ref="canvas" tabindex="0" role="img" :aria-label="word('label', { name: name ?? '' })" />
       <WhoFace v-if="cannot || !isReady" class="figure__face" :who="{ being, look, name: name ?? '', name_ar: name ?? '' }" :size="160" pictured />
     </div>
@@ -61,6 +61,7 @@ const nearer = () => { isNear.value = !isNear.value; figure?.view(isNear.value ?
 <style scoped>
 .figure { display: grid; gap: 12px; margin: 0; }
 .figure__ground { position: relative; display: grid; place-items: center; aspect-ratio: 3 / 4; max-height: 560px; overflow: hidden; border: 1px solid var(--hq-line); border-radius: var(--radius-lg); background: var(--hq-paper); }
+.figure__ground.is-portrait { aspect-ratio: 3 / 2; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
 canvas:focus-visible { outline: 3px solid var(--hq-teal); outline-offset: -3px; }
 figcaption { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }

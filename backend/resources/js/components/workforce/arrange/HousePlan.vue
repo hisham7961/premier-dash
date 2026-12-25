@@ -28,7 +28,7 @@ const tabs = computed(() => world.value.floors.map(({ id }) => ({ value: id, lab
 const seats = computed(() => [...world.value.seats.values()].filter((one) => one.floor === floor.value.id));
 const at = ({ x, z }) => ({ left: `${((x + RIM) / (floor.value.width + 2 * RIM)) * 100}%`, top: `${((z + RIM) / (floor.value.depth + 2 * RIM)) * 100}%` });
 const people = computed(() => props.seats.filter(({ seat, floor: on }) => seat && on === floor.value.id).map((one) => ({ who: sitters.value.get(one.key), room: one.room, seat: world.value.seats.get(one.seat) })).filter(({ who, seat }) => who && seat));
-const rooms = computed(() => floor.value.rooms.map((room) => ({ id: room.id, at: { x: room.x + room.w / 2, z: room.z }, name: names.value.get(room.id), who: people.value.filter((one) => one.room === room.id).map(({ who }) => inLocale(who, 'name', locale.value)) })));
+const rooms = computed(() => floor.value.rooms.map((room) => ({ id: room.id, at: { x: room.x + room.w / 2, z: room.z + room.d }, name: names.value.get(room.id), who: people.value.filter((one) => one.room === room.id).map(({ who }) => inLocale(who, 'name', locale.value)) })));
 </script>
 
 <template>
@@ -46,10 +46,10 @@ const rooms = computed(() => floor.value.rooms.map((room) => ({ id: room.id, at:
 <style scoped>
 .house { display: grid; gap: 12px; justify-items: start; min-width: 0; }
 .house__plan { container-type: inline-size; position: relative; width: 100%; padding: 0; border: 1px solid var(--hq-line); border-radius: var(--radius-lg); background: var(--hq-paper); overflow: hidden; }
-.house__name { position: absolute; transform: translate(-50%, 4px); max-width: 32%; padding: 1px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid var(--hq-plate-edge); border-radius: 6px; background: var(--hq-plate); color: var(--hq-ink); font-size: 11.5px; line-height: 1.6; font-weight: 600; }
+.house__name { position: absolute; transform: translate(-50%, calc(-100% - 5px)); max-width: 32%; padding: 1px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid var(--hq-plate-edge); border-radius: 6px; background: var(--hq-plate); color: var(--hq-ink); font-size: 11.5px; line-height: 1.6; font-weight: 600; }
 .house__who { position: absolute; transform: translate(-50%, -50%); }
 @container (max-width: 600px) {
-  .house__name { font-size: 9.5px; padding: 0 4px; }
+  .house__name { transform: translate(-50%, calc(-100% - 2px)); font-size: 9.5px; padding: 0 4px; }
   .house__who { transform: translate(-50%, -50%) scale(0.55); }
 }
 </style>

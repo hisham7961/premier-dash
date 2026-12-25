@@ -154,6 +154,21 @@ test('a draft that somebody else changed is not written over', async () => {
     page.close();
 });
 
+test('without a connection the change stays, is said not to be kept, and is sent again', async () => {
+    let isOut = true;
+    const page = await workshop(draftOf(), {}, { [`PUT ${O}/layout/draft`]: ({ body }) => { if (isOut) throw new TypeError('no connection'); return { data: draftOf({ layout: body.layout, lock_version: 5 }) }; } });
+    await press(page, /^Finance$/);
+    await page.fill('English name', 'Treasury');
+    await page.until(() => /No connection/.test(page.text()));
+    assert.match(page.text(), /are not kept yet/);
+    isOut = false;
+    await press(page, /^Keep it now$/);
+    await page.until(() => /The draft is kept/.test(page.text()));
+    assert.match(page.text(), /The draft is kept/);
+    assert.equal(sent(page).at(-1)[2].layout.floors[0].rooms.find(({ id }) => id === 'r1').names.en, 'Treasury');
+    page.close();
+});
+
 test('removing a desk where somebody sits names them first', async () => {
     const page = await workshop();
     await press(page, /^Finance$/);
@@ -171,7 +186,7 @@ test('two versions are compared in words, and going back says which was the newe
         [`${O}/layout/compare`]: { data: { from: { version: version(2), layout: before }, to: { version: version(3), layout: invented() }, floors: { added: [], removed: [] }, building: ['character'], rooms: [{ room: 'r1', changes: ['furnished', 'grown'], desks: { from: 2, to: 3 } }] } },
     });
     const said = clean(page.text());
-    for (const line of [/Finance: furnished differently, another number of desks, desks 2 to 3/, /Stone, wood or metal/, /In force/, /Law sits beside finance/, /made by the office itself/]) assert.match(said, line);
+    for (const line of [/Finance: furnished differently, another number of seats, desks 2 to 3/, /Stone, wood or metal/, /In force/, /Law sits beside finance/, /made by the office itself/]) assert.match(said, line);
     await press(page, /^Go back to this: 2/);
     assert.match(page.text(), /Nothing is lost/);
     await page.fire(page.all('button').filter((piece) => clean(piece.text()) === 'Go back to this').at(-1), 'click');

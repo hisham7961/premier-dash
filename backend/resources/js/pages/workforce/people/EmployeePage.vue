@@ -45,6 +45,7 @@ const talk = computed(() => (one.value === null || one.value.state === 'retired'
 <template>
   <WorkforcePage v-if="one" :title="inLocale(one, 'name', locale)">
     <template #actions>
+      <UiButton v-if="auth.can('workforce.design_office')" variant="ghost" @click="router.push(`/workforce/employees/${one.id}/look`)">{{ t('workforce.arrange.look.change') }}</UiButton>
       <UiButton v-if="talk" @click="router.push(talk)">{{ word('talk') }}</UiButton>
       <UiButton v-if="mayGive" variant="primary" @click="isGiving = true">{{ word('give') }}</UiButton>
     </template>

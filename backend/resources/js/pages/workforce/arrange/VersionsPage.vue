@@ -96,7 +96,7 @@ const lines = computed(() => {
 .between { display: grid; gap: 16px; }
 .between p { margin: 0; }
 .between__lines { margin: 0; padding-inline-start: 18px; font-size: 14px; line-height: 1.8; }
-.between__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 20px; }
+.between__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
 h3 { margin: 0 0 8px; font-size: 14px; font-weight: 650; }
 .versions { margin: 0; padding: 0; list-style: none; }
 .versions li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 12px 0; }

@@ -35,7 +35,7 @@ export default {
         between: 'What changed', same: 'The two versions are the same.', all: 'All versions', none: 'The office has no version yet.', holds: 'In force', beside: 'Compare with now', back: 'Go back to this', backTitle: 'Go back to version {n}?',
         backBody: 'It becomes the office at once, as a new version. Nothing is lost: the present one stays in this list. People whose desk is not there get another.', went: 'The earlier version holds again',
         floorAdded: '{name}: a new floor', floorRemoved: '{name}: the floor was removed', building: { character: 'Stone, wood or metal of the building changed', measures: 'The building changed its size', mode: 'The office changed between by hand and by itself' },
-        change: { added: 'new', removed: 'removed', moved: 'moved', resized: 'another size', grown: 'another number of desks', furnished: 'furnished differently', renamed: 'renamed', of_another_department: 'of another department', mode: 'changed between by hand and by itself' }, desks: 'desks {from} to {to}',
+        change: { added: 'new', removed: 'removed', moved: 'moved', resized: 'another size', grown: 'another number of seats', furnished: 'furnished differently', renamed: 'renamed', of_another_department: 'of another department', mode: 'changed between by hand and by itself' }, desks: 'desks {from} to {to}',
     },
     workshop: {
         subtitle: 'Move furniture, desks, rooms and floors in the picture itself.', tools: 'Tools', begin: 'Begin a draft', beginBody: 'You arrange a copy of the office. It keeps itself as you go, and nobody sees it until you publish it.', beginIt: 'Begin a draft',
@@ -83,7 +83,7 @@ export default {
         no_way_in: 'has no way in.', cut_not_possible: 'cannot have its corner cut like this.', through_a_wall: 'stands through a wall.', through_a_cut_corner: 'stands in the cut corner.', no_spot_beside_it: 'leaves no room to stand beside it.', no_way_to_it: 'cannot be reached on foot.',
         no_lift: 'has no lift.', no_entrance: 'has no entrance.', twice: 'is there twice.',
     },
-    figure: { label: '{name}, as they stand in the office', cannot: 'This device cannot show the figure. The portrait shows the same choice.', turn: 'Turn', steps: 'Take a few steps', near: 'Nearer', whole: 'Whole figure' },
+    figure: { label: '{name}, as they stand in the office', cannot: 'This device cannot show the figure. The portrait shows who was chosen, without the colours.', turn: 'Turn', steps: 'Take a few steps', near: 'Nearer', whole: 'Whole figure' },
     look: {
         of: 'Appearance of {name}', legend: 'Figure and colours', save: 'Save', back: 'Back to what was saved', saved: 'The appearance was saved', gone: 'This employee is not there', goneBody: 'They may have left this office, or the link is old.',
         employee: 'This is how the employee appears in the office for everybody, from now on.', shared: 'This employee works for more than one company and looks the same in all of them.',

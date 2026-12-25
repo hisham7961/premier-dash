@@ -114,6 +114,8 @@ How `motion` is made, and what it asks of the others:
 - While something is **in the hand** only the picture moves (`stage.carry`, `motion.carry`) and the law is asked for that floor at each step. When it is let go the floor is built, lit and walked anew. Walls that are pulled are drawn as often as the machine has time for it.
 - A server's answer goes through `settled(next, before)`: floors that are the same by their content become the same objects again.
 - **`catalogue.js`** the kinds in groups, **`pictures.js`** their pictures (`node tools/office/pictures.mjs`): both need nothing of the engine.
+- **`../flat.js`** `arrangeFlat(host, {layout, floor, onDraw, …})` the same tools over the light plan, without a canvas and without three: the page draws the plan (`components/office/PlanDrawing.vue`) and the marks (`PlanMarks.vue`) from what `onDraw` says. `arrange/index.js` is given what draws (`drawing`), so that the plan loads nothing of the model.
+- **`../roomsets.js`** the rooms the product offers; `asRoomSet(name)` gives one with a door of its own.
 - **`wardrobe.js`** (door: `../wardrobe.js`) one person from near, in a light of its own.
 
 ## Who sits where at a table
