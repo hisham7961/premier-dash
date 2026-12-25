@@ -12,6 +12,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceEmployee;
+use App\Models\WorkforceMeetingPerson;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePerson;
@@ -213,6 +214,26 @@ final class WhatIsToldOfAnOfficeTest extends TestCase
     }
 
     #[Test]
+    public function an_employee_sits_at_the_table_only_while_its_part_is_worked_on(): void
+    {
+        $meeting = $this->meet(['employees' => [(int) $this->layla->id => 'Which products?']]);
+        self::assertNotSame('meeting', $this->figure($this->layla)['state'], 'It was asked, and has not begun.');
+
+        $this->pastTheDoors(function () use ($meeting): void {
+            $part = WorkforceMeetingPerson::query()->where('meeting_id', $meeting->id)->where('deployment_id', $this->layla->id)->firstOrFail();
+            WorkforceRun::query()->where('order_id', $part->order_id)->delete();
+            WorkforceOrder::query()->whereKey($part->order_id)->update(['stage' => 'running', 'stage_reason' => null, 'stage_at' => now()]);
+            $this->comesToLife(WorkforceOrder::query()->findOrFail($part->order_id), $this->layla);
+        });
+        $told = $this->look();
+        $sits = self::among($told, $this->layla);
+        self::assertSame(['meeting', 'sits_in_meeting', true, ['d'.$this->layla->id]], [$sits['state'], $sits['posture'], $sits['is_at_work'], $told['gatherings'][0]['figures']]);
+
+        $this->travel(4)->minutes();
+        self::assertSame('unknown', $this->figure($this->layla)['state'], 'Nothing is heard of its part, so nobody says that it takes part.');
+    }
+
+    #[Test]
     public function an_assistant_has_its_desk_and_its_work_is_its_persons_alone(): void
     {
         $mine = $this->assistantOf($this->insider);
@@ -349,12 +370,17 @@ final class WhatIsToldOfAnOfficeTest extends TestCase
     {
         $at ??= $this->oursOffice;
         $work = $this->order($at, $one, $order + ['stage' => Stage::Running->value, 'stage_at' => now()], $by);
-        $this->pastTheDoors(static fn () => WorkforceRun::query()->create([
-            'office_id' => $at->id, 'order_id' => $work->id, 'number' => 1, 'state' => WorkforceRun::RUNNING, 'deployment_id' => $one->id, 'version_id' => $one->version_id, 'on_behalf_of' => $work->on_behalf_of, 'attempt' => 1, 'plan_version' => 1,
-            'queued_at' => now(), 'began_at' => now(), 'heard_at' => now(), 'lease' => (string) Str::uuid(), 'lease_until' => now()->addMinutes(3), 'steps_done' => 2, 'steps_known' => 5,
-        ]));
+        $this->pastTheDoors(fn () => $this->comesToLife($work, $one));
 
         return $work;
+    }
+
+    private function comesToLife(WorkforceOrder $work, WorkforceDeployment $one): void
+    {
+        WorkforceRun::query()->create([
+            'office_id' => $work->office_id, 'order_id' => $work->id, 'number' => 1, 'state' => WorkforceRun::RUNNING, 'deployment_id' => $one->id, 'version_id' => $one->version_id, 'on_behalf_of' => $work->on_behalf_of, 'attempt' => 1, 'plan_version' => 1,
+            'queued_at' => now(), 'began_at' => now(), 'heard_at' => now(), 'lease' => (string) Str::uuid(), 'lease_until' => now()->addMinutes(3), 'steps_done' => 2, 'steps_known' => 5,
+        ]);
     }
 
     private function ask(string $address, User $by, ?WorkforceOffice $at = null): TestResponse
