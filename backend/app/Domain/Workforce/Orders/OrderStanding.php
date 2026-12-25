@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use DateTimeInterface;
 
 /** Whether a piece of work may go on today, by today's rights and states and not by those it was given under. */
 final readonly class OrderStanding
@@ -39,7 +40,8 @@ final readonly class OrderStanding
     {
         return match (true) {
             OfficesInReach::person($order->on_behalf_of, (int) $office->id) === null => self::PERSON_IS_GONE,
-            $order->deployment_id !== null && ! $this->isAtWork($order) => self::NOT_AT_WORK,
+            // An employee whom somebody paused rests like the rest of what is held, and goes on with it.
+            $order->deployment_id !== null && ! $this->isAtWork($order) && $this->holds->onTheWork($order) === null => self::NOT_AT_WORK,
             $order->deployment_id === null && $this->isWithSomebodyGone($order, $office) => self::HOLDER_IS_GONE,
             default => $this->whyItRests($order, $office),
         };
@@ -54,9 +56,10 @@ final readonly class OrderStanding
         };
     }
 
-    public function wasStoppedSince(WorkforceOrder $order): bool
+    /** @param  DateTimeInterface|null  $began  when it was begun, where it lay by since then */
+    public function wasStoppedSince(WorkforceOrder $order, ?DateTimeInterface $began = null): bool
     {
-        return $this->holds->stoppedSince($order, $order->stage_at ?? $order->created_at) !== null;
+        return $this->holds->stoppedSince($order, $began ?? $order->stage_at ?? $order->created_at) !== null;
     }
 
     /** Whether it has to be put down, and not only to wait until its office goes on. */

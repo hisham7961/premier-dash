@@ -10,6 +10,7 @@ use App\Domain\Workforce\Contracts\Holds;
 use App\Domain\Workforce\Contracts\PurseOfARun;
 use App\Domain\Workforce\Contracts\PursesOfRuns;
 use App\Domain\Workforce\Costs\Amounts;
+use App\Domain\Workforce\Costs\WhyNot;
 use App\Domain\Workforce\Governance\Hold;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\Stage;
@@ -153,6 +154,24 @@ final class TakenAwayInTheMiddleTest extends TestCase
             self::assertSame(0, $this->skillsHere->times('business_signals'));
             $again === null || self::assertSame($again->getTimestamp(), $order->retry_at->getTimestamp());
         }
+    }
+
+    #[Test]
+    public function days_without_a_budget_use_up_no_attempt(): void
+    {
+        $left = false;
+        $this->app->instance(PursesOfRuns::class, $this->purses($left, WhyNot::OFFICE_LIMIT, now()->addMinutes(30)->toImmutable()));
+        $order = $this->inTwoSteps(static function (): void {});
+
+        foreach (range(1, 5) as $_) {
+            $this->work();
+            self::assertSame([Stage::RetryScheduled, WhyNot::OFFICE_LIMIT, 1], [$this->stageOf($order), $order->stage_reason, $order->attempts]);
+            $this->travel(1)->hours();
+        }
+
+        $left = true;
+        $this->work();
+        self::assertSame([Stage::Completed, 1], [$this->stageOf($order), $order->attempts], (string) $order->stage_reason);
     }
 
     #[Test]
