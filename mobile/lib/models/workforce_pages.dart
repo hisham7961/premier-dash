@@ -3,6 +3,12 @@
 library;
 
 const workforceAddresses = <String, String>{
+  'workforce.tower': '/workforce/tower',
+  'workforce.tower.count': '/workforce/tower/:count',
+  'workforce.day': '/workforce/day',
+  'workforce.schedules': '/workforce/schedules',
+  'workforce.schedules.item': '/workforce/schedules/:schedule',
+  'workforce.health': '/workforce/health',
   'workforce.mine': '/workforce/my-work',
   'workforce.work': '/workforce/work',
   'workforce.work.item': '/workforce/work/:order',

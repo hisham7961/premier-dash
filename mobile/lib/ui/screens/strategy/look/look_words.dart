@@ -317,9 +317,12 @@ mixin NamedByItsList<W extends StatefulWidget> on State<W> {
 /// Asks for the part it stands in again every few seconds while work goes on, and only while the page is
 /// the one in view.
 class WhileUnderWay extends StatefulWidget {
-  const WhileUnderWay({super.key, required this.isOn});
+  const WhileUnderWay({super.key, required this.isOn, this.every = const Duration(seconds: 5)});
 
   final bool isOn;
+
+  /// How long it waits before it asks again.
+  final Duration every;
 
   @override
   State<WhileUnderWay> createState() => _WhileUnderWayState();
@@ -349,7 +352,7 @@ class _WhileUnderWayState extends State<WhileUnderWay> {
 
   void _wait() {
     _again?.cancel();
-    _again = widget.isOn ? Timer(const Duration(seconds: 5), _ask) : null;
+    _again = widget.isOn ? Timer(widget.every, _ask) : null;
   }
 
   /// Reading a list again begins at its first page: nobody is taken back from a later one.

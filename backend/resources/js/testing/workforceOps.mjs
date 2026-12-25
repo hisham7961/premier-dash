@@ -48,7 +48,7 @@ export const schedule = (one = SCHEDULES.missed) => ({ data: { ...one, before: [
 const timeOf = ({ id, does, names, who }, at, day) => ({ schedule: id, does, names, who, at, there: there(at), day });
 export const coming = (over = {}) => ({ data: [
     timeOf(SCHEDULES.dayEnd, '2026-12-22T15:00:00+00:00', '2026-12-22'), timeOf(SCHEDULES.missed, '2026-12-23T04:30:00+00:00', '2026-12-23'), timeOf(SCHEDULES.dayEnd, '2026-12-23T15:00:00+00:00', '2026-12-23'), timeOf(SCHEDULES.week, '2026-12-27T05:00:00+00:00', '2026-12-27'),
-], meta: { until: '2026-12-29T00:00:00+03:00', zone: 'Asia/Kuwait', is_all: true, ...over } });
+], meta: { clock: KUWAIT_TIME, until: '2026-12-29T00:00:00+03:00', zone: 'Asia/Kuwait', is_all: true, ...over } });
 const fit = (key, names, over = {}) => ({ key, does: 'work', every: 'day', at: '08:00', on_day: null, method: 'cash_outlook', names, work: say('Cash outlook', 'توقع السيولة'), deployment: 12, who: LAYLA, stands: null, why_not: null, ...over });
 export const fits = () => ({ data: [
     fit('money', say('Money', 'المال')), fit('week', say('The week', 'الأسبوع'), { every: 'week', on_day: 7, at: '09:00', method: 'sales_review', work: say('Review of sales', 'مراجعة المبيعات'), stands: 3 }),

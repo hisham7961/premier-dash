@@ -13,6 +13,7 @@ import 'gov_phone.dart';
 import 'memory.dart';
 import 'office.dart';
 import 'ops.dart';
+import 'ops_phone.dart';
 import 'parts.dart';
 import 'people.dart';
 import 'people_phone.dart';
@@ -40,6 +41,7 @@ const Map<String, String> workforceEn = {
   ...workEn,
   ...workPhoneEn,
   ...opsEn,
+  ...opsPhoneEn,
   ...talkEn,
   ...talkPhoneEn,
   ...academyEn,
@@ -65,6 +67,7 @@ const Map<String, String> workforceAr = {
   ...workAr,
   ...workPhoneAr,
   ...opsAr,
+  ...opsPhoneAr,
   ...talkAr,
   ...talkPhoneAr,
   ...academyAr,

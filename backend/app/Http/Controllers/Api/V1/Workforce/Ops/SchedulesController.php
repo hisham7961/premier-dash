@@ -79,7 +79,7 @@ final class SchedulesController extends Controller
 
         usort($told, static fn (array $one, array $other): int => [$one['at'], $one['schedule']] <=> [$other['at'], $other['schedule']]);
 
-        return response()->json(['data' => $told, 'meta' => ['until' => $until->toIso8601String(), 'zone' => $hours['zone'], 'is_all' => count($told) < self::MOST_TIMES]]);
+        return response()->json(['data' => $told, 'meta' => ['until' => $until->toIso8601String(), 'zone' => $hours['zone'], 'clock' => Words::zone($hours['zone']), 'is_all' => count($told) < self::MOST_TIMES]]);
     }
 
     /**

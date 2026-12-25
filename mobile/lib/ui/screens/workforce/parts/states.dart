@@ -42,6 +42,13 @@ enum StateOf {
   meeting,
   point,
   attendance,
+
+  /// What comes again, what came of one of its times, what came of something that was heard of, and a look at a
+  /// result that was asked for.
+  schedule,
+  turn,
+  heard,
+  look,
 }
 
 const _check = Icons.check_rounded;
@@ -250,6 +257,28 @@ const _states = <StateOf, Map<String, (Signal, IconData)>>{
     'could_not': (Signal.danger, _blocked),
     'not_asked_yet': (Signal.none, _pending),
   },
+  StateOf.schedule: {
+    'proposed': (Signal.warning, _ask),
+    'on': (Signal.positive, _check),
+    'paused': (Signal.warning, _pause),
+    'stopped': (Signal.danger, _stop),
+    'ended': (Signal.none, _power),
+  },
+  StateOf.turn: {
+    'given': (Signal.positive, _check),
+    'made_up': (Signal.warning, _check),
+    'still_open': (Signal.warning, _running),
+    'missed': (Signal.danger, _alert),
+    'refused': (Signal.danger, _blocked),
+    'told': (Signal.positive, _check),
+  },
+  StateOf.heard: {
+    'waiting': (Signal.none, _pending),
+    'given': (Signal.positive, _check),
+    'joined': (Signal.positive, Icons.sync_rounded),
+    'nothing': (Signal.none, _close),
+  },
+  StateOf.look: {'waiting': (Signal.warning, _audit), 'given': (Signal.positive, _check)},
 };
 
 /// The word of a state. One the server says and this app does not know is told as not known, and never as

@@ -1707,6 +1707,10 @@
    }
   ],
   "meta": {
+   "clock": {
+    "name": "Kuwait Time",
+    "name_ar": "توقيت الكويت"
+   },
    "until": "2026-12-29T00:00:00+03:00",
    "zone": "Asia/Kuwait",
    "is_all": true
