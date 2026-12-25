@@ -186,7 +186,10 @@ class _WorkScreenState extends State<WorkScreen> {
               WorkLine(row, tap: (link) => _tap(context, link)),
               if (isAsked)
                 if (_tap(context, rowOfWork(strings, row)['to'] as String?) case final open?)
-                  FootButton(workSay(strings, 'yours.act.$what'), open),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
+                    child: LinkLine(workSay(strings, 'yours.act.$what'), open),
+                  ),
             ],
           ),
       ],

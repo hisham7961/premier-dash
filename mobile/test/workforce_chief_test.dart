@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/models/papers.dart';
+import 'package:premier_dashboard/state/auth_controller.dart';
+import 'package:premier_dashboard/state/filters_controller.dart';
 import 'package:premier_dashboard/ui/screens/workforce/plan/ask_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/plan/plan_words.dart';
 import 'package:premier_dashboard/ui/screens/workforce/plan/project_screen.dart';
@@ -17,7 +19,8 @@ import 'workforce_screen.dart';
 
 const _office = '/workforce/offices/21';
 
-Widget _ask(auth, filters) => AskScreen(auth: auth, filters: filters);
+Widget _ask(AuthController auth, FiltersController filters) =>
+    AskScreen(auth: auth, filters: filters);
 Opens _project(int id) =>
     (auth, filters) => ProjectScreen(id, auth: auth, filters: filters);
 

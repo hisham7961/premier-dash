@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/models/papers.dart';
+import 'package:premier_dashboard/state/auth_controller.dart';
+import 'package:premier_dashboard/state/filters_controller.dart';
 import 'package:premier_dashboard/ui/screens/workforce/people/employee_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/people/person_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/work/give_work.dart';
@@ -33,8 +35,10 @@ final _pages = <String, Opens>{
   'giving work': (auth, filters) => GiveWorkScreen(auth: auth, filters: filters),
 };
 
-Widget _order(auth, filters) => OrderScreen(4, auth: auth, filters: filters);
-Widget _result(auth, filters) => ResultScreen(9, auth: auth, filters: filters);
+Widget _order(AuthController auth, FiltersController filters) =>
+    OrderScreen(4, auth: auth, filters: filters);
+Widget _result(AuthController auth, FiltersController filters) =>
+    ResultScreen(9, auth: auth, filters: filters);
 
 /// What an order says once some of it is said otherwise.
 Map<String, Object> _orderWith(Json over) => {

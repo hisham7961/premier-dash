@@ -66,11 +66,7 @@ class OrderRow extends StatelessWidget {
       onTap: tap?.call(order['to'] as String?),
       quiet: isOver,
       chips: [
-        StateMark(
-          order['of'] == 'task' ? StateOf.task : StateOf.order,
-          order['stage'],
-          why: order['why'],
-        ),
+        StateMark(order['of'] == 'task' ? StateOf.task : StateOf.order, order['stage']),
         if (order['from'] case final String from)
           Text(from, style: Theme.of(context).textTheme.bodySmall),
         ?priorityChip(strings, order['priority']),
@@ -82,7 +78,7 @@ class OrderRow extends StatelessWidget {
             ),
           ),
       ],
-      lines: [if (!isOwn) nameOrNobody(strings, order['who'])],
+      lines: [?sentenceOf(strings, order['why']), if (!isOwn) nameOrNobody(strings, order['who'])],
       children: [
         if (!isOver && order['no_steps'] != true)
           StepsDone(done: order['steps_done'] as int?, known: order['steps_known'] as int?),

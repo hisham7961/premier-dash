@@ -96,7 +96,8 @@ class _GiveWorkScreenState extends State<GiveWorkScreen> {
 
   @override
   Widget build(BuildContext context) => WorkforcePage(
-    page: 'workforce.work',
+    // Of its own address, for a list is narrowed and a question is not.
+    page: 'workforce.work.item',
     title: workSay(Strings.of(context), 'give.title'),
     auth: widget.auth,
     filters: widget.filters,

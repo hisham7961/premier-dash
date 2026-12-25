@@ -227,7 +227,7 @@ class PlanSteps extends StatelessWidget {
                 decides,
               ],
             ),
-            if (tap(result) case final open?) FootButton(t('result'), open),
+            if (tap(result) case final open?) LinkLine(t('result'), open),
           ],
         ),
       ],
@@ -271,22 +271,21 @@ class _Step extends StatelessWidget {
           children: [
             if (who != null)
               WhoLine(step['who'], size: 28)
-            else if (!isOut)
+            else if (!isOut) ...[
               ProseText(
-                together(strings, [
-                  t('nobody', {
-                    'role': isolated(
-                      inLanguage(
-                            strings,
-                            mapOf(step['role'])['name'],
-                            mapOf(step['role'])['name_ar'],
-                          ) ??
-                          '',
-                    ),
-                  }),
-                  if (step['may_be_missing'] == true) t('mayMiss'),
-                ]),
+                t('nobody', {
+                  'role': isolated(
+                    inLanguage(
+                          strings,
+                          mapOf(step['role'])['name'],
+                          mapOf(step['role'])['name_ar'],
+                        ) ??
+                        '',
+                  ),
+                }),
               ),
+              if (step['may_be_missing'] == true) QuietLine(t('mayMiss')),
+            ],
             for (final words in [
               if (names.isNotEmpty) t('after', {'names': formatsOf(context).list(names)}),
               if (reviewer != null) t('reviewer', {'name': isolated(reviewer.name(strings))}),
@@ -301,7 +300,10 @@ class _Step extends StatelessWidget {
           ],
         ),
         if (tap(mapOf(became['result'])['to'] as String?) case final open?)
-          FootButton(t('result'), open),
+          Padding(
+            padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
+            child: LinkLine(t('result'), open),
+          ),
       ],
     );
   }
@@ -344,18 +346,10 @@ class _Missing extends StatelessWidget {
                   partTitle(strings, steps[one['step']]),
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
-                ProseText(
-                  together(strings, [
-                    ?saidOf(strings, one['why']),
-                    if (inLanguage(
-                          strings,
-                          mapOf(one['role'])['name'],
-                          mapOf(one['role'])['name_ar'],
-                        )
-                        case final role?)
-                      isolated(role),
-                  ]),
-                ),
+                if (inLanguage(strings, mapOf(one['role'])['name'], mapOf(one['role'])['name_ar'])
+                    case final role?)
+                  QuietLine(isolated(role)),
+                if (saidOf(strings, one['why']) case final why?) ProseText(why),
                 QuietLine(t(one['needed'] == true ? 'needed' : 'goesOn')),
                 if (rowsOf(one['instead']).isEmpty) QuietLine(t('nobody')),
                 if (settle != null)
