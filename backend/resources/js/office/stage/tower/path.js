@@ -6,6 +6,7 @@ import { STOREY } from '../../plan.js';
 import { crownOf, GROUND, OUT } from './house.js';
 
 export const GLASS = 27; // degrees, upright: wider than over the floors, so that the house has a near and a far side
+const PLATE = 0.94; // of half a picture: no plate begins nearer to its edge, where the house goes on beyond it
 export const PASSAGE = 1.9; // seconds from the street onto a floor
 const TURNS = { least: -52, most: 62 };
 const rad = (d) => (d * Math.PI) / 180;
@@ -44,7 +45,14 @@ export function bodyOf(house) {
     return points;
 }
 
-/** The first look at a house: from the street, a little beside the middle, the eye below the roof. */
+/** On a phone held upright one stands before a part of the house: so many metres of it across the picture, or all where it is low and narrow. */
+const PART_SEEN = 13;
+
+/**
+ * The first look at a house: from the street, a little beside the middle, the eye below the roof. Where the picture is
+ * narrower than high the whole house would be a strip in an empty street: there one stands nearer, before the stone with
+ * the name and the rooms beside it, and the house goes on beyond the picture. `whole` is from where all of it is seen.
+ */
 export function facing(house, aspect, turn = null) {
     const narrow = aspect < 0.9;
     const high = house.top - GROUND;
@@ -52,7 +60,7 @@ export function facing(house, aspect, turn = null) {
     const eye = clamp(high * 0.36, 2.2, 9);
     // on a phone held upright a house is wider than the picture: one looks a little from above, so that its garden fills the foreground
     const above = narrow ? clamp(0.42 - house.floors * 0.035, 0.12, 0.3) : 0;
-    const rim = narrow ? { x: 0.05, top: 0.1, bottom: 0.12 } : house.floors > 2 ? { x: 0.06, top: 0.07, bottom: 0.09 } : { x: 0.02, top: 0.32, bottom: 0.06 } // a low house lies in the lower half, the evening above it;
+    const rim = narrow ? { x: 0.05, top: 0.1, bottom: 0.12 } : house.floors > 2 ? { x: 0.03, top: 0.06, bottom: 0.08 } : { x: 0.02, top: 0.32, bottom: 0.06 } // a low house lies in the lower half, the evening above it;
     const points = bodyOf(house);
     for (let round = 0; round < 40; round++) {
         pose.tilt = clamp((Math.asin(clamp(Math.max(above, (eye - pose.y) / pose.far), -0.5, 0.5)) * 180) / Math.PI, -14, 18);
@@ -66,6 +74,22 @@ export function facing(house, aspect, turn = null) {
         pose.y += ((y1 + y2) / 2 - (rim.bottom - rim.top) / 2) * half * 0.8;
         pose.far *= 1 + (Math.max((x2 - x1) / 2 / (1 - rim.x), (y2 - y1) / 2 / (1 - (rim.top + rim.bottom) / 2)) - 1) * 0.8;
     }
+    pose.whole = { x: pose.x, y: pose.y, far: pose.far };
+    if (narrow) {
+        const across = 2 * Math.tan(rad(GLASS / 2)) * aspect;
+        const tall = (house.top - GROUND + (house.floors > 2 ? crownOf(house) + 1 : 2)) / 0.7; // the house takes at most so much of the height
+        const near = Math.min(pose.far, Math.max(tall * aspect, PART_SEEN) / across);
+        const part = near / pose.far;
+        pose.x += (house.core.x1 + near * across * 0.5 - 0.4 - pose.x) * clamp((1 - part) * 4, 0, 1);
+        pose.z = house.depth;
+        pose.far = near;
+        pose.turn = turn ?? 24;
+        // the eye of one who stands, a little higher; the house in the lower part of the picture, the pavement and the water before it
+        const up = clamp(high * 0.3, 2.6, 7);
+        const half = Math.tan(rad(GLASS / 2)) * near;
+        pose.y = GROUND + high * 0.5 + half * (house.floors > 2 ? 0.02 : 0.2);
+        pose.tilt = clamp((Math.asin(clamp((up - pose.y) / near, -0.5, 0.5)) * 180) / Math.PI, -14, 18);
+    }
     return pose;
 }
 
@@ -75,14 +99,18 @@ export function createStreet(house, aspect) {
     let atHome = true;
     const want = { ...home };
     const now = { ...home };
+    const farthest = () => Math.max(home.far, home.whole.far) * 1.3;
     const bound = () => {
         want.turn = clamp(want.turn, TURNS.least, TURNS.most);
-        want.far = clamp(want.far, home.far * 0.32, home.far * 1.3);
+        want.far = clamp(want.far, home.far * 0.32, farthest());
         const free = 1 - want.far / home.far;
-        want.y = clamp(want.y, Math.min(home.y, 1.2), Math.max(home.y, house.top - 1));
-        want.y = home.y + clamp(want.y - home.y, -house.top * Math.max(0.02, free), house.top * Math.max(0.02, free));
-        const reach = house.width * Math.max(0, free) * 0.75;
-        want.x = clamp(want.x, home.x - reach, home.x + reach);
+        // further away than at first, one looks at the middle of the whole
+        const back = home.whole.far > home.far ? clamp((want.far - home.far) / (home.whole.far - home.far), 0, 1) : 0;
+        const middle = { x: home.x + (home.whole.x - home.x) * back, y: home.y + (home.whole.y - home.y) * back };
+        want.y = clamp(want.y, Math.min(middle.y, 1.2), Math.max(middle.y, house.top - 1));
+        want.y = middle.y + clamp(want.y - middle.y, -house.top * Math.max(0.02, free), house.top * Math.max(0.02, free));
+        const reach = house.width * Math.max(0, 1 - want.far / Math.max(home.far, home.whole.far)) * 0.75;
+        want.x = clamp(want.x, middle.x - reach, middle.x + reach);
         const low = (Math.asin(clamp((GROUND + 1.5 - want.y) / want.far, -1, 1)) * 180) / Math.PI;
         want.tilt = clamp(want.tilt, low, 32);
     };
@@ -95,7 +123,7 @@ export function createStreet(house, aspect) {
         nearest: () => want.far <= home.far * 0.33,
         /** `point`: the height and the place along the front that one looks at more closely. */
         zoomBy(n, point = null) {
-            const far = clamp(want.far / n, home.far * 0.32, home.far * 1.3);
+            const far = clamp(want.far / n, home.far * 0.32, farthest());
             const part = 1 - far / want.far;
             move({ far, ...(point && part > 0 ? { x: want.x + (point.x - want.x) * part, y: want.y + (point.y - want.y) * part } : {}), ...(part < 0 ? { x: want.x + (home.x - want.x) * Math.min(1, -part * 2), y: want.y + (home.y - want.y) * Math.min(1, -part * 2) } : {}) });
         },
@@ -144,10 +172,16 @@ export function poseAt(street, floor, part) {
 
 /** Where the line to the plate of a floor begins: the edge of its slab that is furthest to the side. `points` from `outline`. */
 export function plateOf(points, k, pose, aspect, side = 1) {
-    let best = null;
-    for (const p of points) {
-        const at = inPicture({ x: p.x, y: k * STOREY + 1.25, z: p.z }, pose, aspect);
-        if (!best || at.x * side > best.at.x * side) best = { at, x: p.x, y: k * STOREY + 1.25, z: p.z };
-    }
-    return best;
+    // the straight ends of the outline are long: points along them too, for where the house goes on beyond the picture
+    const line = points.flatMap((a, n) => {
+        const b = points[(n + 1) % points.length];
+        const parts = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.z - a.z)));
+        return Array.from({ length: parts }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / parts, z: a.z + ((b.z - a.z) * i) / parts }));
+    });
+    // looked for at the ground floor and kept for all, so that the plates stand one over the other
+    const aside = (p) => inPicture({ x: p.x, y: 1.25, z: p.z }, pose, aspect).x * side;
+    const held = line.filter((p) => aside(p) <= PLATE);
+    const { x, z } = (held.length ? held : line).reduce((a, b) => (aside(b) > aside(a) ? b : a));
+    const y = k * STOREY + 1.25;
+    return { at: inPicture({ x, y, z }, pose, aspect), x, y, z };
 }

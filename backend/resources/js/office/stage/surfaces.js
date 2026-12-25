@@ -22,6 +22,7 @@ attribute vec4 _wall; // the way it looks (x, z), how low it goes (below zero: f
 attribute vec4 _part;
 #endif
 uniform vec2 uEye;
+uniform float uStreet; // seen from the street: the glass of the house stands there, not the rail of the floor
 uniform vec4 uHouse; // the middle of the floor, half its width and depth
 float standing(vec2 at) {
     float across = dot(_wall.xy, uEye);
@@ -30,7 +31,7 @@ float standing(vec2 at) {
     float outer = (1.0 - both) * step(0.5, dot(_wall.xy, _wall.xy));
     float slope = dot(at - uHouse.xy, uEye) / dot(abs(uEye), uHouse.zw);
     part = max(part, outer * smoothstep(${f(SLOPE[0])}, ${f(SLOPE[1])}, slope));
-    return mix(${f(HIGH)}, abs(_wall.z), part);
+    return mix(${f(HIGH)}, abs(_wall.z), part) * (1.0 - uStreet * outer * smoothstep(0.02, 0.2, across));
 }`;
 const SUNK = /* glsl */`
 float foot_ = _wall.w;
@@ -71,7 +72,7 @@ vec3 town(float along, float up) {
 
 export function createSurfaces() {
     const shared = {
-        uEye: { value: new Vector2(0, 1) }, uHouse: { value: new Vector4(0, 0, 1, 1) }, uMap: { value: null }, uPlan: { value: new Vector4(0, 0, 1, 1) }, uLevel: { value: 0 },
+        uEye: { value: new Vector2(0, 1) }, uStreet: { value: 0 }, uHouse: { value: new Vector4(0, 0, 1, 1) }, uMap: { value: null }, uPlan: { value: new Vector4(0, 0, 1, 1) }, uLevel: { value: 0 },
         uLamp: { value: new Vector3() }, uDay: { value: new Vector3() }, uGlow: { value: 1 }, uCorner: { value: 1 }, uGleam: { value: 0.7 }, uMirror: { value: null }, uMirrorAt: { value: new Matrix4() }, uShine: { value: 0 }, uSky: { value: new Color() }, uHaze: { value: new Color() }, uTown: { value: new Color() }, uNight: { value: 0 }, uAbove: { value: new Color('#7d6a5a') },
     };
     const textures = {};
@@ -204,7 +205,7 @@ ${shines ? `if (uShine > 0.0) {
     };
     const sunkenShadow = new MeshDepthMaterial();
     sunkenShadow.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, { uEye: shared.uEye, uHouse: shared.uHouse });
+        Object.assign(shader.uniforms, { uEye: shared.uEye, uStreet: shared.uStreet, uHouse: shared.uHouse });
         shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${SINK}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${SUNK}`);
     };
     own.push(sunkenShadow);

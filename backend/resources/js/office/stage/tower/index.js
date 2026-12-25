@@ -107,7 +107,7 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
         inside.uStack.value.x = yes ? world.floors.length : 0;
         if (yes && life.maps()) surfaces.shared.uMap.value = life.maps();
         if (!yes && world.floors[into]) surfaces.shared.uMap.value = mapAt(world.floors[into]).texture;
-        if (!yes) { dots.hide(); inside.uRise.value = 0; }
+        if (!yes) { dots.hide(); inside.uRise.value = 0; surfaces.shared.uStreet.value = 0; }
         stale = true;
     }
 
@@ -144,6 +144,7 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
         inside.uStack.value.w = now.roofless;
         inside.uRise.value = u.uRise.value = now.rise;
         u.uFront.value = now.front;
+        surfaces.shared.uStreet.value = 1 - now.front;
         u.uGone.value = Math.min(1, now.roofless * 1.02);
         const low = into * STOREY - SLAB - 0.4;
         u.uCut.value = p > 0 ? house.core.top + 0.1 + (low - house.core.top - 0.1) * now.roofless : 1e3;
@@ -187,7 +188,7 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
             if (dressed) for (const n of nightly) { n.was.copy(n.colour); n.colour.set(n.own); }
             const h = HOURS[name] ?? HOURS.light;
             inside.uStack.value.y = 1;
-            inside.uRoomLight.value.set(1, 0.74, 0.46).multiplyScalar(name === 'dark' ? 1.15 : 1.1);
+            inside.uRoomLight.value.set(1, 0.8, 0.58).multiplyScalar(name === 'dark' ? 1.7 : 2);
             inside.uCast.value.copy(u.uFrom.value);
             inside.uDeep.value.y = name === 'dark' ? 0 : 1;
             return h;

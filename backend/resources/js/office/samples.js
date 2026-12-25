@@ -155,7 +155,11 @@ export function sampleFigures(layout, count, { spread = false } = {}) {
     const world = readPlan(layout);
     const seats = [...world.seats.values()];
     const work = seats.filter((s) => s.kind === 'work' && s.room);
-    if (spread) { // the first place of every floor, then the second of each
+    if (spread) { // the first place of every floor, then the second of each; the front rooms first, one beside the other
+        const front = (s) => { const f = world.floors.find((o) => o.id === s.floor); const r = world.rooms.get(s.room); return r.z + r.d > f.depth - 0.1 ? 0 : r.z < 0.1 ? 2 : 1; };
+        const inRoom = new Map();
+        const place = new Map(work.map((s) => { const n = inRoom.get(s.room) ?? 0; inRoom.set(s.room, n + 1); return [s, n]; }));
+        work.sort((a, b) => front(a) - front(b) || place.get(a) - place.get(b));
         const nth = new Map();
         const of = new Map(work.map((s) => { const n = nth.get(s.floor) ?? 0; nth.set(s.floor, n + 1); return [s, n]; }));
         work.sort((a, b) => of.get(a) - of.get(b));

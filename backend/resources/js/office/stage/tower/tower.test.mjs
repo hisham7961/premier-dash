@@ -20,7 +20,7 @@ const heights = Array.from({ length: MOST }, (_, n) => n + 1);
 const worldOf = (floors) => readPlan(trialLayout(floors));
 const own = Object.values(LAYOUTS).map((make) => readPlan(make()));
 
-test('houses of one to twelve floors stand as high as their floors, whole in the picture on a wide screen and on a phone', () => {
+test('houses of one to twelve floors stand as high as their floors, whole in the picture on a wide screen, and near on a phone', () => {
     for (const n of heights) {
         assert.deepEqual(problemsOfLayout(trialLayout(n)), []);
         const house = houseOf(worldOf(n));
@@ -29,9 +29,18 @@ test('houses of one to twelve floors stand as high as their floors, whole in the
         assert.ok(house.core.top > house.top, 'the wall of stone stands above the roof');
         for (const aspect of SCREENS) {
             const pose = facing(house, aspect);
-            for (const p of bodyOf(house)) {
-                const at = inPicture(p, pose, aspect);
-                assert.ok(Math.abs(at.x) <= 1 && Math.abs(at.y) <= 1, `${n} floors, ${aspect.toFixed(2)}: ${at.x.toFixed(2)}, ${at.y.toFixed(2)}`);
+            const narrow = aspect < 0.9;
+            const seen = bodyOf(house).map((p) => inPicture(p, pose, aspect));
+            for (const at of seen) assert.ok((narrow || Math.abs(at.x) <= 1) && Math.abs(at.y) <= 1, `${n} floors, ${aspect.toFixed(2)}: ${at.x.toFixed(2)}, ${at.y.toFixed(2)}`);
+            if (narrow) { // held upright one stands near: the name on the stone and the first rooms, not a strip in an empty street; the whole is a step back
+                const { core, sign } = house;
+                for (const x of [sign.x + (sign.flat ? 0 : -sign.w / 2), sign.x + (sign.flat ? sign.w : sign.w / 2)]) assert.ok(Math.abs(inPicture({ x, y: sign.y, z: core.z2 }, pose, aspect).x) < 1, `${n} floors: the name`);
+                assert.ok(inPicture({ x: 4, y: 1, z: house.depth }, pose, aspect).x < 1, `${n} floors: the first room`);
+                const scale = inPicture({ x: 0, y: STOREY, z: house.depth }, pose, aspect).y - inPicture({ x: 0, y: 0, z: house.depth }, pose, aspect).y;
+                assert.ok(scale * n > 0.22 * Math.min(n, 3), `${n} floors: ${scale.toFixed(2)} a floor`);
+                const street = createStreet(house, aspect);
+                street.zoomBy(0.01);
+                for (const p of bodyOf(house)) assert.ok(Math.abs(inPicture(p, street.want, aspect).x) <= 1, `${n} floors: the whole from further away`);
             }
             assert.ok(standpoint(pose).y > GROUND + 1, 'one stands on the street, not below it');
         }
