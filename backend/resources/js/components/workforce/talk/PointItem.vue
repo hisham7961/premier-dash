@@ -46,7 +46,7 @@ const acts = computed(() => (props.point.may ?? []).flatMap((act) => ACTS[act] ?
       <p class="point__about"><span>{{ word('foundDisagreement') }}</span><OpenableLink v-if="point.to" :to="point.to">{{ t('workforce.talk.came.open') }}</OpenableLink></p>
     </template>
     <template v-else>
-      <p v-if="point.words" class="point__words" dir="auto">{{ point.words }}</p>
+      <p v-if="point.words" class="point__words"><bdi>{{ point.words }}</bdi></p>
       <p v-else class="point__words point__words--gone">{{ word('wordsGone') }}</p>
       <div v-if="kind === 'action'" class="point__who"><WhoLine :who="point.to" :size="28" /><span>{{ isolateFigures(point.due_on ? word('dueOn', { day: formatDate(point.due_on, locale) }) : word('noDay')) }}</span></div>
       <p v-if="isStanding || (point.by && !named)" class="point__about">
@@ -54,7 +54,7 @@ const acts = computed(() => (props.point.may ?? []).flatMap((act) => ACTS[act] ?
         <span v-if="point.by && !named">{{ isolateFigures(word(kind === 'action' || kind === 'decision' ? 'proposedBy' : 'saidBy', { name: asWritten((locale === 'ar' ? point.by.name_ar : null) ?? point.by.name), time: formatTime(point.at, locale) })) }}</span>
       </p>
       <p v-if="decided" class="point__about">{{ isolateFigures(decided) }}</p>
-      <p v-if="point.note" class="point__note" dir="auto">{{ point.note }}</p>
+      <p v-if="point.note" class="point__note"><bdi>{{ point.note }}</bdi></p>
       <p v-if="elsewhere" class="point__about"><span>{{ word(`belongs.${elsewhere}`) }}</span><OpenableLink v-if="point.decided_at_page" :to="point.decided_at_page">{{ word(`belongsWay.${elsewhere}`) }}</OpenableLink></p>
       <RefList :refs="point.refs ?? []" />
       <CameOut v-if="kind === 'action' && (point.order || point.came_out)" :came="point.came_out ?? null" :order="point.order" />

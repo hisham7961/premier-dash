@@ -116,7 +116,7 @@ const waits = computed(() => [
 .none p, .mine__waits p, .ticks__change p { margin: 0; font-size: 14.5px; line-height: 1.75; color: var(--text-muted); }
 .mine, .mine__main, .mine__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; }
 .mine__waits { display: grid; gap: 10px; justify-items: start; padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.ticks { display: grid; gap: 14px; padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.ticks { display: grid; gap: 14px; }
 .ticks__change { display: grid; gap: 4px; padding: 12px 14px; background: var(--surface-sunken); border-radius: var(--radius-md); }
 .ticks__change p { font-size: 14px; color: var(--text); }
 .ticks__do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 13px; color: var(--text-muted); }

@@ -25,7 +25,7 @@ const about = computed(() => inLocale(props.message.about, 'title', locale.value
 <template>
   <li class="line" :class="{ 'line--new': isNew }">
     <MessageHead :message="message" />
-    <p class="line__words"><OpenableLink :to="`/workforce/messages/${message.id}`"><span class="line__cut" dir="auto">{{ message.words ?? word('wordsGone') }}</span></OpenableLink></p>
+    <p class="line__words"><OpenableLink :to="`/workforce/messages/${message.id}`"><span class="line__cut"><bdi>{{ message.words ?? word('wordsGone') }}</bdi></span></OpenableLink></p>
     <p class="line__about">
       <strong v-if="isNew">{{ word('new') }}</strong>
       <span v-if="why">{{ why }}</span>

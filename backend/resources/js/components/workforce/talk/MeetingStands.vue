@@ -43,7 +43,7 @@ const confirmed = computed(() => (minutes.value.confirmed === null ? null : word
     <p v-if="confirmed" class="stands__note">{{ isolateFigures(confirmed) }}</p>
     <p v-else-if="meeting.state === 'ended'" class="stands__note">{{ word('notConfirmed') }}</p>
     <p v-if="meeting.why" class="stands__note"><span>{{ word('because') }}</span>{{ ' ' }}<bdi>{{ meeting.why }}</bdi></p>
-    <p class="stands__aim" dir="auto">{{ meeting.aim }}</p>
+    <p class="stands__aim"><bdi>{{ meeting.aim }}</bdi></p>
     <p v-if="about" class="stands__about">
       <span>{{ word('isAbout') }}</span>{{ ' ' }}<OpenableName :to="about.to ?? null"><bdi>{{ inLocale(about, 'title', locale) ?? t(`workforce.talk.refs.${about.kind}`) }}</bdi></OpenableName>
     </p>

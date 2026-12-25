@@ -94,7 +94,7 @@ async function make() {
   <section v-if="entity" class="offer">
     <p class="offer__head">
       <span class="quiet">{{ t(isWork ? (drafted ? 'assistant.offer.given' : 'assistant.offer.asWork') : drafted ? 'assistant.offer.drafted' : 'assistant.offer.kicker') }}</span>
-      <strong class="offer__name">{{ said(offer.label, locale) }}</strong>
+      <strong class="offer__name"><bdi>{{ isWork && offer.parameters?.question ? offer.parameters.question : said(offer.label, locale) }}</bdi></strong>
     </p>
     <p v-if="offer.about || period" class="quiet offer__line">
       <bdi v-if="offer.about">{{ offer.about }}</bdi>

@@ -27,7 +27,7 @@ const howFar = ({ person, told_at: at, read_at: read }) => word(read ? 'read' : 
 <template>
   <li class="whole">
     <MessageHead :message="message" />
-    <p class="whole__words" :class="{ 'whole__words--gone': message.words === null }" dir="auto">{{ message.words ?? word('wordsGone') }}</p>
+    <p class="whole__words" :class="{ 'whole__words--gone': message.words === null }"><bdi>{{ message.words ?? word('wordsGone') }}</bdi></p>
     <RefList :refs="message.refs" />
     <div v-if="asked" class="whole__asked">
       <p class="whole__line"><span>{{ word('becameWork') }}</span><OpenableName v-if="asked.title" :to="asked.to ?? null"><bdi>{{ asked.title }}</bdi></OpenableName><span v-else>{{ word('closedWork') }}</span></p>

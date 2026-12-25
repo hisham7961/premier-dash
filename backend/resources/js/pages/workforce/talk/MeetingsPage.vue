@@ -45,8 +45,8 @@ const called = (meeting) => { if (opens(meeting.to)) router.push(meeting.to); el
 <template>
   <WorkforcePage :title="t('workforce.talk.pages.meetings')" :subtitle="word('subtitle')">
     <template v-if="mayCall" #actions><UiButton variant="primary" @click="isCalling = true">{{ word('call') }}</UiButton></template>
+    <SegmentedTabs :model-value="part" :options="parts" :aria-label="t('workforce.talk.pages.meetings')" @update:model-value="set({ part: $event === 'coming' ? '' : $event })" />
     <FilterBar>
-      <SegmentedTabs :model-value="part" :options="parts" :aria-label="t('workforce.talk.pages.meetings')" @update:model-value="set({ part: $event === 'coming' ? '' : $event })" />
       <SearchField id="meetings-q" :model-value="filters.q" :label="word('find')" @update:model-value="set({ q: $event })" />
     </FilterBar>
     <WorkforceRegion quiet :title="word(part)" :resource="list.resource" :rows="5" :is-empty="(answer) => answer.data.length === 0" :empty="filters.q ? word('noneFits') : word(part === 'past' ? 'nonePast' : 'none')">
