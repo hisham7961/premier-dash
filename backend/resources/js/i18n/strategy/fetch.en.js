@@ -67,6 +67,7 @@ export default {
         secret: 'Key',
         secretHint: 'It is kept encrypted and never shown again.',
         secretHintKept: 'Leave it empty to keep the one that is there.',
+        serviceField: 'Search service',
         priceField: 'Price of one search in US dollars',
         priceHint: 'As your contract with the service says. Without it nothing is asked.',
         searchesADay: 'Most searches in a day',
