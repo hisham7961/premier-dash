@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { problemsOfFigures } from './contract.js';
-import { isFree, problemsOfLayout, readPlan, turned } from './plan.js';
+import { FURNITURE, isFree, problemsOfLayout, readPlan, tableOf, turned } from './plan.js';
 import { LAYOUTS, sampleFigures } from './samples.js';
 
 const room = (id, x, z, w, d, more = {}) => ({ id, label: id, kind: 'meeting', x, z, w, d, ...more });
@@ -30,6 +30,23 @@ test('a place turns with its furniture, and the spots to sit down from are free'
     assert.ok(seat.approach.length > 0);
     for (const p of seat.approach) assert.ok(isFree(world.floors[0], p.x, p.z));
     assert.equal(isFree(world.floors[0], 3, 3), false);
+});
+
+test('a table is filled from its head, then on both sides in turn: never six on one side and nobody opposite', () => {
+    for (const [name, kind] of Object.entries(FURNITURE).filter(([, k]) => k.seats.some((s) => s.kind === 'meet'))) {
+        const by = new Map(kind.seats.map((s) => [s.key, s]));
+        assert.deepEqual([...kind.order].sort(), [...by.keys()].sort(), `${name}: every place once`);
+        const taken = kind.order.map((key) => by.get(key));
+        assert.ok(Math.abs(taken[0].x) === Math.max(...kind.seats.map((s) => Math.abs(s.x))) && Math.abs(taken[0].z) < 0.01, `${name}: whoever leads sits at the head`);
+        for (let n = 2; n <= taken.length; n++) {
+            const of = (side) => taken.slice(0, n).filter((s) => Math.sign(Math.round(s.z * 10)) === side).length;
+            assert.ok(Math.abs(of(1) - of(-1)) <= 1, `${name}: ${n} sit ${of(-1)} behind and ${of(1)} in front`);
+        }
+    }
+    const world = readPlan(LAYOUTS.group());
+    // By hand, the long table of fourteen: its west end, then the second place of each side.
+    assert.deepEqual(tableOf(world, 'f1.m').slice(0, 3).map((s) => s.id), ['f1.m.t1:14', 'f1.m.t1:2', 'f1.m.t1:12']);
+    assert.deepEqual(tableOf(world, 'r7'), [], 'nobody meets where there is no table for it');
 });
 
 test('what cannot be built is named', () => {

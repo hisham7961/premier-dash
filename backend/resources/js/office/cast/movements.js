@@ -174,6 +174,8 @@ export class Doings {
     }
 
     start(action, { fade, speed = 1, table = false } = {}) {
+        // quicker or slower is the same walk: the foot that is in the air comes down where it was going
+        if (this.now.action === action && action === 'walk' && this.now.whole) { this.now.speed = speed; return this.now; }
         const next = new Doing(action, this.clips, { table, speed, from: this.seed(), own: this.own });
         // interrupted while going over: what is seen now is held and left from there
         if (this.part < 1) { this.keep(); this.was = null; } else this.was = this.now;

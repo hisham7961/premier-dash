@@ -264,6 +264,17 @@ export function roomAt(floor, x, z) {
     return floor.rooms.find((r) => (r.outline ? within(r.outline, x, z) : x >= r.x && x <= r.x + r.w && z >= r.z && z <= r.z + r.d)) ?? null;
 }
 
+/**
+ * The places where people meet in a room, in the order they are filled: the first is the head of the table, for whoever
+ * leads, then opposite sides in turn, so that few sit around a corner and more around the whole table. The order stands in
+ * `resources/office/furniture.json` (`order`), where the server reads it too. Of several tables the one with most places comes first.
+ */
+export function tableOf(world, room) {
+    const tables = [...world.pieces.values()].filter((p) => p.room === room && FURNITURE[p.kind].order);
+    tables.sort((a, b) => FURNITURE[b.kind].order.length - FURNITURE[a.kind].order.length);
+    return tables.flatMap((p) => FURNITURE[p.kind].order.map((key) => world.seats.get(`${p.id}:${key}`)));
+}
+
 /** Places nobody can walk to from the entrance or the lift: a board before a door, a desk across the only way. */
 function unreached(world, floor, step = 0.15) {
     const from = world.ways.filter((w) => w.floor === floor.id).flatMap((w) => world.seats.get(w.seat).approach);
