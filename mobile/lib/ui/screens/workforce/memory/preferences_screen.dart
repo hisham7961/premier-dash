@@ -140,6 +140,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     return askAct(
       word(of == null ? 'add' : 'change'),
       title: word(of == null ? 'addTitle' : 'changeTitle'),
+      about: of?['id'],
       action: word('save'),
       held: {
         'kind': of?['kind'],

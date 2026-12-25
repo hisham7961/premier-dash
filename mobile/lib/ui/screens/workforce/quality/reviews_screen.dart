@@ -50,23 +50,24 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, office) {
+      final (start, only) = (office.stillFor(widget.start), office.stillFor(_only));
       final strings = Strings.of(context);
       final quality = QualityRepository(office.desk);
       String t(String key, [Map<String, Object?>? args]) => qualitySay(strings, 'list.$key', args);
-      final reviewer = widget.start['reviewer'];
+      final reviewer = start['reviewer'];
       // What a link named is a choice before the server has said its words.
       List<(String, String, String?)> words(String of, String name) => [
         for (final one in rowsOf(_choices[of]))
           ('${one['code']}', saidIn(strings, one) ?? '', null),
-        if (widget.start[name] case final named? when !_choices.containsKey(of)) (named, '…', null),
+        if (start[name] case final named? when !_choices.containsKey(of)) (named, '…', null),
       ];
 
       return [
-        if (_only.isNotEmpty)
+        if (only.isNotEmpty)
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (_only.containsKey('made_by'))
+              if (only.containsKey('made_by'))
                 ProseText(
                   t('onlyOf', {
                     'name': isolated(
@@ -79,7 +80,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
                     ),
                   }),
                 ),
-              if (_only.containsKey('order'))
+              if (only.containsKey('order'))
                 ProseText(
                   t('onlyWork', {
                     'title': isolated('${mapOf(_first?['order'])['title'] ?? t('oneWork')}'),
@@ -89,10 +90,10 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
             ],
           ),
         CenterList(
-          key: ValueKey('$_only'),
+          key: ValueKey('$only'),
           title: qualitySay(strings, 'pages.reviews'),
-          start: widget.start,
-          isNarrowed: _only.isNotEmpty,
+          start: start,
+          isNarrowed: only.isNotEmpty,
           filters: [
             FormAsk.choice('state', t('by.state'), words('states', 'state')),
             FormAsk.choice('kind', t('by.kind'), words('kinds', 'kind')),
@@ -103,7 +104,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
             ]),
           ],
           ask: (narrowed, page) async {
-            final answer = await quality.reviews({...narrowed, ..._only}, page);
+            final answer = await quality.reviews({...narrowed, ...only}, page);
             if (mounted) {
               setState(() {
                 _choices = mapOf(mapOf(answer['meta'])['choices']);

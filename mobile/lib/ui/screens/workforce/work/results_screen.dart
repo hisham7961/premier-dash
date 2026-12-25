@@ -47,18 +47,19 @@ class _ResultsScreenState extends State<ResultsScreen> {
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, office) {
+      final only = office.stillFor(_only);
       final strings = Strings.of(context);
       final work = OrdersRepository(office.desk);
       String t(String key) => workSay(strings, 'results.$key');
       final who = mapOf(_first?['who']);
 
       return [
-        if (_only.isNotEmpty)
+        if (only.isNotEmpty)
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ProseText(
-                _only.containsKey('who')
+                only.containsKey('who')
                     ? '${t('who')}: ${isolated(inLanguage(strings, who['name'], who['name_ar']) ?? workSay(strings, 'list.oneOf'))}'
                     : '${t('ofWork')}: ${isolated('${_first?['title'] ?? workSay(strings, 'pages.order')}')}',
               ),
@@ -69,14 +70,14 @@ class _ResultsScreenState extends State<ResultsScreen> {
             ],
           ),
         CenterList(
-          key: ValueKey('$_only'),
+          key: ValueKey('$only'),
           title: workSay(strings, 'pages.results'),
           search: t('find'),
           start: {
             for (final name in const ['state', 'form', 'from', 'to', 'q'])
               name: ?widget.start[name],
           },
-          isNarrowed: _only.isNotEmpty || office.isNarrowed,
+          isNarrowed: only.isNotEmpty || office.isNarrowed,
           filters: [
             FormAsk.choice('state', workSay(strings, 'result.stands'), [
               for (final state in resultStates)
@@ -89,8 +90,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
             FormAsk.day('to', t('to')),
           ],
           ask: (narrowed, page) async {
-            final answer = await work.results({...narrowed, ..._only}, page);
-            if (mounted && _only.isNotEmpty) {
+            final answer = await work.results({...narrowed, ...only}, page);
+            if (mounted && only.isNotEmpty) {
               setState(() => _first = rowsOf(answer['data']).firstOrNull ?? _first);
             }
 

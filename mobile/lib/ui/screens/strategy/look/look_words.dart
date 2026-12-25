@@ -325,15 +325,26 @@ class WhileUnderWay extends StatefulWidget {
   State<WhileUnderWay> createState() => _WhileUnderWayState();
 }
 
-class _WhileUnderWayState extends State<WhileUnderWay> {
+class _WhileUnderWayState extends State<WhileUnderWay> with WidgetsBindingObserver {
   Timer? _again;
   bool _isAsking = false;
+
+  /// The app was put away, and nobody is looking.
+  static bool get _isAway => const {
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+    AppLifecycleState.detached,
+  }.contains(WidgetsBinding.instance.lifecycleState);
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _wait();
   }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => _wait();
 
   @override
   void didUpdateWidget(WhileUnderWay old) {
@@ -343,13 +354,15 @@ class _WhileUnderWayState extends State<WhileUnderWay> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _again?.cancel();
     super.dispose();
   }
 
+  /// Nothing is asked for while the app is away: the wait begins anew when somebody is back.
   void _wait() {
     _again?.cancel();
-    _again = widget.isOn ? Timer(const Duration(seconds: 5), _ask) : null;
+    _again = widget.isOn && !_isAway ? Timer(const Duration(seconds: 5), _ask) : null;
   }
 
   /// Reading a list again begins at its first page: nobody is taken back from a later one.

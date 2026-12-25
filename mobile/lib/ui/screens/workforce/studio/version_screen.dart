@@ -182,6 +182,7 @@ class _VersionState extends State<_Version> {
 
   /// Takes it on, or refuses it. What is sent is what was read here: if anything changed since, nothing is done.
   PageAct _move(Strings strings, String to, Object? of) {
+    final told = widget.told;
     final name = {'name': isolated(ownWords(strings, _employee) ?? '')};
     String word(String key) => studioSay(strings, 'acts.$to.$key', name);
 
@@ -199,24 +200,28 @@ class _VersionState extends State<_Version> {
                 hint: studioSay(strings, 'acts.reasonHint'),
               ),
           ],
-      send: (answers) => widget.studio.move(widget.told, to: to, of: of, reason: reasonIn(answers)),
+      send: (answers) => widget.studio.move(told, to: to, of: of, reason: reasonIn(answers)),
       done: word('done'),
     );
   }
 
-  PageAct _discard(Strings strings) => askAct(
-    studioSay(strings, 'acts.discard.act'),
-    title: studioSay(strings, 'acts.discard.title', {'n': _version['number']}),
-    body: studioSay(strings, 'acts.discard.body'),
-    danger: true,
-    asks: () async =>
-        (_) => const <FormAsk>[],
-    send: (_) => widget.studio.discard(_id, idOf(_employee['lock_version'])),
-    done: studioSay(strings, 'acts.discard.done'),
-    after: () {
-      if (mounted) Navigator.of(context).maybePop();
-    },
-  );
+  PageAct _discard(Strings strings) {
+    final (id, seen) = (_id, idOf(_employee['lock_version']));
+
+    return askAct(
+      studioSay(strings, 'acts.discard.act'),
+      title: studioSay(strings, 'acts.discard.title', {'n': _version['number']}),
+      body: studioSay(strings, 'acts.discard.body'),
+      danger: true,
+      asks: () async =>
+          (_) => const <FormAsk>[],
+      send: (_) => widget.studio.discard(id, seen),
+      done: studioSay(strings, 'acts.discard.done'),
+      after: () {
+        if (mounted) Navigator.of(context).maybePop();
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

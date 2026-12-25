@@ -5,6 +5,10 @@
  * `ask` takes the description, or a function that fetches what the form offers and then returns it.
  * `opening` names the button that is waiting for that. `tell` asks nothing: it says what the reader
  * has to know about something that was done, and they close it themselves.
+ *
+ * `verdict` is a form whose answer is given to what was read when it was opened. Where that changed
+ * meanwhile the server refuses (409): the form is closed, the page is read again by whoever sends, and
+ * what was typed stands in the form when it is opened over what is there now.
  */
 import { nextTick, ref, shallowRef } from 'vue';
 import { refusalsOf } from '../lib/refusals.js';
@@ -36,8 +40,37 @@ export function useDialog(after = () => {}) {
         spec.value = { title, tells: lines };
     }
 
+    /** What was typed into a verdict that was not taken, by its name. */
+    const typed = new Map();
+
+    /**
+     * @param {string} name one of the forms of this page
+     * @param {(error: Error) => unknown} refused says on the page why it was not taken
+     */
+    function verdict(name, form, refused) {
+        return {
+            ...form,
+            held: { ...form.held, ...typed.get(name) },
+            async send(body) {
+                try {
+                    const answer = await form.send(body);
+                    typed.delete(name);
+
+                    return answer;
+                } catch (error) {
+                    if (error.status === 409) {
+                        typed.set(name, body);
+                        close();
+                        refused(error);
+                    }
+                    throw error;
+                }
+            },
+        };
+    }
+
     const close = () => { spec.value = null; };
     const done = (answer) => (spec.value?.after ?? after)(answer);
 
-    return { spec, opening, ask, tell, close, done };
+    return { spec, opening, ask, tell, verdict, close, done };
 }

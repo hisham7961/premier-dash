@@ -27,7 +27,8 @@ Widget build(BuildContext context) => WorkforcePage(
 
 `office.desk` is what a repository is made with: it names the office in every address, and an answer that comes
 after the reader went on to another office is dropped. `office.isNarrowed` tells an empty list from a list
-nothing matches; `office.way` is the view the reader chose. No page writes `/workforce/offices/` itself.
+nothing matches; `office.way` is the view the reader chose. What a link narrowed the page to goes through
+`office.stillFor(…)`: another office takes along no department, role, work or chosen person. No page writes `/workforce/offices/` itself.
 
 ## The shared parts (`parts/`)
 

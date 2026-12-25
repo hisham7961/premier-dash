@@ -45,7 +45,7 @@ class OrderScreen extends StatefulWidget {
 class _OrderScreenState extends State<OrderScreen> {
   final _foot = FootActs();
 
-  /// What was seen of it last. A form that is still open goes on from there.
+  /// What was seen of it last: words that hold however it stands by now go on from there.
   Object? _seen;
 
   @override

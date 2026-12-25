@@ -14,7 +14,17 @@ import '../../legal/compliance_pieces.dart' show PageAct;
 import '../../strategy/parts/asked_acts.dart' show askAct;
 import 'who.dart';
 
-export '../../strategy/parts/asked_acts.dart' show askAct, doneOrReadAgain, noteAsk, pressAct;
+export '../../strategy/parts/asked_acts.dart'
+    show
+        PutAway,
+        askAct,
+        askedOver,
+        doneOrReadAgain,
+        keepTyped,
+        noteAsk,
+        pressAct,
+        typedBefore,
+        newlyTyped;
 
 /// The one field of a reason, kept with what was done for whoever looks it up later.
 FormAsk reasonAsk(Strings strings, {bool required = true}) => FormAsk.words(
@@ -62,6 +72,7 @@ PageAct holdAct(
     title: t('${way}Title.${of.name}', {'name': isolated(name)}),
     body: t('${way}Body.${of.name}'),
     danger: !isPause,
+    goesOn: true,
     asks: () async =>
         (_) => [reasonAsk(strings)],
     send: (answers) => send(reasonIn(answers)!),

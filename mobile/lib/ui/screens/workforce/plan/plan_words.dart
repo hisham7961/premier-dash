@@ -7,6 +7,7 @@ import 'dart:convert';
 
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
+import '../../../../models/compliance_forms.dart' show figureTyped;
 import '../../../../models/papers.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
@@ -103,7 +104,7 @@ Json answerTo(Json question, Object answer) {
               .map((other) => other['value'] as Object?)
               .firstOrNull ??
           one.$1,
-    _ when question['type'] == 'number' => num.tryParse('$answer') ?? '$answer',
+    _ when question['type'] == 'number' => num.tryParse(figureTyped(answer)) ?? '$answer',
     _ => '$answer'.trim(),
   };
 

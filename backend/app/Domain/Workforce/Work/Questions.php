@@ -103,7 +103,7 @@ final class Questions
         $value = match ($field['type']) {
             'choice' => array_find($field['choices'] ?? [], static fn (array $one): bool => in_array($same($words), [$same((string) $one['value']), $same($one['label']['en']), $same($one['label']['ar'])], true))['value'] ?? null,
             'day' => preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $words, $of) === 1 && checkdate((int) $of[2], (int) $of[3], (int) $of[1]) ? $words : null,
-            'number' => preg_match('/^\d{1,12}$/D', $words) === 1 ? (int) $words : null,
+            'number' => preg_match('/^\d{1,12}$/D', $figure = trim(Folded::text($words))) === 1 ? (int) $figure : null,
             'yes_or_no' => ['yes' => true, 'no' => false, 'نعم' => true, 'لا' => false][mb_strtolower($words)] ?? null,
             'list' => array_values(array_filter(array_map(trim(...), preg_split('/[,،\n]+/u', $words) ?: []))) ?: null,
             default => $words === '' ? null : mb_substr($words, 0, 4000),

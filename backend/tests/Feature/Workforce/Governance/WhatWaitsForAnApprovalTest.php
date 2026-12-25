@@ -281,6 +281,8 @@ final class WhatWaitsForAnApprovalTest extends TestCase
         $id = (int) Approval::query()->withoutGlobalScopes()->value('id');
         $this->callAs($this->owner, 'GET', "/api/v1/workforce/offices/{$this->oursOffice->id}/approvals/{$id}")->assertNotFound();
         $this->callAs($this->owner, 'GET', '/api/v1/workforce/mine/approvals')->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.office_id', $this->groupOffice->id);
+        $this->callAs($this->owner, 'GET', '/api/v1/legal/approvals')->assertOk()->assertJsonPath('data.0.id', $id)->assertJsonPath('data.0.legal_entity_id', null)
+            ->assertJsonPath('data.0.workforce_office_id', $this->groupOffice->id);
     }
 
     #[Test]
