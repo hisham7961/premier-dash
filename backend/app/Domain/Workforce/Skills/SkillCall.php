@@ -14,6 +14,9 @@ use App\Domain\Workforce\Contracts\Purse;
  */
 final readonly class SkillCall
 {
-    /** @param  array<string, mixed>  $input  held to the schema of the skill already */
-    public function __construct(public ActingFor $for, public array $input, public Pulse $pulse, public Purse $purse) {}
+    /**
+     * @param  array<string, mixed>  $input  held to the schema of the skill already
+     * @param  list<array{kind: string, id: int}>  $before  what the same piece of work made with the same input, for a way that may have stopped halfway
+     */
+    public function __construct(public ActingFor $for, public array $input, public Pulse $pulse, public Purse $purse, public array $before = []) {}
 }

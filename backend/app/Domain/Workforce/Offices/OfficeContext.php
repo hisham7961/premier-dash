@@ -84,20 +84,23 @@ final class OfficeContext
     }
 
     /**
-     * The same for whoever is acted for.
+     * The same for whoever is acted for. The work is handed them as they are now: what it asks a right of is that
+     * one, and never the one that was handed over when the work began.
      *
      * @template T
      *
-     * @param  Closure(WorkforceOffice, User): T  $work
+     * @param  Closure(WorkforceOffice, User, ActingFor): T  $work
      * @return T
      *
      * @throws OfficeIsClosed
      */
     public function as(ActingFor $acting, Closure $work): mixed
     {
-        return $this->within((int) $acting->office->id, (int) $acting->user->id, fn (WorkforceOffice $office, User $user): mixed => $this->during(
-            [$user, $office, [(int) $office->id], false, $acting], static fn (): mixed => $work($office, $user),
-        ));
+        return $this->within((int) $acting->office->id, (int) $acting->user->id, function (WorkforceOffice $office, User $user) use ($acting, $work): mixed {
+            $anew = $acting->readAnew($user, $office);
+
+            return $this->during([$user, $office, [(int) $office->id], false, $anew], static fn (): mixed => $work($office, $user, $anew));
+        });
     }
 
     /**

@@ -54,6 +54,19 @@ final readonly class ActingFor
         return new self($onBehalfOf, $office, $deployment, $order, array_values(array_unique($ceiling)));
     }
 
+    /**
+     * The same, with the person, the office and the employee as they were read just now. Somebody who was handed over
+     * keeps the rights they had when they were read, for as long as the work goes on.
+     */
+    public function readAnew(User $user, WorkforceOffice $office, ?WorkforceDeployment $deployment = null): self
+    {
+        if ((int) $user->id !== (int) $this->user->id || (int) $office->id !== (int) $this->office->id || ($deployment !== null && (int) $deployment->id !== (int) $this->deployment?->id)) {
+            throw new LogicException('Whoever is read anew is the same one.');
+        }
+
+        return new self($user, $office, $deployment ?? $this->deployment, $this->order, $this->ceiling);
+    }
+
     public function isAnEmployee(): bool
     {
         return $this->deployment !== null;

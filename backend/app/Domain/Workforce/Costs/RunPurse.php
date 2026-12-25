@@ -94,7 +94,8 @@ final class RunPurse implements PurseOfARun
         return (int) $this->purse->id;
     }
 
-    private function whatForbids(Amounts $next): ?string
+    /** Which limit has no room for it now, by a key of {@see WhyNot}. Asking leaves nothing behind. */
+    public function whatForbids(Amounts $next): ?string
     {
         $account = $this->accounts->ofWork($this->acting);
         $most = $this->most();

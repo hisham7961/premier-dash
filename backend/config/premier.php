@@ -625,5 +625,7 @@ return [
             'input_bytes' => 20_000,
             'sources' => 50,
         ],
+        // How long it is kept that a skill was used, by whom and how it ended.
+        'skill_uses_keep_days' => (int) env('WORKFORCE_SKILL_USES_KEEP_DAYS', 400),
     ],
 ];

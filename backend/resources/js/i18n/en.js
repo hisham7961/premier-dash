@@ -15412,6 +15412,11 @@ export default {
                         refused: 'Common knowledge refused',
                         withdrawn: 'Common knowledge withdrawn',
                     },
+                    skill: {
+                        reviewed: 'Skill of the workforce reviewed and put on',
+                        turned_off: 'Skill of the workforce turned off',
+                        did_not_pass: 'Skill of the workforce went off because it broke its contract',
+                    },
                     employee: {
                         drafted: 'Employee drafted',
                         renamed: 'Name or look of an employee changed',

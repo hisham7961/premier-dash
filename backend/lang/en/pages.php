@@ -58,6 +58,7 @@ return [
             'analysis' => ['prepare' => 'Writing plans and saying how they go'],
         ],
         'workforce' => [
+            'skill' => ['review' => 'Reviewing skills'],
             'group' => 'The office of a group',
             'costs' => ['budgets' => 'Setting budgets for an office'],
             'memory' => ['keep' => 'Approving, ending and removing what is remembered', 'log' => 'Who was told what', 'terms' => 'What the office keeps and for how long'],

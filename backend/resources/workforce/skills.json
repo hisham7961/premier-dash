@@ -1,0 +1,234 @@
+{
+    "abc_classes": {
+        "version": 1,
+        "digest": "880c9012d1f6b43ea55025abcb556bcc4f672172cf52371b3426154d9655cae9"
+    },
+    "ask_approval": {
+        "version": 1,
+        "digest": "98fea0f57e8f1f261c807960efe8fe400ce9b091636f7af60a2200c378a70779"
+    },
+    "business_signals": {
+        "version": 1,
+        "digest": "df1fa0ff960e7e22966bedea3f4685a2113c10439df790f54fe60c48b92ac353"
+    },
+    "cash_forecast": {
+        "version": 1,
+        "digest": "e569b54e1f2772ab63e1abf216501cdf896c6deeb183f5c752c9883e8b83eec1"
+    },
+    "commerce": {
+        "version": 2,
+        "digest": "2b15bb4ce69f767b4b2a82c008732b70910dc6165ecb69f57904676112b20282"
+    },
+    "compliance_review": {
+        "version": 1,
+        "digest": "59e0c99554977fdc73b0c2bf0499f9141587bd55a0dcd86ff68f47b0171dce78"
+    },
+    "contract_draft": {
+        "version": 1,
+        "digest": "3a2ba87d550d9f0713356c1fb229a4b143e1a559c97be5c6a9283bc6d975f259"
+    },
+    "contract_review": {
+        "version": 1,
+        "digest": "433eb7021dd955d8afc20e1a853d6a49b3cc7a9bb5b100651c7a748386f24778"
+    },
+    "customer_analysis": {
+        "version": 1,
+        "digest": "3fa26848299c47adbb3d27b7ae08d6614678844a9fb4858d7e9d1caa7d705a73"
+    },
+    "data_quality": {
+        "version": 1,
+        "digest": "026cc821134517ec2370cde84c61ce1aa32963446f2d82b0d6ab732f5b7129fd"
+    },
+    "decision_analysis": {
+        "version": 1,
+        "digest": "a399dc03523ef81cf9a447301514f18f2b321d93105af524677b4497fd4695b2"
+    },
+    "decision_draft": {
+        "version": 1,
+        "digest": "92d1ed2ff7fba2fd89753af324061f4fd93d95ddd79b69fedf232c90b52e4907"
+    },
+    "demand_forecast": {
+        "version": 1,
+        "digest": "0a7bb5ab04312c88c0348017fdf94269c9cb1e2f2bc84fde59d8038220476f20"
+    },
+    "executive_brief": {
+        "version": 1,
+        "digest": "3c265426113df121d5eed030f09d3a25e20cc8e57518f2558006305310d996cd"
+    },
+    "expense_analysis": {
+        "version": 1,
+        "digest": "b8457e8ca0af41c651a968ad7d9402ffcf551aeb26bc38875d992afe516d7cb9"
+    },
+    "filing_papers": {
+        "version": 2,
+        "digest": "ef2a36b6f4b71cdecad85323e207de1567a111c3281e2948b70ae1069e6d71c2"
+    },
+    "financial_analysis": {
+        "version": 1,
+        "digest": "f16c6980478cb6e9d8152ded21dd6bf54f7cdf6895d2b3e805dd2c742253e7e1"
+    },
+    "financial_reports": {
+        "version": 2,
+        "digest": "9508ba72e67d2f5089b77734dbacd143c26adcb4fd7437041bad011dd51419e5"
+    },
+    "find_evidence": {
+        "version": 1,
+        "digest": "bfe791c7ae2b6f22ed3d272642bd9517210d35da0539eec4d63b3935d8e4680e"
+    },
+    "group_portfolio": {
+        "version": 1,
+        "digest": "bc115c409de1c1ba3def82bf4e2df97619a04c4b5c194c7338fff3770629cd4d"
+    },
+    "legal_research": {
+        "version": 1,
+        "digest": "e07e6760aec2039e4e2ce0520c2420b4805a8345c08820320e0e3f560372d63c"
+    },
+    "legal_risks": {
+        "version": 1,
+        "digest": "a0129e7618dd9186c2ed0247ac4e2c947da570a622f7b4b5639d00d79168a11c"
+    },
+    "listen": {
+        "version": 1,
+        "digest": "cd2b180000a07c12c6de9b8ab0a9eb6285d732f183d7f961d6a1d068840ccf95"
+    },
+    "market_research": {
+        "version": 1,
+        "digest": "f99537f5dcdd7acad04b3f5ea867936ad43cb3cbe24e93e57698889c4052dd81"
+    },
+    "message_a_colleague": {
+        "version": 1,
+        "digest": "3c5d0dfa03a5ac6a06428ab4a2b33b5b10fdd46e8d4a3f30caff6de86ce288c5"
+    },
+    "model_benchmark": {
+        "version": 1,
+        "digest": "85d5052bf4350babe4498f4361e2dd18f2070aa69e08fa87ecc241e17bc91a91"
+    },
+    "new_country_rules": {
+        "version": 1,
+        "digest": "1d7b740054fd8ed8eb32bce44ec78b7d1aafa018a4413e72893b0f1cd3404dce"
+    },
+    "notify": {
+        "version": 1,
+        "digest": "9a3168a9e252f81e28edd7d57c535ee9754d11ff0879765d9628459b73869db2"
+    },
+    "odoo_coverage": {
+        "version": 2,
+        "digest": "89e0ddd001a53bf7fd3fa567516a21435bdcac1c45d5d0294b45378e97cb34de"
+    },
+    "open_task": {
+        "version": 1,
+        "digest": "e06194c589963d398b1c2c9ca76f978872aef8df86b2ebdd682324dfafdae662"
+    },
+    "opportunity_analysis": {
+        "version": 1,
+        "digest": "00bcca087067123356a6528c9a3789eb369e7c0973be3b0899c68bc56a5e4d24"
+    },
+    "opportunity_draft": {
+        "version": 1,
+        "digest": "d4f313dce79f958b01d7e54132f4414488f2ef35f82eea1fb5ca4a08f3e8c3e1"
+    },
+    "own_figures_check": {
+        "version": 2,
+        "digest": "1453aa183faa5f9e11562ffcb79166473f3e717284fe847adaeed7d44bb1d81c"
+    },
+    "plan_draft": {
+        "version": 1,
+        "digest": "3ef7078372e172057393e2931b1aeb3410a0b7154138d1b9aff33c69107dfa24"
+    },
+    "plan_follow_up": {
+        "version": 1,
+        "digest": "e24c97d1d928211514c1163a8ac6e1aaf0e57f4c8cc6553bcd2691453ec2a50f"
+    },
+    "product_analysis": {
+        "version": 1,
+        "digest": "7abc9d8b3beb736f7d08e235b58eee9eed7c7dcce084c7886f9d6e0b14d93f1a"
+    },
+    "product_and_price_research": {
+        "version": 1,
+        "digest": "0e6b3dae6c8b1cd45d2139eaf0f0756367afa1f2140cfc2b5c8a768ba591013f"
+    },
+    "product_rules": {
+        "version": 1,
+        "digest": "3197bbed40d2f5565474adce42162d28907a16827be4b251441f482b3af1bd83"
+    },
+    "profitability": {
+        "version": 1,
+        "digest": "90dc207f2b97bd6789e28a4abe9906a0a30676598bbc711fe07a9177411e2849"
+    },
+    "public_research": {
+        "version": 1,
+        "digest": "d6f30606ddda564625bb83f35542bb909a131523dc34bfe21ac5d86e0f37d4b5"
+    },
+    "read_document": {
+        "version": 1,
+        "digest": "0ce650d9d994d64d951d761e15c11c0c2f518a100c2c110eddddd5d8ce67b970"
+    },
+    "read_scan": {
+        "version": 1,
+        "digest": "38a1f43da02f7065078595ae39d96bd0310e8c5ce012d85acbc09a3304e9c1a3"
+    },
+    "receivables_review": {
+        "version": 1,
+        "digest": "e21df8cd4d3ff8c38c7ee61c39d8f01c842fd8e78bfefff8ccd6a311036c87ef"
+    },
+    "report_file": {
+        "version": 2,
+        "digest": "d7e204c6c92882d18eeeb0881225beecfc6650401502772973bfa1b669b241dc"
+    },
+    "reputation": {
+        "version": 1,
+        "digest": "bfc8f585db706230f11c5e421b56104820cabcdf85f55bb636ed1fae77558355"
+    },
+    "review_work": {
+        "version": 1,
+        "digest": "5bcce888288f4fe67227b3fccd43cab54ed47c8216ace11ed3c4df1e660f8c85"
+    },
+    "rivals_and_prices": {
+        "version": 1,
+        "digest": "470ceb9d79867f378eab93fea1ced75e8d9b1e0196ce9d36c13070e4871c3ab9"
+    },
+    "rule_lookup": {
+        "version": 1,
+        "digest": "4acd338cb12f7e0a9a3f4a94af44859641a316d9c63c847a83e77a2b6c838ba5"
+    },
+    "schedule_work": {
+        "version": 1,
+        "digest": "67562229207f7d92631fb5e31cd23093e24bccd0a2724ea3643a4722292bc275"
+    },
+    "social_channels": {
+        "version": 1,
+        "digest": "8c15933e8b521cd4d7c61c7e344353db415b4bece0db4473c3fda49233a3f855"
+    },
+    "speak": {
+        "version": 1,
+        "digest": "7f8c7145ea5c78aa6dc92f4066ddd83372ffd7051e867654bd2257b0b935b97c"
+    },
+    "stock_and_reorder": {
+        "version": 1,
+        "digest": "b71dd034e78e625df100ddfc9fde851a86858b2d7c40911f9afaa37581ceb171"
+    },
+    "subscriptions": {
+        "version": 1,
+        "digest": "51eaea8499ffd36e84ee5b94da9cc38f5fa8876b10638eed5e9402ea1f94d03e"
+    },
+    "supplier_performance": {
+        "version": 1,
+        "digest": "41d37625e400e6f7e0075602b4939371cc1e43aa5b647522c21fd638f97fe153"
+    },
+    "tax_facts": {
+        "version": 2,
+        "digest": "770fed348678e264cd1ebcfe5ad8b789a7c1414c1727d55256122453c5f48a79"
+    },
+    "tax_position": {
+        "version": 1,
+        "digest": "37b6b994021bd8d5dad1217411446d2a181f8cb8e8d61633615f7e815e9ae14e"
+    },
+    "website_review": {
+        "version": 1,
+        "digest": "d8fa4f801284d80a19cc7df179d145b60c948f69b52f4f4512dc4abe72021d9e"
+    },
+    "what_if": {
+        "version": 1,
+        "digest": "703c40316183c14f11979327d72950504f7ccdc2cb8908b2da44f43e89d379c4"
+    }
+}

@@ -79,6 +79,11 @@ final class SearchService implements FindsPages
         return BigDecimal::of((string) ($this->desk->of($this->key())->price ?? '0'))->multipliedBy(1_000_000)->toScale(0, RoundingMode::Up)->toInt();
     }
 
+    public function tokens(): int
+    {
+        return 0;
+    }
+
     public function find(SearchRequest $request, Allowance $allowance): SearchAnswer
     {
         $one = $this->desk->of($this->key());

@@ -14,6 +14,8 @@ use App\Domain\Research\SearchHit;
 use App\Domain\Research\SearchRequest;
 use App\Domain\Research\Way\Address;
 use App\Domain\Research\WebSearch;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 
 /**
  * Asks the free ways first, and then at the most one that costs money.
@@ -69,6 +71,20 @@ final class Searches implements WebSearch
         }
 
         return $this->told($answers, $wide, $hits);
+    }
+
+    /**
+     * What so many searches may cost at the most, in US dollars and in tokens of a model, by the dearest way that could
+     * be asked now. Lists and the sites themselves cost nothing, and where nothing else is turned on it comes to that.
+     *
+     * @return array{0: string, 1: int}
+     */
+    public function mostFor(int $searches): array
+    {
+        $ways = array_filter($this->paid, static fn (FindsPages $way): bool => $way->whyNot() === null);
+        $dearest = static fn (string $of): int => $ways === [] ? 0 : max(array_map(static fn (FindsPages $way): int => $of === 'money' ? $way->price() : $way->tokens(), $ways));
+
+        return [BigDecimal::of($dearest('money') * $searches)->dividedBy(1_000_000, 6, RoundingMode::Up)->__toString(), $dearest('tokens') * $searches];
     }
 
     private function wide(SearchRequest $request, Allowance $allowance): SearchAnswer

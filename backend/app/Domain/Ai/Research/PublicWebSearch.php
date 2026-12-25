@@ -105,6 +105,11 @@ final class PublicWebSearch implements FindsPages
             ->multipliedBy(1_000_000)->toScale(0, RoundingMode::Up)->toInt();
     }
 
+    public function tokens(): int
+    {
+        return self::TOKENS_READ + self::TOKENS_BACK;
+    }
+
     public function find(SearchRequest $request, Allowance $allowance): SearchAnswer
     {
         $choice = $this->choice();

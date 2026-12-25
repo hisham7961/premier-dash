@@ -405,6 +405,7 @@ not fit is not made, and says so.
 | Marks read between the words of one page | 20,000 | `SchemaTree::MOST_MARKED` | The rest is left out, and the page says that a part of it was not read |
 | Things those marks describe | 2,000 | `SchemaTree::MOST_THINGS` | The rest is left out, and the page says that a part of it was not read |
 | How long the words of a page are kept after it was last seen so | 180 days | `premier.research.keep_days`, `RESEARCH_KEEP_DAYS` | The words go. The facts, their short excerpts and the mark of the text stay |
+| How long it is kept that a skill was used in an office | 400 days | `premier.workforce.skill_uses_keep_days`, `WORKFORCE_SKILL_USES_KEEP_DAYS` | The line goes. What the skill left behind, a draft or a file, stays under its own rules |
 | Opening a page in the browser | 20 seconds | `premier.research.render_seconds`, `RESEARCH_RENDER_SECONDS` | What stands by then is the page, marked as still loading, and where nothing does the reading failed. A page that holds the browser is ended 3 seconds later |
 | Requests one page may make in the browser | 120 | `premier.research.render_requests` | The rest is refused, and the page is read as it stands |
 | Site maps and feeds looked into for one walk through a site | 5 | `SiteFollower::MOST_LISTS` | The walk goes on along the links of the pages, and says that the lists of the site were not read whole |

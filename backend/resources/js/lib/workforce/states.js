@@ -36,6 +36,13 @@ export const STATES = {
         proposed: [waits, 'pending'], approved: [good, 'check'], coming: [quiet, 'pending'], refused: [bad, 'close'], expired: [quiet, 'power'], replaced: [quiet, 'sync'],
         withdrawn: [quiet, 'close'], unknown: [quiet, 'unknown'],
     },
+    /** Whether a skill can be used: `standingOf` of `lib/workforce/skills.js`. */
+    skill: {
+        ready: [good, 'check'], on: [good, 'check'], missing: [waits, 'alert'], refused: [quiet, 'blocked'], elsewhere: [quiet, 'free'],
+        waiting: [waits, 'pending'], failed: [bad, 'alert'], off: [quiet, 'power'], unknown: [quiet, 'unknown'],
+    },
+    /** How one use of a skill ended. */
+    use: { done: [good, 'check'], nothing_found: [quiet, 'free'], needs_input: [waits, 'definitions'], refused: [waits, 'blocked'], failed: [bad, 'alert'], unknown: [quiet, 'unknown'] },
     /** What a review said. */
     verdict: { passed: [good, 'check'], changes: [waits, 'alert'], rejected: [bad, 'close'], escalated: [waits, 'decisions'], none: [quiet, 'unknown'], unknown: [quiet, 'unknown'] },
 };

@@ -8,12 +8,13 @@ use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\PurseOfARun;
 use App\Domain\Workforce\Contracts\PursesOfRuns;
+use App\Domain\Workforce\Contracts\SaysWhatIsLeft;
 use App\Models\WorkforcePurse;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /** Opens purses. Whatever is asked of a model or read outside until it is closed is put to its account. */
-final readonly class RunPurses implements PursesOfRuns
+final readonly class RunPurses implements PursesOfRuns, SaysWhatIsLeft
 {
     public function __construct(private WorkLimits $limits, private AccountInView $accounts, private BudgetKeeper $keeper, private PagesAndPlaces $places, private InDollars $dollars) {}
 
@@ -27,6 +28,14 @@ final readonly class RunPurses implements PursesOfRuns
         return $this->opened($run, $acting, $estimate);
     }
 
+    public function hasRoomFor(ActingFor $acting, Amounts $estimate): bool
+    {
+        // The purse of work nobody began. It is asked by the same limits and never kept.
+        $purse = new WorkforcePurse(['most' => $this->mostOf($acting), 'seconds' => 0, 'opened_at' => CarbonImmutable::now()]);
+
+        return $this->purseOf($purse, $acting)->whatForbids($estimate) === null;
+    }
+
     private function opened(?int $run, ActingFor $acting, Amounts $estimate): PurseOfARun
     {
         $held = $this->accounts->openFor($acting, $run);
@@ -36,19 +45,29 @@ final readonly class RunPurses implements PursesOfRuns
             $this->accounts->opened($purse);
         }
 
-        $opened = new RunPurse($purse, $acting, $this->accounts, $this->keeper, $this->places, $this->dollars, isInside: $held !== null);
+        $opened = $this->purseOf($purse, $acting, isInside: $held !== null);
         // Asked at once, so that whoever opens it may ask why it is of no use before anything was begun.
         $opened->allows($estimate);
 
         return $opened;
     }
 
+    private function purseOf(WorkforcePurse $purse, ActingFor $acting, bool $isInside = false): RunPurse
+    {
+        return new RunPurse($purse, $acting, $this->accounts, $this->keeper, $this->places, $this->dollars, $isInside);
+    }
+
+    /** @return array<string, int|string> the most one run may take, without what nobody limited */
+    private function mostOf(ActingFor $acting): array
+    {
+        return array_filter(get_object_vars($this->limits->ofARun($acting)), static fn (mixed $one): bool => $one !== null);
+    }
+
     private function row(?int $run, ActingFor $acting): WorkforcePurse
     {
         $now = CarbonImmutable::now();
         $account = $this->accounts->ofWork($acting);
-        $most = $this->limits->ofARun($acting);
-        $says = ['most' => array_filter(get_object_vars($most), static fn (mixed $one): bool => $one !== null)];
+        $says = ['most' => $this->mostOf($acting)];
 
         if ($run !== null) {
             DB::select('select pg_advisory_xact_lock(hashtextextended(?, 0))', ['workforce.purse.'.$acting->office->id.'.'.$run]);
