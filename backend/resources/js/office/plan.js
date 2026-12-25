@@ -25,7 +25,7 @@ export function turned(x, z, turn) {
 const isSquare = (turn) => ((turn % 90) + 90) % 90 === 0;
 
 /** The room a piece takes on the floor, along the axes. */
-function footprint(piece, kind) {
+export function footprint(piece, kind) {
     const c = Math.abs(Math.cos(rad(piece.turn ?? 0)));
     const s = Math.abs(Math.sin(rad(piece.turn ?? 0)));
     const w = kind.w * c + kind.d * s;
@@ -135,7 +135,7 @@ export function piersOf(entrance) {
 }
 
 /** What the walls of a room are when nothing is said. */
-function wallOf(room, side) {
+export function wallOf(room, side) {
     const said = room.walls?.[side];
     if (said) return said;
     return { open: 'glass', corridor: 'open', reception: 'open', lounge: 'half' }[room.kind] ?? 'solid';
@@ -216,43 +216,94 @@ export function isFree(floor, x, z, radius = BODY, except = null) {
  *   where `approach` are the free spots beside it from which one sits down, the nearest first.
  */
 export function readPlan(layout) {
-    const world = { id: layout.id, version: layout.version, floors: [], rooms: new Map(), seats: new Map(), pieces: new Map(), ways: [] };
-    layout.floors.forEach((floor, index) => {
-        const { walls, doors } = wallsOf(floor);
-        const slants = slantsOf(floor);
-        const outline = outlineOf({ w: floor.width, d: floor.depth, cut: floor.cut });
-        const read = { id: floor.id, label: floor.label, index, level: index * STOREY, width: floor.width, depth: floor.depth, cut: floor.cut ?? 0, outline, rooms: [], walls, slants, doors, pieces: [], blocks: cutBlocks(floor, slants) };
-        for (const room of floor.rooms) {
-            let shape = outlineOf(room);
-            if (floor.cut) for (const [sx, sz] of CORNERS) shape = clip(shape, (p) => sx * ((sx < 0 ? 0 : floor.width) - p.x) + sz * ((sz < 0 ? 0 : floor.depth) - p.z) - floor.cut);
-            const own = { ...room, floor: floor.id, outline: shape, centre: { x: room.x + room.w / 2, z: room.z + room.d / 2 } };
-            read.rooms.push(own);
-            world.rooms.set(room.id, own);
-        }
-        const all = [...floor.rooms.flatMap((r) => (r.pieces ?? []).map((p) => ({ ...p, room: r.id }))), ...(floor.pieces ?? []).map((p) => ({ ...p, room: null }))];
-        for (const piece of all) {
-            const kind = FURNITURE[piece.kind];
-            if (!kind) continue; // told by problemsOfLayout; an office with an unknown chair still opens
-            const own = { ...piece, turn: piece.turn ?? 0, w: kind.w, d: kind.d, h: kind.h, floor: floor.id, room: piece.room ?? roomAt(read, piece.x, piece.z)?.id ?? null };
-            read.pieces.push(own);
-            world.pieces.set(piece.id, own);
-            if (kind.solid) read.blocks.push(...blocksOf(own, kind));
-            if (piece.kind === 'entrance') read.blocks.push(...piersOf(own));
-        }
-        world.floors.push(read);
-    });
-    for (const floor of world.floors) {
-        for (const piece of floor.pieces) {
-            for (const seat of FURNITURE[piece.kind].seats) {
-                const at = turned(seat.x, seat.z, piece.turn);
-                const own = { id: `${piece.id}:${seat.key}`, kind: seat.kind, piece: piece.id, room: piece.room, floor: floor.id, x: cm(piece.x + at.x), z: cm(piece.z + at.z), turn: (((piece.turn + seat.turn) % 360) + 360) % 360 };
-                own.approach = approaches(floor, own, piece);
-                world.seats.set(own.id, own);
-                if (seat.kind === 'lift' || seat.kind === 'entry') world.ways.push({ floor: floor.id, kind: seat.kind, seat: own.id });
-            }
-        }
+    return createReader().read(layout);
+}
+
+/** One floor of a reading, for its place in the house. */
+function readFloor(floor, index) {
+    const { walls, doors } = wallsOf(floor);
+    const slants = slantsOf(floor);
+    const outline = outlineOf({ w: floor.width, d: floor.depth, cut: floor.cut });
+    const read = { id: floor.id, label: floor.label, index, level: index * STOREY, width: floor.width, depth: floor.depth, cut: floor.cut ?? 0, outline, rooms: [], walls, slants, doors, pieces: [], blocks: cutBlocks(floor, slants) };
+    const part = { floor: read, seats: [], ways: [] };
+    for (const room of floor.rooms) {
+        let shape = outlineOf(room);
+        if (floor.cut) for (const [sx, sz] of CORNERS) shape = clip(shape, (p) => sx * ((sx < 0 ? 0 : floor.width) - p.x) + sz * ((sz < 0 ? 0 : floor.depth) - p.z) - floor.cut);
+        read.rooms.push({ ...room, floor: floor.id, outline: shape, centre: { x: room.x + room.w / 2, z: room.z + room.d / 2 } });
     }
-    return world;
+    const all = [...floor.rooms.flatMap((r) => (r.pieces ?? []).map((p) => ({ ...p, room: r.id }))), ...(floor.pieces ?? []).map((p) => ({ ...p, room: null }))];
+    for (const piece of all) {
+        const kind = FURNITURE[piece.kind];
+        if (!kind) continue; // told by problemsOfLayout; an office with an unknown chair still opens
+        const own = { ...piece, turn: piece.turn ?? 0, w: kind.w, d: kind.d, h: kind.h, floor: floor.id, room: piece.room ?? roomAt(read, piece.x, piece.z)?.id ?? null };
+        read.pieces.push(own);
+        if (kind.solid) read.blocks.push(...blocksOf(own, kind));
+        if (piece.kind === 'entrance') read.blocks.push(...piersOf(own));
+    }
+    for (const piece of read.pieces) for (const seat of FURNITURE[piece.kind].seats) {
+        const at = turned(seat.x, seat.z, piece.turn);
+        const own = { id: `${piece.id}:${seat.key}`, kind: seat.kind, piece: piece.id, room: piece.room, floor: floor.id, x: cm(piece.x + at.x), z: cm(piece.z + at.z), turn: (((piece.turn + seat.turn) % 360) + 360) % 360 };
+        own.approach = approaches(read, own, piece);
+        part.seats.push(own);
+        if (seat.kind === 'lift' || seat.kind === 'entry') part.ways.push({ floor: floor.id, kind: seat.kind, seat: own.id });
+    }
+    return part;
+}
+
+/**
+ * Reads layouts that follow one another, and what is wrong with them. A floor that is the same object at the same height as
+ * before is not read or judged again: its reading is the same object too, so whoever draws or walks on it knows that it
+ * stands. Only for layouts that are never changed in place: whoever changes one makes a new floor (`arrange/change.js`).
+ */
+export function createReader() {
+    const parts = new WeakMap();
+    const judged = new WeakMap();
+    const partOf = (floor, index) => {
+        if (parts.get(floor)?.floor.index !== index) parts.set(floor, readFloor(floor, index));
+        return parts.get(floor);
+    };
+    const keep = (floor, what, make) => {
+        const own = judged.get(floor) ?? judged.set(floor, {}).get(floor);
+        return (own[what] ??= make());
+    };
+    return {
+        read(layout) {
+            const world = { id: layout.id, version: layout.version, floors: [], rooms: new Map(), seats: new Map(), pieces: new Map(), ways: [] };
+            layout.floors.forEach((floor, index) => {
+                const { floor: read, seats, ways } = partOf(floor, index);
+                world.floors.push(read);
+                for (const room of read.rooms) world.rooms.set(room.id, room);
+                for (const piece of read.pieces) world.pieces.set(piece.id, piece);
+                for (const seat of seats) world.seats.set(seat.id, seat);
+                world.ways.push(...ways);
+            });
+            return world;
+        },
+        /** `{code, on, id, other, line, floor}` each, as `LayoutRules::pieces` of the server tells them; `on`: floor, room, piece or seat. */
+        problems(layout) {
+            const floors = layout.floors ?? [];
+            const ids = new Set();
+            const found = floors.flatMap((floor) => keep(floor, 'built', () => builtWrong(floor))).filter((p) => {
+                if (p.code !== 'twice') return true;
+                const again = ids.has(p.id);
+                ids.add(p.id);
+                return again;
+            });
+            if (found.length) return found;
+            const walked = floors.map((floor, index) => keep(floor, 'walked', () => walkedWrong(partOf(floor, index))));
+            for (const what of ['seats', 'chairs', 'legs', 'ways']) found.push(...walked.flatMap((w) => w[what]));
+            const ways = floors.map((floor, index) => partOf(floor, index).ways);
+            if (floors.length > 1) floors.forEach((f, n) => { if (!ways[n].some((w) => w.kind === 'lift')) found.push({ code: 'no_lift', on: 'floor', id: f.id, other: null, line: `floor ${f.id}: no lift`, floor: f.id }); });
+            if (floors.length && !ways[0].length) found.push({ code: 'no_entrance', on: 'floor', id: floors[0].id, other: null, line: 'no entrance and no lift on the ground floor', floor: floors[0].id });
+            return found;
+        },
+    };
+}
+
+/** The same layout, its floors taken from `before` where nothing in them is another: what comes anew from the server is known again. */
+export function settled(next, before) {
+    const known = new Map((before?.floors ?? []).map((f) => [f.id, f]));
+    return { ...next, floors: next.floors.map((f) => { const was = known.get(f.id); return was && (was === f || JSON.stringify(was) === JSON.stringify(f)) ? was : f; }) };
 }
 
 function approaches(floor, seat, piece) {
@@ -283,82 +334,107 @@ export function tableOf(world, room) {
     return tables.flatMap((p) => FURNITURE[p.kind].order.map((key) => world.seats.get(`${p.id}:${key}`)));
 }
 
-/** Places nobody can walk to from the entrance or the lift: a board before a door, a desk across the only way. */
-function unreached(world, floor, step = 0.15) {
-    const from = world.ways.filter((w) => w.floor === floor.id).flatMap((w) => world.seats.get(w.seat).approach);
-    if (!from.length) return [];
+/** Where on a floor nobody can stand, on a grid: the same question as `isFree` at each point, asked of all at once. */
+function takenOn(floor, step, radius = BODY) {
     const cols = Math.floor(floor.width / step) + 1;
+    const rows = Math.floor(floor.depth / step) + 1;
+    const taken = new Uint8Array(cols * rows);
+    const over = (b) => {
+        const [x1, x2, z1, z2] = [b.x1 - radius, b.x2 + radius, b.z1 - radius, b.z2 + radius];
+        for (let r = Math.max(0, Math.floor(z1 / step)); r < rows && r * step < z2; r++) {
+            if (!(r * step > z1)) continue;
+            for (let c = Math.max(0, Math.floor(x1 / step)); c < cols && c * step < x2; c++) if (c * step > x1) taken[r * cols + c] = 1;
+        }
+    };
+    for (const b of floor.blocks) over(b);
+    for (const w of floor.walls) over({ x1: Math.min(w.x1, w.x2) - w.thick / 2, x2: Math.max(w.x1, w.x2) + w.thick / 2, z1: Math.min(w.z1, w.z2) - w.thick / 2, z2: Math.max(w.z1, w.z2) + w.thick / 2 });
+    for (let r = 0, n = 0; r < rows; r++) for (let c = 0; c < cols; c++, n++) {
+        const [x, z] = [c * step, r * step];
+        if (x < radius || z < radius || x > floor.width - radius || z > floor.depth - radius) taken[n] = 1;
+    }
+    return { taken, cols };
+}
+
+/** Places nobody can walk to from the entrance or the lift: a board before a door, a desk across the only way. */
+function unreached({ floor, seats, ways }, step = 0.15) {
+    const from = ways.flatMap((w) => seats.find((s) => s.id === w.seat).approach);
+    if (!from.length) return [];
+    const { taken, cols } = takenOn(floor, step);
     const cell = (x, z) => Math.round(z / step) * cols + Math.round(x / step);
-    const known = new Map();
+    const known = new Uint8Array(taken.length + 4 * cols); // whoever comes in stands on the sill, a little outside of it
     const open = from.map((p) => cell(p.x, p.z));
-    for (const n of open) known.set(n, true);
+    for (const n of open) known[n] = 1;
     while (open.length) {
         const n = open.pop();
         for (const next of [n + 1, n - 1, n + cols, n - cols]) {
-            if (known.has(next)) continue;
-            const free = isFree(floor, (next % cols) * step, Math.floor(next / cols) * step);
-            known.set(next, free);
-            if (free) open.push(next);
+            if (taken[next] !== 0 || known[next]) continue;
+            known[next] = 1;
+            open.push(next);
         }
     }
-    const near = (p) => [[0, 0], [step, 0], [-step, 0], [0, step], [0, -step]].some(([x, z]) => known.get(cell(p.x + x, p.z + z)));
-    return [...world.seats.values()].filter((s) => s.floor === floor.id && s.approach.length && !s.approach.some(near)).map((s) => `seat ${s.id}: no way to it from the entrance or the lift`);
+    const near = (p) => [[0, 0], [step, 0], [-step, 0], [0, step], [0, -step]].some(([x, z]) => known[cell(p.x + x, p.z + z)]);
+    return seats.filter((s) => s.approach.length && !s.approach.some(near));
 }
 
 const NEAR = 0.011; // a centimetre is not a fault
 
 /** What is wrong with a layout, one line each: the planner of the server is held to this by its test, and so are the samples. */
 export function problemsOfLayout(layout) {
+    return createReader().problems(layout).map((p) => p.line);
+}
+
+/** What stands on what on a floor, and in which wall. `twice` is only a name here: whether it was there before is asked of the whole house. */
+function builtWrong(floor) {
     const found = [];
-    const ids = new Set();
-    const once = (id, what) => {
-        if (ids.has(id)) found.push(`${what} ${id}: twice`);
-        ids.add(id);
-    };
-    for (const floor of layout.floors ?? []) {
-        once(floor.id, 'floor');
-        for (const r of floor.rooms) {
-            once(r.id, 'room');
-            if (!ROOM_KINDS.includes(r.kind)) found.push(`room ${r.id}: kind ${r.kind}`);
-            if (r.x < -NEAR || r.z < -NEAR || r.x + r.w > floor.width + NEAR || r.z + r.d > floor.depth + NEAR) found.push(`room ${r.id}: outside its floor`);
-            for (const o of floor.rooms) {
-                if (o.id > r.id && Math.min(r.x + r.w, o.x + o.w) - Math.max(r.x, o.x) > NEAR && Math.min(r.z + r.d, o.z + o.d) - Math.max(r.z, o.z) > NEAR) found.push(`rooms ${r.id} and ${o.id}: one on the other`);
-            }
-            for (const door of r.doors ?? []) {
-                const long = door.side === 'n' || door.side === 's' ? r.w : r.d;
-                if (!SIDES.includes(door.side) || door.at - door.width / 2 < -NEAR || door.at + door.width / 2 > long + NEAR) found.push(`room ${r.id}: a door beside its wall`);
-                if (door.width < 2 * BODY + 0.2) found.push(`room ${r.id}: a door nobody fits through`);
-            }
-            if (!(r.doors ?? []).length && SIDES.every((s) => wallOf(r, s) !== 'open')) found.push(`room ${r.id}: no way in`);
-            if (r.cut !== undefined && !(r.cut >= 0 && r.cut <= Math.min(r.w, r.d) / 2)) found.push(`room ${r.id}: a cut of ${r.cut}`); // two cut corners of one side do not meet
+    const say = (code, on, id, line, other = null) => found.push({ code, on, id, other, line, floor: floor.id });
+    const once = (id, what) => say('twice', what, id, `${what} ${id}: twice`);
+    once(floor.id, 'floor');
+    for (const r of floor.rooms) {
+        once(r.id, 'room');
+        if (!ROOM_KINDS.includes(r.kind)) say('kind_not_known', 'room', r.id, `room ${r.id}: kind ${r.kind}`);
+        if (r.x < -NEAR || r.z < -NEAR || r.x + r.w > floor.width + NEAR || r.z + r.d > floor.depth + NEAR) say('outside_its_floor', 'room', r.id, `room ${r.id}: outside its floor`);
+        for (const o of floor.rooms) {
+            if (o.id > r.id && Math.min(r.x + r.w, o.x + o.w) - Math.max(r.x, o.x) > NEAR && Math.min(r.z + r.d, o.z + o.d) - Math.max(r.z, o.z) > NEAR) say('one_on_the_other', 'room', r.id, `rooms ${r.id} and ${o.id}: one on the other`, o.id);
         }
-        if (floor.cut !== undefined && !(floor.cut >= 0 && floor.cut <= 4)) found.push(`floor ${floor.id}: a cut of ${floor.cut}`);
-        const solid = [];
-        for (const [piece, room] of [...floor.rooms.flatMap((r) => (r.pieces ?? []).map((p) => [p, r])), ...(floor.pieces ?? []).map((p) => [p, null])]) {
-            once(piece.id, 'piece');
-            const kind = FURNITURE[piece.kind];
-            if (!kind) { found.push(`piece ${piece.id}: kind ${piece.kind}`); continue; }
-            const at = footprint(piece, kind);
-            const inside = room ? { x1: room.x, z1: room.z, x2: room.x + room.w, z2: room.z + room.d } : { x1: 0, z1: 0, x2: floor.width, z2: floor.depth };
-            if (!kind.way && (at.x1 < inside.x1 - NEAR || at.z1 < inside.z1 - NEAR || at.x2 > inside.x2 + NEAR || at.z2 > inside.z2 + NEAR)) found.push(`piece ${piece.id}: through a wall`);
-            const frames = [room?.cut ? outlineOf(room) : null, floor.cut ? outlineOf({ w: floor.width, d: floor.depth, cut: floor.cut }) : null].filter(Boolean);
-            if (!kind.way && frames.some((f) => [[at.x1, at.z1], [at.x2, at.z1], [at.x2, at.z2], [at.x1, at.z2]].some(([x, z]) => !within(f, x, z, -NEAR * 2)))) found.push(`piece ${piece.id}: through a cut corner`);
-            if (!kind.solid) continue;
-            if (isSquare(piece.turn ?? 0)) {
-                const on = solid.find((o) => Math.min(o.x2, at.x2) - Math.max(o.x1, at.x1) > NEAR && Math.min(o.z2, at.z2) - Math.max(o.z1, at.z1) > NEAR);
-                if (on) found.push(`pieces ${on.of} and ${piece.id}: one on the other`);
-            }
-            solid.push({ ...at, of: piece.id });
+        for (const door of r.doors ?? []) {
+            const long = door.side === 'n' || door.side === 's' ? r.w : r.d;
+            if (!SIDES.includes(door.side) || door.at - door.width / 2 < -NEAR || door.at + door.width / 2 > long + NEAR) say('door_beside_its_wall', 'room', r.id, `room ${r.id}: a door beside its wall`);
+            if (door.width < 2 * BODY + 0.2) say('door_too_narrow', 'room', r.id, `room ${r.id}: a door nobody fits through`);
         }
+        if (!(r.doors ?? []).length && SIDES.every((s) => wallOf(r, s) !== 'open')) say('no_way_in', 'room', r.id, `room ${r.id}: no way in`);
+        if (r.cut !== undefined && !(r.cut >= 0 && r.cut <= Math.min(r.w, r.d) / 2)) say('cut_not_possible', 'room', r.id, `room ${r.id}: a cut of ${r.cut}`); // two cut corners of one side do not meet
     }
-    if (found.length) return found;
-    const world = readPlan(layout);
-    for (const seat of world.seats.values()) if (!seat.approach.length) found.push(`seat ${seat.id}: no spot beside it to sit down from`);
-    const chairs = [...world.seats.values()].filter((s) => !['lift', 'entry'].includes(s.kind));
-    chairs.forEach((a, n) => { for (const b of chairs.slice(n + 1)) if (a.floor === b.floor && Math.hypot(a.x - b.x, a.z - b.z) < 0.6) found.push(`seats ${a.id} and ${b.id}: one on the other`); });
-    for (const a of chairs.filter((s) => ON_LEGS.has(s.kind))) for (const p of world.floors.find((f) => f.id === a.floor).pieces) if (FURNITURE[p.kind].solid && p.id !== a.piece && besideOf(a, p) < CHAIR) found.push(`seat ${a.id} and piece ${p.id}: one on the other`);
-    for (const floor of world.floors) found.push(...unreached(world, floor));
-    if (world.floors.length > 1) for (const floor of world.floors) if (!world.ways.some((w) => w.floor === floor.id && w.kind === 'lift')) found.push(`floor ${floor.id}: no lift`);
-    if (world.floors.length && !world.ways.some((w) => w.floor === world.floors[0].id)) found.push('no entrance and no lift on the ground floor');
+    if (floor.cut !== undefined && !(floor.cut >= 0 && floor.cut <= 4)) say('cut_not_possible', 'floor', floor.id, `floor ${floor.id}: a cut of ${floor.cut}`);
+    const solid = [];
+    const whole = floor.cut ? outlineOf({ w: floor.width, d: floor.depth, cut: floor.cut }) : null;
+    for (const [piece, room] of [...floor.rooms.flatMap((r) => (r.pieces ?? []).map((p) => [p, r])), ...(floor.pieces ?? []).map((p) => [p, null])]) {
+        once(piece.id, 'piece');
+        const kind = FURNITURE[piece.kind];
+        if (!kind) { say('kind_not_known', 'piece', piece.id, `piece ${piece.id}: kind ${piece.kind}`); continue; }
+        const at = footprint(piece, kind);
+        const inside = room ? { x1: room.x, z1: room.z, x2: room.x + room.w, z2: room.z + room.d } : { x1: 0, z1: 0, x2: floor.width, z2: floor.depth };
+        if (!kind.way && (at.x1 < inside.x1 - NEAR || at.z1 < inside.z1 - NEAR || at.x2 > inside.x2 + NEAR || at.z2 > inside.z2 + NEAR)) say('through_a_wall', 'piece', piece.id, `piece ${piece.id}: through a wall`);
+        const frames = [room?.cut ? outlineOf(room) : null, whole].filter(Boolean);
+        if (!kind.way && frames.some((f) => [[at.x1, at.z1], [at.x2, at.z1], [at.x2, at.z2], [at.x1, at.z2]].some(([x, z]) => !within(f, x, z, -NEAR * 2)))) say('through_a_cut_corner', 'piece', piece.id, `piece ${piece.id}: through a cut corner`);
+        if (!kind.solid) continue;
+        if (isSquare(piece.turn ?? 0)) {
+            const on = solid.find((o) => Math.min(o.x2, at.x2) - Math.max(o.x1, at.x1) > NEAR && Math.min(o.z2, at.z2) - Math.max(o.z1, at.z1) > NEAR);
+            if (on) say('one_on_the_other', 'piece', piece.id, `pieces ${on.of} and ${piece.id}: one on the other`, on.of);
+        }
+        solid.push({ ...at, of: piece.id });
+    }
     return found;
+}
+
+/** What nobody can sit down on or walk to, on a floor that can be built. */
+function walkedWrong(part) {
+    const { floor, seats } = part;
+    const say = (code, s, line, other = null) => ({ code, on: 'seat', id: s.id, other, line, floor: floor.id });
+    const chairs = seats.filter((s) => !['lift', 'entry'].includes(s.kind));
+    return {
+        seats: seats.filter((s) => !s.approach.length).map((s) => say('no_spot_beside_it', s, `seat ${s.id}: no spot beside it to sit down from`)),
+        chairs: chairs.flatMap((a, n) => chairs.slice(n + 1).filter((b) => Math.hypot(a.x - b.x, a.z - b.z) < 0.6).map((b) => say('one_on_the_other', a, `seats ${a.id} and ${b.id}: one on the other`, b.id))),
+        legs: chairs.filter((s) => ON_LEGS.has(s.kind)).flatMap((s) => floor.pieces.filter((p) => FURNITURE[p.kind].solid && p.id !== s.piece && besideOf(s, p) < CHAIR).map((p) => say('one_on_the_other', s, `seat ${s.id} and piece ${p.id}: one on the other`, p.id))),
+        ways: unreached(part).map((s) => say('no_way_to_it', s, `seat ${s.id}: no way to it from the entrance or the lift`)),
+    };
 }

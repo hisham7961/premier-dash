@@ -58,6 +58,7 @@ return [
             'analysis' => ['prepare' => 'Writing plans and saying how they go'],
         ],
         'workforce' => [
+            'office' => ['arrange' => 'Arranging the office', 'give' => 'Giving work', 'costs' => 'What the work cost'],
             'studio' => [
                 'proposals' => 'Which staff the office could do with',
                 'approvers' => 'Naming who approves a field',
@@ -68,6 +69,9 @@ return [
             'employee' => ['staff' => 'Moving, pausing, retiring and renaming', 'appoint' => 'Bringing somebody to work or back to it', 'give' => 'Giving work and handing it over', 'costs' => 'What it cost'],
             'people' => ['staff' => 'Taking in colleagues'],
             'person' => ['staff' => 'Changing the place of a colleague', 'give' => 'Handing over their work'],
+            'tower' => ['costs' => 'What the day cost'],
+            'schedules' => ['set' => 'Setting schedules and quiet hours', 'item' => ['set' => 'Changing this schedule']],
+            'health' => ['installation' => 'How the whole installation runs'],
             'skill' => ['review' => 'Reviewing skills'],
             'group' => 'The office of a group',
             'performance' => ['item' => ['costs' => 'What the work cost'], 'costs' => 'What the work cost', 'advice' => ['staff' => 'Changing the staff']],

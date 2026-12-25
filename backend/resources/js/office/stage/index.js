@@ -13,6 +13,7 @@ import { createGround, createRooms } from './rooms.js';
 import { createSurfaces } from './surfaces.js';
 import { stacked } from './tower/stack.js';
 
+const ARRANGING = { turn: 0, tilt: 58 }; // from where one sees behind every low wall, and along the lines of the floor
 const VEIL = 0.2; // seconds the picture takes to go, and again to come, between two floors
 const TALL = 1.55; // of whoever is looked for under a pointer
 
@@ -72,6 +73,10 @@ export function createStage(canvas, options = {}) {
     let pictured = !options.first;
     options.first?.then(() => { pictured = true; if (!closed) nearer(); });
     let looked = { far: 0, x: 0, z: 0 };
+    let hand = null; // arrange: whoever takes the taps while somebody arranges the floor
+    let low = 0; // how far the walls are down for it, and how far they have to go
+    let lowTo = 0;
+    let unseen = false; // tower: the house was arranged meanwhile, and is built from outside when somebody goes there
 
     // tower: the house from outside. Its files come when somebody goes there; until then only this small memory of what it has to know.
     let tower = null;
@@ -104,6 +109,7 @@ export function createStage(canvas, options = {}) {
         const asked_for = wish();
         await fetchTower();
         if (closed || !world || !tower || !asked_for()) return;
+        if (unseen) { unseen = false; tower.setWorld(world, Math.max(0, world.floors.indexOf(current))); }
         if (next) { stand(next); next = null; veil.material.uniforms.part.value = 0; }
         tower.out(world.floors.indexOf(current), atOnce || still);
         ringsStale = true;
@@ -201,6 +207,7 @@ export function createStage(canvas, options = {}) {
         }
         const passing = tower?.step(dt); // tower
         if (passing?.done) { looked.far = 0; under(); stale = true; ringsStale = true; }
+        const sinks = lowers(dt);
         const deep = tower?.on() ? 0 : still ? shadowed : Math.min(shadowed, light.sun.shadow.intensity + dt * 2.5); // the sun's shadows come softly once the floor lies open
         const dawns = deep !== light.sun.shadow.intensity;
         light.sun.shadow.intensity = deep;
@@ -228,9 +235,22 @@ export function createStage(canvas, options = {}) {
             for (const fn of after) fn();
         }
         took = took ? took * 0.9 + (performance.now() - began) * 0.1 : performance.now() - began;
-        const goesOn = busy.size || moving || veiled || opening || wanted;
+        const goesOn = busy.size || moving || veiled || opening || sinks || wanted;
         last = goesOn ? time : 0;
         if (goesOn && !frame) frame = requestAnimationFrame(draw);
+    }
+
+    /** The walls on their way down, or up again. */
+    function lowers(dt) {
+        const to = outside() ? 0 : lowTo;
+        if (low === to) return false;
+        low = still ? to : low < to ? Math.min(to, low + dt / 0.55) : Math.max(to, low - dt / 0.55);
+        const eased = low * low * (3 - 2 * low);
+        surfaces.shared.uLow.value = eased;
+        furniture.low(eased);
+        glow.low(eased);
+        stale = true;
+        return true;
     }
 
     /** The veil between two floors. */
@@ -363,7 +383,7 @@ export function createStage(canvas, options = {}) {
     const seen = (fn) => (...what) => { fn(...what); if (still) { rig.jump(); tower?.street()?.jump(); } invalidate(); };
     const view = {
         // tower: Home on a floor that is whole already leads out of the house; in the street the same keys go around it
-        home: seen(() => { if (outside()) { tower.street().home(); return; } if (world?.floors.length && !followed && rig.whole()) { goOutside().catch(() => {}); return; } followed = null; wish(); rig.home(); }),
+        home: seen(() => { if (outside()) { tower.street().home(); return; } if (world?.floors.length && !hand && !followed && rig.whole()) { goOutside().catch(() => {}); return; } followed = null; wish(); rig.home(); }),
         fit: seen(() => { if (outside()) { tower.street().fit(); return; } followed = null; rig.fit(); }),
         zoomBy: seen((n, point) => (outside() ? tower.street().zoomBy(n, point) : rig.zoomBy(n, followed ? null : point))),
         turnBy: seen((degrees, tilt) => (outside() ? tower.street() : rig).turnBy(degrees, tilt)),
@@ -389,8 +409,8 @@ export function createStage(canvas, options = {}) {
 
     const hush = listen(canvas, {
         view, under: under_, reach: () => (outside() ? 40 / Math.max(1, canvas.clientWidth) : 1 / rig.measure(Math.max(1, canvas.clientHeight))),
-        onTap: (e) => options.onPick?.(pick(e.clientX, e.clientY, e.pointerType !== 'mouse')),
-        onHover: (e) => { if (outside()) { const floor = e && tower.under(rayTo(e.clientX, e.clientY)); tower.hover(floor?.index); canvas.style.cursor = floor ? 'pointer' : ''; } else if (tower) canvas.style.cursor = ''; if (options.onHover) options.onHover(e ? pick(e.clientX, e.clientY) : null); },
+        onTap: (e) => hand && !outside() ? hand.tap(e) : options.onPick?.(pick(e.clientX, e.clientY, e.pointerType !== 'mouse')),
+        onHover: (e) => { if (outside()) { const floor = e && tower.under(rayTo(e.clientX, e.clientY)); tower.hover(floor?.index); canvas.style.cursor = floor ? 'pointer' : ''; } else if (hand) { hand.hover(e); return; } else if (tower) canvas.style.cursor = ''; if (options.onHover) options.onHover(e ? pick(e.clientX, e.clientY) : null); },
         floor(n) {
             if (outside()) { // tower: the keys go from floor to floor along the front, Enter goes in
                 const k = Math.min(world.floors.length - 1, Math.max(0, (tower.hovered() ?? (n > 0 ? -1 : world.floors.length)) + n));
@@ -426,20 +446,19 @@ export function createStage(canvas, options = {}) {
             world = nextWorld;
             next = null;
             veil.material.uniforms.part.value = 0;
-            rooms.setWorld(world);
-            for (const own of rooms.floors.values()) {
+            rooms.setWorld(world, (own) => {
                 own.group.addEventListener('childadded', ({ child }) => {
                     child.traverse((o) => { if (o.isMesh) for (const m of [o.material].flat()) if (m?.isMeshStandardMaterial) surfaces.lit(m); });
                     recast();
                 });
                 own.group.addEventListener('childremoved', recast);
-            }
+            });
             furniture.setWorld(world, new Map([...rooms.floors].map(([id, own]) => [id, own.windows])));
             const floor = world.floors.find((f) => f.id === (first ? options.start?.floor : was)) ?? world.floors[0];
             rig.over(floor);
             if (first) rig.jump();
             stand(floor);
-            tower?.setWorld(world, floor.index); // tower
+            if (hand && !tower?.on()) unseen = Boolean(tower); else tower?.setWorld(world, floor.index); // tower
             if (first && options.start?.building) starting = goOutside(true).catch(() => tellPlace()); else if (!towering || tower) tellPlace();
         },
         group: (id) => rooms.floors.get(id)?.group,
@@ -465,6 +484,24 @@ export function createStage(canvas, options = {}) {
         tower: () => tower, // for the look tool and tests
         door(id, part) { if (rooms.door(id, part)) recast(); },
         lift(floorId, part) { if (rooms.lift(floorId, part)) recast(); },
+        /**
+         * Somebody arranges the shown floor: the walls go down, one looks from further above, and taps and hovering come to
+         * `taps` (`{tap(e), hover(e|null)}`); null: all as before.
+         */
+        arranges(taps) {
+            hand = taps;
+            lowTo = taps ? 1 : 0;
+            rig.lean(taps ? ARRANGING : null);
+            if (still) rig.jump();
+            invalidate();
+        },
+        /** The walls up again for a look, while somebody arranges. */
+        raises(yes) { lowTo = yes || !hand ? 0 : 1; rig.lean(yes || !hand ? null : ARRANGING); if (still) rig.jump(); invalidate(); },
+        /** Draws what belongs to a piece where it is held: `where(pose)`; null: in its place again. */
+        carry(piece, where) { for (const t of furniture.carry(piece, where)) marks.shadeOf(t); recast(); },
+        ray: (clientX, clientY) => { const r = rayTo(clientX, clientY); const y = r.origin.y - (current?.level ?? 0); return { x: r.origin.x, y, z: r.origin.z, dx: r.direction.x, dy: r.direction.y, dz: r.direction.z }; },
+        measure: () => rig.measure(Math.max(1, canvas.clientHeight)),
+        outside,
         chair(seatId, place) { const t = furniture.chair(seatId, place); if (t && t.floor === current?.id) { marks.shadeOf(t); recast(); } },
         /** The screens and the lamp of a place, and the light and the screen of a meeting room: only while somebody works there, or a meeting is held. */
         work(seatId, yes) { switch_(at_work, seatId, yes); tower?.work(seatId, yes); },

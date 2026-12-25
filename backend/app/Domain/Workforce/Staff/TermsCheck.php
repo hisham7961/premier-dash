@@ -248,7 +248,7 @@ final readonly class TermsCheck
                 // Every month has a twenty-eighth.
                 && match ($one['every']) {
                     'week' => is_int($on) && $on >= 1 && $on <= 7,
-                    'month' => is_int($on) && $on >= 1 && $on <= 28,
+                    'month', 'quarter' => is_int($on) && $on >= 1 && $on <= 28,
                     default => $on === null,
                 }
             && (($one['skill'] ?? null) === null || in_array($one['skill'], $holds, true));

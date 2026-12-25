@@ -94,6 +94,11 @@ final class HttpCompanyScopeTest extends TestCase
             'why' => 'The orders of the office of the address, for tasks already read under the scope of this reader. '
                 .'The task beside each is one of those again.',
         ],
+        'Controllers/Api/V1/Workforce/Office/PictureController.php::houses' => [
+            'kind' => 'narrowed',
+            'why' => 'The company of an office this reader may enter, for the name of that office and for nothing else. '
+                .'The offices are those `OfficeContext` found open to them; the companies in view narrow no list of offices.',
+        ],
         'Controllers/Api/V1/Workforce/Talk/EmployeeTalkController.php::give' => [
             'kind' => 'narrowed',
             'why' => 'The piece of work this reader gave a moment ago in the office of the address, with the task beside it. '
@@ -103,10 +108,25 @@ final class HttpCompanyScopeTest extends TestCase
             'kind' => 'narrowed',
             'why' => 'The task beside an order of the office of the address, read for who has it. None of its words are told.',
         ],
+        'Resources/Workforce/FigureAnswer.php::workOf' => [
+            'kind' => 'narrowed',
+            'why' => 'The task beside the order somebody in the picture is at, in the office of the address and already '
+                .'open to this reader. It says who may call the work off, and none of its words are told.',
+        ],
         'Support/WorkforceOrderView.php::decidedAt' => [
             'kind' => 'narrowed',
             'why' => 'The number of the approval an order of the office in scope waits for, bounded by that order. '
                 .'Nothing of the approval is told, and its own page asks again who may open it.',
+        ],
+        'Controllers/Api/V1/Workforce/Ops/TowerController.php::work' => [
+            'kind' => 'narrowed',
+            'why' => 'The tasks beside the orders a number of the tower was counted from, all of the office in scope. '
+                .'Those about a record kept from this reader are told without their words, as `WorkIsAbout` says.',
+        ],
+        'Resources/Workforce/OpsAnswer.php::anyTask' => [
+            'kind' => 'narrowed',
+            'why' => 'The task beside an order that came of a schedule or of something heard, all of the office in scope. '
+                .'Its title is told only when it is about nothing kept from this reader, as `WorkIsAbout` says.',
         ],
         'Support/WorkforceOrderView.php::whole' => [
             'kind' => 'narrowed',

@@ -602,6 +602,20 @@ return [
      * lowered here holds at once for everybody.
      */
     'workforce' => [
+        // The office as it is seen.
+        'picture' => [
+            // It is asked for again after so many seconds: while somebody works, and otherwise.
+            'poll_busy' => 5,
+            'poll_quiet' => 20,
+            // Whoever handed in work without having more is shown so for as long.
+            'handed_in_minutes' => 10,
+            // What a page was given last is remembered for as long, so that only what changed is sent.
+            'known_minutes' => 10,
+            // After more events than this everything is sent anew.
+            'events' => 200,
+            // Houses on the table of the group at once.
+            'houses' => 12,
+        ],
         'ceilings' => [
             'at_once' => 3,
             'depth' => 3,
@@ -667,6 +681,34 @@ return [
             'pause_seconds' => 60,
             // How often a result that did not pass is worked over before a person looks.
             'rework' => 1,
+            // While more than this waits in one of these queues, the employees keep one place and no more.
+            'gives_way_to' => ['sync' => 60, 'notifications' => 200, 'exports' => 20, 'default' => 100],
+        ],
+
+        // Work that comes again. A time that was missed is made up while it still makes sense, which is said in hours.
+        'schedules' => [
+            'of_an_office' => (int) env('WORKFORCE_SCHEDULES_OF_AN_OFFICE', 100),
+            // An employee proposes no more while so many of its proposals wait for an answer.
+            'proposals_of_an_employee' => 10,
+            'usual_at' => '08:00',
+            'grace_minutes' => 15,
+            'worth_hours' => ['day' => 6, 'workday' => 6, 'week' => 36, 'month' => 72, 'quarter' => 168],
+        ],
+
+        // What an employee is woken by. What is like it is joined for the first minutes, and of one kind an office
+        // makes work so many times a day. What is critical waits for neither.
+        'heard' => [
+            'settle_minutes' => 10,
+            'a_day' => (int) env('WORKFORCE_HEARD_A_DAY', 6),
+            'old_after_days' => 2,
+            'days_ahead' => 7,
+            'keep_days' => (int) env('WORKFORCE_HEARD_KEEP_DAYS', 90),
+        ],
+
+        // What failed so often in so many minutes is left in peace. The alarms are for whoever may stop an office.
+        'recovery' => [
+            'breaker' => ['failures' => 5, 'minutes' => 20, 'rest_minutes' => 15],
+            'alarm' => ['failures' => 3, 'refusals' => 10, 'waits_minutes' => 60, 'cost_times' => 3, 'quality' => 3],
         ],
     ],
 ];

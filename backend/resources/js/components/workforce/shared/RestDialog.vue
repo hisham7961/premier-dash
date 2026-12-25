@@ -30,6 +30,8 @@ const props = defineProps({
     name: { type: String, required: true },
     /** `stop` for an office or for everything; anything smaller is paused. */
     kind: { type: String, default: 'pause' },
+    /** What changed about it while this is open. */
+    note: { type: String, default: null },
 });
 /** `done` with what the server says of it now. */
 const emit = defineEmits(['close', 'done']);
@@ -40,13 +42,15 @@ const api = useWorkforceApi(of);
 const { busy, refusals, run } = useAct();
 const word = (key, values) => t(`workforce.parts.rest.${key}`, values);
 const id = useId();
+// Asked about once: what is put to rest is what the title says, also where the page behind goes on.
+const called = props.name;
 const chosen = ref(props.target);
 const why = ref('');
 const read = ref([]);
 const missing = ref({});
 const isNamed = computed(() => props.choices === null || chosen.value !== null);
 
-const foreseen = useWorkforceResource((ask) => ask('/emergency/foreseen', { scope: props.scope, kind: props.kind, ...(chosen.value === null ? {} : { target: chosen.value }) }), { of, ready: () => isNamed.value, also: () => chosen.value });
+const foreseen = useWorkforceResource((ask) => ask('/emergency/foreseen', { scope: props.scope, kind: props.kind, ...(chosen.value === null ? {} : { target: chosen.value }) }), { of, ready: () => isNamed.value, also: () => [chosen.value, props.note] });
 const told = computed(() => foreseen.data.value?.data ?? null);
 const counted = computed(() => ['running', 'waiting', 'employees', ...(props.scope === 'everything' ? ['offices'] : [])].filter((key) => told.value.work[key] > 0)
     .map((key) => tn(`workforce.parts.rest.${key}`, told.value.work[key], { n: formatNumber(told.value.work[key], { locale: locale.value }) })));
@@ -73,9 +77,10 @@ async function go() {
 
 <template>
   <ActDialog
-    open danger size="lg" :holds="why !== ''" :title="word(`title.${kind}`, { name: asWritten(name) })" :body="word(`body.${kind}`)" :action="word(kind)"
+    open danger size="lg" :holds="why !== ''" :title="word(`title.${kind}`, { name: asWritten(called) })" :body="word(`body.${kind}`)" :action="word(kind)"
     :busy="busy" :refusals="refusals" :disabled="told?.may === false" @close="$emit('close')" @done="go"
   >
+    <p v-if="note" class="rest__note" role="status">{{ note }}</p>
     <UiField v-if="choices" required :label="word('choose')" :error="missing.target" :for-id="`${id}-what`">
       <UiSelect :id="`${id}-what`" :model-value="chosen" :options="[{ value: '', label: '' }, ...choices]" @update:model-value="choose" />
     </UiField>
@@ -102,6 +107,7 @@ async function go() {
 
 <style scoped>
 .rest { display: grid; gap: 14px; font-size: 14px; line-height: 1.7; }
+.rest__note { margin: 0; font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--warning-text); }
 .rest h3 { margin: 0; font-size: 13.5px; font-weight: 600; }
 .rest p, .rest ul { margin: 0; }
 .rest ul { padding-inline-start: 18px; }

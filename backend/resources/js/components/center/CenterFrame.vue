@@ -55,4 +55,8 @@ const { t } = useI18n();
         min-width: 0;
     }
 }
+/* The navigation of a page that needs the width stands over it. */
+@media (min-width: 1280px) and (max-width: 1759px) {
+    .center:has(> .cnav--yields) { display: block; }
+}
 </style>

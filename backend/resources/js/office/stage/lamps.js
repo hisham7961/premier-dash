@@ -69,6 +69,10 @@ function crosses(ax, az, bx, bz, w) {
 }
 
 const WIDE = [[-0.05, -0.2], [0.2, -0.05], [0.05, 0.2], [-0.2, 0.05]];
+/** The walls that can throw a shade in the light of a lamp. */
+const beside = (lamp, floor) => floor.walls.filter((o) => o.kind !== 'glass' && lamp.y < o.high + 0.2 && Math.max(o.x1, o.x2) > lamp.x - lamp.far && Math.min(o.x1, o.x2) < lamp.x + lamp.far && Math.max(o.z1, o.z2) > lamp.z - lamp.far && Math.min(o.z1, o.z2) < lamp.z + lamp.far);
+/** All that the light of a lamp depends on, as a word. */
+const sameLight = (lamp, floor) => [lamp.x, lamp.y, lamp.z, lamp.strong, lamp.far, lamp.tight ? 1 : 0, ...beside(lamp, floor).flatMap((o) => [o.x1, o.z1, o.x2, o.z2])].join();
 /** The light of one lamp on its part of the floor, at both heights. */
 export function patchOf(lamp, floor, plan, wide, deep) {
     const [px, pz] = [(lamp.x - plan.x) * (wide / plan.w), (lamp.z - plan.z) * (deep / plan.d)];
@@ -77,7 +81,7 @@ export function patchOf(lamp, floor, plan, wide, deep) {
     const [i2, j2] = [Math.min(wide, Math.ceil(px) + reach), Math.min(deep, Math.ceil(pz) + reach)];
     const w = Math.max(0, i2 - i1);
     const light = new Float32Array(w * Math.max(0, j2 - j1) * 2);
-    const walls = floor.walls.filter((o) => o.kind !== 'glass' && lamp.y < o.high + 0.2 && Math.max(o.x1, o.x2) > lamp.x - lamp.far && Math.min(o.x1, o.x2) < lamp.x + lamp.far && Math.max(o.z1, o.z2) > lamp.z - lamp.far && Math.min(o.z1, o.z2) < lamp.z + lamp.far);
+    const walls = beside(lamp, floor);
     for (let j = j1; j < j2; j++) for (let i = i1; i < i2; i++) {
         const [x, z] = [plan.x + ((i + 0.5) / wide) * plan.w, plan.z + ((j + 0.5) / deep) * plan.d];
         const flat = Math.hypot(x - lamp.x, z - lamp.z);
@@ -91,44 +95,60 @@ export function patchOf(lamp, floor, plan, wide, deep) {
     return { i: i1, j: j1, w, light };
 }
 
-/** The whole light of a floor in numbers. `lit(when, key)`: does what burns for this seat or room burn now? */
-export function reckon(floor, windows) {
+/**
+ * The whole light of a floor in numbers. `before`: the same of the floor as it was, from which every lamp is taken that shines as
+ * it did, and the shade along the walls where they stand as they stood.
+ */
+export function reckon(floor, windows, before = null) {
     const plan = planOf(floor);
     const [wide, deep] = [Math.ceil(plan.w * PIXELS), Math.ceil(plan.d * PIXELS)];
+    const same = before && before.wide === wide && before.deep === deep ? before : null;
     const base = new Float32Array(wide * deep * 2);
-    const rest = new Uint8Array(wide * deep * 2); // open, day
     const lamps = lampsOf(floor);
-    const add = (to, patch, sign = 1) => {
-        for (let n = 0; n < patch.light.length; n += 2) {
-            const at = ((patch.j + Math.floor(n / 2 / patch.w)) * wide + patch.i + ((n / 2) % patch.w)) * 2;
-            to[at] += patch.light[n] * sign; to[at + 1] += patch.light[n + 1] * sign;
-        }
+    const add = (to, patch) => {
+        const { light, w } = patch;
+        for (let n = 0, j = patch.j; n < light.length; j++) for (let at = (j * wide + patch.i) * 2, end = n + w * 2; n < end; n++, at++) to[at] += light[n];
     };
     const own = [];
+    const patches = new Map();
     for (const lamp of lamps) {
-        const patch = patchOf(lamp, floor, plan, wide, deep);
+        const key = sameLight(lamp, floor);
+        const patch = patches.get(key) ?? same?.patches.get(key) ?? patchOf(lamp, floor, plan, wide, deep);
+        patches.set(key, patch);
         if (lamp.when === 'always') add(base, patch); else own.push({ ...patch, when: lamp.when, key: lamp.key });
     }
-    const hard = [...floor.walls, ...floor.slants].map((o) => ({ ...o, far: { solid: 0.95, half: 0.5, glass: 0.22 }[o.kind], deep: { solid: 0.52, half: 0.35, glass: 0.16 }[o.kind] }));
-    const fromLine = (x, z, o) => {
-        const [dx, dz] = [o.x2 - o.x1, o.z2 - o.z1];
-        const t = Math.min(1, Math.max(0, ((x - o.x1) * dx + (z - o.z1) * dz) / (dx * dx + dz * dz || 1)));
-        return Math.hypot(x - o.x1 - dx * t, z - o.z1 - dz * t);
+    const stands = JSON.stringify([floor.walls.map((o) => [o.kind, o.x1, o.z1, o.x2, o.z2]), floor.slants.map((o) => [o.kind, o.x1, o.z1, o.x2, o.z2]), windows.map((w) => [w.axis, w.at, w.from, w.to, w.inward, w.x1, w.z1, w.x2, w.z2])]);
+    return { plan, wide, deep, base, rest: same?.stands === stands ? same.rest : openAndDay(floor, windows, plan, wide, deep), own, add, lamps, patches, stands };
+}
+
+/** How open the floor lies (less along its walls), and the daylight below its windows. */
+function openAndDay(floor, windows, plan, wide, deep) {
+    const rest = new Uint8Array(wide * deep * 2);
+    const open = new Float32Array(wide * deep).fill(1);
+    const day = new Float32Array(wide * deep);
+    /** Every point of the picture within a box. */
+    const within_ = (x1, z1, x2, z2, fn) => {
+        const [i1, i2] = [Math.max(0, Math.floor(((x1 - plan.x) / plan.w) * wide - 1)), Math.min(wide, Math.ceil(((x2 - plan.x) / plan.w) * wide + 1))];
+        const [j1, j2] = [Math.max(0, Math.floor(((z1 - plan.z) / plan.d) * deep - 1)), Math.min(deep, Math.ceil(((z2 - plan.z) / plan.d) * deep + 1))];
+        for (let j = j1; j < j2; j++) for (let i = i1; i < i2; i++) fn(j * wide + i, plan.x + ((i + 0.5) / wide) * plan.w, plan.z + ((j + 0.5) / deep) * plan.d);
     };
-    for (let j = 0; j < deep; j++) for (let i = 0; i < wide; i++) {
-        const [x, z] = [plan.x + (i + 0.5) / wide * plan.w, plan.z + (j + 0.5) / deep * plan.d];
-        let open = 1;
-        for (const o of hard) {
-            if (x < Math.min(o.x1, o.x2) - 1 || x > Math.max(o.x1, o.x2) + 1 || z < Math.min(o.z1, o.z2) - 1 || z > Math.max(o.z1, o.z2) + 1) continue;
-            const far = fromLine(x, z, o);
-            if (far < o.far) open *= 1 - o.deep * (1 - far / o.far) ** 1.6;
-        }
-        let day = 0;
-        for (const w of windows) day += dayAt(w, x, z);
-        rest[(j * wide + i) * 2] = Math.round(open * 255);
-        rest[(j * wide + i) * 2 + 1] = Math.round(Math.min(1, day) * 255);
+    for (const o of [...floor.walls, ...floor.slants]) {
+        const [far_, deep_] = [{ solid: 0.95, half: 0.5, glass: 0.22 }[o.kind], { solid: 0.52, half: 0.35, glass: 0.16 }[o.kind]];
+        const [dx, dz] = [o.x2 - o.x1, o.z2 - o.z1];
+        const long = dx * dx + dz * dz || 1;
+        within_(Math.min(o.x1, o.x2) - far_, Math.min(o.z1, o.z2) - far_, Math.max(o.x1, o.x2) + far_, Math.max(o.z1, o.z2) + far_, (n, x, z) => {
+            const t = Math.min(1, Math.max(0, ((x - o.x1) * dx + (z - o.z1) * dz) / long));
+            const far = Math.hypot(x - o.x1 - dx * t, z - o.z1 - dz * t);
+            if (far < far_) open[n] *= 1 - deep_ * (1 - far / far_) ** 1.6;
+        });
     }
-    return { plan, wide, deep, base, rest, own, add, lamps };
+    for (const w of windows) { // no further than its light goes, and as far aside as it widens
+        const xs = w.axis === 'x' ? [w.from, w.to] : w.axis === 'd' ? [w.x1, w.x2] : [w.at, w.at];
+        const zs = w.axis === 'x' ? [w.at, w.at] : w.axis === 'd' ? [w.z1, w.z2] : [w.from, w.to];
+        within_(Math.min(...xs) - 3.5, Math.min(...zs) - 3.5, Math.max(...xs) + 3.5, Math.max(...zs) + 3.5, (n, x, z) => { day[n] += dayAt(w, x, z); });
+    }
+    for (let n = 0; n < wide * deep; n++) { rest[n * 2] = Math.round(open[n] * 255); rest[n * 2 + 1] = Math.round(Math.min(1, day[n]) * 255); }
+    return rest;
 }
 
 /** Daylight behind a window: strong below it, gone after three metres, wider with each. */
@@ -149,9 +169,9 @@ function dayAt(w, x, z) {
     return Math.max(0, 1 - beside / spread) * (1 - into / 3.2) ** 1.5;
 }
 
-/** The picture of a floor's light. `light(lit)` writes it anew after something was switched on or off. */
-export function mapOf(floor, windows, lit = () => false) {
-    const seen = reckon(floor, windows);
+/** The picture of a floor's light. `light(lit)` writes it anew after something was switched on or off. `before`: that of the same floor as it was. */
+export function mapOf(floor, windows, lit = () => false, before = null) {
+    const seen = reckon(floor, windows, before?.seen);
     const { wide, deep, rest } = seen;
     const bytes = new Uint8Array(wide * deep * 4);
     const texture = new DataTexture(bytes, wide, deep, RGBAFormat, UnsignedByteType);
@@ -159,7 +179,7 @@ export function mapOf(floor, windows, lit = () => false) {
     texture.minFilter = texture.magFilter = LinearFilter;
     const sum = new Float32Array(wide * deep * 2);
     const own = {
-        texture, plan: seen.plan, lamps: seen.lamps,
+        seen, texture, plan: seen.plan, lamps: seen.lamps,
         light(is) {
             sum.set(seen.base);
             for (const patch of seen.own) if (is(patch.when, patch.key)) seen.add(sum, patch);
