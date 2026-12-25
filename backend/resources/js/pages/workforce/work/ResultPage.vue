@@ -10,12 +10,12 @@ import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import ResultAnswer from '../../../components/workforce/work/ResultAnswer.vue';
 import ResultBasis from '../../../components/workforce/work/ResultBasis.vue';
-import ResultChecks from '../../../components/workforce/work/ResultChecks.vue';
 import ResultFigures from '../../../components/workforce/work/ResultFigures.vue';
 import SinceWhen from '../../../components/workforce/shared/SinceWhen.vue';
 import StateMark from '../../../components/workforce/shared/StateMark.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WhoLine from '../../../components/workforce/shared/WhoLine.vue';
+import WorkQuality from '../../../components/workforce/shared/WorkQuality.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { exportsApi } from '../../../api/endpoints.js';
@@ -67,6 +67,7 @@ const takeFile = () => dialog.ask({
           <ResultAnswer :result="result" />
           <ResultFigures v-if="result.figures.length > 0 || result.tables.length > 0" :result="result" />
           <p v-else class="result__none">{{ word('noFigures') }}</p>
+          <WorkQuality :order="result.order_id" :result="result.id" @changed="record.load()" />
         </div>
         <div class="result__side">
           <p class="result__ways">
@@ -74,7 +75,6 @@ const takeFile = () => dialog.ask({
             <OpenableLink v-if="result.to_review" :to="result.to_review">{{ word('review') }}</OpenableLink>
           </p>
           <WorkforceRegion :title="word('basis')"><ResultBasis :result="result" /></WorkforceRegion>
-          <WorkforceRegion :title="word('checks')"><ResultChecks :result="result" /></WorkforceRegion>
         </div>
       </div>
     </RecordState>
@@ -86,6 +86,7 @@ const takeFile = () => dialog.ask({
 .result, .result__main, .result__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: start; }
 .result p { margin: 0; }
 .result__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
+.result__head > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .result__draft { font-size: 14px; line-height: 1.7; color: var(--text); }
 .result__none { font-size: 14px; color: var(--text-muted); }
 .result__ways { display: flex; flex-wrap: wrap; gap: 0 20px; }
