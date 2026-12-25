@@ -48,7 +48,15 @@ final readonly class AssistantDesk
             return [null, ['no_assistant_role'], false];
         }
 
-        [$deployment, $problems] = $this->staff->draft($office, new EmployeeDraft(template: $role->key, kind: WorkforceEmployee::PERSONAL, forUser: (int) $person->id), $person);
+        // Each has a name of its own in an office. The next assistant with the name of the role gets a number to it.
+        for ($number = 1; $number <= 100; $number++) {
+            $words = $number === 1 ? [] : ['name_en' => $role->name['en'].' '.$number, 'name_ar' => $role->name['ar'].' '.$number];
+            [$deployment, $problems] = $this->staff->draft($office, new EmployeeDraft(template: $role->key, kind: WorkforceEmployee::PERSONAL, words: $words, forUser: (int) $person->id), $person);
+
+            if ($problems !== ['name_is_taken']) {
+                break;
+            }
+        }
 
         return [$deployment === null ? null : self::of($person, $office), $problems, true];
     }

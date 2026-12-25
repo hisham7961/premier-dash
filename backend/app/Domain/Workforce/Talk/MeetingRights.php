@@ -61,7 +61,7 @@ final readonly class MeetingRights
     {
         return match (true) {
             ! $this->acts[$act][0] => 'not_yours_to_do',
-            ! $this->acts[$act][1] => 'this_cannot_happen_now',
+            ! $this->acts[$act][1] => $act === 'write' && $this->acts['join'][1] ? 'join_first' : 'this_cannot_happen_now',
             default => null,
         };
     }

@@ -80,7 +80,8 @@ final class ResultsController extends Controller
     /** What is not there and what is not open to them are told in the same words. */
     private function found(WorkforceOffice $office, int $result, User $reader): ?WorkforceDeliverable
     {
-        $made = WorkforceDeliverable::query()->with([...ResultList::WITH, 'version', 'settledBy:id,name', 'settledByEmployee.employee'])->where('office_id', $office->id)->find($result);
+        $made = WorkforceDeliverable::query()->with([...ResultList::WITH, 'version', 'settledBy:id,name', 'settledByEmployee.employee'])->where('office_id', $office->id)
+            ->whereHas('order', static fn ($its) => $its->seenBy($reader))->find($result);
 
         return $made === null || $made->order === null || $this->closed([$made->order], $reader) !== [] ? null : $made;
     }

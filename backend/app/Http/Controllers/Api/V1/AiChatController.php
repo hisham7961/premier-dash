@@ -297,7 +297,7 @@ class AiChatController extends Controller
                 $waited,
             ));
             // Whoever answers may read less than the reader may. Nothing on the way to the answer is read past that.
-            $turn = $about?->ceiling === null ? $ask() : AuthorityCeiling::within($about->ceiling, $ask);
+            $turn = $about?->ceiling === null ? $ask() : app(AuthorityCeiling::class)->within($about->ceiling, $ask);
         } catch (StillAnswering $first) {
             $refusal = Refusal::because(['still_answering'], 'ai_conversations', 409);
 

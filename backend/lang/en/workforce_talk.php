@@ -12,6 +12,7 @@ $problems = [
     'this_cannot_happen_now' => 'This is not possible as the meeting stands now.',
     'changed_meanwhile' => 'Somebody changed this in the meantime. Look at it again.',
     'say_what_you_saw' => 'Open it again, so it is clear which state you act on.',
+    'join_first' => 'Join the meeting first.',
     'say_why' => 'Say why.',
     'say_when' => 'Say when.',
     'the_office_rests' => 'The office is not at work now.',
