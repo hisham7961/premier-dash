@@ -37,7 +37,7 @@ export class Person {
             phase: 'new', t: 0, action: null, pace: 1, length: 0, alpha: 1, shown: false, walking: false, settled: false, sitting: false,
             way: null, i: 0, s: 0, leg: null, next: null, asked: null, through: false, openTill: 0, openFrom: Infinity,
             seat: null, claim: null, entry: null, spot: null, gates: new Set(), stamped: null, scripted: false,
-            think: 0, jam: 0, jamX: 0, jamZ: 0, jamT: 0, tries: 0, ties: 0, rank: 0, since: 0, lift: null, slot: -1, role: null, yields: null, moved: true, lost: 0, parked: false, lane: 0.05 + 0.4 * seeded(`${id} walks`)(),
+            think: 0, jam: 0, jamX: 0, jamZ: 0, jamT: 0, tries: 0, ties: 0, rank: 0, since: 0, lift: null, slot: -1, role: null, yields: null, moved: true, lost: 0, parked: false, lane: 0.05 + 0.4 * seeded(`${id} walks`)(), slow: 0.1 + 0.9 * seeded(`${id} gets up`)(),
         });
     }
 }
@@ -208,7 +208,7 @@ export class Crowd {
         const g = p.goal;
         p.phase = 'rest'; p.settled = true; p.walking = false; p.vx = 0; p.vz = 0; p.tries = 0;
         p.sitting = g.kind === 'sit'; p.scripted = false;
-        if (g.kind !== 'sit') this.#stamp(p);
+        this.#stamp(p, g.kind === 'sit' ? 0.42 : 0.55); // the next one finds his way around him
         this.#act(p, g.action);
     }
 
@@ -219,9 +219,9 @@ export class Crowd {
         p.puppet?.sitting(HEIGHT[seat.kind], table);
     }
 
-    #stamp(p) { this.#unstamp(p); p.stamped = { x: p.x, z: p.z, floor: p.floor }; this.grounds.get(p.floor).stand(p.x, p.z, 1); }
+    #stamp(p, r = 0.55) { this.#unstamp(p); p.stamped = { x: p.x, z: p.z, r, floor: p.floor }; this.grounds.get(p.floor).stand(p.x, p.z, 1, r); }
 
-    #unstamp(p) { if (p.stamped) { this.grounds.get(p.stamped.floor)?.stand(p.stamped.x, p.stamped.z, -1); p.stamped = null; } }
+    #unstamp(p) { if (p.stamped) { this.grounds.get(p.stamped.floor)?.stand(p.stamped.x, p.stamped.z, -1, p.stamped.r); p.stamped = null; } }
 
     #stand(p, phase) { p.phase = phase; p.t = 0; p.vx = 0; p.vz = 0; p.walking = false; p.sitting = false; p.scripted = false; p.since = this.now; this.#stamp(p); this.#act(p, 'stand'); }
 
@@ -419,6 +419,7 @@ export class Crowd {
         const { entry, seat } = p;
         if (p.goal.key === `sit ${seat.id}` && p.t === 0) { this.#dropWay(p); p.retry = 0; p.phase = 'in'; return; }
         if (p.t === 0) {
+            if (this.now - p.since < p.slow) return; // nobody gets up at the same blink as the others
             if (this.#crowded(p, entry) && this.now - p.since < 10) return; // somebody is just passing, or gets up behind him
             p.t = 1;
             if (entry.chair) this.chairs.move(seat, entry.chair, 0.75);

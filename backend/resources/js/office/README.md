@@ -43,8 +43,20 @@ Metres; x right, z to the front, y up; a turn in degrees, 0 faces +z, 90 faces +
 |---|---|
 | `setWorld`, `setFigures`, `setGatherings`, `setMotion`, `setVoice`, `select` | as in `contract.js` |
 | `update(dt)` | once before each picture |
-| `places(): Map<id, {floor, x, y, z, turn, walking, settled}>` | where they are drawn now, not where they belong |
+| `places(): Map<id, {floor, x, y, z, turn, walking, sitting, settled}>` | where they are drawn now, not where they belong; whoever is in a lift between two floors is not in it |
+| `stats(): {walking, faded}` | `faded`: how often somebody was put at his place because there was no way |
 | `close` | |
+
+How `motion` is made, and what it asks of the others:
+
+- `ground.js` one grid of 15 cm a floor with the distance to the next wall; `ways.js` shortest ways, a bounded number of cells a picture; `steer.js` around each other; `doors.js` narrow doors, one direction at a time; `places.js` the sides of a chair, where one waits; `chairs.js` the chairs that are out; `crowd.js` the phases of a person; `gaze.js` who looks where.
+- While somebody **sits**, the origin of `Puppet.object` is the middle of the seat on the floor. `stand_up` and `sit_down` are played while the origin is moved the 45 cm between the seat and the spot before it (`STEP`), over the length `act` gives back. The chair has been rolled back before, and rolls in with him afterwards.
+- `act('walk', {speed})` comes again with another speed whenever the pace changes; `turn_left` and `turn_right` last until something else is said, while the figure is turned at `turnPace`. A positive turn goes to the left.
+- `Puppet.fade(part)`, 0 to 1, is used where it is there; otherwise the materials of the figure are made to let light through. It is needed at the entrance and where there is no way.
+- `stage.door` is told for doors with a leaf, `stage.lift` for the lift of every floor, seen or not. The entrance is the stage's own.
+- The order of a move: who is sitting waits up to a second (each his own time), rolls back, gets up, turns, walks, asks at a narrow door, waits beside it, turns before the chair, sits down, rolls in; only then `type`, `listen` and the rest. A new place in the middle of it is followed from where he is.
+- Nobody comes closer than 42 cm to anybody or 21 cm to a wall or a table: that is asked at each step. Who does not get on asks the other to step aside, looks for another way, and after some ten seconds is faded out and in at his place.
+- `stand-in.mjs` has a stage and people without graphics and offices drawn from a seed, for tests.
 
 What holds for all three:
 

@@ -60,7 +60,7 @@ function weigh(me, vx, vz, wantX, wantZ, pace, angle, near, count, ground) {
         const moves = o.vx * o.vx + o.vz * o.vz > 0.01;
         // Both give way: each takes half of what is needed.
         const [rx, rz] = moves && !o.scripted ? [2 * vx - me.vx - o.vx, 2 * vz - me.vz - o.vz] : [vx - o.vx, vz - o.vz];
-        const t = meets(px, pz, rx, rz, Math.min(moves ? APART : BESIDE, Math.max(NEAREST + 0.02, Math.hypot(px, pz) - 0.02)));
+        const t = meets(px, pz, rx, rz, Math.min(moves ? APART : o.sitting ? BESIDE : BESIDE + 0.06, Math.max(NEAREST + 0.02, Math.hypot(px, pz) - 0.02)));
         if (t < soonest) soonest = t;
         if (moves && angle > 0 && o.vx * wantX + o.vz * wantZ < 0) cost += 0.22; // towards each other: to the right
     }
