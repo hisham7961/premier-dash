@@ -81,7 +81,7 @@ export default {
         matches: 'Beside our offers', matchesNote: 'Only what belongs together is compared.', noMatches: 'It stands beside none of our offers.',
         match: 'Lay beside an offer of ours', matchNote: 'What you say here goes before what is worked out.', ourOffer: 'Our offer', verdict: 'They are', because: 'Why',
     },
-    price: { worth: '{amount} on that day', rateAge: 'Rate {n} days old', noRate: 'No exchange rate for that day', seen: 'Seen {day}', until: 'Until {day}', none: 'Not seen' },
+    price: { worth: '{amount} on that day', rateAge: 'Age of the rate in days: {n}', noRate: 'No exchange rate for that day', seen: 'Seen {day}', until: 'Until {day}', none: 'Not seen' },
     chart: {
         label: 'Prices by month', byMonth: 'Each point is the last reading of its month. A month without a reading is a gap.', converted: 'Prices in another currency are converted at the rate of the day they were seen.',
         tooShort: 'There are readings from one month only. A line over time needs at least two.',

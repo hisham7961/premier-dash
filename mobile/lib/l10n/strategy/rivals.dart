@@ -228,7 +228,7 @@ const Map<String, String> rivalsEn = {
   'strategy.rivals.item.verdict': 'They are',
   'strategy.rivals.item.because': 'Why',
   'strategy.rivals.price.worth': '{amount} on that day',
-  'strategy.rivals.price.rateAge': 'Rate {n} days old',
+  'strategy.rivals.price.rateAge': 'Age of the rate in days: {n}',
   'strategy.rivals.price.noRate': 'No exchange rate for that day',
   'strategy.rivals.price.seen': 'Seen {day}',
   'strategy.rivals.price.until': 'Until {day}',
