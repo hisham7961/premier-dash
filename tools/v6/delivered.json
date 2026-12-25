@@ -1449,7 +1449,9 @@
   "tests": [
    "whoever_begins_gets_a_desk_in_their_department_and_the_event_says_why",
    "a_failing_planner_stops_no_activation_and_the_next_reader_makes_it_up",
-   "of_four_who_begin_at_once_each_has_a_desk_and_there_is_one_house"
+   "of_four_who_begin_at_once_each_has_a_desk_and_there_is_one_house",
+   "what_somebody_became_while_the_house_could_not_follow_is_made_up_too",
+   "somebody_at_a_desk_that_is_not_in_the_house_is_given_one"
   ],
   "remaining": ""
  },
@@ -1459,7 +1461,9 @@
   "tests": [
    "offices_of_every_size_after_many_acts_are_right_by_both_and_nobody_is_moved_who_need_not",
    "a_renamed_department_is_renamed_on_its_door_and_a_closed_one_leaves_its_room_for_a_while",
-   "a_house_for_three_hundred_is_planned_in_a_fifth_of_a_second"
+   "a_house_for_three_hundred_is_planned_in_a_fifth_of_a_second",
+   "in_a_full_house_whoever_has_a_desk_keeps_it_and_whoever_comes_last_finds_none",
+   "the_office_opens_no_room_where_one_arranged_by_hand_stands"
   ],
   "remaining": ""
  },
@@ -1468,7 +1472,9 @@
   "evidence": "backend/app/Domain/Workforce/Office/LayoutDesk.php backend/app/Domain/Workforce/Office/Blueprint.php backend/tests/Feature/Workforce/Office/HouseAddressesTest.php",
   "tests": [
    "a_room_is_kept_by_hand_and_given_back",
-   "a_room_kept_by_hand_stands_to_the_centimetre_while_the_office_grows"
+   "a_room_kept_by_hand_stands_to_the_centimetre_while_the_office_grows",
+   "an_office_given_back_lays_its_rooms_anew_and_everybody_has_a_desk_in_them",
+   "whatever_is_kept_by_hand_and_given_back_everybody_sits_at_a_desk_of_the_house_and_it_can_be_built"
   ],
   "remaining": "The page that sets the marks"
  },
@@ -1488,7 +1494,11 @@
   "tests": [
    "a_draft_is_written_whole_told_what_cannot_be_built_and_published_as_a_version",
    "nobody_overwrites_what_another_person_published_and_what_the_office_did_is_taken_along",
-   "an_earlier_version_is_compared_and_gone_back_to_as_a_new_one"
+   "an_earlier_version_is_compared_and_gone_back_to_as_a_new_one",
+   "what_is_given_back_in_a_draft_is_laid_there_at_once_and_a_room_of_ones_own_is_not_given_back",
+   "what_a_draft_took_out_can_be_put_back_and_ids_of_the_office_are_not_given_to_other_things",
+   "who_would_move_is_told_as_it_then_happens",
+   "a_draft_names_the_version_it_began_from_and_a_floor_keeps_the_name_it_was_given"
   ],
   "remaining": "The page that arranges"
  },
