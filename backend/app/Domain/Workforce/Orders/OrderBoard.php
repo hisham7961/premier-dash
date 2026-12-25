@@ -61,6 +61,12 @@ final readonly class OrderBoard
     /** The result is there, and what it was wanted for happens outside. A person says that it did. */
     public const CONFIRMED_OUTSIDE = 'a_person_confirms_it_outside';
 
+    /** Whoever has it said that they do not do it, and why. Whoever answers for it gives it to another. */
+    public const DECLINED = 'they_declined';
+
+    /** Whoever has it asks whoever gave it. */
+    public const ASKED_BACK = 'they_ask_back';
+
     /** Somebody finished it with their own hands, and its reviewer looks at it. */
     public const REVIEWED = 'its_reviewer_looks_at_it';
 
@@ -198,7 +204,10 @@ final readonly class OrderBoard
 
             $byHand = $to === Stage::Closed && $from !== Stage::Completed;
 
-            if (! OrderMoves::may($from, $to, $actor) || ($byHand && ! $this->isWorkOfAPerson($order))) {
+            // The result of an employee was wanted for something outside, and a person shows that it happened.
+            $isConfirmed = $byHand && $from === Stage::InReview && $order->stage_reason === self::CONFIRMED_OUTSIDE && isset($facts['shown']);
+
+            if (! OrderMoves::may($from, $to, $actor) || ($byHand && ! $isConfirmed && ! $this->isWorkOfAPerson($order))) {
                 return ['this_cannot_happen_now'];
             }
 
@@ -246,7 +255,7 @@ final readonly class OrderBoard
             }
 
             // Where somebody reviews it, whoever did it hands it in, and the word of the reviewer finishes it.
-            if ($byHand && $order->reviewer_user_id !== null && ! $this->isReviewedBy($order, $actor)) {
+            if ($byHand && ! $isConfirmed && $order->reviewer_user_id !== null && ! $this->isReviewedBy($order, $actor)) {
                 if (! in_array($from, [Stage::Queued, Stage::Running], true)) {
                     return [$from === Stage::InReview ? 'the_reviewer_says_whether_it_is_finished' : 'this_cannot_happen_now'];
                 }
@@ -525,6 +534,123 @@ final readonly class OrderBoard
     public function close(WorkforceOrder $order, ActingFor $by, ?string $done = null, ?int $seen = null): array
     {
         return $this->move($order, Stage::Closed, $by, $order->stage === Stage::Completed ? null : 'done_by_hand', ['note' => $done], $seen);
+    }
+
+    /** Whoever was given it says that they do it. It begins when they begin it. */
+    public function accept(WorkforceOrder $order, ActingFor $by, ?int $seen = null): array
+    {
+        return $this->act($order, $seen, function (WorkforceOffice $office) use ($order, $by): array {
+            if (! $this->isInTheHandsOf($order, $by) || $order->acceptedAt() !== null) {
+                return ['this_cannot_happen_now'];
+            }
+
+            $this->keepNote($order, WorkforceOrderNote::ACCEPTED, '', $by->actor());
+            $this->onTheTrail('workforce.order.accepted', $order, $office, $by->actor());
+
+            return [];
+        });
+    }
+
+    /** Whoever was given it says that they do not do it, and why. It stays with them until it is given to another. */
+    public function decline(WorkforceOrder $order, ActingFor $by, string $why, ?int $seen = null): array
+    {
+        return $this->act($order, $seen, fn (WorkforceOffice $office): array => match (true) {
+            trim($why) === '' => ['say_why'],
+            ! $this->isInTheHandsOf($order, $by) || ! OrderMoves::may($order->stage, Stage::Blocked, $by->actor()) => ['this_cannot_happen_now'],
+            default => $this->put($order, $office, Stage::Blocked, $by->actor(), self::DECLINED, ['note' => $why], $by->user),
+        });
+    }
+
+    /** Whoever has it with their own hands asks whoever gave it. */
+    public function askBack(WorkforceOrder $order, ActingFor $by, string $question, ?int $seen = null): array
+    {
+        return $this->act($order, $seen, fn (WorkforceOffice $office): array => match (true) {
+            trim($question) === '' => ['say_what_you_ask'],
+            ! $this->isInTheHandsOf($order, $by) || ! OrderMoves::may($order->stage, Stage::NeedsAnswer, $by->actor()) => ['this_cannot_happen_now'],
+            default => $this->put($order, $office, Stage::NeedsAnswer, $by->actor(), self::ASKED_BACK, ['note' => $question], $by->user),
+        });
+    }
+
+    /**
+     * What speaks for it, put beside it by a person. It moves nothing.
+     *
+     * @param  array{document_id?: int|null, reference?: string|null, happened_on?: string|null}  $shown
+     */
+    public function attach(WorkforceOrder $order, ActingFor $by, string $said, array $shown, ?int $seen = null): array
+    {
+        return $this->act($order, $seen, function (WorkforceOffice $office) use ($order, $by, $said, $shown): array {
+            if ($by->isAnEmployee() || $order->stage->isSettled() || trim($said) === '') {
+                return [trim($said) === '' ? 'say_what_it_shows' : 'this_cannot_happen_now'];
+            }
+
+            $this->keepNote($order, WorkforceOrderNote::EVIDENCE, $said, $by->actor(), shown: $shown);
+            $this->onTheTrail('workforce.order.evidence_added', $order, $office, $by->actor(), ['document_id' => $shown['document_id'] ?? null]);
+
+            return [];
+        });
+    }
+
+    /**
+     * It was done outside the house: bought, filed, signed or paid. A person says so and shows it, whoever prepared
+     * it; an employee never does.
+     *
+     * @param  array{document_id?: int|null, reference?: string|null, happened_on: string}  $shown
+     */
+    public function doneOutside(WorkforceOrder $order, ActingFor $by, string $said, array $shown, ?int $seen = null): array
+    {
+        return match (true) {
+            $by->isAnEmployee() => ['this_cannot_happen_now'],
+            trim((string) ($shown['reference'] ?? '')) === '' && ($shown['document_id'] ?? null) === null => ['show_that_it_happened'],
+            default => $this->move($order, Stage::Closed, $by, 'done_outside', ['note' => $said, 'shown' => $shown], $seen),
+        };
+    }
+
+    /**
+     * Somebody goes, and another answers for it from now on. What an employee has goes on in the name of whoever
+     * hands it over, with the rights they have, and is approved anew where it was; what runs begins again.
+     */
+    public function answersNow(WorkforceOrder $order, ActingFor $by, User $from, User $to, string $done, ?int $seen = null): array
+    {
+        return $this->act($order, $seen, function (WorkforceOffice $office) use ($order, $by, $from, $to, $done): array {
+            $isBehind = $order->on_behalf_of === (int) $from->id;
+            $behalf = $order->deployment_id === null ? $to : $by->user;
+            $problems = [
+                ...array_keys(array_filter([
+                    'this_work_is_finished' => $order->stage->isSettled(),
+                    'say_what_is_done' => trim($done) === '',
+                    'this_cannot_happen_now' => $by->isAnEmployee() || (int) $from->id === (int) $to->id || ($isBehind && (int) $behalf->id === (int) $from->id),
+                    'this_is_not_your_work' => ! $isBehind && $order->responsible_user_id !== (int) $from->id,
+                ])),
+                ...$this->rules->keepsFrom(Assignee::person($to), $office, $order->needs),
+                ...($isBehind ? $this->rules->keepsFrom(Assignee::person($behalf), $office, $order->needs) : []),
+            ];
+
+            if ($problems !== []) {
+                return $problems;
+            }
+
+            $before = ['responsible_user_id' => $order->responsible_user_id, 'on_behalf_of' => $order->on_behalf_of];
+            $order->fill([
+                'responsible_user_id' => $order->responsible_user_id === (int) $from->id ? $to->id : $order->responsible_user_id, 'on_behalf_of' => $isBehind ? $behalf->id : $order->on_behalf_of,
+                'approved_as' => $isBehind && $order->approved_as !== null ? self::APPROVED_NOTHING : $order->approved_as, 'lock_version' => $order->lock_version + 1,
+            ])->save();
+            $order->unsetRelations();
+            $this->keepNote($order, WorkforceOrderNote::HANDOVER, $done, $by->actor());
+            $this->onTheTrail('workforce.order.handed_on', $order, $office, $by->actor(), array_filter(array_map(
+                static fn (?int $was, ?int $is): ?array => $was === $is ? null : ['before' => $was, 'after' => $is],
+                array_combine(array_keys($before), $before), [$order->responsible_user_id, $order->on_behalf_of],
+            )));
+            $this->notices->answersNow($order, $this->taskOf($order), $office, $to, $by->user);
+
+            return $isBehind && $order->stage === Stage::Running && $order->deployment_id !== null ? $this->halt($order, $office, $by, 'to_hand_on') : [];
+        });
+    }
+
+    /** Whether whoever acts is the person who has it, before it is handed in. */
+    private function isInTheHandsOf(WorkforceOrder $order, ActingFor $by): bool
+    {
+        return ! $by->isAnEmployee() && $order->deployment_id === null && ! $order->stage->isSettled() && $order->stage !== Stage::InReview
+            && (int) $this->taskOf($order)->assigned_to === (int) $by->user->id;
     }
 
     /** Nothing runs any more: what the halt was for happens now. Said by whoever ran it. */
@@ -971,10 +1097,12 @@ final readonly class OrderBoard
 
         if ($note !== '' && $note !== $said) {
             $this->keepNote($order, match (true) {
+                isset($facts['shown']) => WorkforceOrderNote::OUTSIDE,
+                $reason === self::DECLINED => WorkforceOrderNote::DECLINED,
                 $to === Stage::NeedsAnswer => WorkforceOrderNote::QUESTION,
                 $to === Stage::Closed, $reason === self::REVIEWED => WorkforceOrderNote::DONE,
                 default => WorkforceOrderNote::REASON,
-            }, $note, $actor);
+            }, $note, $actor, shown: $facts['shown'] ?? []);
         }
 
         if ($task->state !== $to->task()) {
@@ -1197,10 +1325,11 @@ final readonly class OrderBoard
         ]);
     }
 
-    private function keepNote(WorkforceOrder $order, string $kind, string $said, Actor $actor, ?string $open = null): WorkforceOrderNote
+    /** @param  array{document_id?: int|null, reference?: string|null, happened_on?: string|null}  $shown */
+    private function keepNote(WorkforceOrder $order, string $kind, string $said, Actor $actor, ?string $open = null, array $shown = []): WorkforceOrderNote
     {
         return WorkforceOrderNote::query()->create([
-            'office_id' => $order->office_id, 'order_id' => $order->id, 'kind' => $kind, 'said' => mb_substr(trim($said), 0, 4000), 'open' => trim((string) $open) === '' ? null : mb_substr(trim((string) $open), 0, 4000), ...self::by($actor),
+            'office_id' => $order->office_id, 'order_id' => $order->id, 'kind' => $kind, 'said' => mb_substr(trim($said), 0, 4000), 'open' => trim((string) $open) === '' ? null : mb_substr(trim((string) $open), 0, 4000), ...self::by($actor), ...$shown,
         ]);
     }
 

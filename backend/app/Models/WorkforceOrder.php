@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Domain\Workforce\Orders\Stage;
 use App\Models\Concerns\KeptInAnOffice;
 use App\Models\Concerns\ReadWithItsNeedsInAnOffice;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -133,5 +134,13 @@ class WorkforceOrder extends Model
     public function notes(): HasMany
     {
         return $this->hasMany(WorkforceOrderNote::class, 'order_id')->orderBy('id');
+    }
+
+    /** When whoever has it now said that they do it, or null where they have not said so. */
+    public function acceptedAt(): ?CarbonImmutable
+    {
+        $last = $this->notes()->whereIn('kind', [WorkforceOrderNote::ACCEPTED, WorkforceOrderNote::HANDOVER, WorkforceOrderNote::DECLINED])->reorder()->orderByDesc('id')->first(['kind', 'created_at', 'by_user_id']);
+
+        return $last?->kind === WorkforceOrderNote::ACCEPTED ? $last->created_at : null;
     }
 }

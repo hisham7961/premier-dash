@@ -52,6 +52,12 @@ final readonly class OrderNotices
         }
     }
 
+    /** That somebody else went, and they answer for it from now on. */
+    public function answersNow(WorkforceOrder $order, Task $task, WorkforceOffice $office, User $to, User $by): void
+    {
+        $this->tell($order, $task, $office, NotificationTypes::WORKFORCE_GIVEN, 'answers_now', (int) $to->id, $by, (string) $order->lock_version);
+    }
+
     /** That the day it was promised for is over. Once for each day it is promised for. */
     public function overdue(WorkforceOrder $order, Task $task, WorkforceOffice $office): void
     {

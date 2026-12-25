@@ -10,6 +10,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\Offices\OfficeDesk;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
+use App\Domain\Workforce\Staff\Officers;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workforce\OpenOfficeRequest;
 use App\Http\Requests\Workforce\PutOfficeStateRequest;
@@ -26,7 +27,7 @@ use Illuminate\Support\Collection;
 /** The offices somebody can choose between, those they could open, and the switch above all of them. */
 final class OfficesController extends Controller
 {
-    public function __construct(private readonly OfficeDesk $desk, private readonly WorkforceSwitch $switch, private readonly LegalEntityContext $entities) {}
+    public function __construct(private readonly OfficeDesk $desk, private readonly WorkforceSwitch $switch, private readonly LegalEntityContext $entities, private readonly Officers $officers) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -55,19 +56,27 @@ final class OfficesController extends Controller
         $companies = $this->entities->runOverThese($by, $asked, static fn (): array => LegalEntity::query()->whereKey($asked)->get()->all());
 
         if (count($companies) === 1) {
-            $this->desk->forCompany($companies[0], $by);
+            $this->officers->takeTheirPlace($this->desk->forCompany($companies[0], $by), $by);
 
             return $this->told($by, 201);
         }
 
-        [, $problems] = $this->desk->forGroup($companies, ['en' => (string) $request->validated('name_en'), 'ar' => (string) $request->validated('name_ar')], $by);
+        [$group, $problems] = $this->desk->forGroup($companies, ['en' => (string) $request->validated('name_en'), 'ar' => (string) $request->validated('name_ar')], $by);
+        $group === null || $this->officers->takeTheirPlace($group, $by);
 
         return $this->answered($problems, $by, 201);
     }
 
     public function put(PutOfficeStateRequest $request, WorkforceOffice $office): JsonResponse
     {
-        return $this->answered($this->desk->put($office, $request->validated('state'), $request->user(), $request->validated('reason')), $request->user());
+        $problems = $this->desk->put($office, $request->validated('state'), $request->user(), $request->validated('reason'));
+
+        // A mandate may have been given while the office was off.
+        if ($problems === [] && $request->validated('state') === WorkforceOffice::ON) {
+            $this->officers->takeTheirPlace($office, $request->user());
+        }
+
+        return $this->answered($problems, $request->user());
     }
 
     /** @param  list<string>  $problems */

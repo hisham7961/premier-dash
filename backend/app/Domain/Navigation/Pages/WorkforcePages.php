@@ -26,12 +26,22 @@ final class WorkforcePages
 
         return [
             new Page('workforce', '/workforce', [P::WORKFORCE_VIEW], $offices, parts: ['group' => [P::WORKFORCE_VIEW_GROUP, P::REPORTS_VIEW_COMBINED]]),
+            // Virtual Headquarters: who works for whom.
+            new Page('workforce.organisation', '/workforce/organisation', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.organisation', 'workforce.offices.departments.index'], parts: ['staff' => [P::WORKFORCE_STAFF]]),
             // The work of an office, one piece of it, and what came out.
             new Page('workforce.work', '/workforce/work', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.orders.index', 'workforce.offices.methods'], parts: ['give' => [P::WORKFORCE_ASSIGN]]),
             new Page('workforce.work.item', '/workforce/work/:order', [P::WORKFORCE_VIEW], ['workforce.offices.orders.show', 'workforce.offices.runs.index'], parts: ['give' => [P::WORKFORCE_ASSIGN], 'costs' => [P::WORKFORCE_VIEW_COSTS]]),
             new Page('workforce.results', '/workforce/results', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.results.index']),
             new Page('workforce.results.item', '/workforce/results/:result', [P::WORKFORCE_VIEW], ['workforce.offices.results.show'], parts: ['file' => [P::REPORTS_EXPORT]]),
             // Workforce Management.
+            new Page('workforce.employees', '/workforce/employees', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.employees.index']),
+            // Each part of the page of an employee asks an address of its own, and says so itself where it is closed.
+            new Page('workforce.employee', '/workforce/employees/:deployment', [P::WORKFORCE_VIEW], ['workforce.offices.deployments.show', 'workforce.offices.deployments.history'],
+                parts: ['staff' => [P::WORKFORCE_STAFF], 'appoint' => [P::WORKFORCE_APPOINT], 'give' => [P::WORKFORCE_ASSIGN], 'costs' => [P::WORKFORCE_VIEW_COSTS]]),
+            new Page('workforce.people', '/workforce/people', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.people.index'], parts: ['staff' => [P::WORKFORCE_STAFF]]),
+            new Page('workforce.person', '/workforce/people/:person', [P::WORKFORCE_VIEW], ['workforce.offices.colleagues.show'], parts: ['staff' => [P::WORKFORCE_STAFF], 'give' => [P::WORKFORCE_ASSIGN]]),
+            // What waits for one person, over every office that is open to them.
+            new Page('workforce.mine', '/workforce/my-work', [P::WORKFORCE_VIEW], ['workforce.mine.orders']),
             new Page('workforce.skills', '/workforce/skills', [P::WORKFORCE_VIEW], ['workforce.offices.skills.index']),
             new Page('workforce.skillReviews', '/workforce/skills/review', [P::WORKFORCE_VIEW, P::WORKFORCE_GOVERN], ['workforce.center.skills.waiting']),
             new Page('workforce.skill', '/workforce/skills/:skill', [P::WORKFORCE_VIEW], ['workforce.offices.skills.show', 'workforce.center.skills.show'], parts: ['review' => [P::WORKFORCE_GOVERN]]),

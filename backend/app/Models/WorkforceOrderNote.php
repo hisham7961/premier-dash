@@ -23,13 +23,23 @@ class WorkforceOrderNote extends Model
 
     public const DONE = 'done';
 
+    /** Said by the person who has it: that they do it, or that they do not and why. */
+    public const ACCEPTED = 'accepted';
+
+    public const DECLINED = 'declined';
+
+    /** What speaks for it, and what shows that it was done outside the house. */
+    public const EVIDENCE = 'evidence';
+
+    public const OUTSIDE = 'outside';
+
     public const UPDATED_AT = null;
 
     protected $guarded = ['id'];
 
     protected function casts(): array
     {
-        return ['created_at' => 'immutable_datetime', 'office_id' => 'integer', 'order_id' => 'integer'];
+        return ['created_at' => 'immutable_datetime', 'office_id' => 'integer', 'order_id' => 'integer', 'document_id' => 'integer', 'happened_on' => 'immutable_date'];
     }
 
     /** @return BelongsTo<User, $this> */

@@ -453,6 +453,8 @@ A version of an employee may ask for less and never for more. Lowered here, a ce
 | Length and depth of a house somebody arranges | 40 m | `LayoutBody::LONG` | The draft is refused in words |
 | Days a room stands empty before it is given back | 30 | `LayoutPlanner::EMPTY_DAYS` | The room goes, never one kept by hand |
 | Rooms an office keeps to use them again | 60 | `RoomSetDesk::MOST` | One has to be removed first |
+| People and employees of the past shown with an organisation | 100 each | `OrganisationController::FORMER` | The latest are shown, and how many there are is said |
+| Employees named beside a task, decision or specialist | 12 | `WhoWorksOn::MOST` | The first are shown |
 
 ## 13. What has no ceiling
 

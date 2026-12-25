@@ -83,7 +83,7 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
     private const PUT_TOGETHER = [
         OrderBoard::class => [
             'workforce.order.given', 'workforce.order.moved', 'workforce.order.waits_for_another', 'workforce.order.answered',
-            'workforce.order.redirected', 'workforce.order.handed_on',
+            'workforce.order.redirected', 'workforce.order.handed_on', 'workforce.order.accepted', 'workforce.order.evidence_added',
         ],
         KnowledgeDesk::class => [
             'workforce.knowledge.proposed', 'workforce.knowledge.kept', 'workforce.knowledge.approved', 'workforce.knowledge.refused',

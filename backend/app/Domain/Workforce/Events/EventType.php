@@ -32,6 +32,7 @@ enum EventType: string
     case DeploymentStage = 'deployment.stage';
     case VersionStage = 'version.stage';
     case DeploymentPlaced = 'deployment.placed';
+    case DeploymentRenamed = 'deployment.renamed';
     case DepartmentChanged = 'department.changed';
     case HoldPlaced = 'hold.placed';
     case HoldLifted = 'hold.lifted';
@@ -66,6 +67,7 @@ enum EventType: string
             self::DeploymentStage => ['from', 'to', 'why', 'version'],
             self::VersionStage => ['from', 'to', 'number'],
             self::DeploymentPlaced => ['department_from', 'manager_changed', 'reviewer_changed'],
+            self::DeploymentRenamed => ['name_changed', 'title_changed'],
             self::DepartmentChanged => ['what'],
             self::HoldPlaced, self::HoldLifted => ['hold', 'scope', 'why'],
             self::ScheduleMissed => ['schedule', 'slot', 'why'],

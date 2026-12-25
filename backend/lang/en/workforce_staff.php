@@ -130,6 +130,9 @@ return [
         'standing_not_known' => 'Say available, busy, away or not working, and an end that is still to come.',
         'work_is_open_on_their_name' => 'Work is open on the name of this person. Give it to somebody else first.',
         'somebody_has_to_take_over' => 'This person answers for employees, a department or colleagues. Say who takes that over.',
+        'say_what_changes' => 'Say what changes: the title, the level, or that it leads its department.',
+        'name_the_department' => 'It has no department to lead. Name one first.',
+        'this_is_no_officer' => 'This employee is no officer of law or strategy.',
     ],
 
     // Why the platform suspended an employee by a rule of its own.
