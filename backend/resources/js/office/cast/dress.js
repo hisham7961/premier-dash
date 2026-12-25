@@ -1,0 +1,45 @@
+/**
+ * What the people of the office are made of: skin, cloth and hair out of one picture each, cloth and accent dyed while it is
+ * drawn. A mask says where: red the cloth, green the accent, blue how dull the surface is.
+ */
+import { Color, DoubleSide, MeshStandardMaterial, Vector2 } from 'three';
+
+export const CLOTHS = { navy: '#1f2e49', charcoal: '#2f3238', sand: '#a99272', slate: '#4e5a69', olive: '#50543f', burgundy: '#592532', ivory: '#ded7ca', black: '#18191d' };
+export const ACCENTS = { teal: '#1b716c', white: '#f1f0ec', sky: '#a9c6e2', sand: '#d2bd9c', rose: '#cf8f92', silver: '#b9c0c8' };
+const DYED = 1 / 0.35; // the pictures hold the light and shade of dyed cloth around this mean
+
+export function cloth(being) {
+    const material = new MeshStandardMaterial({ side: DoubleSide, alphaTest: 0.42, alphaToCoverage: true, metalness: 0, roughness: 1 });
+    const dye = { cloth: { value: new Color(CLOTHS.navy) }, accent: { value: new Color(ACCENTS.white) }, mask: { value: null } };
+    material.name = `office-people-${being}`;
+    material.userData.dye = dye;
+    material.onBeforeCompile = (shader) => {
+        Object.assign(shader.uniforms, { dyeCloth: dye.cloth, dyeAccent: dye.accent, dyeMask: dye.mask });
+        shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\nuniform vec3 dyeCloth;\nuniform vec3 dyeAccent;\nuniform sampler2D dyeMask;\nvec3 dyeAt;')
+            .replace('#include <map_fragment>', `#include <map_fragment>
+    dyeAt = texture2D(dyeMask, vMapUv).rgb;
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * dyeCloth * ${DYED.toFixed(4)}, dyeAt.r);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * dyeAccent * ${DYED.toFixed(4)}, dyeAt.g);
+    diffuseColor.rgb = min(diffuseColor.rgb, vec3(0.93));`)
+            .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = dyeAt.b;');
+    };
+    material.customProgramCacheKey = () => 'office-people';
+    return material;
+}
+
+export function dyeIt(material, clothKey, accentKey) {
+    const { dye } = material.userData;
+    dye.cloth.value.set(CLOTHS[clothKey] ?? CLOTHS.navy);
+    dye.accent.value.set(ACCENTS[accentKey] ?? ACCENTS.white);
+}
+
+export function clad(material, { map, mask, normal }) {
+    const before = Boolean(material.normalMap);
+    material.map = map;
+    material.normalMap = normal ?? null;
+    if (normal) material.normalScale = new Vector2(0.9, 0.9);
+    material.userData.dye.mask.value = mask;
+    if (before !== Boolean(normal) || !material.userData.once) material.needsUpdate = true;
+    material.userData.once = true;
+}

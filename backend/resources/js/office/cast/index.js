@@ -1,38 +1,63 @@
 /**
- * The people. A first plain version: somebody of the right height who stands, sits and walks as one piece.
+ * The people of the office. See ../README.md for the door of this part and README.md beside this file for its inside.
  */
-import { CapsuleGeometry, Group, Mesh, MeshStandardMaterial, SphereGeometry } from 'three';
+import CAST from '../../../office/cast.json';
+import { createLibrary } from './library.js';
+import { plainFigure } from './plain.js';
+import { Puppet } from './puppet.js';
 
-export const ACTIONS = ['stand', 'walk', 'turn_left', 'turn_right', 'sit_down', 'sit', 'stand_up', 'type', 'read', 'wait', 'listen', 'talk_sitting', 'talk_standing', 'consider'];
-const SITTING = new Set(['sit_down', 'sit', 'type', 'read', 'wait', 'listen', 'talk_sitting', 'consider']);
-const COLOURS = { navy: '#1e3557', charcoal: '#3b4048', sand: '#b69b78', slate: '#5d6b7c', olive: '#5f6648', burgundy: '#6d2b3a', ivory: '#d9d2c3', black: '#22252b' };
+export { ACTIONS } from './movements.js';
 
-export function createCast({ invalidate }) {
-    const body = new CapsuleGeometry(0.2, 0.85, 4, 10);
-    const head = new SphereGeometry(0.13, 14, 10);
-    let drawn = 0;
+const KEYS = Object.keys(CAST.cast);
+const kindOf = (key) => (CAST.cast[key].shape === 'woman' ? 'women' : 'men');
+
+export function createCast({ quality = 'auto', invalidate, library = createLibrary() }) {
+    const puppets = new Set();
+    const moves = { women: new Map(), men: new Map() };
+    const asked = new Map();
+    const said = new Set();
+    let level = quality === 'auto' ? 'middle' : quality;
+    let count = 0, closed = false;
+
+    const trouble = (error) => { if (!said.has(error.message)) { said.add(error.message); console.warn(`office: ${error.message}; a plain figure stands in`); } };
+    const clips = (kind) => {
+        if (!asked.has(kind)) {
+            asked.set(kind, library.clips(kind, false).then((list) => {
+                for (const clip of list) moves[kind].set(clip.name, clip);
+                // walking and the rest come after the first picture; until then something near stands in
+                library.clips(kind, true).then((more) => {
+                    for (const clip of more) moves[kind].set(clip.name, clip);
+                    for (const p of puppets) if (p.clips === moves[kind]) p.doings.refresh();
+                    if (!closed) invalidate();
+                }).catch(trouble);
+            }));
+        }
+        return asked.get(kind);
+    };
+
     return {
-        ready: () => Promise.resolve(),
-        async puppet(look, being) {
-            const object = new Group();
-            const cloth = new MeshStandardMaterial({ color: COLOURS[look?.cloth] ?? COLOURS.navy, roughness: 0.8 });
-            const skin = new MeshStandardMaterial({ color: being === 'ai' ? '#d8b394' : '#c79f7f', roughness: 0.7 });
-            const trunk = new Mesh(body, cloth);
-            const face = new Mesh(head, skin);
-            object.add(trunk, face);
-            const pose = (low) => { trunk.position.y = low ? 0.62 : 0.8; trunk.scale.y = low ? 0.72 : 1; face.position.y = low ? 1.2 : 1.58; };
-            pose(false);
-            drawn += 1;
-            return {
-                object, pace: 1.25, turnPace: 200,
-                act(action) { pose(SITTING.has(action)); invalidate(); return { length: ['sit_down', 'stand_up'].includes(action) ? 1.2 : Infinity }; },
-                sitting() {}, look() {}, voice() {}, update() {},
-                wear(next) { cloth.color.set(COLOURS[next?.cloth] ?? COLOURS.navy); invalidate(); },
-                free() { drawn -= 1; object.removeFromParent(); cloth.dispose(); skin.dispose(); },
-            };
+        ready: () => Promise.all(['women', 'men'].map((k) => clips(k).catch(trouble))).then(() => {}),
+        async puppet(look, being, seed) {
+            const key = look?.cast in CAST.cast ? look.cast : KEYS[0];
+            const kind = kindOf(key);
+            try {
+                const [base] = await Promise.all([library.base(key), clips(kind)]);
+                const it = new Puppet({ base, clips: moves[kind], being, look, kind, seed: seed ?? `${key}${count += 1}`, quality: level, invalidate, wantNear: () => library.near(key) });
+                puppets.add(it);
+                const { free } = it;
+                it.free = () => { puppets.delete(it); free.call(it); };
+                return it;
+            } catch (error) {
+                trouble(error);
+                const it = plainFigure({ look, invalidate });
+                puppets.add(it);
+                const { free } = it;
+                it.free = () => { puppets.delete(it); free(); };
+                return it;
+            }
         },
-        setQuality() {},
-        stats: () => ({ bytes: 0, drawn }),
-        close() { body.dispose(); head.dispose(); },
+        setQuality(next) { level = next === 'auto' ? 'middle' : next; for (const p of puppets) { p.quality = level; p.dirty = true; } },
+        stats: () => ({ bytes: library.bytes(), drawn: puppets.size }),
+        close() { closed = true; for (const p of [...puppets]) p.free(); library.close(); },
     };
 }

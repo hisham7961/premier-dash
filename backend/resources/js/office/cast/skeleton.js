@@ -1,0 +1,140 @@
+/**
+ * From the turns of the bones to where they are: a body in the measure of its own height, its hands laid on this table, its
+ * feet on this floor, its head turned to what it looks at. Everything in metres of the figure as it was made; no graphics.
+ */
+import { BONES } from './movements.js';
+import { aside, clamp, fromTo, turnedOnto, turnTimes } from './turns.js';
+
+const N = BONES.length;
+const at = (name) => BONES.indexOf(name);
+const [PELVIS, SPINE2, NECK, HEAD] = ['Pelvis', 'Spine2', 'Neck', 'Head'].map(at);
+const LIMB = (s, names) => names.map((b) => at(`${s}_${b}`));
+const ARMS = ['L', 'R'].map((s) => LIMB(s, ['UpperArm', 'Forearm', 'Hand']));
+const LEGS = ['L', 'R'].map((s) => LIMB(s, ['Thigh', 'Calf', 'Foot']));
+export const PARENTS = BONES.map((b) => {
+    if (b === 'Pelvis') return -1;
+    const chain = ['Pelvis', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head'];
+    if (chain.includes(b)) return at(chain[chain.indexOf(b) - 1]);
+    const [s, own] = [b[0], b.slice(2)];
+    const before = { Clavicle: 'Neck', UpperArm: `${s}_Clavicle`, Forearm: `${s}_UpperArm`, Hand: `${s}_Forearm`, Thigh: 'Spine', Calf: `${s}_Thigh`, Foot: `${s}_Calf`, Toe0: `${s}_Foot` }[own];
+    if (before) return at(before);
+    return at(own.length === 8 ? `${s}_${own.slice(0, 7)}` : own.length === 7 ? `${s}_Hand` : own);
+});
+const under = (roots) => { const set = new Set(roots); BONES.forEach((_, i) => { if (set.has(PARENTS[i])) set.add(i); }); return [...set].sort((a, b) => a - b); };
+const AFTER_HAND = ARMS.map((a) => under([a[2]]).filter((i) => i !== a[2]));
+const AFTER_FOOT = LEGS.map((a) => under([a[2]]).filter((i) => i !== a[2]));
+
+/** Heights of the recordings: where the seat and the table stood, how far the edge was. */
+export const RECORDED = { women: { seat: 0.475, hips: 0.61, standing: 0.92, edge: 0.14, table: 0.75 }, men: { seat: 0.45, hips: 0.585, standing: 0.895, edge: 0.26, table: 0.75 } };
+const OVER_TABLE = 0.028; // the middle of a wrist lies this much above what the hand rests on
+
+export class Bones {
+    /** @param {Float32Array} places of the bones against their parents, in the order of BONES */
+    constructor(places, kind) {
+        this.places = places;
+        this.kind = RECORDED[kind];
+        this.turn = new Float32Array(N * 4);
+        this.place = new Float32Array(N * 3);
+        this.fit = { seat: 0, on: false, high: 0, far: 0 };
+        this.head = { yaw: 0, up: 0 };
+        this.shift = new Float32Array(3);
+        this.t = new Float32Array(12);
+    }
+
+    /** The seat and the table in the measure of this figure (its height taken out already); no table: null. */
+    sitting(seat, table) {
+        this.fit.seat = clamp((seat ?? this.kind.seat) - this.kind.seat, -0.12, 0.16);
+        this.fit.on = Boolean(table);
+        this.fit.high = table ? table.high - this.kind.table : 0;
+        this.fit.far = table ? table.far : 0;
+    }
+
+    one(i, pose) {
+        const p = PARENTS[i];
+        turnTimes(this.turn, i * 4, this.turn, p * 4, pose.turns, i * 4);
+        turnedOnto(this.place, i * 3, this.place, p * 3, this.turn, p * 4, this.places, i * 3);
+    }
+
+    reckon(pose) {
+        const { turn, place, shift, fit, kind } = this;
+        const low = clamp((kind.standing - pose.hips[1]) / (kind.standing - kind.hips), 0, 1);
+        // on the seat; a little further to the front of it where the table is far
+        shift[1] = fit.seat * low;
+        shift[2] = fit.on ? clamp(fit.far - kind.edge, 0, 0.05) * low : 0;
+        for (let k = 0; k < 4; k++) turn[k] = pose.turns[k];
+        for (let k = 0; k < 3; k++) place[k] = pose.hips[k] + shift[k];
+        for (let i = 1; i < N; i++) {
+            this.one(i, pose);
+            if ((i === NECK || i === HEAD) && (this.head.yaw || this.head.up)) {
+                aside(this.t, 0, this.head.yaw * (i === NECK ? 0.35 : 0.65), this.head.up * (i === NECK ? 0.3 : 0.7));
+                turnTimes(turn, i * 4, this.t, 0, turn, i * 4);
+            }
+        }
+        if (low > 0.02 && (Math.abs(shift[1]) > 0.002 || shift[2] > 0.002)) this.feet(pose);
+        if (low > 0.5) this.hands(pose, low);
+    }
+
+    /** The feet stay where the recording has them, however high the seat is. */
+    feet(pose) {
+        for (let s = 0; s < 2; s++) {
+            const f = LEGS[s][2] * 3;
+            this.reach(LEGS[s], this.place[f] - this.shift[0], this.place[f + 1] - this.shift[1], this.place[f + 2] - this.shift[2]);
+            for (const i of AFTER_FOOT[s]) this.one(i, pose);
+        }
+    }
+
+    hands(pose, low) {
+        const { fit, kind, place } = this;
+        const edge = fit.far;
+        for (let s = 0; s < 2; s++) {
+            const h = ARMS[s][2] * 3;
+            let x = place[h], y = place[h + 1], z = place[h + 2];
+            const table = kind.table + fit.high;
+            if (fit.on) {
+                const want = pose.hands[s];
+                // a hand at the chin is not at the table: only what is near its height is moved with it
+                const w = pose.laid[s] * clamp((kind.table + 0.17 - want[1]) / 0.08, 0, 1) * clamp((low - 0.5) * 4, 0, 1);
+                x += (want[0] - x) * w;
+                y += (want[1] + fit.high - y) * w;
+                z += (want[2] + clamp(edge - kind.edge, -0.1, 0.24) - z) * w;
+            }
+            // nothing goes through the table
+            if (fit.on && z > edge - 0.06) y = Math.max(y, table + OVER_TABLE + clamp((edge - z) / 0.06, 0, 1) * -0.05);
+            if (Math.abs(x - place[h]) + Math.abs(y - place[h + 1]) + Math.abs(z - place[h + 2]) < 0.002) continue;
+            this.reach(ARMS[s], x, y, z);
+            for (const i of AFTER_HAND[s]) this.one(i, pose);
+        }
+    }
+
+    /** Three joints: the last one goes to a place and keeps its turn, the middle one stays on its own side. */
+    reach([a, b, c], x, y, z) {
+        const { place: p, turn: q, t } = this;
+        const [A, B, C] = [a * 3, b * 3, c * 3];
+        const l1 = Math.hypot(p[B] - p[A], p[B + 1] - p[A + 1], p[B + 2] - p[A + 2]);
+        const l2 = Math.hypot(p[C] - p[B], p[C + 1] - p[B + 1], p[C + 2] - p[B + 2]);
+        let dx = x - p[A], dy = y - p[A + 1], dz = z - p[A + 2];
+        const raw = Math.hypot(dx, dy, dz) || 1e-6;
+        const d = clamp(raw, Math.abs(l1 - l2) + 0.01, (l1 + l2) * 0.998);
+        dx /= raw; dy /= raw; dz /= raw;
+        const along = (l1 * l1 - l2 * l2 + d * d) / (2 * d), off = Math.sqrt(Math.max(l1 * l1 - along * along, 0));
+        let ex = p[B] - p[A], ey = p[B + 1] - p[A + 1], ez = p[B + 2] - p[A + 2];
+        const lies = ex * dx + ey * dy + ez * dz;
+        ex -= dx * lies; ey -= dy * lies; ez -= dz * lies;
+        const n = Math.hypot(ex, ey, ez) || 1;
+        const mx = p[A] + dx * along + (ex / n) * off, my = p[A + 1] + dy * along + (ey / n) * off, mz = p[A + 2] + dz * along + (ez / n) * off;
+        fromTo(t, 0, p[B] - p[A], p[B + 1] - p[A + 1], p[B + 2] - p[A + 2], mx - p[A], my - p[A + 1], mz - p[A + 2]);
+        turnTimes(q, a * 4, t, 0, q, a * 4);
+        turnTimes(q, b * 4, t, 0, q, b * 4);
+        t[8] = p[C] - p[B]; t[9] = p[C + 1] - p[B + 1]; t[10] = p[C + 2] - p[B + 2]; t[4] = t[5] = t[6] = 0;
+        turnedOnto(t, 4, t, 4, t, 0, t, 8);
+        const tx = p[A] + dx * d - mx, ty = p[A + 1] + dy * d - my, tz = p[A + 2] + dz * d - mz;
+        const [ux, uy, uz] = [t[4], t[5], t[6]];
+        fromTo(t, 0, ux, uy, uz, tx, ty, tz);
+        turnTimes(q, b * 4, t, 0, q, b * 4);
+        p[B] = mx; p[B + 1] = my; p[B + 2] = mz;
+        p[C] = mx + tx; p[C + 1] = my + ty; p[C + 2] = mz + tz;
+    }
+
+    placeOf(name) { const i = at(name) * 3; return [this.place[i], this.place[i + 1], this.place[i + 2]]; }
+}
+export { HEAD, NECK, PELVIS, SPINE2 };
