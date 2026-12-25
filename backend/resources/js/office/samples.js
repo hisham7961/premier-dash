@@ -11,12 +11,31 @@ const cm = (n) => Math.round(n * 100) / 100;
 const set = (name) => (sets[name].like ? { ...sets[sets[name].like], ...sets[name] } : sets[name]);
 
 /** One room by its set: `mirrored` where it stands on the right, so that its door is towards the middle; `at` as it lies on the floor. */
+/** What hangs on the back wall takes the nearest free stretch of it: not behind a shelf, not over another thing. A lamp that finds none is left out. */
+function hung(pieces, at, floor) {
+    const taken = pieces.filter((p) => { const f = FURNITURE[p.kind]; return !f.wall && !f.crown && f.h > 1.2 && p.z - at.z - f.d / 2 < 0.35; }).map((p) => [p.x - FURNITURE[p.kind].w / 2, p.x + FURNITURE[p.kind].w / 2]);
+    const cut = at.z < 0.1 ? floor.cut : 0;
+    const from = Math.max(at.x + 0.12, cut + 0.1);
+    const to = Math.min(at.x + at.w - 0.12, floor.width - cut - 0.1);
+    const out = new Map();
+    for (const p of pieces.filter((q) => FURNITURE[q.kind].wall).sort((a, b) => FURNITURE[b.kind].w - FURNITURE[a.kind].w)) {
+        const half = FURNITURE[p.kind].w / 2;
+        const free = (x) => x - half >= from && x + half <= to && taken.every(([a, b]) => x + half + 0.12 <= a || x - half - 0.12 >= b);
+        const step = Array.from({ length: 160 }, (_, n) => (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 0.05).find((n) => free(p.x + n));
+        if (step === undefined) continue;
+        const x = cm(p.x + step);
+        taken.push([x - half, x + half]);
+        out.set(p.id, { ...p, x });
+    }
+    return pieces.filter((p) => !FURNITURE[p.kind].wall || out.has(p.id)).map((p) => out.get(p.id) ?? p);
+}
+
 function roomOf({ id, label, set: name, trade }, at, { mirrored = false, door = null, floor }) {
     const own = set(name);
     const habits = trades[trade ?? 'direction'];
     const [west, east] = mirrored ? ['e', 'w'] : ['w', 'e'];
     const list = [...own.pieces, ...(own.kind === 'open' && at.d >= own.d + 0.9 ? house.deep : [])];
-    const pieces = list.map((p) => {
+    const pieces = hung(list.map((p) => {
         const kind = p.kind.startsWith('@') ? habits[p.kind.slice(1)] : p.kind;
         const side = mirrored ? -1 : 1;
         const x = p.c !== undefined ? at.w / 2 + p.c * side : p[west] !== undefined ? p[west] : at.w - p[east];
@@ -31,7 +50,7 @@ function roomOf({ id, label, set: name, trade }, at, { mirrored = false, door = 
             if (over > 0) piece.x -= end * over;
         }
         return { ...piece, x: cm(piece.x), z: cm(piece.z), ...(turn ? { turn } : {}) };
-    });
+    }), at, floor);
     return {
         id, label, kind: own.kind, ...at, ...(own.cut ? { cut: own.cut } : {}), ...(trade ? { trade } : {}), walls: mirrored ? { ...own.walls, w: own.walls.e, e: own.walls.w } : own.walls,
         doors: door ? [door] : [], pieces, finish: own.finish ?? 'oak', tint: own.tint ?? habits.tint,

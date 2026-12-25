@@ -373,6 +373,7 @@ def model_table(s):
 
 # -- shelves ------------------------------------------------------------------------------------------------------------
 
+BOOK = ('x-', 'x+', 'y+', 'z+')  # of what stands in a shelf the back and the foot are never seen
 SPINES = ['#5c2f24', '#2c3d4f', '#c7b08a', '#7a4a2c', '#31473f', '#8f7a5c', '#3a2c26', '#a98952', '#d8cab2', '#6b3a34']
 
 
@@ -384,7 +385,7 @@ def books(s, x1, x2, y, z, deep, seed, tones=SPINES, most=0.27, even=False):
         if not even and (k * 11) % 13 == 0:
             x += 0.05
         elif x + w < x2:
-            s.box(w * 0.93, h, deep * (0.8 + 0.04 * (k % 4)), x + w / 2, y, z, tone=tones[(k * 7 + seed) % len(tones)], edge=0, rough=0.55)
+            s.box(w * 0.93, h, deep * (0.8 + 0.04 * (k % 4)), x + w / 2, y, z, tone=tones[(k * 7 + seed) % len(tones)], edge=0, rough=0.55, shown=BOOK)
         x += w
         k += 1
     if s.fine and even:  # a line of gold runs over the backs
@@ -454,7 +455,7 @@ def binder_shelf(s):
             if (k * 5 + n * 3) % 11 == 0:
                 continue
             x = x1 + 0.041 + 0.0815 * k
-            s.box(0.074, 0.3, 0.26, x, y, -0.02, tone=('#3a4552', '#8d7a62', '#56604f', '#3a4552', '#b9a585')[(k // 3 + n) % 5], edge=0, rough=0.6)
+            s.box(0.074, 0.3, 0.26, x, y, -0.02, tone=('#3a4552', '#8d7a62', '#56604f', '#3a4552', '#b9a585')[(k // 3 + n) % 5], edge=0, rough=0.6, shown=BOOK)
             s.painted(0.05, 0.1, 1, 1, lambda p: '#f1e8d8', y=y + 0.15, x=x, z=0.1115, rough=0.9)
 
 
@@ -662,7 +663,7 @@ def plant_tall(s):
         line = [(0.04 * math.sin(a), 0.4, 0.04 * math.cos(a)), (reach * 0.3 * math.sin(a), 0.42 + top * 0.62, reach * 0.3 * math.cos(a)), (reach * 1.0 * math.sin(a), 0.4 + top * 0.86, reach * 1.0 * math.cos(a))]
         point = lambda t: [line[0][j] * (1 - t) ** 2 + 2 * line[1][j] * t * (1 - t) + line[2][j] * t * t for j in range(3)]
         s.tube([point(k / 5) for k in range(6)], 0.007, sides=s.pick(5, 3), tone='#6d7f45', rough=0.7)
-        n = s.pick(13, 7)
+        n = s.pick(11, 7)
         for k in range(n):
             t = 0.34 + 0.66 * k / (n - 1)
             p = point(t)
@@ -701,7 +702,7 @@ def plant_low(s):
     tub(s, 0.17, 0.28)
     n = s.pick(34, 18)
     for k in range(n):
-        s.leaf((0.03 * math.sin(k), 0.25, 0.03 * math.cos(k)), 137.5 * k, 84 - 60 * (k / n), 0.34 + 0.04 * (k % 3), 0.11 * s.pick(1, 1.25), bend=0.55, tone=GREENS[k % 4] if k % 6 else '#5c8a4a', rough=0.4)
+        s.leaf((0.03 * math.sin(k), 0.25, 0.03 * math.cos(k)), 137.5 * k, 84 - 60 * (k / n), 0.3 + 0.03 * (k % 3), 0.11 * s.pick(1, 1.25), bend=0.55, tone=GREENS[k % 4] if k % 6 else '#5c8a4a', rough=0.4)
 
 
 def planter(s):
@@ -713,7 +714,7 @@ def planter(s):
         x = -0.72 + 1.44 * ((k * 0.7548777) % 1)
         z = -0.08 + 0.16 * ((k * 0.5698403) % 1)
         wide = k % 3 == 0
-        s.leaf((x, 0.39, z), 137.5 * k, 80 - 34 * (k % 4) / 3, 0.36 + 0.14 * ((k * 7) % 5) / 4, (0.13 if wide else 0.05) * s.pick(1, 1.35), bend=0.3 + 0.12 * (k % 3), tone=GREENS[(k * 3) % 4] if k % 5 else '#5c8a4a', rough=0.42)
+        s.leaf((x, 0.39, z), 137.5 * k, 80 - 34 * (k % 4) / 3, 0.32 + 0.1 * ((k * 7) % 5) / 4, (0.13 if wide else 0.05) * s.pick(1, 1.35), bend=0.3 + 0.12 * (k % 3), tone=GREENS[(k * 3) % 4] if k % 5 else '#5c8a4a', rough=0.42)
 
 
 # -- on the floor -------------------------------------------------------------------------------------------------------

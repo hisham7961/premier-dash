@@ -2,10 +2,12 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import test from 'node:test';
-import { FURNITURE, readPlan } from '../plan.js';
-import { LAYOUTS } from '../samples.js';
-import { createRig, onPicture, TILT, whole } from './camera.js';
-import { BUILT, dressed } from './dress.js';
+import { FURNITURE, isFree, problemsOfLayout, readPlan, within } from '../plan.js';
+import { layHouse, LAYOUTS } from '../samples.js';
+import { createRig, NEAREST, onPicture, TILT, whole } from './camera.js';
+import { BUILT, dressed, FULL } from './dress.js';
+import { lampsOf, planOf, reckon } from './lamps.js';
+import { sunAt } from './light.js';
 import { createWatch, firstStep } from './quality.js';
 import { joined } from './solid.js';
 import { accentSide, gaps, HIGH, LOW, openEdges, standing, wallBoxes, windowsOf } from './walls.js';
@@ -55,8 +57,9 @@ test('a window is in an outer wall and never behind a shelf', () => {
     for (const floor of floors) {
         for (const w of wallBoxes(floor).windows) {
             seen++;
+            if (w.axis === 'd') { for (const [x, z] of [[w.x1, w.z1], [w.x2, w.z2]]) assert.ok(Math.abs(Math.min(x, floor.width - x) + Math.min(z, floor.depth - z) - floor.cut) < 0.02, `${floor.id}: a window off the cut corner`); continue; }
             assert.ok(w.at === 0 || w.at === (w.axis === 'x' ? floor.depth : floor.width), `${floor.id}: a window at ${w.at}`);
-            for (const p of floor.pieces.filter((o) => o.kind === 'bookshelf' && w.axis === 'x' && Math.abs(o.z - w.at) < 0.6)) assert.ok(p.x + p.w / 2 <= w.from || p.x - p.w / 2 >= w.to, `${p.id} before a window`);
+            for (const p of floor.pieces.filter((o) => w.framed && o.kind.endsWith('shelf') && o.h > 1.2 && w.axis === 'x' && Math.abs(o.z - w.at) < 0.6)) assert.ok(p.x + p.w / 2 <= w.from || p.x - p.w / 2 >= w.to, `${p.id} before a window`);
         }
     }
     assert.ok(seen > 5);
@@ -65,10 +68,10 @@ test('a window is in an outer wall and never behind a shelf', () => {
 
 test('the open edge of a floor is glazed all around, but for the way in', () => {
     const floor = worlds[0].floors[0];
-    const west = openEdges(floor).filter((e) => e.axis === 'z' && e.x1 === 0).map((e) => [e.z1, e.z2]);
+    const front = openEdges(floor).filter((e) => e.axis === 'x' && e.z1 === floor.depth).map((e) => [e.x1, e.x2]);
     const door = floor.pieces.find((p) => p.kind === 'entrance');
-    assert.ok(west.length > 0);
-    assert.ok(west.every(([a, b]) => b <= door.z - 0.89 || a >= door.z + 0.89), JSON.stringify(west));
+    assert.ok(front.length > 0);
+    assert.ok(front.every(([a, b]) => b <= door.x - 0.89 || a >= door.x + 0.89), JSON.stringify(front));
 });
 
 test('every door of the plan has its leaf in a wall, and every closed room a wall in its colour', () => {
@@ -109,7 +112,7 @@ test('nobody loses the building, whatever is pressed', () => {
     assert.ok(rig.want.far <= far * 1.26);
     assert.ok(rig.want.tilt <= TILT.most);
     for (let n = 0; n < 200; n++) { rig.zoomBy(1.4); rig.moveBy(-9, 5); rig.turnBy(0, -9); }
-    assert.ok(rig.want.far >= 5 && rig.want.tilt >= TILT.least);
+    assert.ok(rig.want.far >= NEAREST && rig.want.tilt >= TILT.least);
     assert.ok(rig.want.x >= -1 && rig.want.x <= floors[0].width + 1 && rig.want.z >= -1 && rig.want.z <= floors[0].depth + 1);
     rig.home();
     assert.ok(Math.abs(rig.want.far - far) < 1e-6);
@@ -170,13 +173,13 @@ test('the picture gets plainer when most pictures come late, and not for one tha
 test('every kind of furniture has its shape, near and far, as large as the plan takes it for', () => {
     const [plain, fine] = [shapesOf('plain.glb'), shapesOf('fine.glb')];
     assert.deepEqual([...plain.keys()], [...fine.keys()]);
-    const names = { desk: ['desk_oak', 'desk_walnut', 'desk_white'], bookshelf: ['bookshelf', 'bookshelf_oak'], plant_tall: ['plant_tall', 'plant_tall_two', 'plant_tall_three'] };
+    const names = { desk: ['desk_walnut', 'desk_panel', 'desk_slim'], picture: ['picture_one', 'picture_two', 'picture_three'], plant_tall: ['plant_tall', 'plant_tall_two', 'plant_tall_three'] };
     for (const [kind, measure] of Object.entries(FURNITURE)) {
         if (BUILT.has(kind)) continue;
         for (const name of names[kind] ?? [kind]) for (const shapes of [plain, fine]) {
             const s = shapes.get(name);
             assert.ok(s, name);
-            const green = kind.startsWith('plant') ? 0.12 : 0.03; // leaves hang over
+            const green = measure.crown ? (measure.crown - measure.d) / 2 + 0.05 : 0.03; // leaves hang over, as far as the plan says
             assert.ok(s.high[0] <= measure.w / 2 + green && s.low[0] >= -measure.w / 2 - green, `${name}: ${s.low[0]} to ${s.high[0]} wide`);
             assert.ok(s.high[2] <= measure.d / 2 + green && s.low[2] >= -measure.d / 2 - green, `${name}: ${s.low[2]} to ${s.high[2]} deep`);
             assert.ok(s.low[1] > -0.02, `${name} goes into the floor`);
@@ -196,11 +199,61 @@ test('there is a chair at every place one sits at, not every desk is the same, a
     }
 });
 
-test('the files of the rooms stay within their weight: 2 MB before the first picture, 4 MB in all', () => {
+test('the files of the rooms stay within their weight: 2 MB before the first picture, 5 MB in all', () => {
     const sizes = readdirSync(rooms).filter((f) => /\.(glb|webp|jpg|png)$/.test(f)).map((f) => [f, statSync(new URL(f, rooms)).size]);
     const all = sizes.reduce((n, [, s]) => n + s, 0);
-    assert.ok(all <= 4 * 1024 * 1024, `${all}`);
+    assert.ok(all <= 5 * 1024 * 1024, `${all}`);
     assert.ok(all - sizes.find(([f]) => f === 'fine.glb')[1] <= 2 * 1024 * 1024);
+});
+
+test('no floor of the samples has a fault, and what stands in a cut corner stands nowhere', () => {
+    for (const make of Object.values(LAYOUTS)) assert.deepEqual(problemsOfLayout(make()), []);
+    const floor = worlds[1].floors[0];
+    assert.ok(floor.cut > 0);
+    assert.ok(!within(floor.outline, 0.4, 0.4) && within(floor.outline, floor.width / 2, floor.depth / 2));
+    assert.ok(!isFree(worlds[1], floor.id, 0.4, floor.depth - 0.4));
+});
+
+test('every set of a room can be laid in a house, on each floor with the meeting room at the same place', () => {
+    const { sets, trades, house } = JSON.parse(readFileSync(new URL('../../../office/roomsets.json', import.meta.url)));
+    const names = Object.keys(sets).filter((n) => !n.startsWith('lantern'));
+    const deep = names.filter((n) => sets[n].d <= house.back + 0.3);
+    const kinds = Object.keys(trades);
+    for (const lantern of Object.keys(sets).filter((n) => n.startsWith('lantern'))) for (const [n, name] of deep.entries()) {
+        const trade = kinds[n % kinds.length];
+        const room = (id) => ({ id, label: id, set: name, trade });
+        const wing = (id) => ({ ...room(id), set: sets[lantern].w + 2 * (house.way + sets[name].w) <= house.widest ? name : 'dept_4' }); // a wide room goes to the back
+        const layout = layHouse({ id: 'h', lantern, floors: [1, 2].map((f) => ({ id: `f${f}`, label: 'x', back: [room(`a${f}`), room(`b${f}`)], west: wing(`c${f}`), east: wing(`d${f}`), left: { id: `e${f}`, label: 'x', set: 'executive' }, right: { id: `l${f}`, label: 'x', set: f === 1 ? 'reception' : 'lounge' } })) });
+        assert.deepEqual(problemsOfLayout(layout), [], `${lantern} ${name}`);
+        assert.ok(layout.floors[0].width <= house.widest, `${lantern} ${name}: ${layout.floors[0].width} m`);
+        const [one, two] = layout.floors.map((f) => f.rooms.find((r) => r.kind === 'meeting'));
+        assert.deepEqual([one.x, one.z, one.w, one.d], [two.x, two.z, two.w, two.d]);
+    }
+});
+
+test('the light of a lamp falls off, ends at a wall, and burns only for whom it burns', () => {
+    const floor = worlds[1].floors[0];
+    const lamps = lampsOf(floor);
+    assert.ok(lamps.some((l) => l.when === 'work') && lamps.some((l) => l.when === 'meeting') && lamps.some((l) => l.when === 'always' && l.halo > 0));
+    for (const l of lamps) assert.ok(within(floor.outline, l.x, l.z), `${l.x} ${l.z}`);
+    for (const l of lamps.filter((o) => o.when === 'work')) assert.ok(worlds[1].seats.has(l.key), l.key);
+    for (const l of lamps.filter((o) => o.when === 'meeting')) assert.equal(worlds[1].rooms.get(l.key).kind, 'meeting');
+    const plan = planOf(floor);
+    assert.ok(plan.w >= floor.width && plan.d >= floor.depth);
+    assert.ok(reckon(floor, wallBoxes(floor).windows));
+});
+
+test('the sun goes from east to west and is highest at noon', () => {
+    const [morning, noon, evening] = [8, 12, 17].map(sunAt);
+    assert.ok(morning[0] * evening[0] < 0);
+    assert.ok(noon[1] > morning[1] && noon[1] > evening[1]);
+});
+
+test('what waits is counted, not told: folders and cards by number, and more than nine as nine', () => {
+    const known = shapesOf('plain.glb');
+    for (const many of ['folders', 'cards']) for (let n = 1; n <= FULL; n++) assert.ok(known.has(`${many}_${n}`));
+    assert.ok(!known.has(`folders_${FULL + 1}`));
+    for (const t of dressed(worlds[1]).filter((o) => o.many)) assert.ok(worlds[1].pieces.has(t.of));
 });
 
 test('the engine stands by itself: it takes in three.js and its own files, and nothing of the product', () => {

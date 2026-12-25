@@ -53,8 +53,8 @@ class Shape:
         return fine if self.fine else plain
 
     # -- solids -------------------------------------------------------------------------------------------------------
-    def box(self, w, h, d, x=0, y=0, z=0, mat='plain', edge=0.006, seg=None, **how):
-        """A box by its middle and its foot (y), its edges rounded."""
+    def box(self, w, h, d, x=0, y=0, z=0, mat='plain', edge=0.006, seg=None, shown=None, **how):
+        """A box by its middle and its foot (y), its edges rounded. `shown`: the faces that are ever seen, as 'x-', 'y+' …; of a sheet only its face."""
         bm = bmesh.new()
         bmesh.ops.create_cube(bm, size=1)
         bmesh.ops.scale(bm, vec=(w, h, d), verts=bm.verts)
@@ -63,6 +63,10 @@ class Shape:
         seg = seg if seg is not None else self.pick(2 if large > 1.2 and edge >= 0.006 else 1, 1)
         if edge > 0 and seg and large > 0.28 and min(w, h, d) > 0.013 and (self.fine or edge >= 0.012):
             bmesh.ops.bevel(bm, geom=bm.edges[:], offset=edge, segments=seg if self.fine else max(1, seg - 1), profile=0.5, affect='EDGES')
+        shown = shown or (['y+'] if h <= 0.0035 else ['z+'] if d <= 0.0035 else None)
+        if shown and len(bm.faces) == 6:
+            gone = [f for f in bm.faces if not any(f.normal['xyz'.index(s[0])] * (1 if s[1] == '+' else -1) > 0.5 for s in shown)]
+            bmesh.ops.delete(bm, geom=gone, context='FACES')
         self._keep(bm, Matrix.Translation((x, y + h / 2, z)), mat, max((w, 'x'), (h, 'y'), (d, 'z'))[1], how)
 
     def cushion(self, w, h, d, x=0, y=0, z=0, r=0.05, puff=0.02, n=None, mat='cloth', **how):

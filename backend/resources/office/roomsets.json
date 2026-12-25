@@ -20,7 +20,7 @@
             {"key": "d1", "kind": "desk", "c": 0, "n": 2.05},
             {"key": "p1", "kind": "plant_tall", "e": 0.65, "n": 0.55},
             {"key": "a1", "kind": "armchair", "e": 0.75, "s": 0.85, "turn": 150},
-            {"key": "p2", "kind": "plant_low", "w": 0.4, "s": 0.4}
+            {"key": "p2", "kind": "plant_low", "w": 0.52, "s": 0.52}
         ]},
         "dept_2": {"kind": "open", "for": 2, "w": 5.2, "d": 4.8, "walls": {"n": "solid", "e": "glass", "s": "glass", "w": "glass"}, "door": "e", "pieces": [
             {"key": "k1", "kind": "@tall", "w": 0.95, "n": 0.2},
@@ -53,7 +53,7 @@
             {"key": "d4", "kind": "desk", "w": 2.51, "n": 3.26, "turn": 270},
             {"key": "t1", "kind": "@table", "e": 1.25, "n": 2.55},
             {"key": "p1", "kind": "plant_tall", "e": 0.6, "n": 0.55},
-            {"key": "p2", "kind": "plant_low", "w": 0.4, "s": 0.35}
+            {"key": "p2", "kind": "plant_low", "w": 0.52, "s": 0.52}
         ]},
         "dept_6": {"kind": "open", "for": 6, "w": 8.4, "d": 4.8, "walls": {"n": "solid", "e": "glass", "s": "glass", "w": "glass"}, "door": "e", "pieces": [
             {"key": "k1", "kind": "@tall", "w": 0.95, "n": 0.2},
@@ -67,7 +67,7 @@
             {"key": "d5", "kind": "desk", "e": 2.95, "n": 2.05},
             {"key": "d6", "kind": "desk", "e": 1.25, "n": 2.05},
             {"key": "p1", "kind": "plant_tall", "e": 0.6, "n": 0.55},
-            {"key": "p2", "kind": "plant_low", "w": 0.4, "s": 0.35},
+            {"key": "p2", "kind": "plant_low", "w": 0.52, "s": 0.52},
             {"key": "g1", "kind": "planter", "e": 3.2, "s": 0.3}
         ]},
         "dept_8": {"kind": "open", "for": 8, "w": 8.4, "d": 4.8, "walls": {"n": "solid", "e": "glass", "s": "glass", "w": "glass"}, "door": "e", "pieces": [
@@ -84,7 +84,7 @@
             {"key": "d6", "kind": "desk", "e": 1.69, "n": 1.65, "turn": 270},
             {"key": "d7", "kind": "desk", "e": 2.51, "n": 3.26, "turn": 90},
             {"key": "d8", "kind": "desk", "e": 1.69, "n": 3.26, "turn": 270},
-            {"key": "p1", "kind": "plant_low", "w": 0.4, "s": 0.35},
+            {"key": "p1", "kind": "plant_low", "w": 0.52, "s": 0.52},
             {"key": "p2", "kind": "plant_low", "c": 0, "n": 2.4}
         ]},
         "shared_4": {"like": "dept_4", "kind": "shared"},
@@ -121,7 +121,7 @@
             {"key": "l2", "kind": "wall_lamp", "c": 1.45, "n": 0},
             {"key": "p1", "kind": "plant_tall", "e": 0.62, "n": 0.55},
             {"key": "t1", "kind": "table_12", "c": 0, "n": 2.75},
-            {"key": "p2", "kind": "plant_low", "w": 0.4, "s": 0.35}
+            {"key": "p2", "kind": "plant_low", "w": 0.52, "s": 0.52}
         ]},
         "reception": {"kind": "reception", "for": 1, "w": 6.4, "d": 5.9, "finish": "stone", "tint": "sand", "walls": {"n": "solid", "e": "glass", "s": "glass", "w": "open"}, "door": null, "pieces": [
             {"key": "w1", "kind": "green_wall", "w": 1.5, "n": 0},
@@ -149,8 +149,8 @@
             {"key": "a1", "kind": "armchair", "c": 1.75, "s": 1.75, "turn": 240},
             {"key": "a2", "kind": "armchair", "c": -1.35, "s": 1.75, "turn": 120},
             {"key": "f1", "kind": "floor_lamp", "c": 1.55, "s": 3.55},
-            {"key": "g2", "kind": "planter", "c": -0.9, "s": 0.32},
-            {"key": "g3", "kind": "planter", "c": 0.9, "s": 0.32}
+            {"key": "g2", "kind": "planter", "c": -1.25, "s": 0.32},
+            {"key": "g3", "kind": "planter", "c": 0.55, "s": 0.32}
         ]},
         "lantern_6": {"kind": "meeting", "for": 6, "w": 5.6, "d": 5.0, "cut": 1.45, "finish": "carpet_sand", "tint": "sand", "walls": {"n": "solid", "e": "glass", "s": "glass", "w": "glass"}, "door": "s", "pieces": [
             {"key": "g1", "kind": "rug_large", "c": 0, "n": 2.5},

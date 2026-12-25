@@ -125,7 +125,7 @@ export function windowsOf(floor, w, inner) {
         const n = Math.max(1, Math.round((b - a) / 2.9));
         const each = (b - a) / n;
         if (each < 0.95) continue;
-        const wide = Math.min(2.4, each - (n > 1 ? 0.4 : 0.1));
+        const wide = Math.min(2.4, each - (each > 1.7 ? 0.5 : 0.1)); // beside it hangs the linen
         for (let k = 0; k < n; k++) out.push([a + each * (k + 0.5) - wide / 2, a + each * (k + 0.5) + wide / 2]);
     }
     return inner ? out : [];
