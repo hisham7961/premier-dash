@@ -4,8 +4,8 @@ import 'strategy_desk.dart';
 
 /// The strategy adviser of one company: how it stands, what it did day by day, its mandate, and the workspace
 /// where it is asked. The rights are the server's, and every answer says what this reader may do.
-class OfficerRepository {
-  const OfficerRepository(this._desk);
+class AdviserRepository {
+  const AdviserRepository(this._desk);
 
   final StrategyDesk _desk;
 

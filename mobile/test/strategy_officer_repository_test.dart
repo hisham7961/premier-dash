@@ -15,7 +15,7 @@ import 'strategy_screen.dart' show centerAnswer;
 class _Heard {
   final sent = <List<Object?>>[];
 
-  OfficerRepository at(Map<String, Object> answers, {int status = 200}) => OfficerRepository(
+  AdviserRepository at(Map<String, Object> answers, {int status = 200}) => AdviserRepository(
     StrategyDesk.ofCompany(
       ApiClient(
         baseUrl: 'https://example.test/api/v1',

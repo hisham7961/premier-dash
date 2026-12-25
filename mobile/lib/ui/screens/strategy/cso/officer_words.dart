@@ -21,7 +21,7 @@ String told(BuildContext context, String key, [Map<String, Object?>? args]) =>
 class OfficerDesk extends CenterReader {
   const OfficerDesk({required super.auth, required super.filters, required super.subject});
 
-  OfficerRepository get repository => OfficerRepository(subject.desk);
+  AdviserRepository get repository => AdviserRepository(subject.desk);
 
   /// A page of the adviser at the company in view.
   VoidCallback? opens(BuildContext context, String what) =>

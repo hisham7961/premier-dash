@@ -351,12 +351,13 @@ final class GuardrailApiTest extends TestCase
         }
 
         // Half past one in the morning here is still yesterday on the clock the moment is kept in.
-        $this->travelTo(CarbonImmutable::parse('2026-12-20 22:30', 'UTC'));
+        $night = CarbonImmutable::now('UTC')->addDays(2)->setTime(22, 30);
+        $this->travelTo($night);
         $this->askForAReport($this->clerk(), 'sales_by_product')->assertStatus(409);
         $this->travelBack();
         $reader = $this->actingAs($this->staff());
         $on = fn (string $day): int => $reader->getJson(self::API."guardrails/decisions?from={$day}&to={$day}")->assertOk()->json('meta.total');
-        self::assertSame([0, 1], [$on('2026-12-20'), $on('2026-12-21')]);
+        self::assertSame([0, 1], [$on($night->toDateString()), $on($night->addDay()->toDateString())]);
 
         $reader->getJson(self::API.'guardrails/decisions?effect=forbidden')->assertStatus(422);
         $reader->getJson(self::API.'guardrails/decisions?operation=odoo.invoice')->assertStatus(422);

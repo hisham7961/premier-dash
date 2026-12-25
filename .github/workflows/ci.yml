@@ -38,11 +38,15 @@ on:
         type: choice
         default: everything
         options: [everything, backend, backend-tests, frontend, mobile, android, secrets, dependencies, deployment, upgrade]
+      clock:
+        description: 'Run the tests as if it were this moment, in UTC ("2027-02-28 22:30"), to find one that holds only today'
+        type: string
+        default: ''
 
 concurrency:
   # A second push to the same branch makes the first run's answer irrelevant. One job asked for by
-  # itself ends no run of everything.
-  group: ci-${{ github.head_ref || github.ref }}-${{ inputs.only }}
+  # itself ends no run of everything, nor does a run by another clock.
+  group: ci-${{ github.head_ref || github.ref }}-${{ inputs.only }}-${{ inputs.clock }}
   cancel-in-progress: true
 
 permissions:
@@ -255,7 +259,7 @@ jobs:
       - name: Install the tools the assertions about papers read with
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-ara
+          sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-ara faketime
           pdftotext -v
           test "$(tesseract --list-langs | grep -cxE 'ara|eng')" = 2
 
@@ -274,7 +278,9 @@ jobs:
           DB_USERNAME: premier
           DB_PASSWORD: premier
           REDIS_HOST: 127.0.0.1
-        run: php tests/shard.php ${{ matrix.part }}/8 | xargs vendor/bin/phpunit
+          CLOCK: ${{ inputs.clock }}
+        # The clock of the database stays the real one: what a test compares with it may differ for that reason alone.
+        run: php tests/shard.php ${{ matrix.part }}/8 | xargs ${CLOCK:+faketime "$CLOCK"} vendor/bin/phpunit
 
   frontend:
     name: Dashboard — Vue 3
