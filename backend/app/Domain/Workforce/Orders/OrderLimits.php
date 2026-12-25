@@ -29,7 +29,7 @@ final class OrderLimits
 
         foreach (self::COUNTED as $key) {
             $wanted = $asked[$key] ?? null;
-            $ceilings = array_filter([config('premier.workforce.orders.'.$key), $version?->terms['limits'][$key] ?? null, $parent?->limits[$key] ?? null], is_numeric(...));
+            $ceilings = array_filter([config('premier.workforce.ceilings.'.$key), $version?->terms['limits'][$key] ?? null, $parent?->limits[$key] ?? null], is_numeric(...));
             $most = $ceilings === [] ? null : (int) min($ceilings);
 
             if ($wanted !== null && (! is_int($wanted) || $wanted < ($key === 'children' ? 0 : 1))) {

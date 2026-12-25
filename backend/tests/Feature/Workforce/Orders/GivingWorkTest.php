@@ -140,7 +140,7 @@ final class GivingWorkTest extends TestCase
     public function depth_parts_and_open_work_have_a_ceiling(): void
     {
         $this->openTheWork();
-        config(['premier.workforce.orders' => ['depth' => 2, 'children' => 3, 'children_at_once' => 2, 'open' => 7] + config('premier.workforce.orders')]);
+        config(['premier.workforce.ceilings.depth' => 2, 'premier.workforce.ceilings.children' => 3, 'premier.workforce.orders.children_at_once' => 2, 'premier.workforce.orders.open' => 7]);
         $layla = $this->employ($this->oursOffice);
         $whole = $this->given($this->insider);
         $parts = array_map(fn (int $one): WorkforceOrder => $this->given($layla, ['parent' => $whole, 'title' => 'Part '.$one]), [1, 2, 3]);

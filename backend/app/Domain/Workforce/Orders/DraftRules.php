@@ -253,7 +253,7 @@ final readonly class DraftRules
         }
 
         $isTheirOwn = $by->isAnEmployee() && $to?->employee !== null && (int) $to->employee->id === (int) $by->deployment->id;
-        $deepest = min(array_filter([config('premier.workforce.orders.depth'), $parent->version?->terms['limits']['depth'] ?? null], is_numeric(...)));
+        $deepest = min(array_filter([config('premier.workforce.ceilings.depth'), $parent->version?->terms['limits']['depth'] ?? null], is_numeric(...)));
 
         return array_keys(array_filter([
             'its_whole_is_finished' => $parent->stage->isSettled(),
@@ -287,7 +287,7 @@ final readonly class DraftRules
 
         return array_keys(array_filter([
             'too_much_is_open' => $open >= (int) config('premier.workforce.orders.open'),
-            'too_many_parts' => $parent !== null && $parts >= (int) ($parent->limits['children'] ?? config('premier.workforce.orders.children')),
+            'too_many_parts' => $parent !== null && $parts >= (int) ($parent->limits['children'] ?? config('premier.workforce.ceilings.children')),
         ]));
     }
 }

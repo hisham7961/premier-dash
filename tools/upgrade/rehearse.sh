@@ -2,7 +2,7 @@
 #
 # The way from an older release to this one, back, and forward again, on a scratch database.
 #
-#   bash tools/upgrade/rehearse.sh             from main before this release, d61d8c7
+#   bash tools/upgrade/rehearse.sh             from main before this release, d52fdb57 (V5)
 #   bash tools/upgrade/rehearse.sh COMMIT
 #   FROM=DATABASE bash tools/upgrade/rehearse.sh [COMMIT]
 #
@@ -31,7 +31,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-OLD="${1:-d61d8c7}"
+OLD="${1:-d52fdb57}"
 DB="${REHEARSAL_DB:-premier_rehearsal}"
 WORK="$(mktemp -d)"
 WAS="$WORK/backend"

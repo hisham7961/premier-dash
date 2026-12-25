@@ -208,7 +208,7 @@ final readonly class OrderBoard
 
             // How often a person took something up again is not counted.
             if ($to === Stage::Running && $order->deployment_id !== null) {
-                if ($order->attempts >= (int) ($order->limits['attempts'] ?? config('premier.workforce.orders.attempts'))) {
+                if ($order->attempts >= (int) ($order->limits['attempts'] ?? config('premier.workforce.ceilings.attempts'))) {
                     return ['no_attempt_is_left'];
                 }
 

@@ -251,12 +251,12 @@ withheld. The reader keeps it; a question that builds on such an answer is best 
 
 ### Work in an office of the workforce
 
+How deep it is divided, its attempts, time, pages and tokens stand with the ceilings of an employee, further down.
+
 | What | Limit | Set by | When it is reached |
 |---|---|---|---|
 | Work not finished yet in one office | 500 | `premier.workforce.orders.open`, `WORKFORCE_OPEN_ORDERS` | New work is refused with the number until some of it is finished |
-| Steps between the first piece of work and its smallest part | 3 | `premier.workforce.orders.depth` | A part below that is refused |
-| Parts of one piece of work | 12, of which 4 are worked on at once | `premier.workforce.orders.children`, `children_at_once` | One more is refused. The fifth waits for its turn |
-| Attempts, time and public pages for one piece of work | 3, one hour, 60 | `premier.workforce.orders.attempts`, `seconds`, `pages` | Whoever gives it may ask for less and never for more |
+| Parts of one piece of work that are worked on at once | 4 | `premier.workforce.orders.children_at_once` | The fifth waits for its turn |
 | What a piece of work is given to work with | 20,000 bytes and 50 sources | `premier.workforce.orders.input_bytes`, `sources` | Refused with the number |
 | Rows of a page of work | 100 | `OrdersRequest` | Refused with 422 |
 
@@ -415,7 +415,23 @@ not fit is not made, and says so.
 | Strategic plans side by side | 4 | `PlanMaterialController::MOST_SIDE_BY_SIDE` | The comparison is refused |
 | How long a reading says how a goal of a plan stands | 45 days | `GoalProgress::READING_HOLDS_DAYS` | The goal is told as not known, with the day of the reading |
 
-## 12. What has no ceiling
+## 12. An employee of the workforce
+
+A version of an employee may ask for less and never for more. Lowered here, a ceiling is lower at once for whoever was approved with more.
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Work an employee does at once in one office | 3 | `premier.workforce.ceilings.at_once` | The next waits |
+| How deep work is handed on from one employee to another | 3 | `premier.workforce.ceilings.depth` | It is not handed on, and the order says so |
+| Pieces one order is divided into | 12 | `premier.workforce.ceilings.children` | The same |
+| Attempts at one order | 3 | `premier.workforce.ceilings.attempts` | The order fails and is with a person |
+| Time one attempt works | 900 seconds | `premier.workforce.ceilings.seconds` | The attempt ends |
+| Public pages read for one order | 40 | `premier.workforce.ceilings.pages` | Nothing more is read for it |
+| Tokens of a model for one order | 200,000 | `premier.workforce.ceilings.tokens` | No further call is made for it |
+| The instructions of an employee | 4,000 characters | `TermsCheck::MOST_INSTRUCTIONS` | Refused with 422 |
+| Departments that are open in one office | 40 | `DepartmentDesk::MOST` | The same |
+
+## 13. What has no ceiling
 
 Companies, legal entities, people and Odoo accounts. A fifth account shares a lane with another one, which
 makes both slower and neither wrong. What the installation does as it grows is measured in

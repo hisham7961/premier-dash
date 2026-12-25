@@ -598,24 +598,25 @@ return [
     ],
 
     /*
-    |--------------------------------------------------------------------------
-    | Workforce center
-    |--------------------------------------------------------------------------
-    | What one piece of work may grow into. The terms of an employee may set less and never more, and so may
-    | whoever gives the work.
-    */
+     * The AI Workforce Center. A version of an employee may name less than these and never more, and what is
+     * lowered here holds at once for everybody.
+     */
     'workforce' => [
-        'orders' => [
-            // Below the first one, which is given by a person, a schedule or a rule.
+        'ceilings' => [
+            'at_once' => 3,
             'depth' => 3,
-            // Parts of one piece of work, and how many of them are worked on at once.
             'children' => 12,
-            'children_at_once' => 4,
-            // Not finished yet, in one office.
-            'open' => (int) env('WORKFORCE_OPEN_ORDERS', 500),
             'attempts' => 3,
-            'seconds' => 3600,
-            'pages' => 60,
+            'seconds' => 900,
+            'pages' => 40,
+            'tokens' => 200_000,
+        ],
+        // The work of one office, whoever has it.
+        'orders' => [
+            // Not finished yet.
+            'open' => (int) env('WORKFORCE_OPEN_ORDERS', 500),
+            // Parts of one piece of work that are worked on at once.
+            'children_at_once' => 4,
             // What it is given to work with, in bytes, and how many sources it may name.
             'input_bytes' => 20_000,
             'sources' => 50,

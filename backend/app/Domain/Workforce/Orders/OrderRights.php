@@ -48,7 +48,7 @@ final readonly class OrderRights
             'cancel' => [$stops || $answersForIt, $can(Stage::Cancelled) || in_array($stage, [Stage::Running, Stage::Stopping], true)],
             'reopen' => [$gives || $answersForIt, $can(Stage::Reopened) && app(TaskSubjects::class)->kind((string) $order->task?->kind)?->opensAgain === true],
             'close' => [$gives || $answersForIt, $stage === Stage::Completed],
-            'add_part' => [$gives, $open && $order->depth < (int) config('premier.workforce.orders.depth')],
+            'add_part' => [$gives, $open && $order->depth < (int) config('premier.workforce.ceilings.depth')],
             'needs' => [$gives, $open],
         ]);
     }

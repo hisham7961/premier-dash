@@ -28,7 +28,7 @@ export function workforceOffices({ on = true, off = [], paused = [], stopped = [
 }
 
 /** What the server is asked for by the frame and does not have yet. It goes once `docs/openapi.json` names these addresses. */
-export const NOT_THERE_YET = /^\/workforce\/offices\/\d+\/(choices|probe.*)$/;
+export const NOT_THERE_YET = /^\/workforce\/offices\/\d+\/probe.*$/;
 
 /** Somebody who holds these pages of the center, whatever the table of the server knows of them today. */
 export const holderOf = (pages, { permissions, locale = 'en' } = {}) => ({
