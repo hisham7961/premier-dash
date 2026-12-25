@@ -23,6 +23,7 @@ import 'skills.dart';
 import 'studio.dart';
 import 'studio_phone.dart';
 import 'talk.dart';
+import 'talk_phone.dart';
 import 'work.dart';
 import 'work_phone.dart';
 
@@ -40,6 +41,7 @@ const Map<String, String> workforceEn = {
   ...workPhoneEn,
   ...opsEn,
   ...talkEn,
+  ...talkPhoneEn,
   ...academyEn,
   ...memoryEn,
   ...chiefEn,
@@ -64,6 +66,7 @@ const Map<String, String> workforceAr = {
   ...workPhoneAr,
   ...opsAr,
   ...talkAr,
+  ...talkPhoneAr,
   ...academyAr,
   ...memoryAr,
   ...chiefAr,

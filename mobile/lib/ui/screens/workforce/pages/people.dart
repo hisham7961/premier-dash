@@ -76,7 +76,12 @@ Widget _employees(AuthController auth, FiltersController filters, Map<String, St
     EmployeesScreen(auth: auth, filters: filters, start: at);
 
 Widget _employee(AuthController auth, FiltersController filters, Map<String, String> at) =>
-    EmployeeScreen(auth: auth, filters: filters, id: numberIn(at, 'deployment') ?? 0);
+    EmployeeScreen(
+      auth: auth,
+      filters: filters,
+      id: numberIn(at, 'deployment') ?? 0,
+      part: at['part'],
+    );
 
 Widget _people(AuthController auth, FiltersController filters, Map<String, String> at) =>
     PeopleScreen(auth: auth, filters: filters);

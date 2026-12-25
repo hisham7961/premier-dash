@@ -24,6 +24,7 @@ import '../parts/moments.dart';
 import '../parts/states.dart';
 import '../parts/who.dart';
 import '../parts/work.dart';
+import '../talk/message_parts.dart' show MessagesAbout;
 import '../workforce_page.dart';
 import 'give_work.dart';
 import 'order_acts.dart';
@@ -176,6 +177,13 @@ class _OrderScreenState extends State<OrderScreen> {
         RowsCard(
           title: t('trail'),
           rows: [EventLine(trail, most: 6, tap: tap)],
+        ),
+      if (!isClosed)
+        MessagesAbout(
+          {'kind': 'order', 'id': widget.order, 'name': order['title']},
+          office: office,
+          auth: widget.auth,
+          filters: widget.filters,
         ),
       CostOf('order', widget.order, office: office, auth: widget.auth, filters: widget.filters),
     ];

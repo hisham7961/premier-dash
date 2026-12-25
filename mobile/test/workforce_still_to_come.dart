@@ -15,11 +15,6 @@ const workforceStillToCome = <String>{
   'workforce.schedules.item',
   'workforce.employee.look',
   'workforce.look',
-  'workforce.messages',
-  'workforce.messages.one',
-  'workforce.meetings',
-  'workforce.meetings.one',
-  'workforce.assistant',
   'workforce.health',
 };
 
