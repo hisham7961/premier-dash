@@ -69,6 +69,12 @@ final class WorkforcePages
             new Page('workforce.memoryItem', '/workforce/memory/:knowledge', [P::WORKFORCE_VIEW], ['workforce.offices.knowledge.show'], parts: ['keep' => [P::WORKFORCE_KNOWLEDGE], 'hold' => [P::LEGAL_MANAGE_SETTINGS]]),
             new Page('workforce.publicKnowledge', '/workforce/public-knowledge', [P::WORKFORCE_VIEW], ['workforce.center.public_knowledge.index'], parts: ['propose' => [P::WORKFORCE_KNOWLEDGE], 'decide' => [P::WORKFORCE_ADMINISTER]]),
             new Page('workforce.preferences', '/workforce/preferences', [P::WORKFORCE_VIEW], ['workforce.mine.preferences.index']),
+            // What is said: messages, meetings with their minutes, and the assistant of whoever reads. The talk with an employee is a part of its page.
+            new Page('workforce.messages', '/workforce/messages', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.messages.index'], parts: ['ask' => [P::WORKFORCE_ASSIGN]]),
+            new Page('workforce.messages.one', '/workforce/messages/:message', [P::WORKFORCE_VIEW], ['workforce.offices.messages.show'], parts: ['ask' => [P::WORKFORCE_ASSIGN]]),
+            new Page('workforce.meetings', '/workforce/meetings', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.meetings.index', 'workforce.offices.meetings.now'], parts: ['call' => [P::WORKFORCE_ASSIGN]]),
+            new Page('workforce.meetings.one', '/workforce/meetings/:meeting', [P::WORKFORCE_VIEW], ['workforce.offices.meetings.show'], parts: ['call' => [P::WORKFORCE_ASSIGN], 'decide' => [P::WORKFORCE_REVIEW], 'speak' => [P::WORKFORCE_USE_AI, P::AI_USE]]),
+            new Page('workforce.assistant', '/workforce/assistant', [P::WORKFORCE_VIEW, P::WORKFORCE_USE_AI], [...$offices, 'workforce.offices.assistant.show'], parts: ['speak' => [P::AI_USE]]),
             // Governance and Control.
             new Page('workforce.quality', '/workforce/quality', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.quality.show'], parts: ['review' => [P::WORKFORCE_REVIEW]]),
             new Page('workforce.quality.item', '/workforce/quality/reviews/:review', [P::WORKFORCE_VIEW], ['workforce.offices.quality.reviews.show'], parts: ['review' => [P::WORKFORCE_REVIEW]]),

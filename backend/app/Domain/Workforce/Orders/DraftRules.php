@@ -24,6 +24,7 @@ use App\Models\User;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceDeploymentVersion;
+use App\Models\WorkforceMeeting;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use Carbon\CarbonImmutable;
@@ -52,7 +53,10 @@ final readonly class DraftRules
     public function mayGive(OrderDraft $draft, ActingFor $by): Verdict
     {
         if (! $by->isAnEmployee()) {
-            return OfficesInReach::holdsFor($by->user, Permissions::WORKFORCE_ASSIGN, $by->office) ? Verdict::allowed() : Verdict::refused('not_yours_to_give');
+            // Whoever has an assistant gives it work without giving work to anybody else.
+            $isTheirAssistant = $draft->to?->employee?->isPersonal() === true && (int) $draft->to->employee->employee?->for_user_id === (int) $by->user->id && $draft->parent === null;
+
+            return OfficesInReach::holdsFor($by->user, $isTheirAssistant ? Permissions::WORKFORCE_USE_AI : Permissions::WORKFORCE_ASSIGN, $by->office) ? Verdict::allowed() : Verdict::refused('not_yours_to_give');
         }
 
         if ($by->order === null ? $draft->cameFrom === null : $draft->parent?->id !== $by->order->id) {
@@ -137,6 +141,8 @@ final readonly class DraftRules
                     'the_office_rests' => ! $this->switch->worksFor($office),
                     'responsible_person_not_found' => $responsible === null,
                     'project_not_found' => $draft->project !== null && ! $this->projects->takesWork($draft->project, $office),
+                    'meeting_not_found' => $draft->meeting !== null && ! WorkforceMeeting::query()->where('office_id', $office->id)->whereKey($draft->meeting)->exists(),
+                    'it_is_somebody_elses_assistant' => $to?->employee?->isPersonal() === true && (int) $to->employee->employee?->for_user_id !== (int) $by->user->id,
                     'nobody_has_it' => $to === null && $draft->begins,
                     'needs_more_than_you_have' => array_diff($draft->needs, OfficesInReach::heldAt($by->user, (int) $office->id)) !== [] && ! $by->user->actsAsOwner(),
                     'needs_what_is_no_permission' => array_diff($draft->needs, Permissions::all()) !== [],

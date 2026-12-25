@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\Insights\Watch\SourcesStand;
 use App\Domain\Intelligence\Insights\Watch\SourceStanding;
+use App\Domain\Strategy\Contracts\AddsToABrief;
 use App\Domain\Strategy\Contracts\BriefAsk;
 use App\Domain\Strategy\Contracts\BriefFact;
 use App\Domain\Strategy\Contracts\BriefPart;
@@ -38,13 +39,17 @@ final readonly class BriefMaker
     /** Of one part a brief holds the gravest points, and how many more there are. The figures of the books are never cut. */
     private const MOST_OF_A_PART = 12;
 
-    /** @param  iterable<SpeaksInABrief>  $parts */
+    /**
+     * @param  iterable<SpeaksInABrief>  $parts
+     * @param  iterable<AddsToABrief>  $added
+     */
     public function __construct(
         private iterable $parts,
         private LinesOfABrief $lines,
         private EvidenceDesk $evidence,
         private BooksOfACompany $books,
         private SourcesStand $sources,
+        private iterable $added = [],
     ) {}
 
     /**
@@ -89,7 +94,7 @@ final readonly class BriefMaker
         $sections = $silent = $failed = [];
         $asked = 0;
 
-        foreach ($this->parts as $part) {
+        foreach ([...$this->parts, ...$this->othersFor($who, $graveOnly)] as $part) {
             // Figures of the books are told and not judged, so nothing grave ever comes from them.
             if ($graveOnly && $part instanceof FiguresOfTheDays) {
                 continue;
@@ -128,6 +133,12 @@ final readonly class BriefMaker
         usort($sections, static fn (array $a, array $b): int => self::gravest($a) <=> self::gravest($b));
 
         return [$sections, ['asked' => $asked, 'silent' => $named($silent), 'failed' => $named($failed)]];
+    }
+
+    /** @return list<AddsToABrief> centers beside this one that work for the company; what is grave is for the parts of this center to say */
+    private function othersFor(Knowledge $who, bool $graveOnly): array
+    {
+        return $graveOnly ? [] : array_values(array_filter([...$this->added], static fn (AddsToABrief $one): bool => $one->speaksOf($who->company)));
     }
 
     public static function rank(string $severity): int

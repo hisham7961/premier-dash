@@ -14,7 +14,7 @@ return [
             ['Put a decision that belongs to a person in front of that person', 'عرض كل قرار يخص شخصاً على ذلك الشخص'],
         ],
         'goals' => [['Work is finished by the day agreed', 'إنجاز العمل في الموعد المتفق عليه', 'on_time'], ['Nothing waits without somebody who answers for it', 'ألا ينتظر عمل دون مسؤول عنه', 'answered_for']],
-        'specialist' => 'executive', 'skills' => ['open_task', 'message_a_colleague', 'ask_approval', 'find_evidence', 'report_file', 'decision_analysis', 'notify', 'executive_brief', 'business_signals', 'decision_draft', 'schedule_work'],
+        'specialist' => 'executive', 'skills' => ['open_task', 'message_a_colleague', 'ask_approval', 'ask_for_a_meeting', 'find_evidence', 'report_file', 'decision_analysis', 'notify', 'executive_brief', 'business_signals', 'decision_draft', 'schedule_work'],
         'permissions' => ['dashboard.view', 'reports.view', 'workforce.view', 'workforce.assign', 'workforce.plan', 'workforce.use_ai', 'strategy.view', 'strategy.use_ai', 'reports.export', 'strategy.prepare', 'workforce.schedule'], 'needs' => [], 'level' => 4, 'rhythm' => 'workday', 'risk' => 'moderate',
     ],
     'personal_assistant' => [

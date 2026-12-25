@@ -86,7 +86,7 @@ final readonly class StaffDesk
 
             $problems = [
                 ...array_keys(array_filter([
-                    'not_permitted' => ! OfficesInReach::holdsFor($by, Permissions::WORKFORCE_STAFF, $office),
+                    'not_permitted' => ! OfficesInReach::holdsFor($by, Permissions::WORKFORCE_STAFF, $office) && ! self::isTheirOwnAssistant($draft, $by, $office),
                     'role_not_known' => $draft->template !== null && $shared === null && $template === null,
                     'shared_employee_is_not_there' => $draft->shared !== null && $shared === null,
                     'is_here_already' => $shared !== null && D::query()->where('office_id', $office->id)->where('employee_id', $shared->id)->where('state', '<>', D::RETIRED)->exists(),
@@ -110,7 +110,7 @@ final readonly class StaffDesk
                 'template_key' => $template?->key, 'template_version' => $template?->version, 'specialist' => $template?->specialist, 'officer' => $template?->officer,
                 'look' => $draft->look ?? $template?->look ?? [], 'for_user_id' => $draft->forUser, 'created_by' => $by->id,
             ] + $words);
-            $deployment = D::query()->create(['office_id' => $office->id, 'employee_id' => $employee->id, 'state_at' => now(), 'level' => $terms['level'], 'at_once' => $terms['limits']['at_once'], 'begun_from' => $from] + $place)->refresh();
+            $deployment = D::query()->create(['office_id' => $office->id, 'employee_id' => $employee->id, 'state_at' => now(), 'level' => $terms['level'], 'at_once' => $terms['limits']['at_once'], 'begun_from' => $from, 'person_allows' => $employee->kind === WorkforceEmployee::PERSONAL ? [] : null] + $place)->refresh();
             V::query()->create(['office_id' => $office->id, 'deployment_id' => $deployment->id, 'number' => 1, 'terms' => $terms, 'made_by' => $by->id, 'written_by' => array_values(array_unique([(int) $by->id, ...$draft->writtenBefore]))]);
 
             $this->happened('workforce.employee.drafted', $office, $deployment, $by, ['kind' => $employee->kind, 'role' => $employee->template_key, 'begun_from' => $from],
@@ -862,6 +862,13 @@ final readonly class StaffDesk
             ! $trial->passed && $trial->covers === [] => ['tests_not_passed'],
             default => [],
         };
+    }
+
+    /** Everybody may ask for an assistant of their own, as the catalogue has it. Whoever staffs the office tests and approves it like any other. */
+    private static function isTheirOwnAssistant(EmployeeDraft $draft, User $by, WorkforceOffice $office): bool
+    {
+        return $draft->kind === WorkforceEmployee::PERSONAL && $draft->forUser === (int) $by->id && $draft->terms === [] && TemplateCatalogue::get($draft->template)?->forOnePerson === true
+            && OfficesInReach::holdsFor($by, Permissions::WORKFORCE_USE_AI, $office);
     }
 
     /**

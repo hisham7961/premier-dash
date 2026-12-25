@@ -45,9 +45,13 @@ final readonly class WorkOfAnOffice
      */
     public function of(WorkforceOffice $office, User $reader): Builder
     {
+        $every = static fn (): Builder => WorkforceOrder::query()->whateverTheOffice()->whateverItNeeds();
+
         return Task::query()->where(static fn (Builder $any): Builder => $any->where('workforce_office_id', $office->id)
             ->when(! $office->isOfAGroup(), static fn (Builder $or): Builder => $or->orWhere('legal_entity_id', $office->legal_entity_id)))
             ->whereNotIn('kind', app(TaskSubjects::class)->closedTo($reader))
+            // Work of a personal assistant and of a meeting is seen by whom it is told to and counted for nobody else.
+            ->whereNotIn('tasks.id', $every()->where(static fn (Builder $some): Builder => $some->whereNotNull('private_to')->orWhereNotNull('meeting_id'))->whereNotIn('id', $every()->seenBy($reader)->select('id'))->select('task_id'))
             ->when(! $reader->hasPermission(Permissions::LEGAL_VIEW), static fn (Builder $some): Builder => $some->where('kind', 'like', '%.%'));
     }
 

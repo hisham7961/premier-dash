@@ -19,7 +19,7 @@ final readonly class FindsOrders implements Searched
 {
     public function find(WorkforceOffice $office, User $reader, string $words, int $most): array
     {
-        $found = WorkforceOrder::query()->where('office_id', $office->id)->where(static fn ($any) => $any
+        $found = WorkforceOrder::query()->seenBy($reader)->where('office_id', $office->id)->where(static fn ($any) => $any
             ->where(static fn (Builder $said): Builder => OrderList::saying($said, $words, $reader))
             ->when(preg_match('/^#?([1-9]\d{0,14})$/D', $words, $number) === 1, static fn ($or) => $or->orWhere('workforce_orders.id', (int) $number[1])));
         $total = $found->count();

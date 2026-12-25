@@ -1,0 +1,50 @@
+<script setup>
+/* One message in a list: from whom, the beginning of its words, and what it is about, which opens with one step. */
+import { computed } from 'vue';
+import MessageHead from './MessageHead.vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
+import OpenableName from '../../OpenableName.vue';
+import StateMark from '../shared/StateMark.vue';
+import { inLocale } from '../../../lib/bilingual.js';
+import { isolateFigures } from '../../figureText.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    message: { type: Object, required: true },
+    /** On the page of what it is about, where that is said already. */
+    own: { type: Boolean, default: false },
+});
+
+const { t, tn, locale } = useI18n();
+const word = (key, values) => t(`workforce.talk.message.${key}`, values);
+const isNew = computed(() => props.message.in_your_inbox?.read_at === null);
+const why = computed(() => (props.message.in_your_inbox && props.message.in_your_inbox.why !== 'to_you' ? word(`why.${props.message.in_your_inbox.why}`) : null));
+const about = computed(() => inLocale(props.message.about, 'title', locale.value) ?? word(`closedAbout.${props.message.about.kind}`));
+</script>
+
+<template>
+  <li class="line" :class="{ 'line--new': isNew }">
+    <MessageHead :message="message" />
+    <p class="line__words"><OpenableLink :to="`/workforce/messages/${message.id}`"><span class="line__cut"><bdi>{{ message.words ?? word('wordsGone') }}</bdi></span></OpenableLink></p>
+    <p class="line__about">
+      <strong v-if="isNew">{{ word('new') }}</strong>
+      <span v-if="why">{{ why }}</span>
+      <span v-if="!own">{{ word('about') }}{{ ' ' }}<OpenableName :to="message.about.to ?? null"><bdi>{{ about }}</bdi></OpenableName></span>
+      <StateMark v-if="message.asked?.stage" of="order" :state="message.asked.stage" />
+      <span v-if="message.withheld > 0">{{ isolateFigures(tn('workforce.talk.refs.withheld', message.withheld)) }}</span>
+    </p>
+  </li>
+</template>
+
+<style scoped>
+.line { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0; border-block-end: 1px solid var(--border); }
+.line:last-child { border-block-end: 0; }
+.line p { margin: 0; }
+.line__words { font-size: 15px; line-height: 1.7; }
+.line__words a { color: var(--text); text-decoration: none; }
+.line__words a:hover, .line__words a:focus-visible { text-decoration: underline; }
+.line__cut { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.line--new .line__words { font-weight: 600; }
+.line__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
+.line__about strong { color: var(--brand-ink); }
+</style>
