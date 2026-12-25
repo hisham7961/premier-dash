@@ -410,3 +410,105 @@ test('sixty people of whom twenty walk cost less than two thousandths of a secon
     const middle = took.reduce((a, b) => a + b, 0) / took.length;
     assert.ok(middle < 2, `${middle.toFixed(2)} ms`);
 });
+
+/** An office with everybody at a desk of the first floor, and two of the second. */
+const desks = (world, list) => list.map((seat, n) => ({ id: `d${n + 1}`, being: 'ai', room: world.seats.get(seat).room, seat, posture: 'works_at_desk', mark: 'busy' }));
+
+test('something is brought once: with it in the hand to the side of the other, a moment there, and back to his own chair', async () => {
+    const layout = LAYOUTS.small();
+    const list = desks(readPlan(layout), ['r1.d1:1', 'r5.d2:1', 'r1.d3:1']);
+    const o = await open(layout, list);
+    o.run(1);
+    assert.ok(o.told.work.has('r1.d1:1'), 'his screen is lit while he works');
+    o.m.bring({ id: 'h1', from: 'd1', to: 'd2' });
+    const w = watch(o);
+    let [near, together, dark] = [Infinity, 0, false];
+    const each = (places, now) => {
+        w.each?.(places, now);
+        const [a, b] = [places.get('d1'), places.get('d2')];
+        const far = Math.hypot(a.x - b.x, a.z - b.z);
+        near = Math.min(near, far);
+        if (far < 1.15 && !a.walking && !a.sitting) together += 1 / 60;
+        dark ||= !o.told.work.has('r1.d1:1');
+        assert.ok(b.sitting && b.settled, 'the other stays where he is');
+    };
+    o.run(1.5, each);
+    assert.equal(o.told.held.get('d1'), 'folder');
+    assert.equal(o.m.places().get('d1').settled, false);
+    assert.ok(o.until(list, 60, each) < 60);
+    assert.ok(near > 0.42 && near < 1.15, `${near} m`);
+    assert.ok(together > 1.5 && together < 6, `${together} s`);
+    assert.ok(dark, 'nobody works at his desk meanwhile');
+    assert.equal(o.told.held.get('d1'), null);
+    o.run(0.5);
+    assert.ok(o.told.work.has('r1.d1:1'));
+    assert.equal(o.m.stats().faded, 0);
+    o.m.bring({ id: 'h1', from: 'd1', to: 'd2' });
+    o.run(3);
+    assert.ok(o.m.places().get('d1').settled, 'the same handing over is not shown again');
+});
+
+test('whoever is given another place on the way goes there, and nobody leaves a meeting to bring something', async () => {
+    const layout = LAYOUTS.small();
+    const list = desks(readPlan(layout), ['r1.d1:1', 'r5.d2:1', 'r1.d3:1']);
+    const o = await open(layout, list);
+    o.m.bring({ id: 'h1', from: 'd1', to: 'd2' });
+    o.run(6);
+    assert.ok(o.m.places().get('d1').walking);
+    const next = list.map((f) => (f.id === 'd1' ? { ...f, room: 'r3', seat: 'r3.t1:2', posture: 'sits_in_meeting' } : f));
+    await o.figures(next);
+    let near = Infinity;
+    assert.ok(o.until(next, 60, (p) => { const [a, b] = [p.get('d1'), p.get('d2')]; near = Math.min(near, Math.hypot(a.x - b.x, a.z - b.z)); }) < 60);
+    assert.ok(near > 1.2, 'he turned round at once');
+    o.run(0.1);
+    assert.equal(o.told.held.get('d1'), null);
+    o.m.bring({ id: 'h2', from: 'd1', to: 'd2' });
+    o.run(5);
+    assert.ok(o.m.places().get('d1').settled, 'he stays in the meeting');
+    await o.figures(list);
+    o.run(4);
+    assert.ok(o.until(list, 60) > 15, 'and brings it when the meeting is over');
+});
+
+test('two bring each other something, and three bring something to one: one after the other, and everybody is back', async () => {
+    const layout = LAYOUTS.group();
+    const world = readPlan(layout);
+    const seats = [...world.seats.values()].filter((s) => s.kind === 'work');
+    const [first, second] = [world.floors[0].id, world.floors[1].id].map((id) => seats.filter((s) => s.floor === id).map((s) => s.id));
+    const list = desks(world, [first[0], first[5], first[9], second[2], second[6]]);
+    const o = await open(layout, list);
+    [['a', 'd1', 'd2'], ['b', 'd2', 'd1'], ['c', 'd3', 'd1'], ['d', 'd4', 'd1'], ['e', 'd5', 'd4']].forEach(([id, from, to]) => o.m.bring({ id, from, to }));
+    const floors = new Set();
+    let last = 0;
+    o.run(240, (places, now) => { if (places.get('d4')) floors.add(places.get('d4').floor); if (!list.every((f) => places.get(f.id)?.settled)) last = now; });
+    assert.ok(last > 20 && last < 230, `${last} s`);
+    assert.equal(floors.size, 2, 'by the lift to the other floor');
+    assert.equal(o.m.stats().faded, 0);
+    assert.equal(o.told.busy.has('motion'), true); // breathing goes on
+});
+
+test('without movement nothing is brought, and it is not made up for later', async () => {
+    const layout = LAYOUTS.small();
+    const list = desks(readPlan(layout), ['r1.d1:1', 'r5.d2:1']);
+    const o = openMotion(layout, { motion: 'still' });
+    await o.figures(list);
+    o.m.bring({ id: 'h1', from: 'd1', to: 'd2' });
+    o.run(1);
+    o.m.setMotion('full');
+    o.m.bring({ id: 'h1', from: 'd1', to: 'd2' });
+    o.run(3);
+    assert.ok(o.m.places().get('d1').settled);
+});
+
+test('the light over a table burns for a meeting that was given, and only then', async () => {
+    const layout = LAYOUTS.small();
+    const list = desks(readPlan(layout), ['r1.d1:1', 'r5.d2:1']);
+    const o = await open(layout, list);
+    assert.equal(o.told.meeting.size, 0);
+    o.m.setGatherings([{ id: 'm1', room: 'r3', figures: ['d1', 'd2'] }]);
+    assert.deepEqual([...o.told.meeting], ['r3']);
+    o.m.setGatherings([]);
+    assert.equal(o.told.meeting.size, 0);
+    o.m.close();
+    assert.equal(o.told.work.size, 0);
+});

@@ -33,7 +33,7 @@ const apart = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export class Person {
     constructor(id, puppet) {
         Object.assign(this, {
-            id, puppet, figure: null, goal: null, floor: null, x: 0, z: 0, y: 0, turn: 0, vx: 0, vz: 0, wantX: 0, wantZ: 0,
+            id, puppet, figure: null, goal: null, errand: null, heeds: false, floor: null, x: 0, z: 0, turn: 0, vx: 0, vz: 0, wantX: 0, wantZ: 0,
             phase: 'new', t: 0, action: null, pace: 1, length: 0, alpha: 1, shown: false, walking: false, settled: false, sitting: false,
             way: null, i: 0, s: 0, leg: null, next: null, asked: null, through: false, openTill: 0, openFrom: Infinity,
             seat: null, claim: null, entry: null, spot: null, gates: new Set(), stamped: null, scripted: false,
@@ -86,6 +86,7 @@ export class Crowd {
 
     /** The place that belongs to a figure. Of a figure without a chair of his own: a free spot of his room. */
     #goalOf(p) {
+        if (p.errand) { const { key, floor, x, z, turn } = p.errand; return { key, kind: 'stand', floor, seat: null, action: 'stand', x, z, turn }; }
         const f = p.figure;
         const seat = f.seat ? this.world.seats.get(f.seat) : null;
         const room = this.world.rooms.get(seat?.room ?? f.room);
@@ -127,12 +128,33 @@ export class Crowd {
 
     /** A new place, reached from where he is. Somebody who was not here comes in by the entrance or the lift. */
     send(p, figure) {
+        if (p.errand && (figure.posture === 'away' || figure.seat !== p.figure.seat || figure.room !== p.figure.room || (figure.posture in SITTING) !== (p.figure.posture in SITTING))) p.errand = null;
         p.figure = figure;
+        this.#go(p);
+    }
+
+    /** To somebody and back: `errand` is a place of its own for as long as it lasts; null: back to where he belongs. */
+    carry(p, errand) {
+        if (errand) this.#freeSpot(p);
+        p.errand = errand;
+        this.#go(p);
+    }
+
+    /** Whoever is given something leaves off work until he has it. */
+    heeds(p, yes) {
+        if (p.heeds === yes) return;
+        p.heeds = yes;
+        if (p.phase === 'rest') this.#act(p, this.#doing(p));
+    }
+
+    #doing(p) { const { action } = p.goal; return p.heeds && ['type', 'read', 'wait'].includes(action) ? 'sit' : action; }
+
+    #go(p) {
         const goal = this.#goalOf(p);
         const same = p.goal?.key === goal.key;
         p.goal = goal;
         if (!this.people.includes(p)) { this.people.push(p); this.#enter(p); return; }
-        if (same) { if (p.phase === 'rest') this.#act(p, goal.action); return; }
+        if (same) { if (p.phase === 'rest') this.#act(p, this.#doing(p)); return; }
         p.settled = false;
         p.tries = 0;
         if (p.claim && p.claim !== p.seat?.id && p.claim !== goal.seat?.id) this.#release(p, p.claim);
@@ -158,7 +180,7 @@ export class Crowd {
         for (const l of this.lifts?.values() ?? []) { l.inside = l.inside.map((o) => (o === p ? null : o)); l.coming = l.coming.filter((o) => o !== p); if (l.moving === p) l.moving = null; }
         if (this.riding) this.riding = this.riding.filter((r) => r.person !== p);
         for (const id of new Set([p.claim, p.seat?.id])) if (id) this.#release(p, id);
-        Object.assign(p, { claim: null, seat: null, entry: null, lift: null, slot: -1, role: null, yields: null, alpha: 1, through: false, sitting: false, walking: false, vx: 0, vz: 0 });
+        Object.assign(p, { errand: null, claim: null, seat: null, entry: null, lift: null, slot: -1, role: null, yields: null, alpha: 1, through: false, sitting: false, walking: false, vx: 0, vz: 0 });
     }
 
     #dropWay(p) {
@@ -206,10 +228,10 @@ export class Crowd {
 
     #rest(p) {
         const g = p.goal;
-        p.phase = 'rest'; p.settled = true; p.walking = false; p.vx = 0; p.vz = 0; p.tries = 0;
+        p.phase = 'rest'; p.settled = !p.errand; p.walking = false; p.vx = 0; p.vz = 0; p.tries = 0;
         p.sitting = g.kind === 'sit'; p.scripted = false;
         this.#stamp(p, g.kind === 'sit' ? 0.42 : 0.55); // the next one finds his way around him
-        this.#act(p, g.action);
+        this.#act(p, this.#doing(p));
     }
 
     #fits(p) {
@@ -270,6 +292,12 @@ export class Crowd {
 
     /** There is no way: out of the picture and in again at his place. The only time somebody does not walk. */
     #fade(p, from = 1) {
+        if (p.errand) { // nothing is so urgent: he turns back, and only if that fails too is he faded
+            p.errand = null;
+            p.goal = this.#goalOf(p);
+            p.tries = 0; p.ties = 0; p.jam = 0; p.retry = 0;
+            if (['go', 'walk', 'settle', 'wait', 'aside'].includes(p.phase)) { this.#aim(p); return; }
+        }
         this.#dropWay(p); this.#unstamp(p); this.#outOfQueue(p);
         this.faded += 1;
         Object.assign(p, { phase: 'fade', alpha: from, t: from ? 0 : 1, vx: 0, vz: 0, walking: false });

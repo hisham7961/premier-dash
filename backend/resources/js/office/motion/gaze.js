@@ -8,6 +8,7 @@ const HEAD = { sit: 1.2, stand: 1.6 };
 
 export class Gaze {
     constructor(person, random) {
+        this.meets = null; // somebody who is with him now, before everything else
         this.person = person;
         this.random = random;
         this.at = { x: 0, y: 0, z: 0 };
@@ -63,6 +64,7 @@ export class Gaze {
         this.side = 0;
         const stay = (from, to) => { this.until = now + from + r() * (to - from); };
         if (p.phase !== 'rest') { this.to = null; stay(0.4, 0.8); return; }
+        if (this.meets) { this.to = this.meets; stay(1, 2); return; }
         const others = group ? group.people.filter((o) => o !== p && o.phase === 'rest') : [];
         if (others.length) {
             const speaker = group.speaker && group.speaker !== p && others.includes(group.speaker) ? group.speaker : null;

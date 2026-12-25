@@ -68,6 +68,20 @@ export function besideOf(seat, ground, seats) {
     return { x: at.x, z: at.z, turn: at.turn };
 }
 
+/** Where one stands who brings something to somebody: at his side, in reach, turned to him. Null where there is no room. */
+export function spotBy(to, ground, others, from) {
+    let best = null;
+    const sits = to.kind === 'sit';
+    for (const [side, front] of sits ? [[0.8, 0.05], [-0.8, 0.05], [0.8, -0.3], [-0.8, -0.3], [0.62, -0.7], [-0.62, -0.7], [0, -0.95]] : [[0.5, 0.85], [-0.5, 0.85], [0, 1], [0.95, 0.2], [-0.95, 0.2], [0.8, -0.6], [-0.8, -0.6]]) {
+        const at = add(to, side, front, to.turn);
+        const clear = ground.clearance(at.x, at.z);
+        if (clear < BODY || others.some((o) => Math.hypot(o.x - at.x, o.z - at.z) < 0.6)) continue;
+        const good = Math.min(clear, 0.45) + (front < -0.5 ? -0.25 : 0) - (from.floor === to.floor ? 0.02 * Math.hypot(from.x - at.x, from.z - at.z) : 0);
+        if (!best || good > best.good + 0.01) best = { ...at, good, turn: (Math.atan2(to.x - at.x, to.z - at.z) * 180) / Math.PI };
+    }
+    return best && { x: best.x, z: best.z, turn: best.turn };
+}
+
 /** Free spots of a room for whoever has no place of his own there, away from chairs, doors and ways in. */
 export function spotsOf(room, floor, ground, seats) {
     const found = [];

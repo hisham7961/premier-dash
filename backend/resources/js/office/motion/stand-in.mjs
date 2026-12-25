@@ -7,7 +7,7 @@ import { seeded } from './random.js';
 export const settle = async () => { for (let i = 0; i < 6; i++) await Promise.resolve(); };
 
 export function openMotion(layout, { motion = 'full', shown = null } = {}) {
-    const told = { doors: new Map(), lifts: new Map(), chairs: new Map(), marks: new Map(), busy: new Set(), acts: new Map(), looks: new Map(), log: [], ready: 0, freed: 0 };
+    const told = { doors: new Map(), lifts: new Map(), chairs: new Map(), marks: new Map(), busy: new Set(), acts: new Map(), looks: new Map(), held: new Map(), work: new Set(), meeting: new Set(), log: [], ready: 0, freed: 0 };
     const world = readPlan(layout);
     let floor = shown ?? world.floors[0].id;
     const stage = {
@@ -16,18 +16,18 @@ export function openMotion(layout, { motion = 'full', shown = null } = {}) {
         mark(id, what) { if (what) told.marks.set(id, what); else told.marks.delete(id); },
         door(id, open) { told.doors.set(id, open); }, lift(id, open) { told.lifts.set(id, open); },
         chair(id, at) { if (at) told.chairs.set(id, { ...at }); else told.chairs.delete(id); },
+        work(id, yes) { if (yes) told.work.add(id); else told.work.delete(id); }, meeting(id, yes) { if (yes) told.meeting.add(id); else told.meeting.delete(id); },
         view: { floor: () => floor },
     };
     let now = 0;
     const cast = {
         async puppet() {
-            const name = { id: null };
             const object = { userData: {}, visible: true, position: { set() {} }, rotation: {} };
             return {
                 object, pace: 1.25, turnPace: 95,
                 act(action, { speed } = {}) { const { figure } = object.userData; if (!told.acts.has(figure)) told.acts.set(figure, []); told.acts.get(figure).push({ at: now, action, speed }); return { length: ['sit_down', 'stand_up'].includes(action) ? 1.4 : Infinity }; },
-                sitting() {}, voice(v) { told.log.push(['voice', object.userData.figure, v]); }, wear(l) { told.log.push(['wear', object.userData.figure, l]); }, update() {}, fade() {},
-                look(at) { told.looks.set(object.userData.figure, at ? { ...at } : null); }, free() { told.freed += 1; }, name,
+                sitting() {}, voice(v) { told.log.push(['voice', object.userData.figure, v]); }, wear(l) { told.log.push(['wear', object.userData.figure, l]); }, update() {}, fade() {}, hold(thing) { told.held.set(object.userData.figure, thing); },
+                look(at) { told.looks.set(object.userData.figure, at ? { ...at } : null); }, free() { told.freed += 1; },
             };
         },
     };

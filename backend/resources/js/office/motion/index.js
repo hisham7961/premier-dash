@@ -6,12 +6,14 @@
  * figure is walked from where it is drawn to where it belongs, and nowhere else.
  */
 import { Crowd, Person } from './crowd.js';
+import { Errands } from './errands.js';
 import { Gaze } from './gaze.js';
 import { seeded } from './random.js';
 
 const PER_PICTURE = 1300; // cells of the ways worked out at each picture
 const UNSEEN = 0.1; // seconds: the step of a floor nobody looks at
 const FINEST = 0.05;
+const WORKS = new Set(['works_at_desk', 'reads_at_desk']);
 
 /** Somebody comes into the picture or goes out of it: what he is made of lets the light through. */
 function veil(object, part) {
@@ -49,6 +51,24 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
             person.puppet = null;
         },
     });
+
+    const errands = new Errands(crowd, (id) => people.get(id));
+    const lit = { work: new Set(), meeting: new Set() }; // what was told to the stage
+
+    /** Screens and lamps where somebody works, light over the table where a meeting is held: only what changed is told. */
+    const light = (what, now) => {
+        const before = lit[what];
+        if (now.size === before.size && [...now].every((id) => before.has(id))) return;
+        for (const id of before) if (!now.has(id)) stage[what]?.(id, false);
+        for (const id of now) if (!before.has(id)) stage[what]?.(id, true);
+        lit[what] = now;
+    };
+    const lightWork = () => {
+        const now = new Set();
+        for (const { person: p } of people.values()) if (p.phase === 'rest' && p.goal?.kind === 'sit' && WORKS.has(p.figure.posture)) now.add(p.goal.seat.id);
+        light('work', now);
+    };
+    const lightMeetings = () => light('meeting', new Set(gatherings.filter((g) => world?.rooms.has(g.room)).map((g) => g.room)));
 
     const remove = (id) => {
         const one = people.get(id);
@@ -98,7 +118,7 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
         }
     };
 
-    const tellBusy = () => stage.busy('motion', Boolean(world) && (crowd.busy || (motion === 'full' && drawn.size > 0)));
+    const tellBusy = () => stage.busy('motion', Boolean(world) && (crowd.busy || errands.busy || (motion === 'full' && drawn.size > 0)));
 
     const load = async (one, figure) => {
         const puppet = await cast.puppet(figure.look, figure.being);
@@ -121,6 +141,9 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
 
     return {
         setWorld(next) {
+            errands.clear();
+            light('work', new Set());
+            light('meeting', new Set());
             world = next;
             anew = true;
             crowd.setWorld(next);
@@ -161,6 +184,8 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
             }
             gather();
             showAll(0);
+            lightWork();
+            lightMeetings();
             tellBusy();
             stage.invalidate();
             let done = 0;
@@ -177,13 +202,21 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
             const before = new Map(gatherings.map((g) => [g.id, g.speaking]));
             gatherings = list ?? [];
             gather();
+            lightMeetings();
             for (const g of gatherings) if (before.get(g.id) !== g.speaking) for (const id of g.figures) people.get(id)?.gaze.wake();
+            stage.invalidate();
+        },
+
+        /** What happened once is shown once. Without movement it is only remembered as played. */
+        bring(what) {
+            errands.add(what, motion !== 'still');
             stage.invalidate();
         },
 
         setMotion(next) {
             if (next === motion) return;
             motion = next;
+            if (next === 'still') errands.clear();
             if (next === 'still' && world) { for (const one of [...people.values()]) if (one.leaves) remove(one.person.id); else if (one.person.puppet) crowd.put(one.person, one.figure); crowd.chairs.clear(); showAll(0); }
             tellBusy();
             stage.invalidate();
@@ -211,6 +244,8 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
                 const due = (late.get(floor.id) ?? 0) + whole;
                 if (due >= UNSEEN) { crowd.step(floor.id, due); late.set(floor.id, 0); } else late.set(floor.id, due);
             }
+            errands.step();
+            if ((beat & 7) === 0) lightWork();
             showAll(whole);
             tellBusy();
         },
@@ -220,6 +255,9 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
 
         close() {
             closed = true;
+            errands.clear();
+            light('work', new Set());
+            light('meeting', new Set());
             stage.busy('motion', false);
             stage.busy('voice', false);
             for (const id of [...people.keys()]) remove(id);
