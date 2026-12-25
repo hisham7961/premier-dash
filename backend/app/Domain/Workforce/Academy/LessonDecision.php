@@ -8,6 +8,7 @@ use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HearsWhenDropped;
 use App\Domain\Approvals\HoldsItsRecord;
 use App\Domain\Approvals\NamesWhoPrepared;
+use App\Domain\Approvals\ToldOnlyToSome;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Keeper;
 use App\Domain\Workforce\Governance\AtTheGate;
@@ -22,7 +23,7 @@ use App\Models\WorkforceOffice;
 use RuntimeException;
 
 /** A yes makes a lesson of it and has it remembered in its office. It gives no right and changes no employee. */
-final readonly class LessonDecision implements DecisionRule, HearsWhenDropped, HoldsItsRecord, NamesWhoPrepared
+final readonly class LessonDecision implements DecisionRule, HearsWhenDropped, HoldsItsRecord, NamesWhoPrepared, ToldOnlyToSome
 {
     public function __construct(private AtTheGate $gate, private InItsOffice $inside, private OfficeTrail $trail, private Keeper $keeper) {}
 
@@ -31,15 +32,26 @@ final readonly class LessonDecision implements DecisionRule, HearsWhenDropped, H
         return false;
     }
 
+    public function isKeptFrom(Approval $request, User $reader): bool
+    {
+        return self::rests($request, $reader);
+    }
+
+    /** Whether the lesson rests on something this reader may not see. */
+    public static function rests(Approval $request, User $reader): bool
+    {
+        return array_any(self::lesson($request)->needs ?? [], static fn (string $right): bool => ! $reader->hasPermission($right));
+    }
+
     public function preparers(Approval $request): array
     {
         // Whoever looked at it as a second person may well agree to it. Whoever wrote it may not.
-        return array_values(array_filter([$this->lesson($request)?->made_by]));
+        return array_values(array_filter([self::lesson($request)?->made_by]));
     }
 
     public function objections(Approval $request, User $by, string $decision): array
     {
-        $lesson = $this->lesson($request);
+        $lesson = self::lesson($request);
 
         return match (true) {
             $lesson === null => ['unknown:record'],
@@ -56,7 +68,7 @@ final readonly class LessonDecision implements DecisionRule, HearsWhenDropped, H
 
     public function changedSince(Approval $request, User $by, string $act): array
     {
-        return $this->lesson($request)?->state === WorkforceLesson::PROPOSED ? [] : ['state_moved'];
+        return self::lesson($request)?->state === WorkforceLesson::PROPOSED ? [] : ['state_moved'];
     }
 
     public function decided(Approval $decided, User $by): void
@@ -89,14 +101,14 @@ final readonly class LessonDecision implements DecisionRule, HearsWhenDropped, H
     /** Taken back, it is what it was before it was handed on: looked at, and nobody's lesson yet. */
     public function dropped(Approval $request, ?User $by): void
     {
-        $lesson = $this->lesson($request);
+        $lesson = self::lesson($request);
 
         if ($lesson?->state === WorkforceLesson::PROPOSED) {
             $lesson->fill(['state' => WorkforceLesson::REVIEWED, 'approval_id' => null, 'lock_version' => $lesson->lock_version + 1])->save();
         }
     }
 
-    private function lesson(Approval $request): ?WorkforceLesson
+    private static function lesson(Approval $request): ?WorkforceLesson
     {
         return WorkforceLesson::query()->whateverTheOffice()->whateverItNeeds()->where('office_id', $request->payload['office'] ?? 0)->find($request->subject_id);
     }

@@ -22,13 +22,16 @@ State of the rows: `python3 tools/v6/matrix.py --count`. Order of the work: `han
 | 25 Dec 2026 | `move`, second half: seats of a table in an order the server can follow, feet that stay where they come down, folders from hand to hand, people on every floor | joined; engine 105 tests; five floors with 60 people from outside 150 draws and 542,000 triangles |
 | 25 Dec 2026 | `provision`, server: desks, rooms, floors and looks that follow the registry, layouts with versions, room sets, the way to another company | joined, read by somebody who built none of it (ten findings) and mended with a test each |
 | 25 Dec 2026 | `board`, `cost`, `memory`, `skills`: orders on the one task board, budgets and what is left of them, what an office knows, 58 skills over the engines of V1 to V5. Read by somebody who built none of them, and mended with a test each | joined; guards and workforce tests green (1,487) |
-| 25 Dec 2026 | `work`, server: runs with leases, steps, results with their evidence, kinds of work | joined with its pages; its reading is under way |
-| 25 Dec 2026 | `gov`, second half, server: verdicts, levels, approvals of an office, permissions for a time, pauses and stops, one switch each for research, provider and model | joined; pages and reading under way |
+| 25 Dec 2026 | `work`, server: runs with leases, steps, results with their evidence, kinds of work | joined with its pages, read (twelve findings, one critical: what a stop meets now lies by, and the stop is confirmed) and mended |
+| 25 Dec 2026 | `gov`, second half, server: verdicts, levels, approvals of an office, permissions for a time, pauses and stops, one switch each for research, provider and model | joined |
 | 25 Dec 2026 | `look`: the joined engine once more beside the approved pictures: departments at the front, larger people, light by day, near on a phone | joined; engine 123 tests |
 | 25 Dec 2026 | The roles name the skills of the library and ask for the rights those take, held by a test | done |
 | 25 Dec 2026 | `phone1`: the one entry on the phone, its frame and shared parts, settings, organisation, employees, colleagues | joined; 21 pages still to come are named in `mobile/test/workforce_still_to_come.dart` |
-| 25 Dec 2026 | First whole pipelines over the joined pieces: eleven causes where V6 met what stood before, settled where they arose | runs 51792905252 and 51802128816; the next is 51809858950 |
-| | At work: `quality`, `people`, `studio`, `chief`, `talk`, `ops`, the pages of `gov`, the reading of `work` | begun |
-| | Then: `academy`, `arrange`, `office` | not begun |
+| 25 Dec 2026 | First whole pipelines over the joined pieces: eleven causes where V6 met what stood before, settled where they arose | runs 51792905252 and 51802128816; 51809858950: every server test and the phone green, one test of the web waits for the pages of `gov` |
+| 25 Dec 2026 | `quality`: checks before a result counts, reviews by somebody who did not make it, performance with its sample, which model fits which work, with eight pages | joined, read (twelve findings, four high) and mended with a test each |
+| 25 Dec 2026 | The words of a result are asked of a cheaper model where the evaluation shows that it is good enough for that kind of work; an employee can read how the models do | done |
+| 25 Dec 2026 | `gov`, its five pages: approvals of an office, one approval, governance, emergency control, the trail | joined, read (ten findings, five high) and mended with a test each; with them both tables of pages, of the web and of the server, are the same again |
+| 25 Dec 2026 | What results cost is read from the one ledger; runs about a record that is closed to the reader tell nothing of it | done |
+| | At work: `people`, `studio`, `chief`, `talk`, `ops`, `academy`, `arrange`, `office` | begun |
 | | Wave C: `phone2` to `phone4`, seams | not begun |
 | | Wave D: isolation and threats, speed, upgrade from V5 there and back, every page looked at, full regression, documents, Arabic report | not begun |

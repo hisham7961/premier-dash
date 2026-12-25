@@ -458,6 +458,13 @@ A version of an employee may ask for less and never for more. Lowered here, a ce
 | Length and depth of a house somebody arranges | 40 m | `LayoutBody::LONG` | The draft is refused in words |
 | Days a room stands empty before it is given back | 30 | `LayoutPlanner::EMPTY_DAYS` | The room goes, never one kept by hand |
 | Rooms an office keeps to use them again | 60 | `RoomSetDesk::MOST` | One has to be removed first |
+| Counted before a share is given for a measure | 20 | `QualityRules::LEAST_COUNTED` | The counts are shown and no share. An office may ask for more, or for no less than ten |
+| Cases of a kind before a model is called good enough for it | 30 | `ModelFit::LEAST_CASES` | It says that it cannot say |
+| How long an evaluation of a model speaks for it | 180 days | `ModelFit::MOST_DAYS` | The same |
+| Results asked to be looked at again in one going over | 25 in an office | `Auditing::AT_ONCE` | The rest waits for the next hour |
+| How long finished work can still be drawn | 14 days | `Auditing::DAYS` | It is not drawn any more |
+| Findings in one review | 20 | `GiveReviewRequest::MOST_FINDINGS` | Refused with 422 |
+| Days one page of performance reads | 731 | `PerformanceRequest::MOST_DAYS` | Refused with 422 |
 
 ## 13. What has no ceiling
 

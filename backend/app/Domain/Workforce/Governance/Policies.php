@@ -13,7 +13,7 @@ use App\Models\WorkforcePolicy;
 final readonly class Policies
 {
     /**
-     * @param  string|null  $data  class of the data the act reads
+     * @param  string|null  $data  class of the data the act reads. Null where nobody can say: a rule for a class holds then as well, because what is not known is not allowed
      * @return WorkforcePolicy|null the strictest that applies, or null where the office says nothing
      */
     public function over(WorkforceOffice $office, WorkforceDeployment $deployment, string $act, ?string $data = null): ?WorkforcePolicy
@@ -24,6 +24,6 @@ final readonly class Policies
             ->where(static fn ($about) => $about->whereNull('act')->orWhere('act', $act))
             ->where(static fn ($where) => $where->whereNull('department_id')->orWhereIn('department_id', $departments))
             ->orderByRaw("rule = 'forbid' desc, id")->get()
-            ->first(static fn (WorkforcePolicy $one): bool => $one->data === null || ($data !== null && Classification::rank($data) >= Classification::rank($one->data)));
+            ->first(static fn (WorkforcePolicy $one): bool => $one->data === null || $data === null || Classification::rank($data) >= Classification::rank($one->data));
     }
 }

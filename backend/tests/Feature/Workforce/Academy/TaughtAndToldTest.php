@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceKnowledge;
+use App\Models\WorkforceLesson;
 use App\Models\WorkforceMaterial;
 use App\Models\WorkforceOrder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -144,6 +145,11 @@ final class TaughtAndToldTest extends TestCase
         $this->assertSame(0, $this->pastTheDoors(static fn (): int => WorkforceKnowledge::query()->count()));
 
         $asked = $this->asks($second, 'GET', 'approvals/'.$one['approval_id'])->assertOk()->assertJsonPath('data.about.kind', 'lesson')->assertJsonPath('data.about.is_the_same', true)->json('data');
+        // Resting on the profit, it says to somebody without it only that it waits.
+        $this->pastTheDoors(static fn (): int => WorkforceLesson::query()->whateverItNeeds()->whereKey($one['id'])->update(['needs' => json_encode([P::FINANCE_VIEW_PROFIT])]));
+        $this->asks($second, 'GET', 'approvals/'.$one['approval_id'])->assertOk()->assertJsonPath('data.about', null)->assertDontSee('Order twice the soap');
+        $this->asks($second, 'POST', "approvals/{$one['approval_id']}/approve", ['digest' => $asked['digest']])->assertStatus(422);
+        $this->pastTheDoors(static fn (): int => WorkforceLesson::query()->whateverItNeeds()->whereKey($one['id'])->update(['needs' => '[]']));
         $this->asks($this->insider, 'POST', "approvals/{$one['approval_id']}/approve", ['digest' => $asked['digest']])->assertUnprocessable();
         $this->asks($second, 'POST', "approvals/{$one['approval_id']}/approve", ['digest' => $asked['digest']])->assertOk();
         $this->asks($this->insider, 'GET', $at)->assertJsonPath('data.state.key', 'adopted');

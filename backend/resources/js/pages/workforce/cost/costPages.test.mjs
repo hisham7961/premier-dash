@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
 import { budgetSays, digitsFor, divisionSays, inBoxes, monthsOf } from '../../../lib/workforce/cost.js';
 import { DIVISION, budgets, costAnswers, costOf, entries, load, nothingYet, overview } from '../../../testing/workforceCost.mjs';
-import { GROUP, NOT_THERE_YET, holderOf } from '../../../testing/workforce.mjs';
+import { GROUP, holderOf } from '../../../testing/workforce.mjs';
 
 const { h, defineComponent } = await import('vue');
 const { default: CostOf } = await import('../../../components/workforce/shared/CostOf.vue');
@@ -18,8 +18,7 @@ routes.find(({ path }) => path === '/workforce').children.push({
 
 const READS = ['workforce.view', 'workforce.view_costs'];
 // The addresses of the costs are the server's since this piece, and go from here once `docs/openapi.json` names them.
-const invented = new RegExp(`${NOT_THERE_YET.source}|/costs`);
-const open = (path, answers = {}, over = {}) => openPage(path, { invented, answers: { ...costAnswers(21, answers), ...(over.beside ?? {}) }, permissions: over.permissions, locale: over.locale });
+const open = (path, answers = {}, over = {}) => openPage(path, { answers: { ...costAnswers(21, answers), ...(over.beside ?? {}) }, permissions: over.permissions, locale: over.locale });
 const costs = (answers, over) => open('/workforce/costs?office=21', answers, over);
 const sent = (page, end) => page.asked.filter(({ path, method }) => method !== 'GET' && path.endsWith(end));
 const refusal = (status, body) => () => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -206,7 +205,7 @@ test('the workload says who has room and why something waits', async () => {
 
 test('a group sees its division, and changes it from a day on', async () => {
     const answers = { ...costAnswers(GROUP, { '/costs': overview({ division: { ...DIVISION, ahead: [{ ...DIVISION.rule, how: 'equal', from_on: '2027-04-01' }] }, may: ['divide'] }), 'POST /costs/division': overview() }) };
-    const page = await openPage(`/workforce/costs?office=${GROUP}`, { invented, answers });
+    const page = await openPage(`/workforce/costs?office=${GROUP}`, { answers });
     assert.match(page.text(), /By parts you give, from Mar 15, 2027/);
     assert.match(page.text(), /Gulf Harbour\n2\n0\.83/);
     assert.match(page.text(), /Not divided\n?[\s\S]*1\.00/);

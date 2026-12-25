@@ -93,5 +93,3 @@ export const memoryAnswers = (offices = {}) => ({
 });
 
 export const MEMORY_PAGES = ['workforce.memory', 'workforce.memoryItem', 'workforce.preferences', 'workforce.publicKnowledge'];
-/** What `docs/openapi.json` does not name yet: it goes when the file is made again. */
-export const MEMORY_NOT_THERE_YET = /^\/workforce\/(offices\/\d+\/(knowledge(\/.*)?|search|views(\/\d+)?|probe.*)|mine\/preferences(\/\d+)?|center\/public-knowledge(\/\d+\/\w+)?)$/;

@@ -1,0 +1,59 @@
+<script setup>
+/* Something that was put to rest: what, whether it was asked for or has come to rest, what still runs and what is held for it, why, by whom, and how it was let go on. */
+import { computed } from 'vue';
+import OpenableName from '../../OpenableName.vue';
+import StateMark from '../shared/StateMark.vue';
+import UiButton from '../../UiButton.vue';
+import { asWritten } from '../../../lib/bilingual.js';
+import { formatDateTime, formatNumber } from '../../../lib/format.js';
+import { heldAs, hereOf, nameOf } from '../../../lib/workforce/gov.js';
+import { isolateFigures } from '../../figureText.js';
+import { useI18n } from '../../../i18n/index.js';
+import { written } from '../../../lib/workforce/cost.js';
+
+const props = defineProps({ hold: { type: Object, required: true } });
+defineEmits(['lift']);
+
+const { t, tn, locale } = useI18n();
+const word = (key, values) => t(`workforce.gov.hold.${key}`, values);
+const when = (value) => formatDateTime(value, locale.value);
+const called = computed(() => nameOf(props.hold.about, locale.value) ?? (props.hold.about ? word('number', { n: String(props.hold.about.id) }) : null));
+const lines = computed(() => {
+    const one = props.hold;
+    const said = (key, who, at) => (at ? word(who ? key : `${key}Nobody`, { name: asWritten(who?.name), when: when(at) }) : null);
+    const held = Number(one.in_flight?.amount ?? 0) > 0 ? word('inFlight', { amount: written(one.in_flight.amount, one.in_flight.currency, locale.value) }) : null;
+
+    return [
+        said('askedBy', one.asked_by, one.asked_at),
+        one.still_running > 0 ? tn('workforce.gov.hold.still', one.still_running, { n: formatNumber(one.still_running, { locale: locale.value }) }) : null, held,
+        one.confirmed_at ? word('confirmed', { when: when(one.confirmed_at) }) : null,
+        said('liftedBy', one.lifted_by, one.lifted_at),
+    ].filter(Boolean);
+});
+</script>
+
+<template>
+  <li class="hold">
+    <div class="hold__words">
+      <p class="hold__name">
+        <strong>{{ nameOf(hold.scope, locale) }}</strong>
+        <OpenableName v-if="called && hold.about.to" :to="hereOf(hold.about.to)"><bdi>{{ called }}</bdi></OpenableName><bdi v-else-if="called">{{ called }}</bdi>
+      </p>
+      <p class="hold__state"><span>{{ nameOf(hold.kind, locale) }}</span> <StateMark of="hold" :state="hold.state" /></p>
+      <p v-if="hold.why"><bdi>{{ hold.why }}</bdi></p>
+      <p v-for="one in lines" :key="one" class="hold__quiet">{{ isolateFigures(one) }}</p>
+      <p v-if="hold.lifted_why" class="hold__quiet"><bdi>{{ hold.lifted_why }}</bdi></p>
+      <p v-if="hold.state !== 'lifted' && hold.may.length === 0" class="hold__quiet">{{ word(hold.office_id === null ? 'liftedElsewhere' : hold.lifting_takes_a_reason ? 'liftedByWhoGoverns' : 'liftedByOthers') }}</p>
+    </div>
+    <UiButton v-if="hold.may.includes('lift')" size="sm" :aria-label="`${word('lift')}: ${heldAs(hold, locale)}`" @click="$emit('lift')">{{ word('lift') }}</UiButton>
+  </li>
+</template>
+
+<style scoped>
+.hold { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px; padding: 12px 0; border-block-end: 1px solid var(--border); }
+.hold:last-child { border-block-end: 0; }
+.hold__words { flex: 1 1 260px; min-width: 0; font-size: 14px; line-height: 1.7; }
+.hold p { margin: 0; overflow-wrap: anywhere; }
+.hold__name, .hold__state { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
+.hold .hold__quiet { font-size: 13px; color: var(--text-muted); }
+</style>

@@ -27,7 +27,7 @@ export function workforceOffices({ on = true, off = [], paused = [], stopped = [
     };
 }
 
-/** What the server is asked for by the frame and does not have yet. It goes once `docs/openapi.json` names these addresses. */
+/** What only the tests of the frame ask for. Everything else a page asks stands in `docs/openapi.json`. */
 export const NOT_THERE_YET = /^\/workforce\/offices\/\d+\/probe.*$/;
 
 /** Somebody who holds these pages of the center, whatever the table of the server knows of them today. */

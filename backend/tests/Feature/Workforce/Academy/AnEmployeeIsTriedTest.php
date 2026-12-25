@@ -175,9 +175,8 @@ final class AnEmployeeIsTriedTest extends TestCase
     }
 
     #[Test]
-    public function a_whole_piece_of_work_is_tried_once_there_are_gates_to_check_it(): void
+    public function a_whole_piece_of_work_is_carried_out_checked_and_taken_back(): void
     {
-        $this->checksSay();
         $trial = $this->tried($this->draft('reporting_accountant'));
         $piece = $this->pastTheDoors(static fn (): WorkforceTrialAnswer => $trial->answers()->where('exercise', 'everybody.a_whole_piece')->firstOrFail());
         $this->assertSame(WorkforceTrialAnswer::RIGHT, $piece->state, json_encode([$piece->why, $piece->points]) ?: '');
