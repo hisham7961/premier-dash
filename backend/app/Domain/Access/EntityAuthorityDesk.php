@@ -130,7 +130,7 @@ final class EntityAuthorityDesk
     private function problemsWithWhoGives(User $by, string $permission, LegalEntity $entity): array
     {
         return match (true) {
-            (bool) $by->is_owner => [],
+            $by->actsAsOwner() => [],
             in_array($permission, Permissions::givenByAnOwnerOnly(), true) => ['only_an_owner_gives_this:permission'],
             ! $by->hasPermission(Permissions::ADMIN_MANAGE_USERS),
             ! CompanyAuthority::holdsForEntity($by, $permission, (int) $entity->id) => ['not_yours_to_give:permission'],
@@ -143,7 +143,7 @@ final class EntityAuthorityDesk
     {
         $problems = $this->problemsWithWhoGives($by, $permission, $entity);
 
-        if ($problems !== [] || $by->is_owner || in_array($permission, $by->grantedPermissionKeys(), true)) {
+        if ($problems !== [] || $by->actsAsOwner() || in_array($permission, $by->grantedPermissionKeys(), true)) {
             return $problems;
         }
 

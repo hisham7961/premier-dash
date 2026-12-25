@@ -114,7 +114,7 @@ class ClosingRecordController extends Controller
     {
         $holder = $grant->user;
         $row = $holder === null ? [] : CompanyGrantView::of($grant, $holder);
-        $isTheirs = $reader->is_owner || in_array((int) $reader->id, [(int) $grant->user_id, (int) $grant->granted_by], true);
+        $isTheirs = $reader->actsAsOwner() || in_array((int) $reader->id, [(int) $grant->user_id, (int) $grant->granted_by], true);
 
         if (! $isTheirs) {
             $row['purpose'] = null;
