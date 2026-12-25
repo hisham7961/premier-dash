@@ -37,7 +37,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 ## Skills (`Skills`)
 - `SkillDesk::use(ActingFor, string $key, array $input, ?Pulse): SkillResult` is the only way to run one. `SkillCatalogue::{all,get,has}`; whether one is ready in an office for a reader: `SkillStandings::in($office, $reader)`.
 - A result says `state, why, figures, tables, findings, sources, coverage, unknown, made, words`; for people `Told::result`, for a model `Told::forAModel` and nothing else.
-- Skills another piece answers: implement `Skills\Ways\AnswersASkill` and tag the class; until then they say `its_piece_is_not_there`. `chief` answers `open_task` and `ask_approval`, `ops` `schedule_work`, `quality` `review_work`, `talk` the rest (`message_a_colleague`, `notify`, `listen`, `speak`).
+- Skills another piece answers: implement `Skills\AnswersASkill` and tag the class; until then they say `its_piece_is_not_there`. `chief` answers `open_task` and `ask_approval`, `ops` `schedule_work`, `quality` `review_work`, `talk` the rest (`message_a_colleague`, `notify`, `listen`, `speak`).
 - A skill is on only after a review with a password, version by version.
 - A role names keys of `SkillCatalogue` alone, and asks for every right its skills take (`TemplateCatalogueTest`). A new skill goes into a role as well.
 
