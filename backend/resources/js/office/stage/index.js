@@ -160,7 +160,7 @@ export function createStage(canvas, options = {}) {
         if (current && !inTower && (Math.abs(looked.far - now.far) > now.far * 0.04 || Math.hypot(looked.x - now.x, looked.z - now.z) > now.far * 0.03)) {
             looked = { far: now.far, x: now.x, z: now.z };
             const high = canvas.clientHeight * renderer.getPixelRatio();
-            furniture.look((x, z) => rig.measure(high, camera.position.distanceTo(at.set(x, y, z))), STEPS[step].near);
+            furniture.look((x, z) => rig.measure(high, camera.position.distanceTo(at.set(x, (current?.level ?? 0) + now.y, z))), STEPS[step].near);
         }
     }
 

@@ -73,8 +73,8 @@ void main() {
     vec2 s = texture2D(uSheet, vUv).rg;
     vec2 e = vec2(dFdx(vUv.x), dFdy(vUv.y)) * 1.2;
     float relief = texture2D(uSheet, vUv + vec2(-e.x, e.y)).r - texture2D(uSheet, vUv + vec2(e.x, -e.y)).r;
-    vec3 metal = mix(vec3(0.30, 0.19, 0.085), vec3(1.0, 0.80, 0.52), uNight) * (1.0 + relief * 0.5);
-    float halo = s.g * mix(0.10, 0.5, uNight) * (1.0 - s.r);
+    vec3 metal = mix(vec3(0.075, 0.045, 0.022), vec3(1.0, 0.80, 0.52), uNight) * (1.0 + relief * 0.5);
+    float halo = s.g * mix(0.0, 0.5, uNight) * (1.0 - s.r);
     float a = max(s.r, halo);
     vec3 c = mix(uLampTone, metal, s.r / max(a, 1e-3) > 0.5 ? 1.0 : s.r);
     gl_FragColor = vec4(c, a * (1.0 - uGone));
@@ -96,7 +96,7 @@ void main() {
         c.direction = left ? 'rtl' : 'ltr';
         const face = (size) => `600 ${size}px ${font}`;
         const wide = (text) => { c.font = face(100); const m = c.measureText(text); return Math.max(m.width, (m.actualBoundingBoxLeft ?? 0) + (m.actualBoundingBoxRight ?? 0)) / 100; };
-        const fit = linesOf(name, wide, { width: lay.name.w * 0.97, height: lay.name.h, most: sign.flat ? sign.mark * 0.62 : Math.min(0.78, sign.mark * 0.4), leading: left ? 1.42 : 1.2, lines: sign.flat ? 2 : 4 });
+        const fit = linesOf(name, wide, { width: lay.name.w * 0.97, height: lay.name.h, most: sign.flat ? sign.mark * 0.62 : Math.min(0.95, sign.mark * 0.5), leading: left ? 1.42 : 1.2, lines: sign.flat ? 3 : 4 });
         const step = fit.size * (left ? 1.42 : 1.2);
         const [x0, y0] = [lay.name.x, -(lay.name.y + lay.name.h)];
         const above = sign.flat ? (lay.name.h - step * fit.lines.length) / 2 : 0;

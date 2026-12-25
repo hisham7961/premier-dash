@@ -34,3 +34,9 @@ function storey(n) {
 
 /** A house of so many floors. */
 export const trialLayout = (floors, id = `trial${floors}`, character = undefined) => ({ id, version: 1, character, floors: Array.from({ length: floors }, (_, n) => storey(n + 1)) });
+
+/** Offices for the table of the group. */
+export const trialOffices = (count) => Array.from({ length: count }, (_, n) => {
+    const floors = [5, 3, 1, 7, 2, 4, 12, 6, 1, 3, 9, 2][n % 12];
+    return { id: `office${n + 1}`, floors, lit: Array.from({ length: floors }, (__, k) => [0.6, 0.25, 0, 1, 0.4, 0.1][(n * 2 + k) % 6]) };
+});

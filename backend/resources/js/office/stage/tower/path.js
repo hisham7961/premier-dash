@@ -47,9 +47,9 @@ export function bodyOf(house) {
 export function facing(house, aspect, turn = null) {
     const narrow = aspect < 0.9;
     const high = house.top - GROUND;
-    const pose = { x: house.width / 2, y: high * 0.45 + GROUND, z: house.depth, far: 60, turn: turn ?? (narrow ? 14 : 27), tilt: 0, lens: GLASS };
-    const eye = clamp(high * 0.36, 2.3, 9) + (house.floors === 1 ? 1 : 0);
-    const rim = narrow ? { x: 0.05, top: 0.1, bottom: 0.12 } : { x: 0.06, top: 0.07, bottom: 0.09 };
+    const pose = { x: house.width / 2, y: high * 0.45 + GROUND, z: house.depth, far: 60, turn: turn ?? (narrow ? 14 : house.floors > 2 ? 27 : 24), tilt: 0, lens: GLASS };
+    const eye = clamp(high * 0.36, 2.2, 9);
+    const rim = narrow ? { x: 0.05, top: 0.1, bottom: 0.12 } : house.floors > 2 ? { x: 0.06, top: 0.07, bottom: 0.09 } : { x: 0.02, top: 0.32, bottom: 0.06 } // a low house lies in the lower half, the evening above it;
     const points = bodyOf(house);
     for (let round = 0; round < 40; round++) {
         pose.tilt = clamp((Math.asin(clamp((eye - pose.y) / pose.far, -0.5, 0.5)) * 180) / Math.PI, -14, 14);

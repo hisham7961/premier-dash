@@ -3,7 +3,7 @@ import { STOREY } from '../../plan.js';
 import { along, CEILING, GROUND, OUT, outline, roundOf, SLAB } from './house.js';
 
 /** What a face is made of; the same numbers stand in look.js. */
-export const KIND = { stone: 0, band: 1, trim: 2, light: 3, wood: 4, step: 5, ceiling: 6, bark: 7, dark: 8, cloth: 9, water: 10, earth: 11, roof: 12 };
+export const KIND = { stone: 0, band: 1, trim: 2, light: 3, wood: 4, step: 5, ceiling: 6, bark: 7, dark: 8, cloth: 9, water: 10, earth: 11, roof: 12, board: 13, table: 14 };
 /** Which floor a face goes with on the way in: 0 to the number of floors (the roof); or one of these. */
 export const PART = { blade: -1, garden: -2, ground: -3 };
 
@@ -99,7 +99,7 @@ export function postsOf(house, k, rhythm) {
 const hashed = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 export const RHYTHM = { brass: 1.55, teal: 2.3, navy: 1.95 };
 
-export function solidOf(house) {
+export function solidOf(house, { model = false } = {}) {
     const b = createBody();
     const { width: w, depth: d, core, door, floors, top } = house;
     const twin = house.character.accent === 'teal';
@@ -121,14 +121,21 @@ export function solidOf(house) {
             if (twin) { post(-0.085, 0.018, 0, 0.2, KIND.trim); post(0.085, 0.018, 0, 0.2, KIND.trim); } else post(0, 0.024, 0, 0.2, KIND.trim);
         }
         // sheer curtains, drawn aside, at some of the posts
-        postsOf(house, k, 3.4).forEach((p, n) => {
+        if (!model) postsOf(house, k, 3.4).forEach((p, n) => {
             if (hashed(n * 7 + k * 31 + floors) > 0.4 || p.nz < -0.5) return;
             const wide = 0.45 + hashed(n + k * 13) * 0.55;
             const at = (a, yy) => [p.x + p.nz * a - p.nx * 0.17, yy, p.z - p.nx * a - p.nz * 0.17];
             const [lx, lz] = [p.nx, p.nz];
             b.quad([at(0, y + 0.06), at(wide, y + 0.06), at(wide, y + 2.66), at(0, y + 2.66)], [[lx, 0, lz]], { part: k, kind: KIND.cloth, uv: [[0, 0], [wide, 0], [wide, 1], [0, 1]], goes: down });
         });
-        b.sheet(house, OUT.glass, y + CEILING, false, { part: k + 1, kind: KIND.ceiling });
+        // at the back of the house and beside the stone they are closed: what is seen through a room is a warm wall, not the night
+        const r = roundOf(house.cut);
+        for (const [from, to] of model ? [] : [[[r - 0.2, -0.2], [w - r + 0.2, -0.2]], [[-0.2, d - r], [-0.2, r - 0.2]]]) {
+            const long = Math.hypot(to[0] - from[0], to[1] - from[1]);
+            const n = from[1] === to[1] ? [0, 0, 1] : [1, 0, 0];
+            b.quad([[from[0], y + 0.02, from[1]], [to[0], y + 0.02, to[1]], [to[0], y + 2.68, to[1]], [from[0], y + 2.68, from[1]]], [n], { part: k, kind: KIND.cloth, uv: [[0, 0], [long, 0], [long, 1], [0, 1]], goes: down });
+        }
+        if (!model) b.sheet(house, OUT.glass, y + CEILING, false, { part: k + 1, kind: KIND.ceiling });
     }
     // the roof stands out, thin at its edge, wood below
     const up = { part: floors };
@@ -140,7 +147,7 @@ export function solidOf(house) {
     b.sheet(house, OUT.roof - 0.4, top - 0.02, true, { ...up, kind: KIND.roof });
     // the blade of stone
     b.box([core.x1, GROUND, core.z1], [core.x2, core.top, core.z2], { part: PART.blade, kind: KIND.stone, bare: ['foot'], faces: { top: KIND.roof } });
-    b.box([core.x1 - 0.02, core.top, core.z1 - 0.02], [core.x2 + 0.02, core.top + 0.07, core.z2 + 0.02], { part: PART.blade, kind: KIND.trim, bare: ['foot'] });
+    b.box([core.x1 - 0.02, core.top, core.z1 - 0.02], [core.x2 + 0.02, core.top + 0.07, core.z2 + 0.02], { part: PART.blade, kind: KIND.trim, bare: ['foot'], faces: { top: KIND.roof } });
     // three steps all around, each with light under its edge
     STEPS.forEach(([out, y], n) => {
         const next = STEPS[n + 1]?.[1] ?? GROUND;
@@ -255,4 +262,25 @@ export function glassOf(house) {
     return b;
 }
 
-export { roundOf };
+/** The windows of a model: each as wide as a small room, one after the other around every floor. `[{k, n}]` beside the shape tells which is which. */
+export function windowsOf(house, each = 3.1) {
+    const b = createBody();
+    const bays = [];
+    const line = outline(house, OUT.glass, 5);
+    for (let k = 0; k < house.floors; k++) {
+        const y = k * STOREY;
+        line.forEach((p, i) => {
+            const q = line[(i + 1) % line.length];
+            const long = Math.hypot(q.x - p.x, q.z - p.z);
+            const n = Math.max(1, Math.round(long / each));
+            for (let j = 0; j < n; j++) {
+                const m = (t) => [p.x + (q.x - p.x) * t, p.z + (q.z - p.z) * t];
+                const [[ax, az], [bx, bz]] = [m(j / n), m((j + 1) / n)];
+                const wide = Math.max(1.2, long / n);
+                b.quad([[ax, y, az], [bx, y, bz], [bx, y + 2.7, bz], [ax, y + 2.7, az]], [[p.nx, 0, p.nz], [q.nx, 0, q.nz], [q.nx, 0, q.nz], [p.nx, 0, p.nz]], { kind: 3, part: k, uv: [[0, 0], [wide, 0], [wide, 2.7], [0, 2.7]], goes: [wide, 0, bays.length] });
+                bays.push({ k, wide: long / n });
+            }
+        });
+    }
+    return { b, bays };
+}

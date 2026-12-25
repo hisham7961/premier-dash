@@ -23,7 +23,7 @@ export function stackShader(shader, own, shared) {
     Object.assign(shader.uniforms, own, { uPlanOne: shared.uPlan, uLevelOne: shared.uLevel, uLampOne: shared.uLamp });
     shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nuniform vec4 uHouse;\nuniform float uRise;')
-        .replace('#include <logdepthbuf_vertex>', `if (uHouse.x > 0.5 && vAt.y > (uHouse.z + 1.0) * ${STOREY.toFixed(2)} - ${SLAB.toFixed(2)} && uRise > 0.0) { mvPosition += viewMatrix * vec4(0.0, uRise, 0.0, 0.0); gl_Position = projectionMatrix * mvPosition; }
+        .replace('#include <logdepthbuf_vertex>', `if (uHouse.x > 0.5 && vAt.y > (uHouse.z + 1.0) * ${STOREY.toFixed(2)} - ${(SLAB + 0.08).toFixed(2)} && uRise > 0.0) { mvPosition += viewMatrix * vec4(0.0, uRise, 0.0, 0.0); gl_Position = projectionMatrix * mvPosition; }
 #include <logdepthbuf_vertex>`);
     shader.fragmentShader = shader.fragmentShader
         .replace(HOOKS[0], `uniform vec4 uPlanOne; uniform vec4 uHouse; uniform vec4 uPlans[${MOST}]; uniform sampler2D uRooms; uniform vec3 uCast; uniform vec2 uDeep; uniform vec3 uRoomLight;
@@ -33,7 +33,7 @@ float bared() { return uHouse.x < 0.5 ? 1.0 : abs(storey() - uHouse.z) < 0.5 ? u
 float litHere() { vec4 q = planHere(); return uHouse.x > 0.5 ? mix(texture2D(uRooms, (vAt.xz - q.xy) * q.zw).r * uHouse.y, 1.0, bared()) : 1.0; }
 #define uPlan planHere()`)
         .replace(HOOKS[1], `uniform float uLevelOne;\n#define uLevel (uHouse.x > 0.5 ? storey() * ${STOREY.toFixed(2)} : uLevelOne)`)
-        .replace(HOOKS[2], 'uniform vec3 uLampOne;\n#define uLamp (uLampOne * litHere() * (uHouse.x > 0.5 ? 1.45 - 0.45 * bared() : 1.0))')
+        .replace(HOOKS[2], 'uniform vec3 uLampOne;\n#define uLamp (uLampOne * litHere() * (uHouse.x > 0.5 ? 1.9 - 0.9 * bared() : 1.0))')
         .replace(HOOKS[3], `if (uHouse.x > 0.5) {
     // under a ceiling: the sun only as far as it falls in below the slab, less of the sky, and the light of the room itself
     float open_ = bared();

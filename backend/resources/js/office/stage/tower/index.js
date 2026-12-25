@@ -29,8 +29,8 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
     const part = { value: 0 };
     cover.material.uniforms = { ...paper.material.uniforms, uPart: part };
     cover.material.fragmentShader = `uniform float uPart;\n${paper.material.fragmentShader.replace(/\}\s*$/, '    gl_FragColor.a = uPart;\n}')}`;
-    Object.assign(cover.material, { transparent: true, depthWrite: false });
-    cover.rotation.x = -Math.PI / 2; cover.frustumCulled = false; cover.renderOrder = 0.5; cover.visible = false;
+    Object.assign(cover.material, { transparent: true, depthWrite: true });
+    cover.rotation.x = -Math.PI / 2; cover.frustumCulled = false; cover.renderOrder = -1; cover.visible = false;
     const outside = [look.dome, look.street, sign.mesh];
     scene.add(...outside, cover);
 
@@ -177,7 +177,7 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
             if (dressed) for (const n of nightly) { n.was.copy(n.colour); n.colour.set(n.own); }
             const h = HOURS[name] ?? HOURS.light;
             inside.uHouse.value.y = 1;
-            inside.uRoomLight.value.set(1, 0.74, 0.46).multiplyScalar(name === 'dark' ? 0.92 : 0.4);
+            inside.uRoomLight.value.set(1, 0.74, 0.46).multiplyScalar(name === 'dark' ? 0.66 : 0.62);
             inside.uCast.value.copy(u.uFrom.value);
             inside.uDeep.value.y = name === 'dark' ? 0 : 1;
             return h;
@@ -199,7 +199,7 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
             const now = set();
             const here = people();
             relight(here);
-            dots.put(now.front < 1 ? here.filter((o) => marks.has(o.id)).map((o) => ({ x: o.x, y: o.y + 2.02, z: o.z, mark: marks.get(o.id) })) : [], scene);
+            dots.put(now.roofless < 1 ? here.filter((o) => marks.has(o.id) && (p === 0 || o.k <= into)).map((o) => ({ x: o.x, y: o.y + 2.02, z: o.z, mark: marks.get(o.id) })) : [], scene);
             stale = false;
             return { moving: moved || p !== before, done: false };
         },

@@ -11,11 +11,11 @@ const tone = (code) => new Color(code);
 export const STONE = { warm: '#d6c1a8', grey: '#aeaba6', white: '#ded9cf' };
 export const WOOD = { walnut: '#86604a', oak: '#bd9263' };
 /** The band of the slabs, and the metal of posts and frames. */
-export const METAL = { brass: ['#2b2521', '#9c7848'], teal: ['#17282b', '#4a6a68'], navy: ['#141d2e', '#56637c'] };
+export const METAL = { brass: ['#241e1a', '#7d6340'], teal: ['#17282b', '#2f4d4b'], navy: ['#141d2e', '#3c485f'] };
 
 /** Day and evening outside. `top`, `mid`, `edge`: the sky from above to the horizon. */
 export const HOURS = {
-    light: { top: '#c9d6de', mid: '#e2e4e1', edge: '#f3ede8', town: '#d9d5d0', sun: '#ffe9cb', strong: 1.55, ambient: '#dfe5ea', bounce: '#b9aa98', lamp: '#ffd9a4', lamps: 0.6, street: '#cdc5ba', night: 0 },
+    light: { top: '#c9d6de', mid: '#e2e4e1', edge: '#f3ede8', town: '#c9c6c3', sun: '#ffe8cc', strong: 1.22, ambient: '#c6d0da', bounce: '#8f857a', lamp: '#ffd9a4', lamps: 0.6, street: '#aaa297', night: 0 },
     dark: { top: '#0a1526', mid: '#152a43', edge: '#3a4a5c', town: '#13202f', sun: '#8fa8c8', strong: 0.1, ambient: '#33475f', bounce: '#1d1c1f', lamp: '#ffc27a', lamps: 1.55, street: '#22272f', night: 1 },
 };
 
@@ -26,13 +26,15 @@ uniform vec4 uBox; // width, depth, radius, floors
 uniform vec4 uPlans[${MOST}];
 uniform sampler2D uRooms;
 uniform float uNight, uLamps, uHover;
+uniform vec3 uPlace; // where this house stands; only on the table of the group is it not the origin
+uniform float uModel, uChosen;
 uniform vec3 uStone; uniform vec4 uCore; // x1, x2, front, top
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 float fbm(vec2 p) { float a = 0.0, w = 0.5; for (int i = 0; i < 4; i++) { a += w * noise(p); p = p * 2.03 + 17.1; w *= 0.5; } return a; }
 float beyond(vec2 p) { vec2 d = abs(p - uBox.xy * 0.5) - uBox.xy * 0.5 + uBox.z; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - uBox.z; }
 /** How brightly a room is lit, 0 to 1, by the floor and the place. */
-float litAt(float k, vec2 p) { vec4 q = uPlans[int(clamp(k, 0.0, uBox.w - 1.0))]; return texture2D(uRooms, (clamp(p, vec2(0.2), uBox.xy - 0.2) - q.xy) * q.zw).r; }
+float litAt(float k, vec2 p) { vec4 q = uPlans[int(clamp(k, 0.0, uBox.w - 1.0) + 0.5)]; return texture2D(uRooms, (clamp(p, vec2(0.2), uBox.xy - 0.2) - q.xy) * q.zw).r; }
 vec3 skyOf(vec3 d) {
     float h = max(d.y, 0.0);
     vec3 c = mix(uEdge, uMid, smoothstep(0.0, 0.2, h));
@@ -63,7 +65,9 @@ vec4 houseIn(vec3 p, vec3 r) {
     float soft = 0.16 + t * 0.03;
     float band = smoothstep(0.42 - soft, 0.42 + soft, in_) * smoothstep(${STOREY.toFixed(2)} + soft * 0.5, ${STOREY.toFixed(2)} - soft, in_);
     float body = smoothstep(-0.12, 0.0, storey_) * smoothstep(uBox.w + 0.1, uBox.w - 0.05, storey_);
-    float light_ = litAt(k, vec2(at.x, at.z) - vec2(0.0, 1.8));
+    float wide_ = 0.6 + t * 0.09;
+    vec2 q_ = vec2(at.x, at.z) - vec2(0.0, 1.8);
+    float light_ = 0.0; for (int i = -2; i <= 2; i++) light_ += litAt(k, q_ + vec2(float(i) * wide_, 0.0)) * 0.2;
     vec3 c = mix(uTop * 0.3, uLampTone * light_ * 0.5, band);
     out_.rgb = mix(out_.rgb, c, along * body * (1.0 - out_.a));
     out_.a = max(out_.a, along * body);
@@ -87,11 +91,12 @@ vec3 moved(vec3 p) {
 const BODY = /* glsl */`
 uniform vec3 uWood, uBand, uTrim;
 uniform sampler2D uMapAll;
+uniform vec4 uBoards[${MOST}];
 varying vec3 vAt, vN; varying vec2 vUv; varying float vKind, vPart;
 void main() {
     int kind = int(vKind + 0.5);
     vec3 n = normalize(vN);
-    vec3 look = normalize(vAt - cameraPosition);
+    vec3 look = normalize(vAt + uPlace - cameraPosition);
     float grazing = pow(1.0 - max(0.0, dot(n, -look)), 4.0);
     float out_ = beyond(vAt.xz);
     vec3 lamp = uLampTone * uLamps;
@@ -99,6 +104,7 @@ void main() {
     vec3 base = vec3(0.5), glow = vec3(0.0), shine = vec3(0.0);
     float open_ = 1.0; // how much of the sky it sees
     float sunny = 1.0;
+    float c_ = 0.0;
     float hovered = 1.0 - min(1.0, abs(vPart - uHover) * 4.0);
     if (kind == 0) { // travertine in large plates, cut along its bed
         vec2 p = abs(n.y) > 0.5 ? vAt.xz : vec2(abs(n.x) > 0.5 ? vAt.z : vAt.x, vAt.y);
@@ -115,21 +121,21 @@ void main() {
             // washed from below by lamps in the ground, and by a line of light under its cap
             float up = vAt.y - ${GROUND.toFixed(2)};
             float beam = 0.5 + 0.5 * cos((p.x - uCore.x) * 6.2831853 / 1.29);
-            float foot = (1.5 * exp(-up / 1.3) + 0.5 * exp(-up / 5.5)) * mix(0.55 + 0.9 * beam * beam, 1.0, smoothstep(0.6, 6.0, up)) * smoothstep(-0.05, 0.3, up);
+            float foot = (1.5 * exp(-up / 1.3) + 0.8 * exp(-up / 6.0)) * mix(0.55 + 0.9 * beam * beam, 1.0, smoothstep(0.6, 6.0, up)) * smoothstep(-0.05, 0.3, up);
             float head = exp(-(uCore.w - vAt.y) / 1.6) * 0.42;
             glow = base * lamp * (foot * 0.95 + head) * mix(0.35, 1.0, step(0.5, abs(n.z) + step(0.5, n.x)) );
         } else glow = base * lamp * (0.62 + 0.3 * exp(-abs(vAt.y - 2.8) * 0.8));
         shine = skyOf(reflect(look, n)) * grazing * 0.12;
     } else if (kind == 1 || kind == 2) {
-        base = kind == 1 ? uBand : vPart < -0.5 ? vec3(0.60, 0.40, 0.19) : uTrim;
+        base = kind == 1 ? uBand : vPart < -0.5 ? mix(vec3(0.33, 0.20, 0.08), vec3(0.60, 0.40, 0.19), uNight) : uTrim;
         vec3 r = reflect(look, n);
         vec3 seen_ = skyOf(vec3(r.x, abs(r.y) * 0.6 + 0.05, r.z));
         float brushed = 0.92 + 0.16 * noise(vec2(vUv.x * 0.6, vUv.y * 40.0));
-        shine = seen_ * base * (kind == 1 ? 1.1 : 1.6) * brushed + seen_ * grazing * 0.4;
+        shine = seen_ * base * (kind == 1 ? 1.1 : 1.25) * brushed + seen_ * grazing * 0.4;
         // warm from the rooms behind it
         float k = clamp(vPart, 0.0, uBox.w - 1.0);
-        if (vPart > -0.5) glow = base * lamp * litAt(k, vAt.xz - n.xz * 1.6) * (kind == 2 ? 0.75 : 0.08);
-        if (kind == 2 && vPart < -0.5) glow = base * uLampTone * mix(0.25, 1.9, uNight) * (0.8 + 0.2 * abs(n.z));
+        if (vPart > -0.5) glow = base * lamp * litAt(k, vAt.xz - n.xz * 1.6) * (kind == 2 ? 0.5 : 0.08);
+        if (kind == 2 && vPart < -0.5) glow = base * uLampTone * mix(0.06, 1.9, uNight) * (0.8 + 0.2 * abs(n.z));
         if (kind == 1) glow += uLampTone * hovered * 0.1;
         base *= 0.35;
     } else if (kind == 3) {
@@ -154,7 +160,7 @@ void main() {
         vec2 spot = (fract(vAt.xz / cell) - 0.5) * cell;
         float disc = inside_ ? smoothstep(0.1, 0.08, length(spot)) * smoothstep(1.7, 2.0, in_) : 0.0;
         float discGlow = inside_ ? exp(-length(spot) * 2.6) * smoothstep(1.4, 2.0, in_) : 0.0;
-        vec4 q = uPlans[int(clamp(k, 0.0, uBox.w - 1.0))];
+        vec4 q = uPlans[int(clamp(k, 0.0, uBox.w - 1.0) + 0.5)];
         float pools = texture2D(uMapAll, (vAt.xz - q.xy) * q.zw).r;
         glow = base * soft * level * (0.3 + 0.5 * pools + 0.7 * coveGlow + 0.35 * discGlow) * mix(0.8, 1.0, uNight);
         glow += uLampTone * level * (cove * 1.5 + disc * 1.5);
@@ -179,7 +185,7 @@ void main() {
     } else if (kind == 9) { // sheer curtains
         base = vec3(0.86, 0.82, 0.75);
         float fold = 0.5 + 0.5 * sin(vUv.x * 42.0 + sin(vUv.y * 3.0) * 0.5); base *= 0.62 + 0.38 * fold;
-        glow = base * lamp * litAt(vPart, vAt.xz) * 0.42; open_ = 0.4;
+        glow = base * lamp * litAt(vPart, vAt.xz) * mix(0.42, 0.62, smoothstep(0.0, 1.0, vUv.y)) ; open_ = 0.4;
     } else if (kind == 10) {
         vec2 w = vAt.xz * 1.1;
         vec3 m = normalize(vec3((noise(w * 1.7 + 3.0) - 0.5) * 0.02, 1.0, (noise(w * vec2(1.0, 3.2)) - 0.5) * 0.045));
@@ -199,7 +205,7 @@ void main() {
         base = uStreet * (0.92 + fine * (0.13 * (hash(floor(p)) - 0.5) + 0.12 * (noise(vAt.xz * 18.0) - 0.5))) * (1.0 - 0.3 * line_);
         float level = litAt(0.0, vAt.xz);
         glow = base * lamp * (0.55 * exp(-max(0.0, out_ - 4.4) * 0.42) * level + 0.75 * exp(-length(vec2(max(0.0, max(uCore.x - vAt.x, vAt.x - uCore.y)), vAt.z - uCore.z - 0.3)) * 0.8) * step(uCore.z, vAt.z));
-        vec3 m = normalize(vec3((noise(vAt.xz * 2.3) - 0.5) * 0.02, 1.0, (noise(vAt.xz * 1.9 + 7.0) - 0.5) * 0.05));
+        vec3 m = normalize(vec3((noise(vAt.xz * 2.3) - 0.5) * 0.008, 1.0, (noise(vAt.xz * 1.9 + 7.0) - 0.5) * 0.014));
         vec3 r = reflect(look, m); r.y = abs(r.y);
         vec4 h = houseIn(vAt, r);
         float f = 0.03 + 0.55 * pow(1.0 - max(0.0, -look.y), 5.0);
@@ -209,13 +215,40 @@ void main() {
         vec2 off = vec2(-uFrom.x, -uFrom.z) / uFrom.y * min(14.0, uBox.w * 3.2);
         float shade_ = beyond(vAt.xz - off * 0.5) - length(off) * 0.5;
         sunny = smoothstep(0.0, 2.5, shade_);
+    } else if (kind == 13) { // the edge of the board a model stands on
+        base = mix(vec3(0.07, 0.055, 0.045), vec3(0.5, 0.34, 0.17), uChosen);
+        glow = uLampTone * uChosen * 0.35;
+        shine = skyOf(reflect(look, n)) * grazing * 0.2;
+    } else if (kind == 14) { // the table: walnut in wide boards, light from above that ends before its edge, and the shade under each model
+        float board = floor(vAt.z / 9.0);
+        float figure_ = fbm(vec2(vAt.x * 0.045 + board * 13.0, vAt.z * 0.5 + 1.6 * fbm(vec2(vAt.x * 0.02 + board * 5.0, vAt.z * 0.12))));
+        base = mix(vec3(0.20, 0.115, 0.07), vec3(0.42, 0.27, 0.17), figure_) * (0.9 + 0.16 * hash(vec2(board, 5.0))) * mix(0.62, 1.0, uNight);
+        base *= 1.0 - 0.5 * (1.0 - smoothstep(0.03, 0.10 + fwidth(vAt.z), abs(fract(vAt.z / 9.0) - 0.5) * -9.0 + 4.5));
+        float shade_ = 1.0;
+        for (int i = 0; i < ${MOST}; i++) {
+            vec4 b = uBoards[i];
+            vec2 d = abs(vAt.xz - b.xy - vec2(3.0, -1.5)) - b.zw;
+            shade_ *= mix(1.0, 0.42, 1.0 - smoothstep(0.0, 9.0, length(max(d, 0.0)) + 0.01));
+            vec2 e = abs(vAt.xz - b.xy) - b.zw;
+            glow += b.z > 0.0 ? base * lamp * 0.32 * exp(-length(max(e, 0.0)) * 0.16) * uNight : vec3(0.0);
+        }
+        glow *= 0.8;
+        vec3 r = reflect(look, n);
+        shine = skyOf(r) * (0.03 + 0.25 * grazing);
+        base *= shade_;
+        float away = length((vAt.xz - uBox.xy) / max(uBox.z, 1.0));
+        c_ = smoothstep(0.75, 1.9, away);
     } else {
-        base = vec3(0.42, 0.41, 0.4) * (0.85 + 0.3 * noise(vAt.xz * 30.0));
+        // the roof: fine stone in fields, darker where rain has run
+        vec2 field = abs(fract(vAt.xz / vec2(4.0, 3.0)) - 0.5) * vec2(4.0, 3.0);
+        float seam = 1.0 - smoothstep(0.03, 0.05 + fwidth(vAt.x) + fwidth(vAt.z), min(2.0 - field.x, 1.5 - field.y));
+        base = uStone * (0.5 + 0.09 * fbm(vAt.xz * 0.5) + 0.05 * hash(floor(vAt.xz / vec2(4.0, 3.0)))) * (1.0 - 0.22 * seam);
     }
     vec3 around = mix(uBounce, uAmbient, n.y * 0.5 + 0.5) * open_;
     vec3 c = base * (around + uSun * max(0.0, dot(n, uFrom)) * sunny) + glow + shine;
     c = toned(c);
-    if (kind == 11) { float away = length(vAt.xz - uBox.xy * 0.5); c = mix(c, toned(skyOf(vec3(look.x, 0.0, look.z))), smoothstep(45.0, 190.0, away)); }
+    if (kind == 11 && uModel < 0.5) { float away = length(vAt.xz - uBox.xy * 0.5); c = mix(c, toned(mix(uEdge, uTown, 0.72)), smoothstep(35.0, 170.0, away)); }
+    c = mix(c, toned(uEdge), c_);
     gl_FragColor = vec4(c, 1.0);
     #include <colorspace_fragment>
 }`;
@@ -224,13 +257,39 @@ const PANES = /* glsl */`
 varying vec3 vAt, vN; varying vec2 vUv; varying float vKind, vPart;
 uniform float uShaft[${MOST + 1}];
 uniform float uFront, uInto;
+varying vec3 vRoom;
 void main() {
     vec3 n = normalize(vN);
-    vec3 look = normalize(vAt - cameraPosition);
+    vec3 look = normalize(vAt + uPlace - cameraPosition);
     if (dot(n, look) > 0.0) n = -n;
     float bare = max(0.0, dot(n, -look));
     float edge_ = pow(1.0 - bare, 3.0);
-    if (vKind < 0.5) {
+    if (vKind > 2.5) {
+        // a window of a model: behind it a small room, reckoned from where one looks through the pane. Lit when it is said to be.
+        vec3 t = vec3(n.z, 0.0, -n.x);
+        vec3 d = vec3(dot(look, t), look.y, max(0.05, -dot(look, n)));
+        vec3 room = vec3(vRoom.x, 2.7, 4.6);
+        vec3 o = vec3(vUv.x, vUv.y, 0.0);
+        vec3 far_ = (step(0.0, d) * room - o) / (d + sign(d) * 1e-4 + 1e-6);
+        float hit = min(far_.x, min(far_.y, far_.z));
+        vec3 q = o + d * hit;
+        float seed = hash(vec2(vRoom.z, vPart * 3.7));
+        vec3 c;
+        if (hit == far_.y) c = d.y > 0.0 ? vec3(0.95, 0.9, 0.82) * (0.8 + 0.5 * exp(-length(q.xz - room.xz * 0.5) * 1.2)) : mix(vec3(0.34, 0.2, 0.12), vec3(0.45, 0.4, 0.34), step(0.5, seed));
+        else { c = hit == far_.z ? mix(vec3(0.78, 0.66, 0.52), vec3(0.42, 0.26, 0.17), step(0.62, seed)) : vec3(0.74, 0.68, 0.6); c *= 0.62 + 0.38 * q.y / 2.7; if (hit == far_.z) c *= 1.0 - 0.55 * step(q.y, 1.9) * step(0.35, fract(q.x / 1.9 + seed)) * step(fract(q.y / 0.42), 0.82) * step(0.45, fract(seed * 7.0)); }
+        // a table where the people of this room would be, in shadow against the wall
+        float at_ = 2.1 / d.z; vec3 m = o + d * at_;
+        if (at_ < hit && m.y < 0.76 && m.x > room.x * 0.18 && m.x < room.x * 0.82) c = vec3(0.2, 0.125, 0.085) * (m.y > 0.7 ? 2.2 : 1.0);
+        float on = vRoom.y;
+        vec3 lit = c * uLampTone * mix(0.95, 1.3, uNight) * (1.05 - 0.1 * q.z);
+        vec3 dim = c * mix(uAmbient * 0.42, uAmbient * 0.22 + uLampTone * 0.025, uNight);
+        vec3 r = reflect(look, n);
+        vec3 seen_ = skyOf(vec3(r.x, abs(r.y) + 0.06, r.z));
+        c = mix(dim, lit, on) * (1.0 - edge_ * 0.5) + seen_ * (0.07 + edge_ * 0.5) * mix(1.0, 0.7, on);
+        float frame_ = min(min(vUv.x, room.x - vUv.x), vUv.y);
+        c *= 0.3 + 0.7 * smoothstep(0.05, 0.05 + fwidth(vUv.x), frame_);
+        gl_FragColor = vec4(toned(c), 1.0);
+    } else if (vKind < 0.5) {
         // each pane stands a hair differently, so the sky breaks from one to the next
         float pane = floor(vUv.x / 1.95);
         vec3 m = normalize(n + vec3((hash(vec2(pane, vPart)) - 0.5) * 0.035, (hash(vec2(vPart, pane + 9.0)) - 0.5) * 0.02, 0.0));
@@ -273,9 +332,9 @@ void main() {
     if (p.y > -0.02 && p.y < 0.2) {
         float id;
         float back = town(p, 3.0, 0.052, 0.105, id);
-        c = mix(c, mix(uEdge, uTown, 0.35), back * 0.55);
+        c = mix(c, mix(uEdge, uTown, 0.45), back * 0.75);
         float front = town(p + vec2(0.4, 0.0), 8.0, 0.037, 0.062, id);
-        c = mix(c, mix(uEdge, uTown, 0.8), front * 0.7);
+        c = mix(c, mix(uEdge, uTown, 0.72), max(front * 0.85, smoothstep(0.012, 0.0, p.y)));
         if (uNight > 0.5) for (int k = 0; k < 2; k++) {
             float size = k == 0 ? 0.0125 : 0.0085;
             vec2 q = p / size + float(k) * 7.3; vec2 cell = floor(q);
@@ -295,7 +354,7 @@ varying vec3 vN; varying float vUp, vSeed; varying vec3 vAt;
 void main() {
     vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
     vec3 deep = mix(vec3(0.05, 0.11, 0.045), vec3(0.13, 0.20, 0.07), vSeed);
-    vec3 look = normalize(vAt - cameraPosition);
+    vec3 look = normalize(vAt + uPlace - cameraPosition);
     float through = pow(max(0.0, dot(look, uFrom)), 2.0) * 0.6;
     vec3 c = deep * (mix(uBounce, uAmbient, n.y * 0.5 + 0.5) * (0.45 + 0.55 * vUp) + uSun * (max(0.0, dot(n, uFrom)) + through) * (0.35 + 0.65 * vUp));
     // lit from the ground: strongest below, and through the leaves
@@ -316,21 +375,21 @@ export function createLook() {
         uTop: { value: new Color() }, uMid: { value: new Color() }, uEdge: { value: new Color() }, uTown: { value: new Color() }, uSun: { value: new Color() }, uAmbient: { value: new Color() },
         uBounce: { value: new Color() }, uLampTone: { value: new Color() }, uStreet: { value: new Color() }, uFrom: { value: new Vector3(-0.62, 1.25, 0.5).normalize() },
         uBox: { value: new Vector4() }, uPlans: { value: Array.from({ length: MOST }, () => new Vector4(0, 0, 1, 1)) }, uRooms: { value: null }, uMapAll: { value: null },
-        uNight: { value: 0 }, uLamps: { value: 1 }, uHover: { value: -9 },
+        uNight: { value: 0 }, uLamps: { value: 1 }, uHover: { value: -9 }, uPlace: { value: new Vector3() }, uModel: { value: 0 }, uChosen: { value: 0 }, uBoards: { value: Array.from({ length: MOST }, () => new Vector4(0, 0, -99, -99)) },
         uInto: { value: -9 }, uFront: { value: 0 }, uRise: { value: 0 }, uGone: { value: 0 }, uCut: { value: 1e3 },
         uStone: { value: new Color() }, uWood: { value: new Color() }, uBand: { value: new Color() }, uTrim: { value: new Color() }, uCore: { value: new Vector4() },
         uShaft: { value: new Array(MOST + 1).fill(0) },
     };
     const vertex = `${MOVES}
-attribute float _kind; varying vec3 vAt, vN; varying vec2 vUv; varying float vKind, vPart;
-void main() { vN = normal; vUv = uv; vKind = _kind; vPart = _part; vAt = position; vec3 p = moved(position); vAt.y = p.y > position.y + 0.001 ? position.y : p.y; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
+uniform vec3 uPlace; attribute float _kind; varying vec3 vAt, vN; varying vec2 vUv; varying float vKind, vPart; varying vec3 vRoom;
+void main() { vRoom = _goes; vN = normal; vUv = uv; vKind = _kind; vPart = _part; vAt = position; vec3 p = moved(position); vAt.y = p.y > position.y + 0.001 ? position.y : p.y; gl_Position = projectionMatrix * viewMatrix * vec4(p + uPlace, 1.0); }`;
     const body = new ShaderMaterial({ toneMapped: false, uniforms: u, vertexShader: vertex, fragmentShader: COMMON + BODY });
     const panes = new ShaderMaterial({ toneMapped: false, transparent: true, depthWrite: false, side: DoubleSide, uniforms: u, vertexShader: vertex, fragmentShader: COMMON + PANES });
     const sky = new ShaderMaterial({ toneMapped: false, depthWrite: false, depthTest: false, side: DoubleSide, uniforms: u, vertexShader: 'varying vec3 vDir; void main() { vDir = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); gl_Position = p.xyww; }', fragmentShader: COMMON + SKY });
     const leaf = new ShaderMaterial({
         toneMapped: false, side: DoubleSide, uniforms: u,
-        vertexShader: `uniform float uGone; attribute vec4 _root; attribute float _seed; varying vec3 vN; varying vec3 vAt; varying float vUp, vSeed;
-void main() { vec4 at = instanceMatrix * vec4(position, 1.0); at.xyz = mix(at.xyz, _root.xyz, uGone); vAt = at.xyz; vN = mat3(instanceMatrix) * normal; vUp = _root.w; vSeed = _seed; gl_Position = projectionMatrix * viewMatrix * at; }`,
+        vertexShader: `uniform float uGone; uniform vec3 uPlace; attribute vec4 _root; attribute float _seed; varying vec3 vN; varying vec3 vAt; varying float vUp, vSeed;
+void main() { vec4 at = instanceMatrix * vec4(position, 1.0); at.xyz = mix(at.xyz, _root.xyz, uGone); vAt = at.xyz; vN = mat3(instanceMatrix) * normal; vUp = _root.w; vSeed = _seed; gl_Position = projectionMatrix * viewMatrix * vec4(at.xyz + uPlace, 1.0); }`,
         fragmentShader: COMMON + LEAF,
     });
     const street = new Mesh(new PlaneGeometry(1200, 1200).rotateX(-Math.PI / 2), body);

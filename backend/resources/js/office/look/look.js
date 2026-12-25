@@ -5,6 +5,11 @@ import { LAYOUTS, sampleFigures } from '../samples.js';
 const asked = new URLSearchParams(location.search);
 const light = asked.get('light') ?? 'light';
 document.body.classList.toggle('dark', light === 'dark');
+if (asked.has('table')) { // table=5: the houses of so many offices
+    const [{ openTable }, { trialOffices }] = await Promise.all([import('../table.js'), import('../stage/tower/trial.js')]);
+    window.office = openTable(document.getElementById('office'), { offices: trialOffices(Number(asked.get('table'))), light, quality: asked.get('quality') ?? 'auto', motion: asked.get('motion') ?? 'full', onSpots(spots) { window.spots = spots; }, onReady() { window.isReady = true; }, onTrouble(what) { window.trouble = what; }, onPick(pick) { window.picked = pick; } });
+    await new Promise(() => {});
+}
 // house=5: a trial house of so many floors, seen from outside (`stage/tower/trial.js`)
 const layout = asked.has('house') ? (await import('../stage/tower/trial.js')).trialLayout(Number(asked.get('house')), asked.get('id') ?? undefined, asked.has('stone') ? { stone: asked.get('stone'), wood: asked.get('wood'), accent: asked.get('accent') } : undefined) : LAYOUTS[asked.get('office') ?? 'small']();
 const people = sampleFigures(layout, Number(asked.get('people') ?? 8));
