@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Quality;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Models\User;
@@ -143,6 +144,7 @@ final readonly class WhoMayReview
             $order->reviewer_user_id, $worker?->reviewer_user_id,
             ...$reviewers->where('department_id', $order->department_id)->pluck('user_id'), ...$reviewers->pluck('user_id'),
             $order->responsible_user_id, $worker?->responsible_user_id, ...$colleagues->pluck('user_id'), $order->on_behalf_of,
+            ...self::whoeverHoldsTheRight($office),
         ];
 
         return collect(array_values(array_unique(array_filter($numbers))))->map(static fn (int|string $one): ?User => OfficesInReach::person((int) $one, (int) $office->id))->filter()->values();
@@ -165,5 +167,17 @@ final readonly class WhoMayReview
         }
 
         return $found;
+    }
+
+    /**
+     * Whoever may review in the office without being named in it, the owner after everybody else.
+     *
+     * @return list<int>
+     */
+    private static function whoeverHoldsTheRight(WorkforceOffice $office): array
+    {
+        return ReadOnce::of('who may review in the office '.$office->id, static fn (): array => User::query()->with(['role.permissions', 'permissionOverrides'])->where('is_active', true)->orderBy('id')->get()
+            ->filter(static fn (User $one): bool => ($one->actsAsOwner() || $one->hasPermission(Permissions::WORKFORCE_REVIEW)) && OfficesInReach::holdsFor($one, Permissions::WORKFORCE_REVIEW, $office))
+            ->sortBy(static fn (User $one): bool => $one->actsAsOwner())->modelKeys());
     }
 }

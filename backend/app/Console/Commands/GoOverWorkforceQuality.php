@@ -25,11 +25,11 @@ final class GoOverWorkforceQuality extends Command
             return self::SUCCESS;
         }
 
-        foreach ($offices->upkeep(static fn () => WorkforceOffice::query()->orderBy('id')->get()) as $office) {
+        foreach ($offices->upkeep(static fn () => WorkforceOffice::query()->with(['members', 'legalEntity'])->orderBy('id')->get()) as $office) {
             try {
                 $offices->upkeep(function () use ($office, $auditing, $measures): void {
-                    $did = $auditing->goOver($office);
                     $kept = $measures->keepTheMonth($office);
+                    $did = $auditing->goOver($office);
                     $this->line("office {$office->id}: {$did['drawn']} drawn, {$did['contradictions']} contradict, {$did['taken_back']} taken back, {$did['asked_again']} asked again, {$kept} measures kept");
                 }, $office);
             } catch (Throwable $broken) {

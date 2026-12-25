@@ -207,7 +207,7 @@ final readonly class Inspection
         $names = static fn (LegalEntity $one): array => array_filter([$one->name, $one->name_ar, $one->short_name]);
         $all = LegalEntity::query()->get(['id', 'name', 'name_ar', 'short_name']);
         [$ours, $theirs] = $all->partition(static fn (LegalEntity $one): bool => in_array((int) $one->id, $office->companyIds(), true));
-        $own = $ours->flatMap($names)->map(mb_strtolower(...))->all();
+        $own = $ours->flatMap($names)->map(static fn (string $name): string => mb_strtolower($name))->all();
 
         // Two companies may share a name, and then it names nobody else.
         return $theirs->flatMap($names)->reject(static fn (string $name): bool => array_any($own, static fn (string $ours): bool => str_contains($ours, mb_strtolower($name))))->unique()->values()->all();

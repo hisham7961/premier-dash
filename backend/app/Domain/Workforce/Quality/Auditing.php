@@ -12,6 +12,10 @@ use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceReview;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Throwable;
 
 /**
  * The look of the Chief Auditor over finished work: so many of a hundred by their risk, drawn by their number and not
@@ -44,34 +48,63 @@ final readonly class Auditing
         $auditors = WorkforceDeployment::query()->with('employee')->where('office_id', $office->id)->whereNotNull('version_id')->get()
             ->filter(static fn (WorkforceDeployment $one): bool => in_array($one->employee?->template_key, self::AUDITORS, true) && $one->isAtWork())
             ->sortBy(static fn (WorkforceDeployment $one): int => (int) array_search($one->employee?->template_key, self::AUDITORS, true))->values();
-        $finished = WorkforceDeliverable::query()->whateverItNeeds()->with(['deployment.department', 'run.steps'])->where('office_id', $office->id)->where('state', WorkforceDeliverable::PASSED)->where('settled_at', '>=', now()->subDays(self::DAYS))
-            ->whereNotIn('id', WorkforceReview::query()->whateverItNeeds()->whereIn('kind', [WorkforceReview::SAMPLE, WorkforceReview::THIRD_LOOK])->select('deliverable_id'))->orderBy('id')->limit(500)->get();
+        // Each is gone over once. Forgotten, it begins with the days anew, and nothing is asked for twice.
+        $place = 'workforce.quality.gone_over.'.$office->id;
+        $since = max(CarbonImmutable::parse(Cache::get($place, '2000-01-01')), now()->subDays(self::DAYS)->toImmutable());
+        $finished = WorkforceDeliverable::query()->whateverItNeeds()->with(['deployment.department', 'run.steps'])->where('office_id', $office->id)->where('state', WorkforceDeliverable::PASSED)->where('settled_at', '>=', $since)
+            ->whereNotIn('id', WorkforceReview::query()->whateverItNeeds()->whereIn('kind', [WorkforceReview::SAMPLE, WorkforceReview::THIRD_LOOK])->select('deliverable_id'))->orderBy('settled_at')->orderBy('id')->limit(500)->get();
 
         foreach ($finished as $made) {
-            $order = WorkforceOrder::query()->whateverItNeeds()->find($made->order_id);
-
-            if ($order === null || $order->stage !== Stage::Completed || $did['drawn'] + $did['contradictions'] >= self::AT_ONCE) {
-                continue;
+            if ($did['drawn'] + $did['contradictions'] >= self::AT_ONCE) {
+                break;
             }
 
-            $kind = $this->inspection->ofResult($made, $order, $office, askAgain: false)->about;
-
-            foreach (array_slice(Contradictions::of($made, $office), 0, 1) as $other) {
-                $beside = WorkforceDeliverable::query()->whateverItNeeds()->findOrFail($other['deliverable']);
-                // The later one is laid beside the earlier, and the pair once.
-                $did['contradictions'] += (int) $beside->id < (int) $made->id && $this->desk->thirdLook($made, $beside, $order, $office, $kind)[0] !== null ? 1 : 0;
+            try {
+                [$drawn, $contradicts] = $this->lookAt($made, $office, $auditors);
+                $did['drawn'] += $drawn;
+                $did['contradictions'] += $contradicts;
+            } catch (Throwable $broken) {
+                // One result that cannot be read does not keep the others from being looked at.
+                report($broken);
             }
 
-            // Whoever had a person look already is not looked at twice.
-            if (! self::isDrawn((int) $made->id, $this->rules->for($office, $kind, $made->deployment?->department?->key)->sample[$order->risk] ?? 100) || $made->settled_by_user_id !== null) {
-                continue;
-            }
-
-            $auditor = $auditors->first(fn (WorkforceDeployment $one): bool => $this->who->keepsEmployee($one, $made, $order, $office) === []);
-            $did['drawn'] += $this->desk->draw($made, $order, $office, $kind, $auditor)[0] === null ? 0 : 1;
+            $since = $made->settled_at;
         }
 
+        Cache::put($place, CarbonImmutable::parse($since)->toIso8601String(), now()->addDays(self::DAYS));
+
         return $did;
+    }
+
+    /**
+     * @param  Collection<int, WorkforceDeployment>  $auditors
+     * @return array{0: int, 1: int} how many looks were asked for because it was drawn, and because it contradicts
+     */
+    private function lookAt(WorkforceDeliverable $made, WorkforceOffice $office, Collection $auditors): array
+    {
+        $order = WorkforceOrder::query()->whateverItNeeds()->find($made->order_id);
+
+        if ($order === null || $order->stage !== Stage::Completed) {
+            return [0, 0];
+        }
+
+        $kind = $this->inspection->ofResult($made, $order, $office, askAgain: false)->about;
+        $contradicts = 0;
+
+        foreach (array_slice(Contradictions::of($made, $office), 0, 1) as $other) {
+            $beside = WorkforceDeliverable::query()->whateverItNeeds()->findOrFail($other['deliverable']);
+            // The later one is laid beside the earlier, and the pair once.
+            $contradicts = (int) $beside->id < (int) $made->id && $this->desk->thirdLook($made, $beside, $order, $office, $kind)[0] !== null ? 1 : 0;
+        }
+
+        // Whoever had a person look already is not looked at twice.
+        if ($made->settled_by_user_id !== null || ! self::isDrawn((int) $made->id, $this->rules->for($office, $kind, $made->deployment?->department?->key)->sample[$order->risk] ?? 100)) {
+            return [0, $contradicts];
+        }
+
+        $auditor = $auditors->first(fn (WorkforceDeployment $one): bool => $this->who->keepsEmployee($one, $made, $order, $office) === []);
+
+        return [$this->desk->draw($made, $order, $office, $kind, $auditor)[0] === null ? 0 : 1, $contradicts];
     }
 
     /** By its number alone: the same every time it is asked, and known to nobody beforehand. */

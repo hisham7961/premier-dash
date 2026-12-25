@@ -19,7 +19,7 @@ final readonly class MoneyIsNamed implements Check
 
     public function severity(): Severity
     {
-        return Severity::Material;
+        return Severity::Critical;
     }
 
     public function look(Inspected $result): Found

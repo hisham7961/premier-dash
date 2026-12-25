@@ -41,7 +41,7 @@ final class QualityController extends Controller
     {
         $since = now()->subDays(self::DAYS);
         $reviews = static fn () => WorkforceReview::query()->where('office_id', $office->id);
-        $count = static fn ($of, string $by) => $of->toBase()->selectRaw($by.' as k, count(*) as n')->groupBy($by)->pluck('n', 'k')->map(intval(...));
+        $count = static fn ($of, string $by) => $of->toBase()->selectRaw($by.' as k, count(*) as n')->groupBy($by)->pluck('n', 'k')->map(static fn (mixed $one): int => (int) $one);
         $waiting = $count($reviews()->where('state', WorkforceReview::WAITING), 'kind');
         $given = $reviews()->where('state', WorkforceReview::GIVEN)->where('given_at', '>=', $since);
         $verdicts = $count((clone $given)->whereIn('kind', [WorkforceReview::DUE, WorkforceReview::SAMPLE]), 'verdict');
@@ -79,7 +79,7 @@ final class QualityController extends Controller
             }, KindOfWork::ALL),
             'bounds' => QualityRules::BOUNDS, 'least_drawn' => QualityRules::LEAST_DRAWN,
             'departments' => WorkforceDepartment::query()->where('office_id', $office->id)->orderBy('id')->get()->map(static fn (WorkforceDepartment $one): array => ['key' => $one->key, 'name' => $one->name_en, 'name_ar' => $one->name_ar])->all(),
-            'checks' => array_map(static fn (string $key): array => ['key' => $key, 'moment' => isset(CheckList::before()[$key]) ? 'before' : 'after', 'may_be_set_aside' => CheckList::mayBeSetAside($key)] + View::check($key), array_keys(CheckList::all())),
+            'checks' => array_map(static fn (array $one): array => $one + View::check($one['key']), CheckList::all()),
             'choices' => ['levels' => View::named('levels', WhoLooks::LEVELS), 'issues' => View::named('issues', Issues::ALL), 'severities' => View::named('severities', array_column(Severity::cases(), 'value'))],
             'versions' => $versions->map(static fn (WorkforceQualityRule $one): array => ['number' => $one->number, 'why' => $one->why, 'by' => Who::person($people->get($one->made_by)), 'at' => $one->created_at?->toIso8601String()])->all(),
             'may' => OfficesInReach::holdsFor($request->user(), Permissions::WORKFORCE_GOVERN, $office) ? ['change'] : [],

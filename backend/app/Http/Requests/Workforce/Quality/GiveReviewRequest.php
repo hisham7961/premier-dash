@@ -13,6 +13,8 @@ use Illuminate\Validation\Rule;
 /** What a person says about a result they have read. `seen` and `digest` are the ones they read. */
 final class GiveReviewRequest extends FormRequest
 {
+    use IsAboutARecord;
+
     /** @return array<string, list<mixed>> */
     public function rules(): array
     {
@@ -29,5 +31,10 @@ final class GiveReviewRequest extends FormRequest
             'findings.*.said' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'findings.*.task' => ['sometimes', 'boolean'],
         ];
+    }
+
+    protected function record(): array
+    {
+        return [WorkforceReview::class, 'review'];
     }
 }

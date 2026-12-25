@@ -101,7 +101,7 @@ final class WorkforceReviewView
      */
     public static function checks(Collection $checks): array
     {
-        $order = array_flip(array_keys(CheckList::all()));
+        $order = array_flip(array_column(CheckList::all(), 'key'));
 
         return $checks->sortBy(static fn (WorkforceCheck $one): int => $order[$one->key] ?? 99)->map(static fn (WorkforceCheck $one): array => [
             'key' => $one->key, ...self::check($one->key), 'moment' => self::word('moments', $one->moment), 'state' => self::word('check_states', $one->state), 'severity' => $one->severity === null ? null : self::word('severities', $one->severity),

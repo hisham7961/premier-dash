@@ -45,7 +45,7 @@ final class PerformanceController extends Controller
     {
         [$from, $until] = $this->days($request, $office);
         $staff = WorkforceDeployment::query()->with(['employee', 'department', 'version'])->where('office_id', $office->id)->whereNotNull('version_id')->orderBy('department_id')->orderBy('id')->get();
-        $all = $this->measures->records($office, $staff->pluck('id')->map(intval(...))->all(), $from, $until);
+        $all = $this->measures->records($office, $staff->pluck('id')->map(static fn (mixed $one): int => (int) $one)->all(), $from, $until);
         $load = self::load($office, null);
         $costs = $this->costs($request->user(), $office, $from, $until);
 
@@ -145,7 +145,7 @@ final class PerformanceController extends Controller
     private static function load(WorkforceOffice $office, ?int $deployment): Collection
     {
         return WorkforceOrder::query()->whateverItNeeds()->where('office_id', $office->id)->whereNotNull('deployment_id')->when($deployment, static fn ($of) => $of->where('deployment_id', $deployment))->whereNotIn('stage', [Stage::Completed, Stage::Closed, Stage::Cancelled])->toBase()
-            ->selectRaw("deployment_id, count(*) as open, count(*) filter (where due_at < now()) as late, count(*) filter (where stage = 'in_review') as in_review, count(*) filter (where stage in ('blocked', 'failed')) as stuck")->groupBy('deployment_id')->get()->keyBy('deployment_id');
+            ->selectRaw("deployment_id, count(*) as open, count(*) filter (where due_at < ?) as late, count(*) filter (where stage = 'in_review') as in_review, count(*) filter (where stage in ('blocked', 'failed')) as stuck", [now()->utc()->toDateTimeString()])->groupBy('deployment_id')->get()->keyBy('deployment_id');
     }
 
     /** @return array{open: int, late: int, in_review: int, stuck: int} */
@@ -163,7 +163,7 @@ final class PerformanceController extends Controller
 
     private static function median(MeasureRecords $of): ?int
     {
-        $all = $of->runs->where('outcome', '<>', 'failed')->pluck('seconds')->filter(static fn (mixed $one): bool => $one !== null)->map(intval(...))->sort()->values();
+        $all = $of->runs->where('outcome', '<>', 'failed')->pluck('seconds')->filter(static fn (mixed $one): bool => $one !== null)->map(static fn (mixed $one): int => (int) $one)->sort()->values();
 
         return $all->isEmpty() ? null : $all[intdiv($all->count() - 1, 2)];
     }

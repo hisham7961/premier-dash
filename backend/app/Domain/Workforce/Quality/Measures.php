@@ -88,7 +88,7 @@ final readonly class Measures
             'findings_held' => self::ended($of->findings, 'nothing_was_found', static fn (object $one): bool => $one->stage !== 'cancelled', ['completed', 'closed', 'cancelled'], $made, $none),
             'answered_for' => ($given = $of->orders->filter(static fn (object $one): bool => $one->given_now))->isEmpty() ? $none('no_work_yet')
                 : $made(Measured::VERIFIED, $given->whereNotNull('responsible_user_id')->count(), $given->count(), $given->count(), $given->count()),
-            'broke_off' => $of->runs->isEmpty() ? $none('no_work_yet') : $made(Measured::VERIFIED, $of->runs->where('outcome', 'failed')->count(), $of->runs->count(), $of->runs->count(), $of->runs->count()),
+            'broke_off' => $of->runs->isEmpty() ? $none('no_work_yet') : $made(Measured::VERIFIED, $of->runs->where('broke', true)->count(), $of->runs->count(), $of->runs->count(), $of->runs->count()),
             default => $none('not_known'),
         };
     }
@@ -123,7 +123,7 @@ final readonly class Measures
         $over = $this->clock->today($office)->startOfMonth()->subMonthNoOverflow();
         [$from, $until] = [$over->toDateString(), $over->endOfMonth()->toDateString()];
         $employees = WorkforceDeployment::query()->with(['employee', 'department', 'version'])->where('office_id', $office->id)->get();
-        $all = $employees->isEmpty() ? null : $this->records($office, $employees->pluck('id')->map(intval(...))->all(), $from, $until);
+        $all = $employees->isEmpty() ? null : $this->records($office, $employees->pluck('id')->map(static fn (mixed $one): int => (int) $one)->all(), $from, $until);
         $kept = 0;
 
         foreach ($employees as $employee) {

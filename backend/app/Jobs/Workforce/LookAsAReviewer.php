@@ -62,7 +62,7 @@ final class LookAsAReviewer implements ShouldQueue
                     return;
                 }
 
-                $problems = $look->over($review, ActingFor::employee($employee, $person, $office, $employee->version->terms['permissions'] ?? [], $order));
+                $problems = $look->over($review, ActingFor::employee($employee, $person, $office, $employee->version->terms['permissions'] ?? []));
                 $problems === [] || Log::info('workforce.review.not_given', ['review' => $this->review, 'why' => $problems[0]]);
             });
         } catch (OfficeIsClosed) {

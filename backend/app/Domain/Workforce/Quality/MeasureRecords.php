@@ -23,7 +23,7 @@ final readonly class MeasureRecords
      * @param  Collection<int, object>  $reviews  given: order_id, worker_id, worker_version_id, verdict, issues, by_ai, kind
      * @param  Collection<int, object>  $orders  by number: id, deployment_id, version_id, asked_by_deployment_id, kind, work, due_at, stage, ended_at, responsible, look_on
      * @param  array<int, true>  $sentBack  orders something of which went back
-     * @param  Collection<int, object>  $runs  ended: deployment_id, version_id, outcome, seconds, model
+     * @param  Collection<int, object>  $runs  ended: deployment_id, version_id, outcome, broke, seconds, model
      * @param  Collection<int, object>  $findings  found by a reviewing employee: reviewer, version, stage of the work it became
      * @param  Collection<int, object>  $handed  work given by an employee: by, version, id, stage, went_back
      * @param  Collection<int, object>  $forecasts  came due: deployment_id, version_id, order_id, error in thousandths
@@ -60,7 +60,7 @@ final readonly class MeasureRecords
         $sentBack = DB::table('workforce_deliverables')->where('office_id', $office)->whereIn('order_id', $orders->keys())->whereIn('state', ['sent_back', 'refused'])->distinct()->pluck('order_id')->mapWithKeys(static fn (int $id): array => [$id => true])->all();
         $runs = DB::table('workforce_runs as r')->where('r.office_id', $office)->whereIn('r.deployment_id', $employees)->where('r.state', 'ended')->where('r.ended_at', '>=', $from)->where('r.ended_at', '<', $until)
             ->leftJoin('workforce_deliverables as d', 'd.run_id', '=', 'r.id')
-            ->get(['r.order_id', 'r.deployment_id', 'r.version_id', 'r.outcome', 'd.model', DB::raw('extract(epoch from (r.ended_at - r.began_at))::bigint as seconds')]);
+            ->get(['r.order_id', 'r.deployment_id', 'r.version_id', 'r.outcome', 'd.model', 'r.seconds', DB::raw("(r.outcome = 'failed' or (r.outcome = 'retry' and r.why <> 'it_did_not_pass')) as broke")]);
         $findings = collect(DB::select("select v.reviewer_deployment_id as deployment_id, v.reviewer_version_id as version_id, o.id as order_id, o.stage from workforce_reviews v
             cross join lateral jsonb_array_elements(v.findings) f join workforce_orders o on o.id = (f->>'order')::bigint
             where v.office_id = ? and v.state = 'given' and v.given_at >= ? and v.given_at < ? and v.reviewer_deployment_id = any(?::bigint[])", [$office, $from, $until, '{'.implode(',', $employees).'}']));
