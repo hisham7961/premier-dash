@@ -16,7 +16,7 @@ final class DesignDocumentsTest extends TestCase
 
     private const DOCUMENT = '../docs/v4/DATA_MODEL_AND_MIGRATION.md';
 
-    private const PAGES = '../docs/v5/data/*.md';
+    private const PAGES = '../docs/v[56]/data/*.md';
 
     private const PORTS = '../docs/v4/JOINING_SURFACE.md';
 
@@ -29,7 +29,7 @@ final class DesignDocumentsTest extends TestCase
         $named = $this->tablesNamed();
         $there = Schema::getTableListing(Schema::getCurrentSchemaName(), schemaQualified: false);
 
-        self::assertSame([], array_values(array_diff($there, $named)), 'These tables are in no row of sections 3 and 4, and of no page in docs/v5/data.');
+        self::assertSame([], array_values(array_diff($there, $named)), 'These tables are in no row of sections 3 and 4, and of no page in docs/v5/data or docs/v6/data.');
         self::assertSame([], array_values(array_diff($named, $there)), 'These are named, and there is no such table.');
         self::assertSame([], array_keys(array_filter(array_count_values($named), static fn (int $times): bool => $times > 1)), 'These tables are named twice.');
     }

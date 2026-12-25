@@ -8,6 +8,8 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Work\TaskSubjects;
+use App\Domain\Workforce\Offices\OfficeContext;
+use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Models\LegalCorrespondence;
 use App\Models\Task;
 use Illuminate\Database\Eloquent\Builder;
@@ -78,6 +80,8 @@ final class TaskScope implements Scope
         $companyIds = $companies->answersOnNobodysBehalf() ? $companies->ids() : $companies->grantedIds();
         $entityIds = app(LegalEntityContext::class)->ids();
         $asksOfLetters = ! $companies->answersOnNobodysBehalf();
+        // Work of a group is of its office, and is there for whoever the office is open to.
+        $offices = $asksOfLetters && $companies->user() !== null ? OfficesInReach::of($companies->user()) : app(OfficeContext::class)->ids();
 
         // Work of the strategy center is about a company as one, and is there for whoever its pages are open to.
         if (($reader = $companies->user()) !== null && ($ofTheWhole = app(TaskSubjects::class)->aboutTheWhole()) !== []) {
@@ -86,8 +90,13 @@ final class TaskScope implements Scope
                 ->orWhereIn($table.'.legal_entity_id', CompanyAuthority::whereStrategyIsOpen($reader)));
         }
 
-        $builder->where(function (Builder $outer) use ($table, $companyIds, $entityIds, $asksOfLetters): void {
+        $builder->where(function (Builder $outer) use ($table, $companyIds, $entityIds, $asksOfLetters, $offices): void {
             $outer->where($table.'.scope_kind', '=', Task::SCOPE_GLOBAL);
+
+            if ($offices !== []) {
+                $outer->orWhere(static fn (Builder $inner): Builder => $inner->where($table.'.scope_kind', '=', Task::SCOPE_OFFICE)
+                    ->whereIn($table.'.workforce_office_id', $offices));
+            }
 
             if ($companyIds !== []) {
                 $outer->orWhere(function (Builder $inner) use ($table, $companyIds): void {

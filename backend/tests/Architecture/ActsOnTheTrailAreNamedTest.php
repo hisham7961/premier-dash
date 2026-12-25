@@ -46,6 +46,7 @@ use App\Domain\Strategy\Guard\IncidentDesk;
 use App\Domain\Strategy\Presence\Advice\AdviceDesk;
 use App\Domain\Strategy\Presence\Findings;
 use App\Domain\Strategy\Presence\Reputation\Mentions;
+use App\Domain\Workforce\Offices\OfficeDesk;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use App\Http\Controllers\Api\V1\Strategy\Know\DecidesRows;
@@ -113,6 +114,7 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
             'legal.contract_text.approval_requested', 'legal.contract_text.put_aside', 'legal.contract_text.signed_paper_named',
         ],
         DocumentPrivilege::class => [DocumentPrivilege::MARKED, DocumentPrivilege::LIFTED, DocumentPrivilege::READ],
+        OfficeDesk::class => ['workforce.office.opened', 'workforce.office.state_changed'],
         GroupOptionDesk::class => [
             'strategy.capital_option.asked', 'strategy.capital_option.withdrawn', 'strategy.capital_option.went_ahead', 'strategy.capital_option.turned_down',
             'strategy.capital_tie.said', 'strategy.capital_tie.taken_back',

@@ -4970,6 +4970,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         // The strategic center, one file of addresses for each of its parts.
         require __DIR__.'/strategy.php';
 
+        // The workforce center, in the same manner.
+        require __DIR__.'/workforce.php';
+
         /*
          * A client reporting its own crash.
          *

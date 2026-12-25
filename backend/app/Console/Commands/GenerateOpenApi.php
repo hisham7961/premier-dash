@@ -469,6 +469,7 @@ final class GenerateOpenApi extends Command
     private const SUCCESS_RESPONSES = [
         'api.v1.strategy.companies.office.briefs.store' => ['202' => 'Envelope'],
         'api.v1.strategy.companies.office.briefs.tasks.store' => ['200' => 'Envelope', '201' => 'Envelope'],
+        'api.v1.workforce.center.offices.store' => ['201' => 'Envelope'],
         'api.v1.strategy.companies.office.briefs.decisions.store' => ['201' => 'Envelope'],
         'api.v1.strategy.companies.office.briefs.report' => ['201' => 'Envelope'],
         'api.v1.strategy.companies.office.meetings.open' => ['200' => 'Envelope', '201' => 'Envelope'],
@@ -1752,6 +1753,10 @@ final class GenerateOpenApi extends Command
         'api.v1.strategy.companies.views.destroy' => 'Delete a saved view of this reader. One of somebody else is not found.',
         'api.v1.strategy.center.switch.show' => 'Whether the strategic center is on, since when, by whom and why, and the same for each company this reader holds with all of its books. It is off for the installation and for every company until somebody turns it on.',
         'api.v1.strategy.center.switch.update' => 'Turn the strategic center on or off for the installation, with a password. `on` is asked for and `reason` is kept beside it. Turning it off keeps every record: its addresses answer 403 with `strategy_is_off`, and no unattended work is done.',
+        'api.v1.workforce.center.offices.index' => 'The offices of the workforce this reader may know of, each with its companies, its state (`off`, `on`, `paused`, `stopped`), why it is closed to them (`off`, `part_of_the_books`, `not_permitted`) and what they may do (`enter`, `turn`, `stop`). A company in reach that has no office yet is in the list with `id` null and `state` `none`, with `open` where they may open one. `on` is the switch of the installation.',
+        'api.v1.workforce.center.offices.store' => 'Open an office for one company, or for several with a name in both languages, with a password. The companies of a group stay the same afterwards. The office begins off. One company has one office, and asking again changes nothing. Answers with the list of offices.',
+        'api.v1.workforce.center.switch.update' => 'Turn the workforce center on or off for the installation, with a password. Turning it off keeps every record: its offices answer 403 with `workforce_is_off`, and nothing outside the center changes. Answers with the list of offices.',
+        'api.v1.workforce.offices.state.update' => 'Put an office on, off, to a pause or to a stop, with a password. A pause and a stop say why. Turning it on or off takes the permission to administer the center, the rest the permission to stop work or that one. An office this reader may not know of is not found. Answers with the list of offices.',
         'api.v1.strategy.center.companies.switch.update' => 'Turn the strategic center on or off for one company, with a password. A company this reader does not hold is not found, and one they hold in part is refused with the reason. It is turned on only once the center is on for the installation.',
         'api.v1.strategy.companies.know.profile.show' => 'Who the company is: the newest version of its profile by section, each statement with its standing, evidence, day, market and language, the sections left out for this reader, how complete and how old it is, what waits, offers that share a number, and how much was confirmed since.',
         'api.v1.strategy.companies.know.profile.evidence' => 'What one statement of the profile rests on, named by its `section`, its `key` and, where it is said of one, its `market`. `version` asks for it as that version was made. A statement this reader may not see answers 404.',

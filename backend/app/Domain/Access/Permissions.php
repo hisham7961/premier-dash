@@ -678,6 +678,42 @@ final class Permissions
 
     public const STRATEGY_ADMINISTER = 'strategy.administer';
 
+    public const WORKFORCE_VIEW = 'workforce.view';
+
+    public const WORKFORCE_VIEW_GROUP = 'workforce.view_group';
+
+    public const WORKFORCE_USE_AI = 'workforce.use_ai';
+
+    public const WORKFORCE_ASSIGN = 'workforce.assign';
+
+    public const WORKFORCE_PLAN = 'workforce.plan';
+
+    public const WORKFORCE_REVIEW = 'workforce.review';
+
+    public const WORKFORCE_STAFF = 'workforce.staff';
+
+    public const WORKFORCE_APPOINT = 'workforce.appoint';
+
+    public const WORKFORCE_TRAIN = 'workforce.train';
+
+    public const WORKFORCE_KNOWLEDGE = 'workforce.knowledge';
+
+    public const WORKFORCE_VIEW_COSTS = 'workforce.view_costs';
+
+    public const WORKFORCE_MANAGE_BUDGETS = 'workforce.manage_budgets';
+
+    public const WORKFORCE_SCHEDULE = 'workforce.schedule';
+
+    public const WORKFORCE_DESIGN_OFFICE = 'workforce.design_office';
+
+    public const WORKFORCE_VIEW_AUDIT = 'workforce.view_audit';
+
+    public const WORKFORCE_STOP = 'workforce.stop';
+
+    public const WORKFORCE_GOVERN = 'workforce.govern';
+
+    public const WORKFORCE_ADMINISTER = 'workforce.administer';
+
     /**
      * key => [group, name, name_ar, sensitive, description, description_ar]
      *
@@ -750,6 +786,23 @@ final class Permissions
             self::STRATEGY_VIEW_PORTFOLIO => self::STRATEGY_VIEW,
             self::STRATEGY_MANAGE_RESEARCH => self::STRATEGY_VIEW,
             self::STRATEGY_ADMINISTER => self::STRATEGY_VIEW,
+            self::WORKFORCE_VIEW_GROUP => self::WORKFORCE_VIEW,
+            self::WORKFORCE_USE_AI => self::WORKFORCE_VIEW,
+            self::WORKFORCE_ASSIGN => self::WORKFORCE_VIEW,
+            self::WORKFORCE_PLAN => self::WORKFORCE_VIEW,
+            self::WORKFORCE_REVIEW => self::WORKFORCE_VIEW,
+            self::WORKFORCE_STAFF => self::WORKFORCE_VIEW,
+            self::WORKFORCE_APPOINT => self::WORKFORCE_VIEW,
+            self::WORKFORCE_TRAIN => self::WORKFORCE_VIEW,
+            self::WORKFORCE_KNOWLEDGE => self::WORKFORCE_VIEW,
+            self::WORKFORCE_VIEW_COSTS => self::WORKFORCE_VIEW,
+            self::WORKFORCE_MANAGE_BUDGETS => self::WORKFORCE_VIEW,
+            self::WORKFORCE_SCHEDULE => self::WORKFORCE_VIEW,
+            self::WORKFORCE_DESIGN_OFFICE => self::WORKFORCE_VIEW,
+            self::WORKFORCE_VIEW_AUDIT => self::WORKFORCE_VIEW,
+            self::WORKFORCE_STOP => self::WORKFORCE_VIEW,
+            self::WORKFORCE_GOVERN => self::WORKFORCE_VIEW,
+            self::WORKFORCE_ADMINISTER => self::WORKFORCE_VIEW,
         ];
     }
 
@@ -1110,6 +1163,25 @@ final class Permissions
             self::STRATEGY_VIEW_PORTFOLIO => ['strategy', 'View several companies side by side', 'عرض عدة شركات جنباً إلى جنب', true, 'The companies this person holds whole, beside one another. Needs the permission to combine companies as well.', 'الشركات التي بين يدي هذا الشخص بكل دفاترها، جنباً إلى جنب. ويحتاج أيضاً إلى صلاحية عرض الشركات مجتمعة.'],
             self::STRATEGY_MANAGE_RESEARCH => ['strategy', 'Manage research budgets and providers', 'إدارة ميزانيات البحث ومزوّديه', true, 'How much research may cost, who provides it, and stopping it.', 'كم يجوز أن يكلّف البحث، ومن يقدّمه، وإيقافه.'],
             self::STRATEGY_ADMINISTER => ['strategy', 'Administer the strategic center', 'إدارة المركز الاستراتيجي', true, 'Turn the center on or off, for everybody and for each company, and set what the officer may do, what is guarded and how much each part of a score weighs.', 'تشغيل المركز أو إيقافه للجميع ولكل شركة، وتحديد ما يجوز للمسؤول الاستراتيجي، وما يُحرس، ووزن كل جزء من الدرجات.'],
+
+            self::WORKFORCE_VIEW => ['workforce', 'View the workforce center', 'عرض مركز القوى العاملة', false, 'Open the AI Workforce Center for the companies this person holds whole: who works there, on what and with which result. Figures and papers inside it ask for their own permissions.', 'فتح مركز القوى العاملة الذكية للشركات التي بيد هذا الشخص كاملة: من يعمل فيها وعلى ماذا وبأي نتيجة. وللأرقام والأوراق داخله صلاحياتها.'],
+            self::WORKFORCE_VIEW_GROUP => ['workforce', 'View the office of a group', 'عرض مكتب المجموعة', true, 'The office of several companies, for whoever holds every one of them whole. Needs the permission to view companies together as well.', 'مكتب عدة شركات، لمن بيده كل واحدة منها كاملة. ويحتاج أيضاً إلى صلاحية عرض الشركات مجتمعة.'],
+            self::WORKFORCE_USE_AI => ['workforce', 'Talk to employees of the center', 'التحدث مع موظفي المركز', false, 'Have an employee answer and put finished work into words with a model. Needs the permission for the assistant as well.', 'أن يجيب الموظف ويصوغ العمل المنجز بنموذج لغوي. ويحتاج أيضاً إلى صلاحية المساعد.'],
+            self::WORKFORCE_ASSIGN => ['workforce', 'Give work to employees', 'إسناد العمل إلى الموظفين', false, 'Give a piece of work to an employee or a colleague, answer its questions, change its direction, pause it and take it back. It is done with the rights of whoever gives it and no others.', 'إسناد عمل إلى موظف أو زميل والإجابة عن أسئلته وتغيير وجهته وإيقافه مؤقتاً واسترداده. ويُنجز بصلاحيات من أسنده وحدها.'],
+            self::WORKFORCE_PLAN => ['workforce', 'Plan projects', 'تخطيط المشاريع', false, 'Ask for a plan of several steps, change it and start it.', 'طلب خطة من عدة خطوات وتعديلها وبدء تنفيذها.'],
+            self::WORKFORCE_REVIEW => ['workforce', 'Review results', 'مراجعة النتائج', false, 'Accept a result somebody else made, send it back or turn it down.', 'قبول نتيجة أعدّها غيرك أو إعادتها أو رفضها.'],
+            self::WORKFORCE_STAFF => ['workforce', 'Prepare employees', 'إعداد الموظفين', false, 'Draft an employee, its duties, skills and limits, and have it tested. Nobody begins to work by this.', 'إعداد مسودة موظف ومهامه ومهاراته وحدوده واختباره. ولا يبدأ أحد العمل بذلك.'],
+            self::WORKFORCE_APPOINT => ['workforce', 'Appoint employees', 'تعيين الموظفين', true, 'Approve what an employee may do and let it begin, suspend it and retire it. Whoever wrote a version does not approve it.', 'اعتماد ما يجوز للموظف وبدء عمله وتعليقه وإنهاء خدمته. ومن كتب نسخة لا يعتمدها.'],
+            self::WORKFORCE_TRAIN => ['workforce', 'Train employees', 'تدريب الموظفين', false, 'Write exercises, run tests, and turn a correction into a lesson that somebody else adopts.', 'كتابة التمارين وإجراء الاختبارات وتحويل التصحيح إلى درس يعتمده شخص آخر.'],
+            self::WORKFORCE_KNOWLEDGE => ['workforce', 'Manage what employees remember', 'إدارة ما يتذكره الموظفون', false, 'See what an office keeps for its employees, correct it, set an end to it and remove it.', 'الاطلاع على ما يحفظه المكتب لموظفيه وتصحيحه وتحديد نهايته وحذفه.'],
+            self::WORKFORCE_VIEW_COSTS => ['workforce', 'View what the workforce costs', 'عرض تكلفة القوى العاملة', false, 'What models and research cost for each employee, piece of work and project, and what is left of each budget.', 'ما كلّفته النماذج والبحث لكل موظف وعمل ومشروع، وما بقي من كل ميزانية.'],
+            self::WORKFORCE_MANAGE_BUDGETS => ['workforce', 'Manage budgets of the workforce', 'إدارة ميزانيات القوى العاملة', true, 'Set how much an office, a department, an employee or a project may spend. Without a budget nothing that costs money is done.', 'تحديد ما يجوز أن ينفقه مكتب أو قسم أو موظف أو مشروع. وبلا ميزانية لا يُنجز ما يكلّف مالاً.'],
+            self::WORKFORCE_SCHEDULE => ['workforce', 'Set schedules of employees', 'جدولة عمل الموظفين', false, 'Set when an employee looks at something by itself, and what it hears of.', 'تحديد متى ينظر الموظف في أمر من تلقاء نفسه وما الذي يُبلَّغ به.'],
+            self::WORKFORCE_DESIGN_OFFICE => ['workforce', 'Arrange the office', 'ترتيب المكتب', false, 'Rooms, desks and where everybody sits. It changes nothing in what anybody may do.', 'الغرف والمكاتب ومكان جلوس كل واحد. ولا يغيّر شيئاً مما يجوز لأحد.'],
+            self::WORKFORCE_VIEW_AUDIT => ['workforce', 'View the trail of the workforce', 'عرض سجل القوى العاملة', false, 'Who asked for what, what was allowed or refused and why, and what each employee did.', 'من طلب ماذا، وما سُمح به أو رُفض ولماذا، وما فعله كل موظف.'],
+            self::WORKFORCE_STOP => ['workforce', 'Stop work', 'إيقاف العمل', false, 'Stop a piece of work, an employee, a department or the whole office at once, and let it go on again.', 'إيقاف عمل أو موظف أو قسم أو المكتب كله فوراً، والسماح بمواصلته.'],
+            self::WORKFORCE_GOVERN => ['workforce', 'Govern the workforce', 'حوكمة القوى العاملة', true, 'How much an employee may do by itself, what an office forbids or wants approved, and permissions given for a time.', 'مقدار ما يجوز للموظف من تلقاء نفسه، وما يمنعه المكتب أو يشترط اعتماده، والصلاحيات المؤقتة.'],
+            self::WORKFORCE_ADMINISTER => ['workforce', 'Administer the workforce center', 'إدارة مركز القوى العاملة', true, 'Turn the center on or off, for everybody and for each office, and open an office for a company or a group.', 'تشغيل المركز أو إيقافه للجميع ولكل مكتب، وفتح مكتب لشركة أو لمجموعة.'],
         ];
     }
 

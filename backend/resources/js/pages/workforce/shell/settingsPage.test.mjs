@@ -44,7 +44,7 @@ test('a company without an office gets one, and a group one by its name', async 
     await page.click('Open an office of a group');
     assert.match(page.text(), /Its companies cannot be changed later/);
 
-    assert.deepEqual(sent(page), [['POST', '/workforce/center/offices', { companies: [9] }]]);
+    assert.deepEqual(sent(page), [['POST', '/workforce/center/offices', { legal_entities: [9] }]]);
     page.close();
 });
 

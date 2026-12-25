@@ -9,6 +9,7 @@ use App\Domain\Navigation\Pages\ConsolidationPages;
 use App\Domain\Navigation\Pages\LegalPages;
 use App\Domain\Navigation\Pages\MainPages;
 use App\Domain\Navigation\Pages\StrategyPages;
+use App\Domain\Navigation\Pages\WorkforcePages;
 
 /**
  * Every page there is, once.
@@ -30,7 +31,7 @@ final class PageRegistry
     public static function all(): array
     {
         return self::$pages ??= array_column(
-            [...MainPages::all(), ...ConsolidationPages::all(), ...LegalPages::all(), ...StrategyPages::all(), ...AdminPages::all()],
+            [...MainPages::all(), ...ConsolidationPages::all(), ...LegalPages::all(), ...StrategyPages::all(), ...WorkforcePages::all(), ...AdminPages::all()],
             null,
             'id',
         );

@@ -1,0 +1,127 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Workforce\Offices;
+
+use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
+use App\Domain\Support\ReadOnce;
+use App\Models\Scopes\NeedsScope;
+use App\Models\User;
+use App\Models\WorkforceOffice;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * Which offices are open to somebody: those of whose companies they hold every book, with the permission to view
+ * the center for each. What an employee concludes rests on everything the office holds. The office of a group asks
+ * besides for the permission to view a group and to view companies together, for each of its companies.
+ *
+ * It is asked at the door, by every job when it begins and before it hands anything over, and by whatever tells
+ * somebody of an office without standing in it: a notice, a file, a search. An adviser from outside reaches none.
+ */
+final readonly class OfficesInReach
+{
+    /** Not theirs to know of, or not there: the two are told in the same words. */
+    public const NOT_THERE = 'not_there';
+
+    public const PART_OF_THE_BOOKS = 'part_of_the_books';
+
+    public const NOT_PERMITTED = 'not_permitted';
+
+    public const OFF = WorkforceSwitch::OFF;
+
+    /** Why it is closed to them, or null where it is open. Read anew at each asking. */
+    public static function whyNot(User $reader, int $officeId): ?string
+    {
+        $office = self::rows()->find($officeId);
+
+        return $office === null ? self::NOT_THERE : self::whyNotThis($reader, $office);
+    }
+
+    /** @return list<int> the offices that are open to them now */
+    public static function of(User $reader): array
+    {
+        // Every list of tasks asks this, so it costs nothing where the center is off.
+        return ! app(WorkforceSwitch::class)->isOn() ? [] : ReadOnce::of('offices open to '.$reader->id, static fn (): array => array_values(array_map(
+            static fn (array $one): int => (int) $one[0]->id,
+            array_filter(self::known($reader), static fn (array $one): bool => $one[1] === null),
+        )));
+    }
+
+    /**
+     * The offices they may know of, each with why it is closed to them.
+     *
+     * @return list<array{0: WorkforceOffice, 1: string|null}>
+     */
+    public static function known(User $reader): array
+    {
+        if ($reader->isFromOutside()) {
+            return [];
+        }
+
+        return self::rows()->orderBy('id')->get()
+            ->map(static fn (WorkforceOffice $office): array => [$office, self::whyNotThis($reader, $office)])
+            ->reject(static fn (array $one): bool => $one[1] === self::NOT_THERE)->values()->all();
+    }
+
+    /** Which permission of the door they lack for it, or null where they hold them all. */
+    public static function lacks(User $reader, WorkforceOffice $office): ?string
+    {
+        foreach ($office->isOfAGroup() ? [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_VIEW_GROUP, Permissions::REPORTS_VIEW_COMBINED] : [Permissions::WORKFORCE_VIEW] as $permission) {
+            if (! self::holdsFor($reader, $permission, $office)) {
+                return $permission;
+            }
+        }
+
+        return null;
+    }
+
+    /** Whether somebody holds a permission for every company of an office. */
+    public static function holdsFor(User $reader, string $permission, WorkforceOffice $office): bool
+    {
+        return array_all($office->companyIds(), static fn (int $company): bool => CompanyAuthority::holdsForEntity($reader, $permission, $company));
+    }
+
+    /** @return list<string> the permissions somebody holds for every company of an office */
+    public static function heldAt(User $reader, int $officeId): array
+    {
+        $office = self::rows()->find($officeId);
+        $held = array_map(static fn (int $company): array => NeedsScope::heldAt($reader, $company), $office?->companyIds() ?? []);
+
+        return $held === [] ? [] : array_values(array_intersect(...$held));
+    }
+
+    /** Who was named by a number to do something in an office. One who does not reach it is as nobody. */
+    public static function person(mixed $number, int $officeId): ?User
+    {
+        $person = $number === null ? null : User::query()->where('is_active', true)->find($number);
+
+        return $person === null || ! in_array(self::whyNot($person, $officeId), [null, self::OFF], true) ? null : $person;
+    }
+
+    private static function whyNotThis(User $reader, WorkforceOffice $office): ?string
+    {
+        $companies = $office->companyIds();
+
+        // A company that is not found any more would leave an office of others. Nobody opens that.
+        if (! $reader->is_active || $reader->isFromOutside() || count($companies) !== $office->companies_count
+            || array_diff($companies, LegalEntityContext::grantedTo($reader)) !== []) {
+            return self::NOT_THERE;
+        }
+
+        return match (true) {
+            self::lacks($reader, $office) !== null => self::NOT_PERMITTED,
+            array_diff($companies, CompanyAuthority::withAllTheirBooks($reader, $companies)) !== [] => self::PART_OF_THE_BOOKS,
+            ! app(WorkforceSwitch::class)->isOnFor($office) => self::OFF,
+            default => null,
+        };
+    }
+
+    /** @return Builder<WorkforceOffice> */
+    private static function rows(): Builder
+    {
+        return WorkforceOffice::query()->whateverTheOffice()->with('members');
+    }
+}
