@@ -71,7 +71,7 @@ String amountSaid(BuildContext context, Object? amount, Object? currency, {int? 
 }
 
 /// What stands where a call has no price. It is no nought.
-String notPriced(Strings strings) => strings('workforce.phone.cost.unknown');
+String notPriced(Strings strings) => strings('strategy.parts.notKnown');
 
 /// An amount of US dollars on a line of its own, or that it is not known.
 class DollarText extends StatelessWidget {

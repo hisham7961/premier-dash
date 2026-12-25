@@ -60,8 +60,8 @@ final class Everyday extends Shelf
             self::skill('report_file', 'make_report', self::EVERYBODY, [Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT], [new MakesAFile],
                 opens: self::rightsOf(MakesAFile::reports(), asFiles: true), needs: $odoo, instead: ['financial_reports', 'product_analysis'], effect: 'draft', review: 'checks', version: 2),
 
-            self::skill('open_task', 'open_task', self::EVERYBODY, [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_USE_AI], [], instead: ['decision_draft'], data: 'internal', effect: 'task', piece: 'board',
-                takes: ['title' => Fields::words(200, 3), 'what' => Fields::words(4000), 'due_on' => Fields::day()], requires: ['title']),
+            self::skill('open_task', 'open_task', self::EVERYBODY, [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_USE_AI], [], opens: [Permissions::WORKFORCE_ASSIGN], instead: ['decision_draft'], data: 'internal', effect: 'task', piece: 'board',
+                takes: ['title' => Fields::words(200, 3), 'what' => Fields::words(4000), 'due_on' => Fields::day()], requires: ['title'], version: 2),
 
             self::skill('schedule_work', 'plan_work', ['strategy', 'operations'], [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_SCHEDULE], [], instead: ['open_task'], data: 'internal', effect: 'draft', review: 'person', piece: 'ops',
                 takes: ['what' => Fields::words(1000, 3), 'every' => Fields::oneOf(['day', 'week', 'month']), 'from' => Fields::day()], requires: ['what', 'every']),

@@ -8,7 +8,6 @@ import 'academy.dart';
 import 'arrange.dart';
 import 'chief.dart';
 import 'cost.dart';
-import 'cost_phone.dart';
 import 'gov.dart';
 import 'gov_phone.dart';
 import 'memory.dart';
@@ -17,7 +16,6 @@ import 'ops.dart';
 import 'parts.dart';
 import 'people.dart';
 import 'quality.dart';
-import 'quality_phone.dart';
 import 'shell.dart';
 import 'shell_phone.dart';
 import 'skills.dart';
@@ -41,11 +39,9 @@ const Map<String, String> workforceEn = {
   ...chiefEn,
   ...arrangeEn,
   ...costEn,
-  ...costPhoneEn,
   ...govEn,
   ...govPhoneEn,
   ...qualityEn,
-  ...qualityPhoneEn,
 };
 
 const Map<String, String> workforceAr = {
@@ -64,9 +60,7 @@ const Map<String, String> workforceAr = {
   ...chiefAr,
   ...arrangeAr,
   ...costAr,
-  ...costPhoneAr,
   ...govAr,
   ...govPhoneAr,
   ...qualityAr,
-  ...qualityPhoneAr,
 };

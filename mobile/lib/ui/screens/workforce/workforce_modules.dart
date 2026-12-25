@@ -53,6 +53,7 @@ const workforceSitemap = <WorkforceGroup, List<String>>{
   WorkforceGroup.workforce: ['employees', 'studio', 'templates', 'skills', 'people', 'assistant'],
   WorkforceGroup.operations: [
     'tower',
+    'ask',
     'myWork',
     'work',
     'projects',
