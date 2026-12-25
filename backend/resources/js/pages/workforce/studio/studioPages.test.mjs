@@ -43,6 +43,24 @@ test('a studio that cannot be read says so and can be asked again', async () => 
     page.close();
 });
 
+test('an office that is off or paused says so above every page of the studio', async () => {
+    for (const path of ['/workforce/studio', '/workforce/studio/new', `/workforce/studio/versions/${REEM}`, '/workforce/studio/templates']) {
+        const off = await open(path, { '/workforce/center/offices': workforceOffices({ off: [21, 22, 30] }) });
+        assert.match(off.text(), /off/i, path);
+        assert.ok(!off.asked.some(({ path: at }) => at.startsWith(HERE)), `${path} asks nothing of an office that is off`);
+        off.close();
+        const paused = await open(path, { '/workforce/center/offices': workforceOffices({ paused: [21] }) });
+        assert.match(paused.text(), /paused/i, path);
+        paused.close();
+    }
+});
+
+test('a version that is not there says so, and leads back', async () => {
+    const page = await open('/workforce/studio/versions/999', { [`${HERE}/versions/999/builder`]: refused(404, { message: 'x' }) });
+    says(page.text(), /There is no such version/, /belongs to another office/);
+    page.close();
+});
+
 test('a proposal is put aside with a reason, and one is begun from it', async () => {
     const page = await open('/workforce/studio', { [`POST ${HERE}/studio/proposals/put-aside`]: { data: {} } });
     assert.ok(page.all('a').some((one) => /studio\/new\?.*from=role:receivables_analyst.*proposal=appoint/.test(decodeURIComponent(one.props.href ?? ''))), 'the way to begin carries the role and the proposal');
