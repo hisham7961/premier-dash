@@ -53,15 +53,20 @@ class Shape:
         return fine if self.fine else plain
 
     # -- solids -------------------------------------------------------------------------------------------------------
-    def box(self, w, h, d, x=0, y=0, z=0, mat='plain', edge=0.006, seg=None, **how):
-        """A box by its middle and its foot (y), its edges rounded."""
+    def box(self, w, h, d, x=0, y=0, z=0, mat='plain', edge=0.006, seg=None, shown=None, **how):
+        """A box by its middle and its foot (y), its edges rounded. `shown`: the faces that are ever seen, as 'x-', 'y+' …; of a sheet only its face."""
         bm = bmesh.new()
         bmesh.ops.create_cube(bm, size=1)
         bmesh.ops.scale(bm, vec=(w, h, d), verts=bm.verts)
         edge = min(edge, 0.45 * min(w, h, d))
-        seg = seg if seg is not None else self.pick(2, 1)
-        if edge > 0 and seg and (self.fine or edge >= 0.012):
+        large = max(w, h, d)
+        seg = seg if seg is not None else self.pick(2 if large > 1.2 and edge >= 0.006 else 1, 1)
+        if edge > 0 and seg and large > 0.28 and min(w, h, d) > 0.013 and (self.fine or edge >= 0.012):
             bmesh.ops.bevel(bm, geom=bm.edges[:], offset=edge, segments=seg if self.fine else max(1, seg - 1), profile=0.5, affect='EDGES')
+        shown = shown or (['y+'] if h <= 0.0035 else ['z+'] if d <= 0.0035 else None)
+        if shown and len(bm.faces) == 6:
+            gone = [f for f in bm.faces if not any(f.normal['xyz'.index(s[0])] * (1 if s[1] == '+' else -1) > 0.5 for s in shown)]
+            bmesh.ops.delete(bm, geom=gone, context='FACES')
         self._keep(bm, Matrix.Translation((x, y + h / 2, z)), mat, max((w, 'x'), (h, 'y'), (d, 'z'))[1], how)
 
     def cushion(self, w, h, d, x=0, y=0, z=0, r=0.05, puff=0.02, n=None, mat='cloth', **how):
@@ -183,6 +188,15 @@ class Shape:
             bm.faces.new((a[nu][j], b[nu][j], b[nu][j + 1], a[nu][j + 1]))
         self._keep(bm, Matrix.Identity(4), mat, 'x', how, smooth=smooth)
 
+    def painted(self, w, h, nu, nv, paint, x=0, y=0, z=0, **how):
+        """An upright sheet that looks to the front, its colour told point by point: `paint((x, y, 0))` gives '#rrggbb'."""
+        bm = bmesh.new()
+        grid = [[bm.verts.new((w * (i / nu - 0.5), h * j / nv, 0)) for j in range(nv + 1)] for i in range(nu + 1)]
+        for i in range(nu):
+            for j in range(nv):
+                bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+        self._keep(bm, Matrix.Translation((x, y, z)), 'plain', 'x', {**how, 'paint': paint})
+
     def leaf(self, base, heading, rise, length, width, bend=0.5, fold=0.12, **how):
         """One leaf: starts at `base`, goes off at `heading` degrees and `rise` degrees up, and hangs with its weight."""
         n = self.pick(4, 2)
@@ -221,7 +235,7 @@ class Shape:
         faces = [(f.normal.copy(), f.calc_area()) for f in bm.faces]
         bm.faces.index_update()
         off = self.rng.uniform(-1.5, 1.5, 2) if mat in MAPPED else (0, 0)
-        pos, nor, uvs, tris = [], [], [], []
+        pos, nor, uvs, tris, own = [], [], [], [], []
         known = {}
         for f in bm.faces:
             corners = []
@@ -237,12 +251,13 @@ class Shape:
                 if key not in known:
                     known[key] = len(pos)
                     pos.append(world @ v.co)
+                    own.append(tuple(v.co))
                     nor.append((spin @ n).normalized())
                     uvs.append(uv)
                 corners.append(known[key])
             tris.extend((corners[0], corners[i], corners[i + 1]) for i in range(1, len(corners) - 1))
         bm.free()
-        self.parts.append({'mat': mat, 'pos': np.array(pos), 'nor': np.array(nor), 'uv': np.array(uvs), 'tri': np.array(tris, dtype=np.int64), 'how': how})
+        self.parts.append({'mat': mat, 'pos': np.array(pos), 'nor': np.array(nor), 'uv': np.array(uvs), 'tri': np.array(tris, dtype=np.int64), 'own': own, 'how': how})
 
     @staticmethod
     def _grain(p, n, grain, off):
@@ -366,7 +381,7 @@ def write_glb(path, shapes, strength=0.85):
                 pos[n:n + k, :3] = np.round(p['pos'] / REACH * 32767)
                 nor[n:n + k, :3] = np.round(p['nor'] * 127)
                 uv[n:n + k] = np.round(np.clip(p['uv'] / REACH, -1, 1) * 32767)
-                ton[n:n + k, :3] = np.round(np.array(tone(how['tone'])) * 255)
+                ton[n:n + k, :3] = np.round((np.array([tone(c) for c in map(how['paint'], p['own'])]) if 'paint' in how else np.array(tone(how['tone']))) * 255)
                 ton[n:n + k, 3] = np.round(np.clip(1 - (1 - p['ao']) * strength, 0, 1) * 255)
                 srf[n:n + k] = np.round(np.array([how['rough'], how['metal'], how['glow'], how['dyed']]) * 255)
                 tri.append(p['tri'] + n)

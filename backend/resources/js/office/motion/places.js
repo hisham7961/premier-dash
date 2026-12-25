@@ -59,7 +59,7 @@ export function besideOf(seat, ground, seats) {
     for (const [side, back] of [[0.72, -0.1], [-0.72, -0.1], [0.72, -0.4], [-0.72, -0.4], [0, -0.95], [0.62, -0.05], [-0.62, -0.05], [0, -0.7]]) {
         const at = add(seat, side, back, seat.turn);
         const clear = ground.clearance(at.x, at.z);
-        if (clear < BODY) continue;
+        if (clear < BODY || near.some((s) => s.beside && Math.hypot(s.beside.x - at.x, s.beside.z - at.z) < 0.6)) continue; // between two desks close together only one has room to stand
         const near2 = Math.min(1.2, ...near.flatMap((s) => [Math.hypot(s.x - at.x, s.z - at.z)]));
         const good = near2 + Math.min(clear, 0.5) - (side ? 0 : 0.3);
         if (!best || good > best.good + 0.01) best = { ...at, good, turn: seat.turn - Math.sign(side) * 38 };
