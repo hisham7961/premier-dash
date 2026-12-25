@@ -472,6 +472,7 @@ final class GenerateOpenApi extends Command
         'api.v1.workforce.center.offices.store' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.orders.store' => ['200' => 'Envelope', '201' => 'Envelope'],
         'api.v1.workforce.offices.views.store' => ['201' => 'Envelope'],
+        'api.v1.workforce.offices.views.destroy' => ['204' => 'None'],
         'api.v1.workforce.offices.departments.store' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.employees.store' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.layout.draft.store' => ['200' => 'Envelope', '201' => 'Envelope'],

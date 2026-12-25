@@ -111072,15 +111072,8 @@
                     }
                 ],
                 "responses": {
-                    "200": {
-                        "description": "Success",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Envelope"
-                                }
-                            }
-                        }
+                    "204": {
+                        "description": "Done. No body."
                     },
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
