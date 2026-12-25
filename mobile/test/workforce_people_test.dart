@@ -10,6 +10,7 @@ import 'package:premier_dashboard/ui/screens/workforce/people/employees_screen.d
 import 'package:premier_dashboard/ui/screens/workforce/people/organisation_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/people/people_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/people/person_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/parts/who.dart';
 import 'package:premier_dashboard/ui/screens/workforce/people/employee_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/workforce_modules.dart';
 
@@ -212,7 +213,7 @@ void main() {
 
       final act = tester.getRect(find.text('Change its place'));
       expect(act.top, greaterThan(700), reason: 'in reach of the thumb');
-      expect(tester.getRect(find.text('Layla').first).bottom, lessThan(act.top));
+      expect(tester.getRect(find.byType(WhoFace).first).bottom, lessThan(act.top));
       expect(screen.says('AI employee, Accountant'), isTrue);
     });
 

@@ -59,7 +59,6 @@ class StrategyDesk extends CenterDesk {
   @override
   String doing(String path) =>
       isOfAGroup ? '${at(path)}?entities=${companies.join(',')}' : at(path);
-
 }
 
 /// What belongs to the center itself: whether it is on, for whom, and what somebody may choose in it.
