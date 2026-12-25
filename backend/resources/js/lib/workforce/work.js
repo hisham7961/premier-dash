@@ -94,3 +94,15 @@ export function valueOf(one) {
 
     return { kind: isFigure ? (['percent', 'share'].includes(one.unit) ? one.unit : 'count') : 'text', text: String(one.value), value: String(one.value), unit: one.unit ?? null, estimated: one.estimated === true };
 }
+
+const ASKED = ['say_first', 'say_which_work'];
+
+/**
+ * The note that stands with a piece of work, for this reader. What an employee has to know first is written by the
+ * platform, a line in each language; what a person wrote stays whole.
+ */
+export function noteOf(order, locale) {
+    const [ar, en, ...more] = (order.note ?? '').split('\n');
+
+    return ASKED.includes(order.why?.key) && en && more.length === 0 ? (locale === 'ar' ? ar : en) : order.note ?? null;
+}

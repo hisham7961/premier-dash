@@ -79,6 +79,24 @@ final class TowerTest extends TestCase
     }
 
     #[Test]
+    public function the_day_tells_of_everybody_who_had_a_part_in_it(): void
+    {
+        $this->aBusyDay();
+        $omar = $this->worker($this->oursOffice);
+        $name = $omar->employee()->withoutGlobalScopes()->sole()->name_en;
+        foreach ([['stage' => 'completed'], ['stage' => 'failed', 'stage_reason' => 'went_wrong'], ['stage' => 'queued']] as $as) {
+            $this->order($this->oursOffice, $omar, $as + ['stage_at' => now()]);
+        }
+        $this->schedule($omar, ['at' => '16:00', 'skill_key' => null, 'input' => ['question' => 'As usual']]);
+
+        $day = $this->ask6($this->insider, 'GET', '/day')->assertOk()->json('data');
+        foreach (['failed', 'open'] as $list) {
+            self::assertContains($name, array_column(array_column($day[$list], 'who'), 'name'), $list);
+        }
+        self::assertContains($name, array_column(array_column($day['tomorrow']['schedules'], 'who'), 'name'));
+    }
+
+    #[Test]
     public function what_is_not_known_is_said_and_never_told_as_nought(): void
     {
         $told = $this->ask6($this->insider, 'GET', '/tower', in: $this->ownBooksOffice)->assertOk()->json('data');

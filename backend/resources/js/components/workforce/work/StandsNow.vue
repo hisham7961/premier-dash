@@ -14,6 +14,7 @@ import UiButton from '../../UiButton.vue';
 import WhoLine from '../shared/WhoLine.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatDateTime } from '../../../lib/format.js';
+import { noteOf } from '../../../lib/workforce/work.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -70,7 +71,7 @@ const isCounted = computed(() => isRunning.value || steps.value.known !== null);
     <StepsDone v-if="isCounted" :done="steps.done" :known="steps.known" />
     <p v-if="waits" class="now__waits">{{ isolateFigures(waits) }}<template v-if="order.waits_for.what === 'answer' && !mayAnswer">. {{ word('waits.another') }}</template></p>
     <p v-if="live" class="now__waits">{{ isolateFigures(live) }}</p>
-    <p v-if="order.note" class="now__note" dir="auto">{{ order.note }}</p>
+    <p v-if="order.note" class="now__note" dir="auto">{{ noteOf(order, locale) }}</p>
     <OpenableLink v-if="order.decided_at" class="now__link" :to="order.decided_at.to">{{ word(`waits.open.${order.decided_at.what}`) }}</OpenableLink>
     <AnswerForm v-if="order.waits_for?.what === 'answer'" :key="order.seen" :question="order.waits_for.asked" :asks="asks" :may="mayAnswer" :acts="acts" @answered="$emit('answered')" />
     <RefusalNote :reasons="acts.refusals.value" />

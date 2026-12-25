@@ -214,5 +214,17 @@
         "kinds": ["language"],
         "what": "يقوم وحده بما يلي|عدد أيام الانتظار قبل التذكير|لا يرسل تذكير",
         "why": "A request for approval keeps the words it was made with, because those are what is signed."
+    },
+    {
+        "file": "",
+        "kinds": ["closed"],
+        "what": "^nobody could open /workforce: ",
+        "why": "The door of the AI Workforce Center leads everybody on to the first page that is theirs."
+    },
+    {
+        "file": "components/workforce/office/FlatPlan.vue",
+        "kinds": ["hand"],
+        "what": "^\\d+ by \\d+ pixels, and too near to",
+        "why": "The whole building on one sheet of a phone. A press on a floor or on more brings them apart, and the list beneath has everybody at full size."
     }
 ]

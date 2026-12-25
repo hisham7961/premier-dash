@@ -22,7 +22,7 @@ return static function (LegalDemoWorld $world): void {
     ])];
 
     $center->on(24, static function () use ($center, $here, $place): void {
-        $center->employ($here, 'chief_of_staff', $place('direction', null) + ['terms' => ['limits' => ['at_once' => 3]]]);
+        $center->employ($here, 'chief_of_staff', $place('direction', null) + ['terms' => ['limits' => ['at_once' => 3], 'may_begin' => ['open_task', 'notify', 'plan_work', 'open_meeting']]]);
         $center->employ($here, 'personal_assistant', $place('direction', 'chief_of_staff') + ['for_user_id' => $center->people['chief']->id]);
         $center->employ($here, 'cfo', $place('finance', null, null, 'manager') + ['terms' => ['limits' => ['at_once' => 2]]]);
         $center->employ($here, 'coo', $place('operations', null));

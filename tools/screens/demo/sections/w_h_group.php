@@ -21,7 +21,8 @@ return static function (LegalDemoWorld $world): void {
                     'department_id' => $center->department($office, $department), 'responsible_user_id' => $center->people['chief']->id,
                     'manager_user_id' => $at === 0 ? $center->people['chief']->id : null, 'manager_deployment_id' => $at === 0 ? null : $center->kept[$office.'.'.(is_array($roles[0]) ? $roles[0][0] : $roles[0])],
                     'reviewer_user_id' => $at === 0 ? $center->people['owner']->id : $center->people['chief']->id,
-                ])]);
+                    // What comes by itself is asked of whoever leads. The others wait until they are asked.
+                ])] + ($at === 0 ? [] : ['terms' => ['schedules' => []]]));
             }
         }
     };

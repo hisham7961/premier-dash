@@ -44,7 +44,7 @@ export const KINDS = {
 const KNOWN = JSON.parse(readFileSync(new URL('./known.json', import.meta.url), 'utf8')).map((one) => ({ ...one, what: new RegExp(one.what, 'u') }));
 
 /** Why what was found is right as it is, or null where nobody has said so. */
-export const whyRight = ({ kind, what, file }) => KNOWN.find((one) => one.kinds.includes(kind) && file?.endsWith(one.file) && one.what.test(what))?.why ?? null;
+export const whyRight = ({ kind, what, file }) => KNOWN.find((one) => one.kinds.includes(kind) && (file ?? '').endsWith(one.file) && one.what.test(what))?.why ?? null;
 
 /** From how many points on a page is told to be long. */
 const LONG = { desktop: 4000, phone: 8000 };
