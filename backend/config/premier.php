@@ -613,7 +613,7 @@ return [
         ],
         'governance' => [
             // For so many days at most a permission is lent to an employee.
-            'grant_days' => (int) env('WORKFORCE_GRANT_DAYS', 30),
+            'grant_days' => 30,
         ],
         // Calls to models and paid sources in one run, whatever they cost.
         'calls_of_a_run' => 40,
