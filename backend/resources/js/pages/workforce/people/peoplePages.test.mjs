@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { openPage } from '../../../testing/openPage.mjs';
 import { strategyCompanies } from '../../../testing/strategy.mjs';
+import { inbox, roundList, work } from '../../../testing/legalWork.mjs';
+import { legalEntities } from '../../../testing/legal.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 import { methods, whom } from '../../../testing/workforceWork.mjs';
 import { adviceForm, adviceKey } from '../../../testing/workforceQuality.mjs';
@@ -259,6 +261,23 @@ test('the page of a decision leads to the employee behind it, in its own office,
     page.close();
     const closed = await decision([]);
     assert.ok(!closed.asked.some(({ path }) => path.startsWith('/workforce/mine')));
+    closed.close();
+});
+
+test('a task of the law leads to the employee that has it, to the work and to its result, and asks nothing where the workforce is closed', async () => {
+    const waits = inbox([work({ key: 'task:1', id: 1 }), work({ key: 'task:4', id: 4, title: { en: 'Send the papers', ar: 'إرسال الأوراق' } })]);
+    const behind = { data: [{ task: 4, who: { ...organisation().data.nodes[3] }, office_id: 22, work: { id: 44, title: null, title_ar: null, stage: 'completed', to: '/workforce/work/44', result: '/workforce/results/9' } }] };
+    const legal = (pages, locale = 'en') => openPage('/legal/inbox', { locale, invented: /work-behind$/, answers: {
+        '/auth/me': holderOf(['legal.inbox', ...pages], { locale, permissions: ['legal.view'] }), '/legal/inbox': waits, '/legal/entities': legalEntities, '/legal/standing-tasks': roundList(), '/workforce/mine/work-behind': behind,
+    } });
+    const page = await legal(['workforce.employee', 'workforce.work.item', 'workforce.results.item']);
+    assert.match(page.text(), /In the hands of the AI workforce[\s\S]*Layla[\s\S]*Send the papers[\s\S]*Open the result/);
+    assert.deepEqual(page.asked.find(({ path }) => path.endsWith('work-behind')).query.getAll('tasks[]'), ['1', '4']);
+    const ways = page.all('a').map((one) => String(one.props.href));
+    assert.ok(ways.includes('/workforce/work/44?office=22') && ways.includes('/workforce/results/9?office=22'), String(ways));
+    page.close();
+    const closed = await legal([]);
+    assert.ok(!closed.asked.some(({ path }) => path.startsWith('/workforce/')) && !/AI workforce/.test(closed.text()));
     closed.close();
 });
 

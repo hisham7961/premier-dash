@@ -8,10 +8,12 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Staff\Officers;
+use App\Domain\Workforce\Work\MadeRecords;
 use App\Models\LegalOfficerMandate;
 use App\Models\LegalOfficerRun;
 use App\Models\StrategyDecision;
 use App\Models\StrategyOfficerRun;
+use App\Models\StrategyPlan;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
@@ -20,6 +22,7 @@ use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceEmployee;
 use App\Models\WorkforceEventReason;
 use App\Models\WorkforceOffice;
+use App\Models\WorkforceOrder;
 use App\Models\WorkforcePerson;
 use App\Models\WorkforceSkillUse;
 use Illuminate\Database\QueryException;
@@ -313,6 +316,33 @@ class PageOfAnEmployeeTest extends TestCase
         $this->assertSame(['d'.$this->layla->id], $who($this->userWith([P::STRATEGY_VIEW, P::WORKFORCE_VIEW], [$this->books['ours']->id]), 'decision', $decision));
         // The same as for one that does not exist.
         $this->assertSame([[], [], [], []], [$who($viewer, 'task', (int) $task->id), $who($viewer, 'task', (int) $task->id + 1000), $who($viewer, 'decision', $decision), $who($viewer, 'decision', $decision + 1000)]);
+    }
+
+    #[Test]
+    public function a_task_and_a_record_of_an_older_center_lead_to_the_work_and_its_result_and_the_result_leads_back(): void
+    {
+        $company = $this->ours;
+        $task = $this->legalTask();
+        $this->given($this->layla, ['task' => $task, 'title' => ''], $this->owner);
+        $order = $this->pastTheDoors(static fn () => WorkforceOrder::query()->where('task_id', $task->id)->sole());
+        $plan = app(LegalEntityContext::class)->runOnly((int) $company->id, fn (): int => (int) StrategyPlan::query()->create(['legal_entity_id' => $company->id, 'name' => 'An invented plan', 'started_by' => $this->owner->id])->id);
+        $other = $this->order($this->oursOffice, $this->layla, ['stage' => 'completed']);
+        $this->pastTheDoors(fn () => WorkforceSkillUse::query()->create(['office_id' => $this->oursOffice->id, 'skill_key' => 'draft_plan', 'version' => 1, 'on_behalf_of' => $this->owner->id, 'deployment_id' => $this->layla->id, 'order_id' => $other->id, 'state' => 'done', 'took_ms' => 1,
+            'asked' => 'a plan', 'sources' => [], 'made' => [['kind' => 'strategy_plan', 'id' => $plan]], 'rests_on' => [], 'used_at' => now()]));
+        $ask = fn (User $reader, string $path): array => $this->callAs($reader, 'GET', '/api/v1/workforce/mine/'.$path)->assertOk()->json('data');
+
+        $behind = $ask($this->insider, 'work-behind?tasks[]='.$task->id.'&tasks[]=99999');
+        $this->assertSame([[(int) $task->id, 'd'.$this->layla->id, '/workforce/work/'.$order->id, null]], array_map(static fn (array $of): array => [$of['task'], $of['who']['id'], explode('?', $of['work']['to'])[0], $of['work']['result']], $behind));
+        $this->assertSame([], $ask($this->stranger, 'work-behind?tasks[]='.$task->id));
+
+        $told = $ask($this->insider, "who-works-on?kind=plan&which={$plan}");
+        $this->assertSame([['d'.$this->layla->id, $other->id]], array_map(static fn (array $of): array => [$of['id'], $of['work']['id']], $told));
+        $this->assertSame([], $ask($this->stranger, "who-works-on?kind=plan&which={$plan}"));
+
+        // And back: what a result opened is named with its way for whoever may open it, and is only said to be there for others.
+        $made = [['kind' => 'strategy_plan', 'id' => $plan], ['kind' => 'strategy_plan', 'id' => $plan], ['kind' => 'report_export', 'id' => 1]];
+        $this->assertSame([['kind' => 'strategy_plan', 'title' => 'An invented plan', 'title_ar' => 'An invented plan', 'to' => '/strategy/plans/'.$plan]], MadeRecords::of($made, $this->insider));
+        $this->assertSame([['kind' => 'strategy_plan', 'title' => null, 'title_ar' => null, 'to' => null]], MadeRecords::of($made, $this->stranger));
     }
 
     private function officer(string $officer): WorkforceDeployment

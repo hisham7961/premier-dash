@@ -13,7 +13,8 @@ const refused = (status, body = {}) => () => new Response(JSON.stringify({ messa
 
 async function read(answer, { answers = {}, look = () => {}, path = '/legal/inbox', ...options } = {}) {
     const page = await openPage(path, {
-        permissions: ['legal.view'], ...options,
+        // The list of the server is written once for the whole center, and this address goes with it.
+        permissions: ['legal.view'], invented: /\/workforce\/mine\/work-behind$/, ...options,
         answers: { '/legal/entities': legalEntities(), '/legal/inbox': answer, '/legal/standing-tasks': roundList(), ...answers },
     });
     try {

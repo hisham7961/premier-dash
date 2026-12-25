@@ -177,6 +177,13 @@ test('results tell what counts from a draft, and say how many are left out', asy
     none.close();
 });
 
+test('a result names what it opened in the other centers and leads there, and one that is closed is only said to be there', async () => {
+    const opened = [{ kind: 'strategy_plan', title: 'The plan of the year', title_ar: 'خطة السنة', to: '/strategy/plans/3' }, { kind: 'strategy_decision', title: null, title_ar: null, to: null }];
+    const page = await open('/workforce/results/9', { [`${HERE}/orders/4/quality`]: workQuality(), [`${HERE}/results/9`]: { data: { ...result().data, opened } } });
+    assert.match(page.text(), /What it opened in the other centers[\s\S]*The plan of the year[\s\S]*Plan[\s\S]*Decision[\s\S]*It is closed to you/);
+    page.close();
+});
+
 test('one result says its answer, what differs first, figures as they came and what is not known with its reason', async () => {
     const page = await open('/workforce/results/9', { [`${HERE}/orders/4/quality`]: workQuality(), [`${HERE}/results/9`]: result() });
     const text = read(page);

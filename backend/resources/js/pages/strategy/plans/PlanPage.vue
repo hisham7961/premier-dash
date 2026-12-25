@@ -5,6 +5,7 @@
  */
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import WhoWorksOn from '../../../components/workforce/shared/WhoWorksOn.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import PlanDoubts from '../../../components/strategy/plans/PlanDoubts.vue';
 import PlanFrame from '../../../components/strategy/plans/PlanFrame.vue';
@@ -52,6 +53,7 @@ const open = (value) => router.replace({ path: route.path, query: { ...route.que
   <ResourceState v-else page :resource="read">
     <StrategyPage v-if="one" :title="one.version.name">
       <PlanTop :plan="one" @done="again" />
+      <WhoWorksOn kind="plan" :which="one.id" />
       <SegmentedTabs :model-value="tab" :options="tabs" :aria-label="t('strategy.plans.tabs.label')" @update:model-value="open" />
       <PlanFrame v-if="tab === 'about'" :plan="one" :forms="writes ? forms : null" />
       <PlanGoals v-else-if="tab === 'goals'" :plan="one" :forms="forms" :writes="writes" :notes="notes" :turn="turn" />

@@ -89,7 +89,7 @@ export default {
         project_stage: 'The project moved on', hold_placed: 'Work was held', hold_lifted: 'Work may go on',
         schedule_missed: 'A planned time was missed', layout_changed: 'The rooms were changed', person_standing: 'A colleague said whether they are there',
     },
-    worksOn: { title: 'AI employees on this' },
+    worksOn: { title: 'AI employees on this', inHand: 'In the hands of the AI workforce', openWork: 'Open the work', openResult: 'Open the result' },
     move: {
         title: {
             place: 'Another place for {name}', promotion: 'Promote {name}', transfer: 'Send {name} to another company', suspended: 'Pause {name}', retired: 'Retire {name}',

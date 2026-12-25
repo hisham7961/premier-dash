@@ -92,7 +92,7 @@ export default {
         project_stage: 'تقدّم المشروع', hold_placed: 'أُوقف العمل', hold_lifted: 'يمكن استئناف العمل',
         schedule_missed: 'فات موعد مقرر', layout_changed: 'تغيّر توزيع الغرف', person_standing: 'حدّد زميل حالة وجوده',
     },
-    worksOn: { title: 'موظفو الذكاء الاصطناعي المعنيون' },
+    worksOn: { title: 'موظفو الذكاء الاصطناعي المعنيون', inHand: 'لدى موظفي الذكاء الاصطناعي', openWork: 'فتح العمل', openResult: 'فتح النتيجة' },
     move: {
         title: {
             place: 'مكان آخر لـ{name}', promotion: 'ترقية {name}', transfer: 'نقل {name} إلى شركة أخرى', suspended: 'إيقاف {name} مؤقتاً', retired: 'إنهاء خدمة {name}',

@@ -1,6 +1,7 @@
 <script setup>
 /* What is done about a decision and what came of it: work, the plan it hangs on, the outcome against what was agreed, and what was learned. */
 import { computed } from 'vue';
+import WorkBehind from '../../workforce/shared/WorkBehind.vue';
 import CenterRegion from '../CenterRegion.vue';
 import LessonRows from './LessonRows.vue';
 import NothingYet from '../../legal/NothingYet.vue';
@@ -27,6 +28,7 @@ const plans = computed(() => props.one.plans.map((plan, index) => ({ key: `${pla
   <CenterRegion :title="word('tasks')" :subtitle="word('tasksNote')">
     <template v-if="mayPrepare && !isOver" #actions><UiButton size="sm" @click="emit('ask', 'task')">{{ t('strategy.board.form.task') }}</UiButton></template>
     <WorkRows :tasks="one.tasks ?? []" :empty="word('noTasks')" />
+    <WorkBehind :tasks="one.tasks ?? []" />
   </CenterRegion>
   <CenterRegion v-if="plans.length > 0" :title="word('plans')"><RowList :rows="plans" /></CenterRegion>
   <CenterRegion :title="word('outcome')" :subtitle="word('outcomeNote')" :withheld="one.outcomes_withheld > 0">

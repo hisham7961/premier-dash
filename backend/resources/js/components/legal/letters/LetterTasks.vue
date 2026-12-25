@@ -6,6 +6,7 @@
  * shows the paper.
  */
 import { computed, ref } from 'vue';
+import WorkBehind from '../../workforce/shared/WorkBehind.vue';
 import ActForm from '../ActForm.vue';
 import FinishWork from '../work/FinishWork.vue';
 import HandOn from '../work/HandOn.vue';
@@ -87,6 +88,7 @@ const finish = async (body) => answered(await api.updateTask(finishing.value.id,
         </div>
       </li>
     </ul>
+    <WorkBehind :tasks="rows" />
   </PageSection>
 
   <ActForm :open="giving" :title="t('legal.letter.tasks.add')" :action="t('legal.letter.tasks.save')" :fields="fields" :send="open" @close="giving = false" @done="answered" />
