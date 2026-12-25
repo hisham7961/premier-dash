@@ -23,6 +23,7 @@ Do not push. Start no agents. Never try to go around the proxy of this container
 Take in what others finished with `git merge --no-edit wt/int`, once when you begin and once before you hand in. Commit whenever a part works; each message ends with an empty line and the two lines in `$S/attribution.txt`.
 
 **Read and print little.** `grep -n`, `sed -n 'a,bp'`, cut long lines, count instead of listing. `python3 $S/tools/sig.py FILE…` prints the sentence and the public signatures of a class. Whatever is printed is read again at every later step: this is what made earlier rounds expensive, and the owner complained of it.
+**Delete only what you made yourself, by its full path.** What you write outside your worktree goes into a folder with the name of your piece (`/tmp/claude-0/s/917611822860/scratchpad/<piece>/`); everything else there belongs to others, and once a folder of measurements was lost that way.
 A slow command is split into parts that run at the same time where that does not overload the machine (four processors are shared by all of you), or runs with a limit. No waiting in loops, no program left behind.
 
 ## 3. Checks and tests

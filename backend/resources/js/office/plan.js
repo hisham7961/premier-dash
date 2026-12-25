@@ -159,6 +159,28 @@ export function roomAt(floor, x, z) {
     return floor.rooms.find((r) => x >= r.x && x <= r.x + r.w && z >= r.z && z <= r.z + r.d) ?? null;
 }
 
+/** Places nobody can walk to from the entrance or the lift: a board before a door, a desk across the only way. */
+function unreached(world, floor, step = 0.15) {
+    const from = world.ways.filter((w) => w.floor === floor.id).flatMap((w) => world.seats.get(w.seat).approach);
+    if (!from.length) return [];
+    const cols = Math.floor(floor.width / step) + 1;
+    const cell = (x, z) => Math.round(z / step) * cols + Math.round(x / step);
+    const known = new Map();
+    const open = from.map((p) => cell(p.x, p.z));
+    for (const n of open) known.set(n, true);
+    while (open.length) {
+        const n = open.pop();
+        for (const next of [n + 1, n - 1, n + cols, n - cols]) {
+            if (known.has(next)) continue;
+            const free = isFree(floor, (next % cols) * step, Math.floor(next / cols) * step);
+            known.set(next, free);
+            if (free) open.push(next);
+        }
+    }
+    const near = (p) => [[0, 0], [step, 0], [-step, 0], [0, step], [0, -step]].some(([x, z]) => known.get(cell(p.x + x, p.z + z)));
+    return [...world.seats.values()].filter((s) => s.floor === floor.id && s.approach.length && !s.approach.some(near)).map((s) => `seat ${s.id}: no way to it from the entrance or the lift`);
+}
+
 const NEAR = 0.011; // a centimetre is not a fault
 
 /** What is wrong with a layout, one line each: the planner of the server is held to this by its test, and so are the samples. */
@@ -204,6 +226,9 @@ export function problemsOfLayout(layout) {
     if (found.length) return found;
     const world = readPlan(layout);
     for (const seat of world.seats.values()) if (!seat.approach.length) found.push(`seat ${seat.id}: no spot beside it to sit down from`);
+    const chairs = [...world.seats.values()].filter((s) => !['lift', 'entry'].includes(s.kind));
+    chairs.forEach((a, n) => { for (const b of chairs.slice(n + 1)) if (a.floor === b.floor && Math.hypot(a.x - b.x, a.z - b.z) < 0.6) found.push(`seats ${a.id} and ${b.id}: one on the other`); });
+    for (const floor of world.floors) found.push(...unreached(world, floor));
     if (world.floors.length > 1) for (const floor of world.floors) if (!world.ways.some((w) => w.floor === floor.id && w.kind === 'lift')) found.push(`floor ${floor.id}: no lift`);
     if (world.floors.length && !world.ways.some((w) => w.floor === world.floors[0].id)) found.push('no entrance and no lift on the ground floor');
     return found;
