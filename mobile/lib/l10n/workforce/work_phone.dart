@@ -27,8 +27,6 @@ const Map<String, String> workPhoneEn = {
 
   // The parts of one piece of work, in the order they are asked for.
   'workforce.phone.work.asked': 'What was asked for, in full',
-  'workforce.phone.work.changed':
-      'It changed while you were writing. Here is how it stands now, and what you wrote is kept.',
 };
 
 const Map<String, String> workPhoneAr = {
@@ -53,5 +51,4 @@ const Map<String, String> workPhoneAr = {
 
   // The parts of one piece of work, in the order they are asked for.
   'workforce.phone.work.asked': 'المطلوب كاملًا',
-  'workforce.phone.work.changed': 'تغيّر العمل وأنت تكتب. هذه حاله الآن، وما كتبته محفوظ.',
 };
