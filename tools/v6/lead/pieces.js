@@ -8,7 +8,7 @@ export const meta = {
     { title: 'Mend', detail: 'one engineer reproduces, repairs or refuses each finding' },
   ],
 }
-// args.pieces: [{ name, build: 'server' | 'engine' | 'web' | <text>, pages: bool, read: bool | 'engine', say: { build, pages, read } }]
+// args.pieces: [{ name, build: 'server' | 'engine' | 'web' | <text> | false, pages: bool, read: bool | 'engine', say: { build, pages, read } }]
 const line = (what) => ({ type: 'array', items: { type: 'string' }, description: what })
 const HAND = {
   type: 'object',
@@ -97,10 +97,10 @@ const engineReading =
   '6. Rights: every file under backend/resources/office named in NOTICES.md with source, revision and licence.\n'
 return await pipeline(
   args.pieces,
-  (p) => agent(
+  (p) => (p.build === false ? null : agent( // build: false: it stands already and is only read
     `${who} ` + (BUILD[p.build] ? BUILD[p.build](p) : `${where(p.name)}.\n${p.build}\n`) + say(p, 'build') + small + ' When it stands, is committed and tested, answer with the structured hand-in.',
     { label: `${p.name}: build`, phase: 'Build', effort: 'high', schema: HAND },
-  ),
+  )),
   (built, p) => (!p.pages ? { piece: p.name, built } : agent(
     `${who} You build the web pages of the piece "${p.name}", ${where(p.name)}. The server half stands in the same tree.\n` +
     `First take the joined tree in: git merge --no-edit wt/int, and DB_DATABASE=pd_${p.name} php artisan migrate --force.\n` +
