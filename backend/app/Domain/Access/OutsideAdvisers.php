@@ -22,7 +22,7 @@ final class OutsideAdvisers
     /** @return Builder<User> */
     public static function visibleTo(User $reader): Builder
     {
-        return self::all()->when(! $reader->is_owner, static fn (Builder $people): Builder => $people->where(
+        return self::all()->when(! $reader->actsAsOwner(), static fn (Builder $people): Builder => $people->where(
             static fn (Builder $seen): Builder => $seen
                 ->whereIn('id', AdvisorInvitation::query()->where('invited_by', $reader->id)->select('user_id'))
                 ->orWhereIn('id', self::engagementsReachedBy($reader)->select('user_id')),

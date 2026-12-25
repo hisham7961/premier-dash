@@ -436,7 +436,7 @@ final class PolicyRegistry
     /** @return list<string> */
     private function ownerProblems(Approval $approval, User $by): array
     {
-        if ($approval->operation !== ApprovalOperation::ENFORCEMENT_ACTIVATE || $by->is_owner) {
+        if ($approval->operation !== ApprovalOperation::ENFORCEMENT_ACTIVATE || $by->actsAsOwner()) {
             return [];
         }
 

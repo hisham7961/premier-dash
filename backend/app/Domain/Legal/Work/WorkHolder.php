@@ -101,7 +101,7 @@ final class WorkHolder
             ! $reachesEntity => [self::NOT_THIS_ENTITY],
             $companyId !== null && ! $person->canAccessCompany($companyId),
             $legalEntityId !== null && CompanyAuthority::isAboutTheWhole($kind->permission) && ! CompanyAuthority::holdsTheWhole($person, $legalEntityId) => [self::NOT_THIS_COMPANY],
-            in_array($kind->permission, $person->grantedPermissionKeys(), true), (bool) $person->is_owner,
+            in_array($kind->permission, $person->grantedPermissionKeys(), true), $person->actsAsOwner(),
             $companyId !== null && CompanyAuthority::holds($person, $kind->permission, $companyId),
             $companyId === null && $legalEntityId !== null && CompanyAuthority::coversEntity($person, $kind->permission, $legalEntityId) => WorkIsAbout::to($person)->problems($about),
             default => [WorkIsAbout::NOT_THIS_AREA],

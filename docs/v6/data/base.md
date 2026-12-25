@@ -1,0 +1,39 @@
+# The tables an office stands on
+
+Every row names its office, never null, and is found only while that office is in scope; with none there is nothing.
+A key between two of them carries the office on both sides, so the database itself refuses to tie a record to one of
+another office. The companies of an office are fixed when it is made. What rests on more than the door of the office
+names in `needs` the permissions it costs, held for every company of the office.
+
+| What | Tables |
+|---|---|
+| An office of one company or of several named ones, whether it is on, and the number of the last thing that happened in it | `workforce_offices` |
+| The companies of an office. They never change | `workforce_office_members` |
+| The departments of an office, in a tree, with who answers for each | `workforce_departments` |
+| Which of our own people work there, in which part, and where they are now. It opens nothing: that is their permissions | `workforce_people` |
+| One face, name and look. The kind says whether they are of one office, of a group or shared; no private word stands here | `workforce_employees` |
+| The place of an employee in one office: state, manager, department, responsible person and the terms in force | `workforce_deployments` |
+| The terms, by number. One that was approved is never rewritten, only replaced | `workforce_deployment_versions` |
+| What an employee is asked for, beside its row in `tasks`: for whom, why, by which terms, with which risk and budget. `task_id` has no foreign key, because work an older release cannot hold is set aside from `tasks` and comes back | `workforce_orders` |
+| Which work waits for which | `workforce_order_needs` |
+| What happened, in the order of its office, with codes and numbers and never a name or a sentence. The database refuses to change or remove one | `workforce_events` |
+
+`tasks` stays the one board. It names the office a task is of, and who has it: a person or a deployment, never both.
+
+## Who may open what, and the tests that hold it
+
+| What is held | Test |
+|---|---|
+| An office of a stranger is answered as one that never was | `OfficeDoorsTest::an_office_of_another_owner_is_answered_as_one_that_never_was_before_anything_else` |
+| Half of a company opens nothing, and a group needs every company of it and both permissions | `OfficeDoorsTest::half_of_a_company_opens_nothing_also_not_the_group_it_is_in_and_is_told_why`, `OfficeDoorsTest::the_office_of_a_group_needs_every_company_of_it_and_both_permissions` |
+| A record of another office is not there, whoever else holds that office | `OfficeDoorsTest::a_record_of_another_office_is_not_there_whether_it_is_a_strangers_a_sisters_or_the_groups` |
+| With no office in scope there is no record of any | `OfficeIsolationTest::with_no_office_in_scope_there_is_no_record_of_any` |
+| A shared employee brings nothing from one office into another | `OfficeIsolationTest::a_shared_employee_shows_in_one_office_nothing_of_another` |
+| The database ties no record to one of another office | `OfficeIsolationTest::the_database_ties_no_record_to_one_of_another_office` |
+| A job goes by what its person may do when it runs, not when it was asked | `OfficeIsolationTest::a_job_enters_on_the_authority_its_person_has_at_that_moment_and_leaves_as_it_came` |
+| The list tells nobody of a company or a group they may not know of | `OfficesInTheCenterTest::the_list_names_the_offices_in_reach_and_the_companies_that_have_none_yet_and_nothing_of_a_stranger` |
+| Only who administers every company of an office opens or turns it, and only who may stop stops it | `OfficesInTheCenterTest::an_office_is_opened_by_whoever_administers_it_for_every_company_of_it`, `OfficesInTheCenterTest::turning_on_and_off_is_for_who_administers_and_a_stop_for_who_may_stop_and_each_says_why` |
+| Approved terms are never rewritten | `WhatAnOfficeHoldsTest::a_version_that_was_approved_is_never_rewritten_and_never_removed` |
+| Events have no gap and no double, and say no name and no sentence | `ManyTellAtOnceTest::the_numbers_of_an_office_have_no_gap_and_no_double_under_parallel_writes`, `OfficeEventsTest::a_sentence_a_name_and_a_key_nobody_agreed_on_are_not_told` |
+| Nothing in the module reaches Odoo, the mirror or anybody outside | `WorkforceBoundaryTest::nothing_in_it_reaches_odoo_the_mirror_or_anybody_outside` |
+| The release before finds its tasks as they were | `BackToTheReleaseBeforeTest::the_board_goes_back_and_forward_with_its_tasks_and_only_work_of_the_workforce_is_gone` |

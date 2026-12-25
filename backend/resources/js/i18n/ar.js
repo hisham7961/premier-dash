@@ -16055,6 +16055,16 @@ export default {
                     cancelled: 'إيقاف تقرير',
                     held: 'إبقاء تقرير بعد انتهائه',
                 },
+                workforce: {
+                    center: {
+                        turned_on: 'شُغّل مركز القوى العاملة',
+                        turned_off: 'أُوقف مركز القوى العاملة',
+                    },
+                    office: {
+                        opened: 'فُتح مكتب للقوى العاملة',
+                        state_changed: 'تغيّرت حالة مكتب للقوى العاملة',
+                    },
+                },
                 strategy: {
                     decision: {
                         opened: 'فتح قرار',
@@ -17935,6 +17945,7 @@ export default {
             legal: 'الشؤون القانونية والامتثال',
             tax: 'الضرائب',
             strategy: 'مركز الذكاء الاستراتيجي',
+            workforce: 'مركز القوى العاملة الذكية',
         },
     },
 

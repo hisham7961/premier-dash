@@ -149,7 +149,7 @@ final class AccountRecoveryController extends Controller
     /** How long people wait before a link works. The owner's, and never less than what is built in. */
     public function terms(Request $request): JsonResponse
     {
-        if (! $request->user()->is_owner) {
+        if (! $request->user()->actsAsOwner()) {
             return Refusal::because(['owner_decides'], RecoveryView::WORDS, 403);
         }
 

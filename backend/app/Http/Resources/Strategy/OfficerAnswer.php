@@ -96,7 +96,7 @@ final readonly class OfficerAnswer
                 'id' => (int) $one->approval->id,
                 'digest' => $one->approval->payload_digest,
                 'until' => $one->approval->expires_at?->toIso8601String(),
-                'may_answer' => $administers && ($reader->is_owner || (int) $one->proposed_by !== (int) $reader->id),
+                'may_answer' => $administers && ($reader->actsAsOwner() || (int) $one->proposed_by !== (int) $reader->id),
                 'may_take_back' => (int) $one->proposed_by === (int) $reader->id,
             ],
         ];

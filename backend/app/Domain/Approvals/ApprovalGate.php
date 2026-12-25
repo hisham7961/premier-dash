@@ -402,7 +402,7 @@ final class ApprovalGate
     /** Whether this approval is this person's to take back: they gave it and could still, or they own the business. */
     public function mayTakeBack(User $actor, Approval $given): bool
     {
-        return $given->isApproved() && ($actor->is_owner
+        return $given->isApproved() && ($actor->actsAsOwner()
             || ((int) $given->decided_by === (int) $actor->id && $this->mayDecideThis($actor, $given)));
     }
 
@@ -594,7 +594,7 @@ final class ApprovalGate
      */
     public function mayDecide(User $actor, string $operation): bool
     {
-        if ($actor->is_owner) {
+        if ($actor->actsAsOwner()) {
             return true;
         }
 
@@ -718,11 +718,11 @@ final class ApprovalGate
             return false;
         }
 
-        if (! $actor->is_owner && $actor->firstMissing(ApprovalOperation::alsoCosts($request->operation)) !== null) {
+        if (! $actor->actsAsOwner() && $actor->firstMissing(ApprovalOperation::alsoCosts($request->operation)) !== null) {
             return false;
         }
 
-        return $actor->is_owner || ($permission !== null && match (true) {
+        return $actor->actsAsOwner() || ($permission !== null && match (true) {
             in_array($permission, $actor->grantedPermissionKeys(), true) => true,
             $request->company_id !== null => CompanyAuthority::holds($actor, $permission, (int) $request->company_id),
             $request->legal_entity_id !== null => CompanyAuthority::coversEntity($actor, $permission, (int) $request->legal_entity_id),

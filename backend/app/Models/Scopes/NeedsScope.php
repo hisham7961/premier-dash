@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Scopes;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Support\ReadOnce;
@@ -25,8 +26,15 @@ final class NeedsScope implements Scope
     {
         $context = app(LegalEntityContext::class);
         $reader = $context->user();
+        $ceiling = app(AuthorityCeiling::class)->permissions();
 
-        if (! $context->isUnscoped() && $reader !== null && ! $reader->is_owner) {
+        if ($context->isUnscoped()) {
+            return;
+        }
+
+        if ($reader === null && $ceiling !== null) {
+            $builder->whereRaw($model->getTable().'.needs <@ ?::jsonb', [json_encode($ceiling, JSON_THROW_ON_ERROR)]);
+        } elseif ($reader !== null && ! $reader->actsAsOwner()) {
             self::onlyWhatIsHeld($builder, $reader, $context->ids());
         }
     }
@@ -47,7 +55,7 @@ final class NeedsScope implements Scope
 
         return match (true) {
             $reader === null => $records->whereRaw('1 = 0'),
-            (bool) $reader->is_owner => $records->whereIn($records->getModel()->getTable().'.legal_entity_id', $entityIds),
+            $reader->actsAsOwner() => $records->whereIn($records->getModel()->getTable().'.legal_entity_id', $entityIds),
             default => self::onlyWhatIsHeld($records, $reader, $entityIds),
         };
     }
@@ -77,8 +85,8 @@ final class NeedsScope implements Scope
         });
     }
 
-    /** @return list<string> */
-    private static function heldAt(User $reader, int $entityId): array
+    /** @return list<string> what they hold for this one of their companies */
+    public static function heldAt(User $reader, int $entityId): array
     {
         return $reader->isFromOutside() ? [] : ReadOnce::of('held by '.$reader->id.' at entity '.$entityId, static function () use ($reader, $entityId): array {
             $some = array_keys($reader->companyPermissions() + $reader->entityPermissions());

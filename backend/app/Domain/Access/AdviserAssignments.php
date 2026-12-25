@@ -194,7 +194,7 @@ final readonly class AdviserAssignments
             return [];
         }
 
-        $readsPrivileged = in_array(Permissions::LEGAL_VIEW_PRIVILEGED, Engagement::keysOf($under), true);
+        $readsPrivileged = in_array(Permissions::LEGAL_VIEW_PRIVILEGED, app(AuthorityCeiling::class)->cut(Engagement::keysOf($under)), true);
         $open = array_map(fn (string $kind): Rows => DB::query()->fromSub($this->ids($reader, $kind, $under), 'open')
             // A paper marked as privileged is not there for them, whoever gave it.
             ->when($kind === 'document' && ! $readsPrivileged, static fn (Rows $rows) => $rows

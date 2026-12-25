@@ -132,7 +132,7 @@ final readonly class RecoveryView
             'terms' => RecoveryTerms::current()->toArray() + [
                 'least' => ['wait_minutes' => RecoveryTerms::LEAST_WAIT, 'wait_minutes_privileged' => RecoveryTerms::LEAST_WAIT_PRIVILEGED],
                 'most' => RecoveryTerms::LONGEST_WAIT,
-                'may_change' => (bool) $reader->is_owner,
+                'may_change' => $reader->actsAsOwner(),
             ],
             'options' => [
                 'methods' => self::words('method', IdentityCheck::METHODS),

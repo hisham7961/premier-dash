@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Models\Concerns\KeptInAnOffice;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * An employee in one office, with its manager, its reviewer, the person who answers for it, its level and the
+ * version it works by. Written by `StaffDesk`.
+ */
+class WorkforceDeployment extends Model
+{
+    use KeptInAnOffice;
+
+    public const DRAFT = 'draft';
+
+    public const TESTING = 'testing';
+
+    public const IN_REVIEW = 'in_review';
+
+    public const APPROVED = 'approved';
+
+    public const ACTIVE = 'active';
+
+    /** At work only for what its passed tests cover. */
+    public const LIMITED = 'limited';
+
+    public const SUSPENDED = 'suspended';
+
+    public const RETIRED = 'retired';
+
+    /** @var list<string> */
+    public const STATES = [self::DRAFT, self::TESTING, self::IN_REVIEW, self::APPROVED, self::ACTIVE, self::LIMITED, self::SUSPENDED, self::RETIRED];
+
+    protected $guarded = ['id'];
+
+    protected $attributes = ['state' => self::DRAFT, 'level' => 1, 'at_once' => 1];
+
+    protected function casts(): array
+    {
+        return ['office_id' => 'integer', 'employee_id' => 'integer', 'level' => 'integer', 'at_once' => 'integer', 'lock_version' => 'integer', 'state_at' => 'immutable_datetime', 'from_on' => 'immutable_date', 'until_on' => 'immutable_date'];
+    }
+
+    /** Whether it is at work at all. What a limited one may take on is asked of its tests. */
+    public function isAtWork(): bool
+    {
+        return in_array($this->state, [self::ACTIVE, self::LIMITED], true);
+    }
+
+    /** @return BelongsTo<WorkforceEmployee, $this> */
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(WorkforceEmployee::class, 'employee_id');
+    }
+
+    /** @return BelongsTo<WorkforceDepartment, $this> */
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(WorkforceDepartment::class, 'department_id');
+    }
+
+    /** @return BelongsTo<WorkforceDeploymentVersion, $this> the version in force */
+    public function version(): BelongsTo
+    {
+        return $this->belongsTo(WorkforceDeploymentVersion::class, 'version_id');
+    }
+
+    /** @return HasMany<WorkforceDeploymentVersion, $this> */
+    public function versions(): HasMany
+    {
+        return $this->hasMany(WorkforceDeploymentVersion::class, 'deployment_id')->orderByDesc('number');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function managerPerson(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'manager_user_id')->withTrashed();
+    }
+
+    /** @return BelongsTo<self, $this> */
+    public function managerEmployee(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'manager_deployment_id');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function reviewerPerson(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewer_user_id')->withTrashed();
+    }
+
+    /** @return BelongsTo<self, $this> */
+    public function reviewerEmployee(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'reviewer_deployment_id');
+    }
+
+    /** @return BelongsTo<User, $this> who answers for what it does */
+    public function responsible(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'responsible_user_id')->withTrashed();
+    }
+
+    /** @return HasMany<WorkforceOrder, $this> */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(WorkforceOrder::class, 'deployment_id');
+    }
+}

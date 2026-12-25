@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Office;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\DateRange;
@@ -108,7 +109,7 @@ final readonly class Tower
 
         return json_encode([
             self::SHAPE, $company, $days->key(), $who->versionId, $who->digest,
-            (int) $reader->id, (bool) $reader->is_owner, $reader->grantedPermissionKeys(), $reader->companyPermissions(), CompanyAuthority::standingAtEntities($reader),
+            (int) $reader->id, $reader->actsAsOwner(), $reader->grantedPermissionKeys(), $reader->companyPermissions(), CompanyAuthority::standingAtEntities($reader), app(AuthorityCeiling::class)->mark(),
             Cache::get(self::placeOf((int) $who->company->id)),
             // Whatever a person did in this company stands on the trail, and what was read or found is told as a change.
             DB::table('audit_logs')->where('legal_entity_id', $company)->max('id'),

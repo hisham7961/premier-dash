@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Planning;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\CompanyAuthority;
 use App\Models\User;
 
@@ -13,7 +14,9 @@ final class Needed
     /** @param  list<string>  $needs */
     public static function holds(?User $reader, array $needs, int $companyId): bool
     {
-        return $reader === null || array_all($needs, static fn (string $one): bool => CompanyAuthority::holdsForEntity($reader, $one, $companyId));
+        return array_all($needs, static fn (string $one): bool => $reader === null
+            ? app(AuthorityCeiling::class)->allows($one)
+            : CompanyAuthority::holdsForEntity($reader, $one, $companyId));
     }
 
     /**

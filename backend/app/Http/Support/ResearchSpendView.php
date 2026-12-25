@@ -94,7 +94,7 @@ final readonly class ResearchSpendView
             ],
             'may' => [
                 'manage' => $reader->hasPermission(Permissions::STRATEGY_MANAGE_RESEARCH),
-                'at_once' => (bool) $reader->is_owner,
+                'at_once' => $reader->actsAsOwner(),
                 'administer' => $reader->hasPermission(Permissions::STRATEGY_ADMINISTER),
             ],
         ];
@@ -166,7 +166,7 @@ final readonly class ResearchSpendView
                 'id' => (int) $budget->approval->id,
                 'digest' => $budget->approval->payload_digest,
                 'until' => $budget->approval->expires_at?->toIso8601String(),
-                'may_answer' => $reader->hasPermission(Permissions::STRATEGY_MANAGE_RESEARCH) && ($reader->is_owner || (int) $budget->asked_by !== (int) $reader->id),
+                'may_answer' => $reader->hasPermission(Permissions::STRATEGY_MANAGE_RESEARCH) && ($reader->actsAsOwner() || (int) $budget->asked_by !== (int) $reader->id),
                 'may_take_back' => (int) $budget->asked_by === (int) $reader->id,
             ],
         ];

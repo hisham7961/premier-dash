@@ -211,7 +211,7 @@ test('no floor of the samples has a fault, and what stands in a cut corner stand
     const floor = worlds[1].floors[0];
     assert.ok(floor.cut > 0);
     assert.ok(!within(floor.outline, 0.4, 0.4) && within(floor.outline, floor.width / 2, floor.depth / 2));
-    assert.ok(!isFree(worlds[1], floor.id, 0.4, floor.depth - 0.4));
+    assert.ok(!isFree(floor, 0.4, floor.depth - 0.4) && isFree(floor, floor.width / 2, floor.depth - 2));
 });
 
 test('every set of a room can be laid in a house, on each floor with the meeting room at the same place', () => {

@@ -322,7 +322,7 @@ final class ReportDefinition implements JsonSerializable
      */
     public function metricsFor(User $user): array
     {
-        return $user->is_owner
+        return $user->actsAsOwner()
             ? $this->metrics
             : MetricRegistry::readableBy($user, $this->metrics);
     }

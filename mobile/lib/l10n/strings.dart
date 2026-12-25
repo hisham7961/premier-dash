@@ -7454,6 +7454,7 @@ const Map<String, String> _en = {
   'permissions.group.legal': 'Legal and compliance',
   'permissions.group.tax': 'Tax',
   'permissions.group.strategy': 'Strategic Intelligence Center',
+  'permissions.group.workforce': 'AI Workforce Center',
   'permissions.tally.of': 'Out of {n}',
   'permissions.decision': 'For this person',
 
@@ -11287,6 +11288,11 @@ const Map<String, String> _en = {
       'Payment no longer counted towards a fine',
   'admin.audit.actions.legal.risk_remediation_moved': 'Handling of a risk changed',
   'admin.audit.actions.legal.risk_rule_checked': 'Conditions of the rule checked',
+  'admin.audit.actions.workforce.center.turned_on': 'Workforce center turned on',
+  'admin.audit.actions.workforce.center.turned_off': 'Workforce center turned off',
+  'admin.audit.actions.workforce.office.opened': 'Office of the workforce opened',
+  'admin.audit.actions.workforce.office.state_changed':
+      'Office of the workforce turned on, off, paused or stopped',
   'admin.audit.actions.strategy.center.turned_on': 'Strategic center turned on',
   'admin.audit.actions.strategy.center.turned_off': 'Strategic center turned off',
   'admin.audit.actions.strategy.company.turned_on': 'Strategic center turned on for a company',
@@ -22898,6 +22904,7 @@ const Map<String, String> _ar = {
   'permissions.group.legal': 'الشؤون القانونية والامتثال',
   'permissions.group.tax': 'الضرائب',
   'permissions.group.strategy': 'مركز الذكاء الاستراتيجي',
+  'permissions.group.workforce': 'مركز القوى العاملة الذكية',
   'permissions.tally.of': 'من أصل {n}',
   'permissions.decision': 'لهذا الشخص',
 
@@ -26876,6 +26883,10 @@ const Map<String, String> _ar = {
   'admin.audit.actions.legal.risk_fine_payment_loosened': 'سداد لم يعد محسوباً من غرامة',
   'admin.audit.actions.legal.risk_remediation_moved': 'تغيّرت معالجة مخاطرة',
   'admin.audit.actions.legal.risk_rule_checked': 'فُحصت شروط القاعدة',
+  'admin.audit.actions.workforce.center.turned_on': 'شُغّل مركز القوى العاملة',
+  'admin.audit.actions.workforce.center.turned_off': 'أُوقف مركز القوى العاملة',
+  'admin.audit.actions.workforce.office.opened': 'فُتح مكتب للقوى العاملة',
+  'admin.audit.actions.workforce.office.state_changed': 'تغيّرت حالة مكتب للقوى العاملة',
   'admin.audit.actions.strategy.center.turned_on': 'شُغّل المركز الاستراتيجي',
   'admin.audit.actions.strategy.center.turned_off': 'أُوقف المركز الاستراتيجي',
   'admin.audit.actions.strategy.company.turned_on': 'شُغّل المركز الاستراتيجي لشركة',

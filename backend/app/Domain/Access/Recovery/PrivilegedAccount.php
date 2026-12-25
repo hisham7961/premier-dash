@@ -66,8 +66,8 @@ final class PrivilegedAccount
             self::CONSOLIDATES => array_intersect($keys, Permissions::overAGroup()) !== [],
             self::MORE_THAN_YOU => $this->reachesMoreThan($by, $subject),
             // An owner sets everybody's password as it is, and is often the only one who may let people in.
-            self::KNOWN => ! $by->is_owner && (int) $subject->password_set_by === (int) $by->id,
-            self::CHANGED => ! $by->is_owner && $this->somebodyElseChanged($subject),
+            self::KNOWN => ! $by->actsAsOwner() && (int) $subject->password_set_by === (int) $by->id,
+            self::CHANGED => ! $by->actsAsOwner() && $this->somebodyElseChanged($subject),
             self::CONTESTED => $this->wasContestedLately($subject),
         ]));
     }
@@ -92,7 +92,7 @@ final class PrivilegedAccount
     /** Whether this account opens anything that `$by` does not have themselves. Whoever gets into it has all of it. */
     public function reachesMoreThan(User $by, User $subject): bool
     {
-        if ($by->is_owner) {
+        if ($by->actsAsOwner()) {
             return false;
         }
 

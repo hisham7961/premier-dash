@@ -134,6 +134,17 @@ final class PermissionCatalogueTest extends TestCase
     /**
      * A permission nothing asks for is a promise: somebody withholds it and believes a thing is closed.
      */
+    /**
+     * Of the workforce center, whose pieces are built one after the other: declared with its ground, and asked for by
+     * the piece named. A piece takes out its own. The list is empty when the last one is there.
+     */
+    private const ITS_PIECE_COMES = [
+        'workforce.use_ai' => 'work', 'workforce.assign' => 'work', 'workforce.plan' => 'chief', 'workforce.review' => 'quality',
+        'workforce.staff' => 'base', 'workforce.appoint' => 'base', 'workforce.train' => 'academy', 'workforce.knowledge' => 'memory',
+        'workforce.view_costs' => 'cost', 'workforce.manage_budgets' => 'cost', 'workforce.schedule' => 'ops', 'workforce.design_office' => 'provision',
+        'workforce.view_audit' => 'gov', 'workforce.govern' => 'gov',
+    ];
+
     #[Test]
     public function every_permission_is_asked_for_by_an_address_or_in_the_code_behind_one(): void
     {
@@ -157,7 +168,7 @@ final class PermissionCatalogueTest extends TestCase
 
         self::assertSame(
             array_keys(self::OPENS_NOTHING),
-            array_values(array_diff(array_keys(Permissions::catalogue()), $asked)),
+            array_values(array_diff(array_keys(Permissions::catalogue()), $asked, array_keys(self::ITS_PIECE_COMES))),
             'a permission is declared and opens nothing. Ask for it where it belongs, or take it out of the catalogue',
         );
     }

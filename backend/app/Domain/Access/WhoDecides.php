@@ -61,7 +61,7 @@ final class WhoDecides
     private static function everywhere(User $person): array
     {
         if ($person->isFromOutside()) {
-            return array_fill_keys(app(EngagementInForce::class)->everythingOf($person)['keys'], EffectivePermissions::FROM_ENGAGEMENT);
+            return array_fill_keys(app(AuthorityCeiling::class)->cut(app(EngagementInForce::class)->everythingOf($person)['keys']), EffectivePermissions::FROM_ENGAGEMENT);
         }
 
         $held = $person->grantedPermissionKeys();

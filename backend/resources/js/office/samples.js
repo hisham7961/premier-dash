@@ -70,10 +70,15 @@ export function layHouse({ id, lantern, floors }) {
     const heart = set(lantern);
     const wide = (r) => set(r.set).w;
     const wing = Math.max(...floors.flatMap((f) => [f.west, f.east, f.left, f.right].filter(Boolean).map(wide)));
-    const reach = wing + 1.4; // a room at a back corner reaches past the wing, where its door is
-    const backs = (f) => f.back.map((r, n) => Math.max(wide(r), n === 0 || n === f.back.length - 1 ? reach : 0));
-    const width = cm(Math.max(heart.w + 2 * (house.way + wing), ...floors.map((f) => backs(f).reduce((a, b) => a + b, house.bay))));
-    const side = (width - heart.w) / 2 - house.way;
+    // a room at a back corner reaches past the wing before it: there its door is
+    const past = 1.3;
+    const backs = (f, side) => f.back.map((r, n) => Math.max(wide(r), n === 0 || n === f.back.length - 1 ? side + past : 0));
+    const long = (f, side) => backs(f, side).reduce((a, b) => a + b, house.bay);
+    const width = cm(Math.max(heart.w + 2 * (house.way + wing), ...floors.map((f) => long(f, wing))));
+    // what is left over makes the wings wider, as far as the back leaves room for it, and then the ways
+    let side = (width - heart.w) / 2 - house.way;
+    while (side > wing && floors.some((f) => long(f, side) > width + 0.001)) side = Math.max(wing, side - 0.05);
+    side = cm(side);
     const depth = cm(Math.max(house.back + house.way + heart.d + house.front, house.back + house.wing + 5.9));
     const front = depth - house.back - house.wing;
     const outline = { width, depth, cut: house.cut };
@@ -81,11 +86,11 @@ export function layHouse({ id, lantern, floors }) {
         id, version: 1,
         floors: floors.map((f, level) => {
             const how = { floor: outline };
-            const spare = (width - house.bay - backs(f).reduce((a, b) => a + b, 0)) / f.back.length;
+            const spare = (width - long(f, side)) / f.back.length;
             let x = 0;
             let bay = 0;
             const rooms = f.back.map((r, n) => {
-                const w = cm(backs(f)[n] + spare);
+                const w = cm(backs(f, side)[n] + spare);
                 if (n === f.back.length - 1) { bay = x + house.bay / 2; x = cm(width - w); }
                 const mirrored = x + w / 2 > width / 2;
                 // the door where the way is, not where the wing touches
@@ -106,7 +111,7 @@ export function layHouse({ id, lantern, floors }) {
             const green = [-1, 1].flatMap((i) => [-1, 1].map((k) => ({ id: `${f.id}.g${i + 2}${k + 2}`, kind: 'plant_tall', x: cm(at.x + at.w / 2 + i * (at.w / 2 - nook)), z: cm(at.z + at.d / 2 + k * (at.d / 2 - nook)) })));
             const pieces = [...green, { id: `${f.id}.lift`, kind: 'lift', x: cm(bay), z: 0.95 }];
             const middle = cm(width / 2);
-            if (level === 0) pieces.push({ id: `${f.id}.in`, kind: 'entrance', x: middle, z: cm(depth - 0.1), turn: 180 }, ...[-1, 1].map((k) => ({ id: `${f.id}.p${k + 2}`, kind: 'plant_tall', x: cm(middle + k * 2.55), z: cm(depth - 0.6) })), ...[-1, 1].map((k) => ({ id: `${f.id}.a${k + 2}`, kind: 'armchair', x: cm(middle + k * 3.55), z: cm(depth - 0.75), turn: 180 })));
+            if (level === 0) pieces.push({ id: `${f.id}.in`, kind: 'entrance', x: middle, z: cm(depth - 0.1), turn: 180 }, ...[-1, 1].map((k) => ({ id: `${f.id}.p${k + 2}`, kind: 'plant_tall', x: cm(middle + k * 2.55), z: cm(depth - 0.6) })), ...(middle - side < 5.5 ? [] : [-1, 1]).map((k) => ({ id: `${f.id}.a${k + 2}`, kind: 'armchair', x: cm(middle + k * 3.55), z: cm(depth - 0.75), turn: 180 })));
             else pieces.push({ id: `${f.id}.s1`, kind: 'sofa', x: middle, z: cm(depth - 0.65), turn: 180 }, ...[-1, 1].flatMap((k) => [{ id: `${f.id}.t${k + 2}`, kind: 'side_table', x: cm(middle + k * 1.35), z: cm(depth - 0.55) }, { id: `${f.id}.p${k + 2}`, kind: 'plant_tall', x: cm(middle + k * 2.6), z: cm(depth - 0.6) }]));
             return { id: f.id, label: f.label, ...outline, rooms, pieces };
         }),

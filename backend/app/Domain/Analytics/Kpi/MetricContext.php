@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Analytics\Kpi;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Models\User;
@@ -97,7 +98,7 @@ final class MetricContext
 
     public function can(string $permission): bool
     {
-        return $this->onNobodysBehalf || ($this->user?->hasPermission($permission) ?? false);
+        return $this->onNobodysBehalf ? app(AuthorityCeiling::class)->allows($permission) : ($this->user?->hasPermission($permission) ?? false);
     }
 
     /**
@@ -116,6 +117,7 @@ final class MetricContext
             $this->reportingCurrency,
             $this->includeTax ? 'incl' : 'excl',
             ...($this->onNobodysBehalf ? ['for the books'] : []),
+            ...array_filter([app(AuthorityCeiling::class)->mark()]),
             ...$extra,
         ])), 0, 24);
     }

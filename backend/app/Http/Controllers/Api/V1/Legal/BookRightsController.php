@@ -76,7 +76,7 @@ final class BookRightsController extends EntityRecordController
                     'by_an_owner_only' => in_array($one, Permissions::givenByAnOwnerOnly(), true),
                 ], Permissions::givenByEntity()),
                 'may_give' => $gives,
-                'may_say_who_answers' => (bool) $reader->is_owner,
+                'may_say_who_answers' => $reader->actsAsOwner(),
                 ...EntityEntriesController::accountsFor($reader, $owner),
             ],
         ]);
@@ -149,7 +149,7 @@ final class BookRightsController extends EntityRecordController
 
         $actor = $this->actor($request);
 
-        if (! $actor->is_owner) {
+        if (! $actor->actsAsOwner()) {
             return response()->json(['message' => __('legal_books.only_an_owner', [], 'en'), 'message_ar' => __('legal_books.only_an_owner', [], 'ar')], 403);
         }
 
