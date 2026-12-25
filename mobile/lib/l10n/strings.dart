@@ -11291,7 +11291,8 @@ const Map<String, String> _en = {
   'admin.audit.actions.workforce.center.turned_on': 'Workforce center turned on',
   'admin.audit.actions.workforce.center.turned_off': 'Workforce center turned off',
   'admin.audit.actions.workforce.office.opened': 'Office of the workforce opened',
-  'admin.audit.actions.workforce.office.state_changed': 'Office of the workforce turned on, off, paused or stopped',
+  'admin.audit.actions.workforce.office.state_changed':
+      'Office of the workforce turned on, off, paused or stopped',
   'admin.audit.actions.strategy.center.turned_on': 'Strategic center turned on',
   'admin.audit.actions.strategy.center.turned_off': 'Strategic center turned off',
   'admin.audit.actions.strategy.company.turned_on': 'Strategic center turned on for a company',

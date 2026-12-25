@@ -9,7 +9,8 @@ import ops from './ops.ar.js';
 import talk from './talk.ar.js';
 import academy from './academy.ar.js';
 import memory from './memory.ar.js';
-import perf from './perf.ar.js';
+import chief from './chief.ar.js';
+import arrange from './arrange.ar.js';
 import cost from './cost.ar.js';
 import gov from './gov.ar.js';
 import quality from './quality.ar.js';
@@ -26,7 +27,8 @@ export default {
     talk,
     academy,
     memory,
-    perf,
+    chief,
+    arrange,
     cost,
     gov,
     quality,
