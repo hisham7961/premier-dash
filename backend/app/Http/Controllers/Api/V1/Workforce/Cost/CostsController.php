@@ -22,6 +22,7 @@ use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePurse;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /** What one office paid for models and research, what it was for, and what lies before it. */
@@ -72,31 +73,34 @@ final class CostsController extends Controller
         $page = $page->orderByDesc('reserved_at')->orderByDesc('id')->paginate((int) ($request->validated('per_page') ?? 50));
 
         return response()->json(['data' => $this->view->entries($page->getCollection()), 'meta' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total(),
-            'period' => $this->view->period($office, $between), 'narrowed' => $this->view->narrowed($narrowed), 'may' => array_values(array_intersect(['bill'], $this->view->may($office, $request->user())))]]);
+            'period' => $this->view->period($office, $between), 'narrowed' => $this->view->narrowed($narrowed), 'may' => array_values(array_intersect(['bill', 'bill_less'], $this->view->may($office, $request->user())))]]);
     }
 
-    /** The bill of a call that nobody had priced. Entered by hand from what the provider sent. */
+    /** The bill of a call that nobody had priced, or the right one in the place of a wrong one. Entered by hand from what the provider sent. */
     public function bill(RecordBillRequest $request, WorkforceOffice $office, int $entry, BudgetKeeper $keeper, AuditLogger $audit): JsonResponse
     {
         $row = AiSpend::query()->where('workforce_office_id', $office->id)->findOrFail($entry);
 
-        $isBilled = DB::transaction(function () use ($request, $office, $row, $keeper, $audit): bool {
-            $done = $keeper->billed((int) $row->id, $request->validated('amount'), $request->validated('receipt'), $request->user());
+        $problem = DB::transaction(function () use ($request, $office, $row, $keeper, $audit): ?string {
+            $before = AiSpend::query()->whereKey($row->id)->lockForUpdate()->firstOrFail();
+            $says = [$request->validated('amount'), $request->validated('receipt'), $request->user()];
+            $problem = $before->whyNoBill(...$says);
+            $problem === null && $keeper->billed((int) $row->id, ...$says);
 
-            foreach ($done ? $office->companyIds() : [] as $company) {
-                $audit->log('workforce.cost.billed', $row, ['actual_cost' => ['from' => null, 'to' => $request->validated('amount')]],
+            foreach ($problem === null ? $office->companyIds() : [] as $company) {
+                $audit->log('workforce.cost.billed', $row, ['actual_cost' => ['from' => $before->actual_cost, 'to' => $request->validated('amount')], 'receipt' => ['from' => $before->receipt, 'to' => $request->validated('receipt')]],
                     ['legal_entity_id' => $company] + ($office->isOfAGroup() ? ['legal_entity_ids' => $office->companyIds()] : []), $request->user());
             }
 
-            return $done;
+            return $problem;
         });
 
-        return $isBilled ? response()->json(['data' => $this->view->entries(AiSpend::query()->whereKey($row->id)->get())[0]]) : Refusal::because(['not_waiting_for_a_bill'], 'workforce_cost');
+        return $problem === null ? response()->json(['data' => $this->view->entries(AiSpend::query()->whereKey($row->id)->get())[0]]) : Refusal::because([$problem], 'workforce_cost');
     }
 
-    public function load(WorkforceOffice $office): JsonResponse
+    public function load(Request $request, WorkforceOffice $office): JsonResponse
     {
-        return response()->json(['data' => $this->view->load($office)]);
+        return response()->json(['data' => $this->view->load($office, $request->user())]);
     }
 
     public function divide(DivideCostsRequest $request, WorkforceOffice $office, Division $division): JsonResponse

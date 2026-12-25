@@ -31,6 +31,7 @@ const say = (key, words) => t(`workforce.cost.lines.${key}`, words);
 const NARROWS = WAYS.map((what) => `of_${what}`);
 const list = useWorkforceList((ask, params) => ask('/costs/entries', Object.fromEntries(Object.entries(params).map(([name, value]) => [name.replace(/^of_/, ''), value]))), ['month', 'state', ...NARROWS]);
 const mayBill = computed(() => list.meta.value?.may.includes('bill') ?? false);
+const mayBillLess = computed(() => list.meta.value?.may.includes('bill_less') ?? false);
 
 const narrowed = computed(() => (list.meta.value?.narrowed ?? []).map(({ what, of, ...names }) => say('only', { what: t(`workforce.cost.ways.${what}`), name: calledIn({ of, ...names }, what, t, locale.value) })));
 const states = computed(() => [{ value: '', label: say('anyState') }, ...['charged', 'estimated', 'held'].map((value) => ({ value, label: t(`workforce.cost.lines.states.${value}`) }))]);
@@ -39,7 +40,7 @@ const tones = { charged: 'positive', estimated: 'warning', held: 'info' };
 const digits = computed(() => digitsFor(list.rows.value.map(({ amount }) => amount)));
 const columns = computed(() => ['at', 'what', 'who', 'paidTo', 'took', 'state', 'amount', 'act'].map((key) => ({
     key, label: { state: say('state'), amount: `${say('amount')} (USD)`, act: '' }[key] ?? say(key), nowrap: key === 'at', numeric: key === 'amount', align: key === 'amount' ? 'end' : 'start',
-    ...(key === 'act' ? { nothing: (row) => !mayBill.value || row.state !== 'estimated' } : {}),
+    ...(key === 'act' ? { nothing: (row) => !mayBill.value || !row.takes_a_bill } : {}),
 })));
 const nameOf = (it, what) => (it === null ? null : calledIn({ of: it.id, name: it.name, name_ar: it.name_ar }, what, t, locale.value));
 const count = (value) => formatNumber(value, { locale: locale.value });
@@ -52,7 +53,7 @@ const proof = (row) => [
 
 const dialog = useDialog(() => list.resource.load());
 const bill = (row) => dialog.ask({
-    title: say('billTitle'), body: say('billBody'), action: say('billAct'), said: say('billed'),
+    title: say('billTitle'), body: [say(row.billed_at ? 'mendBody' : 'billBody'), mayBillLess.value ? null : say('less')].filter(Boolean).join(' '), action: say('billAct'), said: say('billed'),
     fields: [{ key: 'amount', type: 'number', label: say('billAmount'), required: true }, { key: 'receipt', type: 'text', label: say('billReceipt'), required: true }],
     send: (body) => api.put(`/costs/entries/${row.id}/bill`, body),
 });
@@ -90,7 +91,7 @@ const bill = (row) => dialog.ask({
           <small v-for="line in proof(row)" :key="line" class="less">{{ isolateFigures(line) }}</small>
         </div></template>
         <template #cell-amount="{ row }"><MoneyText :value="row.amount" currency="USD" :decimals="digits" :show-currency="false" /></template>
-        <template #cell-act="{ row }"><UiButton v-if="mayBill && row.state === 'estimated'" size="sm" @click="bill(row)">{{ say('bill') }}</UiButton><span v-else /></template>
+        <template #cell-act="{ row }"><UiButton v-if="mayBill && row.takes_a_bill" size="sm" @click="bill(row)">{{ say(row.billed_at ? 'mend' : 'bill') }}</UiButton><span v-else /></template>
       </DataTable>
       <TablePager :meta="list.meta.value" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" />
     </WorkforceRegion>

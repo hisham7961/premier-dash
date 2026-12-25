@@ -47,18 +47,18 @@ final readonly class WorkLimits
      * What the ledger holds every call to besides the budgets: each order from this one upwards with everything under
      * it, and the day and the month of the employee.
      *
-     * @param  list<int>  $chain
+     * @param  list<WorkforceOrder>  $above  as {@see upwardsFrom()} gives it
      * @return list<Bound>
      */
-    public function bounds(WorkforceOffice $office, ?WorkforceDeployment $deployment, ?WorkforceOrder $order, array $chain): array
+    public function bounds(WorkforceOffice $office, ?WorkforceDeployment $deployment, ?WorkforceOrder $order, array $above): array
     {
         $bounds = [];
 
-        foreach ($chain === [] ? [] : WorkforceOrder::query()->whateverTheOffice()->where('office_id', $office->id)->whereKey($chain)->orderBy('id')->get() as $above) {
-            $most = $this->ofAnOrder($office, $above);
+        foreach ($above as $one) {
+            $most = $this->ofAnOrder($office, $one);
 
             if (array_filter([$most['usd'], $most['tokens'] ?? null, $most['calls'] ?? null], static fn (mixed $one): bool => $one !== null) !== []) {
-                $bounds[] = new Bound(Bound::ORDER, (int) $above->id, $most['usd'], $most['tokens'] ?? null, $most['calls'] ?? null);
+                $bounds[] = new Bound(Bound::ORDER, (int) $one->id, $most['usd'], $most['tokens'] ?? null, $most['calls'] ?? null);
             }
         }
 
@@ -77,6 +77,25 @@ final readonly class WorkLimits
         return $bounds;
     }
 
+    /**
+     * An order and every one above it, itself first. A limit holds whoever does the work: what the whole needs to be
+     * read is asked where it is shown, and never here.
+     *
+     * @return list<WorkforceOrder>
+     */
+    public function upwardsFrom(?WorkforceOrder $order): array
+    {
+        if ($order === null) {
+            return [];
+        }
+
+        $chain = self::chainOf($order);
+
+        // Read anew, so that a limit that was lowered since holds.
+        return WorkforceOrder::query()->whateverTheOffice()->whateverItNeeds()->where('office_id', $order->office_id)->whereKey($chain)->get()
+            ->sortBy(static fn (WorkforceOrder $one): int|false => array_search((int) $one->id, $chain, true))->values()->all();
+    }
+
     /** @return list<int> an order and every one above it, itself first */
     public static function chainOf(?WorkforceOrder $order): array
     {
@@ -92,8 +111,35 @@ final readonly class WorkLimits
         ));
     }
 
-    /** @return array<string, int|string|null> */
-    private function ofAnOrder(WorkforceOffice $office, WorkforceOrder $order): array
+    /**
+     * How many pages each of these orders may take with everything under it. The time an order names is that of each
+     * run, because several may work at the same moment.
+     *
+     * @param  list<int>  $orders
+     * @return array<int, int>
+     */
+    public function pagesOf(WorkforceOffice $office, array $orders): array
+    {
+        $limits = $orders === [] ? [] : WorkforceOrder::query()->whateverTheOffice()->whateverItNeeds()->where('office_id', $office->id)->whereKey($orders)->orderBy('id')->pluck('limits', 'id')->all();
+
+        return array_filter(array_map(static fn (?array $one): ?int => self::units($one ?? [])['pages'] ?? null, $limits), is_int(...));
+    }
+
+    /**
+     * What the version in force lets an employee have here, in dollars, null where nothing is said.
+     *
+     * @return array{day: string|null, month: string|null, run: array<string, int|string|null>}
+     */
+    public function ofAnEmployee(WorkforceOffice $office, WorkforceDeployment $deployment): array
+    {
+        $terms = $this->versions($deployment, null)[0]->terms ?? [];
+        $usd = fn (string $window): ?string => $this->usd($office, $terms['budget'][$window] ?? null, $terms['budget']['currency'] ?? null);
+
+        return ['day' => $usd('day'), 'month' => $usd('month'), 'run' => ['usd' => $usd('run'), ...self::units($terms['limits'] ?? [])]];
+    }
+
+    /** @return array<string, int|string|null> what stands on one order, `usd` and {@see UNITS} */
+    public function ofAnOrder(WorkforceOffice $office, WorkforceOrder $order): array
     {
         $limits = $order->limits ?? [];
 

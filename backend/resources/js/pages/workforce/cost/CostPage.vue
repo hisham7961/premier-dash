@@ -77,11 +77,12 @@ const notes = computed(() => [
           <PartsOfCost v-if="Number(now.spent.total) > 0" :spent="now.spent" />
         </section>
 
-        <WaitingForMoney v-if="isThisMonth" :orders="now.waits_for_a_budget">
+        <WaitingForMoney v-if="isThisMonth" :orders="now.waits_for_a_budget" :all="now.waits_for_a_budget_in_all" :may-be-more="now.may_be_more">
           <template v-if="now.may.includes('ask') && now.waits_for_a_budget.length > 0" #actions><OpenableLink to="/workforce/costs/budgets" class="way">{{ say('off.set') }}</OpenableLink></template>
         </WaitingForMoney>
         <WorkforceRegion v-if="isThisMonth" :title="say('limits.title')" :is-empty="() => now.limits.length === 0" :empty="say('limits.none')">
           <LimitRows :limits="now.limits" />
+          <p class="more">{{ say('limits.others') }}</p>
         </WorkforceRegion>
         <OutlookPart v-if="isThisMonth" :outlook="now.outlook" />
 
@@ -99,5 +100,6 @@ const notes = computed(() => [
 .parts { display: grid; gap: 24px; }
 .parts > * { min-width: 0; }
 .spent { display: grid; gap: 12px; }
+.more { margin: 14px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .way { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
 </style>

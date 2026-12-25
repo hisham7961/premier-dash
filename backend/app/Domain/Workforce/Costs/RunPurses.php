@@ -64,7 +64,7 @@ final readonly class RunPurses implements PursesOfRuns
 
         return WorkforcePurse::query()->create([
             ...$says, 'office_id' => $acting->office->id, 'run_id' => $run, 'order_id' => $account->order, 'deployment_id' => $account->deployment, 'department_id' => $account->department,
-            'project_id' => $account->project, 'role' => $account->role, 'user_id' => $acting->user->id, 'opened_at' => $now, 'heard_at' => $now,
+            'project_id' => $account->project, 'projects' => $account->projects === [] ? null : $account->projects, 'role' => $account->role, 'user_id' => $acting->user->id, 'opened_at' => $now, 'heard_at' => $now,
         ])->refresh();
     }
 }

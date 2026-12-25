@@ -138,7 +138,8 @@ final class RunPurse implements PurseOfARun
 
         $full = $this->keeper->whatIsFull($account, $usd, (int) $next->tokens, (int) $next->calls);
 
-        if ($full instanceof AiBudget && ! BigDecimal::of($usd)->isGreaterThan((string) $full->limit_usd)) {
+        // What is more than a whole day or month lets this work have is no more possible in the next one.
+        if ($full instanceof AiBudget && ! BigDecimal::of($usd)->isGreaterThan($full->limitFor($account)) && (int) $next->tokens <= ($full->limit_tokens ?? PHP_INT_MAX) && (int) $next->calls <= ($full->limit_calls ?? PHP_INT_MAX)) {
             $this->again = match ($full->period) {
                 AiBudget::DAILY => $full->windowStart()->addDay(),
                 AiBudget::MONTHLY => $full->windowStart()->addMonth(),

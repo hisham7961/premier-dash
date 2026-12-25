@@ -126,10 +126,20 @@ final readonly class Division
         }), []];
     }
 
-    /** The rule for a day, or null where none was written down yet: the last one that had begun. */
+    /**
+     * The rule for a day, or null where none was written down yet: the last one that had begun. Of two for the same
+     * first day the later written holds.
+     */
     public function ruleOn(WorkforceOffice $office, string $day): ?WorkforceCostShare
     {
-        return WorkforceCostShare::query()->where('office_id', $office->id)->where('from_on', '<=', $day)->orderByDesc('version')->first();
+        return WorkforceCostShare::query()->where('office_id', $office->id)->where('from_on', '<=', $day)->orderByDesc('from_on')->orderByDesc('version')->first();
+    }
+
+    /** @return list<WorkforceCostShare> those that have not begun yet, in the order in which they will */
+    public function rulesAhead(WorkforceOffice $office, string $day): array
+    {
+        return WorkforceCostShare::query()->where('office_id', $office->id)->where('from_on', '>', $day)->with('decidedBy')->orderBy('from_on')->orderByDesc('version')->get()
+            ->unique(static fn (WorkforceCostShare $one): string => $one->from_on->toDateString())->values()->all();
     }
 
     /**

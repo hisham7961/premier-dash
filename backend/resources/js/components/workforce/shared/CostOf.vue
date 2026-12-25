@@ -37,7 +37,7 @@ const nothing = computed(() => Number(now.value?.spent.total) === 0);
     <div v-if="now" class="cost">
       <LeadFigure :label="say('spent')" :metric="nothing ? null : inDollars(now.spent.total, digitsFor(now.spent.total))" :statement="nothing ? say('nothing') : null">
         <template #answer>
-          <p v-if="now.with_what_is_under_it && !nothing" class="note">{{ say('under') }}</p>
+          <p v-if="now.with_what_is_under_it && !nothing" class="note">{{ say(what === 'project' ? 'underProject' : 'under') }}</p>
           <OpenableLink v-if="!nothing" class="see" :to="{ path: '/workforce/costs/lines', query: { [`of_${what}`]: String(id) } }">{{ say('see') }}</OpenableLink>
         </template>
         <template v-if="now.used.calls > 0" #default><UsedLine :used="now.used" /></template>

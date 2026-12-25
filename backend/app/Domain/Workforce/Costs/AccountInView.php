@@ -121,10 +121,11 @@ final class AccountInView implements NamesTheAccount
 
     private function of(WorkforceOffice $office, ?WorkforceDeployment $deployment, ?WorkforceOrder $order, ?WorkforcePurse $purse, ?string $skill): ChargedTo
     {
-        $chain = WorkLimits::chainOf($order);
+        $above = $this->limits->upwardsFrom($order);
         // Whoever is at the head of it says how pressing it is. A part cannot make itself more so than the whole.
-        $head = count($chain) < 2 ? $order : WorkforceOrder::query()->whateverTheOffice()->where('office_id', $office->id)->find(array_last($chain));
-        $bounds = $this->limits->bounds($office, $deployment, $order, $chain);
+        $head = array_last($above);
+        $projects = array_values(array_unique(array_filter(array_map(static fn (WorkforceOrder $one): ?int => $one->project_id === null ? null : (int) $one->project_id, $above), is_int(...))));
+        $bounds = $this->limits->bounds($office, $deployment, $order, $above);
 
         if ($purse !== null && array_filter([$usd = $purse->most['money'] ?? null, $tokens = $purse->most['tokens'] ?? null, $calls = $purse->most['calls'] ?? null], static fn (mixed $one): bool => $one !== null) !== []) {
             $bounds[] = new Bound(Bound::RUN, (int) $purse->id, $usd, $tokens, $calls);
@@ -135,15 +136,16 @@ final class AccountInView implements NamesTheAccount
             department: $deployment?->department_id === null ? null : (int) $deployment->department_id,
             deployment: $deployment === null ? null : (int) $deployment->id,
             role: $deployment === null ? null : WorkforceEmployee::query()->withoutGlobalScopes()->whereKey($deployment->employee_id)->value('template_key'),
-            project: ($order->project_id ?? $head?->project_id) === null ? null : (int) ($order->project_id ?? $head?->project_id),
+            project: $projects[0] ?? null,
             order: $order === null ? null : (int) $order->id,
-            orders: $chain,
+            orders: array_map(static fn (WorkforceOrder $one): int => (int) $one->id, $above),
             run: $purse?->run_id,
             purse: $purse === null ? null : (int) $purse->id,
             skill: $skill ?? $order?->skill_key,
             urgent: in_array($head?->priority, ['high', 'urgent'], true),
             rests: ! $this->switch->worksFor($office),
             bounds: $bounds,
+            projects: $projects,
         );
     }
 
@@ -155,7 +157,7 @@ final class AccountInView implements NamesTheAccount
     private function carried(array $numbers): ?ChargedTo
     {
         $office = WorkforceOffice::query()->whateverTheOffice()->find($numbers['office'] ?? 0);
-        $one = static fn (string $model, string $key): mixed => ($numbers[$key] ?? null) === null || $office === null ? null : $model::query()->whateverTheOffice()->where('office_id', $office->id)->find($numbers[$key]);
+        $one = static fn (string $model, string $key): mixed => ($numbers[$key] ?? null) === null || $office === null ? null : $model::query()->withoutGlobalScopes()->where('office_id', $office->id)->find($numbers[$key]);
 
         return $office === null ? null : $this->of($office, $one(WorkforceDeployment::class, 'deployment'), $one(WorkforceOrder::class, 'order'), $one(WorkforcePurse::class, 'purse'), $numbers['skill'] ?? null);
     }

@@ -143,11 +143,49 @@ test('the bill of an estimated call is entered, and of no other', async () => {
     assert.match(page.text(), /0\.000001/, 'a call that cost less than a cent did cost something');
     assert.match(page.text(), /Tokens not known/);
     assert.equal(page.text().match(/Enter the bill/g).length, 1);
+    assert.equal(page.text().match(/Correct the bill/g).length, 1, 'one that was entered by hand can be entered again');
     await page.click('Enter the bill');
     await page.fill('Amount in US dollars', '1.75');
     await page.fill('Where the bill can be found', 'Bill 9');
     await page.click('Record the bill');
     assert.deepEqual(sent(page, '/entries/902/bill')[0].body, { amount: '1.75', receipt: 'Bill 9' });
+    page.close();
+});
+
+test('a wrong bill is put right, and whoever is no owner reads first that less is for one', async () => {
+    const page = await open('/workforce/costs/lines?office=21', { 'PUT /costs/entries/901/bill': { data: {} } });
+    await page.click('Correct the bill');
+    assert.match(page.text(), /Both stay on record\. An amount below the one that counts now is entered by an owner/);
+    page.close();
+    const owner = await open('/workforce/costs/lines?office=21', { '/costs/entries': entries({ may: ['bill', 'bill_less'] }) });
+    await owner.click('Correct the bill');
+    assert.doesNotMatch(owner.text(), /is entered by an owner/);
+    owner.close();
+});
+
+test('a count that a list does not show in full says so, and that work may be left out of it', async () => {
+    const more = { waits_for_a_budget_in_all: 1053, may_be_more: true };
+    const page = await open('/workforce/costs/load?office=21', { '/costs/load': load(more) });
+    assert.match(page.text(), /Wait for a budget\n?1,053/);
+    assert.match(page.text(), /Tasks that need a permission you do not hold are not counted here/);
+    page.close();
+    const month = await costs({ '/costs': overview(more) });
+    assert.match(month.text(), /The first 2 of 1,053 are shown/);
+    assert.match(month.text(), /Tasks that need a permission you do not hold are not counted here/);
+    month.close();
+});
+
+test('a budget whose last day is over stands with the earlier ones, and one that waits too long says why nobody can approve it', async () => {
+    const all = budgets().data;
+    const page = await open('/workforce/costs/budgets?office=21', { '/costs/budgets': budgets({
+        in_force: [], before: [{ ...all.in_force[0], state: 'ran_out', until: '2027-03-19', standing: [], may: [] }],
+        waiting: [{ ...all.waiting[0], may: ['refuse'], cannot_begin: { en: 'The last day of the budget is over. Choose a later one.', ar: 'انقضى آخر يوم للميزانية.' } }],
+    }) });
+    assert.match(page.text(), /No budget is in force/);
+    assert.match(page.text(), /The last day of the budget is over/);
+    assert.doesNotMatch(page.text(), /\nApprove\n/);
+    await page.click('Earlier budgets');
+    assert.match(page.text(), /Its last day is over/);
     page.close();
 });
 
@@ -167,11 +205,12 @@ test('the workload says who has room and why something waits', async () => {
 });
 
 test('a group sees its division, and changes it from a day on', async () => {
-    const answers = { ...costAnswers(GROUP, { '/costs': overview({ division: DIVISION, may: ['divide'] }), 'POST /costs/division': overview() }) };
+    const answers = { ...costAnswers(GROUP, { '/costs': overview({ division: { ...DIVISION, ahead: [{ ...DIVISION.rule, how: 'equal', from_on: '2027-04-01' }] }, may: ['divide'] }), 'POST /costs/division': overview() }) };
     const page = await openPage(`/workforce/costs?office=${GROUP}`, { invented, answers });
     assert.match(page.text(), /By parts you give, from Mar 15, 2027/);
     assert.match(page.text(), /Gulf Harbour\n2\n0\.83/);
     assert.match(page.text(), /Not divided\n?[\s\S]*1\.00/);
+    assert.match(page.text(), /From Apr 1, 2027: in equal parts/);
     await page.click('Change the division');
     await page.fill('Why', 'Alike');
     await page.click('Divide');
@@ -194,6 +233,22 @@ test('a task shows its own cost, and nothing of it to whoever may not see costs'
     assert.doesNotMatch(other.text(), /What it cost/);
     assert.equal(other.asked.some(({ path }) => path.includes('/costs')), false);
     other.close();
+});
+
+test('a task shows what limits it in money, in counts and for each run, and that the whole above it has a limit', async () => {
+    const its = (window, unit, limit, taken, left, state) => ({ budget: null, scope: 'order', target: 39, provider: null, name: 'This task', name_ar: 'هذه المهمة', when_near: null, window, unit, limit, taken, left, share: null, estimated: unit === 'money' ? '0.250000' : null, state, begins_again: null });
+    const page = await probe({ '/costs/of/order/39': costOf({ limits: [
+        its('whole', 'money', '15.000000', '12.250000', '2.750000', 'near'), its('whole', 'pages', 40, 40, 0, 'used_up'), its('run', 'seconds', 900, null, null, 'for_each_run'),
+        { ...its('whole', 'money', null, null, null, 'not_shown'), target: null, name: 'The task it is a part of' },
+    ] }) });
+    const text = page.text();
+    assert.match(text, /This task, in all\n[\s\S]*12\.25[\s\S]*15\.00/);
+    assert.match(text, /2\.75 USD\u2069? left\./);
+    assert.match(text, /This task, in all, pages read[\s\S]*40\n?[\s\S]*Nothing is left of it/);
+    assert.match(text, /This task, one run, time\n15 minutes\nEach run may take up to this/);
+    assert.match(text, /The task it is a part of\nIt has limits of its own/);
+    assert.doesNotMatch(text, /It has no limit of its own/);
+    page.close();
 });
 
 test('refused and failed are said, and no figure stands in their place', async () => {

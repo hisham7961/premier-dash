@@ -4,7 +4,7 @@ import { computed } from 'vue';
 import LimitRows from './LimitRows.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
-import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { limitSays, limitsOf, written } from '../../../lib/workforce/cost.js';
@@ -64,6 +64,7 @@ const acts = computed(() => (props.plain ? [] : [...props.budget.may, ...(props.
     <LimitRows v-if="!plain && budget.standing.length > 0" class="budget__standing" :limits="budget.standing" named />
     <p class="budget__why"><bdi>{{ budget.because }}</bdi></p>
     <p v-for="line in history" :key="line" class="budget__who">{{ isolateFigures(line) }}</p>
+    <p v-if="budget.cannot_begin" class="budget__why">{{ saidIn(budget.cannot_begin, locale) }}</p>
     <div v-if="acts.length > 0" class="budget__acts">
       <UiButton v-for="what in acts" :key="what" size="sm" :variant="what === 'approve' ? 'primary' : 'secondary'" :loading="opening === `${what} ${budget.id}`" @click="emit('act', what)">{{ say(what) }}</UiButton>
     </div>

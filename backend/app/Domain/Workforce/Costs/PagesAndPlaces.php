@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class PagesAndPlaces implements CountsPagesToo
 {
-    public function __construct(private AccountInView $account, private OfficeDay $days) {}
+    public function __construct(private AccountInView $account, private OfficeDay $days, private WorkLimits $limits, private OfficeLedger $ledger) {}
 
     public function take(string $unit, int $amount): ?UsedUp
     {
@@ -59,6 +59,15 @@ final readonly class PagesAndPlaces implements CountsPagesToo
             return WhyNot::OUT_OF_PAGES;
         }
 
+        // An order has its pages once: for every run of it and for everything cut from it together.
+        $office = WorkforceOffice::query()->whateverTheOffice()->findOrFail($account->office);
+
+        foreach ($this->limits->pagesOf($office, $account->orders) as $order => $limit) {
+            if ((int) $this->ledger->purses($office, 'order', $order)->sum('pages') + $pages > $limit) {
+                return WhyNot::OUT_OF_PAGES;
+            }
+        }
+
         foreach ($this->over($account) as $budget) {
             foreach ($budget->limits['pages'] ?? [] as $window => $limit) {
                 if (($window === 'run' ? $taken : (int) $this->pursesUnder($budget, $window)->sum('pages')) + $pages > $limit) {
@@ -94,8 +103,8 @@ final readonly class PagesAndPlaces implements CountsPagesToo
         $budgets = WorkforceBudget::query()->whateverTheOffice()->where('office_id', $account->office)->where('state', WorkforceBudget::IN_FORCE)
             ->where(static fn (Builder $any): Builder => $any->whereNull('until')->orWhere('until', '>=', $today));
 
-        foreach (['department_id' => $account->department, 'deployment_id' => $account->deployment, 'role' => $account->role, 'project_id' => $account->project] as $column => $of) {
-            $budgets->where(static fn (Builder $either): Builder => $either->whereNull($column)->when($of !== null, static fn (Builder $or): Builder => $or->orWhere($column, $of)));
+        foreach (['department_id' => [$account->department], 'deployment_id' => [$account->deployment], 'role' => [$account->role], 'project_id' => $account->projects] as $column => $of) {
+            $budgets->where(static fn (Builder $either): Builder => $either->whereNull($column)->orWhereIn($column, array_filter($of, static fn (int|string|null $one): bool => $one !== null)));
         }
 
         return $budgets->orderBy('id')->get()->all();
@@ -106,7 +115,9 @@ final readonly class PagesAndPlaces implements CountsPagesToo
     {
         $purses = WorkforcePurse::query()->whateverTheOffice()->where('office_id', $budget->office_id);
 
-        if ($budget->scope !== WorkforceBudget::OFFICE) {
+        if ($budget->scope === WorkforceBudget::PROJECT) {
+            $purses->whereRaw('projects @> ?::jsonb', [json_encode([$budget->target()])]);
+        } elseif ($budget->scope !== WorkforceBudget::OFFICE) {
             $purses->where(WorkforceBudget::TARGETS[$budget->scope], $budget->target());
         }
 

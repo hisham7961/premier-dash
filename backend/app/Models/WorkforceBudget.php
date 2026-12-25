@@ -44,6 +44,9 @@ class WorkforceBudget extends Model
 
     public const ENDED = 'ended';
 
+    /** Said of one in force whose last day is over: nothing is paid under it any more. Never kept, always read by the day. */
+    public const RAN_OUT = 'ran_out';
+
     /** @var list<string> */
     public const STATES = [self::WAITING, self::IN_FORCE, self::REFUSED, self::WITHDRAWN, self::REPLACED, self::ENDED];
 
@@ -70,13 +73,24 @@ class WorkforceBudget extends Model
 
     protected function casts(): array
     {
-        return ['office_id' => 'integer', 'version' => 'integer', 'department_id' => 'integer', 'deployment_id' => 'integer', 'project_id' => 'integer', 'limits' => 'array', 'paid_sources' => 'array',
+        return ['office_id' => 'integer', 'version' => 'integer', 'department_id' => 'integer', 'deployment_id' => 'integer', 'project_id' => 'integer', 'limits' => 'array', 'paid_sources' => 'array', 'words' => 'array',
             'until' => 'immutable_date', 'rate_on' => 'immutable_date', 'decided_at' => 'immutable_datetime', 'ended_at' => 'immutable_datetime'];
     }
 
     public function target(): int|string|null
     {
         return $this->scope === self::OFFICE ? null : $this->getAttribute(self::TARGETS[$this->scope]);
+    }
+
+    public function isOverOn(string $day): bool
+    {
+        return $this->until !== null && $this->until->toDateString() < $day;
+    }
+
+    /** Where it stands on a day of its office. */
+    public function stateOn(string $day): string
+    {
+        return $this->state === self::IN_FORCE && $this->isOverOn($day) ? self::RAN_OUT : $this->state;
     }
 
     /** Over everything it says, so that a change of any of it is another request. */

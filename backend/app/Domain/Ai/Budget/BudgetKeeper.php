@@ -273,6 +273,16 @@ final class BudgetKeeper
             && array_all($over, static fn (AiBudget $one): bool => in_array($provider, $one->paid_sources ?? [], true));
     }
 
+    /** Whether anything at all bounds what would be asked here. What an office has is a budget for the work of that office alone. */
+    public function hasAny(): bool
+    {
+        $account = self::account();
+
+        return AiBudget::query()->where('is_enabled', true)
+            ->where(static fn (Builder $any): Builder => $any->where('scope', '<>', AiBudget::WORKFORCE)->when($account !== null, static fn (Builder $or): Builder => $or->orWhere('workforce_office_id', $account?->office)))
+            ->exists();
+    }
+
     /** On whose account it is asked, where somebody names one. */
     private static function account(): ?ChargedTo
     {
@@ -573,16 +583,20 @@ final class BudgetKeeper
     }
 
     /**
-     * The bill of a call nobody had priced came after all. The row then stands at what was charged, and says so.
+     * The bill of a call nobody had priced came after all. The row then stands at what was charged, and says so. One
+     * that was entered by hand can be entered again, {@see AiSpend::whyNoBill()}.
      *
      * @param  string  $receipt  what it can be found by at the provider
      */
     public function billed(int $row, string $usd, string $receipt, User $by): bool
     {
-        return AiSpend::query()->whereKey($row)->where('state', AiSpend::SETTLED)->where('cost_known', false)->update([
-            'actual_cost' => BigDecimal::of($usd)->toScale(6, RoundingMode::Up)->__toString(), 'cost_known' => true,
-            'billed_at' => CarbonImmutable::now(), 'billed_by' => $by->id, 'receipt' => $receipt,
-        ]) === 1;
+        return DB::transaction(static function () use ($row, $usd, $receipt, $by): bool {
+            $call = AiSpend::query()->whereKey($row)->lockForUpdate()->firstOrFail();
+
+            return $call->whyNoBill($usd, $receipt, $by) === null && $call->update([
+                'actual_cost' => AiSpend::asBilled($usd)->__toString(), 'cost_known' => true, 'billed_at' => CarbonImmutable::now(), 'billed_by' => $by->id, 'receipt' => $receipt,
+            ]);
+        });
     }
 
     /** @throws AiGatewayException */
@@ -711,6 +725,12 @@ final class BudgetKeeper
         ];
     }
 
+    /** @return array{tokens: int, calls: int} what was taken of a budget in its current window besides money */
+    public function countedIn(AiBudget $budget): array
+    {
+        return ['tokens' => $this->tokensIn($budget), 'calls' => (int) $this->rowsIn($budget)->sum('calls')];
+    }
+
     /**
      * The budgets that apply to this user: the installation's, and their own for the assistant. For an errand
      * those of the company it is for and the ceilings over it stand in the place of their own.
@@ -771,7 +791,10 @@ final class BudgetKeeper
             // The ledger is kept in UTC, and midnight of the company is another moment there.
             : $query->where('reserved_at', '>=', $budget->windowStart()->utc());
 
-        foreach (['legal_entity_id', 'module', 'watchlist_id', 'provider', ...AiBudget::OF_THE_WORK] as $bounds) {
+        // Work cut from a project is under its budget, whichever project the piece itself is told under.
+        $query->when($budget->workforce_project_id !== null, static fn ($rows) => $rows->whereRaw('workforce_projects @> ?::jsonb', [json_encode([(int) $budget->workforce_project_id])]));
+
+        foreach (['legal_entity_id', 'module', 'watchlist_id', 'provider', ...array_diff(AiBudget::OF_THE_WORK, ['workforce_project_id'])] as $bounds) {
             $query->when($budget->getAttribute($bounds) !== null, static fn ($rows) => $rows->where($bounds, $budget->getAttribute($bounds)));
         }
 

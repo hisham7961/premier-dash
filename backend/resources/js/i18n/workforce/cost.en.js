@@ -22,15 +22,16 @@ export default {
     },
     waits: {
         title: 'Waits for a budget', none: 'No task waits for money.', task: 'Task', who: 'AI employee', why: 'Why it waits', since: 'Waits since', due: 'Due',
-        nobody: 'Not given to anybody', noTime: 'Not known', noDue: 'No date',
+        some: 'The first {shown} of {all} are shown.', nobody: 'Not given to anybody', noTime: 'Not known', noDue: 'No date',
     },
     limits: {
         title: 'Limits in force', none: 'No limit is in force.',
         left: '{amount} left until {day}.', eachRun: 'Each run may take up to this.', near: 'More than four fifths are used.',
-        overBy: 'It opens again on {day}.',
+        overBy: 'It opens again on {day}.', leftOver: '{amount} left.', usedUp: 'Nothing is left of it.', notShown: 'It has limits of its own. They are shown to whoever may read that task.',
+        others: 'An AI employee or a task can have limits of its own as well. They stand on its page.',
     },
     windows: { month: 'a month', day: 'a day', run: 'for one run' },
-    windowNames: { month: 'This month', day: 'Today', run: 'One run' },
+    windowNames: { month: 'This month', day: 'Today', run: 'One run', whole: 'In all' },
     outlook: {
         title: 'What this month may come to',
         about: 'If work goes on as before', range: 'Between {low} and {high}, by the quieter and the busier week.', soFar: 'So far', days: 'Days left',
@@ -53,7 +54,7 @@ export default {
     unnamed: 'Without a name here',
     purposes: { chat: 'Conversation', report: 'Reports', insight: 'Findings', classify: 'Sorting', summarise: 'Summaries', research_search: 'Search in public sources', voice: 'Voice', other: 'Another purpose' },
     savings: {
-        title: 'Work without cost', done: 'Tasks finished', without: 'Without a model', again: 'Results used again',
+        title: 'Work without cost', done: 'Tasks finished', without: 'Without a model', again: 'Results of this month, used again',
         cheaper: 'A model that measured as well and costs less',
         work: 'For', now: 'Now', proposed: 'Proposed', quality: 'Quality', price: 'For one answer', answers: 'Answers compared', measured: 'Measured',
         none: 'No cheaper model measured as good for what this office uses.',
@@ -63,7 +64,7 @@ export default {
         title: 'Divided among the companies', change: 'Change the division', changeBody: 'It holds for what is spent from that day on. What was spent before keeps the division of its day.', changeAct: 'Divide', done: 'The division was recorded.',
         noRule: 'The costs of this office are not divided.', company: 'Company', part: 'Its part', undivided: 'Not divided', total: 'Together',
         how: 'How it is divided', hows: { equal: 'In equal parts', by_parts: 'By parts you give', undivided: 'Not at all' }, partOf: 'Parts of {name}',
-        from: 'From', fromHint: 'Today or later.', since: '{how}, from {day}.', by: 'Decided by {name}.',
+        from: 'From', fromHint: 'Today or later.', since: '{how}, from {day}.', ahead: 'From {day}: {how}.', by: 'Decided by {name}.',
     },
     notes: {
         title: 'What these figures say and leave out',
@@ -79,7 +80,7 @@ export default {
         ask: 'Ask for a budget', askBody: 'Nothing is paid until somebody else approves it.', askAct: 'Ask', asked: 'The budget waits for approval.',
         now: 'Set a budget', nowBody: 'It is in force as soon as you confirm with your password.', nowAct: 'Set', set: 'The budget is in force.',
         change: 'Change', changeTitle: 'A new budget for: {name}', changeBody: 'It takes the place of the one in force. What was spent goes on counting.',
-        states: { waiting: 'Waits for approval', in_force: 'In force', refused: 'Turned down', withdrawn: 'Withdrawn', replaced: 'Replaced', ended: 'Ended' },
+        states: { waiting: 'Waits for approval', in_force: 'In force', refused: 'Turned down', withdrawn: 'Withdrawn', replaced: 'Replaced', ended: 'Ended', ran_out: 'Its last day is over' },
         amount: '{amount} {window}', inUsd: '{amount} a month at the rate of {day}', pays: 'Pays: {sources}', paysNothing: 'Pays nobody. This part of the office takes no paid work.',
         limit: '{unit}: {most} {window}', together: 'At most {most} at work at the same time', until: 'Until {day}', noEnd: 'No last day',
         askedBy: 'Asked for by {name} on {day}', decidedBy: 'Decided by {name} on {day}', endedAt: 'Ended on {day}',
@@ -107,6 +108,7 @@ export default {
         at: 'When', what: 'For what', who: 'AI employee', paidTo: 'Paid to', amount: 'Amount', took: 'Took',
         calls: { one: '{n} call', other: '{n} calls' }, tokens: { one: '{n} token', other: '{n} tokens' }, tokensUnknown: 'Tokens not known',
         expected: 'Expected {amount}', receipt: 'Receipt {receipt}', billedAt: 'Billed on {day}',
+        less: 'An amount below the one that counts now is entered by an owner.', mend: 'Correct the bill', mendBody: 'The new amount takes the place of the one that was entered. Both stay on record.',
         bill: 'Enter the bill', billTitle: 'What did this call cost?', billBody: 'Enter what the provider billed. It replaces the estimate and counts in the month of the call.', billAmount: 'Amount in US dollars', billReceipt: 'Where the bill can be found', billAct: 'Record the bill', billed: 'The bill was recorded.',
     },
     load: {
@@ -115,9 +117,10 @@ export default {
         stages: 'Where the open tasks stand', stage: 'Stage', tasks: 'Tasks',
         next: 'Next, the most pressing first', noNext: 'Nothing waits to begin.', order: 'Urgent tasks come before others, then those that are due first.',
         employees: 'Who has room', noEmployees: 'No AI employee is at work in this office yet.', name: 'AI employee', standing: 'Standing', running: 'Under way', queue: 'Wait', free: 'Room for', skills: 'Skills', full: 'No room', noSkills: 'No skill given',
+        more: 'Tasks that need a permission you do not hold are not counted here.',
         priority: 'Priority', priorities: { low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' },
     },
     of: {
-        title: 'What it cost', spent: 'Since the beginning', under: 'With everything that was cut from this task.', nothing: 'Nothing was paid for it.', noLimit: 'It has no limit of its own. The limits of the office hold.', see: 'See its own calls of this month',
+        title: 'What it cost', spent: 'Since the beginning', under: 'With everything that was cut from this task.', underProject: 'With everything that was cut from its tasks.', nothing: 'Nothing was paid for it.', noLimit: 'It has no limit of its own. The limits of the office and of whoever does the work hold.', see: 'See its own calls of this month',
     },
 };

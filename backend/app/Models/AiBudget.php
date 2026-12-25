@@ -90,8 +90,8 @@ class AiBudget extends Model
     {
         $budgets->where('scope', self::WORKFORCE)->where('workforce_office_id', $account->office);
 
-        foreach (['workforce_department_id' => $account->department, 'workforce_deployment_id' => $account->deployment, 'workforce_role' => $account->role, 'workforce_project_id' => $account->project] as $column => $of) {
-            $budgets->where(static fn (Builder $either): Builder => $either->whereNull($column)->when($of !== null, static fn (Builder $or): Builder => $or->orWhere($column, $of)));
+        foreach (['workforce_department_id' => [$account->department], 'workforce_deployment_id' => [$account->deployment], 'workforce_role' => [$account->role], 'workforce_project_id' => $account->projects] as $column => $of) {
+            $budgets->where(static fn (Builder $either): Builder => $either->whereNull($column)->orWhereIn($column, array_filter($of, static fn (int|string|null $one): bool => $one !== null)));
         }
     }
 

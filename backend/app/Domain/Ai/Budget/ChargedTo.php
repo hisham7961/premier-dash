@@ -14,10 +14,12 @@ use App\Models\AiSpend;
 final readonly class ChargedTo
 {
     /**
+     * @param  int|null  $project  the nearest one, which it is told under
      * @param  list<int>  $orders  the piece of work and every one it was cut from, so that the limit of the whole holds
      * @param  bool  $urgent  it may use what a budget keeps for urgent work
      * @param  bool  $rests  nothing is to be begun there now, whatever the money says
      * @param  list<Bound>  $bounds  limits that stand on the work itself and are in no budget
+     * @param  list<int>  $projects  that one and those of every order above, so that the budget of each holds
      */
     public function __construct(
         public int $office,
@@ -33,6 +35,7 @@ final readonly class ChargedTo
         public bool $urgent = false,
         public bool $rests = false,
         public array $bounds = [],
+        public array $projects = [],
     ) {}
 
     /** The account a row was written for. What bounds it is asked of whoever names accounts. */
@@ -43,6 +46,7 @@ final readonly class ChargedTo
         return $row->workforce_office_id === null ? null : new self(
             (int) $row->workforce_office_id, $number('workforce_department_id'), $number('workforce_deployment_id'), $row->workforce_role, $number('workforce_project_id'),
             $number('workforce_order_id'), array_map(intval(...), $row->workforce_orders ?? []), $number('workforce_run_id'), $number('workforce_purse_id'), $row->workforce_skill,
+            projects: array_map(intval(...), $row->workforce_projects ?? []),
         );
     }
 
@@ -57,7 +61,7 @@ final readonly class ChargedTo
     {
         return [
             'workforce_office_id' => $this->office, 'workforce_department_id' => $this->department, 'workforce_deployment_id' => $this->deployment,
-            'workforce_role' => $this->role, 'workforce_project_id' => $this->project, 'workforce_order_id' => $this->order,
+            'workforce_role' => $this->role, 'workforce_project_id' => $this->project, 'workforce_projects' => $this->projects === [] ? null : $this->projects, 'workforce_order_id' => $this->order,
             'workforce_orders' => $this->orders === [] ? null : $this->orders, 'workforce_run_id' => $this->run, 'workforce_purse_id' => $this->purse, 'workforce_skill' => $this->skill,
         ];
     }

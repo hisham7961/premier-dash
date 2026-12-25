@@ -268,4 +268,34 @@ final class WhatAnOfficeMaySpendTest extends TestCase
         $this->paid($acting, '1');
         $this->refused(fn () => $this->held($acting));
     }
+
+    #[Test]
+    public function what_a_whole_day_leaves_too_little_room_for_is_not_put_off_to_the_next(): void
+    {
+        // Of a dollar a day the last fifth is for urgent work, so eight tenths are there for any other. A day has 500 tokens.
+        $this->budget($this->oursOffice, '10', ['day_money' => '1', 'when_near' => 'urgent_only', 'limits' => ['tokens' => ['day' => 500]]]);
+        $layla = $this->employ($this->oursOffice);
+        $again = function (string $usd, int $tokens) use ($layla): array {
+            $acting = $this->employeeFor($this->oursOffice, $layla, $this->order($this->oursOffice, $layla));
+            $purse = $this->atWork($acting, static fn () => app(PursesOfRuns::class)->open($acting, new Amounts($usd, 'USD', tokens: $tokens, pages: 0, calls: 1, seconds: 1)));
+
+            return [$purse->why(), $purse->again()?->toDateString()];
+        };
+
+        self::assertSame([[WhyNot::OFFICE_LIMIT, null], [WhyNot::OFFICE_LIMIT, null], [null, null]], [$again('0.9', 1), $again('0.1', 501), $again('0.7', 400)]);
+        $this->paid($this->employeeFor($this->oursOffice, $layla), '0.3', 0);
+        self::assertSame([WhyNot::OFFICE_LIMIT, now()->timezone('Asia/Kuwait')->addDay()->toDateString()], $again('0.7', 1));
+    }
+
+    #[Test]
+    public function the_budget_of_an_office_is_a_budget_for_its_own_work_alone(): void
+    {
+        $keeper = app(BudgetKeeper::class);
+        self::assertFalse($keeper->hasAny());
+        $this->budget($this->oursOffice, '5');
+        $ours = $this->employeeFor($this->oursOffice, $this->employ($this->oursOffice));
+        $theirs = $this->employeeFor($this->theirsOffice, $this->employ($this->theirsOffice), person: $this->owner);
+
+        self::assertSame([false, true, false], [$keeper->hasAny(), $this->atWork($ours, $keeper->hasAny(...)), $this->atWork($theirs, $keeper->hasAny(...))]);
+    }
 }

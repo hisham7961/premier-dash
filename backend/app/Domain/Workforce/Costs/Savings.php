@@ -28,11 +28,13 @@ final readonly class Savings
     public function of(WorkforceOffice $office, array $between): array
     {
         $done = WorkforceOrder::query()->where('office_id', $office->id)->whereIn('stage', [Stage::Completed->value, Stage::Closed->value])->where('stage_at', '>=', $between[0]->utc())->where('stage_at', '<', $between[1]->utc());
-        $asked = AiSpend::query()->counted()->where('workforce_office_id', $office->id)->whereNotNull('workforce_order_id')->select('workforce_order_id');
+        // Whatever was cut from an order was asked for the order as well.
+        $asked = AiSpend::query()->counted()->where('workforce_office_id', $office->id)->whereNotNull('workforce_orders')->selectRaw('jsonb_array_elements_text(workforce_orders)::bigint');
 
         return [
             'orders_done' => (clone $done)->count(),
             'orders_without_a_model' => (clone $done)->whereNotIn('id', $asked)->count(),
+            // Told under the month the results were worked out in, which is what is on record.
             'results_used_again' => (int) WorkforceKeptResult::query()->where('office_id', $office->id)->where('made_at', '>=', $between[0]->utc())->where('made_at', '<', $between[1]->utc())->sum('used_again'),
             'cheaper_models' => $this->cheaper($office, $between),
         ];

@@ -83,6 +83,8 @@ final readonly class BudgetDesk implements DecisionRule, HearsWhenDropped, Holds
                 }
 
                 $budget = WorkforceBudget::query()->create([...$row, ...$usd, 'office_id' => $office->id, 'version' => (int) self::sameWork($office, $row)->max('version') + 1, 'asked_by' => $by->id])->refresh();
+                // The yes is given to the names of this moment. A department that is called otherwise later is the same one.
+                $budget->update(['words' => $this->words($budget)]);
                 [$request, $problems] = $this->gate->request(
                     ApprovalOperation::WORKFORCE_BUDGET_RAISE, $by, $this->whatIsApproved($budget)->payload(),
                     legalEntityId: $office->isOfAGroup() ? null : (int) $office->legal_entity_id,
@@ -143,16 +145,24 @@ final readonly class BudgetDesk implements DecisionRule, HearsWhenDropped, Holds
 
     public function whatIsApproved(WorkforceBudget $budget): WhatIsApproved
     {
-        // The same whoever reads it, because the yes is given to these very words.
+        // The same whoever reads it and whenever, because the yes is given to these very words.
+        $words = $budget->words ?? $this->words($budget);
+
         return new WhatIsApproved(
-            title: (string) __('workforce_cost.approval.title', ['work' => $this->named->budget($budget)['ar']], 'ar'),
+            title: $words['title'],
             version: $budget->version,
             contentDigest: $budget->contentDigest(),
             budget: Money::of((string) $budget->month_money, (string) $budget->currency),
-            assumptions: $this->inLines($budget),
+            assumptions: $words['lines'],
             responsibleId: (int) $budget->asked_by,
             until: $budget->until?->toDateString(),
         );
+    }
+
+    /** @return array{title: string, lines: list<string>} */
+    private function words(WorkforceBudget $budget): array
+    {
+        return ['title' => (string) __('workforce_cost.approval.title', ['work' => $this->named->budget($budget)['ar']], 'ar'), 'lines' => $this->inLines($budget)];
     }
 
     /** Nobody is named to decide one of these. The permission is the only way in. */
@@ -178,7 +188,7 @@ final readonly class BudgetDesk implements DecisionRule, HearsWhenDropped, Holds
             ! $this->isWhatWasAsked($budget, $request) => ['state_moved'],
             default => array_values(array_filter([
                 (int) $budget->asked_by === (int) $by->id && ! $by->actsAsOwner() ? 'asked_by_the_same' : null,
-                $budget->until !== null && $budget->until->toDateString() < $this->days->now(self::officeOf($budget))->toDateString() ? 'until_is_past' : null,
+                $budget->isOverOn($this->days->now(self::officeOf($budget))->toDateString()) ? 'until_is_past' : null,
             ])),
         };
     }

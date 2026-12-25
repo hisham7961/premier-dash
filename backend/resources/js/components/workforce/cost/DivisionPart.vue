@@ -6,7 +6,7 @@ import LegalDialog from '../../legal/LegalDialog.vue';
 import MoneyText from '../../MoneyText.vue';
 import UiButton from '../../UiButton.vue';
 import WorkforceRegion from '../WorkforceRegion.vue';
-import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { amidLine, asWritten, inLocale } from '../../../lib/bilingual.js';
 import { digitsFor, divisionFields, divisionSays } from '../../../lib/workforce/cost.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
@@ -41,6 +41,7 @@ const rule = computed(() => {
 
     return [say('since', { how: say(`hows.${its.how}`), day: formatDate(its.from_on, locale.value) }), its.by ? say('by', { name: asWritten(its.by) }) : null].filter(Boolean);
 });
+const ahead = computed(() => props.division.ahead.map((one) => say('ahead', { how: amidLine(say(`hows.${one.how}`)), day: formatDate(one.from_on, locale.value) })));
 
 const change = () => dialog.ask(async () => {
     const { data } = await api.get('/costs/budgets/choices');
@@ -58,6 +59,7 @@ const change = () => dialog.ask(async () => {
   <WorkforceRegion :title="say('title')">
     <template v-if="mayDivide" #actions><UiButton size="sm" :loading="dialog.opening.value === 'divide'" @click="change">{{ say('change') }}</UiButton></template>
     <p class="rule"><span v-for="line in rule" :key="line">{{ isolateFigures(line) }}</span> <bdi v-if="division.rule?.because">{{ division.rule.because }}</bdi></p>
+    <p v-for="line in ahead" :key="line" class="rule">{{ isolateFigures(line) }}</p>
     <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows" :totals="{ amount: division.total }" :totals-label="say('total')" framed>
       <template #cell-parts="{ row }">{{ row.parts === null || row.parts === undefined ? '' : formatNumber(row.parts, { locale }) }}</template>
       <template #cell-amount="{ row }"><MoneyText :value="row.amount" currency="USD" :decimals="digits" :show-currency="false" /></template>

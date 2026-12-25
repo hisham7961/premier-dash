@@ -14,7 +14,12 @@ that office is in scope.
 The ledger says of a call: the office, department, employee, kind of work, project, order with everything it was cut
 from, run and skill, beside the model, the provider and the source; how many calls it was; and when a bill came late,
 who entered it and where it can be found again. A limit of the workforce the keeper holds has the scope `workforce` and
-names what it is over. A request for approval names the office of a group it belongs to, in `workforce_office_id`.
+names what it is over. A piece of work is told under its own project, or else under the nearest one above it, and stands under the budget of every
+project it was cut from; both are kept, in `workforce_projects` of the ledger and `projects` of the purse. A request for approval names the office of a group it belongs to, in `workforce_office_id`.
+
+An order holds its money, tokens, calls and pages once, for all its runs and everything cut from it. The time it names is that
+of each run, because several may work at the same moment. A bill entered by hand can be entered again; one below what counts
+now gives room back to the limits and is for an owner. A budget keeps in `words` what it was called when it was asked for.
 
 Money stands in US dollars, as providers charge it, with six digits after the point. A budget keeps the amount as it was
 given, its currency, the rate and the day of the rate.
@@ -34,3 +39,7 @@ given, its currency, the rate and the day of the rate.
 | Nobody reads the costs of an office that is not theirs | `BudgetsOfAnOfficeOverHttpTest::nobody_reaches_the_costs_of_an_office_that_is_not_theirs` |
 | A kept result is given to nobody whose rights are other | `WhatWasPaidForIsUsedAgainTest::another_office_another_person_and_a_right_that_is_gone_get_nothing_of_it` |
 | An office where nothing happens asks no model | `AnIdleOfficeCostsNothingTest::a_day_of_watching_while_nothing_happens_asks_no_model_and_takes_no_money` |
+| What stands on a whole holds for its pieces, also where the person may not read the whole | `LimitsOfTheWholeHoldForEveryPartTest::the_money_the_project_and_the_urgency_of_the_whole_hold_for_a_piece` |
+| Every project above a piece holds it, and an order has its pages once | `LimitsOfTheWholeHoldForEveryPartTest::a_piece_is_under_the_budget_of_every_project_it_was_cut_from`, `LimitsOfTheWholeHoldForEveryPartTest::an_order_has_its_pages_once_for_all_its_runs_and_all_its_pieces` |
+| A bill that gives room back is for an owner, and a wrong one is put right | `ThePagesOfCostSayWhatHoldsTest::only_an_owner_enters_a_bill_that_gives_room_back_and_a_wrong_one_is_put_right_with_both_on_record` |
+| The page of an order, an employee or a run shows the limits its calls are held to | `ThePagesOfCostSayWhatHoldsTest::an_order_an_employee_and_a_run_show_the_limits_that_stand_on_them` |

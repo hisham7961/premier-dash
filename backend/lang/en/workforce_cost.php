@@ -38,6 +38,8 @@ return [
         'deployment' => 'Employee: :name',
         'project' => 'Project: :name',
     ],
+    // What a limit stands on that is no budget.
+    'its_own' => ['order' => 'This task', 'under' => 'The task it is a part of: :name', 'whole' => 'The task it is a part of', 'deployment' => 'This employee', 'run' => 'This run'],
     'one_source' => ':work, only :source',
 
     'units' => [
@@ -78,6 +80,7 @@ return [
         'unknown:record' => 'The budget is no longer there.',
         'unknown:office' => 'The office is no longer open to you.',
         'not_waiting_for_a_bill' => 'What this call cost is known already, or the call is still under way.',
+        'less_is_for_an_owner' => 'This is less than what counts now, so it would give room back to the limits. An owner enters it.',
         'only_a_group_divides' => 'Only the office of a group divides its costs among companies.',
         'parts_for_every_company' => 'Give a part for each company of the group and for no other, at least one of them more than nothing.',
         'from_today_on' => 'A new division begins today or later. What was spent before keeps the one of its day.',

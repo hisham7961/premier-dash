@@ -24,7 +24,7 @@ const now = computed(() => load.data.value?.data ?? null);
 const count = (value) => formatNumber(value, { locale: locale.value });
 const counted = (key, value, tone) => ({ key, label: say(key), kind: 'count', tone, metric: { state: 'ok', value: String(value) } });
 
-const figures = computed(() => [counted('waiting', now.value.waiting), counted('overdue', now.value.overdue, 'danger'), { ...counted('forMoney', now.value.waits_for_a_budget.length, 'warning'), to: '/workforce/costs' }]);
+const figures = computed(() => [counted('waiting', now.value.waiting), counted('overdue', now.value.overdue, 'danger'), { ...counted('forMoney', now.value.waits_for_a_budget_in_all, 'warning'), to: '/workforce/costs' }]);
 const stages = computed(() => Object.entries(now.value.by_stage).map(([stage, orders]) => ({ id: stage, stage, orders })));
 const numeric = (key, label = key) => ({ key, label: say(label), numeric: true, align: 'end' });
 const stageColumns = computed(() => [{ key: 'stage', label: say('stage') }, numeric('orders', 'tasks')]);
@@ -40,7 +40,10 @@ const skillsOf = (row) => row.skills.map((one) => inLocale(one, 'name', locale.v
       <div v-if="now" class="parts">
         <section class="lead" :aria-label="say('open')">
           <LeadFigure :label="say('open')" kind="count" :metric="now.open > 0 ? { state: 'ok', value: String(now.open) } : null" :statement="now.open > 0 ? null : say('nothingOpen')">
-            <template v-if="now.waiting_since" #answer><p class="note">{{ isolateFigures(say('since', { when: formatDateTime(now.waiting_since, locale) })) }}</p></template>
+            <template v-if="now.waiting_since || now.may_be_more" #answer>
+              <p v-if="now.waiting_since" class="note">{{ isolateFigures(say('since', { when: formatDateTime(now.waiting_since, locale) })) }}</p>
+              <p v-if="now.may_be_more" class="note">{{ say('more') }}</p>
+            </template>
           </LeadFigure>
           <FigureStrip v-if="now.open > 0" :figures="figures" />
         </section>

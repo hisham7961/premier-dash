@@ -24,7 +24,7 @@ class WorkforcePurse extends Model
     protected function casts(): array
     {
         return ['office_id' => 'integer', 'run_id' => 'integer', 'order_id' => 'integer', 'deployment_id' => 'integer', 'department_id' => 'integer', 'project_id' => 'integer', 'user_id' => 'integer',
-            'most' => 'array', 'pages' => 'integer', 'searches' => 'integer', 'seconds' => 'integer', 'opened_times' => 'integer',
+            'most' => 'array', 'projects' => 'array', 'pages' => 'integer', 'searches' => 'integer', 'seconds' => 'integer', 'opened_times' => 'integer',
             'opened_at' => 'immutable_datetime', 'heard_at' => 'immutable_datetime', 'closed_at' => 'immutable_datetime'];
     }
 

@@ -46,7 +46,7 @@ final readonly class OfficeLedger implements Ledger
 
     /**
      * @param  array{0: CarbonImmutable, 1: CarbonImmutable}|null  $between  two moments, the second not in it
-     * @return Builder<AiSpend> what counts, of the office or of one part of its work. An order holds what was cut from it
+     * @return Builder<AiSpend> what counts, of the office or of one part of its work. An order and a project hold what was cut from them
      */
     public function rows(WorkforceOffice $office, string $what = 'office', ?int $id = null, ?array $between = null): Builder
     {
@@ -56,7 +56,8 @@ final readonly class OfficeLedger implements Ledger
         return match (true) {
             $what === 'office' => $rows,
             $what === 'order' => $rows->whereRaw('workforce_orders @> ?::jsonb', [json_encode([$id])]),
-            isset(self::BY[$what]) && in_array($what, ['department', 'deployment', 'project', 'run'], true) => $rows->where(self::BY[$what], $id),
+            $what === 'project' => $rows->whereRaw('workforce_projects @> ?::jsonb', [json_encode([$id])]),
+            isset(self::BY[$what]) && in_array($what, ['department', 'deployment', 'run'], true) => $rows->where(self::BY[$what], $id),
             default => throw new InvalidArgumentException("Nothing is told of '{$what}' by itself."),
         };
     }
@@ -97,7 +98,7 @@ final readonly class OfficeLedger implements Ledger
      */
     public function purses(WorkforceOffice $office, string $what = 'office', ?int $id = null, ?array $between = null): Builder
     {
-        $purses = WorkforcePurse::query()->where('office_id', $office->id)
+        $purses = WorkforcePurse::query()->whateverTheOffice()->where('office_id', $office->id)
             ->when($between !== null, static fn (Builder $in): Builder => $in->where('created_at', '>=', $between[0]->utc())->where('created_at', '<', $between[1]->utc()));
 
         return match ($what) {
@@ -106,6 +107,7 @@ final readonly class OfficeLedger implements Ledger
                 'with recursive under as (select id from workforce_orders where id = ? and office_id = ? union select one.id from workforce_orders one join under on one.parent_id = under.id where one.office_id = ?) select id from under',
                 [$id, $office->id, $office->id],
             ))),
+            'project' => $purses->whereRaw('projects @> ?::jsonb', [json_encode([$id])]),
             default => $purses->where($what.'_id', $id),
         };
     }

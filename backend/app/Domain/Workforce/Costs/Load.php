@@ -35,15 +35,27 @@ final readonly class Load
             'overdue' => (clone $open)->whereNotNull('due_at')->where('due_at', '<', now())->count(),
             'employees' => $this->employees($office),
             'next' => $this->orders($waits, 10),
-            'waits_for_a_budget' => $this->waitsForABudget($office),
+            'waits_for_a_budget' => $this->waitsForABudget($office), 'waits_for_a_budget_in_all' => $this->howManyWaitForABudget($office),
         ];
     }
 
     /** @return list<array<string, mixed>> what stopped because a limit left no room, or nobody had set one */
     public function waitsForABudget(WorkforceOffice $office, int $atMost = 50): array
     {
-        return $this->orders(WorkforceOrder::query()->where('office_id', $office->id)->whereIn('stage_reason', WhyNot::ALL)
-            ->whereNotIn('stage', [Stage::Completed->value, Stage::Closed->value, Stage::Cancelled->value]), $atMost);
+        return $this->orders(self::withoutMoney($office), $atMost);
+    }
+
+    /** All of them, however many the list shows. */
+    public function howManyWaitForABudget(WorkforceOffice $office): int
+    {
+        return self::withoutMoney($office)->count();
+    }
+
+    /** @return Builder<WorkforceOrder> */
+    private static function withoutMoney(WorkforceOffice $office): Builder
+    {
+        return WorkforceOrder::query()->where('office_id', $office->id)->whereIn('stage_reason', WhyNot::ALL)
+            ->whereNotIn('stage', [Stage::Completed->value, Stage::Closed->value, Stage::Cancelled->value]);
     }
 
     /** @return list<array<string, mixed>> */
