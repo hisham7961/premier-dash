@@ -67,10 +67,11 @@ export const ROOM_SETS = Object.keys(sets).filter((name) => !sets[name].like);
 /** A set as `addRoom` and `hold` of `arrange/` take it: told from its corner, its door in the wall that has one. */
 export function asRoomSet(name, trade = null) {
     const own = set(name);
-    const at = { x: 0, z: 0, w: own.w, d: own.d };
+    const off = 5; // clear of the outline of a house, which sets take care of
+    const at = { x: off, z: off, w: own.w, d: own.d };
     const side = own.door ?? (own.walls?.s && own.walls.s !== 'open' ? 's' : null);
     const door = side && own.walls?.[side] !== 'open' ? { side, at: cm(side === 's' ? own.w / 2 : own.d - 0.75), width: 1 } : null;
-    const { id: _, label: __, ...room } = roomOf({ id: name, label: '', set: name, ...(trade ? { trade } : {}) }, at, { door, floor: { width: own.w, depth: own.d, cut: 0 } });
+    const { id: _, label: __, ...room } = roomOf({ id: name, label: '', set: name, ...(trade ? { trade } : {}) }, at, { door, floor: { width: own.w + 2 * off, depth: own.d + 2 * off, cut: 0 } });
 
-    return { ...room, key: name, pieces: room.pieces.map(({ id, ...piece }) => ({ ...piece, key: id.slice(name.length + 1) })) };
+    return { ...room, x: 0, z: 0, key: name, pieces: room.pieces.map(({ id, ...piece }) => ({ ...piece, x: cm(piece.x - off), z: cm(piece.z - off), key: id.slice(name.length + 1) })) };
 }
