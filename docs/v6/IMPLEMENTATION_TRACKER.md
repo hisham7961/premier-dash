@@ -18,7 +18,9 @@ State of the rows: `python3 tools/v6/matrix.py --count`. Order of the work: `han
 | 25 Dec 2026 | V6 is held to everything V5 offers: addresses, rights, pages, menu, phone | done, `tests/Fixtures/release_before.json` and its five tests |
 | 25 Dec 2026 | `space`, second half: the rooms by the approved look (the lantern in the middle, 16 room sets, 11 trades, 45 kinds of furniture, lamps, the evening) and `tower`: the house from the street, one to twelve floors, the way in and out, the table of a group | joined; engine 96 tests; a look at both beside the approved pictures |
 | 25 Dec 2026 | `base`, second half: 53 roles in 10 departments, employees with versions, states and approvals, departments, people, 31 addresses | joined; architecture and workforce tests green, web 2,845 |
-| | At work: `board` (orders on the one task board), `skills`, `cost`, `memory`, `provision` (server), `move` (second half); the readings of the ceiling and of `base` | begun |
-| | Then: a round for the look of the joined engine (`look`), `gov` (second half), `work`, `chief`, `studio`, `people`, `academy`, `quality`, `talk`, `ops`, `office`, `arrange` | not begun |
+| 25 Dec 2026 | The independent reading of `base`: twelve findings, each shown by a probe, mended at their cause with a test each | joined; the guards, the workforce and the description of the addresses green (1,249 tests) |
+| 25 Dec 2026 | `move`, second half: seats of a table in an order the server can follow, feet that stay where they come down, folders from hand to hand, people on every floor | joined; engine 105 tests; five floors with 60 people from outside 150 draws and 542,000 triangles |
+| | At work: `board` (orders on the one task board), `skills`, `cost`, `memory`, `provision` (server), `work` (carrying orders out), `look` (the joined engine once more); the reading of the ceiling | begun |
+| | Then: `gov` (second half), `chief`, `studio`, `people`, `academy`, `quality`, `talk`, `ops`, `office`, `arrange` | not begun |
 | | Wave C: phone, seams | not begun |
 | | Wave D: isolation and threats, speed, upgrade from V5 there and back, every page looked at, full regression, documents, Arabic report | not begun |

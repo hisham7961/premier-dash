@@ -48,6 +48,7 @@ final class SharedServicesAreNotCopiedTest extends TestCase
         'Finding' => 'a clause found in a contract, and a record a guardrail looked at; the other is a fault in the data',
         'Gap' => 'what a legal profile lacks before a rule can be asked; the other is what a strategic profile leaves open',
         'Inbox' => 'papers and duties that wait for one person in the legal centre; the other gathers what waits in every part of the strategic one',
+        'LayoutRules' => 'what can be built in the house of an office; the other finds the layout of a paper',
         'LeadTime' => 'how long before a day somebody is told of it; the other is how long a supplier takes',
         'LegalEvidenceCoverage' => 'duties nothing on file shows to be met; the other is posted documents without a paper',
         'LegalReadiness' => 'what the quality page asks of the legal registers; the other is whether a profile says enough for a purpose',
