@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOrder;
+use App\Models\WorkforcePerson;
 use App\Models\WorkforceReview;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -152,6 +153,31 @@ final class IndependenceTest extends TestCase
         $review = $this->reviewsOf($this->order)->sole();
         $this->pastTheDoors(fn () => DB::table('workforce_reviews')->where('id', $review->id)->update(['reviewer_user_id' => $this->half->id]));
         $this->give($this->half, $review, 'accepted')->assertOk()->assertJsonPath('data.remarks.0.code', 'asked_for_it');
+    }
+
+    #[Test]
+    public function who_leads_a_colleague_is_too_near_to_what_that_colleague_did_by_hand_while_another_could_look(): void
+    {
+        $byHand = $this->order($this->oursOffice, null);
+        $writer = $this->userWith([]);
+        $between = $this->userWith([]);
+        $this->pastTheDoors(function () use ($byHand, $writer, $between): void {
+            DB::table('tasks')->where('id', $byHand->task_id)->update(['assigned_to' => $writer->id, 'assigned_deployment_id' => null, 'assigned_by' => $this->owner->id, 'assigned_at' => now()]);
+
+            foreach ([[$writer, $between], [$between, $this->half]] as [$one, $over]) {
+                WorkforcePerson::query()->updateOrCreate(['office_id' => $this->oursOffice->id, 'user_id' => $one->id], ['part' => 'employee', 'manager_user_id' => $over->id]);
+            }
+        });
+        $keeps = fn (User $who): array => $this->inOffice($this->oursOffice, $who, function () use ($who, $byHand): array {
+            $made = WorkforceDeliverable::query()->where('order_id', $this->order->id)->sole()->setRelation('deployment', null);
+
+            return app(WhoMayReview::class)->keepsPerson($who, $made, WorkforceOrder::query()->findOrFail($byHand->id), $this->oursOffice, evenIfAlone: true);
+        });
+
+        // Over them through another colleague, while the owner could look.
+        self::assertSame(['stands_over_whoever_made_it'], $keeps($this->half));
+        $this->pastTheDoors(static fn () => WorkforcePerson::query()->where('user_id', $between->id)->update(['manager_user_id' => null]));
+        self::assertSame([], $keeps($this->half));
     }
 
     #[Test]

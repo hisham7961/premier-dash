@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Quality;
 
+use App\Domain\Ai\Answer\AmountsInWords;
 use App\Domain\Ai\Answer\LegalClaims;
 
 /**
  * Amounts a text gives in words: a number beside a currency, a unit or a share, one of a hundred, a thousand or
- * more, and so many times or parts of something. They are found and not worked out, since a sentence can say them in
- * more ways than a rule can read. A number that only counts, as in "three branches", is not among them.
+ * more, and so many times or parts of something. What has one meaning is read before by {@see AmountsInWords};
+ * what is left is found here and not worked out, since a sentence can say it in more ways than a rule can read. A number that only counts, as in "three branches", is not among them.
  */
 final class SpelledNumbers
 {

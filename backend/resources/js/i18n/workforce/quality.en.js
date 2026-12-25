@@ -65,6 +65,7 @@ export default {
     },
     measures: {
         open: { one: '{n} open task', other: '{n} open tasks' }, late: { one: '{n} late', other: '{n} late' }, inReview: { one: '{n} in review', other: '{n} in review' }, stuck: { one: '{n} stuck', other: '{n} stuck' },
+        leftOut: { one: '{n} piece of work is left out, because you may not open it.', other: '{n} pieces of work are left out, because you may not open them.' },
         tooFew: 'Too few for a share', goalUp: 'goal {goal} or more', goalDown: 'goal {goal} or less', short: 'Short of the goal', reached: 'Reached', noGoal: 'No goal set', details: 'Open the details', atLeast: '{goal} or more', atMost: '{goal} or less',
         unknown: 'Cannot be said yet: {names}.', allUnknown: 'Nothing can be said about its work yet: {names}.', measure: 'Measure', value: 'Result', goal: 'Goal', from: 'Counted from', state: 'How sure',
         sample: '{n} looked at, of {all}', byWhom: 'By people: {people}, by AI: {ai}', toNought: { one: '{n} was estimated and came to nothing', other: '{n} were estimated and came to nothing' },
@@ -75,7 +76,7 @@ export default {
     },
     employee: {
         version: 'Version {n}', everyVersion: 'All versions', whichVersion: 'Version', beside: 'Beside', nobody: 'Nobody', toEmployee: 'Open the page of this employee',
-        besideTitle: 'Side by side', besideHow: 'Only over the kinds of work both did.', measures: 'Measures', months: 'Month by month', monthsHow: 'Months that are over, as they were counted then.', noMonths: 'No month has been counted yet.',
+        besideTitle: 'Side by side', besideHow: 'Only over the kinds of work both did.', measures: 'Measures', monthsLeftOut: { one: '{n} month is not shown, because it counts work you may not open.', other: '{n} months are not shown, because they count work you may not open.' }, months: 'Month by month', monthsHow: 'Months that are over, as they were counted then.', noMonths: 'No month has been counted yet.',
         found: 'What reviews found', noneFound: 'No review has found anything.', allReviews: 'All reviews of its work', work: 'The work', results: 'Results', open: 'On its table now', median: 'Usual time for a run', models: 'Models used', modelRuns: '{model} ({n})', noModel: 'No model was used',
         cost: 'What it cost', perResult: '{amount} for each result', costAtLeast: 'At least {amount}', costNothing: 'Nothing was paid', costUnknown: { one: 'What {n} run cost is not known.', other: 'What {n} runs cost is not known.' },
         versions: 'Versions', versionNumber: 'Version', standing: 'State', noVersions: 'It has no version yet.', notThere: 'There is no such AI employee here', notThereBody: 'It may work in another office.',

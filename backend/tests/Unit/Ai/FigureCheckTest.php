@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Ai;
 
+use App\Domain\Ai\Answer\AmountsInWords;
 use App\Domain\Ai\Answer\FigureCheck;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -415,5 +416,48 @@ final class FigureCheckTest extends TestCase
         $this->assertSame([], $check->unmatched('The top 5 customers bought most of it.'));
         $this->assertSame([], $check->unmatched('Revenue in quarter 3, 2025 was flat.'));
         $this->assertSame([], $check->unmatched('There are 7 companies in scope.'));
+    }
+
+    /** @return iterable<string, array{0: string, 1: string}> a phrase, and what is read of it */
+    public static function amountsInWords(): iterable
+    {
+        foreach ([
+            'Sales were forty thousand dinars.' => 'Sales were 40,000 dinars.', 'one million two hundred thousand and five dinars' => '1,200,005 dinars', 'twelve hundred KWD' => '1,200 KWD',
+            'a million dollars and three branches' => '1,000,000 dollars and three branches', 'nine per cent' => '9 per cent', 'forty thousand Kuwaiti dinars' => '40,000 Kuwaiti dinars',
+            'بلغت المبيعات أربعون ألف دينار.' => 'بلغت المبيعات 40,000 دينار.', 'بأربعين ألف دينار' => 'ب40,000 دينار', 'واحد وعشرون ألفًا ومئتان وخمسة دنانير' => '21,205 دنانير',
+            'مليونا دينار' => '2,000,000 دينار', 'ثلاثمائة دولار' => '300 دولار', 'ثلاث مئة وخمسة عشر ريال' => '315 ريال', 'عشرة في المئة' => '10 في المئة',
+        ] as $words => $digits) {
+            yield $words => [$words, $digits];
+        }
+
+        // More than one meaning, or no amount at all: they stay as they are.
+        foreach ([
+            'between forty and fifty thousand dinars', 'two and a half million dinars', 'one point five million dinars', 'two thousand, three hundred dinars', '40 thousand dinars', 'three branches', 'a hundred reasons',
+            'in two thousand and twenty-six', 'بين أربعين وخمسين ألف دينار', 'مليون ونصف مليون دينار', 'نصف مليون دينار', '40 ألف دينار', 'ثلاثة فروع', 'ألف سبب', 'أربعة وعشرون ساعة',
+        ] as $words) {
+            yield $words => [$words, $words];
+        }
+    }
+
+    #[Test]
+    #[DataProvider('amountsInWords')]
+    public function an_amount_in_words_is_read_where_it_has_one_meaning(string $words, string $read): void
+    {
+        $this->assertSame($read, AmountsInWords::inDigits($words));
+    }
+
+    #[Test]
+    public function an_amount_in_words_is_held_to_what_was_measured_as_one_in_digits_is(): void
+    {
+        $check = new FigureCheck;
+        $check->measuredIn('Net sales, Any: 40,000.000 KWD, as of 2027-07-04');
+
+        foreach (['Sales were forty thousand dinars.', 'بلغت المبيعات أربعون ألف دينار.', 'Sales were 40,000 KWD.', 'Three branches sold most of it.'] as $said) {
+            $this->assertSame([], $check->unmatched($said), $said);
+        }
+
+        $this->assertSame(['50,000'], $check->unmatched('Sales were fifty thousand dinars.'));
+        $this->assertSame(['200'], $check->unmatched('The cost was two hundred dinars.'));
+        $this->assertSame([['written' => '40,000 dollars', 'measured' => ['KWD']]], $check->inAnotherCurrency('Sales were forty thousand dollars.'));
     }
 }

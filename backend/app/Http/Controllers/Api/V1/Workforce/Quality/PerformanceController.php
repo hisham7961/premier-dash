@@ -47,12 +47,12 @@ final class PerformanceController extends Controller
         [$from, $until] = $this->days($request, $office);
         $staff = WorkforceDeployment::query()->with(['employee', 'department', 'version'])->where('office_id', $office->id)->whereNotNull('version_id')
             ->when($request->validated('department'), static fn ($of, mixed $department) => $of->where('department_id', (int) $department))->orderBy('department_id')->orderBy('id')->get();
-        $all = $this->measures->records($office, $staff->pluck('id')->map(static fn (mixed $one): int => (int) $one)->all(), $from, $until);
+        $all = $this->measures->records($office, $staff->pluck('id')->map(static fn (mixed $one): int => (int) $one)->all(), $from, $until)->openToTheReader();
         $load = self::load($office, null);
         $costs = $this->costs($request->user(), $office, $from, $until);
 
         return response()->json(['data' => ['from' => $from, 'until' => $until, 'staff' => $staff->map(fn (WorkforceDeployment $one): array => [
-            'who' => Who::employee($one), 'version' => $one->version?->number, 'measures' => array_map(self::said(...), $this->measures->of($one, $office, $all)), 'load' => self::loadOf($load, (int) $one->id), 'cost' => $costs?->of((int) $one->id),
+            'who' => Who::employee($one), 'version' => $one->version?->number, 'measures' => array_map(self::said(...), $this->measures->of($one, $office, $all)), 'left_out' => $all->leftOut[(int) $one->id] ?? 0, 'load' => self::loadOf($load, (int) $one->id), 'cost' => $costs?->of((int) $one->id),
         ])->all(), 'may' => $costs === null ? [] : ['view_costs']]]);
     }
 
@@ -63,17 +63,18 @@ final class PerformanceController extends Controller
         $with = $request->filled('with') ? self::found($office, (int) substr((string) $request->validated('with'), 1)) : $one;
         [$version, $other] = [$this->version($one, $request->validated('version')), $this->version($with, $request->validated('with_version'))];
         [$from, $until] = $this->days($request, $office);
-        $all = $this->measures->records($office, array_values(array_unique([(int) $one->id, (int) $with->id])), $from, $until);
+        $all = $this->measures->records($office, array_values(array_unique([(int) $one->id, (int) $with->id])), $from, $until)->openToTheReader();
         $its = $all->only((int) $one->id, $version);
         $versions = WorkforceDeploymentVersion::query()->where('deployment_id', $one->id)->orderByDesc('number')->limit(20)->get();
         $costs = $this->costs($request->user(), $office, $from, $until);
+        [$months, $shut] = $this->months($one, $request->validated('version') === null ? null : $version, $office);
 
         return response()->json(['data' => [
             'who' => Who::employee($one), 'from' => $from, 'until' => $until, 'version' => $versions->firstWhere('id', $version)?->number, 'measures' => array_map(self::said(...), $this->measures->of($one, $office, $all, $version)),
-            'results' => $its->checks->pluck('order_id')->unique()->count(), 'median_seconds' => self::median($its), 'load' => self::loadOf(self::load($office, (int) $one->id), (int) $one->id), 'cost' => $costs?->of((int) $one->id, $version),
+            'results' => $its->checks->pluck('order_id')->unique()->count(), 'left_out' => $its->leftOut[(int) $one->id] ?? 0, 'median_seconds' => self::median($its), 'load' => self::loadOf(self::load($office, (int) $one->id), (int) $one->id), 'cost' => $costs?->of((int) $one->id, $version),
             'versions' => $versions->map(static fn (WorkforceDeploymentVersion $v): array => ['id' => (int) $v->id, 'number' => $v->number, 'state' => $v->state, 'results' => $all->only((int) $one->id, (int) $v->id)->checks->pluck('order_id')->unique()->count()])->all(),
             'models' => $its->runs->whereNotNull('model')->countBy('model')->map(static fn (int $n, string $model): array => ['model' => $model, 'results' => $n])->values()->all(),
-            'months' => $this->months($one, $request->validated('version') === null ? null : $version),
+            'months' => $months, 'months_left_out' => $shut,
             'findings' => View::lines(WorkforceReview::query()->with(View::WITH)->where('worker_id', $one->id)->where('state', WorkforceReview::GIVEN)->whereRaw("findings <> '[]'::jsonb")->orderByDesc('given_at')->limit(10)->get()),
             // Whom it can be laid beside: whoever has the same role here.
             'others' => $one->employee?->template_key === null ? [] : WorkforceDeployment::query()->with(['employee', 'department'])->where('office_id', $office->id)->whereKeyNot($one->id)->whereNotNull('version_id')->whereHas('employee', static fn ($of) => $of->where('template_key', $one->employee->template_key))->orderBy('id')->limit(50)->get()->map(static fn (WorkforceDeployment $of): array => Who::employee($of))->all(),
@@ -140,14 +141,25 @@ final class PerformanceController extends Controller
         return ['who' => Who::employee($other), 'version_id' => $its, 'comparable' => $said['comparable'], 'why' => $said['why'] === null ? null : View::word('compare_why', $said['why']), 'works' => $said['works'], 'this' => array_map(self::said(...), $said['this']), 'other' => array_map(self::said(...), $said['other'])];
     }
 
-    /** @return list<array<string, mixed>> the months that are over, as they were kept */
-    private function months(WorkforceDeployment $one, ?int $version): array
+    /**
+     * The months that are over, as they were kept. They were counted of everything, so a month with work its reader may
+     * not open is not shown to them, and they are told which.
+     *
+     * @return array{0: list<array<string, mixed>>, 1: list<string>} and the first days of the months left out
+     */
+    private function months(WorkforceDeployment $one, ?int $version, WorkforceOffice $office): array
     {
-        return WorkforceMeasure::query()->with('version:id,number')->where('deployment_id', $one->id)->when($version, static fn ($of) => $of->where('version_id', $version))
-            ->where('from_on', '>=', now()->subMonths(self::MONTHS)->startOfMonth()->toDateString())->orderBy('from_on')->orderBy('version_id')->orderBy('id')->get()
+        $kept = WorkforceMeasure::query()->with('version:id,number')->where('deployment_id', $one->id)->when($version, static fn ($of) => $of->where('version_id', $version))
+            ->where('from_on', '>=', now()->subMonths(self::MONTHS)->startOfMonth()->toDateString())->orderBy('from_on')->orderBy('version_id')->orderBy('id')->get();
+        $days = $kept->mapWithKeys(static fn (WorkforceMeasure $of): array => [$of->from_on->toDateString() => $of->until_on->toDateString()]);
+        // One question for all of them first: mostly there is nothing its reader may not open.
+        $isShut = fn (string $from, string $until): bool => $this->measures->records($office, [(int) $one->id], $from, $until)->openToTheReader()->leftOut !== [];
+        $shut = $days->isEmpty() || ! $isShut((string) $days->keys()->first(), (string) $days->last()) ? [] : $days->filter(static fn (string $until, string $from): bool => $isShut($from, $until))->keys()->all();
+
+        return [$kept->reject(static fn (WorkforceMeasure $of): bool => in_array($of->from_on->toDateString(), $shut, true))
             ->groupBy(static fn (WorkforceMeasure $of): string => $of->from_on->toDateString().'|'.$of->version_id)
             ->map(static fn (Collection $of): array => ['from' => $of->first()->from_on->toDateString(), 'until' => $of->first()->until_on->toDateString(), 'version' => $of->first()->version?->number, 'method_version' => $of->first()->method_version,
-                'measures' => $of->map(static fn (WorkforceMeasure $kept): array => self::said(new Measured($kept->measure, $kept->state, $kept->numerator, $kept->denominator, $kept->sample, $kept->of_all, $kept->least_sample, $kept->why, $kept->target, $kept->extra)))->values()->all()])->values()->all();
+                'measures' => $of->map(static fn (WorkforceMeasure $kept): array => self::said(new Measured($kept->measure, $kept->state, $kept->numerator, $kept->denominator, $kept->sample, $kept->of_all, $kept->least_sample, $kept->why, $kept->target, $kept->extra)))->values()->all()])->values()->all(), $shut];
     }
 
     /** @return array<string, mixed> */

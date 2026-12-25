@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { byLevel, whyNotOf } from '../../../lib/workforce/gov.js';
 import { openPage } from '../../../testing/openPage.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
-import { GOV_PAGES, LINES, approvals, emergency, everything, foreseen, govAnswers, governance, grantOf, policyOf, holdOf, versionRequest, workRequest } from '../../../testing/workforceGov.mjs';
+import { GOV_PAGES, LINES, approvals, emergency, everything, foreseen, govAnswers, governance, grantOf, policyOf, holdOf, planRequest, versionRequest, workRequest } from '../../../testing/workforceGov.mjs';
 
 /** Added with these pages; the list of addresses is written once for the whole center. */
 const NEW = /^\/workforce\/offices\/\d+\/(probe|emergency\/targets).*$/;
@@ -89,6 +89,16 @@ test('whoever may not decide is told why where the button would be, and what fai
     says(failed, /Its test did not pass/, /Not passed/, /One case went wrong/);
     assert.ok(told(failed).includes('Turn down') && !told(failed).includes('Approve'));
     failed.close();
+});
+
+test('the plan of a project says whom each part is given to and when it changed', async () => {
+    const page = await open('/workforce/approvals/8', { '/approvals/8': planRequest({}, { is_the_same: false }) });
+    says(page, /Who each part is given to\s+Results of the month\s+Omar Adel\s+What is owed\s+Nobody yet/, /The work has changed since this was asked/);
+    page.close();
+
+    const result = await open('/workforce/approvals/8', { '/approvals/8': planRequest({}, { kind: 'project_result' }) });
+    says(result, /Who each part is from\s+Results of the month\s+Omar/);
+    result.close();
 });
 
 test('work shows its limits, its risk, what it may read and what it cost, and says when it moved', async () => {

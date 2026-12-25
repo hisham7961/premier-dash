@@ -24,6 +24,7 @@ use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Staff\StaffDesk;
 use App\Domain\Workforce\Staff\Terms;
 use App\Domain\Workforce\Studio\Comparison;
+use App\Domain\Workforce\Work\PlanStep;
 use App\Http\Support\Refusal;
 use App\Http\Support\Requests\RequestInWords;
 use App\Models\Approval;
@@ -36,6 +37,7 @@ use App\Models\WorkforceGrant;
 use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use App\Models\WorkforcePlan;
 use App\Models\WorkforcePolicy;
 use App\Models\WorkforceProject;
 use Brick\Math\BigDecimal;
@@ -199,11 +201,24 @@ final readonly class GovAnswer
             return $project === null ? null : [
                 'kind' => $isAPlan ? 'plan' : 'project_result', 'id' => (int) $project->id, 'number' => (int) $one->subject_version, 'title' => $project->title, 'state' => $project->state, 'risk' => $project->risk,
                 'employee' => $project->chief === null ? null : StaffAnswer::employee($project->chief), 'steps' => $one->payload['steps'] ?? null, 'cost' => $one->payload['cost'] ?? null, 'to' => '/workforce/projects/'.$project->id,
+                // Each part of it and whoever it is given to. Of a result: whoever each part of it is from.
+                'parts' => $this->partsOf($isAPlan ? $last : $project->plan, $office),
                 'is_the_same' => $isAPlan ? $last !== null && hash_equals($last->digest, (string) ($one->payload['digest'] ?? '')) : (string) $project->result_id === (string) $one->subject_version,
             ];
         }
 
         return null;
+    }
+
+    /** @return list<array{title: string, title_ar: string, employee: array<string, mixed>|null}> */
+    private function partsOf(?WorkforcePlan $plan, WorkforceOffice $office): array
+    {
+        $steps = $plan?->draft()->steps ?? [];
+        $staff = WorkforceDeployment::query()->with('employee')->where('office_id', $office->id)->whereKey(array_filter(array_map(static fn (PlanStep $one): ?int => $one->deployment, $steps)))->get()->keyBy('id');
+
+        return array_map(static fn (PlanStep $one): array => [
+            'title' => $one->title['en'], 'title_ar' => $one->title['ar'], 'employee' => ($its = $staff->get($one->deployment)) === null ? null : StaffAnswer::employee($its),
+        ], array_values($steps));
     }
 
     /** @return list<array<string, mixed>> what differs from what is in force: added and taken away, or before and after */

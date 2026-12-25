@@ -73,7 +73,7 @@ final readonly class WhoMayReview
     public function tooNear(User $person, WorkforceDeliverable $made, WorkforceOrder $order, ?WorkforceDeliverable $beside = null): array
     {
         $near = array_keys(array_filter([
-            'stands_over_whoever_made_it' => in_array((int) $person->id, self::peopleOver($made), true),
+            'stands_over_whoever_made_it' => in_array((int) $person->id, self::peopleOver($made, $order), true),
             'made_a_part_of_it' => self::madeAPart($person, $order),
             'asked_for_it_themselves' => $this->askedForIt($person, $order),
         ]));
@@ -88,7 +88,7 @@ final readonly class WhoMayReview
         $holds = $isHere && OfficesInReach::whyNot($person, (int) $office->id) === null ? OfficesInReach::heldAt($person, (int) $office->id) : [];
         $has = static fn (string $one): bool => $person->actsAsOwner() || in_array($one, $holds, true);
         $worker = $made->deployment;
-        $wrote = $worker === null ? $order->task()->withoutGlobalScopes()->value('assigned_to') : null;
+        $wrote = $worker === null ? self::whoWrote($order) : null;
 
         return array_keys(array_filter([
             'may_not_review' => ! $isHere || $holds === [] && ! $person->actsAsOwner() || ! $has(Permissions::WORKFORCE_REVIEW),
@@ -236,17 +236,39 @@ final readonly class WhoMayReview
     }
 
     /** @return list<int> the people who lead whoever made it, and those who lead the employees over them */
-    private static function peopleOver(WorkforceDeliverable $made): array
+    private static function peopleOver(WorkforceDeliverable $made, WorkforceOrder $order): array
     {
         $worker = $made->deployment;
 
         if ($worker === null) {
-            return [];
+            return self::managersOf(self::whoWrote($order), (int) $order->office_id);
         }
 
         $others = WorkforceDeployment::query()->where('office_id', $worker->office_id)->get(['id', 'office_id', 'manager_deployment_id', 'manager_user_id'])->keyBy('id');
 
         return array_values(array_filter([(int) $worker->manager_user_id, ...array_map(static fn (int $one): int => (int) $others->get($one)?->manager_user_id, self::over($others, (int) $worker->id))]));
+    }
+
+    /** Whoever did it by hand: the one it was given to, and else the one who finished it. */
+    private static function whoWrote(WorkforceOrder $order): ?int
+    {
+        $task = $order->task()->withoutGlobalScopes()->first(['id', 'assigned_to', 'completed_by']);
+        $who = $task->assigned_to ?? $task->completed_by ?? null;
+
+        return $who === null ? null : (int) $who;
+    }
+
+    /** @return list<int> who leads a colleague in this office, and who leads them */
+    private static function managersOf(?int $person, int $office): array
+    {
+        $leads = WorkforcePerson::query()->where('office_id', $office)->whereNotNull('manager_user_id')->pluck('manager_user_id', 'user_id');
+        $found = [];
+
+        while ($person !== null && ($over = $leads->get($person)) !== null && ! in_array((int) $over, $found, true)) {
+            $found[] = $person = (int) $over;
+        }
+
+        return $found;
     }
 
     /**

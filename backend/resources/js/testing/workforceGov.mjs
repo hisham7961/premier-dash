@@ -78,6 +78,14 @@ export const workRequest = (over = {}, about = {}) => whole(LINES.work, {
     },
     ...over,
 });
+export const planRequest = (over = {}, about = {}) => whole(LINES.work, {
+    asked: [text(say('About', 'الموضوع'), say('Monthly review of finance', 'مراجعة المالية الشهرية'))],
+    about: {
+        kind: 'plan', id: 12, number: 2, title: 'Monthly review of finance', state: 'proposed', risk: 'moderate', employee: OMAR, steps: 2, cost: null, to: '/workforce/projects/12', is_the_same: true,
+        parts: [{ title: 'Results of the month', title_ar: 'نتائج الشهر', employee: OMAR }, { title: 'What is owed', title_ar: 'المستحقات', employee: null }], ...about,
+    },
+    ...over,
+});
 export const grantOf = (id, state, over = {}) => ({
     id, employee: OMAR, order_id: 39, permissions: [PERMISSION.reports, PERMISSION.orders], acts: [act('make_report')], fields: [], purpose: 'The comparison of the three rivals', because: 'It cannot see our own prices without it.', state: said(state, state, state), ends_at: '2026-12-28T21:00:00Z',
     asked_by: SAMI, asked_by_itself: false, asked_at: '2026-12-21T08:00:00Z', given_by: state === 'asked' ? null : HUDA, given_at: state === 'asked' ? null : '2026-12-21T09:00:00Z', ended_by: null, ended_at: null, ended_because: null, approval_id: 9, may: [], ...over,

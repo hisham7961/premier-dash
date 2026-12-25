@@ -48,11 +48,12 @@ final class FigureCheck
         .'|PKR|EGP|IQD|LBP|SYP|YER|TRY|MAD|TND|DZD|LYD|SDG|SEK|NOK|DKK|RUB|ZAR|SGD|HKD|MYR'
         .'|THB|IDR|PHP|BDT|LKR|NPR|KRW|BRL|MXN|NGN|KES)';
 
-    /** Currency symbols, and the Arabic words a currency is written with. */
+    /** Currency symbols, and the words a currency is written with. */
     private const MONEY = '(?:\\$|\x{20AC}|\x{00A3}|\x{00A5}|\x{FDFC}'
         .'|\x{062F}\.\x{0643}|\x{0631}\.\x{0633}|\x{062F}\.\x{0625}|\x{0631}\.\x{0642}'
         .'|\x{062F}\x{064A}\x{0646}\x{0627}\x{0631}|\x{062F}\x{0648}\x{0644}\x{0627}\x{0631}'
-        .'|\x{0631}\x{064A}\x{0627}\x{0644}|\x{062F}\x{0631}\x{0647}\x{0645})';
+        .'|\x{0631}\x{064A}\x{0627}\x{0644}|\x{062F}\x{0631}\x{0647}\x{0645}'
+        .'|يورو|جنيه|دنانير|دراهم|(?i:dinars?|dollars?|euros?|riyals?|rials?|dirhams?)(?![\p{L}]))';
 
     /**
      * The currencies a sign or a word may stand for. Several share most of them, and which one was meant
@@ -165,6 +166,20 @@ final class FigureCheck
     {
         foreach (self::written($value) as $key) {
             $this->measured[$key][$currency ?? ''] = true;
+        }
+    }
+
+    /** Every amount in a sentence the application itself wrote, each in the currency it stands beside. */
+    public function measuredIn(string $sentence): void
+    {
+        $sentence = AmountsInWords::inDigits($sentence);
+
+        foreach (self::placed($sentence) as [$written, $start, $end]) {
+            [$currencies] = self::moneyAt($sentence, $written, $start, $end);
+
+            foreach ($currencies === [] ? [null] : $currencies as $currency) {
+                $this->measured($written, $currency);
+            }
         }
     }
 
@@ -287,12 +302,13 @@ final class FigureCheck
     }
 
     /**
-     * Which numbers in this text the application did not measure.
+     * Which numbers in this text the application did not measure. An amount given in words is read as its digits.
      *
      * @return list<string> as they were written, in the order they appear, without repeats
      */
     public function unmatched(string $text): array
     {
+        $text = AmountsInWords::inDigits($text);
         $unmatched = [];
 
         foreach (self::placed($text) as [$written, $start, $end]) {
@@ -351,6 +367,7 @@ final class FigureCheck
      */
     public function inAnotherCurrency(string $text): array
     {
+        $text = AmountsInWords::inDigits($text);
         $found = [];
 
         foreach (self::placed($text) as [$written, $start, $end]) {
@@ -434,6 +451,7 @@ final class FigureCheck
      */
     public function estimatesGivenAsMeasured(string $text): array
     {
+        $text = AmountsInWords::inDigits($text);
         $given = [];
         $announced = false;
 

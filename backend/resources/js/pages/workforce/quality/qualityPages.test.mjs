@@ -154,7 +154,7 @@ test('the rules say what holds in the end, and a change sends them whole with it
 
 test('performance goes by department and tells what is missing from nought, and never puts anybody first', async () => {
     const page = await open('/workforce/performance', { [`${HERE}/performance`]: performance() });
-    all(page, /Finance.*Nour.*98.4?%.*Salem.*Audit.*Hessa/, /Too few for a share/, /Nothing can be said about its work yet: Right results/, /4 open tasks/, /1 late/);
+    all(page, /Finance.*Nour.*98.4?%.*Salem.*Audit.*Hessa/, /Too few for a share/, /2 pieces of work are left out, because you may not open them/, /Nothing can be said about its work yet: Right results/, /4 open tasks/, /1 late/);
     assert.doesNotMatch(read(page), /rank|best|worst|score/i);
     page.close();
 
@@ -165,7 +165,7 @@ test('performance goes by department and tells what is missing from nought, and 
 
 test('one employee shows its goals, its months by version, and is set beside another only over work both did', async () => {
     const page = await open('/workforce/performance/12', { [`${HERE}/performance/12`]: oneOf() });
-    all(page, /Right results.*98.4?%.*99.*Short of the goal/, /Nothing was forecast in these days/, /Earlier months were counted in another way/, /What 2 runs cost is not known/, /Version 3/);
+    all(page, /Right results.*98.4?%.*99.*Short of the goal/, /Nothing was forecast in these days/, /Earlier months were counted in another way/, /What 2 runs cost is not known/, /Version 3/, /2 pieces of work are left out/, /1 month is not shown, because it counts work you may not open/);
     await page.fill('Beside', 'd13');
     assert.equal(askedOf(page, '/performance/12').at(-1).with, 'd13');
     page.close();

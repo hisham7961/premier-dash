@@ -164,6 +164,7 @@ final readonly class StrategyWriter
         $text = $minimiser?->restore($text) ?? $text;
         $figures = new FigureCheck;
         $figures->measuredMany($lines);
+        array_walk($lines, $figures->measuredIn(...));
 
         return $figures->unmatched($text) !== [] || array_diff(self::numbers($text), self::numbers(implode(' ', $lines))) !== [] ? null : new Words(
             $text, $language, mb_substr($answer->model ?? (string) $choice->model->gateway_name, 0, 160), (string) $choice->model->provider?->key, now()->toImmutable(),
