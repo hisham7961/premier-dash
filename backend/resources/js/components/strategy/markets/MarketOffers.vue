@@ -63,6 +63,9 @@ const rows = computed(() => (offers.data.value?.data ?? []).map((one) => ({
         { key: 'notOurs', label: word('notOurs'), value: names(one.channels.not_ours), sentence: true },
     ],
 })));
+/** What is open for every offer is said once above them, and beside each stands only its own. */
+const openForAll = computed(() => (rows.value.length < 2 ? [] : rows.value[0].one.open.filter((line) => rows.value.every(({ one }) => one.open.some((other) => other.text === line.text)))));
+const ownOpen = (one) => one.open.filter((line) => !openForAll.value.some((other) => other.text === line.text));
 const capacity = computed(() => (offers.data.value?.meta.capacity ?? []).map(({ value }) => (typeof value === 'string' ? value : value?.text ?? (value?.amount ? `${value.amount} ${value.unit ?? ''}`.trim() : null))).filter(Boolean));
 
 const columns = computed(() => [
@@ -77,6 +80,7 @@ const tryIt = (one) => dialog.ask(props.forms.tryPrices(one.offer, one.prices?.c
 
 <template>
   <CenterRegion :title="word('title')" :subtitle="word('subtitle')" :resource="offers" :is-empty="() => rows.length === 0" :empty="word('none')">
+    <SaidLines class="for-all" :said="openForAll" :title="word('openForAll')" />
     <div class="offers">
       <article v-for="row in rows" :key="row.key" class="offer">
         <header>
@@ -86,7 +90,7 @@ const tryIt = (one) => dialog.ask(props.forms.tryPrices(one.offer, one.prices?.c
           <UiButton v-if="mayTry" size="sm" :aria-label="`${word('try')}: ${row.name}`" @click="tryIt(row.one)">{{ word('try') }}</UiButton>
         </header>
         <FactList :facts="row.facts" />
-        <SaidLines :said="row.one.open" :title="row.one.open.length > 0 ? word('open') : null" />
+        <SaidLines :said="ownOpen(row.one)" :title="word('open')" />
         <OfferStock v-if="stocks.includes(row.key)" :market="market" :offer="row.one.offer" />
         <div v-if="tried[row.key]" class="tried" role="status">
           <h4>{{ word('tried') }}</h4>
@@ -111,6 +115,7 @@ const tryIt = (one) => dialog.ask(props.forms.tryPrices(one.offer, one.prices?.c
 </template>
 
 <style scoped>
+.for-all { margin-block-end: 14px; }
 .offers { display: grid; grid-template-columns: minmax(0, 1fr); }
 .offer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-block: 16px; border-block-end: 1px solid var(--border); }
 .offer:first-child { padding-block-start: 0; }

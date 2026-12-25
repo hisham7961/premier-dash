@@ -12,7 +12,10 @@ import ScoreParts from '../../../components/strategy/presence/ScoreParts.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import UiButton from '../../../components/UiButton.vue';
+import { dayOf } from '../../../lib/strategy/presence.js';
 import { inLocale } from '../../../lib/bilingual.js';
+import { isolateFigures } from '../../../components/figureText.js';
+import { pointsOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyResource } from '../../../composables/useStrategyView.js';
 
@@ -29,13 +32,16 @@ const whose = computed(() => (brand.value ? inLocale(brand.value, 'name', locale
 const known = computed(() => [...(places.data.value?.data.sites ?? []), ...(places.data.value?.data.channels ?? [])]);
 /** The parts stand below with what each rests on, and are not said twice. */
 const lead = computed(() => ({ ...now.value.score, parts: [] }));
+/** Where none can be worked out now: the last that was, with its day. */
+const last = computed(() => (now.value.score.value === null ? now.value.trend?.points.findLast(({ value }) => value !== null) ?? null : null));
 const spans = computed(() => [30, 90, 365].map((value) => ({ value, label: word(`d${value}`) })));
 </script>
 
 <template>
   <StrategyPage :title="t('strategy.presence.pages.brandScore')" :subtitle="word('subtitle')">
     <CenterRegion :title="word('title')" :resource="score" :rows="6">
-      <ScoreCard :title="whose" :score="lead" :name-of="(key) => key" :as-of="now.trend?.points.at(-1)?.on ?? null">
+      <ScoreCard :title="whose" :score="lead" :name-of="(key) => key" :as-of="now.score.value === null ? null : now.trend?.points.at(-1)?.on ?? null">
+        <p v-if="last" class="note">{{ isolateFigures(word('last', { value: pointsOf(last.value, locale), day: dayOf(last.on, locale) })) }}</p>
         <p v-if="now.brand" class="note">{{ word('ofABrand') }}</p>
         <UiButton v-if="now.kept_id" size="sm" class="open" @click="evidence = `/presence/evidence?of=score&id=${now.kept_id}`">{{ word('evidence') }}</UiButton>
       </ScoreCard>

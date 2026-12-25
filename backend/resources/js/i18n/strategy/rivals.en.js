@@ -26,7 +26,7 @@ export default {
     },
     directory: {
         subtitle: 'Who competes with the company, and what changed at them lately.',
-        title: 'Whom the company follows',
+        title: 'Whom the company follows', news: 'What weighed most at them lately', noNews: 'Nothing that weighs much was seen at them.', allNews: 'All changes',
         state: 'Which competitors', live: 'Followed',
         search: 'Name or address',
         columns: { name: 'Competitor', kind: 'Kind', fit: 'How close', markets: 'Countries', items: 'Items seen', changes: 'Weighty changes, 30 days', read: 'Last read' },
@@ -141,6 +141,7 @@ export default {
     },
     compare: {
         subtitle: 'What we offer beside what they offer, on the same basis.', view: 'View', views: { prices: 'Prices', matches: 'What belongs together' },
+        nothingAt: 'Nothing that matches it is known at: {names}.',
         title: 'List prices side by side', titleOffer: 'Offer prices side by side', asOf: 'As of {day}', ours: 'Ours', chooseOffers: 'Our offers', chooseRivals: 'Competitors', priceKind: 'Which of their prices',
         below: '{share} below ours', above: '{share} above ours', same: 'The same as ours', basis: '{basis}: ours {ours}, theirs {theirs}', farOff: 'Far from the others', differences: 'Limits and differences', differencesOf: 'Limits and differences of {what}',
         stated: 'Stated {day}', paid: 'Paid on average', paidAt: 'Paid on average, {name}', inFull: 'Features and prices over time', allOffers: 'All offers',

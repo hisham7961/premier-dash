@@ -18,9 +18,10 @@ import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
 import { formatNumber } from '../../../lib/format.js';
-import { inLocale } from '../../../lib/bilingual.js';
+import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { pagerOf } from '../../../lib/strategy/markets.js';
+import { pointsOf, shareOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -54,6 +55,16 @@ const ranked = computed(() => {
 
     return answer.value === null ? [] : [...answer.value.markets].sort((one, other) => place(one.market.id) - place(other.market.id));
 });
+/** What the order comes to, in one sentence: who is in front, or how far the best known one still is from a place. */
+const says = computed(() => {
+    const first = ranked.value[0];
+    if (!first) return null;
+    const market = (one) => asWritten(inLocale(one.market, 'name', locale.value));
+    if (first.score.value !== null) return isolateFigures(word('leads', { market: market(first), value: pointsOf(first.score.value, locale.value) }));
+    const known = [...ranked.value].sort((one, other) => Number(other.score.coverage) - Number(one.score.coverage))[0];
+
+    return Number(known.score.coverage) > 0 ? isolateFigures(word('noneRanked', { market: market(known), share: shareOf(known.score.coverage, locale.value) })) : null;
+});
 const withNumbers = computed(() => ranked.value.filter(({ raw }) => raw.length > 0));
 const beside = computed(() => (filters.value.among ? ranked.value : withNumbers.value).slice(0, filters.value.among ? undefined : BESIDE));
 
@@ -76,7 +87,7 @@ const write = () => dialog.ask(forms.writeEntry((body) => center.post('/market-e
       <UiButton v-if="mayPrepare" variant="primary" :disabled="choices.resource.data.value === null" @click="write">{{ word('write') }}</UiButton>
     </template>
 
-    <CenterRegion :title="word('ranking')" :subtitle="word('rankingNote')" :resource="compared.resource">
+    <CenterRegion :title="word('ranking')" :subtitle="says" :resource="compared.resource">
       <FilterBar :hidden="narrowed">
         <UiField :label="word('forOffer')" for-id="exp-offer"><UiSelect id="exp-offer" :options="[{ value: '', label: word('anyOffer') }, ...choices.offers.value]" :model-value="filters.offer" @update:model-value="set({ offer: $event })" /></UiField>
         <UiField :label="t('strategy.markets.ranking.relation')" for-id="exp-relation"><UiSelect id="exp-relation" :options="[any, ...choices.options('relations')]" :model-value="filters.relation" @update:model-value="set({ relation: $event })" /></UiField>
@@ -90,6 +101,7 @@ const write = () => dialog.ask(forms.writeEntry((body) => center.post('/market-e
       <template v-if="ranked.length > 0">
         <p v-if="compared.meta.value?.total > compared.meta.value?.shown" class="note">{{ isolateFigures(word('firstOnes', { n: count(compared.meta.value.shown), total: count(compared.meta.value.total) })) }}</p>
         <MarketRanking :markets="ranked" :day="answer.on" />
+        <p class="note">{{ word('rankingNote') }}</p>
       </template>
       <NothingYet v-else :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')">
         <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.markets.showAll') }}</UiButton>

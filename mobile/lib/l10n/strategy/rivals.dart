@@ -732,7 +732,7 @@ const Map<String, String> rivalsAr = {
   'strategy.rivals.chart.converted': 'تُحوَّل الأسعار بعملة أخرى بسعر صرف اليوم الذي شوهدت فيه.',
   'strategy.rivals.chart.tooShort':
       'القراءات من شهر واحد فقط. يحتاج الخط الزمني إلى شهرين على الأقل.',
-  'strategy.rivals.match.title': 'ما يقابل بعضه',
+  'strategy.rivals.match.title': 'العروض المتقابلة',
   'strategy.rivals.match.note':
       'تُقدَّم المعرّفات، ثم العلامة والاسم والحجم والوحدة. راجع ما لم يتحقق منه أحد.',
   'strategy.rivals.match.none': 'لم يوضع بعد أي من عروضنا مقابل أحد عروضهم.',
@@ -847,7 +847,7 @@ const Map<String, String> rivalsAr = {
   'strategy.rivals.effect.figures.recurring_revenue': 'الإيرادات المتكررة',
   'strategy.rivals.effect.figures.active': 'الاشتراكات النشطة',
   'strategy.rivals.effect.suppose.volume': 'تتغير مبيعاتنا بنسبة',
-  'strategy.rivals.effect.suppose.volumeHint': 'نسبة مئوية. استخدم السالب للانخفاض، مثل -15.',
+  'strategy.rivals.effect.suppose.volumeHint': 'نسبة مئوية. استخدم السالب للانخفاض، مثل \u2066-15\u2069.',
   'strategy.rivals.effect.suppose.price': 'يتغير سعرنا بنسبة',
   'strategy.rivals.effect.suppose.priceHint': 'نسبة مئوية. يمكن تركها فارغة.',
   'strategy.rivals.effect.suppose.act': 'احسب هذه الحالة',
@@ -905,7 +905,7 @@ const Map<String, String> rivalsAr = {
       'ما كان متوقعاً يذكر عرضاً من عروضك لا يظهر لك، لذا لم يُعرض.',
   'strategy.rivals.compare.subtitle': 'ما نقدّمه مقابل ما يقدّمونه، على الأساس نفسه.',
   'strategy.rivals.compare.views.prices': 'الأسعار',
-  'strategy.rivals.compare.views.matches': 'ما يقابل بعضه',
+  'strategy.rivals.compare.views.matches': 'العروض المتقابلة',
   'strategy.rivals.compare.title': 'الأسعار المعلنة جنباً إلى جنب',
   'strategy.rivals.compare.titleOffer': 'أسعار العروض جنباً إلى جنب',
   'strategy.rivals.compare.asOf': 'بتاريخ {day}',

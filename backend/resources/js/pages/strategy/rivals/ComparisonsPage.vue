@@ -18,8 +18,8 @@ import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
-import { formatDate, formatNumber } from '../../../lib/format.js';
-import { inLocale } from '../../../lib/bilingual.js';
+import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { listIn } from '../../../lib/strategy/rivals.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyResource } from '../../../composables/useStrategyView.js';
@@ -43,8 +43,20 @@ const rivals = computed({ get: () => asked.value.rivals.map(Number), set: (chose
 const optionsOf = (all, key) => (all ?? []).map((one) => ({ value: one[key], label: inLocale(one, 'name', locale.value) }));
 
 const rows = computed(() => answer.value?.data.rows ?? []);
-const things = computed(() => [{ key: 'ours', name: word('ours') }, ...(answer.value?.data.rivals ?? []).map((one) => ({ key: String(one.id), name: inLocale(one, 'name', locale.value), to: `/strategy/competitors/${one.id}`, note: one.state === 'suggested' ? t('strategy.rivals.words.states.suggested') : null }))]);
-const lines = computed(() => rows.value.map((row) => ({ key: row.offer.key, label: inLocale(row.offer, 'name', locale.value), note: t(`strategy.rivals.words.item_kinds.${row.offer.kind}`), facts: { ours: { row }, ...Object.fromEntries(row.cells.map((cell) => [String(cell.party_id), { cell }])) } })));
+/** Those who have something beside one of ours come first, and the others keep their order behind them. */
+const rivalsShown = computed(() => {
+    const has = (one) => rows.value.some((row) => row.cells.some((cell) => cell.party_id === one.id && cell.state !== 'nothing_like_it'));
+
+    return [...(answer.value?.data.rivals ?? [])].sort((one, other) => Number(has(other)) - Number(has(one)));
+});
+const things = computed(() => [{ key: 'ours', name: word('ours') }, ...rivalsShown.value.map((one) => ({ key: String(one.id), name: inLocale(one, 'name', locale.value), to: `/strategy/competitors/${one.id}`, note: one.state === 'suggested' ? t('strategy.rivals.words.states.suggested') : null }))]);
+/** Whom nothing is known of that matches one of ours. One alone keeps its own words. */
+const noneOf = (row) => {
+    const keys = row.cells.filter(({ state }) => state === 'nothing_like_it').map((cell) => String(cell.party_id));
+
+    return keys.length < 2 ? null : { keys, says: word('nothingAt', { names: formatList(keys.map((key) => asWritten(things.value.find((one) => one.key === key)?.name ?? '')), locale.value) }) };
+};
+const lines = computed(() => rows.value.map((row) => ({ none: noneOf(row), key: row.offer.key, label: inLocale(row.offer, 'name', locale.value), note: t(`strategy.rivals.words.item_kinds.${row.offer.kind}`), facts: { ours: { row }, ...Object.fromEntries(row.cells.map((cell) => [String(cell.party_id), { cell }])) } })));
 const views = computed(() => ['prices', 'matches'].map((value) => ({ value, label: word(`views.${value}`) })));
 const prices = computed(() => ['list', 'offer'].map((value) => ({ value, label: t(`strategy.rivals.words.price_kinds.${value}`) })));
 const showOne = (key) => ({ path: route.path, query: { ...route.query, offer: key } });
