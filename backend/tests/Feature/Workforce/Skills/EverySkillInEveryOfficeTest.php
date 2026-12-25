@@ -117,10 +117,10 @@ final class EverySkillInEveryOfficeTest extends TestCase
             isset($result) && $result->isDone() && $this->assertTrue($result->tables !== [] || $result->made !== [] || $result->findings !== [] || array_filter(self::amounts($result), is_string(...)) !== [], $key);
         }
 
-        $nothing = ['abc_classes', 'stock_and_reorder', 'supplier_performance', 'subscriptions', 'legal_risks', 'new_country_rules', 'website_review', 'social_channels', 'reputation'];
+        $nothing = ['abc_classes', 'stock_and_reorder', 'supplier_performance', 'subscriptions', 'legal_risks', 'new_country_rules', 'website_review', 'social_channels', 'reputation', 'model_benchmark'];
         // No law was read into this installation, no document is kept and no purse is open. None of it is a matter of rights.
         $this->assertEquals(array_fill_keys($nothing, 'nothing_there') + array_fill_keys(['rule_lookup', 'product_rules', 'contract_review'], 'input_does_not_fit')
-            + array_fill_keys(['legal_research', 'public_research', 'product_and_price_research'], 'budget') + ['group_portfolio' => 'something_is_missing', 'read_scan' => 'something_is_missing', 'model_benchmark' => 'report_cannot_answer'], $not);
+            + array_fill_keys(['legal_research', 'public_research', 'product_and_price_research'], 'budget') + ['group_portfolio' => 'something_is_missing', 'read_scan' => 'something_is_missing'], $not);
     }
 
     #[Test]

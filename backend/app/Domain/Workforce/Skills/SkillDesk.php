@@ -86,12 +86,6 @@ final readonly class SkillDesk implements Contract
         }
     }
 
-    /** The act of the closed list that using a skill is. */
-    public static function actOf(Skill $skill): string
-    {
-        return $skill instanceof Ability ? $skill->act : self::ACTS[$skill->definition()->effect];
-    }
-
     public function whyNot(ActingFor $acting, string $skill, array $input, array $restsOn = []): ?string
     {
         $known = $this->catalogue->get($skill);
@@ -329,7 +323,7 @@ final readonly class SkillDesk implements Contract
         // The version in force now, not the one that was in force when the work began.
         $names = array_intersect($acting->ceiling, (array) ($deployment?->version?->terms['permissions'] ?? $acting->ceiling));
 
-        return array_values(array_intersect($all, self::withWhatTheyStandOn([...$names, ...app(Grants::class)->besideTheCeiling($acting)])));
+        return array_values(array_intersect($all, self::withWhatTheyStandOn([...$names, ...app(Grants::class)->besideTheCeiling($acting, self::actOf($skill))])));
     }
 
     /**
@@ -345,6 +339,12 @@ final readonly class SkillDesk implements Contract
         }
 
         return $rights;
+    }
+
+    /** The act of {@see Acts} that using a skill is. */
+    public static function actOf(Skill $skill): string
+    {
+        return $skill instanceof Ability ? $skill->act : self::ACTS[$skill->definition()->effect];
     }
 
     /** The version of the skill its terms name, or false where they do not name it. */

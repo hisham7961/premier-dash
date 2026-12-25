@@ -54,6 +54,9 @@ A step has its boxes in `lib/workforce/studio.js` (`fieldsOf`), and goes there a
 | Instructions are read by whoever writes, approves or governs. Others learn that there are some | `Comparison::readsInstructions` |
 | A copy or a template takes terms along. People become "whoever answers for it", versions of skills are chosen anew, money, schedules' turns, memory, permissions that were lent, tests, approvals and work stay behind | `Templates::withoutPeople`, `Beginnings` |
 | Employees of law and tax, of audit, and of any other role the catalogue calls sensitive (field `finance`) are approved by whoever was named for the field, and by nobody else. Where nobody is named, by whoever governs the office. Somebody who may no longer approve counts as not named | `Approvers` |
+| The field follows from the role, the department and the skills: whoever holds the work skills of a sensitive role, or reviews the work of others, is of its field under any name. Terms in force come into another field only by who approves for it and did not write them | `Approvers::whyNotInto`, `StaffDesk::place`, `DepartmentDesk::close` |
+| Whoever wrote words that nobody approved does not approve them in what is begun from them | `writers()` of a version and of a template |
+| An approval is of the words, the name and the place that were read. Where one changes, it is asked for anew | `VersionRequests::who`, `renew` |
 | What an employee will do is told by what decides at work, without a second list | `Preview`, `Resolver::wouldBe` |
 | Two who write at once: the second is told that it changed | `lock_version` |
 

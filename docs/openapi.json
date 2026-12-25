@@ -109972,7 +109972,7 @@
             },
             "post": {
                 "operationId": "workforceOfficesEmergencyPlace",
-                "summary": "Puts it to rest, at once and with a reason. A stop asks for one's confirmation where law is followed up by what rests. What the scope is: `office`, `department`, `employee`, `run`, `schedule`, `budget`, or `everything` at the address of the center.",
+                "summary": "Puts it to rest, at once and with a reason. A stop asks for one's confirmation where law is followed up by what rests. What the scope is: `office`, `department`, `employee`, `run`, `schedule`, `budget`, or `everything` at the address of the center. `kind` says whether a pause or a stop is meant. Counted is the work of the offices this reader reaches.",
                 "tags": [
                     "Analytics"
                 ],
@@ -110045,7 +110045,7 @@
         "/api/v1/workforce/offices/{office}/emergency/foreseen": {
             "get": {
                 "operationId": "workforceOfficesEmergencyForeseen",
-                "summary": "What a pause or a stop would put to rest, before anything is changed: work that runs and waits, offices and employees, what it cannot do, and what has to be confirmed first. What the scope is: `office`, `department`, `employee`, `run`, `schedule`, `budget`, or `everything` at the address of the center.",
+                "summary": "What a pause or a stop would put to rest, before anything is changed: work that runs and waits, offices and employees, what it cannot do, and what has to be confirmed first. What the scope is: `office`, `department`, `employee`, `run`, `schedule`, `budget`, or `everything` at the address of the center. `kind` says whether a pause or a stop is meant. Counted is the work of the offices this reader reaches.",
                 "tags": [
                     "Analytics"
                 ],
@@ -110182,6 +110182,72 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/workforce/offices/{office}/emergency/targets": {
+            "get": {
+                "operationId": "workforceOfficesEmergencyTargets",
+                "summary": "What this reader can put to rest in an office, by its name: employees at work, departments and open work. A title that is kept from the reader is null.",
+                "tags": [
+                    "Targets"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view",
+                    "workforce.stop",
+                    "workforce.govern",
+                    "workforce.administer",
+                    "workforce.appoint",
+                    "workforce.manage_budgets",
+                    "strategy.administer",
+                    "strategy.manage_research",
+                    "ai.manage"
+                ],
+                "description": "Requires: workforce.view, workforce.stop, workforce.govern, workforce.administer, workforce.appoint, workforce.manage_budgets, strategy.administer, strategy.manage_research, ai.manage. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/workforce/offices/{office}/emergency/{hold}/lift": {

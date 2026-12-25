@@ -12,6 +12,7 @@ return [
 
     'problems' => [
         'not_permitted' => 'You may not do this in this office.',
+        'the_work_is_not_open_to_you' => 'This work rests on something that is not open to you, so somebody else answers for it.',
         'nothing_there' => 'There is no such thing in this office.',
         'unknown:record' => 'What this request was about is not there any more.',
         'state_moved' => 'What this request was about has changed since. Look at it as it is now.',
@@ -87,6 +88,7 @@ return [
     'warnings' => [
         'the_law_is_followed_up_by_nobody' => 'The legal officer would stand still. The register of duties goes on and tells its dates, but nobody in this office follows them up.',
         'the_law_is_not_read_meanwhile' => 'Changes of the law on public pages would not be read meanwhile.',
+        'offices_beyond_yours_rest_as_well' => 'Offices that are not open to you rest as well. What runs in them is not counted here.',
     ],
     'goes_on' => [
         'work_by_hand' => 'What people do with their own hands.',
@@ -99,6 +101,7 @@ return [
         'the_step_that_runs' => 'A step that runs now ends first. Its result is held back.',
     ],
 
+    'sources' => ['figures' => 'Figures', 'records' => 'Records', 'documents' => 'Documents', 'profile' => 'The profile of the company', 'knowledge' => 'What the office remembers', 'public' => 'Public pages'],
     'scopes' => [
         'everything' => 'Everything', 'office' => 'The whole office', 'department' => 'A department', 'employee' => 'An employee', 'schedule' => 'A schedule',
         'run' => 'A piece of work with its parts', 'budget' => 'What costs money',

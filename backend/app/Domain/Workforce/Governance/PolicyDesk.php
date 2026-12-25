@@ -37,7 +37,7 @@ final readonly class PolicyDesk
                 'never_done_here' => in_array($says['act'], Acts::NEVER, true),
                 'act_not_known' => $says['act'] !== Acts::SPEND && ! Acts::isKnown($says['act']) && ! in_array($says['act'], Acts::NEVER, true),
                 'money_is_only_forbidden' => $says['act'] === Acts::SPEND && ($says['rule'] !== WorkforcePolicy::FORBID || $data !== null),
-                'department_is_not_here' => $department !== null && WorkforceDepartment::query()->whereKey($department)->whereNull('closed_at')->doesntExist(),
+                'department_is_not_here' => $department !== null && WorkforceDepartment::query()->whereKey($department)->whereNull('archived_at')->doesntExist(),
                 'say_why' => trim($says['because']) === '',
             ]));
 

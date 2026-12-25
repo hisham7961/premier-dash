@@ -330,7 +330,7 @@ final readonly class StaffDesk
                 $state === D::RETIRED => $this->retire($row, $office, $by, $reason, $with['successor'] ?? null),
                 default => $this->toWork($row, $office, $state, $by, $reason),
             };
-        });
+        }, stopsWork: $state === D::SUSPENDED);
     }
 
     /**
@@ -1037,12 +1037,14 @@ final readonly class StaffDesk
      * One decision about an employee, held against everybody else who decides about the staff of this office.
      *
      * @param  Closure(D, WorkforceOffice): list<string>  $act
+     * @param  bool  $stopsWork  the work of the office is held then, before any row is
      * @return list<string>
      */
-    private function on(D $deployment, Closure $act): array
+    private function on(D $deployment, Closure $act, bool $stopsWork = false): array
     {
         $office = $deployment->office()->with('members')->firstOrFail();
-        [$row, $problems] = $this->made($office, function () use ($deployment, $office, $act): array {
+        [$row, $problems] = $this->made($office, function () use ($deployment, $office, $act, $stopsWork): array {
+            $stopsWork && HoldBook::holdTheWorkUnder($office);
             $row = D::query()->lockForUpdate()->findOrFail($deployment->id);
             $problems = $row->lock_version !== $deployment->lock_version ? ['changed_meanwhile'] : $act($row, $office);
 

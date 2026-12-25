@@ -17,7 +17,6 @@ use App\Domain\Workforce\Skills\Parts;
 use App\Domain\Workforce\Skills\Reading;
 use App\Domain\Workforce\Skills\SkillCall;
 use App\Domain\Workforce\Skills\SkillResult;
-use App\Models\LegalEntity;
 
 /**
  * A finished statement with the rows its file has, of each set of books by itself. Only reports that name no person and
@@ -25,13 +24,12 @@ use App\Models\LegalEntity;
  */
 final readonly class ReadsAStatement implements Way
 {
-    public const STATEMENTS = ['financial_summary', 'profit_and_loss', 'balance_sheet', 'cash_flow_statement', 'trial_balance', 'budget_variance', 'sync_completeness', 'odoo_reconciliation', 'ai_benchmark'];
+    public const STATEMENTS = ['financial_summary', 'profit_and_loss', 'balance_sheet', 'cash_flow_statement', 'trial_balance', 'budget_variance', 'sync_completeness', 'odoo_reconciliation'];
 
     /**
      * @param  list<string>  $reports  the one it reads, or those one is chosen of
-     * @param  bool  $ofThePlatform  whether it is about no company and no books, and is read once
      */
-    public function __construct(private array $reports, private string $usual = 'last_month', private bool $ofThePlatform = false) {}
+    public function __construct(private array $reports, private string $usual = 'last_month') {}
 
     /** @return list<string> */
     public function reports(): array
@@ -94,12 +92,6 @@ final readonly class ReadsAStatement implements Way
 
             $this->tell($report, $file, $part, $reading, $far->until);
         };
-
-        if ($this->ofThePlatform) {
-            $read(new Part(LegalEntity::query()->whereKey($call->for->office->companyIds())->orderBy('id')->firstOrFail()));
-
-            return 1;
-        }
 
         return app(Parts::class)->eachBook($call, $reading, $read);
     }

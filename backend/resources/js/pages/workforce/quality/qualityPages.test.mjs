@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
-import { NOT_THERE_YET, holderOf, workforceOffices } from '../../../testing/workforce.mjs';
+import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 import { SALEM, advice, beside, byAnAi, checks, contradiction, line, models, noQuality, oneOf, performance, quality, review, reviews, rules, sentBack, sharing, workQuality } from '../../../testing/workforceQuality.mjs';
 import { costOf } from '../../../testing/workforceCost.mjs';
 import { orderIn, resultLine, results, run, runs } from '../../../testing/workforceWork.mjs';
@@ -11,7 +11,7 @@ const HERE = '/workforce/offices/21';
 const PAGES = ['quality', 'quality.reviews', 'quality.item', 'quality.rules', 'performance', 'performance.item', 'performance.advice', 'models', 'work', 'work.item', 'results.item', 'staff.item'].map((id) => `workforce.${id}`);
 const refused = (status, message = 'Not here.') => () => new Response(JSON.stringify({ message, details: [{ en: message, ar: message }] }), { status });
 const open = (path, answers = {}, { locale = 'en', offices = workforceOffices(), ...held } = {}) => openPage(path, {
-    locale, answers: { '/auth/me': holderOf(PAGES, { locale, ...held }), '/workforce/center/offices': offices, ...answers }, invented: NOT_THERE_YET,
+    locale, answers: { '/auth/me': holderOf(PAGES, { locale, ...held }), '/workforce/center/offices': offices, ...answers },
 });
 const read = (page) => page.text().replace(/[\u2060\u2066-\u2069]/g, '').replace(/\s+/g, ' ');
 const told = (page) => page.all('button').map((piece) => piece.text());

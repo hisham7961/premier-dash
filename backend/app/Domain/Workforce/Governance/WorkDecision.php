@@ -7,7 +7,7 @@ namespace App\Domain\Workforce\Governance;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HoldsItsRecord;
 use App\Domain\Approvals\NamesWhoPrepared;
-use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Approvals\ToldOnlyToSome;
 use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Offices\OfficeTrail;
 use App\Domain\Workforce\Orders\OrderBoard;
@@ -19,7 +19,7 @@ use App\Models\WorkforceOrder;
 use RuntimeException;
 
 /** A yes lets exactly this work go on, with this aim and in these hands. A no leaves it standing, with the reason. */
-final readonly class WorkDecision implements DecisionRule, HoldsItsRecord, NamesWhoPrepared
+final readonly class WorkDecision implements DecisionRule, HoldsItsRecord, NamesWhoPrepared, ToldOnlyToSome
 {
     public const REFUSED = 'its_approval_was_refused';
 
@@ -43,11 +43,16 @@ final readonly class WorkDecision implements DecisionRule, HoldsItsRecord, Names
 
         return match (true) {
             $order === null => ['unknown:record'],
+            // Nobody answers for work that is not open to them.
+            WhatIsAsked::keepsFrom($order, $by) => ['not_permitted'],
             ! $this->isTheSame($order, $request) => ['state_moved'],
-            // What it is about may be a record that is kept from them.
-            TaskBoard::keepsFrom($order->task()->withoutGlobalScopes()->firstOrFail(), $by) !== [] => ['not_permitted'],
             default => $this->inside->whyNot($request, $by, static fn (WorkforceOffice $office): array => []),
         };
+    }
+
+    public function isKeptFrom(Approval $request, User $reader): bool
+    {
+        return WhatIsAsked::isKeptFrom($request, $reader);
     }
 
     public function hold(Approval $request): void
@@ -90,8 +95,9 @@ final readonly class WorkDecision implements DecisionRule, HoldsItsRecord, Names
             && hash_equals((string) ($request->payload['aim'] ?? ''), trim((string) $order->input_digest));
     }
 
+    /** Found whatever its reader holds: whether it is open to whoever answers is asked of that person. */
     private function order(Approval $request): ?WorkforceOrder
     {
-        return WorkforceOrder::query()->whateverTheOffice()->where('office_id', $request->payload['office'] ?? 0)->find($request->subject_id);
+        return WorkforceOrder::query()->whateverTheOffice()->whateverItNeeds()->where('office_id', $request->payload['office'] ?? 0)->find($request->subject_id);
     }
 }

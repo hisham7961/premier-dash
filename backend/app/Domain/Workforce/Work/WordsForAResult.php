@@ -12,7 +12,12 @@ use App\Domain\Research\Limits\ResearchModule;
 use App\Domain\Strategy\Ports\ToWord;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Purse;
+use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Offices\OfficesInReach;
+use App\Domain\Workforce\Quality\KindOfWork;
+use App\Domain\Workforce\Quality\ModelFit;
+use App\Domain\Workforce\Skills\SkillDefinition;
+use App\Models\AiModel;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\WorkforceOffice;
@@ -26,7 +31,7 @@ use App\Models\WorkforceRun;
  */
 final readonly class WordsForAResult
 {
-    public function __construct(private StrategyWriter $writer) {}
+    public function __construct(private StrategyWriter $writer, private ModelFit $fit, private SkillCatalogue $skills) {}
 
     public function areWanted(WorkforceOrder $order): bool
     {
@@ -56,9 +61,24 @@ final readonly class WordsForAResult
         $words = $this->writer->write(
             new ToWord((int) $company->id, 'record', $result->answer, self::namesOf($acting->office), 'workforce.run.'.$run->id, self::mayNameOthers($result)),
             Errand::for($company, ResearchModule::OFFICER, 'workforce.run.'.$run->id, askedBy: $acting->user, paidBy: $acting->user), $acting->user, ($order->expects['language'] ?? null) === 'en' ? 'en' : 'ar', array_values($may['allowed'] ?? []), $why,
+            $this->whoFits($result, $order, array_values($may['allowed'] ?? [])),
         );
 
         return $words === null ? [null, ['no_model' => 'no_model_is_there', 'nothing_to_say' => 'its_names_may_not_leave'][$why] ?? $why] : [['text' => $words->text, 'language' => $words->language, 'model' => $words->model, 'provider' => $words->provider, 'at' => $words->writtenAt->format(DATE_ATOM)], null];
+    }
+
+    /**
+     * Another model of the same profile than its first, where the evaluation of the platform shows that it does this
+     * kind of work well enough for less. Null leaves it to the profile.
+     *
+     * @param  list<string>  $allowed
+     */
+    private function whoFits(WorkResult $result, WorkforceOrder $order, array $allowed): ?AiModel
+    {
+        $kind = KindOfWork::of(array_map(fn (array $part): ?SkillDefinition => $this->skills->get((string) ($part['skill'] ?? ''))?->definition(), $result->parts), $order->deployment?->department?->key);
+        $class = $this->writer->classedAs();
+
+        return $class === null ? null : $this->fit->choose($kind, StrategyWriter::PROFILE, $class, $allowed);
     }
 
     /**

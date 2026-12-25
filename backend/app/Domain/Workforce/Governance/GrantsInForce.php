@@ -22,13 +22,13 @@ final readonly class GrantsInForce implements Grants
 {
     public function __construct(private AuthorityCeiling $ceiling) {}
 
-    public function besideTheCeiling(ActingFor $acting): array
+    public function besideTheCeiling(ActingFor $acting, ?string $act = null): array
     {
-        return $this->lent($acting);
+        return $this->lent($acting, $act);
     }
 
     /**
-     * @param  string|null  $act  only what was lent for this act as well
+     * @param  string|null  $act  what was lent for certain acts is lent for no other, and for none that is not named
      * @return list<string>
      */
     public function lent(ActingFor $acting, ?string $act = null): array
@@ -44,7 +44,7 @@ final readonly class GrantsInForce implements Grants
         $lent = [];
 
         foreach ($grants as $grant) {
-            if ($act === null || $grant->acts === [] || in_array($act, $grant->acts, true)) {
+            if ($grant->acts === [] || ($act !== null && in_array($act, $grant->acts, true))) {
                 $lent = [...$lent, ...$this->stillTheirsToGive($grant, $acting->office)];
             }
         }

@@ -12,6 +12,9 @@ use App\Domain\Workforce\ActingFor;
  */
 interface Grants
 {
-    /** @return list<string> the permissions that stand beside the ceiling now */
-    public function besideTheCeiling(ActingFor $acting): array;
+    /**
+     * @param  string|null  $act  what is about to be done. What was lent for named acts counts for those alone, and without an act only what was lent for any
+     * @return list<string> the permissions that stand beside the ceiling now
+     */
+    public function besideTheCeiling(ActingFor $acting, ?string $act = null): array;
 }

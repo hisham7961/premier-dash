@@ -10,14 +10,14 @@ use App\Models\WorkforceOrder;
 /** What stands above a piece of work and above an employee, from the nearest up. A circle ends it. */
 final class WorkChain
 {
-    /** @return list<WorkforceOrder> the work and all it is a part of */
+    /** @return list<WorkforceOrder> the work and all it is a part of, whatever its reader holds: a stop above it holds as well where that is not open to them */
     public static function of(?WorkforceOrder $order): array
     {
         $chain = [];
 
         while ($order !== null && ! isset($chain[(int) $order->id])) {
             $chain[(int) $order->id] = $order;
-            $order = $order->parent_id === null ? null : WorkforceOrder::query()->whateverTheOffice()->where('office_id', $order->office_id)->find($order->parent_id);
+            $order = $order->parent_id === null ? null : WorkforceOrder::query()->whateverTheOffice()->whateverItNeeds()->where('office_id', $order->office_id)->find($order->parent_id);
         }
 
         return array_values($chain);
