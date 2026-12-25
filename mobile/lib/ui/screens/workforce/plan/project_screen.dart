@@ -28,6 +28,7 @@ import '../parts/states.dart';
 import '../parts/who.dart';
 import '../quality/result_whole.dart';
 import '../work/work_words.dart' show ResultRow, workSay;
+import '../talk/message_parts.dart' show MessagesAbout;
 import '../workforce_page.dart';
 import 'plan_parts.dart';
 import 'plan_words.dart';
@@ -198,6 +199,12 @@ class _ProjectScreenState extends State<ProjectScreen> {
           rows: [EventLine(trail, most: 6, tap: tap)],
         ),
       _versions(context, project),
+      MessagesAbout(
+        {'kind': 'project', 'id': widget.project, 'name': project['title']},
+        office: office,
+        auth: widget.auth,
+        filters: widget.filters,
+      ),
       CostOf('project', widget.project, office: office, auth: widget.auth, filters: widget.filters),
     ];
   }
