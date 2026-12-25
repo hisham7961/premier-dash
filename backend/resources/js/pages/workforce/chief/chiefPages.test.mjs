@@ -9,11 +9,9 @@ import { methods, result, resultLine, whom } from '../../../testing/workforceWor
 
 const HERE = '/workforce/offices/21';
 const PAGES = ['workforce.ask', 'workforce.projects', 'workforce.projects.item', 'workforce.work', 'workforce.work.item', 'workforce.results.item', 'workforce.staff.item', 'workforce.staff'];
-/** What `docs/openapi.json` does not name before it is written out again with the pieces joined. */
-const NOT_NAMED_YET = /^\/workforce\/offices\/\d+\/(ask|playbooks|projects.*)$/;
 const refused = (status, message = 'Not here.', more = {}) => () => new Response(JSON.stringify({ message, details: [{ en: message, ar: message }], ...more }), { status });
 const open = (path, answers, { locale = 'en', offices = workforceOffices(), ...held } = {}) => openPage(path, {
-    locale, answers: { '/auth/me': holderOf(PAGES, { locale, ...held }), '/workforce/center/offices': offices, [`${HERE}/playbooks`]: playbooks(), [`${HERE}/whom`]: whom(), [`${HERE}/methods`]: methods(), ...answers }, invented: NOT_NAMED_YET,
+    locale, answers: { '/auth/me': holderOf(PAGES, { locale, ...held }), '/workforce/center/offices': offices, [`${HERE}/playbooks`]: playbooks(), [`${HERE}/whom`]: whom(), [`${HERE}/methods`]: methods(), ...answers },
 });
 const one = (answer, more = {}) => ({ [`${HERE}/projects/4`]: answer, [`${HERE}/costs/of/project/4`]: costOf(), ...more });
 const read = (page) => page.text().replace(/\s+/g, ' ');

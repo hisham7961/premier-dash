@@ -73,8 +73,58 @@ class StaffRepository {
     {'lock_version': seen, 'to': to, 'reason': ?reason, 'successor_deployment_id': ?successor},
   );
 
-  Future<void> place(int id, int seen, Map<String, dynamic> place) =>
-      _desk.put('deployments/$id/place', {...place, 'lock_version': seen});
+  Future<void> place(int id, int seen, Map<String, dynamic> place, {String? reason}) =>
+      _desk.put('deployments/$id/place', {...place, 'lock_version': seen, 'reason': ?reason});
+
+  /// Another title, the lead of its department, another level: [to] holds only what is changed. A level is
+  /// written as a draft of new terms and holds once that was tested and approved.
+  Future<Map<String, dynamic>> wouldPromote(int id, Map<String, dynamic> to) => _data(
+    _desk.read('deployments/$id/moves', {
+      'to': 'promotion',
+      for (final MapEntry(:key, :value) in to.entries) key: value == true ? 1 : value,
+    }),
+  );
+
+  Future<void> promote(int id, int seen, Map<String, dynamic> to, {required String reason}) =>
+      _desk.post('deployments/$id/promotion', {...to, 'lock_version': seen, 'reason': reason});
+
+  /// Gives on what an employee or, with [isPerson], a colleague has in hand, answers for and was to review.
+  /// [to] and [reviews] are `d13` or `u7`. What stayed comes back as `{order, why}`.
+  Future<List<Map<String, dynamic>>> handOver(
+    int id, {
+    bool isPerson = false,
+    String? to,
+    String? reviews,
+    int? answers,
+    required String done,
+    String? open,
+  }) async => [
+    for (final one in listOf(
+      (await _data(
+        _desk.post('${isPerson ? 'people' : 'deployments'}/$id/hand-over', {
+          'to': ?to,
+          'reviews': ?reviews,
+          'answers': ?answers,
+          'done': done,
+          'open': ?open,
+        }),
+      ))['left'],
+    ))
+      mapOf(one),
+  ];
+
+  /// What the center of an officer says of its mandate, its pause and its runs, company by company.
+  Future<Map<String, dynamic>> officer(int id) => _data(_desk.read('deployments/$id/officer'));
+
+  /// How good the work of an employee was, or null where that is not open to the reader.
+  Future<Map<String, dynamic>?> performance(int id) async {
+    try {
+      return await _data(_desk.read('performance/$id'));
+    } on ApiException catch (cause) {
+      if (cause.isForbidden || cause.status == 404) return null;
+      rethrow;
+    }
+  }
 
   /// It ends here and begins as a draft in the other office. Its records stay where they were made.
   Future<Map<String, dynamic>> transfer(
@@ -99,17 +149,10 @@ class StaffRepository {
   /// One colleague with everything that would have to be handed over.
   Future<Map<String, dynamic>> colleague(int id) => _data(_desk.read('people/$id'));
 
-  /// The colleague a link means, by their account: `/workforce/people/7` is the person 7, and their
-  /// membership here has a number of its own. Null where they are no colleague of this office.
-  Future<Map<String, dynamic>?> colleagueOf(int user) async {
-    for (final isFormer in const [false, true]) {
-      final all = listOf((await people(isFormer: isFormer))['people']).map(mapOf);
-      final theirs = all.where((one) => mapOf(one['person'])['id'] == user).lastOrNull;
-      if (theirs != null) return colleague(idOf(theirs['id']));
-    }
-
-    return null;
-  }
+  /// Somebody by their account, whether they have a part here or only reach the office:
+  /// `{who, colleague, answers_for, manages, manages_people, reviews, departments, assistants, in_hand,
+  /// answered_for, to_review, open_orders, may_approve, may}`.
+  Future<Map<String, dynamic>> person(int user) => _data(_desk.read('colleagues/$user'));
 
   /// Whoever reaches this office: `{kind, id, name, is_a_colleague, may_review}`. The list is for whoever
   /// keeps the staff. Somebody who only appoints chooses among the colleagues, of whom nobody says here
