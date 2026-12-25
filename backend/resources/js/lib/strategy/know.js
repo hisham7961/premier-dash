@@ -25,10 +25,12 @@ const LISTS = { segments: 'segments', channels: 'channels', exclusions: 'exclusi
 
 /** An amount at the places its currency has, however many the server wrote. */
 export function amountOf(amount, currency, locale) {
-    let places = 2;
-    try { places = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits; } catch { /* Not a code the browser knows. */ }
+    return `\u2066${formatDecimal(amount, { decimals: Math.max(placesOf(currency), decimalsOf(amount, 0)), locale })} ${currency}\u2069`;
+}
 
-    return `\u2066${formatDecimal(amount, { decimals: Math.max(places, decimalsOf(amount, 0)), locale })} ${currency}\u2069`;
+/** How finely an amount in this currency is written. */
+export function placesOf(currency) {
+    try { return new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits; } catch { /* Not a code the browser knows. */ return 2; }
 }
 
 /** `limit:budget` or `position:price_level-12`: what kind of thing the statement is, where nothing is said in it. */
