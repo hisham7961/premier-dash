@@ -211,6 +211,8 @@ return [
             1 => 'first period',
         ],
         'not_known' => 'Not known',
+        'month' => ['last' => 'The month before this one', 'before' => 'The month before that'],
+        'asked' => ['from' => 'From', 'to' => 'To'],
         'practice' => [
             'puts_in' => 'Put in the bank',
             'buys' => 'Bought from :who: :lines; planned for :planned, received on :received',

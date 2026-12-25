@@ -36,7 +36,7 @@ final class FeedbackController extends Controller
 
         return self::page(WorkforceFeedback::query()->with(self::WITH)->when(! $this->teaches($request, $office), static fn ($q) => $q->where('said_by', $request->user()->id))
             ->when($asked['state'] ?? null, static fn ($q, $state) => $q->where('state', $state))->when($asked['order'] ?? null, static fn ($q, $id) => $q->where('order_id', $id))->when($asked['deployment_id'] ?? null, static fn ($q, $id) => $q->where('deployment_id', $id))
-            ->orderByDesc('id')->paginate((int) ($asked['per_page'] ?? 25)), fn (WorkforceFeedback $one): array => $this->answer->feedback($one, $office, $request->user()), []);
+            ->orderByDesc('id')->paginate((int) ($asked['per_page'] ?? 25)), fn (WorkforceFeedback $one): array => $this->answer->feedback($one, $office, $request->user()), ['may' => self::mayTeach($request, $office)]);
     }
 
     public function show(Request $request, WorkforceOffice $office, WorkforceFeedback $feedback): JsonResponse

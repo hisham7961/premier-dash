@@ -1,0 +1,95 @@
+<script setup>
+/*
+ * One paper: its words as employees are told them, whether a person has read and approved them, and for whom and how
+ * long it is used. Before it binds, what was read out of the file stands here to be held against the paper.
+ */
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
+import AlertBanner from '../../../components/AlertBanner.vue';
+import FactList from '../../../components/legal/FactList.vue';
+import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import RecordState from '../../../components/legal/RecordState.vue';
+import StateMark from '../../../components/workforce/shared/StateMark.vue';
+import UiButton from '../../../components/UiButton.vue';
+import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
+import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
+import { asWritten } from '../../../lib/bilingual.js';
+import { formatDate, formatDateTime, formatList } from '../../../lib/format.js';
+import { isolateFigures } from '../../../components/figureText.js';
+import { markOf } from '../../../lib/workforce/academy.js';
+import { useI18n } from '../../../i18n/index.js';
+import { usePaperActs } from '../../../composables/usePaperActs.js';
+import { useRouter } from 'vue-router';
+import { useWhileUnderWay } from '../../../composables/useWhileUnderWay.js';
+import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
+
+const { t, tn, locale } = useI18n();
+const word = (key, values) => t(`workforce.academy.papers.${key}`, values);
+const router = useRouter();
+const id = Number(useRoute().params.material);
+const read = useWorkforceResource((ask) => ask(`/academy/materials/${id}`));
+const paper = computed(() => read.data.value?.data ?? null);
+const { dialog, add, act, forWhom } = usePaperActs(({ data }) => (data.id === id ? read.load() : router.push(`/workforce/academy/materials/${data.id}`)));
+useWhileUnderWay(() => ['being_read', 'awaits_a_scan'].includes(paper.value?.proposed?.state.key), () => read.load());
+
+/** What moves it on stands first and alone in colour, what ends it last. */
+const acts = computed(() => ['read', 'approve', 'end'].filter((one) => paper.value.may[one] && !(one === 'read' && paper.value.may.approve)));
+const text = computed(() => paper.value.text ?? paper.value.proposed?.text ?? null);
+const orders = computed(() => paper.value.attempts_to_give_orders || paper.value.proposed?.attempts_to_give_orders || 0);
+const day = (value) => (value ? formatDate(value, locale.value) : null);
+const by = (who, at) => (who ? `${asWritten(who.name)}${at ? `${t('workforce.academy.list.sep')}${formatDateTime(at, locale.value)}` : ''}` : null);
+const facts = computed(() => {
+    const it = paper.value;
+
+    return [
+        { key: 'kind', label: t('workforce.academy.kind'), value: it.kind[locale.value], sentence: true },
+        { key: 'version', label: t('workforce.academy.employee.version'), value: String(it.version) },
+        { key: 'for', label: word('for'), value: forWhom(it), sentence: true },
+        { key: 'language', label: word('language'), value: word(`languages.${it.language}`), sentence: true },
+        { key: 'from', label: word('from'), value: day(it.effective_from), sentence: true },
+        { key: 'until', label: word('until'), value: it.effective_from ? day(it.until) ?? word('noEnd') : null, sentence: true },
+        { key: 'needs', label: word('needs'), value: formatList(it.needs_said.map(({ name }) => name[locale.value]), locale.value), sentence: true },
+        { key: 'added', label: word('addedBy'), value: by(it.made_by, it.created_at), sentence: true },
+        { key: 'read', label: word('readBy'), value: by(it.read_by, it.read_at), sentence: true },
+        { key: 'approved', label: word('approvedBy'), value: by(it.approved_by, it.approved_at), sentence: true, note: it.by_one_person ? t('workforce.academy.onePerson') : null },
+        { key: 'ended', label: word('ended'), value: day(it.ended_at), sentence: true, note: it.ended_why === 'replaced' ? t('workforce.academy.replaced') : it.ended_why },
+        { key: 'memory', label: word('memory'), value: it.knowledge_id ? t('workforce.academy.lessons.open') : null, to: `/workforce/memory/${it.knowledge_id}`, sentence: true },
+        { key: 'before', label: word('before'), value: it.replaces_id ? t('workforce.academy.lessons.open') : null, to: `/workforce/academy/materials/${it.replaces_id}`, sentence: true },
+    ].filter(({ value }) => value);
+});
+</script>
+
+<template>
+  <WorkforcePage :title="paper?.title ?? t('workforce.academy.pages.material')">
+    <template v-if="paper && (acts.length > 0 || paper.may.replace)" #actions>
+      <UiButton v-for="one in acts" :key="one" :variant="one === 'end' ? 'danger-quiet' : 'primary'" @click="act(one, paper, { today: paper.today })">{{ word(`act.${one}`) }}</UiButton>
+      <UiButton v-if="paper.may.replace" :loading="dialog.opening.value === 'add'" @click="add(paper)">{{ word('act.replace') }}</UiButton>
+    </template>
+    <RecordState page :resource="read" :title="word('gone')" :body="word('goneBody')">
+      <div v-if="paper" class="one">
+        <div class="one__main">
+          <div class="one__state"><StateMark :told="markOf('state', paper.standing)" /><p v-if="['draft', 'read'].includes(paper.state.key)">{{ word(`way.${paper.state.key}`) }}</p></div>
+          <AlertBanner v-if="orders > 0" tone="warning" :body="isolateFigures(tn('workforce.academy.papers.orders', orders))" />
+          <WorkforceRegion :title="word('words')" :subtitle="paper.state.key === 'draft' ? word('wordsNote') : word('wordsKept')">
+            <template v-if="paper.may.read && paper.may.approve" #actions><UiButton size="sm" @click="act('read', paper)">{{ word('act.read') }}</UiButton></template>
+            <div v-if="text" class="one__words" :dir="paper.language === 'ar' ? 'rtl' : 'ltr'" :lang="paper.language" tabindex="0" role="region" :aria-label="word('words')">{{ text }}</div>
+            <p v-else>{{ paper.proposed?.state[locale] ?? word('emptyWords') }}</p>
+            <p v-if="paper.proposed?.cut_off">{{ word('cut') }}</p>
+          </WorkforceRegion>
+          <p>{{ word('gave') }}</p>
+        </div>
+        <WorkforceRegion :title="word('about')"><FactList :facts="facts" /></WorkforceRegion>
+      </div>
+    </RecordState>
+    <LegalDialog :dialog="dialog" />
+  </WorkforcePage>
+</template>
+
+<style scoped>
+.one { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 28px 32px; align-items: start; }
+.one__main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
+.one p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.one__state { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.one__words { max-height: 60vh; overflow-y: auto; padding: 16px 18px; font-size: 15px; line-height: 1.9; white-space: pre-line; overflow-wrap: anywhere; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+@media (max-width: 1000px) { .one { grid-template-columns: minmax(0, 1fr); } }
+</style>

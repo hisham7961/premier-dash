@@ -77,6 +77,15 @@ final class WhatATrialSaysTest extends TestCase
     }
 
     #[Test]
+    public function an_exercise_of_the_office_is_told_with_what_it_asks_in_words(): void
+    {
+        $says = ['kind' => 'arithmetic', 'skill' => 'commerce', 'title' => 'Orders of last month', 'input' => ['from' => '@last.from', 'to' => '@last.to'], 'expects' => [['at' => 'figure.revenue', 'is' => '830.000 KWD']], 'reckoning' => 'By hand'];
+        $made = $this->callAs($this->insider, 'POST', "/api/v1/workforce/offices/{$this->oursOffice->id}/academy/exercises", $says)->assertCreated()->json('data');
+        $this->assertSame([['Period', 'The month before this one']], array_map(static fn (array $one): array => [$one['name']['en'], $one['said']['en']], $made['asked']));
+        $this->assertSame(['المبيعات', null], [$made['expects'][0]['what']['ar'], $made['expects'][0]['said']]);
+    }
+
+    #[Test]
     public function a_list_says_whether_its_reader_may_write_something_new(): void
     {
         $reader = $this->userWith([P::WORKFORCE_VIEW], [$this->books['ours']->id]);

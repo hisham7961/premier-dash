@@ -44,6 +44,12 @@ final class AcademyWords
         };
     }
 
+    /** @return array{en: string, ar: string}|null the month of the calendar a day of an exercise begins, `@last.from` */
+    public static function month(string $from): ?array
+    {
+        return preg_match('/^@(last|before)\.from$/', $from, $its) === 1 ? self::of('month.'.$its[1]) : null;
+    }
+
     /** @return array{en: string, ar: string} a figure, a table or a column by its name */
     public static function called(string $key): array
     {

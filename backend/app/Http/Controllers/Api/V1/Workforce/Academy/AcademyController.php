@@ -90,6 +90,7 @@ final class AcademyController extends Controller
         return response()->json(['data' => [
             'rights' => array_map(AcademyAnswer::right(...), array_values($rights)),
             'exercise_kinds' => array_map(static fn (string $key): array => AcademyAnswer::say('kind', $key) + ['may_be_set' => in_array($key, OwnExercises::KINDS, true)], ExerciseKind::names()),
+            'states' => $say('state', WorkforceMaterial::STATES), 'feedback_states' => $say('feedback', WorkforceFeedback::STATES), 'lesson_states' => $say('lesson', WorkforceLesson::STATES),
             'places' => $say('place', Point::PLACES), 'material_kinds' => $say('material', WorkforceMaterial::KINDS), 'verdicts' => $say('said', WorkforceFeedback::VERDICTS), 'became' => $say('became', WorkforceFeedback::BECAME), 'causes' => $say('cause', WorkforceLesson::CAUSES),
             'roles' => array_values(array_map(fn ($one): ?array => $this->answer->role($one->key), $this->templates->all())),
         ]]);
@@ -182,8 +183,11 @@ final class AcademyController extends Controller
             $through[$one['id']] = ['of' => count($its), 'right' => $right, 'is_through' => $its === [] ? null : $right === count($its)];
         }
 
+        // Named are the papers this reader may open; one that rests on a right they lack is left out by the table itself.
+        $papers = WorkforceMaterial::query()->whereKey(array_merge([], ...array_column($curriculum->added, 'materials')))->orderBy('id')->get(['id', 'title', 'needs']);
+
         // What comes first and is not among what is meant for this employee asks nothing of it.
-        return array_map(static fn (array $one): array => $one + $through[$one['id']] + ['waits_for' => array_values(array_filter($one['comes_first'], static fn (int $first): bool => ($through[$first]['is_through'] ?? true) === false))], $curriculum->added);
+        return array_map(static fn (array $one): array => $one + $through[$one['id']] + ['papers' => $papers->whereIn('id', $one['materials'])->map(static fn (WorkforceMaterial $its): array => ['id' => (int) $its->id, 'title' => $its->title])->values()->all(), 'waits_for' => array_values(array_filter($one['comes_first'], static fn (int $first): bool => ($through[$first]['is_through'] ?? true) === false))], $curriculum->added);
     }
 
     /**

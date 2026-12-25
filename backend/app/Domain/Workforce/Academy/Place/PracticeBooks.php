@@ -37,7 +37,7 @@ final readonly class PracticeBooks
 
         foreach ((array) ($input['properties'] ?? []) as $key => $one) {
             $type = match (true) {
-                $key === 'from' => 'month',
+                $key === 'from' && isset($input['properties']['to']) => 'month',
                 in_array($key, ['to', 'company', 'range'], true), preg_match('/(_id|_ids|^work|^study|^recording|^part)$/', (string) $key) === 1 => null,
                 isset($one['enum']) => count(self::options($one['enum'])) === count($one['enum']) ? 'choice' : null,
                 ($one['type'] ?? null) === 'integer' => 'number',

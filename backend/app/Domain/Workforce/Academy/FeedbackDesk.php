@@ -133,6 +133,12 @@ final readonly class FeedbackDesk implements Feedback
             return [$employee === null ? 'nobody_to_change' : 'say_which_terms'];
         }
 
+        // One sentence more to keep to, after those it has: whoever reviews a remark writes that, and not its terms anew.
+        if (is_string($also = $terms['also'] ?? null)) {
+            unset($terms['also']);
+            $terms['instructions'] = trim(($employee->version?->terms['instructions'] ?? '')."\n\n".trim($also));
+        }
+
         [$version, $problems] = $this->staff->newVersion($employee, $terms, $by);
         $version === null || $row->new_version_id = $version->id;
 

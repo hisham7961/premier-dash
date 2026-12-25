@@ -21,6 +21,7 @@ final class ReviewFeedbackRequest extends FormRequest
             'note' => ['nullable', 'string', 'max:1000'],
             'text' => ['nullable', 'string', 'max:4000'],
             'terms' => ['nullable', 'required_if:becomes,terms', 'array', 'max:30'],
+            'terms.also' => ['nullable', 'string', 'max:2000'],
             'exercise' => ['nullable', 'required_if:becomes,exercise', 'array'],
             ...collect((new WriteExerciseRequest)->rules())->except('lock_version', 'replaces')
                 ->mapWithKeys(static fn (array $rules, string $key): array => ['exercise.'.$key => array_map(static fn (mixed $rule): mixed => in_array($rule, ['required', 'present'], true) && ! str_contains($key, '*') ? 'required_with:exercise' : $rule, $rules)])->all(),

@@ -20,6 +20,7 @@ export const EMPLOYEE_PARTS = {
         part('cost', () => import('../../components/workforce/shared/CostOf.vue'), { with: (one) => ({ what: 'deployment', id: one.id }) }),
     ],
     learned: [
+        part('academy', () => import('../../components/workforce/academy/TestedPart.vue')),
         part('performance', () => import('../../components/workforce/people/PerformancePart.vue')),
         part('memory', () => import('../../components/workforce/people/MemoryPart.vue')),
     ],

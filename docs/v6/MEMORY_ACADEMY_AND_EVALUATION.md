@@ -105,6 +105,11 @@ through the review of common knowledge. One that names a company, a brand or a p
 `Place\*`, `Materials`, `TaughtPapers`, `OwnExercises`, `OwnCurricula`, `FeedbackDesk` (answers `Contracts\Feedback`),
 `LessonDesk`, `LessonDecision`. The tables are described in `docs/v6/data/academy.md`.
 
+On the web the pages stand in `resources/js/pages/workforce/academy/`: who may do what because they passed (`/workforce/academy`), one employee with its exercises, one test with
+expected beside got, papers, exercises and curricula, remarks, and the lessons (`/workforce/lessons`). An exercise is set in two steps, first its skill: `GET academy/practice?skill=`
+gives what that skill can be asked with, what an answer of it holds, and the books of the invented company the right answer is worked out from. `GiveFeedback` stands under a result.
+A result and a decision that is over lead to a lesson that is tied to them.
+
 ## 6. Quality and evaluation
 
 Written by the piece on quality and performance.

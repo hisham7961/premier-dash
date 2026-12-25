@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
 import { workQuality } from '../../../testing/workforceQuality.mjs';
+import { NOT_LISTED_YET, feedback } from '../../../testing/workforceAcademy.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 import { costOf } from '../../../testing/workforceCost.mjs';
 import { RANA, asking, board, lineOf, methods, orderIn, question, result, resultLine, results, run, runs, tasks, whom, working } from '../../../testing/workforceWork.mjs';
@@ -15,7 +16,7 @@ const refused = (status, message = 'Not here.') => () => new Response(JSON.strin
 /** What `docs/openapi.json` does not name yet; it is written out again when the pieces are joined. */
 const giving = { [`${HERE}/whom`]: whom(), [`${HERE}/choices`]: choices, [`${HERE}/methods`]: methods() };
 const open = (path, answers, { locale = 'en', offices = workforceOffices(), ...held } = {}) => openPage(path, {
-    locale, answers: { '/auth/me': holderOf(PAGES, { locale, ...held }), '/workforce/center/offices': offices, ...answers },
+    locale, invented: NOT_LISTED_YET, answers: { '/auth/me': holderOf(PAGES, { locale, ...held }), '/workforce/center/offices': offices, [`${HERE}/academy/feedback`]: feedback([]), ...answers },
 });
 // The address is the server's: an open page stands for that of the approval and of the review.
 const one = (order, more = {}) => ({

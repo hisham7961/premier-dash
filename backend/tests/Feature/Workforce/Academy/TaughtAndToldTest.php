@@ -9,7 +9,7 @@ use App\Domain\Workforce\Academy\Remark;
 use App\Domain\Workforce\Contracts\Feedback;
 use App\Models\User;
 use App\Models\WorkforceDeliverable;
-use App\Models\WorkforceDeployment;
+use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceKnowledge;
 use App\Models\WorkforceLesson;
 use App\Models\WorkforceMaterial;
@@ -91,7 +91,7 @@ final class TaughtAndToldTest extends TestCase
     #[Test]
     public function what_somebody_says_of_a_result_changes_nothing_until_a_person_makes_something_of_it(): void
     {
-        $layla = $this->employ($this->oursOffice, ['skills' => [['key' => 'commerce', 'version' => 1]], 'permissions' => [P::SALES_VIEW, P::WORKFORCE_VIEW]]);
+        $layla = $this->employ($this->oursOffice, ['skills' => [['key' => 'commerce', 'version' => 1]], 'instructions' => 'Say it plainly.', 'permissions' => [P::SALES_VIEW, P::WORKFORCE_VIEW]]);
         $order = $this->order($this->oursOffice, $layla);
         $this->asks($this->insider, 'POST', "orders/{$order->id}/feedback", ['verdict' => 'useful'])->assertUnprocessable()->assertJsonPath('problems', ['no_result_yet']);
         $result = $this->delivered($order);
@@ -101,7 +101,7 @@ final class TaughtAndToldTest extends TestCase
         $said = $this->asks($this->insider, 'POST', "orders/{$order->id}/feedback", ['verdict' => 'wrong', 'reason' => 'The returns are missing', 'right_answer' => 'Margins are told after returns.'])
             ->assertCreated()->assertJsonPath('data.state.key', 'open')->assertJsonPath('data.result_id', $result->id)->json('data');
         $this->assertSame(0, $this->pastTheDoors(static fn (): int => WorkforceKnowledge::query()->count()));
-        $this->asks($this->member, 'GET', 'academy/feedback')->assertOk()->assertJsonPath('meta.total', 0);
+        $this->asks($this->member, 'GET', 'academy/feedback')->assertOk()->assertJsonPath('meta.total', 0)->assertJsonPath('meta.may.teach', false);
         $this->asks($this->member, 'GET', 'academy/feedback/'.$said['id'])->assertNotFound();
         $this->asks($this->member, 'POST', "academy/feedback/{$said['id']}/review", ['accepts' => true, 'becomes' => 'correction', 'lock_version' => 1])->assertForbidden();
 
@@ -118,6 +118,12 @@ final class TaughtAndToldTest extends TestCase
         $this->assertSame([], $second[1]);
         $made = $this->asks($this->insider, 'POST', "academy/feedback/{$second[0]}/review", ['accepts' => true, 'becomes' => 'exercise', 'lock_version' => 1, 'exercise' => $this->exercise()])->assertOk()->json('data.exercise_id');
         $this->asks($this->insider, 'GET', 'academy/exercises/'.$made)->assertOk()->assertJsonPath('data.state.key', 'draft')->assertJsonPath('data.feedback_id', $second[0]);
+        // Of a third comes one sentence more to keep to: a draft of its terms, with the instructions it has before it.
+        $third = $this->asks($this->insider, 'POST', "orders/{$order->id}/feedback", ['verdict' => 'incomplete', 'reason' => 'No currency'])->assertCreated()->json('data');
+        $new = $this->asks($this->insider, 'POST', "academy/feedback/{$third['id']}/review", ['accepts' => true, 'becomes' => 'terms', 'lock_version' => $third['lock_version'], 'terms' => ['also' => 'Always name the currency.']])->assertOk()->json('data.new_version_id');
+        $draft = $this->pastTheDoors(static fn (): WorkforceDeploymentVersion => WorkforceDeploymentVersion::query()->findOrFail($new));
+        $this->assertSame(['draft', "Say it plainly.\n\nAlways name the currency."], [$draft->state, $draft->terms['instructions']]);
+        $this->assertArrayNotHasKey('also', $draft->terms);
         // An employee says nothing of a result, its own or another's.
         $this->assertSame([null, ['only_a_person_says_that']], $this->pastTheDoors(fn (): array => app(Feedback::class)->give($this->through($layla, $this->insider), new Remark('praise', 'Good', (int) $order->id))));
     }

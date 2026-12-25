@@ -15,6 +15,7 @@ use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Knowledge\OfficeDay;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Skills\SkillStandings;
+use App\Domain\Workforce\Skills\Words;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Http\Support\WorkforceOrderView;
 use App\Models\User;
@@ -159,9 +160,36 @@ final readonly class AcademyAnswer
     public function ownExercise(WorkforceExercise $one, WorkforceOffice $office, User $reader): array
     {
         return $this->made($one, 'exercise', $office, $reader) + [
-            'title' => $one->title, 'kind' => self::say('kind', $one->kind), 'skill' => $this->skill($one->skill), 'input' => $one->input, 'reckoning' => $one->reckoning, 'feedback_id' => $one->feedback_id,
+            'title' => $one->title, 'kind' => self::say('kind', $one->kind), 'skill' => $this->skill($one->skill), 'input' => $one->input, 'asked' => self::asked((array) $one->input), 'reckoning' => $one->reckoning, 'feedback_id' => $one->feedback_id,
             'expects' => array_map(static fn (array $its): array => self::expected((string) $its['at'], (string) $its['is']), $one->expects),
         ];
+    }
+
+    /**
+     * What an exercise asks its skill with, in words: a month moves with the calendar and is called by where it stands.
+     *
+     * @param  array<string, mixed>  $input
+     * @return list<array{key: string, name: array{en: string, ar: string}, is: string, said: array{en: string, ar: string}|null}>
+     */
+    private static function asked(array $input): array
+    {
+        $month = is_string($input['from'] ?? null) ? AcademyWords::month($input['from']) : null;
+        $said = $month === null ? [] : [['key' => 'period', 'name' => Words::both('takes.period'), 'is' => (string) $input['from'], 'said' => $month]];
+
+        foreach ($month === null ? $input : array_diff_key($input, ['from' => 1, 'to' => 1]) as $key => $is) {
+            $known = is_string($is) && Words::has('called.'.$is) ? Words::called($is) : null;
+            $said[] = ['key' => (string) $key, 'name' => match (true) {
+                Words::has('takes.'.$key) => Words::both('takes.'.$key), in_array($key, ['from', 'to'], true) => self::pair('asked', (string) $key), default => Words::called((string) $key),
+            }, 'is' => is_scalar($is) ? (string) $is : (string) json_encode($is, JSON_UNESCAPED_UNICODE), 'said' => $known];
+        }
+
+        return $said;
+    }
+
+    /** @return array{en: string, ar: string} */
+    private static function pair(string $of, string $key): array
+    {
+        return array_diff_key(self::say($of, $key), ['key' => 1]);
     }
 
     /** @return array<string, mixed> */
@@ -190,7 +218,7 @@ final readonly class AcademyAnswer
         $proposed = in_array($one->state, [WorkforceMaterial::DRAFT, WorkforceMaterial::READ], true) ? $this->materials->proposed($one) : null;
 
         return $this->material($one, $office, $reader) + [
-            'text' => $one->text, 'proposed' => $proposed === null ? null : ['state' => self::say('reading', $proposed['state']), 'text' => $proposed['text'], 'attempts_to_give_orders' => count($proposed['flags']), 'cut_off' => $proposed['cut_off']],
+            'today' => $this->today($office), 'text' => $one->text, 'proposed' => $proposed === null ? null : ['state' => self::say('reading', $proposed['state']), 'text' => $proposed['text'], 'attempts_to_give_orders' => count($proposed['flags']), 'cut_off' => $proposed['cut_off']],
         ];
     }
 
@@ -201,7 +229,7 @@ final readonly class AcademyAnswer
         $isKept = $one->order !== null && WorkforceOrderView::closed([$one->order], $reader) !== [];
 
         return [
-            'id' => (int) $one->id, 'lock_version' => $one->lock_version, 'is_kept' => $isKept, 'state' => self::say('feedback', $one->state), 'verdict' => self::say('said', $one->verdict), 'reason' => $isKept ? null : $one->reason, 'right_answer' => $isKept ? null : $one->right_answer, 'step' => $one->step_key,
+            'id' => (int) $one->id, 'lock_version' => $one->lock_version, 'is_kept' => $isKept, 'is_mine' => (int) $one->said_by === (int) $reader->id, 'state' => self::say('feedback', $one->state), 'verdict' => self::say('said', $one->verdict), 'reason' => $isKept ? null : $one->reason, 'right_answer' => $isKept ? null : $one->right_answer, 'step' => $one->step_key,
             'order' => ['id' => (int) $one->order_id, 'title' => $isKept ? null : $one->order?->task?->title], 'result_id' => $one->deliverable_id, 'version_id' => $one->version_id, 'employee' => StaffAnswer::employee($one->deployment),
             'said_by' => StaffAnswer::person($one->sayer), 'said_at' => $one->said_at->toIso8601String(), 'became' => $one->became === null ? null : self::say('became', $one->became), 'review_note' => $isKept ? null : $one->review_note,
             'reviewed_by' => StaffAnswer::person($one->reviewer), 'reviewed_at' => $one->reviewed_at?->toIso8601String(), 'by_one_person' => $one->reviewed_by !== null && $one->reviewed_by === $one->said_by,
