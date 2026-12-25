@@ -17,6 +17,7 @@ use App\Domain\Workforce\Contracts\Recovery;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\SkillDesk;
 use App\Domain\Workforce\Costs\Amounts;
+use App\Domain\Workforce\Governance\WorkRequests;
 use App\Domain\Workforce\Knowledge\Known;
 use App\Domain\Workforce\Knowledge\RecallLimits;
 use App\Domain\Workforce\Offices\OfficeClock;
@@ -26,6 +27,7 @@ use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\OrderStanding;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Skills\SkillDefinition;
+use App\Domain\Workforce\Skills\SkillDesk as Skills;
 use App\Domain\Workforce\Skills\SkillResult;
 use App\Models\User;
 use App\Models\WorkforceDeliverable;
@@ -413,7 +415,7 @@ final readonly class RunCarrier
 
         return match (true) {
             $asks => $this->askForInput($run, $step, $result, $acting),
-            $result->why === 'needs_approval' => RunEnd::needsApproval('needs_approval'),
+            $result->why === 'needs_approval' => RunEnd::needsApproval('needs_approval', $this->actsWanted((string) $step->skill_key, $result)),
             $result->why === 'budget' => $this->noneLeft($purse),
             $result->state === SkillResult::FAILED => $this->afterAFault($order, $why),
             default => RunEnd::blocked($why),
@@ -633,6 +635,14 @@ final readonly class RunCarrier
             $remedy->what === 'ask_somebody' => RunEnd::blocked($why),
             default => RunEnd::again($why, $remedy->at !== null && $remedy->at > now() ? $remedy->at : now()->addSeconds(5)),
         };
+    }
+
+    /** @return list<string> the act a skill was refused for until somebody agrees. The skill that asks in words was not refused for one */
+    private function actsWanted(string $skill, SkillResult $result): array
+    {
+        $is = in_array('why:'.WorkRequests::A_RULE_WANTS_IT, $result->unknown, true) ? app(SkillCatalogue::class)->get($skill) : null;
+
+        return $is === null ? [] : [Skills::actOf($is)];
     }
 
     private function rests(string $why): RunEnd

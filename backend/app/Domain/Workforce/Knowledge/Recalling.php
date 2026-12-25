@@ -82,7 +82,7 @@ final readonly class Recalling implements Recall
                 $today = $this->day->of($office);
                 $sight = Sight::of($now, $today);
                 $work = fn (): array => $this->gathered($now, $sight, $about, $limits, $today);
-                $known = $now->ceiling === null ? $work() : $this->ceiling->within([...$now->ceiling, ...$this->grants->besideTheCeiling($now)], $work);
+                $known = $now->ceiling === null ? $work() : $this->ceiling->within([...$now->ceiling, ...$this->grants->besideTheCeiling($now, 'find_knowledge')], $work);
                 $this->log->leave($now, $purpose, $about, array_column($known, 'key'));
 
                 return $known;

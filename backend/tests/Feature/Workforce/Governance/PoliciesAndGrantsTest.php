@@ -6,12 +6,15 @@ namespace Tests\Feature\Workforce\Governance;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Contracts\Capabilities;
 use App\Domain\Workforce\Contracts\Grants;
 use App\Models\AuditLog;
 use App\Models\Permission;
 use App\Models\User;
+use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\WorkforceWorld;
@@ -136,6 +139,54 @@ final class PoliciesAndGrantsTest extends TestCase
         $this->assertSame([['act', 'Simulate'], ['rule', 'Forbidden']], [[$told['data'][0]['said'][0]['what'], $told['data'][0]['said'][0]['names'][0]['name']], [$told['data'][0]['said'][1]['what'], $told['data'][0]['said'][1]['to']['name']]]);
         $this->assertContains((int) $this->governor->id, array_column($told['meta']['people'], 'id'));
         $this->assertSame([], array_diff(array_column($told['meta']['people'], 'id'), AuditLog::query()->withoutGlobalScopes()->whereRaw("(context->>'workforce_office_id')::bigint = ?", [$this->oursOffice->id])->pluck('user_id')->all()), 'Whoever did nothing here is not named.');
+    }
+
+    #[Test]
+    public function a_day_of_the_trail_is_a_day_on_the_clock_of_the_office(): void
+    {
+        $place = (int) self::aPlaceThatIsNowhere()->id;
+        DB::table('jurisdictions')->where('id', $place)->update(['timezone' => 'Asia/Tokyo']);
+        DB::table('legal_entities')->where('id', $this->ours->id)->update(['jurisdiction_id' => $place]);
+        // Two in the morning of the eleventh in Tokyo.
+        $this->travelTo('2026-06-10T17:00:00Z');
+        $this->asks($this->governor, 'POST', 'governance/policies', ['act' => 'simulate', 'rule' => 'forbid', 'because' => 'Invented'])->assertCreated();
+        $on = fn (string $day): int => $this->asks($this->governor, 'GET', "trail?action=workforce.policy.&from={$day}&to={$day}")->assertOk()->json('meta.total');
+        $this->assertSame([0, 1, 0], [$on('2026-06-10'), $on('2026-06-11'), $on('2026-06-12')]);
+    }
+
+    #[Test]
+    public function a_rule_for_a_department_holds_for_those_in_it_and_an_archived_one_takes_none(): void
+    {
+        $make = fn (string $key, array $more = []): int => (int) $this->pastTheDoors(fn () => WorkforceDepartment::query()->create($more + ['office_id' => $this->oursOffice->id, 'key' => $key, 'name_en' => 'Invented', 'name_ar' => 'مبتكر']))->id;
+        [$there, $archived] = [$make('there'), $make('gone', ['archived_at' => now()])];
+        $rule = fn (int $department): TestResponse => $this->asks($this->governor, 'POST', 'governance/policies', ['act' => 'simulate', 'rule' => 'forbid', 'department' => $department, 'because' => 'Invented']);
+
+        $rule($archived)->assertUnprocessable()->assertJsonPath('problems', ['department_is_not_here']);
+        $rule($there)->assertCreated()->assertJsonPath('data.department.id', $there);
+        $why = function (?int $department): ?string {
+            $one = $this->employ($this->oursOffice);
+            $this->pastTheDoors(static fn () => $one->forceFill(['department_id' => $department])->save());
+
+            return app(Capabilities::class)->of(ActingFor::employee($one, $this->insider, $this->oursOffice, []), 'simulate')->why;
+        };
+        $this->assertSame(['policy_forbids', null], [$why($there), $why(null)]);
+    }
+
+    #[Test]
+    public function what_is_lent_now_is_told_however_much_was_asked_for_since(): void
+    {
+        $one = $this->employ($this->oursOffice);
+        $asked = fn (): int => (int) $this->asks($this->insider, 'POST', "governance/employees/{$one->id}/grants", self::LENT)->assertCreated()->json('data.id');
+        $grant = $asked();
+        $request = $this->asks($this->governor, 'GET', 'approvals')->json('data.0');
+        $this->asks($this->governor, 'POST', "approvals/{$request['id']}/approve", ['digest' => $request['digest']])->assertOk();
+        $like = (array) DB::table('workforce_grants')->find($grant);
+        unset($like['id']);
+        DB::table('workforce_grants')->insert(array_fill(0, 55, ['state' => 'taken_back', 'ended_at' => now(), 'ended_by' => $this->governor->id] + $like));
+
+        $told = collect($this->asks($this->governor, 'GET', 'governance')->assertOk()->json('data.grants'));
+        $this->assertSame(['take_back'], $told->firstWhere('id', $grant)['may']);
+        $this->assertCount(51, $told, 'What is over is told as far back as fifty.');
     }
 
     #[Test]

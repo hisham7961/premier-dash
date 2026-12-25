@@ -55,9 +55,11 @@ final class EmergencyController extends Controller
 
     public function foreseen(ForeseeHoldRequest $request, ?WorkforceOffice $office = null): JsonResponse
     {
-        $told = $this->desk->foresee($office, $request->validated('scope'), $request->integer('target') ?: null, $request->user());
+        [$scope, $target, $reader] = [$request->validated('scope'), $request->integer('target') ?: null, $request->user()];
+        $told = $this->desk->foresee($office, $scope, $target, $reader, $request->validated('kind'));
 
-        return in_array('not_permitted', $told->problems, true) ? $this->refused(['not_permitted']) : response()->json(['data' => GovAnswer::reckoning($told, $told->work['running'] === 0 ? null : $this->answer->inFlight($this->desk->unsaved($office, $request->validated('scope'), $request->integer('target') ?: null), $request->user()))]);
+        return in_array('not_permitted', $told->problems, true) ? $this->refused(['not_permitted'])
+            : response()->json(['data' => GovAnswer::reckoning($told, $told->work['running'] === 0 ? null : $this->answer->inFlight($this->desk->unsaved($office, $scope, $target), $office, $reader))]);
     }
 
     /** What in this office can be put to rest now, by its name: employees at work, departments, and open work, the running first. A schedule is paused on its own page. */

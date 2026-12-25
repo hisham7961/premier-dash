@@ -25,7 +25,7 @@ const lines = computed(() => {
 
     return [
         said('askedBy', one.asked_by, one.asked_at),
-        one.state === 'stopping' ? tn('workforce.gov.hold.still', one.still_running, { n: formatNumber(one.still_running, { locale: locale.value }) }) : null, held,
+        one.still_running > 0 ? tn('workforce.gov.hold.still', one.still_running, { n: formatNumber(one.still_running, { locale: locale.value }) }) : null, held,
         one.confirmed_at ? word('confirmed', { when: when(one.confirmed_at) }) : null,
         said('liftedBy', one.lifted_by, one.lifted_at),
     ].filter(Boolean);

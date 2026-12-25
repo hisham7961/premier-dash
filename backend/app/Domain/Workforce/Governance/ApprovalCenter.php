@@ -57,7 +57,13 @@ final readonly class ApprovalCenter
     {
         return $this->of($office, $reader)->pending()->when($ofTheWorkforceAlone, static fn (Builder $all): Builder => $all->whereIn('operation', O::OF_THE_WORKFORCE))
             ->with(['requester', 'decider'])->orderBy('requested_at')->orderBy('id')->limit(self::LOOKED_AT)->get()
-            ->filter(fn (Approval $one): bool => $this->gate->mayAnswer($reader, $one))->values()->all();
+            ->filter(fn (Approval $one): bool => $this->mayAnswer($reader, $one))->values()->all();
+    }
+
+    /** What the gate says beforehand, and of work whether it is open to them. */
+    public function mayAnswer(User $reader, Approval $one): bool
+    {
+        return $this->gate->mayAnswer($reader, $one) && ! WhatIsAsked::isKeptFrom($one, $reader);
     }
 
     public static function isAnsweredHere(Approval $one): bool

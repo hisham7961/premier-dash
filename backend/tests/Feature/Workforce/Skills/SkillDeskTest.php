@@ -7,6 +7,7 @@ namespace Tests\Feature\Workforce\Skills;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Capabilities;
+use App\Domain\Workforce\Contracts\Grants;
 use App\Domain\Workforce\Contracts\Holds;
 use App\Domain\Workforce\Contracts\Pulse;
 use App\Domain\Workforce\Contracts\SkillDesk;
@@ -32,6 +33,9 @@ final class SkillDeskTest extends TestCase
 {
     use RefreshDatabase;
     use SkillWorld;
+
+    /** The act something was lent for. */
+    public static string $lentFor = '';
 
     private const MAY = ['from' => '2026-05-01', 'to' => '2026-05-31'];
 
@@ -168,6 +172,21 @@ final class SkillDeskTest extends TestCase
         // The version in force counts, not the terms somebody hands over.
         $forged = ActingFor::employee($narrow, $this->insider, $this->oursOffice, self::everyRight());
         $this->assertRefused('beyond_its_terms', app(SkillDesk::class)->use($forged, 'financial_analysis', self::MAY), ['right:'.P::FINANCE_VIEW]);
+    }
+
+    #[Test]
+    public function what_was_lent_for_one_act_is_read_by_no_skill_that_does_another(): void
+    {
+        $this->app->bind(Grants::class, static fn (): Grants => new class implements Grants
+        {
+            public function besideTheCeiling(ActingFor $acting, ?string $act = null): array
+            {
+                return $act === SkillDeskTest::$lentFor ? [P::REPORTS_VIEW] : [];
+            }
+        });
+        $one = $this->employeeWith($this->oursOffice, ['financial_analysis'], [P::FINANCE_VIEW]);
+        $tables = fn (string $act): int => count([self::$lentFor = $act, $this->useAs($one, $this->oursOffice, 'financial_analysis', self::MAY)->tables][1]);
+        $this->assertSame([0, 1], [$tables('simulate'), $tables('read_figures')]);
     }
 
     #[Test]

@@ -46,7 +46,7 @@ const read = ref([]);
 const missing = ref({});
 const isNamed = computed(() => props.choices === null || chosen.value !== null);
 
-const foreseen = useWorkforceResource((ask) => ask('/emergency/foreseen', { scope: props.scope, ...(chosen.value === null ? {} : { target: chosen.value }) }), { of, ready: () => isNamed.value, also: () => chosen.value });
+const foreseen = useWorkforceResource((ask) => ask('/emergency/foreseen', { scope: props.scope, kind: props.kind, ...(chosen.value === null ? {} : { target: chosen.value }) }), { of, ready: () => isNamed.value, also: () => chosen.value });
 const told = computed(() => foreseen.data.value?.data ?? null);
 const counted = computed(() => ['running', 'waiting', 'employees', ...(props.scope === 'everything' ? ['offices'] : [])].filter((key) => told.value.work[key] > 0)
     .map((key) => tn(`workforce.parts.rest.${key}`, told.value.work[key], { n: formatNumber(told.value.work[key], { locale: locale.value }) })));

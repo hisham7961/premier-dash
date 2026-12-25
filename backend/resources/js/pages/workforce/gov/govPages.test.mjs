@@ -173,6 +173,14 @@ test('stopping an office says first what it does, and every warning is confirmed
     page.close();
 });
 
+test('what a stop would do is asked as a stop, so a paused office can be stopped', async () => {
+    const page = await open('/workforce/emergency', { '/emergency': emergency({ standing: [holdOf(5, 'office', 'rests')] }), 'POST /emergency': { data: holdOf(9, 'office', 'stopping') } });
+    await page.click('Stop the office');
+    const { query } = page.asked.find(({ path }) => path.endsWith('/emergency/foreseen'));
+    assert.deepEqual([query.get('scope'), query.get('kind')], ['office', 'stop']);
+    page.close();
+});
+
 test('an employee is chosen by name, and what rests already is not offered again', async () => {
     const page = await open('/workforce/emergency', { '/emergency/foreseen': foreseen({ warnings: [] }), 'POST /emergency': { data: holdOf(9, 'employee', 'rests') } });
     await page.click('Choose an employee');

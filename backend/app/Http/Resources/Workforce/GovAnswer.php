@@ -90,8 +90,13 @@ final readonly class GovAnswer
     public function request(Approval $one, WorkforceOffice $office, User $reader): array
     {
         $here = ApprovalCenter::isAnsweredHere($one);
-        $mayAnswer = $this->gate->mayAnswer($reader, $one);
-        $why = $one->isPending() && ! $mayAnswer ? $this->gate->whyNotTheirs($reader, $one) : null;
+        // What somebody wrote beside work that is not open to this reader tells of it as well.
+        $isKept = $here && WhatIsAsked::isKeptFrom($one, $reader);
+        $mayAnswer = ! $isKept && $this->gate->mayAnswer($reader, $one);
+        $why = match (true) {
+            ! $one->isPending() || $mayAnswer => null,
+            default => $this->gate->whyNotTheirs($reader, $one) ?? ($isKept ? 'the_work_is_not_open_to_you' : null),
+        };
         $title = $here ? WhatIsAsked::title($one) : null;
 
         return [
@@ -99,8 +104,8 @@ final readonly class GovAnswer
             'operation' => ['key' => $one->operation, 'name' => (string) (__('legal.approval_operation', [], 'en')[$one->operation] ?? $one->operation), 'name_ar' => (string) (__('legal.approval_operation', [], 'ar')[$one->operation] ?? $one->operation)],
             'of' => self::centerOf($one), 'answered_here' => $here, 'to' => self::pageOf($one, $office),
             'status' => $one->status, 'title' => $title['en'] ?? null, 'title_ar' => $title['ar'] ?? null, 'version' => $one->subject_version, 'digest' => $here ? $one->payload_digest : null,
-            'asked_by' => StaffAnswer::person($one->requester), 'asked_at' => $one->requested_at?->toIso8601String(), 'note' => $here ? $one->request_note : null,
-            'decided_by' => StaffAnswer::person($one->decider), 'decided_at' => $one->decided_at?->toIso8601String(), 'answer' => $here ? $one->decision_note : null, 'expires_at' => $one->expires_at?->toIso8601String(),
+            'asked_by' => StaffAnswer::person($one->requester), 'asked_at' => $one->requested_at?->toIso8601String(), 'note' => $here && ! $isKept ? $one->request_note : null,
+            'decided_by' => StaffAnswer::person($one->decider), 'decided_at' => $one->decided_at?->toIso8601String(), 'answer' => $here && ! $isKept ? $one->decision_note : null, 'expires_at' => $one->expires_at?->toIso8601String(),
             'may' => [...($mayAnswer && $here ? ['approve', 'refuse'] : []), ...($here && $one->isPending() && (int) $one->requested_by === (int) $reader->id ? ['withdraw'] : [])],
             'waits_for_you' => $mayAnswer,
             'why_not_yours' => $why === null ? null : self::sentences([$why])[0],
@@ -113,6 +118,7 @@ final readonly class GovAnswer
     {
         $here = ApprovalCenter::isAnsweredHere($one);
         $line = $this->request($one, $office, $reader);
+        $isKept = $here && WhatIsAsked::isKeptFrom($one, $reader);
         // What the button would be refused with is said where the button would stand.
         $against = $here && in_array('approve', $line['may'], true) ? $this->who->against($one, $reader) : [];
 
@@ -122,10 +128,10 @@ final readonly class GovAnswer
             'in_the_way' => self::sentences($against),
             'decides' => $this->decides($one, $office),
             'asked' => $here ? $this->words->of($one, (array) $one->payload, $reader) : [],
-            'about' => $here ? $this->aboutOf($one, $office) : null,
+            'about' => $here && ! $isKept ? $this->aboutOf($one, $office) : null,
             'steps' => ApprovalEvent::query()->where('approval_id', $one->id)->with('actor')->orderBy('id')->get()->map(static fn (ApprovalEvent $step): array => [
                 'action' => $step->action, 'from' => $step->from_status, 'to' => $step->to_status, 'by' => StaffAnswer::person($step->actor), 'at' => $step->occurred_at?->toIso8601String(),
-                'note' => $here && $step->action !== ApprovalEvent::REFUSED ? $step->note : null,
+                'note' => $here && ! $isKept && $step->action !== ApprovalEvent::REFUSED ? $step->note : null,
                 'because' => $here && $step->action === ApprovalEvent::REFUSED ? self::sentences(array_values(array_filter(explode(' ', (string) $step->note)))) : [],
             ])->all(),
         ];
@@ -256,17 +262,21 @@ final readonly class GovAnswer
     public function hold(WorkforceHold $one, ?WorkforceOffice $office, User $reader): array
     {
         $isTheirs = $one->office_id !== null || $this->desk->mayPlace(null, WorkforceHold::EVERYTHING, $reader);
-        $running = $one->lifted_at !== null || $one->confirmed_at !== null ? 0 : $this->book->running($one)->count();
+        // Everything is told here as far as it is of here: what stood still or still runs elsewhere is of those offices.
+        $told = $this->desk->officesTold($office, $reader);
+        $running = $one->lifted_at !== null ? 0 : $this->book->running($one)->whereIn('office_id', $told)->count();
+        $isOfAll = $one->office_id !== null || ($office === null && $isTheirs);
 
         return [
             'id' => (int) $one->id, 'office_id' => $one->office_id, 'scope' => self::said('scopes', $one->scope), 'kind' => self::said('kinds', $one->kind), 'about' => $this->heldOf($one),
             'why' => $isTheirs ? $one->why : null, 'asked_by' => $isTheirs ? StaffAnswer::person($one->asker) : null, 'asked_at' => $one->asked_at->toIso8601String(),
-            'ran' => count($one->ran), 'still_running' => $running, 'in_flight' => $running === 0 ? null : $this->inFlight($one, $reader), 'state' => match (true) {
+            'ran' => $this->book->ranIn($one, $told), 'still_running' => $running, 'in_flight' => $running === 0 ? null : $this->inFlight($one, $office, $reader), 'state' => match (true) {
                 $one->lifted_at !== null => 'lifted',
-                $one->confirmed_at !== null => 'rests',
-                default => 'stopping',
+                $running > 0 || ($isOfAll && $one->confirmed_at === null) => 'stopping',
+                default => 'rests',
             },
-            'confirmed_at' => $one->confirmed_at?->toIso8601String(), 'lifted_by' => $isTheirs ? StaffAnswer::person($one->lifter) : null, 'lifted_at' => $one->lifted_at?->toIso8601String(), 'lifted_why' => $isTheirs ? $one->lifted_why : null,
+            // When all of it had come to rest tells of other offices as well.
+            'confirmed_at' => $isOfAll && $running === 0 ? $one->confirmed_at?->toIso8601String() : null, 'lifted_by' => $isTheirs ? StaffAnswer::person($one->lifter) : null, 'lifted_at' => $one->lifted_at?->toIso8601String(), 'lifted_why' => $isTheirs ? $one->lifted_why : null,
             'may' => $one->lifted_at === null && $this->desk->mayLift($one, $office, $reader) ? ['lift'] : [], 'lifting_takes_a_reason' => $one->kind === WorkforceHold::STOP,
         ];
     }
@@ -295,15 +305,16 @@ final readonly class GovAnswer
     }
 
     /**
-     * What is held for calls under way of work that ends: it was sent and is billed. Null for whoever may not see costs.
+     * What is held for calls under way of work that ends, in the offices this reader is told of: it was sent and is
+     * billed. Null for whoever may not see costs.
      *
      * @return array{amount: string, currency: string}|null
      */
-    public function inFlight(WorkforceHold $hold, User $reader): ?array
+    public function inFlight(WorkforceHold $hold, ?WorkforceOffice $here, User $reader): ?array
     {
         $held = BigDecimal::zero();
 
-        foreach ($this->book->running($hold)->get(['id', 'office_id'])->groupBy('office_id') as $officeId => $orders) {
+        foreach ($this->book->running($hold)->whereIn('office_id', $this->desk->officesTold($here, $reader))->get(['id', 'office_id'])->groupBy('office_id') as $officeId => $orders) {
             $office = WorkforceOffice::query()->whateverTheOffice()->with('members')->find($officeId);
 
             if ($office === null || ! OfficesInReach::holdsFor($reader, P::WORKFORCE_VIEW_COSTS, $office)) {

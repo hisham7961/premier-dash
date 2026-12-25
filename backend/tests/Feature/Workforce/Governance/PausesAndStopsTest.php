@@ -8,6 +8,9 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Research\Limits\ResearchPauses;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Actor;
+use App\Domain\Workforce\Contracts\Holds;
+use App\Domain\Workforce\Governance\HoldBook;
+use App\Domain\Workforce\Offices\OfficeDesk;
 use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\Stage;
 use App\Models\AiProvider;
@@ -17,7 +20,10 @@ use App\Models\WorkforceEvent;
 use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use Closure;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\PaysForTheWorkforce;
@@ -112,6 +118,90 @@ final class PausesAndStopsTest extends TestCase
         $this->pastTheDoors(static fn () => $order->forceFill(['stage' => 'queued'])->save());
         $this->artisan('premier:workforce-governance')->assertSuccessful();
         $this->asks($this->guard, 'GET', 'emergency')->assertJsonPath('data.standing.0.state', 'rests');
+    }
+
+    #[Test]
+    public function a_paused_office_is_foreseen_as_one_that_can_be_stopped(): void
+    {
+        $this->asks($this->guard, 'POST', 'emergency', ['scope' => 'office', 'why' => 'Lunch'])->assertCreated();
+        $foreseen = fn (string $kind): array => $this->asks($this->guard, 'GET', "emergency/foreseen?scope=office&kind={$kind}")->assertOk()->json('data');
+        $this->assertSame([false, true], [$foreseen('pause')['may'], $foreseen('stop')['may']]);
+        $this->asks($this->guard, 'POST', 'emergency', ['scope' => 'office', 'kind' => 'stop', 'why' => 'Smoke'])->assertCreated();
+        $this->assertSame(['it_rests_already'], array_column($foreseen('stop')['problems'], 'code'));
+    }
+
+    #[Test]
+    public function work_a_person_may_not_read_is_stopped_by_them_all_the_same(): void
+    {
+        $order = $this->order($this->oursOffice, $one = $this->employ($this->oursOffice), ['stage' => 'running', 'needs' => [P::FINANCE_VIEW_PROFIT]]);
+        $part = $this->order($this->oursOffice, $one, ['stage' => 'queued', 'parent_id' => $order->id, 'depth' => 1], $this->guard);
+        $this->runs = true;
+        $this->asks($this->guard, 'GET', 'emergency/foreseen?scope=office')->assertJsonPath('data.work.running', 1);
+        $this->asks($this->guard, 'POST', 'emergency', ['scope' => 'office', 'kind' => 'stop', 'why' => 'Smoke'])->assertCreated()->assertJsonPath('data.state', 'stopping')->assertJsonPath('data.still_running', 1);
+        $this->assertSame([[(int) $order->id, 'Smoke']], $this->toldToStop);
+
+        // A stop above it holds as well for somebody to whom that is not open.
+        $this->pastTheDoors(fn () => DB::transaction(function () use ($order): void {
+            app(HoldBook::class)->ends($this->oursOffice, 'office', null, $this->owner, 'It is over');
+            app(HoldBook::class)->begins($this->oursOffice, 'run', (int) $order->id, 'Invented', $this->owner);
+        }));
+        $this->assertSame('run', $this->inOffice($this->oursOffice, $this->guard, fn (): ?string => app(Holds::class)->on(ActingFor::employee($one, $this->guard, $this->oursOffice, [], $part))?->scope));
+    }
+
+    #[Test]
+    public function a_stop_holds_the_work_of_its_offices_before_it_looks_and_tells_what_runs_however_late_it_began(): void
+    {
+        $order = $this->order($this->oursOffice, $this->employ($this->oursOffice), ['stage' => 'queued']);
+        $asked = [];
+        DB::listen(static function (QueryExecuted $one) use (&$asked): void {
+            $asked[] = match (true) {
+                str_contains($one->sql, "hashtext('workforce.orders')") => 'the work of '.$one->bindings[0].' is held',
+                str_contains($one->sql, 'for update'), str_contains($one->sql, 'from "workforce_orders"') => 'a row is read',
+                default => null,
+            };
+        });
+        $stops = function (Closure $does) use (&$asked): array {
+            $asked = [];
+            $this->pastTheDoors(static fn (): mixed => DB::transaction($does));
+            $before = array_slice($asked = array_values(array_filter($asked)), 0, (int) array_search('a row is read', $asked, true));
+
+            return array_values(array_unique($before));
+        };
+        $held = static fn (iterable $offices): array => collect($offices)->map(static fn (int $id): string => 'the work of '.$id.' is held')->all();
+        $all = $this->pastTheDoors(static fn (): array => WorkforceOffice::query()->orderBy('id')->pluck('id')->map(intval(...))->all());
+        // Whoever begins work asks for the holds with the same thing held, so one of the two comes first.
+        $this->assertSame($held($all), $stops(fn () => app(HoldBook::class)->begins(null, 'everything', null, 'Invented', $this->owner, 'stop')));
+        $this->assertSame($held([(int) $this->theirsOffice->id]), $stops(fn () => app(OfficeDesk::class)->put($this->theirsOffice, WorkforceOffice::STOPPED, $this->owner, 'Invented')));
+        $this->pastTheDoors(fn () => app(HoldBook::class)->ends(null, 'everything', null, $this->owner, 'It is over'));
+
+        $this->asks($this->guard, 'POST', 'emergency', ['scope' => 'office', 'kind' => 'stop', 'why' => 'Smoke'])->assertCreated()->assertJsonPath('data.state', 'rests');
+        $this->pastTheDoors(static fn () => $order->forceFill(['stage' => 'running'])->save());
+        $told = $this->asks($this->guard, 'GET', 'emergency')->json('data.standing.0');
+        $this->assertSame(['stopping', 1], [$told['state'], $told['still_running']]);
+    }
+
+    #[Test]
+    public function of_a_stop_over_everything_each_reads_what_ran_in_offices_that_are_open_to_them(): void
+    {
+        $theirs = $this->employ($this->theirsOffice);
+        array_map(fn (): WorkforceOrder => $this->order($this->theirsOffice, $theirs, ['stage' => 'running'], $this->stranger), [1, 2, 3]);
+        $this->order($this->oursOffice, $this->employ($this->oursOffice), ['stage' => 'running']);
+        $this->runs = true;
+        $administers = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_ADMINISTER], [$this->books['ours']->id]);
+        $center = fn (User $who, string $how, string $where = '', array $with = []): TestResponse => $this->callAs($who, $how, '/api/v1/workforce/center/emergency'.$where, $with);
+
+        $told = $center($administers, 'GET', '/foreseen?scope=everything')->assertOk()->json('data');
+        $this->assertSame([['running' => 1, 'waiting' => 0, 'employees' => 1, 'offices' => 1], ['offices_beyond_yours_rest_as_well']], [$told['work'], array_column($told['warnings'], 'key')]);
+        $told = $center($this->owner, 'GET', '/foreseen?scope=everything')->assertOk()->json('data');
+        $this->assertSame([4, 2, []], [$told['work']['running'], $told['work']['employees'], $told['warnings']]);
+
+        $center($administers, 'POST', '', ['scope' => 'everything', 'why' => 'Smoke'])->assertUnprocessable()->assertJsonPath('problems', ['confirm_what_it_means']);
+        $center($administers, 'POST', '', ['scope' => 'everything', 'why' => 'Smoke', 'confirmed' => ['offices_beyond_yours_rest_as_well']])->assertCreated()->assertJsonPath('data.ran', 1);
+        $here = fn (): array => array_intersect_key($this->asks($this->guard, 'GET', 'emergency')->assertOk()->json('data.standing.0'), ['ran' => 0, 'still_running' => 0, 'state' => 0, 'confirmed_at' => 0]);
+        $this->assertEquals(['ran' => 1, 'still_running' => 1, 'state' => 'stopping', 'confirmed_at' => null], $here());
+        $this->pastTheDoors(fn () => WorkforceOrder::query()->where('office_id', $this->oursOffice->id)->update(['stage' => 'queued']));
+        $this->assertEquals(['ran' => 1, 'still_running' => 0, 'state' => 'rests', 'confirmed_at' => null], $here(), 'That work of others still runs is not told here.');
+        $this->assertSame([4, 3, 'stopping'], array_values(array_intersect_key($center($this->owner, 'GET')->assertOk()->json('data.standing.0'), ['ran' => 0, 'still_running' => 0, 'state' => 0])));
     }
 
     #[Test]
@@ -234,7 +324,7 @@ final class PausesAndStopsTest extends TestCase
         return $this->pastTheDoors(static fn (): Stage => $order->refresh()->stage);
     }
 
-    private function board(\Closure $does): array
+    private function board(Closure $does): array
     {
         return $this->inOffice($this->oursOffice, $this->insider, static fn (): array => $does(app(OrderBoard::class)));
     }

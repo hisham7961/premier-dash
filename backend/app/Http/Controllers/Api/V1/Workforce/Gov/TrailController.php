@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Api\V1\Workforce\Gov;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\TrailReaders;
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Workforce\Offices\OfficeClock;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workforce\Gov\ReadTrailRequest;
 use App\Http\Resources\Workforce\StaffAnswer;
@@ -14,6 +14,7 @@ use App\Http\Resources\Workforce\TrailInWords;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Models\WorkforceOffice;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 
@@ -22,7 +23,7 @@ final class TrailController extends Controller
 {
     private const PER_PAGE = 50;
 
-    public function __invoke(ReadTrailRequest $request, WorkforceOffice $office, CompanyContext $companies): JsonResponse
+    public function __invoke(ReadTrailRequest $request, WorkforceOffice $office, CompanyContext $companies, OfficeClock $clock): JsonResponse
     {
         $asked = $request->validated();
         // An act in the office of a group has an entry under each of its companies. Here it is told once.
@@ -32,8 +33,8 @@ final class TrailController extends Controller
         $found = $entries()->with('user')
             ->when($asked['action'] ?? null, static fn (Builder $all, string $action): Builder => str_ends_with($action, '.') ? $all->where('action', 'like', addcslashes($action, '%_\\').'%') : $all->where('action', $action))
             ->when($asked['person'] ?? null, static fn (Builder $all, int|string $person): Builder => $all->where('user_id', $person))
-            ->when($asked['from'] ?? null, static fn (Builder $all, string $day): Builder => $all->where('created_at', '>=', BusinessTime::dayStart($day)))
-            ->when($asked['to'] ?? null, static fn (Builder $all, string $day): Builder => $all->where('created_at', '<', BusinessTime::dayStart($day)->addDay()))
+            ->when($asked['from'] ?? null, static fn (Builder $all, string $day): Builder => $all->where('created_at', '>=', $clock->dayStart($office, $day)))
+            ->when($asked['to'] ?? null, static fn (Builder $all, string $day): Builder => $all->where('created_at', '<', $clock->dayStart($office, CarbonImmutable::parse($day)->addDay()->toDateString())))
             ->orderByDesc('id')->paginate((int) ($asked['per_page'] ?? self::PER_PAGE));
 
         return response()->json([

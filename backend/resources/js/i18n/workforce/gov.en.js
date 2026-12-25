@@ -61,7 +61,7 @@ export default {
     acts: {
         because: 'Reason', kept: 'It is kept with it, for whoever looks it up later.',
         policyTitle: 'Add a rule', policyBody: 'It holds from the next step of every employee on. A rule for the same act, department and data ends the one before it.', policyAct: 'Add the rule', policySaid: 'The rule holds.',
-        act: 'What it is about', rule: 'What holds', department: 'Department', departmentHint: 'Empty means the whole office.', data: 'Data', dataHint: 'Empty means every class of data.',
+        act: 'What it is about', rule: 'What holds', department: 'Department', departmentHint: 'Empty means the whole office.', data: 'Data', dataHint: 'Empty means every class of data. A class is meant from there up, and what reads data of a class nobody can say falls under the rule as well.',
         endTitle: 'End the rule on {act}?', endBody: 'Employees may do it again as far as their level and their terms allow.', end: 'End the rule', ended: 'The rule has ended.',
         grantTitle: 'Ask for permissions for an employee', grantBody: 'Somebody else who holds all of them decides. The employee never gets more than the person it works for.', grantAct: 'Send the request', grantSaid: 'It waits for an approval.',
         employee: 'Employee', order: 'For one task', orderHint: 'Empty means all of its work.', permissions: 'Permissions', onlyFor: 'Only for these acts', onlyForHint: 'Empty means everything its level allows.', days: 'For how many days', daysHint: 'At most {n}.', purpose: 'What for',
