@@ -11,9 +11,11 @@ use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Plans\FollowsUp;
 use App\Domain\Workforce\Skills\SkillResult;
+use App\Domain\Workforce\Work\Results;
 use App\Models\Approval;
 use App\Models\StrategyDecision;
 use App\Models\User;
+use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePlan;
@@ -92,6 +94,28 @@ final class ProjectsTest extends TestCase
         $order = $this->part($project, 'results');
         self::assertSame([], $this->inOffice($this->oursOffice, $this->insider, static fn (WorkforceOffice $office, User $by): array => app(OrderBoard::class)->goOn($order, ActingFor::person($by, $office))));
         self::assertSame(WorkforceProject::COMPLETED, $this->workersCome($project)->state);
+    }
+
+    public function test_a_step_whose_result_a_person_refuses_does_not_count_and_the_project_says_so(): void
+    {
+        $this->openTheProjects();
+        $this->hire($this->rolesOf('month_of_finance'));
+        $project = $this->begun(self::FINANCE);
+        $this->pastTheDoors(fn () => WorkforceOrder::query()->whereKey($this->part($project, 'cash')->id)->update(['risk' => 'sensitive', 'reviewer_user_id' => $this->insider->id]));
+
+        for ($i = 0; $i < 8; $i++) {
+            $this->aWorkerComes();
+        }
+
+        $made = $this->results($this->part($project, 'cash'))->last();
+        self::assertSame(WorkforceDeliverable::IN_REVIEW, $made->state);
+        self::assertSame([], $this->inOffice($this->oursOffice, $this->insider, static fn (WorkforceOffice $office, User $by): array => app(Results::class)->settle((int) $made->id, WorkforceDeliverable::REFUSED, ActingFor::person($by, $office), 'These are not our accounts')));
+        $project = $this->workersCome($project);
+
+        self::assertSame(WorkforceProject::COMPLETED, $project->state);
+        $joined = $this->results($project->whole)->last()->content;
+        self::assertContains('cash', array_column($joined['unknown'], 'part'));
+        self::assertNotNull($this->steps($project)['cash']->left_out);
     }
 
     public function test_a_person_goes_on_without_a_step(): void

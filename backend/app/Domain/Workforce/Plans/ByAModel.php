@@ -6,8 +6,6 @@ namespace App\Domain\Workforce\Plans;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Wording\StrategyWriter;
-use App\Domain\Research\Limits\Errand;
-use App\Domain\Research\Limits\ResearchModule;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Playbooks;
 use App\Domain\Workforce\Offices\OfficeContext;
@@ -52,7 +50,7 @@ final readonly class ByAModel
         $as = ActingFor::employee($chief, $acting->user, $acting->office, $chief->version->terms['permissions'] ?? []);
         $said = $this->offices->as($as, fn (WorkforceOffice $office, User $user): ?array => $this->writer->fill(
             $form, $request, (int) $company->id, [(string) $company->displayName('en'), (string) $company->displayName('ar')],
-            Errand::for($company, ResearchModule::OFFICER, 'workforce.plan.'.$office->id, askedBy: $user, paidBy: $user), $user, array_values($may['allowed'] ?? []),
+            null, $user, array_values($may['allowed'] ?? []),
         ));
 
         return $said === null ? [null, 'no_words_that_fit'] : [$said, null];

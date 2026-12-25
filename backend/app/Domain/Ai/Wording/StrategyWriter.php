@@ -122,10 +122,11 @@ final readonly class StrategyWriter
      *
      * @param  string  $form  the form and what may stand in it, in English
      * @param  list<string>  $names  names that do not leave the house as they are
+     * @param  Errand|null  $errand  the research it is paid as; without one the account of the work it is asked in pays
      * @param  list<string>  $only  the models that may be asked, by their name at the gateway; none named, any
      * @return array{said: array<string, mixed>, model: string}|null
      */
-    public function fill(string $form, string $request, int $company, array $names, Errand $errand, User $reader, array $only = []): ?array
+    public function fill(string $form, string $request, int $company, array $names, ?Errand $errand, User $reader, array $only = []): ?array
     {
         if (trim($request) === '' || ! AiGateway::enabled()) {
             return null;
