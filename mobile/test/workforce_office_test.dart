@@ -5,7 +5,6 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/json.dart';
@@ -16,6 +15,7 @@ import 'package:premier_dashboard/ui/office/office_kit.dart';
 import 'package:premier_dashboard/ui/office/office_stage.dart';
 import 'package:premier_dashboard/ui/screens/workforce/office/look_screens.dart';
 import 'package:premier_dashboard/ui/screens/workforce/office/office_list.dart';
+import 'package:premier_dashboard/ui/screens/workforce/office/office_plan.dart';
 import 'package:premier_dashboard/ui/screens/workforce/office/office_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/office/rooms_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/office/versions_screen.dart';
@@ -289,29 +289,74 @@ void main() {
       expect(screen.lines.where((line) => line.contains('workforce.')), isEmpty);
     });
 
-    testWidgets('a floor is read out by its rooms and people, each with their state in words', (
+    testWidgets(
+      'the plan is read out by its rooms and people, and gives every act of the picture',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        final now = mapOf(
+          peopled(mapOf(_houses['group']), _furniture, many: 12, floor: 'f1')['data'],
+        );
+        final screen = await _open(tester, _office, answers: _answers(now: now));
+        await _untilDrawn(tester);
+        await tester.ensureVisible(find.byTooltip('Plan'));
+        for (final act in [
+          'Nearer',
+          'Further',
+          'See the whole of it',
+          'Show all names',
+          'Full screen',
+        ]) {
+          expect(find.byTooltip(act), findsOneWidget, reason: act);
+        }
+        final chip = find.ancestor(
+          of: find.textContaining('Growth'),
+          matching: find.byType(ChoiceChip),
+        );
+        await tester.ensureVisible(chip.first);
+        await tester.pump();
+        await tester.tap(chip.first);
+        await screen.settle();
+        await tester.tap(find.byTooltip('Plan'));
+        await screen.settle();
+        for (final one in listOf(now['figures']).cast<Json>().take(4)) {
+          final said = '${mapOf(one['said'])['en']}';
+          final read = find.descendant(
+            of: find.byType(OfficePlan),
+            matching: find.bySemanticsLabel(RegExp('${one['name']}.*$said')),
+          );
+          expect(read, findsWidgets, reason: '${one['name']}: $said');
+        }
+        expect(find.bySemanticsLabel(RegExp('Marketing')), findsWidgets);
+        semantics.dispose();
+      },
+    );
+
+    testWidgets('asks and draws nothing while the app is away, and looks at once when it is back', (
       tester,
     ) async {
-      final semantics = tester.ensureSemantics();
-      await _open(tester, _office);
+      final screen = await _open(tester, _office);
       await _untilDrawn(tester);
-      final said = <String>[];
-      void read(SemanticsNode node) {
-        said.add('${node.label} ${node.tooltip}');
-        node.visitChildren((child) {
-          read(child);
-          return true;
-        });
+      int asked() => screen.asked.where((one) => one.path == '$office/events').length;
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
       }
-
-      read(
-        tester.binding.pipelineOwner.semanticsOwner?.rootSemanticsNode ??
-            tester.getSemantics(find.byType(OfficeScreen)),
-      );
-      for (final act in ['Nearer', 'Further', 'Plan', 'Full screen', 'Show all names']) {
-        expect(said.any((one) => one.contains(act)), isTrue, reason: act);
+      final before = asked();
+      await tester.pump(const Duration(minutes: 2));
+      expect(asked(), before);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      for (final state in [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
       }
-      semantics.dispose();
+      await screen.settle();
+      expect(asked(), before + 1);
     });
 
     testWidgets('a house of several floors stands as its front, and a floor is chosen by name', (
@@ -332,6 +377,54 @@ void main() {
       await screen.settle();
       expect(tester.widget<ChoiceChip>(chip.first).selected, isTrue);
     });
+
+    testWidgets(
+      'a press on somebody goes to their floor and to them, and buttons go nearer and back',
+      (tester) async {
+        final now = mapOf(peopled(mapOf(_houses['company']), _furniture, many: 30)['data']);
+        final waiting = listOf(now['figures'])
+            .cast<Json>()
+            .firstWhere((one) => mapOf(one['desk'])['floor'] == 'f2' && one['state'] == 'failed');
+        final screen = await _open(
+          tester,
+          _office,
+          size: const Size(390, 2400),
+          answers: _answers(
+            now: now,
+            more: {
+              '$office/figures/${waiting['id']}': {
+                'data': {
+                  ...mapOf(mapOf(kept('office')['$office/figures/d1'])['data']),
+                  'figure': waiting,
+                },
+              },
+            },
+          ),
+        );
+        await _untilDrawn(tester);
+        await tester.tap(find.textContaining('${waiting['name']}').first);
+        await screen.settle();
+        await _untilDrawn(tester);
+        final chip = find.ancestor(
+          of: find.textContaining('First floor'),
+          matching: find.byType(ChoiceChip),
+        );
+        expect(tester.widget<ChoiceChip>(chip.first).selected, isTrue);
+        expect(screen.says('${mapOf(waiting['said'])['en']}'), isTrue);
+
+        final stage = tester.state<OfficeStageState>(find.byType(OfficeStage));
+        expect(stage.isNear, isTrue, reason: 'to them, and not only to their floor');
+        await tester.tap(find.byTooltip('See the whole of it'));
+        await screen.settle();
+        expect(stage.isNear, isFalse);
+        await tester.tap(find.byTooltip('Nearer'));
+        await screen.settle();
+        expect(stage.isNear, isTrue);
+        await tester.tap(find.byTooltip('Further'));
+        await screen.settle();
+        expect(stage.isNear, isFalse);
+      },
+    );
 
     testWidgets('sixty people on one floor stand there, each in one place', (tester) async {
       final now = mapOf(

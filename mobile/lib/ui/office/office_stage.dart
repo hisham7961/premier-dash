@@ -426,9 +426,7 @@ class OfficeStageState extends State<OfficeStage> with SingleTickerProviderState
           return RawGestureDetector(
             gestures: {
               _Grip: GestureRecognizerFactoryWithHandlers<_Grip>(
-                () => _Grip(
-                  () => isNear || _house != null && _bounds.width * _points > _box.width + 2,
-                ),
+                () => _Grip(() => isNear),
                 (grip) => grip
                   ..onStart = (_) {
                     _glide.stop();

@@ -197,7 +197,8 @@ Map<String, dynamic> peopled(
     for (final (n, (seat, meets)) in places.indexed) figureAt(n, seat, meets: meets),
     // And whoever is left has no place of their own and stands in a room.
     if (floor != null)
-      for (var n = places.length; n < many; n++) {...figureAt(n, places[n - places.length].$1), 'seat': null},
+      for (var n = places.length; n < many; n++)
+        {...figureAt(n, places[n - places.length].$1), 'seat': null},
   ];
   Map<String, dynamic> count(String key) {
     final all = <String, dynamic>{};

@@ -14,6 +14,30 @@ const _roomKinds = {
 };
 const _sides = ['n', 'e', 's', 'w'];
 
+const _chair = 0.24; // half as wide as a chair stands on the floor, less what nobody sees
+
+/// How far a place lies from the nearest edge of a piece, however that is turned; 0 on it.
+double _beside(SeatPlan seat, PiecePlan piece) {
+  final at = turned(seat.x - piece.x, seat.z - piece.z, -piece.turn);
+  final straight = PiecePlan(
+    id: '',
+    kind: piece.kind,
+    is_: piece.is_,
+    x: 0,
+    z: 0,
+    turn: 0,
+    floor: '',
+    room: null, //
+  );
+  return [
+    for (final b in straight.blocks)
+      Spot(
+        math.max(math.max(b.x1 - at.x, 0), at.x - b.x2),
+        math.max(math.max(b.z1 - at.z, 0), at.z - b.z2),
+      ).to(const Spot(0, 0)),
+  ].reduce(math.min);
+}
+
 double _n(Object? said) => (said as num? ?? 0).toDouble();
 
 List<String> problemsOf(Map<String, dynamic> layout, Furniture furniture) {
@@ -40,6 +64,12 @@ List<String> problemsOf(Map<String, dynamic> layout, Furniture furniture) {
         for (final b in all.skip(n + 1))
           if (Spot(a.x, a.z).to(Spot(b.x, b.z)) < 0.6)
             'seats ${a.id} and ${b.id}: one on the other',
+    // The places with a chair of their own; one sits on a sofa itself.
+    for (final floor in house.floors)
+      for (final seat in floor.seats.where((s) => const {'work', 'meet', 'visit'}.contains(s.kind)))
+        for (final piece in floor.pieces)
+          if (piece.is_.isSolid && piece.id != seat.piece && _beside(seat, piece) < _chair)
+            'seat ${seat.id} and piece ${piece.id}: one on the other',
     for (final floor in house.floors)
       for (final seat in _unreached(floor))
         'seat ${seat.id}: no way to it from the entrance or the lift',
