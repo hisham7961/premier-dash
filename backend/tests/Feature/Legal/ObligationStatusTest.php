@@ -307,6 +307,7 @@ class ObligationStatusTest extends TestCase
     #[Test]
     public function evidence_that_expires_takes_the_status_with_it(): void
     {
+        $this->travelTo('2026-12-20 09:00:00');
         $obligation = $this->owed();
         $this->accepted($obligation, ['valid_until' => '2027-01-31']);
         self::assertSame(LegalObligation::COMPLIANT, $this->only()->compliance_status);

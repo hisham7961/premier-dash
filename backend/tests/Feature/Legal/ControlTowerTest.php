@@ -344,7 +344,7 @@ final class ControlTowerTest extends TestCase
 
         $late = $this->obligation($entity, ['due_on' => '2026-01-31'], 0);
         $this->obligation($entity, ['due_on' => '2026-01-31', 'compliance_status' => LegalObligation::COMPLIANT], 1);
-        $this->obligation($entity, ['due_on' => '2027-06-30'], 2);
+        $this->obligation($entity, ['due_on' => now()->addMonths(6)->toDateString()], 2);
         $this->obligation($entity, ['due_on' => '2026-01-31', 'applicability' => 'unknown',
             'compliance_status' => LegalObligation::UNKNOWN], 3);
         $this->obligation($entity, [], 4);

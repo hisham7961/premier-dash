@@ -215,7 +215,7 @@ final class RequirementsTest extends TestCase
 
         $cover = fn (string $type, array $more = []): int => $this->record('insurance_policy', 'Fixture '.$type, [
             'cover_type' => $type, 'insurer' => 'Fixture Insurance', 'policy_number' => 'P-1',
-            'insured_sum' => ['amount' => '1000', 'currency' => 'AED'], 'starts_on' => '2025-06-01', 'ends_on' => '2027-06-01', ...$more,
+            'insured_sum' => ['amount' => '1000', 'currency' => 'AED'], 'starts_on' => '2025-06-01', 'ends_on' => now()->addMonths(6)->toDateString(), ...$more,
         ], ['jurisdiction_id' => $this->country()->id]);
 
         $cover('public_liability');

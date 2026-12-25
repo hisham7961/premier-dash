@@ -14,6 +14,7 @@ use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalRuleVersion;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
@@ -224,7 +225,7 @@ final class ThresholdForecastApiTest extends TestCase
     public function a_month_before_the_entity_existed_is_not_counted_as_a_month_it_sold_nothing(): void
     {
         $entity = $this->linkedEntity();
-        $entity->forceFill(['formation_date' => now()->startOfMonth()->subMonthsNoOverflow(11)->toDateString()])->save();
+        $entity->forceFill(['formation_date' => $this->monthBack(11)->toDateString()])->save();
         $this->risingHistory();
         $this->threshold('500000');
 
@@ -241,7 +242,7 @@ final class ThresholdForecastApiTest extends TestCase
         self::assertSame(25, $coverage['months_before_formation']);
         self::assertSame(11, $coverage['months_measured']);
         self::assertSame(
-            now()->startOfMonth()->subMonthsNoOverflow(11)->toDateString(),
+            $this->monthBack(11)->toDateString(),
             $coverage['formation_date'],
         );
     }
@@ -363,8 +364,14 @@ final class ThresholdForecastApiTest extends TestCase
             base: $base,
             tax: null,
             // Mid-month, so the month a row lands in cannot depend on the day the suite runs.
-            date: now()->startOfMonth()->subMonthsNoOverflow($months)->addDays(14)->toDateString(),
+            date: $this->monthBack($months)->addDays(14)->toDateString(),
         );
+    }
+
+    /** The month that lies so many months back where the company keeps its day: for some hours another one than the server's. */
+    private function monthBack(int $months): CarbonImmutable
+    {
+        return app(EntityClock::class)->today(LegalEntity::query()->withoutLegalEntityScope()->firstOrFail())->startOfMonth()->subMonthsNoOverflow($months);
     }
 
     private function threshold(string $amount, string $window = 'rolling_12_months', string $measures = DerivedFigure::TURNOVER): LegalRuleVersion

@@ -49,6 +49,8 @@ final class OwnBooksTest extends TestCase
     {
         parent::setUp();
 
+        // The books of these tests are of 2026, and what a page shows first is the year it is read in.
+        $this->travelTo('2026-12-10 09:00:00');
         $this->seedPermissions();
         [, $this->company] = $this->seedCompanies();
         $this->entity = $this->entityOf(null, ['name' => 'Example Consulting']);
