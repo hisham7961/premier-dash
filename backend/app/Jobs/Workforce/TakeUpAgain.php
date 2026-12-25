@@ -55,6 +55,7 @@ final class TakeUpAgain implements ShouldBeUnique, ShouldQueue
             }
         }
 
-        $turns->goOver();
+        // What is with nobody is for the look of the clock: it knows how long a worker may be silent.
+        $turns->call();
     }
 }

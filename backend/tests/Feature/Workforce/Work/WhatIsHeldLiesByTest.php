@@ -35,6 +35,8 @@ final class WhatIsHeldLiesByTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // In the morning: two hours later it is the same day in every zone here, and what a day changes is not in question.
+        $this->travelTo(now()->utc()->setTime(8, 0));
         $this->openTheOffices([P::WORKFORCE_STOP, P::WORKFORCE_ASSIGN]);
         $this->checksSay(true);
         $this->reviewsAreKept();

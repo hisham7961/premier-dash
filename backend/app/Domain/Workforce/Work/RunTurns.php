@@ -102,6 +102,12 @@ final readonly class RunTurns
             }
         }
 
+        return $this->call();
+    }
+
+    /** Asks for one worker for each run that may begin now. */
+    public function call(): int
+    {
         $called = $this->waiting();
 
         for ($i = 0; $i < $called; $i++) {
