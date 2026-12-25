@@ -7,6 +7,7 @@
 import OpenableName from '../OpenableName.vue';
 import StatusChip from '../StatusChip.vue';
 import UiIcon from '../UiIcon.vue';
+import { directionOf } from '../../lib/bilingual.js';
 import { isolateFigures } from '../figureText.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -22,7 +23,7 @@ defineProps({
     bare: { type: Boolean, default: false },
 });
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof line === 'string' ? { text: line } : line));
 </script>
 
@@ -35,8 +36,8 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
       </span>
       <div class="rows__text">
         <p v-if="row.name" class="rows__name">
-          <OpenableName v-if="row.to" :to="row.to" @click="row.followed?.()"><bdi>{{ isolateFigures(row.name) }}</bdi></OpenableName>
-          <bdi v-else>{{ isolateFigures(row.name) }}</bdi>
+          <OpenableName v-if="row.to" :to="row.to" @click="row.followed?.()"><bdi :dir="directionOf(row.name, locale)">{{ isolateFigures(row.name) }}</bdi></OpenableName>
+          <bdi v-else :dir="directionOf(row.name, locale)">{{ isolateFigures(row.name) }}</bdi>
         </p>
         <p v-for="line in lines(row)" :key="line.text" class="rows__about" :class="{ 'rows__about--late': line.tone === 'danger' }">{{ isolateFigures(line.text) }}</p>
         <p v-if="row.quote" class="rows__quote"><bdi>{{ row.quote }}</bdi></p>
