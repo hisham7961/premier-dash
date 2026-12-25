@@ -236,8 +236,8 @@ export class Crowd {
 
     #fits(p) {
         const { seat } = p;
-        const b = this.world.floors.find((f) => f.id === seat.floor).blocks.find((k) => k.of === seat.piece);
-        const table = seat.kind === 'rest' || !b ? Infinity : Math.hypot(Math.max(b.x1 - seat.x, 0, seat.x - b.x2), Math.max(b.z1 - seat.z, 0, seat.z - b.z2));
+        const own = this.world.floors.find((f) => f.id === seat.floor).blocks.filter((k) => k.of === seat.piece); // a round table has several
+        const table = seat.kind === 'rest' ? Infinity : Math.min(Infinity, ...own.map((b) => Math.hypot(Math.max(b.x1 - seat.x, 0, seat.x - b.x2), Math.max(b.z1 - seat.z, 0, seat.z - b.z2))));
         p.puppet?.sitting(HEIGHT[seat.kind], table);
     }
 
@@ -436,7 +436,7 @@ export class Crowd {
             case 'in': this.#in(p); return;
             case 'wait': this.#wait(p, dt); return;
             case 'aside': this.#aside(p, dt); return;
-            case 'queue': if (p.lift) this.#face(p, heading(p.lift.front.x - p.x, p.lift.front.z - p.z), dt); return;
+            case 'queue': if (p.next) this.#begin(p); else if (p.lift) this.#face(p, heading(p.lift.front.x - p.x, p.lift.front.z - p.z), dt); return;
             case 'inside': this.#face(p, p.lift.turn, dt); return;
             case 'fade': this.#fades(p, dt); return;
             default:
@@ -1029,7 +1029,12 @@ export class Crowd {
             const p = lift.moving;
             const inside = lift.inside.includes(p);
             const done = inside ? p.phase === 'inside' || (p.way && p.way.length - p.s < 0.35) : (p.x - lift.front.x) * lift.dir.x + (p.z - lift.front.z) * lift.dir.z > -0.05 || apart(p, lift.front) > 0.75 || p.phase !== 'walk';
-            if (!done) { if (this.now - lift.since > 8) lift.moving = null; return; }
+            if (!done) {
+                if (this.now - lift.since <= 8) return;
+                lift.moving = null;
+                if (inside && p.phase !== 'inside') { lift.inside[p.slot] = null; Object.assign(p, { slot: -1, role: null, lift: null, waits: null }); this.#aim(p); } // he did not get in: the place is free again, and he comes once more
+                return;
+            }
             lift.moving = null; lift.since = this.now;
         }
         const free = !this.people.some((o) => o.floor === lift.floor && o.shown && !lift.inside.includes(o) && apart(o, lift.front) < 0.55);

@@ -33,6 +33,99 @@ function footprint(piece, kind) {
     return { x1: piece.x - w / 2, z1: piece.z - d / 2, x2: piece.x + w / 2, z2: piece.z + d / 2 };
 }
 
+/** The floor a piece takes: one box, and of a round table a few, so that one can walk and sit where its corners would be. */
+function blocksOf(piece, kind) {
+    const all = { ...footprint(piece, kind), of: piece.id, turn: piece.turn ?? 0 };
+    if (!kind.round || !isSquare(piece.turn ?? 0)) return [all];
+    const [mx, mz, w, d] = [(all.x1 + all.x2) / 2, (all.z1 + all.z2) / 2, all.x2 - all.x1, all.z2 - all.z1];
+    const power = w === d ? 2 : 2.6;
+    return Array.from({ length: 9 }, (_, n) => {
+        const at = (n - 4) / 4.5;
+        const half = (d / 2) * (1 - Math.abs(at) ** power) ** (1 / power);
+        return { ...all, x1: mx + ((n - 4.5) / 9) * w, x2: mx + ((n - 3.5) / 9) * w, z1: mz - half, z2: mz + half };
+    });
+}
+
+const clip = (points, keep) => { // what is left of an outline on one side of a line
+    const out = [];
+    points.forEach((p, n) => {
+        const q = points[(n + 1) % points.length];
+        const [a, b] = [keep(p), keep(q)];
+        if (a >= 0) out.push(p);
+        if (a * b < 0) out.push({ x: p.x + ((q.x - p.x) * a) / (a - b), z: p.z + ((q.z - p.z) * a) / (a - b) });
+    });
+    return out;
+};
+const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; // from the one nearest the origin, on along the back
+
+/** A rectangle whose corners are cut at 45 degrees, as points, going round from the back on the left. */
+function outlineOf({ x = 0, z = 0, w, d, cut = 0 }) {
+    let points = [{ x, z }, { x: x + w, z }, { x: x + w, z: z + d }, { x, z: z + d }];
+    if (cut > 0) for (const [sx, sz] of CORNERS) {
+        const [cx, cz] = [sx < 0 ? x : x + w, sz < 0 ? z : z + d];
+        points = clip(points, (p) => sx * (cx - p.x) + sz * (cz - p.z) - cut);
+    }
+    return points;
+}
+
+/** Is a point within an outline, `rim` metres from its edge? */
+export function within(outline, x, z, rim = 0) {
+    return outline.every((p, n) => {
+        const q = outline[(n + 1) % outline.length];
+        const long = Math.hypot(q.x - p.x, q.z - p.z);
+        return long < 1e-6 || ((q.x - p.x) * (z - p.z) - (q.z - p.z) * (x - p.x)) / long >= rim - 1e-6;
+    });
+}
+
+/** The walls that run across a cut corner: of the outline of the floor, and of rooms whose own corners are cut. */
+function slantsOf(floor) {
+    const out = [];
+    const add = (r, frame, corner) => {
+        const [sx, sz] = CORNERS[corner];
+        const cut = frame.cut;
+        const [cx, cz] = [sx < 0 ? frame.x : frame.x + frame.w, sz < 0 ? frame.z : frame.z + frame.d];
+        const line = [{ x: cx - sx * cut, z: cz }, { x: cx, z: cz - sz * cut }];
+        const inside = (p) => p.x >= r.x - 0.01 && p.x <= r.x + r.w + 0.01 && p.z >= r.z - 0.01 && p.z <= r.z + r.d + 0.01;
+        if (!line.every(inside)) return;
+        const kind = wallOf(r, sx < 0 ? 'w' : 'e');
+        if (kind === 'open') return;
+        const [a, b] = line[0].x < line[1].x ? line : [line[1], line[0]];
+        out.push({ id: `${r.id}/c${corner + 1}`, kind, ...WALL[kind], x1: cm(a.x), z1: cm(a.z), x2: cm(b.x), z2: cm(b.z), nx: sx * Math.SQRT1_2, nz: sz * Math.SQRT1_2, rooms: [r.id], outer: frame !== r });
+    };
+    for (const r of floor.rooms) for (let n = 0; n < 4; n++) {
+        if (r.cut) add(r, r, n);
+        if (floor.cut) add(r, { x: 0, z: 0, w: floor.width, d: floor.depth, cut: floor.cut }, n);
+    }
+    return out;
+}
+
+/** What nobody can stand on because a corner is cut: small squares along a slanted wall, and all that lies outside. */
+function cutBlocks(floor, slants) {
+    const out = [];
+    const step = 0.2;
+    const put = (x, z, of) => out.push({ x1: cm(x - step / 2), z1: cm(z - step / 2), x2: cm(x + step / 2), z2: cm(z + step / 2), of, turn: 0, cut: true });
+    for (const w of slants.filter((o) => !o.outer)) {
+        const n = Math.ceil(Math.hypot(w.x2 - w.x1, w.z2 - w.z1) / step);
+        for (let k = 0; k <= n; k++) put(w.x1 + ((w.x2 - w.x1) * k) / n, w.z1 + ((w.z2 - w.z1) * k) / n, w.id);
+    }
+    for (const [sx, sz] of floor.cut ? CORNERS : []) for (let row = 0; row * step < floor.cut; row++) {
+        const long = floor.cut - row * step; // one bar for each step into the corner
+        const [z1, z2] = sz < 0 ? [row * step, (row + 1) * step] : [floor.depth - (row + 1) * step, floor.depth - row * step];
+        out.push({ x1: cm(sx < 0 ? 0 : floor.width - long), x2: cm(sx < 0 ? long : floor.width), z1: cm(z1), z2: cm(z2), of: `${floor.id}/cut`, turn: 0, cut: true });
+    }
+    return out;
+}
+
+export const PIER = { w: 0.9, d: 0.75, h: 1.5 }; // the two piers of stone beside an entrance
+export function piersOf(entrance) {
+    return [-1, 1].map((side) => {
+        const at = turned(side * (entrance.w / 2 + PIER.w / 2), 0.1, entrance.turn ?? 0);
+        const square = Math.round((entrance.turn ?? 0) / 90) % 2 === 0;
+        const [w, d] = square ? [PIER.w, PIER.d] : [PIER.d, PIER.w];
+        return { x1: cm(entrance.x + at.x - w / 2), x2: cm(entrance.x + at.x + w / 2), z1: cm(entrance.z + at.z - d / 2), z2: cm(entrance.z + at.z + d / 2), of: entrance.id, turn: 0, pier: true };
+    });
+}
+
 /** What the walls of a room are when nothing is said. */
 function wallOf(room, side) {
     const said = room.walls?.[side];
@@ -49,10 +142,16 @@ function wallsOf(floor) {
         lines.get(key).parts.push({ from: cm(from), to: cm(to), kind, room, side });
     };
     for (const r of floor.rooms) {
-        add('x', r.z, r.x, r.x + r.w, wallOf(r, 'n'), r.id, 'n');
-        add('x', r.z + r.d, r.x, r.x + r.w, wallOf(r, 's'), r.id, 's');
-        add('z', r.x, r.z, r.z + r.d, wallOf(r, 'w'), r.id, 'w');
-        add('z', r.x + r.w, r.z, r.z + r.d, wallOf(r, 'e'), r.id, 'e');
+        const own = r.cut ?? 0;
+        // a side is as long as its cut corners leave it, those of the room and those of the floor
+        const span = (from, to, at, long, deep) => {
+            const off = floor.cut ? Math.max(0, floor.cut - at, floor.cut - (deep - at)) : 0;
+            return [Math.max(from + own, off), Math.min(to - own, long - off)];
+        };
+        add('x', r.z, ...span(r.x, r.x + r.w, r.z, floor.width, floor.depth), wallOf(r, 'n'), r.id, 'n');
+        add('x', r.z + r.d, ...span(r.x, r.x + r.w, r.z + r.d, floor.width, floor.depth), wallOf(r, 's'), r.id, 's');
+        add('z', r.x, ...span(r.z, r.z + r.d, r.x, floor.depth, floor.width), wallOf(r, 'w'), r.id, 'w');
+        add('z', r.x + r.w, ...span(r.z, r.z + r.d, r.x + r.w, floor.depth, floor.width), wallOf(r, 'e'), r.id, 'e');
     }
     const doors = [];
     const byRoom = new Map(floor.rooms.map((r) => [r.id, r]));
@@ -104,16 +203,21 @@ export function isFree(floor, x, z, radius = BODY, except = null) {
 /**
  * @param {import('./contract.js').Layout} layout
  * @returns {{id: string, version: number, floors: object[], rooms: Map<string, object>, seats: Map<string, object>, pieces: Map<string, object>, ways: {floor: string, kind: 'lift'|'entry', seat: string}[]}}
- *   a floor: `{id, label, index, level, width, depth, rooms, walls, doors, pieces, blocks}`; a seat: `{id, kind, piece, room, floor, x, z, turn, approach: [{x, z}]}`,
+ *   a floor: `{id, label, index, level, width, depth, cut, outline, rooms, walls, slants, doors, pieces, blocks}`; `walls` run along x or z, `slants` across cut corners; what a cut corner takes away is in `blocks` too, so whoever keeps off those keeps off it;
+ *   a seat: `{id, kind, piece, room, floor, x, z, turn, approach: [{x, z}]}`,
  *   where `approach` are the free spots beside it from which one sits down, the nearest first.
  */
 export function readPlan(layout) {
     const world = { id: layout.id, version: layout.version, floors: [], rooms: new Map(), seats: new Map(), pieces: new Map(), ways: [] };
     layout.floors.forEach((floor, index) => {
         const { walls, doors } = wallsOf(floor);
-        const read = { id: floor.id, label: floor.label, index, level: index * STOREY, width: floor.width, depth: floor.depth, rooms: [], walls, doors, pieces: [], blocks: [] };
+        const slants = slantsOf(floor);
+        const outline = outlineOf({ w: floor.width, d: floor.depth, cut: floor.cut });
+        const read = { id: floor.id, label: floor.label, index, level: index * STOREY, width: floor.width, depth: floor.depth, cut: floor.cut ?? 0, outline, rooms: [], walls, slants, doors, pieces: [], blocks: cutBlocks(floor, slants) };
         for (const room of floor.rooms) {
-            const own = { ...room, floor: floor.id, centre: { x: room.x + room.w / 2, z: room.z + room.d / 2 } };
+            let shape = outlineOf(room);
+            if (floor.cut) for (const [sx, sz] of CORNERS) shape = clip(shape, (p) => sx * ((sx < 0 ? 0 : floor.width) - p.x) + sz * ((sz < 0 ? 0 : floor.depth) - p.z) - floor.cut);
+            const own = { ...room, floor: floor.id, outline: shape, centre: { x: room.x + room.w / 2, z: room.z + room.d / 2 } };
             read.rooms.push(own);
             world.rooms.set(room.id, own);
         }
@@ -124,7 +228,8 @@ export function readPlan(layout) {
             const own = { ...piece, turn: piece.turn ?? 0, w: kind.w, d: kind.d, h: kind.h, floor: floor.id, room: piece.room ?? roomAt(read, piece.x, piece.z)?.id ?? null };
             read.pieces.push(own);
             world.pieces.set(piece.id, own);
-            if (kind.solid) read.blocks.push({ ...footprint(own, kind), of: piece.id, turn: own.turn });
+            if (kind.solid) read.blocks.push(...blocksOf(own, kind));
+            if (piece.kind === 'entrance') read.blocks.push(...piersOf(own));
         }
         world.floors.push(read);
     });
@@ -147,7 +252,7 @@ function approaches(floor, seat, piece) {
     // A sofa and a lift are entered from the front; a chair at a table from beside it, from behind, then from a little further out.
     const from = {
         lift: [[0, 1.3]],
-        rest: [[0, 0.7], [0, 0.85], [0.3, 0.72], [-0.3, 0.72]],
+        rest: [[0, 0.7], [0, 0.85], [0.3, 0.72], [-0.3, 0.72], [0.8, 0.62], [-0.8, 0.62]],
     }[seat.kind] ?? [[0.62, -0.05], [-0.62, -0.05], [0, -0.7], [0.75, 0.35], [-0.75, 0.35], [0.8, -0.6], [-0.8, -0.6]];
     return from.map(([x, z]) => {
         const at = turned(x, z, seat.turn);
@@ -156,7 +261,7 @@ function approaches(floor, seat, piece) {
 }
 
 export function roomAt(floor, x, z) {
-    return floor.rooms.find((r) => x >= r.x && x <= r.x + r.w && z >= r.z && z <= r.z + r.d) ?? null;
+    return floor.rooms.find((r) => (r.outline ? within(r.outline, x, z) : x >= r.x && x <= r.x + r.w && z >= r.z && z <= r.z + r.d)) ?? null;
 }
 
 /** Places nobody can walk to from the entrance or the lift: a board before a door, a desk across the only way. */
@@ -207,6 +312,7 @@ export function problemsOfLayout(layout) {
             }
             if (!(r.doors ?? []).length && SIDES.every((s) => wallOf(r, s) !== 'open')) found.push(`room ${r.id}: no way in`);
         }
+        if (floor.cut !== undefined && !(floor.cut >= 0 && floor.cut <= 4)) found.push(`floor ${floor.id}: a cut of ${floor.cut}`);
         const solid = [];
         for (const [piece, room] of [...floor.rooms.flatMap((r) => (r.pieces ?? []).map((p) => [p, r])), ...(floor.pieces ?? []).map((p) => [p, null])]) {
             once(piece.id, 'piece');
@@ -215,6 +321,8 @@ export function problemsOfLayout(layout) {
             const at = footprint(piece, kind);
             const inside = room ? { x1: room.x, z1: room.z, x2: room.x + room.w, z2: room.z + room.d } : { x1: 0, z1: 0, x2: floor.width, z2: floor.depth };
             if (!kind.way && (at.x1 < inside.x1 - NEAR || at.z1 < inside.z1 - NEAR || at.x2 > inside.x2 + NEAR || at.z2 > inside.z2 + NEAR)) found.push(`piece ${piece.id}: through a wall`);
+            const frames = [room?.cut ? outlineOf(room) : null, floor.cut ? outlineOf({ w: floor.width, d: floor.depth, cut: floor.cut }) : null].filter(Boolean);
+            if (!kind.way && frames.some((f) => [[at.x1, at.z1], [at.x2, at.z1], [at.x2, at.z2], [at.x1, at.z2]].some(([x, z]) => !within(f, x, z, -NEAR * 2)))) found.push(`piece ${piece.id}: through a cut corner`);
             if (!kind.solid) continue;
             if (isSquare(piece.turn ?? 0)) {
                 const on = solid.find((o) => Math.min(o.x2, at.x2) - Math.max(o.x1, at.x1) > NEAR && Math.min(o.z2, at.z2) - Math.max(o.z1, at.z1) > NEAR);

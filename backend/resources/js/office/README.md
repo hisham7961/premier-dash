@@ -20,14 +20,15 @@ Metres; x right, z to the front, y up; a turn in degrees, 0 faces +z, 90 faces +
 | `seen(floorId, x, z): {seen, px}` | is it in view, and how many pixels a metre has there: for levels of detail |
 | `project(floorId, x, y, z): {x, y, seen, far}` | on the canvas, in CSS pixels |
 | `pick(clientX, clientY, coarse?)`, `select(id)` | people carry `userData.figure = id` on their root |
-| `mark(id, {floor, x, z, mark}\|null)` | the ring under somebody |
+| `mark(id, {floor, x, z, mark}\|null)` | the light at the feet of somebody and the small sign over his head, each state with a drawing of its own; `high` may be given: how high the head reaches |
 | `door(id, 0…1)`, `lift(floorId, 0…1)`, `chair(seatId, {x, z, turn}\|null)` | what moves with people; `null`: back in its place |
 | `work(seatId, yes)`, `meeting(roomId, yes)` | the screens and the lamp of a place, the wall screen and the light over a table: lit only while somebody works there, or a meeting is held (`motion` tells it, from what it was given) |
 | `counts({pieceId: n})` | folders on a desk, cards on a board: 0 to 9 |
+| `setHour(hour\|null)` | where the sun stands, 0 to 24; `null`: as the light of the page has it |
 | `shown(): string[]` | the floors that are drawn now: one, or all while the building is seen |
 | `view`, `setLight`, `setMotion`, `setQuality`, `pause`, `resume`, `stats`, `close` | as in `contract.js`; `view.goTo({floor?, room?, point?})`, `view.follow(() => place\|null)` |
 
-Inside: `walls.js` (what walls are made of, and how far one sinks), `rooms.js` (floors, doors, lift, the cut edge), `dress.js` (which shape stands where, from the seed of its name), `furniture.js` (one stroke a material, near and far shapes), `surfaces.js` (materials), `lamps.js` (the map of a floor: lamps, shade, daylight), `light.js` (day and evening), `marks.js` (rings, shade under things), `camera.js`, `gestures.js`, `quality.js`.
+Inside: `walls.js` (what walls are made of, and how far one sinks), `rooms.js` (floors, doors, lift, the cut edge), `dress.js` (which shape stands where, from the seed of its name), `furniture.js` (one stroke a material, near and far shapes), `surfaces.js` (materials), `lamps.js` (which lamps a floor has, and their light as a map of it), `glow.js` (the soft light around a lamp), `mirror.js` (what a polished floor gives back, on `high` only), `light.js` (day and evening), `marks.js` (rings, signs, shade under things), `camera.js`, `gestures.js`, `quality.js`.
 
 - A seat is 0.47 m high on every chair, 0.42 on sofa and armchair; a desk 0.74. A chair stands with its middle on its seat. A keyboard lies 0.2 behind the middle of a desk.
 - A wall that hides a room sinks to 0.86 m by the direction of the look alone. The same sum stands in `walls.js` (tested) and in the shader.
@@ -77,6 +78,21 @@ How `motion` is made, and what it asks of the others:
 - `bring` (`errands.js`): once an id; waits until both sit or stand at their places, one errand to or from a person at a time, nobody leaves a meeting for it; not shown any more after three minutes. Another place given on the way ends it. While it lasts he is not `settled`, and `Puppet.hold` has the thing.
 - `stage.work` is told for who works or reads at a desk and sits there; `stage.meeting` once somebody of a given gathering sits in its room.
 - `stand-in.mjs` has a stage and people without graphics and offices drawn from a seed, for tests.
+
+## How a floor is laid
+
+`resources/office/roomsets.json` holds the rooms, `layHouse` in `samples.js` lays them, and whoever plans on the server lays them the same way. Measures are in `house`.
+
+1. **The lantern.** In the middle of every floor stands the meeting room, glazed, its corners cut, at the same place on each floor. `lantern_6`, `_10` or `_14` by how many meet; one for the whole house. Around it runs a way of 1.5 m.
+2. **The back row** (5.0 m deep): two to four departments along the back wall, the lift between the last and the one before it in a bay of 2.5 m. The first and the last reach 1.3 m past the wings: there their doors are.
+3. **The wings**: at each side one room behind (5.0 m), a department, and one in front (5.9 m). In front on the left the executive office of the floor, on the right the reception on the ground floor and a lounge above. Their doors open to the way.
+4. **The entrance** is in the middle of the front, a stone path leads from it to the lantern. Above it stands a sofa.
+5. The house is as wide as its widest floor needs, at most 28 m, and every floor has the same outline with its four corners cut by 2 m. What is left over goes to the wings, then to the ways. Fewer rooms leave a place open, never a hole: three rooms are the lantern, a department at the back and the reception.
+6. **A department** takes the smallest set with a desk for each: `dept_1, 2, 3, 4, 6, 8`. Desks keep their keys (`d1`, `d2`, …) from set to set, so nobody loses his desk when it grows. A set wider than a wing goes to the back row; more than eight get a second room beside the first.
+7. **The next floor** begins when a floor has no place for a room any more, or 26 people. Rooms that belong together stay on one floor.
+8. A room is told by its **trade** (`trades`): what stands in its shelves, what hangs on its wall, what lies on its table, its colour. `@tall`, `@hang` and `@table` in a set stand for these. Never by a word in the picture.
+9. Pieces are pinned to a side of the room (`w e c`, `n s`) and mirrored on the right half. What hangs on the back wall takes the nearest free stretch; in the outer wall it hangs close together, so that a window has room.
+10. `problemsOfLayout` has to be empty: it tells what stands in a wall, on another thing or in a cut corner, and every place nobody can reach from the entrance or the lift.
 
 What holds for all three:
 

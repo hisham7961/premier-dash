@@ -30,6 +30,8 @@ export function openOffice(canvas, options = {}) {
         setLayout(layout) { world = readPlan(layout); stage.setWorld(world); motion.setWorld(world); if (figures.length) motion.setFigures(figures); },
         setFigures(list) { figures = list; if (world) motion.setFigures(list); },
         setGatherings: motion.setGatherings,
+        setCounts: stage.counts,
+        setHour: stage.setHour,
         bring: motion.bring,
         setLight: stage.setLight,
         setMotion(how) { stage.setMotion(how); motion.setMotion(how); },

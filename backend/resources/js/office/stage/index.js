@@ -2,10 +2,12 @@
 import { Color, Mesh, CustomToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Raycaster, Plane, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderer } from 'three';
 import { fileNames, fileOf } from '../files.js';
 import { createFurniture } from './furniture.js';
+import { createGlow } from './glow.js';
 import { listen } from './gestures.js';
 import { createLight } from './light.js';
 import { createMarks } from './marks.js';
-import { createRig, LENS, towards } from './camera.js';
+import { createMirror } from './mirror.js';
+import { createRig, LENS, ROOM, towards } from './camera.js';
 import { createWatch, firstStep, STEPS } from './quality.js';
 import { createGround, createRooms } from './rooms.js';
 import { createSurfaces } from './surfaces.js';
@@ -34,6 +36,8 @@ export function createStage(canvas, options = {}) {
     const rooms = createRooms({ scene, surfaces });
     const furniture = createFurniture({ scene, surfaces, onTrouble: options.onTrouble });
     const marks = createMarks({ scene, colours: options.marks });
+    const glow = createGlow({ scene });
+    const mirror = createMirror(surfaces.shared);
     const rig = createRig();
     const veil = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
         transparent: true, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { tone: { value: new Color() }, part: { value: 0 } },
@@ -46,6 +50,10 @@ export function createStage(canvas, options = {}) {
     const before = new Set();
     const after = new Set();
     const busy = new Set();
+    const at_work = new Set(); // seats somebody works at
+    const in_meeting = new Set(); // rooms a meeting is held in
+    const burns = (when, key) => (when === 'work' ? at_work : in_meeting).has(key);
+    let relit = false;
     const at = new Vector3();
     let world = null;
     let current = null;
@@ -73,6 +81,7 @@ export function createStage(canvas, options = {}) {
         renderer.shadowMap.enabled = casts;
         marks.strength(casts ? 0.8 : 0.95);
         surfaces.anisotropy(Math.min(care.grain, renderer.capabilities.getMaxAnisotropy()));
+        if (!care.mirror) mirror.off();
         if (current && casts) light.over(current, care.shadow);
         size();
         nearer();
@@ -85,6 +94,7 @@ export function createStage(canvas, options = {}) {
         if (!w || !h) return;
         renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio ?? 1, STEPS[step].dense));
         renderer.setSize(w, h, false);
+        marks.size(h * renderer.getPixelRatio(), renderer.getPixelRatio());
         camera.aspect = w / h;
         rig.over(null, camera.aspect);
         if (!drawn) rig.jump();
@@ -106,7 +116,7 @@ export function createStage(canvas, options = {}) {
         camera.updateMatrixWorld();
         const flat = Math.hypot(back.x, back.z) || 1;
         const eye = surfaces.shared.uEye.value;
-        if (Math.abs(eye.x - back.x / flat) + Math.abs(eye.y - back.z / flat) > 1e-4) { eye.set(back.x / flat, back.z / flat); stale = true; }
+        if (Math.abs(eye.x - back.x / flat) + Math.abs(eye.y - back.z / flat) > 1e-4) { eye.set(back.x / flat, back.z / flat); stale = true; furniture.turned(eye); glow.turned(eye); }
         if (current && (Math.abs(looked.far - now.far) > now.far * 0.04 || Math.hypot(looked.x - now.x, looked.z - now.z) > now.far * 0.03)) {
             looked = { far: now.far, x: now.x, z: now.z };
             const high = canvas.clientHeight * renderer.getPixelRatio();
@@ -141,12 +151,14 @@ export function createStage(canvas, options = {}) {
         const opening = rooms.entrance(own, here, dt);
         if (opening) stale = true;
         look();
+        if (relit) { relit = false; light_(); }
         if (world && canvas.clientWidth) {
             marks.people(here);
             if (ringsStale || chosen) { marks.rings(current.id, chosen, here.find((p) => p.id === chosen)); ringsStale = false; }
             const care = STEPS[step];
             if (care.shadow && (stale || (busy.size && (since += 1) >= care.rest))) { renderer.shadowMap.needsUpdate = true; stale = false; since = 0; }
             renderer.info.reset();
+            if (care.mirror) mirror.draw(renderer, scene, camera, current.level, [ground.sheet, ...own.flat, ...marks.flat()]);
             renderer.render(scene, camera);
             drawn += 1;
             wanted = false;
@@ -174,9 +186,12 @@ export function createStage(canvas, options = {}) {
     function stand(floor) {
         current = floor;
         for (const [id, own] of rooms.floors) own.group.visible = id === floor.id;
-        const own = rooms.floors.get(floor.id);
-        surfaces.shared.uMap.value = own.texture;
-        surfaces.shared.uPlan.value.set(own.plan.x, own.plan.z, 1 / own.plan.w, 1 / own.plan.d);
+        const { texture, plan, lamps } = rooms.floors.get(floor.id).map();
+        surfaces.shared.uMap.value = texture;
+        surfaces.shared.uPlan.value.set(plan.x, plan.z, 1 / plan.w, 1 / plan.d);
+        surfaces.shared.uHouse.value.set(floor.width / 2, floor.depth / 2, floor.width / 2, floor.depth / 2);
+        glow.under(lamps, floor.level);
+        light_();
         surfaces.shared.uLevel.value = floor.level;
         furniture.show(floor.id);
         under();
@@ -188,6 +203,13 @@ export function createStage(canvas, options = {}) {
         ringsStale = true;
         recast();
     }
+    /** What burns only for somebody: the map of the floor, the lamps and the screens. */
+    function light_() {
+        rooms.floors.get(current?.id)?.map().light(burns);
+        glow.light(burns);
+        furniture.light(burns);
+    }
+    const switch_ = (set, key, yes) => { if (set.has(key) === Boolean(yes)) return; if (yes) set.add(key); else set.delete(key); relit = true; invalidate(); };
     const under = () => { if (current) marks.under(furniture.standing(), current.level); };
 
     function show(id) {
@@ -202,14 +224,18 @@ export function createStage(canvas, options = {}) {
 
     function paint() {
         light.set(mood);
-        const { ground: tone, under: strong, wall, pane } = light.mood();
+        const { ground: tone, under: strong, wall, pane, halo, spill } = light.mood();
         renderer.setClearColor(tone, 1);
-        ground.tone(tone, strong);
+        ground.tone(tone, strong, spill);
+        glow.strength(halo);
         veil.material.uniforms.tone.value.set(tone);
         surfaces.materials.wall.color.set(wall);
         surfaces.materials.pane.emissive.set(pane);
         recast();
     }
+
+    /** How high the head of somebody reaches: lower where there is a chair. */
+    const reaches = ({ floor, x, z }) => { for (const s of world?.seats.values() ?? []) if (s.floor === floor && s.kind !== 'stand' && Math.abs(s.x - x) < 0.3 && Math.abs(s.z - z) < 0.3) return 1.36; return 1.78; };
 
     const project = (floorId, x, y, z) => {
         const level = world?.floors.find((f) => f.id === floorId)?.level ?? 0;
@@ -266,7 +292,7 @@ export function createStage(canvas, options = {}) {
             const r = room ? world?.rooms.get(room) : null;
             const id = r?.floor ?? floor ?? point?.floor;
             const changed = id ? show(id) : false;
-            if (r) rig.goTo(boxOf(r));
+            if (r) rig.goTo(boxOf(r), Math.min(rig.want.tilt, ROOM));
             else if (point) rig.near(point, 11);
             else if (changed || floor) rig.home();
         }),
@@ -283,7 +309,7 @@ export function createStage(canvas, options = {}) {
     });
 
     const onLost = (e) => { e.preventDefault(); lost = true; cancelAnimationFrame(frame); frame = 0; last = 0; if (!closed) options.onTrouble?.('lost'); };
-    const onBack = () => { if (closed) return; lost = false; light.renew(); recast(); options.onTrouble?.('back'); };
+    const onBack = () => { if (closed) return; lost = false; mirror.renew(); light.renew(); recast(); options.onTrouble?.('back'); };
     canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener('webglcontextrestored', onBack);
     const onHidden = () => { last = 0; if (document.hidden) { cancelAnimationFrame(frame); frame = 0; } else invalidate(); };
@@ -309,7 +335,7 @@ export function createStage(canvas, options = {}) {
                 });
                 own.group.addEventListener('childremoved', recast);
             }
-            furniture.setWorld(world);
+            furniture.setWorld(world, new Map([...rooms.floors].map(([id, own]) => [id, own.windows])));
             const floor = world.floors.find((f) => f.id === was) ?? world.floors[0];
             rig.over(floor);
             if (first) rig.jump();
@@ -331,10 +357,17 @@ export function createStage(canvas, options = {}) {
             ringsStale = true;
             invalidate();
         },
-        mark(id, what) { marks.mark(id, what); ringsStale = true; invalidate(); },
+        mark(id, what) { marks.mark(id, what && { ...what, high: what.high ?? reaches(what) }); ringsStale = true; invalidate(); },
         door(id, part) { if (rooms.door(id, part)) recast(); },
         lift(floorId, part) { if (rooms.lift(floorId, part)) recast(); },
         chair(seatId, place) { const t = furniture.chair(seatId, place); if (t && t.floor === current?.id) { marks.shadeOf(t); recast(); } },
+        /** The screens and the lamp of a place, and the light and the screen of a meeting room: only while somebody works there, or a meeting is held. */
+        work(seatId, yes) { switch_(at_work, seatId, yes); },
+        meeting(roomId, yes) { switch_(in_meeting, roomId, yes); },
+        /** Folders in the trays, cards on the boards: counts of records, by the id of the piece. */
+        counts(list) { furniture.counts(list ?? {}); recast(); },
+        shown: () => (current ? [current.id] : []),
+        setHour(hour) { light.hour(hour ?? null); recast(); },
         setLight(name) { if (name !== mood) { mood = name; paint(); } },
         setMotion(motion) { still = motion === 'still'; },
         setQuality(quality) { asked = quality; if (quality !== 'auto') step = quality; watch.restart(step); fitQuality(); },
@@ -356,7 +389,7 @@ export function createStage(canvas, options = {}) {
             canvas.removeEventListener('webglcontextrestored', onBack);
             document.removeEventListener('visibilitychange', onHidden);
             before.clear(); after.clear(); busy.clear();
-            for (const part of [furniture, rooms, marks, ground, light, surfaces]) part.close();
+            for (const part of [furniture, rooms, marks, glow, mirror, ground, light, surfaces]) part.close();
             veil.geometry.dispose(); veil.material.dispose();
             renderer.renderLists.dispose();
             renderer.dispose();

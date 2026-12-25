@@ -1,10 +1,12 @@
 /**
- * Where one looks from. A long lens far away, as one photographs an architect's model. Plain numbers, no graphics:
+ * Where one looks from. A lens of thirty degrees, a little turned, as one bends over an architect's model on a table. Plain numbers, no graphics:
  * bounded so that nobody loses the building, eased so that every move can be followed by eye.
  */
-export const LENS = 20; // degrees, upright
-export const TILT = { least: 24, usual: 40, most: 74 };
-const NEAREST = 5.5;
+export const LENS = 30; // degrees, upright
+export const TILT = { least: 22, usual: 42, most: 74 };
+export const TURN = -17; // the usual side: before the entrance, a little to its left
+export const ROOM = 37; // so steep one looks into a single room
+export const NEAREST = 4;
 const rad = (d) => (d * Math.PI) / 180;
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 
@@ -28,7 +30,12 @@ export function onPicture(p, at, far, turn, tilt, aspect) {
 /** The nearest look at a box that shows all of it. `rim`: the part of the picture left free: {x, top, bottom}. */
 export function frame(box, turn, tilt, aspect, rim = { x: 0.05, top: 0.06, bottom: 0.08 }) {
     const corners = [];
-    for (const x of [box.x1, box.x2]) for (const z of [box.z1, box.z2]) for (const y of [box.y1, box.y2]) corners.push({ x, y, z });
+    const [mx, mz] = [(box.x1 + box.x2) / 2, (box.z1 + box.z2) / 2];
+    const eye = towards(turn, 0);
+    for (const x of [box.x1, box.x2]) for (const z of [box.z1, box.z2]) for (const [px, pz] of box.cut ? [[x + Math.sign(mx - x) * box.cut, z], [x, z + Math.sign(mz - z) * box.cut]] : [[x, z]]) {
+        const top = box.back && (px - mx) * eye.x + (pz - mz) * eye.z < 0 ? box.back : box.y2; // away from the one who looks the walls stand
+        for (const y of [box.y1, top]) corners.push({ x: px, y, z: pz });
+    }
     const at = { x: (box.x1 + box.x2) / 2, y: box.y1, z: (box.z1 + box.z2) / 2 };
     const right = { x: Math.cos(rad(turn)), z: -Math.sin(rad(turn)) };
     const ahead = { x: -Math.sin(rad(turn)), z: -Math.cos(rad(turn)) };
@@ -49,16 +56,16 @@ export function frame(box, turn, tilt, aspect, rim = { x: 0.05, top: 0.06, botto
 
 /** The look of the whole: from the usual side, or along the building where the picture is narrow. */
 export function whole(floor, aspect, turn = null) {
-    const box = { x1: -0.3, z1: -0.3, x2: floor.width + 0.3, z2: floor.depth + 0.3, y1: -0.5, y2: 2.2 };
+    const box = { x1: -0.3, z1: -0.3, x2: floor.width + 0.3, z2: floor.depth + 0.3, y1: -0.4, y2: 1.2, cut: floor.cut ?? 0, back: 2.7 };
     const narrow = aspect < 0.9;
-    const turns = turn !== null ? [turn] : narrow ? [32, 45, 58, 68] : [32, 58];
-    const looks = turns.map((t) => ({ turn: t, tilt: narrow ? 50 : TILT.usual, ...frame(box, t, narrow ? 50 : TILT.usual, aspect) }));
+    const turns = turn !== null ? [turn] : narrow ? [TURN, -48, -64, -76] : [TURN];
+    const looks = turns.map((t) => ({ turn: t, tilt: narrow ? 48 : TILT.usual, ...frame(box, t, narrow ? 48 : TILT.usual, aspect, narrow ? { x: 0.03, top: 0.05, bottom: 0.05 } : { x: 0.045, top: 0.05, bottom: 0.05 }) }));
     const best = looks.reduce((a, b) => (b.far < a.far * (narrow ? 0.99 : 0.88) ? b : a));
     return { ...best, y: 0 };
 }
 
 export function createRig() {
-    const want = { x: 0, y: 0, z: 0, far: 60, turn: 32, tilt: TILT.usual };
+    const want = { x: 0, y: 0, z: 0, far: 60, turn: TURN, tilt: TILT.usual };
     const now = { ...want };
     let floor = { width: 10, depth: 10 };
     let aspect = 1.6;
@@ -100,7 +107,7 @@ export function createRig() {
         /** As it is seen: x to the right, z towards the one who looks, in metres. */
         moveBy(x, z) { const t = rad(want.turn); move({ x: want.x + x * Math.cos(t) + z * Math.sin(t), z: want.z - x * Math.sin(t) + z * Math.cos(t) }); },
         goTo(box, tilt = null) {
-            const seen = frame(box, want.turn, tilt ?? want.tilt, aspect, { x: 0.12, top: 0.12, bottom: 0.14 });
+            const seen = frame(box, want.turn, tilt ?? want.tilt, aspect, { x: 0.03, top: 0.05, bottom: 0.05 });
             move({ x: seen.x, z: seen.z, far: seen.far, y: 0, tilt: tilt ?? want.tilt });
         },
         near(point, far) { move({ x: point.x, y: 0.7, z: point.z, ...(far ? { far } : {}) }); },
