@@ -351,8 +351,9 @@ class _Drawing {
     ) {
       final (n, f) = cover(near, far);
       for (final (a, b) in gaps(from, to, holes)) {
-        if (b - a > 0.02)
+        if (b - a > 0.02) {
           put(a, b, foot, top, n, f, stuff: Stuff.wood, tone: Tones.wood, shade: shade);
+        }
       }
       for (final (a, b) in holes) {
         for (final (y1, y2) in [(foot, math.min(top, _sill)), (math.max(foot, _head), top)]) {
@@ -843,8 +844,9 @@ class WallsOfFloor {
         for (final c in room.outline) {
           final along = (c.x - p.x) * ux + (c.z - p.z) * uz;
           final off = ((c.x - p.x) * nx + (c.z - p.z) * nz).abs();
-          if (off < 0.05 && along > 0.6 && along < long - 0.6)
+          if (off < 0.05 && along > 0.6 && along < long - 0.6) {
             add(p.x + ux * along, p.z + uz * along, nx, nz);
+          }
         }
       }
     }

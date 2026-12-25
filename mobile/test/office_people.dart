@@ -84,6 +84,15 @@ const states = <State>[
   (state: 'done', posture: 'sits_at_desk', isAtWork: false, en: 'Done', ar: 'أنجز'),
 ];
 
+const marks = {
+  'working': 'busy',
+  'waiting_approval': 'waits',
+  'failed': 'failed',
+  'reviewing': 'review',
+  'paused': 'stopped',
+  'done': 'done', //
+};
+
 Map<String, dynamic> figureAt(int n, SeatPlan seat, {State? as, bool meets = false}) {
   final its = as ?? states[n % states.length];
   final isWoman = n.isEven;
@@ -102,7 +111,7 @@ Map<String, dynamic> figureAt(int n, SeatPlan seat, {State? as, bool meets = fal
     'look': {'cast': '${isWoman ? 'w' : 'm'}0${(n ~/ 2) % 7 + 1}'},
     'to': null,
     'state': meets ? 'meeting' : its.state,
-    'mark': 'none',
+    'mark': meets ? 'busy' : marks[its.state] ?? 'none',
     'posture': meets ? 'sits_in_meeting' : its.posture,
     'room': seat.room,
     'seat': seat.id,
@@ -168,12 +177,27 @@ Map<String, dynamic> peopled(
   final places = <(SeatPlan, bool)>[for (final seat in board.take(meets)) (seat, true)];
   for (var n = 0; places.length < many && seats.any((row) => n < row.length); n++) {
     for (final row in seats) {
-      if (n < row.length && places.length < many && (floor == null || row[n].floor == floor))
+      if (n < row.length && places.length < many && (floor == null || row[n].floor == floor)) {
         places.add((row[n], false));
+      }
+    }
+  }
+  if (floor != null) {
+    // More than have a desk there: they sit and stand wherever else one can.
+    final taken = {for (final (seat, _) in places) seat.id};
+    for (final seat in house.floors.firstWhere((one) => one.id == floor).seats) {
+      if (places.length < many &&
+          !taken.contains(seat.id) &&
+          !const {'lift', 'entry'}.contains(seat.kind)) {
+        places.add((seat, true));
+      }
     }
   }
   final figures = [
     for (final (n, (seat, meets)) in places.indexed) figureAt(n, seat, meets: meets),
+    // And whoever is left has no place of their own and stands in a room.
+    if (floor != null)
+      for (var n = places.length; n < many; n++) {...figureAt(n, places[n - places.length].$1), 'seat': null},
   ];
   Map<String, dynamic> count(String key) {
     final all = <String, dynamic>{};

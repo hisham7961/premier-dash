@@ -8,7 +8,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/workforce/office_repository.dart';
-import '../../../../data/workforce/workforce_desk.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/office/picture.dart';
@@ -155,8 +154,6 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
   VoidCallback? _opens(String? link) =>
       legalLink(context, link, auth: widget.auth, filters: widget.filters);
 
-  Future<List<Json>> _houses() => OfficeRepository(WorkforceDesk.ofMine(widget.auth.api)).houses();
-
   void _enter(Json house) {
     _session.showsHouses = false;
     if ('o${_session.picture?.officeId}' != house['id']) _opens(house['to'] as String?)?.call();
@@ -188,6 +185,10 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
           if (_opens(to) case final open?)
             TextButton(
               onPressed: open,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsetsDirectional.only(end: 16),
+                alignment: AlignmentDirectional.centerStart,
+              ),
               child: Text(
                 act == 'arrange'
                     ? strings('workforce.phone.office.toTheRooms')
@@ -196,20 +197,20 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
             ),
     ];
     final head = [
-      Row(
+      Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
         children: [
-          Expanded(
-            child: picture.isEmpty
-                ? const SizedBox.shrink()
-                : ProseText(
-                    officeSay(strings, 'now', {
-                      'n': counts['at_work'],
-                      'of': (counts['employees'] as num) + (counts['people'] as num),
-                    }),
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-          ),
-          ...links,
+          if (!picture.isEmpty)
+            ProseText(
+              officeSay(strings, 'now', {
+                'n': counts['at_work'],
+                'of': (counts['employees'] as num) + (counts['people'] as num),
+              }),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          Wrap(children: links),
         ],
       ),
       if (_session.watch.isOld)
@@ -264,11 +265,21 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
     }
 
     final isWide = wide >= 860;
-    final high = (MediaQuery.sizeOf(context).height * 0.62).clamp(400.0, 640.0);
+    // As high as the picture is at this width, with air around it for the names, and never the whole screen.
+    final across = isWide ? (wide - 14) * 5 / 8 : wide;
+    final floors = _session.house?.floors.length ?? 0;
+    final high = (_session.floor == null ? 84 + floors * across * 0.14 : 70 + across).clamp(
+      200.0,
+      (MediaQuery.sizeOf(context).height * 0.66).clamp(360.0, 720.0),
+    );
     final main = [
       FloorsRow(_session, hasHouses: _hasHouses),
       if (_session.showsHouses)
-        HousesCard(load: _houses, here: 'o${picture.officeId}', onOpen: _enter)
+        HousesCard(
+          load: OfficeRepository(widget.subject.desk).houses,
+          here: 'o${picture.officeId}',
+          onOpen: _enter,
+        )
       else
         _stand(context, _stage, high),
     ];
@@ -309,8 +320,9 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
         opens: _opens,
       );
     }
-    if (session.room != null)
+    if (session.room != null) {
       return RoomCard(session, key: ValueKey(session.picked), opens: _opens);
+    }
     if (session.counted case final standing? when _isDrawn) {
       return PeopleCard(
         key: ValueKey(standing),
@@ -384,8 +396,9 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
   Widget _picture(Strings strings, GlobalKey<OfficeStageState> stage) {
     final session = _session;
     final (kit, house, life, picture) = (session.kit, session.house, session.life, session.picture);
-    if (kit == null || house == null || life == null || picture == null)
+    if (kit == null || house == null || life == null || picture == null) {
       return const Skeleton(height: 400);
+    }
 
     return OfficeStage(
       key: stage,

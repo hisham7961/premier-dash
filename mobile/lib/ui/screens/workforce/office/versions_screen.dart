@@ -13,6 +13,7 @@ import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
+import '../../legal/paper_pieces.dart' show LinkText;
 import '../../legal/searched_list.dart' show PagedRows;
 import '../../strategy/parts/words.dart' show countOf;
 import '../workforce_page.dart';
@@ -98,11 +99,23 @@ class _VersionsState extends State<_Versions> {
               builder: _between,
             ),
           SectionCard(
-            title: _t('all'),
-            child: PagedRows(
-              first: first,
-              page: widget.office.versions,
-              row: (one) => _row(context, one, newest),
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                  child: Semantics(
+                    header: true,
+                    child: Text(_t('all'), style: Theme.of(context).textTheme.titleMedium),
+                  ),
+                ),
+                PagedRows(
+                  first: first,
+                  page: widget.office.versions,
+                  row: (one) => _row(context, one, newest),
+                ),
+              ],
             ),
           ),
         ],
@@ -120,18 +133,19 @@ class _VersionsState extends State<_Versions> {
         if (one['note'] case final String note) isolated(note),
         sizeOfVersion(context, one),
       ],
-      action: one['holds'] == true
-          ? null
-          : (
-              _t('beside'),
-              () {
-                setState(() {
-                  _from = number;
-                  _to = newest;
-                });
-                Scrollable.ensureVisible(context, duration: const Duration(milliseconds: 260));
-              },
-            ),
+      children: [
+        if (one['holds'] != true)
+          LinkText(
+            _t('beside'),
+            onTap: () {
+              setState(() {
+                _from = number;
+                _to = newest;
+              });
+              Scrollable.ensureVisible(context, duration: const Duration(milliseconds: 260));
+            },
+          ),
+      ],
     );
   }
 

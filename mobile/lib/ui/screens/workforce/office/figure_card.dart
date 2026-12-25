@@ -95,7 +95,7 @@ class _FigureCardState extends State<FigureCard> {
     final hands = handsOf(figure);
 
     return ChosenCard(
-      title: strings('workforce.parts.being.${who.isAi ? 'ai' : 'human'}'),
+      title: who.being(strings),
       onClose: widget.session.close,
       children: [
         Row(

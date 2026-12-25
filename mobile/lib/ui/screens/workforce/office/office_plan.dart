@@ -272,13 +272,15 @@ class _Plate extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: colors.plateEdge),
       ),
-      child: Text(
-        [name, ?count].join('  '),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+      // Where a room is narrow its name is cut, and never the count.
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: isLarge ? 8 : 5,
         textDirection: Directionality.of(Navigator.of(context).context),
-        textScaler: isLarge ? null : TextScaler.noScaling,
-        style: style,
+        children: [
+          Flexible(child: _words(context, name, style)),
+          if (count case final said?) _words(context, said, style),
+        ],
       ),
     );
 
@@ -290,4 +292,13 @@ class _Plate extends StatelessWidget {
             child: GestureDetector(onTap: onTap, child: plate),
           );
   }
+
+  Widget _words(BuildContext context, String said, TextStyle style) => Text(
+    said,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    textDirection: Directionality.of(Navigator.of(context).context),
+    textScaler: isLarge ? null : TextScaler.noScaling,
+    style: style,
+  );
 }

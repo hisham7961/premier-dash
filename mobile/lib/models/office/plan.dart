@@ -402,8 +402,9 @@ List<Spot> _clip(List<Spot> points, double Function(Spot) keep) {
     final (p, q) = (points[n], points[(n + 1) % points.length]);
     final (a, b) = (keep(p), keep(q));
     if (a >= 0) out.add(p);
-    if (a * b < 0)
+    if (a * b < 0) {
       out.add(Spot(p.x + ((q.x - p.x) * a) / (a - b), p.z + ((q.z - p.z) * a) / (a - b)));
+    }
   }
   return out;
 }

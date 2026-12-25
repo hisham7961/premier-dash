@@ -23,12 +23,13 @@ class OfficeRepository {
   Future<void> callOff(int order, int seen, String why) =>
       _desk.post('orders/$order/cancel', {'seen': seen, 'why': why});
 
-  /// The houses of all offices the reader may open, however many pages they fill. At a desk of `mine`.
+  /// The houses of all offices the reader may open, however many pages they fill.
   Future<List<Json>> houses() async {
-    final first = await _desk.read('houses');
+    final mine = WorkforceDesk.ofMine(_desk.api);
+    final first = await mine.read('houses');
     final last = (mapOf(first['meta'])['last_page'] as num?)?.toInt() ?? 1;
     final rest = await Future.wait([
-      for (var page = 2; page <= last; page++) _desk.read('houses', {'page': '$page'}),
+      for (var page = 2; page <= last; page++) mine.read('houses', {'page': '$page'}),
     ]);
     return [
       for (final answer in [first, ...rest]) ...rowsOf(answer['data']),

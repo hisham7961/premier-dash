@@ -236,12 +236,14 @@ class OfficeLife extends ChangeNotifier {
   /// Somebody takes something to somebody and comes back: only on one floor, and never out of a meeting.
   void bring(Json errand) {
     final (giver, taker) = (_people[errand['from']], _people[errand['to']]);
-    if (!moves || giver == null || taker == null || giver.walk != null || taker.walk != null)
+    if (!moves || giver == null || taker == null || giver.walk != null || taker.walk != null) {
       return;
+    }
     if ('${giver.figure['posture']}'.contains('_in_meeting') ||
         giver.at == null ||
-        taker.at == null)
+        taker.at == null) {
       return;
+    }
     final floor = giver.seat?.floor;
     if (floor == null || taker.seat?.floor != floor) return;
     final to = taker.seat!.approach.firstOrNull ?? taker.at!;
@@ -320,8 +322,9 @@ class OfficeLife extends ChangeNotifier {
     for (final MapEntry(key: id, value: one) in _people.entries) {
       final way = _placeOf(one);
       final spot = way?.at ?? one.at;
-      if (spot == null || (way?.floor ?? one.seat?.floor ?? _floorOf(one.figure)) != floor)
+      if (spot == null || (way?.floor ?? one.seat?.floor ?? _floorOf(one.figure)) != floor) {
         continue;
+      }
       final sign = signOf(one.figure);
       final pose = _poses[one.figure['posture']];
       final step = way == null ? 0 : (way.metres / _stride * kit.steps).floor() % kit.steps + 1;

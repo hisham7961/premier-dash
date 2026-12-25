@@ -414,7 +414,7 @@ class FloorDrawing {
     _drawPath(canvas, walls);
     final sheet = kit.rooms(view)!;
     for (final piece in floor.pieces) {
-      if (piece.is_.h < 0.05)
+      if (piece.is_.h < 0.05) {
         _sprite(
           canvas,
           sheet,
@@ -423,10 +423,12 @@ class FloorDrawing {
           piece.z,
           dye: _dyeOf(piece),
         );
+      }
     }
     for (final piece in floor.pieces) {
-      if (piece.is_.h >= 0.05 && !piece.is_.hangs)
+      if (piece.is_.h >= 0.05 && !piece.is_.hangs) {
         _shade(canvas, _shapeOf(piece), piece.x, piece.z, piece.turn);
+      }
     }
     for (final seat in floor.seats) {
       final chair = _chairAt(_pieces[seat.piece]!, seat.kind);
@@ -447,8 +449,9 @@ class FloorDrawing {
   /// What lies on the way in: a path of stone between two lines of brass, from the entrance to the lantern.
   void _drawPath(Canvas canvas, WallDrawing walls) {
     final entrance = floor.pieces.where((piece) => piece.kind == 'entrance').firstOrNull;
-    if (entrance == null || (entrance.turn / 90).round().isOdd || entrance.z < floor.depth / 2)
+    if (entrance == null || (entrance.turn / 90).round().isOdd || entrance.z < floor.depth / 2) {
       return;
+    }
     final from = [
       for (final room in floor.rooms)
         if (room.cut > 0 && (room.centre.x - entrance.x).abs() < 1) room.z + room.d,

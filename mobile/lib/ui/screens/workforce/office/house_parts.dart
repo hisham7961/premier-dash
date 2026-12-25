@@ -85,6 +85,7 @@ class HouseSheets extends StatelessWidget {
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxHeight: 420),
                     child: Align(
+                      heightFactor: 1,
                       child: AspectRatio(
                         aspectRatio: (floor.width + 2 * rim) / (floor.depth + 2 * rim),
                         child: CustomPaint(painter: PlanPainter(floor, colors)),

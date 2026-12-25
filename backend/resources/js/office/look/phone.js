@@ -98,15 +98,18 @@ window.piece = ({ shape, facing = 0, dye = '#dccbb3', on = true, look, reach }) 
 };
 
 let who = null;
-/** Somebody comes: they stay until the next one is asked for. */
+/** The cloth and the accent that suit whoever is there. */
+let usual = [];
+/** Somebody comes: they stay until the next one is asked for. No time passes for them while their files arrive, so that they stand the same in every run. */
 window.comes = async (key) => {
     who?.free();
-    who = await cast.puppet({ cast: key, cloth: CAST.cast[key].usual[0], accent: CAST.cast[key].usual[1] }, 'none', key);
+    usual = CAST.cast[key].usual;
+    who = await cast.puppet({ cast: key, cloth: usual[0], accent: usual[1] }, 'none', key);
     who.object.traverse((o) => { if (o.isMesh) { for (const m of [o.material].flat()) surfaces.lit(m); o.castShadow = o.receiveShadow = true; } });
     scene.add(who.object);
     who.object.position.copy(AT);
     who.act('stand', { fade: 0.001 });
-    for (let n = 0; n < 400 && !(who.fine && who.clips.has('walk')); n++) { who.update(1 / 30, { seen: true, px: 400 }); await new Promise((r) => setTimeout(r, 25)); }
+    for (let n = 0; n < 400 && !(who.fine && who.clips.has('walk')); n++) { who.update(0, { seen: true, px: 400 }); await new Promise((r) => setTimeout(r, 25)); }
     return { fine: Boolean(who.fine), walk: who.clips.has('walk') };
 };
 const pass = (seconds, walks = false) => {
@@ -130,11 +133,10 @@ window.goesOn = (seconds) => pass(seconds, true);
 window.person = ({ facing = 0, dress = null, look, reach }) => {
     const materials = new Set();
     who.object.traverse((o) => { if (o.isMesh) for (const m of [o.material].flat()) if (m.userData.dye) materials.add(m); });
-    const [cloth, accent] = CAST.cast[who.look?.cast ?? Object.keys(CAST.cast)[0]]?.usual ?? [];
     for (const m of materials) {
         const { dye } = m.userData;
-        dye.cloth.value.set(dress?.cloth ?? window.usual?.cloth ?? CLOTHS[cloth] ?? CLOTHS.navy);
-        dye.accent.value.set(dress?.accent ?? window.usual?.accent ?? ACCENTS[accent] ?? ACCENTS.white);
+        dye.cloth.value.set(dress?.cloth ?? CLOTHS[usual[0]]);
+        dye.accent.value.set(dress?.accent ?? ACCENTS[usual[1]]);
     }
     const { rotation, position } = who.object;
     const before = rotation.y;

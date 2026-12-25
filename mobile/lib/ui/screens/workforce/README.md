@@ -75,6 +75,20 @@ says in `may`; the phone works out no right, no state and no sum.
   `ConversationScreen`, the one conversation of the app, about that employee; there is no second one. What an answer
   offers as work is given by `AnswerOffer` (`legal/answer_offer.dart`).
 
+## The office (`office/`, `lib/ui/office/`, `lib/models/office/`)
+
+- The picture is made of small pictures the engine of the web takes of its own furniture and people
+  (`node tools/office/phone.mjs`, into `assets/office/`); walls, floors, glass and light are painted here. Whoever
+  changes furniture, people or the light of the web runs it again. The files are never touched by hand.
+- `HousePlan` (`models/office/plan.dart`) reads a layout, `WaysOfFloor` finds the ways over a floor. Both are held by
+  the cases of `backend/tests/fixtures/office-layouts.json`, which the server and the web read as well.
+- `OfficeWatch` (`state/office_watch.dart`) follows one office: what changed, as often as the server says, and nothing
+  while nobody looks. `OfficeSession` is what somebody has open of it, `OfficeLife` who stands where and who walks.
+  Nobody walks of themselves: only a figure whose place the server changed, or one that brings something.
+- `OfficeStage` draws a floor or the house, `OfficePlan` and `OfficeList` say the same without the picture. A state is a
+  sign with a shape and a word, never a colour alone. `handsOf` alone says when somebody has nothing in hand.
+- `FigureView(look, label:, height:)` is one figure as it looks, `HouseMark` a house as small as an icon.
+
 ## Links
 
 Every link the server names goes through `workforceLink` (`workforce_links.dart`). It asks first whether the reader

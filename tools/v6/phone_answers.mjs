@@ -4,6 +4,8 @@
  * `tools/screens/fixtures/workforce-<piece>.json`, an answer for each address of the office 21.
  *
  *     node tools/v6/phone_answers.mjs cost quality gov
+ *
+ * `houses` are the invented houses the engine of the web is looked at with, for the pictures and the measures of the phone.
  */
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -42,6 +44,11 @@ const ADDRESSES = {
 const said = (answer, path) => (typeof answer === 'function' ? answer({ path, query: new URLSearchParams() }) : answer);
 
 for (const piece of process.argv.slice(2)) {
+    if (piece === 'houses') {
+        const { LAYOUTS } = await import(join(root, 'backend/resources/js/office/samples.js'));
+        writeFileSync(join(root, 'tools/screens/fixtures/workforce-houses.json'), `${JSON.stringify({ company: LAYOUTS.company(), group: LAYOUTS.group() })}\n`);
+        continue;
+    }
     const name = piece[0].toUpperCase() + piece.slice(1);
     const from = await import(join(root, 'backend/resources/js/testing', `workforce${name}.mjs`));
     const answers = Object.entries((from[`${piece}Answers`] ?? (() => ADDRESSES[piece](from)))()).filter(([path, answer]) => answer !== undefined && path !== '/workforce/center/offices').map(([path, answer]) => [path, said(answer, path)]);

@@ -94,8 +94,9 @@ class WallDrawing {
     final p = box.place((box.x1 + box.x2) / 2, (box.z1 + box.z2) / 2);
     // along the wall nothing hides anything: only how far it stands out counts
     final alongX = box.x2 - box.x1 > box.z2 - box.z1;
-    if (it.sinks.nx == 0 && it.sinks.nz == 0)
+    if (it.sinks.nx == 0 && it.sinks.nz == 0) {
       return p.x * look.eyeX + p.z * look.eyeZ + (box.y1 > 2 ? 10 : 0);
+    }
     if (box.turn != 0) {
       return ((box.z1 + box.z2) /
               2 *

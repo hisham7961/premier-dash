@@ -48,7 +48,7 @@ String? doingOf(Strings strings, Figure figure) => switch (handsOf(figure)) {
 /// Everything a press on somebody would show first, for whoever hears it.
 String toldOf(Strings strings, Figure figure) => together(strings, [
   nameOfFigure(strings, figure),
-  strings('workforce.parts.being.${figure['being'] == 'ai' ? 'ai' : 'human'}'),
+  ?Somebody.from(figure)?.being(strings),
   saidIn(strings, figure['said']) ?? '',
   ?mapOrNull(figure['doing'])?['title'] as String?,
 ]);

@@ -102,8 +102,9 @@ List<Lamp> lampsOf(FloorPlan floor, {Set<String> works = const {}, Set<String> m
   }
   // a quiet light from above in the middle of a room, so that no corner is lost in the evening
   for (final room in floor.rooms) {
-    if (room.kind != 'meeting')
+    if (room.kind != 'meeting') {
       out.add(Lamp(room.x + room.w / 2, 2.6, room.z + room.d * 0.6, 0.5, 3));
+    }
   }
   // the ways between the rooms: small lights, far enough apart that it is darker between them
   bool isFree(double x, double z) =>

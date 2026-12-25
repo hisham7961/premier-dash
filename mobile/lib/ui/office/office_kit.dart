@@ -63,18 +63,18 @@ class OfficeKit {
   final Map<String, ui.Image> surfaces;
   final Map<String, ui.Image> _images = {};
   final Map<String, Map<String, Cut>> _cuts = {};
-  final Map<String, Future<void>> _asked = {};
+  final Map<String, Future<ui.Image>> _asked = {};
 
-  static Future<OfficeKit>? _shared;
+  static OfficeKit? _shared;
+  static Future<OfficeKit>? _reading;
 
   /// The kit of the app. Read once, when an office is first shown.
   static Future<OfficeKit> shared() async {
-    final asked = _shared ??= load(rootBundle);
+    if (_shared case final kit?) return kit;
     try {
-      return await asked;
-    } catch (_) {
-      if (identical(_shared, asked)) _shared = null; // the next one who opens an office asks again
-      rethrow;
+      return _shared = await (_reading ??= load(rootBundle));
+    } finally {
+      _reading = null; // where it failed, the next one who opens an office asks again
     }
   }
 
@@ -154,14 +154,14 @@ class OfficeKit {
     );
   }
 
-  Future<void> _load(String name) => _asked[name] ??= () async {
+  Future<void> _load(String name) async {
+    if (_images.containsKey(name)) return;
     try {
-      _images[name] = await _picture(_bundle, name);
-    } catch (_) {
+      _images[name] = await (_asked[name] ??= _picture(_bundle, name));
+    } finally {
       _asked.remove(name)?.ignore();
-      rethrow;
     }
-  }();
+  }
 
   /// Fetches the rooms and these people for a look; what is there already is not fetched again.
   Future<void> bring(String look, Iterable<Wearing> people) => Future.wait([

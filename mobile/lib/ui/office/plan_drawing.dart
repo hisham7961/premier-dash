@@ -123,8 +123,9 @@ class PlanPainter extends CustomPainter {
     }
     if (quiet case final rooms?) {
       for (final room in floor.rooms) {
-        if (!rooms.contains(room.id))
+        if (!rooms.contains(room.id)) {
           canvas.drawPath(_around(room.outline), fill(colors.paper.withValues(alpha: 0.5)));
+        }
       }
     }
     canvas.restore();

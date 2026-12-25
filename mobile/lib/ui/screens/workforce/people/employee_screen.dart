@@ -106,6 +106,13 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                 if (_tap(context, subject)('/workforce/messages?to=d${widget.id}')
                     case final write?)
                   PageAct.taking(talkSay(Strings.of(context), 'write.open'), (_) async => write()),
+              if (widget.auth.opensPage('workforce.employee.look'))
+                if (_tap(context, subject)('/workforce/employees/${widget.id}/look')
+                    case final change?)
+                  PageAct.taking(
+                    Strings.of(context)('workforce.arrange.look.change'),
+                    (_) async => change(),
+                  ),
               ..._EmployeeActs(staff, one, subject, widget.filters.workforce).of(context),
             ],
             child: _Record(

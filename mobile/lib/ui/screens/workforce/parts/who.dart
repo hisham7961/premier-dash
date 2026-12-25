@@ -45,6 +45,9 @@ class Somebody {
 
   String? get cast => mapOf(_row['look'])['cast'] as String?;
 
+  /// In words, whether it is an AI employee or a colleague.
+  String being(Strings strings) => strings('workforce.parts.being.${isAi ? 'ai' : 'human'}');
+
   String name(Strings strings) => inLanguage(strings, _row['name'], _row['name_ar']) ?? '';
   String? title(Strings strings) => inLanguage(strings, _row['title'], _row['title_ar']);
   String? department(Strings strings) => switch (_row['department']) {
@@ -54,17 +57,14 @@ class Somebody {
 
   /// What stands under the name: what they are, and what they do and where. One thing after another.
   String about(Strings strings, {bool withDepartment = true}) => together(strings, [
-    strings('workforce.parts.being.${isAi ? 'ai' : 'human'}'),
+    being(strings),
     if (title(strings) case final words?) isolated(words),
     if (withDepartment)
       if (department(strings) case final words?) isolated(words),
   ]);
 
   /// The name with what they are, for a line that has no room for a face.
-  String told(Strings strings) => together(strings, [
-    isolated(name(strings)),
-    strings('workforce.parts.being.${isAi ? 'ai' : 'human'}'),
-  ]);
+  String told(Strings strings) => together(strings, [isolated(name(strings)), being(strings)]);
 }
 
 /// A name with the word that it is an AI employee, so that nobody takes it for a colleague.

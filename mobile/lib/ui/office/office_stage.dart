@@ -115,7 +115,8 @@ class OfficeStageState extends State<OfficeStage> with SingleTickerProviderState
   (double, Offset)? _held;
   final _moved = ValueNotifier<int>(0);
 
-  static const double _nearest = 4;
+  /// A metre is never drawn larger than this, where the pictures would lose their sharpness.
+  double get _nearest => _least >= 40 ? 2 : math.max(2, (_house == null ? 62 : 48) / _least);
 
   Rect get _bounds => _house?.bounds ?? _floor?.bounds ?? Rect.zero;
   bool get _isEvening => _light == Brightness.dark;
@@ -125,9 +126,7 @@ class OfficeStageState extends State<OfficeStage> with SingleTickerProviderState
 
   double get _least {
     if (_box.isEmpty || _bounds.isEmpty) return 1;
-    final (across, down) = (_box.width / _bounds.width, _box.height / _bounds.height);
-    // a house is shown as high as there is room, and is walked along where it is wider
-    return _house == null ? math.min(across, down) : math.max(across, math.min(down, 34));
+    return math.min(_box.width / _bounds.width, _box.height / _bounds.height);
   }
 
   double get _points => _least * _near;
@@ -274,7 +273,7 @@ class OfficeStageState extends State<OfficeStage> with SingleTickerProviderState
   }
 
   void _look(double near, Offset middle) {
-    _near = near.clamp(1, _nearest);
+    _near = near.clamp(1.0, _nearest);
     _middle = _keptIn(middle, _near);
     _moved.value++;
   }
@@ -311,8 +310,9 @@ class OfficeStageState extends State<OfficeStage> with SingleTickerProviderState
       );
     }
     final one = widget.life.on(drawing.floor.id).where((one) => one.id == id).firstOrNull;
-    if (one != null)
+    if (one != null) {
       _glideTo(math.max(_near, 2.4), drawing.at(one.x, 0.6, one.z), isAtOnce: isAtOnce);
+    }
   }
 
   Offset _metres(Offset point) => (point - _box.center(Offset.zero)) / _points + _middle;
@@ -330,8 +330,9 @@ class OfficeStageState extends State<OfficeStage> with SingleTickerProviderState
     final at = _metres(point);
     if (_house case final house?) {
       for (var n = 0; n < house.floors.length; n++) {
-        if (house.rectOf(n).inflate(0.05).contains(at))
+        if (house.rectOf(n).inflate(0.05).contains(at)) {
           return widget.onFloor(house.floors[n].floor.id);
+        }
       }
       return;
     }
@@ -523,8 +524,9 @@ class OfficeStageState extends State<OfficeStage> with SingleTickerProviderState
         final spot = floor.spotOf(one);
         if (figure == null || spot == null || one.isFaint) continue;
         final sign = signOf(figure);
-        if (sign != OfficeSign.none)
+        if (sign != OfficeSign.none) {
           drawSign(canvas, _point(spot.head) - Offset(0, size * 0.55), size, sign);
+        }
       }
     }
     _lay(canvas, colors, style, direction, scaler);

@@ -128,6 +128,31 @@ Image.fromarray(np.dstack([np.full_like(dark, n) for n in (20, 15, 14)] + [dark]
 shutil.copyfile(FROM / 'rooms/shade.json', TO / 'shade.json')
 shutil.copyfile(FROM / 'furniture.json', TO / 'furniture.json')
 
+
+def notices():
+    """Every file by its name with where it comes from, out of the record the engine keeps of its assets, and the notice that goes with every copy."""
+    own = (FROM / 'NOTICES.md').read_text().split('\n')
+    rows = {line.split('`')[1]: line for line in own if line.startswith('| `')}
+    out = ['# Where the pictures in this folder come from', '', 'Written by `tools/office/phone.py`. Pictures of the engine of Premier Dash, taken by itself (`node tools/office/phone.mjs`) of the rooms and people registered in `backend/resources/office/NOTICES.md`. Nothing else is in them.', '',
+           '| File | A picture of | Source | Licence |', '|---|---|---|---|']
+    for look in ('floor', 'front'):
+        out.append(f'| `{look}/rooms.webp` | the furniture | made here, under the surfaces of the table below | own; surfaces CC0 1.0 |')
+    for name in ('floor_oak', 'floor_walnut', 'floor_stone', 'walnut'):
+        asset, by = (one.strip() for one in rows[f'{name}.webp'].split('|')[2:4])
+        out.append(f'| `surfaces/{name}.webp` | the surface itself, smaller and as it looks under a lamp | Poly Haven {asset}, {by} | CC0 1.0 |')
+    out.append('| `surfaces/shade.webp` | the shade under the furniture | made here | own |')
+    for key in cast:
+        body, faces, more = (one.strip() for one in rows[key].split('|')[2:5])
+        for where in ('floor', 'front', 'whole', 'faces'):
+            also = '' if where == 'faces' else ', with `.cloth.webp` and `.accent.webp` beside it for other colours'
+            out.append(f'| `{where}/{key}.webp` | `{key}`{also} | Microsoft Rocketbox {body}, face mixed with {faces}{"; " + more if more else ""} | MIT |')
+    out += ['| `furniture.json` | how large every kind of furniture is | made here | own |', '| `sheets.json` | where each picture lies in its file | made here | own |', '| `shade.json` | where each shade lies in its file | made here | own |', '',
+            '## Surfaces', '', '| File | Asset | By | `files_hash` | Written as |', '|---|---|---|---|---|', *(line for name, line in rows.items() if name.endswith('.webp')), '',
+            '## Microsoft Rocketbox', '', (FROM / 'licences/microsoft-rocketbox.txt').read_text().strip(), '']
+    (TO / 'NOTICES.md').write_text('\n'.join(out))
+
+
+notices()
 total, seal = 0, hashlib.sha256()
 for path in sorted(p for p in TO.rglob('*') if p.is_file()):
     total += path.stat().st_size

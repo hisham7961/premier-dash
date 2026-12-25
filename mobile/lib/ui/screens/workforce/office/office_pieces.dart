@@ -353,7 +353,6 @@ class RoomsHere extends StatelessWidget {
       child: Folded(
         title: strings('workforce.phone.office.inRooms'),
         flush: true,
-        bare: true,
         children: [
           for (final room in rooms)
             RowTile(

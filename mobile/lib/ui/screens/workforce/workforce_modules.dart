@@ -60,6 +60,7 @@ const workforceSitemap = <WorkforceGroup, List<String>>{
     'schedules',
     'results',
     'messages',
+    'myLook',
   ],
   WorkforceGroup.learning: ['academy', 'memory', 'lessons', 'performance', 'models', 'cost'],
   WorkforceGroup.governance: [
@@ -151,8 +152,8 @@ const _pages = <WorkforceModule>[
 /// forms of administration, and nothing else.
 const workforceWebOnly = <String, String>{
   'workforce.rooms.arrange':
-      'Furniture and walls are placed to a hand’s breadth on a plan of the whole floor. Who sits where, the '
-      'versions and how somebody looks are changed on the phone as well.',
+      'Furniture and walls are placed to a hand’s breadth on a plan of the whole floor. Who sits where and '
+      'how somebody looks are changed on the phone as well, and the versions are read there.',
 };
 
 WorkforceModule? workforceModule(String page) =>

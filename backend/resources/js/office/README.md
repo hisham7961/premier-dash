@@ -145,4 +145,5 @@ What holds for all three:
 - **Nothing is drawn that nobody sees**: hidden page, paused, or nobody moving and nothing changed.
 - **Weight**: everything at most 12 MB, the first picture at most 5 MB. On the middle quality 60 people: at most 250 draws and 600,000 triangles a picture, at most 6 ms of script.
 - Random numbers come from a seed of the id, so that an office looks the same tomorrow.
+- The phone draws the same office out of pictures taken here: `node tools/office/phone.mjs` opens `look/phone.html`, takes every kind of furniture and everybody of the cast in each posture and direction, and packs them into `mobile/assets/office/`. Two runs give the same bytes. Run it again after a change of furniture, people or light.
 - What can be tested without graphics is tested with `node --test`; `node tools/office/look.mjs` opens the engine with the invented offices of `samples.js` and takes pictures of it; with `steady=1` a film goes at its own pace on a machine of any speed, with `spread=1` people are on all floors, those at the front first. With `steady` and `bare` the picture is taken from the canvas in the moment it is drawn.
