@@ -5,7 +5,8 @@ The people, employees and departments stand on the ground in [base.md](base.md),
 | What | Tables |
 |---|---|
 | Why something was done to an employee, in the words of the person who did it, beside the event that tells what. Events themselves hold codes only | `workforce_event_reasons` |
-| What a colleague says of work in their hands: accepted, declined, evidence, done outside. Evidence names a paper of the company or a number of its own, and what was done outside names its day | `workforce_order_notes` (`document_id`, `reference`, `happened_on`) |
+
+To the notes of a piece of work in [board.md](board.md) it adds what a colleague says of work in their hands: accepted, declined, evidence, done outside. Evidence names a paper of the company or a number of its own, and what was done outside names its day.
 
 `Staff\StaffDesk` alone writes the first with the change it belongs to, `Orders\OrderBoard` the second. The tree of an office, the history of an employee and the part of an officer are read and never kept: `Staff\Organisation`, `Staff\EmployeeHistory`, `OfficerPart`.
 

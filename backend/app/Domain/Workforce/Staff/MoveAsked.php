@@ -22,7 +22,7 @@ final readonly class MoveAsked
 
     public const PROMOTION = 'promotion';
 
-    public function __construct(private StaffDesk $desk, private StaffTransfer $transfer, private Promotion $promotion) {}
+    public function __construct(private StaffDesk $desk, private StaffTransfer $transfer, private PromotionOfAnEmployee $promotion) {}
 
     /**
      * @param  array<string, int|null>  $place  for another place: the keys of {@see StaffPlaces::KEYS} that change

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
  * level is what it may do by itself, so it is written as the draft of a new version, which is tested and approved
  * like any other: nobody has it by being promoted.
  */
-final readonly class Promotion
+final readonly class PromotionOfAnEmployee
 {
     public function __construct(private StaffDesk $desk, private DepartmentDesk $departments) {}
 

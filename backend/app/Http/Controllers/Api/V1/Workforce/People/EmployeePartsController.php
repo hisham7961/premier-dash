@@ -9,7 +9,7 @@ use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\WhoIsMeant;
 use App\Domain\Workforce\Staff\EmployeeHistory;
 use App\Domain\Workforce\Staff\Handover;
-use App\Domain\Workforce\Staff\Promotion;
+use App\Domain\Workforce\Staff\PromotionOfAnEmployee;
 use App\Http\Controllers\Api\V1\Workforce\Base\TellsTheStaff;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workforce\People\HandOverRequest;
@@ -48,7 +48,7 @@ final class EmployeePartsController extends Controller
         return $officer === null ? $this->refused(['this_is_no_officer']) : response()->json(['data' => $part->of($officer, $office, $request->user())]);
     }
 
-    public function promote(PromoteRequest $request, WorkforceOffice $office, WorkforceDeployment $deployment, Promotion $promotion, StaffAnswer $answer): JsonResponse
+    public function promote(PromoteRequest $request, WorkforceOffice $office, WorkforceDeployment $deployment, PromotionOfAnEmployee $promotion, StaffAnswer $answer): JsonResponse
     {
         [, $problems] = $promotion->give($this->asSeen($deployment, (int) $request->validated('lock_version')), $request->to(), $request->validated('reason'), $request->user());
 

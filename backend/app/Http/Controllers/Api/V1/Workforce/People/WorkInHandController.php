@@ -58,7 +58,7 @@ final class WorkInHandController extends Controller
     private function wrong(OrderActRequest $request, WorkforceOffice $office): array
     {
         $paper = (int) $request->validated('document_id');
-        $isHere = static fn (): bool => LegalDocument::query()->whereKey($paper)->whereIn('legal_entity_id', $office->companyIds())->exists();
+        $isHere = static fn (): bool => LegalDocument::query()->openToWhoeverAsks()->whereKey($paper)->whereIn('legal_entity_id', $office->companyIds())->exists();
 
         return array_keys(array_filter([
             'this_paper_is_not_there' => $paper !== 0 && ! ($isHere() && $this->papers->opens($paper)),

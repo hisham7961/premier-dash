@@ -58,6 +58,10 @@ return [
             'analysis' => ['prepare' => 'Writing plans and saying how they go'],
         ],
         'workforce' => [
+            'organisation' => ['staff' => 'Moving people and employees and changing departments'],
+            'employee' => ['staff' => 'Moving, pausing, retiring and renaming', 'appoint' => 'Bringing somebody to work or back to it', 'give' => 'Giving work and handing it over', 'costs' => 'What it cost'],
+            'people' => ['staff' => 'Taking in colleagues'],
+            'person' => ['staff' => 'Changing the place of a colleague', 'give' => 'Handing over their work'],
             'skill' => ['review' => 'Reviewing skills'],
             'group' => 'The office of a group',
             'costs' => ['budgets' => 'Setting budgets for an office'],
