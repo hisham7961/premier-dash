@@ -31,7 +31,8 @@ export class Gaze {
         if (now >= this.until) this.#choose(now, group, calm);
         const { at } = this;
         const { goal } = p;
-        if (p.phase !== 'rest' || this.to === 'away' || !this.to) { this.#nowhere(); return; }
+        if (p.phase !== 'rest' && this.#ahead(p, level)) return;
+        if ((p.phase !== 'rest' && typeof this.to !== 'object') || this.to === 'away' || !this.to) { this.#nowhere(); return; }
         if (typeof this.to === 'object') {
             const o = this.to;
             if (!o.shown || o.floor !== p.floor) { this.until = 0; this.#nowhere(); return; }
@@ -46,6 +47,17 @@ export class Gaze {
             this.free = false;
             p.puppet.look(at);
         }
+    }
+
+    /** Whoever turns to go looks there first, and the body follows. */
+    #ahead(p, level) {
+        if (p.phase !== 'walk' || !p.way || !(p.action === 'turn_left' || p.action === 'turn_right')) return false;
+        p.way.at(Math.min(p.way.length, p.s + 1.4), this.at, p.i);
+        this.at.y = level + 1.45;
+        this.free = false;
+        this.told.y = -99;
+        p.puppet.look(this.at);
+        return true;
     }
 
     /** Somebody else speaks, or he has just sat down: look now, not at the end of the last glance. */
@@ -63,7 +75,11 @@ export class Gaze {
         const r = this.random;
         this.side = 0;
         const stay = (from, to) => { this.until = now + from + r() * (to - from); };
-        if (p.phase !== 'rest') { this.to = null; stay(0.4, 0.8); return; }
+        if (p.phase !== 'rest') { // two who go together look at each other now and then
+            this.to = !calm && p.mate && this.to !== p.mate && r() < 0.5 ? p.mate : null;
+            stay(0.9, 1.7);
+            return;
+        }
         if (this.meets) { this.to = this.meets; stay(1, 2); return; }
         const others = group ? group.people.filter((o) => o !== p && o.phase === 'rest') : [];
         if (others.length) {

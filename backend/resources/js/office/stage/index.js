@@ -214,7 +214,7 @@ export function createStage(canvas, options = {}) {
             const all = outside() && tower.part() === 0; // tower: the lamps of every floor have their halo while the house stands whole
             if (all !== haloed) { haloed = all; halos(); }
             if (tower?.on()) { stale = false; mirror.off(); } // tower: under a roof nothing throws the sun's shadow; it is reckoned
-            if (care.shadow && (stale || (busy.size && (since += 1) >= care.rest))) { renderer.shadowMap.needsUpdate = true; stale = false; since = 0; }
+            if (care.shadow && !tower?.on() && (stale || (busy.size && (since += 1) >= care.rest))) { renderer.shadowMap.needsUpdate = true; stale = false; since = 0; }
             renderer.info.reset();
             if (care.mirror && !tower?.on()) mirror.draw(renderer, scene, camera, current.level, [ground.sheet, ...own.flat, ...marks.flat()]);
             renderer.render(scene, camera);
@@ -465,7 +465,6 @@ export function createStage(canvas, options = {}) {
         meeting(roomId, yes) { switch_(in_meeting, roomId, yes); tower?.meeting(roomId, yes); },
         /** Folders in the trays, cards on the boards: counts of records, by the id of the piece. */
         counts(list) { furniture.counts(list ?? {}); recast(); },
-        shown: () => (current ? [current.id] : []),
         setHour(hour) { light.hour(hour ?? null); recast(); },
         setLight(name) { if (name !== mood) { mood = name; paint(); } },
         setMotion(motion) { still = motion === 'still'; },
