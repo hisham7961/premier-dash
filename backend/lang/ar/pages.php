@@ -58,6 +58,7 @@ return [
             'analysis' => ['prepare' => 'كتابة الخطط وتسجيل تقدمها'],
         ],
         'workforce' => [
+            'office' => ['arrange' => 'ترتيب المكتب', 'give' => 'إسناد العمل', 'costs' => 'تكلفة العمل'],
             'skill' => ['review' => 'مراجعة المهارات'],
             'group' => 'مكتب المجموعة',
             'performance' => ['item' => ['costs' => 'تكلفة العمل'], 'costs' => 'تكلفة العمل', 'advice' => ['staff' => 'تغيير الموظفين']],

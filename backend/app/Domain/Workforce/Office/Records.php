@@ -10,6 +10,8 @@ use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\OrderWork;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Staff\WorksToday;
+use App\Domain\Workforce\Talk\GoingOn;
+use App\Models\Scopes\OfficeNeedsScope;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
@@ -21,7 +23,6 @@ use App\Models\WorkforceOrder;
 use App\Models\WorkforcePerson;
 use App\Models\WorkforceReview;
 use App\Models\WorkforceRun;
-use App\Models\Scopes\OfficeNeedsScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -37,7 +38,7 @@ final class Records
     /** The least of an order and of its task that is needed to say how it stands. */
     private const ORDER = ['id', 'office_id', 'task_id', 'parent_id', 'deployment_id', 'kind', 'stage', 'stage_reason', 'stage_at', 'came_from', 'came_from_id', 'priority', 'due_at'];
 
-    /** @param  array<int, true>  $open  work whose words the reader may know, by its number */
+    /** @param  array<int, object>  $open  work whose words the reader may know, by its number */
     private function __construct(
         /** @var Collection<int, WorkforceOffice> */
         public readonly Collection $offices,
@@ -64,6 +65,8 @@ final class Records
         public readonly array $looksWaiting,
         /** @var array<int, true> employees who work for another office of the reader now */
         private readonly array $elsewhere,
+        /** @var array<int, list<array{meeting: int, room: string|null, kind: string, since: string, people: list<int>, employees: list<int>}>> the meetings that run now, by office */
+        public readonly array $meetings,
     ) {}
 
     /**
@@ -85,7 +88,7 @@ final class Records
             ->where(static fn (Builder $either): Builder => $either->whereNull('office_id')->orWhereIn('office_id', $ids))->orderBy('id')->get();
 
         return new self(
-            $offices, $employees, $people, $orders, self::runsOf($orders), self::openAmong($orders, $reader), $holds,
+            $offices, $employees, $people, $orders, self::runsOf($orders), self::openAmong($orders->modelKeys(), $reader), $holds,
             WorkforceDepartment::query()->whereIn('office_id', $ids)->pluck('parent_id', 'id')->all(),
             self::chainOf($orders, $holds), self::whoRestsToday($employees, $offices),
             WorkforceReview::query()->whateverItNeeds()->whereIn('office_id', $ids)->where('state', WorkforceReview::WAITING)->whereNotNull('reviewer_deployment_id')
@@ -93,6 +96,7 @@ final class Records
             $deployment !== null ? [] : OfficeNeedsScope::openTo(WorkforceReview::query()->whereIn('office_id', $ids), $reader)->where('state', WorkforceReview::WAITING)
                 ->toBase()->selectRaw('office_id, count(*) as looks')->groupBy('office_id')->pluck('looks', 'office_id')->map(intval(...))->all(),
             self::busyElsewhere($employees, $reader),
+            $offices->map(static fn (WorkforceOffice $one): array => GoingOn::in($one))->all(),
         );
     }
 
@@ -111,6 +115,11 @@ final class Records
     public function isOpen(WorkforceOrder $order): bool
     {
         return isset($this->open[(int) $order->id]);
+    }
+
+    public function order(int $number): ?WorkforceOrder
+    {
+        return $this->orders->get($number);
     }
 
     public function runOf(WorkforceOrder $order): ?WorkforceRun
@@ -132,6 +141,12 @@ final class Records
     public function worksElsewhere(WorkforceDeployment $one): bool
     {
         return isset($this->elsewhere[(int) $one->id]);
+    }
+
+    /** @return array{meeting: int, room: string|null, kind: string, since: string, people: list<int>, employees: list<int>}|null the meeting somebody takes part in at this moment */
+    public function meetingOf(WorkforceDeployment|WorkforcePerson $one): ?array
+    {
+        return array_find($this->meetings[$one->office_id] ?? [], static fn (array $now): bool => $one instanceof WorkforcePerson ? in_array((int) $one->user_id, $now['people'], true) : in_array((int) $one->id, $now['employees'], true));
     }
 
     /** The hold nearest to the whole over an employee, or over a piece of its work. */
@@ -218,7 +233,7 @@ final class Records
 
         return WorkforceOrder::query()->whateverItNeeds()->whereIn('workforce_orders.office_id', $offices)
             ->join('tasks', 'tasks.id', '=', 'workforce_orders.task_id')
-            ->select([...array_map(static fn (string $one): string => 'workforce_orders.'.$one, self::ORDER), 'tasks.kind as task_kind', 'tasks.title as title', 'tasks.assigned_to as assigned_to'])
+            ->select([...array_map(static fn (string $one): string => 'workforce_orders.'.$one, self::ORDER), 'tasks.title as title', 'tasks.assigned_to as assigned_to'])
             ->where(static fn (Builder $whose): Builder => $whose->whereIn('workforce_orders.deployment_id', $employees)->orWhere(static fn (Builder $theirs): Builder => $theirs->whereNull('workforce_orders.deployment_id')->whereIn('tasks.assigned_to', $people)))
             ->where(static fn (Builder $which): Builder => $which->whereNotIn('stage', Stage::settled())->orWhere(static fn (Builder $just): Builder => $just->where('stage', Stage::Completed->value)->where('stage_at', '>=', $lately)))
             ->orderBy('workforce_orders.id')->get()->keyBy('id');
@@ -237,23 +252,24 @@ final class Records
     }
 
     /**
-     * Two things keep the words of work from somebody: a permission it rests on, and the record of an older center it
-     * is about.
+     * Of some work what this reader may be told of. Two things keep its words from somebody: a permission it rests
+     * on, and the record of an older center it is about.
      *
-     * @param  Collection<int, WorkforceOrder>  $orders
-     * @return array<int, true>
+     * @param  list<int>  $orders
+     * @return array<int, object{id: int, task_id: int, deployment_id: int|null, assigned_to: int|null, title: string}> by its number
      */
-    private static function openAmong(Collection $orders, User $reader): array
+    public static function openAmong(array $orders, User $reader): array
     {
-        if ($orders->isEmpty()) {
+        if ($orders === []) {
             return [];
         }
 
-        $open = OfficeNeedsScope::openTo(WorkforceOrder::query()->whereKey($orders->modelKeys()), $reader)->pluck('id')->map(intval(...))->flip()->all();
-        $older = $orders->filter(static fn (WorkforceOrder $one): bool => $one->task_kind !== OrderWork::KIND && isset($open[(int) $one->id]))->pluck('task_id')->all();
+        $open = OfficeNeedsScope::openTo(WorkforceOrder::query()->whereKey($orders), $reader)->join('tasks', 'tasks.id', '=', 'workforce_orders.task_id')->toBase()
+            ->get(['workforce_orders.id', 'workforce_orders.task_id', 'workforce_orders.deployment_id', 'tasks.assigned_to', 'tasks.title', 'tasks.kind'])->keyBy('id');
+        $older = $open->where('kind', '<>', OrderWork::KIND)->pluck('task_id')->all();
         $closed = $older === [] ? [] : WorkIsAbout::to($reader)->closedAmong(Task::query()->withoutGlobalScopes()->whereKey($older)->get());
 
-        return array_map(static fn (): bool => true, array_filter($open, static fn (int $n, int $id): bool => ! isset($closed[(int) $orders[$id]->task_id]), ARRAY_FILTER_USE_BOTH));
+        return $open->reject(static fn (object $one): bool => isset($closed[(int) $one->task_id]))->all();
     }
 
     /**

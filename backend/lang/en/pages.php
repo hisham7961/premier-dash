@@ -58,6 +58,7 @@ return [
             'analysis' => ['prepare' => 'Writing plans and saying how they go'],
         ],
         'workforce' => [
+            'office' => ['arrange' => 'Arranging the office', 'give' => 'Giving work', 'costs' => 'What the work cost'],
             'skill' => ['review' => 'Reviewing skills'],
             'group' => 'The office of a group',
             'performance' => ['item' => ['costs' => 'What the work cost'], 'costs' => 'What the work cost', 'advice' => ['staff' => 'Changing the staff']],

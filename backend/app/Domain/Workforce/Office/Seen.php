@@ -17,6 +17,7 @@ enum Seen: string
     case InAMeeting = 'in_a_meeting';
     case InAMeetingWithoutAPlace = 'in_a_meeting_without_a_place';
     case LooksAtAResult = 'looks_at_a_result';
+    case LooksAtAResultAtItsDesk = 'looks_at_a_result_at_its_desk';
     case ChecksItsResult = 'checks_its_result';
     case Works = 'works';
     case ComesToRest = 'comes_to_rest';
@@ -29,6 +30,7 @@ enum Seen: string
     case Failed = 'failed';
     case Blocked = 'blocked';
     case Paused = 'paused';
+    case WorkIsHeld = 'work_is_held';
     case ResultIsLookedAt = 'result_is_looked_at';
     case Queued = 'queued';
     case HandedIn = 'handed_in';
@@ -69,13 +71,23 @@ enum Seen: string
     /** Whether work is really going on: it lights a window and counts among those who work. */
     public function isAtWork(): bool
     {
-        return in_array($this, [self::InAMeeting, self::InAMeetingWithoutAPlace, self::LooksAtAResult, self::ChecksItsResult, self::Works, self::PersonWorks], true);
+        return in_array($this, [self::InAMeeting, self::InAMeetingWithoutAPlace, self::LooksAtAResult, self::LooksAtAResultAtItsDesk, self::ChecksItsResult, self::Works, self::PersonWorks], true);
     }
 
     /** Whether it may be otherwise in a moment, so that the page asks again soon. */
     public function isMoving(): bool
     {
         return $this->isAtWork() || $this === self::ComesToRest;
+    }
+
+    /** The same where the table is full or the wall is taken: at the desk, and called by the same state. */
+    public function atTheDesk(): self
+    {
+        return match ($this) {
+            self::InAMeeting => self::InAMeetingWithoutAPlace,
+            self::LooksAtAResult => self::LooksAtAResultAtItsDesk,
+            default => $this,
+        };
     }
 
     public function isOfAPerson(): bool
@@ -90,12 +102,13 @@ enum Seen: string
             self::InAMeeting => ['meeting', 'sits_in_meeting', 'busy', 'table'],
             self::InAMeetingWithoutAPlace => ['meeting', 'sits_at_desk', 'busy', 'desk'],
             self::LooksAtAResult => ['reviewing', 'reviews_standing', 'review', 'board'],
+            self::LooksAtAResultAtItsDesk => ['reviewing', 'reads_at_desk', 'review', 'desk'],
             self::ChecksItsResult => ['working', 'reads_at_desk', 'busy', 'desk'],
             self::Works, self::PersonWorks => ['working', 'works_at_desk', 'busy', 'desk'],
             self::ComesToRest => ['stopping', 'stands_by', 'stopped', 'desk'],
             self::NothingHeard => ['unknown', 'sits_at_desk', 'old', 'desk'],
             self::Suspended, self::NotToday, self::PersonAway, self::PersonOff => ['off', 'away', 'off', 'none'],
-            self::Held, self::Paused => ['paused', 'stands_by', 'stopped', 'desk'],
+            self::Held, self::Paused, self::WorkIsHeld => ['paused', 'stands_by', 'stopped', 'desk'],
             self::NeedsApproval => ['waiting_approval', 'waits_at_desk', 'waits', 'desk'],
             self::NeedsAnswer => ['waiting_answer', 'waits_at_desk', 'waits', 'desk'],
             self::Failed => ['failed', 'stands_by', 'failed', 'desk'],

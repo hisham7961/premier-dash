@@ -16,6 +16,9 @@ interface Projection
     /** @return array<string, mixed> `seq, as_of, poll_after, office, layout, figures, gatherings, counts` */
     public function now(WorkforceOffice $office, User $reader): array;
 
-    /** @return array<string, mixed> `seq, resync, poll_after, events, figures, gone, gatherings, counts` */
-    public function after(WorkforceOffice $office, User $reader, int $seq): array;
+    /**
+     * @param  string|null  $known  what an earlier answer called itself; without it nobody can say what changed, and everything is to be asked for anew
+     * @return array<string, mixed> `seq, resync, poll_after, known, events, errands, figures, gone, gatherings, counts`
+     */
+    public function after(WorkforceOffice $office, User $reader, int $seq, ?string $known = null): array;
 }

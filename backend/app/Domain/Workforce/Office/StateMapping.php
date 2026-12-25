@@ -44,19 +44,24 @@ final readonly class StateMapping implements Contract
         return $this->person($person, $records);
     }
 
-    /** @param  Meeting|null  $meeting  the one it takes part in now */
-    public function employee(WorkforceDeployment $one, Records $records, ?Meeting $meeting = null): Stands
+    public function employee(WorkforceDeployment $one, Records $records): Stands
     {
+        /** @var array<string, array{0: WorkforceOrder|null, 1: string|null}> $found */
         $found = [];
 
         foreach ($records->workOf($one) as $order) {
             [$seen, $why] = $this->ofWork($order, $one, $records);
-            // Of two that are alike the one that began last is on the table.
-            $found[$seen->value] = [$order, $why];
+            $before = $found[$seen->value][0] ?? null;
+
+            // Of two that are alike the one that may be told of is told, and of these the later.
+            if ($before === null || $records->isOpen($order) || ! $records->isOpen($before)) {
+                $found[$seen->value] = [$order, $why];
+            }
         }
 
-        if ($meeting !== null) {
-            return $this->stands(Seen::InAMeeting, null, $meeting->since);
+        // It sits at the table while its part is worked on, and not because it was asked to come.
+        if (($meeting = $records->meetingOf($one)) !== null && ($now = array_find([Seen::Works, Seen::ChecksItsResult, Seen::LooksAtAResult], static fn (Seen $seen): bool => isset($found[$seen->value]))) !== null) {
+            return $this->withWork(Seen::InAMeeting, null, $found[$now->value][0], $records, new DateTimeImmutable($meeting['since']));
         }
 
         if (! $one->isSetToWork()) {
@@ -64,7 +69,8 @@ final readonly class StateMapping implements Contract
         } elseif (($why = $records->whyNotToday($one)) !== null) {
             $found[Seen::NotToday->value] = [null, $why];
         } elseif (($hold = $records->holdOver($one)) !== null) {
-            $found[Seen::Held->value] ??= [null, 'held_'.$hold->scope];
+            // Whoever holds an employee holds all of its work: that is said, and none of the work.
+            $found[Seen::Held->value] = [null, 'held_'.$hold->scope];
         }
 
         if ($records->hasToLook($one)) {
@@ -92,10 +98,10 @@ final readonly class StateMapping implements Contract
      * Only what they set themselves, or what they began on the board. Whoever says that they are away is away,
      * whatever lies on their desk.
      */
-    public function person(WorkforcePerson $one, Records $records, ?Meeting $meeting = null): Stands
+    public function person(WorkforcePerson $one, Records $records): Stands
     {
-        if ($meeting !== null) {
-            return $this->stands(Seen::InAMeeting, null, $meeting->since);
+        if (($meeting = $records->meetingOf($one)) !== null) {
+            return $this->stands(Seen::InAMeeting, null, new DateTimeImmutable($meeting['since']));
         }
 
         $said = $one->standsAs();
@@ -136,7 +142,7 @@ final readonly class StateMapping implements Contract
             $order->stage === Stage::InReview => [Seen::ResultIsLookedAt, self::RESULT_IS_LOOKED_AT],
             // The board says that it runs, and nobody holds it: there is no telling what became of it.
             in_array($order->stage, [Stage::Running, Stage::Stopping], true) => [Seen::NothingHeard, self::NOTHING_HEARD],
-            $hold !== null => [Seen::Held, 'held_'.$hold->scope],
+            $hold !== null => [in_array($hold->scope, [WorkforceHold::RUN, WorkforceHold::SCHEDULE], true) ? Seen::WorkIsHeld : Seen::Held, 'held_'.$hold->scope],
             $order->stage === Stage::NeedsApproval => [Seen::NeedsApproval, $reason],
             $order->stage === Stage::NeedsAnswer => [Seen::NeedsAnswer, $reason],
             $order->stage === Stage::Failed => [Seen::Failed, $reason],
@@ -146,7 +152,7 @@ final readonly class StateMapping implements Contract
         };
     }
 
-    private function withWork(Seen $seen, ?string $why, WorkforceOrder $order, Records $records): Stands
+    private function withWork(Seen $seen, ?string $why, WorkforceOrder $order, Records $records, ?DateTimeImmutable $since = null): Stands
     {
         // Work of which nothing may be told is shown as work, and not as somebody with nothing to do.
         if (! $records->isOpen($order)) {
@@ -157,7 +163,7 @@ final readonly class StateMapping implements Contract
         $isCounted = $run !== null && $run->steps_known !== null && $run->steps_known > 0;
 
         return new Stands(
-            $seen->state(), $seen->posture(), $why, $run?->began_at !== null && $seen->isMoving() ? $run->began_at : $order->stage_at, (int) $order->id, $run?->step,
+            $seen->state(), $seen->posture(), $why, $since ?? ($run?->began_at !== null && $seen->isMoving() ? $run->began_at : $order->stage_at), (int) $order->id, $run?->step,
             $isCounted ? min($run->steps_done, $run->steps_known) : null, $isCounted ? $run->steps_known : null, $run?->heard_at, $seen,
         );
     }
