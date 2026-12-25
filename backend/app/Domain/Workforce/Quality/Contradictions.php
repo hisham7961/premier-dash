@@ -6,6 +6,7 @@ namespace App\Domain\Workforce\Quality;
 
 use App\Domain\Workforce\Skills\Figure;
 use App\Domain\Workforce\Work\WorkResult;
+use App\Models\Scopes\OfficeNeedsScope;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceOffice;
 use Brick\Math\BigDecimal;
@@ -31,7 +32,7 @@ final class Contradictions
         $asked = self::question($made->content['asked'] ?? []);
         $found = [];
         // Whatever its reader holds: they are told that there is another, and see it only with its own rights.
-        $others = WorkforceDeliverable::query()->whateverItNeeds()->where('office_id', $office->id)->where('state', WorkforceDeliverable::PASSED)->where('order_id', '<>', $made->order_id)
+        $others = WorkforceDeliverable::query()->whateverItNeeds()->where('office_id', $office->id)->where('state', WorkforceDeliverable::PASSED)->where('order_id', '<>', $made->order_id)->whereHas('order', static fn ($its) => $its->withoutGlobalScope(OfficeNeedsScope::class)->whereNull('private_to'))
             ->where('created_at', '>=', now()->subDays(self::DAYS))
             ->where(static function ($any) use ($its): void {
                 foreach (array_unique(array_map(static fn (string $name): string => explode('|', $name)[0], array_keys($its))) as $key) {

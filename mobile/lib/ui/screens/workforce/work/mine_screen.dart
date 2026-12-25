@@ -4,7 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../data/workforce/work_repository.dart';
+import '../../../../data/workforce/orders_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';

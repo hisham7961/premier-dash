@@ -12,6 +12,7 @@ use App\Http\Requests\Workforce\Quality\ReviewsRequest;
 use App\Http\Requests\Workforce\Quality\SetAsideRequest;
 use App\Http\Support\Refusal;
 use App\Http\Support\WorkforceReviewView;
+use App\Models\User;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
@@ -39,7 +40,7 @@ final class ReviewsController extends Controller
     {
         $said = $request->validated();
         $who = $said['reviewer'] ?? null;
-        $page = WorkforceReview::query()->with(WorkforceReviewView::WITH)->where('office_id', $office->id)
+        $page = WorkforceReview::query()->seenBy($request->user())->with(WorkforceReviewView::WITH)->where('office_id', $office->id)
             ->when($said['state'] ?? null, static fn ($of, string $state) => $of->where('state', $state))
             ->when($said['kind'] ?? null, static fn ($of, string $kind) => $of->where('kind', $kind))
             ->when($said['verdict'] ?? null, static fn ($of, string $verdict) => $of->where('verdict', $verdict))
@@ -55,21 +56,21 @@ final class ReviewsController extends Controller
 
     public function show(Request $request, WorkforceOffice $office, int $review): JsonResponse
     {
-        return response()->json(['data' => WorkforceReviewView::whole(self::found($office, $review), $office, $request->user())]);
+        return response()->json(['data' => WorkforceReviewView::whole(self::found($office, $review, $request->user()), $office, $request->user())]);
     }
 
     public function give(GiveReviewRequest $request, WorkforceOffice $office, int $review): JsonResponse
     {
         $said = $request->validated();
 
-        return $this->told($request, $office, $review, $this->desk->give(self::found($office, $review), ActingFor::person($request->user(), $office), $said['verdict'], $said, (int) $said['seen']));
+        return $this->told($request, $office, $review, $this->desk->give(self::found($office, $review, $request->user()), ActingFor::person($request->user(), $office), $said['verdict'], $said, (int) $said['seen']));
     }
 
     public function setAside(SetAsideRequest $request, WorkforceOffice $office, int $review): JsonResponse
     {
         $said = $request->validated();
 
-        return $this->told($request, $office, $review, $this->desk->setAside(self::found($office, $review), $request->user(), $said['checks'], $said['why'], (int) $said['seen']));
+        return $this->told($request, $office, $review, $this->desk->setAside(self::found($office, $review, $request->user()), $request->user(), $said['checks'], $said['why'], (int) $said['seen']));
     }
 
     /** Ask for a second look at a result that counts already. */
@@ -81,9 +82,9 @@ final class ReviewsController extends Controller
             return Refusal::because(['the_result_does_not_count'], self::WORDS);
         }
 
-        [$id, $problems] = $this->desk->lookAgain($made, WorkforceOrder::query()->findOrFail($made->order_id), ActingFor::person($request->user(), $office));
+        [$id, $problems] = $this->desk->lookAgain($made, WorkforceOrder::query()->seenBy($request->user())->findOrFail($made->order_id), ActingFor::person($request->user(), $office));
 
-        return $id === null ? Refusal::because($problems, self::WORDS) : response()->json(['data' => WorkforceReviewView::whole(self::found($office, $id), $office, $request->user())], 201);
+        return $id === null ? Refusal::because($problems, self::WORDS) : response()->json(['data' => WorkforceReviewView::whole(self::found($office, $id, $request->user()), $office, $request->user())], 201);
     }
 
     /** @param  list<string>  $problems */
@@ -102,8 +103,8 @@ final class ReviewsController extends Controller
         return $problems === [] ? $this->show($request, $office, $review) : self::refused($problems);
     }
 
-    private static function found(WorkforceOffice $office, int $review): WorkforceReview
+    private static function found(WorkforceOffice $office, int $review, User $reader): WorkforceReview
     {
-        return WorkforceReview::query()->with(WorkforceReviewView::WITH)->where('office_id', $office->id)->findOrFail($review);
+        return WorkforceReview::query()->seenBy($reader)->with(WorkforceReviewView::WITH)->where('office_id', $office->id)->findOrFail($review);
     }
 }

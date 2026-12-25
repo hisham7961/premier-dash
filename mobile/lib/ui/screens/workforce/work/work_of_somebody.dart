@@ -4,7 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../data/workforce/work_repository.dart';
+import '../../../../data/workforce/orders_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
@@ -44,7 +44,7 @@ class WorkOfSomebody extends StatelessWidget {
     return AsyncSection<List<Json>>(
       title: t('work'),
       load: () async => rowsOf(
-        (await WorkRepository(office.desk)
+        (await OrdersRepository(office.desk)
             .orders({'who': who, 'stage': 'open', 'per_page': 6}))['data'],
       ),
       builder: (context, orders) {
@@ -88,7 +88,7 @@ class ResultsOfSomebody extends StatelessWidget {
     return AsyncSection<List<Json>>(
       title: t('results'),
       load: () async => rowsOf(
-        (await WorkRepository(office.desk).results({'who': who, 'per_page': '5'}, 1))['data'],
+        (await OrdersRepository(office.desk).results({'who': who, 'per_page': '5'}, 1))['data'],
       ),
       builder: (context, results) {
         VoidCallback? tap(String? link) => anywhere(context, link, auth: auth, filters: filters);

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Work;
 
 use App\Domain\Workforce\Offices\OfficeClock;
+use App\Models\Scopes\OfficeNeedsScope;
+use App\Models\User;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceOffice;
 use Carbon\CarbonImmutable;
@@ -21,12 +23,13 @@ final class ResultList
      * @param  array<string, mixed>  $wanted
      * @return array{0: LengthAwarePaginator<int, WorkforceDeliverable>, 1: int}
      */
-    public static function page(WorkforceOffice $office, array $wanted): array
+    public static function page(WorkforceOffice $office, array $wanted, User $reader): array
     {
         $zone = app(OfficeClock::class)->zone($office);
         // A day begins at midnight on the clock of the office.
         $midnight = static fn (string $day, int $after = 0): CarbonImmutable => CarbonImmutable::parse($day, $zone)->startOfDay()->addDays($after)->utc();
         $of = static fn (Builder $query): Builder => $query->where('workforce_deliverables.office_id', $office->id)
+            ->whereHas('order', static fn (Builder $its): Builder => $its->withoutGlobalScope(OfficeNeedsScope::class)->seenBy($reader))
             ->when($wanted['state'] ?? null, static fn (Builder $query, string $state): Builder => $query->where('state', $state), static fn (Builder $query): Builder => $query->where('state', '<>', WorkforceDeliverable::KEPT_BACK))
             ->when($wanted['form'] ?? null, static fn (Builder $query, string $form): Builder => $query->where('form', $form))
             ->when($wanted['who'] ?? null, static fn (Builder $query, string $who): Builder => $query->where('deployment_id', (int) substr($who, 1)))

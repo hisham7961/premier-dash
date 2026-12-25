@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers\Strategy;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Strategy\Contracts\AddsToABrief;
 use App\Domain\Strategy\Contracts\HearsOfAChange;
 use App\Domain\Strategy\Contracts\IsFoundBySearch;
 use App\Domain\Strategy\Contracts\SpeaksInABrief;
@@ -31,6 +32,7 @@ final class OfficeProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->when(BriefMaker::class)->needs('$parts')->giveTagged(SpeaksInABrief::class);
+        $this->app->when(BriefMaker::class)->needs('$added')->giveTagged(AddsToABrief::class);
         $this->app->when(Tower::class)->needs('$parts')->giveTagged(TellsTheTower::class);
         $this->app->when(CenterInTheSearch::class)->needs('$parts')->giveTagged(IsFoundBySearch::class);
         $this->app->when(CenterInTheSearch::class)->needs('$names')->give(StrategyServiceProvider::PARTS);

@@ -14,13 +14,15 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({
     who: { type: Object, required: true },
     size: { type: Number, default: 36 },
+    /** The figure a colleague is drawn as in the office, where that is what is chosen. Anywhere else a person has initials. */
+    pictured: { type: Boolean, default: false },
 });
 
 const { locale } = useI18n();
 const isAi = computed(() => props.who.being === 'ai');
 /** Its letters are wider, and end where the mark stands. */
 const isArabic = computed(() => /[\u0600-\u06ff]/.test(inLocale(props.who, 'name', locale.value) ?? ''));
-const picture = computed(() => (isAi.value ? faceOf(props.who.look) : null));
+const picture = computed(() => (isAi.value || props.pictured ? faceOf(props.who.look) : null));
 </script>
 
 <template>

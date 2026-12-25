@@ -64,7 +64,7 @@ final readonly class WordsForAResult
             $this->whoFits($result, $order, array_values($may['allowed'] ?? [])),
         );
 
-        return $words === null ? [null, ['no_model' => 'no_model_is_there', 'nothing_to_say' => 'its_names_may_not_leave'][$why] ?? $why] : [['text' => $words->text, 'language' => $words->language, 'model' => $words->model, 'provider' => $words->provider, 'at' => $words->writtenAt->format(DATE_ATOM)], null];
+        return $words === null ? [null, ['no_model' => 'no_model_is_there', 'no_answer' => 'provider_does_not_answer', 'nothing_to_say' => 'its_names_may_not_leave'][$why] ?? $why] : [['text' => $words->text, 'language' => $words->language, 'model' => $words->model, 'provider' => $words->provider, 'at' => $words->writtenAt->format(DATE_ATOM)], null];
     }
 
     /**

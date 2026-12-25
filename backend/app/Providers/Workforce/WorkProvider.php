@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Providers\Workforce;
 
 use App\Domain\Workforce\Contracts\Deliverables;
-use App\Domain\Workforce\Contracts\Recovery;
 use App\Domain\Workforce\Contracts\Runner;
 use App\Domain\Workforce\Work\OrderRunner;
-use App\Domain\Workforce\Work\Repeats;
 use App\Domain\Workforce\Work\Results;
 use Illuminate\Support\ServiceProvider;
 
@@ -20,6 +18,5 @@ final class WorkProvider extends ServiceProvider
         $this->app->bind(Runner::class, OrderRunner::class);
         $this->app->bind(Deliverables::class, Results::class);
         // The piece that keeps the rhythm of an office comes after this one and puts its own in this place.
-        $this->app->bind(Recovery::class, Repeats::class);
     }
 }

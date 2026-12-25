@@ -55,11 +55,12 @@ export function frame(box, turn, tilt, aspect, rim = { x: 0.05, top: 0.06, botto
 }
 
 /** The look of the whole: from the usual side, or along the building where the picture is narrow. */
-export function whole(floor, aspect, turn = null) {
+export function whole(floor, aspect, turn = null, tilt = null) {
     const box = { x1: -0.3, z1: -0.3, x2: floor.width + 0.3, z2: floor.depth + 0.3, y1: -0.4, y2: 1.2, cut: floor.cut ?? 0, back: 2.7 };
     const narrow = aspect < 0.9;
     const turns = turn !== null ? [turn] : narrow ? [TURN, -48, -64, -76] : [TURN];
-    const looks = turns.map((t) => ({ turn: t, tilt: narrow ? 48 : TILT.usual, ...frame(box, t, narrow ? 48 : TILT.usual, aspect, narrow ? { x: 0.03, top: 0.05, bottom: 0.05 } : { x: 0.012, top: 0.03, bottom: 0.03 }) }));
+    const from = tilt ?? (narrow ? 48 : TILT.usual);
+    const looks = turns.map((t) => ({ turn: t, tilt: from, ...frame(box, t, from, aspect, narrow ? { x: 0.03, top: 0.05, bottom: 0.05 } : { x: 0.012, top: 0.03, bottom: 0.03 }) }));
     const best = looks.reduce((a, b) => (b.far < a.far * (narrow ? 0.99 : 0.88) ? b : a));
     return { ...best, y: 0 };
 }
@@ -72,6 +73,8 @@ export function createRig() {
     let home = whole(floor, aspect);
     let atHome = true;
     let pace = 1;
+    let lean = null; // the usual side and slope for as long as somebody arranges
+    const usual = () => whole(floor, aspect, lean ? (aspect < 0.9 && floor.width > floor.depth * 1.1 ? lean.turn - 90 : lean.turn) : null, lean?.tilt ?? null); // on a phone a wide house lies along the picture
 
     const bound = () => {
         want.far = clamp(want.far, NEAREST, home.far * 1.25);
@@ -92,8 +95,15 @@ export function createRig() {
         over(next, nextAspect) {
             floor = next ?? floor;
             aspect = nextAspect ?? aspect;
-            home = whole(floor, aspect);
+            home = usual();
             if (atHome) Object.assign(want, home); else bound();
+        },
+        /** Another usual look: `{turn, tilt}`; null: as ever. Whoever looks at the whole goes on looking at it; from near only side and slope change. */
+        lean(to) {
+            lean = to;
+            home = usual();
+            const round = Math.round((want.turn - home.turn) / 360) * 360;
+            if (atHome) Object.assign(want, home, { turn: home.turn + round }); else { Object.assign(want, { turn: home.turn + round, tilt: home.tilt }); bound(); }
         },
         home() { atHome = true; const round = Math.round((now.turn - home.turn) / 360) * 360; Object.assign(want, home, { turn: home.turn + round }); },
         fit() { atHome = false; Object.assign(want, whole(floor, aspect, want.turn), { tilt: want.tilt, turn: want.turn }); bound(); },

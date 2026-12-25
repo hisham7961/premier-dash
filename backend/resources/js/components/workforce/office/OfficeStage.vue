@@ -1,0 +1,128 @@
+<script setup>
+/*
+ * The picture in the middle of the page: the model where this device can draw it, else the light plan, and
+ * either of them by choice. It holds what belongs to looking, and never what belongs to the office.
+ */
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import FlatPlan from './FlatPlan.vue';
+import HousesTable from './HousesTable.vue';
+import OfficeModel from './OfficeModel.vue';
+import StageTools from './StageTools.vue';
+import { floorOf, pickedIn, roundThrough } from '../../../lib/workforce/office.js';
+import { motionAllowed } from '../../../lib/motion.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useWorkforceStore } from '../../../stores/workforce.js';
+
+const props = defineProps({
+    picture: { type: Object, required: true },
+    picked: { type: String, default: null },
+    /** `{ building, floor }`. */
+    place: { type: Object, required: true },
+    narrowed: { type: Array, default: null },
+    /** The houses of the table once they are known, or null where there is only this one. */
+    all: { type: Array, default: null },
+});
+const emit = defineEmits(['choose', 'place', 'open']);
+const isFull = defineModel('full', { type: Boolean });
+const houses = defineModel('houses', { type: Boolean });
+
+const { t, locale } = useI18n();
+const store = useWorkforceStore();
+const word = (key) => t(`workforce.office.stage.${key}`);
+const EACH = 7000;
+const [NEAREST, STEP] = [2.8, 0.45];
+
+/** Why this device gets the plan although nobody chose it: no graphics, less motion asked for, a saved connection, or too slow. */
+const cannot = ref(typeof WebGL2RenderingContext === 'undefined' ? 'no_graphics' : null);
+const isTender = () => !motionAllowed() || globalThis.navigator?.connection?.saveData === true;
+const isModel = computed(() => cannot.value === null && (store.drawing === null ? !isTender() : store.drawing === 'model'));
+const said = ref(cannot.value);
+const model = ref(null);
+const [names, near, rounds] = [ref(false), ref(1), ref(false)];
+
+function draw(as) {
+    if (as === 'model') cannot.value = typeof WebGL2RenderingContext === 'undefined' ? 'no_graphics' : null;
+    said.value = cannot.value;
+    store.setDrawing(as);
+}
+function trouble(what) {
+    if (!['no_graphics', 'lost', 'files_missing'].includes(what)) return;
+    cannot.value = what;
+    said.value = what;
+}
+function slow() {
+    // Only where nobody asked for the model: whoever did keeps it and is told.
+    if (store.drawing === null) cannot.value = 'slow';
+    said.value = 'slow';
+}
+
+/** Goes to a floor, or out before the house. The model tells of it when it is there (`place`). */
+const show = (where) => model.value?.goTo(where);
+function goTo(id) {
+    const found = pickedIn(props.picture, id);
+    if (found === null) return;
+    const floor = found.kind === 'room' ? found.room.floor : found.figure.room === null ? null : floorOf(props.picture.layout, found.figure);
+    if (floor === null) return;
+    if (props.place.floor !== floor) emit('place', { floor });
+    model.value?.goTo(found.kind === 'room' ? { room: id } : { figure: id });
+}
+function pick(what) {
+    if (what === null) { if (props.picked !== null) emit('choose', null); return; }
+    if (what.kind === 'floor') { emit('place', { floor: what.id }); show({ floor: what.id }); return; }
+    emit('choose', what.id);
+}
+function nearer(steps) {
+    if (isModel.value) model.value?.nearer(steps);
+    else near.value = Math.max(1, Math.min(NEAREST, near.value + steps * STEP));
+}
+function whole() {
+    near.value = 1;
+    model.value?.whole();
+}
+
+/* A round through the house: from one who works to the next, until the last of them or until somebody touches the picture. */
+let timer = null;
+const stop = () => { rounds.value = false; };
+watch(rounds, (goes) => {
+    clearInterval(timer);
+    if (!goes) return;
+    const way = roundThrough(props.picture);
+    const next = () => {
+        const id = way.shift();
+        if (id === undefined) { stop(); emit('choose', null); if (props.picture.layout.floors.length > 1) { emit('place', { building: true }); show({ building: true }); } return; }
+        if (id !== props.picked) emit('choose', id);
+    };
+    next();
+    timer = setInterval(next, EACH);
+});
+onBeforeUnmount(() => clearInterval(timer));
+const canRound = computed(() => roundThrough(props.picture).length > 1);
+
+defineExpose({ isModel, goTo, show, bring: (errand) => model.value?.bring(errand) });
+</script>
+
+<template>
+  <section class="stage" :class="{ 'stage--full': isFull }" :aria-label="word('label')" @pointerdown="(event) => { if (!event.target.closest('.stage__tools')) stop(); }">
+    <HousesTable v-if="houses && all !== null" :key="isModel" :houses="all" :here="`o${picture.office.id}`" :model="isModel" @open="(house) => emit('open', house)" @trouble="trouble" />
+    <OfficeModel
+      v-else-if="isModel" :key="`${picture.office.id}/${locale}`" ref="model" :picture="picture" :picked="picked" :start="place.building ? { building: true } : { floor: place.floor }" :names="names" :narrowed="narrowed"
+      @pick="pick" @place="(where) => emit('place', where)" @trouble="trouble" @slow="slow" @touched="stop"
+    />
+    <FlatPlan v-else :picture="picture" :picked="picked" :place="place" :names="names" :narrowed="narrowed" :near="near" @pick="pick" @place="(where) => emit('place', where)" />
+
+    <p v-if="said" class="stage__said" role="status">{{ word(`trouble.${said}`) }} <button type="button" @click="said = null">{{ word('understood') }}</button></p>
+    <StageTools
+      v-model:names="names" v-model:rounds="rounds" v-model:houses="houses" v-model:full="isFull" class="stage__tools" :drawing="isModel ? 'model' : 'plan'" :can-round="canRound" :has-houses="all !== null"
+      @nearer="nearer" @whole="whole" @draw="draw"
+    />
+  </section>
+</template>
+
+<style scoped>
+.stage { position: relative; height: 100%; min-width: 0; overflow: hidden; background: var(--hq-paper); border-radius: 18px; }
+.stage__tools { position: absolute; inset-block-end: 14px; inset-inline: 0; z-index: 4; margin-inline: auto; }
+.stage__said { position: absolute; inset-block-start: 12px; inset-inline: 12px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: fit-content; max-width: 560px; margin: 0 auto; padding: 8px 14px; font-size: 13.5px; line-height: 1.5; background: var(--hq-card); border: 1px solid var(--hq-line); border-radius: 12px; box-shadow: var(--e2); }
+.stage__said button { min-height: 32px; padding: 2px 6px; font: inherit; font-weight: 600; color: var(--hq-teal-ink); background: none; border: 0; border-radius: 8px; cursor: pointer; }
+.stage__said button:focus-visible { outline: 2px solid var(--hq-teal-ink); }
+@media (max-width: 899px) { .stage { border-radius: 0; } }
+</style>

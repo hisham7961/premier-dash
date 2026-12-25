@@ -7,7 +7,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../data/workforce/work_repository.dart';
+import '../../../../data/workforce/orders_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
@@ -103,7 +103,7 @@ class _GiveWorkScreenState extends State<GiveWorkScreen> {
     filters: widget.filters,
     foot: FootBar(_foot),
     regions: (context, office) {
-      final work = WorkRepository(office.desk);
+      final work = OrdersRepository(office.desk);
 
       return [
         AsyncSection<_Told>(
@@ -145,7 +145,7 @@ class _Questions extends StatefulWidget {
   });
 
   final _Told told;
-  final WorkRepository work;
+  final OrdersRepository work;
   final FootActs foot;
   final String? to;
   final int? task;

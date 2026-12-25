@@ -1,0 +1,164 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Workforce\Rhythm;
+
+use App\Domain\Notifications\NotificationTypes;
+use App\Domain\Workforce\Rhythm\OfficeHours;
+use App\Domain\Workforce\Rhythm\ScheduleBook;
+use App\Models\Notification;
+use App\Models\User;
+use App\Models\WorkforceOffice;
+use App\Models\WorkforceSchedule;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\RhythmOfAnOffice;
+use Tests\TestCase;
+
+/** The times of an office follow its place, its clock and its weekend, and a day is told under its own name. */
+final class HoursOfThePlaceTest extends TestCase
+{
+    use RefreshDatabase;
+    use RhythmOfAnOffice;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->openTheRhythm();
+        // A Wednesday.
+        $this->at('2027-07-14 07:00');
+    }
+
+    private function at(string $time, string $zone = 'Asia/Kuwait'): void
+    {
+        $this->travelTo(CarbonImmutable::parse($time, $zone));
+    }
+
+    private function told(string $time, string $zone = 'Asia/Kuwait'): void
+    {
+        $this->at($time, $zone);
+        $this->theClockLooks();
+    }
+
+    /** @param  array<string, mixed>  $body */
+    private function ask(User $who, string $how, string $path, array $body = [], ?WorkforceOffice $in = null): TestResponse
+    {
+        return $this->callAs($who, $how, '/api/v1/workforce/offices/'.($in ?? $this->oursOffice)->id.$path, $body);
+    }
+
+    private function dayEnd(string $at): WorkforceSchedule
+    {
+        return $this->inOffice($this->oursOffice, $this->insider, static fn (WorkforceOffice $office, User $by): WorkforceSchedule => app(ScheduleBook::class)->add($office, null, ['names' => ['en' => 'The end of the day', 'ar' => 'نهاية اليوم'], 'every' => 'day', 'at' => $at], $by)[0]);
+    }
+
+    private function quiet(string $from, string $until): void
+    {
+        $this->inOffice($this->oursOffice, $this->insider, static fn (WorkforceOffice $office, User $by) => self::assertSame([], app(OfficeHours::class)->keepQuiet($office, $from, $until, $by)));
+    }
+
+    private function nextOf(WorkforceSchedule $one, string $zone = 'Asia/Kuwait'): string
+    {
+        return $this->again($one)->next_at->setTimezone($zone)->format('Y-m-d H:i');
+    }
+
+    #[Test]
+    public function every_page_answers_wherever_the_company_is_and_its_weekend_is_the_one_that_was_recorded(): void
+    {
+        foreach ([[$this->oursOffice, $this->owner, null], [$this->theirsOffice, $this->stranger, [5, 6]], [$this->plannedOffice, $this->owner, null]] as [$office, $who, $weekend]) {
+            foreach (['/tower', '/tower/work.open', '/day', '/heard', '/schedules/coming', '/schedules/fits', '/health'] as $page) {
+                self::assertNotSame(500, $this->ask($who, 'GET', $page, in: $office)->status(), $page);
+            }
+            $this->ask($who, 'GET', '/schedules', in: $office)->assertOk()->assertJsonPath('meta.off_days', $weekend);
+        }
+
+        // On the Thursday work begins; with Friday and Saturday off the next day of work is Sunday.
+        $this->isIn($this->ours, 'ZY', [5, 6]);
+        $one = $this->schedule($this->analyst, ['every' => 'workday']);
+        $this->told('2027-07-15 08:00');
+        self::assertSame([1, 'given', '2027-07-18 08:00'], [$this->comeOf($one)->count(), $this->again($one)->last_came_to, $this->nextOf($one)]);
+    }
+
+    #[Test]
+    public function the_next_time_follows_the_clock_and_the_weekend_of_the_place(): void
+    {
+        $month = $this->schedule($this->analyst, ['every' => 'month', 'on_day' => 20]);
+        $friday = $this->schedule($this->analyst, ['every' => 'workday', 'names' => ['en' => 'Another', 'ar' => 'آخر']]);
+        $this->told('2027-07-15 08:00');
+        self::assertSame('2027-07-16 08:00', $this->nextOf($friday));
+
+        $this->isIn($this->ours, 'ZY', [5, 6], 'America/New_York');
+        $this->artisan('premier:workforce-orders')->assertSuccessful();
+        self::assertSame(['America/New_York', '2027-07-20 08:00', '2027-07-19 08:00'], [$this->again($month)->zone, $this->nextOf($month, 'America/New_York'), $this->nextOf($this->movedOn($friday), 'America/New_York')]);
+
+        $this->told('2027-07-20 01:00', 'America/New_York');
+        self::assertCount(0, $this->comeOf($month));
+        $this->told('2027-07-20 08:00', 'America/New_York');
+        self::assertCount(1, $this->comeOf($month));
+    }
+
+    /** Sunday the 18th is over, and Monday comes. */
+    private function movedOn(WorkforceSchedule $one): WorkforceSchedule
+    {
+        self::assertSame('2027-07-18 08:00', $this->nextOf($one, 'America/New_York'));
+        $this->told('2027-07-18 08:00', 'America/New_York');
+
+        return $one;
+    }
+
+    #[Test]
+    public function an_hour_that_is_moved_on_a_day_that_was_done_promises_the_day_after(): void
+    {
+        $one = $this->schedule($this->analyst);
+        $this->told('2027-07-14 08:00');
+        $this->aWorkerComes();
+        $this->at('2027-07-14 09:00');
+        $this->ask($this->insider, 'PATCH', "/schedules/{$one->id}", ['seen' => $this->again($one)->lock_version, 'at' => '17:00'])->assertOk()->assertJsonPath('data.next_at', '2027-07-15T14:00:00+00:00');
+        // Neither does the change of the quiet hours bring the same day a second time.
+        $this->quiet('16:00', '18:00');
+        self::assertSame('2027-07-15 18:00', $this->nextOf($one));
+        $this->told('2027-07-15 18:00');
+        self::assertSame([2, '2027-07-15'], [$this->comeOf($one)->count(), $this->again($one)->last_slot]);
+    }
+
+    #[Test]
+    public function an_end_of_the_day_that_is_paused_tells_nothing_until_it_goes_on(): void
+    {
+        $one = $this->dayEnd('18:00');
+        $this->ask($this->insider, 'POST', "/schedules/{$one->id}/pause", ['seen' => $one->lock_version, 'why' => 'A holiday'])->assertOk()->assertJsonPath('data.next_at', null);
+        $this->told('2027-07-14 18:00');
+        self::assertSame([0, 'it_is_held', null], [$this->days()->count(), $this->again($one)->waits_why, $this->again($one)->last_came_to]);
+        $this->told('2027-07-15 00:05');
+        self::assertSame([0, 'missed', 'it_is_held'], [$this->days()->count(), $this->again($one)->last_came_to, $this->again($one)->last_why]);
+
+        $this->ask($this->insider, 'POST', "/schedules/{$one->id}/go-on", ['seen' => $this->again($one)->lock_version, 'why' => 'It is over'])->assertOk();
+        $this->told('2027-07-15 18:00');
+        self::assertSame(['What 2027-07-15 came to'], $this->days()->pluck('title')->all());
+    }
+
+    #[Test]
+    public function an_end_of_the_day_within_the_quiet_hours_tells_that_day_when_they_are_over(): void
+    {
+        $this->quiet('21:00', '07:00');
+        $one = $this->dayEnd('21:30');
+        self::assertSame('2027-07-15 07:00', $this->nextOf($one));
+        $this->order($this->oursOffice, $this->analyst, ['stage' => 'failed', 'stage_reason' => 'went_wrong', 'stage_at' => now()->addHours(3)]);
+        $this->told('2027-07-14 21:30');
+        self::assertCount(0, $this->days());
+        $this->told('2027-07-15 07:00');
+        $this->told('2027-07-15 07:01');
+        $told = $this->days()->sole();
+        // What did not succeed on the 14th still stands open, as of now.
+        self::assertSame(['What 2027-07-14 came to', 'Nothing was finished. Did not succeed: 1. Open now: 1.', '/workforce/day?on=2027-07-14'], [$told->title, $told->body, strtok((string) $told->deep_link, '&')]);
+        self::assertSame(['2027-07-14', '2027-07-16 07:00'], [$this->again($one)->last_slot, $this->nextOf($one)]);
+    }
+
+    /** @return Collection<int, Notification> */
+    private function days(): Collection
+    {
+        return Notification::query()->where('user_id', $this->insider->id)->where('type', NotificationTypes::WORKFORCE_DAY)->orderBy('id')->get()->toBase();
+    }
+}

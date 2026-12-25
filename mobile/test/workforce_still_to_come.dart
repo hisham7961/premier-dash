@@ -2,7 +2,20 @@
 /// None is left when the center is finished.
 library;
 
-const workforceStillToCome = <String>{'workforce'};
+const workforceStillToCome = <String>{
+  'workforce',
+  'workforce.office',
+  'workforce.rooms',
+  'workforce.rooms.arrange',
+  'workforce.rooms.versions',
+  'workforce.employee.look',
+  'workforce.look',
+  'workforce.messages',
+  'workforce.messages.one',
+  'workforce.meetings',
+  'workforce.meetings.one',
+  'workforce.assistant',
+};
 
 /// Pages this app has and the table of the server names not yet, while the pieces of the center are joined one
 /// after another. Nobody can open one of them before it does. A page that has arrived there and still stands

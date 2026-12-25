@@ -14,6 +14,7 @@ import EventLine from '../../../components/workforce/shared/EventLine.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import GiveWork from '../../../components/workforce/work/GiveWork.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import MessagesAbout from '../../../components/workforce/shared/MessagesAbout.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import ResultRow from '../../../components/workforce/work/ResultRow.vue';
@@ -73,6 +74,7 @@ useWhileUnderWay(() => isMoving(order.value), () => record.load());
           <FoldedPart v-if="former.length > 0" :label="isolateFigures(tn('workforce.work.order.before', former.length))"><RunsBefore :runs="former" /></FoldedPart>
           <WorkforceRegion v-if="belongs" :title="word('around')"><AroundPart :order="order" /></WorkforceRegion>
           <WorkforceRegion v-if="order.said.length > 0" :title="word('said')"><SaidPart :said="order.said" /></WorkforceRegion>
+          <MessagesAbout v-if="!order.is_closed_to_you" :about="{ kind: 'order', id: order.id, name: title }" />
         </div>
         <div class="work__side">
           <WorkforceRegion v-if="!order.is_closed_to_you" :title="word('aim')"><AimPart :order="order" /></WorkforceRegion>

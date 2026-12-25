@@ -125,6 +125,8 @@ final readonly class OrderBoard
             [$to, $noHolder] = $this->rules->holder($draft, $office);
 
             if (($there = $this->stoodThere($draft, $by, $to)) !== null) {
+                $this->pressMore($there, $draft, $by, $office);
+
                 return Given::stoodThere($there);
             }
 
@@ -144,8 +146,10 @@ final readonly class OrderBoard
             }
 
             $asks = $by->isAnEmployee() ? null : $by->user;
+            // What is due or was heard of is asked by nobody: it is done for this person, who did not give it.
+            $giver = $draft->cameFrom === null ? $by->actor() : Actor::platform();
             $order = new WorkforceOrder([
-                'office_id' => $office->id, 'project_id' => $draft->project, 'parent_id' => $draft->parent?->id, 'depth' => $draft->parent === null ? 0 : $draft->parent->depth + 1,
+                'office_id' => $office->id, 'project_id' => $draft->project, 'meeting_id' => $draft->meeting ?? $draft->parent?->meeting_id, 'private_to' => $to?->employee?->isPersonal() === true ? $by->user->id : null, 'parent_id' => $draft->parent?->id, 'depth' => $draft->parent === null ? 0 : $draft->parent->depth + 1,
                 'kind' => $draft->kind, 'asked_by_user_id' => $draft->cameFrom === null ? $asks?->id : null, 'asked_by_deployment_id' => $by->deployment?->id, 'on_behalf_of' => $by->user->id,
                 'department_id' => $draft->department ?? $to?->employee?->department_id, 'deployment_id' => $to?->employee?->id, 'version_id' => $to?->employee?->version_id,
                 'purpose' => trim($draft->purpose), 'skill_key' => $draft->skill, 'playbook_key' => $draft->playbook, 'input' => $draft->input, 'expects' => $draft->expects, 'sources' => $draft->sources,
@@ -166,7 +170,7 @@ final readonly class OrderBoard
             [$stage, $why, $awaits] = $this->firstStage($order, $draft, $verdict->why, $verdict->needsAnApproval(), $needed->all());
             $order->fill(['stage' => $stage, 'stage_reason' => $why, 'awaits' => $awaits, 'stage_at' => now()])->save();
             $order->setRelation('task', $task);
-            $this->keepAim($order, $by->actor(), null);
+            $this->keepAim($order, $giver, null);
 
             foreach ($before as $one) {
                 WorkforceOrderNeed::query()->create(['office_id' => $office->id, 'order_id' => $order->id, 'needs_order_id' => $one, 'kind' => in_array($one, $draft->resultsOf, true) ? 'result' : 'finished']);
@@ -180,10 +184,10 @@ final readonly class OrderBoard
                 }
             }
 
-            $this->events->tell($office, new OfficeEvent(EventType::OrderGiven, $by->actor(), deployment: $order->deployment_id, order: (int) $order->id, department: $order->department_id, facts: [
+            $this->events->tell($office, new OfficeEvent(EventType::OrderGiven, $giver, deployment: $order->deployment_id, order: (int) $order->id, department: $order->department_id, facts: [
                 'kind' => $order->kind, 'stage' => $order->stage->value, 'risk' => $order->risk, 'priority' => $order->priority, 'parent' => $order->parent_id,
             ]));
-            $this->onTheTrail('workforce.order.given', $order, $office, $by->actor(), ['kind' => ['before' => null, 'after' => $order->kind], 'deployment_id' => ['before' => null, 'after' => $order->deployment_id]]);
+            $this->onTheTrail('workforce.order.given', $order, $office, $giver, ['kind' => ['before' => null, 'after' => $order->kind], 'deployment_id' => ['before' => null, 'after' => $order->deployment_id]]);
             $this->notices->given($order, $task, $office, $asks);
             $this->notices->moved($order, $task, $office, $asks);
             $this->requests->follow($office, $order, $asks);
@@ -1008,6 +1012,21 @@ final readonly class OrderBoard
                 ->when($draft->department !== null, static fn ($some) => $some->where('department_id', $draft->department))
                 ->whereNotIn('stage', Stage::settled())->where('created_at', '>=', now()->subSeconds(self::DOUBLE_CLICK))
                 ->whereHas('task', static fn ($task) => $task->withoutGlobalScopes()->where('title', trim($draft->title))->where('assigned_to', $to?->person?->id))->first());
+    }
+
+    /** The same matter comes up once more by itself, and it presses more than before: what has not begun begins as soon as that asks for. */
+    private function pressMore(WorkforceOrder $there, OrderDraft $draft, ActingFor $by, WorkforceOffice $office): void
+    {
+        $rank = static fn (string $priority): int => (int) array_search($priority, WorkforceOrder::PRIORITIES, true);
+
+        if ($draft->cameFrom === null || $draft->about === null || $there->about !== $draft->about || $rank($draft->priority) <= $rank($there->priority)
+            || ! in_array($there->stage, [Stage::Requested, Stage::Draft, Stage::Planned, Stage::Queued, Stage::Waiting, Stage::RetryScheduled], true)) {
+            return;
+        }
+
+        $before = $there->priority;
+        $there->fill(['priority' => $draft->priority, 'lock_version' => $there->lock_version + 1])->save();
+        $this->onTheTrail('workforce.order.presses_more', $there, $office, Actor::platform(), ['priority' => ['before' => $before, 'after' => $draft->priority]]);
     }
 
     /** @return array{0: Task|null, 1: list<string>} a new task, or the one that stood on the board, with whoever has it */

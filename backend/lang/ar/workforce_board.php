@@ -10,6 +10,8 @@ return [
     ],
     'result_is_there' => 'نتيجة موظف الذكاء الاصطناعي جاهزة (رقم :number).',
     'problems' => [
+        'it_is_somebody_elses_assistant' => 'هذا مساعد شخص آخر.',
+        'meeting_not_found' => 'هذا الاجتماع غير موجود.',
         'not_yours_to_give' => 'لا يحق لك توزيع العمل في هذا المكتب.',
         'not_yours_to_do' => 'هذا الإجراء لمن يوزع العمل هنا أو من عُهد إليه بهذا العمل أو المسؤول عنه.',
         'an_employee_gives_within_its_own_work' => 'لا يعطي موظف الذكاء الاصطناعي عملًا إلا كجزء من عمله.',

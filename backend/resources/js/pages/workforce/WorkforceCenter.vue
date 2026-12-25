@@ -62,7 +62,7 @@ const whose = computed(() => (of.value === 'office' ? keyOf(store.office) : of.v
 </script>
 
 <template>
-  <CenterFrame state="here">
+  <CenterFrame state="here" :class="{ drawn: page?.drawn }">
     <template #nav><WorkforceNav :ask="ask" /></template>
     <template #bar>
       <OfficeBar v-if="hasBar" :page="page" />
@@ -85,3 +85,25 @@ const whose = computed(() => (of.value === 'office' ? keyOf(store.office) : of.v
     </template>
   </CenterFrame>
 </template>
+
+<style scoped>
+/* A page that is a picture stands on the paper of the picture, with everything over it: warm by day, night blue in the evening. */
+.drawn {
+    --surface: var(--hq-card);
+    --surface-sunken: var(--hq-tint);
+    --surface-raised: var(--hq-card);
+    --brand-50: var(--hq-tint);
+    --brand-ink: var(--hq-teal-ink);
+    --brand-600: var(--hq-teal-ink);
+    --brand-fill: var(--hq-teal);
+    --brand-fill-hover: var(--hq-teal-deep);
+    --text-on-brand: var(--hq-on-teal);
+    --text: var(--hq-ink);
+    --text-muted: var(--hq-muted);
+    --border: var(--hq-line);
+    --border-strong: var(--hq-edge);
+    --border-control: var(--hq-edge);
+    color: var(--hq-ink);
+    background: var(--hq-paper);
+}
+</style>

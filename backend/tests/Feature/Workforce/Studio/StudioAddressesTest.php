@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Governance\Acts;
 use App\Domain\Workforce\Governance\Resolver;
+use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Domain\Workforce\Staff\Terms;
 use App\Domain\Workforce\Staff\TermsCheck;
@@ -104,7 +105,7 @@ final class StudioAddressesTest extends TestCase
         $told = $this->asks($this->writes, 'GET', 'studio/proposals')->assertOk()->json('data');
         $one = array_values(array_filter($told['proposals'], static fn (array $one): bool => $one['key'] === 'appoint:inventory_monitor'))[0];
 
-        $this->assertSame(['work_nobody_has', 2, now()->toDateString(), 'Work nobody has: 2.'], [$one['reasons'][0]['key'], $one['reasons'][0]['count'], $one['reasons'][0]['as_of'], $one['reasons'][0]['name']]);
+        $this->assertSame(['work_nobody_has', 2, $this->app->make(OfficeClock::class)->today($this->oursOffice)->toDateString(), 'Work nobody has: 2.'], [$one['reasons'][0]['key'], $one['reasons'][0]['count'], $one['reasons'][0]['as_of'], $one['reasons'][0]['name']]);
         $this->assertSame(['appoint', 'inventory_monitor', 2, 'routine', ['begin', 'put_aside']], [$one['kind']['key'], $one['role']['key'], $one['level'], $one['risk']['key'], $one['may']]);
         $this->assertSame([0, $tasks], [$this->pastTheDoors(static fn (): int => D::query()->count()), Task::query()->withoutGlobalScopes()->count()]);
         $this->assertStringNotContainsString('workforce_studio.', json_encode($told, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));

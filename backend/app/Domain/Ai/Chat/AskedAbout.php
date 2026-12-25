@@ -66,7 +66,19 @@ final class AskedAbout
     /** Those of them the legal centre opens. The strategic center has a permission of its own. */
     public const LEGAL = [self::LEGAL_ENTITY, self::AGREEMENT];
 
-    /** @return list<string> */
+    /** An employee of the workforce center, spoken with about its work. */
+    public const EMPLOYEE = 'workforce_employee';
+
+    /** The assistant that works for one person, spoken with by that person alone. */
+    public const ASSISTANT = 'workforce_assistant';
+
+    /** A meeting of an office that runs now, and what is said in it. */
+    public const MEETING = 'workforce_meeting';
+
+    /** Whoever and whatever of an office a conversation is had with. `Colleagues` says who may, not this list. */
+    public const OF_AN_OFFICE = [self::EMPLOYEE, self::ASSISTANT, self::MEETING];
+
+    /** @return list<string> what a page of the product is about and a question can be asked of */
     public static function kinds(): array
     {
         return [
@@ -86,6 +98,8 @@ final class AskedAbout
      * @param  ?int  $legalEntityId  the legal entity it belongs to, where it is a legal record
      * @param  ?string  $task  the task whose specialist has to answer, where the application asks for one by
      *                         name; never read from a request
+     * @param  list<int>  $legalEntityIds  every legal entity it belongs to, where it is of an office
+     * @param  list<string>|null  $ceiling  the most that may be read for the answer, where that is less than the reader may
      */
     public function __construct(
         public readonly string $kind,
@@ -99,14 +113,27 @@ final class AskedAbout
         public readonly array $names = [],
         public readonly ?int $legalEntityId = null,
         public readonly ?string $task = null,
+        public readonly array $legalEntityIds = [],
+        public readonly ?array $ceiling = null,
     ) {}
+
+    public function isOfAnOffice(): bool
+    {
+        return in_array($this->kind, self::OF_AN_OFFICE, true);
+    }
+
+    /** @return list<int> the legal entities a turn about it closes with */
+    public function belongsTo(): array
+    {
+        return $this->legalEntityId === null ? $this->legalEntityIds : [$this->legalEntityId];
+    }
 
     /** The same subject, to be answered by the specialist of one task. */
     public function forTask(string $task): self
     {
         return new self(
             $this->kind, $this->id, $this->label, $this->reference, $this->companyIds, $this->range,
-            $this->currency, $this->taxPresentation, $this->names, $this->legalEntityId, $task,
+            $this->currency, $this->taxPresentation, $this->names, $this->legalEntityId, $task, $this->legalEntityIds, $this->ceiling,
         );
     }
 
@@ -127,7 +154,7 @@ final class AskedAbout
         $tax = TaxPresentation::labels()[$this->taxPresentation][$arabic ? 'ar' : 'en'];
         $named = $this->reference === null ? $this->label : $this->label.' ('.$this->reference.')';
 
-        if (in_array($this->kind, self::OF_A_LEGAL_PERSON, true)) {
+        if (in_array($this->kind, [...self::OF_A_LEGAL_PERSON, ...self::OF_AN_OFFICE], true)) {
             return $arabic
                 ? 'القارئ يسأل من داخل صفحة '.$noun.': «'.$named.'».'."\n".'أجب عن هذا الشيء تحديداً ما لم يطلب غير ذلك.'
                 : 'The reader is asking from the page of the '.$noun.': "'.$named.'".'."\n".'Answer about that one unless they ask for something else.';
@@ -196,6 +223,9 @@ final class AskedAbout
             self::LEGAL_ENTITY => ['en' => 'legal entity', 'ar' => 'الكيان القانوني'],
             self::AGREEMENT => ['en' => 'contract', 'ar' => 'العقد'],
             self::STRATEGY_COMPANY => ['en' => 'company in the strategic center', 'ar' => 'الشركة في المركز الاستراتيجي'],
+            self::EMPLOYEE => ['en' => 'AI employee', 'ar' => 'الموظف بالذكاء الاصطناعي'],
+            self::ASSISTANT => ['en' => 'personal assistant', 'ar' => 'المساعد الشخصي'],
+            self::MEETING => ['en' => 'meeting', 'ar' => 'الاجتماع'],
         ];
     }
 }
