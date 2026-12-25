@@ -9,7 +9,7 @@ use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Runner;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Skills\SkillResult;
-use App\Jobs\Workforce\CarryOutWork;
+use App\Jobs\Workforce\CarryARun;
 use App\Jobs\Workforce\LookAsAReviewer;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
@@ -30,7 +30,7 @@ trait ChecksWork
     private function openTheQuality(array $permissions = []): void
     {
         $this->openTheOffices([P::WORKFORCE_REVIEW, P::WORKFORCE_ASSIGN, ...$permissions]);
-        Queue::fake([CarryOutWork::class, LookAsAReviewer::class]);
+        Queue::fake([CarryARun::class, LookAsAReviewer::class]);
     }
 
     private function at(string $path): string
