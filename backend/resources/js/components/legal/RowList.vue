@@ -83,6 +83,10 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
 .rows__text > :deep(*) { grid-column: 1 / -1; min-width: 0; }
 .rows__text > :first-child:not(.rows__state) { grid-column: 1; }
 .rows__text > .rows__state { grid-area: 1 / 2; align-self: start; margin-inline-start: 12px; }
+/* On the narrowest phones a name keeps the whole line, and its mark stands beneath. */
+@media (max-width: 350px) {
+    .rows__text > .rows__state { grid-area: auto / 1 / auto / -1; justify-self: start; margin: 4px 0 0; }
+}
 /* Beside its mark, on a phone too. */
 .rows__mark + .rows__text { flex-basis: 11rem; }
 .rows__text p { margin: 0; line-height: 1.7; }
