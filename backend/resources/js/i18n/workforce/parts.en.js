@@ -63,7 +63,7 @@ export default {
         order_given: 'Work was given', order_stage: 'Work moved on', run_began: 'Work began', run_step: 'A step was done', run_ended: 'Work ended',
         deliverable_made: 'A result was made', check_failed: 'A check was not passed', review_asked: 'A review was asked for', review_given: 'A review was given',
         approval_asked: 'An approval was asked for', approval_given: 'An approval was given', meeting_opened: 'A meeting began', meeting_joined: 'Somebody joined the meeting', meeting_ended: 'The meeting ended',
-        message_sent: 'A message was written', deployment_stage: 'The standing of the employee changed', hold_placed: 'Work was held', hold_lifted: 'Work may go on',
+        message_sent: 'A message was written', deployment_stage: 'The standing of the employee changed', deployment_placed: 'It got another place', version_stage: 'A version moved on', hold_placed: 'Work was held', hold_lifted: 'Work may go on',
         schedule_missed: 'A planned time was missed', layout_changed: 'The rooms were changed', person_standing: 'A colleague said whether they are there',
     },
     choose: { find: 'Name, title or department', kind: 'Who is shown', all: 'All', ai: 'AI employees', human: 'Colleagues', nobody: 'Nobody works in this office yet.', noneFound: 'Nobody fits these words.' },

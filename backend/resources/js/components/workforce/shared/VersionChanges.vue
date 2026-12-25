@@ -36,7 +36,7 @@ const steps = computed(() => [...new Set(props.changes.map(({ step }) => step))]
   <div class="changes">
     <section v-for="{ step, changes: these } in steps" :key="step" class="changes__step">
       <h3>{{ t(`workforce.parts.changes.steps.${step}`) }}</h3>
-      <div v-for="one in these" :key="one.what.key" class="change">
+      <div class="changes__these"><div v-for="one in these" :key="one.what.key" class="change">
         <p class="change__what"><strong>{{ own(one.what) }}</strong> <span v-if="one.material && !isFirst" class="change__material">{{ word('material') }}</span></p>
         <p v-if="one.kept_from_you" class="change__kept">{{ word('kept') }}</p>
         <dl v-for="part in one.parts ?? ('to' in one ? [{ part: null, from: one.from, to: one.to }] : [])" :key="part.part?.key ?? 'whole'" class="change__turn">
@@ -47,7 +47,7 @@ const steps = computed(() => [...new Set(props.changes.map(({ step }) => step))]
           <li v-for="(said, n) in one.added ?? []" :key="`a${n}`"><UiIcon v-if="!isFirst" name="plus" :size="14" /><span v-if="!isFirst" class="sr-only">{{ word('added') }}: </span><bdi>{{ says(said) }}</bdi></li>
           <li v-for="(said, n) in one.taken_away ?? []" :key="`t${n}`" class="change__gone"><UiIcon name="close" :size="14" /><span class="sr-only">{{ word('takenAway') }}: </span><bdi>{{ says(said) }}</bdi></li>
         </ul>
-      </div>
+      </div></div>
     </section>
   </div>
 </template>
@@ -55,18 +55,19 @@ const steps = computed(() => [...new Set(props.changes.map(({ step }) => step))]
 <style scoped>
 .changes__step { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 4px 28px; padding: 16px 0; border-block-end: 1px solid var(--border); }
 .changes__step:last-child { border-block-end: 0; }
-.changes__step h3 { grid-row: 1 / span 20; margin: 0; font-size: 15px; line-height: 1.6; }
-.change { grid-column: 2; min-width: 0; padding-block-end: 8px; line-height: 1.7; }
+.changes__step h3 { margin: 0; font-weight: 600; font-size: 15px; line-height: 1.6; }
+.changes__these { display: grid; gap: 12px; min-width: 0; }
+.change { min-width: 0; line-height: 1.7; }
 .change p, .change dl, .change dd { margin: 0; }
 .change__material { margin-inline-start: 8px; font-size: 12px; font-weight: 600; color: var(--warning-text); }
 .change__kept, .change__from { color: var(--text-muted); }
 .change__turn { display: flex; flex-wrap: wrap; gap: 0 12px; }
 .change__turn dt { color: var(--text-muted); }
-.change__arrow { color: var(--text-muted); }
+.change__arrow { display: inline-block; vertical-align: middle; margin-inline: 4px; color: var(--text-muted); }
 .change__list { list-style: none; margin: 0; padding: 0; }
 .change__list li { display: flex; align-items: flex-start; gap: 8px; }
 .change__list li:not(.change__gone) > svg { flex: none; margin-block-start: 6px; color: var(--positive-text); }
 .change__gone > bdi { text-decoration: line-through; color: var(--text-muted); }
 .change__gone > svg { flex: none; margin-block-start: 6px; color: var(--danger-text); }
-@media (max-width: 760px) { .changes__step { grid-template-columns: minmax(0, 1fr); } .changes__step h3 { grid-row: auto; } .change { grid-column: 1; } }
+@media (max-width: 760px) { .changes__step { grid-template-columns: minmax(0, 1fr); } }
 </style>

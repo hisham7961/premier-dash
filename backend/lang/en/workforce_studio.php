@@ -97,6 +97,7 @@ return [
     'recipients' => ['asker' => 'Whoever asked', 'manager' => 'Its manager', 'responsible' => 'Whoever answers for it', 'reviewer' => 'Its reviewer'],
     'reviews' => ['checks' => 'Checked by rules', 'reviewer' => 'Looked at by its reviewer', 'person' => 'Looked at by a person', 'qualified' => 'Looked at by a qualified person'],
     'risks' => ['routine' => 'Routine work', 'moderate' => 'Work of some weight', 'sensitive' => 'Sensitive work'],
+    'skill_version' => ':name, version :n',
     'limits' => ['at_once' => 'Pieces of work at once', 'depth' => 'Steps down a piece may be handed on', 'children' => 'Pieces cut from one', 'attempts' => 'Attempts', 'seconds' => 'Seconds for an attempt', 'pages' => 'Public pages for a piece', 'tokens' => 'Tokens for a piece'],
     'budget' => ['run' => 'For one piece of work', 'day' => 'For a day', 'month' => 'For a month', 'currency' => 'Currency'],
 ];

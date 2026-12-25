@@ -71,7 +71,7 @@ defineExpose({ open });
 </script>
 
 <template>
-  <div v-if="step" class="board">
+  <div v-if="step" class="fits"><div class="board">
     <nav class="board__steps" :aria-label="word('build.steps')">
       <ol>
         <li v-for="(one, n) in steps" :key="one.key">
@@ -94,7 +94,7 @@ defineExpose({ open });
         <template #aside><UiButton @click="open(null)">{{ word('build.back') }}</UiButton></template>
       </StepForm>
     </section>
-  </div>
+  </div></div>
   <ol v-else class="all">
     <li v-for="one in steps" :key="one.key" class="all__one">
       <div class="all__head">
@@ -112,11 +112,13 @@ defineExpose({ open });
 </template>
 
 <style scoped>
+/* The list of the steps stands beside the question where there is room for both, wherever the board is put. */
+.fits { container-type: inline-size; }
 .board { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: start; }
 .board__steps ol, .all { list-style: none; margin: 0 0 8px; padding: 0; }
 .board__jump { display: none; }
 .board__one { min-width: 0; max-width: 720px; }
-.board__one h2 { margin: 2px 0 10px; font-size: 22px; line-height: 1.4; }
+.board__one h2 { font-weight: 600; margin: 2px 0 10px; font-size: 22px; line-height: 1.4; }
 .board__count { margin: 0; font-size: 13px; color: var(--text-muted); }
 .rail { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; width: 100%; min-height: 40px; padding: 8px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); font: inherit; font-size: 14px; line-height: 1.5; text-align: start; cursor: pointer; }
 .rail:hover { background: var(--surface-sunken); color: var(--text); }
@@ -127,14 +129,14 @@ defineExpose({ open });
 .all__one { padding: 14px 0; border-block-end: 1px solid var(--border); }
 .all__one:last-child { border-block-end: 0; }
 .all__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-block-end: 4px; }
-.all__head h3 { margin: 0; font-size: 15px; }
+.all__head h3 { margin: 0; font-size: 15px; font-weight: 600; }
 .all__head > button { margin-inline-start: auto; }
 .all__stands { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-muted); }
 .all__stands--lacks { color: var(--warning-text); font-weight: 600; }
 .all__line, .all__none, .all__lacks { margin: 0; max-width: 78ch; line-height: 1.75; }
 .all__none { font-size: 13px; color: var(--text-muted); }
 .all__lacks { color: var(--warning-text); }
-@media (max-width: 900px) {
+@container (max-width: 760px) {
     .board { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .board__steps { display: none; }
     .board__jump { display: block; }

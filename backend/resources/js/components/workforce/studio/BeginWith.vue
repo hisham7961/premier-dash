@@ -74,7 +74,7 @@ function role(one) {
 .with { display: grid; gap: 14px; justify-items: start; grid-template-columns: minmax(0, 1fr); }
 .with > * { max-width: 100%; }
 .with__count { margin: 0 0 -10px; font-size: 13px; color: var(--text-muted); }
-.with h2 { margin: 0; font-size: 22px; line-height: 1.4; }
+.with h2 { margin: 0; font-weight: 600; font-size: 22px; line-height: 1.4; }
 .with__why { margin: 0; max-width: 70ch; line-height: 1.7; color: var(--text-muted); }
 .with > section { width: 100%; }
 .with__all { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 4px 20px; list-style: none; margin: 0; padding: 0; }

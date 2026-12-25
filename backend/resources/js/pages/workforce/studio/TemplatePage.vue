@@ -12,7 +12,7 @@ import UiButton from '../../../components/UiButton.vue';
 import WhoLine from '../../../components/workforce/shared/WhoLine.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
-import { TERMS_OF, whoIs } from '../../../lib/workforce/studio.js';
+import { TERMS_OF, whoIs, withNamed } from '../../../lib/workforce/studio.js';
 import { formatDate } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
@@ -33,7 +33,7 @@ const { words, choices, office: here } = useStudioWords({ writes: () => may('cha
 
 /** The same steps as an employee has, without its name and place, its money and the people in it. */
 const steps = computed(() => choices.value.steps.filter(({ key }) => key in TERMS_OF).map((one) => ({ ...one, ...(one.key === 'where' ? { name: word('madeFor'), name_ar: word('madeFor') } : {}), terms: Object.fromEntries(TERMS_OF[one.key].map((key) => [key, told.value.terms[key]])), missing: [], thoughts: [] })));
-const office = computed(() => ({ ...here.value, people: [], termsOnly: true, withoutMoney: true, keepsInstructions: told.value.has_instructions && told.value.terms.instructions === null }));
+const office = computed(() => ({ ...here.value, skills: withNamed(here.value.skills, told.value.names.skills), people: [], termsOnly: true, withoutMoney: true, keepsInstructions: told.value.has_instructions && told.value.terms.instructions === null }));
 
 async function send({ terms }) {
     try {

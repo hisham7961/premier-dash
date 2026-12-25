@@ -84,6 +84,8 @@ Who: `{ id: 'd12'|'u7', being: 'ai'|'human', name, name_ar, title, title_ar, dep
 | `CostOf` | `what` (`order, deployment, department, project, run`), `id` | What one part of the work cost, with its limits. A section of its page; not there for whoever may not see costs |
 | `ApprovalRow` | `approval` `{ id, title, title_ar, status, by, on_behalf_of, risk, amount, currency, asked_at, expires_at, may_decide }`; emits `open(id)` | A request in a `ul`. It is decided in `ApprovalDialog` with a `desk` |
 | `EventLine` | `events` `[{ seq, type, at, who, about, facts }]`, `most` | What happened. A new type gets its words in `parts.{en,ar}.js` under `events` |
+| `LookChoice` | `v-model` `{ cast, cloth, accent }`, `legend` | The face and clothes of an AI employee, out of the cast of the engine. Nothing of the engine is loaded for it |
+| `VersionChanges` | `changes`, `isFirst` | What differs between two versions of an employee, by step: `changes` of `GET versions/{v}/compare`, and `about.compared` of an approval |
 | `ChooseWho` | `legend, people`, `v-model` (an id) | Choose somebody. `held` `{ text, text_ar }` on one says why not |
 | `work/GiveWork` | `to` (`d12`, `u7`), `task` `{ id, title }`, `about` `{ parent }`, `held` `{ purpose, method, title, due_on }`; emits `close, done(order)` | Give work from any page, with somebody chosen already. Without `done` it leads to the work. A link does the same: `/workforce/work?to=d12` |
 | `StopDialog` | `kind` (`work, employee, department, office`), `name, pause, send(reason)`; emits `close, done` | Before anything is stopped or paused |

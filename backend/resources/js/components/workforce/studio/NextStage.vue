@@ -60,7 +60,7 @@ const refuses = computed(() => props.told.version.may.includes('refused'));
 
 <style scoped>
 .next { display: grid; gap: 12px; padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-.next h2 { margin: 0; font-size: 18px; line-height: 1.5; }
+.next h2 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.5; }
 .next__way { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; padding: 0 0 12px; list-style: none; border-block-end: 1px solid var(--border); font-size: 13px; color: var(--text-muted); }
 .next__way li { display: flex; align-items: flex-start; gap: 6px; line-height: 1.5; }
 .next__way li > :first-child { margin-block-start: 3px; }

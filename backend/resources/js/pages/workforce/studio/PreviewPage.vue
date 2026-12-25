@@ -9,6 +9,7 @@ import DataTable from '../../../components/DataTable.vue';
 import FactList from '../../../components/legal/FactList.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import OpenableName from '../../../components/OpenableName.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import SaysPart from '../../../components/workforce/studio/SaysPart.vue';
 import StateMark from '../../../components/workforce/shared/StateMark.vue';
@@ -71,7 +72,7 @@ const facts = computed(() => {
         <WorkforceRegion :title="word('never')" :subtitle="word('neverNote')"><p class="never">{{ listed(told.never) }}</p></WorkforceRegion>
         <WorkforceRegion :title="word('skills')" :is-empty="() => told.skills.length === 0" :empty="word('noSkills')">
           <ul class="lines">
-            <li v-for="one in told.skills" :key="one.key"><strong><OpenableLink :to="`/workforce/skills/${one.key}`">{{ own(one) }}</OpenableLink></strong> <span>{{ own(one, 'purpose') }}</span> <StateMark of="skill" :state="standingOf(one)" :why="one.ready ? null : own(one, 'said')" /><span v-if="one.beyond?.length > 0" class="beyond">{{ word('beyond', { rights: listed(one.beyond) }) }}</span></li>
+            <li v-for="one in told.skills" :key="one.key"><strong><OpenableName :to="`/workforce/skills/${one.key}`">{{ own(one) }}</OpenableName></strong> <span>{{ own(one, 'purpose') }}</span> <StateMark of="skill" :state="standingOf(one)" :why="one.ready ? null : own(one, 'said')" /><span v-if="one.beyond?.length > 0" class="beyond">{{ word('beyond', { rights: listed(one.beyond) }) }}</span></li>
           </ul>
         </WorkforceRegion>
         <WorkforceRegion :title="word('sees')"><FactList :facts="facts" /></WorkforceRegion>
@@ -90,6 +91,7 @@ const facts = computed(() => {
 .answer--no { color: var(--text-muted); }
 .lines { list-style: none; margin: 0; padding: 0; }
 .lines li { display: grid; gap: 2px; padding: 10px 0; border-block-end: 1px solid var(--border); line-height: 1.7; }
+.lines a { color: var(--brand-ink); }
 .lines li:last-child { border-block-end: 0; }
 .lines li > span { font-size: 13px; color: var(--text-muted); }
 .lines li > .beyond { color: var(--warning-text); }

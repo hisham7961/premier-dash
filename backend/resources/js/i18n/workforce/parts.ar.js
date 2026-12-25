@@ -66,7 +66,7 @@ export default {
         order_given: 'أُسند عمل', order_stage: 'تقدّم العمل', run_began: 'بدأ العمل', run_step: 'أُنجزت خطوة', run_ended: 'انتهى العمل',
         deliverable_made: 'صدرت نتيجة', check_failed: 'لم يُجتَز فحص', review_asked: 'طُلبت مراجعة', review_given: 'صدرت مراجعة',
         approval_asked: 'طُلب اعتماد', approval_given: 'صدر اعتماد', meeting_opened: 'بدأ اجتماع', meeting_joined: 'انضم أحدهم إلى الاجتماع', meeting_ended: 'انتهى الاجتماع',
-        message_sent: 'كُتبت رسالة', deployment_stage: 'تغيّر وضع الموظف', hold_placed: 'أُوقف العمل', hold_lifted: 'يمكن استئناف العمل',
+        message_sent: 'كُتبت رسالة', deployment_stage: 'تغيّر وضع الموظف', deployment_placed: 'تغيّر مكانه', version_stage: 'تقدّم إصدار', hold_placed: 'أُوقف العمل', hold_lifted: 'يمكن استئناف العمل',
         schedule_missed: 'فات موعد مقرر', layout_changed: 'تغيّر توزيع الغرف', person_standing: 'حدّد زميل حالة وجوده',
     },
     choose: { find: 'الاسم أو المسمى أو القسم', kind: 'من يُعرض', all: 'الكل', ai: 'موظفو الذكاء الاصطناعي', human: 'الزملاء', nobody: 'لا يعمل أحد في هذا المكتب بعد.', noneFound: 'لا أحد يطابق هذه الكلمات.' },

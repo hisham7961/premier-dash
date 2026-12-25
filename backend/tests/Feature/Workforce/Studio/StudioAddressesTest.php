@@ -9,6 +9,9 @@ use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Governance\Acts;
 use App\Domain\Workforce\Governance\Resolver;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
+use App\Domain\Workforce\Staff\Terms;
+use App\Domain\Workforce\Staff\TermsCheck;
+use App\Domain\Workforce\Studio\Comparison;
 use App\Domain\Workforce\Studio\Steps;
 use App\Models\Task;
 use App\Models\User;
@@ -247,6 +250,19 @@ final class StudioAddressesTest extends TestCase
 
         $this->asks($this->writes, 'POST', 'employees', ['template_id' => (int) $template->id, 'name_en' => 'Dana'])->assertUnprocessable()->assertJsonPath('problems', ['template_is_not_there']);
         $this->asks($this->writes, 'POST', 'studio/templates', ['deployment_id' => (int) $theirs->id, 'title_en' => 'Taken'])->assertUnprocessable()->assertJsonPath('problems', ['employee_is_not_here']);
+    }
+
+    #[Test]
+    public function a_draft_that_keeps_its_skills_changes_none_of_them_and_a_newer_version_of_one_says_so(): void
+    {
+        $terms = Terms::whole(['skills' => [['key' => 'find_evidence', 'version' => null]]]);
+        $today = app(TermsCheck::class)->withVersions($terms);
+        $between = fn (array $before): array => app(Comparison::class)->of($before, $terms, $this->oursOffice, $this->owner);
+        $this->assertSame(['material' => false, 'changes' => []], $between($today));
+
+        $earlier = ['skills' => [['key' => 'find_evidence', 'version' => 0]]] + $today;
+        $this->assertStringEndsWith('version 0', $between($earlier)['changes'][0]['taken_away'][0]['name']);
+        $this->assertStringEndsWith('version '.$today['skills'][0]['version'], $between($earlier)['changes'][0]['added'][0]['name']);
     }
 
     #[Test]

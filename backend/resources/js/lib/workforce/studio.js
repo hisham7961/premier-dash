@@ -17,6 +17,9 @@ export const TERMS_OF = {
     costs: ['budget', 'model'], rhythm: ['schedules', 'triggers'], results: ['results'], voice: ['language', 'tone', 'instructions'], training: ['training', 'review', 'escalate_to'],
 };
 
+/** The skills of the library, and those a version names that are not in it any more, by the name the server gave them. */
+export const withNamed = (library, named = []) => [...library, ...named.filter(({ key }) => !library.some((one) => one.key === key)).map((one) => ({ ...one, ready: false, why: 'its_piece_is_not_there', said: null, isGone: true }))];
+
 /** From this level on an employee begins work of its own, and from the second one it works on a schedule. */
 export const BEGINS_FROM = 3;
 export const ON_A_SCHEDULE_FROM = 2;
@@ -182,11 +185,11 @@ export function saidIn(step, fields, values, held = {}) {
         } };
         case 'costs': return { terms: {
             ...(fields.some(({ key }) => key === 'pays') ? { budget: values.pays === 'yes' ? { ...Object.fromEntries(AMOUNTS.map((key) => [key, body[key] ?? null])), currency: (body.currency ?? '').toUpperCase() || null } : { run: null, day: null, month: null, currency: null } } : {}),
-            model: { policy: body.policy ?? held.policy, ...('allowed' in body ? { allowed: body.allowed } : {}) },
+            model: { policy: body.policy ?? held.policy, allowed: (fields.some(({ key }) => key === 'allowed') ? body.allowed : held.allowed) ?? [] },
         } };
         case 'rhythm': return { terms: {
             schedules: keyed(body.schedules ?? []).map(({ key, every, at, weekday, day, skill }) => ({ key, every, at, on: every === 'week' ? whole(weekday) : every === 'month' ? whole(day) : null, skill: skill ?? null })),
-            ...('triggers' in body ? { triggers: body.triggers } : {}),
+            triggers: (fields.some(({ key }) => key === 'triggers') ? body.triggers : held.triggers) ?? [],
         } };
         case 'results': return { terms: { results: (body.results ?? []).map(({ kind, to }) => ({ kind, to: orAPerson(to) })) } };
         case 'voice': return { terms: { language: body.language, tone: body.tone, ...(fields.some(({ key }) => key === 'instructions') ? { instructions: body.instructions ?? null } : {}) } };

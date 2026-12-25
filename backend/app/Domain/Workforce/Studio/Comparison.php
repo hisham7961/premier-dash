@@ -6,6 +6,7 @@ namespace App\Domain\Workforce\Studio;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Support\CanonicalJson;
+use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Staff\Terms;
 use App\Models\User;
@@ -19,7 +20,7 @@ final readonly class Comparison
 {
     private const PARTS = ['limits', 'budget', 'model', 'review', 'training'];
 
-    public function __construct(private TermsInWords $words) {}
+    public function __construct(private TermsInWords $words, private SkillCatalogue $skills) {}
 
     /**
      * @param  array<string, mixed>  $before
@@ -28,7 +29,7 @@ final readonly class Comparison
      */
     public function of(array $before, array $after, WorkforceOffice $office, User $reader): array
     {
-        [$before, $after] = [Terms::whole($before), Terms::whole($after)];
+        [$before, $after] = [$this->ofToday(Terms::whole($before)), $this->ofToday(Terms::whole($after))];
         $between = Terms::between($before, $after);
 
         return [
@@ -42,6 +43,17 @@ final readonly class Comparison
     public static function readsInstructions(WorkforceOffice $office, User $reader): bool
     {
         return array_any([P::WORKFORCE_STAFF, P::WORKFORCE_APPOINT, P::WORKFORCE_GOVERN], static fn (string $one): bool => OfficesInReach::holdsFor($reader, $one, $office));
+    }
+
+    /**
+     * A draft names no version of a skill until it is handed in, and then takes the one of today: this is what it changes.
+     *
+     * @param  array<string, mixed>  $terms
+     * @return array<string, mixed>
+     */
+    private function ofToday(array $terms): array
+    {
+        return ['skills' => array_map(fn (array $one): array => ['key' => $one['key'], 'version' => $one['version'] ?? $this->skills->get($one['key'])?->definition()->version], $terms['skills'])] + $terms;
     }
 
     /** @return array<string, mixed> */
@@ -60,8 +72,18 @@ final readonly class Comparison
         if (is_array($after)) {
             $same = static fn (mixed $one): string => CanonicalJson::encode(['one' => $one]);
             $only = static fn (array $these, array $others): array => array_values(array_filter($these, static fn (mixed $one): bool => ! in_array($same($one), array_map($same, $others), true)));
+            [$added, $gone] = [$only($after, $before), $only($before, $after)];
+            // The same skill in another version is said with its version, or it would read as added and taken away.
+            $both = $term === 'skills' ? array_intersect(array_column($added, 'key'), array_column($gone, 'key')) : [];
+            $entry = function (mixed $one) use ($term, $both): array {
+                $said = $this->words->entry($term, $one);
 
-            return ['added' => array_map(fn (mixed $one): array => $this->words->entry($term, $one), $only($after, $before)), 'taken_away' => array_map(fn (mixed $one): array => $this->words->entry($term, $one), $only($before, $after))];
+                return $term === 'skills' && in_array($one['key'], $both, true) && $one['version'] !== null
+                    ? ['name' => __('workforce_studio.skill_version', ['name' => $said['name'], 'n' => $one['version']], 'en'), 'name_ar' => __('workforce_studio.skill_version', ['name' => $said['name_ar'], 'n' => $one['version']], 'ar')] + $said
+                    : $said;
+            };
+
+            return ['added' => array_map($entry, $added), 'taken_away' => array_map($entry, $gone)];
         }
 
         $named = static fn (mixed $one): mixed => in_array($term, ['language', 'tone'], true) ? TermsInWords::word($term, $one) : $one;

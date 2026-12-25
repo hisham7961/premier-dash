@@ -117,9 +117,9 @@ const choose = (query) => router.push({ query: { ...route.query, from: undefined
 .new { display: grid; grid-template-columns: minmax(0, 7fr) minmax(280px, 4fr); gap: 40px; align-items: start; }
 .new__ask { min-width: 0; max-width: 680px; }
 .new__count { margin: 0; font-size: 13px; color: var(--text-muted); }
-.new__ask h2 { margin: 2px 0 10px; font-size: 22px; line-height: 1.4; }
+.new__ask h2 { font-weight: 600; margin: 2px 0 10px; font-size: 22px; line-height: 1.4; }
 .new__who { min-width: 0; padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-.new__who h3 { margin: 20px 0 8px; font-size: 14px; }
+.new__who h3 { font-weight: 600; margin: 20px 0 8px; font-size: 14px; }
 .new__face { display: flex; align-items: center; gap: 18px; }
 .new__face p { display: grid; gap: 2px; margin: 0; line-height: 1.5; }
 .new__face strong { font-size: 18px; }

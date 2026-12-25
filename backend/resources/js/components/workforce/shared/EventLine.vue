@@ -27,7 +27,7 @@ function saysOf({ type, facts }) {
     return isolateFigures([known, step].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '));
 }
 /** The stage or the standing it moved to, where the event tells one. */
-const movedTo = ({ type, facts }) => (type === 'order.stage' && facts?.stage ? ['order', facts.stage] : type === 'deployment.stage' && facts?.state ? ['deployment', facts.state] : null);
+const movedTo = ({ type, facts }) => (type === 'order.stage' && facts?.stage ? ['order', facts.stage] : type === 'deployment.stage' && facts?.state ? ['deployment', facts.state] : type === 'version.stage' && facts?.state ? ['version', facts.state] : null);
 </script>
 
 <template>

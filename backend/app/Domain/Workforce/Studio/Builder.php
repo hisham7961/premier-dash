@@ -214,10 +214,11 @@ final readonly class Builder
         $trial = $this->desk->trial($version);
         $isPast = in_array($version->state, [V::APPROVED, V::REPLACED], true);
         $tried = $this->trials->last($version);
+        // A test before it was handed in is of words that may still change.
 
         return [
             ['key' => 'written', 'done' => $version->state !== V::DRAFT, 'at' => $version->created_at?->toIso8601String()],
-            ['key' => 'tested', 'done' => $trial->passed !== null, 'at' => ($tried->at ?? $trial->at)?->format(DATE_ATOM)],
+            ['key' => 'tested', 'done' => $version->state !== V::DRAFT && $trial->passed !== null, 'at' => ($tried->at ?? $trial->at)?->format(DATE_ATOM)],
             ['key' => 'reviewed', 'done' => $isPast, 'at' => null],
             ['key' => 'approved', 'done' => $isPast, 'at' => $version->approved_at?->toIso8601String()],
             ['key' => 'at_work', 'done' => $version->effective_at !== null, 'at' => $version->effective_at?->toIso8601String()],

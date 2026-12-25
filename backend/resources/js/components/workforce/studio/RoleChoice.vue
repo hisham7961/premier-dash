@@ -7,6 +7,7 @@ import { computed, ref } from 'vue';
 import FirstFew from '../../FirstFew.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import SearchField from '../../legal/SearchField.vue';
+import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import WhoFace from '../shared/WhoFace.vue';
 import { formatList } from '../../../lib/format.js';
@@ -51,7 +52,7 @@ function standing({ here, employees, for_one_person: isPersonal }) {
   <div class="roles">
     <div class="roles__by">
       <SearchField id="role-q" v-model="words" :label="word('find')" />
-      <UiSelect v-model="department" :options="departments" :aria-label="word('department')" />
+      <UiField :label="word('department')" for-id="role-department"><UiSelect id="role-department" v-model="department" :options="departments" /></UiField>
     </div>
     <NothingYet v-if="found.length === 0" :text="word('noneFound')" />
     <FirstFew v-else v-slot="{ rows }" :key="`${words} ${department}`" :rows="found" :most="12">
@@ -73,7 +74,7 @@ function standing({ here, employees, for_one_person: isPersonal }) {
 
 <style scoped>
 .roles { display: grid; gap: 14px; }
-.roles__by { display: grid; grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr); gap: 12px; }
+.roles__by { display: grid; grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr); gap: 12px; align-items: start; }
 .roles__all { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 4px 20px; list-style: none; margin: 0; padding: 0; }
 .role { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: start; width: 100%; height: 100%; padding: 12px 10px; border: 0; border-radius: var(--radius-md); background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
 .role:hover { background: var(--surface-sunken); }

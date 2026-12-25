@@ -4,6 +4,7 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import OpenableName from '../../../components/OpenableName.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
@@ -54,7 +55,7 @@ const make = () => dialog.ask(async () => {
       <ul class="templates">
         <li v-for="one in resource.data.value.data" :key="one.id">
           <div class="templates__words">
-            <strong><OpenableLink :to="`/workforce/studio/templates/${one.id}`">{{ own(one, 'title') }}</OpenableLink></strong>
+            <strong><OpenableName :to="`/workforce/studio/templates/${one.id}`">{{ own(one, 'title') }}</OpenableName></strong>
             <span v-if="own(one, 'about')">{{ own(one, 'about') }}</span>
             <small>{{ isolateFigures([one.department ? own(one.department, 'name') : null, word('version', { n: one.version }), word('changed', { when: formatDate(one.changed_at, locale) })].filter(Boolean).join(locale === 'ar' ? '، ' : ', ')) }}</small>
           </div>

@@ -12,15 +12,15 @@ import { useWorkforceResource } from './useWorkforceView.js';
  */
 export function useStudioWords({ writes = () => true, ready = () => true } = {}) {
     const resource = useWorkforceResource(async (ask) => {
-        const [choices, open, people, employees, skills] = await Promise.all([
-            ask('/studio/choices'), ask('/choices'),
+        const [choices, people, employees, skills] = await Promise.all([
+            ask('/studio/choices'),
             ...(writes() ? [ask('/people/candidates'), ask('/employees', { per_page: 100 }), ask('/skills')] : []),
         ]);
 
         return {
             choices: choices.data,
             office: {
-                departments: open.data.department, people: people?.data ?? [], employees: employees?.data ?? [], skills: skills?.data.skills ?? [],
+                departments: choices.data.departments.filter((one) => one.open).map((one) => ({ ...one, value: one.id })), people: people?.data ?? [], employees: employees?.data ?? [], skills: skills?.data.skills ?? [],
             },
         };
     }, { ready });

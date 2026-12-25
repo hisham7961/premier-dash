@@ -7,10 +7,11 @@ export default {
         in_review: 'Nothing waits for an approval.', approved: 'Nobody who was approved waits to begin.',
     },
     held: { limited: { one: '{n} employee works with limits.', other: '{n} employees work with limits.' }, suspended: { one: '{n} is suspended.', other: '{n} are suspended.' }, open: 'Open employees' },
+    templatesNone: 'Templates of this office',
     templatesHere: { one: '{n} template of this office', other: '{n} templates of this office' },
     change: { open: 'Change somebody at work', title: 'Write a new version', body: 'It goes on as it is until the new version is tested and approved.', act: 'Write it', who: 'Employee' },
     stage: {
-        lacks: { one: '{first}', other: '{first} And {n} things in all.' }, later: 'Version {n}', since: 'since {when}', open: 'Open', goOn: 'Go on writing',
+        lacks: { one: '{first}', other: '{first} {n} things are missing in all.' }, later: 'Version {n}', since: 'since {when}', open: 'Open', goOn: 'Go on writing',
         others: 'Waits for somebody who may: {rights}',
         yours: { testing: 'Ready to be handed in for its tests', in_review: 'Tested. Ready for the review', approved: 'Waits for your approval', active: 'Approved. It can begin to work', limited: 'Approved with limits. It can begin to work' },
     },

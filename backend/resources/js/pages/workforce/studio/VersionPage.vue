@@ -23,7 +23,7 @@ import { useI18n } from '../../../i18n/index.js';
 import { useStudioActs } from '../../../composables/useStudioActs.js';
 import { useStudioWords } from '../../../composables/useStudioWords.js';
 import { useWorkforceApi, useWorkforceResource } from '../../../composables/useWorkforceView.js';
-import { whoIs } from '../../../lib/workforce/studio.js';
+import { whoIs, withNamed } from '../../../lib/workforce/studio.js';
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.studio.${key}`, values);
@@ -47,7 +47,7 @@ const office = computed(() => {
     const people = [responsible, reviewer, manager].filter((one) => one?.kind === 'person' && !here.value.people.some(({ id: known }) => known === one.id));
     const employees = [reviewer, manager].filter((one) => one?.kind === 'employee' && !here.value.employees.some(({ id: known }) => known === one.id));
 
-    return { ...here.value, people: [...here.value.people, ...people], employees: [...here.value.employees.filter((one) => one.id !== told.value.employee.id), ...employees], termsOnly: writes.value && !isFirst.value, keepsInstructions: told.value.kept_from_you };
+    return { ...here.value, skills: withNamed(here.value.skills, told.value.names.skills), people: [...here.value.people, ...people], employees: [...here.value.employees.filter((one) => one.id !== told.value.employee.id), ...employees], termsOnly: writes.value && !isFirst.value, keepsInstructions: told.value.kept_from_you };
 });
 
 const board = ref(null);

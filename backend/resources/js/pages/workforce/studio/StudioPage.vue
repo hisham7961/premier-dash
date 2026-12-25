@@ -71,7 +71,7 @@ if (/^\d+$/.test(String(route.query.change ?? ''))) change(String(route.query.ch
         <SegmentedTabs v-if="tabs.length > 0" :model-value="at" :options="tabs" :aria-label="word('waits')" @update:model-value="(key) => { chosen = key; }" />
         <StageRows v-if="stage?.count > 0" :key="at" :rows="stage.employees" />
         <NothingYet v-else :text="word(`none.${at}`)"><UiButton v-if="begins && at === 'draft'" @click="router.push('/workforce/studio/new')">{{ word('begin') }}</UiButton></NothingYet>
-        <p class="ways"><OpenableLink to="/workforce/studio/templates">{{ tn('workforce.studio.templatesHere', now.templates) }}</OpenableLink></p>
+        <p class="ways"><OpenableLink to="/workforce/studio/templates">{{ now.templates === 0 ? word('templatesNone') : tn('workforce.studio.templatesHere', now.templates) }}</OpenableLink></p>
       </WorkforceRegion>
       <ProposalsPart v-if="begins" @changed="resource.load()" />
       <ApproversPart />

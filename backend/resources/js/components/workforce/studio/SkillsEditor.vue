@@ -30,7 +30,7 @@ const id = useId();
 const nameOf = (one) => inLocale(one, 'name', locale.value);
 
 const held = computed(() => skills.value.map((key) => props.library.find((one) => one.key === key) ?? { key, name: key, name_ar: key, ready: false, why: 'its_piece_is_not_there', said: null }));
-const left = computed(() => props.library.filter(({ key }) => !skills.value.includes(key))
+const left = computed(() => props.library.filter(({ key, isGone }) => !isGone && !skills.value.includes(key))
     .map((one) => ({ value: one.key, label: one.ready ? nameOf(one) : word('notReady', { name: nameOf(one) }) }))
     .sort((one, other) => one.label.localeCompare(other.label, locale.value)));
 
