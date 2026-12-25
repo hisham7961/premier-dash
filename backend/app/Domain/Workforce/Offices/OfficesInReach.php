@@ -88,10 +88,16 @@ final readonly class OfficesInReach
             ->reject(static fn (array $one): bool => $one[1] === self::NOT_THERE)->values()->all();
     }
 
+    /** What an office asks of whoever reads it, for every company in it. @return list<string> */
+    public static function asks(WorkforceOffice $office): array
+    {
+        return $office->isOfAGroup() ? [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_VIEW_GROUP, Permissions::REPORTS_VIEW_COMBINED] : [Permissions::WORKFORCE_VIEW];
+    }
+
     /** Which permission of the door they lack for it, or null where they hold them all. */
     public static function lacks(User $reader, WorkforceOffice $office): ?string
     {
-        foreach ($office->isOfAGroup() ? [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_VIEW_GROUP, Permissions::REPORTS_VIEW_COMBINED] : [Permissions::WORKFORCE_VIEW] as $permission) {
+        foreach (self::asks($office) as $permission) {
             if (! self::holdsFor($reader, $permission, $office)) {
                 return $permission;
             }

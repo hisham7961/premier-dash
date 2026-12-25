@@ -54,7 +54,6 @@ final class ResultsController extends Controller
 
         $day = $made->created_at->setTimezone(app(OfficeClock::class)->zone($office))->toDateString();
 
-        // `relies_on` is asked again when the file is fetched, for each of the companies.
         return $file->make($reader, $office, ResultFile::VIEW, $format, $day, $day, ['result_id' => (int) $made->id, 'digest' => $made->digest, 'relies_on' => $made->needs],
             static fn (string $locale): array => ResultFile::build($made, $table, $locale, $format));
     }

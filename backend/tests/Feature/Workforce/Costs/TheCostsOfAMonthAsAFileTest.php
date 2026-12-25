@@ -81,6 +81,23 @@ final class TheCostsOfAMonthAsAFileTest extends TestCase
     }
 
     #[Test]
+    public function a_file_of_a_group_is_handed_out_while_its_reader_holds_every_right_the_office_asks(): void
+    {
+        $this->budget($this->groupOffice, '50');
+        $this->paid($this->employeeFor($this->groupOffice, $this->employ($this->groupOffice)), '9');
+        $address = $this->actingAs($this->clerk)->postJson($this->costs($this->groupOffice), ['format' => 'csv'])->assertCreated()->json('data.download_url');
+
+        foreach ([P::WORKFORCE_VIEW_GROUP, P::REPORTS_VIEW_COMBINED, P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_COSTS] as $right) {
+            $id = Permission::query()->where('key', $right)->value('id');
+            $this->clerk->permissionOverrides()->detach($id);
+            $this->actingAs($this->clerk->fresh(['companies', 'permissionOverrides']))->get($address)->assertForbidden();
+            $this->clerk->permissionOverrides()->attach($id, ['granted' => true]);
+        }
+
+        $this->actingAs($this->clerk->fresh(['companies', 'permissionOverrides']))->get($address)->assertOk();
+    }
+
+    #[Test]
     public function it_takes_both_rights_and_is_offered_to_whoever_holds_them_and_stands_on_the_trail(): void
     {
         $this->actingAs($this->clerk);
