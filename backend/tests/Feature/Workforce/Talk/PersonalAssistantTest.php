@@ -110,15 +110,19 @@ final class PersonalAssistantTest extends TestCase
         $base = "/api/v1/workforce/offices/{$this->oursOffice->id}";
 
         foreach ([$this->insider, $this->owner] as $other) {
-            foreach (['orders', 'tasks', 'tasks/board', 'search?words=leave', 'results', 'messages?box=all', 'employees'] as $door) {
+            foreach (['orders', 'tasks', 'tasks/board', 'search?words=leave', 'results', 'messages?box=all', 'employees', 'organisation', "deployments/{$this->hala->id}/history"] as $door) {
                 self::assertStringNotContainsString('leave', (string) $this->callAs($other, 'GET', "$base/$door")->getContent(), $door);
             }
 
             self::assertSame(0, $this->callAs($other, 'GET', "$base/tasks?state=all")->assertOk()->json('meta.total'));
             $this->callAs($other, 'GET', "$base/orders/{$order->id}")->assertNotFound();
+            $this->callAs($other, 'POST', "$base/orders/{$order->id}/cancel", ['seen' => 0, 'why' => 'Not needed'])->assertNotFound();
             $this->callAs($other, 'GET', "$base/results/{$result->id}")->assertNotFound();
             $this->callAs($other, 'GET', "$base/employees/{$this->hala->id}/talk")->assertNotFound();
             $this->askAbout($other, AskedAbout::ASSISTANT, (int) $this->hala->id, 'What is planned?')->assertUnprocessable();
+            // Whoever hands its work on neither reads what it is nor puts it into other hands.
+            self::assertStringNotContainsString('leave quietly', (string) $this->callAs($other, 'POST', "$base/deployments/{$this->hala->id}/hand-over", ['to' => 'u'.$other->id, 'reviews' => 'u'.$other->id, 'done' => 'Nothing yet.', 'open' => 'All of it.'])->getContent());
+            self::assertSame((int) $this->hala->id, (int) $this->pastTheDoors(fn (): ?int => $order->fresh()->deployment_id));
             self::assertStringNotContainsString('Plan my leave quietly', (string) $this->callAs($other, 'GET', '/api/v1/tasks')->getContent());
         }
 
