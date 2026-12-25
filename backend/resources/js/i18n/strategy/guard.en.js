@@ -316,7 +316,6 @@ export default {
         subtitle: 'What was chosen against an incident: who does it, by when, and what came of it.',
         list: 'Remedies',
         name: 'Remedy',
-        against: 'Against',
         state: 'State',
         holder: 'Who does it',
         next: 'Next day',

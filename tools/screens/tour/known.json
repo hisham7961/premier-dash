@@ -202,5 +202,17 @@
         "kinds": ["code"],
         "what": "\"gov\\.uk\"",
         "why": "It is the site of a public body, said beside its name before it is taken over."
+    },
+    {
+        "file": "backend/lang/en/strategy_plans.php",
+        "kinds": ["language"],
+        "what": "\"Looked at again",
+        "why": "A review is written once, in the language its plan is written in, and stands in its history as it was written."
+    },
+    {
+        "file": "backend/lang/ar/strategy_cso.php",
+        "kinds": ["language"],
+        "what": "يقوم وحده بما يلي|عدد أيام الانتظار قبل التذكير|لا يرسل تذكير",
+        "why": "A request for approval keeps the words it was made with, because those are what is signed."
     }
 ]

@@ -526,6 +526,15 @@ final class RuleOutcomeTest extends TestCase
         self::assertStringContainsString('يشير إلى الإقامة', (string) $said['ar']);
     }
 
+    #[Test]
+    public function an_amount_is_told_in_its_currency_and_never_in_the_code_a_rule_keeps_it_in(): void
+    {
+        $said = OutcomeWords::of(RuleOutcome::REGISTRATION_THRESHOLD, ['amount' => '20000.000', 'unit' => 'currency:KWD', 'measured_over' => 'rolling_12_months']);
+
+        self::assertSame('20,000 KWD', OutcomeWords::figure('20000.000', 'currency:KWD'));
+        self::assertStringNotContainsString('currency:', $said['en'].$said['ar']);
+    }
+
     /** Of any month, and so said as itself and never as a number of a day. */
     #[Test]
     public function a_last_day_may_be_the_end_of_a_month_and_is_said_as_that(): void

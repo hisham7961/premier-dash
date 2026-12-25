@@ -1,5 +1,5 @@
 <script setup>
-/* The data a guardian looked at: whether they were read, when last, and since when they are known. */
+/* The data a guardian looked at: whether they were read, when last, and since when they are known where that is known of any. */
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -15,7 +15,7 @@ const word = (key) => t(`strategy.guard.guardians.${key}`);
 const opening = (said) => sentenceOf(said, locale.value).replace(/^\p{L}/u, (first) => first.toUpperCase());
 const columns = computed(() => [
     { key: 'name', label: word('source'), primary: true }, { key: 'state', label: word('state') },
-    { key: 'read', label: word('read') }, ...(props.sources.some((one) => 'read_back_to' in one) ? [{ key: 'from', label: word('from') }] : []),
+    { key: 'read', label: word('read') }, ...(props.sources.some((one) => one.read_back_to) ? [{ key: 'from', label: word('from') }] : []),
 ]);
 const rows = computed(() => props.sources.map((one) => ({
     id: one.source, name: opening(one.name), state: opening(one.state_said), tone: SOURCE_TONES[one.state] ?? 'neutral',

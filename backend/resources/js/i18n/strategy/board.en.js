@@ -1,6 +1,7 @@
 export default {
     pages: { warRoom: 'War room', session: 'Meeting of the board', decisions: 'Decisions', decision: 'Decision', request: 'Request', accountability: 'Accountability' },
     all: 'All',
+    leaveIt: 'Leave things as they are',
     showAll: 'Show all',
     severity: 'How grave',
     notOpen: 'Not open to you',
@@ -98,7 +99,7 @@ export default {
     },
     decision: {
         missing: 'This question is not here', missingBody: 'It belongs to another company, or the address is wrong.', view: 'What of the question is shown', standing: 'Where it stands', tabs: { question: 'Options and choice', board: 'Board', work: 'Work and outcome', versions: 'Versions', history: 'History' },
-        why: 'Why it matters', holder: 'Who has it', nobody: 'Nobody', decideBy: 'To be decided by', deferredUntil: 'Put off until', beganOn: 'Begun on', closedOn: 'Closed on', askedBy: 'Asked by', byTheCenter: 'The center', change: 'Change who has it and by when', toConversation: 'Open the conversation it was offered in', conversationGone: 'The conversation it was offered in is gone since {day}.', toOrigin: 'Open what it came from',
+        why: 'Why it matters', holder: 'Who has it', nobody: 'Nobody', cameOut: 'What came of it', decideBy: 'To be decided by', deferredUntil: 'Put off until', beganOn: 'Begun on', closedOn: 'Closed on', askedBy: 'Asked by', byTheCenter: 'The center', change: 'Change who has it and by when', toConversation: 'Open the conversation it was offered in', conversationGone: 'The conversation it was offered in is gone since {day}.', toOrigin: 'Open what it came from',
         lookAgain: 'What it rests on has changed', lookAgainWithheld: 'Something it rests on has changed that you may not see.', lacks: 'Before it can be sent for approval', writeFirst: 'Write the options first. Then the board can be called.', sits: 'The board is hearing this question. Until it is over nothing is written on it.',
         decidedNote: '{who} said:',
         convoke: 'Call the board', convokeAgain: 'Call the board again', convokeNote: 'The facts of today are put together and kept, and each voice is heard on the options. It takes a few minutes.', convoked: 'The board is called.',

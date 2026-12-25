@@ -64,8 +64,8 @@ const act = (key, body) => center.post(`/guard/incidents/${props.incident.id}/${
       <div><dt>{{ word('state') }}</dt><dd><StatusChip :tone="INCIDENT_TONES[incident.state]" :label="said(incident.state_said)" /></dd></div>
       <div><dt>{{ word('severity') }}</dt><dd><SeverityChip :severity="incident.severity" /></dd></div>
       <div><dt>{{ word('urgency') }}</dt><dd>{{ said(incident.urgency_said) }}</dd></div>
-      <div><dt>{{ word('confidence') }}</dt><dd><ConfidenceNote :confidence="incident.confidence" /></dd></div>
     </dl>
+    <ConfidenceNote :confidence="incident.confidence" />
     <StageBar :steps="steps" :at="stepOf(incident)" />
     <FactList :facts="facts" />
     <DecisionBar v-if="acts.length > 0" :acts="acts" :act="act" @done="emit('done')" />

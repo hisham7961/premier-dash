@@ -290,8 +290,11 @@ final readonly class ChanceAnswer
         $largest = $mayReadCustomers ? $one->figures[StrategyOpportunitySign::LARGEST_CUSTOMER]['name'] ?? null : null;
         $told = static fn (string $locale): string => $one->told[$locale].($largest === null ? '' : ' '.Said::of('strategy_chances.largest_customer', ['name' => $largest])->in($locale));
 
+        // Another part of the platform wrote it, with its days as a file has them.
+        $method = static fn (string $locale): ?string => isset($one->method[$locale]) ? Said::daysInWords($one->method[$locale], $locale) : null;
+
         return [
-            'id' => (int) $one->id, 'round' => $one->round, 'title' => $one->titled['en'], 'title_ar' => $one->titled['ar'], 'body' => $told('en'), 'body_ar' => $told('ar'), 'method' => $one->method['en'] ?? null, 'method_ar' => $one->method['ar'] ?? null,
+            'id' => (int) $one->id, 'round' => $one->round, 'title' => $one->titled['en'], 'title_ar' => $one->titled['ar'], 'body' => $told('en'), 'body_ar' => $told('ar'), 'method' => $method('en'), 'method_ar' => $method('ar'),
             'strength' => Words::coded('strengths', $one->strength), 'is_material' => $one->is_material, 'days' => $one->days_from === null ? null : [$one->days_from->toDateString(), $one->days_to->toDateString()], 'data_as_of' => $one->data_as_of?->toIso8601String(),
             'limitations' => $one->limitations, 'link' => $one->link, 'seen_on' => $one->seen_on->toDateString(),
         ];

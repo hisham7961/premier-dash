@@ -19,7 +19,7 @@ import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import { asWritten } from '../../../lib/bilingual.js';
-import { decisionAt, isUnderWay, sessionAt, SESSION_TONES, titleOf } from '../../../lib/strategy/board.js';
+import { decisionAt, isUnderWay, sessionAt, SESSION_TONES, titleOf, saidToTheReader } from '../../../lib/strategy/board.js';
 import { formatDateTime } from '../../../lib/format.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
@@ -37,7 +37,7 @@ const word = (key, values) => t(`strategy.board.session.${key}`, values);
 
 const id = computed((before) => (route.name === 'strategy.boardSession' || !before ? route.params.session : before));
 const read = useStrategyResource((ask) => ask(`/board-sessions/${id.value}`), { also: () => id.value });
-const one = computed(() => read.data.value?.data ?? null);
+const one = computed(() => saidToTheReader(read.data.value?.data ?? null, t('strategy.board.leaveIt')));
 const again = () => read.load();
 useWhileUnderWay(() => isUnderWay(one.value), again);
 
@@ -71,7 +71,6 @@ const at = (name) => ({ query: { ...(route.query.entity ? { entity: route.query.
       <AlertBanner v-else-if="one.state === 'failed'" :title="word('failed')" :body="word('failedBody')" />
       <AlertBanner v-else-if="!one.asks_the_same_still" :title="word('older')" :body="word('olderBody')" />
       <DecisionBar :acts="acts" :act="act" @done="done" />
-      <CenterRegion :title="word('about')"><FactList :facts="facts" /></CenterRegion>
       <template v-if="one.state === 'heard'">
         <div class="tabs"><SegmentedTabs :options="tabs" :model-value="tab" :aria-label="word('view')" @update:model-value="router.replace(at($event))" /></div>
         <BoardAnswer v-if="tab === 'answer'" :session="one" @done="again" @open="router.replace(at('open'))" />
@@ -81,6 +80,8 @@ const at = (name) => ({ query: { ...(route.query.entity ? { entity: route.query.
         <DecisionContent v-else :version="one.version" :material="material" />
       </template>
       <DecisionContent v-else :version="one.version" :material="material" />
+      <!-- What it came to is read first, and who called it when below. -->
+      <CenterRegion :title="word('about')"><FactList :facts="facts" /></CenterRegion>
     </StrategyPage>
   </RecordState>
 </template>

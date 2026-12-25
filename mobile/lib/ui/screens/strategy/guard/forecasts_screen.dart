@@ -46,11 +46,20 @@ class ForecastsScreen extends StatelessWidget {
     if (told.isEmpty) {
       return RowsCard(title: _t(context, 'ahead'), empty: _t(context, 'none'));
     }
-    // They come the latest first. What is nearest is read first of what lies ahead.
-    final ahead = [
+    // What was said last is read first, what is nearest before the rest of it, and what was said before
+    // that is behind "show all".
+    String saidOn(Json one) => '${one['made_on']}';
+    final waiting = [
       for (final one in told.reversed)
         if (one['state'] == 'waiting') one,
     ];
+    final days = {for (final one in waiting) saidOn(one)}.toList()..sort((a, b) => b.compareTo(a));
+    final ahead = [
+      for (final day in days)
+        for (final one in waiting)
+          if (saidOn(one) == day) one,
+    ];
+    final saidLast = ahead.where((one) => saidOn(one) == days.first).length;
     final over = [
       for (final one in told)
         if (one['state'] != 'waiting') one,
@@ -64,7 +73,7 @@ class ForecastsScreen extends StatelessWidget {
         RowsCard(
           title: _t(context, 'ahead'),
           empty: _t(context, 'aheadNone'),
-          most: 12,
+          most: saidLast < 3 ? 3 : saidLast,
           rows: [for (final one in ahead) _ahead(context, one)],
         ),
         RowsCard(

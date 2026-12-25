@@ -8,6 +8,7 @@ import CenterRegion from '../CenterRegion.vue';
 import FilterBar from '../../legal/FilterBar.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
 import NothingHere from '../NothingHere.vue';
+import OpenCounts from '../guard/OpenCounts.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
 import RowList from '../../legal/RowList.vue';
 import SaidLines from '../SaidLines.vue';
@@ -38,8 +39,8 @@ const router = useRouter();
 const center = useStrategyApi();
 const word = (key, values) => t(`strategy.board.inbox.${key}`, values);
 const day = (value) => formatDate(value, locale.value);
-// Everything that is open to the reader stands there at first: what nobody holds is in no list of "mine".
-const list = useStrategyList((ask, params) => ask('/inbox', { whose: 'all', ...params }), ['whose', 'shown', 'severity', 'kind'], { opens: { shown: 'all' } });
+// Everything that is open to the reader stands there at first: what nobody holds is in no list of "mine". Ten are read on one page.
+const list = useStrategyList((ask, params) => ask('/inbox', { whose: 'all', per_page: 10, ...params }), ['whose', 'shown', 'severity', 'kind'], { opens: { shown: 'all' } });
 const { resource, rows: entries, meta, filters, set } = list;
 
 const kindNames = computed(() => new Map((meta.value?.counts.by_kind ?? []).map(({ kind, name, count, has_more: hasMore }) => [kind, { name: sentenceOf(name, locale.value), count: hasMore ? word('moreThan', { n: count }) : count }])));
@@ -91,17 +92,18 @@ const groups = computed(() => SEVERITIES.map((severity) => ({
 </script>
 
 <template>
-  <CenterRegion :title="word('title')" :subtitle="word('subtitle')" :resource="resource" :rows="6">
+  <CenterRegion quiet :title="word('title')" :resource="resource" :rows="6">
+    <p v-if="meta?.counts.overdue > 0" class="late">{{ tn('strategy.board.inbox.overdue', meta.counts.overdue) }}</p>
+    <OpenCounts v-if="meta" class="counts" :open="meta.counts.by_severity" page="/strategy/decisions" />
+    <SaidLines v-if="meta?.could_not_say" class="lacks" tone="danger" :said="meta.could_not_say" />
     <FilterBar class="narrow">
       <UiField :label="word('whose')" for-id="inbox-whose"><UiSelect id="inbox-whose" :options="whose" :model-value="filters.whose" @update:model-value="set({ whose: $event })" /></UiField>
       <UiField :label="t('strategy.board.severity')" for-id="inbox-severity"><UiSelect id="inbox-severity" :options="severities" :model-value="filters.severity" @update:model-value="set({ severity: $event })" /></UiField>
       <UiField :label="word('kind')" for-id="inbox-kind"><UiSelect id="inbox-kind" :options="kinds" :model-value="filters.kind" @update:model-value="set({ kind: $event })" /></UiField>
       <UiField :label="word('shown')" for-id="inbox-shown"><UiSelect id="inbox-shown" :options="shown" :model-value="filters.shown" @update:model-value="set({ shown: $event })" /></UiField>
     </FilterBar>
-    <SaidLines v-if="meta?.could_not_say" class="lacks" tone="danger" :said="meta.could_not_say" />
-    <SaidLines v-if="meta?.more" class="lacks" :said="meta.more" />
-    <p v-if="meta?.counts.overdue > 0" class="late">{{ tn('strategy.board.inbox.overdue', meta.counts.overdue) }}</p>
     <RefusalNote :reasons="refusals" />
+    <SaidLines v-if="meta?.more && groups.length === 0" class="lacks" :said="meta.more" />
     <NothingHere v-if="groups.length === 0" :list="list" :none="word(meta?.could_not_say ? 'noneKnown' : meta?.more ? 'noneSoFar' : 'none')" :opens-with="word('now')" />
     <section v-for="group in groups" :key="group.severity" class="group">
       <h3><SeverityChip :severity="group.severity" /></h3>
@@ -117,7 +119,8 @@ const groups = computed(() => SEVERITIES.map((severity) => ({
         </template>
       </RowList>
     </section>
-    <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
+    <SaidLines v-if="meta?.more && groups.length > 0" class="more" :said="meta.more" />
+    <TablePager v-if="meta && meta.last_page > 1" :meta="meta" :per-page-options="[10, 25, 50]" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
     <LegalDialog :dialog="dialog" />
   </CenterRegion>
 </template>
@@ -125,7 +128,9 @@ const groups = computed(() => SEVERITIES.map((severity) => ({
 <style scoped>
 .narrow { margin-block-end: 14px; }
 .lacks { margin-block-end: 12px; }
-.late { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--danger-text); }
+.more { margin-block-start: 12px; }
+.counts { margin-block-end: 12px; }
+.late { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--danger-text); }
 .group + .group { margin-block-start: 18px; }
 .group h3 { margin: 0 0 8px; font-size: 13px; }
 </style>

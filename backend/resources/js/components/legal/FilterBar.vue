@@ -34,7 +34,10 @@ const { t, locale } = useI18n();
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
     gap: 12px;
 }
-.filters__row > :first-child { grid-column: span 2; }
+/* What is typed wants more room than what is chosen. */
+.filters__row > :first-child:not(:has(select)) { grid-column: span 2; }
+/* One alone is no wider for that. */
+.filters__row > :only-child { max-width: 420px; }
 .filters__row--more { padding-block: 4px 8px; }
 .filters__row--more > :first-child { grid-column: auto; }
 .filters__more { font-size: 13.5px; }

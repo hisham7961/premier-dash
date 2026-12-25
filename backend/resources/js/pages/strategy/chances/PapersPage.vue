@@ -19,8 +19,8 @@ const tabs = computed(() => ['', 'draft', 'waiting', 'approved'].map((value) => 
 
 <template>
   <StrategyPage :title="t('strategy.chances.pages.papers')" :subtitle="word('subtitle')">
-    <CenterRegion :title="word('title')" :resource="resource" :rows="6" :withheld="(answer) => answer.meta.withheld ?? false">
-      <div class="tabs"><SegmentedTabs :options="tabs" :model-value="filters.state" :aria-label="word('state')" @update:model-value="set({ state: $event })" /></div>
+    <div class="tabs"><SegmentedTabs :options="tabs" :model-value="filters.state" :aria-label="word('state')" @update:model-value="set({ state: $event })" /></div>
+    <CenterRegion framed quiet :title="word('title')" :resource="resource" :rows="6" :withheld="(answer) => answer.meta.withheld ?? false">
       <PaperList v-if="rows.length > 0" :papers="rows" />
       <NothingYet v-else :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')"><OpenableLink v-if="!isNarrowed" class="way" to="/strategy/pipeline">{{ word('toPipeline') }}</OpenableLink></NothingYet>
       <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />

@@ -36,7 +36,7 @@ const rows = computed(() => list.rows.value.map((one) => ({
 
 <template>
   <ChanceLook v-if="meta" :look="meta.look" :may-ask="mayWrite" @asked="resource.load()" />
-  <CenterRegion :title="word('list')" :resource="resource" :rows="6" :withheld="(answer) => answer.meta.withheld">
+  <CenterRegion quiet :title="word('list')" :resource="resource" :rows="6" :withheld="(answer) => answer.meta.withheld">
     <ChanceFilters :list="list" with-stages />
     <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows" :row-to="(row) => `/strategy/pipeline/${row.id}`">
       <template #cell-name="{ row }"><OpenableLink class="name" :to="`/strategy/pipeline/${row.id}`"><bdi>{{ row.name }}</bdi></OpenableLink><span class="line">{{ row.about }}</span></template>

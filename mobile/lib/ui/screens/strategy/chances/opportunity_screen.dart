@@ -667,7 +667,8 @@ class _Chance extends StatelessWidget {
       ],
       lines: [
         _judged(its),
-        if (!isAnswered) sentenceOf(desk.strings, its['why']),
+        // That nobody said anything yet is on its mark already.
+        if (!isAnswered && state != 'nobody_said') sentenceOf(desk.strings, its['why']),
         if (listOf(its['evidence_ids']).isNotEmpty) t('rests'),
         if (isAnswered && its['on'] != null)
           its['by'] == null

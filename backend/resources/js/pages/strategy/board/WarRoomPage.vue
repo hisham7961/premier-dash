@@ -51,7 +51,7 @@ const rows = computed(() => found.value.map((one) => ({
       <OpenableLink class="way" to="/strategy/decisions?view=decisions">{{ word('toDecisions') }}</OpenableLink>
       <UiButton v-if="mayPrepare" variant="primary" @click="dialog.ask(() => forms.begin())">{{ t('strategy.board.form.begin') }}</UiButton>
     </template>
-    <CenterRegion framed :title="word('list')" :subtitle="word('listNote')" :resource="resource" :rows="6">
+    <CenterRegion quiet framed :title="word('list')" :subtitle="word('listNote')" :resource="resource" :rows="6">
       <FilterBar class="narrow">
         <UiField :label="word('state')" for-id="room-state"><UiSelect id="room-state" :options="states" :model-value="filters.state" @update:model-value="set({ state: $event })" /></UiField>
       </FilterBar>

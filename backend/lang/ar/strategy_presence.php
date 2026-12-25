@@ -241,7 +241,7 @@ return [
         'sites' => 'مواقعنا', 'no_site' => 'لا يذكر ملف الشركة موقعًا بعد.', 'nothing_read' => 'لم يُقرأ أي موقع بعد.', 'not_read_lately' => 'لم تُقرأ صفحات أي موقع في الأيام الأخيرة.', 'shut_to_us' => 'تمنع المواقع البرامج من الدخول، فلم يمكن قراءة شيء فيها.', 'critical' => 'أمور تمنع العملاء من الدخول: :count.', 'high' => 'أمور تستحق النظر قريبًا: :count.', 'nothing_urgent' => 'لا شيء عاجل في الصفحات التي قُرئت.',
         'score' => ':value من 100', 'score_none' => 'لم يُحسب بعد.', 'score_withheld' => 'المعروف أقل من أن يكفي لمؤشر.',
     ],
-    'waits' => ['finding' => ':where: :said', 'mention' => ':where: :issue'],
+    'waits' => ['finding' => 'في :where: :said', 'mention' => 'في :where: :issue'],
     'brief' => ['title' => 'الحضور الرقمي', 'named' => 'ذُكرت الشركة على :where.'],
     'portfolio' => ['open' => 'ملاحظات عاجلة على المواقع'],
 ];

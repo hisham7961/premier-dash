@@ -31,7 +31,7 @@ return [
 
     'parts' => [
         'guard_look' => 'نظرة الحراس',
-        'guard_follow' => 'متابعة الحوادث',
+        'guard_follow' => 'متابعة الحالات',
         'office_events' => 'الإبلاغ بالأحداث الخطيرة',
         'office_briefs' => 'الموجزات',
         'board_follow' => 'متابعة القرارات',
@@ -120,7 +120,7 @@ return [
         'market_entry' => 'خطة لدخول سوق',
         'titles' => ['briefs' => 'الموجزات', 'decisions' => 'القرارات',
             'overview' => 'وضع الشركة', 'waiting' => 'ما ينتظر ردًا', 'changes' => 'ما حدث', 'find' => 'نتائج البحث', 'profile' => 'المعروف عن الشركة',
-            'competitors' => 'المنافسون', 'markets' => 'الأسواق', 'opportunities' => 'الفرص', 'incidents' => 'الحوادث والمعالجات', 'plans' => 'الخطط والأهداف',
+            'competitors' => 'المنافسون', 'markets' => 'الأسواق', 'opportunities' => 'الفرص', 'incidents' => 'الحالات والمعالجات', 'plans' => 'الخطط والأهداف',
             'costs' => 'تكاليف البحث', 'adviser' => 'مستشار الاستراتيجية', 'portfolio' => 'مقارنة الشركات', 'draft' => 'مسودة',
         ],
         'columns' => [

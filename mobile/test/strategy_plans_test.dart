@@ -125,6 +125,15 @@ void main() {
     }
   });
 
+  testWidgets('a goal says first where it stands now, and its beginning last', (tester) async {
+    final screen = await _open(tester, 'strategy.objectives');
+    final lines = screen.lines;
+    final now = lines.indexOf('Now');
+    expect(now, greaterThan(-1));
+    expect(now, lessThan(lines.indexOf('Target')));
+    expect(lines.indexOf('Target'), lessThan(lines.indexOf('Where it began')));
+  });
+
   test('an amount is written in what it is counted in, and what is not known is no nought', () {
     const euro = {'currency': 'EUR'};
     String? plain(String? words) => words?.replaceAll(RegExp('[\u2066-\u2069]'), '');
