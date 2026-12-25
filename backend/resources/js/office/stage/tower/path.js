@@ -3,7 +3,7 @@
  * way in is a sum of how far along it one is, so it can be turned round at any moment and played in either direction.
  */
 import { STOREY } from '../../plan.js';
-import { GROUND, OUT } from './house.js';
+import { crownOf, GROUND, OUT } from './house.js';
 
 export const GLASS = 27; // degrees, upright: wider than over the floors, so that the house has a near and a far side
 export const PASSAGE = 1.9; // seconds from the street onto a floor
@@ -34,9 +34,10 @@ export function inPicture(p, pose, aspect) {
 
 /** What has to be in the picture: the roof, the blade of stone, the steps. */
 export function bodyOf(house) {
-    const { width: w, depth: d, core, top } = house;
+    const { width: w, depth: d, core, top, lantern } = house;
     const r = OUT.roof;
     const points = [];
+    if (lantern) for (const x of [-1, 1]) for (const z of [-1, 1]) points.push({ x: lantern.x + (x * lantern.w) / 2, y: top + crownOf(house), z: lantern.z + (z * lantern.d) / 2 });
     for (const [x, z] of [[-r, d + r], [w + r, d + r], [w + r, 0], [-r, 0]]) points.push({ x, y: top + 0.2, z });
     for (const x of [core.x1, core.x2]) points.push({ x, y: core.top, z: core.z2 }, { x, y: GROUND, z: core.z2 });
     for (const x of [0, w + OUT.plinth]) points.push({ x, y: GROUND, z: d + OUT.plinth + 1.4 });

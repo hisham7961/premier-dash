@@ -1134,7 +1134,8 @@ final class GenerateOpenApi extends Command
             $responses['422'] = ['$ref' => '#/components/responses/ValidationFailed'];
         }
 
-        if (in_array($name, self::CONFLICTS, true)) {
+        // Whoever writes in an office of the workforce says what they read, and is told when somebody was quicker.
+        if (in_array($name, self::CONFLICTS, true) || ($method !== 'GET' && str_starts_with($name, 'api.v1.workforce.offices.'))) {
             $responses['409'] = ['$ref' => '#/components/responses/Conflict'];
         }
 
