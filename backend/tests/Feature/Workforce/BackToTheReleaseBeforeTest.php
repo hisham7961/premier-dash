@@ -35,6 +35,8 @@ final class BackToTheReleaseBeforeTest extends TestCase
 
         $files = glob(database_path('migrations/2027_07_01_09[1-6]*.php')) ?: [];
         $this->assertCount(6, $files);
+        // What the pieces built on this ground stands on it, so it goes first and comes back last.
+        $files = [...$files, ...(glob(database_path('migrations/2027_07_0[2-9]_*.php')) ?: [])];
         $steps = array_map(static fn (string $file): Migration => require $file, $files);
 
         foreach (array_reverse($steps) as $step) {
@@ -42,6 +44,7 @@ final class BackToTheReleaseBeforeTest extends TestCase
         }
 
         $this->assertFalse(Schema::hasTable('workforce_offices'));
+        $this->assertFalse(Schema::hasTable('workforce_skill_uses'));
         $this->assertSame([], array_values(array_filter(Schema::getColumnListing('tasks'), static fn (string $column): bool => str_contains($column, 'workforce') || str_contains($column, 'deployment'))));
         $this->assertEquals($before, array_map(static fn (array $row): array => $row + ['workforce_office_id' => null, 'assigned_deployment_id' => null, 'completed_by_deployment_id' => null], $this->rows($open, $done)));
         $this->assertNull(DB::table('tasks')->find($ofTheGroup));
