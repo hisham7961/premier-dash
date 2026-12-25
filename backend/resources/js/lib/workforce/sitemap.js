@@ -6,7 +6,7 @@
 export const SITEMAP = {
     headquarters: ['office', 'organisation', 'rooms', 'meetings'],
     workforce: ['employees', 'studio', 'templates', 'skills', 'people', 'assistant'],
-    operations: ['tower', 'work', 'projects', 'schedules', 'results', 'messages'],
+    operations: ['tower', 'myWork', 'work', 'projects', 'schedules', 'results', 'messages'],
     learning: ['academy', 'memory', 'lessons', 'performance', 'models', 'cost'],
     governance: ['approvals', 'governance', 'quality', 'emergency', 'trail', 'health', 'settings'],
 };

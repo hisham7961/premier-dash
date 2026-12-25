@@ -264,6 +264,7 @@ final class ReportRunner
             $meta['column_types'] = $built['types'] ?? [];
             $meta['columns'] = $built['columns'] ?? [];
             $meta['shape'] = $built['shape'] ?? null;
+            $meta['is_of_tables'] = $built['is_of_tables'] ?? false;
             $meta['artifact_class'] = $built['class'] ?? ArtifactClass::MANAGEMENT_REPORT;
             $meta['manifest'] = $built['manifest'] ?? [];
             $meta['facts'] = $built['facts'] ?? null;
