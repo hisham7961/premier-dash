@@ -225,7 +225,7 @@ final readonly class PageAccess
      */
     private function lacking(User $reader, array $keys): array
     {
-        return $reader->is_owner ? [] : array_values(array_diff($keys, $reader->grantedPermissionKeys()));
+        return $reader->actsAsOwner() ? [] : array_values(array_diff($keys, $reader->grantedPermissionKeys()));
     }
 
     /**

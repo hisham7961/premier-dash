@@ -40,7 +40,7 @@ final class TrailReaders
      */
     public static function readableBy(User $reader, array $companies): Builder
     {
-        if ($reader->is_owner) {
+        if ($reader->actsAsOwner()) {
             return AuditLog::query();
         }
 

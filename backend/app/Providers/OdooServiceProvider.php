@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\EngagementInForce;
@@ -61,6 +62,7 @@ class OdooServiceProvider extends ServiceProvider
 
         // Whose companies this request is about, for a permission that was given for one of them.
         $this->app->scoped(AuthorityInView::class);
+        $this->app->scoped(AuthorityCeiling::class);
 
         $this->app->scoped(CurrencyConverter::class, fn () => CurrencyConverter::make());
 

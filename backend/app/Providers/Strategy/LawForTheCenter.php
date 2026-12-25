@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Strategy;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
@@ -239,7 +240,7 @@ final readonly class LawForTheCenter implements ReadsTheLaw
             return;
         }
 
-        $asked = implode('|', [$company->id, $reader->id, $this->clock->date($company)->toDateString()]);
+        $asked = implode('|', [$company->id, $reader->id, $this->clock->date($company)->toDateString(), app(AuthorityCeiling::class)->mark()]);
         $this->owed[$asked] ??= $this->ownFigures($company, $reader)[0];
         $own = $this->owed[$asked];
 

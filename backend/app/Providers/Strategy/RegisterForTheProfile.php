@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Strategy;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
@@ -237,7 +238,7 @@ final readonly class RegisterForTheProfile implements KnowsTheRegister
     {
         $reader = WhoAsks::now();
 
-        return $reader === null || CompanyAuthority::holdsForEntity($reader, $permission, (int) $company->id);
+        return $reader === null ? app(AuthorityCeiling::class)->allows($permission) : CompanyAuthority::holdsForEntity($reader, $permission, (int) $company->id);
     }
 
     private static function paper(LegalDocument $one): ProofOfARight

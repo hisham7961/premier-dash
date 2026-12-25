@@ -10,7 +10,8 @@ import ops from './ops.en.js';
 import talk from './talk.en.js';
 import academy from './academy.en.js';
 import memory from './memory.en.js';
-import perf from './perf.en.js';
+import chief from './chief.en.js';
+import arrange from './arrange.en.js';
 import cost from './cost.en.js';
 import gov from './gov.en.js';
 import quality from './quality.en.js';
@@ -27,7 +28,8 @@ export default {
     talk,
     academy,
     memory,
-    perf,
+    chief,
+    arrange,
     cost,
     gov,
     quality,

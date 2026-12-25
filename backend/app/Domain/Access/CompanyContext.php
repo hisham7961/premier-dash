@@ -515,6 +515,7 @@ final class CompanyContext
                 // another's, even where the company ids happen to match.
                 implode(',', $this->connectionIds()),
                 (string) ($this->user?->id ?? 'guest'),
+                ...array_filter([app(AuthorityCeiling::class)->mark()]),
             ],
         )), 0, 16);
     }

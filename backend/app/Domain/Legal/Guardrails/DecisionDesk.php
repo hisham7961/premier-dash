@@ -265,7 +265,7 @@ final class DecisionDesk
             $problems[] = 'decision_stopped_nothing';
         }
 
-        if ((int) $decision->actor_id === (int) $by->id && ! $by->is_owner) {
+        if ((int) $decision->actor_id === (int) $by->id && ! $by->actsAsOwner()) {
             $problems[] = 'needs_a_second_person';
         }
 

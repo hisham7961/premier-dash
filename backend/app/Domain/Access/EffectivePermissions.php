@@ -112,7 +112,7 @@ final class EffectivePermissions
             $override = $overrides[$key] ?? null;
 
             $stored = $user->is_owner || (! $outside && ($override ?? $role));
-            $effective = $user->is_owner || isset($granted[$key]);
+            $effective = $user->actsAsOwner() || isset($granted[$key]);
 
             /*
              * Granted, and doing nothing. A fourth state beside `conflict`, so the screen can

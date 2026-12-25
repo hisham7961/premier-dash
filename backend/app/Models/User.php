@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\ComparedWithOdoo;
@@ -212,6 +213,17 @@ class User extends Authenticatable
      */
     public function grantedPermissionKeys(): array
     {
+        return app(AuthorityCeiling::class)->cut($this->keysThatOpen());
+    }
+
+    /**
+     * The same whatever ceiling stands. For what is worked out once and kept on this object, and for
+     * no question about what somebody may do.
+     *
+     * @return list<string>
+     */
+    public function keysThatOpen(): array
+    {
         if ($this->isFromOutside()) {
             return $this->permissionKeys();
         }
@@ -242,7 +254,7 @@ class User extends Authenticatable
             return [];
         }
 
-        return once(fn (): array => CompanyAuthority::standing($this));
+        return app(AuthorityCeiling::class)->cutKeys(once(fn (): array => CompanyAuthority::standing($this)));
     }
 
     /**
@@ -256,18 +268,18 @@ class User extends Authenticatable
             return [];
         }
 
-        return once(fn (): array => CompanyAuthority::standingAtEntities($this));
+        return app(AuthorityCeiling::class)->cutKeys(once(fn (): array => CompanyAuthority::standingAtEntities($this)));
     }
 
     /**
      * Everything on record that decides what this person may see, for the key an answer is kept
-     * under: what is stored for every company, and what was given for a named one.
+     * under: what is stored for every company, what was given for a named one, and the ceiling.
      *
      * @return list<string>
      */
     public function authorityOnRecord(): array
     {
-        $keys = $this->permissionKeys();
+        $keys = [...$this->permissionKeys(), ...array_filter([app(AuthorityCeiling::class)->mark()])];
 
         foreach ($this->companyPermissions() as $permission => $companyIds) {
             foreach ($companyIds as $companyId) {
@@ -293,9 +305,21 @@ class User extends Authenticatable
      */
     public function hasPermission(string $key): bool
     {
-        return (bool) $this->is_owner
-            || in_array($key, $this->grantedPermissionKeys(), true)
-            || (in_array($key, Permissions::givenByCompany(), true) && app(AuthorityInView::class)->covers($this, $key));
+        return app(AuthorityCeiling::class)->allows($key) && ($this->is_owner
+            || in_array($key, $this->keysThatOpen(), true)
+            || (in_array($key, Permissions::givenByCompany(), true) && app(AuthorityInView::class)->covers($this, $key)));
+    }
+
+    /**
+     * Whether this is an owner to whom everything is open, for whatever is asked without naming a permission.
+     *
+     * Under a ceiling nobody is. What an owner alone may do is then not to be had, and the rest goes by
+     * the permissions on its list, like for anybody else. Whose row or company something is still goes
+     * by `is_owner`.
+     */
+    public function actsAsOwner(): bool
+    {
+        return $this->is_owner && ! app(AuthorityCeiling::class)->stands();
     }
 
     /**

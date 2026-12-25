@@ -88,7 +88,7 @@ final class ResearchLimitsController extends Controller
             'may' => [
                 'administer' => $reader->hasPermission(Permissions::STRATEGY_ADMINISTER),
                 'set_ceilings' => $reader->hasPermission(Permissions::STRATEGY_ADMINISTER) && $reader->hasPermission(Permissions::STRATEGY_VIEW_PORTFOLIO) && $reader->hasPermission(Permissions::REPORTS_VIEW_COMBINED),
-                'reach_all' => (bool) $reader->is_owner,
+                'reach_all' => $reader->actsAsOwner(),
             ],
         ]]);
     }

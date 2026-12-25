@@ -46,7 +46,7 @@ final class ExpansionStudyScope implements Scope
                 $outer->orWhere(function (Builder $prospect) use ($table, $reader): void {
                     $prospect->whereNull($table.'.legal_entity_id');
 
-                    if (! $reader->is_owner) {
+                    if (! $reader->actsAsOwner()) {
                         $prospect->where($table.'.created_by', '=', $reader->id);
                     }
                 });

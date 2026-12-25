@@ -30,6 +30,7 @@ export function openOffice(canvas, options = {}) {
         setLayout(layout) { world = readPlan(layout); stage.setWorld(world); motion.setWorld(world); if (figures.length) motion.setFigures(figures); },
         setFigures(list) { figures = list; if (world) motion.setFigures(list); },
         setGatherings: motion.setGatherings,
+        bring: motion.bring,
         setLight: stage.setLight,
         setMotion(how) { stage.setMotion(how); motion.setMotion(how); },
         setQuality(quality) { stage.setQuality(quality); cast.setQuality(quality); },
@@ -45,7 +46,7 @@ export function openOffice(canvas, options = {}) {
         resume: stage.resume,
         stats() {
             const [rooms, people] = [stage.stats(), cast.stats()];
-            return { ...rooms, ...people, bytes: rooms.bytes + (people.bytes ?? 0), figures: motion.places().size };
+            return { ...rooms, ...people, ...motion.stats(), bytes: rooms.bytes + (people.bytes ?? 0), figures: motion.places().size };
         },
         close() {
             open = false;

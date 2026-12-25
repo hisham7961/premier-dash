@@ -31,7 +31,7 @@ final class Escalation
      */
     public static function beyond(User $actor, array $wanted): ?string
     {
-        if ($actor->is_owner) {
+        if ($actor->actsAsOwner()) {
             return null;
         }
 
@@ -53,7 +53,7 @@ final class Escalation
      */
     public static function mayGive(User $actor): array
     {
-        return $actor->is_owner
+        return $actor->actsAsOwner()
             ? array_keys(Permissions::catalogue())
             : array_values(array_diff($actor->grantedPermissionKeys(), Permissions::givenByAnOwnerOnly()));
     }
@@ -68,7 +68,7 @@ final class Escalation
      */
     public static function beyondFor(User $actor, string $permission, array $companyIds): ?int
     {
-        $forAnOwner = ! $actor->is_owner && in_array($permission, Permissions::givenByAnOwnerOnly(), true);
+        $forAnOwner = ! $actor->actsAsOwner() && in_array($permission, Permissions::givenByAnOwnerOnly(), true);
 
         foreach ($companyIds as $companyId) {
             if ($forAnOwner || ! CompanyAuthority::holds($actor, $permission, $companyId)) {
@@ -118,7 +118,7 @@ final class Escalation
      */
     public static function beyondAccount(User $actor, User $subject): ?string
     {
-        if ($actor->is_owner) {
+        if ($actor->actsAsOwner()) {
             return null;
         }
 
@@ -132,7 +132,7 @@ final class Escalation
      */
     public static function lackedOf(User $actor, User $subject): ?string
     {
-        if ($actor->is_owner) {
+        if ($actor->actsAsOwner()) {
             return null;
         }
 
@@ -166,7 +166,7 @@ final class Escalation
      */
     public static function beyondRole(User $actor, Role $role): ?string
     {
-        if ($actor->is_owner) {
+        if ($actor->actsAsOwner()) {
             return null;
         }
 
@@ -182,7 +182,7 @@ final class Escalation
      */
     public static function isOwnAuthority(User $actor, ?User $subject = null, ?Role $role = null): bool
     {
-        if ($actor->is_owner) {
+        if ($actor->actsAsOwner()) {
             return false;
         }
 
