@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
+import { workQuality } from '../../../testing/workforceQuality.mjs';
 import { NOT_THERE_YET, holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 import { costOf } from '../../../testing/workforceCost.mjs';
 import { RANA, asking, board, lineOf, methods, orderIn, question, result, resultLine, results, run, runs, tasks, whom, working } from '../../../testing/workforceWork.mjs';
@@ -18,7 +19,7 @@ const open = (path, answers, { locale = 'en', offices = workforceOffices(), ...h
 });
 // The address is the server's: an open page stands for that of the approval and of the review.
 const one = (order, more = {}) => ({
-    [`${HERE}/orders/4`]: order, [`${HERE}/orders/4/runs`]: runs(), [`${HERE}/orders/4/runs/31`]: { data: run() }, [`${HERE}/results`]: results([]), [`${HERE}/costs/of/order/4`]: costOf(), ...more,
+    [`${HERE}/orders/4`]: order, [`${HERE}/orders/4/runs`]: runs(), [`${HERE}/orders/4/runs/31`]: { data: run() }, [`${HERE}/results`]: results([]), [`${HERE}/costs/of/order/4`]: costOf(), [`${HERE}/orders/4/quality`]: workQuality(), ...more,
 });
 const sent = (page) => page.asked.filter(({ method, path }) => method !== 'GET' && path.startsWith('/workforce/')).map(({ method, path, body }) => [method, path.replace(HERE, ''), body]);
 const askedOf = (page, path) => page.asked.filter((it) => it.path === HERE + path).map(({ query }) => Object.fromEntries(query));
@@ -177,15 +178,15 @@ test('results tell what counts from a draft, and say how many are left out', asy
 });
 
 test('one result says its answer, what differs first, figures as they came and what is not known with its reason', async () => {
-    const page = await open('/workforce/results/9', { [`${HERE}/results/9`]: result() });
+    const page = await open('/workforce/results/9', { [`${HERE}/orders/4/quality`]: workQuality(), [`${HERE}/results/9`]: result() });
     const text = read(page);
-    for (const said of [/In short The margin fell by 2.4%/, /Two answers differ.*What stands out Urgent ?Costs rose/, /Net sales.*1,250.500.*Estimated/, /Delivery cost.*Not known.*No cost is recorded/, /By shop.*61.50?%.*Not known/, /78 of 81 days/, /The rate of today/, /Agree on delivery prices again/, /Not passed ?Does not contradict itself ?Two parts name another margin.*Passed ?Names its sources/]) assert.match(text, said);
+    for (const said of [/In short The margin fell by 2.4%/, /Two answers differ.*What stands out Urgent ?Costs rose/, /Net sales.*1,250.500.*Estimated/, /Delivery cost.*Not known.*No cost is recorded/, /By shop.*61.50?%.*Not known/, /78 of 81 days/, /The rate of today/, /Agree on delivery prices again/, /Quality.*Result, version 2.*Checks ?Says what is missing ?Holds, with a remark.*3 checks hold.*Accepted/]) assert.match(text, said);
     assert.doesNotMatch(text, /This is a draft/);
     page.close();
 });
 
 test('a result that waits for a look is a draft and leads to its review, and only whoever may takes it as a file', async () => {
-    const page = await open('/workforce/results/9', { [`${HERE}/results/9`]: result('in_review', { to_review: '/workforce/work/5', may: [] }) });
+    const page = await open('/workforce/results/9', { [`${HERE}/orders/4/quality`]: workQuality(), [`${HERE}/results/9`]: result('in_review', { to_review: '/workforce/work/5', may: [] }) });
     assert.match(read(page), /This is a draft/);
     assert.equal(leads(page, '/workforce/work/5'), true);
     assert.equal(told(page).includes('Take it as a file'), false);
@@ -206,7 +207,7 @@ test('every page speaks Arabic', async () => {
     const pages = [
         ['/workforce/work', { [`${HERE}/tasks/board`]: board({ yours: { asks_you: [asking()], stands_still: [working()] } }) }], ['/workforce/work?as=list', { [`${HERE}/tasks`]: tasks() }], ['/workforce/work?to=d12', { [`${HERE}/tasks/board`]: board(), ...giving }],
         ['/workforce/work/4', one(question({ who: RANA, holds_up: [lineOf(8, 'تقرير الشهر')], said: [{ id: 1, kind: 'question', said: 'أي شركة؟', open: null, by: RANA, at: '2026-12-21T08:00:00Z' }] }), { [`${HERE}/results`]: results([resultLine(9, 'in_review')]) })],
-        ['/workforce/results', { [`${HERE}/results`]: results(undefined, 1) }], ['/workforce/results/9', { [`${HERE}/results/9`]: result() }],
+        ['/workforce/results', { [`${HERE}/results`]: results(undefined, 1) }], ['/workforce/results/9', { [`${HERE}/orders/4/quality`]: workQuality(), [`${HERE}/results/9`]: result() }],
     ];
     for (const [path, answers] of pages) {
         const page = await open(path, answers, { locale: 'ar' });

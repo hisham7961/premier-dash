@@ -73,12 +73,15 @@ Who: `{ id: 'd12'|'u7', being: 'ai'|'human', name, name_ar, title, title_ar, dep
 |---|---|---|
 | `WhoLine` | `who, size, plain` | Anybody, always with the words AI employee or colleague. `plain` inside something that is a link |
 | `WhoFace` | `who, size` | The face alone, only where the name stands beside it. Pictures: `resources/office/faces/<cast>.webp`, initials until then |
-| `StateMark` | `state, of, why` | Any state. `of`: `figure` (default), `order`, `project`, `plan`, `part`, `deployment`, `office`, `approval`, `knowledge`, `verdict`, `task` (work of another center), `result`, `run`, `step`, `skill` (by `standingOf` of `lib/workforce/skills.js`), `use`; the lists are in `lib/workforce/states.js` |
+| `StateMark` | `state, of, why` or `told` | Any state. `of`: `figure` (default), `order`, `project`, `plan`, `part`, `deployment`, `office`, `approval`, `knowledge`, `verdict`, `task` (work of another center), `result`, `run`, `step`, `skill` (by `standingOf` of `lib/workforce/skills.js`), `use`; the lists are in `lib/workforce/states.js`. `told` is a state whose word came with the answer: `{ tone, icon, en, ar }` |
 | `StepsDone` | `done, known` | Progress. Never a percentage of one's own |
 | `SinceWhen` | `on, since, heard, as-of, stale` | Moments, and whether they are too old |
 | `OrderRow` | `order` `{ id, title, title_ar, who, stage, why, steps_done, steps_known, due, is_overdue, priority, to }`, `own, compact`, slot | A task in a `ul`. `own` leaves out who has it, `compact` stays in one column, the slot stands under it. For a row of `GET tasks`, which holds work of every center, use `work/WorkRow` |
 | `ResultCard` | `result` `{ title, title_ar, summary, summary_ar, by, made_at, version, coverage, unknown, review, evidence, to }`; slot `acts` | A result with what it rests on and what stayed unknown |
 | `ReviewNote` | `review` `{ verdict, by, kind, at, said }` or null | `verdict`: `passed, changes, rejected, escalated`; `kind`: `checks, person, qualified` |
+| `WorkQuality` | `order`, `result` (a number, to leave out the others); emits `changed` | How a piece of work stood its checks, who reviewed each result, why one went back and what came after, with asking for a second look and saying what came of it. It asks by itself and is a region of its page: `<WorkQuality :order="4" />` |
+| `CheckRows` | `checks` of a result, `aside` | Checks: what does not hold first, the others behind a line |
+| `ReviewSaid` | `review` as a line of `GET quality/reviews`, `leads` | One review in whole. That an AI looked stands in it |
 | `LevelNote` | `level` 1 to 4, `short` | How far somebody may go by itself |
 | `LimitLine` | `label, used, limit, currency, estimated, decimals, says`; slot | Used of a limit, in money or a count. Null is not nought. `says` is for one nothing is counted against; the slot is a line beneath |
 | `CostOf` | `what` (`order, deployment, department, project, run`), `id` | What one part of the work cost, with its limits. A section of its page; not there for whoever may not see costs |

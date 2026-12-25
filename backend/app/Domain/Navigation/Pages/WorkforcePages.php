@@ -39,6 +39,10 @@ final class WorkforcePages
             new Page('workforce.skillReviews', '/workforce/skills/review', [P::WORKFORCE_VIEW, P::WORKFORCE_GOVERN], ['workforce.center.skills.waiting']),
             new Page('workforce.skill', '/workforce/skills/:skill', [P::WORKFORCE_VIEW], ['workforce.offices.skills.show', 'workforce.center.skills.show'], parts: ['review' => [P::WORKFORCE_GOVERN]]),
             // Learning and Performance.
+            new Page('workforce.performance', '/workforce/performance', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.performance.index'], parts: ['costs' => [P::WORKFORCE_VIEW_COSTS]]),
+            new Page('workforce.performance.item', '/workforce/performance/:deployment', [P::WORKFORCE_VIEW], ['workforce.offices.performance.show'], parts: ['costs' => [P::WORKFORCE_VIEW_COSTS]]),
+            new Page('workforce.performance.advice', '/workforce/performance/advice', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.quality.advice'], parts: ['staff' => [P::WORKFORCE_STAFF]]),
+            new Page('workforce.models', '/workforce/models', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.quality.models'], parts: ['costs' => [P::WORKFORCE_VIEW_COSTS]]),
             new Page('workforce.costs', '/workforce/costs', [P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_COSTS], [...$offices, 'workforce.offices.costs.show', 'workforce.offices.costs.by'], parts: ['budgets' => [P::WORKFORCE_MANAGE_BUDGETS]]),
             new Page('workforce.costs.budgets', '/workforce/costs/budgets', [P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_COSTS], [...$offices, 'workforce.offices.costs.budgets.index']),
             new Page('workforce.costs.lines', '/workforce/costs/lines', [P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_COSTS], [...$offices, 'workforce.offices.costs.entries']),
@@ -48,6 +52,10 @@ final class WorkforcePages
             new Page('workforce.publicKnowledge', '/workforce/public-knowledge', [P::WORKFORCE_VIEW], ['workforce.center.public_knowledge.index'], parts: ['propose' => [P::WORKFORCE_KNOWLEDGE], 'decide' => [P::WORKFORCE_ADMINISTER]]),
             new Page('workforce.preferences', '/workforce/preferences', [P::WORKFORCE_VIEW], ['workforce.mine.preferences.index']),
             // Governance and Control.
+            new Page('workforce.quality', '/workforce/quality', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.quality.show'], parts: ['review' => [P::WORKFORCE_REVIEW]]),
+            new Page('workforce.quality.item', '/workforce/quality/reviews/:review', [P::WORKFORCE_VIEW], ['workforce.offices.quality.reviews.show'], parts: ['review' => [P::WORKFORCE_REVIEW]]),
+            new Page('workforce.quality.reviews', '/workforce/quality/reviews', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.quality.reviews.index']),
+            new Page('workforce.quality.rules', '/workforce/quality/rules', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.quality.rules.show'], parts: ['set' => [P::WORKFORCE_GOVERN]]),
             new Page('workforce.approvals', '/workforce/approvals', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.approvals.index']),
             new Page('workforce.approvals.one', '/workforce/approvals/:approval', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.approvals.show']),
             new Page('workforce.governance', '/workforce/governance', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.governance.show'], parts: ['set' => [P::WORKFORCE_GOVERN]]),
