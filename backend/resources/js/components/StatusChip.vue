@@ -3,6 +3,9 @@
  * A tinted status chip. The chip always prints the status word — colour is never the only
  * channel, so a chip still reads correctly in monochrome or to a colour-blind reader.
  */
+/** More characters than fit on one line of a phone. Such a label may take a second line. */
+const LONG = 36;
+
 defineProps({
     tone: { type: String, default: 'neutral' }, // positive | warning | danger | info | neutral | brand
     label: { type: String, required: true },
@@ -11,7 +14,7 @@ defineProps({
 </script>
 
 <template>
-    <span class="chip" :class="`chip--${tone}`">
+    <span class="chip" :class="[`chip--${tone}`, { 'chip--long': label.length > LONG }]">
         <span v-if="dot" class="chip__dot" aria-hidden="true" />
         {{ label }}
     </span>
@@ -29,6 +32,7 @@ defineProps({
     font-weight: 600;
     white-space: nowrap;
 }
+.chip--long { white-space: normal; border-radius: 12px; }
 .chip__dot {
     width: 6px;
     height: 6px;
