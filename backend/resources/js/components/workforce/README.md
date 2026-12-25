@@ -73,7 +73,7 @@ Who: `{ id: 'd12'|'u7', being: 'ai'|'human', name, name_ar, title, title_ar, dep
 |---|---|---|
 | `WhoLine` | `who, size, plain` | Anybody, always with the words AI employee or colleague. `plain` inside something that is a link |
 | `WhoFace` | `who, size` | The face alone, only where the name stands beside it. Pictures: `resources/office/faces/<cast>.webp`, initials until then |
-| `StateMark` | `state, of, why` | Any state. `of`: `figure` (default), `order`, `deployment`, `office`, `approval`, `verdict`; the lists are in `lib/workforce/states.js` |
+| `StateMark` | `state, of, why` | Any state. `of`: `figure` (default), `order`, `deployment`, `office`, `approval`, `knowledge`, `verdict`; the lists are in `lib/workforce/states.js` |
 | `StepsDone` | `done, known` | Progress. Never a percentage of one's own |
 | `SinceWhen` | `on, since, heard, as-of, stale` | Moments, and whether they are too old |
 | `OrderRow` | `order` `{ id, title, title_ar, who, stage, why, steps_done, steps_known, due, is_overdue, priority, to }`, `own` | A task in a `ul`. `own` leaves out who has it |
