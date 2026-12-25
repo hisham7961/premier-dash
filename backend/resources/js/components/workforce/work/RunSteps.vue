@@ -42,7 +42,7 @@ const about = (step) => [
 </template>
 
 <style scoped>
-.steps { margin: 0; padding: 4px 16px; padding-inline-start: 40px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.steps { list-style: none; margin: 0; padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .steps li { padding: 12px 0; border-block-end: 1px solid var(--border); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .steps li:last-child { border-block-end: 0; }
 .steps p { margin: 0; }

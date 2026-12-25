@@ -28,7 +28,7 @@ const assumptions = computed(() => props.result.assumptions.map(({ words }) => (
       <p v-if="result.sources.length === 0">{{ word('noSources') }}</p>
       <FirstFew v-else v-slot="{ rows }" :rows="result.sources" :most="8">
         <ul>
-          <li v-for="(one, at) in rows" :key="`${one.kind}-${one.id}-${at}`"><bdi>{{ one.title ?? within('sourceKind', one.kind) }}</bdi><span>{{ [one.title ? within('sourceKind', one.kind) : null, one.as_of ? isolateFigures(`${word('asOf')} ${formatDate(one.as_of, locale)}`) : null].filter(Boolean).join(locale === 'ar' ? '، ' : ', ') }}</span></li>
+          <li v-for="(one, at) in rows" :key="`${one.kind}-${one.id}-${at}`"><bdi>{{ one.title ?? within('sourceKind', one.kind) }}</bdi><p class="basis__of"><span v-if="one.title">{{ within('sourceKind', one.kind) }}</span><span v-if="one.as_of">{{ isolateFigures(`${word('asOf')} ${formatDate(one.as_of, locale)}`) }}</span></p></li>
         </ul>
       </FirstFew>
     </section>
@@ -41,5 +41,5 @@ const assumptions = computed(() => props.result.assumptions.map(({ words }) => (
 .basis p, .basis ul { margin: 0; padding: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
 .basis ul { list-style: none; }
 .basis li { padding: 6px 0; font-size: 14px; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
-.basis li span { display: block; font-size: 13px; color: var(--text-muted); }
+.basis .basis__of { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 13px; color: var(--text-muted); }
 </style>

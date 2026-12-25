@@ -92,7 +92,7 @@ const values = ref(reactive({ method: '', ...props.held }));
 /** Boxes that come with another choice are empty, and what was typed in the others stays. */
 watch(fields, (all) => { values.value = { ...openWith(all, props.held), ...values.value }; }, { immediate: true });
 
-const title = computed(() => (props.task ? word('titleTask') : chosen.value ? word('titleTo', { name: asWritten(named(chosen.value)) }) : word('title')));
+const title = computed(() => (props.task ? word('titleTask') : chosen.value && step.value === 'what' ? word('titleTo', { name: asWritten(named(chosen.value)) }) : word('title')));
 
 async function readMethods() {
     methods.value = [];
@@ -106,7 +106,8 @@ async function open() {
     state.value = 'loading';
     try {
         const [everybody, choices] = await Promise.all([office.get('/whom'), office.get('/choices'), readMethods()]);
-        people.value = everybody.data;
+        // Whether they can have work is told by `held`; how each stands otherwise is on their own page.
+        people.value = everybody.data.map((one) => ({ ...one, state: null }));
         departments.value = choices.data.department ?? [];
         // One who is not there, or cannot have work now, is not taken over in silence.
         if (who.value !== null && (chosen.value === null || chosen.value.held)) step.value = 'who';

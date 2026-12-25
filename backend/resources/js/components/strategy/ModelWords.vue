@@ -2,6 +2,7 @@
 /* Something of the center put into words by a model: said to be by it, in the direction of its language, and kept nowhere. */
 import { computed } from 'vue';
 import { isolateFigures } from '../figureText.js';
+import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
     /** `{ text, language }` as the server gave it. */
@@ -11,12 +12,13 @@ const props = defineProps({
 });
 
 const lines = computed(() => props.words.text.split('\n').filter(Boolean));
+const { locale } = useI18n();
 </script>
 
 <template>
   <blockquote class="words" :lang="words.language" :dir="words.language === 'ar' ? 'rtl' : 'ltr'">
     <p v-for="(line, index) in lines" :key="index">{{ isolateFigures(line) }}</p>
-    <footer>{{ isolateFigures(by) }}</footer>
+    <footer :dir="locale === 'ar' ? 'rtl' : 'ltr'">{{ isolateFigures(by) }}</footer>
   </blockquote>
 </template>
 

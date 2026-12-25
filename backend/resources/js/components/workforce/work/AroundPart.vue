@@ -9,14 +9,14 @@ const props = defineProps({ order: { type: Object, required: true } });
 
 const { t } = useI18n();
 const groups = computed(() => [['parent', props.order.parent ? [props.order.parent] : []], ['needs', props.order.needs], ['children', props.order.children], ['holds_up', props.order.holds_up]].filter(([, rows]) => rows.length > 0));
-const told = (one) => (one.is_closed_to_you ? { ...one, title: t('workforce.work.closedTitle') } : one);
+const told = (one) => ({ ...one, noSteps: one.steps_known === null, ...(one.is_closed_to_you ? { title: t('workforce.work.closedTitle') } : {}) });
 </script>
 
 <template>
   <div class="around">
     <section v-for="[name, rows] in groups" :key="name">
       <h3>{{ t(`workforce.work.around.${name}`) }}</h3>
-      <FirstFew v-slot="{ rows: shown }" :rows="rows" :most="6"><ul><OrderRow v-for="one in shown" :key="one.id" :order="told(one)" /></ul></FirstFew>
+      <FirstFew v-slot="{ rows: shown }" :rows="rows" :most="6"><ul><OrderRow v-for="one in shown" :key="one.id" :order="told(one)" compact /></ul></FirstFew>
     </section>
   </div>
 </template>

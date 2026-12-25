@@ -29,7 +29,7 @@ export function rowOf(row, word) {
     const named = isKept ? { title: word('closedTitle'), title_ar: null } : { title: row.title, title_ar: null };
     const about = from === 'workforce' ? null : word(`from.${from}`);
 
-    if (order) return { ...order, ...named, key: `t${row.id}`, from: about };
+    if (order) return { ...order, ...named, key: `t${row.id}`, from: about, noSteps: order.steps_known === null };
 
     return { key: `t${row.id}`, id: row.id, ...named, of: 'task', stage: row.state, why: row.reason, who: row.who, steps_done: null, steps_known: null, due: row.due, is_overdue: false, priority: null, to: row.to, from: about, noSteps: true };
 }
