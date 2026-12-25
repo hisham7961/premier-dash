@@ -50,6 +50,12 @@ final readonly class SkillDesk implements Contract
         private AuthorityCeiling $ceiling,
     ) {}
 
+    /** Which act of the closed list a skill is, for whoever asks before it is used. */
+    public static function actOf(Skill $skill): string
+    {
+        return $skill instanceof Ability ? $skill->act : self::ACTS[$skill->definition()->effect];
+    }
+
     /** @param  array<string, mixed>  $input */
     public function use(ActingFor $acting, string $skill, array $input, ?Pulse $pulse = null): SkillResult
     {
@@ -229,7 +235,7 @@ final readonly class SkillDesk implements Contract
             return $no('held');
         }
 
-        $verdict = app(Capabilities::class)->of($acting, $skill instanceof Ability ? $skill->act : self::ACTS[$is->effect], $is);
+        $verdict = app(Capabilities::class)->of($acting, self::actOf($skill), $is);
 
         if (! $verdict->allowed) {
             return $no($verdict->needsAnApproval() ? 'needs_approval' : (string) $verdict->why, $verdict->needsAnApproval() ? ['approval:'.$verdict->asks, 'why:'.$verdict->why] : []);

@@ -19,9 +19,9 @@ use App\Models\WorkforceDeployment;
 use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use App\Models\WorkforceSchedule;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * Pressed on the page of emergencies: pauses and stops, from one piece of work to everything. An office and an
@@ -130,6 +130,7 @@ final readonly class HoldDesk
             WorkforceHold::OFFICE => $this->holdsOne($by, [P::WORKFORCE_STOP, P::WORKFORCE_GOVERN, P::WORKFORCE_ADMINISTER], $office),
             WorkforceHold::EMPLOYEE => $this->holdsOne($by, [P::WORKFORCE_STOP, P::WORKFORCE_APPOINT], $office),
             WorkforceHold::BUDGET => $this->holdsOne($by, [P::WORKFORCE_STOP, P::WORKFORCE_GOVERN, P::WORKFORCE_MANAGE_BUDGETS], $office),
+            WorkforceHold::SCHEDULE => $this->holdsOne($by, [P::WORKFORCE_STOP, P::WORKFORCE_GOVERN, P::WORKFORCE_SCHEDULE], $office),
             default => $this->holdsOne($by, [P::WORKFORCE_STOP, P::WORKFORCE_GOVERN], $office),
         };
     }
@@ -164,7 +165,7 @@ final readonly class HoldDesk
             WorkforceHold::EMPLOYEE => $target !== null && WorkforceDeployment::query()->whereKey($target)->exists(),
             WorkforceHold::DEPARTMENT => $target !== null && WorkforceDepartment::query()->whereKey($target)->exists(),
             WorkforceHold::RUN => $target !== null && WorkforceOrder::query()->find($target)?->stage->isSettled() === false,
-            WorkforceHold::SCHEDULE => $target !== null && Schema::hasTable('workforce_schedules') && DB::table('workforce_schedules')->where(['id' => $target, 'office_id' => $office?->id])->exists(),
+            WorkforceHold::SCHEDULE => $target !== null && WorkforceSchedule::query()->whereKey($target)->where('state', '<>', WorkforceSchedule::ENDED)->exists(),
             default => true,
         };
     }

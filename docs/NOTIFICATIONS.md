@@ -74,7 +74,9 @@ them is shown the switch, and each notice asks for its own.
 | `strategy_reminder` | Something of the center waits for this person longer than the mandate of the strategy adviser allows. At most once a day | `strategy.view` | yes |
 | `strategy_watch_change` | Something on a watchlist changed, from the weight on that the list names | `strategy.view` | yes |
 | `workforce_given` | Somebody gave the reader a piece of work in the workforce center, or work they asked for is done | `workforce.view` | yes |
-| `workforce_waits` | Work the reader answers for needs an answer, an approval or a review, is held up, did not succeed or is overdue | `workforce.view` | yes |
+| `workforce_waits` | Work the reader answers for needs an answer, an approval or a review, is held up, did not succeed or is overdue; a schedule of theirs was missed or stopped | `workforce.view` | yes |
+| `workforce_trouble` | Work of an office fails or is refused again and again, waits too long, costs far more than usual, or is late beyond whoever answers for it; told to whoever may stop it or manages the department | `workforce.view` | yes |
+| `workforce_day` | What a day of an office came to, for a reader who asked for it at an hour of their own | `workforce.view` | yes |
 | `rival_change` | A competitor changed a price, began an offer or went into a market of the company in a way that weighs | `strategy.view` | yes |
 | `legal_work_health` | A piece of legal work gave up, work piles up, or the budget the assistants work from is nearly gone | `admin.view_errors` | **no** |
 | `sync_failing` | Data has stopped arriving from Odoo | `admin.view_sync_health` | **no** |
@@ -410,7 +412,9 @@ Every candidate carries a `dedupe_key`, unique per user. The key says what the a
 | `legal_approval_pending`, `decision_waiting` | `legal_approval:{request}` | never; one key for both, so nobody is told of one request twice |
 | `strategy_incident` | `strategy_incident:{incident}:{times it came back}:{degree}` | once for each degree it reaches, and again when it came back. Several found together are one alert a day |
 | `strategy_reminder` | `strategy_reminder:{company}:{person}:{date}` | daily while something waits |
-| `workforce_given`, `workforce_waits` | `workforce_order:{order}:{what happened}:{which change}` | once for each change of the work, and once for a day it missed |
+| `workforce_given`, `workforce_waits` | `workforce_order:{order}:{what happened}:{which change}`, `workforce_schedule:{schedule}:{what happened}:{day}` | once for each change of the work, and once for a day it missed; of a schedule once until its cause is another |
+| `workforce_trouble` | `workforce_trouble:{office}:{cause}:{which}:{day}`, `workforce_order:{order}:late:{day it was promised for}` | once a day for each cause, and once for each promised day of a piece of work |
+| `workforce_day` | `workforce_day:{office}:{reader}:{day}` | once a day |
 | `sync_failing` | `sync_failing:{connection}:{date}` | daily while it lasts |
 | `security_event` | `security:{audit_log_id}` | never |
 | `malware_scan` | `malware_scan:{audit_log_id}` | never; the trail says once that the scanner stopped answering, and not again until it answered in between |

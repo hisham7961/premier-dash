@@ -644,6 +644,38 @@ return [
             'pause_seconds' => 60,
             // How often a result that did not pass is worked over before a person looks.
             'rework' => 1,
+            // While more than this waits in one of these queues, the employees keep one place and no more.
+            'gives_way_to' => ['sync' => 60, 'notifications' => 200, 'exports' => 20, 'default' => 100],
+        ],
+
+        // Work that comes again. A time that was missed is made up while it still makes sense, which is said in hours.
+        'schedules' => [
+            'of_an_office' => (int) env('WORKFORCE_SCHEDULES_OF_AN_OFFICE', 100),
+            'usual_at' => '08:00',
+            'grace_minutes' => 15,
+            'worth_hours' => ['day' => 6, 'workday' => 6, 'week' => 36, 'month' => 72, 'quarter' => 168],
+        ],
+
+        // What an employee is woken by. What is like it is joined for the first minutes, and of one kind an office
+        // makes work so many times a day. What is critical waits for neither.
+        'heard' => [
+            'settle_minutes' => 10,
+            'a_day' => (int) env('WORKFORCE_HEARD_A_DAY', 6),
+            'old_after_days' => 2,
+            'days_ahead' => 7,
+            'keep_days' => (int) env('WORKFORCE_HEARD_KEEP_DAYS', 90),
+        ],
+
+        // What failed so often in so many minutes is left in peace. The alarms are for whoever may stop an office.
+        'recovery' => [
+            'breaker_failures' => 5,
+            'breaker_minutes' => 20,
+            'breaker_rest_minutes' => 15,
+            'alarm_failures' => 3,
+            'alarm_refusals' => 10,
+            'alarm_waits_minutes' => 60,
+            'alarm_cost_times' => 3,
+            'alarm_quality' => 3,
         ],
     ],
 ];

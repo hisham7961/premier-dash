@@ -134,6 +134,8 @@ final readonly class OrderBoard
             }
 
             $asks = $by->isAnEmployee() ? null : $by->user;
+            // What is due or was heard of is asked by nobody: it is done for this person, who did not give it.
+            $giver = $draft->cameFrom === null ? $by->actor() : Actor::platform();
             $order = new WorkforceOrder([
                 'office_id' => $office->id, 'project_id' => $draft->project, 'parent_id' => $draft->parent?->id, 'depth' => $draft->parent === null ? 0 : $draft->parent->depth + 1,
                 'kind' => $draft->kind, 'asked_by_user_id' => $draft->cameFrom === null ? $asks?->id : null, 'asked_by_deployment_id' => $by->deployment?->id, 'on_behalf_of' => $by->user->id,
@@ -156,7 +158,7 @@ final readonly class OrderBoard
             [$stage, $why, $awaits] = $this->firstStage($order, $draft, $verdict->why, $verdict->needsAnApproval(), $needed->all());
             $order->fill(['stage' => $stage, 'stage_reason' => $why, 'awaits' => $awaits, 'stage_at' => now()])->save();
             $order->setRelation('task', $task);
-            $this->keepAim($order, $by->actor(), null);
+            $this->keepAim($order, $giver, null);
 
             foreach ($before as $one) {
                 WorkforceOrderNeed::query()->create(['office_id' => $office->id, 'order_id' => $order->id, 'needs_order_id' => $one, 'kind' => in_array($one, $draft->resultsOf, true) ? 'result' : 'finished']);
@@ -170,10 +172,10 @@ final readonly class OrderBoard
                 }
             }
 
-            $this->events->tell($office, new OfficeEvent(EventType::OrderGiven, $by->actor(), deployment: $order->deployment_id, order: (int) $order->id, department: $order->department_id, facts: [
+            $this->events->tell($office, new OfficeEvent(EventType::OrderGiven, $giver, deployment: $order->deployment_id, order: (int) $order->id, department: $order->department_id, facts: [
                 'kind' => $order->kind, 'stage' => $order->stage->value, 'risk' => $order->risk, 'priority' => $order->priority, 'parent' => $order->parent_id,
             ]));
-            $this->onTheTrail('workforce.order.given', $order, $office, $by->actor(), ['kind' => ['before' => null, 'after' => $order->kind], 'deployment_id' => ['before' => null, 'after' => $order->deployment_id]]);
+            $this->onTheTrail('workforce.order.given', $order, $office, $giver, ['kind' => ['before' => null, 'after' => $order->kind], 'deployment_id' => ['before' => null, 'after' => $order->deployment_id]]);
             $this->notices->given($order, $task, $office, $asks);
             $this->notices->moved($order, $task, $office, $asks);
             $this->requests->follow($office, $order, $asks);

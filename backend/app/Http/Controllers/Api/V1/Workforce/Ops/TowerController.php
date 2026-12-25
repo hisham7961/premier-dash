@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Workforce\Ops;
+
+use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\Permissions;
+use App\Domain\Ai\Gateway\Breaker;
+use App\Domain\Intelligence\FactSource;
+use App\Domain\Intelligence\Insights\Watch\SourcesStand;
+use App\Domain\Intelligence\Insights\Watch\SourceStanding;
+use App\Domain\Workforce\Governance\SwitchDesk;
+use App\Domain\Workforce\Offices\OfficeContext;
+use App\Domain\Workforce\Recovery\StuckWork;
+use App\Domain\Workforce\Recovery\WhatIsDone;
+use App\Domain\Workforce\Rhythm\OfficeHours;
+use App\Domain\Workforce\Rhythm\TriggerCatalogue;
+use App\Domain\Workforce\Tower\EndOfDay;
+use App\Domain\Workforce\Tower\HealthOfRunning;
+use App\Domain\Workforce\Tower\Tower;
+use App\Domain\Workforce\Who;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Workforce\Ops\ListOpsRequest;
+use App\Http\Requests\Workforce\Ops\ReadDayRequest;
+use App\Http\Resources\Workforce\GovAnswer;
+use App\Http\Resources\Workforce\OpsAnswer;
+use App\Http\Resources\Workforce\StaffAnswer;
+use App\Http\Support\Refusal;
+use App\Http\Support\WorkforceOrderView;
+use App\Models\User;
+use App\Models\WorkforceDeployment;
+use App\Models\WorkforceHeard;
+use App\Models\WorkforceOffice;
+use App\Models\WorkforceSchedule;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+
+/** What goes on in an office at this moment, what a day came to, and how the running of it stands. */
+final class TowerController extends Controller
+{
+    public function __construct(private readonly Tower $tower, private readonly OpsAnswer $answer, private readonly OfficeHours $hours) {}
+
+    public function show(Request $request, WorkforceOffice $office, SwitchDesk $switches, SourcesStand $sources): JsonResponse
+    {
+        $counts = [];
+
+        foreach ($this->tower->counts($office, $request->user()) as $key => $one) {
+            [$group, $name] = explode('.', $key, 2);
+            $counts[$group][$name] = $one['list']?->count() ?? $one['query']->count();
+        }
+
+        $books = array_values(array_unique(array_merge(...array_map(CompanyAuthority::companiesBehind(...), $office->companyIds()))));
+        $reads = array_filter(array_map(static fn (SourceStanding $one): ?CarbonImmutable => $one->lastRead, $books === [] ? [] : $sources->of(FactSource::all(), $books)));
+
+        return response()->json(['data' => [
+            'counts' => $counts,
+            // Of these nobody counts yet, and that is said: it is not nought.
+            'not_counted' => array_map(static fn (string $group): array => ['group' => $group, 'why' => OpsAnswer::why('its_piece_is_not_there')], $this->tower->notCountedYet()),
+            'cost_today' => $this->tower->costToday($office, $request->user()),
+            'next' => WorkforceSchedule::query()->where('office_id', $office->id)->with(['deployment.employee', 'deployment.department'])->inForce()->orderBy('next_at')->limit(5)->get()
+                ->map(static fn (WorkforceSchedule $one): array => ['schedule' => (int) $one->id, 'names' => $one->names, 'who' => $one->deployment === null ? null : Who::employee($one->deployment), 'at' => $one->next_at->toIso8601String()])->all(),
+            'books_read' => ['oldest' => $reads === [] ? null : min($reads)->toIso8601String(), 'why' => $reads === [] ? OpsAnswer::why('no_books_are_read') : null],
+            'models' => Breaker::state(), 'switches' => $switches->of($office, $request->user()),
+        ], 'meta' => ['as_of' => now()->toIso8601String(), 'zone' => $this->hours->of($office)['zone']]]);
+    }
+
+    /** The rows a number was counted from, by the same query. */
+    public function count(ListOpsRequest $request, WorkforceOffice $office, string $count, StaffAnswer $staff, GovAnswer $gov): JsonResponse
+    {
+        $reader = $request->user();
+        $one = $this->tower->counts($office, $reader)[$count] ?? null;
+
+        if ($one === null) {
+            return Refusal::notFound(OpsAnswer::WORDS, 'no_such_count');
+        }
+
+        [$size, $page] = [(int) ($request->validated('per_page') ?? 25), (int) ($request->validated('page') ?? 1)];
+        $total = $one['list']?->count() ?? (clone $one['query'])->count();
+        $rows = $one['list']?->forPage($page, $size)->values() ?? new Collection($one['query']->orderBy($one['query']->getModel()->getQualifiedKeyName())->forPage($page, $size)->get()->all());
+
+        return response()->json([
+            'data' => match ($one['group']) {
+                Tower::WORK => $this->work($office, $rows, $reader),
+                Tower::EMPLOYEES => $rows->each(static fn (WorkforceDeployment $who) => $who->loadMissing(['employee', 'department']))->map(static fn (WorkforceDeployment $who): array => $staff->row($who, $office, $reader))->all(),
+                Tower::SCHEDULES => $rows->map(fn (WorkforceSchedule $is): array => $this->answer->schedule($is, $office, $reader))->all(),
+                Tower::APPROVALS => $rows->map(static fn ($asked): array => $gov->request($asked, $office, $reader))->all(),
+                default => $one['by']?->lines($rows, $reader) ?? [],
+            },
+            'meta' => ['count' => $count, 'kind' => $one['group'], 'total' => $total, 'page' => $page, 'pages' => max(1, (int) ceil($total / $size)), 'as_of' => now()->toIso8601String()],
+        ]);
+    }
+
+    public function day(ReadDayRequest $request, WorkforceOffice $office, EndOfDay $days): JsonResponse
+    {
+        $today = CarbonImmutable::now($this->hours->of($office)['zone'])->startOfDay();
+        $on = $request->validated('on') === null ? $today : CarbonImmutable::parse($request->validated('on'), $today->timezone);
+
+        // What is open now is not what was open then, so a day long over is not told as if it were known.
+        return $on->greaterThan($today) || $on->lessThan($today->subDays(31))
+            ? Refusal::because([$on->greaterThan($today) ? 'this_day_has_not_come' : 'this_day_is_too_long_ago'], OpsAnswer::WORDS)
+            : response()->json(['data' => $days->of($office, $request->user(), $on)]);
+    }
+
+    public function heard(ListOpsRequest $request, WorkforceOffice $office): JsonResponse
+    {
+        $page = WorkforceHeard::query()->where('office_id', $office->id)->when($request->validated('state'), static fn ($some, string $state) => $some->where('state', $state))->orderByDesc('heard_at')->orderByDesc('id')->paginate((int) ($request->validated('per_page') ?? 25));
+
+        return response()->json([
+            'data' => array_map(fn (WorkforceHeard $one): array => $this->answer->heard($one, $request->user()), $page->items()),
+            'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage(), 'triggers' => array_map(static fn (string $key): array => ['key' => $key, 'names' => TriggerCatalogue::names($key)], TriggerCatalogue::all())],
+        ]);
+    }
+
+    public function health(WorkforceOffice $office, HealthOfRunning $health): JsonResponse
+    {
+        return response()->json(['data' => $health->of($office) + ['what_is_done' => WhatIsDone::told()]]);
+    }
+
+    public function healthOfThePlatform(HealthOfRunning $health, OfficeContext $offices): JsonResponse
+    {
+        return response()->json(['data' => $offices->upkeep(static fn (): array => $health->ofThePlatform()) + ['what_is_done' => WhatIsDone::told()]]);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function work(WorkforceOffice $office, Collection $rows, User $reader): array
+    {
+        $rows->each(static fn ($order) => $order->loadMissing(['deployment.employee', 'deployment.department', 'task' => static fn ($task) => $task->withoutGlobalScopes()->with('assignee:id,name')]));
+        $others = $reader->hasPermission(Permissions::WORKFORCE_ASSIGN) ? StuckWork::others($office, $rows) : [];
+
+        return array_map(static fn (array $line): array => $line + ['others' => array_map(Who::employee(...), $others[(int) $line['id']] ?? [])], array_values(WorkforceOrderView::lines($rows, $reader)));
+    }
+}
