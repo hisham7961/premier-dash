@@ -33,8 +33,8 @@ final class BackToTheReleaseBeforeTest extends TestCase
         $before = $this->rows($open, $done);
         $columns = Schema::getColumnListing('tasks');
 
-        // Every step of the workforce, also those that came later and stand on the first five.
-        $files = array_values(array_filter(glob(database_path('migrations/2027_07_*.php')) ?: [], static fn (string $file): bool => basename($file) >= '2027_07_01_091'));
+        // Everything from the first table of the workforce on, whatever pieces came since.
+        $files = array_values(array_filter(glob(database_path('migrations/*.php')) ?: [], static fn (string $file): bool => basename($file) >= '2027_07_01_091000'));
         $this->assertGreaterThanOrEqual(8, count($files));
         $steps = array_map(static fn (string $file): Migration => require $file, $files);
 

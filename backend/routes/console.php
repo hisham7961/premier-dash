@@ -556,6 +556,15 @@ Schedule::command('premier:strategy-turns')
     ->onOneServer()
     ->description('Queue the unattended work of the strategic center that is due for each company');
 
+// Everybody who works in an office has a desk. What changes the registry sees to it at once; this makes up what
+// failed, takes in whoever begins today and gives back rooms that stood empty for thirty days.
+Schedule::command('premier:workforce-desks')
+    ->everyMinute()
+    ->name('workforce-desks')
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->description('Bring the houses of the workforce offices in line with who works there');
+
 // Work of an office is told of the moment it changes. This makes up for what was missed: what waits for work that is
 // finished, what is held by somebody who has left, and the day something was promised for. Off, it asks one setting.
 Schedule::command('premier:workforce-orders')
