@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Workforce\Studio;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions as P;
-use App\Domain\Finance\Tenancy\LegalEntityContext;
 use App\Domain\Workforce\Studio\Proposals;
 use App\Models\StrategyPlan;
+use App\Models\StrategyPlanVersion;
 use App\Models\User;
 use App\Models\WorkforceDeployment as D;
 use App\Models\WorkforceEmployee;
@@ -30,7 +31,7 @@ final class ProposalsOfStaffTest extends TestCase
     #[Test]
     public function work_that_waits_while_somebody_has_time_asks_for_nobody(): void
     {
-        $one = $this->employ($this->oursOffice, $this->can('stock_and_reorder', 'abc_classes', 'notify'), ['template_key' => 'inventory_monitor']);
+        $one = $this->employ($this->oursOffice, $this->can('stock_and_reorder', 'abc_classes', 'notify'), ['template_key' => 'inventory_monitor', 'template_version' => 1]);
         $this->order($this->oursOffice, null, ['skill_key' => 'stock_and_reorder']);
         $this->assertSame([], $this->fromTheWork($this->writes));
 
@@ -38,7 +39,7 @@ final class ProposalsOfStaffTest extends TestCase
         foreach (range(1, 3) as $running) {
             $this->order($this->oursOffice, $one, ['stage' => 'running', 'skill_key' => 'stock_and_reorder']);
         }
-        $this->order($this->oursOffice, $one, ['stage' => 'queued', 'skill_key' => 'stock_and_reorder', 'due_at' => now()->subDay()]);
+        $this->order($this->oursOffice, $one, ['stage' => 'queued', 'skill_key' => 'stock_and_reorder', 'due_on' => now()->subDays(2)->toDateString(), 'due_zone' => 'UTC', 'due_at' => now()->subDay()]);
         $told = $this->fromTheWork($this->writes);
         $this->assertSame(['widen:'.$one->id => ['work_nobody_has' => 1, 'work_is_late' => 1]], $told);
     }
@@ -46,7 +47,7 @@ final class ProposalsOfStaffTest extends TestCase
     #[Test]
     public function an_employee_whose_role_has_the_skill_is_taught_it_before_another_is_taken_in(): void
     {
-        $one = $this->employ($this->oursOffice, $this->can('abc_classes'), ['template_key' => 'inventory_monitor']);
+        $one = $this->employ($this->oursOffice, $this->can('abc_classes'), ['template_key' => 'inventory_monitor', 'template_version' => 1]);
         $this->order($this->oursOffice, $one, ['stage' => 'queued', 'skill_key' => 'stock_and_reorder']);
 
         $this->assertSame(['teach:'.$one->id.':stock_and_reorder' => ['work_waits_for_a_skill' => 1]], $this->fromTheWork($this->writes));
@@ -66,7 +67,9 @@ final class ProposalsOfStaffTest extends TestCase
     public function what_a_reader_may_not_see_is_not_told_as_a_reason_and_what_is_there_already_is_named(): void
     {
         $this->pastTheDoors(fn () => app(LegalEntityContext::class)->runOnly((int) $this->ours->id, function (): void {
-            StrategyPlan::query()->create(['legal_entity_id' => $this->ours->id, 'name' => 'Invented plan', 'started_by' => $this->owner->id])->forceFill(['state' => StrategyPlan::IN_FORCE])->save();
+            $plan = StrategyPlan::query()->create(['legal_entity_id' => $this->ours->id, 'name' => 'Invented plan', 'started_by' => $this->owner->id]);
+            $version = StrategyPlanVersion::query()->create(['legal_entity_id' => $this->ours->id, 'strategy_plan_id' => $plan->id, 'version' => 1, 'origin' => 'person', 'name' => 'Invented plan', 'language' => 'en', 'made_by' => $this->owner->id, 'writers' => [(int) $this->owner->id]]);
+            $plan->forceFill(['state' => StrategyPlan::IN_FORCE, 'in_force_version_id' => $version->id])->save();
         }));
         $strategist = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_STAFF, P::STRATEGY_VIEW], [$this->books['ours']->id]);
         $this->assertNotContains('plans_are_in_force', array_merge(...array_map(array_keys(...), array_values($this->all($this->writes)))));
@@ -76,7 +79,7 @@ final class ProposalsOfStaffTest extends TestCase
         $this->assertSame(1, $told[$key]['plans_are_in_force']);
 
         // A shared one of whoever asks is named as the other way, with those here who could.
-        $shared = $this->pastTheDoors(fn (): WorkforceEmployee => WorkforceEmployee::query()->create(['kind' => WorkforceEmployee::SHARED, 'template_key' => 'financial_analyst', 'name_en' => 'Rana', 'name_ar' => 'رنا', 'title_en' => 'Analyst', 'title_ar' => 'محللة', 'look' => ['cast' => 'w01', 'cloth' => 'navy', 'accent' => 'teal'], 'created_by' => $this->writes->id]));
+        $shared = $this->pastTheDoors(fn (): WorkforceEmployee => WorkforceEmployee::query()->create(['kind' => WorkforceEmployee::SHARED, 'template_key' => 'financial_analyst', 'template_version' => 1, 'name_en' => 'Rana', 'name_ar' => 'رنا', 'title_en' => 'Analyst', 'title_ar' => 'محللة', 'look' => ['cast' => 'w01', 'cloth' => 'navy', 'accent' => 'teal'], 'created_by' => $this->writes->id]));
         $books = array_values(array_filter($this->whole($this->writes), static fn (array $one): bool => isset(array_column($one['reasons'], 'count', 'key')['books_nobody_reads'])))[0];
         $this->assertSame(['financial_analyst', [(int) $shared->id], 'routine', 'asks_no_provider'], [$books['role'], $books['instead']['shared'], $books['risk'], $books['cost']['state']]);
         $this->assertSame(0, $this->pastTheDoors(static fn (): int => D::query()->count()));

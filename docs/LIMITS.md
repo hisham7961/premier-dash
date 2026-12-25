@@ -254,9 +254,9 @@ withheld. The reader keeps it; a question that builds on such an answer is best 
 
 | What | Limit | Set by | When it is reached |
 |---|---|---|---|
-| Templates an office keeps open | 200 | fixed | A new one is refused with the number until one is closed |
-| People named to approve one field | 10 | fixed | The next one is refused with the number |
-| Proposals of staff shown at once | 8 | fixed | Those that weigh less are told by their number |
+| Templates an office keeps open | 200 | `Templates::MOST` | A new one is refused with the number until one is closed |
+| People named to approve one field | 10 | `Approvers::MOST` | The next one is refused with the number |
+| Proposals of staff shown at once | 8 | `Proposals::MOST` | Those that weigh less are told by their number |
 
 ### Work in an office of the workforce
 
