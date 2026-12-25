@@ -17,6 +17,7 @@ use App\Domain\Workforce\Skills\SkillLibrary;
 use App\Domain\Workforce\Skills\SkillRegister;
 use App\Domain\Workforce\Skills\SkillResult;
 use App\Models\Role;
+use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceSkillUse;
@@ -103,6 +104,42 @@ final class SkillDeskTest extends TestCase
         $this->insider = $this->insider->fresh();
         $this->app->forgetScopedInstances();
         $this->assertRefused('not_permitted', $this->useAs($analyst, $this->oursOffice, 'financial_analysis', self::MAY), ['right:'.P::FINANCE_VIEW]);
+    }
+
+    #[Test]
+    public function a_run_that_goes_on_reads_with_the_rights_its_person_has_at_each_use(): void
+    {
+        $this->aMonthOfBooks(['ours' => '1000.500']);
+        // One and the same for the whole of a run, as whoever began it was read then.
+        $acting = ActingFor::employee($this->employeeWith($this->oursOffice, ['financial_analysis']), $this->insider, $this->oursOffice, self::everyRight());
+        $use = static fn (): SkillResult => app(SkillDesk::class)->use($acting, 'financial_analysis', self::MAY);
+        $this->assertSame('-40.000', self::amounts($use())['cash']);
+
+        // Rights the skill does without: it goes on, and what they opened is held back.
+        $this->takeAway(P::FINANCE_VIEW_PROFIT, P::FINANCE_VIEW_BANK_BALANCES);
+        $second = $use();
+        $this->assertSame([], array_intersect(['net_profit', 'operating_profit', 'cash'], array_keys(self::amounts($second))));
+        $this->assertSame('40.000', self::amounts($second)['operating_expenses']);
+        $this->assertContains('not_permitted', $second->unknown);
+        $this->assertSame([], array_intersect([P::FINANCE_VIEW_PROFIT, P::FINANCE_VIEW_BANK_BALANCES], $second->restsOn));
+        // The statement of the same skill goes by the same person.
+        $this->assertStringNotContainsString('-40', (string) json_encode($second->tables));
+    }
+
+    #[Test]
+    public function whoever_is_an_owner_no_longer_is_none_at_the_next_use(): void
+    {
+        $this->aMonthOfBooks(['ours' => '1000.500']);
+        $acting = ActingFor::person($this->owner, $this->oursOffice);
+        $use = static fn (): SkillResult => app(SkillDesk::class)->use($acting, 'financial_analysis', self::MAY);
+        $this->assertSame('-40.000', self::amounts($use())['cash']);
+
+        DB::table('users')->where('id', $this->owner->id)->update(['is_owner' => false]);
+        $again = User::query()->findOrFail($this->owner->id);
+        $again->permissionOverrides()->sync(DB::table('permissions')->whereIn('key', [P::STRATEGY_VIEW, P::STRATEGY_VIEW_FINANCE, P::WORKFORCE_VIEW, P::FINANCE_VIEW, P::LEGAL_VIEW])->pluck('id')->all());
+        $again->companies()->sync([(int) $this->books['ours']->id]);
+        $second = $use();
+        $this->assertSame([], array_intersect(['net_profit', 'operating_expenses', 'cash'], array_keys(self::amounts($second))), (string) $second->why);
     }
 
     #[Test]

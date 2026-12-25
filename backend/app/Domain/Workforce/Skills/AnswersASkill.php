@@ -17,6 +17,9 @@ interface AnswersASkill
 
     public function standing(WorkforceOffice $office): Standing;
 
-    /** Called by `SkillDesk` alone, after it asked everything: with the scope, the ceiling and the input as they have to be. */
+    /**
+     * Called by `SkillDesk` alone, after it asked everything: with the scope, the ceiling and the input as they have to be.
+     * For a piece of work it runs inside a transaction with the line that remembers it, so a job is sent off after the commit.
+     */
     public function run(SkillCall $call): SkillResult;
 }

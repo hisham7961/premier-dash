@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Skills;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Contracts\Purse;
+use App\Domain\Workforce\Contracts\Purses;
+use App\Domain\Workforce\Contracts\SaysWhatIsLeft;
+use App\Domain\Workforce\Costs\Amounts;
 use App\Domain\Workforce\Skills\SkillLibrary;
 use App\Domain\Workforce\Skills\SkillRegister;
 use App\Domain\Workforce\Skills\SkillShown;
@@ -126,6 +131,62 @@ final class SkillAddressesTest extends TestCase
         $one = $this->callAs($few, 'GET', $at.'/financial_analysis')->assertOk()->json('data');
         $this->assertSame([false, 'not_permitted', [P::FINANCE_VIEW], 0], [$one['ready'], $one['why'], array_column($one['lacks'], 'key'), $one['uses']['count']]);
         $this->assertSame(['yours', []], [$one['uses']['of'], $one['uses']['recent']]);
+    }
+
+    #[Test]
+    public function a_review_holds_only_for_what_the_page_showed(): void
+    {
+        $this->openTheOffices();
+        $shown = fn (string $key): array => collect($this->callAs($this->owner, 'GET', self::CENTER.'/reviews')->json('data.skills'))->firstWhere('key', $key);
+        $review = fn (array ...$skills) => $this->callAs($this->owner, 'POST', self::CENTER.'/reviews', ['note' => 'Read by an invented person', 'skills' => array_map(static fn (array $one): array => array_intersect_key($one, ['key' => 1, 'version' => 1, 'seen' => 1]), $skills)]);
+        [$decision, $plan] = [$shown('decision_draft'), $shown('plan_draft')];
+        $this->assertNull($decision['seen']);
+
+        // Somebody else turns it off while the page is open. The review is of all of them or of none.
+        $this->callAs($this->owner, 'POST', self::CENTER.'/decision_draft/off', ['reason' => 'Invented'])->assertOk();
+        $review($decision, $plan)->assertUnprocessable()->assertJsonPath('problems', ['another_state:decision_draft']);
+        $this->assertSame([SkillRegister::IS_OFF, SkillRegister::WAITS], [$shown('decision_draft')['why'], $shown('plan_draft')['why']]);
+
+        // Read again, with the reason in front of them, it is theirs to put on. Neither the old page nor the daily check gets in the way.
+        $again = $shown('decision_draft');
+        $this->assertSame($again['seen'], $this->callAs($this->owner, 'GET', self::CENTER.'/decision_draft')->json('data.seen'));
+        app(SkillRegister::class)->settle();
+        $review($again, $plan)->assertOk();
+        $review($again)->assertUnprocessable()->assertJsonPath('problems', ['another_state:decision_draft']);
+    }
+
+    #[Test]
+    public function a_skill_that_has_to_be_paid_for_is_ready_only_where_the_desk_would_begin_it(): void
+    {
+        $this->openTheSkills();
+        $this->assertInstanceOf(SaysWhatIsLeft::class, app(Purses::class), 'Whoever opens the purses also says what is left, without opening one');
+        $at = '/api/v1/workforce/offices/'.$this->oursOffice->id.'/skills';
+        $paid = ['public_research', 'legal_research', 'product_and_price_research'];
+        $rows = collect($this->callAs($this->insider, 'GET', $at)->assertOk()->json('data.skills'))->keyBy('key');
+
+        foreach ($paid as $key) {
+            $this->assertSame([false, 'budget', ['budget']], [$rows[$key]['ready'], $rows[$key]['why'], array_column($rows[$key]['missing'], 'key')], $key);
+            $this->assertSame('budget', $this->use($this->oursOffice, $key, self::somethingFor($key))->why, $key);
+        }
+
+        $offered = $rows->flatMap(static fn (array $row): array => array_column($row['use_instead'], 'key'))->unique()->all();
+        $this->assertSame([], array_values(array_intersect($paid, $offered)));
+
+        // Where there is room for it, it stands, and nothing was written down for having asked.
+        $this->app->bind(Purses::class, static fn (): Purses => new class implements Purses, SaysWhatIsLeft
+        {
+            public function open(ActingFor $acting, Amounts $estimate): Purse
+            {
+                throw new \LogicException('A page opens no purse');
+            }
+
+            public function hasRoomFor(ActingFor $acting, Amounts $estimate): bool
+            {
+                return true;
+            }
+        });
+        $rows = collect($this->callAs($this->insider, 'GET', $at)->assertOk()->json('data.skills'))->keyBy('key');
+        $this->assertSame([true, null], [$rows['public_research']['ready'], $rows['public_research']['why']]);
     }
 
     #[Test]

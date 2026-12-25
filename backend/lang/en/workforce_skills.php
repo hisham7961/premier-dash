@@ -125,6 +125,7 @@ return [
         'accuracy_not_measured' => 'How often such a forecast was right is not measured yet.',
         'not_yet_measured' => 'Not measured yet.',
         'never_synced' => 'This part of Odoo has not been read yet.',
+        'books_not_read_since' => 'The books were last read from Odoo on :about. Nothing is known of the days after it.',
         'no_subscription_history' => 'There is no history of subscriptions yet.',
         'insufficient_history' => 'There is too little history for a forecast.',
         'no_rate_rule_in_force' => 'No reviewed rule names a rate for this.',
@@ -140,6 +141,7 @@ return [
         'a_group' => 'An office of several companies',
         'text_recognition' => 'Text recognition on the server',
         'voice' => 'A voice service among the AI providers',
+        'budget' => 'Enough of the budget for its largest use',
         'activity' => 'One of the activities this skill is for',
         'piece' => 'A part of the workforce that is not there yet',
     ],
@@ -147,6 +149,7 @@ return [
     'problems' => [
         'skill_not_known' => 'One of these skills does not exist.',
         'another_version' => 'One of these skills has another version now. Read it before you review it.',
+        'another_state' => 'Somebody decided about one of these skills in the meantime. Read what was decided before you review it.',
         'found:has_no_name' => 'It has no name in both languages.',
         'found:has_no_field' => 'It names no department it is for.',
         'found:takes_what_it_does_not_name' => 'It would take input it does not name.',
@@ -164,10 +167,12 @@ return [
         'found:its_tool_is_not_there' => 'It uses a tool that does not exist.',
         'found:its_tool_needs_more_rights' => 'It uses a tool that needs a right it does not name.',
         'found:reads_rows_that_stay_on_their_page' => 'It would take the rows of a register that stay on their page.',
-        'found:its_report_needs_more_rights' => 'It reads a report without the right to read reports.',
+        'found:its_report_needs_more_rights' => 'It reads a report without naming every right that report asks for.',
+        'found:its_figures_need_more_rights' => 'It names a right whose figures need another one it does not name.',
     ],
 
     'findings' => [
+        'made_before' => 'This was made before for the same piece of work, and nothing was made twice.',
         'freshness' => [
             'current' => 'Odoo was read recently.',
             'stale' => 'Odoo has not been read for a while, so the figures may be behind.',

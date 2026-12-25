@@ -8,8 +8,11 @@ use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Strategy\Center\InTurn;
 use App\Domain\Strategy\Ports\BooksOfACompany;
+use App\Domain\Workforce\Skills\Ways\NotWithout;
 use App\Models\LegalEntity;
 use Closure;
+use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * Goes through the companies of an office, or through each set of books they have in Odoo, one at a time, with only
@@ -20,12 +23,13 @@ final readonly class Parts
     public function __construct(private InTurn $inTurn, private BooksOfACompany $books, private CompanyContext $companies, private AuthorityInView $authority) {}
 
     /** @param  Closure(Part): void  $ask */
-    public function eachCompany(SkillCall $call, Closure $ask): int
+    public function eachCompany(SkillCall $call, Reading $reading, Closure $ask): int
     {
         $companies = $this->companiesOf($call);
 
         foreach ($companies as $company) {
-            $this->inTurn->in($company, $call->for->user, fn () => $ask(new Part($company, null, count($companies) > 1 ? $company->displayName(app()->getLocale()) : null)));
+            $part = new Part($company, null, count($companies) > 1 ? $company->displayName(app()->getLocale()) : null);
+            self::orSay($reading, fn () => $this->inTurn->in($company, $call->for->user, static fn () => $ask($part)));
         }
 
         return count($companies);
@@ -55,18 +59,54 @@ final readonly class Parts
             $part = new Part($company, $book, count($books) > 1 ? ($book['name'] ?? $company->displayName(app()->getLocale())) : null);
 
             if ($book === null) {
-                $reading->without($part, SkillResult::REFUSED, 'no_books_in_odoo');
+                $reading->without(SkillResult::REFUSED, 'no_books_in_odoo');
 
                 continue;
             }
 
-            $this->inTurn->in($company, $user, fn () => $this->companies->preserving(function () use ($user, $book, $ask, $part): void {
+            self::orSay($reading, fn () => $this->inTurn->in($company, $user, fn () => $this->companies->preserving(function () use ($user, $book, $ask, $part): void {
                 $this->companies->resolve($user, [$book['company_id']]);
                 $this->authority->about([$book['company_id']], fn () => $ask($part));
-            }));
+            })));
         }
 
         return count($books);
+    }
+
+    /**
+     * One part of a use. A fault in it is that part's alone: what was read or made before it stands, and the part is
+     * told as one that went wrong.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $ask
+     * @return T|null null where it went wrong
+     */
+    public static function orSay(Reading $reading, Closure $ask): mixed
+    {
+        try {
+            return self::apart($ask);
+        } catch (NotWithout $first) {
+            throw $first;
+        } catch (Throwable $broken) {
+            report($broken);
+            $reading->without(SkillResult::FAILED, 'went_wrong');
+
+            return null;
+        }
+    }
+
+    /**
+     * Inside a transaction a fault of the database would end everything around it as well, so it gets one of its own.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $ask
+     * @return T
+     */
+    public static function apart(Closure $ask): mixed
+    {
+        return DB::transactionLevel() > 0 ? DB::transaction($ask) : $ask();
     }
 
     /** @return list<LegalEntity> all of the office, or the one that was named */

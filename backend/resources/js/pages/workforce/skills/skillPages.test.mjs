@@ -97,6 +97,24 @@ test('what waits is ticked once it was opened, and put on together in the versio
     page.close();
 });
 
+test('a review sends back what the page showed of each, and the list is read again where somebody decided meanwhile', async () => {
+    const waiting = skillsWaiting();
+    waiting.data.skills = waiting.data.skills.map((one) => (one.key === 'decision_draft' ? { ...one, seen: '0123456789abcdef' } : { ...one, seen: null }));
+    const refused = () => new Response(JSON.stringify({ message: 'Refused', message_ar: 'مرفوض', problems: ['another_state:decision_draft'] }), { status: 422 });
+    const answers = { [`${CENTER}/reviews`]: waiting, [`${CENTER}/decision_draft`]: skillInLibrary('decision_draft'), [`POST ${CENTER}/reviews`]: refused };
+    const page = await open('/workforce/skills/review', answers);
+    const reads = () => page.asked.filter(({ method, path }) => method === 'GET' && path.endsWith('/reviews')).length;
+    const before = reads();
+    await page.click('Read it: Draft of a decision');
+    for (const box of page.all('input').filter((one) => one.props.type === 'checkbox')) await page.fire(box, 'change', { target: { checked: true } });
+    await page.click('Put on');
+    await page.fill('What you looked at', 'Read');
+    await page.click('Put on');
+    assert.deepEqual(sent(page), [['POST', `${CENTER}/reviews`, { skills: [{ key: 'decision_draft', version: 1, seen: '0123456789abcdef' }], note: 'Read' }]]);
+    assert.ok(reads() > before, 'what stands now is read again');
+    page.close();
+});
+
 test('one that breaks its contract says how and cannot be ticked', async () => {
     const page = await open('/workforce/skills/review', { [`${CENTER}/reviews`]: skillsWaiting(), [`${CENTER}/decision_draft`]: skillInLibrary('decision_draft', { passed: false }) });
     await page.click('Read it: Draft of a decision');

@@ -33,7 +33,7 @@ final class Told
         return match (true) {
             $kind === 'missing' && $about !== null => self::missing($about),
             $kind === 'right' && $about !== null && isset(Permissions::catalogue()[$about]) => ['en' => SkillStandings::right($about)['name'], 'ar' => SkillStandings::right($about)['name_ar']],
-            Words::has('why.'.$kind) => Words::both('why.'.$kind),
+            Words::has('why.'.$kind) => Words::both('why.'.$kind, ['about' => (string) $about]),
             default => null,
         };
     }

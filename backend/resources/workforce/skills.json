@@ -16,8 +16,8 @@
         "digest": "e569b54e1f2772ab63e1abf216501cdf896c6deeb183f5c752c9883e8b83eec1"
     },
     "commerce": {
-        "version": 1,
-        "digest": "7b0282286b0b44189d3adb6eee80e8e632e615285454cc2b250ed90da265b6ea"
+        "version": 2,
+        "digest": "2b15bb4ce69f767b4b2a82c008732b70910dc6165ecb69f57904676112b20282"
     },
     "compliance_review": {
         "version": 1,
@@ -60,16 +60,16 @@
         "digest": "b8457e8ca0af41c651a968ad7d9402ffcf551aeb26bc38875d992afe516d7cb9"
     },
     "filing_papers": {
-        "version": 1,
-        "digest": "d20c81057494ffbb1f9cc8ba91a230243786626dc43e590e957c0f879354ac2d"
+        "version": 2,
+        "digest": "ef2a36b6f4b71cdecad85323e207de1567a111c3281e2948b70ae1069e6d71c2"
     },
     "financial_analysis": {
         "version": 1,
         "digest": "f16c6980478cb6e9d8152ded21dd6bf54f7cdf6895d2b3e805dd2c742253e7e1"
     },
     "financial_reports": {
-        "version": 1,
-        "digest": "d758e7f9572fec27a6295f2e7949999403931c5e91952983fab632ebd990e969"
+        "version": 2,
+        "digest": "9508ba72e67d2f5089b77734dbacd143c26adcb4fd7437041bad011dd51419e5"
     },
     "find_evidence": {
         "version": 1,
@@ -112,8 +112,8 @@
         "digest": "9a3168a9e252f81e28edd7d57c535ee9754d11ff0879765d9628459b73869db2"
     },
     "odoo_coverage": {
-        "version": 1,
-        "digest": "c5036370248c60c4cd87f0d17a74b6b2e25b857d600398976859827e1e7e7ed2"
+        "version": 2,
+        "digest": "89e0ddd001a53bf7fd3fa567516a21435bdcac1c45d5d0294b45378e97cb34de"
     },
     "open_task": {
         "version": 1,
@@ -128,8 +128,8 @@
         "digest": "d4f313dce79f958b01d7e54132f4414488f2ef35f82eea1fb5ca4a08f3e8c3e1"
     },
     "own_figures_check": {
-        "version": 1,
-        "digest": "75b45fa60f70881e214e408661359009f1b6d962095d5996b86ddfa4803d07ff"
+        "version": 2,
+        "digest": "1453aa183faa5f9e11562ffcb79166473f3e717284fe847adaeed7d44bb1d81c"
     },
     "plan_draft": {
         "version": 1,
@@ -172,8 +172,8 @@
         "digest": "e21df8cd4d3ff8c38c7ee61c39d8f01c842fd8e78bfefff8ccd6a311036c87ef"
     },
     "report_file": {
-        "version": 1,
-        "digest": "0bb112c5249f2675f86c123ee17c436ffa6a3b57933d8ef9366f19ea2687c637"
+        "version": 2,
+        "digest": "d7e204c6c92882d18eeeb0881225beecfc6650401502772973bfa1b669b241dc"
     },
     "reputation": {
         "version": 1,
@@ -216,8 +216,8 @@
         "digest": "41d37625e400e6f7e0075602b4939371cc1e43aa5b647522c21fd638f97fe153"
     },
     "tax_facts": {
-        "version": 1,
-        "digest": "456ce444ece2eb8000d70061f271f7f17ef20230a0a5565da44f87861861ec21"
+        "version": 2,
+        "digest": "770fed348678e264cd1ebcfe5ad8b789a7c1414c1727d55256122453c5f48a79"
     },
     "tax_position": {
         "version": 1,

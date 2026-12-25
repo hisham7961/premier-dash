@@ -22,11 +22,25 @@ final class Answers
      */
     private function __construct(private readonly string $tool, private readonly array $data, private readonly ?array $inTheOther, private readonly Reading $reading, private readonly Part $part, private readonly ?string $asOf) {}
 
-    public static function read(string $tool, ToolResult $answer, ?ToolResult $inTheOther, Reading $reading, Part $part): void
+    /**
+     * How far what it was read from reaches into the days the answer says it is about.
+     *
+     * @param  list<string>  $sources  as `FactSource` names them
+     * @return ReadSoFar|null null for an answer that is not read from the books
+     */
+    public static function reached(ToolResult $answer, HowFarRead $reach, Part $part, array $sources): ?ReadSoFar
+    {
+        $from = $answer->data['period']['start'] ?? $answer->data['period']['from'] ?? null;
+
+        return $sources === [] ? null : $reach->of($part, $sources, is_string($from) ? substr($from, 0, 10) : null, self::lastDayOf($answer->data));
+    }
+
+    /** @param  string|null  $until  the last day its books are known to */
+    public static function read(string $tool, ToolResult $answer, ?ToolResult $inTheOther, Reading $reading, Part $part, ?string $until = null): void
     {
         $data = $answer->data;
-        $asOf = $data['as_of'] ?? $data['as_at'] ?? $data['period']['end'] ?? $data['period']['to'] ?? null;
-        $one = new self($tool, $data, $inTheOther?->data, $reading, $part, is_string($asOf) ? substr($asOf, 0, 10) : null);
+        $asOf = self::lastDayOf($data) ?? $until;
+        $one = new self($tool, $data, $inTheOther?->data, $reading, $part, $asOf === null || $until === null ? $asOf : min($asOf, $until));
         $one->rows();
 
         match ($tool) {
@@ -57,6 +71,14 @@ final class Answers
         foreach ($answer->entities as $entity) {
             $reading->source((string) $entity['kind'], $entity['id'], isset($entity['name']) ? (string) $entity['name'] : null);
         }
+    }
+
+    /** @param  array<string, mixed>  $data */
+    private static function lastDayOf(array $data): ?string
+    {
+        $day = $data['as_of'] ?? $data['as_at'] ?? $data['period']['end'] ?? $data['period']['to'] ?? null;
+
+        return is_string($day) ? substr($day, 0, 10) : null;
     }
 
     /** Columns and rows, with the totals under them. */
@@ -316,7 +338,7 @@ final class Answers
         $plan = $this->data['statement'];
 
         foreach (['opening_cash', 'closing_cash', 'minimum_cash', 'closing_cash_with_assumptions', 'minimum_cash_with_assumptions'] as $key) {
-            $this->reading->metric($key, Words::called($key), $plan[$key] ?? null, $this->part, $this->tool, $key === 'opening_cash' ? $plan['horizon']['as_of'] : $plan['horizon']['to'], $plan['basis'].', '.$plan['scenario']);
+            $this->reading->metric($key, Words::called($key), $plan[$key] ?? null, $this->part, $this->tool, $key === 'opening_cash' ? min($plan['horizon']['as_of'], $this->asOf ?? $plan['horizon']['as_of']) : $plan['horizon']['to'], $plan['basis'].', '.$plan['scenario']);
         }
 
         $shown = ['opening', 'inflow', 'outflow', 'closing', 'assumed_outflow', 'closing_with_assumptions'];

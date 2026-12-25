@@ -27,7 +27,7 @@ final class Everyday extends Shelf
         return [
             self::skill('odoo_coverage', 'read_records', ['data', 'audit'], [Permissions::DASHBOARD_VIEW], [
                 self::tool('data_freshness', AsksATool::BOOKS), new ReadsAStatement(['sync_completeness']), new ReadsAStatement(['odoo_reconciliation']),
-            ], opens: [...$health, Permissions::REPORTS_VIEW], needs: $odoo, instead: ['data_quality']),
+            ], opens: [...$health, Permissions::REPORTS_VIEW, ...self::rightsOf(['sync_completeness', 'odoo_reconciliation'])], needs: $odoo, instead: ['data_quality'], version: 2),
 
             self::skill('data_quality', 'read_records', ['data', 'audit'], $health, [
                 self::tool('data_quality', AsksATool::BOOKS, twice: true),
@@ -57,7 +57,7 @@ final class Everyday extends Shelf
             ], opens: [Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_VIEW_PRIVILEGED, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE], needs: [OfficeNeeds::RECOGNITION], instead: ['read_document'], data: 'restricted'),
 
             self::skill('report_file', 'make_report', self::EVERYBODY, [Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT], [new MakesAFile],
-                opens: self::whatReportsNeed(), needs: $odoo, instead: ['financial_reports', 'product_analysis'], effect: 'draft', review: 'checks'),
+                opens: self::rightsOf(MakesAFile::reports(), asFiles: true), needs: $odoo, instead: ['financial_reports', 'product_analysis'], effect: 'draft', review: 'checks', version: 2),
 
             self::skill('open_task', 'open_task', self::EVERYBODY, [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_USE_AI], [], instead: ['decision_draft'], data: 'internal', effect: 'task', piece: 'board',
                 takes: ['title' => Fields::words(200, 3), 'what' => Fields::words(4000), 'due_on' => Fields::day()], requires: ['title']),
@@ -82,15 +82,6 @@ final class Everyday extends Shelf
 
             self::skill('speak', 'draft_document', self::EVERYBODY, [Permissions::AI_USE, Permissions::AI_USE_VOICE], [], needs: [OfficeNeeds::VOICE], instead: ['message_a_colleague'], effect: 'draft', cost: 'model', piece: 'talk',
                 takes: ['words' => Fields::words(4000, 1), 'language' => Fields::oneOf(['ar', 'en'])], requires: ['words']),
-        ];
-    }
-
-    /** @return list<string> a file is of any report, and each report asks for its own right */
-    private static function whatReportsNeed(): array
-    {
-        return [
-            Permissions::SALES_VIEW, Permissions::SALES_VIEW_CUSTOMERS, Permissions::SALES_VIEW_SUBSCRIPTIONS, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_RECEIVABLES,
-            Permissions::FINANCE_VIEW_TAX, Permissions::INVENTORY_VIEW, Permissions::PRODUCTS_VIEW, Permissions::PURCHASES_VIEW, Permissions::LEGAL_VIEW, Permissions::ADMIN_VIEW_SYNC_HEALTH, Permissions::AI_MANAGE,
         ];
     }
 }

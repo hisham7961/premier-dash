@@ -48,7 +48,7 @@ final class Trade extends Shelf
 
             self::skill('commerce', 'read_figures', ['commercial', 'marketing', 'operations'], [Permissions::SALES_VIEW], [
                 new ReadsFigures(['revenue', 'order_count', 'average_order_value', 'delivery_on_time_rate', 'return_rate']), $days('sales_over_time'), $days('deliveries'),
-            ], opens: [Permissions::STRATEGY_VIEW_FINANCE, Permissions::REPORTS_VIEW, Permissions::FINANCE_VIEW, Permissions::INVENTORY_VIEW], needs: $odoo, instead: ['financial_analysis'], fits: self::RETAIL),
+            ], opens: [Permissions::STRATEGY_VIEW_FINANCE, Permissions::REPORTS_VIEW, Permissions::FINANCE_VIEW, Permissions::INVENTORY_VIEW, Permissions::SALES_VIEW_CUSTOMERS], needs: $odoo, instead: ['financial_analysis'], fits: self::RETAIL, version: 2),
 
             self::skill('customer_analysis', 'read_records', ['commercial', 'marketing'], [Permissions::REPORTS_VIEW, Permissions::SALES_VIEW, Permissions::SALES_VIEW_CUSTOMERS], [
                 new ReadsFigures(['customer_count', 'revenue_per_customer']), $days('sales_by_customer'),

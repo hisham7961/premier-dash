@@ -67,9 +67,10 @@ final class SkillRegister
      * Checks the versions that are there now and puts them on in the name of whoever read them. All of them or none.
      *
      * @param  array<string, int>  $versions  the version that was read, by the key of the skill
+     * @param  array<string, string|null>|null  $seen  what the page showed of each by {@see self::stampsOf()}; null for whoever reads and decides in one go
      * @return list<string> what stands in the way
      */
-    public function review(array $versions, string $note, User $by): array
+    public function review(array $versions, string $note, User $by, ?array $seen = null): array
     {
         $skills = array_map(fn (string $key): ?Skill => $this->catalogue->get($key), array_combine(array_keys($versions), array_keys($versions)));
         $problems = [];
@@ -88,10 +89,19 @@ final class SkillRegister
 
         // In one order, so that two who review the same ones wait for each other and not for ever.
         ksort($skills);
-        DB::transaction(function () use ($skills, $note, $by): void {
-            foreach ($skills as $skill) {
+
+        return DB::transaction(function () use ($skills, $note, $by, $seen): array {
+            $rows = array_map($this->locked(...), $skills);
+            $stamps = $seen === null ? [] : $this->stampsOf(array_keys($skills));
+
+            // Asked once the rows are held. Somebody who turned one off in the meantime had a reason this reader never saw.
+            if ($others = array_filter(array_keys($stamps), static fn (string $key): bool => $stamps[$key] !== ($seen[$key] ?? null))) {
+                return array_map(static fn (string $key): string => 'another_state:'.$key, array_values($others));
+            }
+
+            foreach ($skills as $key => $skill) {
                 $is = $skill->definition();
-                $row = $this->locked($skill);
+                $row = $rows[$key];
                 $before = $row->is_on;
                 $row->forceFill([
                     'digest' => self::digest($skill), 'effect' => $is->effect, 'checked_at' => now(), 'found' => [], 'is_on' => true, 'off_because' => null,
@@ -99,9 +109,25 @@ final class SkillRegister
                 ])->save();
                 $this->audit->log('workforce.skill.reviewed', $row, ['is_on' => ['from' => $before, 'to' => true]], ['skill' => $is->key, 'version' => $is->version, 'effect' => $is->effect], $by);
             }
-        });
 
-        return [];
+            return [];
+        });
+    }
+
+    /**
+     * What people decided about some skills until now, in a few letters, to be sent back with a review. Null for one
+     * nobody decided anything about.
+     *
+     * @param  list<string>  $keys
+     * @return array<string, string|null> by key
+     */
+    public function stampsOf(array $keys): array
+    {
+        $rows = $this->rowsOf($keys)->filter(static fn (WorkforceSkill $one): bool => $one->reviewed_at !== null || $one->off_because !== null)->groupBy('skill_key');
+
+        return array_map(static fn (string $key): ?string => $rows->has($key) ? substr(hash('sha256', (string) json_encode($rows->get($key)->map(static fn (WorkforceSkill $one): array => [
+            $one->version, $one->is_on, $one->off_because, $one->reviewed_at?->toIso8601String(), $one->reviewed_by,
+        ])->all())), 0, 16) : null, array_combine($keys, $keys));
     }
 
     /**

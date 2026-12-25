@@ -15,17 +15,17 @@ export function useSkillActs(after) {
     const word = (key, values) => t(`workforce.skills.acts.${key}`, values);
     const nameOf = (skill) => asWritten(inLocale(skill, 'name', locale.value));
 
-    /** @param {object[]} skills each in the version that was read: another one that came meanwhile is refused */
+    /** @param {object[]} skills each in the version and the state that were read: another one that came meanwhile is refused */
     const putOn = (skills) => dialog.ask({
         title: skills.length === 1 ? word('putOnOne', { skill: nameOf(skills[0]) }) : tn('workforce.skills.acts.putOnSeveral', skills.length),
         body: word('putOnBody'), action: word('putOn'), said: word('isOn'),
         fields: [{ key: 'note', type: 'long', label: word('note'), hint: word('noteHint'), required: true }],
         send: async ({ note }) => {
             try {
-                return await center.post('/skills/reviews', { skills: skills.map(({ key, version }) => ({ key, version })), note });
+                return await center.post('/skills/reviews', { skills: skills.map(({ key, version, seen }) => ({ key, version, ...(seen ? { seen } : {}) })), note });
             } catch (error) {
-                // Another version is another thing to read: the list behind the form shows it.
-                if ((error.payload?.problems ?? []).some((one) => one.startsWith('another_version'))) after();
+                // Another version, or what somebody decided meanwhile, is another thing to read: the list behind the form shows it.
+                if ((error.payload?.problems ?? []).some((one) => /^another_(version|state)/.test(one))) after();
                 throw error;
             }
         },

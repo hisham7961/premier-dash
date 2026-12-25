@@ -16,6 +16,7 @@ use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Said;
+use App\Domain\Workforce\Skills\HowFarRead;
 use App\Domain\Workforce\Skills\Part;
 use App\Domain\Workforce\Skills\Parts;
 use App\Domain\Workforce\Skills\Reading;
@@ -54,9 +55,11 @@ final readonly class HearsTheCenter implements Way
 
     public function take(SkillCall $call, Reading $reading): int
     {
-        return app(Parts::class)->eachCompany($call, function (Part $part) use ($call, $reading): void {
+        $reach = app(HowFarRead::class);
+
+        return app(Parts::class)->eachCompany($call, $reading, function (Part $part) use ($call, $reading, $reach): void {
             if (! app(StrategySwitch::class)->isOnFor($part->company)) {
-                $reading->without($part, SkillResult::REFUSED, 'strategy_is_off');
+                $reading->without(SkillResult::REFUSED, 'strategy_is_off');
 
                 return;
             }
@@ -69,7 +72,7 @@ final readonly class HearsTheCenter implements Way
             foreach (app()->tagged(TellsTheTower::class) as $one) {
                 foreach ($one->cards(new TowerAsk($who, $user, $days)) as $card) {
                     if (str_starts_with($card->key, $this->section.'.')) {
-                        $this->card($card, $reading, $part, $today->toDateString());
+                        $this->card($card, $reading, $reach, $part, $today->toDateString());
                     }
                 }
             }
@@ -86,7 +89,7 @@ final readonly class HearsTheCenter implements Way
         });
     }
 
-    private function card(TowerCard $card, Reading $reading, Part $part, string $today): void
+    private function card(TowerCard $card, Reading $reading, HowFarRead $reach, Part $part, string $today): void
     {
         $key = str_replace('.', '_', $card->key);
 
@@ -95,11 +98,16 @@ final readonly class HearsTheCenter implements Way
         }
 
         if ($card->figure !== null) {
-            $reading->metric($key.'_figure', self::both($card->title), json_decode((string) json_encode($card->figure->metric), true), $part, 'strategy', $card->figure->days->endDate());
+            $far = $reach->ofFigure($part, $card->figure->id, $card->figure->days);
+            $isUnread = $far->isNothing && $card->figure->metric->isAvailable();
+            $card->figure->metric->isAvailable() && $reading->reachedOnly($far);
+            $reading->metric($key.'_figure', self::both($card->title), $isUnread ? ['state' => 'unavailable', 'value' => null, 'reason' => $far->why] : json_decode((string) json_encode($card->figure->metric), true), $part, 'strategy', $far->until);
             $reading->restsOn($card->figure->needs);
         }
 
-        $reading->finding('stands.'.$key, self::both($card->said), $card->state === TowerCard::ACT ? 'urgent' : ($card->state === TowerCard::WATCH ? 'notable' : 'informational'), $part);
+        // Where nobody looked yet the card says so, and that is no result.
+        $tell = $card->state === TowerCard::UNKNOWN ? $reading->aside(...) : $reading->finding(...);
+        $tell('stands.'.$key, self::both($card->said), $card->state === TowerCard::ACT ? 'urgent' : ($card->state === TowerCard::WATCH ? 'notable' : 'informational'), $part);
     }
 
     private function fact(BriefFact $fact, Reading $reading, Part $part, User $user, DateRange $days): void

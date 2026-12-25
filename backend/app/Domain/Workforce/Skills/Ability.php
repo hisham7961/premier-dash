@@ -78,7 +78,7 @@ final readonly class Ability implements Skill
             }
 
             try {
-                $parts += $way->take($call, $reading);
+                $parts += Parts::orSay($reading, static fn (): int => $way->take($call, $reading)) ?? 1;
             } catch (NotWithout $first) {
                 return new SkillResult(SkillResult::NEEDS_INPUT, 'say_first', unknown: ['input:'.$first->field]);
             }

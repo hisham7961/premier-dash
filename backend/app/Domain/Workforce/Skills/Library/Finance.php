@@ -26,20 +26,20 @@ final class Finance extends Shelf
 
             self::skill('own_figures_check', 'read_records', ['finance', 'audit'], [Permissions::DASHBOARD_VIEW], [
                 self::tool('financial_audit', AsksATool::BOOKS, twice: true),
-            ], opens: [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_RECEIVABLES], needs: [OfficeNeeds::BOOKS_IN_ODOO], instead: ['financial_analysis']),
+            ], opens: [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE, Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_RECEIVABLES], needs: [OfficeNeeds::BOOKS_IN_ODOO], instead: ['financial_analysis'], version: 2),
 
             self::skill('financial_reports', 'read_figures', ['finance'], [Permissions::REPORTS_VIEW, Permissions::FINANCE_VIEW], [
                 new ReadsAStatement(self::STATEMENTS),
-            ], opens: [Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_BANK_BALANCES], needs: [OfficeNeeds::BOOKS_IN_ODOO], instead: ['financial_analysis']),
+            ], opens: self::rightsOf(self::STATEMENTS), needs: [OfficeNeeds::BOOKS_IN_ODOO], instead: ['financial_analysis'], version: 2),
 
             self::skill('expense_analysis', 'read_figures', ['finance'], [Permissions::FINANCE_VIEW_EXPENSES], [
                 new ReadsFigures(['operating_expenses', 'unclassified_expenses']), $days('expenses_by_category'), $days('expenses_over_time'),
             ], opens: [Permissions::STRATEGY_VIEW_FINANCE, Permissions::REPORTS_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES], needs: [OfficeNeeds::BOOKS], instead: ['financial_analysis']),
 
             // Facts out of the books. What is owed is concluded by the tax rules of the legal center and by nobody else.
-            self::skill('tax_facts', 'read_figures', ['finance', 'legal'], [Permissions::FINANCE_VIEW_TAX, Permissions::REPORTS_VIEW], [
+            self::skill('tax_facts', 'read_figures', ['finance', 'legal'], [Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE, Permissions::REPORTS_VIEW], [
                 $days('tax_summary'), $days('tax_by_rate'),
-            ], needs: [OfficeNeeds::BOOKS_IN_ODOO], instead: ['tax_position'], review: 'qualified'),
+            ], needs: [OfficeNeeds::BOOKS_IN_ODOO], instead: ['tax_position'], review: 'qualified', version: 2),
 
             self::skill('cash_forecast', 'read_figures', ['finance'], [Permissions::FINANCE_VIEW], [
                 self::tool('cash_flow_plan', AsksATool::BOOKS, takes: ['days', 'basis', 'scenario']),

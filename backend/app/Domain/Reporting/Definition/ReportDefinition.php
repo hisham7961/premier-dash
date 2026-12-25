@@ -351,6 +351,16 @@ final class ReportDefinition implements JsonSerializable
         ]));
     }
 
+    /**
+     * The same for a file of it, which asks for more than the page.
+     *
+     * @return list<string>
+     */
+    public function fileOpensWith(): array
+    {
+        return array_values(array_unique([...$this->opensWith(), ...$this->aFileNeeds()]));
+    }
+
     /** The first permission this reader lacks for running it, so that whatever is read off it can name what it needs. */
     public function whatIsMissing(User $user): ?string
     {
@@ -371,10 +381,16 @@ final class ReportDefinition implements JsonSerializable
     /** The permission this reader lacks for a file of it, or null where they may have one. */
     public function whatAFileLacks(User $user): ?string
     {
-        return $user->firstMissing([
+        return $user->firstMissing($this->aFileNeeds());
+    }
+
+    /** @return list<string> */
+    private function aFileNeeds(): array
+    {
+        return [
             ...Permissions::filesNeed($this->declaredBehind()),
             ...($this->laysOpenJournals() ? [Permissions::FINANCE_EXPORT_SENSITIVE_JOURNALS] : []),
-        ]);
+        ];
     }
 
     /**

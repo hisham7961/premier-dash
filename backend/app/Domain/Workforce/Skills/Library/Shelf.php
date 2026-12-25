@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Skills\Library;
 
 use App\Domain\Ai\Tools\ToolRegistry;
+use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Workforce\Skills\Ability;
 use App\Domain\Workforce\Skills\SkillDefinition;
 use App\Domain\Workforce\Skills\Ways\AsksATool;
@@ -60,6 +61,22 @@ abstract class Shelf
             ),
             $act, $ways, $opens, $instead, $piece,
         );
+    }
+
+    /**
+     * Every right some reports ask for or open more with, as the reports themselves declare it.
+     *
+     * @param  list<string>  $reports
+     * @return list<string>
+     */
+    protected static function rightsOf(array $reports, bool $asFiles = false): array
+    {
+        $rights = array_unique(array_merge(...array_map(
+            static fn (string $id): array => $asFiles ? ReportCatalogue::get($id)->fileOpensWith() : ReportCatalogue::get($id)->opensWith(), $reports,
+        )));
+        sort($rights);
+
+        return $rights;
     }
 
     /**

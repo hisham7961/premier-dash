@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Skills;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Contracts\Purses;
+use App\Domain\Workforce\Contracts\SaysWhatIsLeft;
 use App\Domain\Workforce\Contracts\Skill;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
+use App\Domain\Workforce\Costs\Amounts;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Models\User;
 use App\Models\WorkforceOffice;
@@ -35,7 +39,9 @@ final readonly class SkillStandings
             $stands = $skill instanceof Ability ? $skill->standingWithout($notThere, $office) : $skill->standing($office);
             $lacks = array_values(array_diff($skill->definition()->permissions, $held));
             $why = $off[$key] ?? $stands->why ?? ($lacks === [] ? null : 'not_permitted');
-            $standings[$key] = ['ready' => $why === null, 'why' => $why, 'missing' => $stands->missing, 'lacks' => $lacks, 'instead' => []];
+            $isOutOfMoney = $why === null && ! $this->canBePaidFor($skill, $office, $reader);
+            $why ??= $isOutOfMoney ? 'budget' : null;
+            $standings[$key] = ['ready' => $why === null, 'why' => $why, 'missing' => $isOutOfMoney ? ['budget'] : $stands->missing, 'lacks' => $lacks, 'instead' => []];
         }
 
         foreach ($all as $key => $skill) {
@@ -45,6 +51,18 @@ final readonly class SkillStandings
         }
 
         return $standings;
+    }
+
+    /** Whether the most it may take is there now for this person. The desk asks the purse again at each use. */
+    private function canBePaidFor(Skill $skill, WorkforceOffice $office, User $reader): bool
+    {
+        if ($skill->definition()->cost === 'none') {
+            return true;
+        }
+
+        $purses = app(Purses::class);
+
+        return ! $purses instanceof SaysWhatIsLeft || $purses->hasRoomFor(ActingFor::person($reader, $office), $skill instanceof Ability ? $skill->atMost() : new Amounts);
     }
 
     /** @return array{key: string, name: string, name_ar: string} what a right is called */

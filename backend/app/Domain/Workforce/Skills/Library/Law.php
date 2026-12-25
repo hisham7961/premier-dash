@@ -59,7 +59,7 @@ final class Law extends Shelf
             // Papers for whoever files. Nothing is filed, signed or paid from here.
             self::skill('filing_papers', 'draft_document', ['legal', 'finance'], $view, [
                 self::tool('legal_workpaper_pack', AsksATool::COMPANY, takes: ['purpose', 'from' => Fields::day(), 'to' => Fields::day()], requires: ['purpose', 'from', 'to']),
-            ], opens: [...$more, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX], instead: ['tax_position', 'compliance_review'], review: 'qualified'),
+            ], opens: [...$more, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE], instead: ['tax_position', 'compliance_review'], review: 'qualified', version: 2),
         ];
     }
 }

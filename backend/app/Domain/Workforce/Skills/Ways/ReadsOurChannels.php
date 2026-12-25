@@ -41,9 +41,9 @@ final readonly class ReadsOurChannels implements Way
 
     public function take(SkillCall $call, Reading $reading): int
     {
-        return app(Parts::class)->eachCompany($call, static function (Part $part) use ($reading): void {
+        return app(Parts::class)->eachCompany($call, $reading, static function (Part $part) use ($reading): void {
             if (! app(StrategySwitch::class)->isOnFor($part->company)) {
-                $reading->without($part, SkillResult::REFUSED, 'strategy_is_off');
+                $reading->without(SkillResult::REFUSED, 'strategy_is_off');
 
                 return;
             }

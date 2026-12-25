@@ -29,10 +29,15 @@ writes one from a page, and no model writes one.
 While it runs, the person has the permissions that are in all three: their own, those of the terms and those of the
 skill.
 
-The answer is checked against the output schema. Then one line is written to `workforce_skill_uses`.
+The person, the office and the employee are read anew at each use and handed on as they are then. `OfficeContext::as()`
+gives them to its work as the third argument, and that is the one to ask a right of.
+
+The answer is checked against the output schema. Then one line is written to `workforce_skill_uses`. What leaves something
+behind for a piece of work does so once: the same words for the same order and plan give back what is there. A file is
+found again for each set of books. What went wrong in one set of books or company is told for that one, and the rest stands.
 
 An answer is `done`, `nothing_found`, `needs_input`, `refused` or `failed`. What is not known is named with its reason
-and is never a nought. Several sets of books stand side by side, each in its currency, and are not added up.
+and is never a nought. A figure is told with the day its books were read to, and days after the last reading have none. Several sets of books stand side by side, each in its currency, and are not added up.
 
 ## Words of other people
 

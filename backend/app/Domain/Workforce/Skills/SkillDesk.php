@@ -21,10 +21,15 @@ use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficeIsClosed;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
+use App\Domain\Workforce\Skills\Ways\MakesAFile;
+use App\Domain\Workforce\Skills\Ways\Way;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
+use App\Models\WorkforceOrder;
 use App\Models\WorkforceSkillUse;
+use Closure;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
@@ -58,13 +63,21 @@ final readonly class SkillDesk implements Contract
         $began = hrtime(true);
 
         try {
-            return $this->offices->as($acting, function (WorkforceOffice $office, User $reader) use ($acting, $known, $input, $pulse, $began): SkillResult {
+            return $this->offices->as($acting, function (WorkforceOffice $office, User $reader, ActingFor $now) use ($known, $input, $pulse, $began): SkillResult {
                 app()->setLocale(in_array($reader->locale, ['ar', 'en'], true) ? $reader->locale : 'ar');
-                $deployment = $acting->deployment === null ? null : WorkforceDeployment::query()->with('version')->find($acting->deployment->id);
-                [$result, $spent] = $this->asked($acting, $office, $reader, $deployment, $known, $input, $pulse ?? new NoPulse);
-                $this->write($acting, $office, $reader, $known, $result, $spent, (int) ((hrtime(true) - $began) / 1_000_000));
+                $deployment = $now->deployment === null ? null : WorkforceDeployment::query()->with('version')->find($now->deployment->id);
+                // The person, the office and the employee as they are at this moment, for everything that is asked from here on.
+                $acting = $now->readAnew($reader, $office, $deployment);
+                $refused = $this->whyNot($acting, $office, $reader, $deployment, $known, $input);
+                $asked = $refused === null ? self::sameWork($acting, $known, $input) : null;
+                $use = function (array $before = [], ?SkillResult $already = null) use ($acting, $office, $reader, $deployment, $known, $input, $pulse, $began, $refused, $asked): SkillResult {
+                    [$result, $spent] = ($told = $refused ?? $already) === null ? $this->asked($acting, $deployment, $known, $input, $pulse ?? new NoPulse, $before) : [$told, null];
+                    $this->write($acting, $office, $reader, $known, $result, $spent, (int) ((hrtime(true) - $began) / 1_000_000), $asked);
 
-                return $result;
+                    return $result;
+                };
+
+                return $asked === null ? $use() : $this->once($asked, $acting, $office, $deployment, $known, $use);
             });
         } catch (OfficeIsClosed $closed) {
             return SkillResult::without(SkillResult::REFUSED, $closed->why);
@@ -74,17 +87,87 @@ final readonly class SkillDesk implements Contract
     }
 
     /**
-     * @param  array<string, mixed>  $input
-     * @return array{0: SkillResult, 1: Amounts|null}
+     * What leaves something behind does so once for one piece of work: whoever goes on after an interruption and asks
+     * with the same words is given what is there. Two who ask at the same moment wait for each other.
+     *
+     * @param  Closure(list<array{kind: string, id: int}>, SkillResult|null): SkillResult  $use
      */
-    private function asked(ActingFor $acting, WorkforceOffice $office, User $reader, ?WorkforceDeployment $deployment, Skill $skill, array $input, Pulse $pulse): array
+    private function once(string $asked, ActingFor $acting, WorkforceOffice $office, ?WorkforceDeployment $deployment, Skill $skill, Closure $use): SkillResult
     {
-        $refused = $this->whyNot($acting, $office, $reader, $deployment, $skill, $input);
+        DB::select('select pg_advisory_lock(hashtextextended(?, 0))', [$asked]);
 
-        if ($refused !== null) {
-            return [$refused, null];
+        try {
+            $isAFile = $skill instanceof Ability && array_any($skill->ways, static fn (Way $way): bool => $way instanceof MakesAFile);
+            $before = WorkforceSkillUse::query()->where(['order_id' => $acting->order?->id, 'asked' => $asked])->unless($isAFile, static fn ($uses) => $uses->where('state', SkillResult::DONE))->orderByDesc('id')->first();
+
+            // Made with a right that is gone since, it is no longer theirs to be given.
+            if ($before !== null && array_any($before->rests_on, fn (string $right): bool => ! OfficesInReach::holdsFor($acting->user, explode('@', $right)[0], $office) || ! in_array(explode('@', $right)[0], $this->mayUse($acting, $deployment, $skill), true))) {
+                $before = null;
+            }
+
+            // A file takes a while, so it is not made inside a transaction, and finds what it made of each set of books by itself.
+            if ($isAFile) {
+                return $use($before?->made ?? []);
+            }
+
+            if ($before !== null && ($before->coverage === null || $before->coverage['covered'] >= $before->coverage['of'])) {
+                return $use([], self::madeBefore($before));
+            }
+
+            // The record and the line that remembers it come together or not at all. What is paid for is begun by its desk,
+            // which starts nothing twice.
+            return $skill->definition()->cost === 'none' ? DB::transaction(static fn (): SkillResult => $use()) : $use();
+        } finally {
+            DB::select('select pg_advisory_unlock(hashtextextended(?, 0))', [$asked]);
+        }
+    }
+
+    /**
+     * What tells one thing to be done from another, for a piece of work that leaves something behind. A plan that was
+     * changed since is another piece of work, and so is another person.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    private static function sameWork(ActingFor $acting, Skill $skill, array $input): ?string
+    {
+        if ($acting->order === null || $skill->definition()->effect === 'none') {
+            return null;
         }
 
+        $plan = WorkforceOrder::query()->whereKey($acting->order->id)->value('plan_version');
+
+        return hash('sha256', (string) json_encode([(int) $acting->office->id, (int) $acting->order->id, $plan, (int) $acting->user->id, $skill->definition()->key, self::inOrder($input)]));
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $input
+     * @return array<array-key, mixed>
+     */
+    private static function inOrder(array $input): array
+    {
+        array_is_list($input) || ksort($input);
+
+        return array_map(static fn (mixed $one): mixed => is_array($one) ? self::inOrder($one) : $one, $input);
+    }
+
+    private static function madeBefore(WorkforceSkillUse $before): SkillResult
+    {
+        $said = Words::both('findings.made_before');
+        $made = array_map(static fn (array $one): array => ['kind' => (string) $one['kind'], 'id' => (int) $one['id']], $before->made);
+
+        return new SkillResult(
+            SkillResult::DONE, findings: [['key' => 'made_before', 'words' => $said, 'severity' => 'informational', 'rests_on' => []]],
+            sources: array_map(static fn (array $one): array => [...$one, 'title' => null, 'as_of' => null], $made), restsOn: $before->rests_on, made: $made,
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @param  list<array{kind: string, id: int}>  $before
+     * @return array{0: SkillResult, 1: Amounts|null}
+     */
+    private function asked(ActingFor $acting, ?WorkforceDeployment $deployment, Skill $skill, array $input, Pulse $pulse, array $before): array
+    {
         $most = $skill instanceof Ability ? $skill->atMost() : ($skill->definition()->cost === 'none' ? Amounts::nothing() : new Amounts);
         $purse = app(Purses::class)->open($acting, $most);
 
@@ -92,7 +175,7 @@ final readonly class SkillDesk implements Contract
             $result = match (true) {
                 ! $purse->allows($most) => SkillResult::without(SkillResult::REFUSED, 'budget'),
                 ! $pulse->beat($skill->definition()->key) => SkillResult::without(SkillResult::FAILED, 'stopped'),
-                default => $this->ceiling->within($this->mayUse($acting, $deployment, $skill), static fn (): SkillResult => $skill->run(new SkillCall($acting, $input, $pulse, $purse))),
+                default => $this->ceiling->within($this->mayUse($acting, $deployment, $skill), static fn (): SkillResult => Parts::apart(static fn (): SkillResult => $skill->run(new SkillCall($acting, $input, $pulse, $purse, $before)))),
             };
 
             return [$this->held($skill, $result), $purse->taken()];
@@ -219,10 +302,12 @@ final readonly class SkillDesk implements Contract
     }
 
     /**
+     * Some rights with those they mean nothing without.
+     *
      * @param  list<string>  $rights
      * @return list<string>
      */
-    private static function withWhatTheyStandOn(array $rights): array
+    public static function withWhatTheyStandOn(array $rights): array
     {
         for ($at = 0; $at < count($rights); $at++) {
             $rights = [...$rights, ...array_diff(Permissions::parentsOf($rights[$at]), $rights)];
@@ -263,12 +348,12 @@ final readonly class SkillDesk implements Contract
         );
     }
 
-    private function write(ActingFor $acting, WorkforceOffice $office, User $reader, Skill $skill, SkillResult $result, ?Amounts $spent, int $took): void
+    private function write(ActingFor $acting, WorkforceOffice $office, User $reader, Skill $skill, SkillResult $result, ?Amounts $spent, int $took, ?string $asked): void
     {
         WorkforceSkillUse::query()->create([
             'office_id' => $office->id, 'skill_key' => $skill->definition()->key, 'version' => $skill->definition()->version, 'on_behalf_of' => $reader->id,
             'deployment_id' => $acting->deployment?->id, 'order_id' => $acting->order?->id, 'state' => $result->state, 'why' => $result->why === null ? null : mb_substr($result->why, 0, 64),
-            'took_ms' => $took, 'sources' => array_count_values(array_column($result->sources, 'kind')), 'made' => $result->made, 'rests_on' => $result->restsOn, 'coverage' => $result->coverage,
+            'took_ms' => $took, 'asked' => $asked, 'sources' => array_count_values(array_column($result->sources, 'kind')), 'made' => $result->made, 'rests_on' => $result->restsOn, 'coverage' => $result->coverage,
             'cost' => $spent?->money, 'cost_currency' => $spent?->money === null ? null : $spent->currency, 'used_at' => now(),
         ]);
     }

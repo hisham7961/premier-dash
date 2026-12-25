@@ -6,10 +6,11 @@ namespace App\Domain\Workforce\Skills\Ways;
 
 use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Strategy\Figures\CompanyFigures;
-use App\Domain\Strategy\Figures\Figure as CompanyFigure;
+use App\Domain\Workforce\Skills\HowFarRead;
 use App\Domain\Workforce\Skills\Part;
 use App\Domain\Workforce\Skills\Parts;
 use App\Domain\Workforce\Skills\Reading;
@@ -54,7 +55,9 @@ final readonly class ReadsFigures implements Way
 
     public function take(SkillCall $call, Reading $reading): int
     {
-        return app(Parts::class)->eachCompany($call, function (Part $part) use ($call, $reading): void {
+        $reach = app(HowFarRead::class);
+
+        return app(Parts::class)->eachCompany($call, $reading, function (Part $part) use ($call, $reading, $reach): void {
             $today = app(EntityClock::class)->today($part->company);
             $days = isset($call->input['from'], $call->input['to']) ? DateRange::of($call->input['from'], $call->input['to']) : DateRange::preset($call->input['range'] ?? $this->usual, $today);
 
@@ -67,16 +70,16 @@ final readonly class ReadsFigures implements Way
                     return;
                 }
 
-                if (! $this->tell($reading, $part, $id, $days, '')) {
+                if (! $this->tell($reading, $reach, $part, $id, $days, '')) {
                     continue;
                 }
 
                 $told++;
-                $this->withTheDaysBefore && $this->tell($reading, $part, $id, $days->previous(), '.before');
+                $this->withTheDaysBefore && $this->tell($reading, $reach, $part, $id, $days->previous(), '.before');
             }
 
             match ($told) {
-                0 => $reading->without($part, SkillResult::REFUSED, 'not_permitted'),
+                0 => $reading->without(SkillResult::REFUSED, 'not_permitted'),
                 count($this->ids) => null,
                 default => $reading->unknown('not_permitted'),
             };
@@ -84,7 +87,7 @@ final readonly class ReadsFigures implements Way
     }
 
     /** False where the reader may not see it: then it is no figure without an amount, but nothing at all. */
-    private function tell(Reading $reading, Part $part, string $id, DateRange $days, string $end): bool
+    private function tell(Reading $reading, HowFarRead $reach, Part $part, string $id, DateRange $days, string $end): bool
     {
         $told = app(CompanyFigures::class)->metric($part->company, $id, $days);
 
@@ -92,31 +95,27 @@ final readonly class ReadsFigures implements Way
             return false;
         }
 
-        $reading->restsOn($told->metric->isAvailable() ? $told->needs : []);
+        // Where the company has several sets of books there is no figure over them, and each of them has one.
+        $reading->restsOn(array_any([$told->metric, ...array_column($told->parts, 'metric')], static fn (Metric $one): bool => $one->isAvailable()) ? $told->needs : []);
         $source = CompanyFigures::restsOn($id) ?? 'books';
-        $asOf = $days->endDate();
-        $basis = CompanyFigures::standsOnOneDay($id) ? null : $days->startDate().'/'.$asOf;
         $label = $end === '' ? self::called($id) : Words::both('ends.before', ['what' => self::called($id)['en'], 'what_ar' => self::called($id)['ar']]);
-        $reading->metric($id.$end, $label, self::plain($told), $part, $source, $asOf, $basis, self::unit($told));
+        $say = static function (Metric $metric, Part $of) use ($reading, $reach, $id, $end, $days, $label, $source, $told): void {
+            $far = $reach->ofFigure($of, $id, $days);
+            $isKnown = $metric->isAvailable() && ! $far->isNothing;
+            $metric->isAvailable() && $reading->reachedOnly($far);
+            $reading->metric(
+                $id.$end, $label, $isKnown || ! $metric->isAvailable() ? json_decode((string) json_encode($metric), true) : ['state' => 'unavailable', 'value' => null, 'reason' => $far->why], $of, $source,
+                $far->until, CompanyFigures::standsOnOneDay($id) ? null : $days->startDate().'/'.max($days->startDate(), $isKnown ? $far->until : $days->endDate()), $told->kind(),
+            );
+        };
+        $say($told->metric, $part);
 
         // Two accounts are told apart. There is no figure over them.
         foreach ($told->parts as $one) {
-            $of = new Part($part->company, ['company_id' => $one['company_id'], 'name' => $one['name'], 'connection_id' => 0, 'currency' => ''], $one['name']);
-            $reading->metric($id.$end, $label, json_decode((string) json_encode($one['metric']), true), $of, $source, $asOf, $basis, self::unit($told));
+            $say($one['metric'], new Part($part->company, ['company_id' => $one['company_id'], 'name' => $one['name'], 'connection_id' => 0, 'currency' => ''], $one['name']));
         }
 
         return true;
-    }
-
-    /** @return array<string, mixed> */
-    private static function plain(CompanyFigure $told): array
-    {
-        return json_decode((string) json_encode($told->metric), true);
-    }
-
-    private static function unit(CompanyFigure $told): ?string
-    {
-        return $told->kind();
     }
 
     /** @return array{en: string, ar: string} */

@@ -182,9 +182,18 @@ final class Reading
     }
 
     /** One reading of a part gave nothing: refused, without its data, or gone wrong. */
-    public function without(Part $part, string $state, string $why): void
+    public function without(string $state, string $why): void
     {
         $this->refused[] = [$state, $why];
+    }
+
+    /** Books that were not read to the last of these days, and how many of them were. */
+    public function reachedOnly(ReadSoFar $far): void
+    {
+        if ($far->why !== null) {
+            $this->unknown($far->why);
+            $far->days === null || $this->covered(...[...$far->days, 'days']);
+        }
     }
 
     /** How much of what was to be read was read. The narrower of two is kept. */
@@ -204,7 +213,7 @@ final class Reading
                 $all = $this->refused;
                 usort($all, static fn (array $a, array $b): int => array_search($a[0], self::GRAVEST, true) <=> array_search($b[0], self::GRAVEST, true));
 
-                return new SkillResult($all[0][0], $all[0][1], findings: $this->findings, unknown: array_values(array_unique([...array_column($all, 1), ...array_keys($this->unknown)])), restsOn: array_keys($this->restsOn));
+                return new SkillResult($all[0][0], $all[0][1], array_values($this->figures), findings: $this->findings, unknown: array_values(array_unique([...array_column($all, 1), ...array_keys($this->unknown)])), restsOn: array_keys($this->restsOn));
             }
 
             foreach ($this->refused as [, $why]) {
@@ -223,8 +232,9 @@ final class Reading
         );
     }
 
+    /** A figure without an amount says why it has none, and is no result. */
     private function isEmpty(): bool
     {
-        return $this->figures === [] && $this->tables === [] && count($this->findings) === $this->asides && $this->made === [];
+        return array_all($this->figures, static fn (Figure $one): bool => $one->value === null) && $this->tables === [] && count($this->findings) === $this->asides && $this->made === [];
     }
 }

@@ -51,7 +51,7 @@ final class SkillsController extends Controller
 
     public function review(ReviewSkillsRequest $request): JsonResponse
     {
-        $problems = $this->register->review($request->versions(), (string) $request->validated('note'), $request->user());
+        $problems = $this->register->review($request->versions(), (string) $request->validated('note'), $request->user(), $request->seen());
 
         return $problems === [] ? $this->index($request) : Refusal::because($problems, 'workforce_skills');
     }
@@ -69,7 +69,9 @@ final class SkillsController extends Controller
     {
         $off = $this->register->whyEachIsOff();
 
-        return array_map(fn (Skill $one): array => $this->shown->line($one) + self::standing($off[$one->definition()->key]), array_values($this->library->all()));
+        $seen = $this->register->stampsOf(array_keys($off));
+
+        return array_map(fn (Skill $one): array => $this->shown->line($one) + self::standing($off[$one->definition()->key]) + ['seen' => $seen[$one->definition()->key]], array_values($this->library->all()));
     }
 
     private function told(Skill $skill, User $reader, ContractCheck $check): JsonResponse
@@ -78,6 +80,7 @@ final class SkillsController extends Controller
         $governs = $reader->hasPermission(Permissions::WORKFORCE_GOVERN);
 
         return response()->json(['data' => $this->shown->whole($skill) + self::standing($this->register->whyOff($skill)) + [
+            'seen' => $this->register->stampsOf([$skill->definition()->key])[$skill->definition()->key],
             'check' => ['passed' => $found === [], 'found' => Refusal::notes(array_map(static fn (string $one): string => 'found:'.$one, $found), 'workforce_skills')],
             'versions' => $this->register->versionsOf($skill->definition()->key)->map(static fn (WorkforceSkill $one): array => [
                 'version' => $one->version, 'on' => $one->is_on, 'checked_at' => $one->checked_at?->toIso8601String(), 'reviewed_at' => $one->reviewed_at?->toIso8601String(),

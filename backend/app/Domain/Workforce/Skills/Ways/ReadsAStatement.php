@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Skills\Ways;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\ReportFile;
+use App\Domain\Workforce\Skills\HowFarRead;
 use App\Domain\Workforce\Skills\Part;
 use App\Domain\Workforce\Skills\Parts;
 use App\Domain\Workforce\Skills\Reading;
@@ -61,26 +63,36 @@ final readonly class ReadsAStatement implements Way
     {
         $report = ReportCatalogue::get(count($this->reports) > 1 ? $call->input['report'] : $this->reports[0]);
 
-        $read = function (Part $part) use ($call, $reading, $report): void {
+        $reach = app(HowFarRead::class);
+        $read = function (Part $part) use ($call, $reading, $report, $reach): void {
             if (! $call->for->user->hasPermission(Permissions::REPORTS_VIEW) || ! $report->permits($call->for->user)) {
-                $reading->without($part, SkillResult::REFUSED, 'not_permitted');
+                $reading->without(SkillResult::REFUSED, 'not_permitted');
 
                 return;
             }
 
             $days = isset($call->input['from'], $call->input['to']) ? DateRange::of($call->input['from'], $call->input['to'])
                 : DateRange::preset($call->input['range'] ?? $this->usual, app(EntityClock::class)->today($part->company));
-            $filters = ['from' => $days->startDate(), 'to' => $days->endDate(), ...$part->book === null ? [] : ['currency' => $part->book['currency'], 'companies' => [$part->book['company_id']]]];
-            $file = app(ReportFile::class)->build($report, $filters, $call->for->user, $reading->language);
-            $reading->restsOn(array_filter([Permissions::REPORTS_VIEW, $report->permission, $report->alsoRequires]));
+            $far = $reach->of($part, HowFarRead::sourcesOf($report) ?? [], $days->startDate(), $days->endDate());
+            $reading->reachedOnly($far);
 
-            if ($file['unavailable'] ?? false) {
-                $reading->without($part, SkillResult::REFUSED, 'report_cannot_answer');
+            if ($far->isNothing) {
+                $reading->without(SkillResult::REFUSED, (string) $far->why);
 
                 return;
             }
 
-            $this->tell($report, $file, $part, $reading, $days->endDate());
+            $filters = ['from' => $days->startDate(), 'to' => $days->endDate(), ...$part->book === null ? [] : ['currency' => $part->book['currency'], 'companies' => [$part->book['company_id']]]];
+            $file = app(ReportFile::class)->build($report, $filters, $call->for->user, $reading->language);
+            $reading->restsOn([Permissions::REPORTS_VIEW, ...CompanyAuthority::whatOpened($call->for->user, $report->opensWith(), $part->book === null ? [] : [$part->book['company_id']])]);
+
+            if ($file['unavailable'] ?? false) {
+                $reading->without(SkillResult::REFUSED, 'report_cannot_answer');
+
+                return;
+            }
+
+            $this->tell($report, $file, $part, $reading, $far->until);
         };
 
         if ($this->ofThePlatform) {

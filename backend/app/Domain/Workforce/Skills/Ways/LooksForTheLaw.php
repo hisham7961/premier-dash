@@ -52,7 +52,7 @@ final readonly class LooksForTheLaw implements CostsSomething, Way
         $place = Jurisdiction::query()->where('code', $call->input['place'])->first();
 
         if ($place === null) {
-            $reading->without($part, SkillResult::NEEDS_INPUT, 'place_not_known');
+            $reading->without(SkillResult::NEEDS_INPUT, 'place_not_known');
 
             return 1;
         }
@@ -65,7 +65,7 @@ final readonly class LooksForTheLaw implements CostsSomething, Way
                 $reading->unknown('desk:'.$problem);
             }
 
-            $reading->without($part, SkillResult::REFUSED, 'the_desk_refused');
+            $reading->without(SkillResult::REFUSED, 'the_desk_refused');
 
             return 1;
         }

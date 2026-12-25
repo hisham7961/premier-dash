@@ -96,6 +96,42 @@ final class EverySkillInEveryOfficeTest extends TestCase
         $this->assertSame([StrategyDecision::DRAFT], array_values(array_unique($this->pastTheDoors(static fn (): array => StrategyDecision::query()->withoutGlobalScopes()->pluck('state')->all()))));
     }
 
+    #[Test]
+    public function in_an_office_with_a_month_of_records_each_skill_answers_or_says_what_nobody_recorded(): void
+    {
+        $this->aMonthOfBooks();
+        $books = $this->mirror('ours');
+        $books->invoice('S/2', '2026-05-07', ['untaxed' => '100.000', 'tax' => '5.000', 'tax_odoo_id' => $books->tax('Five', null)]);
+        Http::fake();
+        Bus::fake();
+        $not = [];
+
+        foreach (app(SkillLibrary::class)->all() as $key => $skill) {
+            if ($skill->piece === null && ! ($result = $this->use($this->oursOffice, $key, self::somethingFor($key)))->isDone()) {
+                $not[$key] = $result->why;
+            }
+
+            // What is done has something to show for it.
+            isset($result) && $result->isDone() && $this->assertTrue($result->tables !== [] || $result->made !== [] || $result->findings !== [] || array_filter(self::amounts($result), is_string(...)) !== [], $key);
+        }
+
+        $nothing = ['abc_classes', 'stock_and_reorder', 'supplier_performance', 'subscriptions', 'legal_risks', 'new_country_rules', 'website_review', 'social_channels', 'reputation'];
+        // No law was read into this installation, no document is kept and no purse is open. None of it is a matter of rights.
+        $this->assertEquals(array_fill_keys($nothing, 'nothing_there') + array_fill_keys(['rule_lookup', 'product_rules', 'contract_review'], 'input_does_not_fit')
+            + array_fill_keys(['legal_research', 'public_research', 'product_and_price_research'], 'budget') + ['group_portfolio' => 'something_is_missing', 'read_scan' => 'something_is_missing', 'model_benchmark' => 'report_cannot_answer'], $not);
+    }
+
+    #[Test]
+    public function what_nobody_looked_at_yet_is_nothing_found_and_says_why(): void
+    {
+        foreach (['website_review', 'reputation'] as $skill) {
+            $result = $this->use($this->ownBooksOffice, $skill);
+            $this->assertSame([SkillResult::NOTHING_FOUND, 'nothing_there'], [$result->state, $result->why], $skill);
+            $this->assertContains('nobody_looked_yet', $result->unknown, $skill);
+            $this->assertNotSame([], $result->findings, $skill);
+        }
+    }
+
     /** @return list<string> */
     private function alsoBehind(Ability $skill): array
     {

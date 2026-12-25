@@ -38,9 +38,9 @@ abstract readonly class ForOneCompany implements Way
             throw new NotWithout('company');
         }
 
-        return app(Parts::class)->eachCompany($call, function (Part $part) use ($call, $reading): void {
+        return app(Parts::class)->eachCompany($call, $reading, function (Part $part) use ($call, $reading): void {
             if (! app(StrategySwitch::class)->isOnFor($part->company)) {
-                $reading->without($part, SkillResult::REFUSED, 'strategy_is_off');
+                $reading->without(SkillResult::REFUSED, 'strategy_is_off');
 
                 return;
             }
@@ -52,7 +52,7 @@ abstract readonly class ForOneCompany implements Way
             }
 
             if ($problems !== []) {
-                $reading->without($part, SkillResult::REFUSED, 'the_desk_refused');
+                $reading->without(SkillResult::REFUSED, 'the_desk_refused');
             }
         });
     }

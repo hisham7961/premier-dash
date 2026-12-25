@@ -11,6 +11,7 @@ use App\Domain\Workforce\Contracts\Skill;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\SkillDesk;
 use App\Domain\Workforce\Governance\Verdict;
+use App\Domain\Workforce\Skills\Figure;
 use App\Domain\Workforce\Skills\SkillDefinition;
 use App\Domain\Workforce\Skills\SkillRegister;
 use App\Domain\Workforce\Skills\SkillResult;
@@ -75,6 +76,38 @@ trait SkillWorld
         $number = $books->product($product);
         $order = $books->order('O/'.$number, '2026-05-04', [['product' => $number, 'ordered' => '2', 'subtotal' => $amount]], $partner === null ? [] : ['partner' => $partner]);
         DB::table('sales_order_items')->where('sales_order_id', $order->id)->update(['product_id' => DB::table('products')->where('odoo_connection_id', $books->company->odoo_connection_id)->where('odoo_id', $number)->value('id')]);
+    }
+
+    /**
+     * May 2026 in each of these books, read from Odoo to the last record: an invoice of the amount, an entry of the
+     * same amount as income, and 40 of rent paid from the bank. So the profit is twice the amount less 40, and the bank stands at -40.
+     *
+     * @param  array<string, string>  $amounts  by the books
+     */
+    private function aMonthOfBooks(array $amounts = ['ours' => '1000.500', 'gulf' => '100.000', 'riyadh' => '200.000']): void
+    {
+        foreach ($amounts as $which => $amount) {
+            $books = $this->mirror($which)->readEverything()->read('shipments', 'subscription_plans');
+            $buyer = $books->partner('Buyer of '.$which);
+            $books->invoice('S/1', '2026-05-04', ['untaxed' => $amount, 'partner' => $buyer]);
+            $books->entry('E/1', '2026-05-05', [[$books->account('asset_receivable', 'Debtors'), $amount, '0'], [$books->account('income', 'Sales'), '0', $amount]]);
+            $books->entry('E/2', '2026-05-06', [[$books->account('expense', 'Rent'), '40.000', '0'], [$books->account('asset_cash', 'Bank'), '0', '40.000']]);
+            $this->sell($which, 'Soap of '.$which, $amount, $buyer);
+        }
+    }
+
+    /** @return array<string, string|null> the amounts by key; null where one is not known */
+    private static function amounts(SkillResult $result): array
+    {
+        return array_column(array_map(static fn (Figure $one): array => [$one->key, $one->value], $result->figures), 1, 0);
+    }
+
+    /** The insider as the database knows them has these rights no longer. Whoever was read before is not told. */
+    private function takeAway(string ...$rights): void
+    {
+        $ids = DB::table('permissions')->whereIn('key', $rights)->pluck('id');
+        DB::table('permission_user')->where('user_id', $this->insider->id)->whereIn('permission_id', $ids)->delete();
+        DB::table('permission_role')->whereIn('permission_id', $ids)->delete();
     }
 
     /** @param  array<string, mixed>  $input */

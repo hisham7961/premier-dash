@@ -8,7 +8,10 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolRegistry;
+use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Workforce\Skills\Answers;
+use App\Domain\Workforce\Skills\HowFarRead;
 use App\Domain\Workforce\Skills\Part;
 use App\Domain\Workforce\Skills\Parts;
 use App\Domain\Workforce\Skills\Reading;
@@ -52,6 +55,12 @@ final readonly class AsksATool implements Way
         private ?array $gives = null,
     ) {}
 
+    /** The report it asks for, where the tool is the one that runs reports. */
+    public function report(): ?ReportDefinition
+    {
+        return $this->tool === 'run_report' && isset($this->always['report']) ? ReportCatalogue::get($this->always['report']) : null;
+    }
+
     public function tool(): string
     {
         return $this->tool;
@@ -79,7 +88,8 @@ final readonly class AsksATool implements Way
 
     public function take(SkillCall $call, Reading $reading): int
     {
-        $ask = fn (Part $part) => $this->ask($call, $reading, $part);
+        $reach = app(HowFarRead::class);
+        $ask = fn (Part $part) => $this->ask($call, $reading, $reach, $part);
         $parts = app(Parts::class);
 
         if ($this->of === self::OFFICE) {
@@ -88,10 +98,10 @@ final readonly class AsksATool implements Way
             return 1;
         }
 
-        return $this->of === self::BOOKS ? $parts->eachBook($call, $reading, $ask) : $parts->eachCompany($call, $ask);
+        return $this->of === self::BOOKS ? $parts->eachBook($call, $reading, $ask) : $parts->eachCompany($call, $reading, $ask);
     }
 
-    private function ask(SkillCall $call, Reading $reading, Part $part): void
+    private function ask(SkillCall $call, Reading $reading, HowFarRead $reach, Part $part): void
     {
         $registry = app(ToolRegistry::class);
         $arguments = $this->arguments($call->input);
@@ -110,13 +120,22 @@ final readonly class AsksATool implements Way
                 ToolRefused::FAILED, ToolRefused::BUDGET_SPENT, ToolRefused::UNKNOWN_TOOL => [SkillResult::FAILED, 'went_wrong'],
                 default => [SkillResult::REFUSED, $refused->reason],
             };
-            $reading->without($part, $state, $why);
+            $reading->without($state, $why);
+
+            return;
+        }
+
+        $far = Answers::reached($answer, $reach, $part, $this->report() === null ? HowFarRead::sourcesOfATool($this->tool) : HowFarRead::sourcesOf($this->report()) ?? []);
+        $far === null || $reading->reachedOnly($far);
+
+        if ($far?->isNothing) {
+            $reading->without(SkillResult::REFUSED, (string) $far->why);
 
             return;
         }
 
         $reading->restsOn($registry->restedOn($this->tool, $arguments, $call->for->user));
-        Answers::read($this->tool, $answer, $again, $reading, $part);
+        Answers::read($this->tool, $answer, $again, $reading, $part, $far?->until);
     }
 
     /**
