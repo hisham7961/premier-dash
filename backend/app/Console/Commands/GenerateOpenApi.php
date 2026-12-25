@@ -984,6 +984,7 @@ final class GenerateOpenApi extends Command
      * @var list<string>
      */
     private const CONFLICTS = [
+        'api.v1.workforce.offices.deployments.officer',
         'api.v1.workforce.offices.studio.approvers.index',
         'api.v1.workforce.offices.studio.proposals.index',
         'api.v1.workforce.offices.studio.templates.show',
@@ -1993,7 +1994,6 @@ final class GenerateOpenApi extends Command
         'api.v1.workforce.offices.versions.builder' => 'A version as it is written, step by step: what each says, what it began from, what is missing, what is worth a thought, and the next stage with who gives it and what stands in its way.',
         'api.v1.workforce.offices.versions.preview' => 'What the employee may do, sees and costs in this version for whoever asks, worked out by what decides at work, with the same in sentences.',
         'api.v1.workforce.offices.versions.compare' => 'A version beside another one of the same employee, named by its number in `with`, else beside the one in force or the one before: what differs, by step, and whether it takes new tests and a new approval.',
-        'api.v1.workforce.offices.deployments.history' => 'What happened to an employee, the newest first: its stages, those of its versions and its places, with who did it.',
         'api.v1.workforce.offices.deployments.moves' => 'What a move would do before anybody decides: state, department, desk and room, work in hand, and what it takes - permission, reason, handover, approval. Nothing is changed by asking.',
         'api.v1.workforce.offices.organisation' => 'Who works for whom in an office: people and employees in one tree, the line to a manager and the one to a reviewer apart, how each line came about, the places nobody has, and who was here before.',
         'api.v1.workforce.offices.colleagues.show' => 'One colleague by the number of their account: title, department, how they say they stand, what they answer for, who they manage and review, work in hand, and what they may approve or lack for it. Nothing is measured.',

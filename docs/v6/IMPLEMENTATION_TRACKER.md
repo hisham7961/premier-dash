@@ -32,6 +32,8 @@ State of the rows: `python3 tools/v6/matrix.py --count`. Order of the work: `han
 | 25 Dec 2026 | The words of a result are asked of a cheaper model where the evaluation shows that it is good enough for that kind of work; an employee can read how the models do | done |
 | 25 Dec 2026 | `gov`, its five pages: approvals of an office, one approval, governance, emergency control, the trail | joined, read (ten findings, five high) and mended with a test each; with them both tables of pages, of the web and of the server, are the same again |
 | 25 Dec 2026 | What results cost is read from the one ledger; runs about a record that is closed to the reader tell nothing of it | done |
-| | At work: `people`, `studio`, `chief`, `talk`, `ops`, `academy`, `arrange`, `office` | begun |
+| 25 Dec 2026 | `studio`: an employee is written from a role, a template, another one or nothing, looked at before anybody is asked, compared, proposed from what the office does; sensitive roles have a named approver. Seven pages | joined, read (ten findings, two high) and mended with a test each |
+| 25 Dec 2026 | `people`: one tree of people and AI, the page of each, promotion, moving, leaving and handing over, colleagues, my work over all offices; the officers of V4 and V5 take their place as employees. Six pages | joined, read (twelve findings, two high) and mended with a test each |
+| | At work: `chief`, `talk`, `ops`, `academy`, `arrange`, `office` | begun |
 | | Wave C: `phone2` to `phone4`, seams | not begun |
 | | Wave D: isolation and threats, speed, upgrade from V5 there and back, every page looked at, full regression, documents, Arabic report | not begun |

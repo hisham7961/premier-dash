@@ -210,7 +210,7 @@ final class StudioAddressesTest extends TestCase
 
         $history = $this->asks($this->insider, 'GET', "deployments/{$done->id}/history")->assertOk()->json('data');
         $this->assertSame(['active', 'approved', 'in_review', 'testing', 'draft'], array_values(array_map(static fn (array $one): string => $one['facts']['to'], array_filter($history, static fn (array $one): bool => $one['type'] === 'deployment.stage'))));
-        $this->assertSame((int) $this->appoints->id, $history[0]['by']['id']);
+        $this->assertSame('u'.$this->appoints->id, $history[0]['who']['id']);
     }
 
     #[Test]
