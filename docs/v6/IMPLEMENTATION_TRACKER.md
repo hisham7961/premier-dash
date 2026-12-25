@@ -20,7 +20,13 @@ State of the rows: `python3 tools/v6/matrix.py --count`. Order of the work: `han
 | 25 Dec 2026 | `base`, second half: 53 roles in 10 departments, employees with versions, states and approvals, departments, people, 31 addresses | joined; architecture and workforce tests green, web 2,845 |
 | 25 Dec 2026 | The independent reading of `base`: twelve findings, each shown by a probe, mended at their cause with a test each | joined; the guards, the workforce and the description of the addresses green (1,249 tests) |
 | 25 Dec 2026 | `move`, second half: seats of a table in an order the server can follow, feet that stay where they come down, folders from hand to hand, people on every floor | joined; engine 105 tests; five floors with 60 people from outside 150 draws and 542,000 triangles |
-| | At work: `board` (orders on the one task board), `skills`, `cost`, `memory`, `provision` (server), `work` (carrying orders out), `look` (the joined engine once more); the reading of the ceiling | begun |
-| | Then: `gov` (second half), `chief`, `studio`, `people`, `academy`, `quality`, `talk`, `ops`, `office`, `arrange` | not begun |
-| | Wave C: phone, seams | not begun |
+| 25 Dec 2026 | `provision`, server: desks, rooms, floors and looks that follow the registry, layouts with versions, room sets, the way to another company | joined; its reading is under way |
+| 25 Dec 2026 | `board`, `cost`, `memory`, `skills`: orders on the one task board, budgets and what is left of them, what an office knows, 58 skills over the engines of V1 to V5. Read by somebody who built none of them, and mended with a test each | joined; guards and workforce tests green (1,487) |
+| 25 Dec 2026 | `work`, server: runs with leases, steps, results with their evidence, kinds of work | joined; pages and reading under way |
+| 25 Dec 2026 | `gov`, second half, server: verdicts, levels, approvals of an office, permissions for a time, pauses and stops, one switch each for research, provider and model | joined; pages and reading under way |
+| 25 Dec 2026 | `look`: the joined engine once more beside the approved pictures: departments at the front, larger people, light by day, near on a phone | joined; engine 123 tests |
+| 25 Dec 2026 | The roles name the skills of the library and ask for the rights those take, held by a test | done |
+| | At work: `quality`, `people`, `studio`, `chief`, `phone1`, the pages of `gov` and `work`, the reading of `provision` | begun |
+| | Then: `talk`, `academy`, `ops`, `arrange`, `office` | not begun |
+| | Wave C: `phone2` to `phone4`, seams | not begun |
 | | Wave D: isolation and threats, speed, upgrade from V5 there and back, every page looked at, full regression, documents, Arabic report | not begun |
