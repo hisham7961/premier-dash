@@ -7,7 +7,6 @@ namespace App\Providers\Workforce;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRules;
 use App\Domain\Workforce\Contracts;
-use App\Domain\Workforce\Plans\AsksForApproval;
 use App\Domain\Workforce\Plans\ChiefPlanner;
 use App\Domain\Workforce\Plans\OpenProjects;
 use App\Domain\Workforce\Plans\OpensATask;
@@ -25,7 +24,7 @@ final class ChiefProvider extends ServiceProvider
         $this->app->bind(Contracts\Playbooks::class, WrittenPlaybooks::class);
         $this->app->bind(Contracts\Planner::class, ChiefPlanner::class);
         $this->app->bind(Contracts\Projects::class, OpenProjects::class);
-        $this->app->tag([OpensATask::class, AsksForApproval::class], AnswersASkill::class);
+        $this->app->tag([OpensATask::class], AnswersASkill::class);
     }
 
     public function boot(): void

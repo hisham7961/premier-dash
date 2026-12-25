@@ -71,8 +71,8 @@ final class Everyday extends Shelf
             self::skill('notify', 'notify', self::EVERYBODY, [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_USE_AI], [], instead: ['message_a_colleague', 'open_task'], data: 'internal', effect: 'notice', piece: 'talk',
                 takes: ['words' => Fields::words(500, 2)], requires: ['words']),
 
-            self::skill('ask_approval', 'ask_approval', self::EVERYBODY, [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_USE_AI], [], opens: [Permissions::WORKFORCE_ASSIGN], instead: ['decision_draft'], data: 'internal', effect: 'notice', piece: 'gov',
-                takes: ['what' => Fields::words(1000, 3), 'why' => Fields::words(4000)], requires: ['what'], version: 2),
+            self::skill('ask_approval', 'ask_approval', self::EVERYBODY, [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_USE_AI], [], instead: ['decision_draft'], data: 'internal', effect: 'notice', piece: 'gov',
+                takes: ['what' => Fields::words(1000, 3), 'why' => Fields::words(4000)], requires: ['what']),
 
             self::skill('review_work', 'review_work', ['audit', 'finance', 'legal', 'strategy', 'data'], [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_USE_AI], [], instead: ['own_figures_check', 'data_quality'], effect: 'draft', review: 'person', piece: 'quality',
                 takes: ['work' => Fields::number()], requires: ['work']),
