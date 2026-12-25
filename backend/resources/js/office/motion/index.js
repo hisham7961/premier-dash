@@ -1,47 +1,218 @@
 /**
- * Where people go. A first plain version: everybody is put at once where they belong.
+ * Where people go, and what they do there one after the other. The door of this part; see README.md of the office.
+ *
+ * `crowd.js` walks them (over `ground.js`, on `ways.js`, around each other by `steer.js`, through `doors.js`, into `places.js`),
+ * `gaze.js` says where they look. Here they are given their puppets and put into the picture. What is given is the truth: a
+ * figure is walked from where it is drawn to where it belongs, and nowhere else.
  */
-const ACTION = { works_at_desk: 'type', reads_at_desk: 'read', waits_at_desk: 'wait', sits_at_desk: 'sit', sits_in_meeting: 'listen', speaks_in_meeting: 'talk_sitting', reviews_standing: 'consider', stands_by: 'stand', stands_idle: 'stand' };
+import { Crowd, Person } from './crowd.js';
+import { Gaze } from './gaze.js';
+import { seeded } from './random.js';
 
-export function createMotion({ stage, cast, onReady, onLoading }) {
-    const people = new Map();
+const PER_PICTURE = 1300; // cells of the ways worked out at each picture
+const UNSEEN = 0.1; // seconds: the step of a floor nobody looks at
+const FINEST = 0.05;
+
+export function createMotion({ stage, cast, motion = 'full', onReady, onLoading }) {
+    const people = new Map(); // everybody who was given, loaded or not
+    const drawn = new Map(); // who is in the picture now: what places() gives
+    const groups = new Map(); // id → the gathering he is in
+    const voices = new Map();
+    let gatherings = [];
     let world = null;
+    let anew = true;
+    let ready = false;
+    let closed = false;
     let round = 0;
-    const settle = (person, f) => {
-        const seat = f.seat ? world.seats.get(f.seat) : null;
-        const room = world.rooms.get(f.room);
-        const place = seat ?? { floor: room.floor, x: room.centre.x, z: room.centre.z, turn: 0 };
-        Object.assign(person, { floor: place.floor, x: place.x, y: 0, z: place.z, turn: place.turn, walking: false, settled: true });
-        person.puppet.object.position.set(place.x, 0, place.z);
-        person.puppet.object.rotation.y = (place.turn * Math.PI) / 180;
-        stage.group(place.floor).add(person.puppet.object);
-        person.puppet.act(ACTION[f.posture] ?? 'stand', {});
-        stage.mark(f.id, { floor: place.floor, x: place.x, z: place.z, mark: f.mark ?? 'none' });
-    };
-    return {
-        setWorld(next) { world = next; },
-        async setFigures(list) {
-            const mine = ++round;
-            const here = list.filter((f) => f.posture !== 'away' && f.room);
-            const ids = new Set(here.map((f) => f.id));
-            for (const [id, person] of people) if (!ids.has(id)) { person.puppet.free(); stage.mark(id, null); people.delete(id); }
-            let done = 0;
-            for (const f of here) {
-                if (!people.has(f.id)) {
-                    const puppet = await cast.puppet(f.look, f.being);
-                    if (mine !== round) { puppet.free(); return; }
-                    puppet.object.userData.figure = f.id;
-                    people.set(f.id, { puppet });
-                }
-                settle(people.get(f.id), f);
-                onLoading?.((done += 1) / here.length);
-            }
-            stage.invalidate();
-            onReady?.();
+    let beat = 0;
+    const loading = new Set();
+    const late = new Map(); // floor → seconds not yet worked out
+
+    const crowd = new Crowd(stage, {
+        gone(person) {
+            drawn.delete(person.id);
+            stage.mark(person.id, null);
+            if (!person.puppet) return;
+            if (people.get(person.id)?.person === person) people.delete(person.id);
+            person.puppet.free();
+            person.puppet = null;
         },
-        setGatherings() {}, setMotion() {}, setVoice() {}, select() {},
-        update(dt) { for (const p of people.values()) p.puppet.update(dt, { seen: true, px: 100, calm: false }); },
-        places: () => people,
-        close() { for (const p of people.values()) p.puppet.free(); people.clear(); },
+    });
+
+    const remove = (id) => {
+        const one = people.get(id);
+        people.delete(id);
+        drawn.delete(id);
+        stage.mark(id, null);
+        crowd.drop(one.person);
+        one.person.puppet?.free();
+        one.person.puppet = null;
+    };
+
+    /** Puts what is worked out into the picture. */
+    const show = (one, floor, dt) => {
+        const { person: p, place } = one;
+        const { puppet } = p;
+        if (!puppet) return;
+        if (!p.shown || p.floor !== floor) { if (p.moved) { puppet.object.visible = p.shown; if (!p.shown) { stage.mark(p.id, null); one.marked = null; } } }
+        if (!p.shown) { drawn.delete(p.id); p.moved = false; return; }
+        if (p.moved || one.floor !== p.floor) {
+            if (one.floor !== p.floor) { stage.group(p.floor).add(puppet.object); one.floor = p.floor; }
+            puppet.object.visible = p.alpha > 0.02;
+            puppet.object.position.set(p.x, 0, p.z);
+            puppet.object.rotation.y = (p.turn * Math.PI) / 180;
+            if (one.alpha !== p.alpha) { one.alpha = p.alpha; puppet.fade?.(p.alpha); }
+        }
+        const mark = p.alpha < 0.5 ? 'none' : p.figure.mark ?? 'none';
+        if (p.moved || one.marked !== mark) { one.marked = mark; stage.mark(p.id, { floor: p.floor, x: p.x, z: p.z, mark }); }
+        p.moved = false;
+        Object.assign(place, { floor: p.floor, x: p.x, z: p.z, turn: p.turn, walking: p.walking, sitting: p.sitting, settled: p.settled });
+        if (p.alpha < 0.4) drawn.delete(p.id); else if (!drawn.has(p.id)) drawn.set(p.id, place);
+        if (p.floor !== floor || !dt) return;
+        if ((beat + one.n) % 8 === 0 || !one.view) one.view = stage.seen(p.floor, p.x, p.z);
+        one.sight.seen = one.view.seen; one.sight.px = one.view.px; one.sight.calm = motion !== 'full';
+        one.gaze.step(crowd.now, one.level, one.group, motion !== 'full');
+        puppet.update(dt, one.sight);
+    };
+
+    const showAll = (dt) => { const floor = current(); beat += 1; for (const one of people.values()) show(one, floor, dt); };
+    const current = () => stage.view?.floor?.() ?? world?.floors[0]?.id;
+
+    /** Who sits together, as somebody looks at it. */
+    const gather = () => {
+        for (const one of people.values()) one.group = null;
+        for (const g of gatherings) {
+            const group = { people: g.figures.map((id) => people.get(id)?.person).filter(Boolean), speaker: people.get(g.speaking)?.person ?? null };
+            for (const id of g.figures) if (people.has(id)) people.get(id).group = group;
+        }
+    };
+
+    const tellBusy = () => stage.busy('motion', Boolean(world) && (crowd.busy || (motion === 'full' && drawn.size > 0)));
+
+    const load = async (one, figure) => {
+        const puppet = await cast.puppet(figure.look, figure.being);
+        if (closed || people.get(figure.id) !== one) { puppet.free(); return false; }
+        puppet.object.userData.figure = figure.id;
+        puppet.object.visible = false;
+        if (voices.has(figure.id)) puppet.voice(voices.get(figure.id));
+        crowd.dress(one.person, puppet);
+        return true;
+    };
+
+    const levelOf = (one) => { one.level = world.floors.find((f) => f.id === (one.person.goal?.floor ?? one.person.floor))?.level ?? 0; };
+
+    const lay = (one, figure) => {
+        one.figure = figure;
+        one.gaze.wake();
+        if (motion === 'still' || one.first) { one.first = false; crowd.put(one.person, figure); } else crowd.send(one.person, figure);
+        if (people.has(figure.id)) levelOf(one);
+    };
+
+    return {
+        setWorld(next) {
+            world = next;
+            anew = true;
+            crowd.setWorld(next);
+            crowd.people.length = 0;
+            late.clear();
+            for (const one of people.values()) { one.floor = null; one.marked = null; }
+        },
+
+        /** The whole list each time. What is the same goes on; what is new is walked to. */
+        async setFigures(list) {
+            if (!world) return;
+            const mine = ++round;
+            const here = list.filter((f) => f.posture !== 'away' && f.room && world.rooms.has(f.room));
+            const ids = new Set(here.map((f) => f.id));
+            const at = anew;
+            for (const [id, one] of people) {
+                if (ids.has(id)) continue;
+                if (at || !one.person.puppet || motion === 'still' || !crowd.people.includes(one.person)) remove(id);
+                else { one.leaves = true; crowd.send(one.person, { ...one.figure, room: null, seat: null, posture: 'away' }); }
+            }
+            const loads = [];
+            for (const figure of here) {
+                let one = people.get(figure.id);
+                if (!one) {
+                    const person = new Person(figure.id, null);
+                    const random = seeded(figure.id);
+                    one = { person, figure, n: people.size, floor: null, alpha: 1, marked: null, place: { floor: null, x: 0, y: 0, z: 0, turn: 0, walking: false, sitting: false, settled: false }, view: null, sight: { seen: true, px: 100, calm: false }, gaze: new Gaze(person, random), group: null, level: 0, first: false };
+                    people.set(figure.id, one);
+                    if (at) { one.first = true; lay(one, figure); loads.push(load(one, figure)); } else loads.push(load(one, figure).then((is) => { if (is) { one.first = motion === 'still'; lay(one, one.figure); gather(); tellBusy(); stage.invalidate(); } }));
+                    continue;
+                }
+                const { look } = one.figure;
+                one.leaves = false;
+                if (at) one.first = true;
+                if (one.person.puppet || at) lay(one, figure);
+                else one.figure = figure; // still loading: he begins with the latest
+                if (one.person.puppet && JSON.stringify(look) !== JSON.stringify(figure.look)) one.person.puppet.wear(figure.look);
+            }
+            gather();
+            showAll(0);
+            tellBusy();
+            stage.invalidate();
+            let done = 0;
+            for (const l of loads) { loading.add(l); l.finally(() => { loading.delete(l); done += 1; if (!ready) onLoading?.(done / loads.length); }).catch(() => {}); }
+            while (loading.size) await Promise.all(loading);
+            if (closed || mine !== round) return;
+            showAll(0);
+            tellBusy();
+            stage.invalidate();
+            if (!ready) { ready = true; onReady?.(); }
+        },
+
+        setGatherings(list) {
+            const before = new Map(gatherings.map((g) => [g.id, g.speaking]));
+            gatherings = list ?? [];
+            gather();
+            for (const g of gatherings) if (before.get(g.id) !== g.speaking) for (const id of g.figures) people.get(id)?.gaze.wake();
+            stage.invalidate();
+        },
+
+        setMotion(next) {
+            if (next === motion) return;
+            motion = next;
+            if (next === 'still' && world) { for (const one of [...people.values()]) if (one.leaves) remove(one.person.id); else if (one.person.puppet) crowd.put(one.person, one.figure); crowd.chairs.clear(); showAll(0); }
+            tellBusy();
+            stage.invalidate();
+        },
+
+        setVoice(id, voice) {
+            if (voice) voices.set(id, voice); else voices.delete(id);
+            people.get(id)?.person.puppet?.voice(voice ?? null);
+            stage.busy('voice', voices.size > 0);
+        },
+
+        select() {}, // the ring is drawn by the stage; nobody stops because somebody looked at him
+
+        /** Once before each picture. A long pause is no long step: time goes on from where it stood. */
+        update(dt) {
+            if (!world || !(dt > 0)) return;
+            anew = false;
+            let left = Math.min(dt, 0.1);
+            const whole = left;
+            const seen = current();
+            crowd.turn(left, PER_PICTURE);
+            for (; left > 1e-6; left -= FINEST) crowd.step(seen, Math.min(left, FINEST));
+            for (const floor of world.floors) {
+                if (floor.id === seen) { late.set(floor.id, 0); continue; }
+                const due = (late.get(floor.id) ?? 0) + whole;
+                if (due >= UNSEEN) { crowd.step(floor.id, due); late.set(floor.id, 0); } else late.set(floor.id, due);
+            }
+            showAll(whole);
+            tellBusy();
+        },
+
+        places: () => drawn,
+        stats: () => ({ faded: crowd.faded, walking: crowd.people.reduce((n, p) => n + (p.walking ? 1 : 0), 0) }),
+
+        close() {
+            closed = true;
+            stage.busy('motion', false);
+            stage.busy('voice', false);
+            for (const id of [...people.keys()]) remove(id);
+        },
+        crowd, // for the tests of this folder only
     };
 }

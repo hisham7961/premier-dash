@@ -28,11 +28,12 @@ function executive(id, label) {
     };
 }
 
-function meeting(id, label, big) {
+/** The review wall stands across from the door: `back` where the door is on the far side. */
+function meeting(id, label, big, back = false) {
     const w = big ? 8.4 : 6;
     return {
         id, label, kind: big ? 'board' : 'meeting', w, finish: 'carpet_navy', tint: 'teal',
-        pieces: [{ id: `${id}.t1`, kind: big ? 'table_12' : 'table_8', x: w / 2, z: 3.1 }, { id: `${id}.r1`, kind: 'review_wall', x: w / 2, z: 0.2 }],
+        pieces: [{ id: `${id}.t1`, kind: big ? 'table_12' : 'table_8', x: w / 2, z: back ? 2.9 : 3.1 }, back ? { id: `${id}.r1`, kind: 'review_wall', x: w / 2, z: 5.8, turn: 180 } : { id: `${id}.r1`, kind: 'review_wall', x: w / 2, z: 0.2 }],
     };
 }
 
@@ -80,14 +81,14 @@ export const LAYOUTS = {
     company: () => ({
         id: 'company', version: 1,
         floors: [storey('f1', 'Ground floor', [department('r1', 'Finance', 6, 'navy'), executive('r2', 'Finance director'), department('r3', 'Law', 4, 'walnut'), meeting('r4', 'Board room', true), department('r5', 'Audit', 2, 'stone')],
-            [reception('r6', 'Reception'), department('r7', 'Commerce', 5, 'teal'), department('r8', 'Operations', 4, 'sand'), meeting('r9', 'Meeting room'), lounge('r10', 'Lounge')], true)],
+            [reception('r6', 'Reception'), department('r7', 'Commerce', 5, 'teal'), department('r8', 'Operations', 4, 'sand'), meeting('r9', 'Meeting room', false, true), lounge('r10', 'Lounge')], true)],
     }),
     group: () => ({
         id: 'group', version: 1,
         floors: [
             storey('f1', 'Ground floor', [department('r1', 'Commerce', 8, 'teal'), department('r2', 'Marketing', 6, 'sand'), meeting('r3', 'Meeting room 1')], [reception('r4', 'Reception'), department('r5', 'Operations', 8, 'stone'), lounge('r6', 'Lounge')], true),
             storey('f2', 'First floor', [department('r7', 'Finance', 8, 'navy'), department('r8', 'Law', 6, 'walnut'), meeting('r9', 'Meeting room 2')], [department('r10', 'Products', 6, 'green'), department('r11', 'Data', 6, 'teal'), department('r12', 'Audit', 3, 'stone')], false),
-            storey('f3', 'Second floor', [executive('r13', 'Chief of Staff'), executive('r14', 'Finance'), executive('r15', 'Strategy'), executive('r16', 'Law')], [meeting('r17', 'Board room', true), department('r18', 'Shared specialists', 4, 'navy'), lounge('r19', 'Lounge')], false),
+            storey('f3', 'Second floor', [executive('r13', 'Chief of Staff'), executive('r14', 'Finance'), executive('r15', 'Strategy'), executive('r16', 'Law')], [meeting('r17', 'Board room', true, true), department('r18', 'Shared specialists', 4, 'navy'), lounge('r19', 'Lounge')], false),
         ],
     }),
 };
