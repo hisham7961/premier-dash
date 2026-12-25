@@ -11,6 +11,7 @@ use App\Domain\Workforce\Skills\SkillResult;
 use App\Domain\Workforce\Work\RunCarrier;
 use App\Domain\Workforce\Work\RunTurns;
 use App\Jobs\Workforce\CarryARun;
+use App\Models\Approval;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceRun;
@@ -114,6 +115,19 @@ final class CarriedOutTest extends TestCase
         self::assertSame([Stage::Blocked, 'not_permitted'], [$this->stageOf($order), $order->stage_reason]);
         self::assertSame(0, $this->skillsHere->times('business_signals'));
         self::assertSame('refused', $this->lastRun($order)->steps->firstWhere('kind', 'skill')->state);
+    }
+
+    #[Test]
+    public function an_approval_names_the_act_a_rule_wants_a_yes_for_and_none_where_a_question_was_asked(): void
+    {
+        foreach ([['why:policy_wants_approval', ['read_records']], ['why:something_else', []]] as [$why, $acts]) {
+            $this->skillsDo(['sales' => new SkillResult(SkillResult::REFUSED, 'needs_approval', unknown: ['approval:workforce.work.approve', $why])]);
+            $order = $this->queued($this->oursOffice);
+            $this->begin($order);
+            $this->aWorkerComes();
+            self::assertSame(Stage::NeedsApproval, $this->stageOf($order));
+            self::assertSame($acts, Approval::query()->withoutGlobalScopes()->pending()->where('subject_id', $order->id)->sole()->payload['acts']);
+        }
     }
 
     #[Test]

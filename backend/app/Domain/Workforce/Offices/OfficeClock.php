@@ -20,7 +20,18 @@ final readonly class OfficeClock
 
     public function today(WorkforceOffice $office): CarbonImmutable
     {
-        return ReadOnce::of('today in the office '.$office->id, fn (): CarbonImmutable => $this->clock->today(LegalEntity::query()->withoutGlobalScopes()->findOrFail($office->companyIds()[0])));
+        return ReadOnce::of('today in the office '.$office->id, fn (): CarbonImmutable => $this->clock->today(self::companyOf($office)));
+    }
+
+    /** The moment a day begins there, as it is kept: in UTC. */
+    public function dayStart(WorkforceOffice $office, string $day): CarbonImmutable
+    {
+        return CarbonImmutable::parse($day, $this->clock->zoneOf(self::companyOf($office))['zone'])->startOfDay()->utc();
+    }
+
+    private static function companyOf(WorkforceOffice $office): LegalEntity
+    {
+        return LegalEntity::query()->withoutGlobalScopes()->findOrFail($office->companyIds()[0]);
     }
 
     /** The zone its days begin and end in. */

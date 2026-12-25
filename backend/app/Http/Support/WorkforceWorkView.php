@@ -19,30 +19,31 @@ use Illuminate\Support\Facades\Lang;
 final class WorkforceWorkView
 {
     /** @return array<string, mixed> */
-    public static function run(WorkforceRun $run, WorkforceOffice $office, User $reader, bool $withSteps = false): array
+    public static function run(WorkforceRun $run, WorkforceOffice $office, User $reader, bool $withSteps = false, bool $isClosed = false): array
     {
         $seen = $run->seen();
         $costs = OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_VIEW_COSTS, $office);
 
         return [
             'id' => (int) $run->id, 'order_id' => $run->order_id, 'number' => $run->number, 'attempt' => $run->attempt, 'state' => $seen->state, 'state_text' => Words::text('workforce_work.run_states.'.$seen->state), 'outcome' => $run->outcome,
-            'outcome_text' => $run->outcome === null ? null : Words::text('workforce_work.outcomes.'.$run->outcome), 'why' => $run->why === null ? null : WorkforceOrderView::why($run->why), 'plan_version' => $run->plan_version,
-            'who' => Who::employee($run->deployment), 'version' => $run->version?->number, 'method' => $run->method_key === null ? null : ['key' => $run->method_key, 'version' => $run->method_version],
+            'outcome_text' => $run->outcome === null ? null : Words::text('workforce_work.outcomes.'.$run->outcome), 'why' => $isClosed || $run->why === null ? null : WorkforceOrderView::why($run->why), 'plan_version' => $run->plan_version,
+            'who' => Who::employee($run->deployment), 'version' => $run->version?->number, 'method' => $isClosed || $run->method_key === null ? null : ['key' => $run->method_key, 'version' => $run->method_version],
             'queued_at' => $run->queued_at->toIso8601String(), 'not_before' => $run->not_before?->toIso8601String(), 'began_at' => $run->began_at?->toIso8601String(), 'heard_at' => $run->heard_at?->toIso8601String(), 'ended_at' => $run->ended_at?->toIso8601String(),
-            'seconds' => $run->seconds, 'taken_up' => $run->taken_up, 'step' => $seen->step, 'steps_done' => $run->steps_done, 'steps_known' => $run->steps_known,
+            'seconds' => $run->seconds, 'taken_up' => $run->taken_up, 'step' => $isClosed ? null : $seen->step, 'steps_done' => $run->steps_done, 'steps_known' => $run->steps_known,
             'cost' => $costs ? ['amount' => $run->cost, 'currency' => $run->cost_currency, 'tokens' => $run->tokens, 'pages' => $run->pages] : null,
-        ] + ($withSteps ? ['steps' => $run->steps->map(static fn (WorkforceRunStep $one): array => self::step($one, $office, $reader, $costs))->all()] : []);
+        ] + ($withSteps ? ['steps' => $run->steps->map(static fn (WorkforceRunStep $one): array => self::step($one, $office, $reader, $costs, $isClosed))->all()] : []);
     }
 
     /** @return array<string, mixed> */
-    private static function step(WorkforceRunStep $step, WorkforceOffice $office, User $reader, bool $costs): array
+    private static function step(WorkforceRunStep $step, WorkforceOffice $office, User $reader, bool $costs, bool $isAboutSomethingClosed): array
     {
-        $isClosed = array_any($step->rests_on ?? [], static fn (string $one): bool => ! OfficesInReach::holdsFor($reader, $one, $office));
+        $isClosed = $isAboutSomethingClosed || array_any($step->rests_on ?? [], static fn (string $one): bool => ! OfficesInReach::holdsFor($reader, $one, $office));
         $given = $isClosed || $step->kind !== 'skill' ? null : $step->given();
 
         return [
-            'position' => $step->position, 'key' => $step->key, 'kind' => $step->kind, 'title' => $step->title['en'], 'title_ar' => $step->title['ar'], 'skill' => $step->skill_key, 'skill_version' => $step->skill_version, 'may_be_missing' => $step->may_be_missing,
-            'state' => $step->state, 'state_text' => Words::text('workforce_work.step_states.'.$step->state), 'why' => $step->why === null ? null : WorkforceOrderView::why($step->why), 'tries' => $step->tries, 'began_at' => $step->began_at?->toIso8601String(), 'ended_at' => $step->ended_at?->toIso8601String(),
+            'position' => $step->position, 'key' => $isAboutSomethingClosed ? null : $step->key, 'kind' => $step->kind, 'title' => $isAboutSomethingClosed ? null : $step->title['en'], 'title_ar' => $isAboutSomethingClosed ? null : $step->title['ar'],
+            'skill' => $isAboutSomethingClosed ? null : $step->skill_key, 'skill_version' => $isAboutSomethingClosed ? null : $step->skill_version, 'may_be_missing' => $step->may_be_missing,
+            'state' => $step->state, 'state_text' => Words::text('workforce_work.step_states.'.$step->state), 'why' => $isAboutSomethingClosed || $step->why === null ? null : WorkforceOrderView::why($step->why), 'tries' => $step->tries, 'began_at' => $step->began_at?->toIso8601String(), 'ended_at' => $step->ended_at?->toIso8601String(),
             // What came out in short. The result itself is read as a result, with the rights it asks for.
             'gave' => $given === null ? null : ['figures' => count($given->figures), 'tables' => count($given->tables), 'findings' => count($given->findings), 'sources' => count($given->sources), 'unknown' => count($given->unknown)],
             'is_closed_to_you' => $isClosed, 'is_kept_from_before' => $step->kept_from !== null,

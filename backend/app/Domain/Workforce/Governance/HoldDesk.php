@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Governance;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Runner;
 use App\Domain\Workforce\Offices\OfficeContext;
@@ -37,28 +38,32 @@ final readonly class HoldDesk
 
     public const RESEARCH_OF_THE_LAW = 'the_law_is_not_read_meanwhile';
 
+    public const BEYOND_THEIR_OFFICES = 'offices_beyond_yours_rest_as_well';
+
     public function __construct(private HoldBook $book, private OfficeDesk $offices, private StaffDesk $staff, private OfficeTrail $trail, private OfficeContext $context, private Runner $runner) {}
 
     /** Nothing is changed by asking. */
-    public function foresee(?WorkforceOffice $office, string $scope, ?int $target, User $by): Reckoning
+    public function foresee(?WorkforceOffice $office, string $scope, ?int $target, User $by, ?string $kind = null): Reckoning
     {
         $hold = $this->unsaved($office, $scope, $target);
-        $problems = $this->whyNotPlaced($office, $scope, $target, $by, $this->kindOf($scope));
+        $problems = $this->whyNotPlaced($office, $scope, $target, $by, $kind ?? $this->kindOf($scope));
 
         if (array_intersect($problems, ['not_permitted', 'nothing_there']) !== []) {
             return new Reckoning($problems, [], ['running' => 0, 'waiting' => 0, 'employees' => 0, 'offices' => 0], [], []);
         }
 
         $settled = array_map(static fn (Stage $one): string => $one->value, array_filter(Stage::cases(), static fn (Stage $one): bool => $one->isSettled()));
-        $running = $this->book->running($hold)->count();
+        // Whoever administers the center stops every office, and is told the figures of those they reach.
+        $told = $this->officesTold($office, $by);
+        $running = $this->book->running($hold)->whereIn('office_id', $told)->count();
         $work = [
             'running' => $running,
-            'waiting' => $this->book->under($hold)->whereNotIn('stage', $settled)->count() - $running,
-            'employees' => $this->employeesUnder($hold)->count(),
-            'offices' => $scope === WorkforceHold::EVERYTHING ? WorkforceOffice::query()->whateverTheOffice()->where('state', '<>', WorkforceOffice::OFF)->count() : 1,
+            'waiting' => $this->book->under($hold)->whereIn('office_id', $told)->whereNotIn('stage', $settled)->count() - $running,
+            'employees' => $this->employeesUnder($hold)->whereIn('office_id', $told)->count(),
+            'offices' => $office !== null ? 1 : WorkforceOffice::query()->whateverTheOffice()->whereKey($told)->where('state', '<>', WorkforceOffice::OFF)->count(),
         ];
 
-        return new Reckoning($problems, $this->warnings($hold), $work,
+        return new Reckoning($problems, $this->warnings($hold, $by), $work,
             ['work_by_hand', 'the_older_centers', 'reading_what_stands', ...($scope === WorkforceHold::BUDGET ? ['work_that_costs_nothing'] : [])],
             ['what_was_sent_is_paid', ...($running > 0 ? ['the_step_that_runs'] : [])]);
     }
@@ -71,7 +76,7 @@ final readonly class HoldDesk
     {
         $kind ??= $this->kindOf($scope);
         $problems = [...$this->whyNotPlaced($office, $scope, $target, $by, $kind), ...(trim($why) === '' ? ['say_why'] : [])];
-        $problems = $problems !== [] ? $problems : array_values(array_diff($this->warnings($this->unsaved($office, $scope, $target)), $confirmed) === [] ? [] : ['confirm_what_it_means']);
+        $problems = $problems !== [] ? $problems : array_values(array_diff($this->warnings($this->unsaved($office, $scope, $target), $by), $confirmed) === [] ? [] : ['confirm_what_it_means']);
 
         if ($problems !== []) {
             return [null, $problems];
@@ -127,7 +132,8 @@ final readonly class HoldDesk
     {
         return match ($scope) {
             WorkforceHold::EVERYTHING => $by->hasPermission(P::WORKFORCE_ADMINISTER) || $this->holdsItInEveryOffice($by, [P::WORKFORCE_STOP, P::WORKFORCE_GOVERN]),
-            WorkforceHold::OFFICE => $this->holdsOne($by, [P::WORKFORCE_STOP, P::WORKFORCE_GOVERN, P::WORKFORCE_ADMINISTER], $office),
+            // The desk of the offices keeps their state, so it is its right that is asked and offered here.
+            WorkforceHold::OFFICE => $this->holdsOne($by, OfficeDesk::takes(WorkforceOffice::ON, WorkforceOffice::PAUSED), $office),
             WorkforceHold::EMPLOYEE => $this->holdsOne($by, [P::WORKFORCE_STOP, P::WORKFORCE_APPOINT], $office),
             WorkforceHold::BUDGET => $this->holdsOne($by, [P::WORKFORCE_STOP, P::WORKFORCE_GOVERN, P::WORKFORCE_MANAGE_BUDGETS], $office),
             WorkforceHold::SCHEDULE => $this->holdsOne($by, [P::WORKFORCE_STOP, P::WORKFORCE_GOVERN, P::WORKFORCE_SCHEDULE], $office),
@@ -171,9 +177,19 @@ final readonly class HoldDesk
     }
 
     /** @return list<string> */
-    private function warnings(WorkforceHold $hold): array
+    private function warnings(WorkforceHold $hold, User $by): array
     {
-        return $hold->scope !== WorkforceHold::BUDGET && $this->employeesUnder($hold)->whereHas('employee', static fn ($one) => $one->withoutGlobalScopes()->where('officer', 'legal'))->exists() ? [self::LAW] : [];
+        return array_keys(array_filter([
+            self::LAW => $hold->scope !== WorkforceHold::BUDGET && $this->employeesUnder($hold)->whereHas('employee', static fn ($one) => $one->withoutGlobalScopes()->where('officer', 'legal'))->exists(),
+            self::BEYOND_THEIR_OFFICES => $hold->office_id === null && WorkforceOffice::query()->whateverTheOffice()->where('state', '<>', WorkforceOffice::OFF)->whereKeyNot($this->officesTold(null, $by))->exists(),
+        ]));
+    }
+
+    /** @return list<int> the offices whose work this reader is told of: the one they stand in, or each they reach */
+    public function officesTold(?WorkforceOffice $office, User $reader): array
+    {
+        return $office !== null ? [(int) $office->id] : ReadOnce::of('the offices '.$reader->id.' is told of', static fn (): array => WorkforceOffice::query()->whateverTheOffice()->with('members')->orderBy('id')->get()
+            ->filter(static fn (WorkforceOffice $one): bool => OfficesInReach::reaches($reader, $one))->map(static fn (WorkforceOffice $one): int => (int) $one->id)->values()->all());
     }
 
     /** @return Builder<WorkforceDeployment> those at work now who would stand still */
@@ -212,7 +228,8 @@ final readonly class HoldDesk
         return $employee->state !== WorkforceDeployment::SUSPENDED ? [] : $this->staff->move($employee, $employee->suspended_from ?? WorkforceDeployment::ACTIVE, $by, $why);
     }
 
-    private function unsaved(?WorkforceOffice $office, string $scope, ?int $target): WorkforceHold
+    /** What would be asked for, without asking for it. */
+    public function unsaved(?WorkforceOffice $office, string $scope, ?int $target): WorkforceHold
     {
         $column = WorkforceHold::NAMED_BY[$scope] ?? null;
 

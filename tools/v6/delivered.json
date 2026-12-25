@@ -46,9 +46,10 @@
  },
  "S1.6": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Governance/Acts.php backend/app/Domain/Workforce/Governance/Resolver.php",
+  "evidence": "backend/app/Domain/Workforce/Governance/Acts.php backend/app/Domain/Workforce/Governance/Resolver.php backend/resources/js/pages/workforce/gov/GovernancePage.vue",
   "tests": [
-   "what_is_never_done_is_done_by_nobody_at_any_level_with_anything_lent_or_approved"
+   "what_is_never_done_is_done_by_nobody_at_any_level_with_anything_lent_or_approved",
+   "levels say what is done when asked and what is begun by itself, and what nobody ever does"
   ],
   "remaining": "What may be done, from which level and what never stand and are tested. The skills that do it belong to other pieces."
  },
@@ -73,15 +74,33 @@
   ],
   "remaining": "Dividing work, playbooks and schedules come with the pieces chief and ops; the same on the phone"
  },
- "D06": {
+ "D05": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Governance/Resolver.php backend/app/Domain/Workforce/Governance/GrantDesk.php backend/app/Domain/Workforce/Governance/HoldDesk.php backend/app/Domain/Workforce/Governance/ApprovalCenter.php docs/v6/GOVERNANCE_ISOLATION_AND_APPROVALS.md",
+  "evidence": "backend/app/Domain/Workforce/Quality/Measures.php backend/app/Domain/Workforce/Quality/ModelFit.php backend/app/Domain/Workforce/Quality/Advice.php backend/app/Http/Controllers/Api/V1/Workforce/Quality/PerformanceController.php backend/tests/Feature/Workforce/Quality/MeasuresTest.php backend/tests/Feature/Workforce/Quality/AdviceTest.php backend/resources/js/pages/workforce/quality/PerformancePage.vue backend/resources/js/pages/workforce/quality/EmployeePage.vue backend/resources/js/pages/workforce/quality/AdvicePage.vue backend/resources/js/pages/workforce/quality/ModelsPage.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs backend/app/Domain/Workforce/Work/WordsForAResult.php backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php",
+  "tests": [
+   "an_invented_month_counted_by_hand",
+   "routing_takes_the_cheaper_one_where_it_is_good_enough_and_was_asked_the_same",
+   "the_same_finding_three_times_asks_for_training_and_twice_does_not",
+   "performance goes by department and tells what is missing from nought, and never puts anybody first",
+   "advice says what speaks for it and leads to where it is decided, and only whoever may change staff is led there",
+   "the models of each kind of work say whether they fit, on what cases, and what may not be handed to a cheaper one",
+   "the_words_are_asked_of_the_cheaper_model_that_was_shown_to_be_good_enough"
+  ],
+  "remaining": "The ways into the Academy open with the piece academy"
+ },
+ "D06": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Governance/Resolver.php backend/app/Domain/Workforce/Governance/GrantDesk.php backend/app/Domain/Workforce/Governance/HoldDesk.php backend/app/Domain/Workforce/Governance/ApprovalCenter.php docs/v6/GOVERNANCE_ISOLATION_AND_APPROVALS.md backend/resources/js/pages/workforce/gov/ApprovalsPage.vue backend/resources/js/pages/workforce/gov/ApprovalPage.vue backend/resources/js/pages/workforce/gov/GovernancePage.vue backend/resources/js/pages/workforce/gov/EmergencyPage.vue backend/resources/js/pages/workforce/gov/TrailPage.vue",
   "tests": [
    "permissions_are_lent_by_somebody_else_who_holds_them_until_a_day_and_taken_back_at_once",
    "a_rule_is_set_by_who_governs_and_the_one_before_stays_on_record",
-   "whoever_may_pause_lets_go_on_and_a_stop_is_lifted_by_who_governs_with_a_reason"
-  ],
-  "remaining": "The pages are not built; the addresses stand."
+   "whoever_may_pause_lets_go_on_and_a_stop_is_lifted_by_who_governs_with_a_reason",
+   "a version is shown with what it changes, its test, its budget, who asks, who may decide and until when",
+   "lent permissions say what for, until when and by whom, and are taken back with a reason",
+   "a rule is set with what the server offers, and ended with a reason",
+   "stopping an office says first what it does, and every warning is confirmed",
+   "the trail tells who did what and what changed in words, one it does not know as well"
+  ]
  },
  "D11": {
   "state": "partial",
@@ -155,10 +174,12 @@
  },
  "S3.9": {
   "state": "tested",
-  "evidence": "backend/app/Domain/Workforce/Governance/ApprovalCenter.php backend/app/Http/Controllers/Api/V1/Workforce/Gov/ApprovalsController.php backend/app/Domain/Approvals/ApprovalGate.php",
+  "evidence": "backend/app/Domain/Workforce/Governance/ApprovalCenter.php backend/app/Http/Controllers/Api/V1/Workforce/Gov/ApprovalsController.php backend/app/Domain/Approvals/ApprovalGate.php backend/resources/js/pages/workforce/gov/ApprovalsPage.vue",
   "tests": [
    "what_the_company_asks_elsewhere_is_told_here_and_answered_there",
-   "an_employee_says_yes_to_nothing_whoever_it_works_for"
+   "an_employee_says_yes_to_nothing_whoever_it_works_for",
+   "the older centers stand in the same list and lead to their own pages",
+   "a request of the legal center is answered there, and an old one says who decided it and what"
   ]
  },
  "S4.1": {
@@ -179,6 +200,19 @@
    "every_role_speaks_both_languages_and_stands_on_what_exists"
   ],
   "remaining": ""
+ },
+ "S4.4": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Quality/Auditing.php backend/app/Domain/Workforce/Quality/WhoMayReview.php backend/app/Domain/Workforce/Quality/AiLook.php backend/tests/Feature/Workforce/Quality/AuditingTest.php backend/app/Domain/Workforce/Quality/ReadsAColleaguesWork.php backend/tests/Feature/Workforce/Quality/IndependenceTest.php backend/resources/js/pages/workforce/quality/QualityPage.vue backend/resources/js/pages/workforce/quality/ReviewPage.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs backend/tests/Feature/Workforce/Quality/HeldReviewsTest.php",
+  "tests": [
+   "what_is_drawn_goes_to_the_auditor_who_answers_to_a_person_that_neither_asked_nor_leads",
+   "an_auditor_that_manages_the_worker_is_passed_over",
+   "a_wrong_figure_an_auditor_finds_later_becomes_work_on_the_one_board_once",
+   "an_employee_reads_the_work_of_a_colleague_and_gives_no_verdict_by_it",
+   "law is signed with a qualification, and what an AI looked at says that it is no certificate",
+   "what_a_reviewer_finds_who_may_not_give_work_becomes_work_by_somebody_who_may_and_is_told",
+   "an_auditor_whose_department_is_held_is_passed_over_and_finished_work_of_a_held_worker_may_be_looked_at"
+  ]
  },
  "S4.5": {
   "state": "tested",
@@ -448,7 +482,7 @@
  },
  "S8.6": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Work/Results.php backend/resources/js/pages/workforce/work/ResultPage.vue backend/resources/js/components/workforce/work/ResultChecks.vue",
+  "evidence": "backend/app/Domain/Workforce/Work/Results.php backend/resources/js/pages/workforce/work/ResultPage.vue backend/resources/js/components/workforce/shared/WorkQuality.vue",
   "tests": [
    "it_waits_for_an_approval_an_answer_or_a_review_and_never_counts_as_done_before",
    "a_review_completes_it_sends_it_back_or_refuses_it",
@@ -667,6 +701,94 @@
   ],
   "remaining": "Every recall, summary and reference is authorised again. Results and conversations belong to the pieces that keep them."
  },
+ "S14.1": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Quality/MeasureCatalogue.php backend/app/Domain/Workforce/Quality/Measures.php backend/app/Domain/Workforce/Quality/MeasureRecords.php backend/app/Domain/Workforce/Quality/CostOfResults.php backend/tests/Feature/Workforce/Quality/MeasuresTest.php backend/resources/js/pages/workforce/quality/PerformancePage.vue backend/resources/js/pages/workforce/quality/EmployeePage.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs",
+  "tests": [
+   "an_invented_month_counted_by_hand",
+   "an_estimate_is_held_to_what_was_measured_later",
+   "what_it_cost_is_the_ledger_for_those_who_may_see_costs_and_a_call_without_a_price_is_no_nought",
+   "performance goes by department and tells what is missing from nought, and never puts anybody first",
+   "one employee shows its goals, its months by version, and is set beside another only over work both did",
+   "an_estimate_of_what_came_to_nought_was_missed_and_did_come_due",
+   "an_outcome_counts_once_by_the_last_word_beside_those_nobody_spoke_of"
+  ]
+ },
+ "S14.2": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Quality/Measured.php backend/app/Domain/Workforce/Quality/Measures.php backend/app/Http/Controllers/Api/V1/Workforce/Quality/PerformanceController.php backend/tests/Feature/Workforce/Quality/MeasuresTest.php backend/resources/js/pages/workforce/quality/PerformancePage.vue backend/resources/js/pages/workforce/quality/EmployeePage.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs",
+  "tests": [
+   "an_invented_month_counted_by_hand",
+   "no_share_is_given_where_too_little_was_counted",
+   "days_without_work_are_not_available_and_not_nought",
+   "performance goes by department and tells what is missing from nought, and never puts anybody first",
+   "one employee shows its goals, its months by version, and is set beside another only over work both did",
+   "the_first_look_is_the_first_whenever_it_was_and_days_are_verified_by_their_own_results",
+   "work_that_is_late_is_late_in_the_month_of_its_day_and_in_no_other",
+   "an_outcome_counts_once_by_the_last_word_beside_those_nobody_spoke_of"
+  ]
+ },
+ "S14.3": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Quality/MeasureCatalogue.php backend/app/Domain/Workforce/Quality/Measures.php backend/tests/Feature/Workforce/Quality/MeasuresTest.php backend/resources/js/pages/workforce/quality/PerformancePage.vue backend/resources/js/pages/workforce/quality/EmployeePage.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs",
+  "tests": [
+   "only_like_work_of_the_same_role_is_laid_side_by_side",
+   "the_page_of_everybody_says_what_lies_on_their_tables_and_ranks_nobody",
+   "performance goes by department and tells what is missing from nought, and never puts anybody first",
+   "one employee shows its goals, its months by version, and is set beside another only over work both did"
+  ]
+ },
+ "S14.4": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Quality/MeasureCatalogue.php backend/lang/en/workforce_quality.php backend/tests/Feature/Workforce/Quality/MeasuresTest.php backend/resources/js/pages/workforce/quality/PerformancePage.vue backend/resources/js/pages/workforce/quality/EmployeePage.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs",
+  "tests": [
+   "an_invented_month_counted_by_hand",
+   "performance goes by department and tells what is missing from nought, and never puts anybody first",
+   "one employee shows its goals, its months by version, and is set beside another only over work both did"
+  ]
+ },
+ "S14.5": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Quality/Measures.php backend/app/Http/Controllers/Api/V1/Workforce/Quality/PerformanceController.php backend/app/Console/Commands/GoOverWorkforceQuality.php backend/tests/Feature/Workforce/Quality/MeasuresTest.php backend/resources/js/pages/workforce/quality/PerformancePage.vue backend/resources/js/pages/workforce/quality/EmployeePage.vue backend/resources/js/components/workforce/quality/MonthsPart.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs",
+  "tests": [
+   "a_month_that_is_over_is_kept_once_and_stays_what_it_was",
+   "the_page_of_everybody_says_what_lies_on_their_tables_and_ranks_nobody",
+   "one employee shows its goals, its months by version, and is set beside another only over work both did"
+  ],
+  "remaining": "What a training changed is seen by version once the Academy makes versions"
+ },
+ "S14.6": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Quality/ModelFit.php backend/app/Http/Controllers/Api/V1/Workforce/Quality/PerformanceController.php backend/tests/Feature/Workforce/Quality/ModelFitTest.php backend/resources/js/pages/workforce/quality/ModelsPage.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs",
+  "tests": [
+   "a_model_is_good_enough_only_over_enough_cases_of_that_kind",
+   "the_page_says_how_many_cases_it_rests_on_and_the_cost_to_whoever_may_see_it",
+   "the models of each kind of work say whether they fit, on what cases, and what may not be handed to a cheaper one",
+   "a_result_that_was_looked_at_twice_is_one_result_by_the_last_word"
+  ]
+ },
+ "S14.7": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Quality/ModelFit.php backend/tests/Feature/Workforce/Quality/ModelFitTest.php backend/resources/js/pages/workforce/quality/ModelsPage.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs backend/app/Domain/Workforce/Work/WordsForAResult.php backend/tests/Feature/Workforce/Work/WordsOfAModelTest.php",
+  "tests": [
+   "routing_takes_the_cheaper_one_where_it_is_good_enough_and_was_asked_the_same",
+   "the_law_and_money_never_go_to_one_that_answered_worse",
+   "the models of each kind of work say whether they fit, on what cases, and what may not be handed to a cheaper one",
+   "the_words_are_asked_of_the_cheaper_model_that_was_shown_to_be_good_enough"
+  ]
+ },
+ "S14.8": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Quality/Advice.php backend/app/Http/Controllers/Api/V1/Workforce/Quality/PerformanceController.php backend/tests/Feature/Workforce/Quality/AdviceTest.php backend/resources/js/pages/workforce/quality/AdvicePage.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs",
+  "tests": [
+   "the_same_finding_three_times_asks_for_training_and_twice_does_not",
+   "good_at_one_kind_of_work_and_not_at_another_is_told_apart",
+   "two_of_one_role_with_little_to_do_could_be_one_and_one_without_work_could_go",
+   "a_role_several_offices_hardly_use_could_be_shared_and_no_foreign_office_is_named",
+   "advice says what speaks for it and leads to where it is decided, and only whoever may change staff is led there"
+  ],
+  "remaining": "An advice leads to the employee, the work or the Academy, where it is decided; it does not fill in the form there"
+ },
  "S15.1": {
   "state": "partial",
   "evidence": "backend/app/Domain/Workforce/Costs/OfficeLedger.php backend/app/Domain/Ai/Budget/ChargedTo.php backend/app/Domain/Workforce/Costs/AccountInView.php backend/routes/workforce/cost.php docs/v6/data/cost.md backend/resources/js/pages/workforce/cost/CostPage.vue backend/resources/js/pages/workforce/cost/LinesPage.vue backend/resources/js/components/workforce/shared/CostOf.vue",
@@ -783,12 +905,16 @@
  },
  "S16.1": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Governance/PolicyDesk.php backend/app/Domain/Workforce/Governance/Policies.php backend/app/Domain/Workforce/Governance/Resolver.php backend/app/Domain/Workforce/Staff/Terms.php",
+  "evidence": "backend/app/Domain/Workforce/Governance/PolicyDesk.php backend/app/Domain/Workforce/Governance/Policies.php backend/app/Domain/Workforce/Governance/Resolver.php backend/app/Domain/Workforce/Staff/Terms.php backend/resources/js/pages/workforce/gov/GovernancePage.vue",
   "tests": [
    "a_rule_is_set_by_who_governs_and_the_one_before_stays_on_record",
-   "what_no_employee_ever_does_and_what_nobody_wrote_down_takes_no_rule"
+   "what_no_employee_ever_does_and_what_nobody_wrote_down_takes_no_rule",
+   "levels say what is done when asked and what is begun by itself, and what nobody ever does",
+   "a rule is set with what the server offers, and ended with a reason",
+   "a_rule_for_a_department_holds_for_those_in_it_and_an_archived_one_takes_none",
+   "the_narrowest_decides"
   ],
-  "remaining": "Role, skill, company, department, purpose, class of data, budget, approval, days and stop are there. A brand and an activity are no measure of their own yet. The page is not built; its addresses stand."
+  "remaining": "Role, skill, company, department, purpose, class of data, budget, approval, days and stop are there. A brand and an activity are no measure of their own yet."
  },
  "S16.2": {
   "state": "tested",
@@ -801,10 +927,11 @@
  },
  "S16.3": {
   "state": "tested",
-  "evidence": "backend/app/Domain/Workforce/Governance/Acts.php backend/app/Domain/Workforce/Governance/Resolver.php",
+  "evidence": "backend/app/Domain/Workforce/Governance/Acts.php backend/app/Domain/Workforce/Governance/Resolver.php backend/resources/js/pages/workforce/gov/GovernancePage.vue",
   "tests": [
    "the_third_level_is_given_by_who_governs",
-   "what_is_never_done_is_done_by_nobody_at_any_level_with_anything_lent_or_approved"
+   "what_is_never_done_is_done_by_nobody_at_any_level_with_anything_lent_or_approved",
+   "levels say what is done when asked and what is begun by itself, and what nobody ever does"
   ]
  },
  "S16.4": {
@@ -812,18 +939,23 @@
   "evidence": "backend/app/Domain/Workforce/Governance/Resolver.php backend/app/Domain/Workforce/Governance/GrantsInForce.php",
   "tests": [
    "what_was_lent_widens_the_terms_for_its_work_and_its_act_and_never_the_person",
-   "nobody_gives_what_they_do_not_hold_and_nothing_an_employee_never_holds"
+   "nobody_gives_what_they_do_not_hold_and_nothing_an_employee_never_holds",
+   "what_was_lent_for_one_act_is_read_by_no_skill_that_does_another"
   ]
  },
  "S16.5": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Governance/GrantDesk.php backend/app/Domain/Workforce/Governance/GrantDecision.php backend/app/Domain/Workforce/Governance/GrantsInForce.php backend/app/Models/WorkforceGrant.php",
+  "evidence": "backend/app/Domain/Workforce/Governance/GrantDesk.php backend/app/Domain/Workforce/Governance/GrantDecision.php backend/app/Domain/Workforce/Governance/GrantsInForce.php backend/app/Models/WorkforceGrant.php backend/resources/js/pages/workforce/gov/GovernancePage.vue backend/resources/js/composables/useGovernanceActs.js",
   "tests": [
    "permissions_are_lent_by_somebody_else_who_holds_them_until_a_day_and_taken_back_at_once",
    "nobody_lends_what_they_do_not_hold_themselves_any_more",
-   "whoever_asked_takes_it_back_before_it_is_answered"
+   "whoever_asked_takes_it_back_before_it_is_answered",
+   "lent permissions say what for, until when and by whom, and are taken back with a reason",
+   "what_a_rule_and_a_request_can_name_is_told_in_words",
+   "what_is_lent_now_is_told_however_much_was_asked_for_since",
+   "what_was_lent_for_one_act_is_read_by_no_skill_that_does_another"
   ],
-  "remaining": "It names permissions and acts, and no single fields of a record. The page is not built; its addresses stand."
+  "remaining": "It names permissions and acts, and no single fields of a record."
  },
  "S16.6": {
   "state": "tested",
@@ -831,28 +963,39 @@
   "tests": [
    "an_employee_says_yes_to_nothing_whoever_it_works_for",
    "nobody_gives_what_they_do_not_hold_and_nothing_an_employee_never_holds",
-   "what_is_never_done_is_done_by_nobody_at_any_level_with_anything_lent_or_approved"
+   "what_is_never_done_is_done_by_nobody_at_any_level_with_anything_lent_or_approved",
+   "a_yes_to_a_question_is_no_yes_to_an_act_the_office_wants_a_yes_for"
   ]
  },
  "S16.7": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Governance/ApprovalCenter.php backend/app/Http/Controllers/Api/V1/Workforce/Gov/ApprovalsController.php backend/routes/workforce/gov.php",
+  "evidence": "backend/app/Domain/Workforce/Governance/ApprovalCenter.php backend/app/Http/Controllers/Api/V1/Workforce/Gov/ApprovalsController.php backend/routes/workforce/gov.php backend/resources/js/pages/workforce/gov/ApprovalsPage.vue backend/resources/js/pages/workforce/gov/ApprovalPage.vue",
   "tests": [
    "a_version_that_came_to_its_review_waits_for_somebody_who_did_not_write_it",
    "what_the_company_asks_elsewhere_is_told_here_and_answered_there",
-   "what_a_group_asks_is_there_for_whoever_reaches_its_office_and_in_no_office_of_a_company"
+   "what_a_group_asks_is_there_for_whoever_reaches_its_office_and_in_no_office_of_a_company",
+   "what waits for the reader stands apart, and every other request says why it is not theirs",
+   "the older centers stand in the same list and lead to their own pages"
   ],
-  "remaining": "Versions, permissions, budgets, work, law and strategy stand in it. Plans, lessons and deliverables come with the pieces that ask for them. The page is not built; its addresses stand."
+  "remaining": "Versions, permissions, budgets, work, law and strategy stand in it. Plans, lessons and deliverables come with the pieces that ask for them."
  },
  "S16.8": {
-  "state": "partial",
-  "evidence": "backend/app/Http/Resources/Workforce/GovAnswer.php backend/app/Domain/Workforce/Governance/WorkApprovals.php",
+  "state": "tested",
+  "evidence": "backend/app/Http/Resources/Workforce/GovAnswer.php backend/app/Domain/Workforce/Governance/WorkApprovals.php backend/app/Domain/Workforce/Governance/WhoDecides.php backend/resources/js/pages/workforce/gov/ApprovalPage.vue",
   "tests": [
    "work_the_office_wants_a_yes_for_goes_on_with_it_and_not_with_another_aim",
    "what_changed_after_somebody_read_it_is_not_approved_as_they_read_it",
-   "decided_on_the_page_of_the_employee_it_waits_nowhere_any_more"
-  ],
-  "remaining": "The page is not built; its addresses stand."
+   "decided_on_the_page_of_the_employee_it_waits_nowhere_any_more",
+   "a_version_is_shown_with_its_numbers_its_test_and_everything_in_words",
+   "a_request_names_who_may_say_yes_and_what_keeps_the_reader_from_it",
+   "a version is shown with what it changes, its test, its budget, who asks, who may decide and until when",
+   "an approval goes out with the fingerprint of what was read, a refusal only with a reason",
+   "what changed since it was read is not approved: it says so and reads again",
+   "whoever may not decide is told why where the button would be, and what fails its test cannot be approved",
+   "work shows its limits, its risk, what it may read and what it cost, and says when it moved",
+   "a_yes_to_a_question_is_no_yes_to_an_act_the_office_wants_a_yes_for",
+   "work_that_rests_on_a_permission_is_told_without_a_word_of_it_to_whoever_lacks_that"
+  ]
  },
  "S16.9": {
   "state": "tested",
@@ -864,33 +1007,45 @@
  },
  "S16.10": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Governance/HoldDesk.php backend/app/Domain/Workforce/Governance/HoldBook.php backend/app/Domain/Workforce/Governance/SwitchDesk.php backend/app/Http/Controllers/Api/V1/Workforce/Gov/EmergencyController.php docs/v6/data/gov.md",
+  "evidence": "backend/app/Domain/Workforce/Governance/HoldDesk.php backend/app/Domain/Workforce/Governance/HoldBook.php backend/app/Domain/Workforce/Governance/SwitchDesk.php backend/app/Http/Controllers/Api/V1/Workforce/Gov/EmergencyController.php docs/v6/data/gov.md backend/resources/js/pages/workforce/gov/EmergencyPage.vue backend/resources/js/components/workforce/shared/RestDialog.vue",
   "tests": [
    "a_stop_says_before_what_it_would_do_and_changes_nothing_by_that",
    "everything_is_stopped_by_who_reaches_every_office_and_told_in_each_without_who_and_why",
    "research_a_provider_and_a_model_have_one_switch_seen_from_two_pages",
-   "under_a_paused_piece_of_work_nothing_of_it_begins_and_the_rest_goes_on"
+   "under_a_paused_piece_of_work_nothing_of_it_begins_and_the_rest_goes_on",
+   "what_can_be_put_to_rest_is_offered_by_name_to_whoever_may_do_it",
+   "an employee is chosen by name, and what rests already is not offered again",
+   "everything is stopped and lifted for every office at once, by whoever reaches them all",
+   "a switch is turned with a reason, and research not without knowing what is missed",
+   "a_paused_office_is_foreseen_as_one_that_can_be_stopped",
+   "of_a_stop_over_everything_each_reads_what_ran_in_offices_that_are_open_to_them"
   ],
-  "remaining": "A schedule can be put to rest once the piece of schedules has its table. The page is not built; its addresses stand."
+  "remaining": "A schedule can be put to rest once the piece of schedules has its table; the dialog knows the scope already."
  },
  "S16.11": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Governance/HoldBook.php backend/app/Domain/Workforce/Governance/HoldsInForce.php backend/app/Domain/Workforce/Orders/OrderBoard.php backend/app/Console/Commands/GoOverWorkforceGovernance.php",
+  "evidence": "backend/app/Domain/Workforce/Governance/HoldBook.php backend/app/Domain/Workforce/Governance/HoldsInForce.php backend/app/Domain/Workforce/Orders/OrderBoard.php backend/app/Console/Commands/GoOverWorkforceGovernance.php backend/resources/js/pages/workforce/gov/EmergencyPage.vue",
   "tests": [
    "a_stop_is_asked_first_and_confirmed_when_the_last_work_has_come_to_rest",
-   "a_result_that_comes_after_an_emergency_stop_waits_for_a_person"
+   "a_result_that_comes_after_an_emergency_stop_waits_for_a_person",
+   "what_a_stop_cannot_call_back_is_told_in_money_to_whoever_may_see_costs",
+   "what was asked for and what is at rest are never told as one",
+   "a_stop_holds_the_work_of_its_offices_before_it_looks_and_tells_what_runs_however_late_it_began",
+   "work_a_person_may_not_read_is_stopped_by_them_all_the_same"
   ],
-  "remaining": "The board and the verdict hold it. The runner of the other piece has to ask before each call; what still runs is counted, its cost is told on the page of costs. The page is not built; its addresses stand."
+  "remaining": "The board, the verdict and the page hold it. The runner of the other piece has to ask before each call."
  },
  "S16.12": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Governance/HoldDesk.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Governance/HoldDesk.php backend/resources/js/pages/workforce/gov/EmergencyPage.vue backend/resources/js/components/workforce/shared/RestDialog.vue",
   "tests": [
    "whoever_may_pause_lets_go_on_and_a_stop_is_lifted_by_who_governs_with_a_reason",
    "whoever_puts_the_legal_officer_to_rest_reads_first_what_nobody_follows_up_meanwhile",
-   "a_paused_employee_is_the_suspended_one_of_the_registry_and_comes_back_as_it_was"
-  ],
-  "remaining": "The page is not built; its addresses stand."
+   "a_paused_employee_is_the_suspended_one_of_the_registry_and_comes_back_as_it_was",
+   "stopping an office says first what it does, and every warning is confirmed",
+   "everything is stopped and lifted for every office at once, by whoever reaches them all",
+   "a switch is turned with a reason, and research not without knowing what is missed"
+  ]
  },
  "S18.1": {
   "state": "partial",
@@ -913,6 +1068,92 @@
    "what_leaves_something_behind_is_not_done_twice_when_it_was_cut_off"
   ],
   "remaining": "Meetings come with the piece talk"
+ },
+ "S18.7": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Quality/Contradictions.php backend/app/Domain/Workforce/Quality/ReviewDesk.php backend/app/Domain/Workforce/Quality/Advice.php backend/tests/Feature/Workforce/Quality/AuditingTest.php backend/resources/js/pages/workforce/quality/ReviewPage.vue backend/resources/js/components/workforce/quality/TwoResults.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs backend/tests/Feature/Workforce/Quality/ReviewsTest.php",
+  "tests": [
+   "two_results_that_contradict_are_laid_side_by_side_and_the_disagreement_is_kept",
+   "three_critical_findings_ask_for_a_pause_and_loosen_no_check",
+   "two results that contradict stand side by side, and one that may not be read says so",
+   "a_third_look_goes_to_somebody_who_may_see_both_results_and_is_told",
+   "whoever_asked_for_either_of_two_results_does_not_say_which_one_holds",
+   "whoever_cannot_say_is_not_asked_again_while_the_same_result_waits"
+  ]
+ },
+ "S19.1": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Quality/QualityRules.php backend/app/Domain/Workforce/Quality/WhoLooks.php backend/app/Domain/Workforce/Quality/Inspection.php backend/tests/Feature/Workforce/Quality/ReviewsTest.php backend/resources/js/components/workforce/shared/WorkQuality.vue backend/resources/js/components/workforce/shared/CheckRows.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs",
+  "tests": [
+   "routine_work_whose_figures_agree_with_the_books_counts_without_anybody_looking",
+   "sensitive_work_waits_for_a_person_who_did_not_ask_for_it",
+   "a_colleague_that_looks_makes_every_check_again_and_leaves_the_words_to_a_person",
+   "a piece of work shows its whole way: sent back with the reason, corrected and accepted; and both acts go where they belong"
+  ]
+ },
+ "S19.2": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Quality/Checks/AgreesWithTheEngine.php backend/app/Domain/Workforce/Quality/Checks/WordsKeepToTheFigures.php backend/app/Domain/Workforce/Quality/Checks/IsOfThisOffice.php backend/app/Domain/Workforce/Quality/Checks/MoneyIsNamed.php backend/tests/Unit/Workforce/Quality/ChecksOfAResultTest.php backend/tests/Feature/Workforce/Quality/DaysAndWordsTest.php",
+  "tests": [
+   "a_check_holds_or_says_why_it_does_not",
+   "a_wrong_figure_goes_back_once_and_then_to_a_person_who_cannot_accept_it",
+   "an_amount_that_is_written_in_words_is_left_to_a_reader_in_both_languages",
+   "routine_work_whose_text_gives_an_amount_in_words_does_not_count_by_the_checks_alone"
+  ]
+ },
+ "S19.3": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Quality/Gates.php backend/app/Domain/Workforce/Quality/CheckList.php backend/tests/Unit/Workforce/Quality/ChecksBeforeTheWorkTest.php backend/tests/Unit/Workforce/Quality/ChecksOfAResultTest.php backend/resources/js/components/workforce/shared/WorkQuality.vue backend/resources/js/components/workforce/shared/CheckRows.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs backend/tests/Feature/Workforce/Quality/DaysAndWordsTest.php",
+  "tests": [
+   "a_check_lets_it_begin_or_says_why_not",
+   "every_check_has_one_that_holds_it_and_one_that_does_not_and_its_words_in_both_languages",
+   "a piece of work shows its whole way: sent back with the reason, corrected and accepted; and both acts go where they belong",
+   "a_figure_of_yesterday_does_not_make_an_old_one_fresh"
+  ]
+ },
+ "S19.4": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Quality/ReviewDesk.php backend/app/Models/WorkforceReview.php backend/tests/Feature/Workforce/Quality/ReviewsTest.php backend/resources/js/components/workforce/shared/WorkQuality.vue backend/resources/js/components/workforce/shared/CheckRows.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs backend/tests/Feature/Workforce/Quality/HeldReviewsTest.php",
+  "tests": [
+   "a_wrong_figure_goes_back_once_and_then_to_a_person_who_cannot_accept_it",
+   "a_colleague_that_looks_makes_every_check_again_and_leaves_the_words_to_a_person",
+   "a piece of work shows its whole way: sent back with the reason, corrected and accepted; and both acts go where they belong",
+   "whoever_cannot_say_is_not_asked_again_while_the_same_result_waits",
+   "an_employee_that_looks_waits_while_the_work_its_department_or_that_of_the_worker_is_held"
+  ]
+ },
+ "S19.5": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Quality/WhoMayReview.php backend/app/Domain/Workforce/Quality/ReviewDesk.php backend/tests/Feature/Workforce/Quality/IndependenceTest.php",
+  "tests": [
+   "no_employee_reviews_itself_its_manager_its_team_or_whoever_reviews_it",
+   "no_employee_reviews_a_whole_it_made_a_part_of_or_what_it_asked_for_or_sensitive_work",
+   "the_database_itself_keeps_a_given_review_and_refuses_a_review_of_ones_own_work",
+   "a_person_reviews_no_whole_they_made_a_part_of_and_no_work_of_whom_they_lead_through_another"
+  ]
+ },
+ "S19.6": {
+  "state": "tested",
+  "evidence": "backend/app/Http/Support/WorkforceReviewView.php backend/app/Http/Controllers/Api/V1/Workforce/Quality/QualityController.php backend/tests/Feature/Workforce/Quality/ReviewsTest.php backend/resources/js/pages/workforce/quality/QualityPage.vue backend/resources/js/pages/workforce/quality/ReviewsPage.vue backend/resources/js/pages/workforce/quality/ReviewPage.vue backend/resources/js/components/workforce/shared/WorkQuality.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs",
+  "tests": [
+   "routine_work_whose_figures_agree_with_the_books_counts_without_anybody_looking",
+   "sensitive_work_waits_for_a_person_who_did_not_ask_for_it",
+   "quality says what waits, whose it is and since when, how results were judged, and which checks fail",
+   "what is sent back takes its findings with it, and a result that changed meanwhile is read again and nothing typed is lost",
+   "a piece of work shows its whole way: sent back with the reason, corrected and accepted; and both acts go where they belong",
+   "the_overview_counts_no_result_its_reader_may_not_know_of"
+  ]
+ },
+ "S19.7": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Quality/QualityRules.php backend/app/Domain/Workforce/Quality/ReviewDesk.php backend/tests/Feature/Workforce/Quality/AuditingTest.php backend/tests/Feature/Workforce/Quality/ReviewsTest.php backend/resources/js/pages/workforce/quality/RulesPage.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs",
+  "tests": [
+   "an_office_asks_for_more_than_the_platform_and_never_for_less",
+   "a_form_that_does_not_fit_is_put_aside_with_a_reason_and_only_then_accepted",
+   "a_look_that_waits_for_somebody_who_is_gone_is_asked_of_somebody_else",
+   "the rules say what holds in the end, and a change sends them whole with its reason and the version it was made on",
+   "only the checks that may be are set aside, and with a reason"
+  ]
  },
  "S20.1": {
   "state": "tested",
@@ -1182,9 +1423,10 @@
   "evidence": "backend/app/Domain/Workforce/Governance/Resolver.php backend/app/Domain/Workforce/Governance/GrantsInForce.php backend/app/Domain/Workforce/Governance/InItsOffice.php",
   "tests": [
    "a_right_taken_away_between_two_steps_counts_at_the_next",
-   "nobody_lends_what_they_do_not_hold_themselves_any_more"
+   "nobody_lends_what_they_do_not_hold_themselves_any_more",
+   "work_that_rests_on_a_permission_is_told_without_a_word_of_it_to_whoever_lacks_that"
   ],
-  "remaining": "Waiting work, answers at the gate and permissions lent end with the right. Recall and delivery come with memory and deliverables; that old data leave the client is for the pages."
+  "remaining": "Waiting work, answers at the gate and permissions lent end with the right. Recall and delivery are for the pieces of memory and deliverables, and the client as a whole for the frame."
  },
  "S25.4": {
   "state": "partial",
@@ -1209,7 +1451,9 @@
   "evidence": "backend/app/Domain/Workforce/Offices/OfficesInReach.php backend/routes/workforce/gov.php",
   "tests": [
    "another_office_and_somebody_from_outside_find_nothing_here",
-   "the_trail_of_an_office_is_its_own_and_takes_its_own_right"
+   "the_trail_of_an_office_is_its_own_and_takes_its_own_right",
+   "of_a_stop_over_everything_each_reads_what_ran_in_offices_that_are_open_to_them",
+   "a_day_of_the_trail_is_a_day_on_the_clock_of_the_office"
   ]
  },
  "S26.1": {
@@ -1290,14 +1534,25 @@
   "remaining": "With the real skills the work of one employee is carried out in an office of one company and of a group; the results of several employees are joined with skills made up for a test"
  },
  "M4": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Governance/Resolver.php backend/app/Domain/Workforce/Costs/WorkLimits.php backend/app/Domain/Access/WhoPays.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Governance/Resolver.php backend/app/Domain/Workforce/Costs/WorkLimits.php backend/app/Domain/Access/WhoPays.php backend/resources/js/pages/workforce/gov/ApprovalsPage.vue backend/resources/js/pages/workforce/gov/ApprovalPage.vue backend/resources/js/pages/workforce/gov/GovernancePage.vue backend/resources/js/pages/workforce/gov/EmergencyPage.vue backend/resources/js/pages/workforce/gov/TrailPage.vue",
   "tests": [
    "all_three_are_there",
    "a_rule_of_the_office_goes_before_its_budget",
-   "an_employee_says_yes_to_nothing_whoever_it_works_for"
+   "an_employee_says_yes_to_nothing_whoever_it_works_for",
+   "an approval goes out with the fingerprint of what was read, a refusal only with a reason",
+   "whoever may not decide is told why where the button would be, and what fails its test cannot be approved",
+   "stopping an office says first what it does, and every warning is confirmed"
+  ]
+ },
+ "M7": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Quality/ReviewDesk.php backend/app/Domain/Workforce/Quality/CostOfResults.php backend/tests/Feature/Workforce/Quality/ReviewsTest.php backend/tests/Feature/Workforce/Quality/MeasuresTest.php",
+  "tests": [
+   "a_wrong_figure_goes_back_once_and_then_to_a_person_who_cannot_accept_it",
+   "what_it_cost_is_the_ledger_for_those_who_may_see_costs_and_a_call_without_a_price_is_no_nought"
   ],
-  "remaining": "The pages of governance are not built."
+  "remaining": "Restart, budget and fallback are proven by work, cost and ops"
  },
  "M8": {
   "state": "partial",
@@ -1348,14 +1603,17 @@
   "remaining": ""
  },
  "A3.2": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Governance/HoldDesk.php backend/app/Domain/Workforce/Governance/SwitchDesk.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Governance/HoldDesk.php backend/app/Domain/Workforce/Governance/SwitchDesk.php backend/resources/js/pages/workforce/gov/EmergencyPage.vue backend/resources/js/components/workforce/shared/RestDialog.vue",
   "tests": [
    "everything_is_stopped_by_who_reaches_every_office_and_told_in_each_without_who_and_why",
    "research_a_provider_and_a_model_have_one_switch_seen_from_two_pages",
-   "where_the_money_of_the_office_rests_nothing_is_paid"
-  ],
-  "remaining": "The page is not built; its addresses stand."
+   "where_the_money_of_the_office_rests_nothing_is_paid",
+   "stopping an office says first what it does, and every warning is confirmed",
+   "an employee is chosen by name, and what rests already is not offered again",
+   "everything is stopped and lifted for every office at once, by whoever reaches them all",
+   "a switch is turned with a reason, and research not without knowing what is missed"
+  ]
  },
  "A4.1": {
   "state": "tested",

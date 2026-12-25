@@ -10,9 +10,11 @@ use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Skills\SkillResult;
 use App\Jobs\Workforce\CarryARun;
 use App\Models\ReportExport;
+use App\Models\Task;
 use App\Models\User;
 use App\Models\WorkforceOffice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
@@ -79,6 +81,28 @@ final class WorkOverTheWireTest extends TestCase
         $this->getJson($this->at('results/'.$line['id']))->assertOk()->assertJsonPath('data.figures.0.value', '30')->assertJsonPath('data.may', ['file'])->assertJsonPath('data.asked.method.key', $offered[0]['key']);
         $this->getJson($this->at('results?order='.$order['id'].'&words=cash&state=passed'))->assertOk()->assertJsonPath('meta.total', 1);
         $this->getJson($this->at('results?state=elsewhere'))->assertUnprocessable();
+    }
+
+    #[Test]
+    public function of_work_about_a_record_closed_to_the_reader_the_runs_tell_that_it_runs_and_nothing_of_what_about(): void
+    {
+        $this->skillsDo(['sales' => self::found()], ['sales' => ['names' => ['en' => 'About Mr Hidden', 'ar' => 'عن السيد Hidden']]]);
+        $order = $this->queued($this->oursOffice);
+        $this->artisan('premier:workforce-turns');
+        $this->aWorkerComes();
+        $run = $this->lastRun($order);
+        $at = ["orders/{$order->id}/runs", "orders/{$order->id}/runs/{$run->id}", "orders/{$order->id}"];
+        self::assertStringContainsString('Hidden', $this->as($this->insider)->getJson($this->at($at[1]))->assertOk()->getContent());
+
+        DB::table('tasks')->where('id', $order->task_id)->update(['kind' => Task::AUDIT_REMEDIATION, 'title' => 'Ask Mr Hidden']);
+
+        foreach ($at as $one) {
+            self::assertStringNotContainsString('Hidden', $this->as($this->insider)->getJson($this->at($one))->assertOk()->getContent(), $one);
+        }
+
+        $told = $this->getJson($this->at($at[1]))->json('data');
+        self::assertSame([$run->state, null, null, count($run->steps)], [$told['state'], $told['method'], $told['steps'][1]['skill'], count($told['steps'])]);
+        self::assertStringContainsString('Hidden', $this->as($this->owner)->getJson($this->at($at[1]))->assertOk()->getContent());
     }
 
     #[Test]
