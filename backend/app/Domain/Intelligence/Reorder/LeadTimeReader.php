@@ -94,21 +94,8 @@ final class LeadTimeReader
             ? ($observations['partlyReceived'][$companyId][$supplier['odoo_id']] ?? 0)
             : 0;
 
-        // Bought for the first time, it has no order to measure, and a wait somebody entered is all there is to go by.
-        if ($supplier === null && $configured !== null) {
-            return LeadTime::configured(BigDecimal::of($configured), supplierOdooId: null, supplierName: null);
-        }
-
         if ($supplier === null) {
-            return LeadTime::unknown(
-                'This product has never been bought on a confirmed purchase order in this company, '
-                    .'so there is no lead time to measure and no supplier to ask. Another company '
-                    .'in view may buy it; this one has not. Entering a wait, or buying it once, '
-                    .'would answer it.',
-                'لم يُشترَ هذا المنتج قط على طلب شراء مؤكَّد في هذه الشركة، فلا مهلة لقياسها ولا '
-                    .'مورِّد لسؤاله. وقد تشتريه شركة أخرى معروضة، أما هذه فلا. ويجيب عنه إدخالُ '
-                    .'مهلة أو شراؤه مرة.',
-            );
+            return self::neverBought($configured);
         }
 
         $pair = $observations['byPair'][$companyId.':'.$productId.':'.$supplier['odoo_id']] ?? [];
@@ -175,6 +162,22 @@ final class LeadTimeReader
             $ignored,
             $partly,
         );
+    }
+
+    /** Bought for the first time, it has no order to measure, and a wait somebody entered is all there is to go by. */
+    private static function neverBought(?string $configured): LeadTime
+    {
+        return $configured !== null
+            ? LeadTime::configured(BigDecimal::of($configured), supplierOdooId: null, supplierName: null)
+            : LeadTime::unknown(
+                'This product has never been bought on a confirmed purchase order in this company, '
+                    .'so there is no lead time to measure and no supplier to ask. Another company '
+                    .'in view may buy it; this one has not. Entering a wait, or buying it once, '
+                    .'would answer it.',
+                'لم يُشترَ هذا المنتج قط على طلب شراء مؤكَّد في هذه الشركة، فلا مهلة لقياسها ولا '
+                    .'مورِّد لسؤاله. وقد تشتريه شركة أخرى معروضة، أما هذه فلا. ويجيب عنه إدخالُ '
+                    .'مهلة أو شراؤه مرة.',
+            );
     }
 
     /**
