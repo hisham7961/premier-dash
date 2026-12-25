@@ -18,6 +18,7 @@ import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/standing_of.dart';
 import '../strategy_page.dart';
+import '../../workforce/parts/behind_it.dart' show BehindIt;
 import 'accountability_screen.dart';
 import 'board_forms.dart';
 import 'board_parts.dart';
@@ -72,7 +73,13 @@ class _DecisionScreenState extends State<DecisionScreen> {
   );
 
   Widget _whole(BuildContext context, BoardDesk desk, BoardWords words, Json one) => BoardParts([
-    _DecisionStanding(desk: desk, one: one),
+    BehindIt.of(
+      'decision',
+      widget.id,
+      auth: widget.auth,
+      filters: widget.filters,
+      child: _DecisionStanding(desk: desk, one: one),
+    ),
     CenterTabs(
       tabs: [for (final part in _parts) (part, words('decision.tabs.$part'))],
       value: _part,

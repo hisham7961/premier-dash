@@ -375,6 +375,32 @@ void main() {
       expect(screen.says('78 of 81 days'), isTrue);
     });
 
+    testWidgets(
+      'names what it opened in the other centers, and what is closed is only said to be',
+      (tester) async {
+        final screen = await open(
+          tester,
+          _result,
+          answers: {
+            '$_office/results/9': withData(kept('work')['$_office/results/9'], {
+              'opened': [
+                {
+                  'kind': 'strategy_plan',
+                  'title': 'The plan of the year',
+                  'title_ar': 'خطة',
+                  'to': null,
+                },
+                {'kind': 'strategy_decision', 'title': null, 'title_ar': null, 'to': null},
+              ],
+            }),
+          },
+        );
+        expect(screen.says('What it opened in the other centers'), isTrue);
+        expect(screen.says('The plan of the year'), isTrue);
+        expect(screen.says('It is closed to you.'), isTrue);
+      },
+    );
+
     testWidgets('is made into a file only for whoever may', (tester) async {
       final screen = await open(
         tester,

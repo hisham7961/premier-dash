@@ -15,6 +15,7 @@ import '../../widgets/figure_text.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
+import '../workforce/parts/behind_it.dart' show BehindIt;
 import 'act_sheet.dart';
 import 'duty_pieces.dart' show linkerOf;
 import 'finish_work.dart';
@@ -475,28 +476,33 @@ class LetterTasks extends LetterPart {
         if (task['is_settled'] != true) ?noDeadlineOf(strings, task),
     ].firstOrNull;
 
-    return Panel(
-      title: w(context, 'tasks.title'),
-      note: tasks.isEmpty ? w(context, 'tasks.none') : noDeadline,
-      rows: [for (final task in tasks) _task(context, strings, task, mayFinish: mayGive)],
-      foot: mayGive && !isOver(letter)
-          ? ActRow([
-              // Who may be given it is asked when somebody is about to give it.
-              RecordAct(w(context, 'tasks.add'), () async {
-                final people = await open.desk.holders(
-                  'correspondence_action',
-                  company: letter['company_id'],
-                  letter: letter['id'],
-                );
-                if (!context.mounted) return null;
+    return BehindIt.tasks(
+      tasks,
+      auth: open.desk.auth,
+      filters: open.desk.filters,
+      child: Panel(
+        title: w(context, 'tasks.title'),
+        note: tasks.isEmpty ? w(context, 'tasks.none') : noDeadline,
+        rows: [for (final task in tasks) _task(context, strings, task, mayFinish: mayGive)],
+        foot: mayGive && !isOver(letter)
+            ? ActRow([
+                // Who may be given it is asked when somebody is about to give it.
+                RecordAct(w(context, 'tasks.add'), () async {
+                  final people = await open.desk.holders(
+                    'correspondence_action',
+                    company: letter['company_id'],
+                    letter: letter['id'],
+                  );
+                  if (!context.mounted) return null;
 
-                return showSheet<Object>(
-                  context,
-                  giveTaskSheet(strings, open.desk, letter, people),
-                );
-              }),
-            ])
-          : null,
+                  return showSheet<Object>(
+                    context,
+                    giveTaskSheet(strings, open.desk, letter, people),
+                  );
+                }),
+              ])
+            : null,
+      ),
     );
   }
 

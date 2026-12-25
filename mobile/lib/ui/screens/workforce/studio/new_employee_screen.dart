@@ -8,6 +8,7 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../quality/advised.dart';
 import '../../../../data/workforce/studio_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
@@ -35,13 +36,15 @@ const _sentAs = {
 };
 
 /// Whom an address begins with, or null where it names nobody. `own` begins from nothing.
-Json? beginsWith(String? from, {int? whose}) {
+Json? beginsWith(String? from, {int? whose, String? kind}) {
   final [what, ...which] = (from ?? '').split(':');
   if (what == 'own') return const {};
   final (key, value) = (_sentAs[what], which.join(':'));
   final Object? told = what == 'role' ? value : int.tryParse(value);
 
-  return key == null || told == null || told == '' ? null : {key: told, 'for_user_id': ?whose};
+  return key == null || told == null || told == ''
+      ? null
+      : {key: told, 'for_user_id': ?whose, if (kind == 'shared') 'kind': kind};
 }
 
 class NewEmployeeScreen extends StatefulWidget {
@@ -51,6 +54,7 @@ class NewEmployeeScreen extends StatefulWidget {
     required this.filters,
     this.from,
     this.proposal,
+    this.advice,
   });
 
   final AuthController auth;
@@ -62,12 +66,28 @@ class NewEmployeeScreen extends StatefulWidget {
   /// The proposal that led here. The server answers it once somebody was made out of it.
   final String? proposal;
 
+  /// The advice that led here. What speaks for it stands over the questions.
+  final String? advice;
+
   @override
   State<NewEmployeeScreen> createState() => _NewEmployeeScreenState();
 }
 
 class _NewEmployeeScreenState extends State<NewEmployeeScreen> {
   final _foot = FootActs();
+  Advised? _advice;
+  var _isAsked = false;
+
+  void _askAdvice(BuildContext context, OfficeSubject subject) {
+    if (widget.advice == null || _isAsked) return;
+    _isAsked = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!context.mounted) return;
+      Advised.open(context, subject.desk, widget.advice!, (advice) async {
+        if (mounted) setState(() => _advice = advice);
+      });
+    });
+  }
 
   @override
   void dispose() {
@@ -81,20 +101,29 @@ class _NewEmployeeScreenState extends State<NewEmployeeScreen> {
     auth: widget.auth,
     filters: widget.filters,
     foot: FootBar(_foot),
-    regions: (context, subject) => [
-      _Questions(
-        StudioRepository(subject.desk),
-        foot: _foot,
-        from: widget.from,
-        proposal: widget.proposal,
-        onMade: (version) => Navigator.of(context).pushReplacement(
-          MaterialPageRoute<void>(
-            builder: (_) =>
-                VersionScreen(auth: widget.auth, filters: widget.filters, version: version),
-          ),
+    regions: (context, subject) {
+      _askAdvice(context, subject);
+
+      return [
+        if (_advice case final advice?) advice.reasons(Strings.of(context)),
+        _Questions(
+          StudioRepository(subject.desk),
+          foot: _foot,
+          from: widget.from,
+          proposal: widget.proposal,
+          onMade: (version) async {
+            await _advice?.done();
+            if (!context.mounted) return;
+            await Navigator.of(context).pushReplacement(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    VersionScreen(auth: widget.auth, filters: widget.filters, version: version),
+              ),
+            );
+          },
         ),
-      ),
-    ],
+      ];
+    },
   );
 }
 

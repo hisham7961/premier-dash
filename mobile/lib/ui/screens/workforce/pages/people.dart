@@ -81,6 +81,8 @@ Widget _employee(AuthController auth, FiltersController filters, Map<String, Str
       filters: filters,
       id: numberIn(at, 'deployment') ?? 0,
       part: at['part'],
+      act: at['act'],
+      advice: at['advice'],
     );
 
 Widget _people(AuthController auth, FiltersController filters, Map<String, String> at) =>

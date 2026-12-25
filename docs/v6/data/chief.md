@@ -24,6 +24,8 @@ They stand on the ground in [base.md](base.md), and the work itself is the order
 | A legal result is decided by somebody who may approve legal matters and did not ask for it, wherever it is decided | `WhichResultWasDecidedTest::test_a_legal_result_the_gate_did_not_take_is_accepted_by_nobody_who_asked_for_it_and_laid_there_as_soon_as_it_can_be` |
 | A kind of work keeps its risk and whoever decides on it in every plan | `RiskOfAStepTest` |
 | A plan begins whole or not at all, and a yes that cannot begin says why | `AnotherVersionTest` |
+| One hour or one change gives one project, also told again when it is over. `came_from`, `came_from_id` and `once_as` stand together or not at all | `ProjectsThatBeginByThemselvesTest::the_same_hour_told_again_after_its_project_is_over_makes_no_second_one`, `ProjectsThatBeginByThemselvesTest::what_is_critical_becomes_one_plan_however_often_it_is_told` |
+| It begins by itself only where every step is routine and the terms let the Chief of Staff begin plans | `ProjectsThatBeginByThemselvesTest::an_hour_that_is_due_becomes_one_project_that_begins_where_all_of_it_is_routine`, `ProjectsThatBeginByThemselvesTest::what_is_not_routine_or_not_let_waits_for_a_yes_and_the_person_is_told` |
 
 ## What a version is held to
 

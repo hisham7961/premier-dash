@@ -14,6 +14,8 @@ import '../../legal/compliance_pieces.dart' show PageAct, settledOn;
 import '../../legal/form_asks.dart' show Choice;
 import '../parts/asking.dart';
 import '../parts/who.dart';
+import '../quality/advised.dart';
+import '../quality/quality_words.dart' show qualitySay;
 import 'staff_words.dart';
 
 /// `d13` for an employee and `u7` for a person, as the server reads one.
@@ -111,5 +113,53 @@ PageAct handOverAct(Strings strings, StaffRepository staff, Json all, {required 
         ),
       ),
     );
+  });
+}
+
+/// Some of the open work of an employee to whoever an advice names: who takes it and which pieces are filled in, and
+/// both may be changed. What it has in hand beyond them stays with it.
+PageAct adviceHandOver(Strings strings, StaffRepository staff, Json one, Advised advice) {
+  String t(String key, [Map<String, Object?>? args]) => peopleSay(strings, 'person.$key', args);
+  final orders = rowsOf(advice.filled['orders']);
+
+  return PageAct.asking(t('handOver'), (page) async {
+    final others = await whoTakesOver(strings, staff, butNot: whoIs(one) ?? 'd${idOf(one['id'])}');
+    if (!page.mounted) return;
+    final left = await showSheet<List<Json>>(
+      page,
+      FormSheet(
+        title: t('handTitle', {'name': namedIn(strings, one)}),
+        head: [advice.reasons(strings)],
+        action: t('handAct'),
+        held: {
+          'to': advice.filled['to'],
+          'orders': {
+            for (final order in orders)
+              if (order['ticked'] == true) idOf(order['id']),
+          },
+        },
+        asks: (_) => [
+          FormAsk.choice('to', t('to'), [...others.employees, ...others.people], required: true),
+          FormAsk.own(
+            'orders',
+            qualitySay(strings, 'advice.which'),
+            (chosen, say, _) =>
+                WhichWork(orders, chosen: chosen as Set<int>? ?? const {}, onChanged: say),
+            required: true,
+            isBlank: (chosen) => (chosen as Set<int>? ?? const {}).isEmpty,
+          ),
+          FormAsk.words('done', t('done'), required: true, lines: 3),
+        ],
+        send: (answers) => staff.handOver(
+          idOf(one['id']),
+          to: answers['to'] as String?,
+          done: '${answers['done']}',
+          orders: [...answers['orders'] as Set<int>],
+        ),
+      ),
+    );
+    if (left == null) return;
+    await advice.done();
+    if (page.mounted) await settledOn(page, t('handDone'));
   });
 }

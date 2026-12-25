@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../quality/advised.dart';
 import '../../../../data/workforce/studio_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
@@ -34,13 +35,22 @@ bool hasTerms(Json employee) =>
     const {'approved', 'active', 'limited', 'suspended'}.contains(employee['state']);
 
 class StudioScreen extends StatefulWidget {
-  const StudioScreen({super.key, required this.auth, required this.filters, this.change});
+  const StudioScreen({
+    super.key,
+    required this.auth,
+    required this.filters,
+    this.change,
+    this.advice,
+  });
 
   final AuthController auth;
   final FiltersController filters;
 
   /// The employee a new version is to be written for: another page leads here with it.
   final int? change;
+
+  /// The advice that led here and fills the new version in.
+  final String? advice;
 
   @override
   State<StudioScreen> createState() => _StudioScreenState();
@@ -77,6 +87,7 @@ class _StudioScreenState extends State<StudioScreen> {
             auth: widget.auth,
             filters: widget.filters,
             change: widget.change,
+            advice: widget.advice,
           ),
         ),
       ];
@@ -93,6 +104,7 @@ class _Studio extends StatefulWidget {
     required this.auth,
     required this.filters,
     this.change,
+    this.advice,
   });
 
   final Json now;
@@ -102,6 +114,9 @@ class _Studio extends StatefulWidget {
   final AuthController auth;
   final FiltersController filters;
   final int? change;
+
+  /// The advice that led here and fills the new version in.
+  final String? advice;
 
   @override
   State<_Studio> createState() => _StudioState();
@@ -117,7 +132,12 @@ class _StudioState extends State<_Studio> {
     super.initState();
     if (widget.change == null || !_begins) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _change(Strings.of(context), of: widget.change).form!(context);
+      if (!mounted) return;
+      Future<void> open(Advised? advice) =>
+          _change(Strings.of(context), of: widget.change, advice: advice).form!(context);
+      widget.advice == null
+          ? open(null)
+          : Advised.open(context, widget.studio.desk, widget.advice!, open);
     });
   }
 
@@ -211,7 +231,7 @@ class _StudioState extends State<_Studio> {
   }
 
   /// What somebody at work does is changed by a new version, which is tested and approved like the first.
-  PageAct _change(Strings strings, {int? of}) {
+  PageAct _change(Strings strings, {int? of, Advised? advice}) {
     var here = const <Json>[];
     int? made;
 
@@ -220,6 +240,7 @@ class _StudioState extends State<_Studio> {
       title: studioSay(strings, 'change.title'),
       body: studioSay(strings, 'change.body'),
       action: studioSay(strings, 'change.act'),
+      head: [?advice?.reasons(strings)],
       held: {'who': of?.toString()},
       asks: () async {
         here = [
@@ -240,7 +261,12 @@ class _StudioState extends State<_Studio> {
       },
       send: (answers) async {
         final one = here.firstWhere((one) => '${one['id']}' == answers['who']);
-        made = await widget.studio.newVersion(idOf(one['id']), idOf(one['lock_version']));
+        made = await widget.studio.newVersion(
+          idOf(one['id']),
+          idOf(one['lock_version']),
+          terms: mapOrNull(advice?.filled['terms']),
+        );
+        await advice?.done();
       },
       done: studioSay(strings, 'change.title'),
       after: () {

@@ -3558,7 +3558,9 @@
       "en": "The same finding on 4 of 12 reviewed: Wrong figure",
       "ar": "الملاحظة نفسها في 4 من أصل 12 روجعت: رقم خاطئ"
      }
-    ]
+    ],
+    "key": "11111111111111111111",
+    "form": "/workforce/academy/employees/12?advice=11111111111111111111"
    },
    {
     "kind": {
@@ -3608,7 +3610,9 @@
       "en": "1 open there",
       "ar": "1 مفتوح هناك"
      }
-    ]
+    ],
+    "key": "22222222222222222222",
+    "form": "/workforce/employees/12?act=hand_over&advice=22222222222222222222"
    }
   ],
   "meta": {
@@ -3946,5 +3950,85 @@
     "view_costs"
    ]
   }
+ },
+ "/workforce/offices/21/quality/advice/carried-out": {
+  "data": [
+   {
+    "id": 4,
+    "kind": {
+     "code": "move_work",
+     "en": "Move work to another",
+     "ar": "نقل عمل إلى آخر"
+    },
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "title": "Financial analyst",
+     "title_ar": "محللة مالية",
+     "state": "active",
+     "department": null,
+     "name": "Nour",
+     "name_ar": "نور",
+     "photo": null,
+     "to": "/workforce/employees/12"
+    },
+    "with": {
+     "id": "d13",
+     "being": "ai",
+     "title": "Financial analyst",
+     "title_ar": "محللة مالية",
+     "state": "active",
+     "department": null,
+     "name": "Salem",
+     "name_ar": "سالم",
+     "photo": null,
+     "to": "/workforce/employees/13"
+    },
+    "because": [
+     {
+      "key": "open_work",
+      "count": 14,
+      "of": null,
+      "share": null,
+      "en": "14 open pieces of work here",
+      "ar": "14 عملاً مفتوحاً هنا"
+     },
+     {
+      "key": "open_work_there",
+      "count": 1,
+      "of": null,
+      "share": null,
+      "en": "1 open there",
+      "ar": "1 مفتوح هناك"
+     }
+    ],
+    "did": {
+     "code": "work_moved",
+     "en": "2 pieces of work were moved",
+     "ar": "عدد الأعمال المنقولة: 2"
+    },
+    "done_to": {
+     "id": "d12",
+     "being": "ai",
+     "title": "Financial analyst",
+     "title_ar": "محللة مالية",
+     "state": "active",
+     "department": null,
+     "name": "Nour",
+     "name_ar": "نور",
+     "photo": null,
+     "to": "/workforce/employees/12"
+    },
+    "to": "/workforce/employees/12?part=history&office=21",
+    "by": {
+     "id": "u7",
+     "being": "human",
+     "name": "Sami",
+     "name_ar": "سامي"
+    },
+    "advised_at": "2026-12-20T08:55:00+00:00",
+    "at": "2026-12-20T09:00:00+00:00"
+   }
+  ]
  }
 }

@@ -65,13 +65,19 @@ const studioPages = <WorkforceModule>[
 ];
 
 Widget _studio(AuthController auth, FiltersController filters, Map<String, String> at) =>
-    StudioScreen(auth: auth, filters: filters, change: numberIn(at, 'change'));
+    StudioScreen(
+      auth: auth,
+      filters: filters,
+      change: numberIn(at, 'change'),
+      advice: at['advice'],
+    );
 
 Widget _new(AuthController auth, FiltersController filters, Map<String, String> at) =>
     NewEmployeeScreen(
       auth: auth,
       filters: filters,
-      from: beginsWith(at['from'], whose: numberIn(at, 'for')),
+      from: beginsWith(at['from'], whose: numberIn(at, 'for'), kind: at['kind']),
+      advice: at['advice'],
       proposal: at['proposal'],
     );
 

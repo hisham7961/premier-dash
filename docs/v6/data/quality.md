@@ -1,6 +1,6 @@
 # Whether a result is right, who looked at it, and how the work turns out
 
-Four tables. A check asks no model, a review is given by whoever neither made nor led the work, and a measure is counted
+Five tables. A check asks no model, a review is given by whoever neither made nor led the work, and a measure is counted
 from the two and from the work itself. Nothing here holds a figure of the books, a name or a sentence of a result:
 only its number, its digest, codes and counts. What a reviewer writes stands with the review.
 
@@ -10,6 +10,7 @@ only its number, its digest, codes and counts. What a reviewer writes stands wit
 | Every check of a result: before the work, before it counts, and when somebody looks again. `gate` holds together what was asked in one going, `saw` are counts and codes, and `list_version` says by which list of checks. Only added to | `workforce_checks` |
 | Who was asked to look, why, how, and what they said: before it counts (`due`), drawn or asked for afterwards (`sample`), between two results that contradict (`third_look`), and what came of it (`outcome`). `needs` are the rights the result rests on, `digest` the result that was read, `answers_to` the person an AI reviewer reports to. Kept as it was given | `workforce_reviews` |
 | What a version of an employee came to in a month that is over: numerator, denominator, sample, target, state and the method it was counted by. Only added to | `workforce_measures` |
+| What was done about an advice on the staff: its kind, whom it named, what spoke for it, who did it, and what the server found done in its own records since the form was opened. One row for each form that was opened, and only added to | `workforce_advice_taken` |
 
 ## How it goes
 
@@ -35,7 +36,8 @@ finding on finished work becomes a `follow_up` on `Orders\OrderBoard`, asked for
 | An invented month comes to what was counted by hand, and too little gives no share | `MeasuresTest::an_invented_month_counted_by_hand`, `MeasuresTest::no_share_is_given_where_too_little_was_counted` |
 | A month that is over stays what it was | `MeasuresTest::a_month_that_is_over_is_kept_once_and_stays_what_it_was` |
 | Law, money and confidential work never go to a model that answered worse | `ModelFitTest::the_law_and_money_never_go_to_one_that_answered_worse` |
-| Advice changes nothing | `AdviceTest::the_same_finding_three_times_asks_for_training_and_twice_does_not` |
+| Advice changes nothing | `AdviceTest::the_same_finding_three_times_asks_for_training_and_twice_does_not`, `AdviceTest::whoever_may_not_change_the_staff_sees_the_advice_and_no_form` |
+| An advice opens its form filled in, and what was carried out and the advice lead to each other. What was not done is not kept | `AdviceTest::an_advice_opens_the_form_it_means_and_what_was_done_there_leads_back_to_it`, `AdviceTest::joining_hands_the_work_of_one_to_the_other_and_moving_takes_half_of_what_is_too_much` |
 
 ## What stays open
 

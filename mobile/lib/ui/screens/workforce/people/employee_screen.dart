@@ -31,6 +31,7 @@ import '../parts/states.dart';
 import '../parts/who.dart';
 import '../talk/talk_with.dart';
 import '../talk/talk_words.dart' show talkSay;
+import '../quality/advised.dart';
 import '../work/give_work.dart' show giveWork;
 import '../work/work_of_somebody.dart';
 import '../workforce_links.dart';
@@ -52,6 +53,8 @@ class EmployeeScreen extends StatefulWidget {
     required this.filters,
     required this.id,
     this.part,
+    this.act,
+    this.advice,
   });
 
   final AuthController auth;
@@ -61,6 +64,10 @@ class EmployeeScreen extends StatefulWidget {
   /// The part a link asks for, as `talk`.
   final String? part;
 
+  /// The act a link opens, as `retired` or `hand_over`, and the advice that fills it in.
+  final String? act;
+  final String? advice;
+
   @override
   State<EmployeeScreen> createState() => _EmployeeScreenState();
 }
@@ -68,6 +75,20 @@ class EmployeeScreen extends StatefulWidget {
 class _EmployeeScreenState extends State<EmployeeScreen> {
   final _foot = FootActs();
   late String _part = widget.part ?? 'now';
+
+  /// The act of an advice is opened once, and not again when the page is read again.
+  late bool _isToOpen = widget.act != null && widget.advice != null;
+
+  void _openAdvised(BuildContext page, _EmployeeActs acts, OfficeSubject subject) {
+    if (!_isToOpen) return;
+    _isToOpen = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!page.mounted) return;
+      Advised.open(page, subject.desk, widget.advice!, (advice) async {
+        await acts.advised(page, widget.act!, advice)?.form!(page);
+      });
+    });
+  }
 
   @override
   void dispose() {
@@ -88,60 +109,74 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
         RecordSection(
           missing: _t(Strings.of(context), 'notHere'),
           load: () => staff.employee(widget.id),
-          builder: (context, one) => SaysItsActs(
-            _foot,
-            acts: [
-              if (one['state'] != 'retired' && (widget.auth.user?.can('workforce.assign') ?? false))
-                PageAct.taking(
-                  _t(Strings.of(context), 'give'),
-                  (page) => giveWork(
-                    page,
+          builder: (context, one) {
+            final acts = _EmployeeActs(staff, one, subject, widget.filters.workforce);
+            _openAdvised(context, acts, subject);
+
+            return SaysItsActs(
+              _foot,
+              acts: [
+                if (one['state'] != 'retired' &&
+                    (widget.auth.user?.can('workforce.assign') ?? false))
+                  PageAct.taking(
+                    _t(Strings.of(context), 'give'),
+                    (page) => giveWork(
+                      page,
+                      auth: widget.auth,
+                      filters: widget.filters,
+                      to: 'd${widget.id}',
+                    ),
+                  ),
+                // An assistant is spoken with and written to by whoever it assists, on their own page.
+                if (_isForAll(one) && widget.auth.opensPage('workforce.messages'))
+                  if (_tap(context, subject)('/workforce/messages?to=d${widget.id}')
+                      case final write?)
+                    PageAct.taking(
+                      talkSay(Strings.of(context), 'write.open'),
+                      (_) async => write(),
+                    ),
+                ...acts.of(context),
+              ],
+              child: _Record(
+                one,
+                staff: staff,
+                desk: subject.desk,
+                tap: _tap(context, subject),
+                ofWork: [
+                  WorkOfSomebody(
+                    'd${widget.id}',
+                    words: 'employee',
+                    office: subject,
                     auth: widget.auth,
                     filters: widget.filters,
-                    to: 'd${widget.id}',
                   ),
-                ),
-              // An assistant is spoken with and written to by whoever it assists, on their own page.
-              if (_isForAll(one) && widget.auth.opensPage('workforce.messages'))
-                if (_tap(context, subject)('/workforce/messages?to=d${widget.id}')
-                    case final write?)
-                  PageAct.taking(talkSay(Strings.of(context), 'write.open'), (_) async => write()),
-              ..._EmployeeActs(staff, one, subject, widget.filters.workforce).of(context),
-            ],
-            child: _Record(
-              one,
-              staff: staff,
-              desk: subject.desk,
-              tap: _tap(context, subject),
-              ofWork: [
-                WorkOfSomebody(
-                  'd${widget.id}',
-                  words: 'employee',
+                  ResultsOfSomebody(
+                    'd${widget.id}',
+                    office: subject,
+                    auth: widget.auth,
+                    filters: widget.filters,
+                  ),
+                ],
+                cost: CostOf(
+                  'deployment',
+                  widget.id,
                   office: subject,
                   auth: widget.auth,
                   filters: widget.filters,
                 ),
-                ResultsOfSomebody(
-                  'd${widget.id}',
-                  office: subject,
-                  auth: widget.auth,
-                  filters: widget.filters,
-                ),
-              ],
-              cost: CostOf(
-                'deployment',
-                widget.id,
-                office: subject,
-                auth: widget.auth,
-                filters: widget.filters,
+                talk: _isForAll(one) && (widget.auth.user?.can('workforce.use_ai') ?? false)
+                    ? TalkWith(
+                        widget.id,
+                        office: subject,
+                        auth: widget.auth,
+                        filters: widget.filters,
+                      )
+                    : null,
+                isPart: _part,
+                onPart: (part) => setState(() => _part = part),
               ),
-              talk: _isForAll(one) && (widget.auth.user?.can('workforce.use_ai') ?? false)
-                  ? TalkWith(widget.id, office: subject, auth: widget.auth, filters: widget.filters)
-                  : null,
-              isPart: _part,
-              onPart: (part) => setState(() => _part = part),
-            ),
-          ),
+            );
+          },
         ),
       ];
     },
@@ -528,12 +563,25 @@ class _EmployeeActs {
     String label, {
     required Widget Function(BuildContext page) sheet,
     required String done,
+    Advised? advice,
   }) => PageAct.asking(label, (page) async {
     final isDone = await showSheet<bool>(page, sheet(page));
-    if (isDone == true && page.mounted) await settledOn(page, done);
+    if (isDone != true) return;
+    await advice?.done();
+    if (page.mounted) await settledOn(page, done);
   });
 
-  PageAct _move(Strings strings, String to) {
+  /// The act an advice means, filled in. Null where the reader may not do it here.
+  PageAct? advised(BuildContext context, String act, Advised advice) {
+    final strings = Strings.of(context);
+    if (act == 'hand_over') return adviceHandOver(strings, _staff, _one, advice);
+
+    return const {'suspended', 'retired'}.contains(act) && listOfActs(_one).contains(act)
+        ? _move(strings, act, advice: advice)
+        : null;
+  }
+
+  PageAct _move(Strings strings, String to, {Advised? advice}) {
     // Out of a suspension it goes on, and out of retirement it comes back.
     final key = switch ((_one['state'], to)) {
       ('suspended', 'active') => 'goOn',
@@ -546,6 +594,7 @@ class _EmployeeActs {
     return _sheet(
       strings,
       t('act'),
+      advice: advice,
       done: t('done'),
       sheet: (page) => MoveSheet(
         page: page,
@@ -553,6 +602,8 @@ class _EmployeeActs {
         body: t('body'),
         action: t('act'),
         isDanger: const {'suspended', 'retired'}.contains(to),
+        head: advice?.reasons(strings),
+        takesOver: to == 'retired' ? advice?.filled['successor'] as String? : null,
         successors: to == 'retired' ? _successors(strings) : null,
         leaves: to == 'retired' ? _leaves : null,
         handOver: _handOver(strings),

@@ -39,6 +39,8 @@ class MoveSheet extends StatefulWidget {
     this.leaves,
     this.handOver,
     this.needsAReason = false,
+    this.head,
+    this.takesOver,
   });
 
   /// The page the employee stands on, which is read again where the server refuses.
@@ -67,6 +69,11 @@ class MoveSheet extends StatefulWidget {
   /// A reason is asked for whatever the server says of it.
   final bool needsAReason;
 
+  /// What stands beside the questions where an advice opened them, and whoever it names to take over. Both may be
+  /// chosen otherwise.
+  final Widget? head;
+  final String? takesOver;
+
   @override
   State<MoveSheet> createState() => _MoveSheetState();
 }
@@ -75,14 +82,25 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
   int? _office;
 
   /// `d13`, whoever leads, manages and reviews in its place.
-  String? _heir;
+  late String? _heir = widget.takesOver;
 
   /// `d13` or `u7`, whoever has its work from then on.
-  String? _worker;
+  late String? _worker = widget.takesOver;
   String _done = '';
   String _reason = '';
   Json? _told;
   ({List<Choice> employees, List<Choice> people})? _others;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.takesOver == null || widget.successors == null) return;
+    // Their names, for whoever is filled in already.
+    act(() async {
+      final others = await widget.successors!();
+      if (mounted) setState(() => _others = others);
+    });
+  }
 
   /// The employee named for it, or the one its work goes to.
   int? get _successor => numberIn(_heir ?? _worker, 'd');
@@ -220,6 +238,7 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
       refusals: refusals,
       onDone: told == null || isInTheWay || needs['held'] == false ? null : _send,
       children: [
+        ?widget.head,
         if (widget.offices case final offices?)
           ChooserRow(
             label: t('office'),

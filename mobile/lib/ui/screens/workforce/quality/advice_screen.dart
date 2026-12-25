@@ -16,13 +16,11 @@ import '../../legal/compliance_pieces.dart';
 import '../closed_office.dart' show listOfActs;
 import '../parts/asking.dart' show QuietLine;
 import '../parts/further_pages.dart';
+import '../parts/moments.dart' show momentOf;
 import '../parts/who.dart';
 import '../workforce_links.dart';
 import '../workforce_page.dart';
 import 'quality_words.dart';
-
-/// Where it is decided: the Academy or the open work, and for all else the employee's own page.
-const _ways = {'academy': '/workforce/academy', 'orders': '/workforce/work'};
 
 class AdviceScreen extends StatelessWidget {
   const AdviceScreen({super.key, required this.auth, required this.filters});
@@ -40,6 +38,17 @@ class AdviceScreen extends StatelessWidget {
         rows: 5,
         load: QualityRepository(office.desk).advice,
         builder: (context, answer) => _advice(context, office, answer),
+      ),
+      AsyncSection<Json>(
+        rows: 2,
+        load: QualityRepository(office.desk).whatWasCarriedOut,
+        builder: (context, answer) => RowsCard(
+          title: qualitySay(Strings.of(context), 'advice.carriedOut'),
+          note: qualitySay(Strings.of(context), 'advice.carriedOutHow'),
+          empty: qualitySay(Strings.of(context), 'advice.nothingCarriedOut'),
+          most: 5,
+          rows: [for (final one in rowsOf(answer['data'])) _done(context, office, one)],
+        ),
       ),
       FurtherPages(const ['workforce.performance'], office: office, auth: auth, filters: filters),
     ],
@@ -88,17 +97,11 @@ class AdviceScreen extends StatelessWidget {
   Widget _one(BuildContext context, OfficeSubject office, Json one, {required bool may}) {
     final strings = Strings.of(context);
     String t(String key) => qualitySay(strings, 'advice.$key');
-    VoidCallback? tap(String? link) => link == null
-        ? null
-        : workforceLink(
-            context,
-            '${link.split('?').first}?office=${office.desk.office}',
-            auth: auth,
-            filters: filters,
-          );
-    final where = '${one['leads_to']}';
-    final there = may ? tap(_ways[where]) : null;
-    final own = may ? tap(mapOf(one['who'])['to'] as String?) : null;
+    // The form the advice means, where this app has its page, and else the page of the employee.
+    final form = _way(context, one['form'], office.desk.office);
+    final own = may && one['form'] != null
+        ? _way(context, mapOf(one['who'])['to'], office.desk.office)
+        : null;
 
     return _frame([
       saidMark(strings, 'advice', one['kind']),
@@ -108,10 +111,37 @@ class AdviceScreen extends StatelessWidget {
         WhoLine(other, size: 32),
       ],
       for (final why in rowsOf(one['because'])) ProseText(saidIn(strings, why) ?? ''),
-      if (there != null)
-        LinkLine(t('ways.$where'), there)
+      if (form != null)
+        LinkLine(t('ways.${mapOf(one['kind'])['code']}'), form)
       else if (own != null)
         LinkLine(t('ways.employee'), own),
+    ]);
+  }
+
+  VoidCallback? _way(BuildContext context, Object? link, int? office) {
+    if (link is! String) return null;
+    final own = link.contains('office=') ? '' : '${link.contains('?') ? '&' : '?'}office=$office';
+
+    return workforceLink(context, '$link$own', auth: auth, filters: filters);
+  }
+
+  /// What was done about an advice, with what spoke for it then, and the way to what was done.
+  Widget _done(BuildContext context, OfficeSubject office, Json one) {
+    final strings = Strings.of(context);
+    final link = _way(context, one['to'], office.desk.office);
+
+    return _frame([
+      saidMark(strings, 'advice', one['kind']),
+      WhoLine(one['who'], size: 32),
+      ProseText(saidIn(strings, one['did']) ?? ''),
+      for (final why in rowsOf(one['because'])) QuietLine(saidIn(strings, why) ?? ''),
+      QuietLine(
+        qualitySay(strings, 'advice.doneBy', {
+          'when': momentOf(context, one['at']),
+          'who': nameOrNobody(strings, one['by']),
+        }),
+      ),
+      if (link != null) LinkLine(strings('workforce.people.employee.history'), link),
     ]);
   }
 
@@ -130,6 +160,8 @@ class AdviceScreen extends StatelessWidget {
       for (final its in rowsOf(one['staff']))
         WhoLine(its['who'], size: 32, beneath: QuietLine(officeName(its['office_id']))),
       ProseText(saidIn(strings, one) ?? ''),
+      if (_way(context, one['form'], null) case final open?)
+        LinkLine(qualitySay(strings, 'advice.ways.share'), open),
     ]);
   }
 }

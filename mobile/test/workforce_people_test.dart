@@ -266,6 +266,56 @@ void main() {
       expect(screen.says('It is suspended.'), isTrue);
     });
 
+    testWidgets('gives on only the work an advice ticked, and hands its note back', (tester) async {
+      const key = 'bbbbbbbbbbbbbbbbbbbb';
+      final screen = await openWorkforce(
+        tester,
+        pages: _pages,
+        size: const Size(390, 3400),
+        permissions: const ['workforce.view', 'workforce.staff', 'workforce.assign'],
+        page: (auth, filters) =>
+            EmployeeScreen(auth: auth, filters: filters, id: 12, act: 'hand_over', advice: key),
+        answers: {
+          ..._answers,
+          '$_office/quality/advice/$key': {
+            'data': {
+              'key': key,
+              'because': [
+                {'en': 'Nine pieces wait.', 'ar': 'تسعة أعمال تنتظر.'},
+              ],
+              'filled': {
+                'to': 'u7',
+                'orders': [
+                  {'id': 31, 'title': 'Count the stock', 'title_ar': null, 'ticked': true},
+                  {'id': 32, 'title': null, 'title_ar': null, 'ticked': false},
+                ],
+              },
+              'note': 'sealed',
+            },
+          },
+          'POST $_office/deployments/12/hand-over': {
+            'data': {'left': <Object>[]},
+          },
+          'POST $_office/quality/advice/carried-out': {'data': <String, Object>{}},
+        },
+      );
+      await screen.settle();
+      expect(screen.says('Nine pieces wait.'), isTrue);
+      expect(screen.says('Count the stock'), isTrue);
+      expect(screen.says('Work that is closed to you'), isTrue);
+      expect(screen.asked.where((one) => one.method == 'POST'), isEmpty);
+
+      await screen.enter('What is done so far', 'The first shelf is counted');
+      await screen.tap('Hand over');
+      await screen.settle();
+      final sent = screen.asked.where((one) => one.method == 'POST').toList();
+      expect(sent.map((one) => one.path), [
+        '$_office/deployments/12/hand-over',
+        '$_office/quality/advice/carried-out',
+      ]);
+      expect(sent.first.body, containsPair('orders', [31]));
+    });
+
     testWidgets('that has work in hand is not retired before somebody takes over', (tester) async {
       var left = <Object>[
         {

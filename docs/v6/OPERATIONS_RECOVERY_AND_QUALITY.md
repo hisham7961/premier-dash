@@ -31,6 +31,9 @@ five minutes does the same.
   quarter from who works in the office, and writes nothing.
 - At each time everything is asked again: the office, the person it is done for, the employee, its level and terms, its
   skills and whatever holds. Being due gives no right.
+- A schedule and an event may begin a project instead of a piece of work, where the Chief of Staff is named for it. It is
+  planned as if somebody had asked. It begins by itself only where every step is routine and waits for a yes otherwise.
+  One hour or one change gives one project, which says what it came from (`BeginsAProject`).
 - `work_turns` holds each time once, so two looks at once or one that was cut off give one piece of work. While the last one
   is not finished no second is begun.
 - Five things can come of a time: begun, made up later, the one before was still open, missed, not permitted. The end of
@@ -75,6 +78,33 @@ Alarms (`Alarm`) come from the records of a day: failures, loops, cost, refused 
 left in peace, results that come back. They go to whoever may stop the office, once a day for each cause, and change
 nothing.
 
+## Whether a result is right
+
+A result passes three gates, and each may stop it.
+
+| Gate | What happens there |
+|---|---|
+| Before the work | What the work rests on is there, new enough and open to whoever it is done for (`Gates`, `Beforehand`) |
+| Before it counts | Every check of `CheckBook` for its kind of work. No check asks a model. A figure is right only if its engine says the same amount, currency and day |
+| Afterwards | Some of the finished work is drawn and looked at again, and two results that contradict are laid side by side (`Auditing`, `Contradictions`) |
+
+- The risk of the work and the rules of the office say who looks: nobody, an AI colleague or a person. An office may ask
+  for more than the platform and never for less (`QualityRules`).
+- Nobody looks at what they made, asked for, lead or work under. The database refuses it as well. An AI that looked is
+  called that, and it gives no word a person was asked for.
+- What is sent back goes back once and then to a person. Checks that guard a company, a right, the law or a figure are
+  never put aside, by nobody.
+- What an audit finds later is work on the one board, not a note beside it.
+- Performance is counted from the reviews, the checks and the work, with its sample. Too little gives no share. What
+  comes to each measure and by which method stands in `MeasureCatalogue`.
+- Work goes to a model that was good enough on cases with a known answer. That two models agree proves nothing, and the
+  law and money never go to one that answered worse (`ModelFit`).
+
+An advice on the staff (`Advice`) says what speaks for training, a narrower task, joining two employees, moving work,
+sharing, a pause or retiring. It changes nothing. It opens the form it means with what it says filled in and its reasons
+beside it, under the rights of that form. Once the form was sent, the server looks in its own records for what was
+done and keeps it with the advice, so each leads to the other (`AdviceTaken`).
+
 ## Where it is seen
 
 Every number of the tower is the length of the list behind it, by the same query (`Tower::counts`). What nobody counts
@@ -88,6 +118,8 @@ platform holds numbers alone.
 | `/workforce/day?on=` | One day in a sentence, then what was finished, failed, is open and comes the day after. A month back |
 | `/workforce/schedules` | Each schedule as a sentence with its next time and what came of the last; the days ahead; events and what came of each |
 | `/workforce/schedules/{schedule}` | One schedule, whose rights it uses and each of its last times, with the reason where one was missed or refused |
+| `/workforce/quality` | How the results stand, what waits for a look, the rules and their reasons |
+| `/workforce/performance`, `/workforce/performance/advice` | How the work turns out, with the sample; what speaks for a change of the staff and what was carried out |
 | `/workforce/health` | Whether the running is well, first in a sentence. For `workforce.administer` also over the whole installation, without the name of any company |
 
 A number of nought that is good news is left out and the block says so in words. Numbers are read again each minute while

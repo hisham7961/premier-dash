@@ -25,3 +25,9 @@ Proved by:
 `TriggersTest::one_office_hears_nothing_of_another_and_a_change_reaches_the_group_as_well`,
 `TriggersTest::a_flood_ends_at_the_number_of_a_day_and_says_so`,
 `TowerTest::every_number_is_the_length_of_its_list_for_every_reader`.
+
+A schedule of the Chief of Staff may ask for a project (`does` = `project`): it keeps the request in the reader's words
+and `last_project_id`, and names no skill, method or version. What was heard keeps the projects that came of it in
+`projects`, beside the single pieces of work. Proved by
+`ProjectsThatBeginByThemselvesTest::only_the_chief_of_staff_takes_a_request_and_only_one_that_asks_for_nothing_more`,
+`ProjectsThatBeginByThemselvesTest::an_hour_gives_no_right_and_a_chief_who_is_none_any_more_plans_nothing`.
