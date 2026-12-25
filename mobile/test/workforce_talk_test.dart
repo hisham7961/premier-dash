@@ -709,10 +709,10 @@ void main() {
 
   group('what was written about something', () {
     for (final (name, page, about) in [
-      ('a piece of work', _order, ('order', '4')),
-      ('a project', _project, ('project', '4')),
+      ('stands on the page of a piece of work', _order, ('order', '4')),
+      ('stands on the page of a project', _project, ('project', '4')),
     ]) {
-      testWidgets('stands on the page of $name', (tester) async {
+      testWidgets(name, (tester) async {
         final screen = await _open(
           tester,
           page,
