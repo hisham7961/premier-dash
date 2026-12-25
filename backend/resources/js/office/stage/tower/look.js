@@ -15,7 +15,7 @@ export const METAL = { brass: ['#241e1a', '#7d6340'], teal: ['#17282b', '#2f4d4b
 
 /** Day and evening outside. `top`, `mid`, `edge`: the sky from above to the horizon. */
 export const HOURS = {
-    light: { top: '#c9d6de', mid: '#e2e4e1', edge: '#f3ede8', town: '#c9c6c3', sun: '#ffe8cc', strong: 1.22, ambient: '#c6d0da', bounce: '#8f857a', lamp: '#ffd9a4', lamps: 0.6, street: '#aaa297', night: 0 },
+    light: { top: '#c9d6de', mid: '#e2e4e1', edge: '#f3ede8', town: '#c9c6c3', sun: '#fff0dc', strong: 1.22, ambient: '#c6d0da', bounce: '#8f857a', lamp: '#ffd9a4', lamps: 0.6, street: '#aaa297', night: 0 },
     dark: { top: '#0a1526', mid: '#152a43', edge: '#3a4a5c', town: '#13202f', sun: '#8fa8c8', strong: 0.1, ambient: '#33475f', bounce: '#1d1c1f', lamp: '#ffc27a', lamps: 1.55, street: '#22272f', night: 1 },
 };
 
@@ -64,6 +64,7 @@ vec4 houseIn(vec3 p, vec3 r) {
     float in_ = fract(storey_) * ${STOREY.toFixed(2)};
     float soft = 0.16 + t * 0.03;
     float band = smoothstep(0.42 - soft, 0.42 + soft, in_) * smoothstep(${STOREY.toFixed(2)} + soft * 0.5, ${STOREY.toFixed(2)} - soft, in_);
+    band *= 1.0 - 0.5 * smoothstep(0.62, 0.95, abs(fract((abs(r.z) > abs(r.x) * 0.3 ? at.x : at.z) / 1.55) - 0.5) * 2.0) * exp(-t * 0.03);
     float body = smoothstep(-0.12, 0.0, storey_) * smoothstep(uBox.w + 0.1, uBox.w - 0.05, storey_);
     float wide_ = 0.6 + t * 0.09;
     vec2 q_ = vec2(at.x, at.z) - vec2(0.0, 1.8);
@@ -108,15 +109,15 @@ void main() {
     float hovered = 1.0 - min(1.0, abs(vPart - uHover) * 4.0);
     if (kind == 0) { // travertine in large plates, cut along its bed
         vec2 p = abs(n.y) > 0.5 ? vAt.xz : vec2(abs(n.x) > 0.5 ? vAt.z : vAt.x, vAt.y);
-        vec2 plate = vec2(p.x / 1.62, p.y / 0.81); plate.x += step(1.0, mod(floor(plate.y), 2.0)) * 0.5;
-        vec2 cell = floor(plate), in_ = fract(plate) * vec2(1.62, 0.81);
+        vec2 plate = vec2(p.x / 2.58, p.y / 1.18); plate.x += step(1.0, mod(floor(plate.y), 2.0)) * 0.5;
+        vec2 cell = floor(plate), in_ = fract(plate) * vec2(2.58, 1.18);
         float one = hash(cell);
         float bed = fbm(vec2(p.x * 0.55 + one * 40.0, p.y * 7.0 + one * 9.0));
         float pore = smoothstep(0.62, 0.8, noise(vec2(p.x * 9.0, p.y * 60.0)) * (0.5 + bed));
-        base = uStone * (0.8 + 0.34 * bed + (one - 0.5) * 0.13) * (1.0 - 0.14 * pore);
-        float joint = min(min(in_.x, 1.62 - in_.x), min(in_.y, 0.81 - in_.y));
+        base = uStone * (0.74 + 0.46 * bed + (one - 0.5) * 0.09) * (1.0 - 0.14 * pore);
+        float joint = min(min(in_.x, 2.58 - in_.x), min(in_.y, 1.18 - in_.y));
         float fine = max(fwidth(p.x), fwidth(p.y));
-        base *= mix(1.0, 0.62, (1.0 - smoothstep(0.007, 0.007 + fine * 1.4, joint)) * clamp(0.02 / fine, 0.0, 1.0));
+        base *= mix(1.0, 0.7, (1.0 - smoothstep(0.007, 0.007 + fine * 1.4, joint)) * clamp(0.02 / fine, 0.0, 1.0));
         if (vPart < -0.5) {
             // washed from below by lamps in the ground, and by a line of light under its cap
             float up = vAt.y - ${GROUND.toFixed(2)};
@@ -127,7 +128,7 @@ void main() {
         } else glow = base * lamp * (0.62 + 0.3 * exp(-abs(vAt.y - 2.8) * 0.8));
         shine = skyOf(reflect(look, n)) * grazing * 0.12;
     } else if (kind == 1 || kind == 2) {
-        base = kind == 1 ? uBand : vPart < -0.5 ? mix(vec3(0.33, 0.20, 0.08), vec3(0.60, 0.40, 0.19), uNight) : uTrim;
+        base = kind == 1 ? uBand : vPart < -0.5 ? mix(vec3(0.33, 0.20, 0.08), vec3(0.66, 0.49, 0.28), uNight) : uTrim;
         vec3 r = reflect(look, n);
         vec3 seen_ = skyOf(vec3(r.x, abs(r.y) * 0.6 + 0.05, r.z));
         float brushed = 0.92 + 0.16 * noise(vec2(vUv.x * 0.6, vUv.y * 40.0));
@@ -135,7 +136,7 @@ void main() {
         // warm from the rooms behind it
         float k = clamp(vPart, 0.0, uBox.w - 1.0);
         if (vPart > -0.5) glow = base * lamp * litAt(k, vAt.xz - n.xz * 1.6) * (kind == 2 ? 0.5 : 0.08);
-        if (kind == 2 && vPart < -0.5) glow = base * uLampTone * mix(0.06, 1.9, uNight) * (0.8 + 0.2 * abs(n.z));
+        if (kind == 2 && vPart < -0.5) glow = base * uLampTone * mix(0.06, 1.75, uNight) * (abs(n.z) > 0.5 ? 0.82 + 0.3 * noise(vec2(vAt.x * 1.3, vAt.y * 38.0)) : 0.5);
         if (kind == 1) glow += uLampTone * hovered * 0.1;
         base *= 0.35;
     } else if (kind == 3) {
@@ -184,7 +185,7 @@ void main() {
         base = vec3(0.045, 0.06, 0.035);
     } else if (kind == 9) { // sheer curtains
         base = vec3(0.86, 0.82, 0.75);
-        float fold = 0.5 + 0.5 * sin(vUv.x * 42.0 + sin(vUv.y * 3.0) * 0.5); base *= 0.62 + 0.38 * fold;
+        float fold = 0.5 + 0.5 * sin(vUv.x * 42.0 + sin(vUv.y * 3.0) * 0.5); base *= 0.76 + 0.24 * fold;
         glow = base * lamp * litAt(vPart, vAt.xz) * mix(0.42, 0.62, smoothstep(0.0, 1.0, vUv.y)) ; open_ = 0.4;
     } else if (kind == 10) {
         vec2 w = vAt.xz * 1.1;
@@ -193,7 +194,7 @@ void main() {
         vec4 h = houseIn(vAt, r);
         float f = 0.06 + 0.94 * pow(1.0 - max(0.0, dot(m, -look)), 3.2);
         base = mix(vec3(0.13, 0.17, 0.17), vec3(0.012, 0.02, 0.03), uNight);
-        shine = mix(skyOf(r), h.rgb, h.a) * f;
+        shine = mix(skyOf(r), h.rgb, h.a) * f * mix(1.0, 0.8, uNight);
         open_ = 0.5; sunny = 0.3;
     } else if (kind == 11) { // the street
         vec2 slab_ = vec2(1.8, 0.9);
@@ -329,13 +330,13 @@ void main() {
     c += (fbm(vec2(atan(d.x, -d.z) * 2.2, d.y * 11.0)) - 0.45) * smoothstep(0.02, 0.25, d.y) * mix(vec3(0.05), vec3(0.018, 0.022, 0.03), uNight);
     vec2 p = vec2(atan(d.x, -d.z), d.y);
     // a town far away and out of focus: two rows of houses, and lights that have become discs
-    if (p.y > -0.02 && p.y < 0.2) {
+    if (p.y < 0.2) {
         float id;
         float back = town(p, 3.0, 0.052, 0.105, id);
         c = mix(c, mix(uEdge, uTown, 0.45), back * 0.75);
         float front = town(p + vec2(0.4, 0.0), 8.0, 0.037, 0.062, id);
         c = mix(c, mix(uEdge, uTown, 0.72), max(front * 0.85, smoothstep(0.012, 0.0, p.y)));
-        if (uNight > 0.5) for (int k = 0; k < 2; k++) {
+        if (uNight > 0.5 && p.y > 0.0) for (int k = 0; k < 2; k++) {
             float size = k == 0 ? 0.0125 : 0.0085;
             vec2 q = p / size + float(k) * 7.3; vec2 cell = floor(q);
             vec2 off = vec2(hash(cell), hash(cell + 31.0)) * 0.5 - 0.25;

@@ -86,6 +86,7 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
         if (!all) { furniture.show(world.floors[into]?.id); return; }
         const things = [];
         for (const f of world.floors) { furniture.show(f.id); things.push(...furniture.standing()); }
+        furniture.show(world.floors[into]?.id); // the floor one stands on stays the one that is asked about
         for (const t of things) for (const one of t.parts ?? []) {
             const plain = one.plain ?? one.fine;
             if (t.fine && one.plain !== undefined) one.mesh.setGeometryIdAt(one.id, one.plain);
@@ -211,7 +212,7 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
             camera.position.set(at.x, at.y, at.z);
             camera.fov = pose.lens;
             camera.lookAt(pose.x, pose.y, pose.z);
-            camera.near = Math.max(0.6, pose.far - 90);
+            camera.near = Math.max(0.6, Math.min(24, pose.far * 0.14));
             camera.far = pose.far + 700;
             camera.updateProjectionMatrix();
             camera.updateMatrixWorld();

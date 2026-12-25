@@ -56,7 +56,7 @@ void main() {
             mesh.visible = list.length > 0;
             mesh.instanceMatrix.needsUpdate = mesh.geometry.attributes._dye.needsUpdate = mesh.geometry.attributes._mark.needsUpdate = true;
         },
-        over(width, height, narrow) { screen.value.set(width, height); size.value = narrow ? 9 : 13; },
+        over(width, height, narrow) { screen.value.set(width, height); size.value = narrow ? 8 : 13; },
         hide() { if (mesh) mesh.visible = false; },
         close() { mesh?.removeFromParent(); mesh?.geometry.dispose(); mesh?.dispose(); look.dispose(); },
     };
