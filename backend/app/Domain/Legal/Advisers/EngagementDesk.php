@@ -286,7 +286,7 @@ final class EngagementDesk
      */
     public static function beyond(User $by): array
     {
-        if ($by->is_owner) {
+        if ($by->actsAsOwner()) {
             return [];
         }
 
@@ -308,7 +308,7 @@ final class EngagementDesk
     /** @return list<string> */
     private function problemsWithTheGiver(User $by, LegalEntity $entity, EngagementTerms $terms): array
     {
-        if ($by->is_owner) {
+        if ($by->actsAsOwner()) {
             return [];
         }
 

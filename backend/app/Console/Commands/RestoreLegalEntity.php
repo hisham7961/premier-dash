@@ -33,7 +33,7 @@ final class RestoreLegalEntity extends Command
         $write = (bool) $this->option('write');
         $by = $this->option('by') === null ? null : User::findBySignInIdentifier((string) $this->option('by'));
 
-        if ($write && ! $by?->is_owner) {
+        if ($write && ! $by?->actsAsOwner()) {
             $this->error('Name the owner who answers for this with --by. Nothing was changed.');
 
             return self::INVALID;

@@ -45,7 +45,7 @@ final class GenerateLocaleManifest extends Command
             return self::FAILURE;
         }
 
-        $webKeys = [...$this->keysIn((string) file_get_contents($source)), ...$this->keysOfTheStrategy()];
+        $webKeys = [...$this->keysIn((string) file_get_contents($source)), ...$this->keysOfTheCenters()];
 
         /*
          * The handset's keys too, and the union of the two.
@@ -59,7 +59,7 @@ final class GenerateLocaleManifest extends Command
         $handset = base_path('../mobile/lib/l10n/strings.dart');
 
         if (is_file($handset)) {
-            $handsetKeys = [...$this->dartKeysIn((string) file_get_contents($handset)), ...$this->keysOfTheStrategyOnTheHandset()];
+            $handsetKeys = [...$this->dartKeysIn((string) file_get_contents($handset)), ...$this->keysOfTheCentersOnTheHandset()];
         } else {
             $this->warn('The handset dictionary was not found, so its keys are not in the manifest: '.$handset);
         }
@@ -119,18 +119,20 @@ final class GenerateLocaleManifest extends Command
     }
 
     /**
-     * What each part of the strategic center says, in a file of its own that `strategy/en.js` joins
-     * under the name of the part.
+     * What each part of a center says, in a file of its own that `<center>/en.js` joins under the name of
+     * the part.
      *
      * @return list<string>
      */
-    private function keysOfTheStrategy(): array
+    private function keysOfTheCenters(): array
     {
         $keys = [];
 
-        foreach (glob(resource_path('js/i18n/strategy/*.en.js')) ?: [] as $file) {
-            foreach ($this->keysIn((string) file_get_contents($file)) as $key) {
-                $keys[] = 'strategy.'.basename($file, '.en.js').'.'.$key;
+        foreach (['strategy', 'workforce'] as $center) {
+            foreach (glob(resource_path("js/i18n/{$center}/*.en.js")) ?: [] as $file) {
+                foreach ($this->keysIn((string) file_get_contents($file)) as $key) {
+                    $keys[] = $center.'.'.basename($file, '.en.js').'.'.$key;
+                }
             }
         }
 
@@ -270,7 +272,7 @@ final class GenerateLocaleManifest extends Command
      *
      * @return list<string>
      */
-    private function keysOfTheStrategyOnTheHandset(): array
+    private function keysOfTheCentersOnTheHandset(): array
     {
         $keys = [];
 

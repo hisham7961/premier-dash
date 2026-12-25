@@ -69,9 +69,9 @@ final class TwoPeople
     {
         return array_keys(array_filter([
             self::THEY_MADE_YOUR_ACCOUNT => ! $other->is_owner && ! $answers->isFromOutside() && $answers->created_by === $other->id,
-            self::YOU_MADE_THEIR_ACCOUNT => ! $answers->is_owner && ! $other->isFromOutside() && $other->created_by === $answers->id,
+            self::YOU_MADE_THEIR_ACCOUNT => ! $answers->actsAsOwner() && ! $other->isFromOutside() && $other->created_by === $answers->id,
             self::THEY_SET_YOUR_PASSWORD => $answers->password_set_by === $other->id,
-            self::YOU_SET_THEIR_PASSWORD => ! $answers->is_owner && $other->password_set_by === $answers->id,
+            self::YOU_SET_THEIR_PASSWORD => ! $answers->actsAsOwner() && $other->password_set_by === $answers->id,
         ]));
     }
 }

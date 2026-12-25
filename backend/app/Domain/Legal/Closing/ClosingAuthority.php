@@ -86,7 +86,7 @@ final readonly class ClosingAuthority
         $found = [];
 
         // Nobody but an owner hands these out, so nobody else is told who there is to choose from.
-        $people = $by->is_owner ? User::query()
+        $people = $by->actsAsOwner() ? User::query()
             ->where('is_active', true)
             ->where('is_owner', false)
             ->whereHas('companyAccess', static fn (Builder $access) => $access->whereIn('company_id', $inView))

@@ -59,7 +59,7 @@ final readonly class BudgetDesk implements ApprovedRecord, HearsItIsNotAskedAnyM
         $company = $who->company;
         $problems = [];
 
-        if (! CompanyAuthority::holdsForEntity($by, Permissions::STRATEGY_MANAGE_RESEARCH, (int) $company->id) || ($atOnce && ! $by->is_owner)) {
+        if (! CompanyAuthority::holdsForEntity($by, Permissions::STRATEGY_MANAGE_RESEARCH, (int) $company->id) || ($atOnce && ! $by->actsAsOwner())) {
             return [null, ['not_permitted']];
         }
 
@@ -169,7 +169,7 @@ final readonly class BudgetDesk implements ApprovedRecord, HearsItIsNotAskedAnyM
     public function objections(Model $record, User $by): array
     {
         return array_values(array_filter([
-            (int) $record->asked_by === (int) $by->id && ! $by->is_owner ? 'asked_by_the_same' : null,
+            (int) $record->asked_by === (int) $by->id && ! $by->actsAsOwner() ? 'asked_by_the_same' : null,
             $record->until !== null && $record->until->toDateString() < $this->clock->today($record->legalEntity)->toDateString() ? 'until_is_past' : null,
         ]));
     }

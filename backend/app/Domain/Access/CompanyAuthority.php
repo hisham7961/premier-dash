@@ -32,6 +32,7 @@ final class CompanyAuthority
     public static function holds(User $user, string $permission, int $companyId): bool
     {
         return match (true) {
+            ! app(AuthorityCeiling::class)->allows($permission) => false,
             (bool) $user->is_owner => true,
             $user->isFromOutside() => in_array($companyId, app(EngagementInForce::class)->companyIdsWith($user, $permission), true),
             in_array($permission, $user->grantedPermissionKeys(), true) => $user->canAccessCompany($companyId),
@@ -51,7 +52,7 @@ final class CompanyAuthority
             }
         }
 
-        return $companyIds !== [] || (bool) $user->is_owner;
+        return $companyIds !== [] || $user->actsAsOwner();
     }
 
     /**
@@ -64,6 +65,7 @@ final class CompanyAuthority
         $open = CompanyContext::openTo($user);
 
         return match (true) {
+            ! app(AuthorityCeiling::class)->allows($permission) => [],
             $user->isFromOutside() => array_values(array_intersect($open, app(EngagementInForce::class)->companyIdsWith($user, $permission))),
             $user->is_owner, in_array($permission, $user->grantedPermissionKeys(), true) => $open,
             default => array_values(array_intersect($open, $user->companyPermissions()[$permission] ?? [])),
@@ -79,6 +81,10 @@ final class CompanyAuthority
      */
     public static function peopleHolding(string $permission, int $companyId): Collection
     {
+        if (! app(AuthorityCeiling::class)->allows($permission)) {
+            return (new User)->newCollection();
+        }
+
         // Asked for in one go, so that a list of names does not ask about every person in the business.
         $given = StandingGrant::only(DB::table(self::TABLE), self::TABLE)
             ->join('permissions as p', 'p.id', '=', self::TABLE.'.permission_id')
@@ -148,6 +154,7 @@ final class CompanyAuthority
     public static function holdsForEntity(User $user, string $permission, int $legalEntityId): bool
     {
         return match (true) {
+            ! app(AuthorityCeiling::class)->allows($permission) => false,
             (bool) $user->is_owner => true,
             $user->isFromOutside() => app(EngagementInForce::class)->opensAt($user, $permission, $legalEntityId),
             in_array($permission, $user->grantedPermissionKeys(), true) => in_array($legalEntityId, LegalEntityContext::grantedTo($user), true),
@@ -179,6 +186,10 @@ final class CompanyAuthority
     {
         if ($book->companyId !== null) {
             return self::peopleHolding($permission, $book->companyId);
+        }
+
+        if (! app(AuthorityCeiling::class)->allows($permission)) {
+            return (new User)->newCollection();
         }
 
         return self::peopleReaching($book)
@@ -219,10 +230,10 @@ final class CompanyAuthority
     /** Whether it is held at all: for every company, or for one of them. */
     public static function holdsSomewhere(User $user, string $permission): bool
     {
-        return $user->is_owner
+        return app(AuthorityCeiling::class)->allows($permission) && ($user->is_owner
             || in_array($permission, $user->grantedPermissionKeys(), true)
             || ($user->companyPermissions()[$permission] ?? []) !== []
-            || ($user->entityPermissions()[$permission] ?? []) !== [];
+            || ($user->entityPermissions()[$permission] ?? []) !== []);
     }
 
     /**
@@ -339,7 +350,7 @@ final class CompanyAuthority
             $given[(string) $row->key][] = (int) $row->company_id;
         }
 
-        $everywhere = array_flip($user->grantedPermissionKeys());
+        $everywhere = array_flip($user->keysThatOpen());
         $live = [];
 
         foreach ($given as $permission => $companies) {
@@ -376,7 +387,7 @@ final class CompanyAuthority
             return [];
         }
 
-        $held = array_flip($user->grantedPermissionKeys());
+        $held = array_flip($user->keysThatOpen());
         $open = array_flip(LegalEntityContext::grantedTo($user));
         $live = [];
 

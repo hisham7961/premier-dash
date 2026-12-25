@@ -22,6 +22,8 @@ final class ReadOnce
     /** @var array<string, mixed>|null null where nobody has begun */
     private static ?array $read = null;
 
+    private static string $apart = '';
+
     /**
      * @template T
      *
@@ -50,6 +52,33 @@ final class ReadOnce
      * @param  Closure(): T  $read
      * @return T
      */
+    /**
+     * Read anew what the work asks for, and forget it afterwards: it is told under other terms than what
+     * was read around it. {@see KeptAnswer} keeps it apart by the same mark.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $work
+     * @return T
+     */
+    public static function apart(string $mark, Closure $work): mixed
+    {
+        $before = [self::$read, self::$apart];
+        [self::$read, self::$apart] = [self::$read === null ? null : [], $mark];
+
+        try {
+            return $work();
+        } finally {
+            [self::$read, self::$apart] = $before;
+        }
+    }
+
+    /** Under which terms this is read, and nothing where they are the ordinary ones. */
+    public static function mark(): string
+    {
+        return self::$apart;
+    }
+
     public static function of(string $what, Closure $read): mixed
     {
         if (self::$read === null) {

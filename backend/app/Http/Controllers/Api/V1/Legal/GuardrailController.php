@@ -234,7 +234,7 @@ final class GuardrailController extends Controller
     {
         $own = (int) $decision->actor_id === (int) $user->id;
         // The owner may answer their own, and the record says so.
-        $mayAnswer = $mayDecide && (! $own || $user->is_owner);
+        $mayAnswer = $mayDecide && (! $own || $user->actsAsOwner());
 
         return [
             'asked' => $approval === null ? null : [

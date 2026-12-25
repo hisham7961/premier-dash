@@ -213,7 +213,7 @@ final class ThresholdController extends Controller
     {
         $company = array_key_exists('company_id', $data) ? $data['company_id'] : $threshold?->company_id;
 
-        throw_if($company === null && ! $by->is_owner, new RefusedInBoth(
+        throw_if($company === null && ! $by->actsAsOwner(), new RefusedInBoth(
             'A rule that names no company applies to every company, so only the owner can set one. '
                 .'Choose the company this rule is for.',
             'القاعدة التي لا تُحدَّد لها شركة تسري على كل الشركات، فلا يضعها إلا المالك. اختر الشركة التي تخصها هذه القاعدة.',
@@ -331,6 +331,6 @@ final class ThresholdController extends Controller
             return;
         }
 
-        abort_unless(request()->user()?->is_owner === true, 403, 'Only the owner can change a rule that applies to every company.');
+        abort_unless(request()->user()?->actsAsOwner() === true, 403, 'Only the owner can change a rule that applies to every company.');
     }
 }

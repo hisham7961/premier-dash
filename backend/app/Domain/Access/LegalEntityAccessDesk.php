@@ -197,7 +197,7 @@ final class LegalEntityAccessDesk
      */
     public function problemsWithTheGiver(User $by, LegalEntity $entity, string $kind, ?CarbonImmutable $until): array
     {
-        if ($by->is_owner) {
+        if ($by->actsAsOwner()) {
             return [];
         }
 

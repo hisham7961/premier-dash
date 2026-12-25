@@ -391,7 +391,7 @@ final class GuardrailPolicyController extends Controller
             'as_of' => now()->toIso8601String(),
             'may_write' => $user?->hasPermission(Permissions::LEGAL_MANAGE_SETTINGS) ?? false,
             'may_agree_to_refusals' => $user?->hasPermission(Permissions::LEGAL_APPROVE_RULES) ?? false,
-            'is_owner' => (bool) $user?->is_owner,
+            'is_owner' => (bool) $user?->actsAsOwner(),
         ];
     }
 

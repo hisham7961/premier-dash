@@ -12,7 +12,8 @@ import ops from './ops.js';
 import talk from './talk.js';
 import academy from './academy.js';
 import memory from './memory.js';
-import perf from './perf.js';
+import chief from './chief.js';
+import arrange from './arrange.js';
 import cost from './cost.js';
 import gov from './gov.js';
 import quality from './quality.js';
@@ -28,7 +29,8 @@ export const LISTS = {
     talk,
     academy,
     memory,
-    perf,
+    chief,
+    arrange,
     cost,
     gov,
     quality,
