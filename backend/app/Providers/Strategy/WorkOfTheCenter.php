@@ -12,6 +12,7 @@ use App\Domain\Legal\Work\TaskSubjects;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Legal\Work\WorkIsAbout;
+use App\Domain\Strategy\Approval\RequestsWaiting;
 use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
@@ -222,7 +223,7 @@ final readonly class WorkOfTheCenter implements SaysWhatWaits, StrategyTasks, Ta
     public function title(Model $record): array
     {
         // One that asks its reader for more is not named in words that travel further than it does.
-        $own = ($record->getAttribute('needs') ?? []) !== [] ? '' : trim((string) ($record->getAttributes()['title'] ?? $record->getAttributes()['name'] ?? ''));
+        $own = (RequestsWaiting::needsOf($record) ?? []) !== [] ? '' : trim((string) ($record->getAttributes()['title'] ?? $record->getAttributes()['name'] ?? ''));
 
         return $own !== '' ? ['en' => $own, 'ar' => $own]
             : ['en' => (string) __('strategy_bridges.work.untitled', [], 'en'), 'ar' => (string) __('strategy_bridges.work.untitled', [], 'ar')];

@@ -163,7 +163,7 @@ final class RivalController extends Controller
         return [
             ...RivalAnswer::party($party->refresh(), $rival), 'aliases' => $party->aliases, 'identifiers' => (object) $party->identifiers, 'fit' => self::fit($rival), 'confidence' => Confidence::fromKept($party->confidence),
             'state_because' => $party->decided_because, 'our_company' => self::company($this->parties->companiesOf(RivalDesk::reader($request), [$party])[$party->id] ?? null),
-            'may_be_the_same' => array_map(static fn (StrategyParty $one): array => ['id' => (int) $one->id, 'name' => $one->name, 'domain' => $one->domain], $this->parties->mayBeTheSame($party)),
+            'may_be_the_same' => array_map(static fn (array $one): array => ['id' => (int) $one['party']->id, 'name' => $one['party']->name, 'domain' => $one['party']->domain], $this->parties->mayBeTheSame($party)),
             'items' => $items->count(), 'dimensions' => array_map(static fn (string $one): array => [
                 'value' => $one, 'label' => Said::of('strategy_rivals.dimensions.'.$one), 'count' => (int) ($sides[$one]->many ?? 0), 'last_seen_on' => $sides[$one]->last ?? null,
                 'why_none' => isset($sides[$one]) ? null : Said::of('strategy_rivals.nothing_seen.'.$one),

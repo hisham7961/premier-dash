@@ -9,6 +9,7 @@ use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Ports\BooksOfACompany;
 use App\Domain\Strategy\Ports\OwnBooksFigures;
 use App\Domain\Strategy\Ports\ReadsTheLaw;
+use App\Domain\Strategy\Ports\StateOfTheBooks;
 use App\Domain\Strategy\Ports\StrategyTasks;
 use App\Domain\Strategy\Work\KindsOfWork;
 use Illuminate\Support\ServiceProvider;
@@ -20,6 +21,7 @@ final class BridgesProvider extends ServiceProvider
     {
         $this->app->singletonIf(KindsOfWork::class);
         $this->app->bind(BooksOfACompany::class, BooksBehindACompany::class);
+        $this->app->bind(StateOfTheBooks::class, BooksAsTheyStand::class);
         $this->app->bind(OwnBooksFigures::class, FiguresOfOwnBooks::class);
         // One for the request: a page that names four countries asks what taxes are owed once.
         $this->app->scoped(ReadsTheLaw::class, LawForTheCenter::class);

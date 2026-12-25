@@ -3,8 +3,9 @@
 How the API's response times were measured, and how to measure them again. The numbers these
 scripts produced are in [`docs/v2/PERFORMANCE.md`](../../docs/v2/PERFORMANCE.md) for V2,
 [`docs/v3/PERFORMANCE_RESULTS.md`](../../docs/v3/PERFORMANCE_RESULTS.md) for V3 and
-[`docs/v4/PERFORMANCE_RESULTS.md`](../../docs/v4/PERFORMANCE_RESULTS.md) for V4; this file is
-only about the method.
+[`docs/v4/PERFORMANCE_RESULTS.md`](../../docs/v4/PERFORMANCE_RESULTS.md) for V4, and for the strategic center in
+section 1 of [`docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md`](../../docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md);
+this file is only about the method.
 
 One command makes everything the V4 page shows, from an empty database to its tables, and drops the
 databases it made:
@@ -268,6 +269,51 @@ is more than its two passes alone differ by.
 
 `publish.py` turns what these left into the tables of the document. What the figures mean is written
 around them by a person.
+
+---
+
+## The strategic center
+
+One command takes every figure of section 1 again. It makes a copy of the database and of the world, brings both to
+this release, fills the first, asks, and drops both:
+
+```bash
+tools/bench/center.sh premier_bench_all pd_demo storage/bench/center              # an hour to two on four processors
+RUNS=1 WHAT=center tools/bench/center.sh premier_bench_all pd_demo /tmp/center    # the pages of the center alone
+```
+
+`premier_bench_all` is what `KEEP=1 bash tools/bench/all.sh large` leaves behind, and `pd_demo` a world with the center
+in it, as the top of [`tools/screens/demo/legal.php`](../screens/demo/legal.php) says. The tables are in `speed.md` in the folder named.
+
+`strategy-records.php` writes the records. As with the legal centre it takes what the invented world has, which is
+right in every detail and small, and repeats it. What a competitor sells and what was seen of it is in no world in
+such numbers, so that it makes itself. `center.sh` asks for a busy group after its first year:
+
+| Asked for | What it stands for | What it comes to |
+|---|---|---|
+| `--companies=8` | A group that uses the center in eight companies, over both Odoo accounts | 8 |
+| `--breadth=4` | What a company has several of: each with 88 competitors, 36 markets, 380 opportunities, 16 papers, 16 plans | 704, 288, 3,040, 128 and 128; 640 objectives, 1,280 initiatives, 288 decisions |
+| `--months=12` | What is written every day, for as long as nothing is let go of: watches, findings, incidents, briefs, the steps of the officer | 8,928 incidents, 22,944 findings, 28,512 remedies, 7,392 briefs, 1,728 forecasts, 18,976 steps |
+| `--items=12` | What is followed of one competitor, each on a page of its own | 8,608 things on 9,376 pages |
+| `--looks=26` | A look every fortnight for a year. Every look leaves a version of the page, what was seen on it, a price and its evidence; one in three finds another price | 220,448 versions, 660,768 observations, 231,360 prices, 74,112 changes, 435,072 pieces of evidence |
+
+That is 3.2 million records and 2.4 GB, beside the six years of trading and the legal centre that are there already.
+Unlike a real installation nobody has set incidents aside and nothing was let go of, so its lists are longer.
+
+`strategy-pages.json` names what each page of the center asks for when it opens. `asked-by-pages.mjs` writes it, by
+opening every page of `screens.json` in a browser over a demo world and listening. Run it again when a page was added.
+
+`strategy-pages.php` asks it, as the browser does: `first` is the slowest answer of the page with nothing kept, which is
+what the first reader after a change waits for, `next` the same for the one after, `together` all of them one after
+another. `stmts` and `again` are its statements and how often one of them was asked, `MB` the memory of the largest. What
+the shell asks beside every page has a row of its own. A list has 700 ms, one record 1,000 ms, and what asks every
+register at once 2,000 ms, as in the legal centre. `--show=<part of an address>` prints the statements an answer spent its time on.
+
+`beside-research.php` asks the center and the two halves of the business and legal pages alone, beside the lane
+`research`, and alone again, and writes the tables. `research-walk.php` is a worker of the lane that never rests: it reads the
+pages of the competitors one after another with the code of the lane, through its tunnel and over TLS, from a server on
+this machine that answers for every name with a shop whose prices change. Between two pages of a real site the lane waits three seconds; here it does not, so
+a page that keeps its time beside this keeps it beside the real one.
 
 ---
 

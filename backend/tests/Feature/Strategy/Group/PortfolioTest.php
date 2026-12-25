@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Strategy\Group;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Analytics\KpiCacheVersion;
 use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Contracts\PortfolioFact;
 use App\Domain\Strategy\Contracts\PortfolioRow;
@@ -18,6 +19,7 @@ use App\Models\LegalEntity;
 use App\Models\StrategyParty;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -71,6 +73,30 @@ final class PortfolioTest extends TestCase
         $this->assertSame('Each company stands by itself and in its own currency. Nothing is added over companies.', $body->json('scope.said.0.text'));
         // Neither 500 of two currencies nor 1,500 of three.
         self::assertFigureNowhere('1500', $body->getContent());
+    }
+
+    #[Test]
+    public function the_same_days_are_told_again_without_the_books_and_anew_once_one_of_them_is_another(): void
+    {
+        $asked = [];
+        DB::listen(static function (QueryExecuted $one) use (&$asked): void {
+            if (preg_match('/ as "?f"?\b|accounting_entry_lines/', $one->sql) === 1) {
+                $asked[] = $one->sql;
+            }
+        });
+
+        foreach (['performance', 'regions'] as $page) {
+            $of = fn (): array => $this->getJson($this->group($page.'?'.self::MAY_2026, $this->ours))->assertOk()->json('data.0');
+            $first = $of();
+            $this->assertNotSame([], $asked, $page);
+            $asked = [];
+            $this->assertSame($first, $of(), $page);
+            $this->assertSame([], $asked, $page);
+        }
+
+        $this->sold('ours', '2026-05-28', '50');
+        KpiCacheVersion::raise((int) $this->books['ours']->odoo_connection_id);
+        $this->getJson($this->group('performance?'.self::MAY_2026, $this->ours))->assertJsonPath('data.0.figures.ledger_revenue.figure.metric.value', '1050.000');
     }
 
     #[Test]

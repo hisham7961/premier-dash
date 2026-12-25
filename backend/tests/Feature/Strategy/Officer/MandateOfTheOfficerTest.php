@@ -116,6 +116,16 @@ final class MandateOfTheOfficerTest extends TestCase
     }
 
     #[Test]
+    public function a_mandate_that_waits_for_a_yes_is_listed_and_opened_among_the_requests(): void
+    {
+        $asked = $this->callAs($this->insider, 'POST', $this->officer('mandates'), [...$this->terms(), 'responsible_id' => $this->insider->id, 'because' => 'We agreed on it.'])->assertCreated()->json('data');
+        $requests = '/api/v1/strategy/companies/'.$this->ours->id.'/requests';
+
+        $this->assertContains($asked['approval']['id'], array_column($this->callAs($this->second, 'GET', $requests)->assertOk()->json('data'), 'id'));
+        $this->callAs($this->second, 'GET', $requests.'/'.$asked['approval']['id'])->assertOk()->assertJsonPath('data.id', $asked['approval']['id']);
+    }
+
+    #[Test]
     public function a_new_mandate_takes_the_place_of_the_old_one_and_one_that_waits_is_let_go(): void
     {
         $first = $this->mandate();
