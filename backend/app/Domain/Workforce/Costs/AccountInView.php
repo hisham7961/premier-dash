@@ -16,6 +16,7 @@ use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePurse;
 use Closure;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Log\Context\Repository;
 use Illuminate\Support\Facades\Context;
 
@@ -46,6 +47,19 @@ final class AccountInView implements NamesTheAccount
         $carried = Context::getHidden(self::CARRIED);
 
         return is_array($carried) && ! $this->offices->isUpkeepOfAll() ? $this->carried($carried) : null;
+    }
+
+    public function models(): ?array
+    {
+        $office = $this->offices->office();
+        $carried = $office === null && ! $this->offices->isUpkeepOfAll() ? Context::getHidden(self::CARRIED) : null;
+
+        return match (true) {
+            $office !== null => $this->limits->modelsOf($this->offices->acting()?->deployment, $this->offices->acting()?->order),
+            // Read anew: the version in force may be another than when the job was put in the queue.
+            is_array($carried) => $this->limits->modelsOf(self::kept(WorkforceDeployment::class, $carried, 'deployment'), self::kept(WorkforceOrder::class, $carried, 'order')),
+            default => null,
+        };
     }
 
     /** The account of a piece of work before it is begun, or while it is looked at. */
@@ -157,8 +171,21 @@ final class AccountInView implements NamesTheAccount
     private function carried(array $numbers): ?ChargedTo
     {
         $office = WorkforceOffice::query()->whateverTheOffice()->find($numbers['office'] ?? 0);
-        $one = static fn (string $model, string $key): mixed => ($numbers[$key] ?? null) === null || $office === null ? null : $model::query()->withoutGlobalScopes()->where('office_id', $office->id)->find($numbers[$key]);
 
-        return $office === null ? null : $this->of($office, $one(WorkforceDeployment::class, 'deployment'), $one(WorkforceOrder::class, 'order'), $one(WorkforcePurse::class, 'purse'), $numbers['skill'] ?? null);
+        return $office === null ? null : $this->of($office, self::kept(WorkforceDeployment::class, $numbers, 'deployment'), self::kept(WorkforceOrder::class, $numbers, 'order'), self::kept(WorkforcePurse::class, $numbers, 'purse'), $numbers['skill'] ?? null);
+    }
+
+    /**
+     * One record a job was handed the number of, in the office it was handed with it.
+     *
+     * @template T of Model
+     *
+     * @param  class-string<T>  $model
+     * @param  array<string, mixed>  $numbers
+     * @return T|null
+     */
+    private static function kept(string $model, array $numbers, string $key): ?Model
+    {
+        return ($numbers[$key] ?? null) === null ? null : $model::query()->withoutGlobalScopes()->where('office_id', $numbers['office'] ?? 0)->find($numbers[$key]);
     }
 }

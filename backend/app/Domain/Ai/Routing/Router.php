@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Routing;
 
 use App\Domain\Ai\Budget\BudgetKeeper;
+use App\Domain\Ai\Budget\NamesTheAccount;
 use App\Domain\Ai\Gateway\AiFailure;
 use App\Domain\Ai\Gateway\AiGatewayException;
 use App\Domain\Ai\Privacy\OutboundPolicy;
@@ -128,13 +129,22 @@ final class Router
         }
 
         $passedOver = [];
-        $tooDear = false;
+        [$tooDear, $notInItsTerms] = [false, false];
+        // An employee of the workforce is answered by the models its terms name, a fallback included.
+        $may = $steps->isNotEmpty() && app()->bound(NamesTheAccount::class) ? app(NamesTheAccount::class)->models() : null;
 
         foreach ($steps as $step) {
             $model = $step->model;
 
             if (! $model instanceof AiModel) {
                 $passedOver[] = ['position' => $step->position, 'why' => 'the model is no longer on record'];
+
+                continue;
+            }
+
+            if ($may !== null && ! in_array($model->gateway_name, $may, true)) {
+                $notInItsTerms = true;
+                $passedOver[] = ['position' => $step->position, 'model' => $model->name, 'why' => 'the terms of the employee at work do not name it'];
 
                 continue;
             }
@@ -180,7 +190,11 @@ final class Router
                         static fn (array $skip): string => ($skip['model'] ?? 'step '.$skip['position']).' — '.$skip['why'],
                         $passedOver,
                     )),
-            said: $tooDear ? BudgetKeeper::MORE_THAN_ONE_MAY_COST : null,
+            said: match (true) {
+                $tooDear => BudgetKeeper::MORE_THAN_ONE_MAY_COST,
+                $notInItsTerms => BudgetKeeper::ANOTHER_THAN_ITS_TERMS_NAME,
+                default => null,
+            },
         );
     }
 
