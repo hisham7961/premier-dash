@@ -44,7 +44,7 @@ const isHere = (id) => !props.place.building && props.place.floor === id;
     </button>
     <button v-for="floor in floors" :key="floor.id" type="button" class="floors__one" :class="{ 'floors__one--here': isHere(floor.id) }" :aria-current="isHere(floor.id) ? 'location' : undefined" @click="$emit('go', { floor: floor.id })">
       <UiIcon name="floors" :size="18" />
-      <span class="floors__name"><bdi>{{ floor.name }}</bdi><small v-if="!brief && floor.rooms.length > 0"><bdi v-for="(room, index) in floor.rooms" :key="room">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : '' }}{{ room }}</bdi></small></span>
+      <span class="floors__name"><bdi>{{ floor.name }}</bdi><small v-if="!brief && floor.rooms.length > 0" :title="floor.rooms.join(locale === 'ar' ? '، ' : ', ')"><bdi v-for="(room, index) in floor.rooms" :key="room">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : '' }}{{ room }}</bdi></small></span>
       <span v-if="floor.count?.of" class="floors__count" :title="t('workforce.office.atWorkOf', { n: floor.count.at_work, of: floor.count.of })">{{ isolateFigures(t('workforce.office.of', { n: floor.count.at_work, of: floor.count.of })) }}</span>
     </button>
   </nav>

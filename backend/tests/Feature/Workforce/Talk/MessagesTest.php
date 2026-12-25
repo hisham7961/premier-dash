@@ -160,6 +160,12 @@ final class MessagesTest extends TestCase
         $this->callAs($this->insider, 'GET', "$url?box=sent")->assertJsonPath('data.0.told.0.why', 'to_you');
         self::assertNotNull($row()->read_at);
 
+        // Two who were told stand beside each other.
+        $another = $this->colleague();
+        $toBoth = $this->written($this->insider, 'To both of you', ['about' => ['order', (int) $order->id], 'to' => Assignee::person($reader), 'mentions' => [(int) $another->id]]);
+        $told = $this->callAs($this->insider, 'GET', "$url/{$toBoth->id}")->assertOk()->json('data.thread.0.told');
+        self::assertEqualsCanonicalizing([$reader->name, $another->name], array_column($told, 'person'));
+
         foreach ([$this->stranger, $this->adviser] as $outside) {
             self::assertSame(['mention_not_found'], $this->write($this->insider, 'Hello', ['about' => ['order', (int) $order->id], 'mentions' => [(int) $outside->id]])[1]);
             $this->callAs($outside, 'GET', $url)->assertStatus($this->callAs($outside, 'GET', str_replace((string) $this->oursOffice->id, '99999', $url))->status());

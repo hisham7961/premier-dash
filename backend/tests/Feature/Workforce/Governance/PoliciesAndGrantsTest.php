@@ -71,6 +71,11 @@ final class PoliciesAndGrantsTest extends TestCase
         $this->assertSame([], $this->lentTo($one), 'Asked for is not given.');
 
         $asked = $this->asks($this->governor, 'GET', "approvals/{$grant['approval_id']}")->assertOk()->assertJsonPath('data.about.purpose', 'The margin of June')->json('data');
+        // The request is named to whoever may open it, and to nobody else who reads what is lent.
+        $named = fn (User $reader): mixed => $this->asks($reader, 'GET', 'governance')->assertOk()->json('data.grants.0.approval_id');
+        $onlyReads = $this->userWith([P::WORKFORCE_VIEW], [$this->books['ours']->id]);
+        $this->assertSame([$asked['id'], $asked['id'], null], [$named($this->insider), $named($this->governor), $named($onlyReads)]);
+        $this->asks($onlyReads, 'GET', "approvals/{$asked['id']}")->assertNotFound();
         $this->asks($this->insider, 'POST', "approvals/{$asked['id']}/approve", ['digest' => $asked['digest']])->assertForbidden();
         $this->asks($this->governor, 'POST', "approvals/{$asked['id']}/approve", ['digest' => $asked['digest']])->assertOk();
         $this->assertSame([P::FINANCE_VIEW_PROFIT], $this->lentTo($one));
