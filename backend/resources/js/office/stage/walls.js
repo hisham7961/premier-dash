@@ -146,13 +146,13 @@ function glassWall(put, long, high, { stout = 1, sill = 0 } = {}) {
     const n = Math.max(1, Math.round(long / 1.05));
     const t = 0.021 * stout;
     if (sill) { put(0, long, 0, sill, -0.13, 0.05, { ...FACADE, low: 0.8 }); put(0, long, sill, sill + 0.025, -0.15, 0.07, { ...LID }); }
-    put(0, long, sill, sill + 0.07, -t, t, { ...DARK, low: 0.8 });
-    put(0, long, high - 0.042, high, -t - 0.004, t + 0.004, { ...DARK, rides: high });
+    put(0, long, sill, sill + 0.05, -t, t, { ...DARK, low: 0.8 });
+    put(0, long, high - 0.03, high, -t - 0.004, t + 0.004, { ...DARK, rides: high });
     for (let k = 0; k <= n; k++) {
         const x = clamp((long * k) / n, 0.018, long - 0.018);
-        put(x - 0.014, x + 0.014, sill + 0.07, high - 0.04, -t * 0.9, t * 0.9, DARK);
+        put(x - 0.011, x + 0.011, sill + 0.05, high - 0.03, -t * 0.9, t * 0.9, DARK);
     }
-    put(0, long, sill + 0.07, high - 0.04, 0, 0, { ...pane(axis), shade: 0.13 });
+    put(0, long, sill + 0.05, high - 0.03, 0, 0, { ...pane(axis), shade: 0.13 });
 }
 
 /** Panels of walnut before a wall, two rows with a rail between. `cover(near, far)`: across the wall, out from its face. */

@@ -231,6 +231,17 @@ test('every set of a room can be laid in a house, on each floor with the meeting
     }
 });
 
+test('a floor of three rooms is laid by the same rule as one of nine', () => {
+    const room = (id, set, trade = 'law') => ({ id, label: id, set, trade });
+    const floor = (n, back, more = {}) => ({ id: `f${n}`, label: 'x', back: back.map((set, k) => room(`f${n}b${k}`, set)), ...more });
+    const layout = layHouse({ id: 'h', lantern: 'lantern_10', floors: [
+        floor(1, ['dept_2'], { right: room('r', 'reception') }),
+        floor(2, ['dept_3', 'dept_2', 'dept_3'], { west: room('w', 'dept_4'), east: room('e', 'dept_4'), left: room('l', 'executive'), right: room('o', 'lounge') }),
+    ] });
+    assert.deepEqual(layout.floors.map((f) => f.rooms.length), [3, 8]);
+    assert.deepEqual(problemsOfLayout(layout), []);
+});
+
 test('the light of a lamp falls off, ends at a wall, and burns only for whom it burns', () => {
     const floor = worlds[1].floors[0];
     const lamps = lampsOf(floor);

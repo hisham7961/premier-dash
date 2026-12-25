@@ -142,7 +142,7 @@ ${shines ? `if (uShine > 0.0) {
         float grain = dot(diffuseColor.rgb, vec3(0.6));
         vec2 spot = back.xy / back.w + (grain - 0.15) * 0.004;
         vec3 seen_ = textureLod(uMirror, spot, 1.6).rgb * 0.6 + textureLod(uMirror, spot, 3.2).rgb * 0.4;
-        float keen = 0.05 + 0.5 * pow(1.0 - max(0.0, eye_.y), 3.0);
+        float keen = 0.08 + 0.6 * pow(1.0 - max(0.0, eye_.y), 3.0);
         reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, seen_, clamp(keen * smooth_ * 1.5, 0.0, 0.5) * facing.y);
     }` : ''}
 }`);

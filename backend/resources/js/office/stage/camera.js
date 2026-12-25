@@ -5,6 +5,7 @@
 export const LENS = 30; // degrees, upright
 export const TILT = { least: 22, usual: 42, most: 74 };
 export const TURN = -17; // the usual side: before the entrance, a little to its left
+export const ROOM = 37; // so steep one looks into a single room
 export const NEAREST = 4;
 const rad = (d) => (d * Math.PI) / 180;
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));

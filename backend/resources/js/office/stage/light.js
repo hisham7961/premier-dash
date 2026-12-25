@@ -19,7 +19,7 @@ ShaderChunk.tonemapping_pars_fragment = ShaderChunk.tonemapping_pars_fragment.re
 export const MOODS = {
     light: {
         ground: '#f3ede8', sun: '#fff0de', strong: 1.3, from: [-0.78, 1.2, 0.42], fill: ['#f2ece6', '#8f7a68'], filled: 0.27, sky: ['#f6f0ea', '#b9a899', '#57453a'], room: 0.5, panes: 3.4, above: '#6f5f52',
-        lamp: '#ffd0a0', lamps: 1.95, day: '#fff6ea', days: 0.5, glow: 2.3, corner: 1, exposure: 0.8, wall: '#ffffff', under: 0.34, pane: '#000000', halo: 0.3, spill: '#1c1208',
+        lamp: '#ffd0a0', lamps: 1.95, day: '#fff6ea', days: 0.5, glow: 2.3, corner: 1, exposure: 0.88, wall: '#ffffff', under: 0.34, pane: '#000000', halo: 0.3, spill: '#1c1208',
     },
     dark: {
         ground: '#111d29', sun: '#8fa9cf', strong: 0.42, from: [-0.62, 1.25, 0.5], fill: ['#6f86a8', '#3c2c20'], filled: 0.3, sky: ['#25344c', '#1c2434', '#2c1c12'], room: 0.62, panes: 0.7, above: '#14161c',

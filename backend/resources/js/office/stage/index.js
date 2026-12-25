@@ -7,7 +7,7 @@ import { listen } from './gestures.js';
 import { createLight } from './light.js';
 import { createMarks } from './marks.js';
 import { createMirror } from './mirror.js';
-import { createRig, LENS, towards } from './camera.js';
+import { createRig, LENS, ROOM, towards } from './camera.js';
 import { createWatch, firstStep, STEPS } from './quality.js';
 import { createGround, createRooms } from './rooms.js';
 import { createSurfaces } from './surfaces.js';
@@ -292,7 +292,7 @@ export function createStage(canvas, options = {}) {
             const r = room ? world?.rooms.get(room) : null;
             const id = r?.floor ?? floor ?? point?.floor;
             const changed = id ? show(id) : false;
-            if (r) rig.goTo(boxOf(r));
+            if (r) rig.goTo(boxOf(r), Math.min(rig.want.tilt, ROOM));
             else if (point) rig.near(point, 11);
             else if (changed || floor) rig.home();
         }),
