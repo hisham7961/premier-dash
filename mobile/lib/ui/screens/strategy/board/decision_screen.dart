@@ -60,7 +60,12 @@ class _DecisionScreenState extends State<DecisionScreen> {
       return [
         RecordSection(
           load: () => desk.repository.decision(widget.id),
-          builder: (context, one) => _whole(context, desk, BoardWords(context), one),
+          builder: (context, one) => _whole(
+            context,
+            desk,
+            BoardWords(context),
+            saidToTheReader(one, BoardWords(context)('leaveIt')),
+          ),
         ),
       ];
     },
@@ -260,6 +265,13 @@ class _DecisionStanding extends StatelessWidget {
           ),
         SaidLines(one['waits_for']),
         BoardFacts([
+          // What was chosen and what came of it are read before why it was asked.
+          if (!const {'open', 'draft', 'under_review', 'reopened'}.contains(one['state']))
+            fact(words('options.chosen'), switch (optionName(version, version['chosen'])) {
+              final String name => isolated(name),
+              _ => null,
+            }),
+          fact(word('cameOut'), words.said(rowsOf(one['outcomes']).firstOrNull?['outcome_name'])),
           fact(word('why'), switch (one['why']) {
             final String why when why.isNotEmpty => isolated(why),
             _ => null,
@@ -408,8 +420,9 @@ class _InShort extends StatelessWidget {
     key: ValueKey(id),
     panel: true,
     load: () => desk.repository.session(id),
-    builder: (context, session) {
+    builder: (context, asked) {
       final words = BoardWords(context);
+      final session = saidToTheReader(asked, words('leaveIt'));
       String word(String key, [Json? args]) => words('answer.$key', args);
       final result = mapOrNull(session['result']);
       final money = result == null ? null : moneyOfOptions(words, session);

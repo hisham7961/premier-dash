@@ -683,7 +683,7 @@ const Map<String, String> guardAr = {
   'strategy.guard.incidents.live': 'المفتوحة',
   'strategy.guard.incidents.everything': 'الكل',
   'strategy.guard.incidents.states.open': 'لم يتولها أحد بعد',
-  'strategy.guard.incidents.states.taken': 'لدى من يتولاها',
+  'strategy.guard.incidents.states.taken': 'قيد المتابعة',
   'strategy.guard.incidents.states.snoozed': 'مؤجلة',
   'strategy.guard.incidents.states.muted': 'صامتة',
   'strategy.guard.incidents.states.settled': 'لم تعد موجودة',
@@ -717,7 +717,7 @@ const Map<String, String> guardAr = {
   'strategy.guard.incident.seenTimesFew': '{n} مرات، آخرها في {last}',
   'strategy.guard.incident.seenTimes': '{n} مرة، آخرها في {last}',
   'strategy.guard.incident.plansNote':
-      'إنجاز عمل في الخطة لا ينهي الحادثة. تنتهي حين لا يعود الحارس يجدها.',
+      'إنجاز عمل في الخطة لا ينهي الحالة. تنتهي حين لا يعود الحارس يجدها.',
   'strategy.guard.incident.reopenedOne': 'عادت مرة واحدة',
   'strategy.guard.incident.reopenedTwo': 'عادت مرتين',
   'strategy.guard.incident.reopenedFew': 'عادت {n} مرات',

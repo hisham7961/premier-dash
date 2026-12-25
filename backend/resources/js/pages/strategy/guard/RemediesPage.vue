@@ -44,14 +44,14 @@ const rows = computed(() => found.value.map((one) => ({
 
 <template>
   <StrategyPage :title="t('strategy.guard.pages.remediation')" :subtitle="word('subtitle')">
-    <CenterRegion framed :title="word('list')" :resource="resource" :rows="6">
+    <CenterRegion framed quiet :title="word('list')" :resource="resource" :rows="6">
       <FilterBar class="narrow">
         <UiField :label="word('state')" for-id="remedies-state"><UiSelect id="remedies-state" :options="states" :model-value="filters.state" @update:model-value="set({ state: $event })" /></UiField>
         <UiField :label="word('whose')" for-id="remedies-whose"><UiSelect id="remedies-whose" :options="whose" :model-value="filters.whose" @update:model-value="set({ whose: $event })" /></UiField>
       </FilterBar>
       <NothingHere v-if="rows.length === 0" :list="list" :none="word('none')" :opens-with="word('going')"><OpenableLink class="way" to="/strategy/incidents">{{ word('toIncidents') }}</OpenableLink></NothingHere>
       <DataTable v-else :columns="columns" :rows="rows" :row-to="(row) => incidentAt(row.one.incident_id)">
-        <template #cell-name="{ row }"><span class="what"><strong>{{ row.name }}</strong><span>{{ word('against') }}: {{ isolateFigures(row.against) }}</span></span></template>
+        <template #cell-name="{ row }"><span class="what"><strong>{{ isolateFigures(row.against) }}</strong><span>{{ word('name') }}: {{ row.name }}</span></span></template>
         <template #cell-state="{ row }"><StatusChip :tone="row.tone" :label="row.state" /></template>
         <template #cell-next="{ row }"><span :class="{ late: row.one.is_late }">{{ isolateFigures(row.next) }}</span></template>
       </DataTable>

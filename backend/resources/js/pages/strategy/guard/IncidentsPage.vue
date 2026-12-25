@@ -39,7 +39,7 @@ const rows = computed(() => found.value.map((one) => ({
 
 <template>
   <StrategyPage :title="t('strategy.guard.pages.incidents')" :subtitle="word('subtitle')">
-    <CenterRegion framed :title="word('list')" :resource="resource" :rows="6">
+    <CenterRegion framed quiet :title="word('list')" :resource="resource" :rows="6">
       <FilterBar class="narrow">
         <UiField :label="word('state')" for-id="incidents-state"><UiSelect id="incidents-state" :options="states" :model-value="filters.state" @update:model-value="set({ state: $event })" /></UiField>
         <UiField :label="word('guardian')" for-id="incidents-guardian"><UiSelect id="incidents-guardian" :options="guardians" :model-value="filters.guardian" @update:model-value="set({ guardian: $event })" /></UiField>

@@ -13,6 +13,8 @@ import '../../legal/approval_sheet.dart' show RequestLine;
 import '../../legal/choosing.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
+import '../guard/guard_words.dart' show openOf;
+import '../guard/guardians_screens.dart' show SeverityCount;
 import '../look/look_words.dart' show NamedByItsList, doesAtOnce;
 import '../parts/listing.dart';
 import '../parts/record.dart';
@@ -109,13 +111,20 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
     final couldNotSay = sentencesOf(words.strings, named['could_not_say']);
     final more = sentencesOf(words.strings, named['more']);
     final overdue = shareOf(counts['overdue']) ?? 0;
+    final open = openOf(counts['by_severity']);
 
     return BoardParts([
       // Above the list: what is left out of it changes what an empty one means.
       if (couldNotSay.isNotEmpty) NoteBox(tone: Urgency.danger, lines: couldNotSay),
-      if (more.isNotEmpty) NoteBox(tone: Urgency.info, lines: more),
+      if (open.isEmpty && more.isNotEmpty) NoteBox(tone: Urgency.info, lines: more),
       if (overdue > 0)
         NoteBox(tone: Urgency.warning, lines: [words.counted('inbox.overdue', overdue)]),
+      if (open.isNotEmpty)
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: [for (final (severity, count) in open) SeverityCount(severity, count)],
+        ),
       CenterList(
         title: words('inbox.title'),
         opening: Opening('shown', all: 'all', said: words('inbox.now')),
@@ -157,6 +166,7 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
           if (answer['is_usual'] == true) '${words('inbox.shown')}: ${words('inbox.now')}',
         ],
       ),
+      if (open.isNotEmpty && more.isNotEmpty) NoteBox(tone: Urgency.info, lines: more),
     ]);
   }
 

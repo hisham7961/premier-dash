@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/formats.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
@@ -97,17 +98,25 @@ class IncidentRow extends StatelessWidget {
     ],
     lines: [
       sentence(context, one['said']),
-      sentence(context, one['guardian_name']),
-      '${say(context, 'incidents.urgency')}: ${sentence(context, one['urgency_said'])}',
-      switch (mapOrNull(one['holder'])) {
-        final holder? => '${say(context, 'incidents.holder')}: ${isolated('${holder['name']}')}',
-        null => say(context, 'incidents.nobody'),
-      },
-      '${say(context, 'incidents.since')}: '
-          '${isolated(dayOf(context, one['opened_at']) ?? notKnown(context))}',
+      _together(context, [
+        sentence(context, one['guardian_name']),
+        '${say(context, 'incidents.urgency')}: ${sentence(context, one['urgency_said'])}',
+      ]),
+      _together(context, [
+        switch (mapOrNull(one['holder'])) {
+          final holder? => '${say(context, 'incidents.holder')}: ${isolated('${holder['name']}')}',
+          null => say(context, 'incidents.nobody'),
+        },
+        '${say(context, 'incidents.since')}: '
+            '${isolated(dayOf(context, one['opened_at']) ?? notKnown(context))}',
+      ]),
     ],
     onTap: desk.tap(context, '/strategy/incidents/${one['id']}'),
   );
+
+  /// Short facts on one line, so that more than two things found stand on one screen.
+  static String _together(BuildContext context, List<String?> facts) =>
+      Formats(Localizations.localeOf(context).languageCode).facts(facts);
 }
 
 class RemediesScreen extends StatelessWidget {
@@ -163,7 +172,7 @@ class RemediesScreen extends StatelessWidget {
     final incident = mapOf(one['incident']);
 
     return RowTile(
-      title: sentence(context, one['name']) ?? '',
+      title: isolated(sentence(context, incident['title']) ?? notKnown(context)),
       chips: [
         if (result != null)
           StateChip(
@@ -175,8 +184,7 @@ class RemediesScreen extends StatelessWidget {
         if (one['is_late'] == true) StateChip(say(context, 'work.late'), Signal.danger),
       ],
       lines: [
-        '${say(context, 'remedies.against')}: '
-            '${isolated(sentence(context, incident['title']) ?? notKnown(context))}',
+        '${say(context, 'remedies.name')}: ${sentence(context, one['name'])}',
         switch (mapOrNull(one['holder'])) {
           final holder? => '${say(context, 'remedies.holder')}: ${isolated('${holder['name']}')}',
           null => say(context, 'incidents.nobody'),

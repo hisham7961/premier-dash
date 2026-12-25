@@ -17,6 +17,8 @@ import { useI18n } from '../../../i18n/index.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 import { useStrategyView } from '../../../composables/useStrategyView.js';
 
+/** As many of one stage as a phone shows, so that the stages behind it are not far below. The rest is a list away. */
+const ON_A_PHONE = 4;
 defineProps({ mayWrite: { type: Boolean, default: false } });
 const { t, locale } = useI18n();
 const { isNarrowed: isOneCountry } = useStrategyView();
@@ -32,13 +34,13 @@ const isNarrowed = computed(() => list.isNarrowed.value || isOneCountry.value);
 
 <template>
   <ChanceLook v-if="list.meta.value" :look="list.meta.value.look" :may-ask="mayWrite" @asked="list.resource.load()" />
-  <CenterRegion :title="word('board')" :subtitle="word('boardNote')" :resource="list.resource" :withheld="(answer) => answer.meta.withheld">
+  <CenterRegion quiet :title="word('board')" :subtitle="word('boardNote')" :resource="list.resource" :withheld="(answer) => answer.meta.withheld">
     <ChanceFilters :list="list" />
     <div v-if="filled.length > 0" class="board" tabindex="0" role="group" :aria-label="word('board')">
       <section v-for="{ stage, total, rows } in filled" :key="stage.value" class="column">
         <h3>{{ labelOf(stage, locale) }} <span class="column__count">{{ isolateFigures(count(total)) }}</span></h3>
         <ul><li v-for="one in rows" :key="one.id"><ChanceCard :one="one" /></li></ul>
-        <router-link v-if="total > rows.length" class="column__more" :to="{ query: { ...$route.query, view: 'list', stage: stage.value } }">{{ word('allOf', { n: count(total) }) }}</router-link>
+        <router-link v-if="total > Math.min(rows.length, ON_A_PHONE)" class="column__more" :class="{ 'column__more--phone': total <= rows.length }" :to="{ query: { ...$route.query, view: 'list', stage: stage.value } }">{{ word('allOf', { n: count(total) }) }}</router-link>
       </section>
     </div>
     <NothingYet v-else :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')"><UiButton v-if="list.isNarrowed.value" size="sm" @click="list.clear()">{{ word('showAll') }}</UiButton></NothingYet>
@@ -53,9 +55,12 @@ const isNarrowed = computed(() => list.isNarrowed.value || isOneCountry.value);
 .column__count { color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .column ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .column__more { display: inline-flex; align-items: center; min-height: 40px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.column__more--phone { display: none; }
 .vacant { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 @media (max-width: 720px) {
     .board { flex-direction: column; align-items: stretch; overflow-x: visible; }
     .column { flex: none; max-width: none; }
+    .column li:nth-child(n + 5) { display: none; }
+    .column__more--phone { display: inline-flex; }
 }
 </style>

@@ -15,7 +15,7 @@ import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
-import { isUnderWay, mayBeWritten, titleOf } from '../../../lib/strategy/board.js';
+import { isUnderWay, mayBeWritten, titleOf, saidToTheReader } from '../../../lib/strategy/board.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useBoardForms, useBoardMaterial } from '../../../composables/useBoardForms.js';
@@ -32,7 +32,7 @@ const word = (key) => t(`strategy.board.decision.${key}`);
 
 const id = computed((before) => (route.name === 'strategy.decision' || !before ? route.params.decision : before));
 const read = useStrategyResource((ask) => ask(`/decisions/${id.value}`), { also: () => id.value });
-const one = computed(() => read.data.value?.data ?? null);
+const one = computed(() => saidToTheReader(read.data.value?.data ?? null, t('strategy.board.leaveIt')));
 const again = () => read.load();
 useWhileUnderWay(() => one.value?.sessions.some(isUnderWay) ?? false, again);
 

@@ -1,5 +1,5 @@
 <script setup>
-/* How many incidents are open, by how grave they are, each the way to those incidents. */
+/* How many wait, by how grave they are, each the way to those: open incidents unless another page is named. */
 import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -12,12 +12,13 @@ const props = defineProps({
     open: { type: Object, required: true },
     /** Only those of one guardian. */
     guardian: { type: String, default: null },
+    page: { type: String, default: '/strategy/incidents' },
 });
 const { t, locale } = useI18n();
 const TONES = { critical: 'danger', high: 'danger', medium: 'warning', low: 'neutral' };
 const kinds = computed(() => openOf(props.open).map(({ severity, count }) => ({
     severity, tone: TONES[severity], label: `${t(`strategy.parts.severity.${severity}`)} ${formatNumber(count, { locale: locale.value })}`,
-    to: { path: '/strategy/incidents', query: { severity, ...(props.guardian ? { guardian: props.guardian } : {}) } },
+    to: { path: props.page, query: { severity, ...(props.guardian ? { guardian: props.guardian } : {}) } },
 })));
 </script>
 

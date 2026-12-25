@@ -78,7 +78,7 @@ class _Standing extends StatelessWidget {
         _now(context),
         RowsCard(
           title: say(context, 'guardians.list'),
-          rows: [for (final one in rowsOf(now['guardians'])) _guardian(context, one)],
+          rows: [for (final one in _gravestFirst(now['guardians'])) _guardian(context, one)],
         ),
         SourcesCard(
           rowsOf(now['sources']),
@@ -133,6 +133,19 @@ class _Standing extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// Whose finds are the gravest comes first, and among equals the order of the server stays.
+  List<Json> _gravestFirst(Object? guardians) {
+    int place(Json one) => one['is_on'] == false || openOf(one['open']).isEmpty
+        ? severities.length
+        : severities.indexOf(openOf(one['open']).first.$1);
+
+    return [
+      for (var at = 0; at <= severities.length; at++)
+        for (final one in rowsOf(guardians))
+          if (place(one) == at) one,
+    ];
   }
 
   Widget _guardian(BuildContext context, Json one) {

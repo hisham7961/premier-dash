@@ -13,7 +13,7 @@ import SeverityChip from '../SeverityChip.vue';
 import StageBar from '../StageBar.vue';
 import StatusChip from '../../StatusChip.vue';
 import { asWritten } from '../../../lib/bilingual.js';
-import { DECISION_TONES, isUnderWay, LIFE, mayBeWritten, placeInLife } from '../../../lib/strategy/board.js';
+import { DECISION_TONES, isUnderWay, LIFE, mayBeWritten, optionName, placeInLife } from '../../../lib/strategy/board.js';
 import { formatDate } from '../../../lib/format.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -34,7 +34,12 @@ const place = computed(() => placeInLife(props.one));
 const steps = computed(() => LIFE.map((key) => ({ key, label: t(`strategy.board.life.${key}`) })));
 const sits = computed(() => props.one.sessions.some(isUnderWay));
 const lacks = computed(() => (mayBeWritten(props.one) ? props.one.version?.lacks_for_approval ?? [] : []));
+/** What was chosen, once it was sent for approval, and what came of it stand before why it was asked. */
+const chosen = computed(() => (['open', 'draft', 'under_review', 'reopened'].includes(props.one.state) ? null : optionName(props.one.version, props.one.version?.chosen)));
+const cameOut = computed(() => props.one.outcomes?.[0]?.outcome_name ?? null);
 const facts = computed(() => [
+    { key: 'chosen', label: t('strategy.board.options.chosen'), value: chosen.value },
+    { key: 'came', label: word('cameOut'), value: sentenceOf(cameOut.value, locale.value), sentence: true },
     { key: 'why', label: word('why'), value: props.one.why },
     { key: 'holder', label: word('holder'), value: props.one.holder?.name ?? word('nobody') },
     { key: 'by', label: word('decideBy'), value: day(props.one.decide_by), sentence: true },

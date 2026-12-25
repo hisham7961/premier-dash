@@ -113,7 +113,12 @@ class _SessionScreenState extends State<SessionScreen> {
       return [
         RecordSection(
           load: () => desk.repository.session(widget.id),
-          builder: (context, one) => _whole(context, desk, BoardWords(context), one),
+          builder: (context, one) => _whole(
+            context,
+            desk,
+            BoardWords(context),
+            saidToTheReader(one, BoardWords(context)('leaveIt')),
+          ),
         ),
       ];
     },

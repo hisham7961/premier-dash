@@ -31,19 +31,21 @@ const told = computed(() => (all.value?.forecasts ?? []).map((one) => ({
     basis: tn('strategy.guard.forecasts.basisOf', one.months_known), offBy: one.off_percent === null ? t('strategy.parts.notKnown') : percentOf(one.off_percent, locale.value),
     state: one.was_within === null ? sentenceOf(one.state_said, locale.value) : word(one.was_within ? 'inside' : 'outside'), tone: { true: 'positive', false: 'warning', null: 'neutral' }[one.was_within],
 })));
-const ahead = computed(() => told.value.filter(({ isOver }) => !isOver).reverse());
+/** What was said last comes first, and what was said before that is behind "show all". */
+const ahead = computed(() => told.value.filter(({ isOver }) => !isOver).reverse().sort((a, b) => b.one.made_on.localeCompare(a.one.made_on)));
+const saidLast = computed(() => ahead.value.filter(({ madeOn }) => madeOn === ahead.value[0].madeOn).length);
 const over = computed(() => told.value.filter(({ isOver }) => isOver));
 /** Before the answer is there, and where nothing was ever forecast, one region says so for both. */
 const parts = computed(() => [
-    { key: 'ahead', rows: ahead.value, empty: word('aheadNone'), columns: columnsOf('figure', 'days', 'expected', 'range', 'madeOn', 'basis') },
-    { key: 'over', rows: over.value, empty: word('overNone'), columns: columnsOf('figure', 'days', 'expected', 'actual', 'offBy', 'state') },
+    { key: 'ahead', rows: ahead.value, empty: word('aheadNone'), most: Math.max(3, saidLast.value), columns: columnsOf('figure', 'days', 'expected', 'range', 'madeOn') },
+    { key: 'over', rows: over.value, empty: word('overNone'), most: 12, columns: columnsOf('figure', 'days', 'expected', 'actual', 'offBy', 'state') },
 ].slice(0, told.value.length > 0 ? 2 : 1));
 </script>
 
 <template>
   <StrategyPage :title="t('strategy.guard.pages.forecasts')" :subtitle="word('subtitle')">
     <CenterRegion v-for="part in parts" :key="part.key" framed :title="word(part.key)" :resource="part.key === 'ahead' ? asked : null" :is-empty="() => all?.forecasts.length === 0" :empty="word('none')" :rows="6">
-      <DataTable :columns="part.columns" :rows="part.rows" :state="part.rows.length === 0 ? 'empty' : 'ready'" :empty-text="part.empty" :most="12">
+      <DataTable :columns="part.columns" :rows="part.rows" :state="part.rows.length === 0 ? 'empty' : 'ready'" :empty-text="part.empty" :most="part.most">
         <template #cell-figure="{ row }"><span class="days">{{ row.figure }}<span class="quiet">{{ row.method }}</span></span></template>
         <template #cell-days="{ row }"><span class="days">{{ row.days }}<span v-if="row.waits" class="quiet">{{ row.waits }}</span></span></template>
         <template #cell-expected="{ row }"><FigureValue :metric="row.one.expected" :kind="row.one.kind" /></template>
@@ -51,6 +53,7 @@ const parts = computed(() => [
           <span v-if="row.one.low && row.one.high" class="range"><FigureValue :metric="row.one.low" :kind="row.one.kind" /><span aria-hidden="true">–</span><FigureValue :metric="row.one.high" :kind="row.one.kind" /></span>
           <span v-else class="quiet">{{ word('noRange') }}</span>
         </template>
+        <template #cell-madeOn="{ row }"><span class="days">{{ row.madeOn }}<span class="quiet">{{ word('basis') }} {{ row.basis }}</span></span></template>
         <template #cell-actual="{ row }"><FigureValue :metric="row.one.actual" :kind="row.one.kind" /></template>
         <template #cell-state="{ row }"><StatusChip :tone="row.tone" :label="row.state" /></template>
       </DataTable>

@@ -18,7 +18,8 @@ const next = computed(() => {
     const { next_step: step, next_step_on: on, owner } = props.one;
 
     return [
-        owner ? word('of', { name: asWritten(owner.name) }) : word('nobody'),
+        // Of what was only just found, that nobody has it goes without saying.
+        owner ? word('of', { name: asWritten(owner.name) }) : props.one.stage?.value === 'discover' ? null : word('nobody'),
         step ? word(on ? 'nextOn' : 'next', { step: asWritten(step), day: on ? formatDate(on, locale.value) : null }) : null,
         props.one.deferred_until ? word('deferred', { day: formatDate(props.one.deferred_until, locale.value) }) : null,
     ].filter(Boolean);

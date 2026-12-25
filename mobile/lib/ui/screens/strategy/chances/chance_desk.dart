@@ -176,7 +176,11 @@ class ChanceRow extends StatelessWidget {
         desk.priority(mapOf(one['score'])),
         for (final line in sentencesOf(desk.strings, one['blockers']))
           t('inTheWay', {'what': line}),
-        owner == null ? t('nobody') : t('of', {'name': named(owner['name'])}),
+        // Of what was only just found, that nobody has it goes without saying.
+        if (owner != null)
+          t('of', {'name': named(owner['name'])})
+        else if (mapOf(one['stage'])['value'] != 'discover')
+          t('nobody'),
         if (step != null)
           t(on == null ? 'next' : 'nextOn', {'step': named(step), 'day': desk.day(on)}),
         if (one['deferred_until'] case final until?) t('deferred', {'day': desk.day(until)}),

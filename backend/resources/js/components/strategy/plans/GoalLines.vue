@@ -7,6 +7,7 @@
 import { computed, ref } from 'vue';
 import DataTable from '../../DataTable.vue';
 import EvidenceDialog from '../EvidenceDialog.vue';
+import ExplainNotes from '../../ExplainNotes.vue';
 import ListNotes from '../../legal/ListNotes.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -34,13 +35,14 @@ const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.plans.goals.${key}`, values);
 const opened = ref(null);
 
+/** Where it stands now comes first, and where it began last. */
 const columns = computed(() => [
     { key: 'name', label: word('result'), primary: true, prose: true, width: '26%' },
-    { key: 'baseline', label: word('baseline'), numeric: true, sentence: true },
     { key: 'actual', label: word('actual'), numeric: true, sentence: true },
     { key: 'expected', label: word('expected'), numeric: true, sentence: true },
     { key: 'target', label: word('target'), numeric: true, sentence: true },
     { key: 'forecast', label: word('forecast'), numeric: true, sentence: true },
+    { key: 'baseline', label: word('baseline'), numeric: true, sentence: true },
 ]);
 
 const signed = (metric, line) => {
@@ -64,11 +66,15 @@ const rowOf = (line) => ({
     forecast: cell(figureOf(line.forecast, line, locale.value), isAvailable(line.forecast_against_target) ? word('against', { amount: signed(line.forecast_against_target, line) }) : null),
 });
 
-/** Why something is not known, and how what is worked out was worked out, once for a table. */
+/** Why something is not known, once for a table. */
 const notesOf = (lines) => [...new Set(lines.flatMap((line) => [
-    line.how_it_is_worked_out ? `${line.name}: ${sentenceOf(line.how_it_is_worked_out, locale.value)}` : null,
     line.note ? `${line.name}: ${line.note}` : null,
     ...['baseline', 'actual', 'forecast'].filter((key) => line[key] && !isAvailable(line[key])).map((key) => `${formatFacts([line.name, word(key)], locale.value)}: ${unavailableText(line[key], t, locale.value)}`),
+]).filter(Boolean))];
+
+/** How what is worked out was worked out, for whoever opens it. */
+const methodsOf = (lines) => [...new Set(lines.flatMap((line) => [
+    line.how_it_is_worked_out ? `${line.name}: ${sentenceOf(line.how_it_is_worked_out, locale.value)}` : null,
     isAvailable(line.expected_now) ? `${word('expected')}: ${basisText(line.expected_now, t, locale.value)}` : null,
     isAvailable(line.forecast) ? `${word('forecast')}: ${basisText(line.forecast, t, locale.value)}` : null,
 ]).filter(Boolean))];
@@ -78,7 +84,7 @@ const groups = computed(() => props.objectives.map((one) => {
     const theme = props.themes.find(({ key }) => key === one.theme_key);
 
     return {
-        ...one, lines, rows: lines.map(rowOf), notes: notesOf(lines),
+        ...one, lines, rows: lines.map(rowOf), notes: notesOf(lines), methods: methodsOf(lines),
         about: formatFacts([theme ? word('theme', { name: asWritten(theme.name) }) : null, one.person ? word('person', { name: asWritten(one.person.name) }) : word('noPerson'), one.due_on ? word('by', { day: day(one.due_on) }) : null], locale.value),
     };
 }));
@@ -118,6 +124,7 @@ const groups = computed(() => props.objectives.map((one) => {
       </DataTable>
       <NothingYet v-else :text="word('noResults')" />
       <ListNotes :notes="one.notes" />
+      <ExplainNotes v-if="one.methods.length > 0" :notes="one.methods" />
     </section>
     <EvidenceDialog v-if="evidenceAt" :path="opened ? evidenceAt(opened) : null" :what="opened?.name ?? null" @close="opened = null" />
   </div>
