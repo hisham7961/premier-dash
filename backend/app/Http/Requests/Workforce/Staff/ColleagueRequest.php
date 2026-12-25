@@ -15,6 +15,8 @@ final class ColleagueRequest extends FormRequest
     public function rules(): array
     {
         return [
+            // The number of the colleague as they were read.
+            'lock_version' => [$this->isMethod('put') ? 'required' : 'exclude', 'integer', 'min:1'],
             'user_id' => [$this->isMethod('post') ? 'required' : 'prohibited', 'integer', 'min:1'],
             'part' => ['sometimes', Rule::in(WorkforcePerson::PARTS)],
             'title_en' => ['sometimes', 'nullable', 'string', 'max:120'],

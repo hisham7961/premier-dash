@@ -12,6 +12,7 @@ use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workforce\Staff\CloseDepartmentRequest;
 use App\Http\Requests\Workforce\Staff\DepartmentRequest;
+use App\Http\Requests\Workforce\Staff\ReopenDepartmentRequest;
 use App\Http\Resources\Workforce\StaffAnswer;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
@@ -44,7 +45,7 @@ final class DepartmentsController extends Controller
 
     public function update(DepartmentRequest $request, WorkforceOffice $office, WorkforceDepartment $department): JsonResponse
     {
-        return $this->after($this->desk->change($department, $request->safe()->except('keys'), $request->user()), $office, $request->user());
+        return $this->after($this->desk->change($this->asSeen($department, (int) $request->validated('lock_version')), $request->safe()->except(['keys', 'lock_version']), $request->user()), $office, $request->user());
     }
 
     public function close(CloseDepartmentRequest $request, WorkforceOffice $office, WorkforceDepartment $department): JsonResponse
@@ -52,12 +53,12 @@ final class DepartmentsController extends Controller
         $to = $request->validated('to_department_id');
         $goes = $to === null ? null : WorkforceDepartment::query()->find($to);
 
-        return $to !== null && $goes === null ? $this->refused(['department_is_not_here']) : $this->after($this->desk->close($department, $goes, $request->user()), $office, $request->user());
+        return $to !== null && $goes === null ? $this->refused(['department_is_not_here']) : $this->after($this->desk->close($this->asSeen($department, (int) $request->validated('lock_version')), $goes, $request->user()), $office, $request->user());
     }
 
-    public function reopen(Request $request, WorkforceOffice $office, WorkforceDepartment $department): JsonResponse
+    public function reopen(ReopenDepartmentRequest $request, WorkforceOffice $office, WorkforceDepartment $department): JsonResponse
     {
-        return $this->after($this->desk->reopen($department, $request->user()), $office, $request->user());
+        return $this->after($this->desk->reopen($this->asSeen($department, (int) $request->validated('lock_version')), $request->user()), $office, $request->user());
     }
 
     /** @param  list<string>  $problems */

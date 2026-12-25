@@ -24,6 +24,7 @@ use App\Http\Middleware\EnterStrategyGroup;
 use App\Http\Middleware\EnterWorkforceOffice;
 use App\Http\Middleware\EnterWorkforceOffices;
 use App\Http\Middleware\KeepAdvisersToTheirEngagement;
+use App\Http\Middleware\NumbersARecordCanHave;
 use App\Http\Middleware\OneDraftOfAnOffer;
 use App\Http\Middleware\RecordRefusedRecoveries;
 use App\Http\Middleware\RecordsStandUnderTheirAddress;
@@ -91,6 +92,7 @@ return Application::configure(basePath: dirname(__DIR__))
          * writes a header, so it does not matter where in the chain it sits — and it must run on
          * error responses too, which it does because it wraps whatever came back.
          */
+        $middleware->prependToGroup('api', NumbersARecordCanHave::class);
         $middleware->appendToGroup('api', StampPlatformState::class);
         $middleware->appendToGroup('api', StampAuthority::class);
 

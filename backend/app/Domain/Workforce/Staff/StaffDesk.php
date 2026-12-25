@@ -15,7 +15,6 @@ use App\Domain\Workforce\Contracts\Trials;
 use App\Domain\Workforce\Events\EventType;
 use App\Domain\Workforce\Events\OfficeEvent;
 use App\Domain\Workforce\Events\OfficeEvents;
-use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\OfficeTrail;
@@ -30,6 +29,8 @@ use App\Models\WorkforceOrder;
 use App\Models\WorkforcePerson;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -58,7 +59,8 @@ final readonly class StaffDesk
         private Seats $seats,
         private OfficeEvents $events,
         private OfficeTrail $trail,
-        private OfficeClock $clock,
+        private OfficeContext $offices,
+        private WorksToday $today,
     ) {}
 
     /**
@@ -69,9 +71,9 @@ final readonly class StaffDesk
     public function draft(WorkforceOffice $office, EmployeeDraft $draft, User $by): array
     {
         return $this->made($office, function () use ($office, $draft, $by): array {
-            $shared = $draft->shared === null ? null : $this->pool($by)->whereKey($draft->shared)->first();
+            $shared = $draft->shared === null ? null : $this->pool($by)->whereKey($draft->shared)->lockForUpdate()->first();
             $template = TemplateCatalogue::get($shared === null ? $draft->template : $shared->template_key);
-            $words = $this->words($draft->words, $template);
+            $words = $shared?->only(array_keys(self::WORDS)) ?? $this->words($draft->words, $template);
             $place = $this->firstPlace($office, $template, $by, $draft);
             [$terms, $wrong] = $this->terms->over($draft->terms, $template?->terms() ?? [], $office);
 
@@ -82,7 +84,8 @@ final readonly class StaffDesk
                     'shared_employee_is_not_there' => $draft->shared !== null && $shared === null,
                     'is_here_already' => $shared !== null && D::query()->where('office_id', $office->id)->where('employee_id', $shared->id)->where('state', '<>', D::RETIRED)->exists(),
                 ])),
-                ...($shared === null ? $this->whyNoSuchEmployee($office, $draft, $template, $words) : []),
+                ...($shared === null ? $this->whyNoSuchEmployee($office, $draft, $template) : []),
+                ...$this->whyNotInThisOffice($office, $words, $shared === null ? $template?->officer : $shared->officer, $shared === null ? $draft->forUser : null, self::number($shared?->id)),
                 ...$this->places->problems($office, $place), ...$wrong,
             ];
 
@@ -107,7 +110,8 @@ final readonly class StaffDesk
 
     /**
      * Another name, title, description or look. It changes nothing in what the employee may do. A shared one has the
-     * same name everywhere, so only whoever made it gives it another.
+     * same name everywhere, so only whoever made it gives it another, and only while they may do so in every office
+     * it stands in: the name has to be free there, and it is counted and on the trail there as here.
      *
      * @param  array<string, string|null>  $words
      * @param  array{cast: string, cloth: string, accent: string}|null  $look
@@ -115,24 +119,54 @@ final readonly class StaffDesk
      */
     public function rename(D $deployment, array $words, ?array $look, User $by): array
     {
-        return $this->on($deployment, function (D $row, WorkforceOffice $office) use ($words, $look, $by): array {
-            $employee = $row->employee()->firstOrFail();
+        return DB::transaction(fn (): array => $this->renamed($deployment, $this->holdWhereItStands($deployment), $words, $look, $by));
+    }
+
+    /**
+     * @param  list<int>  $held  the offices nobody else decides in meanwhile
+     * @param  array<string, string|null>  $words
+     * @param  array{cast: string, cloth: string, accent: string}|null  $look
+     * @return list<string>
+     */
+    private function renamed(D $deployment, array $held, array $words, ?array $look, User $by): array
+    {
+        return $this->on($deployment, function (D $row, WorkforceOffice $office) use ($held, $words, $look, $by): array {
+            $employee = $row->employee()->lockForUpdate()->firstOrFail();
+            $elsewhere = $this->elsewhere($row, $employee);
+
+            // Taken into another office since the offices were held.
+            if (array_diff($elsewhere->pluck('office_id')->all(), $held) !== []) {
+                return ['changed_meanwhile'];
+            }
+
             $words = $this->words($words + $employee->only(array_keys(self::WORDS)), null);
+            $onlyDressed = $look !== null && $words == $employee->only(array_keys(self::WORDS));
             // To dress an employee is part of arranging the office. A name is not.
-            $dresses = $look !== null && $words == $employee->only(array_keys(self::WORDS)) && OfficesInReach::holdsFor($by, Permissions::WORKFORCE_DESIGN_OFFICE, $office);
+            $may = static fn (D $one, WorkforceOffice $there): bool => ($onlyDressed && OfficesInReach::holdsFor($by, Permissions::WORKFORCE_DESIGN_OFFICE, $there))
+                || OfficesInReach::holdsFor($by, StaffMoves::hasTerms($one->state) ? Permissions::WORKFORCE_APPOINT : Permissions::WORKFORCE_STAFF, $there);
             $problems = array_keys(array_filter([
-                'not_permitted' => ! $dresses && ! OfficesInReach::holdsFor($by, StaffMoves::hasTerms($row->state) ? Permissions::WORKFORCE_APPOINT : Permissions::WORKFORCE_STAFF, $office),
+                'not_permitted' => ! $may($row, $office),
+                'employee_is_retired' => $row->state === D::RETIRED,
+                // That there is another office is all that is said of it.
+                'shared_employee_stands_elsewhere' => $elsewhere->contains(static fn (D $one): bool => ! OfficesInReach::reaches($by, $one->office) || ! $may($one, $one->office)),
                 'shared_name_is_kept_by_its_maker' => $employee->kind === WorkforceEmployee::SHARED && (int) $employee->created_by !== (int) $by->id,
                 'look_not_known' => $look !== null && ! TemplateCatalogue::isALook($look),
             ]));
             $problems = [...$problems, ...$this->wrongWords($office, $words, (int) $employee->id)];
 
+            foreach ($problems === [] ? $elsewhere : [] as $one) {
+                $problems = [...$problems, ...$this->offices->upkeep(fn (): array => $this->wrongWords($one->office, $words, (int) $employee->id), $one->office)];
+            }
+
             if ($problems === []) {
                 $employee->fill($words + ($look === null ? [] : ['look' => $look]));
                 $changed = array_keys($employee->getDirty());
                 $employee->save();
-                $this->count($row);
-                $this->happened('workforce.employee.renamed', $office, $row, $by, ['changed' => $changed]);
+
+                foreach ([$row->setRelation('office', $office), ...$elsewhere] as $one) {
+                    $this->count($one);
+                    $this->trail->write('workforce.employee.renamed', $one->office, $one, $by, ['changed' => $changed]);
+                }
             }
 
             return $problems;
@@ -140,7 +174,34 @@ final readonly class StaffDesk
     }
 
     /**
-     * The next version, over the terms it goes by now. One is written at a time.
+     * Holds every office an employee stands in, one after the other in their order, so that two who each begin in
+     * another one do not wait for each other.
+     *
+     * @return list<int>
+     */
+    private function holdWhereItStands(D $deployment): array
+    {
+        $offices = D::query()->whateverTheOffice()->where('employee_id', $deployment->employee_id)->where('state', '<>', D::RETIRED)->pluck('office_id')
+            ->push((int) $deployment->office_id)->map(intval(...))->unique()->sort()->values()->all();
+
+        foreach ($offices as $office) {
+            StaffPlaces::oneAtATime($office);
+        }
+
+        return $offices;
+    }
+
+    /** @return Collection<int, D> where else a shared employee stands, with the office of each */
+    private function elsewhere(D $row, WorkforceEmployee $employee): Collection
+    {
+        return $employee->kind !== WorkforceEmployee::SHARED ? new Collection : D::query()->whateverTheOffice()
+            ->with(['office' => static fn (Relation $office) => $office->withoutGlobalScopes()->with('members')])
+            ->where('employee_id', $employee->id)->whereKeyNot($row->id)->where('state', '<>', D::RETIRED)->orderBy('office_id')->lockForUpdate()->get();
+    }
+
+    /**
+     * The next version, over the terms it goes by now. One is written at a time. Where it goes on from words that
+     * nobody approved, whoever wrote those has written in this one too.
      *
      * @param  array<string, mixed>  $terms  keys of {@see Terms::UNSAID}; what is not named stays as it is
      * @return array{0: V|null, 1: list<string>}
@@ -158,7 +219,7 @@ final readonly class StaffDesk
             ])), ...$wrong];
 
             if ($problems === []) {
-                $version = $this->nextVersion($row, $whole, $by);
+                $version = $this->nextVersion($row, $whole, $row->version ?? $last, $by);
                 $this->count($row);
                 $this->happened('workforce.version.drafted', $office, $row, $by, ['version' => $version->number], $this->ofVersion($version, null, Actor::person($by)));
             }
@@ -238,7 +299,7 @@ final readonly class StaffDesk
     public function move(D $deployment, string $state, ?User $by, ?string $reason = null, array $with = []): array
     {
         return $this->on($deployment, function (D $row, WorkforceOffice $office) use ($state, $by, $reason, $with): array {
-            $problems = $this->whyNoMove(StaffMoves::OF_AN_EMPLOYEE, $row->state, $state, $office, $by, $reason);
+            $problems = $this->whyNoMove(StaffMoves::OF_AN_EMPLOYEE, $row->state, $state, $office, $by, $reason, $row->suspended_from);
 
             if ($problems !== []) {
                 return $problems;
@@ -301,7 +362,7 @@ final readonly class StaffDesk
 
                 // Whoever goes to another department leads the one they leave no longer.
                 if (in_array('department_id', $changed, true)) {
-                    WorkforceDepartment::query()->where('office_id', $office->id)->where('lead_deployment_id', $row->id)->whereKeyNot((int) $after['department_id'])->update(['lead_deployment_id' => null]);
+                    WorkforceDepartment::query()->where('office_id', $office->id)->where('lead_deployment_id', $row->id)->whereKeyNot((int) $after['department_id'])->update(['lead_deployment_id' => null, 'lock_version' => DB::raw('lock_version + 1')]);
                 }
 
                 $this->count($row);
@@ -382,16 +443,32 @@ final readonly class StaffDesk
     }
 
     /**
-     * The test that counts for a version: its own, or that of the one in force where nothing differs that would have
-     * to be tested anew.
+     * The test that counts for a version: its own, or that of an earlier one it was approved on, or, until it is
+     * approved, that of the one in force where nothing differs that would have to be tested anew.
      */
     public function trial(V $version): Trial
     {
         $own = $this->trials->last($version);
-        $row = $own->passed === null ? $version->deployment : null;
+        $earlier = $own->passed === null ? $this->testedAs($version) : null;
+
+        return $earlier === null ? $own : $this->trials->last($earlier);
+    }
+
+    /** The version whose tests hold for one that has none of its own, or null where there is none. */
+    private function testedAs(V $version): ?V
+    {
+        if ($version->tested_as !== null) {
+            return V::query()->where('deployment_id', $version->deployment_id)->find($version->tested_as);
+        }
+
+        $row = $version->deployment;
         $force = $row !== null && StaffMoves::hasTerms($row->state) ? $row->version : null;
 
-        return $force !== null && (int) $force->id !== (int) $version->id && Terms::between($force->terms, $version->terms)['material'] === [] ? $this->trials->last($force) : $own;
+        if ($force === null || (int) $force->id === (int) $version->id || Terms::between($force->terms, $version->terms)['material'] !== []) {
+            return null;
+        }
+
+        return $this->trials->last($force)->passed === null ? $this->testedAs($force) : $force;
     }
 
     /**
@@ -405,8 +482,8 @@ final readonly class StaffDesk
         $keeps = $holds(StaffMoves::hasTerms($deployment->state) ? Permissions::WORKFORCE_APPOINT : Permissions::WORKFORCE_STAFF);
 
         return [
-            ...array_keys(array_filter(['rename' => $keeps, 'place' => $keeps && $deployment->state !== D::RETIRED, 'write' => $deployment->state !== D::RETIRED && $holds(Permissions::WORKFORCE_STAFF)])),
-            ...array_values(array_filter(StaffMoves::OF_AN_EMPLOYEE[$deployment->state], static fn (string $to): bool => array_any(StaffMoves::takes($deployment->state, $to), $holds))),
+            ...array_keys(array_filter(['rename' => $keeps && $deployment->state !== D::RETIRED && ($deployment->employee->kind !== WorkforceEmployee::SHARED || (int) $deployment->employee->created_by === (int) $by->id), 'place' => $keeps && $deployment->state !== D::RETIRED, 'write' => $deployment->state !== D::RETIRED && $holds(Permissions::WORKFORCE_STAFF)])),
+            ...array_values(array_filter(StaffMoves::OF_AN_EMPLOYEE[$deployment->state], static fn (string $to): bool => array_any(StaffMoves::takes($deployment->state, $to, $deployment->suspended_from), $holds))),
         ];
     }
 
@@ -467,7 +544,10 @@ final readonly class StaffDesk
         $version->fill(['state' => $state, 'state_reason' => $state === V::REFUSED ? $reason : null]);
 
         if ($state === V::APPROVED) {
-            $version->fill(['approved_by' => $by->id, 'approved_at' => now(), 'approval_id' => $with['approval'] ?? null]);
+            $version->fill([
+                'approved_by' => $by->id, 'approved_at' => now(), 'approval_id' => $with['approval'] ?? null,
+                'tested_as' => $this->trials->last($version)->passed === null ? $this->testedAs($version)?->id : null,
+            ]);
         }
 
         $version->save();
@@ -509,14 +589,14 @@ final readonly class StaffDesk
             $row->state = D::LIMITED;
         }
 
-        if ($row->isAtWork()) {
+        if ($row->isSetToWork()) {
             $version->fill(['effective_at' => now()])->save();
         }
 
         $row->save();
         $before?->fill(['state' => V::REPLACED])->save();
 
-        if ($row->isAtWork()) {
+        if ($row->isSetToWork()) {
             $this->schedules->follow($version);
         }
     }
@@ -528,15 +608,10 @@ final readonly class StaffDesk
 
         if ($state !== D::SUSPENDED) {
             $trial = $this->trial($version);
-            $today = $this->clock->today($office)->toDateString();
             $problems = [
                 ...self::whyNotPassed($trial),
-                ...array_keys(array_filter([
-                    'only_with_limits' => $state === D::ACTIVE && $trial->passed === false && $trial->covers !== [],
-                    'begins_later' => $row->from_on !== null && $row->from_on->toDateString() > $today,
-                    'its_time_is_over' => $row->until_on !== null && $row->until_on->toDateString() < $today,
-                    'nobody_answers_for_it' => OfficesInReach::person($row->responsible_user_id, (int) $office->id) === null,
-                ])),
+                ...($state === D::ACTIVE && $trial->passed === false && $trial->covers !== [] ? ['only_with_limits'] : []),
+                ...$this->today->whyNot($row, $office),
             ];
 
             if ($problems !== []) {
@@ -545,10 +620,12 @@ final readonly class StaffDesk
         }
 
         $from = $row->state;
+        $reason = StaffMoves::putsBack($from, $state, $row->suspended_from) && trim((string) $reason) === '' ? $row->suspended_from_reason : $reason;
+        $row->fill(['suspended_from' => $state === D::SUSPENDED ? $from : null, 'suspended_from_reason' => $state === D::SUSPENDED ? $row->state_reason : null]);
         $row->fill(['state' => $state, 'state_reason' => $reason, 'state_at' => now()]);
         $this->count($row);
 
-        if ($version->effective_at === null && $row->isAtWork()) {
+        if ($version->effective_at === null && $row->isSetToWork()) {
             $version->fill(['effective_at' => now()])->save();
             $this->schedules->follow($version);
         }
@@ -574,8 +651,10 @@ final readonly class StaffDesk
             return $problems;
         }
 
+        // Whoever takes a shared one in at this moment waits, or was first and is seen below.
+        $employee = WorkforceEmployee::query()->whateverTheOffice()->lockForUpdate()->findOrFail($row->employee_id);
         $from = $row->state;
-        $row->fill(['state' => D::RETIRED, 'state_reason' => $reason, 'state_at' => now()]);
+        $row->fill(['suspended_from' => null, 'suspended_from_reason' => null, 'state' => D::RETIRED, 'state_reason' => $reason, 'state_at' => now()]);
         $this->count($row);
         $handed = [];
 
@@ -600,11 +679,11 @@ final readonly class StaffDesk
             $this->count($one);
         }
 
-        WorkforceDepartment::query()->where('office_id', $office->id)->where('lead_deployment_id', $row->id)->update(['lead_deployment_id' => $successor?->id]);
+        WorkforceDepartment::query()->where('office_id', $office->id)->where('lead_deployment_id', $row->id)->update(['lead_deployment_id' => $successor?->id, 'lock_version' => DB::raw('lock_version + 1')]);
         V::query()->where('office_id', $office->id)->where('deployment_id', $row->id)->whereIn('state', [V::TESTING, V::IN_REVIEW])->update(['state' => V::REFUSED, 'updated_at' => now()]);
 
         if (! D::query()->withoutGlobalScopes()->where('employee_id', $row->employee_id)->where('state', '<>', D::RETIRED)->exists()) {
-            WorkforceEmployee::query()->whateverTheOffice()->whereKey($row->employee_id)->update(['retired_at' => now()]);
+            $employee->forceFill(['retired_at' => now()])->save();
         }
 
         $this->happened('workforce.employee.retired', $office, $row, $by, ['state' => ['from' => $from, 'to' => D::RETIRED], 'successor' => $successor?->id, 'handed_over' => array_values(array_unique(array_map(static fn (array $one): int => (int) $one[0]->id, $handed)))],
@@ -616,14 +695,13 @@ final readonly class StaffDesk
     /** @return list<string> */
     private function bringBack(D $row, WorkforceOffice $office, User $by): array
     {
-        $employee = WorkforceEmployee::query()->whateverTheOffice()->findOrFail($row->employee_id);
+        $employee = WorkforceEmployee::query()->whateverTheOffice()->lockForUpdate()->findOrFail($row->employee_id);
         $place = self::placeOf($row);
         $problems = [
             ...array_keys(array_filter([
                 'is_here_already' => D::query()->where('office_id', $office->id)->where('employee_id', $row->employee_id)->where('state', '<>', D::RETIRED)->exists(),
-                'officer_is_here_already' => $this->officerIsHere($office, $employee->officer, (int) $employee->id),
             ])),
-            ...$this->wrongWords($office, $employee->only(array_keys(self::WORDS)), (int) $employee->id),
+            ...$this->whyNotInThisOffice($office, $employee->only(array_keys(self::WORDS)), $employee->officer, $employee->for_user_id, (int) $employee->id),
         ];
 
         if ($problems !== []) {
@@ -643,7 +721,7 @@ final readonly class StaffDesk
 
         $row->fill($place + ['state' => D::DRAFT, 'state_reason' => null, 'state_at' => now()]);
         $last = $this->last($row);
-        $version = $last?->state === V::DRAFT ? $last : $this->nextVersion($row, ($row->version ?? $last)?->terms ?? [], $by);
+        $version = $last?->state === V::DRAFT ? $last : $this->nextVersion($row, ($row->version ?? $last)?->terms ?? [], $row->version ?? $last, $by);
         $this->count($row);
         $employee->forceFill(['retired_at' => null])->save();
         $this->happened('workforce.employee.brought_back', $office, $row, $by, ['version' => $version->number], $this->ofState($row, D::RETIRED, Actor::person($by), $version->number));
@@ -651,11 +729,14 @@ final readonly class StaffDesk
         return [];
     }
 
-    private function nextVersion(D $row, array $terms, User $by): V
+    /** @param  V|null  $over  the version whose words it goes on from */
+    private function nextVersion(D $row, array $terms, ?V $over, User $by): V
     {
+        $wrote = $over === null || $over->approved_at !== null ? [] : [(int) $over->made_by, ...array_map(intval(...), $over->written_by)];
+
         return V::query()->create([
             'office_id' => $row->office_id, 'deployment_id' => $row->id, 'number' => 1 + (int) V::query()->where('deployment_id', $row->id)->max('number'),
-            'terms' => Terms::whole($terms), 'made_by' => $by->id, 'written_by' => [(int) $by->id],
+            'terms' => Terms::whole($terms), 'made_by' => $by->id, 'written_by' => array_values(array_unique([(int) $by->id, ...$wrote])),
         ])->refresh();
     }
 
@@ -663,13 +744,13 @@ final readonly class StaffDesk
      * @param  array<string, list<string>>  $moves
      * @return list<string>
      */
-    private function whyNoMove(array $moves, string $from, string $to, WorkforceOffice $office, ?User $by, ?string $reason): array
+    private function whyNoMove(array $moves, string $from, string $to, WorkforceOffice $office, ?User $by, ?string $reason, ?string $before = null): array
     {
         return match (true) {
             ! in_array($to, $moves[$from] ?? [], true) => ['no_such_move'],
             $by === null && $to !== D::SUSPENDED => ['not_permitted'],
-            $by !== null && ! array_any(StaffMoves::takes($from, $to), static fn (string $one): bool => OfficesInReach::holdsFor($by, $one, $office)) => ['not_permitted'],
-            StaffMoves::isExplained($from, $to) && trim((string) $reason) === '' => ['say_why'],
+            $by !== null && ! array_any(StaffMoves::takes($from, $to, $before), static fn (string $one): bool => OfficesInReach::holdsFor($by, $one, $office)) => ['not_permitted'],
+            StaffMoves::isExplained($from, $to, $before) && trim((string) $reason) === '' => ['say_why'],
             default => [],
         };
     }
@@ -715,29 +796,37 @@ final readonly class StaffDesk
         return $row->version ?? $this->last($row);
     }
 
-    /**
-     * @param  array<string, string|null>  $words
-     * @return list<string>
-     */
-    private function whyNoSuchEmployee(WorkforceOffice $office, EmployeeDraft $draft, ?Template $template, array $words): array
+    /** @return list<string> */
+    private function whyNoSuchEmployee(WorkforceOffice $office, EmployeeDraft $draft, ?Template $template): array
     {
-        return [
-            ...array_keys(array_filter([
-                'kind_is_not_for_this_office' => ! in_array($draft->kind, WorkforceEmployee::KINDS, true) || ($draft->kind === WorkforceEmployee::GROUP) !== $office->isOfAGroup() && in_array($draft->kind, [WorkforceEmployee::GROUP, WorkforceEmployee::DEDICATED], true),
-                'say_whose_assistant' => ($draft->kind === WorkforceEmployee::PERSONAL) !== ($draft->forUser !== null) || ($draft->kind !== WorkforceEmployee::PERSONAL && ($template?->forOnePerson ?? false)),
-                'person_is_not_here' => $draft->forUser !== null && OfficesInReach::person($draft->forUser, (int) $office->id) === null,
-                'has_an_assistant_already' => $draft->forUser !== null && D::query()->where('office_id', $office->id)->where('state', '<>', D::RETIRED)->whereHas('employee', static fn (Builder $one): Builder => $one->where('for_user_id', $draft->forUser))->exists(),
-                'officer_is_here_already' => $this->officerIsHere($office, $template?->officer),
-                'look_not_known' => $draft->look !== null && ! TemplateCatalogue::isALook($draft->look),
-            ])),
-            ...$this->wrongWords($office, $words),
-        ];
+        return array_keys(array_filter([
+            'kind_is_not_for_this_office' => ! in_array($draft->kind, WorkforceEmployee::KINDS, true) || ($draft->kind === WorkforceEmployee::GROUP) !== $office->isOfAGroup() && in_array($draft->kind, [WorkforceEmployee::GROUP, WorkforceEmployee::DEDICATED], true),
+            'say_whose_assistant' => ($draft->kind === WorkforceEmployee::PERSONAL) !== ($draft->forUser !== null) || ($draft->kind !== WorkforceEmployee::PERSONAL && ($template?->forOnePerson ?? false)),
+            'look_not_known' => $draft->look !== null && ! TemplateCatalogue::isALook($draft->look),
+        ]));
     }
 
-    private function officerIsHere(WorkforceOffice $office, ?string $officer, ?int $but = null): bool
+    /**
+     * What an employee has to meet in whichever office it comes to stand in, made there, shared or brought back: one
+     * officer for each center, one assistant for each person who reaches the office, and a name nobody else has.
+     *
+     * @param  array<string, string|null>  $words
+     * @param  int|null  $for  the person whose assistant it is
+     * @return list<string>
+     */
+    private function whyNotInThisOffice(WorkforceOffice $office, array $words, ?string $officer, ?int $for, ?int $employee = null): array
     {
-        return $officer !== null && D::query()->where('office_id', $office->id)->where('state', '<>', D::RETIRED)
-            ->whereHas('employee', static fn (Builder $one): Builder => $one->where('officer', $officer)->when($but !== null, static fn (Builder $other): Builder => $other->whereKeyNot($but)))->exists();
+        $another = static fn (string $column, mixed $value): bool => $value !== null && D::query()->where('office_id', $office->id)->where('state', '<>', D::RETIRED)
+            ->whereHas('employee', static fn (Builder $one): Builder => $one->where($column, $value)->when($employee !== null, static fn (Builder $other): Builder => $other->whereKeyNot($employee)))->exists();
+
+        return [
+            ...array_keys(array_filter([
+                'person_is_not_here' => $for !== null && OfficesInReach::person($for, (int) $office->id) === null,
+                'has_an_assistant_already' => $another('for_user_id', $for),
+                'officer_is_here_already' => $another('officer', $officer),
+            ])),
+            ...$this->wrongWords($office, $words, $employee),
+        ];
     }
 
     /**
