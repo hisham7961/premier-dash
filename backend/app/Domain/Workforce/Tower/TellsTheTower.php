@@ -18,12 +18,12 @@ interface TellsTheTower
     public function group(): string;
 
     /**
-     * By the key of `workforce_ops.tower`. Whatever this reader may not read is not in the query.
+     * By a key of lower case letters, which a page has its words for. Whatever this reader may not read is not in the query.
      *
      * @return array<string, Builder>
      */
     public function counts(WorkforceOffice $office, User $reader): array;
 
-    /** @param  iterable<mixed>  $records  @return list<array{id: int, title: array{en: string, ar: string}, state: string, at: string|null, to: string|null}> */
+    /** @param  iterable<mixed>  $records  @return list<array{id: int, title: array{en: string|null, ar: string|null}, state: string, at: string|null, to: string|null}> */
     public function lines(iterable $records, User $reader): array;
 }

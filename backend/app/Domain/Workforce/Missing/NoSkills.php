@@ -28,4 +28,9 @@ final readonly class NoSkills implements SkillCatalogue, SkillDesk
     {
         return SkillResult::without(SkillResult::REFUSED, 'skills_are_not_there');
     }
+
+    public function whyNot(ActingFor $acting, string $skill, array $input, array $restsOn = []): string
+    {
+        return 'skills_are_not_there';
+    }
 }

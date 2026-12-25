@@ -150,7 +150,7 @@ final class Reading
      */
     public function aside(string $key, array $words, ?string $severity, Part $part): void
     {
-        $this->finding($key, $words, $severity, $part);
+        $this->findings[] = ['key' => $part->key($key), 'words' => $part->said($words), 'severity' => $severity, 'rests_on' => [], 'is_an_aside' => true];
         $this->asides++;
     }
 

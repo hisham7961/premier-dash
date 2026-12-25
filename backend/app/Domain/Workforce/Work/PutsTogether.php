@@ -11,13 +11,14 @@ use Brick\Math\BigDecimal;
 
 /**
  * One result out of what the steps gave. It adds nothing up, judges nothing and leaves nothing out: the lines of the
- * answer are the heaviest findings and the first figures in finished sentences, and what gave nothing is named.
+ * answer are the heaviest findings and the first figures in finished sentences, and what gave nothing is named. How
+ * something was worked out and what to mind with it stands under the findings, and is no line of the answer.
  * Results of other work are laid side by side, and where two say otherwise of the same figure, both are shown.
  */
 final class PutsTogether
 {
-    /** @var list<string> the heaviest first; a word that is not here comes after them */
-    private const WEIGHT = ['critical', 'high', 'warning', 'medium', 'notice', 'low', 'info'];
+    /** @var list<string> the heaviest first, in the words of the skills and of the engines behind them; a word that is not here comes after them */
+    private const WEIGHT = ['critical', 'urgent', 'high', 'warning', 'medium', 'notable', 'notice'];
 
     private const MOST_FINDINGS = 3;
 
@@ -50,6 +51,8 @@ final class PutsTogether
             self::addOther($all, $one, $whole);
         }
 
+        $isAside = static fn (array $one): bool => $one['is_an_aside'] ?? false;
+        $all['findings'] = [...array_filter($all['findings'], static fn (array $one): bool => ! $isAside($one)), ...array_filter($all['findings'], $isAside)];
         $whole && $all['findings'] = [...self::disagreements($all['figures']), ...$all['findings']];
 
         return new WorkResult(
@@ -145,9 +148,12 @@ final class PutsTogether
     {
         $say = static fn (string $key, \Closure $with): array => ['en' => (string) __('workforce_work.answer.'.$key, $with('en'), 'en'), 'ar' => (string) __('workforce_work.answer.'.$key, $with('ar'), 'ar')];
         $weight = static fn (array $one): int => ($at = array_search($one['severity'] ?? '', self::WEIGHT, true)) === false ? count(self::WEIGHT) : $at;
-        $findings = $all['findings'];
+        $findings = array_filter($all['findings'], static fn (array $one): bool => ! ($one['is_an_aside'] ?? false));
         usort($findings, static fn (array $one, array $other): int => $weight($one) <=> $weight($other));
-        $lines = array_map(static fn (array $one): array => ['en' => $one['words']['en'], 'ar' => $one['words']['ar']], array_slice($findings, 0, self::MOST_FINDINGS));
+        $findings = array_slice($findings, 0, self::MOST_FINDINGS);
+        $words = static fn (array $of): array => array_map(static fn (array $one): array => ['en' => $one['words']['en'], 'ar' => $one['words']['ar']], array_values($of));
+        // What only informs comes after the figures.
+        $lines = $words(array_filter($findings, static fn (array $one): bool => $weight($one) < count(self::WEIGHT)));
         // What stood before and the ends of a range are read beside a figure and not in its place.
         $figures = array_filter($all['figures'], static fn (array $one): bool => $one['figure']->value !== null && preg_match('/\.(before|low|high)(@|$)/', $one['figure']->key) !== 1);
 
@@ -156,6 +162,8 @@ final class PutsTogether
                 'what' => $one->label[$in], 'amount' => self::amount($one), 'day' => $one->asOf === null ? '' : (string) __('workforce_work.answer.as_of', ['day' => substr($one->asOf, 0, 10)], $in),
             ]);
         }
+
+        $lines = [...$lines, ...$words(array_filter($findings, static fn (array $one): bool => $weight($one) === count(self::WEIGHT)))];
 
         if ($lines === []) {
             foreach (array_slice($all['tables'], 0, self::MOST_FINDINGS) as $one) {

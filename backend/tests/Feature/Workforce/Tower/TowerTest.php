@@ -79,7 +79,7 @@ final class TowerTest extends TestCase
     {
         $told = $this->ask6($this->insider, 'GET', '/tower', in: $this->ownBooksOffice)->assertOk()->json('data');
         self::assertSame(0, $told['counts']['work']['open']);
-        self::assertSame(['projects', 'quality'], array_column($told['not_counted'], 'group'));
+        self::assertSame(['projects'], array_column($told['not_counted'], 'group'));
         self::assertArrayNotHasKey('projects', $told['counts']);
         self::assertSame([null, null, 'no_books_are_read'], [$told['cost_today'], $told['books_read']['oldest'], $told['books_read']['why']['key']]);
         self::assertSame('0', rtrim(rtrim($this->ask6($this->owner, 'GET', '/tower')->json('data.cost_today.total'), '0'), '.') ?: '0');

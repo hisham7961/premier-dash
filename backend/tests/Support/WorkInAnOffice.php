@@ -90,6 +90,8 @@ trait WorkInAnOffice
             {
                 return $this->test->passed[(int) $order->id] ?? null;
             }
+
+            public function calledOff(WorkforceOrder $order): void {}
         });
         $this->app->bind(Capabilities::class, fn () => new class($test) implements Capabilities
         {

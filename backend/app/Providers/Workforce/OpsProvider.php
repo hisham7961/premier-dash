@@ -14,6 +14,7 @@ use App\Domain\Workforce\Rhythm\ProposesASchedule;
 use App\Domain\Workforce\Rhythm\ScheduleBook;
 use App\Domain\Workforce\Rhythm\Triggers;
 use App\Domain\Workforce\Skills\AnswersASkill;
+use App\Domain\Workforce\Tower\QualityInTheTower;
 use App\Domain\Workforce\Tower\TellsTheTower;
 use App\Domain\Workforce\Tower\Tower;
 use Illuminate\Support\ServiceProvider;
@@ -28,6 +29,7 @@ final class OpsProvider extends ServiceProvider
         $this->app->bind(Recovery::class, Remedies::class);
         $this->app->tag([ProposesASchedule::class], AnswersASkill::class);
         $this->app->tag([HearsForTheWorkforce::class], HearsOfAChange::class);
+        $this->app->tag([QualityInTheTower::class], TellsTheTower::class);
         $this->app->when(Tower::class)->needs('$others')->giveTagged(TellsTheTower::class);
     }
 }

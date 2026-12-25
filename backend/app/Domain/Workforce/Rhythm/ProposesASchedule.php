@@ -28,6 +28,11 @@ final readonly class ProposesASchedule implements AnswersASkill
 
     public function run(SkillCall $call): SkillResult
     {
+        // It is the proposal of an employee. A person sets a schedule themselves, on its own page.
+        if ($call->for->deployment === null) {
+            return SkillResult::without(SkillResult::REFUSED, 'a_person_sets_it_themselves');
+        }
+
         $from = CarbonImmutable::parse($call->input['from'] ?? 'today');
         $every = $call->input['every'];
         $what = trim((string) $call->input['what']);
