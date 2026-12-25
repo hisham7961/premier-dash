@@ -726,6 +726,8 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'Domain/Strategy/Parties/PartyBook.php',
             // Writes which of their companies stand under a common ceiling of research. No figure is read.
             'Domain/Strategy/Spend/CeilingDesk.php',
+            // Whether a text for everybody names one of the companies or brands its writer may open. No figure is read.
+            'Domain/Workforce/Knowledge/CommonKnowledge.php',
             'Http/Controllers/Api/V1/Legal/LegalChoiceController.php',
             // For which of their companies the strategic center is on, by name. No figure is on that page.
             'Http/Controllers/Api/V1/Strategy/Center/SwitchController.php',

@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\EntityJurisdictions;
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Strategy\Standing;
 use App\Domain\Workforce\Knowledge\AtSource;
@@ -38,7 +39,7 @@ final readonly class LawInForce implements Source
 
                 if ($met > 0) {
                     $found[] = [$met, new Known('company', $rule->title, ['kind' => $this->key(), 'id' => $company->id.':'.$rule->key, 'title' => $rule->title], Standing::VERIFIED_INTERNAL, $version->effective_from?->toDateString(), [Permissions::LEGAL_VIEW],
-                        key: 'rule:'.$company->id.':'.$rule->key, about: $rule->title, aboutAr: $rule->title_ar, textAr: $rule->title_ar, until: $version->effective_to?->toDateString(), companyId: (int) $company->id, link: '/legal/rules/versions/'.$version->id)];
+                        key: 'rule:'.$company->id.':'.$rule->key, about: $rule->title, aboutAr: $rule->title_ar, textAr: $rule->title_ar, until: $version->effective_to?->toDateString(), companyId: (int) $company->id, link: RecordPage::about($version))];
                 }
             }
         }

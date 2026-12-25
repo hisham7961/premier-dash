@@ -46,6 +46,7 @@ use App\Domain\Strategy\Guard\IncidentDesk;
 use App\Domain\Strategy\Presence\Advice\AdviceDesk;
 use App\Domain\Strategy\Presence\Findings;
 use App\Domain\Strategy\Presence\Reputation\Mentions;
+use App\Domain\Workforce\Knowledge\KnowledgeDesk;
 use App\Domain\Workforce\Offices\OfficeDesk;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
@@ -75,6 +76,10 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
      * @var array<class-string, list<string>>
      */
     private const PUT_TOGETHER = [
+        KnowledgeDesk::class => [
+            'workforce.knowledge.proposed', 'workforce.knowledge.kept', 'workforce.knowledge.approved', 'workforce.knowledge.refused',
+            'workforce.knowledge.ended', 'workforce.knowledge.forgotten', 'workforce.knowledge.held', 'workforce.knowledge.released',
+        ],
         AdviceDesk::class => [
             'strategy.presence_advice.taken', 'strategy.presence_advice.done', 'strategy.presence_advice.dropped',
         ],
