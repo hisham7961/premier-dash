@@ -42,7 +42,6 @@ void main() {
     float a;
     if (vCell < 0.0) { float r = length(vUv - 0.5) * 2.0; a = pow(max(0.0, 1.0 - r), 1.6); }
     else { float n = floor(vCell + 0.5); float row = floor((n + 0.5) / across); vec2 at = vec2(n - row * across, row); vec2 in_ = clamp(vec2(vUv.x, 1.0 - vUv.y), 0.01, 0.99); a = texture2D(sheet, (at + in_) / across).r; }
-    vec2 edge = min(vUv, 1.0 - vUv); a *= smoothstep(0.0, 0.06, min(edge.x, edge.y)); // a shade ends before its sheet does
     gl_FragColor = vec4(0.05, 0.045, 0.06, min(0.85, a * strong * vPart));
 }`,
     });
