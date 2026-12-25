@@ -38,22 +38,26 @@ use Illuminate\Support\Str;
 /** The studio of an office: what is being written and what waits, the roles as they stand here, and how somebody new would begin. */
 final class StudioController extends Controller
 {
+    /** What is settled when somebody is named, and stops nobody from looking. */
+    private const ABOUT_THE_NAME = ['name_it', 'name_is_taken', 'name_of_a_colleague'];
+
     public function __construct(private readonly StaffDesk $desk, private readonly StaffAnswer $staff, private readonly StudioAnswer $answer) {}
 
     /** Every employee that is on its way, by the stage it waits at, and later versions of those at work. */
     public function show(Request $request, WorkforceOffice $office, Proposals $proposals, ProposalAnswers $answers): JsonResponse
     {
         $reader = $request->user();
-        $rows = WorkforceDeployment::query()->where('state', '<>', WorkforceDeployment::RETIRED)->with([...StaffAnswer::ROW, 'versions'])->orderByDesc('state_at')->orderBy('id')->get();
+        $rows = WorkforceDeployment::query()->where('state', '<>', WorkforceDeployment::RETIRED)->with(StaffAnswer::ROW)->orderByDesc('state_at')->orderBy('id')->get();
+        $latest = WorkforceDeploymentVersion::query()->whereIn('deployment_id', $rows->modelKeys())->selectRaw('DISTINCT ON (deployment_id) *')->with(['maker', 'approver', 'deployment.employee', 'deployment.department'])->orderBy('deployment_id')->orderByDesc('number')->get()->keyBy('deployment_id');
         $stages = [WorkforceDeploymentVersion::DRAFT => [], WorkforceDeploymentVersion::TESTING => [], WorkforceDeploymentVersion::IN_REVIEW => [], WorkforceDeploymentVersion::APPROVED => []];
 
         foreach ($rows as $row) {
-            $last = $row->versions->first();
+            $last = $latest->get($row->id);
 
             // One that was refused is a draft without anything written, and is written anew.
             if ($last !== null && ($this->desk->isOpen($last) || $row->state === WorkforceDeployment::APPROVED || $row->state === WorkforceDeployment::DRAFT)) {
                 $stage = $row->state === WorkforceDeployment::APPROVED && ! $this->desk->isOpen($last) ? WorkforceDeploymentVersion::APPROVED : ($this->desk->isOpen($last) ? $last->state : WorkforceDeploymentVersion::DRAFT);
-                $stages[$stage][] = ['employee' => $this->staff->row($row, $office, $reader), 'version' => $this->staff->versionRow($last, $office, $reader), 'since' => $last->updated_at?->toIso8601String(), 'is_new' => $row->version_id === null];
+                $stages[$stage][] = ['employee' => $this->staff->row($row, $office, $reader), 'version' => $this->staff->versionRow($last, $office, $reader), 'since' => $row->state_at?->toIso8601String(), 'is_new' => $row->version_id === null];
             }
         }
 
@@ -110,10 +114,10 @@ final class StudioController extends Controller
         $asked = $request->validated();
         $tell = fn (WorkforceDeploymentVersion $version): array => $this->answer->builder($version, $office, $request->user());
         // A copy is given its name when it is made. Until then it is shown without one.
-        $invented = ['name_en' => $name = 'New '.Str::random(12), 'name_ar' => $name];
+        $invented = array_fill_keys(['name_en', 'name_ar', ...(array_filter(Arr::except($asked, ['for_user_id'])) === [] ? ['title_en', 'title_ar'] : [])], $name = 'New '.Str::random(12));
         [$draft, $problems] = $beginnings->asked($office, $asked + (isset($asked['copy_of_deployment_id']) ? $invented : []));
         [$told, $problems] = $problems === [] ? $builder->beginning($office, $draft, $request->user(), $tell) : [null, $problems];
-        $aboutTheName = $told === null && array_diff($problems, ['name_is_taken', 'name_of_a_colleague']) === [] ? $problems : [];
+        $aboutTheName = array_values(array_intersect($problems, self::ABOUT_THE_NAME));
 
         if ($aboutTheName !== []) {
             [$draft] = $beginnings->asked($office, $asked + $invented);
@@ -121,7 +125,7 @@ final class StudioController extends Controller
         }
 
         if ($told === null) {
-            return Refusal::because($problems, StaffAnswer::WORDS, in_array('not_permitted', $problems, true) ? 403 : 422);
+            return Refusal::because(array_values(array_diff($problems, self::ABOUT_THE_NAME)) ?: $problems, StaffAnswer::WORDS, in_array('not_permitted', $problems, true) ? 403 : 422);
         }
 
         // Its numbers were given back with it.

@@ -38,8 +38,8 @@ final readonly class RolesHere
     public function of(?string $role, array $skills): array
     {
         $template = TemplateCatalogue::get($role);
-        $needs = array_map(static fn (string $need): array => ['key' => $need, 'name' => (string) __('workforce_staff.needs.'.$need, [], 'en'), 'name_ar' => (string) __('workforce_staff.needs.'.$need, [], 'ar'), 'there' => $this->needs[$need] ?? null], $template?->needs ?? []);
-        $waiting = array_values(array_filter($skills, static fn (string $one): bool => ! ($this->standings[$one]['ready'] ?? false)));
+        $needs = array_map(fn (string $need): array => ['key' => $need, 'name' => (string) __('workforce_staff.needs.'.$need, [], 'en'), 'name_ar' => (string) __('workforce_staff.needs.'.$need, [], 'ar'), 'there' => $this->needs[$need] ?? null], $template?->needs ?? []);
+        $waiting = array_values(array_filter($skills, fn (string $one): bool => ! $this->isReady($one)));
         $ready = count($skills) - count($waiting);
 
         return [
@@ -47,13 +47,16 @@ final readonly class RolesHere
             // It has nothing to work with where none of what it needs is there, or no skill of it is ready.
             'there' => $ready > 0 && ($needs === [] || array_any($needs, static fn (array $one): bool => $one['there'] !== false)),
             'needs' => $needs,
-            'skills' => ['ready' => $ready, 'of' => count($skills), 'not_ready' => array_map($this->notReady(...), $waiting, array_map(static fn (string $one): array => $this->standings[$one] ?? ['why' => 'skill_not_known'], $waiting))],
+            'skills' => ['ready' => $ready, 'of' => count($skills), 'not_ready' => array_map($this->notReady(...), $waiting, array_map(fn (string $one): array => $this->standings[$one] ?? ['why' => 'skill_not_known'], $waiting))],
         ];
     }
 
+    /** In the office, that is, whatever this reader may use: whoever writes an employee down need not hold its rights. */
     public function isReady(string $skill): bool
     {
-        return $this->standings[$skill]['ready'] ?? false;
+        $stands = $this->standings[$skill] ?? null;
+
+        return $stands !== null && ($stands['ready'] || $stands['why'] === 'not_permitted');
     }
 
     /**

@@ -232,7 +232,7 @@ final readonly class Proposals
     /** The plainest role that has a skill and something to work with here. */
     private function roleWith(string $skill, RolesHere $here): ?Template
     {
-        return $this->plainest(array_filter(TemplateCatalogue::all(), static fn (Template $one): bool => in_array($skill, $one->skills, true)), $here);
+        return $this->plainest(array_filter(TemplateCatalogue::all(), static fn (Template $one): bool => in_array($skill, $one->skills, true)), $here, $skill);
     }
 
     private function firstOf(?string $department, RolesHere $here): ?Template
@@ -241,10 +241,12 @@ final readonly class Proposals
     }
 
     /** @param  array<array-key, Template>  $roles */
-    private function plainest(array $roles, RolesHere $here): ?Template
+    private function plainest(array $roles, RolesHere $here, ?string $for = null): ?Template
     {
         $roles = array_values(array_filter($roles, static fn (Template $one): bool => ! $one->executive && ! $one->forOnePerson && $one->fitsA($here->activities) !== false && $here->of($one->key, $one->skills)['there']));
-        usort($roles, static fn (Template $a, Template $b): int => [$a->level, count($a->skills), $a->key] <=> [$b->level, count($b->skills), $b->key]);
+        // Of two at the same level, the one whose first work it is.
+        $weight = static fn (Template $one): array => [$one->level, $for === null ? 0 : (int) array_search($for, $one->skills, true), count($one->skills), $one->key];
+        usort($roles, static fn (Template $a, Template $b): int => $weight($a) <=> $weight($b));
 
         return $roles[0] ?? null;
     }
