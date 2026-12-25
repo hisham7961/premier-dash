@@ -44,9 +44,9 @@ defineProps({ label: { type: String, required: true }, says: { type: String, def
     margin-inline-end: 3px;
     border: solid currentcolor;
     border-width: 0 2px 2px 0;
-    transform: translateY(-2px) rotate(45deg);
+    transform: rotate(45deg) translate(-1.4px, -1.4px);
 }
-.fold--part[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.fold--part[open] > summary::after { transform: rotate(225deg) translate(-1.4px, -1.4px); }
 .fold--part .fold__label { grid-column: 1; font-size: 15px; line-height: 1.6; color: var(--text); }
 .fold--part .fold__says { grid-column: 1; font-weight: 400; font-size: 13px; line-height: 1.6; }
 .fold--part > .fold__within { margin: 0; padding: 0 16px 16px; }
