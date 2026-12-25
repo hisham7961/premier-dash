@@ -13,7 +13,8 @@ import { useI18n } from '../../i18n/index.js';
 defineProps({
     /** `[{ key, name, to?, note? }]`, the columns. */
     things: { type: Array, required: true },
-    /** `[{ key, label, note?, facts: { [key of the thing]: fact } }]`. A fact is what `FactValue` takes; one that is missing is not known. */
+    /** `[{ key, label, note?, facts: { [key of the thing]: fact } }]`. A fact is what `FactValue` takes; one that is missing is not known.
+     *  `none: { keys, says }` names the things that have nothing on this line: on a phone the sentence stands for them all. */
     lines: { type: Array, required: true },
     /** What is compared, for whoever hears the table. */
     caption: { type: String, required: true },
@@ -41,12 +42,13 @@ const { t } = useI18n();
             {{ line.label }}
             <span v-if="line.note" class="compare__note">{{ isolateFigures(line.note) }}</span>
           </th>
-          <td v-for="thing in things" :key="thing.key">
+          <td v-for="thing in things" :key="thing.key" :class="{ 'compare__cell--none': line.none?.keys.includes(thing.key) }">
             <p class="compare__whose" aria-hidden="true"><bdi>{{ thing.name }}</bdi></p>
             <slot :name="`cell-${line.key}`" :fact="line.facts?.[thing.key] ?? null" :thing="thing" :line="line">
               <FactValue :fact="line.facts?.[thing.key] ?? null" />
             </slot>
           </td>
+          <td v-if="line.none" class="compare__rest" aria-hidden="true">{{ isolateFigures(line.none.says) }}</td>
         </tr>
       </tbody>
     </table>
@@ -63,7 +65,7 @@ tbody tr + tr > * { border-block-start: 1px solid var(--border); }
 /* What a line is about stays in view while the columns are moved. */
 .compare__line { position: sticky; inset-inline-start: 0; z-index: 1; width: 11rem; font-size: 14px; line-height: 1.6; font-weight: 600; color: var(--text); background: var(--surface); }
 .compare__note { display: block; white-space: pre-line; margin-block-start: 2px; font-size: 13px; line-height: 1.6; font-weight: 400; color: var(--text-muted); }
-.compare__whose { display: none; }
+.compare__whose, .compare__rest { display: none; }
 @media (max-width: 640px) {
     .compare { overflow: visible; background: none; border: 0; border-radius: 0; }
     table { min-width: 0; }
@@ -74,6 +76,9 @@ tbody tr + tr > * { border-block-start: 1px solid var(--border); }
     .compare__line { position: static; width: auto; padding: 12px 14px 2px; font-size: 15px; background: none; }
     td { padding: 10px 14px 12px; }
     tbody tr > td + td { border-block-start: 1px solid var(--border); }
+    /* Those of whom nothing is known on this line are named in one sentence, and not in a cell each. */
+    .compare__cell--none { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); border: 0; }
+    .compare__rest { display: block; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
     .compare__whose { display: block; margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
 }
 </style>
