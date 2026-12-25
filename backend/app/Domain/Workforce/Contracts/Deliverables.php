@@ -21,4 +21,7 @@ interface Deliverables
 
     /** The number of the last one, where it passed its gates and the review it needs. */
     public function passed(WorkforceOrder $order): ?int;
+
+    /** Its work was called off: what has not passed by now is kept, and can count no more. */
+    public function calledOff(WorkforceOrder $order): void;
 }

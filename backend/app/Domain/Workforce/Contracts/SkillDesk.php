@@ -17,4 +17,13 @@ interface SkillDesk
 {
     /** @param  array<string, mixed>  $input */
     public function use(ActingFor $acting, string $skill, array $input, ?Pulse $pulse = null): SkillResult;
+
+    /**
+     * Why it would be refused now, or null. Nothing is read, made or spent by asking. For whoever holds an answer from
+     * before and is about to give it once more: with what that answer rests on, it is asked for those rights as well.
+     *
+     * @param  array<string, mixed>  $input
+     * @param  list<string>  $restsOn
+     */
+    public function whyNot(ActingFor $acting, string $skill, array $input, array $restsOn = []): ?string;
 }

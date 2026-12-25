@@ -454,7 +454,9 @@
    "a_review_completes_it_sends_it_back_or_refuses_it",
    "a_result_of_a_former_aim_counts_for_nothing",
    "one result says its answer, what differs first, figures as they came and what is not known with its reason",
-   "a result that waits for a look is a draft and leads to its review, and only whoever may takes it as a file"
+   "a result that waits for a look is a draft and leads to its review, and only whoever may takes it as a file",
+   "what_passed_before_its_worker_was_lost_is_kept_back_when_the_work_is_called_off",
+   "what_an_emergency_stop_met_at_its_last_check_counts_once_a_person_has_looked_at_it"
   ],
   "remaining": "The checks themselves and the desk of reviews come with the piece quality"
  },
@@ -483,7 +485,8 @@
   "tests": [
    "a_run_that_is_cut_off_again_and_again_ends_as_failed",
    "a_result_that_does_not_pass_is_worked_over_once_and_then_somebody_looks",
-   "no_office_takes_the_whole_lane_and_no_employee_does_more_at_once_than_it_may"
+   "no_office_takes_the_whole_lane_and_no_employee_does_more_at_once_than_it_may",
+   "each_question_is_answered_in_its_turn_and_none_of_them_uses_up_an_attempt"
   ],
   "remaining": "The ceilings of tokens and pages stand with the piece cost; a run that meets them on the joined tree is still to be tried"
  },
@@ -516,7 +519,9 @@
    "told_to_stop_it_ends_at_the_next_step_and_what_was_made_too_late_is_kept_back",
    "what_changed_in_what_it_was_asked_with_is_worked_out_again_and_nothing_else",
    "stopping takes a reason and goes with what was seen; work that waits for a yes leads to it",
-   "work given another aim keeps the one it had, and somebody else meanwhile is told and nothing is lost"
+   "work given another aim keeps the one it had, and somebody else meanwhile is told and nothing is lost",
+   "held_in_the_middle_it_comes_to_rest_and_goes_on_from_its_last_step_after_the_lift",
+   "the_last_answer_is_the_one_that_is_used"
   ],
   "remaining": "The same on the phone"
  },
@@ -893,7 +898,10 @@
   "tests": [
    "a_worker_that_dies_at_any_step_is_followed_by_one_that_goes_on_behind_it",
    "a_worker_that_comes_back_after_its_lease_writes_nothing",
-   "held_it_lies_by_with_what_it_made_and_goes_on_there_without_another_attempt"
+   "held_it_lies_by_with_what_it_made_and_goes_on_there_without_another_attempt",
+   "held_while_its_worker_is_gone_it_lies_by_at_once",
+   "work_that_is_told_as_running_and_that_nobody_carries_is_taken_up_by_the_round_of_the_minute",
+   "a_worker_whose_time_ran_out_during_a_check_passes_nothing"
   ],
   "remaining": "What a person sees and does about work left lying comes with the piece ops"
  },
@@ -1144,7 +1152,8 @@
   "tests": [
    "a_result_is_open_only_to_whoever_holds_what_it_rests_on_and_so_is_its_file",
    "one result says its answer, what differs first, figures as they came and what is not known with its reason",
-   "a result that waits for a look is a draft and leads to its review, and only whoever may takes it as a file"
+   "a result that waits for a look is a draft and leads to its review, and only whoever may takes it as a file",
+   "an_answer_begins_with_what_was_found_and_how_it_was_worked_out_stands_under_the_findings"
   ],
   "remaining": "A PDF of a result made on a full tree and looked at; the same on the phone"
  },
@@ -1152,7 +1161,9 @@
   "state": "partial",
   "evidence": "backend/app/Http/Controllers/Api/V1/Workforce/Work/ResultsController.php backend/app/Http/Support/ExportContents.php",
   "tests": [
-   "a_result_is_open_only_to_whoever_holds_what_it_rests_on_and_so_is_its_file"
+   "a_result_is_open_only_to_whoever_holds_what_it_rests_on_and_so_is_its_file",
+   "what_was_read_with_a_right_that_is_gone_is_not_given_out_again",
+   "no_company_of_the_office_and_nobody_a_finding_names_leaves_in_clear"
   ],
   "remaining": "Feedback on a result comes with the piece quality"
  },
@@ -1272,9 +1283,11 @@
   "state": "partial",
   "evidence": "backend/app/Domain/Workforce/Work/PutsTogether.php",
   "tests": [
-   "results_of_other_work_are_joined_side_by_side_and_a_difference_is_said"
+   "results_of_other_work_are_joined_side_by_side_and_a_difference_is_said",
+   "joined_work_holds_what_the_work_before_it_says_now",
+   "an_answer_begins_with_what_was_found_and_how_it_was_worked_out_stands_under_the_findings"
   ],
-  "remaining": "Tried with skills made up for a test; a run with the real engines through the joined tree is still to be made"
+  "remaining": "With the real skills the work of one employee is carried out in an office of one company and of a group; the results of several employees are joined with skills made up for a test"
  },
  "M4": {
   "state": "partial",

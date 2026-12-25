@@ -10,6 +10,7 @@ use App\Domain\Reporting\MissingPdfBrowser;
 use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
+use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Work\ResultFile;
 use App\Domain\Workforce\Work\ResultList;
 use App\Http\Controllers\Controller;
@@ -62,7 +63,7 @@ final class ResultsController extends Controller
         }
 
         $books = array_values(array_unique(array_merge(...array_map(CompanyAuthority::companiesBehind(...), $office->companyIds()))));
-        $day = $made->created_at->setTimezone(BusinessTime::zone())->toDateString();
+        $day = $made->created_at->setTimezone(app(OfficeClock::class)->zone($office))->toDateString();
         $file = $runner->runView(
             $reader, $format,
             // `relies_on` is asked again when the file is fetched, for each of these companies.
