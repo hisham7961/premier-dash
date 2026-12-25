@@ -1,4 +1,22 @@
 {
+ "O1.1": {
+  "state": "implemented",
+  "evidence": "docs/v6/READINESS_BEFORE_V6.md",
+  "tests": [],
+  "remaining": ""
+ },
+ "O1.2": {
+  "state": "implemented",
+  "evidence": "docs/v6/READINESS_BEFORE_V6.md docs/v4/OWNER_DECISIONS.md docs/pre-v5-review/OWNER_DECISIONS.md docs/v6/OWNER_DECISIONS.md backend/tests/Architecture/ReleaseBeforeTest.php",
+  "tests": [],
+  "remaining": ""
+ },
+ "O2.1": {
+  "state": "implemented",
+  "evidence": "docs/specifications/MASTER_V6.md docs/v6/OWNER_DIRECTIVE.md docs/v6/IMPLEMENTATION_TRACKER.md docs/v6/RESUME_HERE.md",
+  "tests": [],
+  "remaining": ""
+ },
  "O8.1": {
   "state": "implemented",
   "evidence": "backend/app/Models/WorkforceEmployee.php backend/app/Domain/Workforce/Events/EventType.php backend/app/Domain/Workforce/Contracts/SkillCatalogue.php backend/tests/Architecture/WorkforceBoundaryTest.php",
@@ -166,6 +184,12 @@
    "nothing_in_it_reaches_odoo_the_mirror_or_anybody_outside"
   ],
   "remaining": "Holds as long as the pieces to come keep it; the guard runs with every one of them"
+ },
+ "S3.2": {
+  "state": "implemented",
+  "evidence": "docs/v6/handoff/reuse docs/v6/ARCHITECTURE_AND_REUSE.md",
+  "tests": [],
+  "remaining": ""
  },
  "S3.3": {
   "state": "tested",
@@ -1101,19 +1125,21 @@
  },
  "S15.1": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Costs/OfficeLedger.php backend/app/Domain/Ai/Budget/ChargedTo.php backend/app/Domain/Workforce/Costs/AccountInView.php backend/routes/workforce/cost.php docs/v6/data/cost.md backend/resources/js/pages/workforce/cost/CostPage.vue backend/resources/js/pages/workforce/cost/LinesPage.vue backend/resources/js/components/workforce/shared/CostOf.vue",
+  "evidence": "backend/app/Domain/Workforce/Costs/OfficeLedger.php backend/app/Domain/Ai/Budget/ChargedTo.php backend/app/Domain/Workforce/Costs/AccountInView.php backend/routes/workforce/cost.php docs/v6/data/cost.md backend/resources/js/pages/workforce/cost/CostPage.vue backend/resources/js/pages/workforce/cost/LinesPage.vue backend/resources/js/components/workforce/shared/CostOf.vue mobile/lib/ui/screens/workforce/cost/cost_screen.dart mobile/lib/ui/screens/workforce/cost/lines_screen.dart mobile/lib/ui/screens/workforce/cost/cost_parts.dart mobile/test/workforce_cost_test.dart",
   "tests": [
    "every_way_of_telling_it_apart_comes_to_the_same_sum_as_the_ledger",
    "lines_are_narrowed_told_apart_and_billed_late",
    "what_an_employee_has_a_job_do_is_charged_to_its_work_and_a_job_of_nobody_to_nobody",
    "it is told apart by one thing at a time, and an inner name is never shown",
-   "a task shows its own cost, and nothing of it to whoever may not see costs"
+   "a task shows its own cost, and nothing of it to whoever may not see costs",
+   "what was charged, estimated and held stand apart, each under its word",
+   "a row of where it went leads to its own calls"
   ],
-  "remaining": "Export of costs, which needs a view of the export pipeline that knows offices, and the page on the phone"
+  "remaining": "Export of costs, which needs a view of the export pipeline that knows offices"
  },
  "S15.2": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Costs/InDollars.php backend/app/Domain/Workforce/Costs/Division.php backend/database/migrations/2027_07_03_092000_what_was_spent_says_for_which_office_and_whose_work.php backend/resources/js/pages/workforce/cost/CostPage.vue backend/resources/js/components/workforce/cost/DivisionPart.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Costs/InDollars.php backend/app/Domain/Workforce/Costs/Division.php backend/database/migrations/2027_07_03_092000_what_was_spent_says_for_which_office_and_whose_work.php backend/resources/js/pages/workforce/cost/CostPage.vue backend/resources/js/components/workforce/cost/DivisionPart.vue mobile/lib/ui/screens/workforce/cost/cost_screen.dart mobile/lib/ui/screens/workforce/cost/lines_screen.dart mobile/lib/ui/screens/workforce/cost/cost_words.dart mobile/test/workforce_cost_test.dart",
   "tests": [
    "a_group_divides_by_the_rule_of_the_day_and_the_parts_come_to_the_whole",
    "parts_of_any_amount_come_to_it_exactly",
@@ -1123,13 +1149,15 @@
    "the bill of an estimated call is entered, and of no other",
    "a_rule_for_a_later_day_begins_on_that_day_and_is_shown_before",
    "only_an_owner_enters_a_bill_that_gives_room_back_and_a_wrong_one_is_put_right_with_both_on_record",
-   "a wrong bill is put right, and whoever is no owner reads first that less is for one"
-  ],
-  "remaining": "The page on the phone"
+   "a wrong bill is put right, and whoever is no owner reads first that less is for one",
+   "an amount below a cent is no nought",
+   "a call without a price is not known and never nought",
+   "digits are as many as the smallest amount needs"
+  ]
  },
  "S15.3": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Costs/BudgetDesk.php backend/app/Domain/Workforce/Costs/WorkLimits.php backend/app/Domain/Workforce/Costs/PagesAndPlaces.php backend/config/premier.php docs/LIMITS.md backend/resources/js/pages/workforce/cost/BudgetsPage.vue backend/resources/js/components/workforce/cost/LimitRows.vue backend/database/migrations/2027_07_03_093000_every_project_work_was_cut_from_is_named_and_a_budget_keeps_the_words_it_was_asked_with.php",
+  "evidence": "backend/app/Domain/Workforce/Costs/BudgetDesk.php backend/app/Domain/Workforce/Costs/WorkLimits.php backend/app/Domain/Workforce/Costs/PagesAndPlaces.php backend/config/premier.php docs/LIMITS.md backend/resources/js/pages/workforce/cost/BudgetsPage.vue backend/resources/js/components/workforce/cost/LimitRows.vue backend/database/migrations/2027_07_03_093000_every_project_work_was_cut_from_is_named_and_a_budget_keeps_the_words_it_was_asked_with.php mobile/lib/ui/screens/workforce/cost/budgets_screen.dart mobile/lib/ui/screens/workforce/cost/budget_form.dart mobile/test/workforce_cost_test.dart",
   "tests": [
    "the_limits_of_the_office_the_employee_and_the_piece_of_work_hold_together",
    "a_department_a_kind_of_work_and_a_project_each_have_their_own",
@@ -1139,13 +1167,15 @@
    "the_money_the_project_and_the_urgency_of_the_whole_hold_for_a_piece",
    "a_piece_is_under_the_budget_of_every_project_it_was_cut_from",
    "an_order_has_its_pages_once_for_all_its_runs_and_all_its_pieces",
-   "an_order_an_employee_and_a_run_show_the_limits_that_stand_on_them"
+   "an_order_an_employee_and_a_run_show_the_limits_that_stand_on_them",
+   "a budget goes out with its limits by what they count, minutes as seconds",
+   "a budget that stands fills the form of the next, but for its reason"
   ],
-  "remaining": "Repeats and handing on are held where work is given and run (board, work); the page on the phone"
+  "remaining": "Repeats and handing on are held where work is given and run (board, work)"
  },
  "S15.4": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Ai/Budget/BudgetKeeper.php backend/app/Domain/Workforce/Costs/BudgetDesk.php backend/app/Http/Guardrails/GuardedGrant.php backend/resources/js/pages/workforce/cost/BudgetsPage.vue backend/resources/js/components/workforce/cost/BudgetCard.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Ai/Budget/BudgetKeeper.php backend/app/Domain/Workforce/Costs/BudgetDesk.php backend/app/Http/Guardrails/GuardedGrant.php backend/resources/js/pages/workforce/cost/BudgetsPage.vue backend/resources/js/components/workforce/cost/BudgetCard.vue mobile/lib/ui/screens/workforce/cost/budgets_screen.dart mobile/lib/ui/screens/workforce/cost/cost_screen.dart mobile/test/workforce_cost_test.dart",
   "tests": [
    "paid_work_is_off_until_somebody_approved_a_budget_for_that_office_and_that_provider",
    "what_one_asks_for_another_approves_as_it_was_read_and_then_it_is_paid_from",
@@ -1154,9 +1184,12 @@
    "an owner sets a budget in one step and anybody else asks for one",
    "whoever may only read is offered no act",
    "a_budget_is_approved_as_it_was_asked_for_also_where_its_department_is_called_otherwise_by_then",
-   "a_budget_whose_last_day_is_over_is_told_as_such_and_one_that_waits_is_offered_to_nobody"
-  ],
-  "remaining": "The page on the phone"
+   "a_budget_whose_last_day_is_over_is_told_as_such_and_one_that_waits_is_offered_to_nobody",
+   "a budget is approved as it was read, whole above the button, with its fingerprint",
+   "a budget that moved is not approved, and the page is read again",
+   "no button stands that the server does not offer",
+   "where nothing may be paid it says so first and leads to the budgets"
+  ]
  },
  "S15.5": {
   "state": "partial",
@@ -1170,8 +1203,8 @@
   "remaining": "The runner has to open the purse of each run and put work that finds no room to waiting (work)"
  },
  "S15.6": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Ai/Budget/BudgetKeeper.php backend/app/Http/Controllers/Api/V1/Workforce/Cost/CostsController.php backend/resources/js/pages/workforce/cost/LinesPage.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Ai/Budget/BudgetKeeper.php backend/app/Http/Controllers/Api/V1/Workforce/Cost/CostsController.php backend/resources/js/pages/workforce/cost/LinesPage.vue mobile/lib/ui/screens/workforce/cost/lines_screen.dart mobile/lib/ui/screens/workforce/cost/cost_screen.dart mobile/test/workforce_cost_test.dart",
   "tests": [
    "a_late_bill_is_told_counted_once_and_can_use_a_limit_up",
    "a_run_has_a_purse_that_says_why_it_has_to_stop_and_outlives_a_restart",
@@ -1179,31 +1212,33 @@
    "another_role_or_another_office_opens_nothing",
    "the bill of an estimated call is entered, and of no other",
    "the_money_the_project_and_the_urgency_of_the_whole_hold_for_a_piece",
-   "a_piece_is_under_the_budget_of_every_project_it_was_cut_from"
-  ],
-  "remaining": "The page on the phone"
+   "a_piece_is_under_the_budget_of_every_project_it_was_cut_from",
+   "only a call that takes a bill offers one, and it is sent as it was typed"
+  ]
  },
  "S15.7": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Costs/Outlook.php backend/resources/js/components/workforce/cost/OutlookPart.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Costs/Outlook.php backend/resources/js/components/workforce/cost/OutlookPart.vue mobile/lib/ui/screens/workforce/cost/cost_screen.dart mobile/test/workforce_cost_test.dart",
   "tests": [
    "the_month_is_looked_ahead_to_from_real_use_alone",
-   "the month is looked ahead to with what it rests on, or not at all"
-  ],
-  "remaining": "The page on the phone"
+   "the month is looked ahead to with what it rests on, or not at all",
+   "too little use gives no figure for the month",
+   "a month before shows neither the limits nor the outlook of today"
+  ]
  },
  "S15.8": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Costs/Load.php backend/app/Domain/Workforce/Costs/KeptResults.php backend/app/Domain/Workforce/Costs/Savings.php backend/resources/js/pages/workforce/cost/LoadPage.vue backend/resources/js/components/workforce/cost/SavingsPart.vue",
+  "evidence": "backend/app/Domain/Workforce/Costs/Load.php backend/app/Domain/Workforce/Costs/KeptResults.php backend/app/Domain/Workforce/Costs/Savings.php backend/resources/js/pages/workforce/cost/LoadPage.vue backend/resources/js/components/workforce/cost/SavingsPart.vue mobile/lib/ui/screens/workforce/cost/load_screen.dart mobile/lib/ui/screens/workforce/cost/cost_screen.dart mobile/test/workforce_cost_test.dart",
   "tests": [
    "what_waits_is_told_with_the_most_pressing_first",
    "the_same_question_is_answered_from_what_was_paid_for_until_something_it_rests_on_moves",
    "another_office_another_person_and_a_right_that_is_gone_get_nothing_of_it",
    "the workload says who has room and why something waits",
    "a_whole_whose_pieces_were_paid_for_is_no_work_without_a_model",
-   "what_waits_for_a_budget_is_counted_in_full_and_a_count_says_whether_there_may_be_more"
+   "what_waits_for_a_budget_is_counted_in_full_and_a_count_says_whether_there_may_be_more",
+   "who has room is told apart from who has none, and what waits says why"
   ],
-  "remaining": "A repeated analysis is joined by the key of an order (board), and critical work is begun first where work is let in (ops); the page on the phone"
+  "remaining": "A repeated analysis is joined by the key of an order (board), and critical work is begun first where work is let in (ops)"
  },
  "S15.10": {
   "state": "partial",
@@ -1588,6 +1623,12 @@
   ],
   "remaining": "On the phone no other page asks the center for anything; that the engine and the server leave the platform alone is proven by their pieces."
  },
+ "S23E.1": {
+  "state": "implemented",
+  "evidence": "docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md",
+  "tests": [],
+  "remaining": ""
+ },
  "S23E.2": {
   "state": "tested",
   "evidence": "backend/resources/js/office/engine.js backend/resources/js/office/contract.js backend/resources/js/office/README.md",
@@ -1837,6 +1878,12 @@
   ],
   "remaining": ""
  },
+ "M0": {
+  "state": "implemented",
+  "evidence": "docs/v6/READINESS_BEFORE_V6.md docs/v6/ARCHITECTURE_AND_REUSE.md docs/v6/OFFICE_VISUAL_DIRECTION.md",
+  "tests": [],
+  "remaining": ""
+ },
  "M1": {
   "state": "tested",
   "evidence": "backend/app/Domain/Workforce/Staff/TemplateCatalogue.php backend/app/Domain/Workforce/Staff/PeopleDesk.php backend/tests/Feature/Workforce/Staff/TemplateCatalogueTest.php backend/tests/Feature/Workforce/Staff/DepartmentsAndPeopleTest.php backend/tests/Feature/Workforce/Offices/OfficeIsolationTest.php",
@@ -1896,6 +1943,18 @@
   ],
   "remaining": "No second navigation on web or phone; 21 pages named in mobile/test/workforce_still_to_come.dart are not on the phone yet."
  },
+ "S30.1": {
+  "state": "implemented",
+  "evidence": "docs/specifications/MASTER_V6.md docs/IMPLEMENTATION_TRACKER.md",
+  "tests": [],
+  "remaining": ""
+ },
+ "S30.2": {
+  "state": "implemented",
+  "evidence": "docs/v6/REQUIREMENT_COMPLETION_MATRIX.md docs/v6/ARCHITECTURE_AND_REUSE.md",
+  "tests": [],
+  "remaining": ""
+ },
  "S30.3": {
   "state": "tested",
   "evidence": "docs/v6/WORKFORCE_ORGANIZATION_AND_STUDIO.md docs/v6/data/studio.md backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php",
@@ -1928,6 +1987,12 @@
   "state": "implemented",
   "evidence": "docs/v6/GOVERNANCE_ISOLATION_AND_APPROVALS.md",
   "tests": []
+ },
+ "S30.11": {
+  "state": "implemented",
+  "evidence": "docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md",
+  "tests": [],
+  "remaining": ""
  },
  "S30.12": {
   "state": "partial",
