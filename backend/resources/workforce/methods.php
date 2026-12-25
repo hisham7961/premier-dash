@@ -6,6 +6,7 @@ declare(strict_types=1);
  * How one kind of work is done: which skills, in which order, and what comes of it. The shape is told in
  * `Workforce\Work\Methods`. What changes here gets the next version, and a run says by which one it was done.
  *
+ * `risk` is the least it is taken for wherever it is done, and `decides` who has the last word on what comes of it.
  * `words` are how somebody says it, in both languages, as the beginning of a word.
  */
 return [
@@ -105,42 +106,52 @@ return [
 
     // Law.
     'health_of_compliance' => [
+        'risk' => 'moderate', 'decides' => 'legal',
         'name' => ['Health of compliance', 'وضع الالتزام'], 'for' => ['Duties that are near or missed, and the risks on record', 'الواجبات القريبة أو الفائتة والمخاطر المسجلة'], 'form' => 'report',
         'steps' => [['compliance_review'], ['legal_risks', 'may_be_missing' => true]], 'roles' => ['clco', 'compliance_monitor'], 'words' => ['complian', 'obligation', 'التزام', 'امتثال', 'واجبات قانونية'],
     ],
     'licences_and_papers' => [
+        'risk' => 'moderate', 'decides' => 'legal',
         'name' => ['Licences and papers', 'التراخيص والوثائق'], 'for' => ['Which licence or paper ends when, and what its renewal needs', 'موعد انتهاء كل ترخيص أو وثيقة وما يحتاجه التجديد'], 'form' => 'list',
         'steps' => [['compliance_review']], 'roles' => ['license_monitor'], 'words' => ['licen', 'renew', 'ترخيص', 'رخصة', 'تجديد'],
     ],
     'legal_question' => [
+        'risk' => 'moderate', 'decides' => 'legal',
         'name' => ['A question of law', 'سؤال قانوني'], 'for' => ['What the rules on record say for a place and a day, for qualified review', 'ما تقوله القواعد المسجلة لمكان وتاريخ لمراجعة مختص'], 'form' => 'answer',
         'steps' => [['rule_lookup'], ['legal_risks', 'may_be_missing' => true]], 'roles' => ['legal_analyst', 'clco', 'tax_monitor', 'compliance_monitor'], 'words' => ['law', 'legal', 'rule', 'قانون', 'قاعدة', 'قانوني'],
     ],
     'search_for_the_law' => [
+        'risk' => 'moderate', 'decides' => 'legal',
         'name' => ['Search for the law', 'البحث عن القانون'], 'for' => ['Official sources for a place and a topic, for somebody to review', 'مصادر رسمية لمكان وموضوع ليراجعها مختص'], 'form' => 'list',
         'steps' => [['legal_research']], 'roles' => ['legal_analyst', 'clco'], 'words' => ['official source', 'search for the law', 'مصدر رسمي', 'مصادر رسمية'],
     ],
     'tax_position' => [
+        'risk' => 'moderate', 'decides' => 'legal',
         'name' => ['Position in tax', 'الموقف الضريبي'], 'for' => ['What a period means for tax by the approved rules, and what is not known', 'أثر الفترة ضريبياً وفق القواعد المعتمدة وما لا يُعرف'], 'form' => 'report',
         'steps' => [['tax_position'], ['tax_facts', 'may_be_missing' => true]], 'roles' => ['tax_monitor', 'clco'], 'words' => ['tax', 'vat', 'ضريب', 'زكاة'],
     ],
     'papers_for_a_filing' => [
+        'risk' => 'moderate', 'decides' => 'legal',
         'name' => ['Papers for a filing', 'أوراق إقرار'], 'for' => ['What a period has on record for a review, as a draft', 'ما لدى الفترة من سجلات للمراجعة كمسودة'], 'form' => 'draft',
         'steps' => [['filing_papers']], 'roles' => ['tax_monitor', 'clco'], 'words' => ['filing', 'return', 'إقرار'],
     ],
     'review_of_a_contract' => [
+        'risk' => 'moderate', 'decides' => 'legal',
         'name' => ['Review of a contract', 'مراجعة عقد'], 'for' => ['Dates, duties and terms that need a look, for qualified review', 'التواريخ والالتزامات والبنود التي تحتاج نظراً لمراجعة مختص'], 'form' => 'report',
         'steps' => [['contract_review'], ['read_document', 'may_be_missing' => true]], 'roles' => ['contract_reviewer'], 'words' => ['contract', 'agreement', 'عقد', 'اتفاقية'],
     ],
     'draft_of_a_contract' => [
+        'risk' => 'moderate', 'decides' => 'legal',
         'name' => ['Draft of a contract', 'مسودة عقد'], 'for' => ['A draft out of the approved clauses, for qualified review', 'مسودة من البنود المعتمدة لمراجعة مختص'], 'form' => 'draft', 'offers' => ['contract_type'],
         'steps' => [['contract_draft']], 'roles' => ['contract_reviewer', 'clco'], 'words' => ['draft a contract', 'write a contract', 'مسودة عقد', 'صياغة عقد'],
     ],
     'rules_for_a_product' => [
+        'risk' => 'moderate', 'decides' => 'legal',
         'name' => ['Rules for a product', 'قواعد منتج'], 'for' => ['What the rules on record ask of a product in a place', 'ما تطلبه القواعد المسجلة من منتج في مكان'], 'form' => 'report',
         'steps' => [['product_rules']], 'roles' => ['product_regulation_reviewer'], 'words' => ['regulation of', 'product rule', 'registration of the product', 'اشتراطات', 'تسجيل المنتج'],
     ],
     'rules_of_a_country' => [
+        'risk' => 'moderate', 'decides' => 'legal',
         'name' => ['Rules of a new country', 'قواعد بلد جديد'], 'for' => ['What a new country would ask, from what is on record', 'ما يطلبه بلد جديد وفق المسجل'], 'form' => 'report', 'offers' => ['places'],
         'steps' => [['new_country_rules']], 'roles' => ['clco'], 'words' => ['new country', 'enter', 'بلد جديد', 'دولة جديدة'],
     ],
@@ -222,6 +233,7 @@ return [
         'steps' => [['financial_analysis'], ['own_figures_check', 'may_be_missing' => true], ['data_quality', 'may_be_missing' => true]], 'roles' => ['chief_auditor', 'financial_reviewer'], 'words' => ['examine', 'agree with the books', 'audit', 'تدقيق', 'مطابقة'],
     ],
     'risk_check' => [
+        'risk' => 'moderate', 'decides' => 'person',
         'name' => ['Check of risks', 'فحص المخاطر'], 'for' => ['The risks on record, with who answers for each and what is late', 'المخاطر المسجلة ومن يتولاها وما تأخر'], 'form' => 'list',
         'steps' => [['legal_risks'], ['decision_analysis', 'may_be_missing' => true]], 'roles' => ['risk_reviewer', 'chief_auditor'], 'words' => ['risk', 'مخاطر', 'خطر'],
     ],

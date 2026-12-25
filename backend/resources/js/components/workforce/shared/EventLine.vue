@@ -12,7 +12,7 @@ import { formatDateTime } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
 defineProps({
-    /** `[{ seq, type, at, who, about: { title, title_ar, to }, facts: { stage or to, state or to, step, steps }, department, department_from, level, said }]`. Of a place `facts` says what of it changed, and the departments are named where it went from one to another. */
+    /** `[{ seq, type, at, who, about: { title, title_ar, to }, facts: { to, steps_done, steps_known, why }, department, department_from, level, said }]`; `to` is the stage or the standing it moved to. Of a place `facts` says what of it changed, and the departments are named where it went from one to another. */
     events: { type: Array, required: true },
     /** How many are in view until somebody asks for the others. */
     most: { type: Number, default: 12 },
@@ -22,7 +22,7 @@ const { t, locale } = useI18n();
 
 function saysOf({ type, facts, department, department_from: from, level }) {
     const known = t(`workforce.parts.events.${String(type).replace('.', '_')}`, {}, '') || t('workforce.parts.events.other');
-    const step = facts?.step && facts?.steps ? t('workforce.parts.events.step', { n: facts.step, of: facts.steps }) : null;
+    const step = facts?.steps_done && facts?.steps_known ? t('workforce.parts.events.step', { n: facts.steps_done, of: facts.steps_known }) : null;
 
     const named = (one, key) => one && t(`workforce.parts.events.${key}`, { name: inLocale(one, 'name', locale.value) });
     // Whoever leads a department stays in it, and is told of the department alone.
@@ -38,10 +38,10 @@ function saysOf({ type, facts, department, department_from: from, level }) {
     return isolateFigures([known, step, ...more].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '));
 }
 /** The stage or the standing it moved to, where the event tells one. */
-const MOVES = { 'order.stage': ['order', 'stage'], 'deployment.stage': ['deployment', 'state'], 'version.stage': ['version', 'state'] };
+const MOVES = { 'order.stage': ['order', 'stage'], 'deployment.stage': ['deployment', 'state'], 'project.stage': ['project', 'state'], 'version.stage': ['version', 'state'] };
 const movedTo = ({ type, facts }) => {
     const [of, key] = MOVES[type] ?? [];
-    const to = of && (facts?.[key] ?? facts?.to);
+    const to = of && (facts?.to ?? facts?.[key]);
 
     return to ? [of, to] : null;
 };
@@ -54,7 +54,7 @@ const movedTo = ({ type, facts }) => {
       <li v-for="one in rows" :key="one.seq">
         <time class="line__when" :datetime="one.at">{{ isolateFigures(formatDateTime(one.at, locale)) }}</time>
         <div class="line__what">
-          <p><bdi v-if="one.who" class="line__who">{{ inLocale(one.who, 'name', locale) }}</bdi> {{ saysOf(one) }} <StateMark v-if="movedTo(one)" :of="movedTo(one)[0]" :state="movedTo(one)[1]" /></p>
+          <p><span v-if="one.who" class="line__who"><bdi>{{ inLocale(one.who, 'name', locale) }}</bdi></span> {{ saysOf(one) }} <StateMark v-if="movedTo(one)" :of="movedTo(one)[0]" :state="movedTo(one)[1]" :why="one.why ?? null" /></p>
           <p v-if="one.about" class="line__about"><OpenableName :to="one.about.to ?? null"><bdi>{{ inLocale(one.about, 'title', locale) }}</bdi></OpenableName></p>
           <p v-if="one.said" class="line__said"><bdi dir="auto">{{ one.said }}</bdi></p>
         </div>

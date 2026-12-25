@@ -18,6 +18,7 @@ use App\Jobs\Workforce\CarryARun;
 use App\Models\WorkforceHold;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceRun;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
@@ -35,8 +36,8 @@ final class WhatIsHeldLiesByTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        // In the morning: two hours later it is the same day in every zone here, and what a day changes is not in question.
-        $this->travelTo(now()->utc()->setTime(8, 0));
+        // Hours go by here, and the day of the office must not end among them: what was read on another day is read again.
+        $this->travelTo(CarbonImmutable::now('UTC')->startOfDay()->addHours(8));
         $this->openTheOffices([P::WORKFORCE_STOP, P::WORKFORCE_ASSIGN]);
         $this->checksSay(true);
         $this->reviewsAreKept();

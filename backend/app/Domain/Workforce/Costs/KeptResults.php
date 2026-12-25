@@ -7,7 +7,6 @@ namespace App\Domain\Workforce\Costs;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Strategy\Ports\StateOfTheBooks;
 use App\Domain\Workforce\ActingFor;
-use App\Domain\Workforce\Contracts\Capabilities;
 use App\Domain\Workforce\Contracts\Pulse;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Contracts\SkillDesk;
@@ -27,7 +26,7 @@ final readonly class KeptResults implements SkillDesk
     /** Raised when a kept row can no longer be read as it was written. */
     private const SHAPE = 1;
 
-    public function __construct(private SkillDesk $desk, private SkillCatalogue $catalogue, private AccountInView $accounts, private Capabilities $capabilities, private StateOfTheBooks $books, private OfficeDay $days) {}
+    public function __construct(private SkillDesk $desk, private SkillCatalogue $catalogue, private AccountInView $accounts, private StateOfTheBooks $books, private OfficeDay $days) {}
 
     public function use(ActingFor $acting, string $skill, array $input, ?Pulse $pulse = null): SkillResult
     {
@@ -42,7 +41,8 @@ final readonly class KeptResults implements SkillDesk
         $kept = WorkforceKeptResult::query()->where('office_id', $acting->office->id)->where('skill_key', $skill)->where('skill_version', $definition->version)->where('digest', $digest)
             ->where('good_until', '>', now())->first();
 
-        if ($kept !== null && $this->mayHave($acting, $definition, $kept)) {
+        // Asked again at each use of the desk itself, with what it rests on: a right may have gone, a rule may have come.
+        if ($kept !== null && $this->desk->whyNot($acting, $skill, $input, $kept->rests_on) === null) {
             $kept->increment('used_again');
 
             return self::read($kept->result);
@@ -77,14 +77,6 @@ final readonly class KeptResults implements SkillDesk
         sort($books);
 
         return hash('sha256', json_encode([self::SHAPE, $skill->key, $skill->version, self::ordered($input), (int) $acting->user->id, $rights, $ceiling, $books, $this->books->stateOf($books), $this->days->now($acting->office)->toDateString(), $acting->office->state], JSON_THROW_ON_ERROR));
-    }
-
-    /** Asked again at each use, because a right may have gone since it was made. */
-    private function mayHave(ActingFor $acting, SkillDefinition $skill, WorkforceKeptResult $kept): bool
-    {
-        return array_all([...$skill->permissions, ...$kept->rests_on], static fn (string $permission): bool => ($acting->ceiling === null || in_array($permission, $acting->ceiling, true))
-                && array_all($acting->office->companyIds(), static fn (int $company): bool => CompanyAuthority::holdsForEntity($acting->user, $permission, $company)))
-            && $this->capabilities->of($acting, 'read_records', $skill)->allowed;
     }
 
     /** @return array<string, mixed> */

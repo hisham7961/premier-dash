@@ -629,6 +629,15 @@ return [
             'input_bytes' => 20_000,
             'sources' => 50,
         ],
+        // What takes several pieces of work, under one plan.
+        'projects' => [
+            // Not finished yet, in one office.
+            'open' => (int) env('WORKFORCE_OPEN_PROJECTS', 60),
+            // Versions of the plan of one project.
+            'versions' => 30,
+            // As long the rest waits for a part it can go without, while that waits for a person.
+            'patience_days' => (int) env('WORKFORCE_PROJECT_PATIENCE_DAYS', 3),
+        ],
         // How long it is kept that a skill was used, by whom and how it ended.
         'skill_uses_keep_days' => (int) env('WORKFORCE_SKILL_USES_KEEP_DAYS', 400),
         // What runs of all offices share. The supervisor `workforce` has as many processes as `at_once`.

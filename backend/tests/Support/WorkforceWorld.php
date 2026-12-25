@@ -26,6 +26,7 @@ use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceEmployee;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use App\Models\WorkforceProject;
 use Carbon\CarbonImmutable;
 use Closure;
 use LogicException;
@@ -150,6 +151,9 @@ trait WorkforceWorld
         $by ??= $this->insider;
 
         return $this->pastTheDoors(function () use ($office, $for, $order, $by): WorkforceOrder {
+            // The project it belongs to is there before the work is.
+            isset($order['project_id']) && WorkforceProject::query()->whereKey($order['project_id'])->doesntExist()
+                && WorkforceProject::query()->forceCreate(['id' => $order['project_id'], 'office_id' => $office->id, 'title' => 'Invented', 'request' => 'Invented', 'asked_by' => $by->id, 'responsible_user_id' => $by->id, 'state_at' => now()]);
             $task = Task::query()->create([
                 'kind' => 'workforce.order', 'title' => 'Look at the margin', 'state' => ($order['stage'] ?? null) === null ? Task::OPEN : Stage::from($order['stage'])->task(),
                 'blocked_reason' => 'Invented', 'completed_at' => in_array($order['stage'] ?? null, ['completed', 'closed'], true) ? now() : null,

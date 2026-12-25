@@ -12,4 +12,7 @@ interface TheBoard
 {
     /** @return int the decision, the one that is open about it already where there is one */
     public function propose(Knowledge $who, Proposal $proposal, ?User $by = null): int;
+
+    /** Whoever brought a question does not ask it any more. What was decided stays decided. */
+    public function takeBack(int $decision, ?User $by = null): void;
 }
