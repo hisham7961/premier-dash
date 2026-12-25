@@ -27,6 +27,8 @@ five minutes does the same.
   Eight o'clock stays eight o'clock when the clocks change (`Cadence`).
 - Those named by the approved terms of an employee begin and end with that version (`ScheduleBook::follow`). Their hour may be
   moved by hand and stays moved while the version says the same. Others are set by a person, for themselves.
+- `GET schedules/when` says the next three times a rhythm would have, by the clock, weekend and quiet hours of the office,
+  before anything is kept. Beside each time ahead stands `there`, the hour as the clock of the place shows it, for a client that knows no zones.
 - What an employee proposes with `schedule_work` waits for a person. `DayThatFits` proposes a day, a week, a month and a
   quarter from who works in the office, and writes nothing.
 - At each time everything is asked again: the office, the person it is done for, the employee, its level and terms, its
