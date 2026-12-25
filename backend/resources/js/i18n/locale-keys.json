@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 24936,
-    "web_count": 22513,
-    "handset_count": 19111,
+    "count": 24937,
+    "web_count": 22514,
+    "handset_count": 19112,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -21893,6 +21893,7 @@
         "strategy.markets.stock.runsOut",
         "strategy.markets.stock.supposes",
         "strategy.markets.stock.title",
+        "strategy.markets.stock.wasDue",
         "strategy.markets.unitNames.days",
         "strategy.markets.unitNames.index",
         "strategy.markets.unitNames.per_hundred",

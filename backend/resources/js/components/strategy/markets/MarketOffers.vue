@@ -13,7 +13,8 @@ import OfferStock from './OfferStock.vue';
 import SaidLines from '../SaidLines.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
-import { amountOf } from '../../../lib/strategy/know.js';
+import { roundDecimalString } from '../../../lib/money.js';
+import { amountOf, placesOf } from '../../../lib/strategy/know.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { isAvailable } from '../../../lib/metric.js';
 import { formatDate, formatFacts, formatList, formatNumber } from '../../../lib/format.js';
@@ -58,7 +59,7 @@ const rows = computed(() => (offers.data.value?.data ?? []).map((one) => ({
         ], locale.value) : null },
         { key: 'notAdded', label: word('notAdded'), value: one.prices?.not_added > 0 ? word('notAddedSays', { n: count(one.prices.not_added) }) : null, sentence: true },
         { key: 'assumed', label: word('assumed'), value: one.prices?.assumed > 0 ? word('assumedSays', { n: count(one.prices.assumed) }) : null, sentence: true },
-        { key: 'ours', label: word('ours'), sentence: true, value: one.ours ? formatFacts([amount(one.ours.amount, one.ours.currency), one.ours.there && one.ours.currency !== one.prices?.currency ? word('there', { amount: amount(one.ours.there, one.prices.currency) }) : null], locale.value) : null },
+        { key: 'ours', label: word('ours'), sentence: true, value: one.ours ? formatFacts([amount(one.ours.amount, one.ours.currency), one.ours.there && one.ours.currency !== one.prices?.currency ? word('there', { amount: amount(roundDecimalString(one.ours.there, placesOf(one.prices.currency)), one.prices.currency) }) : null], locale.value) : null },
         { key: 'both', label: word('both'), value: names(one.channels.both), sentence: true },
         { key: 'notOurs', label: word('notOurs'), value: names(one.channels.not_ours), sentence: true },
     ],

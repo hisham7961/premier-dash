@@ -728,7 +728,7 @@ const Map<String, String> rivalsAr = {
   'strategy.rivals.item.verdict': 'النتيجة',
   'strategy.rivals.item.because': 'السبب',
   'strategy.rivals.price.worth': '{amount} في ذلك اليوم',
-  'strategy.rivals.price.rateAge': 'عمر سعر الصرف {n} يوم',
+  'strategy.rivals.price.rateAge': 'عمر سعر الصرف بالأيام: {n}',
   'strategy.rivals.price.noRate': 'لا يوجد سعر صرف لذلك اليوم',
   'strategy.rivals.price.seen': 'شوهد {day}',
   'strategy.rivals.price.until': 'حتى {day}',

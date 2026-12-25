@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/money.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/forecast.dart';
 import '../../../../models/json.dart';
@@ -20,6 +21,7 @@ import '../parts/coded.dart';
 import '../parts/decide.dart';
 import '../parts/former.dart';
 import '../parts/listing.dart';
+import '../parts/project.dart' show placesOfCurrency;
 import '../parts/said.dart';
 import '../parts/standing_of.dart' show LawCard;
 import '../parts/statement.dart' show AddressLine, webAddress;
@@ -911,7 +913,14 @@ class _Offers extends StatelessWidget {
             : desk.formats.facts([
                 money(ours, 'amount'),
                 if (ours['there'] != null && ours['currency'] != prices?['currency'])
-                  _t('there', {'amount': desk.amount(ours['there'], prices?['currency'])}),
+                  // Worked out from another currency, and written as finely as its own.
+                  _t('there', {
+                    'amount': desk.amount(
+                      Decimal.tryParse('${ours['there']}')
+                          ?.roundTo(placesOfCurrency(prices?['currency'])),
+                      prices?['currency'],
+                    ),
+                  }),
               ]),
       ),
       ('both', desk.names(listOf(channels['both']))),

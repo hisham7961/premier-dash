@@ -135,6 +135,7 @@ export default {
         promised: 'Promised to customers',
         onTheWay: 'On the way',
         arrives: 'Next due on {day}',
+        wasDue: 'Was due on {day}',
         supposes: 'What this supposes',
         readAt: '{source}: read from Odoo on {at}.',
         lastReadAt: '{source}: last read on {at}, not lately. Figures from it are of that day.',

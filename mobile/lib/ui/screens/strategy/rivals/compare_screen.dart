@@ -461,18 +461,20 @@ class _OfferCard extends StatelessWidget {
         if (pair == null) SaidLines(cell['why']),
         if (item != null) ProseText(_nameOf(strings, item)),
         if (cell['is_far_off'] == true) Wrap(children: [StateChip(t('farOff'), Signal.warning)]),
-        if (sentencesOf(strings, mind).isNotEmpty)
-          LinkLine(
-            t('differences'),
-            () => showSheet<void>(
-              context,
-              SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                child: SaidLines(mind, title: t('differences')),
+        LinksBeside([
+          if (sentencesOf(strings, mind).isNotEmpty)
+            LinkLine(
+              t('differences'),
+              () => showSheet<void>(
+                context,
+                SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  child: SaidLines(mind, title: t('differences')),
+                ),
               ),
             ),
-          ),
-        if (open != null) LinkLine(rivalSays(context, 'phone.openItem'), open),
+          if (open != null) LinkLine(rivalSays(context, 'phone.openItem'), open),
+        ]),
       ]),
     );
   }

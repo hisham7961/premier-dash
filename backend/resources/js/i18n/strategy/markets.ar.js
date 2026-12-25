@@ -135,6 +135,7 @@ export default {
         promised: 'محجوز لعملاء',
         onTheWay: 'في الطريق',
         arrives: 'أقرب وصول في {day}',
+        wasDue: 'كان وصوله متوقعاً في {day}',
         supposes: 'ما يفترضه هذا الرقم',
         readAt: '{source}: آخر قراءة من أودو في {at}.',
         lastReadAt: '{source}: لم تُحدَّث منذ {at}. الأرقام المبنية عليها تعود إلى ذلك اليوم.',
