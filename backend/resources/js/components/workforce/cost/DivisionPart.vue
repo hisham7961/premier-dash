@@ -33,7 +33,7 @@ const rows = computed(() => [
 ]);
 const isByParts = computed(() => props.division.rule?.how === 'by_parts');
 const columns = computed(() => [
-    { key: 'name', label: say('company') }, ...(isByParts.value ? [{ key: 'parts', label: say('part'), numeric: true, align: 'end' }] : []), { key: 'amount', label: `${t('workforce.cost.parts.total')}, USD`, numeric: true, align: 'end' },
+    { key: 'name', label: say('company') }, ...(isByParts.value ? [{ key: 'parts', label: say('part'), numeric: true, align: 'end' }] : []), { key: 'amount', label: `${t('workforce.cost.parts.total')} (USD)`, numeric: true, align: 'end' },
 ]);
 const rule = computed(() => {
     const its = props.division.rule;

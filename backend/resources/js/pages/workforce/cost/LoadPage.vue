@@ -8,7 +8,6 @@ import LeadFigure from '../../../components/LeadFigure.vue';
 import OpenableName from '../../../components/OpenableName.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import StateMark from '../../../components/workforce/shared/StateMark.vue';
-import WaitingForMoney from '../../../components/workforce/cost/WaitingForMoney.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { formatDate, formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
@@ -25,7 +24,7 @@ const now = computed(() => load.data.value?.data ?? null);
 const count = (value) => formatNumber(value, { locale: locale.value });
 const counted = (key, value, tone) => ({ key, label: say(key), kind: 'count', tone, metric: { state: 'ok', value: String(value) } });
 
-const figures = computed(() => [counted('waiting', now.value.waiting), counted('overdue', now.value.overdue, 'danger'), counted('forMoney', now.value.waits_for_a_budget.length, 'warning')]);
+const figures = computed(() => [counted('waiting', now.value.waiting), counted('overdue', now.value.overdue, 'danger'), { ...counted('forMoney', now.value.waits_for_a_budget.length, 'warning'), to: '/workforce/costs' }]);
 const stages = computed(() => Object.entries(now.value.by_stage).map(([stage, orders]) => ({ id: stage, stage, orders })));
 const numeric = (key, label = key) => ({ key, label: say(label), numeric: true, align: 'end' });
 const stageColumns = computed(() => [{ key: 'stage', label: say('stage') }, numeric('orders', 'tasks')]);
@@ -35,7 +34,7 @@ const skillsOf = (row) => row.skills.map((one) => inLocale(one, 'name', locale.v
 </script>
 
 <template>
-  <WorkforcePage :title="t('workforce.cost.pages.cost')" :subtitle="say('subtitle')">
+  <WorkforcePage :title="t('workforce.cost.pages.load')" :subtitle="say('subtitle')">
     <CostTabs />
     <ResourceState :resource="load" :rows="6">
       <div v-if="now" class="parts">
@@ -55,8 +54,6 @@ const skillsOf = (row) => row.skills.map((one) => inLocale(one, 'name', locale.v
             <template #cell-due_at="{ row }">{{ row.due_at ? formatDate(row.due_at, locale) : t('workforce.cost.waits.noDue') }}</template>
           </DataTable>
         </WorkforceRegion>
-
-        <WaitingForMoney :orders="now.waits_for_a_budget" />
 
         <WorkforceRegion :title="say('employees')" :is-empty="() => now.employees.length === 0" :empty="say('noEmployees')" framed>
           <DataTable :columns="columns" :rows="now.employees" row-key="deployment" :most="10">

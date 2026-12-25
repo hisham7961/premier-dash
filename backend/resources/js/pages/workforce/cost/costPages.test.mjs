@@ -44,7 +44,7 @@ test('a limit says what is left and when it opens again, and one of a run counts
     const text = (await costs()).text();
 
     assert.match(text, /More than four fifths are used\.[\s\S]*3\.82 USD left until Apr 1, 2027/);
-    assert.match(text, /Employee: Omar, Market Researcher, This month\s*Used up[\s\S]*It opens again on Apr 1, 2027/);
+    assert.match(text, /Employee: Omar, Market Researcher, this month\s*Used up[\s\S]*It opens again on Apr 1, 2027/);
     assert.match(text, /0\.50 USD\s*Each run may take up to this/);
 });
 

@@ -31,7 +31,7 @@ const rows = computed(() => (answer.data.value?.data.rows ?? []).map((row) => ({
 const digits = computed(() => digitsFor(rows.value.flatMap(({ spent }) => PARTS.map((key) => spent[key]))));
 const columns = computed(() => [
     { key: 'name', label: t(`workforce.cost.ways.${told.value}`) },
-    ...PARTS.map((key) => ({ key, label: `${t(`workforce.cost.parts.${key}`)}, USD`, numeric: true, align: 'end' })),
+    ...PARTS.map((key) => ({ key, label: `${t(`workforce.cost.parts.${key}`)} (USD)`, numeric: true, align: 'end' })),
     ...['calls', 'tokens'].map((key) => ({ key, label: t(`workforce.cost.used.${key}`), numeric: true, align: 'end' })),
 ]);
 const linesOf = (row) => (row.of === null ? null : { path: '/workforce/costs/lines', query: { ...asked.value, [`of_${told.value}`]: String(row.of) } });

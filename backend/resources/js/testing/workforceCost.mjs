@@ -29,8 +29,8 @@ const LIMITS = [
 
 const order = (id, title, who, over = {}) => ({ order: id, title, deployment: who?.id ?? null, employee: who?.name ?? null, employee_ar: who?.name_ar ?? null, priority: 'normal', stage: 'queued', why: null, said: null, due_at: null, since: '2027-03-19T08:10:00Z', ...over });
 const WAITS = [
-    order(41, 'مراجعة هامش الربع الأول', omar, { priority: 'urgent', stage: 'waiting', why: 'employee_limit', said: why.employee_limit, due_at: '2027-03-21T14:00:00Z' }),
-    order(42, 'Compare the prices of three suppliers', null, { stage: 'waiting', why: 'employee_limit', said: why.employee_limit }),
+    order(41, 'مراجعة هامش الربع الأول', omar, { priority: 'urgent', why: 'employee_limit', said: why.employee_limit, due_at: '2027-03-21T14:00:00Z' }),
+    order(42, 'Compare the prices of three suppliers', null, { why: 'employee_limit', said: why.employee_limit }),
 ];
 
 export const overview = (over = {}) => ({ data: {

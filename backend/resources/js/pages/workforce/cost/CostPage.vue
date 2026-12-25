@@ -72,7 +72,7 @@ const notes = computed(() => [
         <section class="spent" :aria-label="lead.label">
           <LeadFigure :label="lead.label" :metric="lead.metric" :statement="lead.statement">
             <template v-if="asides.length > 0" #answer><SaidLines :said="asides" /></template>
-            <UsedLine :used="now.used" />
+            <template v-if="now.used.calls > 0" #default><UsedLine :used="now.used" /></template>
           </LeadFigure>
           <PartsOfCost v-if="Number(now.spent.total) > 0" :spent="now.spent" />
         </section>

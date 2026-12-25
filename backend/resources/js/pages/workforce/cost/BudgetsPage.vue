@@ -67,7 +67,7 @@ async function send(body) {
 </script>
 
 <template>
-  <WorkforcePage :title="t('workforce.cost.pages.cost')" :subtitle="say('subtitle')">
+  <WorkforcePage :title="t('workforce.cost.pages.budgets')" :subtitle="say('subtitle')">
     <template v-if="mayAsk" #actions><UiButton variant="primary" :loading="opening === 'begin'" @click="begin()">{{ say(how.words) }}</UiButton></template>
     <CostTabs />
     <ResourceState :resource="budgets" :rows="5">
@@ -88,7 +88,7 @@ async function send(body) {
       v-if="spec" open :title="spec.title" :body="spec.body" :action="spec.action" :size="spec.size ?? 'md'" :danger="spec.danger ?? false" :fields="spec.fields" :held="spec.held ?? {}"
       :said="spec.said" :send="send" @close="close" @done="budgets.load()"
     >
-      <template v-if="spec.about" #aside><BudgetCard :budget="spec.about" plain /></template>
+      <BudgetCard v-if="spec.about" :budget="spec.about" plain />
     </ActForm>
   </WorkforcePage>
 </template>

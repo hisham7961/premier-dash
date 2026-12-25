@@ -6,6 +6,9 @@ import { asWritten, inLocale } from '../bilingual.js';
 import { decimalSign, decimalsOf, formatDecimal } from '../money.js';
 import { formatNumber } from '../format.js';
 
+/** Several short words after one another, with the comma of the language. */
+export const listed = (words, locale) => words.filter(Boolean).join(locale === 'ar' ? '، ' : ', ');
+
 /** What the costs can be told apart by, in the order it is offered in. */
 export const WAYS = ['department', 'deployment', 'role', 'project', 'order', 'run', 'model', 'provider', 'skill', 'source', 'purpose'];
 
@@ -77,7 +80,7 @@ export function budgetFields(choices, t, locale) {
     const named = (what) => (one) => ({ value: String(one.id), label: calledIn({ of: one.id, ...one }, what, t, locale) });
     const ofScope = ({ scope }) => (SCOPES[scope] ? choices[SCOPES[scope]].map(named(scope)) : []);
     const sources = choices.providers.map((one) => ({
-        value: one.key, label: [inLocale(one, 'name', locale), one.is_on === false ? say('isOff') : null, one.has_a_price === false ? say('noPrice') : null].filter(Boolean).join(', '),
+        value: one.key, label: listed([inLocale(one, 'name', locale), one.is_on === false && say('isOff'), one.has_a_price === false && say('noPrice')], locale),
     }));
     const paid = (values) => sources.filter(({ value }) => values.paid_sources?.includes(value));
 

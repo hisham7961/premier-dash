@@ -40,7 +40,7 @@ const nothing = computed(() => Number(now.value?.spent.total) === 0);
           <p v-if="now.with_what_is_under_it && !nothing" class="note">{{ say('under') }}</p>
           <OpenableLink v-if="!nothing" class="see" :to="{ path: '/workforce/costs/lines', query: { [`of_${what}`]: String(id) } }">{{ say('see') }}</OpenableLink>
         </template>
-        <UsedLine :used="now.used" />
+        <template v-if="now.used.calls > 0" #default><UsedLine :used="now.used" /></template>
       </LeadFigure>
       <PartsOfCost v-if="!nothing" :spent="now.spent" />
       <LimitRows v-if="now.limits.length > 0" :limits="now.limits" />
