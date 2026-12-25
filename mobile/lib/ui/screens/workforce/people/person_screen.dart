@@ -105,6 +105,7 @@ class _PersonScreenState extends State<PersonScreen> {
           if (one['reaches_the_office'] == false)
             NoteBox(tone: Urgency.warning, lines: [t('noReach')]),
           Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               FactRow(t('part'), value: partTold(strings, one['part'])),
               FactRow(

@@ -135,13 +135,7 @@ class OfficeSettingsScreen extends StatelessWidget {
       note: t(isOn ? 'officesNote' : 'waits'),
       empty: t('none'),
       rows: [for (final office in offices) _office(context, office, isOn: isOn)],
-      foot: [
-        if (mayGroup)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: ActBar(firm: false, first: _openGroup(strings, whole)),
-          ),
-      ],
+      foot: [if (mayGroup) ActBar(firm: false, first: _openGroup(strings, whole))],
     );
   }
 

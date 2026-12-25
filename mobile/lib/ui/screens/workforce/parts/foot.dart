@@ -105,7 +105,12 @@ class FootBar extends StatelessWidget {
               child: SafeArea(
                 top: false,
                 minimum: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: ActBar(first: acts.first, others: acts.sublist(1)),
+                // As high as its buttons, and no higher: a bar takes all the room it is given.
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [ActBar(first: acts.first, others: acts.sublist(1))],
+                ),
               ),
             ),
           ),

@@ -19,7 +19,7 @@ const Map<String, String> shellPhoneEn = {
 
 const Map<String, String> shellPhoneAr = {
   'workforce.phone.noOffice': 'لا مكتب معروض، فجرى البحث في الصفحات وحدها.',
-  'workforce.phone.settings.paused': 'المكتب موقوف مؤقتا.',
+  'workforce.phone.settings.paused': 'المكتب موقوف مؤقتاً.',
   'workforce.phone.settings.stopped': 'أُوقف المكتب.',
   'workforce.phone.settings.goOn': 'متابعة العمل',
   'workforce.phone.settings.goOnFor': 'متابعة عمل {office}؟',

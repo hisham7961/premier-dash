@@ -10,6 +10,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../state/workforce_view.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/choice_menu.dart' show legalEntityName;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
@@ -170,6 +171,7 @@ class _Record extends StatelessWidget {
     return SectionCard(
       title: _t(strings, 'place'),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           named('department', namedIn(strings, one['department'])),
           if (listOf(one['leads']).isNotEmpty)
@@ -231,6 +233,7 @@ class _Record extends StatelessWidget {
               children: [for (final duty in duties) ProseText('• ${isolated(duty)}')],
             ),
           Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               FactRow(
                 _t(strings, 'trial.title'),
@@ -292,7 +295,26 @@ class LinkOrWords extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (onTap) {
-    final open? => LinkLine(words, open),
+    // As wide as its words, so that it stands beside its name like every other fact.
+    final open? => Semantics(
+      link: true,
+      child: InkWell(
+        onTap: open,
+        borderRadius: BorderRadius.circular(8),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: ProseText(
+              words,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: PremierColors.of(context).brand, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ),
+      ),
+    ),
     null => ProseText(words, style: isQuiet ? Theme.of(context).textTheme.bodySmall : null),
   };
 }

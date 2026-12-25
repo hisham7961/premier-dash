@@ -94,10 +94,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
       ],
       foot: [
         if (!_isFormer && listOfActs(answer).contains('take_in'))
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: ActBar(firm: false, first: _takeIn(strings, staff)),
-          ),
+          ActBar(firm: false, first: _takeIn(strings, staff)),
       ],
     );
   }
@@ -161,12 +158,5 @@ Json placeIn(Json answers) => {
 List<(String, String, String?)> departmentChoices(Strings strings, Json answer, {int? butNot}) => [
   for (final one in rowsOf(answer['departments']))
     if (one['closed_at'] == null && one['id'] != butNot)
-      (
-        '${one['id']}',
-        namedIn(strings, one) ?? '',
-        together(strings, [
-          strings.plural('workforce.people.organisation.employees', idOf(one['employees'] ?? 0)),
-          strings.plural('workforce.people.organisation.people', idOf(one['people'] ?? 0)),
-        ]),
-      ),
+      ('${one['id']}', namedIn(strings, one) ?? '', staffOf(strings, one)),
 ];

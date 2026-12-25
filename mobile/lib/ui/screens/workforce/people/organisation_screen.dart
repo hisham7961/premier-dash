@@ -101,13 +101,10 @@ class OrganisationScreen extends StatelessWidget {
           ],
           foot: [
             if (listOfActs(answer).contains('open'))
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: ActBar(
-                  firm: false,
-                  first: _openSome(strings, subject, answer),
-                  others: [_add(strings, subject, answer)],
-                ),
+              ActBar(
+                firm: false,
+                first: _openSome(strings, subject, answer),
+                others: [_add(strings, subject, answer)],
               ),
           ],
         ),
@@ -129,10 +126,7 @@ class OrganisationScreen extends StatelessWidget {
         _t(strings, 'leadIs', {'name': Somebody.from(one['lead'])?.told(strings)}),
       if (one['manager'] != null)
         _t(strings, 'managerIs', {'name': namedIn(strings, one['manager'])}),
-      together(strings, [
-        strings.plural('workforce.people.organisation.employees', idOf(one['employees'] ?? 0)),
-        strings.plural('workforce.people.organisation.people', idOf(one['people'] ?? 0)),
-      ]),
+      staffOf(strings, one),
     ],
     onTap: workforceLink(
       context,

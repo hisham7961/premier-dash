@@ -29,6 +29,17 @@ String? namedIn(Strings strings, Object? row) => switch (mapOrNull(row)) {
   null => null,
 };
 
+/// How many work in a department, of either kind.
+String staffOf(Strings strings, Json department) {
+  final said = [
+    for (final kind in const ['employees', 'people'])
+      if (idOf(department[kind] ?? 0) case final many when many > 0)
+        strings.plural('workforce.people.organisation.$kind', many),
+  ];
+
+  return said.isEmpty ? peopleSay(strings, 'organisation.nobody') : together(strings, said);
+}
+
 /// Why an employee is where it is, in the reader's language.
 Map<String, dynamic> whyOf(Json employee) => {
   'text': employee['state_reason'],
@@ -254,7 +265,7 @@ class ChangesList extends StatelessWidget {
           FactRow(
             peopleSay(strings, 'move.what.${one['what']}'),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 ProseText(
                   peopleSay(strings, 'move.then', {
