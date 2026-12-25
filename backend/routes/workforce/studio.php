@@ -38,6 +38,8 @@ return [
                 Route::post('proposals/answers/{answer}/take-back', [ProposalsController::class, 'takeBack'])->name('proposals.take_back');
             });
 
+            Route::get('approvers/candidates', [ApproversController::class, 'candidates'])->middleware($govern)->name('approvers.candidates');
+
             Route::middleware([$govern, 'reauth'])->group(static function (): void {
                 Route::post('approvers', [ApproversController::class, 'store'])->name('approvers.store');
                 Route::post('approvers/{approver}/end', [ApproversController::class, 'end'])->name('approvers.end');

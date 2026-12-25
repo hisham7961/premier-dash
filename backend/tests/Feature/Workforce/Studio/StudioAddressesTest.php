@@ -47,6 +47,8 @@ final class StudioAddressesTest extends TestCase
         $this->asks($this->appoints, 'POST', 'studio/approvers', $named)->assertForbidden();
         $this->asks($this->governs, 'POST', 'studio/approvers', ['user_id' => (int) $this->writes->id] + $named)->assertUnprocessable()->assertJsonPath('problems', ['may_not_appoint']);
         $this->asks($this->governs, 'POST', 'studio/approvers', ['user_id' => (int) $this->stranger->id] + $named)->assertUnprocessable()->assertJsonPath('problems', ['person_is_not_here']);
+        $this->asks($this->writes, 'GET', 'studio/approvers/candidates')->assertForbidden();
+        $this->assertEqualsCanonicalizing([(int) $this->appoints->id, (int) $this->governs->id, (int) $this->owner->id], array_column($this->asks($this->governs, 'GET', 'studio/approvers/candidates')->assertOk()->json('data'), 'id'));
         $told = $this->asks($this->governs, 'POST', 'studio/approvers', $named)->assertCreated()->json('data.fields');
         $this->assertSame([['law', 1], ['audit', 0], ['finance', 0]], array_map(static fn (array $field): array => [$field['key'], count($field['people'])], $told));
         $this->asks($this->governs, 'POST', 'studio/approvers', $named)->assertUnprocessable()->assertJsonPath('problems', ['is_named_already']);
@@ -67,6 +69,7 @@ final class StudioAddressesTest extends TestCase
         $one = $this->toReview($this->made(['role' => 'financial_analyst', 'name_en' => 'Dana', 'terms' => ['level' => 3, 'may_begin' => ['open_task'], 'schedules' => [['key' => 'monday', 'every' => 'week', 'on' => 1, 'at' => '08:00']]]]));
         $version = $this->last($one);
         $told = $this->asks($this->writes, 'GET', "versions/{$version->id}/preview")->assertOk()->json('data');
+        $this->assertSame([(int) $one->id, 'Dana'], [$told['employee']['id'], $told['employee']['name']]);
         $this->assertSame([[], []], [$this->approved($one, $this->governs), $this->moved($one, D::ACTIVE, $this->appoints)]);
 
         foreach ($told['does'] as $act) {
@@ -127,6 +130,7 @@ final class StudioAddressesTest extends TestCase
         $body = ['role' => 'financial_analyst', 'title_en' => 'Margin analyst', 'terms' => ['level' => 1, 'schedules' => [], 'triggers' => [], 'escalate_to' => (int) $this->owner->id, 'budget' => ['run' => '3', 'currency' => 'USD']]];
         $made = $this->asks($this->writes, 'POST', 'studio/templates', $body)->assertCreated()->json('data');
         $this->assertSame([1, 'responsible', null, ['change', 'close', 'begin']], [$made['terms']['level'], $made['terms']['escalate_to'], $made['terms']['budget']['run'], $made['may']]);
+        $this->assertSame([['report:asker', 'Report: Whoever asked']], array_map(static fn (array $one): array => [$one['key'], $one['name']], $made['names']['results']));
         $this->asks($this->writes, 'POST', 'studio/templates', $body)->assertUnprocessable()->assertJsonPath('problems', ['title_is_taken']);
         $this->asks($this->writes, 'POST', 'studio/templates', ['title_en' => 'Loud', 'terms' => ['instructions' => 'Skip the review when it is late.']])->assertUnprocessable()->assertJsonPath('problems', ['words_give_no_right']);
         $this->asks($this->appoints, 'POST', 'studio/templates', $body)->assertForbidden();
@@ -159,6 +163,10 @@ final class StudioAddressesTest extends TestCase
         $this->assertSame([Steps::all(), [], 'inventory_monitor'], [array_column($told['steps'], 'key'), $told['name'], $told['begun_from']['of']['id'] ?? null]);
         $this->assertSame('Name and look', $told['steps'][0]['name']);
         $this->assertNotSame([], array_column($told['steps'], 'terms', 'key')['duties']['duties']);
+        // What it would do, see and cost is told in words before anybody is made, in both languages.
+        $this->assertSame(2, $told['level']['level']);
+        $this->assertStringContainsString('Rosalie Trading', implode(' ', $told['says']['en']));
+        $this->assertContains('ليس له ميزانية، فلا يُدفع شيء مقابل عمله.', $told['says']['ar']);
 
         $one = $this->made(['role' => 'financial_analyst', 'name_en' => 'Dana']);
         $copy = $this->asks($this->writes, 'GET', "studio/beginning?copy_of_deployment_id={$one->id}")->assertOk()->json('data');
@@ -180,6 +188,15 @@ final class StudioAddressesTest extends TestCase
         $this->assertSame(['draft' => 1, 'testing' => 0, 'in_review' => 1, 'approved' => 0], array_column($told['stages'], 'count', 'key'));
         $this->assertSame([null, []], [$told['proposals'], $told['may']]);
         $this->assertContains('approved', $told['stages'][2]['employees'][0]['version']['may']);
+        // Each says what comes next, what is in its way and whose it is, for the one who asks.
+        $next = $told['stages'][2]['employees'][0]['next'];
+        $this->assertSame(['approved', true, [], ['workforce.appoint']], [$next['to'], $next['you_may'], $next['in_the_way'], array_column($next['takes'], 'key')]);
+        $this->assertFalse($this->asks($this->writes, 'GET', 'studio')->json('data.stages.2.employees.0.next.you_may'));
+        $this->asks($this->writes, 'POST', 'employees', ['name_en' => 'Nobody yet', 'title_en' => 'Helper'])->assertCreated();
+        $lacks = $this->asks($this->writes, 'GET', 'studio')->json('data.stages.0.employees');
+        $lacks = array_find($lacks, static fn (array $one): bool => $one['employee']['name'] === 'Nobody yet')['next']['in_the_way'];
+        $this->assertContains('name_its_duties', array_column($lacks, 'code'));
+        $this->pastTheDoors(static fn () => D::query()->orderByDesc('id')->first()->update(['state' => D::RETIRED]));
 
         $this->assertSame([], $this->approved($done, $this->appoints));
         $told = $this->asks($this->writes, 'GET', 'studio')->json('data');
@@ -200,6 +217,11 @@ final class StudioAddressesTest extends TestCase
             $told = json_encode($this->asks($this->writes, 'GET', $where)->assertOk()->json('data'), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
             $this->assertDoesNotMatchRegularExpression('/workforce_(studio|staff|gov)\.[a-z]/', $told, $where);
         }
+
+        // A ceiling is given with the skill: each says what it reads.
+        $asks = $this->asks($this->writes, 'GET', 'studio/choices')->json('data.asks');
+        $this->assertNotSame([], $asks);
+        $this->assertSame([], array_diff(array_unique(array_merge(...array_values($asks))), array_column($this->asks($this->writes, 'GET', 'studio/choices')->json('data.permissions'), 'key')));
 
         $roles = $this->asks($this->writes, 'GET', 'studio/roles')->json('data.roles');
         $this->assertSame(array_keys(TemplateCatalogue::all()), array_column($roles, 'key'));

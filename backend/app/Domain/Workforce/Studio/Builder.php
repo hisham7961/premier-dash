@@ -177,7 +177,7 @@ final readonly class Builder
      *
      * @return array{to: string, of: string, takes: list<array{key: string, name: string, name_ar: string}>, you_may: bool, in_the_way: list<string>}|null
      */
-    private function next(V $version, D $row, WorkforceOffice $office, User $reader): ?array
+    public function next(V $version, D $row, WorkforceOffice $office, User $reader): ?array
     {
         $begins = $version->state === V::APPROVED && (int) $row->version_id === (int) $version->id && $row->state === D::APPROVED;
         $to = $begins ? ($this->desk->trial($version)->passed === false ? D::LIMITED : D::ACTIVE) : (StaffMoves::OF_A_VERSION[$version->state][0] ?? null);

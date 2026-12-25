@@ -36,7 +36,7 @@ final class VersionPagesController extends Controller
     /** For the person who asks: whom it works for decides what it may see. */
     public function preview(Request $request, WorkforceOffice $office, WorkforceDeploymentVersion $version, Preview $preview): JsonResponse
     {
-        return response()->json(['data' => ['version' => $this->staff->versionRow($version, $office, $request->user())] + $preview->of($version, $office, $request->user())]);
+        return response()->json(['data' => ['employee' => $this->whose($version), 'version' => $this->staff->versionRow($version, $office, $request->user())] + $preview->of($version, $office, $request->user())]);
     }
 
     /** Beside the version that was named, or the one in force, or the one before. The first one stands beside nothing. */
@@ -54,6 +54,7 @@ final class VersionPagesController extends Controller
         }
 
         return response()->json(['data' => [
+            'employee' => $this->whose($version),
             'version' => $this->staff->versionRow($version, $office, $request->user()), 'with' => $other === null ? null : $this->staff->versionRow($other, $office, $request->user()),
             ...$comparison->of($other?->terms ?? [], $version->terms, $office, $request->user()),
         ]]);
@@ -72,5 +73,11 @@ final class VersionPagesController extends Controller
             ])->all(),
             'meta' => ['total' => $page->total(), 'current_page' => $page->currentPage(), 'per_page' => $page->perPage(), 'last_page' => $page->lastPage()],
         ]);
+    }
+
+    /** @return array<string, mixed>|null */
+    private function whose(WorkforceDeploymentVersion $version): ?array
+    {
+        return StaffAnswer::employee($version->deployment()->with('employee')->first());
     }
 }

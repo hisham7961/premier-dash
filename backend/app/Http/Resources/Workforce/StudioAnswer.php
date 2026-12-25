@@ -55,17 +55,43 @@ final readonly class StudioAnswer
             'employee' => $this->staff->row($row, $office, $reader), 'version' => $this->staff->versionRow($version, $office, $reader),
             'begun_from' => $this->begunFrom($row),
             'steps' => array_map(static fn (array $one): array => self::said('steps', $one['key']) + $one, $told['steps']),
-            'names' => array_map(fn (string $term): array => array_map(fn (mixed $one): array => $this->words->entry($term, $one), $terms[$term]), array_combine($lists = ['skills', 'permissions', 'sources', 'may_begin', 'schedules', 'results', 'activities', 'brands'], $lists)),
-            'next' => $told['next'] === null ? null : [
-                ...$told['next'], 'takes' => array_map(SkillStandings::right(...), $told['next']['takes']),
-                'in_the_way' => Refusal::sentences($told['next']['in_the_way'], StaffAnswer::WORDS),
-            ],
+            'names' => $this->names($terms),
+            'next' => $this->nextInWords($told['next']),
             'way' => array_map(static fn (array $one): array => self::said('way', $one['key']) + $one, $told['way']),
             'trial' => StaffAnswer::trial($this->staff->trialOf($version)),
             'role' => $told['role'],
             'approved_by' => $told['approved_by']['field'] === null ? null : ['field' => self::said('fields', $told['approved_by']['field']), 'named' => User::query()->whereKey($told['approved_by']['named'])->orderBy('id')->get()->map(StaffAnswer::person(...))->all()],
             'has_instructions' => $told['has_instructions'], 'kept_from_you' => $told['kept_from_you'],
         ];
+    }
+
+    /** The next stage of somebody on the way, for a list of them. @return array<string, mixed>|null */
+    public function nextOf(WorkforceDeploymentVersion $version, WorkforceDeployment $row, WorkforceOffice $office, User $reader): ?array
+    {
+        return $this->nextInWords($this->builder->next($version, $row, $office, $reader));
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $next
+     * @return array<string, mixed>|null
+     */
+    private function nextInWords(?array $next): ?array
+    {
+        return $next === null ? null : [
+            ...$next, 'takes' => array_map(SkillStandings::right(...), $next['takes']),
+            'in_the_way' => Refusal::sentences($next['in_the_way'], StaffAnswer::WORDS),
+        ];
+    }
+
+    /**
+     * What stands in the lists of its terms, in words.
+     *
+     * @param  array<string, mixed>  $terms
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private function names(array $terms): array
+    {
+        return array_map(fn (string $term): array => array_map(fn (mixed $one): array => $this->words->entry($term, $one), $terms[$term]), array_combine($lists = ['skills', 'permissions', 'sources', 'may_begin', 'schedules', 'results', 'activities', 'brands'], $lists));
     }
 
     /** @return array<string, mixed>|null */
@@ -112,7 +138,7 @@ final readonly class StudioAnswer
         $reads = Comparison::readsInstructions($office, $reader);
 
         return [
-            ...self::template($one, $office, $reader), 'terms' => ['instructions' => $reads ? $terms['instructions'] : null] + Terms::whole($terms), 'has_instructions' => $terms['instructions'] !== null,
+            ...self::template($one, $office, $reader), 'terms' => ['instructions' => $reads ? $terms['instructions'] : null] + Terms::whole($terms), 'has_instructions' => $terms['instructions'] !== null, 'names' => $this->names(Terms::whole($terms)),
             'here' => RolesHere::in($office, $reader)->of($one->role_key, array_column($terms['skills'], 'key')),
             'versions' => $one->versions()->with('maker')->limit(50)->get()->map(static fn (WorkforceTemplateVersion $version): array => ['number' => $version->number, 'made_by' => StaffAnswer::person($version->maker), 'at' => $version->created_at?->toIso8601String()])->all(),
             'employees' => WorkforceDeployment::query()->where('begun_from->what', 'template')->where('begun_from->id', $one->id)->where('state', '<>', WorkforceDeployment::RETIRED)->with('employee')->orderBy('id')->get()->map(StaffAnswer::employee(...))->all(),
@@ -168,11 +194,11 @@ final readonly class StudioAnswer
         ];
     }
 
-    /** Which departments a template can be of. @return list<array{key: string, name: string, name_ar: string, open: bool}> */
+    /** Which departments a template can be of. @return list<array{key: string, name: string, name_ar: string, open: bool, id: int|null}> */
     public static function departments(): array
     {
-        $open = WorkforceDepartment::query()->whereNull('archived_at')->pluck('key')->all();
+        $open = WorkforceDepartment::query()->whereNull('archived_at')->pluck('id', 'key')->all();
 
-        return array_map(static fn (string $key): array => ['key' => $key, 'name' => TemplateCatalogue::DEPARTMENTS[$key]['en'], 'name_ar' => TemplateCatalogue::DEPARTMENTS[$key]['ar'], 'open' => in_array($key, $open, true)], array_keys(TemplateCatalogue::DEPARTMENTS));
+        return array_map(static fn (string $key): array => ['key' => $key, 'name' => TemplateCatalogue::DEPARTMENTS[$key]['en'], 'name_ar' => TemplateCatalogue::DEPARTMENTS[$key]['ar'], 'open' => isset($open[$key]), 'id' => isset($open[$key]) ? (int) $open[$key] : null], array_keys(TemplateCatalogue::DEPARTMENTS));
     }
 }

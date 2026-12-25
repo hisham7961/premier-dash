@@ -38,7 +38,11 @@ final readonly class StaffAnswer
     public const WORDS = 'workforce_staff';
 
     /** What a row of employees needs beside itself. @var list<string> */
-    public const ROW = ['employee.assistantOf', 'department', 'managerPerson', 'managerEmployee.employee', 'reviewerPerson', 'reviewerEmployee.employee', 'responsible', 'version'];
+    public const ROW = [
+        'employee.assistantOf', 'department', 'managerEmployee.employee', 'reviewerEmployee.employee', 'version',
+        // Whoever is named is asked whether they still reach the office.
+        'managerPerson.role', 'managerPerson.permissionOverrides', 'reviewerPerson.role', 'reviewerPerson.permissionOverrides', 'responsible.role', 'responsible.permissionOverrides',
+    ];
 
     public function __construct(private StaffDesk $desk, private SkillCatalogue $skills, private Schedules $schedules, private OfficeClock $clock, private WorksToday $today) {}
 

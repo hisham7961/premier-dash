@@ -26,6 +26,7 @@ export default {
         },
         step: { waiting: 'To come', running: 'Under way', done: 'Done', kept: 'Done before, still right', skipped: 'Left out', asks: 'Asks something', refused: 'Refused', failed: 'Failed', stopped: 'Stopped', unclear: 'A person has to look', unknown: 'Not known' },
         deployment: { draft: 'Draft', testing: 'Being tested', in_review: 'In review', approved: 'Approved', active: 'Active', limited: 'Active with limits', suspended: 'Suspended', retired: 'Retired', unknown: 'Not known' },
+        version: { draft: 'Draft', testing: 'Being tested', in_review: 'In review', approved: 'Approved', refused: 'Refused', replaced: 'Replaced by a later one', unknown: 'Not known' },
         office: { on: 'On', off: 'Off', paused: 'Paused', stopped: 'Stopped', none: 'Not opened', unknown: 'Not known' },
         approval: { pending: 'Waits for a decision', approved: 'Approved', rejected: 'Turned down', withdrawn: 'Withdrawn', expired: 'Ran out', consumed: 'Approved and used', unknown: 'Not known' },
         knowledge: { proposed: 'Waits for approval', approved: 'In use', coming: 'Holds from a later day', refused: 'Refused', expired: 'No longer valid', replaced: 'Replaced by a correction', withdrawn: 'Withdrawn', unknown: 'Not known' },
@@ -42,6 +43,14 @@ export default {
     order: { due: 'Due {day}', late: 'Overdue since {day}' },
     review: { checks: 'By the checks', person: 'By a reviewer', qualified: 'By a qualified person' },
     result: { version: 'Version {n}', evidence: { one: '{n} source', other: '{n} sources' }, noEvidence: 'What it rests on' },
+    look: {
+        face: 'Face {n}: {shape}, {dress}', cloth: 'Clothes', accent: 'Shirt or scarf', shapes: { woman: 'a woman', man: 'a man' }, dress: { suit: 'in a suit', smart: 'in plain clothes', headscarf: 'with a headscarf', gulf: 'in a dishdasha' },
+        colours: { navy: 'Navy', charcoal: 'Charcoal', sand: 'Sand', slate: 'Slate', olive: 'Olive', burgundy: 'Burgundy', ivory: 'Ivory', black: 'Black', teal: 'Teal', white: 'White', sky: 'Sky blue', rose: 'Rose', silver: 'Silver' },
+    },
+    changes: {
+        unsaid: 'not said', material: 'Needs new tests and an approval', kept: 'It changed. Only whoever writes, approves or governs reads the instructions.', from: 'from', to: 'to', added: 'Added', takenAway: 'Taken away',
+        steps: { who: 'Name and look', where: 'Place and people', duties: 'Duties and goals', skills: 'Skills and sources', level: 'Level and limits', costs: 'Budget and model', rhythm: 'Schedule', results: 'Results', voice: 'Language and instructions', training: 'Training and review' },
+    },
     level: {
         unknown: 'Level not set',
         names: { 1: 'Level 1', 2: 'Level 2', 3: 'Level 3', 4: 'Level 4' },
