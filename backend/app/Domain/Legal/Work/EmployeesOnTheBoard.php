@@ -32,6 +32,10 @@ interface EmployeesOnTheBoard
     /** Said before the row of a task that stands in an office is taken, so that all take what they need in one order. */
     public function aboutToChange(Task $task): void;
 
-    /** Said in the transaction of every change of a task that stands in an office, whoever made it. */
-    public function changed(Task $task, ?User $by): void;
+    /**
+     * Said in the transaction of every change of a task that stands in an office, whoever made it.
+     *
+     * @return list<string> why the change cannot stay, and then none of it does
+     */
+    public function changed(Task $task, ?User $by): array;
 }

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Orders;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskKind;
 use App\Domain\Legal\Work\TaskSubject;
+use App\Models\Task;
 use App\Models\WorkforceOrder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -14,6 +16,20 @@ use Illuminate\Database\Eloquent\Model;
 final readonly class OrderWork implements TaskSubject
 {
     public const KIND = 'workforce.order';
+
+    /**
+     * Older work that is done by something that happens outside: a filing, a renewal, a step at an authority, a change in
+     * the books. The result of an employee prepares it. That it happened is said by a person, where the task stands.
+     */
+    private const HAPPENS_OUTSIDE = [
+        Task::OBLIGATION_FILING, Task::REGISTRATION_RENEWAL, Task::LIFECYCLE_STAGE, Task::RISK_CORRECTIVE_ACTION, Task::RECALL_ACTION, Task::REPORT_ACTION,
+        Task::PRODUCT_FILE_ACTION, Task::AUDIT_REMEDIATION, Task::OUTWARD_ANSWER, Task::GUARDRAIL_ESCALATION,
+    ];
+
+    public static function happensOutside(Task $task): bool
+    {
+        return in_array($task->kind, self::HAPPENS_OUTSIDE, true) || TaskBoard::closesOnEvidence($task);
+    }
 
     public static function kind(): TaskKind
     {

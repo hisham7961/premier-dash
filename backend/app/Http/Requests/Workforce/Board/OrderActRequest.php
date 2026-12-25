@@ -17,7 +17,7 @@ final class OrderActRequest extends FormRequest
         return ['seen' => ['required', 'integer', 'min:0']] + match (substr((string) strrchr((string) $this->route()?->getName(), '.'), 1)) {
             'answer' => ['answer' => ['required', 'string', 'max:4000']],
             'redirect' => ['why' => self::WHY, 'purpose' => ['sometimes', 'string', 'max:2000'], 'due_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'], ...GiveOrderRequest::aim()],
-            'reassign' => ['to' => ['required', 'regex:/^[du][1-9][0-9]{0,14}$/D'], 'done' => ['required', 'string', 'max:4000'], 'open' => ['nullable', 'string', 'max:4000']],
+            'reassign' => ['to' => ['required', 'regex:/^[du][1-9][0-9]{0,14}$/D'], 'done' => ['required', 'string', 'max:4000'], 'open' => ['nullable', 'string', 'max:4000'], 'reviewer' => ['nullable', 'regex:/^[du][1-9][0-9]{0,14}$/D']],
             'pause', 'reopen' => ['why' => self::WHY],
             'cancel' => ['why' => self::WHY, 'with_parts' => ['sometimes', 'boolean']],
             'finish' => ['done' => self::WHY],

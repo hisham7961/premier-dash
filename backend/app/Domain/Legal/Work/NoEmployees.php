@@ -23,5 +23,8 @@ final readonly class NoEmployees implements EmployeesOnTheBoard
 
     public function aboutToChange(Task $task): void {}
 
-    public function changed(Task $task, ?User $by): void {}
+    public function changed(Task $task, ?User $by): array
+    {
+        return [];
+    }
 }

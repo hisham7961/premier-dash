@@ -6,6 +6,8 @@ namespace App\Domain\Workforce\Orders;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Work\TaskSubjects;
+use App\Domain\Legal\Work\WorkHolder;
+use App\Domain\Legal\Work\WorkIsAbout;
 use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Models\User;
@@ -30,22 +32,33 @@ final readonly class OrderRights
         $stage = $order->stage;
         $open = ! $stage->isSettled();
         $me = (int) $reader->id;
-        $gives = OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_ASSIGN, $office);
+        $task = $order->task;
+        // Work of another center is told and changed by whoever that center tells it to and lets change it. To halt an
+        // employee stays with whoever may halt one here.
+        $isOlder = $task !== null && $task->kind !== OrderWork::KIND;
+        $isOpen = ! $isOlder || ! WorkIsAbout::to($reader)->isClosed($task);
+        $isLet = $isOpen && (! $isOlder || WorkHolder::mayHandOn($reader, (string) $task->kind));
+        $gives = $isLet && OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_ASSIGN, $office);
         $stops = $gives || OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_STOP, $office);
-        $answersForIt = in_array($me, [$order->responsible_user_id, $order->on_behalf_of], true);
+        $isAnswerable = in_array($me, [$order->responsible_user_id, $order->on_behalf_of], true);
+        $answersForIt = $isLet && $isAnswerable;
         $isTheirs = (int) $order->task?->assigned_to === $me;
         $byHand = $order->deployment_id === null && $order->task?->assigned_to !== null;
+        $waitsForReview = $byHand && $stage === Stage::InReview && $order->reviewer_user_id !== null;
+        $reviews = $waitsForReview && ! $isTheirs && $order->reviewer_user_id === $me;
+        $isApproved = $order->awaits !== OrderMoves::APPROVAL;
         $can = static fn (Stage $to): bool => OrderMoves::may($stage, $to, Actor::person($reader));
 
         return new self([
-            'answer' => [$gives || $answersForIt || $order->asked_by_user_id === $me, $order->awaits === OrderMoves::ANSWER],
+            'answer' => [$gives || ($isOpen && ($isAnswerable || $order->asked_by_user_id === $me)), $open && $order->awaits === OrderMoves::ANSWER],
             'redirect' => [$gives || $answersForIt, $open],
             'reassign' => [$gives, $open],
             'pause' => [$stops || $answersForIt || $isTheirs, $can(Stage::Paused) || ($stage === Stage::Running && ! $byHand)],
-            'go_on' => [$gives || $answersForIt || $isTheirs, $order->awaits === null && in_array($stage, [Stage::Draft, Stage::Planned, Stage::Paused, Stage::Blocked, Stage::Failed, Stage::Reopened], true)],
+            // With an approval still open it goes back to where that is asked. The reviewer sends back what was handed in.
+            'go_on' => [$gives || $answersForIt || $isTheirs || $reviews, $reviews || ($order->awaits !== OrderMoves::ANSWER && in_array($stage, [Stage::Draft, Stage::Planned, Stage::Paused, Stage::Blocked, Stage::Failed, Stage::Reopened], true))],
             'start' => [$isTheirs, $byHand && $stage === Stage::Queued],
-            'finish' => [$isTheirs || $gives, $byHand && $open && $can(Stage::Closed)],
-            'cancel' => [$stops || $answersForIt, $can(Stage::Cancelled) || in_array($stage, [Stage::Running, Stage::Stopping], true)],
+            'finish' => [$waitsForReview ? $reviews : ($isTheirs || $gives), $byHand && $open && $isApproved && $can(Stage::Closed) && ($order->reviewer_user_id === null || in_array($stage, [Stage::Queued, Stage::Running, Stage::InReview], true))],
+            'cancel' => [$isLet && ($stops || $answersForIt), $can(Stage::Cancelled) || in_array($stage, [Stage::Running, Stage::Stopping], true)],
             'reopen' => [$gives || $answersForIt, $can(Stage::Reopened) && app(TaskSubjects::class)->kind((string) $order->task?->kind)?->opensAgain === true],
             'close' => [$gives || $answersForIt, $stage === Stage::Completed],
             'add_part' => [$gives, $open && $order->depth < (int) config('premier.workforce.ceilings.depth')],

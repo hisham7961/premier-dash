@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Orders;
 
 use App\Domain\Access\CompanyAuthority;
+use App\Domain\Legal\Work\WorkIsAbout;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\DetectionWindow;
 use App\Domain\Notifications\NotificationDispatcher;
@@ -40,7 +41,9 @@ final readonly class OrderNotices
             $this->tell($order, $task, $office, NotificationTypes::WORKFORCE_WAITS, $stage->value, $order->responsible_user_id ?? $order->on_behalf_of, $by, (string) $order->lock_version, $stage === Stage::Failed ? 'warning' : 'info');
         }
 
-        if ($stage === Stage::InReview && $order->reviewer_user_id !== null) {
+        if ($order->stage_reason === OrderBoard::CONFIRMED_OUTSIDE) {
+            $this->tell($order, $task, $office, NotificationTypes::WORKFORCE_WAITS, 'to_confirm', $order->responsible_user_id ?? $order->on_behalf_of, $by, (string) $order->lock_version);
+        } elseif ($stage === Stage::InReview && $order->reviewer_user_id !== null) {
             $this->tell($order, $task, $office, NotificationTypes::WORKFORCE_WAITS, 'in_review', $order->reviewer_user_id, $by, (string) $order->lock_version);
         }
 
@@ -61,12 +64,15 @@ final readonly class OrderNotices
             return;
         }
 
+        // A record that is closed to them keeps its words here too.
+        $isClosed = $task->kind !== OrderWork::KIND && WorkIsAbout::to($person)->isClosed($task);
+        $called = static fn (string $locale): string => $isClosed ? (string) __('workforce_board.notices.unnamed', ['number' => $order->id], $locale) : (string) $task->title;
         $companies = $office->companyIds();
 
         $this->dispatcher->dispatch(new Candidate(
             type: $type, companyId: null, dedupeKey: "workforce_order:{$order->id}:{$what}:{$mark}", severity: $severity,
             title: (string) __('workforce_board.notices.'.$what, locale: 'en'), titleAr: (string) __('workforce_board.notices.'.$what, locale: 'ar'),
-            body: (string) $task->title, bodyAr: (string) $task->title,
+            body: $called('en'), bodyAr: $called('ar'),
             data: ['order_id' => (int) $order->id, 'office_id' => (int) $office->id], deepLink: '/workforce/work/'.$order->id.'?office='.$office->id,
             onlyForUserId: $to, ageExempt: true, announceOnFirstRun: true, legalEntityId: $companies[0],
             alsoRequires: $order->needs, needsCompanies: array_values(array_unique(array_merge(...array_map(CompanyAuthority::companiesBehind(...), $companies)))),

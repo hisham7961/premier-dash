@@ -103,7 +103,8 @@ final readonly class OrderList
 
         return [
             'asks_you' => $open()->where('stage', Stage::NeedsAnswer->value)->where(static fn (Builder $any): Builder => $answers($any)->orWhere('asked_by_user_id', $person->id)),
-            'to_review' => $open()->where('stage', Stage::InReview->value)->where('reviewer_user_id', $person->id),
+            'to_review' => $open()->where('stage', Stage::InReview->value)->where(static fn (Builder $any): Builder => $any->where('reviewer_user_id', $person->id)
+                ->orWhere(static fn (Builder $outside): Builder => $answers($outside->where('stage_reason', OrderBoard::CONFIRMED_OUTSIDE)))),
             'yours' => $open()->whereNotIn('stage', [Stage::NeedsAnswer->value])->whereHas('task', static fn (Builder $task): Builder => $task->withoutGlobalScopes()->where('assigned_to', $person->id)),
             'stands_still' => $isWithNobodyElse($open()->whereIn('stage', [Stage::NeedsApproval->value, Stage::Blocked->value, Stage::Failed->value])->where($answers)),
         ];
