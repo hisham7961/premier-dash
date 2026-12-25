@@ -14,6 +14,7 @@ use App\Domain\Access\NobodySpends;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\SpendsForAnEmployee;
 use App\Domain\Ai\Gateway\AiGateway;
+use App\Domain\Business\Practice\BooksOfInvention;
 use App\Domain\Intelligence\SqlMoneyFold;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\DatabaseConversion;
@@ -32,6 +33,7 @@ use App\Domain\Odoo\Support\FixtureStore;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Domain\Support\HostNames;
 use App\Domain\Support\ReservedHosts;
+use App\Domain\Sync\Practice\ReadsBooksOfInvention;
 use App\Models\OdooCapability;
 use App\Models\OdooConnection;
 use App\Models\User;
@@ -81,6 +83,7 @@ class OdooServiceProvider extends ServiceProvider
         $this->app->scoped(SqlMoneyFold::class, fn ($app) => new SqlMoneyFold($app->make(DatabaseConversion::class)));
 
         $this->app->singleton(FixtureStore::class, fn () => FixtureStore::default());
+        $this->app->bind(BooksOfInvention::class, ReadsBooksOfInvention::class);
 
         // Zero external billing connectors, which is the whole point: §17 asks for the interface
         // so a company whose subscriptions live outside Odoo can be read one day, and forbids

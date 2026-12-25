@@ -15474,6 +15474,40 @@ export default {
                         said: 'Own preference saved',
                         taken_back: 'Own preference removed',
                     },
+                    trial: {
+                        asked: 'Test of an employee asked for',
+                    },
+                    material: {
+                        added: 'Paper to teach from added',
+                        read: 'Words of a paper confirmed',
+                        approved: 'Paper to teach from approved',
+                        ended: 'Paper to teach from ended',
+                    },
+                    exercise: {
+                        written: 'Exercise written',
+                        changed: 'Draft of an exercise changed',
+                        approved: 'Exercise approved',
+                        ended: 'Exercise ended',
+                    },
+                    curriculum: {
+                        written: 'Curriculum written',
+                        changed: 'Draft of a curriculum changed',
+                        approved: 'Curriculum approved',
+                        ended: 'Curriculum ended',
+                    },
+                    feedback: {
+                        given: 'Feedback on a result given',
+                        reviewed: 'Feedback on a result reviewed',
+                    },
+                    lesson: {
+                        written: 'Lesson written',
+                        changed: 'Draft of a lesson changed',
+                        reviewed: 'Lesson reviewed',
+                        proposed: 'Lesson handed in for approval',
+                        adopted: 'Lesson adopted',
+                        refused: 'Lesson refused',
+                        ended: 'Lesson ended',
+                    },
                     public_knowledge: {
                         proposed: 'Common knowledge proposed',
                         approved: 'Common knowledge approved',

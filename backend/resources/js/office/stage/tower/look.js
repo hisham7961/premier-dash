@@ -44,36 +44,38 @@ vec3 skyOf(vec3 d) {
     c += mix(vec3(0.05, 0.035, 0.01), vec3(0.17, 0.085, 0.035), uNight) * pow(side, 3.0) * exp(-h * 9.0);
     return c;
 }
-/** What the house shows to a mirror in the street: its lit floors between dark bands. rgb and how much of it. */
-vec4 houseIn(vec3 p, vec3 r) {
-    vec4 out_ = vec4(0.0);
-    float t = 1e5; vec3 at = p;
-    if (r.z < -1e-3) { // the blade of stone stands before the front
-        t = (uCore.z - p.z) / r.z; at = p + r * t;
-        float s = 0.15 + t * 0.03;
-        float a = t > 0.0 ? smoothstep(uCore.x - s, uCore.x + s, at.x) * smoothstep(uCore.y + s, uCore.y - s, at.x) * smoothstep(uCore.w + s, uCore.w - s, at.y) : 0.0;
-        float up = max(0.0, at.y + 1.0);
-        out_ = vec4(uStone * (uAmbient * 0.6 + uLampTone * uLamps * (0.8 * exp(-up / 1.8) + 0.55 * exp(-up / 6.5))), a);
-    }
-    float along = 0.0;
-    vec2 goes = vec2(1.0, 0.0);
-    if (r.z < -1e-3) { t = (uBox.y + 0.6 - p.z) / r.z; at = p + r * t; float s = 0.4 + t * 0.03; along = t > 0.0 ? smoothstep(-s, s, at.x) * smoothstep(uBox.x + s, uBox.x - (r.x > 0.0 ? 2.4 + s : s), at.x) : 0.0; }
-    if (r.x < -1e-3 && along < 0.99) { float t2 = (uBox.x + 0.6 - p.x) / r.x; vec3 q = p + r * t2; float s = 0.4 + t2 * 0.03; float a2 = t2 > 0.0 ? smoothstep(-s, s + 3.0, q.z) * smoothstep(uBox.y + s, uBox.y - s, q.z) : 0.0; if (a2 > along) { along = a2; at = q; t = t2; goes = vec2(0.0, 1.0); } }
-    if (along < 0.01) return out_;
+/** One side of the house as a mirror in the street shows it, its lit floors between dark bands. goes: the way along it, along: how much of it is met there. */
+vec4 sideIn(vec3 at, float t, vec2 goes, float along) {
+    if (along < 0.005) return vec4(0.0);
     float storey_ = (at.y + 0.42) / ${STOREY.toFixed(2)};
     float k = floor(storey_);
     float in_ = fract(storey_) * ${STOREY.toFixed(2)};
     float soft = 0.16 + t * 0.03;
     float band = smoothstep(0.42 - soft, 0.42 + soft, in_) * smoothstep(${STOREY.toFixed(2)} + soft * 0.5, ${STOREY.toFixed(2)} - soft, in_);
-    band *= 1.0 - 0.5 * smoothstep(0.62, 0.95, abs(fract((abs(r.z) > abs(r.x) * 0.3 ? at.x : at.z) / 1.55) - 0.5) * 2.0) * exp(-t * 0.03);
-    float body = smoothstep(-0.12, 0.0, storey_) * smoothstep(uBox.w + 0.1, uBox.w - 0.05, storey_);
+    band *= 1.0 - 0.5 * smoothstep(0.62, 0.95, abs(fract(dot(at.xz, goes) / 1.55) - 0.5) * 2.0) * exp(-t * 0.03);
+    float fade = 0.04 + t * 0.012; // no edge of it is sharp on a stone that is not quite even
+    float body = smoothstep(-0.12, 0.0, storey_) * smoothstep(uBox.w + fade, uBox.w - fade * 2.0, storey_);
     float wide_ = 0.6 + t * 0.09;
     vec2 q_ = vec2(at.x, at.z) - goes.yx * 1.8;
     float light_ = 0.0; for (int i = -2; i <= 2; i++) light_ += litAt(k, clamp(q_ + goes * float(i) * wide_, vec2(1.2), uBox.xy - 1.2)) * 0.2;
-    vec3 c = mix(uTop * 0.3, uLampTone * light_ * 0.5, band);
-    out_.rgb = mix(out_.rgb, c, along * body * (1.0 - out_.a));
-    out_.a = max(out_.a, along * body);
-    return out_;
+    return vec4(mix(uTop * 0.3, uLampTone * light_ * 0.5, band), along * body);
+}
+/** What the house shows to a mirror in the street: the stone, the front, and beside it the right side, one going over into the next. rgb and how much of it. */
+vec4 houseIn(vec3 p, vec3 r) {
+    vec4 stone = vec4(0.0), front = vec4(0.0), side = vec4(0.0);
+    if (r.z < -1e-3) { // the blade of stone stands before the front
+        float t = (uCore.z - p.z) / r.z; vec3 at = p + r * t;
+        float s = 0.15 + t * 0.03;
+        float a = t > 0.0 ? smoothstep(uCore.x - s, uCore.x + s, at.x) * smoothstep(uCore.y + s, uCore.y - s, at.x) * smoothstep(uCore.w + s, uCore.w - s, at.y) : 0.0;
+        float up = max(0.0, at.y + 1.0);
+        stone = vec4(uStone * (uAmbient * 0.6 + uLampTone * uLamps * (0.8 * exp(-up / 1.8) + 0.55 * exp(-up / 6.5))), a);
+        t = (uBox.y + 0.6 - p.z) / r.z; at = p + r * t; s = 0.5 + t * 0.09; // the further away, the softer it ends
+        front = sideIn(at, t, vec2(1.0, 0.0), t > 0.0 ? smoothstep(-s, s, at.x) * smoothstep(uBox.x + s, uBox.x - s - (r.x > 0.0 ? 2.4 : 0.0), at.x) : 0.0);
+    }
+    if (r.x < -1e-3) { float t = (uBox.x + 0.6 - p.x) / r.x; vec3 at = p + r * t; float s = 0.5 + t * 0.09; side = sideIn(at, t, vec2(0.0, 1.0), t > 0.0 ? smoothstep(-s, s + 3.0, at.z) * smoothstep(uBox.y + s, uBox.y - s, at.z) : 0.0); }
+    vec4 all = vec4(side.rgb * side.a, side.a);
+    for (int i = 0; i < 2; i++) { vec4 over = i == 0 ? front : stone; all = vec4(over.rgb * over.a, over.a) + all * (1.0 - over.a); }
+    return vec4(all.rgb / max(all.a, 1e-3), all.a);
 }
 vec3 toned(vec3 c) { float p = max(c.r, max(c.g, c.b)); if (p > 0.7) { float n = 1.0 - 0.09 / (p - 0.4); c *= n / p; c = mix(c, vec3(n), 1.0 - 1.0 / (0.12 * (p - n) + 1.0)); } return c; }
 `;

@@ -130,7 +130,11 @@ abstract class IncompleteLines extends MirrorCheck implements KeptForItsAccount
 
                 $this->narrowLines($join);
             })
-            ->leftJoin('currencies as cur', 'cur.code', '=', 't.currency_code')
+            ->leftJoin('companies as own', 'own.id', '=', 't.company_id')
+            // One currency for a document: as this company's own database has it, or as it was before there were several.
+            ->leftJoin('currencies as cur', static fn (JoinClause $join): JoinClause => $join->whereRaw('cur.id = (select c.id from currencies c
+                where c.code = t.currency_code and (c.odoo_connection_id = own.odoo_connection_id or c.odoo_connection_id is null)
+                order by c.odoo_connection_id nulls last limit 1)'))
             ->whereNull('t.removed_at')
             ->whereIn('t.'.$this->stateColumn(), $this->states())
             ->selectRaw('t.id, t.company_id, t.name, t.currency_code, t.'.$this->dateColumn().' as happened_on,

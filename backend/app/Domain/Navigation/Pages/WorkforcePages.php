@@ -82,6 +82,16 @@ final class WorkforcePages
             new Page('workforce.memory', '/workforce/memory', [P::WORKFORCE_VIEW], ['workforce.offices.knowledge.index'], parts: ['keep' => [P::WORKFORCE_KNOWLEDGE], 'log' => [P::WORKFORCE_VIEW_AUDIT], 'terms' => [P::WORKFORCE_GOVERN]]),
             new Page('workforce.memoryItem', '/workforce/memory/:knowledge', [P::WORKFORCE_VIEW], ['workforce.offices.knowledge.show'], parts: ['keep' => [P::WORKFORCE_KNOWLEDGE], 'hold' => [P::LEGAL_MANAGE_SETTINGS]]),
             new Page('workforce.publicKnowledge', '/workforce/public-knowledge', [P::WORKFORCE_VIEW], ['workforce.center.public_knowledge.index'], parts: ['propose' => [P::WORKFORCE_KNOWLEDGE], 'decide' => [P::WORKFORCE_ADMINISTER]]),
+            // What everybody here is tried on and taught, and what came of the work.
+            new Page('workforce.academy', '/workforce/academy', [P::WORKFORCE_VIEW], ['workforce.offices.academy.index', 'workforce.offices.academy.choices'], parts: ['teach' => [P::WORKFORCE_TRAIN], 'keep_lessons' => [P::WORKFORCE_KNOWLEDGE]]),
+            new Page('workforce.academyEmployee', '/workforce/academy/employees/:deployment', [P::WORKFORCE_VIEW], ['workforce.offices.academy.employee', 'workforce.offices.academy.trials.index'], parts: ['try' => [P::WORKFORCE_TRAIN]]),
+            new Page('workforce.trial', '/workforce/academy/trials/:trial', [P::WORKFORCE_VIEW], ['workforce.offices.academy.trials.show']),
+            new Page('workforce.materials', '/workforce/academy/materials', [P::WORKFORCE_VIEW], ['workforce.offices.academy.materials.index'], parts: ['teach' => [P::WORKFORCE_TRAIN]]),
+            new Page('workforce.material', '/workforce/academy/materials/:material', [P::WORKFORCE_VIEW], ['workforce.offices.academy.materials.show'], parts: ['teach' => [P::WORKFORCE_TRAIN]]),
+            new Page('workforce.exercises', '/workforce/academy/exercises', [P::WORKFORCE_VIEW], ['workforce.offices.academy.exercises.index', 'workforce.offices.academy.curricula.index', 'workforce.offices.academy.choices'], parts: ['teach' => [P::WORKFORCE_TRAIN]]),
+            new Page('workforce.feedback', '/workforce/academy/feedback', [P::WORKFORCE_VIEW], ['workforce.offices.academy.feedback.index'], parts: ['review' => [P::WORKFORCE_TRAIN]]),
+            new Page('workforce.lessons', '/workforce/lessons', [P::WORKFORCE_VIEW], ['workforce.offices.academy.lessons.index'], parts: ['keep' => [P::WORKFORCE_KNOWLEDGE]]),
+            new Page('workforce.lesson', '/workforce/lessons/:lesson', [P::WORKFORCE_VIEW], ['workforce.offices.academy.lessons.show'], parts: ['keep' => [P::WORKFORCE_KNOWLEDGE]]),
             new Page('workforce.preferences', '/workforce/preferences', [P::WORKFORCE_VIEW], ['workforce.mine.preferences.index']),
             // What is said: messages, meetings with their minutes, and the assistant of whoever reads. The talk with an employee is a part of its page.
             new Page('workforce.messages', '/workforce/messages', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.messages.index'], parts: ['ask' => [P::WORKFORCE_ASSIGN]]),

@@ -1,0 +1,72 @@
+<script setup>
+/* What people say of results: what waits for an answer, and what each remark became. Whoever does not teach sees their own. */
+import { computed } from 'vue';
+import AcademyTabs from '../../../components/workforce/academy/AcademyTabs.vue';
+import ExerciseForm from '../../../components/workforce/academy/ExerciseForm.vue';
+import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import NarrowBy from '../../../components/workforce/academy/NarrowBy.vue';
+import RemarkRow from '../../../components/workforce/academy/RemarkRow.vue';
+import TablePager from '../../../components/TablePager.vue';
+import UiButton from '../../../components/UiButton.vue';
+import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
+import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
+import { useAcademyChoices } from '../../../composables/useAcademyChoices.js';
+import { useDialog } from '../../../composables/useDialog.js';
+import { useExerciseActs } from '../../../composables/useExerciseActs.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useWorkforceApi } from '../../../composables/useWorkforceView.js';
+import { useWorkforceList } from '../../../composables/useWorkforceList.js';
+
+const { t } = useI18n();
+const word = (key) => t(`workforce.academy.remarks.${key}`);
+const office = useWorkforceApi();
+const list = useWorkforceList((ask, params) => ask('/academy/feedback', params), ['state', 'order', 'deployment_id']);
+const again = () => list.resource.load();
+const dialog = useDialog(again);
+const { dialog: first, setting, close, forASkill } = useExerciseActs(again);
+const { choicesOf } = useAcademyChoices();
+const by = computed(() => [{ key: 'state', label: t('workforce.academy.state'), any: t('workforce.academy.anyState'), options: choicesOf('feedback_states') }]);
+
+const review = (one, body) => office.post(`/academy/feedback/${one.id}/review`, { ...body, lock_version: one.lock_version });
+const yes = ({ accepts }) => accepts === 'yes';
+const becomes = (what) => (values) => yes(values) && values.becomes === what;
+
+/** One remark is answered in one form; only an exercise needs the books beside it, and gets a form of its own. */
+const answer = (one) => dialog.ask({
+    title: word('act.title'), body: word('act.body'), action: word('act.send'), said: word('act.done'), size: 'lg', held: { text: one.right_answer ?? '' },
+    fields: [
+        { key: 'accepts', type: 'yes_no', label: word('act.accepts'), required: true },
+        { key: 'becomes', type: 'choice', label: word('act.becomes'), required: true, options: choicesOf('became').filter(({ value }) => value !== 'terms' || one.employee), when: yes },
+        { key: 'text', type: 'long', label: word('act.text'), hint: word('act.textHint'), required: true, when: becomes('correction') },
+        { key: 'also', type: 'long', label: word('act.also'), hint: word('act.alsoHint'), required: true, when: becomes('terms') },
+        { key: 'note', type: 'long', label: word('act.note'), when: (values) => !becomes('exercise')(values) },
+    ],
+    send: ({ accepts, also, ...body }) => (body.becomes === 'exercise' ? 'exercise' : review(one, { accepts, ...body, ...(also ? { terms: { also } } : {}) })),
+    after: (done) => (done === 'exercise' ? setExercise(one) : again()),
+});
+
+const setExercise = (one) => forASkill({
+    title: t('workforce.academy.exercises.add'), body: word('act.exercise'), action: t('workforce.academy.exercises.add'), said: word('act.done'),
+    // Whom it is for is settled on its own page, once it is a draft.
+    forWhom: false, send: (exercise) => review(one, { accepts: true, becomes: 'exercise', exercise }),
+});
+</script>
+
+<template>
+  <WorkforcePage :title="t('workforce.academy.pages.academy')" :subtitle="word('subtitle')">
+    <AcademyTabs />
+    <NarrowBy :by="by" :list="list" />
+    <WorkforceRegion :title="t('workforce.academy.pages.feedback')" :subtitle="list.meta.value?.may?.teach === false ? word('mine') : null" :quiet="list.meta.value?.may?.teach !== false" framed :resource="list.resource" :is-empty="(answered) => answered.data.length === 0" :empty="list.isNarrowed.value ? t('workforce.academy.nothingFits') : word('none')" :rows="5">
+      <template v-if="list.isNarrowed.value" #empty><UiButton size="sm" @click="list.clear()">{{ t('workforce.academy.clear') }}</UiButton></template>
+      <ul class="rows"><RemarkRow v-for="one in list.rows.value" :key="one.id" :one="one" @answer="answer(one)" /></ul>
+      <TablePager :meta="list.meta.value" :per-page-options="[25, 50]" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" />
+    </WorkforceRegion>
+    <LegalDialog :dialog="dialog" />
+    <LegalDialog :dialog="first" />
+    <ExerciseForm :setting="setting" @close="close" @done="again" />
+  </WorkforcePage>
+</template>
+
+<style scoped>
+.rows { list-style: none; margin: 0; padding: 0; }
+</style>
