@@ -157,7 +157,7 @@ return [
     ],
     'demand_outlook' => [
         'name' => ['Outlook of demand', 'توقع الطلب'], 'for' => ['What is likely to be ordered, with its range', 'ما يُتوقع طلبه مع نطاقه'], 'form' => 'report',
-        'steps' => [['demand_forecast', 'with' => ['metric' => 'qty_ordered']]], 'roles' => ['demand_analyst'], 'words' => ['demand', 'forecast', 'توقع الطلب', 'الطلب المتوقع'],
+        'steps' => [['demand_forecast', 'with' => ['metric' => 'qty_ordered']]], 'roles' => ['demand_analyst'], 'words' => ['demand', 'demand forecast', 'sales forecast', 'توقع الطلب', 'الطلب المتوقع'],
     ],
     'supplier_check' => [
         'name' => ['Check of suppliers', 'مراجعة الموردين'], 'for' => ['Which suppliers deliver late, short or dearer than before', 'أي الموردين يتأخر أو ينقص أو يرتفع سعره'], 'form' => 'report',

@@ -11,6 +11,7 @@ use App\Domain\Workforce\Contracts\PurseOfARun;
 use App\Domain\Workforce\Contracts\PursesOfRuns;
 use App\Domain\Workforce\Costs\Amounts;
 use App\Domain\Workforce\Governance\Hold;
+use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Skills\SkillResult;
 use App\Domain\Workforce\Work\Methods;
@@ -120,13 +121,13 @@ final class TakenAwayInTheMiddleTest extends TestCase
         $holds = [];
         $this->skillsDo([
             'executive_brief' => function (ActingFor $acting) use (&$holds): SkillResult {
-                $holds[] = $acting->user->can(P::REPORTS_VIEW_COMBINED);
+                $holds[] = OfficesInReach::holdsFor($acting->user, P::REPORTS_VIEW_COMBINED, $acting->office);
                 $this->insider->permissionOverrides()->detach(DB::table('permissions')->where('key', P::REPORTS_VIEW_COMBINED)->value('id'));
 
                 return self::found();
             },
             'business_signals' => function (ActingFor $acting) use (&$holds): SkillResult {
-                $holds[] = $acting->user->can(P::REPORTS_VIEW_COMBINED);
+                $holds[] = OfficesInReach::holdsFor($acting->user, P::REPORTS_VIEW_COMBINED, $acting->office);
 
                 return self::found();
             },
