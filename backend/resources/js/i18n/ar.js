@@ -1,7 +1,9 @@
 import strategy from './strategy/ar.js';
+import workforce from './workforce/ar.js';
 
 export default {
     strategy,
+    workforce,
     search: {
         label: 'بحث',
         placeholder: 'ابحث في الصفحات والطلبات والعملاء والسجلات القانونية…',
@@ -197,12 +199,14 @@ export default {
         adminAccounts: 'تصنيف الحسابات',
         legal: 'مركز الشؤون القانونية والامتثال',
         strategy: 'مركز الذكاء الاستراتيجي',
+        workforce: 'مركز القوى العاملة الذكية',
         waiting: { one: 'واحد بانتظارك', two: 'اثنان بانتظارك', few: '{n} بانتظارك', many: '{n} بانتظارك', other: '{n} بانتظارك' },
         groupAnalytics: 'نظرة عامة',
         groupRecords: 'السجلات',
         groupPlanning: 'التخطيط',
         groupCompliance: 'الامتثال',
         groupStrategy: 'الاستراتيجية',
+        groupWorkforce: 'القوى العاملة',
         groupTools: 'أدوات',
     },
     legal: {

@@ -64,8 +64,8 @@ const open = ref(false);
  */
 const shown = computed(
     // An adviser chooses an engagement and not companies: those of the entity follow from it.
-    // The strategic center names its own company above every page, and a second choice beside it would contradict it.
-    () => auth.companies.length > 1 && !auth.isFromOutside && !String(route?.path ?? '').startsWith('/admin') && !/^\/strategy(\/|$)/.test(route?.path ?? ''),
+    // The strategic center names its own company above every page and the workforce center its office, and a second choice beside it would contradict it.
+    () => auth.companies.length > 1 && !auth.isFromOutside && !String(route?.path ?? '').startsWith('/admin') && !/^\/(strategy|workforce)(\/|$)/.test(route?.path ?? ''),
 );
 
 const scope = computed(() => scopeSummary(auth.companies, filters.companies));

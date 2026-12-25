@@ -1,0 +1,44 @@
+/*
+ * How every state of the center is told: a tone and a mark. Its word is `workforce.parts.states.<of>.<state>`.
+ * The server says which state it is; nothing here works one out. One it says and this client does not
+ * know is told as not known, and never as the nearest.
+ */
+const [good, waits, bad, busy, quiet] = ['positive', 'warning', 'danger', 'info', 'neutral'];
+
+export const STATES = {
+    /** What somebody in the office is doing: `state` of a figure. */
+    figure: {
+        working: [busy, 'running'], meeting: [busy, 'meeting'], reviewing: [busy, 'audit'],
+        waiting_answer: [waits, 'definitions'], waiting_approval: [waits, 'decisions'], queued: [quiet, 'pending'],
+        available: [quiet, 'free'], paused: [waits, 'pause'], stopping: [waits, 'stop'], blocked: [bad, 'blocked'],
+        failed: [bad, 'alert'], done: [good, 'check'], off: [quiet, 'power'], unknown: [quiet, 'unknown'],
+    },
+    /** Where work stands: the stage of an order. */
+    order: {
+        requested: [quiet, 'pending'], draft: [quiet, 'free'], planned: [quiet, 'pending'], queued: [quiet, 'pending'],
+        waiting: [quiet, 'pending'], retry_scheduled: [waits, 'pending'], reopened: [waits, 'pending'],
+        needs_answer: [waits, 'definitions'], needs_approval: [waits, 'decisions'], blocked: [bad, 'blocked'], paused: [waits, 'pause'],
+        failed: [bad, 'alert'], running: [busy, 'running'], in_review: [busy, 'audit'], stopping: [waits, 'stop'],
+        completed: [good, 'check'], closed: [good, 'check'], cancelled: [quiet, 'close'], unknown: [quiet, 'unknown'],
+    },
+    /** How far an employee may work here: the state of a deployment. */
+    deployment: {
+        draft: [quiet, 'free'], testing: [busy, 'running'], in_review: [busy, 'audit'], approved: [good, 'decisions'],
+        active: [good, 'check'], limited: [waits, 'sliders'], suspended: [bad, 'pause'], retired: [quiet, 'power'], unknown: [quiet, 'unknown'],
+    },
+    office: { on: [good, 'check'], off: [quiet, 'power'], paused: [waits, 'pause'], stopped: [bad, 'stop'], none: [quiet, 'free'], unknown: [quiet, 'unknown'] },
+    approval: {
+        pending: [waits, 'pending'], approved: [good, 'check'], rejected: [bad, 'close'], withdrawn: [quiet, 'close'],
+        expired: [quiet, 'pending'], consumed: [good, 'check'], unknown: [quiet, 'unknown'],
+    },
+    /** What a review said. */
+    verdict: { passed: [good, 'check'], changes: [waits, 'alert'], rejected: [bad, 'close'], escalated: [waits, 'decisions'], none: [quiet, 'unknown'], unknown: [quiet, 'unknown'] },
+};
+
+/** @returns {{key: string, tone: string, icon: string}} */
+export function toldAs(of, state) {
+    const key = Object.hasOwn(STATES[of], state ?? '') ? state : 'unknown';
+    const [tone, icon] = STATES[of][key];
+
+    return { key, tone, icon };
+}

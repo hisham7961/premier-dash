@@ -1,0 +1,157 @@
+<script setup>
+/*
+ * What is in view in the center, in one line above every page: the office, what the page is narrowed to,
+ * which way it is read, and the views somebody saved. It offers only what the page being read follows.
+ */
+import { computed, ref, useId, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import KeptViews from './KeptViews.vue';
+import OfficeSheet from './OfficeSheet.vue';
+import SegmentedTabs from '../SegmentedTabs.vue';
+import UiField from '../UiField.vue';
+import UiSelect from '../UiSelect.vue';
+import { workforce as api } from '../../api/workforce.js';
+import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { formatDate, formatList } from '../../lib/format.js';
+import { VIEWS } from '../../lib/workforce/filters.js';
+import { useFilterStore } from '../../stores/filters.js';
+import { useOpenable } from '../../composables/useOpenable.js';
+import { useResource } from '../../composables/useResource.js';
+import { keyOf, useWorkforceStore } from '../../stores/workforce.js';
+import { useI18n } from '../../i18n/index.js';
+
+const props = defineProps({
+    /** The page being read, as its piece lists it. */
+    page: { type: Object, required: true },
+});
+
+const { t, tn, locale } = useI18n();
+const filters = useFilterStore();
+const store = useWorkforceStore();
+const route = useRoute();
+const router = useRouter();
+const opens = useOpenable();
+const [officeId, shownId] = [useId(), useId()];
+const narrowing = ref(false);
+
+const word = (key, values) => t(`workforce.shell.bar.${key}`, values);
+const nameOf = (one) => inLocale(one, 'name', locale.value);
+const isAboutAnOffice = computed(() => props.page.of === 'office');
+const isGroup = computed(() => isAboutAnOffice.value && store.office?.kind === 'group');
+
+/** An office by its name, a group as one, and in words whatever keeps it from opening. */
+function told(one) {
+    const name = one.kind === 'group' ? tn('workforce.shell.bar.group', one.companies.length, { name: nameOf(one) }) : nameOf(one);
+    const why = one.why ?? null;
+    const state = why !== null && why !== 'off' ? 'closed' : one.id === null ? 'none' : one.state;
+
+    return state === 'on' ? name : word(`states.${state}`, { name });
+}
+const options = computed(() => store.offices.map((one) => ({ value: keyOf(one), label: told(one) })));
+
+/** A record belongs to one office. In another one its list is opened, and not a record of the same number. */
+function choose(key) {
+    if (key === keyOf(store.office)) return;
+    const { id } = store.offices.find((one) => keyOf(one) === key);
+    const list = id !== null && props.page.within && Object.keys(route.params).length > 0 ? opens({ name: props.page.within, query: { office: id } }) : null;
+    // The address of the list chooses the office with it.
+    if (list === null) store.choose(key);
+    else router.push(list);
+}
+
+const takes = computed(() => props.page.takes.filter((name) => name !== 'entity' || isGroup.value));
+
+/* The names of the departments and roles, asked for once somebody looks at them or one is chosen. */
+const own = computed(() => takes.value.filter((name) => ['department', 'role'].includes(name)));
+const isAsked = computed(() => store.openId !== null && own.value.length > 0 && (narrowing.value || own.value.some((name) => store.valueOf(name) !== null)));
+const choices = useResource((signal) => api.choices(store.openId, signal), { ready: () => isAsked.value });
+let askedOf = null;
+watch(() => [isAsked.value, store.openId], ([asked, id]) => {
+    if (askedOf !== id) choices.clear();
+    if (!asked || (askedOf === id && choices.state.value !== 'idle')) return;
+    askedOf = id;
+    choices.load();
+}, { immediate: true, flush: 'sync' });
+
+const nameIn = (list, value) => {
+    const found = (list ?? []).find((one) => String(one.value ?? one.id) === String(value));
+
+    return found ? nameOf(found) : word('chosen');
+};
+
+/** Each choice in words. Where none is made, that nothing is left out. */
+const words = computed(() => {
+    const said = takes.value.map((name) => {
+        const value = store.valueOf(name);
+        if (name === 'days') return filters.isCustom ? `${formatDate(filters.start, locale.value)} – ${formatDate(filters.end, locale.value)}` : t(`range.${filters.range}`);
+        if (value === null) return null;
+
+        return nameIn(name === 'entity' ? store.office.companies : choices.data.value?.data?.[name], value);
+    }).filter(Boolean);
+
+    return said.length > 0 ? said : [word('everybody')];
+});
+
+const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.${value}`) })));
+</script>
+
+<template>
+  <section class="bar" :aria-label="word('label')">
+    <UiField
+      v-if="isAboutAnOffice" class="bar__one" :label="word('office')" :for-id="officeId"
+      :hint="isGroup ? word('groupOf', { companies: formatList(store.office.companies.map((one) => asWritten(nameOf(one))), locale) }) : null"
+    >
+      <UiSelect :id="officeId" :model-value="keyOf(store.office)" :options="options" @update:model-value="choose" />
+    </UiField>
+    <UiField v-if="takes.length > 0" class="bar__one" :label="word('shownFor')" :for-id="shownId">
+      <button :id="shownId" type="button" class="bar__open" aria-haspopup="dialog" :title="word('change')" @click="narrowing = true">
+        <span class="bar__words"><template v-for="(one, index) in words" :key="index">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : '' }}<bdi>{{ one }}</bdi></template></span>
+        <span aria-hidden="true" class="bar__caret">&#9662;</span>
+      </button>
+    </UiField>
+    <div v-if="isAboutAnOffice && store.openId !== null" class="bar__acts">
+      <SegmentedTabs v-if="page.drawn" :model-value="store.view" :options="views" :aria-label="word('views.label')" @update:model-value="store.setView" />
+      <KeptViews :page="page" />
+    </div>
+
+    <OfficeSheet v-if="narrowing" :takes="takes" :choices="choices" @close="narrowing = false" />
+  </section>
+</template>
+
+<style scoped>
+.bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px 16px;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 12px 16px 0;
+}
+.bar__one { flex: 1 1 220px; max-width: 420px; }
+/* Beside the two lists and not beside their labels. */
+.bar__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block-start: 23px; }
+/* The same boundary, height and ink as `UiSelect`, which it stands beside. */
+.bar__open {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 12px;
+    font: inherit;
+    text-align: start;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+}
+.bar__words { min-width: 0; overflow-wrap: anywhere; }
+.bar__caret { flex: none; color: var(--text-muted); }
+@media (max-width: 599px) { .bar__one { flex-basis: 100%; max-width: none; } }
+/* Too narrow for all of it in one line, so the acts stand in a line of their own. */
+@media (max-width: 1259px) { .bar__acts { flex-basis: 100%; margin-block-start: 0; } }
+@media (min-width: 900px) { .bar { padding: 20px 32px 0; } }
+</style>

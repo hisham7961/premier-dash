@@ -6,6 +6,7 @@ import { computed } from 'vue';
 import { navigationOf, pageAt } from '../lib/center.js';
 import { LEGAL_CENTER } from '../lib/legalModules.js';
 import { STRATEGY_CENTER } from '../lib/strategy/center.js';
+import { WORKFORCE_CENTER } from '../lib/workforce/center.js';
 import { leadsTo, menuOf } from '../components/SideNav.vue';
 import { tIn, useI18n } from '../i18n/index.js';
 import { useAuthStore } from '../stores/auth.js';
@@ -64,7 +65,8 @@ export function useNamedPages() {
         /** The pages of a center, for the box that stands in it. */
         ofTheCenter: computed(() => pagesOf(LEGAL_CENTER, 'group')),
         ofStrategy: computed(() => pagesOf(STRATEGY_CENTER, 'group')),
+        ofWorkforce: computed(() => pagesOf(WORKFORCE_CENTER, 'group')),
         /** Everything, for the box in the top bar. The reader's own account is on no menu but their own. */
-        everywhere: computed(() => [...menu(), { ...called('/settings', ['nav.settings'], [], 'nav.settings'), within: null }, ...pagesOf(LEGAL_CENTER), ...pagesOf(STRATEGY_CENTER)]),
+        everywhere: computed(() => [...menu(), { ...called('/settings', ['nav.settings'], [], 'nav.settings'), within: null }, ...pagesOf(LEGAL_CENTER), ...pagesOf(STRATEGY_CENTER), ...pagesOf(WORKFORCE_CENTER)]),
     };
 }

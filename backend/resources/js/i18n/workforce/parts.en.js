@@ -1,0 +1,66 @@
+/* What the shared parts of the center say. */
+export default {
+    region: {
+        empty: 'Nothing is on record here yet.',
+        narrowed: 'Nothing here fits what is chosen above.',
+        withheld: 'Part of this rests on something you do not have access to and is left out.',
+        stale: 'Part of this is older than it should be.',
+    },
+    being: { ai: 'AI employee', human: 'Colleague' },
+    nobody: 'Nobody is named',
+    states: {
+        figure: {
+            working: 'Working', meeting: 'In a meeting', reviewing: 'Reviewing', waiting_answer: 'Waits for an answer', waiting_approval: 'Waits for approval',
+            queued: 'Work is queued', available: 'Available', paused: 'Paused', stopping: 'Stopping', blocked: 'Blocked', failed: 'Failed', done: 'Done', off: 'Off', unknown: 'Not known',
+        },
+        order: {
+            requested: 'Asked for', draft: 'Draft', planned: 'Planned', queued: 'Queued', waiting: 'Waits for other work', retry_scheduled: 'Will be tried again', reopened: 'Opened again',
+            needs_answer: 'Needs an answer', needs_approval: 'Needs approval', blocked: 'Blocked', paused: 'Paused', failed: 'Failed', running: 'Under way', in_review: 'In review', stopping: 'Stopping',
+            completed: 'Completed', closed: 'Closed', cancelled: 'Cancelled', unknown: 'Not known',
+        },
+        deployment: { draft: 'Draft', testing: 'Being tested', in_review: 'In review', approved: 'Approved', active: 'Active', limited: 'Active with limits', suspended: 'Suspended', retired: 'Retired', unknown: 'Not known' },
+        office: { on: 'On', off: 'Off', paused: 'Paused', stopped: 'Stopped', none: 'Not opened', unknown: 'Not known' },
+        approval: { pending: 'Waits for a decision', approved: 'Approved', rejected: 'Turned down', withdrawn: 'Withdrawn', expired: 'Ran out', consumed: 'Approved and used', unknown: 'Not known' },
+        verdict: { passed: 'Passed', changes: 'Changes asked for', rejected: 'Rejected', escalated: 'Handed on to somebody else', none: 'Not reviewed yet', unknown: 'Not known' },
+    },
+    steps: { of: { one: '{done} of {n} step', other: '{done} of {n} steps' }, done: { one: '{n} step done, how many follow is not known', other: '{n} steps done, how many follow is not known' }, unknown: 'Steps not known yet' },
+    when: { since: 'Since {when}', heard: 'Last heard of {when}', asOf: 'As of {when}', unknown: 'When is not known', stale: 'Older than it should be' },
+    priority: { high: 'High priority', urgent: 'Urgent' },
+    risk: { routine: 'Routine', moderate: 'Moderate risk', sensitive: 'Sensitive' },
+    order: { due: 'Due {day}', late: 'Overdue since {day}' },
+    review: { checks: 'By the checks', person: 'By a reviewer', qualified: 'By a qualified person' },
+    result: { version: 'Version {n}', evidence: { one: '{n} source', other: '{n} sources' }, noEvidence: 'What it rests on' },
+    level: {
+        unknown: 'Level not set',
+        names: { 1: 'Level 1', 2: 'Level 2', 3: 'Level 3', 4: 'Level 4' },
+        means: { 1: 'Does the work it is given.', 2: 'Also watches by schedule and event, and tells.', 3: 'Also begins internal work of its own within its limits.', 4: 'Also plans and hands out work to other employees.' },
+    },
+    limit: { of: 'of', none: 'No limit set', unknown: 'Not known', estimated: 'Estimated', over: 'Used up' },
+    approval: { behalf: 'For {name}', asked: 'Asked {when}', until: 'Can be decided until {when}', decide: 'Decide', read: 'Read' },
+    events: {
+        none: 'Nothing has happened here yet.', other: 'Something was recorded', step: 'step {n} of {of}',
+        order_given: 'Work was given', order_stage: 'Work moved on', run_began: 'Work began', run_step: 'A step was done', run_ended: 'Work ended',
+        deliverable_made: 'A result was made', check_failed: 'A check was not passed', review_asked: 'A review was asked for', review_given: 'A review was given',
+        approval_asked: 'An approval was asked for', approval_given: 'An approval was given', meeting_opened: 'A meeting began', meeting_joined: 'Somebody joined the meeting', meeting_ended: 'The meeting ended',
+        message_sent: 'A message was written', deployment_stage: 'The standing of the employee changed', hold_placed: 'Work was held', hold_lifted: 'Work may go on',
+        schedule_missed: 'A planned time was missed', layout_changed: 'The rooms were changed', person_standing: 'A colleague said whether they are there',
+    },
+    choose: { find: 'Name, title or department', kind: 'Who is shown', all: 'All', ai: 'AI employees', human: 'Colleagues', nobody: 'Nobody works in this office yet.', noneFound: 'Nobody fits these words.' },
+    stop: {
+        stop: 'Stop', pause: 'Pause', reason: 'Reason', reasonHint: 'Kept with it, for whoever looks it up later.', reasonMissing: 'Say why, in a few words.',
+        stopTitle: { work: 'Stop “{name}”?', employee: 'Stop {name}?', department: 'Stop the department {name}?', office: 'Stop the office {name}?' },
+        pauseTitle: { work: 'Pause “{name}”?', employee: 'Pause {name}?', department: 'Pause the department {name}?', office: 'Pause the office {name}?' },
+        stopBody: {
+            work: 'It ends after the step it is at. What was done so far is kept, and it does not go on by itself.',
+            employee: 'Its work ends after the step it is at and it takes no more. What was done so far is kept.',
+            department: 'The work of its employees ends after the step it is at and they take no more. Other departments go on.',
+            office: 'The work of every employee of this office ends after the step it is at. Other offices and the rest of the application go on.',
+        },
+        pauseBody: {
+            work: 'It waits after the step it is at, and goes on from there.',
+            employee: 'Its work waits after the step it is at and it begins nothing. It goes on from there.',
+            department: 'The work of its employees waits and nothing begins. It goes on from there. Other departments go on.',
+            office: 'All work of this office waits and nothing begins. It goes on from there. Other offices and the rest of the application go on.',
+        },
+    },
+};
