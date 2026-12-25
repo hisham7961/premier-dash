@@ -70,6 +70,8 @@ const props = defineProps({
     addsUp: { type: Function, default: null },
     /** How many rows are in view until somebody asks for the others. What decides is to be among the first. */
     most: { type: Number, default: null },
+    /** In a frame of its own, where nothing round it has drawn one. On a phone each card has its own. */
+    framed: { type: Boolean, default: false },
 });
 const emit = defineEmits(['sort', 'retry']);
 
@@ -121,7 +123,7 @@ function ariaSort(column) {
 </script>
 
 <template>
-    <div class="table-wrap">
+    <div class="table-wrap" :class="{ 'table-wrap--framed': framed }">
         <StateBlock v-if="loading" state="loading" :rows="6" />
         <!-- `:retryable` follows the state: there is nothing to try again for a permission
              the reader has not been granted, and offering it is how a refusal reads as a
@@ -238,6 +240,13 @@ function ariaSort(column) {
         linear-gradient(to left, var(--surface) 30%, transparent) right / 32px 100% no-repeat local,
         radial-gradient(farthest-side at 0 50%, var(--edge-shade), transparent) left / 14px 100% no-repeat scroll,
         radial-gradient(farthest-side at 100% 50%, var(--edge-shade), transparent) right / 14px 100% no-repeat scroll;
+}
+@media (min-width: 641px) {
+    .table-wrap--framed {
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+    }
 }
 /* A date is a unit; breaking "Dec 13, 2026" over three lines doubles the row height. */
 .table td.td--nowrap {
