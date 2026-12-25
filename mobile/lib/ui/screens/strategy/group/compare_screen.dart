@@ -619,7 +619,7 @@ class _Reports extends StatelessWidget {
           SaidLines(data['said']),
           if (reports.isEmpty && groups != null)
             LinkLine(told(context, 'reports.toGroups'), groups),
-          for (final one in reports) _report(context, one),
+          for (final (at, one) in reports.indexed) _report(context, one, isNewest: at == 0),
         ],
       ],
     );
@@ -632,7 +632,8 @@ class _Reports extends StatelessWidget {
     _ => null,
   };
 
-  Widget _report(BuildContext context, Json one) {
+  /// The newest is read here, and what older ones came to is behind a line.
+  Widget _report(BuildContext context, Json one, {required bool isNewest}) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final called = calledIn(context, answer.scope['companies']);
@@ -667,26 +668,41 @@ class _Reports extends StatelessWidget {
         ),
       ],
       rows: [
-        for (final row in totals)
-          RowTile(
-            title: _said(strings, row['what']) ?? '',
-            figure: MetricText(Metric.from(row['all']), strong: true),
-            children: [
-              for (final part in const ['companies', 'eliminations', 'adjustments'])
-                FactRow(told(context, 'reports.$part'), child: MetricText(Metric.from(row[part]))),
-              SaidLines([
-                for (final note in figureNotes(
-                  [
-                    for (final part in const ['all', 'companies', 'eliminations', 'adjustments'])
-                      (told(context, 'reports.$part'), Metric.from(row[part])),
-                  ],
-                  strings,
-                  basis: true,
-                ))
-                  note.all ? note.text : '${formats.list(note.labels)}: ${note.text}',
-              ], isQuiet: true),
-            ],
-          ),
+        Folded(
+          title: told(context, 'reports.figures'),
+          open: isNewest,
+          flush: true,
+          children: [
+            for (final row in totals)
+              RowTile(
+                title: _said(strings, row['what']) ?? '',
+                figure: MetricText(Metric.from(row['all']), strong: true),
+                children: [
+                  for (final part in const ['companies', 'eliminations', 'adjustments'])
+                    FactRow(
+                      told(context, 'reports.$part'),
+                      child: MetricText(Metric.from(row[part])),
+                    ),
+                  SaidLines([
+                    for (final note in figureNotes(
+                      [
+                        for (final part in const [
+                          'all',
+                          'companies',
+                          'eliminations',
+                          'adjustments',
+                        ])
+                          (told(context, 'reports.$part'), Metric.from(row[part])),
+                      ],
+                      strings,
+                      basis: true,
+                    ))
+                      note.all ? note.text : '${formats.list(note.labels)}: ${note.text}',
+                  ], isQuiet: true),
+                ],
+              ),
+          ],
+        ),
       ],
       foot: [
         for (final MapEntry(key: what, :value) in mapOf(one['owners']).entries)

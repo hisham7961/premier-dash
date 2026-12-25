@@ -71,7 +71,7 @@ export default {
         reports: 'Added up, from finished reports',
     },
     reports: {
-        what: 'Figure', companies: 'Companies', eliminations: 'Between them, taken out', adjustments: 'Adjustments', all: 'Together',
+        figures: 'What they come to together', what: 'Figure', companies: 'Companies', eliminations: 'Between them, taken out', adjustments: 'Adjustments', all: 'Together',
         holds: 'Holds', inPart: 'Held in part', notInIt: 'Not in it', finished: 'Finished', incomplete: 'Some figures were missing when it was made.', unreconciled: 'What the companies owe one another did not fully match.',
         outside: { result: 'Of the result, for owners outside the group', net_worth: 'Of the net worth, for owners outside the group' }, open: 'Open the report', toGroups: 'Go to the groups',
     },

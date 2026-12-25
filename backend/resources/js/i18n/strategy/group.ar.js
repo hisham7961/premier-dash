@@ -75,7 +75,7 @@ export default {
         reports: 'المجموع من تقارير مكتملة',
     },
     reports: {
-        what: 'الرقم', companies: 'الشركات', eliminations: 'ما بينها، بعد استبعاده', adjustments: 'التسويات', all: 'المجموع',
+        figures: 'ما تبلغه معًا', what: 'الرقم', companies: 'الشركات', eliminations: 'ما بينها، بعد استبعاده', adjustments: 'التسويات', all: 'المجموع',
         holds: 'يشمل', inPart: 'مملوكة جزئياً', notInIt: 'ليس فيه', finished: 'اكتمل', incomplete: 'كانت بعض الأرقام ناقصة عند إعداده.', unreconciled: 'لم يتطابق تماماً ما للشركات بعضها على بعض.',
         outside: { result: 'من النتيجة، لمالكين من خارج المجموعة', net_worth: 'من صافي القيمة، لمالكين من خارج المجموعة' }, open: 'فتح التقرير', toGroups: 'الانتقال إلى المجموعات',
     },

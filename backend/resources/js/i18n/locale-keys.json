@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 24925,
-    "web_count": 22503,
-    "handset_count": 19100,
+    "count": 24926,
+    "web_count": 22504,
+    "handset_count": 19101,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -19774,6 +19774,7 @@
         "strategy.group.reports.all",
         "strategy.group.reports.companies",
         "strategy.group.reports.eliminations",
+        "strategy.group.reports.figures",
         "strategy.group.reports.finished",
         "strategy.group.reports.holds",
         "strategy.group.reports.inPart",
