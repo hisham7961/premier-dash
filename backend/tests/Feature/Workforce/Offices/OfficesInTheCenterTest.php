@@ -150,6 +150,15 @@ final class OfficesInTheCenterTest extends TestCase
         $this->state($guard, $this->oursOffice, ['state' => 'stopped', 'reason' => 'Something looks wrong'])->assertOk();
         $this->assertFalse(app(WorkforceSwitch::class)->worksFor($this->seen($this->oursOffice)));
         $this->assertTrue(app(WorkforceSwitch::class)->isOnFor($this->seen($this->oursOffice)));
+        // Whoever stopped it may not lift the stop, neither at once nor by way of a pause. Whoever governs may, and says why.
+        $this->state($guard, $this->oursOffice, ['state' => 'on', 'reason' => 'It was nothing'])->assertUnprocessable()->assertJsonPath('problems', ['not_permitted']);
+        $this->state($guard, $this->oursOffice, ['state' => 'paused', 'reason' => 'It was nothing'])->assertUnprocessable()->assertJsonPath('problems', ['not_permitted']);
+        $governor = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_GOVERN], $books);
+        $this->state($governor, $this->oursOffice, ['state' => 'on'])->assertUnprocessable()->assertJsonPath('problems', ['say_why_it_goes_on']);
+        $this->state($governor, $this->oursOffice, ['state' => 'on', 'reason' => 'Looked into'])->assertOk();
+        // To govern is not to stop, and a pause is lifted by whoever may set it.
+        $this->state($governor, $this->oursOffice, ['state' => 'paused', 'reason' => 'Invented'])->assertUnprocessable()->assertJsonPath('problems', ['not_permitted']);
+        $this->state($guard, $this->oursOffice, ['state' => 'paused', 'reason' => 'A holiday'])->assertOk();
         $this->state($guard, $this->oursOffice, ['state' => 'on'])->assertOk();
 
         $this->state($this->insider, $this->oursOffice, ['state' => 'off'])->assertOk();

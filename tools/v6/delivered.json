@@ -43,9 +43,9 @@
  },
  "S21.1": {
   "state": "implemented",
-  "evidence": "backend/resources/js/office/stage/rooms.js backend/resources/js/office/stage/walls.js backend/resources/js/office/stage/light.js backend/resources/js/office/stage/dress.js tools/office/space/furniture.py backend/resources/office/NOTICES.md",
+  "evidence": "backend/resources/js/office/stage/rooms.js backend/resources/js/office/stage/walls.js backend/resources/js/office/stage/light.js backend/resources/js/office/stage/dress.js tools/office/space/interior.py backend/resources/office/NOTICES.md",
   "tests": [],
-  "remaining": "Looked at in the invented offices by day and evening; the owner's own word on the look is still to come."
+  "remaining": "Built to the look the owner approved and laid beside it by day and in the evening; the owner's own word on it is still to come."
  },
  "S21.2": {
   "state": "tested",
@@ -67,9 +67,12 @@
  },
  "S21.9": {
   "state": "partial",
-  "evidence": "backend/resources/js/office/stage/light.js backend/resources/js/office/stage/lamps.js",
-  "tests": [],
-  "remaining": "Day and evening stand and are switched by setLight. The labels in the reader's language are drawn by the page (piece office)."
+  "evidence": "backend/resources/js/office/stage/light.js backend/resources/js/office/stage/lamps.js backend/resources/js/office/stage/glow.js backend/resources/js/office/stage/marks.js",
+  "tests": [
+   "the sun goes from east to west and is highest at noon",
+   "the light of a lamp falls off, ends at a wall, and burns only for whom it burns"
+  ],
+  "remaining": "Day and evening stand and are switched by setLight, the hour by setHour. The labels in the reader's language are drawn by the page of piece office over the picture (onSpots)."
  },
  "S22.2": {
   "state": "partial",
@@ -92,7 +95,7 @@
   "state": "tested",
   "evidence": "backend/resources/js/office/stage/quality.js backend/resources/js/office/stage/furniture.js backend/resources/js/office/stage/index.js backend/resources/js/office/files.js",
   "tests": [
-   "the files of the rooms stay within their weight: 2 MB before the first picture, 4 MB in all",
+   "the files of the rooms stay within their weight: 2 MB before the first picture, 5 MB in all",
    "the picture gets plainer when most pictures come late, and not for one that does",
    "the walls of a floor are joined into few shapes, and none of their faces is lost"
   ],
@@ -195,17 +198,20 @@
    "the camera comes to rest, and is there at once when nothing may move",
    "the whole of every floor is in the first picture, on a wide screen and on a phone"
   ],
-  "remaining": "The camera is whole: nearer, aside, round, whole, room, figure, following, floor, by mouse, fingers and keys. The choice of a company and department is the page's (piece office)."
+  "remaining": "The camera is whole: nearer, aside, round, the whole, room, figure, following, floor, by mouse, fingers and keys. Going to a company and to a building waits for the view of the building (piece tower) and the page (piece office)."
  },
  "S23E.11": {
   "state": "partial",
-  "evidence": "backend/resources/js/office/stage/rooms.js backend/resources/js/office/stage/walls.js backend/resources/js/office/stage/dress.js",
+  "evidence": "backend/resources/office/roomsets.json backend/resources/office/furniture.json backend/resources/js/office/samples.js backend/resources/js/office/plan.js",
   "tests": [
    "every door of the plan has its leaf in a wall, and every closed room a wall in its colour",
    "every kind of furniture has its shape, near and far, as large as the plan takes it for",
-   "there is a chair at every place one sits at, not every desk is the same, and all is so again tomorrow"
+   "there is a chair at every place one sits at, not every desk is the same, and all is so again tomorrow",
+   "every set of a room can be laid in a house, on each floor with the meeting room at the same place",
+   "a floor of three rooms is laid by the same rule as one of nine",
+   "no floor of the samples has a fault, and what stands in a cut corner stands nowhere"
   ],
-  "remaining": "Any layout is drawn, with floors, rooms, finishes and tints. Planning and arranging a layout is the piece office."
+  "remaining": "Any layout is drawn; the room sets and the rule by which a floor is laid stand and are tested. Planning it from the registry is the piece provision, arranging it by hand the piece arrange."
  },
  "S23E.12": {
   "state": "partial",
@@ -220,10 +226,10 @@
   "state": "partial",
   "evidence": "backend/resources/js/office/stage/furniture.js backend/resources/js/office/stage/quality.js backend/resources/js/office/stage/index.js tools/office/space/shape.py",
   "tests": [
-   "the files of the rooms stay within their weight: 2 MB before the first picture, 4 MB in all",
+   "the files of the rooms stay within their weight: 2 MB before the first picture, 5 MB in all",
    "the picture gets plainer when most pictures come late, and not for one that does"
   ],
-  "remaining": "Rooms: 41 draws and up to 107,000 triangles with shadows for a whole floor. Budgets for skeletons and ways belong to cast and move; frame times on real devices are not measured."
+  "remaining": "Rooms: 1.8 MB before the first picture, 4.8 MB in all; the invented group with 60 people stays within 250 draws and 600,000 triangles on the middle quality. Compressed shapes are quantised only. Time on a real screen is not measured: the graphics here are worked out by the processor."
  },
  "M8": {
   "state": "partial",
@@ -251,9 +257,44 @@
  },
  "A4.2": {
   "state": "implemented",
-  "evidence": "tools/office/space/furniture.py tools/office/space/build.py backend/resources/office/NOTICES.md",
+  "evidence": "tools/office/space/interior.py tools/office/space/build.py backend/resources/office/NOTICES.md",
   "tests": [],
   "remaining": "Shapes and composition of the rooms are made here; six CC0 surfaces are recorded with author and hash. The people are the piece cast."
+ },
+ "L1": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/stage/walls.js backend/resources/js/office/stage/rooms.js backend/resources/js/office/stage/surfaces.js backend/resources/js/office/stage/lamps.js backend/resources/js/office/stage/dress.js backend/resources/js/office/stage/mirror.js backend/resources/js/office/stage/glow.js backend/resources/office/roomsets.json tools/office/space/interior.py",
+  "tests": [
+   "every kind of furniture has its shape, near and far, as large as the plan takes it for",
+   "the light of a lamp falls off, ends at a wall, and burns only for whom it burns",
+   "no floor of the samples has a fault, and what stands in a cut corner stands nowhere",
+   "a floor of three rooms is laid by the same rule as one of nine"
+  ],
+  "remaining": ""
+ },
+ "L2": {
+  "state": "partial",
+  "evidence": "backend/resources/js/office/stage/tower/index.js backend/resources/js/office/stage/tower/house.js backend/resources/js/office/stage/tower/shapes.js backend/resources/js/office/stage/tower/look.js backend/resources/js/office/stage/tower/life.js backend/resources/js/office/stage/tower/stack.js backend/resources/js/office/stage/tower/garden.js backend/resources/js/office/stage/tower/dots.js",
+  "tests": [
+   "houses of one to twelve floors stand as high as their floors, whole in the picture on a wide screen and on a phone",
+   "light tells the truth: a quiet floor is quiet, work and a meeting light their own room, and leaving ends it",
+   "the lantern goes up through the rooms where people meet, and a house without one in its middle has none",
+   "the maps of the floors lie one above the other on one sheet and are not mixed",
+   "a house of any height stays within its measure of triangles, and every number in it is one",
+   "the materials of the rooms still have the places in their shader where the house takes hold"
+  ],
+  "remaining": "The house, its floors, day and evening and the lantern stand. The people of the upper floors take their places only once motion moves the bodies of all floors that stage.shown() names; it moves those of one floor. Five lines in motion/index.js, tried and handed over."
+ },
+ "L3": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/stage/tower/path.js backend/resources/js/office/stage/tower/index.js backend/resources/js/office/stage/index.js backend/resources/js/office/engine.js",
+  "tests": [
+   "the way in is one move: no jump, the same back, never under the ground, and what is above is gone before the eye comes",
+   "whoever walks around the house stays before it and above the ground, and Home brings back the whole",
+   "a look from the street finds the floor it meets, and nothing beside the house",
+   "the plate of every floor begins at its own slab, one below the other, inside the picture"
+  ],
+  "remaining": "Keys and pointer were tried in the look tool; the list itself is the page's and calls view.goTo."
  },
  "L4": {
   "state": "tested",
@@ -273,5 +314,26 @@
    "two bring each other something, and three bring something to one: one after the other, and everybody is back"
   ],
   "remaining": "The folder is not seen until the people of the piece cast have hold(); the lantern, two beside each other and people on all floors of the building seen from outside are the second half; the events come from the piece office."
+ },
+ "L6": {
+  "state": "partial",
+  "evidence": "backend/resources/js/office/stage/marks.js backend/resources/js/office/stage/furniture.js backend/resources/js/office/stage/lamps.js backend/resources/js/office/stage/index.js backend/resources/js/office/motion/index.js",
+  "tests": [
+   "what waits is counted, not told: folders and cards by number, and more than nine as nine",
+   "the light over a table burns once somebody of the meeting sits there, and until it is over",
+   "the light of a lamp falls off, ends at a wall, and burns only for whom it burns"
+  ],
+  "remaining": "The engine shows all of it (mark, work, meeting, setCounts). The counts themselves come from the page of piece office, which has to hand in how many records wait at a desk and at a board."
+ },
+ "L8": {
+  "state": "partial",
+  "evidence": "backend/resources/js/office/stage/tower/house.js backend/resources/js/office/stage/tower/sign.js backend/resources/js/office/stage/tower/table.js backend/resources/js/office/table.js backend/resources/js/office/contract.js",
+  "tests": [
+   "a building keeps its face: said, or from its name, and offices differ",
+   "the name on the wall is whole and within it, in Arabic and in English, however long",
+   "on the table windows are lit as the share says: none for none, all for all, at least one for a little",
+   "one to twelve offices stand on the table without touching"
+  ],
+  "remaining": "The building and the table stand in the engine. The page has to open the table with the offices its reader may open, and to give name and character from the registry."
  }
 }
