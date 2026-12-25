@@ -251,6 +251,22 @@
   ],
   "remaining": ""
  },
+ "S4.3": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, docs/v6/data/chief.md, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue",
+  "tests": [
+   "test_the_chief_of_staff_begins_by_itself_only_what_is_routine_and_when_it_may",
+   "test_it_carries_out_nothing_more_than_whoever_asked_may",
+   "test_words_in_a_request_give_nobody_more_than_they_may",
+   "test_the_list_says_what_comes_first_and_why",
+   "test_a_matter_of_strategy_is_decided_on_the_board_of_the_company_and_nowhere_else",
+   "a wish in own words becomes a plan at once: who does what, what waits, what it costs, will not do and misses",
+   "the projects stand in the order of what comes first, with why, how far each is and who answers for it",
+   "test_a_time_that_is_named_is_the_time_it_is_about",
+   "test_one_wish_for_a_model_is_one_call_and_what_it_said_stays_with_the_words"
+  ],
+  "remaining": "The phone: asking, projects, one project. A project begun by an alert or a time comes with ops"
+ },
  "S4.4": {
   "state": "tested",
   "evidence": "backend/app/Domain/Workforce/Quality/Auditing.php backend/app/Domain/Workforce/Quality/WhoMayReview.php backend/app/Domain/Workforce/Quality/AiLook.php backend/tests/Feature/Workforce/Quality/AuditingTest.php backend/app/Domain/Workforce/Quality/ReadsAColleaguesWork.php backend/tests/Feature/Workforce/Quality/IndependenceTest.php backend/resources/js/pages/workforce/quality/QualityPage.vue backend/resources/js/pages/workforce/quality/ReviewPage.vue backend/resources/js/pages/workforce/quality/qualityPages.test.mjs backend/tests/Feature/Workforce/Quality/HeldReviewsTest.php",
@@ -629,6 +645,18 @@
   ],
   "remaining": "The page of the board on the web and on the phone comes with the piece work"
  },
+ "S8.2": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/app/Domain/Workforce/Orders, backend/app/Domain/Workforce/Plans/OpensATask.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue",
+  "tests": [
+   "test_a_plan_somebody_said_yes_to_is_carried_out_and_joined",
+   "test_an_employee_opens_one_piece_of_work_for_itself_which_a_person_lets_begin",
+   "test_somebody_who_may_not_begin_a_plan_asks_for_the_yes_and_it_begins_with_it",
+   "each part tells how it stands by its piece of work alone",
+   "test_the_whole_of_another_version_is_what_it_would_be_if_it_were_asked_for_now"
+  ],
+  "remaining": "Work on a schedule and by an event comes with ops. The phone: asking, projects, one project"
+ },
  "S8.3": {
   "state": "partial",
   "evidence": "backend/app/Models/WorkforceOrder.php backend/app/Domain/Workforce/Orders/OrderDraft.php backend/app/Http/Support/WorkforceOrderView.php",
@@ -691,6 +719,22 @@
   ],
   "remaining": "The same on the phone"
  },
+ "S8.8": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/app/Domain/Workforce/Plans/PlanCheck.php, backend/app/Domain/Workforce/Work/RunCarrier.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue",
+  "tests": [
+   "test_a_plan_somebody_changes_is_held_to_the_same_rules",
+   "test_a_step_that_fails_and_may_be_missing_keeps_nobody_waiting",
+   "test_a_step_whose_result_a_person_refuses_does_not_count_and_the_project_says_so",
+   "test_a_step_that_waits_for_a_person_too_long_is_gone_without",
+   "test_a_changed_plan_wants_its_own_yes_and_keeps_what_is_done_and_still_fits",
+   "a step stands in the column it begins in, and one that is tied to none stands beside them",
+   "each part tells how it stands by its piece of work alone",
+   "test_a_plan_holds_to_the_days_it_was_made_for",
+   "test_a_plan_that_cannot_begin_by_policy_leaves_nothing_on_the_board"
+  ],
+  "remaining": "The phone: the plan of a project as a list"
+ },
  "S8.9": {
   "state": "partial",
   "evidence": "backend/app/Domain/Workforce/Work/RunBook.php backend/app/Domain/Workforce/Work/RunTurns.php",
@@ -722,6 +766,34 @@
    "the_same_given_twice_to_a_department_is_one_piece_of_work"
   ],
   "remaining": ""
+ },
+ "S8.12": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue",
+  "tests": [
+   "test_the_same_request_in_both_languages_is_the_same_plan",
+   "test_what_is_missing_is_one_question_and_the_answer_completes_the_plan",
+   "test_it_gives_each_step_to_its_role_and_says_who_is_missing_in_an_empty_office_a_half_full_one_and_a_full_one",
+   "test_a_project_goes_from_the_request_to_the_decision",
+   "one question comes first, its answer goes with the same words, and the plan follows",
+   "who is missing is settled by one press, and what was settled goes with the words when they are asked for",
+   "test_a_yes_of_the_board_to_one_result_is_no_yes_to_the_next",
+   "test_a_yes_at_the_gate_that_cannot_begin_says_why_and_can_be_said_again"
+  ],
+  "remaining": "The phone: asking, projects, one project"
+ },
+ "S8.13": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/app/Domain/Workforce/Plans/LaysBefore.php, backend/app/Domain/Workforce/Plans/ResultDecision.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue",
+  "tests": [
+   "test_a_matter_of_strategy_is_decided_on_the_board_of_the_company_and_nowhere_else",
+   "test_a_legal_matter_waits_at_the_gate_for_somebody_who_may_approve_it",
+   "test_versions_of_the_plan_stay_readable",
+   "the result is decided with a note and what follows; where the board or an approval decides, the way there is shown",
+   "test_each_part_tells_when_it_was_done_and_what_came_of_it_and_the_project_what_happened",
+   "test_legal_work_asked_for_alone_is_reviewed_and_decided_on_as_in_its_playbook"
+  ],
+  "remaining": "The phone: projects and one project"
  },
  "S9.7": {
   "state": "partial",
