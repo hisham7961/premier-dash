@@ -25,7 +25,7 @@ final class AboutAnEmployee implements SaysWhatIsAsked
                 ->items('acts_asked', self::acts($asked['acts'] ?? []))
                 ->typed('purpose', $asked['purpose'] ?? null)->typed('why', $asked['because'] ?? null)
                 ->day('until', $asked['ends_at'] ?? null),
-            ApprovalOperation::WORKFORCE_WORK_APPROVE => $said->typed('purpose', $asked['purpose'] ?? null)
+            ApprovalOperation::WORKFORCE_WORK_APPROVE => $said->typed('purpose', WhatIsAsked::purpose($request))
                 ->items('acts_asked', self::acts($asked['acts'] ?? [])),
             default => $said->typed('purpose', $asked['purpose'] ?? null),
         };
@@ -35,23 +35,23 @@ final class AboutAnEmployee implements SaysWhatIsAsked
 
     /**
      * @param  array<array-key, mixed>  $keys
-     * @return list<array{title: string, title_ar: string, href: null}>
+     * @return list<array{en: string, ar: string}>
      */
     private static function permissions(array $keys): array
     {
         return array_values(array_map(static function (mixed $key): array {
             [, $name, $nameAr] = Permissions::catalogue()[$key] ?? [null, (string) $key, (string) $key];
 
-            return ['title' => $name, 'title_ar' => $nameAr, 'href' => null];
+            return ['en' => $name, 'ar' => $nameAr];
         }, $keys));
     }
 
     /**
      * @param  array<array-key, mixed>  $keys
-     * @return list<array{title: string, title_ar: string, href: null}>
+     * @return list<array{en: string, ar: string}>
      */
     private static function acts(array $keys): array
     {
-        return array_values(array_map(static fn (mixed $key): array => ['title' => (string) __('workforce_gov.acts.'.$key, [], 'en'), 'title_ar' => (string) __('workforce_gov.acts.'.$key, [], 'ar'), 'href' => null], $keys));
+        return array_values(array_map(static fn (mixed $key): array => ['en' => (string) __('workforce_gov.acts.'.$key, [], 'en'), 'ar' => (string) __('workforce_gov.acts.'.$key, [], 'ar')], $keys));
     }
 }

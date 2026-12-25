@@ -25,6 +25,12 @@ final readonly class HoldsInForce implements Holds
         return $this->nearestToTheWhole($this->over($acting)->standing())?->told();
     }
 
+    /** The same of a piece of work of an employee, whoever asks. What somebody does with their own hands is under no hold. */
+    public function onTheWork(WorkforceOrder $order): ?Hold
+    {
+        return $order->deployment_id === null ? null : $this->nearestToTheWhole(self::above((int) $order->office_id, $order, (int) $order->deployment_id)->standing())?->told();
+    }
+
     /** The money of the office was stopped: what is free goes on. */
     public function onTheMoneyOf(WorkforceOffice $office): ?Hold
     {
@@ -43,11 +49,15 @@ final readonly class HoldsInForce implements Holds
     /** @return Builder<WorkforceHold> */
     private function over(ActingFor $acting): Builder
     {
-        $office = (int) $acting->office->id;
-        $chain = WorkChain::of($acting->order);
+        return self::above((int) $acting->office->id, $acting->order, $acting->deployment === null ? null : (int) $acting->deployment->id);
+    }
+
+    /** @return Builder<WorkforceHold> */
+    private static function above(int $office, ?WorkforceOrder $order, ?int $deployment): Builder
+    {
+        $chain = WorkChain::of($order);
         $orders = array_map(static fn (WorkforceOrder $one): int => (int) $one->id, $chain);
         $schedules = array_values(array_filter(array_map(static fn (WorkforceOrder $one): int => $one->came_from === 'schedule' ? (int) $one->came_from_id : 0, $chain)));
-        $deployment = $acting->deployment === null ? null : (int) $acting->deployment->id;
         $at = $deployment === null ? null : WorkforceDeployment::query()->whateverTheOffice()->where('office_id', $office)->whereKey($deployment)->value('department_id');
         $departments = WorkChain::departments($at === null ? null : (int) $at, $office);
 

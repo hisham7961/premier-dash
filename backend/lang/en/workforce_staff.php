@@ -9,6 +9,9 @@ return [
     'own_role' => 'A role of our own',
 
     'problems' => [
+        'unknown:record' => 'What this request was about is not there any more.',
+        'state_moved' => 'What this request was about has changed since. Look at it as it is now.',
+        'office_is_closed_to_you' => 'This office is not open to you now.',
         'not_permitted' => 'You may not do this in this office.',
         'changed_meanwhile' => 'Somebody changed this while you were looking at it. Look at it as it is now, and then decide again.',
         'say_why' => 'Say why. Whoever works with this employee will read it.',

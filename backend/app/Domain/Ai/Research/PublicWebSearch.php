@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Research;
 
-use App\Domain\Access\Permissions;
 use App\Domain\Access\AuthorityCeiling;
+use App\Domain\Access\Permissions;
 use App\Domain\Access\WhoPays;
 use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Ai\Budget\Reservation;

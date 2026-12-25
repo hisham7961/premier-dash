@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Domain\Access\NobodySpends;
-use App\Domain\Access\SpendsForAnEmployee;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\NobodySpends;
 use App\Domain\Access\Permissions;
+use App\Domain\Access\SpendsForAnEmployee;
 use App\Domain\Ai\Gateway\AiGateway;
 use App\Domain\Intelligence\SqlMoneyFold;
 use App\Domain\Money\CurrencyConverter;

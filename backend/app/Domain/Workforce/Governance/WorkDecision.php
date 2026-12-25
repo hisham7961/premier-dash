@@ -7,6 +7,7 @@ namespace App\Domain\Workforce\Governance;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HoldsItsRecord;
 use App\Domain\Approvals\NamesWhoPrepared;
+use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Offices\OfficeTrail;
 use App\Domain\Workforce\Orders\OrderBoard;
@@ -43,6 +44,8 @@ final readonly class WorkDecision implements DecisionRule, HoldsItsRecord, Names
         return match (true) {
             $order === null => ['unknown:record'],
             ! $this->isTheSame($order, $request) => ['state_moved'],
+            // What it is about may be a record that is kept from them.
+            TaskBoard::keepsFrom($order->task()->withoutGlobalScopes()->firstOrFail(), $by) !== [] => ['not_permitted'],
             default => $this->inside->whyNot($request, $by, static fn (WorkforceOffice $office): array => []),
         };
     }

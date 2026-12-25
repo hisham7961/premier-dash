@@ -129,6 +129,7 @@ return [
     ],
 
     'about' => [
+        'kept' => 'بشأن سجل غير متاح لك',
         'version' => ':name، النسخة :number',
         'grant' => 'صلاحيات إضافية لمدة محددة: :name',
         'work' => 'عمل :name: :title',

@@ -48,7 +48,7 @@ final readonly class WorkRequests
 
         $payload = [
             'order' => (int) $order->id, 'deployment' => $order->deployment_id, 'acts' => $acts, 'aim' => trim((string) $order->input_digest), 'plan' => (int) $order->plan_version,
-            'purpose' => $order->purpose, 'limits' => $order->limits, 'risk' => $order->risk, 'work_kind' => $order->kind,
+            'limits' => $order->limits, 'risk' => $order->risk, 'work_kind' => $order->kind,
         ];
 
         return $this->gate->ask($office, ApprovalOperation::WORKFORCE_WORK_APPROVE, $order, (string) $order->plan_version, $payload, User::query()->findOrFail($order->on_behalf_of), about: ['deployment' => $order->deployment_id, 'order' => (int) $order->id]);

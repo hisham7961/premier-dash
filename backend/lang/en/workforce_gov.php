@@ -134,6 +134,7 @@ return [
     ],
 
     'about' => [
+        'kept' => 'about a record that is not open to you',
         'version' => ':name, version :number',
         'grant' => 'More permissions for :name for a time',
         'work' => 'Work of :name: :title',

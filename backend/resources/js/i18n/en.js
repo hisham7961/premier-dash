@@ -15375,6 +15375,24 @@ export default {
                     budget: {
                         ended: 'Budget of a workforce office ended',
                     },
+                    hold: {
+                        placed: 'Work put to rest',
+                        lifted: 'Work let go on',
+                    },
+                    policy: {
+                        set: 'Rule for the workforce set',
+                        ended: 'Rule for the workforce ended',
+                    },
+                    grant: {
+                        asked: 'More permissions asked for an AI employee',
+                        given: 'More permissions given to an AI employee',
+                        refused: 'More permissions refused to an AI employee',
+                        taken_back: 'Permissions of an AI employee taken back',
+                    },
+                    work: {
+                        approved: 'Work of an AI employee approved',
+                        refused: 'Work of an AI employee refused',
+                    },
                     cost: {
                         billed: 'Late bill of a paid call entered',
                         divided: 'How a group divides what its workforce costs decided',
