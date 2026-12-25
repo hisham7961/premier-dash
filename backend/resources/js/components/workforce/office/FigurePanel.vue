@@ -1,0 +1,167 @@
+<script setup>
+/*
+ * Whoever is chosen in the picture: who it is, how they stand and why, what they do with the steps that were
+ * done, what comes next, what came out, who stands over them, and what the reader may do. All of it is one
+ * answer of the server, and every act goes through the page or the dialog that has it.
+ */
+import { computed, ref, watch } from 'vue';
+import FirstFew from '../../FirstFew.vue';
+import GiveWork from '../work/GiveWork.vue';
+import LevelNote from '../shared/LevelNote.vue';
+import MarkSign from '../../office/MarkSign.vue';
+import MoneyText from '../../MoneyText.vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
+import OpenableName from '../../OpenableName.vue';
+import ProgressBar from '../../ProgressBar.vue';
+import ResourceState from '../../ResourceState.vue';
+import RestDialog from '../shared/RestDialog.vue';
+import SideCard from './SideCard.vue';
+import SinceWhen from '../shared/SinceWhen.vue';
+import StepsOf from './StepsOf.vue';
+import UiButton from '../../UiButton.vue';
+import WhoFace from '../shared/WhoFace.vue';
+import WhoLine from '../shared/WhoLine.vue';
+import { formatDateTime } from '../../../lib/format.js';
+import { inLocale, saidIn } from '../../../lib/bilingual.js';
+import { isolateFigures } from '../../figureText.js';
+import { signOf, whoIs } from '../../../lib/workforce/office.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useUiStore } from '../../../stores/ui.js';
+import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
+
+const props = defineProps({
+    /** The figure of the picture; the panel is another one for another figure. */
+    figure: { type: Object, required: true },
+    zone: { type: String, default: undefined },
+    /** The picture is old, and so is what stands here. */
+    old: { type: Boolean, default: false },
+});
+const emit = defineEmits(['close', 'changed']);
+
+const { t, locale } = useI18n();
+const ui = useUiStore();
+const word = (key, values) => t(`workforce.office.panel.${key}`, values);
+const resource = useWorkforceResource((ask) => ask(`/figures/${props.figure.id}`));
+watch(() => JSON.stringify([props.figure.state, props.figure.since, props.figure.doing, props.figure.waiting]), () => resource.load());
+
+const told = computed(() => resource.data.value?.data ?? null);
+const who = computed(() => whoIs(props.figure));
+const name = computed(() => inLocale(who.value, 'name', locale.value));
+const about = computed(() => [inLocale(who.value, 'title', locale.value), inLocale(who.value, 'department', locale.value)].filter(Boolean));
+const doing = computed(() => props.figure.doing);
+const isCounted = computed(() => Number.isInteger(doing.value?.steps_known) && doing.value.steps_known > 0);
+const others = computed(() => (told.value?.doing ?? []).filter(({ id }) => id !== doing.value?.order));
+const lines = computed(() => [['next', others.value], ['heldUp', (told.value?.held_up ?? []).filter(({ id }) => id !== doing.value?.order)], ['done', told.value?.done ?? []]].filter(([, list]) => list.length > 0));
+const over = computed(() => ['manager', 'reviewer', 'answers_for_it'].map((key) => ({ key, who: told.value?.[key] ?? null })).filter((one) => one.who !== null));
+const spent = computed(() => (told.value?.cost ? ['actual', 'estimated'].flatMap((key) => told.value.cost[key].map((one) => ({ ...one, key }))) : []));
+
+/** What the server says that this reader may do with them. */
+const may = (act) => props.figure.may.includes(act);
+const deployment = computed(() => (props.figure.being === 'ai' ? Number(props.figure.id.slice(1)) : null));
+const opened = ref(null);
+const talk = () => ui.openAsk({ kind: 'workforce_employee', id: deployment.value, label: name.value });
+function changed() {
+    resource.load();
+    emit('changed');
+}
+</script>
+
+<template>
+  <SideCard :title="t(`workforce.parts.being.${figure.being === 'ai' ? 'ai' : 'human'}`)" closes @close="emit('close')">
+    <div class="who">
+      <WhoFace :who="who" :size="76" />
+      <div class="who__words">
+        <p class="who__name"><OpenableName :to="figure.to"><bdi>{{ name }}</bdi></OpenableName></p>
+        <p class="who__about"><bdi v-for="one in about" :key="one">{{ one }}</bdi></p>
+        <p class="who__state"><MarkSign :sign="signOf(figure)" :size="16" />{{ saidIn(figure.said, locale) }}</p>
+      </div>
+    </div>
+    <p v-if="figure.why" class="why">{{ isolateFigures(saidIn(figure.why, locale)) }}</p>
+    <SinceWhen v-if="figure.since || figure.last_heard" class="when" :since="figure.since" :heard="figure.last_heard" :stale="old" />
+    <p v-if="figure.elsewhere" class="why">{{ isolateFigures(saidIn(figure.elsewhere, locale) ?? '') }}</p>
+
+    <div v-if="figure.may.length > 0 || figure.to" class="acts">
+      <UiButton v-if="may('talk')" size="sm" variant="primary" @click="talk">{{ word('talk') }}</UiButton>
+      <UiButton v-if="may('give_work')" size="sm" @click="opened = 'give'">{{ word('give') }}</UiButton>
+      <UiButton v-if="may('pause')" size="sm" variant="ghost" @click="opened = 'pause'">{{ word('pause') }}</UiButton>
+      <UiButton v-if="may('pause') && doing" size="sm" variant="danger-quiet" @click="opened = 'stop'">{{ word('stop') }}</UiButton>
+    </div>
+
+    <section v-if="doing" class="part">
+      <h3>{{ word('task') }}</h3>
+      <p class="part__lead"><OpenableName :to="doing.to"><bdi>{{ doing.title }}</bdi></OpenableName></p>
+      <template v-if="isCounted"><ProgressBar :percent="(doing.steps_done / doing.steps_known) * 100" :height="7" aria-hidden="true" /></template>
+      <p v-if="doing.steps_said" class="part__small">{{ isolateFigures(saidIn(doing.steps_said, locale)) }}</p>
+      <p v-else class="part__small">{{ t('workforce.parts.steps.unknown') }}</p>
+      <p v-if="doing.step" class="part__now">{{ word('now') }} <bdi>{{ saidIn(doing.step, locale) }}</bdi></p>
+    </section>
+    <p v-else-if="!figure.is_withheld" class="part part__small">{{ word('nothing') }}</p>
+
+    <ResourceState :resource="resource" :rows="3">
+      <div v-if="told">
+        <ul v-if="told.approvals.length + told.reviews.length > 0" class="part asks">
+          <li v-for="one in told.approvals" :key="`a${one.id}`"><OpenableLink class="asks__way" :to="one.to">{{ word('decide') }}</OpenableLink></li>
+          <li v-for="one in told.reviews" :key="`r${one.id}`"><OpenableLink class="asks__way" :to="one.to">{{ word(one.is_yours ? 'reviewYours' : one.what === 'gives' ? 'reviewGives' : 'reviewGets') }}</OpenableLink></li>
+        </ul>
+        <section v-if="told.gathering" class="part"><h3>{{ word('meeting') }}</h3><p class="part__lead"><OpenableName :to="told.gathering.to"><bdi>{{ told.gathering.subject ?? word('meetingClosed') }}</bdi></OpenableName></p></section>
+        <StepsOf v-if="told.steps.length > 0" class="part" :steps="told.steps" />
+        <section v-for="[key, list] in lines" :key="key" class="part">
+          <h3>{{ word(key) }}</h3>
+          <FirstFew v-slot="{ rows }" :rows="list" :most="3"><ul class="lines"><li v-for="one in rows" :key="one.id"><OpenableName :to="one.to"><bdi>{{ one.title }}</bdi></OpenableName><small>{{ saidIn(one.stage_said, locale) }}<template v-if="one.why">{{ locale === 'ar' ? '، ' : ', ' }}{{ saidIn(one.why, locale) }}</template></small></li></ul></FirstFew>
+        </section>
+        <section v-if="told.timeline.length > 0" class="part">
+          <h3>{{ word('timeline') }}</h3>
+          <FirstFew v-slot="{ rows }" :rows="told.timeline" :most="5"><ol class="time"><li v-for="one in rows" :key="one.seq"><time class="num" :datetime="one.at">{{ formatDateTime(one.at, locale, zone) }}</time><span>{{ isolateFigures(saidIn(one.said, locale)) }}<bdi v-if="one.title">{{ one.title }}</bdi></span></li></ol></FirstFew>
+        </section>
+        <section v-if="over.length > 0 || told.level" class="part">
+          <h3>{{ word('over') }}</h3>
+          <dl class="over"><div v-for="one in over" :key="one.key"><dt>{{ word(one.key) }}</dt><dd><WhoLine :who="one.who" :size="28" /></dd></div></dl>
+          <LevelNote v-if="told.level" :level="told.level" />
+        </section>
+        <section v-if="told.cost" class="part">
+          <h3>{{ word('cost') }}</h3>
+          <p v-for="one in spent" :key="`${one.key}${one.currency}`" class="part__small"><MoneyText :value="one.amount" :currency="one.currency" /> {{ word(`spent.${one.key}`) }}</p>
+          <p v-if="spent.length === 0" class="part__small">{{ word('spent.none') }}</p>
+          <p v-if="told.cost.unknown" class="part__small">{{ typeof told.cost.unknown === 'number' ? isolateFigures(word('spent.unknown', { n: told.cost.unknown })) : word('spent.notAll') }}</p>
+        </section>
+      </div>
+    </ResourceState>
+
+    <GiveWork v-if="opened === 'give'" :to="figure.id" @close="opened = null" @done="opened = null; changed()" />
+    <RestDialog v-else-if="opened === 'pause'" scope="employee" :target="deployment" :name="name" @close="opened = null" @done="opened = null; changed()" />
+    <RestDialog v-else-if="opened === 'stop'" scope="run" :target="doing.order" :name="doing.title" @close="opened = null" @done="opened = null; changed()" />
+  </SideCard>
+</template>
+
+<style scoped>
+.who { display: flex; align-items: center; gap: 14px; }
+.who__words { display: grid; gap: 2px; min-width: 0; }
+.who__words p, .why, .part p { margin: 0; }
+.who__name { font-size: 18px; line-height: 1.4; font-weight: 650; overflow-wrap: anywhere; }
+.who__name :deep(a), .part :deep(a) { color: inherit; text-decoration: underline; text-decoration-color: var(--hq-line); text-underline-offset: 3px; }
+.who__name :deep(a:hover), .part :deep(a:hover) { text-decoration-color: currentColor; }
+.who__about { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 13px; line-height: 1.5; color: var(--hq-muted); }
+.who__state { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; }
+.why { margin-block-start: 10px; font-size: 13.5px; line-height: 1.6; }
+.when { margin-block-start: 6px; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 14px; }
+.part { display: grid; gap: 6px; margin-block-start: 14px; padding-block-start: 14px; border-block-start: 1px solid var(--hq-line); }
+.part h3 { margin: 0; font-size: 12.5px; line-height: 1.5; font-weight: 600; color: var(--hq-muted); }
+.part__lead { font-size: 15px; line-height: 1.5; font-weight: 650; overflow-wrap: anywhere; }
+.part__small { font-size: 13px; line-height: 1.6; color: var(--hq-muted); }
+.part__now { font-size: 13.5px; line-height: 1.6; }
+.asks { list-style: none; margin-inline: 0; padding-inline: 0; }
+.asks__way { display: flex; align-items: center; min-height: 40px; padding: 6px 14px; font-size: 14px; font-weight: 600; color: var(--hq-teal-ink); background: var(--hq-tint); border-radius: 10px; text-decoration: none !important; }
+.lines { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.5; }
+.lines li { display: grid; overflow-wrap: anywhere; }
+.lines small { font-size: 12.5px; color: var(--hq-muted); }
+.time { display: grid; margin: 0; padding: 0; list-style: none; }
+.time li { position: relative; display: grid; gap: 1px; padding: 0 0 12px; padding-inline-start: 18px; font-size: 13.5px; line-height: 1.5; }
+.time li::before { content: ''; position: absolute; inset-block-start: 6px; inset-inline-start: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--hq-teal-ink); }
+.time li:not(:last-child)::after { content: ''; position: absolute; inset-block: 18px 0; inset-inline-start: 3.5px; width: 1px; background: var(--hq-line); }
+.time time { font-size: 12px; color: var(--hq-muted); text-align: start; justify-self: start; }
+.time bdi { display: block; color: var(--hq-muted); overflow-wrap: anywhere; }
+.over { display: grid; gap: 10px; margin: 0; }
+.over dt { font-size: 12.5px; color: var(--hq-muted); }
+.over dd { margin: 2px 0 0; }
+</style>

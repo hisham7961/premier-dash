@@ -72,7 +72,7 @@ export const MOTIONS = ['still', 'calm', 'full'];
  * @property {() => void} close    gives everything back: graphics memory, listeners, timers
  *
  * @typedef {{level: () => number, shape?: () => {open: number, wide: number, round: number}}} Voice   0 to 1, asked once a picture
- * @typedef {{id: string, x: number, y: number, seen: boolean, far: number}} Spot   where a figure or a room stands on the canvas, in CSS pixels
+ * @typedef {{id: string, x: number, y: number, seen: boolean, far: number, wall?: {x: number, y: number, seen: boolean, far: number}}} Spot   where a figure or a room stands on the canvas, in CSS pixels; `wall` of a room: over the middle of its back wall, where its plate hangs
  * @typedef {{frame_ms: number, frames: number, draws: number, triangles: number, figures: number, drawn: number, bytes: number, geometries: number, textures: number, walking: number, faded: number}} Stats   faded: how often somebody was put at his place because there was no way to it
  *
  * @typedef {Object} Options

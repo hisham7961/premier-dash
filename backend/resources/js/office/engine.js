@@ -20,7 +20,7 @@ export function openOffice(canvas, options = {}) {
         if (!options.onSpots || !world) return;
         const people = [];
         for (const [id, at] of motion.places()) people.push({ id, ...stage.project(at.floor, at.x, at.y + 1.95, at.z) });
-        const rooms = [...world.rooms.values()].map((r) => ({ id: r.id, ...stage.project(r.floor, r.centre.x, 0, r.z + r.d) }));
+        const rooms = [...world.rooms.values()].map((r) => ({ id: r.id, ...stage.project(r.floor, r.centre.x, 0, r.z + r.d), wall: stage.project(r.floor, r.centre.x, 2.6, r.z + 0.1) }));
         options.onSpots({ figures: people, rooms, floors: stage.floorSpots() });
     };
     const offFrame = stage.onFrame((dt) => motion.update(dt));

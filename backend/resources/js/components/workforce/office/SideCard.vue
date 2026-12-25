@@ -1,0 +1,43 @@
+<script setup>
+/* A card of the page of the office: what it is about, the way back from it, and its content. Escape leads back as well. */
+import { nextTick, onMounted, ref } from 'vue';
+import UiIcon from '../../UiIcon.vue';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    title: { type: String, required: true },
+    /** It was opened by somebody, takes the focus and can be closed again. */
+    closes: { type: Boolean, default: false },
+});
+const emit = defineEmits(['close']);
+const { t } = useI18n();
+const heading = ref(null);
+
+onMounted(() => { if (props.closes) nextTick(() => heading.value?.focus?.({ preventScroll: true })); });
+</script>
+
+<template>
+  <section class="card" :class="{ 'card--closes': closes }" :aria-label="title" @keydown.esc="closes && emit('close')">
+    <header class="card__head">
+      <h2 ref="heading" tabindex="-1"><bdi>{{ title }}</bdi></h2>
+      <slot name="beside" />
+      <button v-if="closes" type="button" class="card__close" :aria-label="t('workforce.office.close')" :title="t('workforce.office.close')" @click="emit('close')"><UiIcon name="close" :size="18" /></button>
+    </header>
+    <div class="card__body"><slot /></div>
+  </section>
+</template>
+
+<style scoped>
+.card { display: flex; flex-direction: column; min-width: 0; min-height: 0; color: var(--hq-ink); background: var(--hq-card); border: 1px solid var(--hq-line); border-radius: 16px; }
+.card__head { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 16px 2px; }
+.card__head h2 { flex: 1; min-width: 0; margin: 0; font-size: 15px; line-height: 1.5; font-weight: 650; overflow-wrap: anywhere; }
+.card__head h2:focus { outline: none; }
+.card__close { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-inline-end: -10px; color: var(--hq-muted); background: none; border: 0; border-radius: 10px; cursor: pointer; }
+.card__close:hover { color: var(--hq-ink); background: var(--hq-tint); }
+.card__close:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: -2px; }
+.card__body { min-height: 0; padding: 4px 16px 16px; overflow-y: auto; }
+/* On a phone what was chosen comes up from below, over the picture and not after it. */
+@media (max-width: 899px) {
+    .card--closes { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 44; max-height: 64dvh; padding-block-end: env(safe-area-inset-bottom); border-end-start-radius: 0; border-end-end-radius: 0; box-shadow: var(--e3); }
+}
+</style>

@@ -14,10 +14,11 @@ defineProps({
 
 const route = useRoute();
 const opens = useOpenable();
+const isDrawn = computed(() => route.meta.page?.drawn === true);
 const { ofWorkforce } = useNamedPages();
 const groups = computed(() => workforceNavigation(opens, route.path));
 </script>
 
 <template>
-  <CenterNav :center="WORKFORCE_CENTER" :groups="groups" :ask="ask" :named="ofWorkforce" even-one />
+  <CenterNav :center="WORKFORCE_CENTER" :groups="groups" :ask="ask" :named="ofWorkforce" :yields="isDrawn" even-one />
 </template>

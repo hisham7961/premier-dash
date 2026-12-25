@@ -275,6 +275,7 @@ final class WhatIsToldOfAnOfficeTest extends TestCase
 
         $all = $this->actingAs($this->owner, 'sanctum')->getJson('/api/v1/workforce/mine/houses')->assertOk();
         self::assertSame(6, $all->json('meta.total'));
+        self::assertSame([], array_filter($all->json('data'), static fn (array $one): bool => $one['name'] === '' || $one['name_ar'] === ''), 'A house has its name, whichever companies the reader looks at now.');
         $this->putOffice($this->plannedOffice, WorkforceOffice::OFF);
         self::assertNotContains((int) $this->plannedOffice->id, $this->getJson('/api/v1/workforce/mine/houses')->json('data.*.office_id'));
     }

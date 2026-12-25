@@ -38,10 +38,10 @@ final class PictureController extends Controller
         return $told === null ? Refusal::notFound(PictureWords::WORDS) : $this->told($told);
     }
 
-    /** The offices this reader may enter, so many at a time. That there are others is not said. */
+    /** The offices this reader may enter, so many at a time, each by its name whichever companies the reader looks at now. That there are others is not said. */
     public function houses(Request $request, OfficeContext $offices, Houses $houses): JsonResponse
     {
-        $page = WorkforceOffice::query()->whereKey($offices->ids())->with(['members', 'legalEntity'])->orderByRaw("case when kind = 'group' then 0 else 1 end")->orderBy('id')->paginate((int) config('premier.workforce.picture.houses'));
+        $page = WorkforceOffice::query()->whereKey($offices->ids())->with(['members', 'legalEntity' => static fn ($company) => $company->withoutGlobalScopes()])->orderByRaw("case when kind = 'group' then 0 else 1 end")->orderBy('id')->paginate((int) config('premier.workforce.picture.houses'));
 
         return response()->json(['data' => $houses->of($page->items(), $request->user()), 'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total(), 'as_of' => now()->utc()->toIso8601ZuluString()]]);
     }

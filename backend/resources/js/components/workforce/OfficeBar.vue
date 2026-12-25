@@ -96,7 +96,7 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
 </script>
 
 <template>
-  <section class="bar" :aria-label="word('label')">
+  <section class="bar" :class="{ 'bar--wide': page.drawn }" :aria-label="word('label')">
     <UiField
       v-if="isAboutAnOffice" class="bar__one" :label="word('office')" :for-id="officeId"
       :hint="isGroup ? word('groupOf', { companies: formatList(store.office.companies.map((one) => asWritten(nameOf(one))), locale) }) : null"
@@ -128,6 +128,8 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
     margin: 0 auto;
     padding: 12px 16px 0;
 }
+/* Over a page that is a picture, which takes the width there is. */
+.bar--wide { max-width: 1760px; }
 .bar__one { flex: 1 1 220px; max-width: 420px; }
 /* Beside the two lists and not beside their labels. */
 .bar__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block-start: 23px; }
