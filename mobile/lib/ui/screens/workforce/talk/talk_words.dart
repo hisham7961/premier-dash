@@ -52,15 +52,6 @@ bool isAnEmployee(Object? id) => '${id ?? ''}'.startsWith('d');
 /// `u7` and `d12` as the numbers they stand for.
 int numberOf(Object? id) => int.parse('$id'.substring(1));
 
-/// A name with the word that it is an AI employee, so that nobody takes it for a colleague.
-String calledWho(Strings strings, Object? who) {
-  final one = mapOrNull(who);
-  if (one == null) return strings('workforce.parts.nobody');
-  final name = isolated(inLanguage(strings, one['name'], one['name_ar']) ?? '');
-
-  return one['being'] == 'ai' ? '$name (${strings('workforce.parts.being.ai')})' : name;
-}
-
 /// The beginning of what somebody wrote, cut at a word.
 String beginningOf(String words, [int most = 160]) {
   final line = words.trim().replaceAll(RegExp(r'\s+'), ' ');
