@@ -16111,6 +16111,7 @@ export default {
                         waits_for_another: 'رُبط عمل بانتظار عمل آخر',
                         answered: 'أُجيب سؤال طرحه عمل',
                         redirected: 'تغيّر هدف عمل',
+                        presses_more: 'عمل صار أكثر استعجالًا',
                         handed_on: 'سُلّم عمل إلى غير من كان معه',
                         goes_without: 'استُغني في عمل عن عمل آخر',
                         accepted: 'قبِل العمل من أُسند إليه',
@@ -16164,6 +16165,40 @@ export default {
                     preference: {
                         said: 'حُفظ تفضيل شخصي',
                         taken_back: 'حُذف تفضيل شخصي',
+                    },
+                    trial: {
+                        asked: 'طلب اختبار موظف',
+                    },
+                    material: {
+                        added: 'أضيفت ورقة للتعليم',
+                        read: 'أكدت كلمات ورقة',
+                        approved: 'اعتمدت ورقة للتعليم',
+                        ended: 'أنهيت ورقة للتعليم',
+                    },
+                    exercise: {
+                        written: 'كتب تمرين',
+                        changed: 'تغيرت مسودة تمرين',
+                        approved: 'اعتمد تمرين',
+                        ended: 'أنهي تمرين',
+                    },
+                    curriculum: {
+                        written: 'كتب منهج',
+                        changed: 'تغيرت مسودة منهج',
+                        approved: 'اعتمد منهج',
+                        ended: 'أنهي منهج',
+                    },
+                    feedback: {
+                        given: 'قدمت ملاحظة على نتيجة',
+                        reviewed: 'روجعت ملاحظة على نتيجة',
+                    },
+                    lesson: {
+                        written: 'كتب درس',
+                        changed: 'تغيرت مسودة درس',
+                        reviewed: 'روجع درس',
+                        proposed: 'قدم درس للاعتماد',
+                        adopted: 'اعتمد درس',
+                        refused: 'رفض درس',
+                        ended: 'أنهي درس',
                     },
                     public_knowledge: {
                         proposed: 'اقتُرحت معرفة عامة',

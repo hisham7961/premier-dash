@@ -2,6 +2,7 @@
 # takein.sh BRANCH… — in the integration worktree, merge each branch in turn; stop at the first that needs a hand.
 S=/tmp/premier-v4; cd $S/wt/int || exit 1
 [ -e "$(git rev-parse --git-path MERGE_HEAD)" ] && { echo "a merge is still open: finish it first"; exit 1; }
+[ -n "$(git status --porcelain)" ] && { echo "the tree is not clean: commit first, or what is open goes into the merge"; exit 1; }
 for b in "$@"; do
   n=$(git rev-list --count HEAD..wt/$b); [ "$n" = 0 ] && { echo "$b: nothing new"; continue; }
   git merge --no-commit --no-ff wt/$b > $S/merge-$b.txt 2>&1

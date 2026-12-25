@@ -284,6 +284,11 @@ How deep it is divided, its attempts, time, pages and tokens stand with the ceil
 | Time a meeting nobody does anything in stays open | 120 minutes | `premier.workforce.talk.quiet_minutes`, `WORKFORCE_MEETING_QUIET_MINUTES` | It ends and says that nobody ended it |
 | Messages of one thread shown at once | 200 | `MessageList::MOST` | The first 200 are shown |
 | Rows of a page of work | 100 | `OrdersRequest::MOST_ROWS` | Refused with 422 |
+| Words of a paper an office teaches from | 200,000 characters | `Materials::LONGEST` | Refused with 422 |
+| Part of a paper that is told at once | 600 characters | `TaughtPapers::LETTERS` | The part that speaks of what was asked, and a link to the whole |
+| Expected answers of one exercise | 20 | `OwnExercises::MOST_POINTS` | Refused with 422 |
+| Days a test of an employee holds | 365, or fewer where a curriculum of the office says so | `Curricula::HOLDS_DAYS` | Whoever is to begin is tested anew. Whoever works goes on and is shown as due 30 days before |
+| Minutes a test may be under way | 30 | `TrialDesk::LOST_AFTER_MINUTES` | It counts as not run |
 | Projects not finished yet in one office | 60 | `premier.workforce.projects.open`, `WORKFORCE_OPEN_PROJECTS` | A new request is refused until one is finished |
 | Versions of the plan of one project | 30 | `premier.workforce.projects.versions` | The plan is not changed any more |
 | Steps of a plan | 12 | `premier.workforce.ceilings.children` | The plan does not pass |
@@ -464,6 +469,24 @@ A version of an employee may ask for less and never for more. Lowered here, a ce
 | Calls to models and paid sources in one run | 40 | `premier.workforce.calls_of_a_run` | The run stops with what it has, and says so |
 | A permission lent to an employee | 30 days | `premier.workforce.governance.grant_days` | It has to be asked for again |
 | Requests looked at for what waits for one reader | 300 of an office | `ApprovalCenter::LOOKED_AT` | The oldest are told |
+| Schedules of one office | 100 | `premier.workforce.schedules.of_an_office`, `WORKFORCE_SCHEDULES_OF_AN_OFFICE` | Refused with 422 |
+| Schedules one AI employee has proposed and nobody has answered | 10 | `premier.workforce.schedules.proposals_of_an_employee` | It proposes no other until a person has answered one |
+| How long a time that was missed is made up: of every day | 6 hours | `premier.workforce.schedules.worth_hours.day` | It is written down as missed, with its cause, and told, and never on another day |
+| How long a time that was missed is made up: of every working day | 6 hours | `premier.workforce.schedules.worth_hours.workday` | It is written down as missed, with its cause, and told, and never on another day |
+| How long a time that was missed is made up: of a week | 36 hours | `premier.workforce.schedules.worth_hours.week` | It is written down as missed, with its cause, and told |
+| How long a time that was missed is made up: of a month | 72 hours | `premier.workforce.schedules.worth_hours.month` | It is written down as missed, with its cause, and told |
+| How long a time that was missed is made up: of a quarter | 168 hours | `premier.workforce.schedules.worth_hours.quarter` | It is written down as missed, with its cause, and told |
+| How long changes that are alike are joined | 10 minutes, none for what is critical | `premier.workforce.heard.settle_minutes` | They become one piece of work |
+| Work made of one kind of change in an office | 6 in 24 hours, what is critical aside | `premier.workforce.heard.a_day`, `WORKFORCE_HEARD_A_DAY` | No more work is made of it that day; the change is kept with that reason, and an alarm tells |
+| What was heard is kept | 90 days | `premier.workforce.heard.keep_days`, `WORKFORCE_HEARD_KEEP_DAYS` | It is forgotten; the work that came of it stays |
+| Failures of one skill in a row before every office leaves it in peace | 5 | `premier.workforce.recovery.breaker.failures` | Work that rests on it comes back later |
+| Within which they count | 20 minutes | `premier.workforce.recovery.breaker.minutes` | Older ones are forgotten |
+| How long it is left in peace | 15 minutes | `premier.workforce.recovery.breaker.rest_minutes` | After the last failure it is asked again |
+| Jobs that wait to read the books before the employees keep one place | 60 | `premier.workforce.runs.gives_way_to.sync` | Runs that go on are not cut off; new ones wait |
+| Jobs that wait to send notices before the employees keep one place | 200 | `premier.workforce.runs.gives_way_to.notifications` | Runs that go on are not cut off; new ones wait |
+| Jobs that wait to write files before the employees keep one place | 20 | `premier.workforce.runs.gives_way_to.exports` | Runs that go on are not cut off; new ones wait |
+| Jobs that wait for the pages before the employees keep one place | 100 | `premier.workforce.runs.gives_way_to.default` | Runs that go on are not cut off; new ones wait |
+| Times told of the days ahead | 400 | `SchedulesController::MOST_TIMES` | The answer says that it is not all |
 | How long a result that was paid for is given again | 12 hours | `premier.workforce.kept_result_hours` | It is worked out anew. It is also when the books, the day or the rights are others |
 | Real use before a month is looked ahead to | 7 whole days | `Outlook::LEAST_DAYS` | No figure is given, and the page says why |
 | Calls paid for in that time | 10 | `Outlook::LEAST_CALLS` | The same |

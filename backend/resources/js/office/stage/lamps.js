@@ -15,12 +15,12 @@ const LAYERS = [0.1, 1.25]; // at these heights
 
 /**
  * What brings light with it: `[x, y, z, how strong, how far, halo]` in the measure of the piece, the halo as its radius in metres (0: none is seen).
- * `when`: always, or only while somebody works at its first place, or while a meeting is held in its room.
+ * `when`: always, or only while somebody works at its first place, or while a meeting is held in its room; a seventh word says it of one lamp alone.
  */
 const LAMPS = {
     desk: { when: 'work', at: [[0, 1.05, -0.15, 0.75, 1.7, 0]] },
     executive_desk: { when: 'work', at: [[-0.78, 1.18, 0.1, 1.15, 2.4, 0.42]] },
-    reception_desk: { at: [[0, 0.95, 0.75, 0.6, 1.9, 0], [0.9, 1.35, 0.15, 0.7, 1.8, 0.34]] },
+    reception_desk: { at: [[0, 0.95, 0.75, 0.6, 1.9, 0], [0.9, 1.35, 0.15, 0.7, 1.8, 0.34, 'work']] }, // the light under its edge is of the house, the lamp of who sits there
     table_round_6: { when: 'meeting', at: [[0, 2.1, 0, 2.3, 4.2, 0]] }, table_oval_10: { when: 'meeting', at: [[-1, 2.1, 0, 1.7, 4.2, 0], [1, 2.1, 0, 1.7, 4.2, 0]] },
     table_oval_14: { when: 'meeting', at: [[-1.7, 2.1, 0, 1.5, 4.2, 0], [0, 2.1, 0, 1.5, 4.2, 0], [1.7, 2.1, 0, 1.5, 4.2, 0]] },
     table_8: { when: 'meeting', at: [[0, 2.1, 0, 1.9, 3.8, 0]] }, table_12: { when: 'meeting', at: [[-1.3, 2.1, 0, 1.6, 4, 0], [1.3, 2.1, 0, 1.6, 4, 0]] },
@@ -44,8 +44,8 @@ export function lampsOf(floor) {
     for (const p of floor.pieces) {
         const lamp = LAMPS[p.kind];
         if (!lamp) continue;
-        const when = meets.has(p.room) && IN_MEETING.has(p.kind) ? 'meeting' : lamp.when ?? 'always';
-        for (const [x, y, z, strong, far, halo] of lamp.at) {
+        const whole = meets.has(p.room) && IN_MEETING.has(p.kind) ? 'meeting' : lamp.when ?? 'always';
+        for (const [x, y, z, strong, far, halo, when = whole] of lamp.at) {
             const at = turned(x, z, p.turn);
             out.push({
                 x: p.x + at.x, y, z: p.z + at.z, strong, far, halo, when, key: when === 'work' ? `${p.id}:1` : when === 'meeting' ? p.room : null,

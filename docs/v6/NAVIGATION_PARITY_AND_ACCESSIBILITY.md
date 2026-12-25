@@ -50,16 +50,20 @@ A page is drawn in the menu once it is built and its reader may open it (`PageRe
 | Studio, templates | their pages | the same pages; a new employee is three questions, one at a time, and the ten steps of a version are a list, each opened and saved by itself |
 | Somebody else wrote meanwhile | what they wrote beside what was typed | the same: what they wrote is shown and what was typed is kept |
 | Skills, memory, preferences, common knowledge | their pages | the same pages; the parts of the memory are chosen above the list |
-| History, promotion and handing over of an employee | on its page | on its page, in four parts as on the web |
+| History, promotion and handing over of an employee | on its page | on its page, in parts as on the web |
 | My work | what waits over all offices, with one act beside each | the same, each with its office |
 | Work | the board, the list and one piece of work | the same; the page is read as what it is, who has it, how it stands, what came out and what happened |
 | Giving work | a form beside the page | the same questions, one at a time |
 | Results | the list and one result, with its file | the same; a table is read row by row |
 | Chief of Staff, projects | asking, the plan as a graph or a list, the project | the same; the plan is a list in its order that says what waits for what |
+| Messages | boxes, one message with its thread, writing in a form | the same; what a message is about stands above it and opens with one step |
+| Meetings | the list, calling one, its minutes | the same; one is called in two steps, and the minutes come before who takes part |
+| Talking with an employee | on its page, beside its work | a part of its page; the talk opens in the one conversation of the app, with dictation and reading aloud where the phone has them |
+| My assistant | the talk, what waits, the ticks | the same; what a tick changes is saved at the foot of the page |
 | What may be done about a record | on the page | at the foot of the page, in reach of the thumb |
 
 Nothing of the frame, the settings, the organisation, the employees, the colleagues, the Studio, the skills, the
-memory, the work, the results and the projects stays on the web alone.
+memory, the work, the results, the projects, the messages, the meetings and the assistant stays on the web alone.
 Only two things may, each with its reason in `workforceWebOnly` (`mobile/lib/ui/screens/workforce/workforce_modules.dart`):
 arranging rooms and furniture, which needs a wide surface and a pointer, and long
 forms of administration. The pages that are not on the phone yet are listed in `mobile/test/workforce_still_to_come.dart`;

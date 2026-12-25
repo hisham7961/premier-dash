@@ -246,10 +246,14 @@ def reception_desk(s):
     s.box(2.46, 0.034, 0.6, y=0.706, z=-0.06, edge=0.006, **WALNUT)
     drawers(s, 0.95, -0.06, 0.66, WALNUT, tone='#4a3325')
     tray(s, 0.55, -0.1)
-    monitor(s, -0.18, 0.0, 6, 0.5, kind=1)
     keyboard(s, -0.18, -0.22)
-    lamp_table(s, 0.9, 0.2, 1.045, 1.0)
     flowers(s, -0.85, 0.2, 1.045, 0.9)
+
+
+def reception_set(s):
+    """What burns on the desk of the reception while somebody sits there: a shape of its own, for the light under its edge is always on."""
+    monitor(s, -0.18, 0.0, 6, 0.5, kind=1)
+    lamp_table(s, 0.9, 0.2, 1.045, 1.0)
 
 
 def folders(n):
@@ -283,10 +287,11 @@ def flowers(s, x, z, y, size=1.0):
         for k in range(s.pick(15, 9)):
             a = 137.5 * k
             s.leaf((0, 0.14, 0), a, 70 - 3 * k, 0.17, 0.05, bend=0.35, tone=GREENS[k % 3], rough=0.5)
-        for k in range(s.pick(17, 9)):
-            a, r = math.radians(137.5 * k), 0.028 * math.sqrt(k)
-            y1 = 0.31 - r * r * 5.2
-            s.lathe([(0, 0), (0.022, 0.004), (0.036, 0.022), (0.03, 0.038), (0, 0.044)], x=r * math.sin(a), y=y1, z=r * math.cos(a), sides=s.pick(7, 5), tone=('#fbf7ef', '#f4ecdd', '#fffdf8')[k % 3], rough=0.8)
+        for k in range(s.pick(14, 9)):
+            a, r = math.radians(137.5 * k), 0.031 * math.sqrt(k)
+            y1 = 0.31 - r * r * 5.2 + 0.006 * (k * 5 % 3)
+            open_ = s.pick([(0, 0), (0.036, 0.012), (0.041, 0.034), (0.024, 0.039), (0.016, 0.031), (0, 0.036)], [(0, 0), (0.03, 0.006), (0.04, 0.03), (0.022, 0.04), (0, 0.034)])
+            s.lathe(open_, x=r * math.sin(a), y=y1, z=r * math.cos(a), sides=s.pick(8, 6), smooth=180, tone=('#fbf7ef', '#f4ecdd', '#fffdf8')[k % 3], rough=0.8)
 
 
 def places(s, seats, y):
@@ -600,7 +605,11 @@ def wall_screen(s):
 
 def green_wall(s):
     """A wall of living green in a frame of walnut."""
-    s.box(2.2, 1.7, 0.05, 0, 0.3, -0.07, tone='#2c4426', edge=0, rough=1)
+    def beds(p):  # the leaves further in: they are green too, in soft patches, and no hole between those in front
+        patch = math.sin(p[0] * 7.1 + 1.3) * math.sin(p[1] * 8.3 - p[0] * 2.7) + 0.6 * math.sin(p[0] * 17 + p[1] * 13)
+        return mix(mix('#3f6a35', '#527c40', 0.5 + patch * 0.55), '#7f9d58', max(0, patch - 0.8))
+    s.box(2.2, 1.7, 0.05, 0, 0.3, -0.07, tone='#3f6a35', edge=0, rough=1)
+    s.painted(2.12, 1.68, s.pick(24, 15), s.pick(19, 12), beds, y=0.31, z=-0.044, rough=0.8)
     for x in (-1.08, 1.08):
         s.box(0.045, 1.76, 0.15, x, 0.27, -0.02, edge=0.004, **WALNUT)
     for y in (0.24, 1.95):
@@ -611,8 +620,8 @@ def green_wall(s):
         y = 0.34 + 1.56 * ((k * 0.7548777 + 0.31) % 1)
         band = math.sin(x * 3.2 + y * 2.1) + math.sin(y * 5 - x * 1.4)
         tone_ = GREENS[k % 4] if band < 0.4 else ('#6f8f4a', '#86a35c', '#5b8048')[k % 3]
-        size = (0.19 + 0.07 * ((k * 7) % 5) / 4) * s.pick(1.1, 1.4)
-        s.leaf((x, y, -0.045), 137.5 * k % 150 - 75, 34 + 13 * (k % 4), size, size * 0.52, bend=0.8, tone=tone_, rough=0.5)
+        size = (0.19 + 0.07 * ((k * 7) % 5) / 4) * s.pick(1.15, 1.55)
+        s.leaf((x, y, -0.045), 137.5 * k % 150 - 75, 14 + 12 * (k % 4), size, size * s.pick(0.58, 0.66), bend=0.62, tone=tone_, rough=0.5)
 
 
 def curtain(s):
@@ -738,7 +747,7 @@ def rug(w, d, r=0.05):
 
 CHAIRS = {'chair_task': chair_task, 'chair_exec': chair_exec, 'chair_meet': chair_meet, 'chair_guest': chair_guest, 'chair_shell': f.chair_shell}
 DESKS = {'desk_walnut': desk_walnut, 'desk_panel': desk_panel, 'desk_slim': desk_slim}
-SETS = {'set_one': set_one, 'set_two': set_two, 'set_three': set_three, 'set_four': set_four}
+SETS = {'reception_set': reception_set, 'set_one': set_one, 'set_two': set_two, 'set_three': set_three, 'set_four': set_four}
 COUNTS = {**{f'folders_{n}': folders(n) for n in range(1, 10)}, **{f'cards_{n}': cards(n) for n in range(1, 10)}}
 WALL = {
     'picture_one': picture(0), 'picture_two': picture(1), 'picture_three': picture(2), 'relief': relief, 'swatches': swatches, 'plan_board': plan_board,

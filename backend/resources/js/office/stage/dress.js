@@ -54,6 +54,7 @@ export function dressedFloor(world, floor, windows, seats) {
         if (FURNITURE[p.kind].wall) thing.hangs = { x: Math.sin((p.turn * Math.PI) / 180), z: Math.cos((p.turn * Math.PI) / 180) };
         things.push(thing);
         if (p.kind === 'desk') things.push({ is: `${p.id}/set`, ...at, shape: SETS[seed % SETS.length], dye, when: 'work', key: `${p.id}:1` });
+        if (p.kind === 'reception_desk') things.push({ is: `${p.id}/set`, ...at, shape: 'reception_set', dye, when: 'work', key: `${p.id}:1` });
         if (COUNTED[p.kind]) {
             const [many, x, y, z] = COUNTED[p.kind];
             const place = turned(x, z, p.turn);

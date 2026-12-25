@@ -9,6 +9,7 @@ use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Support\Redactor;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Offices\OfficesInReach;
+use App\Domain\Workforce\Rhythm\TriggerCatalogue;
 use App\Domain\Workforce\Studio\WordsThatGive;
 use App\Models\StrategyBrand;
 use App\Models\WorkforceOffice;
@@ -248,7 +249,7 @@ final readonly class TermsCheck
                 // Every month has a twenty-eighth.
                 && match ($one['every']) {
                     'week' => is_int($on) && $on >= 1 && $on <= 7,
-                    'month' => is_int($on) && $on >= 1 && $on <= 28,
+                    'month', 'quarter' => is_int($on) && $on >= 1 && $on <= 28,
                     default => $on === null,
                 }
             && (($one['skill'] ?? null) === null || in_array($one['skill'], $holds, true));
@@ -269,7 +270,7 @@ final readonly class TermsCheck
 
     private function itsTriggers(array $given, array $all, WorkforceOffice $office, array &$wrong): array
     {
-        if (array_any($given, static fn (mixed $one): bool => ! is_string($one) || preg_match(self::KEY, $one) !== 1)) {
+        if (array_any($given, static fn (mixed $one): bool => ! is_string($one) || ! TriggerCatalogue::isKnown($one))) {
             $this->not('trigger_not_understood', $wrong);
 
             return [];

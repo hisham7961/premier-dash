@@ -102,7 +102,7 @@
             {"key": "h1", "kind": "picture", "w": 4.7, "n": 0},
             {"key": "p1", "kind": "plant_tall", "e": 0.65, "n": 0.6},
             {"key": "g1", "kind": "rug_large", "w": 2.3, "n": 3.0},
-            {"key": "d1", "kind": "executive_desk", "w": 2.3, "n": 2.35},
+            {"key": "d1", "kind": "executive_desk", "w": 2.15, "n": 2.35},
             {"key": "f1", "kind": "floor_lamp", "w": 0.5, "n": 1.75},
             {"key": "f2", "kind": "floor_lamp", "e": 2.1, "s": 2.3},
             {"key": "p2", "kind": "plant_tall", "w": 0.5, "n": 2.95},

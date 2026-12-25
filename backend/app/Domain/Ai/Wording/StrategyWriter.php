@@ -70,7 +70,7 @@ final readonly class StrategyWriter
 
     /**
      * @param  list<string>  $only  the models it may be asked of, or every one
-     * @param  string|null  $why  where there are none: `no_model`, `budget`, `nothing_to_say` or `no_words_that_fit`
+     * @param  string|null  $why  where there are none: `no_model`, `no_answer`, `budget`, `nothing_to_say` or `no_words_that_fit`
      * @param  AiModel|null  $rather  one of the profile that fits this better than the first
      */
     public function write(ToWord $asked, Errand $errand, User $reader, string $language, array $only = [], ?string &$why = null, ?AiModel $rather = null): ?Words
@@ -150,6 +150,7 @@ final readonly class StrategyWriter
 
         if ($answer === null) {
             $isDown = (int) $choice->model->id;
+            $why = 'no_answer';
 
             return null;
         }

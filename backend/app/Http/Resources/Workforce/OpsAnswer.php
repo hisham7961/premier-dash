@@ -1,0 +1,120 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Resources\Workforce;
+
+use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\Permissions;
+use App\Domain\Legal\Work\WorkIsAbout;
+use App\Domain\Workforce\Offices\OfficesInReach;
+use App\Domain\Workforce\Orders\WhyItStands;
+use App\Domain\Workforce\Rhythm\TriggerCatalogue;
+use App\Domain\Workforce\Who;
+use App\Domain\Workforce\Work\Methods;
+use App\Models\StrategyIncident;
+use App\Models\User;
+use App\Models\WorkforceHeard;
+use App\Models\WorkforceHold;
+use App\Models\WorkforceOffice;
+use App\Models\WorkforceOrder;
+use App\Models\WorkforceSchedule;
+use Illuminate\Database\Eloquent\Collection as Rows;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Collection;
+
+/** How what comes again and what was heard are told to one reader. */
+final readonly class OpsAnswer
+{
+    public const WORDS = 'workforce_ops';
+
+    /**
+     * Of one office, each with its employee, its last work and whatever holds it, asked for all at once.
+     *
+     * @param  iterable<WorkforceSchedule>  $some
+     * @return list<array<string, mixed>>
+     */
+    public function schedules(iterable $some, WorkforceOffice $office, User $reader): array
+    {
+        $all = (new Rows($some instanceof Collection ? $some->all() : [...$some]))->loadMissing(['deployment.employee', 'deployment.department', 'behalf:id,name', 'lastOrder.task' => self::anyTask(...)]);
+        $holds = WorkforceHold::query()->where('office_id', $office->id)->where('scope', WorkforceHold::SCHEDULE)->whereNull('lifted_at')->whereIn('schedule_id', $all->modelKeys())->get()->keyBy('schedule_id');
+        $about = WorkIsAbout::to($reader);
+
+        return $all->map(fn (WorkforceSchedule $one): array => $this->line($one, $office, $reader, $one->state === WorkforceSchedule::ON ? $holds->get($one->id) : null, $about))->values()->all();
+    }
+
+    /** @return array<string, mixed> */
+    private function line(WorkforceSchedule $one, WorkforceOffice $office, User $reader, ?WorkforceHold $hold, WorkIsAbout $about): array
+    {
+        $order = $one->lastOrder;
+
+        return [
+            'id' => (int) $one->id, 'does' => $one->does, 'names' => $one->names, 'purpose' => $one->purpose, 'who' => $one->deployment === null ? null : Who::employee($one->deployment), 'for' => Who::person($one->behalf),
+            'every' => $one->every, 'at' => $one->at, 'on_day' => $one->on_day, 'from_on' => $one->from_on?->toDateString(), 'zone' => $one->zone,
+            'skill' => $one->skill_key, 'method' => $one->method_key === null ? null : ['key' => $one->method_key, 'names' => Methods::all()[$one->method_key]?->names ?? null], 'question' => $one->input['question'] ?? null, 'priority' => $one->priority,
+            // Named by the terms of the employee: its hour may be moved here, what it does is changed with the terms.
+            'of_the_terms' => $one->version_id !== null, 'proposed_by_the_employee' => $one->proposed_by !== null,
+            'state' => $one->state, 'state_why' => self::why($one->state_why), 'paused' => $hold === null ? null : ['since' => $hold->created_at?->toIso8601String(), 'why' => $hold->why],
+            'next_at' => $hold === null ? $one->next_at?->toIso8601String() : null, 'waits' => self::why($one->waits_why),
+            'last' => $one->last_slot === null ? null : [
+                'slot' => $one->last_slot, 'came_to' => $one->last_came_to, 'why' => self::why($one->last_why), 'at' => $one->last_at?->toIso8601String(),
+                'order' => $order === null ? null : self::orderOf($order, $about),
+            ],
+            'missed_in_a_row' => $one->missed_in_a_row, 'seen' => $one->lock_version, 'may' => $this->may($one, $office, $reader, $hold !== null),
+        ];
+    }
+
+    /**
+     * What it was about stays with the record it came from: which guardian, how grave, what was approved. That it is
+     * critical is told to whoever may read that record, and to others it is null.
+     *
+     * @param  list<WorkforceHeard>  $some
+     * @return list<array<string, mixed>>
+     */
+    public function heard(array $some, User $reader): array
+    {
+        $about = WorkIsAbout::to($reader);
+        $numbers = array_values(array_unique(array_merge(...[[], ...array_map(static fn (WorkforceHeard $one): array => $one->orders ?? [], $some)])));
+        $orders = $numbers === [] ? new Rows : WorkforceOrder::query()->whereKey($numbers)->with(['task' => self::anyTask(...)])->get();
+
+        $alerts = array_values(array_unique(array_map(static fn (WorkforceHeard $one): int => (int) $one->subject_id, array_filter($some, static fn (WorkforceHeard $one): bool => $one->subject_type === 'strategy_incident'))));
+        $open = $alerts === [] || ! $reader->hasPermission(Permissions::STRATEGY_VIEW) ? [] : StrategyIncident::query()->whereKey($alerts)->get(['id', 'legal_entity_id', 'needs'])
+            ->filter(static fn (StrategyIncident $one): bool => CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_VIEW, (int) $one->legal_entity_id) && $one->mayBeReadBy($reader))->modelKeys();
+
+        return array_map(static fn (WorkforceHeard $one): array => [
+            'id' => (int) $one->id, 'trigger' => ['key' => $one->trigger, 'names' => TriggerCatalogue::isKnown($one->trigger) ? TriggerCatalogue::names($one->trigger) : null], 'is_critical' => $one->trigger !== TriggerCatalogue::ALERT_RAISED || in_array($one->subject_id, $open, true) ? $one->is_critical : null,
+            'happened_at' => $one->happened_at->toIso8601String(), 'heard_at' => $one->heard_at->toIso8601String(), 'state' => $one->state, 'why' => self::why($one->why), 'of' => count($one->serves ?? []),
+            'orders' => $orders->whereIn('id', $one->orders ?? [])->map(static fn (WorkforceOrder $order): array => self::orderOf($order, $about))->values()->all(),
+        ], $some);
+    }
+
+    /** Its title is told or kept back by {@see self::orderOf()}. */
+    public static function anyTask(Relation $task): Relation
+    {
+        return $task->withoutGlobalScopes();
+    }
+
+    /** @return array{key: string, en: string, ar: string}|null */
+    public static function why(?string $key): ?array
+    {
+        return $key === null ? null : ['key' => $key, 'en' => WhyItStands::said($key, 'en') ?? (string) WhyItStands::said('another', 'en'), 'ar' => WhyItStands::said($key, 'ar') ?? (string) WhyItStands::said('another', 'ar')];
+    }
+
+    /** @return array{id: int, title: string|null, stage: string, to: string} */
+    private static function orderOf(WorkforceOrder $order, WorkIsAbout $about): array
+    {
+        return ['id' => (int) $order->id, 'title' => $order->task === null || $about->isClosed($order->task) ? null : (string) $order->task->title, 'stage' => $order->stage->value, 'to' => Who::pageOfOrder($order)];
+    }
+
+    /** @return list<string> */
+    private function may(WorkforceSchedule $one, WorkforceOffice $office, User $reader, bool $isPaused): array
+    {
+        if (! OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_SCHEDULE, $office) || $one->state === WorkforceSchedule::ENDED) {
+            return [];
+        }
+
+        return array_keys(array_filter([
+            'change' => true, 'pause' => $one->state === WorkforceSchedule::ON && ! $isPaused, 'go_on' => $isPaused, 'turn_on' => $one->state !== WorkforceSchedule::ON, 'end' => $one->version_id === null,
+        ]));
+    }
+}

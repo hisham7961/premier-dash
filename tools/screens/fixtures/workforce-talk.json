@@ -1,0 +1,1723 @@
+{
+ "/ai/conversations": {
+  "data": [],
+  "meta": {
+   "kept_days": null
+  }
+ },
+ "/ai/capabilities": {
+  "data": {}
+ },
+ "/workforce/offices/21/messages": {
+  "data": [
+   {
+    "id": 51,
+    "kind": "note",
+    "at": "2026-12-21T08:00:00Z",
+    "words": "The second price list came this morning. Please use it.",
+    "words_are_gone": false,
+    "from": {
+     "id": "u7",
+     "being": "human",
+     "title": "Accountant",
+     "title_ar": "محاسبة",
+     "state": null,
+     "department": null,
+     "name": "Rana Example",
+     "name_ar": "رنا مثال",
+     "photo": null,
+     "to": "/workforce/colleagues/7"
+    },
+    "on_behalf_of": null,
+    "to": {
+     "id": "u1",
+     "being": "human",
+     "title": "Owner",
+     "title_ar": "المالك",
+     "state": null,
+     "department": null,
+     "name": "Test Reader",
+     "name_ar": "قارئ التجربة",
+     "photo": null,
+     "to": "/workforce/colleagues/1"
+    },
+    "about": {
+     "kind": "order",
+     "id": 4,
+     "title": "Compare the glove suppliers",
+     "title_ar": null,
+     "to": "/workforce/work/4?office=21"
+    },
+    "refs": [
+     {
+      "kind": "result",
+      "id": 9,
+      "title": "Glove prices",
+      "state": "passed",
+      "to": "/workforce/results/9?office=21"
+     },
+     {
+      "kind": "withheld",
+      "id": null,
+      "title": null,
+      "state": null,
+      "to": null
+     }
+    ],
+    "withheld": 1,
+    "answers": null,
+    "asked": null,
+    "in_your_inbox": {
+     "why": "mention",
+     "read_at": null
+    },
+    "told": null
+   },
+   {
+    "id": 52,
+    "kind": "request",
+    "at": "2026-12-21T08:00:00Z",
+    "words": "What did the gloves cost in the last quarter?",
+    "words_are_gone": false,
+    "from": {
+     "id": "d12",
+     "being": "ai",
+     "title": "Financial analyst",
+     "title_ar": "محللة مالية",
+     "state": "active",
+     "department": null,
+     "name": "Nour",
+     "name_ar": "نور",
+     "photo": null,
+     "to": "/workforce/employees/12"
+    },
+    "on_behalf_of": {
+     "id": "u1",
+     "being": "human",
+     "title": "Owner",
+     "title_ar": "المالك",
+     "state": null,
+     "department": null,
+     "name": "Test Reader",
+     "name_ar": "قارئ التجربة",
+     "photo": null,
+     "to": "/workforce/colleagues/1"
+    },
+    "to": {
+     "id": "d13",
+     "being": "ai",
+     "title": "Market researcher",
+     "title_ar": "باحث أسواق",
+     "state": "active",
+     "department": null,
+     "name": "Salem",
+     "name_ar": "سالم",
+     "photo": null,
+     "to": "/workforce/employees/13"
+    },
+    "about": {
+     "kind": "order",
+     "id": 4,
+     "title": "Compare the glove suppliers",
+     "title_ar": null,
+     "to": "/workforce/work/4?office=21"
+    },
+    "refs": [],
+    "withheld": 0,
+    "answers": null,
+    "asked": {
+     "id": 5,
+     "title": "Cost of the gloves",
+     "stage": "completed",
+     "stage_said": {
+      "en": "Completed",
+      "ar": "مكتمل"
+     },
+     "why": null,
+     "due_on": null,
+     "to": "/workforce/work/5?office=21",
+     "came_out": {
+      "result": 9,
+      "withheld": false,
+      "lines": [
+       {
+        "en": "The second supplier is 4.2% cheaper for the same gloves.",
+        "ar": "المورد الثاني أرخص بنسبة 4.2% للقفازات نفسها."
+       },
+       {
+        "en": "Its delivery took 11 days in the last quarter.",
+        "ar": "استغرق توصيله 11 يوماً في الربع الأخير."
+       }
+      ],
+      "sources": 3,
+      "unknown": 1,
+      "disagreements": [],
+      "needs": [],
+      "as_of": "2026-12-21T08:20:00Z",
+      "to": "/workforce/results/9?office=21"
+     }
+    },
+    "in_your_inbox": null,
+    "told": null
+   },
+   {
+    "id": 50,
+    "kind": "note",
+    "at": "2026-12-21T08:00:00Z",
+    "words": "The second price list came this morning. Please use it.",
+    "words_are_gone": false,
+    "from": {
+     "id": "u7",
+     "being": "human",
+     "title": "Accountant",
+     "title_ar": "محاسبة",
+     "state": null,
+     "department": null,
+     "name": "Rana Example",
+     "name_ar": "رنا مثال",
+     "photo": null,
+     "to": "/workforce/colleagues/7"
+    },
+    "on_behalf_of": null,
+    "to": {
+     "id": "u1",
+     "being": "human",
+     "title": "Owner",
+     "title_ar": "المالك",
+     "state": null,
+     "department": null,
+     "name": "Test Reader",
+     "name_ar": "قارئ التجربة",
+     "photo": null,
+     "to": "/workforce/colleagues/1"
+    },
+    "about": {
+     "kind": "order",
+     "id": 4,
+     "title": "Compare the glove suppliers",
+     "title_ar": null,
+     "to": "/workforce/work/4?office=21"
+    },
+    "refs": [],
+    "withheld": 0,
+    "answers": null,
+    "asked": null,
+    "in_your_inbox": {
+     "why": "to_you",
+     "read_at": "2026-12-21T08:10:00Z"
+    },
+    "told": null
+   }
+  ],
+  "meta": {
+   "total": 3,
+   "page": 1,
+   "pages": 1,
+   "inbox": 2,
+   "unread": 1,
+   "may": [
+    "write",
+    "request"
+   ]
+  }
+ },
+ "/workforce/offices/21/messages/51": {
+  "data": {
+   "id": 51,
+   "thread": [
+    {
+     "id": 50,
+     "kind": "note",
+     "at": "2026-12-21T08:00:00Z",
+     "words": "The second price list came this morning. Please use it.",
+     "words_are_gone": false,
+     "from": {
+      "id": "u7",
+      "being": "human",
+      "title": "Accountant",
+      "title_ar": "محاسبة",
+      "state": null,
+      "department": null,
+      "name": "Rana Example",
+      "name_ar": "رنا مثال",
+      "photo": null,
+      "to": "/workforce/colleagues/7"
+     },
+     "on_behalf_of": null,
+     "to": {
+      "id": "u1",
+      "being": "human",
+      "title": "Owner",
+      "title_ar": "المالك",
+      "state": null,
+      "department": null,
+      "name": "Test Reader",
+      "name_ar": "قارئ التجربة",
+      "photo": null,
+      "to": "/workforce/colleagues/1"
+     },
+     "about": {
+      "kind": "order",
+      "id": 4,
+      "title": "Compare the glove suppliers",
+      "title_ar": null,
+      "to": "/workforce/work/4?office=21"
+     },
+     "refs": [],
+     "withheld": 0,
+     "answers": null,
+     "asked": null,
+     "in_your_inbox": {
+      "why": "to_you",
+      "read_at": "2026-12-21T08:10:00Z"
+     },
+     "told": null
+    },
+    {
+     "id": 53,
+     "kind": "note",
+     "at": "2026-12-21T08:00:00Z",
+     "words": "The second price list came this morning. Please use it.",
+     "words_are_gone": false,
+     "from": {
+      "id": "u1",
+      "being": "human",
+      "title": "Owner",
+      "title_ar": "المالك",
+      "state": null,
+      "department": null,
+      "name": "Test Reader",
+      "name_ar": "قارئ التجربة",
+      "photo": null,
+      "to": "/workforce/colleagues/1"
+     },
+     "on_behalf_of": null,
+     "to": {
+      "id": "u7",
+      "being": "human",
+      "title": "Accountant",
+      "title_ar": "محاسبة",
+      "state": null,
+      "department": null,
+      "name": "Rana Example",
+      "name_ar": "رنا مثال",
+      "photo": null,
+      "to": "/workforce/colleagues/7"
+     },
+     "about": {
+      "kind": "order",
+      "id": 4,
+      "title": "Compare the glove suppliers",
+      "title_ar": null,
+      "to": "/workforce/work/4?office=21"
+     },
+     "refs": [],
+     "withheld": 0,
+     "answers": null,
+     "asked": null,
+     "in_your_inbox": null,
+     "told": [
+      {
+       "person": "Rana Example",
+       "why": "to_you",
+       "told_at": "2026-12-21T08:01:00Z",
+       "read_at": null
+      },
+      {
+       "person": "Faisal Example",
+       "why": "mention",
+       "told_at": null,
+       "read_at": null
+      }
+     ]
+    },
+    {
+     "id": 51,
+     "kind": "note",
+     "at": "2026-12-21T08:00:00Z",
+     "words": "The second price list came this morning. Please use it.",
+     "words_are_gone": false,
+     "from": {
+      "id": "u7",
+      "being": "human",
+      "title": "Accountant",
+      "title_ar": "محاسبة",
+      "state": null,
+      "department": null,
+      "name": "Rana Example",
+      "name_ar": "رنا مثال",
+      "photo": null,
+      "to": "/workforce/colleagues/7"
+     },
+     "on_behalf_of": null,
+     "to": {
+      "id": "u1",
+      "being": "human",
+      "title": "Owner",
+      "title_ar": "المالك",
+      "state": null,
+      "department": null,
+      "name": "Test Reader",
+      "name_ar": "قارئ التجربة",
+      "photo": null,
+      "to": "/workforce/colleagues/1"
+     },
+     "about": {
+      "kind": "order",
+      "id": 4,
+      "title": "Compare the glove suppliers",
+      "title_ar": null,
+      "to": "/workforce/work/4?office=21"
+     },
+     "refs": [
+      {
+       "kind": "result",
+       "id": 9,
+       "title": "Glove prices",
+       "state": "passed",
+       "to": "/workforce/results/9?office=21"
+      },
+      {
+       "kind": "withheld",
+       "id": null,
+       "title": null,
+       "state": null,
+       "to": null
+      }
+     ],
+     "withheld": 1,
+     "answers": null,
+     "asked": null,
+     "in_your_inbox": {
+      "why": "mention",
+      "read_at": null
+     },
+     "told": null
+    }
+   ],
+   "may": [
+    "write",
+    "request"
+   ]
+  }
+ },
+ "POST /workforce/offices/21/messages/51/read": {
+  "data": {
+   "inbox": 2,
+   "unread": 0
+  }
+ },
+ "/workforce/offices/21/meetings": {
+  "data": [
+   {
+    "id": 70,
+    "subject": "Choosing the glove supplier",
+    "kind": "work",
+    "state": "open",
+    "outcome": null,
+    "room": null,
+    "called_by": {
+     "id": "u1",
+     "being": "human",
+     "title": "Owner",
+     "title_ar": "المالك",
+     "state": null,
+     "department": null,
+     "name": "Test Reader",
+     "name_ar": "قارئ التجربة",
+     "photo": null,
+     "to": "/workforce/colleagues/1"
+    },
+    "asked_by": null,
+    "starts_at": null,
+    "opened_at": "2026-12-21T08:00:00Z",
+    "ended_at": null,
+    "to": "/workforce/meetings/70?office=21",
+    "persons": 3,
+    "employees": 2
+   },
+   {
+    "id": 71,
+    "subject": "The late containers",
+    "kind": "work",
+    "state": "asked",
+    "outcome": null,
+    "room": null,
+    "called_by": {
+     "id": "u1",
+     "being": "human",
+     "title": "Owner",
+     "title_ar": "المالك",
+     "state": null,
+     "department": null,
+     "name": "Test Reader",
+     "name_ar": "قارئ التجربة",
+     "photo": null,
+     "to": "/workforce/colleagues/1"
+    },
+    "asked_by": {
+     "id": "d12",
+     "being": "ai",
+     "title": "Financial analyst",
+     "title_ar": "محللة مالية",
+     "state": "active",
+     "department": null,
+     "name": "Nour",
+     "name_ar": "نور",
+     "photo": null,
+     "to": "/workforce/employees/12"
+    },
+    "starts_at": null,
+    "opened_at": null,
+    "ended_at": null,
+    "to": "/workforce/meetings/71?office=21",
+    "persons": 1,
+    "employees": 0
+   },
+   {
+    "id": 72,
+    "subject": "Stock for the spring",
+    "kind": "planning",
+    "state": "planned",
+    "outcome": null,
+    "room": null,
+    "called_by": {
+     "id": "u1",
+     "being": "human",
+     "title": "Owner",
+     "title_ar": "المالك",
+     "state": null,
+     "department": null,
+     "name": "Test Reader",
+     "name_ar": "قارئ التجربة",
+     "photo": null,
+     "to": "/workforce/colleagues/1"
+    },
+    "asked_by": null,
+    "starts_at": "2026-12-28T07:00:00Z",
+    "opened_at": null,
+    "ended_at": null,
+    "to": "/workforce/meetings/72?office=21",
+    "persons": 3,
+    "employees": 2
+   }
+  ],
+  "meta": {
+   "total": 3,
+   "page": 1,
+   "pages": 1,
+   "may": [
+    "call"
+   ]
+  }
+ },
+ "/workforce/offices/21/meetings/now": {
+  "data": [
+   {
+    "meeting": 70,
+    "room": null,
+    "kind": "work",
+    "since": "2026-12-21T08:00:00Z",
+    "people": [
+     1,
+     7
+    ],
+    "employees": [],
+    "subject": "Choosing the glove supplier",
+    "is_yours_to_open": true
+   }
+  ]
+ },
+ "/workforce/offices/21/meetings/70": {
+  "data": {
+   "id": 70,
+   "subject": "Choosing the glove supplier",
+   "kind": "work",
+   "state": "open",
+   "outcome": null,
+   "room": null,
+   "called_by": {
+    "id": "u1",
+    "being": "human",
+    "title": "Owner",
+    "title_ar": "المالك",
+    "state": null,
+    "department": null,
+    "name": "Test Reader",
+    "name_ar": "قارئ التجربة",
+    "photo": null,
+    "to": "/workforce/colleagues/1"
+   },
+   "asked_by": null,
+   "starts_at": null,
+   "opened_at": "2026-12-21T08:00:00Z",
+   "ended_at": null,
+   "to": "/workforce/meetings/70?office=21",
+   "persons": 3,
+   "employees": 2,
+   "aim": "To choose who delivers the gloves for the spring.",
+   "agenda": [
+    "Prices",
+    "Delivery times",
+    "Who decides"
+   ],
+   "why": null,
+   "limits": {},
+   "keeps_words": true,
+   "about": {
+    "kind": "order",
+    "id": 4,
+    "title": "Compare the glove suppliers",
+    "title_ar": null,
+    "to": "/workforce/work/4?office=21"
+   },
+   "seen": 4,
+   "may": [
+    "leave",
+    "write",
+    "invite",
+    "ask_an_employee",
+    "decide",
+    "give",
+    "end"
+   ],
+   "minutes": {
+    "people": [
+     {
+      "who": {
+       "id": "u1",
+       "being": "human",
+       "title": "Owner",
+       "title_ar": "المالك",
+       "state": null,
+       "department": null,
+       "name": "Test Reader",
+       "name_ar": "قارئ التجربة",
+       "photo": null,
+       "to": "/workforce/colleagues/1"
+      },
+      "did": "joined",
+      "joined_at": "2026-12-21T08:01:00Z",
+      "left_at": null,
+      "stays": [
+       {
+        "from": "2026-12-21T08:01:00Z",
+        "to": null
+       }
+      ],
+      "keeps_words": true
+     },
+     {
+      "who": {
+       "id": "u7",
+       "being": "human",
+       "title": "Accountant",
+       "title_ar": "محاسبة",
+       "state": null,
+       "department": null,
+       "name": "Rana Example",
+       "name_ar": "رنا مثال",
+       "photo": null,
+       "to": "/workforce/colleagues/7"
+      },
+      "did": "left",
+      "joined_at": "2026-12-21T08:02:00Z",
+      "left_at": "2026-12-21T08:50:00Z",
+      "stays": [
+       {
+        "from": "2026-12-21T08:02:00Z",
+        "to": "2026-12-21T08:50:00Z"
+       }
+      ],
+      "keeps_words": false
+     },
+     {
+      "who": {
+       "id": "u9",
+       "being": "human",
+       "title": "Purchasing",
+       "title_ar": "المشتريات",
+       "state": null,
+       "department": null,
+       "name": "Faisal Example",
+       "name_ar": "فيصل مثال",
+       "photo": null,
+       "to": "/workforce/colleagues/9"
+      },
+      "did": "invited",
+      "joined_at": null,
+      "left_at": null,
+      "stays": [],
+      "keeps_words": null
+     }
+    ],
+    "employees": [
+     {
+      "who": {
+       "id": "d12",
+       "being": "ai",
+       "title": "Financial analyst",
+       "title_ar": "محللة مالية",
+       "state": "active",
+       "department": null,
+       "name": "Nour",
+       "name_ar": "نور",
+       "photo": null,
+       "to": "/workforce/employees/12"
+      },
+      "asked_for": "Which supplier is cheaper for the same gloves?",
+      "did": "gave",
+      "why_not": null,
+      "order": {
+       "id": 5,
+       "stage": "completed",
+       "to": "/workforce/work/5?office=21"
+      },
+      "gave": {
+       "result": 9,
+       "withheld": false,
+       "lines": [
+        {
+         "en": "The second supplier is 4.2% cheaper for the same gloves.",
+         "ar": "المورد الثاني أرخص بنسبة 4.2% للقفازات نفسها."
+        },
+        {
+         "en": "Its delivery took 11 days in the last quarter.",
+         "ar": "استغرق توصيله 11 يوماً في الربع الأخير."
+        }
+       ],
+       "sources": 3,
+       "unknown": 1,
+       "disagreements": [],
+       "needs": [],
+       "as_of": "2026-12-21T08:20:00Z",
+       "to": "/workforce/results/9?office=21"
+      }
+     },
+     {
+      "who": {
+       "id": "d13",
+       "being": "ai",
+       "title": "Market researcher",
+       "title_ar": "باحث أسواق",
+       "state": "active",
+       "department": null,
+       "name": "Salem",
+       "name_ar": "سالم",
+       "photo": null,
+       "to": "/workforce/employees/13"
+      },
+      "asked_for": "What do others in the market pay?",
+      "did": "works_on_it",
+      "why_not": null,
+      "order": {
+       "id": 6,
+       "stage": "running",
+       "to": "/workforce/work/6?office=21"
+      },
+      "gave": null
+     }
+    ],
+    "evidence": [
+     {
+      "kind": "result",
+      "id": 9,
+      "title": "Glove prices of the last quarter",
+      "state": "passed",
+      "to": "/workforce/results/9?office=21"
+     },
+     {
+      "id": 14,
+      "words": "The signed offer is in the file of the supplier.",
+      "words_are_gone": false,
+      "by": {
+       "id": "u7",
+       "being": "human",
+       "title": "Accountant",
+       "title_ar": "محاسبة",
+       "state": null,
+       "department": null,
+       "name": "Rana Example",
+       "name_ar": "رنا مثال",
+       "photo": null,
+       "to": "/workforce/colleagues/7"
+      },
+      "at": "2026-12-21T08:14:00Z",
+      "state": "noted",
+      "answers": null,
+      "refs": [
+       {
+        "kind": "order",
+        "id": 4,
+        "title": "Compare the glove suppliers",
+        "state": "passed",
+        "to": "/workforce/results/9?office=21"
+       },
+       {
+        "kind": "withheld",
+        "id": null,
+        "title": null,
+        "state": null,
+        "to": null
+       }
+      ],
+      "seen": 1,
+      "belongs_to": "here",
+      "decided_at_page": null,
+      "decided_by": null,
+      "decided_at": null,
+      "note": null,
+      "to": null,
+      "due_on": null,
+      "order": null,
+      "may": []
+     }
+    ],
+    "questions": [
+     {
+      "id": 12,
+      "words": "Can they deliver before the season?",
+      "words_are_gone": false,
+      "by": {
+       "id": "u1",
+       "being": "human",
+       "title": "Owner",
+       "title_ar": "المالك",
+       "state": null,
+       "department": null,
+       "name": "Test Reader",
+       "name_ar": "قارئ التجربة",
+       "photo": null,
+       "to": "/workforce/colleagues/1"
+      },
+      "at": "2026-12-21T08:12:00Z",
+      "state": "open",
+      "answers": null,
+      "refs": [],
+      "seen": 1,
+      "belongs_to": "here",
+      "decided_at_page": null,
+      "decided_by": null,
+      "decided_at": null,
+      "note": null,
+      "to": null,
+      "due_on": null,
+      "order": null,
+      "may": [
+       "answer",
+       "take_back"
+      ]
+     },
+     {
+      "id": 10,
+      "words": "Is the quality the same?",
+      "words_are_gone": false,
+      "by": {
+       "id": "u7",
+       "being": "human",
+       "title": "Accountant",
+       "title_ar": "محاسبة",
+       "state": null,
+       "department": null,
+       "name": "Rana Example",
+       "name_ar": "رنا مثال",
+       "photo": null,
+       "to": "/workforce/colleagues/7"
+      },
+      "at": "2026-12-21T08:10:00Z",
+      "state": "answered",
+      "answers": null,
+      "refs": [],
+      "seen": 1,
+      "belongs_to": "here",
+      "decided_at_page": null,
+      "decided_by": null,
+      "decided_at": null,
+      "note": null,
+      "to": null,
+      "due_on": null,
+      "order": null,
+      "may": []
+     }
+    ],
+    "options": [
+     {
+      "id": 16,
+      "words": "Split the order between both.",
+      "words_are_gone": false,
+      "by": {
+       "id": "u7",
+       "being": "human",
+       "title": "Accountant",
+       "title_ar": "محاسبة",
+       "state": null,
+       "department": null,
+       "name": "Rana Example",
+       "name_ar": "رنا مثال",
+       "photo": null,
+       "to": "/workforce/colleagues/7"
+      },
+      "at": "2026-12-21T08:16:00Z",
+      "state": "noted",
+      "answers": null,
+      "refs": [],
+      "seen": 1,
+      "belongs_to": "here",
+      "decided_at_page": null,
+      "decided_by": null,
+      "decided_at": null,
+      "note": null,
+      "to": null,
+      "due_on": null,
+      "order": null,
+      "may": []
+     }
+    ],
+    "said": [
+     {
+      "id": 11,
+      "words": "Yes, both have the same certificate.",
+      "words_are_gone": false,
+      "by": {
+       "id": "u1",
+       "being": "human",
+       "title": "Owner",
+       "title_ar": "المالك",
+       "state": null,
+       "department": null,
+       "name": "Test Reader",
+       "name_ar": "قارئ التجربة",
+       "photo": null,
+       "to": "/workforce/colleagues/1"
+      },
+      "at": "2026-12-21T08:11:00Z",
+      "state": "noted",
+      "answers": 10,
+      "refs": [],
+      "seen": 1,
+      "belongs_to": "here",
+      "decided_at_page": null,
+      "decided_by": null,
+      "decided_at": null,
+      "note": null,
+      "to": null,
+      "due_on": null,
+      "order": null,
+      "may": [
+       "take_back"
+      ]
+     },
+     {
+      "id": 13,
+      "words": "We should not depend on one supplier.",
+      "words_are_gone": false,
+      "by": {
+       "id": "u7",
+       "being": "human",
+       "title": "Accountant",
+       "title_ar": "محاسبة",
+       "state": null,
+       "department": null,
+       "name": "Rana Example",
+       "name_ar": "رنا مثال",
+       "photo": null,
+       "to": "/workforce/colleagues/7"
+      },
+      "at": "2026-12-21T08:13:00Z",
+      "state": "noted",
+      "answers": null,
+      "refs": [],
+      "seen": 1,
+      "belongs_to": "here",
+      "decided_at_page": null,
+      "decided_by": null,
+      "decided_at": null,
+      "note": null,
+      "to": null,
+      "due_on": null,
+      "order": null,
+      "may": []
+     }
+    ],
+    "disagreements": [
+     {
+      "id": 17,
+      "words": "The price alone does not decide it: the first one was never late.",
+      "words_are_gone": false,
+      "by": {
+       "id": "u7",
+       "being": "human",
+       "title": "Accountant",
+       "title_ar": "محاسبة",
+       "state": null,
+       "department": null,
+       "name": "Rana Example",
+       "name_ar": "رنا مثال",
+       "photo": null,
+       "to": "/workforce/colleagues/7"
+      },
+      "at": "2026-12-21T08:17:00Z",
+      "state": "noted",
+      "answers": null,
+      "refs": [],
+      "seen": 1,
+      "belongs_to": "here",
+      "decided_at_page": null,
+      "decided_by": null,
+      "decided_at": null,
+      "note": null,
+      "to": null,
+      "due_on": null,
+      "order": null,
+      "may": []
+     },
+     {
+      "id": null,
+      "words": null,
+      "found": {
+       "en": "Two sources give another price: 1.250 and 1.310 KWD.",
+       "ar": "مصدران يذكران سعرين مختلفين: 1.250 و1.310 KWD."
+      },
+      "to": "/workforce/results/9?office=21"
+     }
+    ],
+    "decisions": [
+     {
+      "id": 20,
+      "words": "Order the spring stock from the second supplier.",
+      "words_are_gone": false,
+      "by": {
+       "id": "u7",
+       "being": "human",
+       "title": "Accountant",
+       "title_ar": "محاسبة",
+       "state": null,
+       "department": null,
+       "name": "Rana Example",
+       "name_ar": "رنا مثال",
+       "photo": null,
+       "to": "/workforce/colleagues/7"
+      },
+      "at": "2026-12-21T08:20:00Z",
+      "state": "proposed",
+      "answers": null,
+      "refs": [],
+      "seen": 1,
+      "belongs_to": "here",
+      "decided_at_page": null,
+      "decided_by": null,
+      "decided_at": null,
+      "note": null,
+      "to": null,
+      "due_on": null,
+      "order": null,
+      "may": [
+       "decide"
+      ]
+     },
+     {
+      "id": 21,
+      "words": "Keep the first supplier as a reserve.",
+      "words_are_gone": false,
+      "by": {
+       "id": "u7",
+       "being": "human",
+       "title": "Accountant",
+       "title_ar": "محاسبة",
+       "state": null,
+       "department": null,
+       "name": "Rana Example",
+       "name_ar": "رنا مثال",
+       "photo": null,
+       "to": "/workforce/colleagues/7"
+      },
+      "at": "2026-12-21T08:21:00Z",
+      "state": "approved",
+      "answers": null,
+      "refs": [],
+      "seen": 1,
+      "belongs_to": "here",
+      "decided_at_page": null,
+      "decided_by": "Test Reader",
+      "decided_at": "2026-12-21T08:40:00Z",
+      "note": "For one year.",
+      "to": null,
+      "due_on": null,
+      "order": null,
+      "may": []
+     },
+     {
+      "id": 22,
+      "words": "Enter the market of Dubai.",
+      "words_are_gone": false,
+      "by": {
+       "id": "u7",
+       "being": "human",
+       "title": "Accountant",
+       "title_ar": "محاسبة",
+       "state": null,
+       "department": null,
+       "name": "Rana Example",
+       "name_ar": "رنا مثال",
+       "photo": null,
+       "to": "/workforce/colleagues/7"
+      },
+      "at": "2026-12-21T08:22:00Z",
+      "state": "proposed",
+      "answers": null,
+      "refs": [],
+      "seen": 1,
+      "belongs_to": "strategy",
+      "decided_at_page": "/strategy/decisions",
+      "decided_by": null,
+      "decided_at": null,
+      "note": null,
+      "to": null,
+      "due_on": null,
+      "order": null,
+      "may": []
+     }
+    ],
+    "actions": [
+     {
+      "id": 30,
+      "words": "Ask the second supplier for a written delivery date.",
+      "words_are_gone": false,
+      "by": {
+       "id": "u7",
+       "being": "human",
+       "title": "Accountant",
+       "title_ar": "محاسبة",
+       "state": null,
+       "department": null,
+       "name": "Rana Example",
+       "name_ar": "رنا مثال",
+       "photo": null,
+       "to": "/workforce/colleagues/7"
+      },
+      "at": "2026-12-21T08:30:00Z",
+      "state": "proposed",
+      "answers": null,
+      "refs": [],
+      "seen": 1,
+      "belongs_to": "here",
+      "decided_at_page": null,
+      "decided_by": null,
+      "decided_at": null,
+      "note": null,
+      "to": {
+       "id": "u9",
+       "being": "human",
+       "title": "Purchasing",
+       "title_ar": "المشتريات",
+       "state": null,
+       "department": null,
+       "name": "Faisal Example",
+       "name_ar": "فيصل مثال",
+       "photo": null,
+       "to": "/workforce/colleagues/9"
+      },
+      "due_on": "2026-12-27",
+      "order": null,
+      "may": [
+       "give"
+      ],
+      "came_out": null
+     },
+     {
+      "id": 31,
+      "words": "Compare the freight costs of both.",
+      "words_are_gone": false,
+      "by": {
+       "id": "u7",
+       "being": "human",
+       "title": "Accountant",
+       "title_ar": "محاسبة",
+       "state": null,
+       "department": null,
+       "name": "Rana Example",
+       "name_ar": "رنا مثال",
+       "photo": null,
+       "to": "/workforce/colleagues/7"
+      },
+      "at": "2026-12-21T08:31:00Z",
+      "state": "given",
+      "answers": null,
+      "refs": [],
+      "seen": 1,
+      "belongs_to": "here",
+      "decided_at_page": null,
+      "decided_by": null,
+      "decided_at": null,
+      "note": null,
+      "to": {
+       "id": "d12",
+       "being": "ai",
+       "title": "Financial analyst",
+       "title_ar": "محللة مالية",
+       "state": "active",
+       "department": null,
+       "name": "Nour",
+       "name_ar": "نور",
+       "photo": null,
+       "to": "/workforce/employees/12"
+      },
+      "due_on": null,
+      "order": {
+       "id": 8,
+       "stage": "running",
+       "to": "/workforce/work/8?office=21"
+      },
+      "may": [],
+      "came_out": null
+     }
+    ],
+    "withheld": 0,
+    "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "confirmed": null
+   },
+   "in_short": null
+  }
+ },
+ "/workforce/offices/21/assistant": {
+  "data": {
+   "assistant": {
+    "id": "d40",
+    "being": "ai",
+    "title": "Personal assistant",
+    "title_ar": "مساعدة شخصية",
+    "state": "active",
+    "department": null,
+    "name": "Hala",
+    "name_ar": "هلا",
+    "photo": null,
+    "to": "/workforce/employees/40"
+   },
+   "may_ask_for_one": false,
+   "is_ready": true,
+   "context": {
+    "kind": "workforce_assistant",
+    "id": "40"
+   },
+   "offered": [
+    {
+     "permission": "reports.view",
+     "allowed": true,
+     "name": "View reports",
+     "name_ar": "عرض التقارير",
+     "says": "Every report and its figures.",
+     "says_ar": "كل التقارير وأرقامها.",
+     "opens": [
+      {
+       "en": "Report as a file",
+       "ar": "تقرير في ملف"
+      }
+     ],
+     "open_work": 2
+    },
+    {
+     "permission": "dashboard.view",
+     "allowed": false,
+     "name": "View dashboard",
+     "name_ar": "عرض لوحة التحكم",
+     "says": "Open the executive dashboard and its summary cards.",
+     "says_ar": "فتح اللوحة الرئيسية وبطاقاتها الموجزة.",
+     "opens": [],
+     "open_work": 0
+    },
+    {
+     "permission": "strategy.view",
+     "allowed": false,
+     "name": "View the strategic center",
+     "name_ar": "عرض المركز الاستراتيجي",
+     "says": "Goals, plans and what stands behind them.",
+     "says_ar": "الأهداف والخطط وما تستند إليه.",
+     "opens": [
+      {
+       "en": "Executive brief",
+       "ar": "موجز تنفيذي"
+      }
+     ],
+     "open_work": 0
+    }
+   ],
+   "allowed_at": "2026-12-20T08:00:00Z",
+   "speaks_freely": false,
+   "limits": [
+    {
+     "en": "It approves nothing for you.",
+     "ar": "لا يعتمد شيئاً نيابةً عنك."
+    },
+    {
+     "en": "It writes to nobody in your name.",
+     "ar": "لا يكتب إلى أحد باسمك."
+    }
+   ],
+   "waits": {
+    "asks_you": 1,
+    "to_review": 0,
+    "yours": 3,
+    "stands_still": 0
+   },
+   "messages": {
+    "inbox": 4,
+    "unread": 1
+   },
+   "meetings": 2
+  }
+ },
+ "/workforce/offices/21/employees/40/talk": {
+  "data": {
+   "who": {
+    "id": "d40",
+    "being": "ai",
+    "title": "Personal assistant",
+    "title_ar": "مساعدة شخصية",
+    "state": "active",
+    "department": null,
+    "name": "Hala",
+    "name_ar": "هلا",
+    "photo": null,
+    "to": "/workforce/employees/40"
+   },
+   "context": {
+    "kind": "workforce_assistant",
+    "id": "40"
+   },
+   "has_more": [],
+   "doing": [
+    {
+     "id": 5,
+     "title": "Cost of the gloves",
+     "stage": "running",
+     "stage_said": {
+      "en": "running",
+      "ar": "running"
+     },
+     "why": null,
+     "due_on": "2026-12-28",
+     "to": "/workforce/work/5?office=21"
+    }
+   ],
+   "held_up": [
+    {
+     "id": 6,
+     "title": "Freight in March",
+     "stage": "needs_answer",
+     "stage_said": {
+      "en": "needs_answer",
+      "ar": "needs_answer"
+     },
+     "why": {
+      "en": "It asks which company you mean.",
+      "ar": "يسأل أي شركة تقصد."
+     },
+     "due_on": null,
+     "to": "/workforce/work/6?office=21"
+    }
+   ],
+   "done": [
+    {
+     "id": 4,
+     "title": "Compare the glove suppliers",
+     "stage": "completed",
+     "stage_said": {
+      "en": "completed",
+      "ar": "completed"
+     },
+     "why": null,
+     "due_on": null,
+     "to": "/workforce/work/4?office=21",
+     "came_out": {
+      "result": 9,
+      "withheld": false,
+      "lines": [
+       {
+        "en": "The second supplier is 4.2% cheaper for the same gloves.",
+        "ar": "المورد الثاني أرخص بنسبة 4.2% للقفازات نفسها."
+       },
+       {
+        "en": "Its delivery took 11 days in the last quarter.",
+        "ar": "استغرق توصيله 11 يوماً في الربع الأخير."
+       }
+      ],
+      "sources": 3,
+      "unknown": 1,
+      "disagreements": [],
+      "needs": [],
+      "as_of": "2026-12-21T08:20:00Z",
+      "to": "/workforce/results/9?office=21"
+     }
+    }
+   ],
+   "cost": {
+    "actual": [
+     {
+      "currency": "USD",
+      "amount": "1.200000"
+     }
+    ],
+    "estimated": [
+     {
+      "currency": "USD",
+      "amount": "0.300000"
+     }
+    ],
+    "unknown": null
+   },
+   "may": [
+    "give_work"
+   ],
+   "why_not": null
+  }
+ },
+ "/workforce/offices/21/employees/12/talk": {
+  "data": {
+   "who": {
+    "id": "d12",
+    "being": "ai",
+    "title": "Financial analyst",
+    "title_ar": "محللة مالية",
+    "state": "active",
+    "department": null,
+    "name": "Nour",
+    "name_ar": "نور",
+    "photo": null,
+    "to": "/workforce/employees/12"
+   },
+   "context": {
+    "kind": "workforce_employee",
+    "id": "12"
+   },
+   "has_more": [],
+   "doing": [
+    {
+     "id": 5,
+     "title": "Cost of the gloves",
+     "stage": "running",
+     "stage_said": {
+      "en": "running",
+      "ar": "running"
+     },
+     "why": null,
+     "due_on": "2026-12-28",
+     "to": "/workforce/work/5?office=21"
+    }
+   ],
+   "held_up": [
+    {
+     "id": 6,
+     "title": "Freight in March",
+     "stage": "needs_answer",
+     "stage_said": {
+      "en": "needs_answer",
+      "ar": "needs_answer"
+     },
+     "why": {
+      "en": "It asks which company you mean.",
+      "ar": "يسأل أي شركة تقصد."
+     },
+     "due_on": null,
+     "to": "/workforce/work/6?office=21"
+    }
+   ],
+   "done": [
+    {
+     "id": 4,
+     "title": "Compare the glove suppliers",
+     "stage": "completed",
+     "stage_said": {
+      "en": "completed",
+      "ar": "completed"
+     },
+     "why": null,
+     "due_on": null,
+     "to": "/workforce/work/4?office=21",
+     "came_out": {
+      "result": 9,
+      "withheld": false,
+      "lines": [
+       {
+        "en": "The second supplier is 4.2% cheaper for the same gloves.",
+        "ar": "المورد الثاني أرخص بنسبة 4.2% للقفازات نفسها."
+       },
+       {
+        "en": "Its delivery took 11 days in the last quarter.",
+        "ar": "استغرق توصيله 11 يوماً في الربع الأخير."
+       }
+      ],
+      "sources": 3,
+      "unknown": 1,
+      "disagreements": [],
+      "needs": [],
+      "as_of": "2026-12-21T08:20:00Z",
+      "to": "/workforce/results/9?office=21"
+     }
+    }
+   ],
+   "cost": {
+    "actual": [
+     {
+      "currency": "USD",
+      "amount": "1.200000"
+     }
+    ],
+    "estimated": [
+     {
+      "currency": "USD",
+      "amount": "0.300000"
+     }
+    ],
+    "unknown": null
+   },
+   "may": [
+    "give_work"
+   ],
+   "why_not": null
+  }
+ },
+ "/workforce/offices/21/whom": {
+  "data": [
+   {
+    "id": "d12",
+    "being": "ai",
+    "title": "Financial analyst",
+    "title_ar": "محللة مالية",
+    "state": "active",
+    "department": null,
+    "name": "Nour",
+    "name_ar": "نور",
+    "photo": null,
+    "to": "/workforce/employees/12",
+    "held": null,
+    "may_review": false
+   },
+   {
+    "id": "d13",
+    "being": "ai",
+    "title": "Financial analyst",
+    "title_ar": "محللة مالية",
+    "state": "active",
+    "department": null,
+    "name": "Salem",
+    "name_ar": "سالم",
+    "photo": null,
+    "to": "/workforce/employees/12",
+    "held": {
+     "key": "paused",
+     "text": "It is paused.",
+     "text_ar": "موقوف مؤقتاً."
+    },
+    "may_review": false
+   },
+   {
+    "id": "u7",
+    "being": "human",
+    "title": "Accountant",
+    "title_ar": "محاسبة",
+    "state": null,
+    "department": null,
+    "name": "Rana Example",
+    "name_ar": "رنا مثال",
+    "photo": null,
+    "to": "/workforce/colleagues/7",
+    "held": null,
+    "may_review": true
+   }
+  ],
+  "meta": {
+   "may": [
+    "give"
+   ]
+  }
+ },
+ "/workforce/offices/21/choices": {
+  "data": {
+   "department": [
+    {
+     "value": 3,
+     "name": "Finance",
+     "name_ar": "المالية"
+    }
+   ],
+   "role": []
+  }
+ },
+ "/workforce/offices/21/tasks": {
+  "data": [
+   {
+    "id": 105,
+    "from": "workforce",
+    "kind": "general",
+    "title": "تكلفة التوصيل",
+    "is_closed_to_you": false,
+    "state": "open",
+    "reason": null,
+    "due": "2026-12-28",
+    "holder": null,
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "title": "Financial analyst",
+     "title_ar": "محللة مالية",
+     "state": "active",
+     "department": null,
+     "name": "Nour",
+     "name_ar": "نور",
+     "photo": null,
+     "to": "/workforce/employees/12"
+    },
+    "order_id": 5,
+    "order": {
+     "id": 5,
+     "office_id": 21,
+     "task_id": 105,
+     "title": "تكلفة التوصيل",
+     "title_ar": null,
+     "is_closed_to_you": false,
+     "who": {
+      "id": "d12",
+      "being": "ai",
+      "title": "Financial analyst",
+      "title_ar": "محللة مالية",
+      "state": "active",
+      "department": null,
+      "name": "Nour",
+      "name_ar": "نور",
+      "photo": null,
+      "to": "/workforce/employees/12"
+     },
+     "department": null,
+     "stage": "running",
+     "task_state": "open",
+     "why": null,
+     "note": null,
+     "since": "2026-12-21T08:00:00Z",
+     "steps_done": 2,
+     "steps_known": 6,
+     "due": "2026-12-28",
+     "due_zone": "Asia/Kuwait",
+     "is_overdue": false,
+     "priority": "normal",
+     "risk": "routine",
+     "project_id": null,
+     "parent_id": null,
+     "at": "2026-12-21T08:00:00Z",
+     "seen": 3,
+     "plan_version": 1,
+     "to": "/workforce/work/5"
+    },
+    "to": "/workforce/work/5"
+   },
+   {
+    "id": 501,
+    "from": "law",
+    "kind": "renewal",
+    "title": "رخصة المخزن",
+    "is_closed_to_you": false,
+    "state": "blocked",
+    "reason": "بانتظار الوزارة",
+    "due": "2026-12-24",
+    "holder": {
+     "id": "u7",
+     "being": "human",
+     "title": "Accountant",
+     "title_ar": "محاسبة",
+     "state": null,
+     "department": null,
+     "name": "Rana Example",
+     "name_ar": "رنا مثال",
+     "photo": null,
+     "to": "/workforce/colleagues/7"
+    },
+    "who": {
+     "id": "u7",
+     "being": "human",
+     "title": "Accountant",
+     "title_ar": "محاسبة",
+     "state": null,
+     "department": null,
+     "name": "Rana Example",
+     "name_ar": "رنا مثال",
+     "photo": null,
+     "to": "/workforce/colleagues/7"
+    },
+    "order_id": null,
+    "order": null,
+    "to": "/legal/status/4"
+   },
+   {
+    "id": 502,
+    "from": "strategy",
+    "kind": "research",
+    "title": "قراءة سوق جدة",
+    "is_closed_to_you": false,
+    "state": "open",
+    "reason": null,
+    "due": null,
+    "holder": null,
+    "who": null,
+    "order_id": null,
+    "order": null,
+    "to": "/strategy/plans/9"
+   }
+  ],
+  "meta": {
+   "total": 3,
+   "page": 1,
+   "pages": 1,
+   "may": [
+    "give"
+   ]
+  }
+ },
+ "/workforce/offices/21/results": {
+  "data": [
+   {
+    "id": 9,
+    "order_id": 4,
+    "run_id": 31,
+    "number": 1,
+    "form": "report",
+    "title": "Glove prices",
+    "is_closed_to_you": false,
+    "state": "passed",
+    "state_text": {
+     "key": "passed",
+     "text": "passed",
+     "text_ar": "passed"
+    },
+    "why": null,
+    "is_final": true,
+    "first_line": {
+     "text": "The margin fell by 2.4%.",
+     "text_ar": "انخفض هامش الربح بنسبة 2.4%."
+    },
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "title": "Financial analyst",
+     "title_ar": "محللة مالية",
+     "state": "active",
+     "department": null,
+     "name": "Nour",
+     "name_ar": "نور",
+     "photo": null,
+     "to": "/workforce/employees/12"
+    },
+    "plan_version": 1,
+    "is_of_a_former_aim": false,
+    "at": "2026-12-21T08:00:00Z",
+    "to": "/workforce/results/9",
+    "to_order": "/workforce/work/4",
+    "to_review": null
+   }
+  ],
+  "meta": {
+   "total": 1,
+   "page": 1,
+   "pages": 1,
+   "withheld": 0
+  }
+ }
+}

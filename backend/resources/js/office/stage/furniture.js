@@ -3,7 +3,7 @@
  * shapes stand; the fine ones come from a second file when somebody looks closely. When the layout changes only the things
  * that are not the same any more are put anew; `carry` moves a piece in the picture alone, while somebody has it in hand.
  */
-import { BatchedMesh, Color, Matrix4, Quaternion, Vector3, Vector4 } from 'three';
+import { BatchedMesh, BufferAttribute, Color, Matrix4, Quaternion, Vector3, Vector4 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { fileOf } from '../files.js';
 import { FURNITURE, within } from '../plan.js';
@@ -46,7 +46,7 @@ export function createFurniture({ scene, surfaces, onTrouble }) {
                 if (!o.isMesh) return;
                 const name = shapeName(o, read.parser);
                 if (!shapes.has(name)) shapes.set(name, new Map());
-                shapes.get(name).set(o.material.name, o.geometry);
+                shapes.get(name).set(o.material.name, surfaced(o.geometry));
                 o.material.dispose();
             });
             files[level] = shapes;
@@ -56,6 +56,15 @@ export function createFurniture({ scene, surfaces, onTrouble }) {
         }
         if (world) build();
         return true;
+    }
+
+    /** How the surface answers light, written out for each point: the file says it once for all that follow one another alike (`write_glb`). */
+    function surfaced(geometry) {
+        const told = geometry.userData.surf;
+        const surf = new Uint8Array(geometry.attributes.position.count * 4);
+        for (let k = 0, n = 0; k < told.length; k += 5) for (const end = n + told[k]; n < end; n++) for (let i = 0; i < 4; i++) surf[n * 4 + i] = told[k + 1 + i];
+        geometry.setAttribute('_surf', new BufferAttribute(surf, 4, true));
+        return geometry;
     }
 
     function shapeName(mesh, parser) {

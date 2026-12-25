@@ -34,6 +34,12 @@ final class WorkforcePages
             new Page('workforce.rooms', '/workforce/rooms', [P::WORKFORCE_VIEW, P::WORKFORCE_DESIGN_OFFICE], [...$offices, 'workforce.offices.layout.show', 'workforce.offices.layout.choices', 'workforce.offices.room_sets.index']),
             new Page('workforce.rooms.arrange', '/workforce/rooms/arrange', [P::WORKFORCE_VIEW, P::WORKFORCE_DESIGN_OFFICE], ['workforce.offices.layout.show', 'workforce.offices.layout.choices', 'workforce.offices.room_sets.index']),
             new Page('workforce.rooms.versions', '/workforce/rooms/versions', [P::WORKFORCE_VIEW, P::WORKFORCE_DESIGN_OFFICE], ['workforce.offices.layout.versions.index']),
+            // Operations Center: what goes on at this moment, what a day came to, what comes again.
+            new Page('workforce.tower', '/workforce/tower', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.tower.show'], parts: ['costs' => [P::WORKFORCE_VIEW_COSTS]]),
+            new Page('workforce.tower.count', '/workforce/tower/:count', [P::WORKFORCE_VIEW], ['workforce.offices.tower.count']),
+            new Page('workforce.day', '/workforce/day', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.tower.day']),
+            new Page('workforce.schedules', '/workforce/schedules', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.schedules.index', 'workforce.offices.schedules.coming', 'workforce.offices.tower.heard'], parts: ['set' => [P::WORKFORCE_SCHEDULE]]),
+            new Page('workforce.schedules.item', '/workforce/schedules/:schedule', [P::WORKFORCE_VIEW], ['workforce.offices.schedules.show'], parts: ['set' => [P::WORKFORCE_SCHEDULE]]),
             // The work of an office, one piece of it, and what came out.
             new Page('workforce.work', '/workforce/work', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.orders.board', 'workforce.offices.orders.tasks'], parts: ['give' => [P::WORKFORCE_ASSIGN]]),
             new Page('workforce.work.item', '/workforce/work/:order', [P::WORKFORCE_VIEW], ['workforce.offices.orders.show', 'workforce.offices.runs.index', 'workforce.offices.runs.show', 'workforce.offices.results.index'], parts: ['give' => [P::WORKFORCE_ASSIGN], 'costs' => [P::WORKFORCE_VIEW_COSTS]]),
@@ -76,6 +82,16 @@ final class WorkforcePages
             new Page('workforce.memory', '/workforce/memory', [P::WORKFORCE_VIEW], ['workforce.offices.knowledge.index'], parts: ['keep' => [P::WORKFORCE_KNOWLEDGE], 'log' => [P::WORKFORCE_VIEW_AUDIT], 'terms' => [P::WORKFORCE_GOVERN]]),
             new Page('workforce.memoryItem', '/workforce/memory/:knowledge', [P::WORKFORCE_VIEW], ['workforce.offices.knowledge.show'], parts: ['keep' => [P::WORKFORCE_KNOWLEDGE], 'hold' => [P::LEGAL_MANAGE_SETTINGS]]),
             new Page('workforce.publicKnowledge', '/workforce/public-knowledge', [P::WORKFORCE_VIEW], ['workforce.center.public_knowledge.index'], parts: ['propose' => [P::WORKFORCE_KNOWLEDGE], 'decide' => [P::WORKFORCE_ADMINISTER]]),
+            // What everybody here is tried on and taught, and what came of the work.
+            new Page('workforce.academy', '/workforce/academy', [P::WORKFORCE_VIEW], ['workforce.offices.academy.index', 'workforce.offices.academy.choices'], parts: ['teach' => [P::WORKFORCE_TRAIN], 'keep_lessons' => [P::WORKFORCE_KNOWLEDGE]]),
+            new Page('workforce.academyEmployee', '/workforce/academy/employees/:deployment', [P::WORKFORCE_VIEW], ['workforce.offices.academy.employee', 'workforce.offices.academy.trials.index'], parts: ['try' => [P::WORKFORCE_TRAIN]]),
+            new Page('workforce.trial', '/workforce/academy/trials/:trial', [P::WORKFORCE_VIEW], ['workforce.offices.academy.trials.show']),
+            new Page('workforce.materials', '/workforce/academy/materials', [P::WORKFORCE_VIEW], ['workforce.offices.academy.materials.index'], parts: ['teach' => [P::WORKFORCE_TRAIN]]),
+            new Page('workforce.material', '/workforce/academy/materials/:material', [P::WORKFORCE_VIEW], ['workforce.offices.academy.materials.show'], parts: ['teach' => [P::WORKFORCE_TRAIN]]),
+            new Page('workforce.exercises', '/workforce/academy/exercises', [P::WORKFORCE_VIEW], ['workforce.offices.academy.exercises.index', 'workforce.offices.academy.curricula.index', 'workforce.offices.academy.choices'], parts: ['teach' => [P::WORKFORCE_TRAIN]]),
+            new Page('workforce.feedback', '/workforce/academy/feedback', [P::WORKFORCE_VIEW], ['workforce.offices.academy.feedback.index'], parts: ['review' => [P::WORKFORCE_TRAIN]]),
+            new Page('workforce.lessons', '/workforce/lessons', [P::WORKFORCE_VIEW], ['workforce.offices.academy.lessons.index'], parts: ['keep' => [P::WORKFORCE_KNOWLEDGE]]),
+            new Page('workforce.lesson', '/workforce/lessons/:lesson', [P::WORKFORCE_VIEW], ['workforce.offices.academy.lessons.show'], parts: ['keep' => [P::WORKFORCE_KNOWLEDGE]]),
             new Page('workforce.preferences', '/workforce/preferences', [P::WORKFORCE_VIEW], ['workforce.mine.preferences.index']),
             // What is said: messages, meetings with their minutes, and the assistant of whoever reads. The talk with an employee is a part of its page.
             new Page('workforce.messages', '/workforce/messages', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.messages.index'], parts: ['ask' => [P::WORKFORCE_ASSIGN]]),
@@ -91,6 +107,7 @@ final class WorkforcePages
             new Page('workforce.approvals', '/workforce/approvals', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.approvals.index']),
             new Page('workforce.approvals.one', '/workforce/approvals/:approval', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.approvals.show']),
             new Page('workforce.governance', '/workforce/governance', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.governance.show'], parts: ['set' => [P::WORKFORCE_GOVERN]]),
+            new Page('workforce.health', '/workforce/health', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.tower.health'], any: [P::WORKFORCE_STOP, P::WORKFORCE_GOVERN, P::WORKFORCE_ADMINISTER], parts: ['installation' => [P::WORKFORCE_ADMINISTER]]),
             new Page('workforce.emergency', '/workforce/emergency', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.emergency.show'], parts: ['stop' => [P::WORKFORCE_STOP]]),
             new Page('workforce.trail', '/workforce/trail', [P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_AUDIT], [...$offices, 'workforce.offices.trail']),
             new Page('workforce.settings', '/workforce/settings', [P::WORKFORCE_VIEW], $offices, parts: ['turn' => [P::WORKFORCE_ADMINISTER]]),

@@ -69,6 +69,10 @@ final class NoHardcodedCountryRuleTest extends TestCase
             [self::NAMED],
             'What people call a country beside its name, so that a plan for it is known by any of them and does not leave. No country is treated otherwise than another.',
         ],
+        'app/Domain/Sync/Practice/StoryInOdooWords.php' => [
+            [self::NAMED],
+            'A company of invention lies somewhere, as one in Odoo does. Nothing follows from where.',
+        ],
         'app/Domain/Sync/Support/CountryCodes.php' => [
             [self::NAMED],
             'Odoo hands over the name of a country and not its code. This turns the one into the other.',
@@ -76,6 +80,10 @@ final class NoHardcodedCountryRuleTest extends TestCase
         'app/Domain/Ai/Answer/AmountsInWords.php' => [
             [self::NAMED],
             'What stands before a currency in a sentence, as in "Kuwaiti dinars", so that the amount beside it is read. No place is treated otherwise than another.',
+        ],
+        'app/Domain/Workforce/Academy/Place/PlaceOfPractice.php' => [
+            [self::NAMED],
+            'Where the company of invention lies in which an employee is tried. Its law is of invention as well and stands beside it as an approved rule.',
         ],
         'app/Domain/Workforce/Plans/Asked.php' => [
             [self::NAMED],

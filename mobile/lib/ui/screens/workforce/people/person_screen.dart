@@ -21,6 +21,7 @@ import '../parts/who.dart';
 import '../work/give_work.dart' show giveWork;
 import '../work/work_of_somebody.dart';
 import '../workforce_links.dart';
+import '../talk/talk_words.dart' show talkSay;
 import '../workforce_page.dart';
 import 'hand_over.dart';
 import 'people_screen.dart' show placeAsks, placeIn;
@@ -76,6 +77,17 @@ class _PersonScreenState extends State<PersonScreen> {
                     to: 'u${widget.user}',
                   ),
                 ),
+              if (mapOrNull(one['colleague'])?['here'] == true &&
+                  widget.user != widget.auth.user?.id &&
+                  widget.auth.opensPage('workforce.messages'))
+                if (workforceLink(
+                      context,
+                      '/workforce/messages?to=u${widget.user}&office=${subject.desk.office}',
+                      auth: widget.auth,
+                      filters: widget.filters,
+                    )
+                    case final write?)
+                  PageAct.taking(talkSay(strings, 'write.open'), (_) async => write()),
               ..._acts(strings, staff, one),
             ],
             child: Column(

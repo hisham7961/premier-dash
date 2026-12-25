@@ -11,6 +11,7 @@ use App\Domain\Approvals\ApprovalOperation as O;
 use App\Domain\Approvals\ApprovalWords;
 use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Strategy\Board\BoardPages;
+use App\Domain\Workforce\Academy\LessonDesk;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Costs\InDollars;
 use App\Domain\Workforce\Costs\OfficeLedger;
@@ -35,6 +36,7 @@ use App\Models\WorkforceDeployment;
 use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceGrant;
 use App\Models\WorkforceHold;
+use App\Models\WorkforceLesson;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePlan;
@@ -181,6 +183,12 @@ final readonly class GovAnswer
             $grant = WorkforceGrant::query()->with(['deployment.employee', 'asker', 'giver', 'ender', 'order.task'])->find($one->subject_id);
 
             return $grant === null ? null : ['kind' => 'grant'] + self::grant($grant, $office, null);
+        }
+
+        if ($one->operation === O::WORKFORCE_LESSON_ADOPT) {
+            $lesson = WorkforceLesson::query()->with(['order', 'deployment.employee', 'maker', 'reviewer', 'settler'])->find($one->subject_id);
+
+            return $lesson === null ? null : ['kind' => 'lesson', 'is_the_same' => LessonDesk::digest($lesson) === $one->subject_version] + app(AcademyAnswer::class)->lesson($lesson, $office, $reader);
         }
 
         if ($one->operation === O::WORKFORCE_WORK_APPROVE) {

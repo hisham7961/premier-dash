@@ -8,7 +8,7 @@ import { createRig, NEAREST, onPicture, TILT, whole } from './camera.js';
 import { BUILT, dressed, FULL } from './dress.js';
 import { lampsOf, planOf, reckon } from './lamps.js';
 import { sunAt } from './light.js';
-import { createWatch, firstStep } from './quality.js';
+import { createWatch, firstStep, lastWish, SIGN, signSize } from './quality.js';
 import { joined } from './solid.js';
 import { accentSide, gaps, HIGH, LOW, openEdges, standing, wallBoxes, windowsOf } from './walls.js';
 
@@ -217,6 +217,28 @@ test('the files of the rooms stay within their weight: 2 MB before the first pic
     assert.ok(all - sizes.find(([f]) => f === 'fine.glb')[1] <= 2 * 1024 * 1024);
 });
 
+test('all files of the office stay within 12 MB, and what is asked for before the first picture within 5', () => {
+    const office = new URL('../../../office/', import.meta.url);
+    const files = ['people', 'rooms', 'faces'].flatMap((folder) => readdirSync(new URL(`${folder}/`, office)).map((name) => ({ name: `${folder}/${name}`, size: statSync(new URL(`${folder}/${name}`, office)).size })));
+    const sum = (list) => list.reduce((n, f) => n + f.size, 0);
+    assert.ok(sum(files) <= 12e6, `${sum(files)}`);
+    // later: the fine shapes, whoever is seen from near, the second half of the movements; a portrait belongs to the page
+    const first = files.filter(({ name }) => !/^faces\/|\/fine\.glb$|\.(near\.glb|normal\.webp|more\.glb)$|\/\w\d\d\.webp$/.test(name));
+    assert.ok(sum(first) <= 5e6, `${sum(first)}`);
+});
+
+test('of every point of every shape it is told once how it answers light', () => {
+    for (const file of ['plain.glb', 'fine.glb']) {
+        const raw = readFileSync(new URL(file, rooms));
+        const head = JSON.parse(raw.subarray(20, 20 + raw.readUInt32LE(12)).toString());
+        for (const m of head.meshes) for (const p of m.primitives) {
+            const runs = p.extras.surf.filter((_, n) => n % 5 === 0);
+            assert.equal(runs.reduce((n, one) => n + one, 0), head.accessors[p.attributes.POSITION].count, m.name);
+            assert.ok(p.extras.surf.length % 5 === 0 && p.extras.surf.every((v) => Number.isInteger(v) && v >= 0), m.name);
+        }
+    }
+});
+
 test('no floor of the samples has a fault, and what stands in a cut corner stands nowhere', () => {
     for (const make of Object.values(LAYOUTS)) assert.deepEqual(problemsOfLayout(make()), []);
     const floor = worlds[1].floors[0];
@@ -263,6 +285,39 @@ test('the light of a lamp falls off, ends at a wall, and burns only for whom it 
     const plan = planOf(floor);
     assert.ok(plan.w >= floor.width && plan.d >= floor.depth);
     assert.ok(reckon(floor, wallBoxes(floor).windows));
+});
+
+test('at the reception the lamp and the screen burn for who sits there, and the light under its edge for the house', () => {
+    for (const world of worlds.slice(0, 2)) {
+        const [desk] = [...world.pieces.values()].filter((p) => p.kind === 'reception_desk');
+        const near_ = world.floors.flatMap(lampsOf).filter((l) => Math.hypot(l.x - desk.x, l.z - desk.z) < 1 && l.y < 1.5);
+        assert.deepEqual(near_.map((l) => [l.when, l.key, l.halo > 0]), [['always', null, false], ['work', `${desk.id}:1`, true]]);
+        const here = dressed(world).filter((t) => t.x === desk.x && t.z === desk.z);
+        assert.deepEqual(here.map((t) => [t.shape, t.when, t.key]), [['reception_desk', undefined, undefined], ['reception_set', 'work', `${desk.id}:1`]]);
+    }
+});
+
+test('the sign over a head is as large as a head, never too small to read and from near never larger than it has to be', () => {
+    assert.equal(signSize(80), 0.115, 'in the middle it has its own size');
+    near(signSize(20) * 20, 6.5); // far away: 0.115 m would be 2.3 pixels
+    near(signSize(700) * 700, 11); // before a face: 0.115 m would be 80 pixels
+    near(signSize(1400, false, 2) * 1400, 22, 'a screen with two pixels for one of the page');
+    assert.ok(signSize(700, true) > signSize(700) && signSize(700, true) * 700 < 14);
+    const shader = readFileSync(new URL('./marks.js', import.meta.url), 'utf8');
+    assert.ok(Object.keys(SIGN).every((key) => shader.includes(`SIGN.${key}`)), 'the shader takes the same numbers');
+});
+
+test('who asked to go out and then to a floor before the files of the house had come is on the floor', async () => {
+    const wish = lastWish();
+    const been = [];
+    const out = async () => { const mine = wish(); await null; if (mine()) been.push('building'); };
+    const to = (floor) => { wish(); been.push(floor); };
+    const first = out(); to('f2'); await first;
+    assert.deepEqual(been, ['f2']);
+    const second = out(); const third = out(); await Promise.all([second, third]);
+    assert.deepEqual(been, ['f2', 'building'], 'asked twice it goes once');
+    const stage = readFileSync(new URL('./index.js', import.meta.url), 'utf8');
+    assert.equal(stage.match(/\bwish\(\)/g).length, 4, 'the way out, goTo, follow and home each say it');
 });
 
 test('the sun goes from east to west and is highest at noon', () => {

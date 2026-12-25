@@ -6,6 +6,7 @@ namespace App\Domain\Workforce\Studio;
 
 use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
+use App\Domain\Workforce\Rhythm\TriggerCatalogue;
 use App\Domain\Workforce\Skills\SkillStandings;
 use App\Models\StrategyBrand;
 use App\Models\User;
@@ -45,7 +46,7 @@ final readonly class TermsInWords
             'duties', 'goals' => $both((string) ($one['en'] ?? $one['ar']), $one['en'], $one['ar']),
             'schedules' => $both($one['key'], self::when($one, 'en'), self::when($one, 'ar')),
             'results' => $both($one['kind'].':'.$one['to'], self::result($one, 'name'), self::result($one, 'name_ar')),
-            // What it hears of is named by the piece that hears it.
+            'triggers' => $both((string) $one, ($names = TriggerCatalogue::isKnown((string) $one) ? TriggerCatalogue::names((string) $one) : null)['en'] ?? (string) $one, $names['ar'] ?? (string) $one),
             default => $both((string) $one, (string) $one, (string) $one),
         };
     }
