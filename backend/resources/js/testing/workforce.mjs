@@ -6,21 +6,24 @@
  */
 export const GROUP = 30;
 
-export function workforceOffices({ on = true, off = [], paused = [], stopped = [], part = [], refused = [], none = false } = {}) {
+export function workforceOffices({ on = true, off = [], paused = [], stopped = [], part = [], refused = [], none = false, administers = true } = {}) {
     const rosalie = { id: 7, name: 'Rosalie Trading', name_ar: 'روزالي للتجارة' };
     const harbour = { id: 8, name: 'Gulf Harbour', name_ar: 'ميناء الخليج' };
     const dune = { id: 9, name: 'Dune Studio', name_ar: 'استوديو الكثيب' };
     const stateOf = (id) => (id === null ? 'none' : off.includes(id) ? 'off' : paused.includes(id) ? 'paused' : stopped.includes(id) ? 'stopped' : 'on');
     const whyOf = (id) => (part.includes(id) ? 'part_of_the_books' : refused.includes(id) ? 'not_permitted' : off.includes(id) ? 'off' : null);
 
+    const mayOf = (id) => [...(whyOf(id) === null && id !== null ? ['enter'] : []), ...(administers && [null, 'off'].includes(whyOf(id)) ? [id === null ? 'open' : 'turn'] : [])];
+
     return {
         on,
+        may: administers ? ['turn'] : [],
         offices: none ? [] : [
             { id: 21, kind: 'company', name: rosalie.name, name_ar: rosalie.name_ar, companies: [rosalie] },
             { id: 22, kind: 'company', name: harbour.name, name_ar: harbour.name_ar, companies: [harbour] },
             { id: null, kind: 'company', name: dune.name, name_ar: dune.name_ar, companies: [dune] },
             { id: GROUP, kind: 'group', name: 'Northern Group', name_ar: 'المجموعة الشمالية', companies: [rosalie, harbour] },
-        ].map((one) => ({ ...one, state: stateOf(one.id), why: whyOf(one.id), may: [] })),
+        ].map((one) => ({ ...one, state: stateOf(one.id), why: whyOf(one.id), may: mayOf(one.id) })),
     };
 }
 

@@ -33,7 +33,7 @@ const nameOf = (one) => inLocale(one, 'name', locale.value);
 const offices = useWorkforceResource((ask) => ask('/offices'));
 const answer = computed(() => offices.data.value?.data ?? offices.data.value);
 const isOn = computed(() => answer.value?.on === true);
-const mayTurn = computed(() => auth.can('workforce.administer'));
+const mayTurn = computed(() => (answer.value?.may ?? []).includes('turn'));
 const mayGroup = computed(() => mayTurn.value && auth.can('workforce.view_group') && auth.can('reports.view_combined'));
 
 /** Which pages somebody has follows from it, here, in the frame and in the menu. */
@@ -59,7 +59,7 @@ function turn(office) {
 
 const openFor = (office) => dialog.ask({
     title: word('openFor', { company: asWritten(nameOf(office)) }), body: word('openForBody'), action: word('open'), said: word('opened'), fields: [],
-    send: () => workforce.openOffice({ kind: 'company', entities: [office.companies[0].id] }),
+    send: () => workforce.openOffice({ companies: [office.companies[0].id] }),
 });
 
 /** Every company somebody holds completely stands in the list, with an office or without. */
@@ -68,13 +68,13 @@ const openGroup = () => dialog.ask({
     title: word('openGroup'), body: word('openGroupBody'), action: word('open'), said: word('opened'),
     fields: [
         { key: 'name', type: 'both', label: word('groupName'), required: true },
-        { key: 'entities', type: 'several', label: word('groupCompanies'), hint: word('groupHint'), options: companies.value, required: true },
+        { key: 'companies', type: 'several', label: word('groupCompanies'), hint: word('groupHint'), options: companies.value, required: true },
     ],
-    send: ({ name, name_ar: nameAr, entities }) => workforce.openOffice({ kind: 'group', name_en: name, name_ar: nameAr, entities }),
+    send: ({ name, name_ar: nameAr, companies: chosen }) => workforce.openOffice({ name_en: name, name_ar: nameAr, companies: chosen }),
 });
 
-const columns = computed(() => [...['office', 'kind', 'companies', 'state'].map((key) => ({ key, label: word(key), nothing: (row) => key === 'companies' && row.kind !== 'group' })), ...(mayTurn.value ? [{ key: 'act', label: word('act') }] : [])]);
-const rows = computed(() => (answer.value?.offices ?? []).map((one) => ({ ...one, key: keyOf(one), called: nameOf(one), isClosed: !['off', null].includes(one.why ?? null) })));
+const columns = computed(() => [...['office', 'kind', 'companies', 'state'].map((key) => ({ key, label: word(key), nothing: (row) => key === 'companies' && row.kind !== 'group' })), ...(rows.value.some(({ may }) => may.some((act) => act !== 'enter')) ? [{ key: 'act', label: word('act') }] : [])]);
+const rows = computed(() => (answer.value?.offices ?? []).map((one) => ({ ...one, key: keyOf(one), called: nameOf(one), may: one.may ?? [] })));
 
 const LINKS = { users: '/admin/users', companies: '/admin/companies', ai: '/admin/ai' };
 const links = computed(() => Object.entries(LINKS).filter(([, to]) => opens(to) !== null));
@@ -97,9 +97,9 @@ const links = computed(() => Object.entries(LINKS).filter(([, to]) => opens(to) 
         <template #cell-companies="{ row }">{{ row.kind === 'group' ? formatList(row.companies.map((one) => asWritten(nameOf(one))), locale) : '' }}</template>
         <template #cell-state="{ row }"><StateMark of="office" :state="row.state" /></template>
         <template #cell-act="{ row }">
-          <UiButton v-if="row.id === null && isOn && !row.isClosed" size="sm" :aria-label="`${word('open')}: ${row.called}`" @click="openFor(row)">{{ word('open') }}</UiButton>
+          <UiButton v-if="isOn && row.may.includes('open')" size="sm" :aria-label="`${word('open')}: ${row.called}`" @click="openFor(row)">{{ word('open') }}</UiButton>
           <OpenableLink v-else-if="['paused', 'stopped'].includes(row.state)" :to="`/workforce/emergency?office=${row.id}`">{{ word('toEmergency') }}</OpenableLink>
-          <UiButton v-else-if="row.id !== null && !row.isClosed && (isOn || row.state === 'on')" size="sm" :aria-label="`${word(row.state === 'off' ? 'turnOn' : 'turnOff')}: ${row.called}`" @click="turn(row)">
+          <UiButton v-else-if="row.may.includes('turn') && (isOn || row.state === 'on')" size="sm" :aria-label="`${word(row.state === 'off' ? 'turnOn' : 'turnOff')}: ${row.called}`" @click="turn(row)">
             {{ word(row.state === 'off' ? 'turnOn' : 'turnOff') }}
           </UiButton>
         </template>

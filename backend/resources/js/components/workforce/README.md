@@ -17,7 +17,7 @@ export default [
 ```
 
 `id` is its row in `PageRegistry`, which decides who opens it. `key` is named in `i18n/workforce/work.{en,ar}.js` as `pages: { work: '…', order: '…' }`.
-`group` and the order in it: `lib/workforce/sitemap.js`. The other fields: `lib/workforce/center.js`. The office itself has the address `/workforce` and `drawn: true`.
+`group` and the order in it: `lib/workforce/sitemap.js`. The other fields: `lib/workforce/center.js`. The office itself is `workforce` at `/workforce` with `drawn: true`. The five groups are headings and have no page.
 
 `pages/workforce/work/WorkPage.vue`:
 
@@ -54,6 +54,7 @@ Waiting, empty, nothing for this choice, failed, offline, refused, off and an ol
 |---|---|
 | One answer | `useWorkforceResource((ask) => ask('/orders/4'), { also, ready, of })`: behind the door of the office, with the filters in `takes`, again when they change |
 | A list | `useWorkforceList((ask, params) => ask('/orders', params), ['state', 'q'], { also, under, of, opens })`: `rows, meta, filters, isNarrowed, set, clear`, kept in the address |
+| Whether to offer an act | The server's `may` on a record names the acts its reader has. A button is drawn for those alone |
 | An act | `useWorkforceApi().post('/orders', body)` and `put, patch, delete, raw, get` |
 | What is in view | `useWorkforceView()`: `office, asked, isNarrowed, valueOf, narrow`, and on a `drawn` page `view` (`office` or `management`), `setView, picked, pick(id)` |
 | Again while something runs | `useWhileUnderWay(isUnderWay, again)` |

@@ -44,7 +44,7 @@ test('a company without an office gets one, and a group one by its name', async 
     await page.click('Open an office of a group');
     assert.match(page.text(), /Its companies cannot be changed later/);
 
-    assert.deepEqual(sent(page), [['POST', '/workforce/center/offices', { kind: 'company', entities: [9] }]]);
+    assert.deepEqual(sent(page), [['POST', '/workforce/center/offices', { companies: [9] }]]);
     page.close();
 });
 
@@ -56,7 +56,7 @@ test('an office held in part, paused or stopped is not turned from here', async 
 });
 
 test('whoever may not administer the center reads how it stands and turns nothing', async () => {
-    const page = await open({}, {}, { permissions: ['workforce.view'] });
+    const page = await open({ administers: false }, {}, { permissions: ['workforce.view'] });
     assert.match(page.text(), /Rosalie Trading/);
     assert.deepEqual(page.all('button').map((piece) => piece.text()).filter((one) => /Turn|Open an office/.test(one)), []);
     page.close();

@@ -64,7 +64,7 @@ export const wayIntoWorkforce = (opens) => wayInto(WORKFORCE_CENTER, opens);
  * itself, whoever writes that address is led to the first page that is theirs.
  */
 export const workforceRoutes = () => [
-    ...(EVERY_PAGE.some(({ to }) => to === WORKFORCE_HOME) ? [] : [{ path: WORKFORCE_HOME, component: () => import('../../pages/workforce/FirstPage.vue') }]),
+    ...(EVERY_PAGE.some(({ to }) => to === WORKFORCE_HOME) ? [] : [{ path: WORKFORCE_HOME, name: 'workforce', component: () => import('../../pages/workforce/FirstPage.vue') }]),
     ...EVERY_PAGE.map((page) => ({
         path: page.to,
         name: page.id,
