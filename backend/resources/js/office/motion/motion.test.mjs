@@ -247,6 +247,22 @@ test('whoever leaves shows no state on the way out, and is gone when the house i
     assert.equal(o.told.freed, 8);
 });
 
+test('whoever is on the way out goes on and is gone when the same house comes in another version, or as a new house', async () => {
+    for (const how of ['changeWorld', 'setWorld']) {
+        const layout = LAYOUTS.company();
+        const { figures } = sampleFigures(layout, 8);
+        const o = await open(layout, figures);
+        o.run(1);
+        await o.figures([]);
+        o.run(1);
+        o.m[how](readPlan(structuredClone(layout)));
+        await o.figures([]);
+        o.run(60);
+        assert.equal(o.m.places().size, 0, how);
+        assert.equal(o.told.freed, 8, how);
+    }
+});
+
 test('who is new comes in by the entrance, who is away leaves by a way out and is no longer there', async () => {
     const layout = LAYOUTS.small();
     const { figures } = sampleFigures(layout, 5);
