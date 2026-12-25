@@ -101,6 +101,8 @@ final class MessagesTest extends TestCase
         $sent = $this->written($this->owner, 'Look at this', ['about' => ['order', (int) $order->id], 'refs' => $refs, 'to' => Assignee::person($reader)]);
         $line = $this->callAs($reader, 'GET', "/api/v1/workforce/offices/{$this->oursOffice->id}/messages/{$sent->id}")->assertOk()->json('data.thread.0');
         self::assertSame([1, 'withheld', null, null], [$line['withheld'], $line['refs'][0]['kind'], $line['refs'][0]['id'], $line['refs'][0]['title']]);
+        // The one message says as well what its reader may do, so that nothing is offered that is refused.
+        $this->callAs($reader, 'GET', "/api/v1/workforce/offices/{$this->oursOffice->id}/messages/{$sent->id}")->assertJsonPath('data.may', ['write']);
 
         // What an employee writes after it read something carries what that takes.
         $own = $this->written($this->layla, 'The margin fell by 4 points.', ['about' => ['order', (int) $order->id]], $order->refresh());

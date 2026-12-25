@@ -200,7 +200,7 @@ return [
         'approves_nothing' => 'It approves nothing for you.',
         'writes_to_nobody' => 'It writes to nobody in your name.',
         'is_yours' => 'What you say to it is open to you alone.',
-        'no_voice' => 'You can dictate to it. The platform has no voice to read an answer aloud.',
+        'no_voice' => 'You can dictate to it. Its answers are written, and only your own device can read them aloud.',
     ],
     'skill' => [
         'wrote' => 'Wrote message :number to the colleague.',

@@ -35,6 +35,12 @@ export default {
             ready: 'Ready', on: 'On', missing: 'Something is missing', refused: 'Not permitted to you', elsewhere: 'Not there yet', waiting: 'Waits for review', failed: 'Did not pass its check', off: 'Turned off', unknown: 'Not known',
         },
         use: { done: 'Done', nothing_found: 'Nothing found', needs_input: 'Needs an answer first', refused: 'Refused', failed: 'Did not work', unknown: 'Not known' },
+        meeting: { asked: 'Asked for', planned: 'Planned', open: 'Running', ended: 'Ended', called_off: 'Called off', declined: 'Not agreed to', unknown: 'Not known' },
+        point: { noted: 'Noted', open: 'Open', answered: 'Answered', proposed: 'Proposed', approved: 'Approved', refused: 'Turned down', given: 'Given as work', withdrawn: 'Taken back', unknown: 'Not known' },
+        part: {
+            invited: 'Invited, did not join', joined: 'In the meeting', left: 'Joined and left', gave: 'Gave its part', works_on_it: 'Works on its part', gave_nothing: 'Ended without a result',
+            could_not: 'Could not be asked', not_asked_yet: 'Asked when it begins', unknown: 'Not known',
+        },
         verdict: { passed: 'Passed', changes: 'Changes asked for', rejected: 'Rejected', escalated: 'Handed on to somebody else', none: 'Not reviewed yet', unknown: 'Not known' },
     },
     steps: { of: { one: '{done} of {n} step', other: '{done} of {n} steps' }, done: { one: '{n} step done, how many follow is not known', other: '{n} steps done, how many follow is not known' }, unknown: 'Steps not known yet' },
