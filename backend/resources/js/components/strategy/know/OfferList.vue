@@ -56,7 +56,7 @@ defineExpose({ reload: () => list.resource.load() });
       <NothingHere v-if="list.rows.value.length === 0" :list="list" :none="word('none')" :none-so="word('noneSo')" :opens-with="word('alive')" />
       <template v-else>
         <DecideChosen v-if="mayDecide" :count="chosen.length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/offers', chosen, 'confirm', { is_public: $event })" @refuse="decide('/offers', chosen, 'refuse')" />
-        <DataTable :columns="columns" :rows="list.rows.value" :row-to="(row) => opened.at(row.id)">
+        <DataTable framed :columns="columns" :rows="list.rows.value" :row-to="(row) => opened.at(row.id)">
           <template #cell-chosen="{ row }"><input v-if="row.state === 'proposed'" type="checkbox" class="tick" :aria-label="`${word('choose')}: ${inLocale(row, 'name', locale)}`" :checked="chosen.includes(row.id)" @click.stop @change="tick(row.id, $event.target.checked)" /></template>
           <template #cell-name="{ row }"><router-link class="name" :to="opened.at(row.id)" @click.stop><bdi>{{ inLocale(row, 'name', locale) }}</bdi></router-link><span v-if="more(row)" class="more">{{ isolateFigures(more(row)) }}</span></template>
           <template #cell-kind="{ row }">{{ know.nameOf('offer_kinds', row.kind) }}</template>

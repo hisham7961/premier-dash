@@ -51,7 +51,7 @@ defineExpose({ reload: () => list.resource.load() });
       <NothingHere v-if="list.rows.value.length === 0" :list="list" :none="word('none')" :none-so="word('noneSo')" :opens-with="word('alive')" />
       <template v-else>
         <DecideChosen v-if="mayDecide" :count="chosen.length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/brands', chosen, 'confirm', { is_public: $event })" @refuse="decide('/brands', chosen, 'refuse')" />
-        <DataTable :columns="columns" :rows="list.rows.value" :row-to="(row) => `/strategy/brands/${row.id}`">
+        <DataTable framed :columns="columns" :rows="list.rows.value" :row-to="(row) => `/strategy/brands/${row.id}`">
           <template #cell-chosen="{ row }"><input v-if="row.state === 'proposed'" type="checkbox" class="tick" :aria-label="`${word('choose')}: ${inLocale(row, 'name', locale)}`" :checked="chosen.includes(row.id)" @click.stop @change="tick(row.id, $event.target.checked)" /></template>
           <template #cell-name="{ row }"><router-link class="name" :to="`/strategy/brands/${row.id}`" @click.stop><bdi>{{ inLocale(row, 'name', locale) }}</bdi></router-link></template>
           <template #cell-role="{ row }">

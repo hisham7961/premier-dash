@@ -87,7 +87,7 @@ defineExpose({ reload: () => list.resource.load() });
         <DecideChosen v-if="mayDecide" :count="chosen.length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/assets', chosen, 'confirm', { is_public: $event })" @refuse="decide('/assets', chosen, 'refuse')" />
         <section v-for="group in groups" :key="group.key ?? 'none'" class="group">
           <h3 v-if="group.name"><bdi>{{ group.name }}</bdi></h3>
-          <DataTable :columns="columns" :rows="group.rows" :row-to="(row) => opened.at(row.id)">
+          <DataTable framed :columns="columns" :rows="group.rows" :row-to="(row) => opened.at(row.id)">
             <template #cell-chosen="{ row }"><input v-if="row.state === 'proposed'" type="checkbox" class="tick" :aria-label="`${word('choose')}: ${row.address ?? inLocale(row, 'name', locale)}`" :checked="chosen.includes(row.id)" @click.stop @change="tick(row.id, $event.target.checked)" /></template>
             <template #cell-address="{ row }">
               <router-link class="name" :to="opened.at(row.id)" @click.stop><bdi>{{ row.address ? shortAddress(row.address) : inLocale(row, 'name', locale) }}</bdi></router-link>

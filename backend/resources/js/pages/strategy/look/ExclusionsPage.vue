@@ -10,6 +10,7 @@ import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import RowList from '../../../components/legal/RowList.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import UiButton from '../../../components/UiButton.vue';
+import { asWritten } from '../../../lib/bilingual.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { optionsFrom } from '../../../lib/strategy/look.js';
 import { said } from '../../../lib/legalDuty.js';
@@ -53,12 +54,12 @@ const columns = computed(() => [
     { key: 'name', label: word('name'), prose: true },
     { key: 'kind', label: t('strategy.look.kind') },
     { key: 'because', label: word('because'), prose: true },
-    { key: 'by', label: word('by') },
+    { key: 'by', label: word('by'), nothing: (row) => row.by === '–' },
     ...(mayWatch.value ? [{ key: 'act', label: word('act') }] : []),
 ]);
 const rows = computed(() => rest.rows.value.filter((one) => !one.lifted_at).map((one) => ({
     ...one, id: one.id ?? one.key, own: one.from === 'research', kind: said(one.kind, locale.value), because: one.because ?? word('ofTheProfile'),
-    by: one.added_by ? word('byOn', { name: one.added_by.name, day: day(one.added_on) }) : day(one.added_on) ?? '–',
+    by: one.added_by ? word('byOn', { name: asWritten(one.added_by.name), day: day(one.added_on) }) : day(one.added_on) ?? '–',
 })));
 const lifted = computed(() => rest.rows.value.filter((one) => one.lifted_at).map((one) => ({
     key: one.id, name: one.name, about: [[said(one.kind, locale.value), one.because].filter(Boolean).join('. '), one.lifted_by ? word('liftedBy', { name: one.lifted_by.name, day: day(one.lifted_at) }) : word('liftedOn', { day: day(one.lifted_at) })],
@@ -73,6 +74,8 @@ const lifted = computed(() => rest.rows.value.filter((one) => one.lifted_at).map
       <DataTable :columns="columns" :rows="rows" :most="25">
         <template #cell-name="{ row }"><bdi>{{ row.name }}</bdi></template>
         <template #cell-because="{ row }"><bdi>{{ row.because }}</bdi></template>
+        <!-- A name and a day in one sentence of the page, and so in its direction whatever the name is written in. -->
+        <template #cell-by="{ row }">{{ row.by }}</template>
         <template #cell-act="{ row }">
           <UiButton v-if="row.own" size="sm" :disabled="busy" @click="lift(row)">{{ word('lift') }}</UiButton>
           <OpenableLink v-else class="way" to="/strategy/knowledge">{{ word('toProfile') }}</OpenableLink>

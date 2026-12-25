@@ -66,7 +66,7 @@ const TONES = { proposed: 'warning', confirmed: 'positive' };
       <ConflictPairs v-else-if="state === 'conflicts'" :facts="list.rows.value" @changed="list.resource.load(); emit('changed')" />
       <template v-else>
         <DecideChosen v-if="mayDecide" :count="chosen.length" :is-all="isAll" :may-be-public="mayBePublic" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/facts', chosen, 'confirm', { is_public: $event })" @refuse="decide('/facts', chosen, 'refuse')" />
-        <DataTable :columns="columns" :rows="rows" :row-to="(row) => opened.at(row.id)">
+        <DataTable framed :columns="columns" :rows="rows" :row-to="(row) => opened.at(row.id)">
           <template #cell-chosen="{ row }"><input v-if="row.state === 'proposed'" type="checkbox" class="tick" :aria-label="`${word('choose')}: ${row.says}`" :checked="chosen.includes(row.id)" @click.stop @change="tick(row.id, $event.target.checked)" /></template>
           <template #cell-title="{ row }"><bdi>{{ row.title }}</bdi></template>
           <template #cell-says="{ row }">

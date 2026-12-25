@@ -28,8 +28,8 @@ const dialog = useDialog(() => list.value?.reload());
     <ResourceState :resource="know.choices" :rows="6">
       <AssetRecord v-if="opened.id.value" :id="opened.id.value" @back="opened.close()" />
       <template v-else>
-        <p class="note">{{ t('strategy.know.assets.noPassword') }}</p>
         <AssetList ref="list" />
+        <p class="note">{{ t('strategy.know.assets.noPassword') }}</p>
       </template>
     </ResourceState>
     <LegalDialog :dialog="dialog" />
@@ -37,5 +37,5 @@ const dialog = useDialog(() => list.value?.reload());
 </template>
 
 <style scoped>
-.note { margin: 0 0 14px; max-width: 46rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.note { margin: 14px 0 0; max-width: 46rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
 </style>
