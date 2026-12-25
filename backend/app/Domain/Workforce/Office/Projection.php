@@ -17,7 +17,6 @@ use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceReview;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 /**
  * The office as one reader may see it: whole, and then what changed.
@@ -57,11 +56,12 @@ final readonly class Projection implements Contract
 
     public function after(WorkforceOffice $office, User $reader, int $seq, ?string $known = null): array
     {
-        $before = $known === null ? null : Cache::get(self::key($office, $reader, $known));
         [$last, $house, $records, $drawn] = $this->draw($office, $reader);
+        $standsOn = $this->standsOn($reader, $house, $drawn['held']);
+        $before = $known === null ? null : Cache::get(self::key($office, $reader, $standsOn, $known));
         $events = $seq > $last ? [] : array_values(array_filter($this->events->after($office, $seq, $this->most() + 1), static fn (WorkforceEvent $one): bool => $one->seq <= $last));
 
-        if (! is_array($before) || $seq > $last || count($events) > $this->most() || $before['stands_on'] !== $this->standsOn($reader, $house, $drawn['held'])) {
+        if (! is_array($before) || $seq > $last || count($events) > $this->most()) {
             return [...$this->head($office, $last, $drawn['moves']), 'resync' => true, 'known' => null, 'office' => null, 'events' => [], 'errands' => [], 'figures' => [], 'gone' => [], 'gatherings' => [], 'counts' => null];
         }
 
@@ -69,7 +69,7 @@ final readonly class Projection implements Contract
         [$told, $errands] = $this->told($events, $office, $reader, $drawn['figures']);
 
         return [
-            ...$this->head($office, $last, $drawn['moves']), 'resync' => false, 'known' => $this->remember($office, $reader, $this->standsOn($reader, $house, $drawn['held']), $drawn['figures']), 'office' => $this->office($office, $records, $drawn['may']),
+            ...$this->head($office, $last, $drawn['moves']), 'resync' => false, 'known' => $this->remember($office, $reader, $standsOn, $drawn['figures']), 'office' => $this->office($office, $records, $drawn['may']),
             'events' => $told, 'errands' => $errands, 'figures' => array_values(array_intersect_key($drawn['figures'], array_diff_assoc($prints, $before['figures']))), 'gone' => array_keys(array_diff_key($before['figures'], $prints)),
             'gatherings' => $drawn['gatherings'], 'counts' => $drawn['counts'],
         ];
@@ -84,7 +84,7 @@ final readonly class Projection implements Contract
      */
     public function told(array $events, WorkforceOffice $office, User $reader, array $figures = []): array
     {
-        $open = Records::openAmong(array_values(array_unique(array_filter(array_map(static fn (WorkforceEvent $one): ?int => $one->order_id === null ? null : (int) $one->order_id, $events)))), $reader);
+        $open = OfficeRecords::openAmong(array_values(array_unique(array_filter(array_map(static fn (WorkforceEvent $one): ?int => $one->order_id === null ? null : (int) $one->order_id, $events)))), $reader);
         $events = array_values(array_filter($events, static fn (WorkforceEvent $one): bool => in_array($one->type, self::TOLD, true) && ($one->order_id === null ? ! in_array($one->type, self::OF_WORK, true) && $one->run_id === null : isset($open[(int) $one->order_id]))));
 
         return [
@@ -130,8 +130,8 @@ final readonly class Projection implements Contract
     private function draw(WorkforceOffice $office, User $reader): array
     {
         $house = $this->seats->of($office);
-        $seq = (int) DB::scalar('select last_seq from workforce_offices where id = ?', [$office->id]);
-        $records = Records::of([$office], $reader);
+        $seq = (int) WorkforceOffice::query()->whereKey($office->id)->value('last_seq');
+        $records = OfficeRecords::of([$office], $reader);
 
         return [$seq, $house, $records, $this->picture->of($office, $reader, $records, $house)];
     }
@@ -139,14 +139,14 @@ final readonly class Projection implements Contract
     /** @return array<string, mixed> */
     private function head(WorkforceOffice $office, int $seq, bool $moves): array
     {
-        return ['seq' => $seq, 'office_id' => (int) $office->id, 'as_of' => now()->utc()->toIso8601ZuluString(), 'poll_after' => (int) config('premier.workforce.picture.'.($moves ? 'poll_busy' : 'poll_quiet'))];
+        return ['seq' => $seq, 'office_id' => (int) $office->id, 'as_of' => now()->utc()->toIso8601ZuluString(), 'poll_after' => (int) ($moves ? config('premier.workforce.picture.poll_busy') : config('premier.workforce.picture.poll_quiet'))];
     }
 
     /**
      * @param  list<string>  $may
      * @return array<string, mixed>
      */
-    private function office(WorkforceOffice $office, Records $records, array $may): array
+    private function office(WorkforceOffice $office, OfficeRecords $records, array $may): array
     {
         return [
             'id' => (int) $office->id, 'kind' => $office->kind, 'name' => $office->displayName('en'), 'name_ar' => $office->displayName('ar'), 'state' => $office->state, 'zone' => $this->clock->zone($office),
@@ -162,9 +162,9 @@ final readonly class Projection implements Contract
      */
     private function remember(WorkforceOffice $office, User $reader, string $standsOn, array $figures): string
     {
-        $shown = ['stands_on' => $standsOn, 'figures' => self::prints($figures)];
-        $known = substr(hash('sha256', (string) json_encode($shown)), 0, 32);
-        Cache::put(self::key($office, $reader, $known), $shown, now()->addMinutes((int) config('premier.workforce.picture.known_minutes')));
+        $shown = ['figures' => self::prints($figures)];
+        $known = substr(hash('sha256', (string) json_encode([$standsOn, $shown])), 0, 32);
+        Cache::put(self::key($office, $reader, $standsOn, $known), $shown, now()->addMinutes((int) config('premier.workforce.picture.known_minutes')));
 
         return $known;
     }
@@ -182,9 +182,9 @@ final readonly class Projection implements Contract
         return hash('sha256', (string) json_encode([$house['layout'] ?? null, $held, $reader->actsAsOwner()]));
     }
 
-    private static function key(WorkforceOffice $office, User $reader, string $known): string
+    private static function key(WorkforceOffice $office, User $reader, string $standsOn, string $known): string
     {
-        return "workforce.picture.{$office->id}.{$reader->id}.{$known}";
+        return "workforce.picture.{$office->id}.{$reader->id}.{$standsOn}.{$known}";
     }
 
     /**

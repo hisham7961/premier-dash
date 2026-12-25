@@ -6,9 +6,9 @@ namespace App\Http\Resources\Workforce;
 
 use App\Domain\Workforce\Contracts\Seats;
 use App\Domain\Workforce\Governance\ApprovalCenter;
+use App\Domain\Workforce\Office\OfficeRecords;
 use App\Domain\Workforce\Office\Picture;
 use App\Domain\Workforce\Office\Projection;
-use App\Domain\Workforce\Office\Records;
 use App\Domain\Workforce\Talk\WhatItDoes;
 use App\Domain\Workforce\Who;
 use App\Http\Support\WorkforceWorkView;
@@ -39,7 +39,7 @@ final readonly class FigureAnswer
     /** @return array<string, mixed>|null null for whoever is not in the picture of this office */
     public function whole(string $who, WorkforceOffice $office, User $reader): ?array
     {
-        $records = Records::of([$office], $reader);
+        $records = OfficeRecords::of([$office], $reader);
         $drawn = $this->picture->of($office, $reader, $records, $this->seats->of($office));
         $figure = $drawn['figures'][$who] ?? null;
 
@@ -64,7 +64,7 @@ final readonly class FigureAnswer
     {
         $one->loadMissing(['managerPerson', 'managerEmployee.employee', 'managerEmployee.department', 'reviewerPerson', 'reviewerEmployee.employee', 'reviewerEmployee.department']);
         [$doing, $heldUp, $done] = [$this->work->doing($one, $reader, self::LINES), $this->work->heldUp($one, $reader, self::LINES), $this->work->done($one, $reader, self::LINES)];
-        $open = Records::openAmong(array_column([...$doing, ...$heldUp, ...$done], 'id'), $reader);
+        $open = OfficeRecords::openAmong(array_column([...$doing, ...$heldUp, ...$done], 'id'), $reader);
         $told = static fn (array $lines): array => array_values(array_filter($lines, static fn (array $line): bool => isset($open[$line['id']])));
         $cost = $this->work->cost($one, $office, $reader);
         $run = $figure['doing'] === null ? null : WorkforceRun::query()->with(['deployment.employee', 'version', 'steps'])->where('order_id', $figure['doing']['order'])->orderByDesc('number')->first();

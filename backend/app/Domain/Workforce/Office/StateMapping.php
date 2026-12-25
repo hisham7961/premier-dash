@@ -30,7 +30,7 @@ final readonly class StateMapping implements Contract
 
     public function ofAnEmployee(WorkforceDeployment $deployment, User $reader): Stands
     {
-        $records = Records::of([WorkforceOffice::query()->with('members')->findOrFail($deployment->office_id)], $reader, (int) $deployment->id);
+        $records = OfficeRecords::of([WorkforceOffice::query()->with('members')->findOrFail($deployment->office_id)], $reader, (int) $deployment->id);
         $one = $records->employees->get($deployment->id);
 
         // One that is being prepared or was let go has no place in the house.
@@ -39,12 +39,12 @@ final readonly class StateMapping implements Contract
 
     public function ofAPerson(WorkforcePerson $person, User $reader): Stands
     {
-        $records = Records::of([WorkforceOffice::query()->with('members')->findOrFail($person->office_id)], $reader);
+        $records = OfficeRecords::of([WorkforceOffice::query()->with('members')->findOrFail($person->office_id)], $reader);
 
         return $this->person($person, $records);
     }
 
-    public function employee(WorkforceDeployment $one, Records $records): Stands
+    public function employee(WorkforceDeployment $one, OfficeRecords $records): Stands
     {
         /** @var array<string, array{0: WorkforceOrder|null, 1: string|null}> $found */
         $found = [];
@@ -98,7 +98,7 @@ final readonly class StateMapping implements Contract
      * Only what they set themselves, or what they began on the board. Whoever says that they are away is away,
      * whatever lies on their desk.
      */
-    public function person(WorkforcePerson $one, Records $records): Stands
+    public function person(WorkforcePerson $one, OfficeRecords $records): Stands
     {
         if (($meeting = $records->meetingOf($one)) !== null) {
             return $this->stands(Seen::InAMeeting, null, new DateTimeImmutable($meeting['since']));
@@ -118,7 +118,7 @@ final readonly class StateMapping implements Contract
     }
 
     /** @return array{0: Seen, 1: string|null} what one piece of its work says of an employee, and why */
-    private function ofWork(WorkforceOrder $order, WorkforceDeployment $one, Records $records): array
+    private function ofWork(WorkforceOrder $order, WorkforceDeployment $one, OfficeRecords $records): array
     {
         $run = $records->runOf($order);
         $hold = $records->holdOver($one, $order);
@@ -152,7 +152,7 @@ final readonly class StateMapping implements Contract
         };
     }
 
-    private function withWork(Seen $seen, ?string $why, WorkforceOrder $order, Records $records, ?DateTimeImmutable $since = null): Stands
+    private function withWork(Seen $seen, ?string $why, WorkforceOrder $order, OfficeRecords $records, ?DateTimeImmutable $since = null): Stands
     {
         // Work of which nothing may be told is shown as work, and not as somebody with nothing to do.
         if (! $records->isOpen($order)) {

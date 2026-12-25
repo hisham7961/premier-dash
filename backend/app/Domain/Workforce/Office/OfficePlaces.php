@@ -8,7 +8,7 @@ namespace App\Domain\Workforce\Office;
  * Where in the house somebody is drawn now: at their desk, at the table of a meeting, or before the wall of the
  * reviews. Of one house and one moment; each place is given once.
  */
-final class Places
+final class OfficePlaces
 {
     /** @var array<string, array{floor: string, room: string, seat: string, by_hand: bool}> the desks, by `d12` and by `p7` for a colleague */
     private array $desks = [];

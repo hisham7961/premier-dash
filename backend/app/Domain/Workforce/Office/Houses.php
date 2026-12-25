@@ -32,7 +32,7 @@ final readonly class Houses
         }
 
         $ids = array_map(static fn (WorkforceOffice $one): int => (int) $one->id, $offices);
-        $records = Records::of($offices, $reader);
+        $records = OfficeRecords::of($offices, $reader);
         $layouts = WorkforceLayout::query()->whereIn('office_id', $ids)->where('state', WorkforceLayout::CURRENT)->get()->keyBy('office_id');
         $desks = WorkforceSeat::query()->whereIn('office_id', $ids)->whereNull('left_at')->get(['office_id', 'deployment_id', 'person_id', 'room'])->groupBy('office_id');
 
@@ -66,7 +66,6 @@ final readonly class Houses
                 'id' => 'o'.$office->id, 'office_id' => (int) $office->id, 'kind' => $office->kind, 'name' => $office->displayName('en'), 'name_ar' => $office->displayName('ar'), 'state' => $office->state,
                 'is_held' => array_any($records->holdsOver($office), static fn (WorkforceHold $one): bool => true), 'character' => $body['character'] ?? null, 'floors' => count($floors), 'on_floors' => array_values($floors),
                 // What the engine lights: the share of those who have their desk on a floor and work now.
-                'lit' => array_map(static fn (array $one): float => $one['of'] === 0 ? 0.0 : round($one['at_work'] / $one['of'], 2), array_values($floors)),
                 'at_work' => $working, 'of' => $all, 'states' => $states, 'to' => '/workforce/office?office='.$office->id,
             ];
         }, array_values($offices));

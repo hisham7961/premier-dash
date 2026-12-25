@@ -34,9 +34,9 @@ final readonly class Picture
      * @param  array{layout: array<string, mixed>, seats: list<array<string, mixed>>}|null  $house  as `Seats::of` gives it
      * @return array{figures: array<string, array<string, mixed>>, gatherings: list<array<string, mixed>>, counts: array<string, mixed>, moves: bool, may: list<string>, held: list<string>}
      */
-    public function of(WorkforceOffice $office, User $reader, Records $records, ?array $house): array
+    public function of(WorkforceOffice $office, User $reader, OfficeRecords $records, ?array $house): array
     {
-        $places = new Places($house);
+        $places = new OfficePlaces($house);
         $trays = $records->trays($office);
         $held = OfficesInReach::heldAt($reader, (int) $office->id);
         $rights = $this->rightsOf($reader, $office, $held);
@@ -115,7 +115,7 @@ final readonly class Picture
     }
 
     /** @return array<string, mixed>|null the work it stands for; null where there is none, or where nothing may be told of it */
-    private function doing(Stands $stands, Records $records, WorkforceOffice $office): ?array
+    private function doing(Stands $stands, OfficeRecords $records, WorkforceOffice $office): ?array
     {
         $order = $stands->order === null ? null : $records->order($stands->order);
 
@@ -140,7 +140,7 @@ final readonly class Picture
      * @param  array<int, list<string>>  $sit
      * @return list<array<string, mixed>>
      */
-    private function gatherings(WorkforceOffice $office, User $reader, Records $records, array $sit): array
+    private function gatherings(WorkforceOffice $office, User $reader, OfficeRecords $records, array $sit): array
     {
         $now = array_values(array_filter($records->meetings[(int) $office->id] ?? [], static fn (array $one): bool => isset($sit[$one['meeting']])));
         $open = $now === [] ? [] : MeetingRights::openTo($reader)->where('office_id', $office->id)->where('state', WorkforceMeeting::OPEN)->pluck('subject', 'id');
@@ -158,7 +158,7 @@ final readonly class Picture
      * @param  array<string, array<string, mixed>>  $figures
      * @return array<string, mixed>
      */
-    private function counts(WorkforceOffice $office, Records $records, Places $places, array $figures): array
+    private function counts(WorkforceOffice $office, OfficeRecords $records, OfficePlaces $places, array $figures): array
     {
         $states = array_fill_keys(Stands::STATES, 0);
         $rooms = $floors = $folders = [];

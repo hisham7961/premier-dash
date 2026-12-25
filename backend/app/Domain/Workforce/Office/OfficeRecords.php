@@ -33,7 +33,7 @@ use Illuminate\Support\Collection;
  * All work is read, whatever its reader may know, or somebody busy with it would be shown as idle. What of it may be
  * told stands in `open` and nowhere else, and whoever draws asks {@see isOpen()} before a word or a number.
  */
-final class Records
+final class OfficeRecords
 {
     /** The least of an order and of its task that is needed to say how it stands. */
     private const ORDER = ['id', 'office_id', 'task_id', 'parent_id', 'deployment_id', 'kind', 'stage', 'stage_reason', 'stage_at', 'came_from', 'came_from_id', 'priority', 'due_at'];

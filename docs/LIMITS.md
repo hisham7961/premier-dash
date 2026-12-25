@@ -455,7 +455,8 @@ A version of an employee may ask for less and never for more. Lowered here, a ce
 | Real use before a month is looked ahead to | 7 whole days | `Outlook::LEAST_DAYS` | No figure is given, and the page says why |
 | Calls paid for in that time | 10 | `Outlook::LEAST_CALLS` | The same |
 | Whole days it looks back on | 28 | `Outlook::DAYS` | What is older is not looked at |
-| Seconds until a page asks what changed in an office | 5 while somebody works, 20 otherwise | `premier.workforce.picture.poll_busy`, `.poll_quiet` | It is asked later. A page that is hidden does not ask |
+| Seconds until a page asks what changed in an office where somebody works | 5 | `premier.workforce.picture.poll_busy` | It is asked later. A page that is hidden does not ask |
+| The same where nobody works | 20 | `premier.workforce.picture.poll_quiet` | The same |
 | How long whoever handed in work is shown so | 10 minutes | `premier.workforce.picture.handed_in_minutes` | They are shown as available |
 | How long what a page was given last is remembered | 10 minutes | `premier.workforce.picture.known_minutes` | The page is told to ask for the office anew |
 | Events told at one asking | 200 | `premier.workforce.picture.events` | The same |

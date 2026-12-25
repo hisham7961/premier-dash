@@ -270,7 +270,7 @@ final class WhatIsToldOfAnOfficeTest extends TestCase
         $mine = $this->actingAs($this->insider, 'sanctum')->getJson('/api/v1/workforce/mine/houses')->assertOk();
         self::assertSame([(int) $this->oursOffice->id], $mine->json('data.*.office_id'));
         self::assertSame([1, 2, 1], [$mine->json('data.0.at_work'), $mine->json('data.0.of'), $mine->json('meta.total')]);
-        self::assertEquals(0.5, max($mine->json('data.0.lit')));
+        self::assertContains([1, 2], array_map(static fn (array $floor): array => [$floor['at_work'], $floor['of']], $mine->json('data.0.on_floors')));
         self::assertSame($this->look()['counts']['states'], $mine->json('data.0.states'), 'The table and the house say the same.');
 
         $all = $this->actingAs($this->owner, 'sanctum')->getJson('/api/v1/workforce/mine/houses')->assertOk();
