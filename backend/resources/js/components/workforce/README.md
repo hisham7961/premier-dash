@@ -73,10 +73,10 @@ Who: `{ id: 'd12'|'u7', being: 'ai'|'human', name, name_ar, title, title_ar, dep
 |---|---|---|
 | `WhoLine` | `who, size, plain` | Anybody, always with the words AI employee or colleague. `plain` inside something that is a link |
 | `WhoFace` | `who, size` | The face alone, only where the name stands beside it. Pictures: `resources/office/faces/<cast>.webp`, initials until then |
-| `StateMark` | `state, of, why` | Any state. `of`: `figure` (default), `order`, `deployment`, `office`, `approval`, `hold`, `grant`, `knowledge`, `verdict`, `skill` (by `standingOf` of `lib/workforce/skills.js`), `use`; the lists are in `lib/workforce/states.js` |
+| `StateMark` | `state, of, why` | Any state. `of`: `figure` (default), `order`, `deployment`, `office`, `approval`, `hold`, `grant`, `knowledge`, `verdict`, `task` (work of another center), `result`, `run`, `step`, `skill` (by `standingOf` of `lib/workforce/skills.js`), `use`; the lists are in `lib/workforce/states.js` |
 | `StepsDone` | `done, known` | Progress. Never a percentage of one's own |
 | `SinceWhen` | `on, since, heard, as-of, stale` | Moments, and whether they are too old |
-| `OrderRow` | `order` `{ id, title, title_ar, who, stage, why, steps_done, steps_known, due, is_overdue, priority, to }`, `own` | A task in a `ul`. `own` leaves out who has it |
+| `OrderRow` | `order` `{ id, title, title_ar, who, stage, why, steps_done, steps_known, due, is_overdue, priority, to }`, `own, compact`, slot | A task in a `ul`. `own` leaves out who has it, `compact` stays in one column, the slot stands under it. For a row of `GET tasks`, which holds work of every center, use `work/WorkRow` |
 | `ResultCard` | `result` `{ title, title_ar, summary, summary_ar, by, made_at, version, coverage, unknown, review, evidence, to }`; slot `acts` | A result with what it rests on and what stayed unknown |
 | `ReviewNote` | `review` `{ verdict, by, kind, at, said }` or null | `verdict`: `passed, changes, rejected, escalated`; `kind`: `checks, person, qualified` |
 | `LevelNote` | `level` 1 to 4, `short` | How far somebody may go by itself |
@@ -85,6 +85,7 @@ Who: `{ id: 'd12'|'u7', being: 'ai'|'human', name, name_ar, title, title_ar, dep
 | `ApprovalRow` | `approval` `{ id, title, title_ar, status, by, on_behalf_of, risk, amount, currency, asked_at, expires_at, may_decide, kind, why_not, to }`; emits `open(id)` | A request in a `ul`, with why it is not the reader's (`why_not`) and the page it is decided on instead (`to`). `asRow` of `lib/workforce/gov.js` makes one out of what `/approvals` answers. It is decided in `ApprovalDialog` with a `desk` |
 | `EventLine` | `events` `[{ seq, type, at, who, about, facts }]`, `most` | What happened. A new type gets its words in `parts.{en,ar}.js` under `events` |
 | `ChooseWho` | `legend, people`, `v-model` (an id) | Choose somebody. `held` `{ text, text_ar }` on one says why not |
+| `work/GiveWork` | `to` (`d12`, `u7`), `task` `{ id, title }`, `about` `{ parent }`, `held` `{ purpose, method, title, due_on }`; emits `close, done(order)` | Give work from any page, with somebody chosen already. Without `done` it leads to the work. A link does the same: `/workforce/work?to=d12` |
 | `StopDialog` | `kind` (`work, employee, department, office`), `name, pause, send(reason)`; emits `close, done` | Before anything is stopped or paused |
 | `RestDialog` | `scope` (`run, employee, department, schedule, budget, office, everything`), `target` or `choices` `[{ value, label }]`, `name, kind` (`pause`, `stop`); emits `close, done(hold)` | Anything put to rest through `/emergency`: it says first what would stand still, what goes on and what cannot be called back, and has every warning confirmed. What comes back is asked for, and at rest only once `state` is `rests` |
 

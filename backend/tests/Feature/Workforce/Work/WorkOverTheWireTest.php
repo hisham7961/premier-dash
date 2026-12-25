@@ -12,6 +12,7 @@ use App\Models\ReportExport;
 use App\Models\User;
 use App\Models\WorkforceOffice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\WorkforceWorld;
@@ -71,6 +72,9 @@ final class WorkOverTheWireTest extends TestCase
 
         $line = $this->getJson($this->at('results'))->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('meta.withheld', 0)->json('data.0');
         self::assertSame([true, 'Cash to come'], [$line['is_final'], $line['title']]);
+        // A check is told by the name the piece that made it gave it, and by none where it gave none.
+        Lang::addLines(['workforce_quality.checks.invented.name' => 'Holds together'], 'en');
+        $this->getJson($this->at('results/'.$line['id']))->assertJsonPath('data.checks.0', ['key' => 'invented', 'name' => 'Holds together', 'name_ar' => null, 'passed' => true, 'why' => null])->assertJsonPath('data.figures.0.said', null);
         $this->getJson($this->at('results/'.$line['id']))->assertOk()->assertJsonPath('data.figures.0.value', '30')->assertJsonPath('data.may', ['file'])->assertJsonPath('data.asked.method.key', $offered[0]['key']);
         $this->getJson($this->at('results?order='.$order['id'].'&words=cash&state=passed'))->assertOk()->assertJsonPath('meta.total', 1);
         $this->getJson($this->at('results?state=elsewhere'))->assertUnprocessable();

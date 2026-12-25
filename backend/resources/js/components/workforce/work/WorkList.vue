@@ -1,0 +1,58 @@
+<script setup>
+/* All the work of the office as one list, whichever center it stands in, narrowed by the address of the page. */
+import { computed } from 'vue';
+import FilterBar from '../../legal/FilterBar.vue';
+import SearchField from '../../legal/SearchField.vue';
+import TablePager from '../../TablePager.vue';
+import UiButton from '../../UiButton.vue';
+import UiField from '../../UiField.vue';
+import UiSelect from '../../UiSelect.vue';
+import WorkRow from './WorkRow.vue';
+import WorkforceRegion from '../WorkforceRegion.vue';
+import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { FROM, PARTS } from '../../../lib/workforce/work.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({ list: { type: Object, required: true } });
+
+const { t, locale } = useI18n();
+const word = (key) => t(`workforce.work.list.${key}`);
+const { filters, rows, meta, resource, set } = props.list;
+
+const parts = computed(() => [{ value: '', label: word('open') }, ...PARTS.map((value) => ({ value, label: t(`workforce.work.board.${value}`) })), { value: 'all', label: word('all') }]);
+const from = computed(() => [{ value: '', label: t('workforce.work.from.all') }, ...FROM.map((value) => ({ value, label: t(`workforce.work.from.${value}`) }))]);
+const sorts = computed(() => [{ value: '', label: word('due') }, { value: 'newest', label: word('newest') }]);
+/** Whoever a link names is offered by name once a row of theirs is there. */
+const who = computed(() => {
+    const now = filters.value.who;
+    const named = /^[du]\d+$/.test(now) ? rows.value.find((row) => row.who?.id === now)?.who : null;
+
+    return [
+        { value: '', label: word('everybody') }, { value: 'me', label: word('me') }, { value: 'nobody', label: word('nobody') },
+        ...(/^[du]\d+$/.test(now) ? [{ value: now, label: named ? asWritten(inLocale(named, 'name', locale.value)) : word('oneOf') }] : []),
+    ];
+});
+const isNarrowed = computed(() => ['part', 'from', 'who', 'q'].some((name) => filters.value[name] !== ''));
+const showAll = () => set({ part: null, from: null, who: null, q: null });
+</script>
+
+<template>
+  <FilterBar :hidden="['from', 'sort'].filter((name) => filters[name] !== '').length">
+    <SearchField id="work-q" :model-value="filters.q" :label="word('find')" @update:model-value="set({ q: $event })" />
+    <UiField :label="word('part')" for-id="work-part"><UiSelect id="work-part" :model-value="filters.part" :options="parts" @update:model-value="set({ part: $event })" /></UiField>
+    <UiField :label="word('who')" for-id="work-who"><UiSelect id="work-who" :model-value="filters.who" :options="who" @update:model-value="set({ who: $event })" /></UiField>
+    <template #more>
+      <UiField :label="word('from')" for-id="work-from"><UiSelect id="work-from" :model-value="filters.from" :options="from" @update:model-value="set({ from: $event })" /></UiField>
+      <UiField :label="word('sort')" for-id="work-sort"><UiSelect id="work-sort" :model-value="filters.sort" :options="sorts" @update:model-value="set({ sort: $event })" /></UiField>
+    </template>
+  </FilterBar>
+  <WorkforceRegion quiet :title="word('title')" :resource="resource" :rows="8" :is-empty="(answer) => answer.data.length === 0" :empty="isNarrowed ? word('none') : t('workforce.work.board.nothingSays')">
+    <ul class="rows"><WorkRow v-for="row in rows" :key="row.id" :row="row" /></ul>
+    <TablePager v-if="meta && meta.total > 25" :meta="meta" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" />
+    <template #empty><UiButton v-if="isNarrowed" size="sm" @click="showAll">{{ word('showAll') }}</UiButton></template>
+  </WorkforceRegion>
+</template>
+
+<style scoped>
+.rows { list-style: none; margin: 0; padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+</style>

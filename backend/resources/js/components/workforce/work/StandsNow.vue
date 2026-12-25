@@ -1,0 +1,95 @@
+<script setup>
+/*
+ * Where one piece of work stands now and why, what it waits for with the way to give it, and what its reader may
+ * do with it. The answer to a question is written here, so that it takes no other page.
+ */
+import { computed } from 'vue';
+import AnswerForm from './AnswerForm.vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
+import RefusalNote from '../../legal/RefusalNote.vue';
+import SinceWhen from '../shared/SinceWhen.vue';
+import StateMark from '../shared/StateMark.vue';
+import StepsDone from '../shared/StepsDone.vue';
+import UiButton from '../../UiButton.vue';
+import WhoLine from '../shared/WhoLine.vue';
+import { isolateFigures } from '../../figureText.js';
+import { formatDateTime } from '../../../lib/format.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    order: { type: Object, required: true },
+    /** The last attempt with its steps, or null. */
+    run: { type: Object, default: null },
+    /** The fields its question asks for, or null where it is answered in words. */
+    asks: { type: Object, default: null },
+    /** What `useOrderActs` gave. */
+    acts: { type: Object, required: true },
+});
+defineEmits(['part', 'answered']);
+
+const { t, locale } = useI18n();
+const word = (key, values) => t(`workforce.work.${key}`, values);
+const when = (at) => formatDateTime(at, locale.value);
+
+/** What lets it go on first, then what changes it, then what halts it. */
+const ORDER = ['go_on', 'start', 'finish', 'close', 'redirect', 'reassign', 'needs', 'add_part', 'reopen', 'pause', 'cancel'];
+const FORWARD = ['go_on', 'start', 'finish'];
+const offered = computed(() => ORDER.filter((act) => props.order.may.includes(act)));
+const mayAnswer = computed(() => props.order.may.includes('answer'));
+
+const waits = computed(() => {
+    const it = props.order.waits_for;
+    if (!it) return null;
+    if (it.what === 'moment') return it.at ? word('waits.moment', { when: when(it.at) }) : null;
+
+    return t(`workforce.work.waits.${it.what}`, {}, '') || null;
+});
+const live = computed(() => {
+    const { run } = props.order;
+    if (!run) return null;
+    if (run.state === 'left') return word('waits.late', { when: when(run.heard_at) });
+    if (run.state === 'queued' && props.run?.not_before) return word('waits.notBefore', { when: when(props.run.not_before) });
+
+    return null;
+});
+const isRunning = computed(() => ['running', 'stopping'].includes(props.order.run?.state));
+const steps = computed(() => (isRunning.value ? { done: props.order.run.steps_done, known: props.order.run.steps_known } : { done: props.order.steps_done, known: props.order.steps_known }));
+const isCounted = computed(() => isRunning.value || steps.value.known !== null);
+</script>
+
+<template>
+  <div class="now">
+    <div class="now__head">
+      <div class="now__state">
+        <StateMark of="order" :state="order.stage" :why="order.why" />
+        <SinceWhen :since="order.since" />
+        <SinceWhen v-if="isRunning" :heard="order.run.heard_at" />
+      </div>
+      <WhoLine :who="order.who" :size="40" />
+    </div>
+    <StepsDone v-if="isCounted" :done="steps.done" :known="steps.known" />
+    <p v-if="waits" class="now__waits">{{ isolateFigures(waits) }}<template v-if="order.waits_for.what === 'answer' && !mayAnswer">. {{ word('waits.another') }}</template></p>
+    <p v-if="live" class="now__waits">{{ isolateFigures(live) }}</p>
+    <p v-if="order.note" class="now__note" dir="auto">{{ order.note }}</p>
+    <OpenableLink v-if="order.decided_at" class="now__link" :to="order.decided_at.to">{{ word(`waits.open.${order.decided_at.what}`) }}</OpenableLink>
+    <AnswerForm v-if="order.waits_for?.what === 'answer'" :key="order.seen" :question="order.waits_for.asked" :asks="asks" :may="mayAnswer" :acts="acts" @answered="$emit('answered')" />
+    <RefusalNote :reasons="acts.refusals.value" />
+    <div v-if="offered.length > 0" class="now__acts" role="group" :aria-label="word('acts.label')">
+      <UiButton
+        v-for="act in offered" :key="act" :variant="FORWARD.includes(act) ? 'primary' : act === 'cancel' ? 'danger-quiet' : 'secondary'"
+        :loading="acts.dialog.opening.value === act" :disabled="acts.busy.value" @click="act === 'add_part' ? $emit('part') : acts.act(act)"
+      >{{ word(`acts.${act}`) }}</UiButton>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.now { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.now p { margin: 0; }
+.now__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
+.now__state { display: grid; gap: 4px; min-width: 0; }
+.now__waits { font-size: 14.5px; line-height: 1.7; color: var(--text); }
+.now__note { padding: 10px 12px; font-size: 14px; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; color: var(--text); background: var(--surface-sunken); border-radius: var(--radius-md); }
+.now__link { justify-self: start; display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
+.now__acts { display: flex; flex-wrap: wrap; gap: 8px; padding-block-start: 12px; border-block-start: 1px solid var(--border); }
+</style>

@@ -1,0 +1,316 @@
+/// How the staff of an office is told on more than one page: a row of an employee and of a colleague, and
+/// what changes when somebody is moved.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../l10n/strings.dart';
+import '../../../../models/json.dart';
+import '../../../../models/papers.dart';
+import '../../../../theme/app_theme.dart';
+import '../../../widgets/primitives.dart';
+import '../../legal/compliance_pieces.dart' show FactRow;
+import '../../strategy/parts/words.dart' show countOf;
+import '../parts/amounts.dart' show levelTold;
+import '../parts/moments.dart';
+import '../parts/states.dart';
+import '../parts/who.dart';
+
+/// A sentence of `workforce.people`.
+String peopleSay(Strings strings, String key, [Map<String, Object?>? args]) =>
+    strings('workforce.people.$key', args);
+
+/// `{id, name, name_ar}`, or null.
+String? namedIn(Strings strings, Object? row) => switch (mapOrNull(row)) {
+  final one? => switch (inLanguage(strings, one['name'], one['name_ar'])) {
+    final name? => isolated(name),
+    null => null,
+  },
+  null => null,
+};
+
+/// How many work in a department, of either kind.
+String staffOf(Strings strings, Json department) {
+  final said = [
+    for (final kind in const ['employees', 'people'])
+      if (idOf(department[kind] ?? 0) case final many when many > 0)
+        strings.plural('workforce.people.organisation.$kind', many),
+  ];
+
+  return said.isEmpty ? peopleSay(strings, 'organisation.nobody') : together(strings, said);
+}
+
+/// Why an employee is where it is, in the reader's language.
+Map<String, dynamic> whyOf(Json employee) => {
+  'text': employee['state_reason'],
+  'text_ar': employee['state_reason_ar'],
+};
+
+/// The kind of an employee: of this company, shared, of the group, or somebody's own assistant.
+String kindTold(Strings strings, Json employee) => switch (employee['assistant_of']) {
+  final Object person => peopleSay(strings, 'kinds.assistantOf', {
+    'name': namedIn(strings, person),
+  }),
+  null =>
+    const {'dedicated', 'shared', 'group', 'personal'}.contains(employee['kind'])
+        ? peopleSay(strings, 'kinds.${employee['kind']}')
+        : '',
+};
+
+/// One employee of a list: who, where it stands and why, and how far it may go.
+class EmployeeRow extends StatelessWidget {
+  const EmployeeRow(this.employee, {super.key, this.onTap});
+
+  final Json employee;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final style = Theme.of(context).textTheme.bodySmall;
+    final held = rowsOf(employee['held_back']);
+    final isAtWork = const {'active', 'limited'}.contains(employee['state']);
+
+    return _StaffRow(
+      onTap: onTap,
+      child: WhoLine(
+        employee,
+        beneath: Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 2,
+            children: [
+              StateMark(
+                StateOf.deployment,
+                employee['state'],
+                why: isAtWork && employee['state'] == 'active' ? null : whyOf(employee),
+              ),
+              // Set to work and still not at work today.
+              for (final line in held)
+                ProseText(
+                  inLanguage(strings, line['en'], line['ar']) ?? '',
+                  style: style?.copyWith(color: PremierColors.of(context).warning),
+                ),
+              Text(levelTold(strings, employee['level'], isShort: true), style: style),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Whether a colleague is there, as they said it themselves. Nobody is watched, so without a word of
+/// theirs it is not known.
+class StandingMark extends StatelessWidget {
+  const StandingMark(this.colleague, {super.key});
+
+  final Json colleague;
+
+  static const _icons = {
+    'available': Icons.circle_outlined,
+    'busy': Icons.do_not_disturb_on_outlined,
+    'away': Icons.schedule_rounded,
+    'off': Icons.power_settings_new_rounded,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context).textTheme;
+    final colors = PremierColors.of(context);
+    if (colleague['here'] == false) {
+      return Text(peopleSay(strings, 'person.former'), style: theme.bodySmall);
+    }
+    final standing = _icons.containsKey(colleague['standing'])
+        ? '${colleague['standing']}'
+        : 'unknown';
+    final until = colleague['standing_until'];
+    final tone = standing == 'available' ? colors.positive : colors.muted;
+
+    return Text.rich(
+      TextSpan(
+        children: [
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: 4),
+              child: UprightIcon(_icons[standing] ?? Icons.remove_rounded, size: 16, color: tone),
+            ),
+          ),
+          TextSpan(
+            text: until == null
+                ? peopleSay(strings, 'standing.$standing')
+                : peopleSay(strings, 'standing.until', {
+                    'standing': peopleSay(strings, 'standing.$standing'),
+                    'when': momentOf(context, until),
+                  }),
+          ),
+        ],
+      ),
+      style: theme.bodySmall?.copyWith(color: tone, fontWeight: FontWeight.w700),
+    );
+  }
+}
+
+/// A colleague as [Somebody] reads one: the person, with the title and the department they have here.
+Json asSomebody(Json colleague) => {
+  ...mapOf(colleague['person']),
+  'title': colleague['title'],
+  'title_ar': colleague['title_ar'],
+  'department': colleague['department'],
+};
+
+String partTold(Strings strings, Object? part) =>
+    const {'manager', 'reviewer', 'member', 'expert'}.contains(part)
+    ? peopleSay(strings, 'parts.$part')
+    : '';
+
+class ColleagueRow extends StatelessWidget {
+  const ColleagueRow(this.colleague, {super.key, this.onTap});
+
+  final Json colleague;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final style = Theme.of(context).textTheme.bodySmall;
+
+    return _StaffRow(
+      onTap: onTap,
+      child: WhoLine(
+        asSomebody(colleague),
+        beneath: Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 2,
+            children: [
+              StandingMark(colleague),
+              Text(partTold(strings, colleague['part']), style: style),
+              if (colleague['reaches_the_office'] == false)
+                ProseText(
+                  peopleSay(strings, 'person.noReach'),
+                  style: style?.copyWith(color: PremierColors.of(context).warning),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StaffRow extends StatelessWidget {
+  const _StaffRow({required this.child, this.onTap});
+
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: child,
+    );
+
+    return onTap == null
+        ? row
+        : Semantics(
+            button: true,
+            child: InkWell(onTap: onTap, child: row),
+          );
+  }
+}
+
+/// What a move changes: each thing with how it is now and how it is then, as the server foresees it.
+class ChangesList extends StatelessWidget {
+  const ChangesList(this.changes, {super.key});
+
+  /// `[{what, from, to}]`.
+  final Object? changes;
+
+  static const _told = {
+    'state',
+    'version',
+    'level',
+    'department',
+    'manager',
+    'reviewer',
+    'responsible',
+    'from_on',
+    'until_on',
+    'leads',
+    'manages',
+    'reviews',
+    'desk',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context).textTheme;
+    final rows = [
+      for (final one in rowsOf(changes))
+        if (_told.contains(one['what'])) one,
+    ];
+    if (rows.isEmpty) return ProseText(peopleSay(strings, 'move.nothing'));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final one in rows)
+          FactRow(
+            peopleSay(strings, 'move.what.${one['what']}'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                ProseText(
+                  peopleSay(strings, 'move.then', {
+                    'value': _value(context, '${one['what']}', one['to']),
+                  }),
+                  style: theme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                ),
+                ProseText(
+                  peopleSay(strings, 'move.now', {
+                    'value': _value(context, '${one['what']}', one['from']),
+                  }),
+                  style: theme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  static String _value(BuildContext context, String what, Object? value) {
+    final strings = Strings.of(context);
+    String none(String key) => peopleSay(strings, 'move.none.$key');
+
+    return switch (what) {
+      'state' => stateWord(strings, StateOf.deployment, value),
+      'level' => levelTold(strings, value, isShort: true),
+      'version' => value == null ? none('thing') : isolated(countOf(context, value)),
+      'from_on' || 'until_on' => value == null ? none('day') : dayOf(context, value),
+      'manager' || 'reviewer' || 'responsible' => nameOrNobody(strings, value),
+      'desk' => _desk(strings, mapOrNull(value)) ?? none('desk'),
+      'leads' || 'manages' || 'reviews' => switch ([
+        for (final one in listOf(value)) ?namedIn(strings, one),
+      ]) {
+        [] => none('thing'),
+        final names => together(strings, names),
+      },
+      _ => namedIn(strings, value) ?? none('thing'),
+    };
+  }
+
+  static String? _desk(Strings strings, Json? desk) => desk == null
+      ? null
+      : switch (inLanguage(strings, desk['label'], desk['label_ar'])) {
+          final room? => isolated(room),
+          null => peopleSay(strings, 'move.aDesk'),
+        };
+}

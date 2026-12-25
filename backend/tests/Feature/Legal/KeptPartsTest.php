@@ -282,7 +282,11 @@ final class KeptPartsTest extends TestCase
             [...RestsOn::OF_A_COMPANY, ...RestsOn::OF_ITS_BOOKS, ...RestsOn::OF_EVERYBODY, LegalAccountingEntry::class],
         );
         // Who may see what is in the key by what it comes to, for this reader.
-        $rights = ['permissions', 'permission_user', 'permission_role', 'roles', 'user_company_access', 'user_company_permissions'];
+        $rights = [
+            'permissions', 'permission_user', 'permission_role', 'roles', 'user_company_access', 'user_company_permissions',
+            // Asked only for whether this person enters the office of a group, whose requests are no part of one company.
+            'workforce_offices',
+        ];
 
         self::assertNotSame([], $read);
         self::assertSame([], array_values(array_diff(array_unique($read), $named, self::COPIED, self::NAMED_OTHERWISE, $rights)));

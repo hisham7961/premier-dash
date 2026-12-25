@@ -115209,7 +115209,65 @@
         "/api/v1/workforce/offices/{office}/tasks": {
             "get": {
                 "operationId": "workforceOfficesOrdersTasks",
-                "summary": "The tasks on the board this reader may open in the companies of the office, also those of the legal and the strategic center, with who has each and the piece of work it became here. `state`, `from` and `given` narrow it.",
+                "summary": "The tasks on the board this reader may open in the companies of the office, also those of the legal and the strategic center, with who has each and the piece of work it became here. `part` (now, held_up, next, done, open, all) says how it stands, by the order where it has one; `state`, `from`, `given`, `who`, `department`, `role`, `entity` and `words` narrow it. `order` is its line in this office.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view"
+                ],
+                "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/workforce/offices/{office}/tasks/board": {
+            "get": {
+                "operationId": "workforceOfficesOrdersBoard",
+                "summary": "All the work of the office at a glance: `yours` is what waits for the reader (an answer, a yes, a look, work of their own, what stands still and is theirs to answer for), `parts` what goes on now, is held up, comes next and was done. Each with its count and the first of it; the rest is `tasks` with the same `part`.",
                 "tags": [
                     "Analytics"
                 ],
@@ -115837,6 +115895,65 @@
                     "workforce.view"
                 ],
                 "description": "Requires: workforce.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/workforce/offices/{office}/whom": {
+            "get": {
+                "operationId": "workforceOfficesOrdersWhom",
+                "summary": "Whom work can be given to in the office: its AI employees and the people who reach it, `held` with the reason where somebody cannot have any now, and `may_review` for whoever may be asked to look at a result.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "office",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "workforce.view",
+                    "workforce.assign"
+                ],
+                "description": "Requires: workforce.view, workforce.assign. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         }

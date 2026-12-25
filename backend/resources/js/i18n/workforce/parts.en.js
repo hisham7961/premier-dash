@@ -18,6 +18,13 @@ export default {
             needs_answer: 'Needs an answer', needs_approval: 'Needs approval', blocked: 'Blocked', paused: 'Paused', failed: 'Failed', running: 'Under way', in_review: 'In review', stopping: 'Stopping',
             completed: 'Completed', closed: 'Closed', cancelled: 'Cancelled', unknown: 'Not known',
         },
+        task: { open: 'To be done', in_progress: 'Under way', blocked: 'Blocked', done: 'Done', cancelled: 'Cancelled', unknown: 'Not known' },
+        result: { passed: 'Final', in_review: 'Draft, waits for a look', made: 'Draft, not checked yet', sent_back: 'Sent back', refused: 'Refused', kept_back: 'Kept back, it came too late', unknown: 'Not known' },
+        run: {
+            queued: 'Waits its turn', running: 'Under way', stopping: 'Stopping', left: 'Not heard of, will be taken up again', completed: 'Ended with a result', in_review: 'Ended, its result waits for a look', needs_answer: 'Ended with a question',
+            needs_approval: 'Ended, it needs approval', retry: 'Will be tried again', blocked: 'Blocked', failed: 'Failed', cancelled: 'Cancelled', stopped: 'Stopped', unknown: 'Not known',
+        },
+        step: { waiting: 'To come', running: 'Under way', done: 'Done', kept: 'Done before, still right', skipped: 'Left out', asks: 'Asks something', refused: 'Refused', failed: 'Failed', stopped: 'Stopped', unclear: 'A person has to look', unknown: 'Not known' },
         deployment: { draft: 'Draft', testing: 'Being tested', in_review: 'In review', approved: 'Approved', active: 'Active', limited: 'Active with limits', suspended: 'Suspended', retired: 'Retired', unknown: 'Not known' },
         office: { on: 'On', off: 'Off', paused: 'Paused', stopped: 'Stopped', none: 'Not opened', unknown: 'Not known' },
         approval: { pending: 'Waits for a decision', approved: 'Approved', rejected: 'Turned down', withdrawn: 'Withdrawn', superseded: 'Replaced by a newer request', expired: 'Ran out', consumed: 'Approved and used', unknown: 'Not known' },

@@ -11,6 +11,7 @@ use App\Models\WorkforceLayout;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceSeat;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
@@ -31,6 +32,8 @@ final readonly class Seats implements Contract
             $this->settlement->alone($office, fn (): WorkforceLayout => $this->settlement->settle($office, $why));
         } catch (Throwable $failed) {
             report($failed);
+            // Behind a savepoint of its own, so that what called goes on also where this cannot be written.
+            rescue(fn () => DB::transaction(fn () => $this->settlement->remember($office)));
         }
     }
 
