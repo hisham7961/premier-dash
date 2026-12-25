@@ -12,7 +12,7 @@ import { formatDateTime } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
 defineProps({
-    /** `[{ seq, type, at, who, about: { title, title_ar, to }, facts: { stage, state, step, steps } }]`. */
+    /** `[{ seq, type, at, who, about: { title, title_ar, to }, facts: { stage or to, state or to, step, steps }, department, department_from, level, said }]`. Of a place `facts` says what of it changed, and the departments are named where it went from one to another. */
     events: { type: Array, required: true },
     /** How many are in view until somebody asks for the others. */
     most: { type: Number, default: 12 },
@@ -20,14 +20,31 @@ defineProps({
 
 const { t, locale } = useI18n();
 
-function saysOf({ type, facts }) {
+function saysOf({ type, facts, department, department_from: from, level }) {
     const known = t(`workforce.parts.events.${String(type).replace('.', '_')}`, {}, '') || t('workforce.parts.events.other');
     const step = facts?.step && facts?.steps ? t('workforce.parts.events.step', { n: facts.step, of: facts.steps }) : null;
 
-    return isolateFigures([known, step].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '));
+    const named = (one, key) => one && t(`workforce.parts.events.${key}`, { name: inLocale(one, 'name', locale.value) });
+    // Whoever leads a department stays in it, and is told of the department alone.
+    const leads = typeof facts?.leads === 'boolean' ? facts.leads : null;
+    const placed = String(type) === 'deployment.placed' ? [
+        named(from, 'from_department'), leads !== true && (leads === null || from) && named(department, 'to_department'),
+        ...['manager_changed', 'reviewer_changed', 'responsible_changed', 'days_changed'].map((what) => facts?.[what] === true && t(`workforce.parts.events.${what}`)),
+        leads !== null && named(leads ? department : from ?? department, leads ? 'leads' : 'leads_no_more'),
+    ] : [];
+    const because = facts?.why && t(`workforce.parts.events.because.${facts.why}`, {}, '');
+    const more = [...placed, level && t('workforce.parts.events.to_level', { n: level }), because];
+
+    return isolateFigures([known, step, ...more].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '));
 }
 /** The stage or the standing it moved to, where the event tells one. */
-const movedTo = ({ type, facts }) => (type === 'order.stage' && facts?.stage ? ['order', facts.stage] : type === 'deployment.stage' && facts?.state ? ['deployment', facts.state] : null);
+const MOVES = { 'order.stage': ['order', 'stage'], 'deployment.stage': ['deployment', 'state'], 'version.stage': ['version', 'state'] };
+const movedTo = ({ type, facts }) => {
+    const [of, key] = MOVES[type] ?? [];
+    const to = of && (facts?.[key] ?? facts?.to);
+
+    return to ? [of, to] : null;
+};
 </script>
 
 <template>
@@ -39,6 +56,7 @@ const movedTo = ({ type, facts }) => (type === 'order.stage' && facts?.stage ? [
         <div class="line__what">
           <p><bdi v-if="one.who" class="line__who">{{ inLocale(one.who, 'name', locale) }}</bdi> {{ saysOf(one) }} <StateMark v-if="movedTo(one)" :of="movedTo(one)[0]" :state="movedTo(one)[1]" /></p>
           <p v-if="one.about" class="line__about"><OpenableName :to="one.about.to ?? null"><bdi>{{ inLocale(one.about, 'title', locale) }}</bdi></OpenableName></p>
+          <p v-if="one.said" class="line__said"><bdi dir="auto">{{ one.said }}</bdi></p>
         </div>
       </li>
     </ol>
@@ -66,6 +84,7 @@ const movedTo = ({ type, facts }) => (type === 'order.stage' && facts?.stage ? [
 .line__who { font-weight: 600; }
 .line__who::after { content: ':'; }
 .line .line__about { font-size: 13px; color: var(--text-muted); }
+.line .line__said { font-size: 13px; white-space: pre-line; }
 .line__none { margin: 0; font-size: 13.5px; color: var(--text-muted); }
 @media (min-width: 760px) { .line li { grid-template-columns: 170px minmax(0, 1fr); } }
 </style>

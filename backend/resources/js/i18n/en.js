@@ -15384,6 +15384,21 @@ export default {
                         set: 'Rule for the workforce set',
                         ended: 'Rule for the workforce ended',
                     },
+                    approver: {
+                        named: 'Employee approver named',
+                        ended: 'Employee approver no longer named',
+                    },
+                    template: {
+                        made: 'Template of an employee made',
+                        changed: 'Template of an employee changed',
+                        closed: 'Template of an employee closed',
+                        reopened: 'Template of an employee opened again',
+                    },
+                    proposal: {
+                        put_aside: 'Proposal of staff put aside',
+                        taken_up: 'Employee drafted from a proposal',
+                        taken_back: 'Proposal of staff shown again',
+                    },
                     grant: {
                         asked: 'More permissions asked for an AI employee',
                         given: 'More permissions given to an AI employee',
@@ -15405,6 +15420,8 @@ export default {
                         answered: 'Question of a piece of work answered',
                         redirected: 'Aim of a piece of work changed',
                         handed_on: 'Work handed on',
+                        accepted: 'Work accepted by whoever was given it',
+                        evidence_added: 'Evidence put beside a piece of work',
                     },
                     view: {
                         saved: 'View of an office kept',

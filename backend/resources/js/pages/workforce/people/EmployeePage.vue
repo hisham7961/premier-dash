@@ -1,0 +1,69 @@
+<script setup>
+/*
+ * One AI employee in this office: who it is and for whom, what it does now, what it may do, what it learned and how it
+ * fared, and everything that was done to it. The acts are those the server offers, and each says first what it changes.
+ */
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import EmployeeHead from '../../../components/workforce/people/EmployeeHead.vue';
+import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import MoveDialog from '../../../components/workforce/shared/MoveDialog.vue';
+import RecordState from '../../../components/legal/RecordState.vue';
+import SegmentedTabs from '../../../components/SegmentedTabs.vue';
+import UiButton from '../../../components/UiButton.vue';
+import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
+import { EMPLOYEE_PARTS } from '../../../lib/workforce/employeeParts.js';
+import { inLocale } from '../../../lib/bilingual.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
+import { useStaffActs } from '../../../composables/useStaffActs.js';
+import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
+
+const { t, locale } = useI18n();
+const [route, router, opens] = [useRoute(), useRouter(), useOpenable()];
+const id = Number(route.params.deployment);
+const word = (key) => t(`workforce.people.employee.${key}`);
+
+const read = useWorkforceResource((ask) => ask(`/deployments/${id}`));
+const one = computed(() => read.data.value?.data ?? null);
+const { acts, act, name, dialog, moving, moved } = useStaffActs(one, () => read.load());
+
+const tabs = computed(() => Object.keys(EMPLOYEE_PARTS).map((value) => ({ value, label: word(`part.${value}`) })));
+const tab = computed(() => (Object.hasOwn(EMPLOYEE_PARTS, route.query.part ?? '') ? route.query.part : 'now'));
+const go = (part) => router.replace({ query: { ...route.query, part: part === 'now' ? undefined : part } });
+const parts = computed(() => EMPLOYEE_PARTS[tab.value]);
+const given = (part) => part.with?.(one.value) ?? { one: one.value };
+
+/** Work is given and talk is held on the pages for that. A page that is not there yet is not offered. */
+const ways = computed(() => (one.value === null || one.value.state === 'retired' ? [] : [['give', `/workforce/work?to=d${id}`], ['talk', `/workforce/messages?to=d${id}`]].filter(([, to]) => opens(to))));
+</script>
+
+<template>
+  <WorkforcePage v-if="one" :title="inLocale(one, 'name', locale)">
+    <template #actions>
+      <UiButton v-for="[key, to] in ways" :key="key" :variant="key === 'give' ? 'primary' : 'secondary'" @click="router.push(to)">{{ word(key) }}</UiButton>
+    </template>
+    <EmployeeHead :one="one" />
+    <div v-if="acts.length > 0" class="acts" role="group" :aria-label="word('more')">
+      <UiButton v-for="key in acts" :key="key" size="sm" :variant="key === 'retired' ? 'danger-quiet' : 'secondary'" @click="act(key)">{{ name(key) }}</UiButton>
+    </div>
+    <SegmentedTabs :model-value="tab" :options="tabs" :aria-label="word('parts')" @update:model-value="go" />
+    <!-- What was done may have changed any of it, so the parts are read again with the employee. -->
+    <div :key="`${tab}-${one.lock_version}`" class="parts" :class="{ 'parts--two': parts.some(({ side }) => side) }">
+      <div v-for="side in [false, true]" v-show="parts.some((part) => Boolean(part.side) === side)" :key="String(side)" class="parts__column">
+        <component :is="part.component" v-for="part in parts.filter((other) => Boolean(other.side) === side)" :key="part.id" v-bind="given(part)" />
+      </div>
+    </div>
+    <LegalDialog :dialog="dialog" />
+    <MoveDialog v-if="moving" :deployment="id" :to="moving" @close="moving = null" @done="moved" />
+  </WorkforcePage>
+  <WorkforcePage v-else :title="t('workforce.people.pages.employee')"><RecordState :resource="read" :title="word('gone')" :body="word('goneBody')" /></WorkforcePage>
+</template>
+
+<style scoped>
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.parts { display: grid; gap: 28px 32px; align-items: start; }
+.parts--two { grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); }
+.parts__column { display: grid; gap: 28px; min-width: 0; align-content: start; }
+@media (max-width: 1000px) { .parts--two { grid-template-columns: minmax(0, 1fr); } }
+</style>

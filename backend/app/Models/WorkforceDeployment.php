@@ -46,7 +46,7 @@ class WorkforceDeployment extends Model
 
     protected function casts(): array
     {
-        return ['office_id' => 'integer', 'employee_id' => 'integer', 'level' => 'integer', 'at_once' => 'integer', 'lock_version' => 'integer', 'state_at' => 'immutable_datetime', 'from_on' => 'immutable_date', 'until_on' => 'immutable_date', 'person_allows' => 'array', 'person_allowed_at' => 'immutable_datetime'];
+        return ['office_id' => 'integer', 'begun_from' => 'array', 'employee_id' => 'integer', 'level' => 'integer', 'at_once' => 'integer', 'lock_version' => 'integer', 'state_at' => 'immutable_datetime', 'from_on' => 'immutable_date', 'until_on' => 'immutable_date', 'person_allows' => 'array', 'person_allowed_at' => 'immutable_datetime'];
     }
 
     /** What a personal assistant needs to be spoken with at all. It reads no figure and no record of a company with these. */

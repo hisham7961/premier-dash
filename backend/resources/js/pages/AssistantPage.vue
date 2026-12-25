@@ -27,6 +27,7 @@ import DictationNote from '../components/DictationNote.vue';
 import StatusChip from '../components/StatusChip.vue';
 import UiButton from '../components/UiButton.vue';
 import UiIcon from '../components/UiIcon.vue';
+import WhoWorksOn from '../components/workforce/shared/WhoWorksOn.vue';
 import { ai, conversations as api } from '../api/endpoints.js';
 import { isolateFigures } from '../components/figureText.js';
 import { saveResponse } from '../lib/download.js';
@@ -171,6 +172,9 @@ const strategyAt = computed(() => {
 
     return `/strategy/workspace?${about ? `entity=${about}&` : ''}conversation=${current.value.id}`;
 });
+
+/** The specialist who gave the last answer, for the employees who work with what it knows. */
+const answeredBy = computed(() => messages.value.findLast((message) => message.answered_by?.agent)?.answered_by.agent ?? null);
 
 const canReadAloud = computed(() => canSpeak() && limits.value?.voice?.output !== false);
 
@@ -678,6 +682,7 @@ watch(() => filters.companies, () => {
                             :can-read-aloud="canReadAloud"
                             @speak="readAloud"
                         />
+                        <WhoWorksOn kind="specialist" :which="answeredBy" />
 
                         <!--
                             The assistant is working: a sweep that claims no share of an answer

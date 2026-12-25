@@ -10,6 +10,7 @@ use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Holds;
 use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficesInReach;
+use App\Domain\Workforce\Staff\StillHere;
 use App\Models\User;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDeployment;
@@ -34,7 +35,7 @@ final readonly class WhoMayReview
         KindOfWork::FINANCE => [Permissions::FINANCE_APPROVE_CLASSIFICATION, Permissions::FINANCE_APPROVE_CONSOLIDATION, Permissions::LEGAL_APPROVE_CLOSING, Permissions::TAX_APPROVE_RETURNS],
     ];
 
-    public function __construct(private OfficeClock $clock, private Holds $holds) {}
+    public function __construct(private OfficeClock $clock, private Holds $holds, private StillHere $here) {}
 
     /**
      * What keeps a person from one review, whichever results lie in it.
@@ -83,13 +84,14 @@ final readonly class WhoMayReview
     /** @return list<string> what no exception opens */
     private function shutsOut(User $person, WorkforceDeliverable $made, WorkforceOrder $order, WorkforceOffice $office, string $level, string $kind): array
     {
-        $holds = OfficesInReach::whyNot($person, (int) $office->id) === null ? OfficesInReach::heldAt($person, (int) $office->id) : [];
+        $isHere = $this->here->is($person, $office);
+        $holds = $isHere && OfficesInReach::whyNot($person, (int) $office->id) === null ? OfficesInReach::heldAt($person, (int) $office->id) : [];
         $has = static fn (string $one): bool => $person->actsAsOwner() || in_array($one, $holds, true);
         $worker = $made->deployment;
         $wrote = $worker === null ? $order->task()->withoutGlobalScopes()->value('assigned_to') : null;
 
         return array_keys(array_filter([
-            'may_not_review' => $holds === [] && ! $person->actsAsOwner() || ! $has(Permissions::WORKFORCE_REVIEW),
+            'may_not_review' => ! $isHere || $holds === [] && ! $person->actsAsOwner() || ! $has(Permissions::WORKFORCE_REVIEW),
             'it_is_private' => $order->private_to !== null && (int) $order->private_to !== (int) $person->id,
             'may_not_see_it' => array_any($made->needs, static fn (string $one): bool => ! $has($one)),
             'made_it_themselves' => $wrote !== null && (int) $wrote === (int) $person->id,

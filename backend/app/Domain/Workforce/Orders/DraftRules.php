@@ -209,7 +209,7 @@ final readonly class DraftRules
      *
      * @return array{0: Assignee|null, 1: list<string>}
      */
-    public function reviewerOf(WorkforceOrder $order, ?Assignee $named, Assignee $to, WorkforceOffice $office): array
+    public function reviewerOf(WorkforceOrder $order, ?Assignee $named, ?Assignee $to, WorkforceOffice $office): array
     {
         $person = User::query()->find($order->reviewer_user_id);
         $employee = $order->reviewer_deployment_id === null ? null : WorkforceDeployment::query()->find($order->reviewer_deployment_id);

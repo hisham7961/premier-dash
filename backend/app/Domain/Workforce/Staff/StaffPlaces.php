@@ -22,6 +22,14 @@ final readonly class StaffPlaces
     /** What an employee can be given, as the columns are called. @var list<string> */
     public const KEYS = ['department_id', 'manager_user_id', 'manager_deployment_id', 'reviewer_user_id', 'reviewer_deployment_id', 'responsible_user_id', 'from_on', 'until_on'];
 
+    public function __construct(private StillHere $here) {}
+
+    /** @return array<string, mixed> the place of an employee as it stands, by {@see KEYS} */
+    public static function of(WorkforceDeployment $row): array
+    {
+        return array_replace($row->only(self::KEYS), ['from_on' => $row->from_on?->toDateString(), 'until_on' => $row->until_on?->toDateString()]);
+    }
+
     /**
      * Everything about who works in an office is decided one after the other, so that two at once cannot close a
      * circle that neither of them saw. Held until the transaction ends.
@@ -66,7 +74,7 @@ final readonly class StaffPlaces
      */
     public function problems(WorkforceOffice $office, array $place, ?int $of = null, array $given = self::KEYS): array
     {
-        $person = static fn (string $key): bool => $place[$key] === null || ! in_array($key, $given, true) || OfficesInReach::person($place[$key], (int) $office->id) !== null;
+        $person = fn (string $key): bool => $place[$key] === null || ! in_array($key, $given, true) || $this->here->named($place[$key], $office) !== null;
         $others = $this->others($office);
         $employee = static fn (string $key): bool => $place[$key] === null || $others->has((int) $place[$key]);
         [$manager, $reviewer] = [$place['manager_deployment_id'], $place['reviewer_deployment_id']];
@@ -85,7 +93,7 @@ final readonly class StaffPlaces
             return $problems;
         }
 
-        $reviewing = $place['reviewer_user_id'] === null || ! in_array('reviewer_user_id', $given, true) ? null : OfficesInReach::person($place['reviewer_user_id'], (int) $office->id);
+        $reviewing = $place['reviewer_user_id'] === null || ! in_array('reviewer_user_id', $given, true) ? null : $this->here->named($place['reviewer_user_id'], $office);
         $over = fn (?int $start, bool $itself = true): array => $this->over($others, $start, $of, $manager, $itself);
 
         return array_keys(array_filter([

@@ -34,16 +34,16 @@ final class DeploymentsController extends Controller
     public function rename(RenameEmployeeRequest $request, WorkforceOffice $office, WorkforceDeployment $deployment): JsonResponse
     {
         $given = $request->validated();
-        $words = Arr::except($given, ['lock_version', 'look']);
+        $words = Arr::except($given, ['lock_version', 'look', 'reason']);
 
-        return $this->after($this->desk->rename($this->asSeen($deployment, (int) $given['lock_version']), $words, $given['look'] ?? null, $request->user()), $office, $deployment, $request->user());
+        return $this->after($this->desk->rename($this->asSeen($deployment, (int) $given['lock_version']), $words, $given['look'] ?? null, $request->user(), $given['reason'] ?? null), $office, $deployment, $request->user());
     }
 
     public function place(PlaceEmployeeRequest $request, WorkforceOffice $office, WorkforceDeployment $deployment): JsonResponse
     {
         $given = $request->validated();
 
-        return $this->after($this->desk->place($this->asSeen($deployment, (int) $given['lock_version']), Arr::except($given, 'lock_version'), $request->user()), $office, $deployment, $request->user());
+        return $this->after($this->desk->place($this->asSeen($deployment, (int) $given['lock_version']), Arr::except($given, ['lock_version', 'reason']), $request->user(), $given['reason'] ?? null), $office, $deployment, $request->user());
     }
 
     /** What a move or another place would change, and what stands in its way. Nothing is changed by asking. */
