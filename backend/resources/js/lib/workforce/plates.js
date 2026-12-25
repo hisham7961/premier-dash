@@ -26,16 +26,20 @@ export function besideTheHouse(spots, sizeOf, box, reach = 46) {
     return seen[0].y - seen[0].height - OVER_THE_ROOF > GAP && across < box.width * 0.8 ? overTheRoof(seen, box) : inAColumn(seen, box, reach);
 }
 
+/** How far over the highest floor a plate stands at least, and where there is sky enough: clear of what stands on the roof. */
 const OVER_THE_ROOF = 74;
-const LANE = 14;
+const CLEAR = 132;
+const LANE = 9;
 
 function overTheRoof(seen, box) {
-    const y = Math.max(GAP, seen[0].y - seen[0].height - OVER_THE_ROOF);
+    const y = Math.max(GAP, seen[0].y - seen[0].height - CLEAR);
     let right = box.width - GAP;
 
-    // The lowest floor has the outermost lane, and its plate stands at the edge.
+    // Each floor has a lane of its own, outside that of the floor above it, and the plate of the lowest stands at the edge.
+    const lanes = [];
+    for (const one of seen) lanes.push(Math.min(box.width - 4, Math.max(one.x, (lanes.at(-1) ?? 0) + LANE)));
     return [...seen].reverse().map((one, index) => {
-        const lane = Math.max(one.x, box.width - GAP - 10 - index * LANE);
+        const lane = lanes[seen.length - 1 - index];
         const x = right - one.width;
         right = x - GAP * 2;
         const down = clamp(lane, x + 16, x + one.width - 16);
@@ -75,7 +79,7 @@ function inAColumn(seen, box, reach) {
  *
  * @param {{id: string, x: number, y: number, seen: boolean}[]} spots  where the middle of the lower edge of each belongs
  */
-export function withoutCovering(spots, sizeOf, box, taken = [], give = 26) {
+export function withoutCovering(spots, sizeOf, box, taken = [], give = 44) {
     const laid = [...taken];
     const shown = [];
     for (const one of spots) {

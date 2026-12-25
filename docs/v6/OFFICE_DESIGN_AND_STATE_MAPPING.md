@@ -79,4 +79,4 @@ The server says when to ask again (`poll_after`: 5 seconds while somebody works,
 
 ## 6. The same without a third dimension
 
-The light plan (`plan.js`) and the list of rooms with their people are drawn from the same answer. Every act stands in the panel and works by keyboard. Each state has its word (`said`), its reason where there is one (`why`) and a ring of its own form; colour never stands alone.
+The light plan (`plan.js`) and the list of rooms with their people are drawn from the same answer. Every act stands in the panel and works by keyboard. Each state has its word (`said`), its reason where there is one (`why`) and a ring of its own form; colour never stands alone. Whoever has nothing in hand (`available`, `queued`) bears the mark `none` in the records; the page draws a thin grey ring for them, in the model as well, so that they are told from somebody whose state nobody gave.

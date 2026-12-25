@@ -50,8 +50,8 @@ const seen = computed(() => (props.model ? ['lamp', 'folders', 'cards', 'carries
 
 <style scoped>
 .counts { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--hq-card); border: 1px solid var(--hq-line); border-radius: 14px; }
-.counts__all { display: flex; flex: 1; flex-wrap: wrap; gap: 2px 4px; min-width: 0; margin: 0; padding: 0; list-style: none; }
-.counts__one { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 4px 9px; font: inherit; font-size: 13.5px; color: var(--hq-ink); background: none; border: 0; border-radius: 10px; cursor: pointer; }
+.counts__all { display: flex; flex: 1; flex-wrap: wrap; gap: 0 2px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.counts__one { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 7px; font: inherit; font-size: 13.5px; color: var(--hq-ink); background: none; border: 0; border-radius: 10px; cursor: pointer; }
 .counts__one strong { font-size: 18px; line-height: 1; font-weight: 650; }
 .counts__one:hover:not(:disabled) { background: var(--hq-tint); }
 .counts__one:disabled { color: var(--hq-muted); cursor: default; }

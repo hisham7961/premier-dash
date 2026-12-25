@@ -22,7 +22,7 @@ export default {
         waiting: 'Cannot go on until somebody answers or approves.', queued: 'Has been given work that has not begun.', available: 'Has nothing in hand. Work can be given.', done: 'Finished a task a short while ago.',
         still: 'Was paused by somebody, is stopping, or is held up by a rule.', failed: 'A task ended without a result. The panel says why.', unknown: 'Was not heard of for longer than it should take.', away: 'Is not at work: switched off, or a colleague who is away.',
         seen: {
-            lamp: 'A lit lamp stands at a desk where somebody works now.', folders: 'A folder on a desk is a task that waits there. Six are drawn at most.', cards: 'A card on the wall of the review room is a result that waits for a review. Twelve are drawn at most.',
+            lamp: 'A lit lamp stands at a desk where somebody works now.', folders: 'A folder on a desk is a task that waits there. Nine are drawn at most.', cards: 'A card on the wall of the review room is a result that waits for a review. Nine are drawn at most.',
             carries: 'Whoever carries something through the house hands over a real result.', lantern: 'A bright meeting room is one where a meeting is being held.', breath: 'Breathing and small movements mean nothing. They are there so that the house is not still.',
         },
     },

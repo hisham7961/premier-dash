@@ -28,7 +28,7 @@ import { useOfficePicture } from '../../../composables/useOfficePicture.js';
 import { useOfficePlace } from '../../../composables/useOfficePlace.js';
 import { useWorkforceView } from '../../../composables/useWorkforceView.js';
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`workforce.office.${key}`, values);
 const { office, view, picked, pick, valueOf, isNarrowed } = useWorkforceView();
 const stage = ref(null);
@@ -89,14 +89,14 @@ function open(key) {
         </div>
         <aside class="hq__side">
           <HousesCard v-if="isDrawn && showsHouses && hasHouses" class="hq__floors" :resource="housesAsked" :houses="houses" :here="`o${picture.office.id}`" @open="enter" />
-          <SideCard v-else-if="isDrawn" class="hq__floors" :title="word('floors.label')"><FloorsList :layout="picture.layout" :counts="picture.counts" :place="place" @go="(where) => { go(where); stage?.show(where); }" /></SideCard>
+          <SideCard v-else-if="isDrawn" class="hq__floors" :title="word('floors.label')"><FloorsList :layout="picture.layout" :counts="picture.counts" :place="place" :brief="chosen !== null || list !== null" @go="(where) => { go(where); stage?.show(where); }" /></SideCard>
           <FigurePanel v-if="chosen?.kind === 'figure'" :key="picked" class="hq__panel" :figure="chosen.figure" :zone="picture.office.zone" :old="isOld" @close="close" @changed="again" />
           <RoomPanel v-else-if="chosen?.kind === 'room'" :key="picked" class="hq__panel" :room="chosen.room" :picture="picture" @close="close" @pick="choose" />
           <PeopleCard v-else-if="list && isDrawn" :key="counted" class="hq__panel" :title="list.title" :people="list.people" :none="word('counts.nobody')" closes @close="close" @pick="choose" />
-          <PeopleCard v-else class="hq__panel hq__needs" :title="word('needs.title')" :people="needs" :none="word('needs.none')" :most="6" @pick="choose">
+          <PeopleCard v-else-if="!(isDrawn && showsHouses)" class="hq__panel hq__needs" :title="word('needs.title')" :people="needs" :none="word('needs.none')" :most="6" @pick="choose">
             <section v-if="picture.gatherings.length > 0" class="hq__meetings">
               <h3>{{ word('needs.meetings') }}</h3>
-              <button v-for="one in picture.gatherings" :key="one.id" type="button" class="hq__meeting" :disabled="!one.room" @click="choose(one.room)"><bdi>{{ one.subject ?? word('panel.meetingClosed') }}</bdi><small>{{ isolateFigures(word('needs.sit', { n: one.figures.length })) }}</small></button>
+              <button v-for="one in picture.gatherings" :key="one.id" type="button" class="hq__meeting" :disabled="!one.room" @click="choose(one.room)"><bdi>{{ one.subject ?? word('panel.meetingClosed') }}</bdi><small>{{ isolateFigures(tn('workforce.office.needs.sit', one.figures.length)) }}</small></button>
             </section>
           </PeopleCard>
         </aside>
@@ -124,9 +124,11 @@ function open(key) {
 @media (min-width: 1760px) { .hq { --above: 304px; } }
 .hq__grid:not(.hq__grid--list) .hq__side { min-height: 0; }
 .hq__floors { flex: 0 0 auto; max-height: 50%; }
+.hq__floors:last-child { flex: 0 1 auto; max-height: 100%; }
 .hq__panel { flex: 1 1 0; min-height: 200px; }
 .hq__needs { flex: 0 1 auto; }
 .hq__grid--list { align-items: start; }
+.hq__grid--list .hq__panel { flex: 0 1 auto; }
 .hq__grid--list .hq__side { position: sticky; inset-block-start: 76px; max-height: calc(100dvh - 96px); }
 .hq__meetings { display: grid; gap: 6px; margin-block-start: 14px; }
 .hq__meetings h3 { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--hq-muted); }

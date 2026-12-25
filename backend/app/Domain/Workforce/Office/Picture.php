@@ -38,7 +38,7 @@ final readonly class Picture
     {
         $places = new OfficePlaces($house);
         $trays = $records->trays($office);
-        $held = OfficesInReach::heldAt($reader, (int) $office->id);
+        $held = OfficesInReach::heldAt($reader, $office);
         $rights = $this->rightsOf($reader, $office, $held);
         [$figures, $sit, $moves] = [[], [], false];
 

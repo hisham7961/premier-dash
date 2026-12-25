@@ -97,6 +97,15 @@ Who: `{ id: 'd12'|'u7', being: 'ai'|'human', name, name_ar, title, title_ar, dep
 | `MoveChanges` | `told` as `deployments/{d}/moves` answers, `handed` | What a move would change and why it cannot be, where it is asked for without the form |
 | `WhoWorksOn` | `kind` (`specialist, officer, task, decision`), `which`, `entity` | On a page outside the workforce: which employees stand behind it. Nothing where nobody does or the workforce is closed to the reader |
 
+The page of the office (`office/`) is drawn with parts another picture of an office takes as they are. They speak no word and stand on the palette `--hq-…` of `app.css`, which every page with `drawn: true` has:
+
+| Part | Takes | When |
+|---|---|---|
+| `components/office/MarkSign` | `sign` (a mark of `office/contract.js`, or `free`), `size` | The sign of a state as the model draws it. Always with its word beside it |
+| `components/office/PlanDrawing` | `floor` of `readPlan`, `seats, chosen, lit, held, rim` | A floor from above, in metres. What can be pressed is laid over it |
+| `components/office/HouseFront` | `lit` (a share for each floor), `height` | A house from outside without a model |
+| `components/office/LeadLines` | `lines` as `lib/workforce/plates.js` lays them | The lines from floors to their plates |
+
 From `components/strategy/`: `SaidLines, GapsNote, CoverageNote, ConfidenceNote, EvidenceList, CompareTable, CenterFigure, ChartFigure`, and `DecisionBar` with its `desk`.
 From the application: `DataTable, FirstFew, FoldedPart, PlainForm, LegalDialog` with `useDialog`, `RecordState` for a record that is not there, `OpenableLink` and `OpenableName` for every way elsewhere.
 

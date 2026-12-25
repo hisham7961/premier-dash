@@ -42,6 +42,8 @@ let office = null;
 let isGone = false;
 let spots = null;
 let clock = null;
+let slowFor = 0;
+const TOO_SLOW = 140;
 
 const floors = computed(() => props.picture.layout.floors);
 const shownRooms = computed(() => (place.value.building ? [] : floors.value.find(({ id }) => id === place.value.floor)?.rooms ?? []));
@@ -121,7 +123,9 @@ async function open() {
         tellTheHour();
         clock = setInterval(() => {
             tellTheHour();
-            if (isReady.value && office.stats().frame_ms > 140) emit('slow');
+            // Two minutes in a row: a moment in which something else was busy says nothing about the device.
+            slowFor = isReady.value && office.stats().frame_ms > TOO_SLOW ? slowFor + 1 : 0;
+            if (slowFor === 2) emit('slow');
         }, 60000);
     } catch {
         if (!isGone) emit('trouble', 'no_graphics');
@@ -172,7 +176,7 @@ defineExpose({
           v-for="room in shownRooms" :key="room.id" :ref="keep(`room:${room.id}`)" class="model__plate" :name="inLocale(room, 'label', locale)" :count="picture.counts.rooms[room.id]" :chosen="picked === room.id"
           :quiet="narrowed !== null && !narrowed.includes(room.id)" @click="emit('pick', { kind: 'room', id: room.id })"
         />
-        <span v-for="one in named" :key="one.id" :ref="keep(`who:${one.id}`)" class="model__plate who" :class="{ 'who--chosen': one.id === picked }">
+        <span v-for="one in named" :key="one.id" :ref="keep(`who:${one.id}`)" :dir="locale === 'ar' ? 'rtl' : 'ltr'" class="model__plate who" :class="{ 'who--chosen': one.id === picked }">
           <MarkSign v-if="signOf(one) !== 'none'" :sign="signOf(one)" :size="13" /><bdi class="who__name">{{ inLocale(one, 'name', locale) }}</bdi><span v-if="one.id === picked || one.id === hovered" class="who__state">{{ one.said[locale] }}</span>
         </span>
       </template>
@@ -191,12 +195,14 @@ defineExpose({
 .model__canvas:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: -3px; border-radius: 14px; }
 /* The picture is not mirrored, so its words are placed from its left edge in both languages. */
 .model__plates { position: absolute; inset: 0; pointer-events: none; direction: ltr; }
-.model__plate { position: absolute; inset-block-start: 0; inset-inline-start: 0; visibility: hidden; }
+/* From the same corner whichever way its own words run. */
+.model__plate { position: absolute; inset: 0 auto auto 0; visibility: hidden; }
 .who {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 2px 9px 2px 4px;
+    padding-block: 2px;
+    padding-inline: 4px 9px;
     font-size: 12px;
     line-height: 18px;
     font-weight: 600;

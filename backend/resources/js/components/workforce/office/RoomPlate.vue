@@ -15,13 +15,13 @@ const props = defineProps({
     size: { type: String, default: 'room' },
 });
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const isCounted = computed(() => (props.count?.of ?? 0) > 0);
 const told = computed(() => (isCounted.value ? t('workforce.office.atWorkOf', { n: props.count.at_work, of: props.count.of }) : t('workforce.office.noDesk')));
 </script>
 
 <template>
-  <button type="button" class="plate" :class="[`plate--${size}`, { 'plate--chosen': chosen, 'plate--quiet': quiet }]" :title="told" :aria-label="`${name}, ${told}`" :aria-pressed="size === 'room' ? chosen : undefined">
+  <button type="button" :dir="locale === 'ar' ? 'rtl' : 'ltr'" class="plate" :class="[`plate--${size}`, { 'plate--chosen': chosen, 'plate--quiet': quiet }]" :title="told" :aria-label="`${name}, ${told}`" :aria-pressed="size === 'room' ? chosen : undefined">
     <bdi class="plate__name">{{ name }}</bdi>
     <span v-if="isCounted" class="plate__count" :class="{ 'plate__count--none': count.at_work === 0 }">{{ isolateFigures(t('workforce.office.of', { n: count.at_work, of: count.of })) }}</span>
   </button>
@@ -59,5 +59,11 @@ const told = computed(() => (isCounted.value ? t('workforce.office.atWorkOf', { 
     .plate { gap: 6px; padding: 2px 7px; font-size: 11.5px; line-height: 18px; max-width: 150px; }
     .plate__count { font-size: 11px; }
     .plate--floor { min-width: 0; padding: 5px 10px; font-size: 12.5px; }
+}
+/* Over a small plan the count stands under the name, so that the name is read whole. */
+@container (max-width: 560px) {
+    .plate--room { flex-direction: column; align-items: center; gap: 0; padding: 2px 6px 3px; font-size: 10.5px; line-height: 14px; border-radius: 7px; }
+    .plate--room .plate__name { max-width: 100%; }
+    .plate--room .plate__count { font-size: 10px; }
 }
 </style>

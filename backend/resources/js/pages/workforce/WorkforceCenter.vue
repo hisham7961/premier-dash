@@ -94,6 +94,10 @@ const whose = computed(() => (of.value === 'office' ? keyOf(store.office) : of.v
     --surface-raised: var(--hq-card);
     --brand-50: var(--hq-tint);
     --brand-ink: var(--hq-teal-ink);
+    --brand-600: var(--hq-teal-ink);
+    --brand-fill: var(--hq-teal);
+    --brand-fill-hover: var(--hq-teal-deep);
+    --text-on-brand: var(--hq-on-teal);
     --text: var(--hq-ink);
     --text-muted: var(--hq-muted);
     --border: var(--hq-line);

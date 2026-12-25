@@ -38,7 +38,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['close', 'changed']);
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const ui = useUiStore();
 const word = (key, values) => t(`workforce.office.panel.${key}`, values);
 const resource = useWorkforceResource((ask) => ask(`/figures/${props.figure.id}`));
@@ -80,13 +80,6 @@ function changed() {
     <SinceWhen v-if="figure.since || figure.last_heard" class="when" :since="figure.since" :heard="figure.last_heard" :stale="old" />
     <p v-if="figure.elsewhere" class="why">{{ isolateFigures(saidIn(figure.elsewhere, locale) ?? '') }}</p>
 
-    <div v-if="figure.may.length > 0 || figure.to" class="acts">
-      <UiButton v-if="may('talk')" size="sm" variant="primary" @click="talk">{{ word('talk') }}</UiButton>
-      <UiButton v-if="may('give_work')" size="sm" @click="opened = 'give'">{{ word('give') }}</UiButton>
-      <UiButton v-if="may('pause')" size="sm" variant="ghost" @click="opened = 'pause'">{{ word('pause') }}</UiButton>
-      <UiButton v-if="may('pause') && doing" size="sm" variant="danger-quiet" @click="opened = 'stop'">{{ word('stop') }}</UiButton>
-    </div>
-
     <section v-if="doing" class="part">
       <h3>{{ word('task') }}</h3>
       <p class="part__lead"><OpenableName :to="doing.to"><bdi>{{ doing.title }}</bdi></OpenableName></p>
@@ -96,6 +89,13 @@ function changed() {
       <p v-if="doing.step" class="part__now">{{ word('now') }} <bdi>{{ saidIn(doing.step, locale) }}</bdi></p>
     </section>
     <p v-else-if="!figure.is_withheld" class="part part__small">{{ word('nothing') }}</p>
+
+    <div v-if="figure.may.length > 0" class="acts">
+      <UiButton v-if="may('talk')" size="sm" variant="primary" @click="talk">{{ word('talk') }}</UiButton>
+      <UiButton v-if="may('give_work')" size="sm" @click="opened = 'give'">{{ word('give') }}</UiButton>
+      <UiButton v-if="may('pause')" size="sm" variant="ghost" @click="opened = 'pause'">{{ word('pause') }}</UiButton>
+      <UiButton v-if="may('pause') && doing" size="sm" variant="danger-quiet" @click="opened = 'stop'">{{ word('stop') }}</UiButton>
+    </div>
 
     <ResourceState :resource="resource" :rows="3">
       <div v-if="told">
@@ -122,7 +122,7 @@ function changed() {
           <h3>{{ word('cost') }}</h3>
           <p v-for="one in spent" :key="`${one.key}${one.currency}`" class="part__small"><MoneyText :value="one.amount" :currency="one.currency" /> {{ word(`spent.${one.key}`) }}</p>
           <p v-if="spent.length === 0" class="part__small">{{ word('spent.none') }}</p>
-          <p v-if="told.cost.unknown" class="part__small">{{ typeof told.cost.unknown === 'number' ? isolateFigures(word('spent.unknown', { n: told.cost.unknown })) : word('spent.notAll') }}</p>
+          <p v-if="told.cost.unknown" class="part__small">{{ typeof told.cost.unknown === 'number' ? isolateFigures(tn('workforce.office.panel.spent.unknown', told.cost.unknown)) : word('spent.notAll') }}</p>
         </section>
       </div>
     </ResourceState>

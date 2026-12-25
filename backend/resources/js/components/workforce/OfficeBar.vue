@@ -163,5 +163,12 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
     .bar__acts > :last-child { position: absolute; inset-block-start: 8px; inset-inline-end: 16px; }
     .bar__acts > :last-child :deep(> .btn) { min-height: 34px; padding-inline: 8px; font-size: 13px; color: var(--brand-ink); background: none; border-color: transparent; }
 }
+@media (max-width: 599px) {
+    /* The picture comes sooner where both lists stand in one line and the acts in the next. */
+    .bar--wide .bar__one { flex: 1 1 calc(50% - 8px); min-width: 0; }
+    .bar--wide .bar__one:first-child :deep(.field__label) { display: block; min-height: 0; }
+    .bar--wide .bar__acts:not(:has(.seg)), .bar--wide .bar__acts { flex-flow: nowrap; flex-basis: 100%; justify-content: space-between; gap: 4px; }
+    .bar--wide .bar__acts > :last-child { position: static; flex: none; }
+}
 @media (min-width: 900px) { .bar { padding: 20px 32px 0; } }
 </style>

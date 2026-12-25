@@ -7,12 +7,12 @@ import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 
 defineProps({ steps: { type: Array, required: true } });
-const { t, locale } = useI18n();
+const { tn, locale } = useI18n();
 const ICONS = { done: 'check', kept: 'check', running: 'running', waiting: 'pending', skipped: 'minus', asks: 'definitions', refused: 'blocked', failed: 'alert', stopped: 'stop', unclear: 'unknown' };
 </script>
 
 <template>
-  <FoldedPart :label="t('workforce.office.panel.steps', { n: steps.length })">
+  <FoldedPart :label="tn('workforce.office.panel.steps', steps.length)">
     <ol class="steps">
       <li v-for="one in steps" :key="one.position" :class="`steps__one--${one.state}`">
         <UiIcon :name="ICONS[one.state] ?? 'unknown'" :size="15" />

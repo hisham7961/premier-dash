@@ -38,6 +38,6 @@ onMounted(() => { if (props.closes) nextTick(() => heading.value?.focus?.({ prev
 .card__body { min-height: 0; padding: 4px 16px 16px; overflow-y: auto; }
 /* On a phone what was chosen comes up from below, over the picture and not after it. */
 @media (max-width: 899px) {
-    .card--closes { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 44; max-height: 64dvh; padding-block-end: env(safe-area-inset-bottom); border-end-start-radius: 0; border-end-end-radius: 0; box-shadow: var(--e3); }
+    .card--closes { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 44; max-height: 56dvh; padding-block-end: env(safe-area-inset-bottom); border-end-start-radius: 0; border-end-end-radius: 0; box-shadow: var(--e3); }
 }
 </style>

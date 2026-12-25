@@ -45,7 +45,7 @@ const columns = computed(() => ['who', 'state', 'doing', 'place', 'since'].map((
 <template>
   <div class="list">
     <SearchField id="office-people" v-model="term" class="list__search" :label="word('search')" />
-    <DataTable :columns="columns" :rows="found" :most="25" framed :empty-text="word(term ? 'notFound' : 'nobody')">
+    <DataTable :columns="columns" :rows="found" :most="15" framed :empty-text="word(term ? 'notFound' : 'nobody')">
       <template #cell-who="{ row }">
         <button type="button" class="list__who" :class="{ 'list__who--chosen': row.id === picked }" :aria-pressed="row.id === picked" @click="$emit('pick', row.id)">
           <WhoFace :who="row.who" :size="36" />

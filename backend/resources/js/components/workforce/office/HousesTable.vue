@@ -68,10 +68,10 @@ watch(() => ui.resolvedTheme, (light) => table?.setLight(light));
 </script>
 
 <template>
-  <div v-if="model" ref="root" class="table">
-    <canvas ref="canvas" class="table__canvas" tabindex="0" role="img" :aria-label="t('workforce.office.houses.label')" />
-    <div class="table__plates">
-      <RoomPlate v-for="house in drawn" :key="house.id" :ref="keep(house.id)" class="table__plate" size="floor" :name="inLocale(house, 'name', locale)" :count="told(house)" @click="emit('open', house)" />
+  <div v-if="model" ref="root" class="houses">
+    <canvas ref="canvas" class="houses__canvas" tabindex="0" role="img" :aria-label="t('workforce.office.houses.label')" />
+    <div class="houses__plates">
+      <RoomPlate v-for="house in drawn" :key="house.id" :ref="keep(house.id)" class="houses__plate" size="floor" :name="inLocale(house, 'name', locale)" :count="told(house)" @click="emit('open', house)" />
     </div>
   </div>
   <ul v-else class="fronts">
@@ -86,11 +86,11 @@ watch(() => ui.resolvedTheme, (light) => table?.setLight(light));
 </template>
 
 <style scoped>
-.table { position: relative; height: 100%; overflow: hidden; background: var(--hq-paper); }
-.table__canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-.table__canvas:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: -3px; border-radius: 14px; }
-.table__plates { position: absolute; inset: 0; pointer-events: none; direction: ltr; }
-.table__plate { position: absolute; inset-block-start: 0; inset-inline-start: 0; visibility: hidden; }
+.houses { position: relative; height: 100%; overflow: hidden; background: var(--hq-paper); }
+.houses__canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.houses__canvas:focus-visible { outline: 2px solid var(--hq-teal-ink); outline-offset: -3px; border-radius: 14px; }
+.houses__plates { position: absolute; inset: 0; pointer-events: none; direction: ltr; }
+.houses__plate { position: absolute; inset: 0 auto auto 0; visibility: hidden; }
 .fronts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); align-content: safe center; gap: 18px; height: 100%; margin: 0; padding: 28px 28px 84px; overflow: auto; list-style: none; background: var(--hq-paper); }
 .fronts__one { display: grid; justify-items: center; align-content: end; gap: 3px; width: 100%; height: 100%; padding: 16px 12px; font: inherit; color: var(--hq-ink); background: var(--hq-card); border: 1px solid var(--hq-line); border-radius: 16px; cursor: pointer; }
 .fronts__one:hover { border-color: var(--hq-edge); }
