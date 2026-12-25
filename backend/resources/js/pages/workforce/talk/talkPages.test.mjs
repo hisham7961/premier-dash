@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 import {
-    TALK_PAGES, answered, assistant, bare, closedNow, heldWithoutMe, meeting, meetings, message, messages, noAssistant, now, offer, request, talk, talkAnswers, thread,
+    TALK_PAGES, answered, assistant, bare, closedNow, heldWithoutMe, meeting, meetings, message, messages, minutesOf, noAssistant, now, offer, request, talk, talkAnswers, thread,
 } from '../../../testing/workforceTalk.mjs';
 import { PEOPLE_PAGES, whole } from '../../../testing/workforcePeople.mjs';
+import { formatTime } from '../../../lib/format.js';
 import { recordOf, refsOf } from '../../../lib/workforce/talk.js';
 
 /** The list of addresses is written once for the whole center. */
@@ -105,6 +106,15 @@ test('somebody who was only invited is never told to have been there, and an emp
     const before = await open('/workforce/meetings/70', { '/meetings/70': bare('open', { may: ['join'] }) });
     says(before, /Join the meeting to write in it/, /Nothing has been said yet/, /No question was asked/, /Nobody was given anything to do/);
     before.close();
+});
+
+test('each stay in a meeting has its own hours, and one of a moment has one', async () => {
+    const [from, back] = ['2026-12-21T08:02:00Z', '2026-12-21T09:55:00Z'];
+    const page = await open('/workforce/meetings/70', { '/meetings/70': meeting('open', {}, { people: [{ ...minutesOf().people[1], joined_at: from, left_at: back, stays: [{ from, to: '2026-12-21T08:05:00Z' }, { from: back, to: back }] }] }) });
+    const at = (moment) => formatTime(moment, 'en').replace(/[\u2066-\u2069]/g, '').replace(/\s+/g, ' ');
+    assert.ok(read(page).includes(`${at(from)} to ${at('2026-12-21T08:05:00Z')}`) && read(page).includes(`at ${at(back)}`));
+    assert.ok(!read(page).includes(`${at(from)} to ${at(back)}`));
+    page.close();
 });
 
 test('whoever joins is asked whether their words may be kept, and a no is a no', async () => {
@@ -221,6 +231,13 @@ test('whoever may not use the assistant is told so in place of the box to write 
     const page = await open('/workforce/assistant', { '/employees/40/talk': talk() }, { permissions: ['workforce.view', 'workforce.use_ai'] });
     says(page, /You do not have the permission to use the assistant/);
     assert.ok(!told(page).includes('Send'));
+    page.close();
+});
+
+test('where there is work that is not open to the reader the page does not say that there is none', async () => {
+    const page = await open('/workforce/employees/12?part=talk', { '/deployments/12': whole(12), '/orders': { data: [], meta: { total: 0 } }, '/employees/12/talk': talk({ doing: [], held_up: [], has_more: ['doing', 'held_up'] }) });
+    says(page, /What there is is not open to you\./);
+    saysNot(page, /Nothing at the moment/);
     page.close();
 });
 

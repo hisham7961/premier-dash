@@ -35,7 +35,7 @@ final readonly class ReadsAColleaguesWork implements AnswersASkill
     {
         $office = $call->for->office;
         // Both with the reach of the person it is done for: what they may not see is not there.
-        $order = WorkforceOrder::query()->where('office_id', $office->id)->find((int) $call->input['work']);
+        $order = WorkforceOrder::query()->seenBy($call->for->user)->where('office_id', $office->id)->find((int) $call->input['work']);
         $made = $order === null ? null : WorkforceDeliverable::query()->with('deployment')->where('office_id', $office->id)->where('order_id', $order->id)->where('state', '<>', WorkforceDeliverable::KEPT_BACK)->orderByDesc('number')->first();
 
         if ($order === null || $made === null) {

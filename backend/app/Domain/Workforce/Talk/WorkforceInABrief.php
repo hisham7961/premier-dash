@@ -53,7 +53,8 @@ final readonly class WorkforceInABrief implements AddsToABrief
             $number > 0 && $facts[] = new BriefFact(Said::of('strategy_office.workforce.'.$key, ['number' => $number]), $severity, $ask->days->endDate(), needs: [Permissions::WORKFORCE_VIEW], link: $link, about: 'workforce:'.$key);
         };
 
-        $add('finished', $in($of()->whereIn('stage', [Stage::Completed->value, Stage::Closed->value]), 'stage_at')->count(), 'low', $at('completed'));
+        // By the moment it was done. Whoever closes it later changes nothing of that.
+        $add('finished', $of()->whereIn('stage', [Stage::Completed->value, Stage::Closed->value])->whereHas('task', static fn (Builder $its): Builder => $in($its->withoutGlobalScopes(), 'completed_at'))->count(), 'low', $at('completed'));
         $add('did_not_succeed', $of()->where('stage', Stage::Failed->value)->count(), 'high', $at('failed'));
         $add('held_up', $of()->where('stage', Stage::Blocked->value)->count(), 'medium', $at('blocked'));
         $add('overdue', OrderList::overdue($of())->count(), 'medium', '/workforce/work?office='.$office->id.'&overdue=1', true);

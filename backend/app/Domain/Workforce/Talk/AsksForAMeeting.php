@@ -37,8 +37,9 @@ final readonly class AsksForAMeeting implements AnswersASkill
             return SkillResult::without(SkillResult::REFUSED, AsksForApproval::NO_WORK);
         }
 
+        $about = trim((string) $call->input['about']);
         [$meeting, $problems] = $this->desk->call(new MeetingDraft(
-            trim((string) $call->input['about']), trim((string) $call->input['why']), 'review', employees: [], about: ['order', (int) $order->id], key: "order:{$order->id}:{$order->plan_version}",
+            $about, trim((string) $call->input['why']), 'review', employees: [], about: ['order', (int) $order->id], key: "order:{$order->id}:{$order->plan_version}:".hash('sha256', $about),
         ), $call->for);
 
         return $meeting === null ? SkillResult::without(SkillResult::REFUSED, $problems[0])

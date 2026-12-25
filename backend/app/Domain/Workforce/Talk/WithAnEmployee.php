@@ -6,6 +6,7 @@ namespace App\Domain\Workforce\Talk;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Work\Assignee;
+use App\Domain\Support\Redactor;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
@@ -13,8 +14,14 @@ use App\Domain\Workforce\Orders\Given;
 use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\OrderDraft;
 use App\Models\User;
+use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
+use App\Models\WorkforceOrder;
+use Closure;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as Query;
+use Illuminate\Support\Collection;
 
 /**
  * A question to an employee. About its own work it answers out of its records: what it does, what holds it up, what
@@ -23,26 +30,23 @@ use App\Models\WorkforceOffice;
  */
 final readonly class WithAnEmployee
 {
+    /** So many of anything are told by name. How many there are is said beside it. */
+    public const TOLD = 5;
+
     public function __construct(private WhatItDoes $work, private OrderBoard $board, private WorkforceSwitch $switch) {}
 
     public function answer(WorkforceDeployment $employee, WorkforceOffice $office, User $reader, string $question, Reply $reply): Reply
     {
         $entity = $office->companyIds()[0];
         $asked = Asked::in($question);
-        $title = static fn (array $one): string => $one['title'].' ('.$reply->in($one['stage_said']).($one['why'] === null ? '' : ': '.$reply->in($one['why'])).')';
 
         switch ($asked) {
             case Asked::Doing: case Asked::Waiting:
-                $doing = $this->work->doing($employee, $reader);
-                $held = $this->work->heldUp($employee, $reader);
-                $doing === [] ? $reply->say('does_nothing_now') : $reply->say('does', ['number' => count($doing)])->list(array_map($title, $doing));
-                $held === [] || $reply->say('held_up', ['number' => count($held)])->list(array_map($title, $held));
-                $this->cite($reply, [...$doing, ...$held], $entity);
+                $this->told($employee, $reader, WhatItDoes::atWork(...), $reply, 'does', 'does_nothing_now');
+                $this->told($employee, $reader, WhatItDoes::stuck(...), $reply, 'held_up', null);
                 break;
             case Asked::HeldUp:
-                $held = $this->work->heldUp($employee, $reader);
-                $held === [] ? $reply->say('nothing_holds_it_up') : $reply->say('held_up', ['number' => count($held)])->list(array_map($title, $held));
-                $this->cite($reply, $held, $entity);
+                $this->told($employee, $reader, WhatItDoes::stuck(...), $reply, 'held_up', 'nothing_holds_it_up');
                 break;
             case Asked::Results: case Asked::Evidence:
                 $this->results($employee, $reader, $asked === Asked::Evidence, $reply, $entity);
@@ -51,8 +55,8 @@ final readonly class WithAnEmployee
                 $this->cost($employee, $office, $reader, $reply);
                 break;
             case Asked::WhoAreYou:
-                $its = $employee->employee;
-                $reply->say('who', ['name' => $reply->in(['en' => (string) $its?->name_en, 'ar' => (string) $its?->name_ar]), 'title' => $reply->in(['en' => (string) $its?->title_en, 'ar' => (string) $its?->title_ar])]);
+                $who = $employee->employee;
+                $reply->say('who', ['name' => $reply->in(['en' => (string) $who?->name_en, 'ar' => (string) $who?->name_ar]), 'title' => $reply->in(['en' => (string) $who?->title_en, 'ar' => (string) $who?->title_ar])]);
                 $reply->say($employee->isSetToWork() ? 'at_work' : 'not_at_work');
                 break;
             default:
@@ -74,9 +78,11 @@ final readonly class WithAnEmployee
      */
     public function give(WorkforceDeployment $employee, WorkforceOffice $office, User $by, string $question, ?string $dueOn = null, ?string $key = null): Given
     {
+        $question = Redactor::string(trim($question));
+
         return $this->board->give(new OrderDraft(
-            title: mb_strimwidth(preg_replace('/\s+/u', ' ', trim($question)) ?? $question, 0, 160, '…'), purpose: mb_substr(trim($question), 0, 2000), to: Assignee::employee($employee), kind: 'direct',
-            input: ['question' => mb_substr(trim($question), 0, 4000)], expects: ['result' => (string) __('workforce_talk.expects', locale: $by->locale === 'en' ? 'en' : 'ar')], dueOn: $dueOn,
+            title: mb_strimwidth(preg_replace('/\s+/u', ' ', $question) ?? $question, 0, 160, '…'), purpose: mb_substr($question, 0, 2000), to: Assignee::employee($employee), kind: 'direct',
+            input: ['question' => mb_substr($question, 0, 4000)], expects: ['result' => (string) __('workforce_talk.expects', locale: $by->locale === 'en' ? 'en' : 'ar')], dueOn: $dueOn,
             key: $key === null ? null : "talk:{$by->id}:{$employee->id}:{$key}",
         ), ActingFor::person($by, $office));
     }
@@ -104,17 +110,22 @@ final readonly class WithAnEmployee
 
     private function results(WorkforceDeployment $employee, User $reader, bool $evidence, Reply $reply, int $entity): void
     {
-        $done = array_values(array_filter($this->work->done($employee, $reader), static fn (array $one): bool => $one['came_out'] !== null));
+        $came = static fn (Builder $of): Builder => WhatItDoes::finished($of)->whereExists(static fn (Query $its): Query => $its->selectRaw('1')->from('workforce_deliverables as made')
+            ->whereColumn('made.order_id', 'workforce_orders.id')->whereColumn('made.plan_version', 'workforce_orders.plan_version')->where('made.state', WorkforceDeliverable::PASSED));
+        $counts = $came($this->work->of($employee, $reader));
+        [$all, $isMore] = [(clone $counts)->count(), $this->work->hasMore($employee, $reader, $came)];
 
-        if ($done === []) {
-            $reply->say('no_results_yet');
+        if ($all === 0) {
+            $reply->say($isMore ? 'none_open_to_you' : 'no_results_yet');
 
             return;
         }
 
-        $reply->say($evidence ? 'rests_on' : 'results', ['number' => count($done)]);
+        $some = $counts->limit(self::TOLD)->get();
+        $reply->say($evidence ? 'rests_on' : 'results', ['number' => $all]);
+        $reply->restsOn = [...$reply->restsOn, ...$some->pluck('needs')->flatten()->all()];
 
-        foreach ($done as $one) {
+        foreach (WhatItDoes::withWhatCameOut($some, $reader) as $one) {
             $came = $one['came_out'];
 
             if ($came['withheld']) {
@@ -130,6 +141,9 @@ final readonly class WithAnEmployee
             // The next reading of this turn is judged by what was told in it.
             $reply->restsOn = [...$reply->restsOn, ...$came['needs']];
         }
+
+        $reply->andMore($all - $some->count());
+        $isMore && $reply->say('more_not_open_to_you');
     }
 
     private function cost(WorkforceDeployment $employee, WorkforceOffice $office, User $reader, Reply $reply): void
@@ -162,11 +176,44 @@ final readonly class WithAnEmployee
         return array_map(static fn (array $one): string => $reply->in(TalkWords::say('talk.'.$key, $one)), $all);
     }
 
-    /** @param  list<array<string, mixed>>  $orders */
-    private function cite(Reply $reply, array $orders, int $entity): void
+    /**
+     * How many there are, the first of them by name, and that there is more where some are not open to the reader.
+     *
+     * @param  Closure(Builder<WorkforceOrder>): Builder<WorkforceOrder>  $sort  of its work
+     * @param  string|null  $none  what is said where there is none at all; null says nothing
+     */
+    private function told(WorkforceDeployment $employee, User $reader, Closure $sort, Reply $reply, string $says, ?string $none): void
     {
-        foreach ($orders as $one) {
-            $reply->from('workforce_order', $one['id'], $one['title'], $one['to'], $entity);
+        $orders = $sort($this->work->of($employee, $reader));
+        [$all, $isMore] = [(clone $orders)->count(), $this->work->hasMore($employee, $reader, $sort)];
+
+        if ($all === 0) {
+            $none = $isMore ? 'none_open_to_you' : $none;
+            $none === null || $reply->say($none);
+
+            return;
         }
+
+        $some = $orders->limit(self::TOLD)->get();
+        $reply->say($says, ['number' => $all])->list(self::cite($reply, $some, $reader, $employee->office->companyIds()[0], static fn (array $one): string => ' ('.$reply->in($one['stage_said']).($one['why'] === null ? '' : ': '.$reply->in($one['why'])).')'))->andMore($all - $some->count());
+        $isMore && $reply->say('more_not_open_to_you');
+    }
+
+    /**
+     * Names pieces of work in an answer. Whoever reads it again later has to hold what each of them asks for.
+     *
+     * @param  Collection<int, WorkforceOrder>  $orders
+     * @param  Closure(array<string, mixed>): string  $beside  what stands beside the name of each
+     * @return list<string>
+     */
+    public static function cite(Reply $reply, Collection $orders, User $reader, int $entity, Closure $beside): array
+    {
+        $reply->restsOn = [...$reply->restsOn, ...$orders->pluck('needs')->flatten()->all()];
+
+        return array_map(static function (array $one) use ($reply, $entity, $beside): string {
+            $reply->from('workforce_order', $one['id'], $one['title'], $one['to'], $entity);
+
+            return $one['title'].$beside($one);
+        }, WhatItDoes::lines($orders, $reader));
     }
 }

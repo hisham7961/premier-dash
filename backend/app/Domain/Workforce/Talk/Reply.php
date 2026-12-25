@@ -49,6 +49,12 @@ final class Reply
         return $this;
     }
 
+    /** After the first of many: how many more there are. Nothing is said where these were all. */
+    public function andMore(int $number): self
+    {
+        return $number > 0 ? $this->say('and_more', ['number' => $number]) : $this;
+    }
+
     /** @param  array<string, mixed>  $offer */
     public function offer(array $offer): self
     {

@@ -10,10 +10,9 @@ use App\Domain\Workforce\Orders\OrderList;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceMeeting;
+use App\Models\WorkforceMessage;
 use App\Models\WorkforceMessageRead;
 use App\Models\WorkforceOffice;
-use App\Models\WorkforceOrder;
-use Illuminate\Support\Collection;
 
 /**
  * A question of one person to the assistant that works for them. What waits, who wrote and what is planned it answers
@@ -22,9 +21,6 @@ use Illuminate\Support\Collection;
  */
 final readonly class WithTheirAssistant
 {
-    /** What each part of what waits for them is called. */
-    private const WAITS = ['asks_you', 'to_review', 'yours', 'stands_still'];
-
     public function __construct(private WithAnEmployee $employee) {}
 
     /** @return Reply|null null where a model is asked */
@@ -45,50 +41,65 @@ final readonly class WithTheirAssistant
 
     private function waits(User $person, WorkforceOffice $office, Reply $reply): Reply
     {
-        $found = 0;
+        $entity = $office->companyIds()[0];
+        [$found, $isMore] = [0, false];
 
         foreach (OrderList::waitingFor($person) as $what => $orders) {
-            /** @var Collection<int, WorkforceOrder> $some */
-            $some = (clone $orders)->where('workforce_orders.office_id', $office->id)->orderByRaw('due_on nulls last')->orderByDesc('id')->limit(5)->get();
+            $orders->where('workforce_orders.office_id', $office->id);
+            $all = (clone $orders)->count();
+            $isMore = $isMore || (clone $orders)->whateverItNeeds()->count() > $all;
 
-            if ($some->isEmpty() || ! in_array($what, self::WAITS, true)) {
+            if ($all === 0) {
                 continue;
             }
 
-            $found += $some->count();
-            $lines = WhatItDoes::lines($some->loadMissing(['task' => static fn ($task) => $task->withoutGlobalScopes()]), $person);
-            $reply->say('waits_'.$what)->list(array_map(static fn (array $one): string => $one['title'].($one['due_on'] === null ? '' : ' ('.$reply->in(TalkWords::say('talk.due', ['day' => $one['due_on']])).')'), $lines));
-
-            foreach ($lines as $one) {
-                $reply->from('workforce_order', $one['id'], $one['title'], $one['to'], $office->companyIds()[0]);
-            }
+            $found += $all;
+            $some = $orders->orderByRaw('due_on nulls last')->orderByDesc('id')->limit(WithAnEmployee::TOLD)->get();
+            $due = static fn (array $one): string => $one['due_on'] === null ? '' : ' ('.$reply->in(TalkWords::say('talk.due', ['day' => $one['due_on']])).')';
+            $reply->say('waits_'.$what)->list(WithAnEmployee::cite($reply, $some, $person, $entity, $due))->andMore($all - $some->count());
         }
 
-        return $found === 0 ? $reply->say('nothing_waits') : $reply;
+        $found === 0 && ! $isMore && $reply->say('nothing_waits');
+
+        return $isMore ? $reply->say($found === 0 ? 'none_open_to_me' : 'more_not_open_to_me') : $reply;
     }
 
     private function messages(User $person, WorkforceOffice $office, Reply $reply): Reply
     {
-        $unread = WorkforceMessageRead::query()->where(['office_id' => $office->id, 'user_id' => $person->id])->whereNull('read_at')->with(['message.fromPerson:id,name', 'message.fromEmployee.employee'])->orderByDesc('id')->limit(5)->get()->filter(static fn (WorkforceMessageRead $one): bool => $one->message !== null);
+        // The same messages that the inbox of the person counts, as far as they are open to the assistant.
+        $unread = MessageList::openTo($person)->where('office_id', $office->id)->whereIn('id', WorkforceMessageRead::query()->where('user_id', $person->id)->whereNull('read_at')->select('message_id'));
+        $all = (clone $unread)->count();
+        $isMore = (clone $unread)->whateverItNeeds()->count() > $all;
 
-        return $unread->isEmpty() ? $reply->say('no_messages') : $reply->say('messages', ['number' => $unread->count()])->list($unread->map(static function (WorkforceMessageRead $one) use ($reply): string {
-            $from = $one->message->fromEmployee?->employee;
+        if ($all === 0) {
+            return $reply->say($isMore ? 'none_open_to_me' : 'no_messages');
+        }
 
-            return ($from === null ? (string) $one->message->fromPerson?->name : $reply->in(['en' => (string) $from->name_en, 'ar' => (string) $from->name_ar])).': '.mb_strimwidth((string) $one->message->words, 0, 160, '…');
-        })->values()->all());
+        $some = $unread->with(['fromPerson:id,name', 'fromEmployee.employee'])->orderByDesc('id')->limit(WithAnEmployee::TOLD)->get();
+        // Their words stand in this answer from now on. Whoever reads it again has to hold what they ask for.
+        $reply->restsOn = [...$reply->restsOn, ...$some->pluck('needs')->flatten()->all()];
+        $reply->say('messages', ['number' => $all])->list($some->map(static function (WorkforceMessage $one) use ($reply): string {
+            $from = $one->fromEmployee?->employee;
+
+            return ($from === null ? (string) $one->fromPerson?->name : $reply->in(['en' => (string) $from->name_en, 'ar' => (string) $from->name_ar])).': '.mb_strimwidth((string) $one->words, 0, 160, '…');
+        })->values()->all())->andMore($all - $some->count());
+
+        return $isMore ? $reply->say('more_not_open_to_me') : $reply;
     }
 
     private function meetings(User $person, WorkforceOffice $office, Reply $reply): Reply
     {
-        $coming = WorkforceMeeting::query()->where('office_id', $office->id)->whereIn('state', [WorkforceMeeting::PLANNED, WorkforceMeeting::OPEN])
-            ->whereHas('people', static fn ($its) => $its->where('user_id', $person->id))->orderByRaw("case when state = 'open' then 0 else 1 end")->orderByRaw('starts_at nulls last')->limit(5)->get();
+        $meetings = WorkforceMeeting::query()->where('office_id', $office->id)->whereIn('state', [WorkforceMeeting::PLANNED, WorkforceMeeting::OPEN])
+            ->whereHas('people', static fn ($its) => $its->where('user_id', $person->id));
+        $all = (clone $meetings)->count();
+        $coming = $meetings->orderByRaw("case when state = 'open' then 0 else 1 end")->orderByRaw('starts_at nulls last')->limit(WithAnEmployee::TOLD)->get();
 
         if ($coming->isEmpty()) {
             return $reply->say('no_meetings');
         }
 
         $zone = app(OfficeClock::class)->zone($office);
-        $reply->say('meetings', ['number' => $coming->count()])->list($coming->map(static fn (WorkforceMeeting $one): string => $one->subject.' ('.($one->state === WorkforceMeeting::OPEN ? $reply->in(TalkWords::say('talk.runs_now')) : (string) $one->starts_at?->setTimezone($zone)->format('Y-m-d H:i')).')')->all());
+        $reply->say('meetings', ['number' => $all])->list($coming->map(static fn (WorkforceMeeting $one): string => $one->subject.' ('.($one->state === WorkforceMeeting::OPEN ? $reply->in(TalkWords::say('talk.runs_now')) : (string) $one->starts_at?->setTimezone($zone)->format('Y-m-d H:i')).')')->all())->andMore($all - $coming->count());
 
         foreach ($coming as $one) {
             $reply->from('workforce_meeting', (int) $one->id, $one->subject, MeetingRights::page($one), $office->companyIds()[0]);

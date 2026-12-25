@@ -32,6 +32,8 @@ final class EmployeeTalkController extends Controller
         return response()->json(['data' => [
             'who' => Who::employee($one), 'context' => ['kind' => $one->isPersonal() ? AskedAbout::ASSISTANT : AskedAbout::EMPLOYEE, 'id' => (string) $one->id],
             'doing' => $this->work->doing($one, $reader), 'held_up' => $this->work->heldUp($one, $reader), 'done' => $this->work->done($one, $reader),
+            // Parts of which there is more than this reader may be told of.
+            'has_more' => array_keys(array_filter(['doing' => $this->work->hasMore($one, $reader, WhatItDoes::atWork(...)), 'held_up' => $this->work->hasMore($one, $reader, WhatItDoes::stuck(...)), 'done' => $this->work->hasMore($one, $reader, WhatItDoes::finished(...))])),
             'cost' => $cost === null ? null : ['actual' => $cost->actual, 'estimated' => $cost->estimated, 'unknown' => $cost->unknown],
             'may' => $why === null ? ['give_work'] : [], 'why_not' => $why === null ? null : TalkWords::both($why),
         ]]);

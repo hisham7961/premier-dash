@@ -61,7 +61,7 @@ export default {
         plannedFor: 'مجدول {when}', wishedFor: 'الوقت المقترح {when}', begunAt: 'بدأ {when}', endedAt: 'انتهى {when}', closedAt: 'أُغلق {when}', calledBy: 'دعا إليه', askedBy: 'طلبه', answersFor: 'المسؤول عنه', isAbout: 'عن:', because: 'السبب:',
         wentQuiet: 'لم ينهه أحد. مضى وقت طويل دون أن يُفعل فيه شيء فأغلقته المنصة.', confirmed: 'أكد {name} المحضر، {when}.', confirmedBefore: 'أكد {name} المحضر، {when}. وتغيّر فيه شيء بعد ذلك.', notConfirmed: 'لم يؤكد أحد هذا المحضر بعد.',
         joinToWrite: 'انضم إلى الاجتماع لتكتب فيه.', writeKept: 'لا يُحفظ ما تقوله بعد الاجتماع إلا إذا وافقت على ذلك.', writeGone: 'لا يُحفظ ما يُقال بعد الاجتماع، ويُحفظ كل ما عداه.',
-        whoNote: 'يظهر ما فعله كل واحد فقط، والدعوة ليست حضوراً.', people: 'الأشخاص', employees: 'موظفو الذكاء الاصطناعي', joinedAt: 'منذ {from}', fromTo: 'من {from} إلى {to}', agreed: 'وافق على حفظ كلامه', agreedNot: 'لم يوافق على حفظ كلامه',
+        whoNote: 'يظهر ما فعله كل واحد فقط، والدعوة ليست حضوراً.', people: 'الأشخاص', employees: 'موظفو الذكاء الاصطناعي', momentAt: 'عند {from}', joinedAt: 'منذ {from}', fromTo: 'من {from} إلى {to}', agreed: 'وافق على حفظ كلامه', agreedNot: 'لم يوافق على حفظ كلامه',
         keeps: 'يُحفظ كلام من وافق على ذلك.', keepsNot: 'لا يُحفظ ما يُقال بعد الاجتماع.', noRecording: 'وتبقى القرارات والأسئلة والمهام. ولا يوجد تسجيل صوت ولا صورة.',
         askedFor: 'المطلوب منه:', record: { said: 'قال {time}', evidence: 'أشار إلى هذا {time}', found: 'قدّم هذا {time}' }, foundDisagreement: 'وجده العمل نفسه بين مصدرين',
         saidBy: '{name}، {time}', proposedBy: 'اقترحه {name}، {time}', approvedBy: 'اعتمده {name}، {day}', refusedBy: 'رفضه {name}، {day}', dueOn: 'قبل {day}', noDay: 'لم يُحدد يوم', wordsGone: 'هذا الكلام غير محفوظ.',
@@ -91,7 +91,7 @@ export default {
     with: {
         placeholder: 'اسأل {name} عن العمل', begin: 'أنا {name}، موظف ذكاء اصطناعي. أجيب من سجلاتي، وأي شيء جديد آخذه عملاً حين تطلب ذلك.', beginMine: 'أنا {name}، مساعدك الشخصي. أنا موظف ذكاء اصطناعي وأعمل لك وحدك.',
         ask: { doing: 'بماذا تعمل الآن؟', held: 'ما الذي يعطل عملك؟', results: 'ما نتائجك الأخيرة؟', evidence: 'ما مصادر نتائجك؟', cost: 'كم كلفت أعمالك؟', waits: 'ما الذي ينتظرني؟', messages: 'هل لدي رسائل؟', meetings: 'هل لدي اجتماعات؟' },
-        parts: { doing: 'يعمل على', held_up: 'متوقف', done: 'آخر النتائج', cost: 'التكلفة' }, nothingNow: 'لا شيء في الوقت الحالي.', another: 'بدء محادثة أخرى',
+        parts: { doing: 'يعمل على', held_up: 'متوقف', done: 'آخر النتائج', cost: 'التكلفة' }, closedNow: 'الموجود هنا غير متاح لك.', nothingNow: 'لا شيء في الوقت الحالي.', another: 'بدء محادثة أخرى',
         earlier: { one: 'محادثة سابقة واحدة', two: 'محادثتان سابقتان', few: '{n} محادثات سابقة', many: '{n} محادثة سابقة', other: '{n} محادثة سابقة' },
         charged: 'المحتسب: {amount}', estimated: 'المقدّر: {amount}', costUnknown: 'لم يُقس جزء منها.', costNone: 'لم يُحتسب شيء حتى الآن.',
         notPermitted: 'لا تملك صلاحية استخدام المساعد، فلا يمكنك التحدث معه. ويظهر عمله هنا.', gone: 'لم تعد هذه المحادثة موجودة', goneBody: 'حُذفت أو انتهت مدة حفظها.',

@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Strategy\Office\BriefMaker;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
+use App\Domain\Workforce\Orders\Stage;
 use App\Models\StrategyBrief;
 use App\Models\WorkforceOffice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -47,6 +48,21 @@ final class WorkforceInABriefTest extends TestCase
             'strategy_office.workforce.waits_for_you' => ['number' => 1], 'strategy_office.workforce.comes_next' => ['number' => 1],
         ], $said);
         self::assertSame([[P::WORKFORCE_VIEW]], array_values(array_unique(array_column($facts, 'needs'), SORT_REGULAR)));
+    }
+
+    #[Test]
+    public function finished_work_is_counted_on_the_day_it_was_finished_and_closing_it_later_changes_nothing(): void
+    {
+        $layla = $this->employ($this->oursOffice);
+        $finished = fn (): ?int => array_column(array_column($this->section($this->brief())['facts'] ?? [], 'said'), 'with', 'key')['strategy_office.workforce.finished']['number'] ?? null;
+        $order = $this->take($this->given($layla));
+        $this->complete($order, (int) $this->cameOut($order)->id);
+        self::assertSame(1, $finished());
+
+        $this->travel(3)->days();
+        self::assertNull($finished());
+        self::assertSame([], $this->board()->move($order->refresh(), Stage::Closed, $this->as($this->insider)));
+        self::assertNull($finished());
     }
 
     #[Test]

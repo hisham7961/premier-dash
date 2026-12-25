@@ -12,7 +12,9 @@ defineProps({ minutes: { type: Object, required: true } });
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.talk.meeting.${key}`, values);
-const hours = ({ joined_at: from, left_at: to }) => (from === null ? null : word(to === null ? 'joinedAt' : 'fromTo', { from: formatTime(from, locale.value), to: formatTime(to, locale.value) }));
+/** Each stay with its hours: whoever went and came again was not there in between. One that ended in its first minute has one hour. */
+const hours = ({ stays }) => stays.map(({ from, to }) => [from, to].map((at) => (at === null ? null : formatTime(at, locale.value))))
+    .map(([from, to]) => word(to === null ? 'joinedAt' : to === from ? 'momentAt' : 'fromTo', { from, to }));
 </script>
 
 <template>
@@ -22,7 +24,7 @@ const hours = ({ joined_at: from, left_at: to }) => (from === null ? null : word
       <ul>
         <li v-for="one in minutes.people" :key="one.who.id">
           <WhoLine :who="one.who" :size="32" />
-          <p><StateMark of="part" :state="one.did" /><span v-if="hours(one)">{{ isolateFigures(hours(one)) }}</span></p>
+          <p><StateMark of="part" :state="one.did" /><span v-for="(stay, i) in hours(one)" :key="i">{{ isolateFigures(stay) }}</span></p>
           <p v-if="one.keeps_words !== null">{{ word(one.keeps_words ? 'agreed' : 'agreedNot') }}</p>
         </li>
       </ul>

@@ -6,14 +6,17 @@ namespace App\Domain\Workforce\Costs;
 
 use App\Domain\Research\Limits\RunAllowance;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
+use App\Domain\Workforce\Offices\OfficeContext;
 use App\Models\AiModel;
 use App\Models\AiProvider;
+use App\Models\User;
 use App\Models\WorkforceBudget;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceEmployee;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /** What the numbers and keys of the ledger are called, in both languages. Asked inside the office they belong to. */
@@ -48,7 +51,7 @@ final class Named
         return match ($what) {
             'department' => WorkforceDepartment::query()->whereKey($keys)->get()->mapWithKeys(static fn (WorkforceDepartment $one): array => [(int) $one->id => self::pair($one->name_en, $one->name_ar)])->all(),
             'deployment' => $this->employees($keys),
-            'order' => WorkforceOrder::query()->whereKey($keys)->join('tasks', 'tasks.id', '=', 'workforce_orders.task_id')->pluck('tasks.title', 'workforce_orders.id')->map(static fn (?string $title): array => self::pair($title, $title))->all(),
+            'order' => WorkforceOrder::query()->when(app(OfficeContext::class)->reader(), static fn (Builder $some, User $reader): Builder => $some->seenBy($reader))->whereKey($keys)->join('tasks', 'tasks.id', '=', 'workforce_orders.task_id')->pluck('tasks.title', 'workforce_orders.id')->map(static fn (?string $title): array => self::pair($title, $title))->all(),
             'model' => AiModel::query()->whereKey($keys)->get()->mapWithKeys(static fn (AiModel $one): array => [(int) $one->id => self::pair($one->name, $one->name_ar)])->all(),
             'provider' => $this->providers($keys),
             'skill' => array_filter(array_combine($keys, array_map(fn (int|string $key): ?array => $this->skills->get((string) $key)?->definition()->names, $keys))),

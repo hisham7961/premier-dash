@@ -16,7 +16,6 @@ use App\Models\User;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as Query;
 
 /**
  * All the work of an office as one: what was given here, and what the law and the strategy of its company ask for.
@@ -46,11 +45,13 @@ final readonly class WorkOfAnOffice
      */
     public function of(WorkforceOffice $office, User $reader): Builder
     {
+        $every = static fn (): Builder => WorkforceOrder::query()->whateverTheOffice()->whateverItNeeds();
+
         return Task::query()->where(static fn (Builder $any): Builder => $any->where('workforce_office_id', $office->id)
             ->when(! $office->isOfAGroup(), static fn (Builder $or): Builder => $or->orWhere('legal_entity_id', $office->legal_entity_id)))
             ->whereNotIn('kind', app(TaskSubjects::class)->closedTo($reader))
-            // Work of a personal assistant is seen by its person and counted for nobody else.
-            ->whereNotExists(static fn (Query $its): Query => $its->selectRaw('1')->from('workforce_orders as private')->whereColumn('private.task_id', 'tasks.id')->whereNotNull('private.private_to')->where('private.private_to', '<>', $reader->id))
+            // Work of a personal assistant and of a meeting is seen by whom it is told to and counted for nobody else.
+            ->whereNotIn('tasks.id', $every()->where(static fn (Builder $some): Builder => $some->whereNotNull('private_to')->orWhereNotNull('meeting_id'))->whereNotIn('id', $every()->seenBy($reader)->select('id'))->select('task_id'))
             ->when(! $reader->hasPermission(Permissions::LEGAL_VIEW), static fn (Builder $some): Builder => $some->where('kind', 'like', '%.%'));
     }
 

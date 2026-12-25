@@ -5,17 +5,21 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Talk;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Ai\Chat\AskedAbout;
 use App\Domain\Legal\Work\Assignee;
 use App\Domain\Workforce\Talk\GoingOn;
 use App\Domain\Workforce\Talk\MeetingDesk;
 use App\Domain\Workforce\Talk\MeetingDraft;
+use App\Domain\Workforce\Talk\MeetingRights;
 use App\Domain\Workforce\Talk\Minutes;
+use App\Models\AppSetting;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceEvent;
 use App\Models\WorkforceMeeting;
 use App\Models\WorkforceMeetingItem;
 use App\Models\WorkforceMeetingPerson;
+use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -270,6 +274,162 @@ final class MeetingsTest extends TestCase
         $part = $this->partOf($meeting);
         self::assertSame([(int) $done->id], $this->pastTheDoors(static fn (): array => $part->waitsFor()->wherePivot('kind', 'result')->pluck('workforce_orders.id')->map(intval(...))->all()));
         self::assertSame(['Margin of gloves', 'Margin of gloves'], array_column($this->minutes($meeting, $this->insider)['evidence'], 'title'));
+    }
+
+    #[Test]
+    public function what_a_meeting_gives_as_work_is_told_to_whoever_may_open_it_or_has_a_part_in_that_work(): void
+    {
+        $meeting = $this->meet(['subject' => 'Closing the harbour branch', 'aim' => 'To see what follows from closing', 'people' => [(int) $this->second->id], 'employees' => [(int) $this->layla->id => 'Who has to move?']]);
+        $this->does($this->insider, $meeting, 'join', false);
+        $part = $this->partOf($meeting);
+        $result = $this->cameOut($part, 'Closing moves two people.');
+        $carries = $this->colleague();
+        [$given] = $this->inOffice($this->oursOffice, $this->insider, fn (): array => app(MeetingDesk::class)->give($this->fresh($meeting), $this->lay($this->insider, $meeting, 'action', 'Tell the landlord of closing', ['to' => Assignee::person($carries)]), $this->insider));
+        $base = "/api/v1/workforce/offices/{$this->oursOffice->id}";
+        $other = $this->colleague([P::WORKFORCE_USE_AI, P::AI_USE, P::WORKFORCE_VIEW_COSTS, P::WORKFORCE_REVIEW, P::WORKFORCE_STAFF, P::WORKFORCE_ASSIGN]);
+
+        foreach (['orders', 'tasks', 'tasks/board', 'search?words=closing', 'results', 'meetings', "employees/{$this->layla->id}/talk", 'quality/reviews', 'costs/load'] as $door) {
+            self::assertStringNotContainsStringIgnoringCase('closing', (string) $this->callAs($other, 'GET', "$base/$door")->getContent(), $door);
+        }
+
+        foreach (["orders/{$part->id}", "orders/{$given->id}", "results/{$result->id}"] as $door) {
+            $this->callAs($other, 'GET', "$base/$door")->assertNotFound();
+        }
+
+        self::assertStringNotContainsStringIgnoringCase('closing', (string) $this->callAs($other, 'GET', '/api/v1/tasks')->getContent());
+        // That there is work is said, and not what it is.
+        $said = self::saidIn($this->askAbout($other, AskedAbout::EMPLOYEE, (int) $this->layla->id, 'What are you doing?')->assertCreated());
+        self::assertStringContainsString('What there is of my work is not open to you.', $said);
+        $this->callAs($other, 'GET', "$base/employees/{$this->layla->id}/talk")->assertOk()->assertJsonPath('data.doing', [])->assertJsonPath('data.has_more', ['doing']);
+
+        foreach ([$this->second, $this->owner, $this->colleague([P::WORKFORCE_VIEW_AUDIT])] as $reader) {
+            $this->callAs($reader, 'GET', "$base/orders/{$part->id}")->assertOk()->assertJsonPath('data.purpose', 'To see what follows from closing');
+            self::assertStringContainsString('Closing the harbour branch', (string) $this->callAs($reader, 'GET', "$base/tasks")->getContent());
+            $this->callAs($reader, 'GET', "$base/results/{$result->id}")->assertOk();
+        }
+
+        // Whoever was given one thing out of it opens that and nothing else of it.
+        $this->callAs($carries, 'GET', "$base/orders/{$given->id}")->assertOk();
+        $this->callAs($carries, 'GET', "$base/orders/{$part->id}")->assertNotFound();
+
+        // Who has to approve it reads what they approve for as long as it waits for that.
+        $approves = $this->colleague([P::WORKFORCE_GOVERN]);
+        $this->callAs($approves, 'GET', "$base/orders/{$part->id}")->assertNotFound();
+        $this->pastTheDoors(static fn () => $part->forceFill(['stage' => 'needs_approval', 'stage_reason' => 'invented', 'awaits' => 'approval'])->save());
+        $this->callAs($approves, 'GET', "$base/orders/{$part->id}")->assertOk();
+        $this->callAs($other, 'GET', "$base/orders/{$part->id}")->assertNotFound();
+    }
+
+    #[Test]
+    public function minutes_somebody_confirmed_stand_for_as_long_as_nothing_else_came_out_and_forgetting_words_is_no_change(): void
+    {
+        $meeting = $this->meet(['people' => [(int) $this->second->id], 'employees' => [(int) $this->layla->id => 'Which?'], 'keepsWords' => true]);
+        $this->does($this->insider, $meeting, 'join', true);
+        $this->lay($this->insider, $meeting, 'said', 'I think it is the freight');
+        $this->does($this->insider, $meeting, 'end');
+        $still = fn (): bool => $this->minutes($meeting, $this->insider)['confirmed']['still'];
+        $confirm = fn (): array => $this->does($this->insider, $meeting, 'confirm', $this->minutes($meeting, $this->insider)['digest']);
+        $confirm();
+        self::assertTrue($still());
+
+        $this->cameOut($this->partOf($meeting));
+        self::assertFalse($still());
+        self::assertContains('confirm', $this->inOffice($this->oursOffice, $this->insider, fn (): array => MeetingRights::of($this->fresh($meeting), $this->insider, $this->oursOffice)->acts()));
+
+        $confirm();
+        AppSetting::set('ai.conversations_kept_days', 90, 'ai');
+        $this->travel(91)->days();
+        $this->artisan('premier:workforce-talk')->assertSuccessful();
+        self::assertNull($this->minutes($meeting, $this->insider)['said'][0]['words']);
+        self::assertTrue($still());
+    }
+
+    #[Test]
+    public function nobody_but_the_owner_decides_what_they_proposed_themselves(): void
+    {
+        $meeting = $this->meet(['people' => [(int) $this->second->id, (int) $this->owner->id]]);
+        $decide = fn (User $by, WorkforceMeetingItem $item, bool $yes): array => $this->inOffice($this->oursOffice, $by, fn (): array => app(MeetingDesk::class)->decide($this->fresh($meeting), $item, $yes, $by, 'So be it', 1));
+        $offered = fn (User $by): array => array_map(static fn (array $one): bool => in_array('decide', $one['may'], true), $this->inOffice($this->oursOffice, $by, fn (): array => Minutes::of($this->fresh($meeting), $by, ['decide']))['decisions']);
+        $this->does($this->insider, $meeting, 'join', false);
+        $this->does($this->owner, $meeting, 'join', false);
+        $mine = $this->lay($this->insider, $meeting, 'decision', 'Raise my own limit');
+        $theirs = $this->lay($this->owner, $meeting, 'decision', 'Close on Fridays');
+
+        self::assertSame([[false, true], [true, true]], [$offered($this->insider), $offered($this->owner)]);
+        self::assertSame([['not_ones_own'], ['not_ones_own']], [$decide($this->insider, $mine, true), $decide($this->insider, $mine, false)]);
+        self::assertSame([[], []], [$decide($this->owner, $mine, true), $decide($this->owner, $theirs, true)]);
+
+        $short = array_column($this->inOffice($this->oursOffice, $this->second, fn (): array => Minutes::inShort($this->fresh($meeting), Minutes::of($this->fresh($meeting), $this->second), $this->second))['lines'], 'en');
+        self::assertContains('Decided: Raise my own limit', $short);
+        self::assertContains('Decided by the owner, who proposed it: Close on Fridays', $short);
+    }
+
+    #[Test]
+    public function each_stay_has_its_own_hours_and_one_nobody_ended_lasts_until_what_somebody_did_last(): void
+    {
+        $this->travelTo(now()->startOfDay()->setTime(8, 0));
+        $meeting = $this->meet(['people' => [(int) $this->second->id]]);
+        $this->does($this->insider, $meeting, 'join', false);
+        $this->does($this->second, $meeting, 'join', false);
+        $this->travel(5)->minutes();
+        $this->does($this->second, $meeting, 'leave');
+        $this->travel(10)->minutes();
+        $this->lay($this->insider, $meeting, 'question', 'Who pays?');
+        $this->travel(100)->minutes();
+        $this->does($this->second, $meeting, 'join', false);
+        $this->travel(5)->hours();
+        $this->artisan('premier:workforce-talk')->assertSuccessful();
+
+        $hours = static fn (array $one): array => array_map(static fn (array $stay): array => [substr($stay['from'], 11, 5), substr($stay['to'], 11, 5)], $one['stays']);
+        self::assertSame([[['08:00', '08:15']], [['08:00', '08:05'], ['09:55', '09:55']]], array_map($hours, $this->minutes($meeting, $this->insider)['people']));
+    }
+
+    #[Test]
+    public function a_question_is_answered_for_as_long_as_an_answer_to_it_stands(): void
+    {
+        $meeting = $this->meet(['people' => [(int) $this->second->id]]);
+        $this->does($this->insider, $meeting, 'join', false);
+        $question = $this->lay($this->insider, $meeting, 'question', 'Who pays?');
+        [$first, $second] = array_map(fn (string $words): WorkforceMeetingItem => $this->lay($this->insider, $meeting, 'evidence', $words, ['answers' => (int) $question->id]), ['The carrier', 'We do']);
+        $back = fn (WorkforceMeetingItem $one): array => $this->inOffice($this->oursOffice, $this->insider, fn (): array => app(MeetingDesk::class)->takeBack($this->fresh($meeting), $one, $this->insider));
+        $state = fn (): string => $this->minutes($meeting, $this->insider)['questions'][0]['state'];
+
+        self::assertSame([[], 'answered'], [$back($first), $state()]);
+        self::assertSame([[], 'open'], [$back($second), $state()]);
+        $this->lay($this->insider, $meeting, 'evidence', 'The carrier, in writing', ['answers' => (int) $question->id]);
+        self::assertSame('answered', $state());
+    }
+
+    #[Test]
+    public function whatever_somebody_does_in_it_keeps_a_meeting_going(): void
+    {
+        $meeting = $this->meet(['people' => [(int) $this->second->id]]);
+        $this->does($this->second, $meeting, 'join', false);
+        $decision = $this->lay($this->second, $meeting, 'decision', 'Buy');
+        $this->travel(119)->minutes();
+        self::assertSame([], $this->inOffice($this->oursOffice, $this->insider, fn (): array => app(MeetingDesk::class)->decide($this->fresh($meeting), $decision, true, $this->insider, null, 1)));
+        $this->travel(119)->minutes();
+        $this->does($this->insider, $meeting, 'invite', [(int) $this->colleague()->id], []);
+        $this->travel(119)->minutes();
+        // Found as quiet a moment ago, it is looked at again before it is closed.
+        $this->pastTheDoors(fn () => app(MeetingDesk::class)->wentQuiet($this->fresh($meeting), $this->oursOffice));
+        $this->artisan('premier:workforce-talk')->assertSuccessful();
+        self::assertSame('open', $this->fresh($meeting)->state);
+        $this->travel(2)->minutes();
+        $this->artisan('premier:workforce-talk')->assertSuccessful();
+        self::assertSame('went_quiet', $this->fresh($meeting)->outcome);
+    }
+
+    #[Test]
+    public function while_the_office_rests_no_meeting_begins_and_one_can_still_be_planned(): void
+    {
+        $order = $this->take($this->given($this->layla));
+        [$asked] = $this->inOffice($this->oursOffice, $this->insider, fn (): array => app(MeetingDesk::class)->call(new MeetingDraft('Gloves', 'To choose a supplier', about: ['order', (int) $order->id]), $this->as($this->layla, $order)));
+        $this->putOffice($this->oursOffice, WorkforceOffice::PAUSED);
+        self::assertSame(['the_office_rests'], $this->does($this->insider, $asked, 'agree', null, 1, fails: true));
+        self::assertSame('asked', $this->fresh($asked)->state);
+        $this->does($this->insider, $asked, 'agree', now()->toImmutable()->addDay(), 1);
+        self::assertSame('planned', $this->fresh($asked)->state);
     }
 
     /** @return list<string> what each did, in the order they were asked in */

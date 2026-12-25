@@ -40,8 +40,8 @@ export const point = (id, words, state = 'noted', more = {}) => ({
 });
 export const minutesOf = (more = {}) => ({
     people: [
-        { who: READER, did: 'joined', joined_at: '2026-12-21T08:01:00Z', left_at: null, keeps_words: true }, { who: RANA, did: 'left', joined_at: '2026-12-21T08:02:00Z', left_at: '2026-12-21T08:50:00Z', keeps_words: false },
-        { who: FAISAL, did: 'invited', joined_at: null, left_at: null, keeps_words: null },
+        { who: READER, did: 'joined', joined_at: '2026-12-21T08:01:00Z', left_at: null, stays: [{ from: '2026-12-21T08:01:00Z', to: null }], keeps_words: true }, { who: RANA, did: 'left', joined_at: '2026-12-21T08:02:00Z', left_at: '2026-12-21T08:50:00Z', stays: [{ from: '2026-12-21T08:02:00Z', to: '2026-12-21T08:50:00Z' }], keeps_words: false },
+        { who: FAISAL, did: 'invited', joined_at: null, left_at: null, stays: [], keeps_words: null },
     ],
     employees: [
         { who: NOUR, asked_for: 'Which supplier is cheaper for the same gloves?', did: 'gave', why_not: null, order: { id: 5, stage: 'completed', to: '/workforce/work/5?office=21' }, gave: cameOut() },
@@ -68,7 +68,7 @@ export const meeting = (state = 'open', more = {}, minutes = {}) => ({ data: {
 } });
 /** Nobody has done anything in it yet. */
 export const bare = (state, more = {}) => meeting(state, { opened_at: state === 'open' ? '2026-12-21T08:00:00Z' : null, starts_at: '2026-12-28T07:00:00Z', ...more }, {
-    people: [{ who: READER, did: 'invited', joined_at: null, left_at: null, keeps_words: null }], employees: [], evidence: [], questions: [], options: [], said: [], disagreements: [], decisions: [], actions: [],
+    people: [{ who: READER, did: 'invited', joined_at: null, left_at: null, stays: [], keeps_words: null }], employees: [], evidence: [], questions: [], options: [], said: [], disagreements: [], decisions: [], actions: [],
 });
 export const heldWithoutMe = () => meeting('ended', {
     ended_at: '2026-12-21T09:00:00Z', outcome: 'ended', may: [], in_short: {
@@ -92,7 +92,7 @@ export const noAssistant = () => assistant({ assistant: null, may_ask_for_one: t
 
 const line = (id, title, stage, more = {}) => ({ id, title, stage, stage_said: both(stage, stage), why: null, due_on: null, to: `/workforce/work/${id}?office=21`, ...more });
 export const talk = (more = {}) => ({ data: {
-    who: { ...NOUR, state: 'active' }, context: { kind: 'workforce_employee', id: '12' }, doing: [line(5, 'Cost of the gloves', 'running', { due_on: '2026-12-28' })], held_up: [line(6, 'Freight in March', 'needs_answer', { why: both('It asks which company you mean.', 'يسأل أي شركة تقصد.') })],
+    who: { ...NOUR, state: 'active' }, context: { kind: 'workforce_employee', id: '12' }, has_more: [], doing: [line(5, 'Cost of the gloves', 'running', { due_on: '2026-12-28' })], held_up: [line(6, 'Freight in March', 'needs_answer', { why: both('It asks which company you mean.', 'يسأل أي شركة تقصد.') })],
     done: [line(4, 'Compare the glove suppliers', 'completed', { came_out: cameOut() })], cost: { actual: [{ currency: 'USD', amount: '1.200000' }], estimated: [{ currency: 'USD', amount: '0.300000' }], unknown: null }, may: ['give_work'], why_not: null, ...more,
 } });
 export const offer = (more = {}) => ({ type: 'offer', key: 'workforce_work', label: both('Give this as work', 'إسناد هذا عملاً'), about: 'Nour', holds: [both('A result with its sources', 'نتيجة مع مصادرها')], path: '/workforce/offices/21/employees/12/work', parameters: { question: 'Compare the freight' }, can_make: true, why_not: null, ...more });

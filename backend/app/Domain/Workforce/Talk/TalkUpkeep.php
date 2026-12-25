@@ -22,7 +22,7 @@ final readonly class TalkUpkeep
     /** @return array{quiet: int, forgotten: int} */
     public function of(WorkforceOffice $office): array
     {
-        $quiet = WorkforceMeeting::query()->where(['office_id' => $office->id, 'state' => WorkforceMeeting::OPEN])->where('last_did_at', '<', now()->subMinutes((int) config('premier.workforce.talk.quiet_minutes')))->get();
+        $quiet = WorkforceMeeting::query()->where(['office_id' => $office->id, 'state' => WorkforceMeeting::OPEN])->where('last_did_at', '<', MeetingDesk::quietSince())->get();
 
         foreach ($quiet as $one) {
             // While an employee still works on its part it is not quiet.

@@ -111,9 +111,9 @@ function given(order) {
 
         <aside v-if="!alone" class="talk__side">
           <template v-for="part in ['doing', 'held_up', 'done']" :key="part">
-            <section v-if="part === 'doing' || place[part].length > 0">
+            <section v-if="part === 'doing' || place[part].length > 0 || place.has_more.includes(part)">
               <h3>{{ word(`parts.${part}`) }}</h3>
-              <p v-if="place[part].length === 0" class="talk__note">{{ word('nothingNow') }}</p>
+              <p v-if="place[part].length === 0" class="talk__note">{{ word(place.has_more.includes(part) ? 'closedNow' : 'nothingNow') }}</p>
               <ul class="talk__work">
                 <li v-for="one in place[part]" :key="one.id">
                   <OpenableName :to="one.to"><bdi>{{ one.title }}</bdi></OpenableName>

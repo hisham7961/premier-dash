@@ -102,7 +102,7 @@ final readonly class MessageList
         $all = collect($messages);
         $reads = WorkforceMessageRead::query()->whereIn('message_id', $all->pluck('id'))->get()->groupBy('message_id');
         $came = WhatCameOut::of($all->pluck('asked_order_id')->filter()->map(intval(...))->values()->all(), $reader);
-        $orders = WorkforceOrder::query()->whateverItNeeds()->seenBy($reader)->whereKey($all->pluck('order_id')->merge($all->pluck('asked_order_id'))->filter()->unique())->with(['task' => static fn ($task) => $task->withoutGlobalScopes()])->get();
+        $orders = WorkforceOrder::query()->seenBy($reader)->whereKey($all->pluck('order_id')->merge($all->pluck('asked_order_id'))->filter()->unique())->with(['task' => static fn ($task) => $task->withoutGlobalScopes()])->get();
         $lines = array_column(WhatItDoes::lines($orders, $reader), null, 'id');
 
         return $all->map(function (WorkforceMessage $one) use ($reader, $reads, $came, $lines): array {
