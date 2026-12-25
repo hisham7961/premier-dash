@@ -139,7 +139,6 @@ final class PermissionCatalogueTest extends TestCase
      * the piece named. A piece takes out its own. The list is empty when the last one is there.
      */
     private const ITS_PIECE_COMES = [
-        'workforce.plan' => 'chief',
         'workforce.train' => 'academy', 'workforce.schedule' => 'ops',
     ];
 

@@ -35,6 +35,9 @@ final class WorkforcePages
             // The work of an office, one piece of it, and what came out.
             new Page('workforce.work', '/workforce/work', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.orders.board', 'workforce.offices.orders.tasks'], parts: ['give' => [P::WORKFORCE_ASSIGN]]),
             new Page('workforce.work.item', '/workforce/work/:order', [P::WORKFORCE_VIEW], ['workforce.offices.orders.show', 'workforce.offices.runs.index', 'workforce.offices.runs.show', 'workforce.offices.results.index'], parts: ['give' => [P::WORKFORCE_ASSIGN], 'costs' => [P::WORKFORCE_VIEW_COSTS]]),
+            new Page('workforce.ask', '/workforce/ask', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.playbooks'], parts: ['plan' => [P::WORKFORCE_ASSIGN]]),
+            new Page('workforce.projects', '/workforce/projects', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.projects.index', 'workforce.offices.playbooks'], parts: ['ask' => [P::WORKFORCE_ASSIGN]]),
+            new Page('workforce.projects.item', '/workforce/projects/:project', [P::WORKFORCE_VIEW], ['workforce.offices.projects.show', 'workforce.offices.projects.plans.show', 'workforce.offices.results.show'], parts: ['ask' => [P::WORKFORCE_ASSIGN], 'decide' => [P::WORKFORCE_PLAN], 'costs' => [P::WORKFORCE_VIEW_COSTS]]),
             new Page('workforce.results', '/workforce/results', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.results.index']),
             new Page('workforce.results.item', '/workforce/results/:result', [P::WORKFORCE_VIEW], ['workforce.offices.results.show'], parts: ['file' => [P::REPORTS_EXPORT]]),
             // Workforce Management.

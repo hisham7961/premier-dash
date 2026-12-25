@@ -41,6 +41,7 @@ enum EventType: string
     case SeatChanged = 'seat.changed';
     case PersonStanding = 'person.standing';
     case PersonPlaced = 'person.placed';
+    case ProjectStage = 'project.stage';
 
     public function version(): int
     {
@@ -75,6 +76,7 @@ enum EventType: string
             self::SeatChanged => ['room', 'seat', 'floor', 'why'],
             self::PersonStanding => ['from', 'to', 'until'],
             self::PersonPlaced => ['what'],
+            self::ProjectStage => ['project', 'from', 'to', 'why'],
         };
     }
 }

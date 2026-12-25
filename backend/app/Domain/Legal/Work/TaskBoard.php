@@ -604,6 +604,20 @@ final class TaskBoard
         return $this->onTheRowAsItIs($task, fn (): array => $this->targetHeld($task, $targetOn));
     }
 
+    /** The same work under another title, where what it is for was changed. @return array{0: ?Task, 1: list<string>} */
+    public function rename(Task $task, string $title): array
+    {
+        return $this->onTheRowAsItIs($task, static function () use ($task, $title): array {
+            if ($task->isSettled() || trim($title) === '') {
+                return [$task, [$task->isSettled() ? 'already_'.(string) $task->state : 'missing:title']];
+            }
+
+            $task->forceFill(['title' => mb_substr(trim($title), 0, 255)])->save();
+
+            return [$task, []];
+        });
+    }
+
     /** @return array{0: ?Task, 1: list<string>} */
     private function targetHeld(Task $task, ?string $targetOn): array
     {
