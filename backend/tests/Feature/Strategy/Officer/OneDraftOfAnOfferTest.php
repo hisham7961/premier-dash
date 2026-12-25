@@ -14,6 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\StrategyWorld;
 use Tests\TestCase;
@@ -35,19 +36,32 @@ final class OneDraftOfAnOfferTest extends TestCase
         $this->asker = $this->userWith([P::STRATEGY_VIEW, P::STRATEGY_PREPARE, P::STRATEGY_USE_AI, P::AI_USE], [(int) $this->books['ours']->id]);
     }
 
-    #[Test]
-    public function an_offer_taken_twice_makes_one_draft_and_the_answer_leads_to_it(): void
+    /** @return array<string, array{string, array<string, string>, string}> */
+    public static function whatIsOffered(): array
     {
-        $answer = $this->answerTo($this->asker);
+        return [
+            'a decision' => ['decisions', self::ASKED, '/strategy/decisions'],
+            'a plan' => ['plans', ['name' => 'A plan for Oman', 'language' => 'en', 'summary' => 'Buyers there ask for it.'], '/strategy/plans'],
+            'an opportunity' => ['opportunities', ['type' => 'market', 'scope' => 'company', 'title' => 'Sell in Oman', 'because' => 'Buyers there ask for it.'], '/strategy/pipeline'],
+        ];
+    }
+
+    /** @param  array<string, string>  $asked */
+    #[Test]
+    #[DataProvider('whatIsOffered')]
+    public function an_offer_taken_twice_makes_one_draft_and_the_answer_leads_to_it(string $what, array $asked, string $page): void
+    {
+        $answer = $this->answerTo($this->asker, $what, $asked);
+        $before = $this->howMany($what);
         self::assertNull($this->offerShown($answer)['made']);
 
-        $first = $this->take(self::ASKED + ['offered_in' => $answer->id])->assertCreated()->json('data.id');
+        $first = $this->take($asked + ['offered_in' => $answer->id], what: $what)->assertCreated()->json('data.id');
         // After a reload, or from another device, the same thing may be written in another order.
-        $second = $this->take(['offered_in' => (string) $answer->id] + array_reverse(self::ASKED))->assertOk();
+        $second = $this->take(['offered_in' => (string) $answer->id] + array_reverse($asked), what: $what)->assertOk();
 
         self::assertSame(['id' => $first, 'legal_entity_id' => (int) $this->ours->id], $second->json('data'));
-        self::assertSame(1, $this->decisions());
-        self::assertSame("/strategy/decisions/{$first}?entity={$this->ours->id}", $this->offerShown($answer)['made']);
+        self::assertSame($before + 1, $this->howMany($what));
+        self::assertSame("{$page}/{$first}?entity={$this->ours->id}", $this->offerShown($answer)['made']);
     }
 
     #[Test]
@@ -102,9 +116,14 @@ final class OneDraftOfAnOfferTest extends TestCase
     }
 
     /** @param  array<string, mixed>  $body */
-    private function take(array $body, ?User $by = null): TestResponse
+    private function take(array $body, ?User $by = null, string $what = 'decisions'): TestResponse
     {
-        return $this->actingAs($by ?? $this->asker)->postJson("/api/v1/strategy/companies/{$this->ours->id}/decisions", $body);
+        return $this->actingAs($by ?? $this->asker)->postJson("/api/v1/strategy/companies/{$this->ours->id}/{$what}", $body);
+    }
+
+    private function howMany(string $what): int
+    {
+        return DB::table('strategy_'.$what)->where('legal_entity_id', $this->ours->id)->count();
     }
 
     private function decisions(): int
@@ -112,8 +131,12 @@ final class OneDraftOfAnOfferTest extends TestCase
         return DB::table('strategy_decisions')->where('legal_entity_id', $this->ours->id)->where('question', 'like', 'Shall we sell in%')->count();
     }
 
-    /** An answer that offers the draft, as it is kept. */
-    private function answerTo(User $reader): AiMessage
+    /**
+     * An answer that offers the draft, as it is kept.
+     *
+     * @param  array<string, string>  $parameters
+     */
+    private function answerTo(User $reader, string $what = 'decisions', array $parameters = self::ASKED): AiMessage
     {
         $scope = ['company_ids' => [(int) $this->books['ours']->id], 'connection_ids' => [(int) $this->books['ours']->odoo_connection_id]];
         $conversation = AiConversation::query()->create($scope + ['user_id' => $reader->id, 'locale' => 'en', 'title' => 'Where next?']);
@@ -121,7 +144,7 @@ final class OneDraftOfAnOfferTest extends TestCase
         return $conversation->messages()->create($scope + [
             'role' => AiMessage::ASSISTANT, 'state' => AiMessage::ANSWERED, 'content' => 'Oman.', 'legal_entity_ids' => [(int) $this->ours->id], 'created_at' => now(),
             'required_permissions' => [P::STRATEGY_VIEW],
-            'blocks' => [Block::paragraph('Oman.'), Block::offer(['key' => 'strategy_draft', 'path' => "/strategy/companies/{$this->ours->id}/decisions", 'parameters' => self::ASKED, 'can_make' => true])],
+            'blocks' => [Block::paragraph('Oman.'), Block::offer(['key' => 'strategy_draft', 'path' => "/strategy/companies/{$this->ours->id}/{$what}", 'parameters' => $parameters, 'can_make' => true])],
         ]);
     }
 
