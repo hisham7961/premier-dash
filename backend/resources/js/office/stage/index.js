@@ -4,11 +4,12 @@ import { fileNames, fileOf } from '../files.js';
 import { createFurniture } from './furniture.js';
 import { listen } from './gestures.js';
 import { createLight } from './light.js';
-import { createMarks } from './marks.js';
+import { COLOURS, createMarks } from './marks.js';
 import { createRig, LENS, towards } from './camera.js';
 import { createWatch, firstStep, STEPS } from './quality.js';
 import { createGround, createRooms } from './rooms.js';
 import { createSurfaces } from './surfaces.js';
+import { stacked } from './tower/stack.js';
 
 const VEIL = 0.2; // seconds the picture takes to go, and again to come, between two floors
 const TALL = 1.55; // of whoever is looked for under a pointer
@@ -28,9 +29,10 @@ export function createStage(canvas, options = {}) {
 
     const scene = new Scene();
     const camera = new PerspectiveCamera(LENS, 1, 1, 400);
-    const surfaces = createSurfaces();
+    const surfaces = stacked(createSurfaces()); // tower: the same materials for a whole house
     const light = createLight(renderer, scene, surfaces.shared);
     const ground = createGround(scene);
+    const paper = scene.children.at(-1); // tower: put aside while the house is seen from outside
     const rooms = createRooms({ scene, surfaces });
     const furniture = createFurniture({ scene, surfaces, onTrouble: options.onTrouble });
     const marks = createMarks({ scene, colours: options.marks });
@@ -61,6 +63,48 @@ export function createStage(canvas, options = {}) {
     let ringsStale = true;
     let looked = { far: 0, x: 0, z: 0 };
 
+    // tower: the house from outside. Its files come when somebody goes there; until then only this small memory of what it has to know.
+    let tower = null;
+    let towering = null;
+    let place = null; // what was last told to onPlace
+    let shadowed = 1; // how strong the shadows of the sun are on a floor
+    const known = { working: new Set(), meetings: new Set(), marks: new Map() };
+    const outside = () => Boolean(tower?.outside());
+    const fetchTower = () => (towering ??= import('./tower/index.js').then(({ createTower }) => {
+        if (closed) return;
+        const next = createTower({ scene, surfaces, rooms, furniture, paper, sign: options.sign, colours: { ...COLOURS, ...options.marks }, invalidate });
+        next.setLight(mood);
+        next.size(canvas.clientWidth || 16, canvas.clientHeight || 9);
+        if (world) next.setWorld(world, Math.max(0, world.floors.indexOf(current)));
+        for (const id of known.working) next.work(id, true);
+        for (const id of known.meetings) next.meeting(id, true);
+        for (const [id, mark] of known.marks) next.mark(id, mark);
+        tower = next;
+    }).catch((error) => { towering = null; options.onTrouble?.('files_missing'); throw error; }));
+    const tellPlace = () => {
+        const now = outside() ? 'building' : (next ?? current)?.id ?? null;
+        if (now === place) return;
+        place = now;
+        options.onPlace?.({ building: now === 'building', floor: now === 'building' ? null : now });
+    };
+    let starting = null; // the house is the first thing seen
+    async function goOutside(atOnce = still) {
+        followed = null;
+        await fetchTower();
+        if (closed || !world || !tower) return;
+        if (next) { stand(next); next = null; veil.material.uniforms.part.value = 0; }
+        tower.out(world.floors.indexOf(current), atOnce || still);
+        ringsStale = true;
+        tellPlace();
+    }
+    /** From the street onto a floor: it is put on the stage at once, and the way there leads over it. */
+    function goInside(floor) {
+        stand(floor);
+        tower.in(floor.index, still);
+        rig.jump();
+        tellPlace();
+    }
+
     const watch = createWatch(step, (lower) => { step = lower; fitQuality(); });
 
     const invalidate = () => { wanted = true; if (!frame && !asleep && !lost && !closed) frame = requestAnimationFrame(draw); };
@@ -78,7 +122,7 @@ export function createStage(canvas, options = {}) {
         nearer();
         recast();
     }
-    const nearer = () => { if (STEPS[step].near < Infinity && furniture.has('plain') && !furniture.has('fine')) furniture.load('fine').then((yes) => { if (yes && !closed) { looked.far = 0; under(); recast(); } }); };
+    const nearer = () => { if (STEPS[step].near < Infinity && furniture.has('plain') && !furniture.has('fine')) furniture.load('fine').then((yes) => { if (yes && !closed) { looked.far = 0; under(); tower?.stood(); recast(); } }); };
 
     function size() {
         const { clientWidth: w, clientHeight: h } = canvas;
@@ -87,6 +131,7 @@ export function createStage(canvas, options = {}) {
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         rig.over(null, camera.aspect);
+        tower?.size(w, h);
         if (!drawn) rig.jump();
         invalidate();
     }
@@ -94,20 +139,25 @@ export function createStage(canvas, options = {}) {
     watchSize.observe(canvas);
 
     function look() {
-        const { now } = rig;
+        const inTower = tower?.on(); // tower
+        const now = inTower ? tower.pose({ ...rig.now, y: (current?.level ?? 0) + rig.now.y, lens: LENS }) : rig.now;
         const back = towards(now.turn, now.tilt);
+        if (inTower) tower.aim(camera, now);
+        else {
         const y = (current?.level ?? 0) + now.y;
         camera.position.set(now.x + back.x * now.far, y + back.y * now.far, now.z + back.z * now.far);
         camera.lookAt(now.x, y, now.z);
         const reach = current ? Math.hypot(current.width, current.depth) : 20;
         camera.near = Math.max(0.5, now.far - reach);
         camera.far = now.far + reach * 3;
+        if (camera.fov !== LENS) camera.fov = LENS;
         camera.updateProjectionMatrix();
         camera.updateMatrixWorld();
+        }
         const flat = Math.hypot(back.x, back.z) || 1;
         const eye = surfaces.shared.uEye.value;
         if (Math.abs(eye.x - back.x / flat) + Math.abs(eye.y - back.z / flat) > 1e-4) { eye.set(back.x / flat, back.z / flat); stale = true; }
-        if (current && (Math.abs(looked.far - now.far) > now.far * 0.04 || Math.hypot(looked.x - now.x, looked.z - now.z) > now.far * 0.03)) {
+        if (current && !inTower && (Math.abs(looked.far - now.far) > now.far * 0.04 || Math.hypot(looked.x - now.x, looked.z - now.z) > now.far * 0.03)) {
             looked = { far: now.far, x: now.x, z: now.z };
             const high = canvas.clientHeight * renderer.getPixelRatio();
             furniture.look((x, z) => rig.measure(high, camera.position.distanceTo(at.set(x, y, z))), STEPS[step].near);
@@ -134,7 +184,12 @@ export function createStage(canvas, options = {}) {
             const place = followed();
             if (place) { if (place.floor && place.floor !== (next ?? current)?.id) show(place.floor); rig.near(place); }
         }
-        const moving = rig.step(dt);
+        const passing = tower?.step(dt); // tower
+        if (passing?.done) { looked.far = 0; under(); stale = true; ringsStale = true; }
+        const deep = tower?.on() ? 0 : still ? shadowed : Math.min(shadowed, light.sun.shadow.intensity + dt * 2.5); // the sun's shadows come softly once the floor lies open
+        const dawns = deep !== light.sun.shadow.intensity;
+        light.sun.shadow.intensity = deep;
+        const moving = rig.step(dt) || passing?.moving || dawns;
         const veiled = lift(dt);
         const here = people();
         const own = rooms.floors.get(current?.id);
@@ -143,8 +198,9 @@ export function createStage(canvas, options = {}) {
         look();
         if (world && canvas.clientWidth) {
             marks.people(here);
-            if (ringsStale || chosen) { marks.rings(current.id, chosen, here.find((p) => p.id === chosen)); ringsStale = false; }
+            if (ringsStale || chosen) { marks.rings(tower?.on() ? null : current.id, chosen, tower?.on() ? null : here.find((p) => p.id === chosen)); ringsStale = false; }
             const care = STEPS[step];
+            if (tower?.on()) stale = false; // tower: under a roof nothing throws the sun's shadow; it is reckoned
             if (care.shadow && (stale || (busy.size && (since += 1) >= care.rest))) { renderer.shadowMap.needsUpdate = true; stale = false; since = 0; }
             renderer.info.reset();
             renderer.render(scene, camera);
@@ -180,6 +236,7 @@ export function createStage(canvas, options = {}) {
         surfaces.shared.uLevel.value = floor.level;
         furniture.show(floor.id);
         under();
+        tower?.stood(); // tower: seen from outside every floor stays
         ground.under(floor);
         light.over(floor, STEPS[step].shadow || 1024);
         looked.far = 0;
@@ -202,6 +259,8 @@ export function createStage(canvas, options = {}) {
 
     function paint() {
         light.set(mood);
+        shadowed = light.sun.shadow.intensity;
+        tower?.setLight(mood);
         const { ground: tone, under: strong, wall, pane } = light.mood();
         renderer.setClearColor(tone, 1);
         ground.tone(tone, strong);
@@ -216,15 +275,20 @@ export function createStage(canvas, options = {}) {
         at.set(x, level + y, z);
         const far = at.distanceTo(camera.position);
         at.project(camera);
-        const seen = floorId === current?.id && !next && Math.abs(at.x) <= 1 && Math.abs(at.y) <= 1 && at.z < 1;
+        const seen = (tower?.on() || (floorId === current?.id && !next)) && Math.abs(at.x) <= 1 && Math.abs(at.y) <= 1 && at.z < 1;
         return { x: ((at.x + 1) / 2) * canvas.clientWidth, y: ((1 - at.y) / 2) * canvas.clientHeight, seen, far };
     };
 
     const ray = new Raycaster();
     const sheet = new Plane(new Vector3(0, 1, 0), 0);
-    const under_ = (clientX, clientY, y = 0) => {
+    const rayTo = (clientX, clientY) => {
         const r = canvas.getBoundingClientRect();
         ray.setFromCamera(new Vector2(((clientX - r.left) / r.width) * 2 - 1, 1 - ((clientY - r.top) / r.height) * 2), camera);
+        return ray.ray;
+    };
+    const under_ = (clientX, clientY, y = 0) => {
+        rayTo(clientX, clientY);
+        if (outside()) return tower.front(ray.ray); // tower: nearer to the point of the front one means
         sheet.constant = -((current?.level ?? 0) + y);
         return ray.ray.intersectPlane(sheet, new Vector3());
     };
@@ -232,6 +296,7 @@ export function createStage(canvas, options = {}) {
     /** Whoever is nearest to the pointer, then the room under it. A finger is told by `coarse`: it means more than it covers. */
     function pick(clientX, clientY, coarse = false) {
         if (!current) return null;
+        if (outside()) { const floor = tower.under(rayTo(clientX, clientY)); return floor ? { kind: 'floor', id: floor.id } : null; } // tower
         const r = canvas.getBoundingClientRect();
         const [px, py] = [clientX - r.left, clientY - r.top];
         let best = null;
@@ -254,48 +319,67 @@ export function createStage(canvas, options = {}) {
     }
 
     const boxOf = (r) => ({ x1: r.x, z1: r.z, x2: r.x + r.w, z2: r.z + r.d, y1: 0, y2: 1.6 });
-    const seen = (fn) => (...what) => { fn(...what); if (still) rig.jump(); invalidate(); };
+    const seen = (fn) => (...what) => { fn(...what); if (still) { rig.jump(); tower?.street()?.jump(); } invalidate(); };
     const view = {
-        home: seen(() => { followed = null; rig.home(); }),
-        fit: seen(() => { followed = null; rig.fit(); }),
-        zoomBy: seen((n, point) => rig.zoomBy(n, followed ? null : point)),
-        turnBy: seen((degrees, tilt) => rig.turnBy(degrees, tilt)),
-        moveBy: seen((x, z) => { followed = null; rig.moveBy(x, z); }),
-        goTo: seen(({ floor, room, point } = {}) => {
+        // tower: Home on a floor that is whole already leads out of the house; in the street the same keys go around it
+        home: seen(() => { if (outside()) { tower.street().home(); return; } if (world?.floors.length && !followed && rig.whole()) { goOutside().catch(() => {}); return; } followed = null; rig.home(); }),
+        fit: seen(() => { if (outside()) { tower.street().fit(); return; } followed = null; rig.fit(); }),
+        zoomBy: seen((n, point) => (outside() ? tower.street().zoomBy(n, point) : rig.zoomBy(n, followed ? null : point))),
+        turnBy: seen((degrees, tilt) => (outside() ? tower.street() : rig).turnBy(degrees, tilt)),
+        moveBy: seen((x, z) => { if (outside()) { tower.street().moveBy(x, z); return; } followed = null; rig.moveBy(x, z); }),
+        goTo: seen(({ building, floor, room, point } = {}) => {
+            if (building) { if (!outside()) goOutside().catch(() => {}); return; }
             followed = null;
             const r = room ? world?.rooms.get(room) : null;
             const id = r?.floor ?? floor ?? point?.floor;
-            const changed = id ? show(id) : false;
+            const entered = outside() ? world.floors.find((f) => f.id === id) : null; // tower
+            if (entered) rig.over(entered);
+            const changed = entered ? true : id ? show(id) : false;
+            if (changed) rig.home();
             if (r) rig.goTo(boxOf(r));
             else if (point) rig.near(point, 11);
             else if (changed || floor) rig.home();
+            if (entered) goInside(entered); else if (id) tellPlace();
         }),
-        follow: seen((fn) => { followed = fn; const place = fn?.(); if (place) rig.near(place, Math.min(rig.want.far, 13)); }),
+        follow: seen((fn) => { followed = fn; const place = fn?.(); if (place) { if (outside()) view.goTo({ point: place }); followed = fn; rig.near(place, Math.min(rig.want.far, 13)); } }),
         floor: () => (next ?? current)?.id,
-        look: () => ({ turn: rig.want.turn, tilt: rig.want.tilt }),
+        look: () => (outside() ? { turn: tower.street().want.turn, tilt: 90 } : { turn: rig.want.turn, tilt: rig.want.tilt }),
     };
 
     const hush = listen(canvas, {
-        view, under: under_, reach: () => 1 / rig.measure(Math.max(1, canvas.clientHeight)),
+        view, under: under_, reach: () => (outside() ? 40 / Math.max(1, canvas.clientWidth) : 1 / rig.measure(Math.max(1, canvas.clientHeight))),
         onTap: (e) => options.onPick?.(pick(e.clientX, e.clientY, e.pointerType !== 'mouse')),
-        onHover: (e) => { if (options.onHover) options.onHover(e ? pick(e.clientX, e.clientY) : null); },
-        floor(n) { const k = world?.floors.indexOf(next ?? current) ?? -1; const f = world?.floors[k + n]; if (f) view.goTo({ floor: f.id }); },
+        onHover: (e) => { if (outside()) { const floor = e && tower.under(rayTo(e.clientX, e.clientY)); tower.hover(floor?.index); canvas.style.cursor = floor ? 'pointer' : ''; } else if (tower) canvas.style.cursor = ''; if (options.onHover) options.onHover(e ? pick(e.clientX, e.clientY) : null); },
+        floor(n) {
+            if (outside()) { // tower: the keys go from floor to floor along the front, Enter goes in
+                const k = Math.min(world.floors.length - 1, Math.max(0, (tower.hovered() ?? (n > 0 ? -1 : world.floors.length)) + n));
+                tower.hover(k);
+                options.onHover?.({ kind: 'floor', id: world.floors[k].id });
+                return;
+            }
+            const k = world?.floors.indexOf(next ?? current) ?? -1; const f = world?.floors[k + n]; if (f) view.goTo({ floor: f.id });
+        },
     });
 
+    const onEnter = (e) => { // tower
+        const floor = e.key === 'Enter' && outside() && !e.repeat ? world.floors[tower.hovered() ?? -1] : null;
+        if (floor) { e.preventDefault(); options.onPick?.({ kind: 'floor', id: floor.id }); }
+    };
+    canvas.addEventListener('keydown', onEnter);
     const onLost = (e) => { e.preventDefault(); lost = true; cancelAnimationFrame(frame); frame = 0; last = 0; if (!closed) options.onTrouble?.('lost'); };
-    const onBack = () => { if (closed) return; lost = false; light.renew(); recast(); options.onTrouble?.('back'); };
+    const onBack = () => { if (closed) return; lost = false; light.renew(); tower?.renew(); recast(); options.onTrouble?.('back'); };
     canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener('webglcontextrestored', onBack);
     const onHidden = () => { last = 0; if (document.hidden) { cancelAnimationFrame(frame); frame = 0; } else invalidate(); };
     document.addEventListener('visibilitychange', onHidden);
 
-    const loaded = Promise.all([surfaces.load(1, options.onTrouble), marks.load(options.onTrouble), furniture.load('plain')]).then(() => { if (!closed) { under(); fitQuality(); } });
+    const loaded = Promise.all([surfaces.load(1, options.onTrouble), marks.load(options.onTrouble), furniture.load('plain')]).then(() => { if (!closed) { under(); tower?.stood(); fitQuality(); } });
     paint();
     fitQuality();
 
     return {
         /** Resolves when everything stands that the first picture needs. */
-        ready: () => loaded,
+        ready: () => loaded.then(() => starting),
         setWorld(nextWorld) {
             const [was, first] = [current?.id, !world];
             world = nextWorld;
@@ -310,10 +394,12 @@ export function createStage(canvas, options = {}) {
                 own.group.addEventListener('childremoved', recast);
             }
             furniture.setWorld(world);
-            const floor = world.floors.find((f) => f.id === was) ?? world.floors[0];
+            const floor = world.floors.find((f) => f.id === (first ? options.start?.floor : was)) ?? world.floors[0];
             rig.over(floor);
             if (first) rig.jump();
             stand(floor);
+            tower?.setWorld(world, floor.index); // tower
+            if (first && options.start?.building) starting = goOutside(true).catch(() => tellPlace()); else if (!towering || tower) tellPlace();
         },
         group: (id) => rooms.floors.get(id)?.group,
         /** Lets a material that is not from here take part in the light of the rooms. Done by itself for whoever is added to a floor. */
@@ -331,7 +417,14 @@ export function createStage(canvas, options = {}) {
             ringsStale = true;
             invalidate();
         },
-        mark(id, what) { marks.mark(id, what); ringsStale = true; invalidate(); },
+        mark(id, what) { marks.mark(id, what); if (what) known.marks.set(id, what.mark); else known.marks.delete(id); tower?.mark(id, what?.mark); ringsStale = true; invalidate(); },
+        // tower: what is lit from outside. `space` lights the screens and the lamp of the place by the same two calls.
+        work(id, yes) { if (yes) known.working.add(id); else known.working.delete(id); tower?.work(id, yes); invalidate(); },
+        meeting(id, yes) { if (yes) known.meetings.add(id); else known.meetings.delete(id); tower?.meeting(id, yes); invalidate(); },
+        shown: () => (tower?.on() ? world.floors.map((f) => f.id) : current ? [(next ?? current).id] : []),
+        /** Where the lines to the plates of the floors begin; empty while the house is not seen. */
+        floorSpots: () => (outside() ? tower.spots(canvas.clientWidth, canvas.clientHeight) : []),
+        tower: () => tower, // for the look tool and tests
         door(id, part) { if (rooms.door(id, part)) recast(); },
         lift(floorId, part) { if (rooms.lift(floorId, part)) recast(); },
         chair(seatId, place) { const t = furniture.chair(seatId, place); if (t && t.floor === current?.id) { marks.shadeOf(t); recast(); } },
@@ -356,6 +449,8 @@ export function createStage(canvas, options = {}) {
             canvas.removeEventListener('webglcontextrestored', onBack);
             document.removeEventListener('visibilitychange', onHidden);
             before.clear(); after.clear(); busy.clear();
+            canvas.removeEventListener('keydown', onEnter);
+            tower?.close();
             for (const part of [furniture, rooms, marks, ground, light, surfaces]) part.close();
             veil.geometry.dispose(); veil.material.dispose();
             renderer.renderLists.dispose();

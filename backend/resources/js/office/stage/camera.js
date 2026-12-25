@@ -80,6 +80,7 @@ export function createRig() {
 
     return {
         now, want,
+        whole: () => atHome, // tower: from the whole one goes out of the house
         /** Another floor or another picture: the whole stays the whole, a nearer look stays where it is. */
         over(next, nextAspect) {
             floor = next ?? floor;
