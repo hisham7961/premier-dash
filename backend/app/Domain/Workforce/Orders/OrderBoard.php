@@ -59,6 +59,9 @@ final readonly class OrderBoard
         'to_hold_up' => Stage::Blocked, 'to_put_back' => Stage::Planned,
     ];
 
+    /** Told to what runs when somebody moved its task. */
+    private const CHANGED_THERE = 'changed_on_the_board';
+
     /** The result is there, and what it was wanted for happens outside. A person says that it did. */
     public const CONFIRMED_OUTSIDE = 'a_person_confirms_it_outside';
 
@@ -261,7 +264,7 @@ final readonly class OrderBoard
                     return ['a_person_looks_at_it_first'];
                 }
 
-                if ($from === Stage::Running && $this->standing->wasStoppedSince($order)) {
+                if ($from === Stage::Running && $this->standing->wasStoppedSince($order, $facts['began_at'] ?? null)) {
                     [$to, $reason] = [Stage::InReview, self::AFTER_A_STOP];
                 }
             }
@@ -675,7 +678,7 @@ final readonly class OrderBoard
             $actor = $by === null ? Actor::platform() : Actor::person($by);
             $leaves = $changed || $order->stage->task() !== $task->state;
             $stopping = $leaves && $order->stage === Stage::Running && $order->deployment_id !== null
-                && app(Runner::class)->stop($order, ActingFor::employee($order->deployment, $order->behalf, $office, [], $order), 'changed_on_the_board');
+                && app(Runner::class)->stop($order, ActingFor::employee($order->deployment, $order->behalf, $office, [], $order), self::CHANGED_THERE);
 
             if ($changed) {
                 $this->nowWith($order, $task, $by);
@@ -1028,6 +1031,7 @@ final readonly class OrderBoard
             $this->beginAfterwards($order);
         }
 
+        $to === Stage::Cancelled && app(Deliverables::class)->calledOff($order);
         $this->whatFollows($order, $office);
 
         // The plan it is a step of is carried on once this stands in the database.
@@ -1284,6 +1288,12 @@ final readonly class OrderBoard
                 }
             }, WorkforceOffice::query()->whateverTheOffice()->find($office));
         });
+    }
+
+    /** Whether a reason to stop is one of the board, which moves the work itself. Any other is of somebody who holds it. */
+    public static function endsIt(string $why): bool
+    {
+        return isset(self::HALTS[$why]) || $why === self::CHANGED_THERE;
     }
 
     /** Whether somebody may give work in this office, asked where a page offers it. */

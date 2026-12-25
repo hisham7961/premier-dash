@@ -15,12 +15,14 @@ use App\Domain\Workforce\Events\OfficeEvents;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Quality\Checked;
 use App\Domain\Workforce\Skills\SkillDefinition;
 use App\Domain\Workforce\Skills\SkillResult;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceRun;
+use Closure;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -34,6 +36,8 @@ final readonly class Results implements Deliverables
     public const NOTHING_CAME_OUT = 'nothing_came_out';
 
     public const LOOKED_AT = 'somebody_looks_at_it';
+
+    public const TOO_LATE = 'came_too_late';
 
     public function __construct(private Gates $gates, private ReviewDesk $reviews, private OfficeEvents $events, private OfficeContext $offices) {}
 
@@ -100,8 +104,10 @@ final readonly class Results implements Deliverables
     /**
      * Have it checked, and looked at where that is asked for. What comes back says where the work goes by it; whoever
      * called moves it there: {@see RunCarrier} its run, and {@see handOver()} for everybody else.
+     *
+     * @param  (Closure(Closure(): RunEnd): RunEnd)|null  $write  writes only while whoever asks still holds the work: checks may take longer than that
      */
-    public function check(WorkforceDeliverable $made, ActingFor $by): RunEnd
+    public function check(WorkforceDeliverable $made, ActingFor $by, ?Closure $write = null): RunEnd
     {
         // Asked again after a worker stopped in between: what was said about it holds, and nobody is asked twice.
         $said = match ($made->state) {
@@ -115,6 +121,17 @@ final readonly class Results implements Deliverables
         }
 
         $checked = $this->gates->after((int) $made->id);
+        $write ??= static fn (Closure $do): RunEnd => DB::transaction(static function () use ($do, $made): RunEnd {
+            OrderBoard::holdTheWorkOf($made->office_id);
+
+            return $do();
+        });
+
+        return $write(fn (): RunEnd => $made->refresh()->state === WorkforceDeliverable::KEPT_BACK ? RunEnd::stopped(self::TOO_LATE) : $this->saidOf($made, $checked, $by));
+    }
+
+    private function saidOf(WorkforceDeliverable $made, Checked $checked, ActingFor $by): RunEnd
+    {
         $review = self::stricter($checked->review, $made->review);
         $made->fill(['checks' => $checked->checks, 'checked_at' => now(), 'review' => $review])->save();
 
@@ -137,16 +154,49 @@ final readonly class Results implements Deliverables
             return RunEnd::again('it_did_not_pass', now()->addSeconds(5));
         }
 
-        [$asked, $problems] = $this->reviews->ask((int) $made->id, $by, $review === 'qualified' ? 'qualified' : 'person');
+        return $this->askSomebody($made, $by, $checked->passed ? null : 'it_did_not_pass', $checked->passed ? self::LOOKED_AT : 'looked_at_with_a_fault');
+    }
+
+    private function askSomebody(WorkforceDeliverable $made, ActingFor $by, ?string $fault, string $why): RunEnd
+    {
+        [$asked, $problems] = $this->reviews->ask((int) $made->id, $by, $made->review === 'qualified' ? 'qualified' : 'person');
 
         if ($asked === null) {
             // It stands there as made and counts for nothing until somebody can be asked.
+            $made->fill(['state' => WorkforceDeliverable::MADE, 'settled_at' => null])->save();
+
             return RunEnd::blocked(self::key($problems[0] ?? 'nobody_can_look_at_it'));
         }
 
-        $made->fill(['state' => WorkforceDeliverable::IN_REVIEW, 'review_id' => $asked, 'why' => $checked->passed ? null : 'it_did_not_pass'])->save();
+        $made->fill(['state' => WorkforceDeliverable::IN_REVIEW, 'review_id' => $asked, 'why' => $fault, 'settled_at' => null])->save();
 
-        return RunEnd::inReview($checked->passed ? self::LOOKED_AT : 'looked_at_with_a_fault');
+        return RunEnd::inReview($why);
+    }
+
+    /**
+     * Its work was to be completed and the board had it wait for a person instead: how it ends then. What came after
+     * an emergency stop counts once somebody has looked at it. What only has to happen outside has passed.
+     */
+    public function waitsForAPerson(WorkforceOrder $order, int $deliverable, ActingFor $by): RunEnd
+    {
+        return $order->stage_reason !== OrderBoard::AFTER_A_STOP ? RunEnd::inReview((string) $order->stage_reason)
+            : $this->askSomebody(WorkforceDeliverable::query()->whateverItNeeds()->findOrFail($deliverable), $by, null, OrderBoard::AFTER_A_STOP);
+    }
+
+    /** What its run made is settled with the run. This is for what waits for somebody's look, or was made by hand. */
+    public function calledOff(WorkforceOrder $order): void
+    {
+        self::keepBack('order_id', (int) $order->id, [WorkforceDeliverable::MADE, WorkforceDeliverable::IN_REVIEW]);
+    }
+
+    /**
+     * What a run or a piece of work made is there to be read, and counts for nothing.
+     *
+     * @param  list<string>  $where  the states it is taken out of
+     */
+    public static function keepBack(string $of, int $id, array $where = [WorkforceDeliverable::MADE, WorkforceDeliverable::PASSED, WorkforceDeliverable::IN_REVIEW], string $why = self::TOO_LATE): void
+    {
+        WorkforceDeliverable::query()->whateverItNeeds()->where($of, $id)->whereIn('state', $where)->update(['state' => WorkforceDeliverable::KEPT_BACK, 'why' => $why, 'updated_at' => now()]);
     }
 
     /**
@@ -161,7 +211,21 @@ final readonly class Results implements Deliverables
         // The running of the work says it, and not whoever carries it: it follows from the checks by a rule.
         $actor = in_array($end->to, [Stage::Completed, Stage::InReview, Stage::Blocked], true) ? $by->actor() : Actor::platform();
 
-        return $end->to === null ? [] : app(OrderBoard::class)->move($order, $end->to, $actor, $end->why, $end->facts);
+        if ($end->to === null) {
+            return [];
+        }
+
+        return DB::transaction(function () use ($order, $end, $actor, $made, $by): array {
+            $problems = app(OrderBoard::class)->move($order, $end->to, $actor, $end->why, $end->facts);
+
+            if ($problems === [] && $end->to === Stage::Completed && $order->refresh()->stage === Stage::InReview) {
+                $end = $this->waitsForAPerson($order, (int) $made->id, $by);
+
+                return $end->to === Stage::Blocked ? app(OrderBoard::class)->move($order, Stage::Blocked, $actor, $end->why) : [];
+            }
+
+            return $problems;
+        });
     }
 
     /**

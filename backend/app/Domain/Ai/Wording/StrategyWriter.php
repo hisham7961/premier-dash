@@ -55,22 +55,38 @@ final readonly class StrategyWriter
         }
     }
 
-    public function write(ToWord $asked, Errand $errand, User $reader, string $language, array $only = []): ?Words
+    /**
+     * @param  list<string>  $only  the models it may be asked of, or every one
+     * @param  string|null  $why  where there are none: `no_model`, `budget`, `nothing_to_say` or `no_words_that_fit`
+     */
+    public function write(ToWord $asked, Errand $errand, User $reader, string $language, array $only = [], ?string &$why = null): ?Words
     {
-        $lines = $asked->inWords($language);
-        $facts = implode("\n", array_map(static fn (string $one): string => '- '.str_replace("\n", ' ', $one), array_filter($lines, static fn (string $one): bool => Quoted::scan($one) === [])));
+        $why = 'no_model';
 
-        if ($facts === '' || mb_strlen($facts) > self::MOST_LETTERS || ! AiGateway::enabled()) {
+        if (! AiGateway::enabled()) {
             return null;
         }
 
         try {
             $choice = $this->choice();
+        } catch (AiGatewayException) {
+            return null;
+        }
 
-            if ($choice->isMock() || ($only !== [] && ! in_array($choice->model->gateway_name, $only, true))) {
-                return null;
-            }
+        if ($choice->isMock() || ($only !== [] && ! in_array($choice->model->gateway_name, $only, true))) {
+            return null;
+        }
 
+        $lines = $asked->inWords($language, $choice->mustMinimise());
+        $facts = implode("\n", array_map(static fn (string $one): string => '- '.str_replace("\n", ' ', $one), array_filter($lines, static fn (string $one): bool => Quoted::scan($one) === [])));
+
+        if ($facts === '' || mb_strlen($facts) > self::MOST_LETTERS) {
+            $why = 'nothing_to_say';
+
+            return null;
+        }
+
+        try {
             $minimiser = $choice->mustMinimise() ? new Minimiser : null;
 
             foreach ($minimiser === null ? [] : $asked->names as $name) {
@@ -84,7 +100,9 @@ final readonly class StrategyWriter
             ];
             $letters = mb_strlen($messages[0]['content']) + mb_strlen($messages[1]['content']);
             $held = $this->budgets->reserve($choice->model, $reader, intdiv($letters, 2), self::TOKENS_BACK, 'strategy_words', ceiling: $choice->profile->per_request_ceiling, for: $errand);
-        } catch (AiGatewayException) {
+        } catch (AiGatewayException $e) {
+            $why = $e->failure === AiFailure::BUDGET_EXCEEDED ? 'budget' : 'no_model';
+
             return null;
         }
 
@@ -99,6 +117,7 @@ final readonly class StrategyWriter
             return null;
         }
 
+        $why = 'no_words_that_fit';
         $this->budgets->settle($held, $answer->cost, $answer->promptTokens, $answer->completionTokens, $answer->callId);
         $text = trim($answer->content);
 
