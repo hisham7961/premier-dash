@@ -177,6 +177,30 @@ final class OfficeDoorsTest extends TestCase
         $this->callAs($this->half, 'GET', '/api/v1/workforce/mine/probe')->assertOk()->assertExactJson(['offices' => [], 'deployments' => []]);
     }
 
+    #[Test]
+    public function the_audit_trail_tells_of_an_office_only_to_those_it_is_open_to(): void
+    {
+        $trail = [P::ADMIN_VIEW, P::ADMIN_VIEW_AUDIT_LOG];
+        $view = [P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_GROUP, P::REPORTS_VIEW_COMBINED];
+        $all = array_map(fn (string $one): int => (int) $this->books[$one]->id, ['ours', 'gulf', 'riyadh']);
+        $readers = [
+            'half of the books' => [$this->userWith([...$trail, ...$view], [$all[0], $all[1]]), [$this->oursOffice->id]],
+            'no right to the center' => [$this->userWith($trail, $all), []],
+            'no right to a group' => [$this->userWith([...$trail, P::WORKFORCE_VIEW], $all), [$this->oursOffice->id, $this->twoBooksOffice->id]],
+            'all of it' => [$this->userWith([...$trail, ...$view], $all), [$this->oursOffice->id, $this->twoBooksOffice->id, $this->groupOffice->id]],
+        ];
+        $told = fn (User $reader): array => collect($this->callAs($reader, 'GET', '/api/v1/admin/audit-log?per_page=200&action=workforce.office.')->assertOk()->json('data'))
+            ->pluck('context.workforce_office_id')->unique()->sort()->values()->all();
+
+        foreach ($readers as $who => [$reader, $offices]) {
+            $this->assertSame(array_map(intval(...), $offices), $told($reader), $who);
+        }
+
+        // Off, an office is still read by the same people.
+        $this->turnTheWorkforce(false);
+        $this->assertSame([(int) $this->oursOffice->id], $told($readers['half of the books'][0]));
+    }
+
     private function probe(User $reader, int $office, string $further = ''): TestResponse
     {
         [$path, $query] = str_starts_with($further, '?') ? ['', $further] : [$further, ''];

@@ -16,9 +16,11 @@ class WorkforceDepartment extends Model
 
     protected $guarded = ['id'];
 
+    protected $attributes = ['lock_version' => 1];
+
     protected function casts(): array
     {
-        return ['archived_at' => 'immutable_datetime', 'position' => 'integer'];
+        return ['lock_version' => 'integer', 'archived_at' => 'immutable_datetime', 'position' => 'integer'];
     }
 
     /** @return BelongsTo<self, $this> */

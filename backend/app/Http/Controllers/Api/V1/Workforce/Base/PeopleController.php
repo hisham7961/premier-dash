@@ -72,7 +72,7 @@ final class PeopleController extends Controller
 
     public function update(ColleagueRequest $request, WorkforceOffice $office, WorkforcePerson $person): JsonResponse
     {
-        return $this->after($this->desk->change($person, $request->validated(), $request->user()), $office, $person, $request->user());
+        return $this->after($this->desk->change($this->asSeen($person, (int) $request->validated('lock_version')), $request->validated(), $request->user()), $office, $person, $request->user());
     }
 
     /** Their own, and nobody else's. */
@@ -88,7 +88,7 @@ final class PeopleController extends Controller
         $to = $request->validated('successor_user_id');
         $successor = OfficesInReach::person($to, (int) $office->id);
 
-        return $to !== null && $successor === null ? $this->refused(['person_is_not_here']) : $this->after($this->desk->leave($person, $successor, $request->user()), $office, $person, $request->user());
+        return $to !== null && $successor === null ? $this->refused(['person_is_not_here']) : $this->after($this->desk->leave($this->asSeen($person, (int) $request->validated('lock_version')), $successor, $request->user()), $office, $person, $request->user());
     }
 
     /** @param  list<string>  $problems */
