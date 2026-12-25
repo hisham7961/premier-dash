@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
  * What a run asked, answered field by field. The values are kept for the next run, and the answer stands on the
  * order in words like any other, so that whoever reads the work reads what was said.
  */
-final readonly class Answers
+final readonly class WhatWasAsked
 {
     public function __construct(private OrderBoard $board, private RunBook $book, private OfficeContext $offices) {}
 

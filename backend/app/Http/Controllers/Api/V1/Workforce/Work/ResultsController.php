@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Workforce\Work;
 
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Reporting\MissingPdfBrowser;
 use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
@@ -14,7 +15,6 @@ use App\Domain\Workforce\Work\ResultList;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workforce\Work\ResultFileRequest;
 use App\Http\Requests\Workforce\Work\ResultsRequest;
-use App\Domain\Reporting\MissingPdfBrowser;
 use App\Http\Support\Refusal;
 use App\Http\Support\WorkforceOrderView;
 use App\Http\Support\WorkforceWorkView;

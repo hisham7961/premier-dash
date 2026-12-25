@@ -10,7 +10,7 @@ use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Skills\SkillResult;
 use App\Domain\Workforce\Work\RunCarrier;
 use App\Domain\Workforce\Work\RunTurns;
-use App\Jobs\Workforce\CarryOutWork;
+use App\Jobs\Workforce\CarryARun;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceRun;
@@ -35,7 +35,7 @@ final class CarriedOutTest extends TestCase
         $this->openTheOffices();
         $this->checksSay(true);
         $this->reviewsAreKept();
-        Queue::fake([CarryOutWork::class]);
+        Queue::fake([CarryARun::class]);
     }
 
     #[Test]

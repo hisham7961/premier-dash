@@ -106,6 +106,7 @@ $settings = [
         'redis:exports' => 180,
         'redis:legal' => 900,         // the nightly evaluation of every entity stands in one line
         'redis:strategy' => 900,
+        'redis:workforce' => 900,
         'redis:research' => 900,      // sites are read one after the other and with pauses between them
         'redis:reading' => 900,       // a long scan is read for minutes, and one stands behind the other
     ],
@@ -423,8 +424,8 @@ $settings = [
             'supervisor-legal' => ['maxProcesses' => 2, 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
             'supervisor-reading' => ['maxProcesses' => 1],
             'supervisor-strategy' => ['maxProcesses' => 2, 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
-            'supervisor-research' => ['maxProcesses' => 2, 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
             'supervisor-workforce' => ['maxProcesses' => (int) env('WORKFORCE_RUNS_AT_ONCE', 3), 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
+            'supervisor-research' => ['maxProcesses' => 2, 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
             'supervisor-default' => ['maxProcesses' => 3, 'balanceMaxShift' => 1, 'balanceCooldown' => 3],
         ],
 
@@ -435,8 +436,8 @@ $settings = [
             'supervisor-legal' => ['maxProcesses' => 1],
             'supervisor-reading' => ['maxProcesses' => 1],
             'supervisor-strategy' => ['maxProcesses' => 1],
-            'supervisor-research' => ['maxProcesses' => 1],
             'supervisor-workforce' => ['maxProcesses' => 1],
+            'supervisor-research' => ['maxProcesses' => 1],
             'supervisor-default' => ['maxProcesses' => 2],
         ],
 
@@ -449,8 +450,8 @@ $settings = [
             'supervisor-legal' => ['maxProcesses' => 1],
             'supervisor-reading' => ['maxProcesses' => 1],
             'supervisor-strategy' => ['maxProcesses' => 1],
-            'supervisor-research' => ['maxProcesses' => 1],
             'supervisor-workforce' => ['maxProcesses' => 1],
+            'supervisor-research' => ['maxProcesses' => 1],
             'supervisor-default' => ['maxProcesses' => 1],
         ],
     ],

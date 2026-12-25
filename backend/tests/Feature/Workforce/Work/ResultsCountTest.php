@@ -16,7 +16,7 @@ use App\Domain\Workforce\Work\ResultOfASkill;
 use App\Domain\Workforce\Work\Results;
 use App\Domain\Workforce\Work\RunBook;
 use App\Domain\Workforce\Work\RunTurns;
-use App\Jobs\Workforce\CarryOutWork;
+use App\Jobs\Workforce\CarryARun;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceRun;
@@ -40,7 +40,7 @@ final class ResultsCountTest extends TestCase
         $this->openTheOffices();
         $this->checksSay(true);
         $this->reviewsAreKept();
-        Queue::fake([CarryOutWork::class]);
+        Queue::fake([CarryARun::class]);
     }
 
     #[Test]

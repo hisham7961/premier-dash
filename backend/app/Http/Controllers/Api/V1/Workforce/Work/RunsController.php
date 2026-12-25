@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Api\V1\Workforce\Work;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\OrderRights;
-use App\Domain\Workforce\Work\Answers;
+use App\Domain\Workforce\Work\WhatWasAsked;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workforce\Work\DetailsRequest;
 use App\Http\Support\Refusal;
@@ -43,7 +43,7 @@ final class RunsController extends Controller
     }
 
     /** Answer what the last run asked, field by field. The work goes on by it. */
-    public function details(DetailsRequest $request, WorkforceOffice $office, int $order, Answers $answers): JsonResponse
+    public function details(DetailsRequest $request, WorkforceOffice $office, int $order, WhatWasAsked $asked): JsonResponse
     {
         $order = $this->order($office, $order);
         $seen = (int) $request->validated('seen');
@@ -59,7 +59,7 @@ final class RunsController extends Controller
             });
         }
 
-        [$problems, $wrong] = $answers->give($order, ActingFor::person($request->user(), $office), $request->validated('answers'), $seen);
+        [$problems, $wrong] = $asked->give($order, ActingFor::person($request->user(), $office), $request->validated('answers'), $seen);
 
         if ($problems === []) {
             return $this->index($request, $office, (int) $order->id);
@@ -74,7 +74,7 @@ final class RunsController extends Controller
     private function asked(WorkforceOrder $order, WorkforceOffice $office, Request $request): array
     {
         return [
-            'asks' => Answers::open($order)?->asks, 'may' => array_values(array_intersect(OrderRights::of($order, $request->user(), $office)->acts(), ['answer'])), 'seen' => $order->lock_version,
+            'asks' => WhatWasAsked::open($order)?->asks, 'may' => array_values(array_intersect(OrderRights::of($order, $request->user(), $office)->acts(), ['answer'])), 'seen' => $order->lock_version,
         ];
     }
 

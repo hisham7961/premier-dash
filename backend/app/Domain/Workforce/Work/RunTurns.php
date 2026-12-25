@@ -9,7 +9,7 @@ use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
 use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\Stage;
-use App\Jobs\Workforce\CarryOutWork;
+use App\Jobs\Workforce\CarryARun;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceRun;
@@ -99,7 +99,7 @@ final readonly class RunTurns
         $called = $this->waiting();
 
         for ($i = 0; $i < $called; $i++) {
-            CarryOutWork::dispatch();
+            CarryARun::dispatch();
         }
 
         return $called;

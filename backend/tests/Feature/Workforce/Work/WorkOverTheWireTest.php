@@ -7,7 +7,7 @@ namespace Tests\Feature\Workforce\Work;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Skills\SkillResult;
-use App\Jobs\Workforce\CarryOutWork;
+use App\Jobs\Workforce\CarryARun;
 use App\Models\ReportExport;
 use App\Models\User;
 use App\Models\WorkforceOffice;
@@ -29,7 +29,7 @@ final class WorkOverTheWireTest extends TestCase
         $this->openTheOffices([P::WORKFORCE_ASSIGN, P::REPORTS_EXPORT, P::DASHBOARD_VIEW]);
         $this->checksSay(true);
         $this->reviewsAreKept();
-        Queue::fake([CarryOutWork::class]);
+        Queue::fake([CarryARun::class]);
     }
 
     #[Test]
@@ -47,7 +47,7 @@ final class WorkOverTheWireTest extends TestCase
         self::assertSame(['days', 'basis'], array_column($offered[0]['fields'], 'name'));
 
         $order = $this->postJson($this->at('orders'), ['title' => 'Cash to come', 'purpose' => 'To plan payments', 'to' => 'd'.$layla->id, 'expects' => ['result' => 'What is left'], 'input' => ['method' => $offered[0]['key']]])->assertCreated()->json('data');
-        Queue::assertPushedOn('workforce', CarryOutWork::class);
+        Queue::assertPushedOn('workforce', CarryARun::class);
         $this->aWorkerComes();
 
         $asked = $this->getJson($this->at("orders/{$order['id']}/runs"))->assertOk();

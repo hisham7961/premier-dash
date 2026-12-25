@@ -7,9 +7,7 @@ namespace App\Http\Support;
 use App\Domain\Access\Permissions;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Workforce\Offices\OfficesInReach;
-use App\Domain\Workforce\Skills\Figure;
 use App\Domain\Workforce\Who;
-use App\Domain\Workforce\Work\ResultFile;
 use App\Models\User;
 use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceOffice;
@@ -26,7 +24,7 @@ final class WorkforceWorkView
         $costs = OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_VIEW_COSTS, $office);
 
         return [
-            'id' => (int) $run->id, 'order_id' => $run->order_id, 'number' => $run->number, 'attempt' => $run->attempt, 'state' => $seen->state, 'outcome' => $run->outcome,
+            'id' => (int) $run->id, 'order_id' => $run->order_id, 'number' => $run->number, 'attempt' => $run->attempt, 'state' => $seen->state, 'state_text' => Words::text('workforce_work.run_states.'.$seen->state), 'outcome' => $run->outcome,
             'outcome_text' => $run->outcome === null ? null : Words::text('workforce_work.outcomes.'.$run->outcome), 'why' => $run->why === null ? null : WorkforceOrderView::why($run->why), 'plan_version' => $run->plan_version,
             'who' => Who::employee($run->deployment), 'version' => $run->version?->number, 'method' => $run->method_key === null ? null : ['key' => $run->method_key, 'version' => $run->method_version],
             'queued_at' => $run->queued_at->toIso8601String(), 'not_before' => $run->not_before?->toIso8601String(), 'began_at' => $run->began_at?->toIso8601String(), 'heard_at' => $run->heard_at?->toIso8601String(), 'ended_at' => $run->ended_at?->toIso8601String(),
@@ -43,7 +41,7 @@ final class WorkforceWorkView
 
         return [
             'position' => $step->position, 'key' => $step->key, 'kind' => $step->kind, 'title' => $step->title['en'], 'title_ar' => $step->title['ar'], 'skill' => $step->skill_key, 'skill_version' => $step->skill_version, 'may_be_missing' => $step->may_be_missing,
-            'state' => $step->state, 'why' => $step->why === null ? null : WorkforceOrderView::why($step->why), 'tries' => $step->tries, 'began_at' => $step->began_at?->toIso8601String(), 'ended_at' => $step->ended_at?->toIso8601String(),
+            'state' => $step->state, 'state_text' => Words::text('workforce_work.step_states.'.$step->state), 'why' => $step->why === null ? null : WorkforceOrderView::why($step->why), 'tries' => $step->tries, 'began_at' => $step->began_at?->toIso8601String(), 'ended_at' => $step->ended_at?->toIso8601String(),
             // What came out in short. The result itself is read as a result, with the rights it asks for.
             'gave' => $given === null ? null : ['figures' => count($given->figures), 'tables' => count($given->tables), 'findings' => count($given->findings), 'sources' => count($given->sources), 'unknown' => count($given->unknown)],
             'is_closed_to_you' => $isClosed, 'is_kept_from_before' => $step->kept_from !== null,

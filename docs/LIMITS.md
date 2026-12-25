@@ -138,6 +138,7 @@ lost and not skipped, and no other lane waits for it. The numbers are those of `
 | `legal` | Duties, official pages, checks of the books, the legal officer | 2 | 960 seconds | 512 MB | 900 seconds |
 | `reading` | Files read in the background: photographs, scans, and what the malware scan let through | 1 | 960 seconds | 512 MB | 900 seconds |
 | `strategy` | Guardians, briefs and scores of the strategic center, and what follows from a change | 2 | 960 seconds | 512 MB | 900 seconds |
+| `workforce` | The work of AI employees, one run at a time for each process | 3 | 960 seconds | 512 MB | 900 seconds |
 | `research` | Public pages | 2 | 960 seconds | 512 MB | 900 seconds |
 | `default` | Everything else | 3 | 120 seconds | 192 MB | 60 seconds |
 

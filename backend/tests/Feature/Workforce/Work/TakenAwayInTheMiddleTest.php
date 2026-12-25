@@ -16,7 +16,7 @@ use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Skills\SkillResult;
 use App\Domain\Workforce\Work\Methods;
 use App\Domain\Workforce\Work\RunTurns;
-use App\Jobs\Workforce\CarryOutWork;
+use App\Jobs\Workforce\CarryARun;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
@@ -45,7 +45,7 @@ final class TakenAwayInTheMiddleTest extends TestCase
         $this->openTheOffices();
         $this->checksSay(true);
         $this->reviewsAreKept();
-        Queue::fake([CarryOutWork::class]);
+        Queue::fake([CarryARun::class]);
         $this->app->instance(Holds::class, new class($this->holds) implements Holds
         {
             /** @param  array{held: bool}  $now */
@@ -166,7 +166,7 @@ final class TakenAwayInTheMiddleTest extends TestCase
 
         $late = $this->queued($this->twoBooksOffice, order: ['priority' => 'low']);
         $this->artisan('premier:workforce-turns');
-        self::assertCount(3, Queue::pushed(CarryOutWork::class));
+        self::assertCount(3, Queue::pushed(CarryARun::class));
 
         for ($i = 0; $i < 5; $i++) {
             $claims[] = app(RunTurns::class)->claim()['run'] ?? null;
