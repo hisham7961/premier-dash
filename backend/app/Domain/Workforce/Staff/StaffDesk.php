@@ -21,6 +21,7 @@ use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\OfficeTrail;
 use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Studio\Approvers;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment as D;
@@ -66,6 +67,7 @@ final readonly class StaffDesk
         private WorksToday $today,
         private HoldBook $holds,
         private VersionRequests $requests,
+        private Approvers $approvers,
     ) {}
 
     /**
@@ -98,15 +100,20 @@ final readonly class StaffDesk
                 return [null, $problems];
             }
 
+            $from = $draft->begunFrom ?? match (true) {
+                $shared !== null => ['what' => 'shared'],
+                $template !== null => ['what' => 'role', 'key' => $template->key, 'version' => $template->version],
+                default => ['what' => 'own'],
+            };
             $employee = $shared ?? WorkforceEmployee::query()->create([
                 'kind' => $draft->kind, 'home_office_id' => $draft->kind === WorkforceEmployee::SHARED ? null : $office->id,
                 'template_key' => $template?->key, 'template_version' => $template?->version, 'specialist' => $template?->specialist, 'officer' => $template?->officer,
                 'look' => $draft->look ?? $template?->look ?? [], 'for_user_id' => $draft->forUser, 'created_by' => $by->id,
             ] + $words);
-            $deployment = D::query()->create(['office_id' => $office->id, 'employee_id' => $employee->id, 'state_at' => now(), 'level' => $terms['level'], 'at_once' => $terms['limits']['at_once']] + $place)->refresh();
+            $deployment = D::query()->create(['office_id' => $office->id, 'employee_id' => $employee->id, 'state_at' => now(), 'level' => $terms['level'], 'at_once' => $terms['limits']['at_once'], 'begun_from' => $from] + $place)->refresh();
             V::query()->create(['office_id' => $office->id, 'deployment_id' => $deployment->id, 'number' => 1, 'terms' => $terms, 'made_by' => $by->id, 'written_by' => [(int) $by->id]]);
 
-            $this->happened('workforce.employee.drafted', $office, $deployment, $by, ['kind' => $employee->kind, 'role' => $employee->template_key],
+            $this->happened('workforce.employee.drafted', $office, $deployment, $by, ['kind' => $employee->kind, 'role' => $employee->template_key, 'begun_from' => $from],
                 new OfficeEvent(EventType::DeploymentStage, Actor::person($by), deployment: (int) $deployment->id, department: self::number($deployment->department_id), facts: ['from' => null, 'to' => D::DRAFT, 'version' => 1]));
 
             return [$deployment, []];
@@ -482,6 +489,12 @@ final readonly class StaffDesk
         return ($version->terms['level'] ?? 1) < Terms::BEGINS_FROM || OfficesInReach::holdsFor($by, Permissions::WORKFORCE_GOVERN, $office);
     }
 
+    /** Whether nothing about its level or its field asks for somebody else to approve it. */
+    public function mayApproveSuch(V $version, WorkforceOffice $office, User $by): bool
+    {
+        return self::mayGiveItsLevel($version, $office, $by) && $this->approvers->whyNot($version, $office, $by) === null;
+    }
+
     /** The version whose tests hold for one that has none of its own, or null where there is none. */
     private function testedAs(V $version): ?V
     {
@@ -816,8 +829,11 @@ final readonly class StaffDesk
     /** @return list<string> */
     private function whyNotApproved(V $version, WorkforceOffice $office, User $by, ?string $seen): array
     {
+        $field = $this->approvers->whyNot($version, $office, $by);
+
         return array_keys(array_filter([
             'level_is_given_by_who_governs' => ! self::mayGiveItsLevel($version, $office, $by),
+            ...($field === null ? [] : [$field => true]),
             'not_ones_own' => in_array((int) $by->id, [(int) $version->made_by, ...array_map(intval(...), $version->written_by)], true),
             'say_which_version' => $seen === null,
             'version_is_another' => $seen !== null && ! hash_equals((string) $version->digest, $seen),

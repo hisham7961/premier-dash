@@ -86,6 +86,12 @@ final readonly class SkillDesk implements Contract
         }
     }
 
+    /** The act of the closed list that using a skill is. */
+    public static function actOf(Skill $skill): string
+    {
+        return $skill instanceof Ability ? $skill->act : self::ACTS[$skill->definition()->effect];
+    }
+
     /**
      * What leaves something behind does so once for one piece of work: whoever goes on after an interruption and asks
      * with the same words is given what is there. Two who ask at the same moment wait for each other.
@@ -229,7 +235,7 @@ final readonly class SkillDesk implements Contract
             return $no('held');
         }
 
-        $verdict = app(Capabilities::class)->of($acting, $skill instanceof Ability ? $skill->act : self::ACTS[$is->effect], $is);
+        $verdict = app(Capabilities::class)->of($acting, self::actOf($skill), $is);
 
         if (! $verdict->allowed) {
             return $no($verdict->needsAnApproval() ? 'needs_approval' : (string) $verdict->why, $verdict->needsAnApproval() ? ['approval:'.$verdict->asks, 'why:'.$verdict->why] : []);

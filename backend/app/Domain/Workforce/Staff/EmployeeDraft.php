@@ -19,6 +19,7 @@ final readonly class EmployeeDraft
      * @param  int|null  $forUser  whose assistant it is; only a personal one has somebody
      * @param  array<string, mixed>  $place  keys of {@see StaffPlaces::KEYS}
      * @param  array<string, mixed>  $terms  keys of {@see Terms::UNSAID}, over those of the role
+     * @param  array<string, int|string|null>|null  $begunFrom  a template of the office or a copied employee, as it is kept; a role, a shared one and nothing at all are told by the rest
      */
     public function __construct(
         public ?string $template = null,
@@ -29,5 +30,6 @@ final readonly class EmployeeDraft
         public ?int $forUser = null,
         public array $place = [],
         public array $terms = [],
+        public ?array $begunFrom = null,
     ) {}
 }
