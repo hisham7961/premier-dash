@@ -111,14 +111,16 @@
  },
  "D03": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Work/RunCarrier.php backend/app/Domain/Workforce/Work/OrderRunner.php backend/resources/workforce/methods.php backend/app/Domain/Workforce/Orders/WorkOfAnOffice.php backend/resources/js/pages/workforce/work/WorkPage.vue backend/resources/js/pages/workforce/work/OrderPage.vue backend/resources/js/components/workforce/work/GiveWork.vue",
+  "evidence": "backend/app/Domain/Workforce/Work/RunCarrier.php backend/app/Domain/Workforce/Work/OrderRunner.php backend/resources/workforce/methods.php backend/app/Domain/Workforce/Orders/WorkOfAnOffice.php backend/resources/js/pages/workforce/work/WorkPage.vue backend/resources/js/pages/workforce/work/OrderPage.vue backend/resources/js/components/workforce/work/GiveWork.vue mobile/lib/ui/screens/workforce/work/order_screen.dart mobile/lib/ui/screens/workforce/plan/project_screen.dart mobile/test/workforce_work_test.dart mobile/test/workforce_chief_test.dart",
   "tests": [
    "it_is_done_step_by_step_and_completed_by_a_result_that_passed",
    "results_of_other_work_are_joined_side_by_side_and_a_difference_is_said",
    "the board says first what waits for the reader, then what goes on, what is held up and why, and what comes",
-   "giving work shows what its kind needs before it is sent, and sends nothing while that is missing"
+   "giving work shows what its kind needs before it is sent, and sends nothing while that is missing",
+   "is read as what, who, how it stands, what came out and what happened",
+   "under way tells each part by its piece of work alone"
   ],
-  "remaining": "Dividing work, playbooks and schedules come with the pieces chief and ops; the same on the phone"
+  "remaining": "Schedules come with the piece ops"
  },
  "D05": {
   "state": "partial",
@@ -277,7 +279,7 @@
  },
  "S4.3": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, docs/v6/data/chief.md, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue",
+  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, docs/v6/data/chief.md, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue mobile/lib/ui/screens/workforce/plan/ask_screen.dart mobile/lib/ui/screens/workforce/plan/projects_screen.dart mobile/lib/ui/screens/workforce/plan/project_screen.dart mobile/lib/ui/screens/workforce/plan/project_acts.dart mobile/test/workforce_chief_test.dart",
   "tests": [
    "test_the_chief_of_staff_begins_by_itself_only_what_is_routine_and_when_it_may",
    "test_it_carries_out_nothing_more_than_whoever_asked_may",
@@ -287,9 +289,12 @@
    "a wish in own words becomes a plan at once: who does what, what waits, what it costs, will not do and misses",
    "the projects stand in the order of what comes first, with why, how far each is and who answers for it",
    "test_a_time_that_is_named_is_the_time_it_is_about",
-   "test_one_wish_for_a_model_is_one_call_and_what_it_said_stays_with_the_words"
+   "test_one_wish_for_a_model_is_one_call_and_what_it_said_stays_with_the_words",
+   "shows the plan and keeps nothing before it is asked for",
+   "offers exactly what the server lets",
+   "begins by a yes to the version that was read"
   ],
-  "remaining": "The phone: asking, projects, one project. A project begun by an alert or a time comes with ops"
+  "remaining": "A project begun by an alert or a time comes with ops"
  },
  "S4.4": {
   "state": "tested",
@@ -656,8 +661,8 @@
   ]
  },
  "S8.1": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Legal/Work/TaskBoard.php backend/app/Domain/Workforce/Orders/OrderBoard.php backend/app/Http/Controllers/Api/V1/Workforce/Board/OfficeTasksController.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Legal/Work/TaskBoard.php backend/app/Domain/Workforce/Orders/OrderBoard.php backend/app/Http/Controllers/Api/V1/Workforce/Board/OfficeTasksController.php backend/resources/js/pages/workforce/work/WorkPage.vue mobile/lib/ui/screens/workforce/work/work_screen.dart mobile/lib/data/workforce/work_repository.dart mobile/test/workforce_work_test.dart",
   "tests": [
    "the_tasks_of_every_center_stand_here_as_they_stand_there",
    "a_task_of_the_law_given_to_an_employee_is_the_same_task_with_an_order_beside_it",
@@ -665,21 +670,24 @@
    "work_an_older_release_cannot_open_waits_beside_it_and_comes_back_whole_with_the_upgrade",
    "work_of_another_center_is_given_and_changed_here_only_by_whom_that_center_lets",
    "a_result_is_kept_as_a_result_and_a_person_says_what_happened_outside",
-   "the_way_back_is_open_with_work_that_one_employee_handed_to_another"
+   "the_way_back_is_open_with_work_that_one_employee_handed_to_another",
+   "stands in the order of the server, each with its office and the act it asks for"
   ],
-  "remaining": "The page of the board on the web and on the phone comes with the piece work"
+  "remaining": ""
  },
  "S8.2": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/app/Domain/Workforce/Orders, backend/app/Domain/Workforce/Plans/OpensATask.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue",
+  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/app/Domain/Workforce/Orders, backend/app/Domain/Workforce/Plans/OpensATask.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue mobile/lib/ui/screens/workforce/plan/ask_screen.dart mobile/lib/ui/screens/workforce/work/give_work.dart mobile/test/workforce_chief_test.dart mobile/test/workforce_work_test.dart",
   "tests": [
    "test_a_plan_somebody_said_yes_to_is_carried_out_and_joined",
    "test_an_employee_opens_one_piece_of_work_for_itself_which_a_person_lets_begin",
    "test_somebody_who_may_not_begin_a_plan_asks_for_the_yes_and_it_begins_with_it",
    "each part tells how it stands by its piece of work alone",
-   "test_the_whole_of_another_version_is_what_it_would_be_if_it_were_asked_for_now"
+   "test_the_whole_of_another_version_is_what_it_would_be_if_it_were_asked_for_now",
+   "asks one thing at a time and sends it once with its key",
+   "shows the plan and keeps nothing before it is asked for"
   ],
-  "remaining": "Work on a schedule and by an event comes with ops. The phone: asking, projects, one project"
+  "remaining": "Work on a schedule and by an event comes with ops"
  },
  "S8.3": {
   "state": "partial",
@@ -694,14 +702,15 @@
   "remaining": "The page of an order comes with the piece work. Results, evidence and reviews are filled by the pieces that make them"
  },
  "S8.4": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Work/RunBook.php backend/app/Models/WorkforceRun.php backend/app/Models/WorkforceRunStep.php backend/resources/js/pages/workforce/work/OrderPage.vue backend/resources/js/components/workforce/work/RunSteps.vue backend/resources/js/components/workforce/work/RunsBefore.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Work/RunBook.php backend/app/Models/WorkforceRun.php backend/app/Models/WorkforceRunStep.php backend/resources/js/pages/workforce/work/OrderPage.vue backend/resources/js/components/workforce/work/RunSteps.vue backend/resources/js/components/workforce/work/RunsBefore.vue mobile/lib/ui/screens/workforce/work/order_parts.dart mobile/test/workforce_work_test.dart",
   "tests": [
    "one_of_them_does_it_and_it_is_done_once",
    "what_goes_wrong_is_tried_again_after_a_growing_pause_and_then_it_failed",
-   "the steps say what was done with what it gave, what goes on, and of an attempt before how it ended and why"
+   "the steps say what was done with what it gave, what goes on, and of an attempt before how it ended and why",
+   "is read as what, who, how it stands, what came out and what happened"
   ],
-  "remaining": "The page of runs on the phone"
+  "remaining": ""
  },
  "S8.5": {
   "state": "tested",
@@ -735,17 +744,18 @@
   "remaining": "The checks themselves and the desk of reviews come with the piece quality"
  },
  "S8.7": {
-  "state": "partial",
-  "evidence": "backend/app/Http/Support/WorkforceWorkView.php backend/app/Domain/Workforce/Work/RunBook.php backend/resources/js/components/workforce/work/StandsNow.vue backend/resources/js/components/workforce/work/RunSteps.vue",
+  "state": "tested",
+  "evidence": "backend/app/Http/Support/WorkforceWorkView.php backend/app/Domain/Workforce/Work/RunBook.php backend/resources/js/components/workforce/work/StandsNow.vue backend/resources/js/components/workforce/work/RunSteps.vue mobile/lib/ui/screens/workforce/parts/work.dart mobile/lib/ui/screens/workforce/work/order_screen.dart mobile/test/workforce_work_test.dart",
   "tests": [
    "it_is_done_step_by_step_and_completed_by_a_result_that_passed",
-   "the steps say what was done with what it gave, what goes on, and of an attempt before how it ended and why"
+   "the steps say what was done with what it gave, what goes on, and of an attempt before how it ended and why",
+   "shows no progress the server does not tell"
   ],
-  "remaining": "The same on the phone"
+  "remaining": ""
  },
  "S8.8": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/app/Domain/Workforce/Plans/PlanCheck.php, backend/app/Domain/Workforce/Work/RunCarrier.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/app/Domain/Workforce/Plans/PlanCheck.php, backend/app/Domain/Workforce/Work/RunCarrier.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue mobile/lib/ui/screens/workforce/plan/plan_parts.dart mobile/lib/ui/screens/workforce/plan/project_screen.dart mobile/test/workforce_chief_test.dart",
   "tests": [
    "test_a_plan_somebody_changes_is_held_to_the_same_rules",
    "test_a_step_that_fails_and_may_be_missing_keeps_nobody_waiting",
@@ -755,9 +765,11 @@
    "a step stands in the column it begins in, and one that is tied to none stands beside them",
    "each part tells how it stands by its piece of work alone",
    "test_a_plan_holds_to_the_days_it_was_made_for",
-   "test_a_plan_that_cannot_begin_by_policy_leaves_nothing_on_the_board"
+   "test_a_plan_that_cannot_begin_by_policy_leaves_nothing_on_the_board",
+   "shows the plan and keeps nothing before it is asked for",
+   "under way tells each part by its piece of work alone"
   ],
-  "remaining": "The phone: the plan of a project as a list"
+  "remaining": ""
  },
  "S8.9": {
   "state": "partial",
@@ -792,8 +804,8 @@
   "remaining": ""
  },
  "S8.12": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue mobile/lib/ui/screens/workforce/plan/ask_screen.dart mobile/lib/ui/screens/workforce/plan/plan_parts.dart mobile/lib/data/workforce/chief_repository.dart mobile/test/workforce_chief_test.dart",
   "tests": [
    "test_the_same_request_in_both_languages_is_the_same_plan",
    "test_what_is_missing_is_one_question_and_the_answer_completes_the_plan",
@@ -802,46 +814,58 @@
    "one question comes first, its answer goes with the same words, and the plan follows",
    "who is missing is settled by one press, and what was settled goes with the words when they are asked for",
    "test_a_yes_of_the_board_to_one_result_is_no_yes_to_the_next",
-   "test_a_yes_at_the_gate_that_cannot_begin_says_why_and_can_be_said_again"
+   "test_a_yes_at_the_gate_that_cannot_begin_says_why_and_can_be_said_again",
+   "shows the plan and keeps nothing before it is asked for",
+   "asks one question and takes its answer along",
+   "gives a part to somebody else only by a press",
+   "a model reads the request only behind its own button"
   ],
-  "remaining": "The phone: asking, projects, one project"
+  "remaining": ""
  },
  "S8.13": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/app/Domain/Workforce/Plans/LaysBefore.php, backend/app/Domain/Workforce/Plans/ResultDecision.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/app/Domain/Workforce/Plans/LaysBefore.php, backend/app/Domain/Workforce/Plans/ResultDecision.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue mobile/lib/ui/screens/workforce/plan/projects_screen.dart mobile/lib/ui/screens/workforce/plan/project_screen.dart mobile/test/workforce_chief_test.dart",
   "tests": [
    "test_a_matter_of_strategy_is_decided_on_the_board_of_the_company_and_nowhere_else",
    "test_a_legal_matter_waits_at_the_gate_for_somebody_who_may_approve_it",
    "test_versions_of_the_plan_stay_readable",
    "the result is decided with a note and what follows; where the board or an approval decides, the way there is shown",
    "test_each_part_tells_when_it_was_done_and_what_came_of_it_and_the_project_what_happened",
-   "test_legal_work_asked_for_alone_is_reviewed_and_decided_on_as_in_its_playbook"
+   "test_legal_work_asked_for_alone_is_reviewed_and_decided_on_as_in_its_playbook",
+   "that is decided on the board has no decision of its own",
+   "under way tells each part by its piece of work alone",
+   "projects say how many are open and over"
   ],
-  "remaining": "The phone: projects and one project"
+  "remaining": ""
  },
  "S9.7": {
-  "state": "partial",
-  "evidence": "backend/app/Http/Support/WorkforceWorkView.php backend/app/Http/Controllers/Api/V1/Workforce/Work/RunsController.php backend/resources/js/pages/workforce/work/OrderPage.vue backend/resources/js/components/workforce/work/RunSteps.vue backend/resources/js/components/workforce/work/ResultBasis.vue",
+  "state": "tested",
+  "evidence": "backend/app/Http/Support/WorkforceWorkView.php backend/app/Http/Controllers/Api/V1/Workforce/Work/RunsController.php backend/resources/js/pages/workforce/work/OrderPage.vue backend/resources/js/components/workforce/work/RunSteps.vue backend/resources/js/components/workforce/work/ResultBasis.vue mobile/lib/ui/screens/workforce/work/order_screen.dart mobile/lib/ui/screens/workforce/work/order_parts.dart mobile/lib/ui/screens/workforce/work/result_screen.dart mobile/test/workforce_work_test.dart",
   "tests": [
    "work_is_given_asks_for_what_is_missing_is_answered_and_read_as_a_result",
    "a_result_is_open_only_to_whoever_holds_what_it_rests_on_and_so_is_its_file",
    "the steps say what was done with what it gave, what goes on, and of an attempt before how it ended and why",
-   "results tell what counts from a draft, and say how many are left out"
+   "results tell what counts from a draft, and say how many are left out",
+   "is read as what, who, how it stands, what came out and what happened",
+   "says the answer first, then figures with what is not known beside them"
   ],
-  "remaining": "The same on the phone"
+  "remaining": ""
  },
  "S9.8": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Work/RunCarrier.php backend/app/Domain/Workforce/Work/WhatWasAsked.php backend/resources/js/components/workforce/work/StandsNow.vue backend/resources/js/composables/useOrderActs.js",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Work/RunCarrier.php backend/app/Domain/Workforce/Work/WhatWasAsked.php backend/resources/js/components/workforce/work/StandsNow.vue backend/resources/js/composables/useOrderActs.js mobile/lib/ui/screens/workforce/work/order_acts.dart mobile/lib/ui/screens/workforce/work/order_parts.dart mobile/test/workforce_work_test.dart",
   "tests": [
    "told_to_stop_it_ends_at_the_next_step_and_what_was_made_too_late_is_kept_back",
    "what_changed_in_what_it_was_asked_with_is_worked_out_again_and_nothing_else",
    "stopping takes a reason and goes with what was seen; work that waits for a yes leads to it",
    "work given another aim keeps the one it had, and somebody else meanwhile is told and nothing is lost",
    "held_in_the_middle_it_comes_to_rest_and_goes_on_from_its_last_step_after_the_lift",
-   "the_last_answer_is_the_one_that_is_used"
+   "the_last_answer_is_the_one_that_is_used",
+   "a question is answered in its place, and a change meanwhile keeps the words",
+   "handing on, stopping and closing say what follows first",
+   "offers only what the server lets"
   ],
-  "remaining": "The same on the phone"
+  "remaining": ""
  },
  "S10.1": {
   "state": "tested",
@@ -1531,8 +1555,8 @@
   ]
  },
  "S20.4": {
-  "state": "partial",
-  "evidence": "backend/resources/js/pages/workforce/people/EmployeePage.vue backend/resources/js/lib/workforce/employeeParts.js The phone: mobile/lib/ui/screens/workforce/people/employee_screen.dart mobile/lib/ui/screens/workforce/people/employee_parts.dart mobile/lib/ui/screens/workforce/people/history_part.dart mobile/lib/ui/screens/workforce/people/hand_over.dart",
+  "state": "tested",
+  "evidence": "backend/resources/js/pages/workforce/people/EmployeePage.vue backend/resources/js/lib/workforce/employeeParts.js The phone: mobile/lib/ui/screens/workforce/people/employee_screen.dart mobile/lib/ui/screens/workforce/people/employee_parts.dart mobile/lib/ui/screens/workforce/people/history_part.dart mobile/lib/ui/screens/workforce/people/hand_over.dart mobile/lib/ui/screens/workforce/work/order_screen.dart mobile/lib/ui/screens/workforce/work/result_screen.dart mobile/test/workforce_work_test.dart",
   "tests": [
    "a_shared_employee_is_told_in_each_office_by_what_it_is_there",
    "an employee is told with its lines, its work and its results, and only the acts the server offers",
@@ -1540,9 +1564,11 @@
    "is promoted after what it changes was read, with a reason",
    "tells its history with the reasons, and what of its place changed",
    "that is an officer tells what its own center says",
-   "has its performance told only to whoever may read it"
+   "has its performance told only to whoever may read it",
+   "is read as what, who, how it stands, what came out and what happened",
+   "an employee shows what it has in hand and lately made, with giving work first"
   ],
-  "remaining": "The page of an employee stands on web and phone. On the phone those of a task, a report and an approval come with their own pieces"
+  "remaining": ""
  },
  "S21.1": {
   "state": "implemented",
@@ -1754,14 +1780,17 @@
  },
  "S24.1": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Work/ResultFile.php backend/app/Http/Controllers/Api/V1/Workforce/Work/ResultsController.php backend/resources/js/pages/workforce/work/ResultPage.vue backend/resources/js/components/workforce/work/ResultFigures.vue",
+  "evidence": "backend/app/Domain/Workforce/Work/ResultFile.php backend/app/Http/Controllers/Api/V1/Workforce/Work/ResultsController.php backend/resources/js/pages/workforce/work/ResultPage.vue backend/resources/js/components/workforce/work/ResultFigures.vue mobile/lib/ui/screens/workforce/work/result_screen.dart mobile/lib/ui/screens/workforce/quality/result_whole.dart mobile/test/workforce_work_test.dart",
   "tests": [
    "a_result_is_open_only_to_whoever_holds_what_it_rests_on_and_so_is_its_file",
    "one result says its answer, what differs first, figures as they came and what is not known with its reason",
    "a result that waits for a look is a draft and leads to its review, and only whoever may takes it as a file",
-   "an_answer_begins_with_what_was_found_and_how_it_was_worked_out_stands_under_the_findings"
+   "an_answer_begins_with_what_was_found_and_how_it_was_worked_out_stands_under_the_findings",
+   "says the answer first, then figures with what is not known beside them",
+   "the file of a table is asked for in its format",
+   "is made into a file only for whoever may"
   ],
-  "remaining": "A PDF of a result made on a full tree and looked at; the same on the phone"
+  "remaining": "A PDF of a result made on a full tree and looked at"
  },
  "S24.4": {
   "state": "partial",
@@ -2010,14 +2039,15 @@
  },
  "A3.1": {
   "state": "partial",
-  "evidence": "backend/resources/js/pages/workforce/people/EmployeePage.vue backend/app/Domain/Workforce/Staff/EmployeeHistory.php backend/resources/js/components/workforce/people/HistoryPart.vue backend/resources/js/components/workforce/people/TermsPart.vue backend/resources/js/components/workforce/people/PerformancePart.vue",
+  "evidence": "backend/resources/js/pages/workforce/people/EmployeePage.vue backend/app/Domain/Workforce/Staff/EmployeeHistory.php backend/resources/js/components/workforce/people/HistoryPart.vue backend/resources/js/components/workforce/people/TermsPart.vue backend/resources/js/components/workforce/people/PerformancePart.vue mobile/lib/ui/screens/workforce/work/work_of_somebody.dart mobile/lib/ui/screens/workforce/work/give_work.dart mobile/test/workforce_work_test.dart",
   "tests": [
    "its_history_says_what_was_done_by_whom_and_why",
    "a part that fails, is closed or is not there yet never takes the page with it",
    "its history says who, when and why, and goes further back",
-   "each_kind_of_promotion_and_a_return_keeps_its_own_reason_in_the_history"
+   "each_kind_of_promotion_and_a_return_keeps_its_own_reason_in_the_history",
+   "an employee shows what it has in hand and lately made, with giving work first"
   ],
-  "remaining": "Training comes with the academy as one line in employeeParts.js; performance shows once quality is joined; talk once its page is registered"
+  "remaining": "Talking from the page once the phone has its page of messages; training with the academy"
  },
  "A3.2": {
   "state": "tested",
