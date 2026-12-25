@@ -70,6 +70,9 @@ export function along(points, each, from = 0) {
     return out;
 }
 
+/** So high that it is seen from the street over the edge of the roof. */
+export const crownOf = (house) => 1.7 + Math.min(4, house.floors * 0.42);
+
 /** The glass room that stands at one place on every floor: where most meeting rooms lie one above the other, nearest the middle. */
 export function lanternOf(world) {
     const tables = world.floors.flatMap((f) => f.rooms.filter((r) => r.kind === 'meeting' || r.kind === 'board').map((r) => ({ floor: f.index, room: r.id, x: r.x + r.w / 2, z: r.z + r.d / 2, w: r.w, d: r.d, cut: r.cut ?? 0 })));
