@@ -89,6 +89,10 @@ final class HttpCompanyScopeTest extends TestCase
             'why' => 'The order is found inside the office of the address, which the door opened, and the task '
                 .'is the one beside it. Whether its words may be read is asked of `WorkIsAbout` afterwards.',
         ],
+        'Controllers/Api/V1/Workforce/Work/RunsController.php::order' => [
+            'kind' => 'narrowed',
+            'why' => 'The task beside an order of the office of the address, read for who has it. None of its words are told.',
+        ],
         'Support/WorkforceOrderView.php::whole' => [
             'kind' => 'narrowed',
             'why' => 'The tasks beside orders of the office in scope, and of no other. Those about a record kept '

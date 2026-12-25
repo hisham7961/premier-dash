@@ -138,6 +138,7 @@ lost and not skipped, and no other lane waits for it. The numbers are those of `
 | `legal` | Duties, official pages, checks of the books, the legal officer | 2 | 960 seconds | 512 MB | 900 seconds |
 | `reading` | Files read in the background: photographs, scans, and what the malware scan let through | 1 | 960 seconds | 512 MB | 900 seconds |
 | `strategy` | Guardians, briefs and scores of the strategic center, and what follows from a change | 2 | 960 seconds | 512 MB | 900 seconds |
+| `workforce` | The work of AI employees, one run at a time for each process | 3 | 960 seconds | 512 MB | 900 seconds |
 | `research` | Public pages | 2 | 960 seconds | 512 MB | 900 seconds |
 | `default` | Everything else | 3 | 120 seconds | 192 MB | 60 seconds |
 
@@ -259,6 +260,12 @@ How deep it is divided, its attempts, time, pages and tokens stand with the ceil
 | Parts of one piece of work that are worked on at once | 4 | `premier.workforce.orders.children_at_once` | The fifth waits for its turn |
 | What a piece of work is given to work with | 20,000 bytes | `premier.workforce.orders.input_bytes` | Refused with the number |
 | Sources a piece of work may name | 50 | `premier.workforce.orders.sources` | The same |
+| Runs of employees under way at once, of all offices | 3 | `premier.workforce.runs.at_once`, `WORKFORCE_RUNS_AT_ONCE` | The next waits for a place |
+| Of these for one office | 2 | `premier.workforce.runs.of_an_office`, `WORKFORCE_RUNS_OF_AN_OFFICE` | Its next one waits, and another office comes first |
+| Time a run is not heard of before another worker takes it up | 180 seconds | `premier.workforce.runs.lease_seconds` | It goes on behind the last step that ended |
+| Time a step is kept instead of made again | 240 minutes | `premier.workforce.runs.keep_minutes` | It is read anew |
+| First pause before a fault is tried again | 60 seconds | `premier.workforce.runs.pause_seconds` | Five times as long after each further attempt |
+| Times a result that did not pass is worked over by itself | 1 | `premier.workforce.runs.rework` | A person looks at it |
 | Rows of a page of work | 100 | `OrdersRequest::MOST_ROWS` | Refused with 422 |
 
 ## 9. The legal centre

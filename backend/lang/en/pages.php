@@ -65,6 +65,8 @@ return [
             'memoryItem' => ['keep' => 'Approving, ending and removing what is remembered', 'hold' => 'Legal hold'],
             'publicKnowledge' => ['propose' => 'Proposing common knowledge', 'decide' => 'Approving common knowledge'],
             'settings' => ['turn' => 'Turning the center and an office on and off'],
+            'work' => ['give' => 'Giving work', 'item' => ['give' => 'Giving work', 'costs' => 'What it cost']],
+            'results' => ['item' => ['file' => 'Taking a result along as a file']],
         ],
         'legal' => [
             'thresholds' => ['forecast' => 'The forecast of when a limit is reached'],

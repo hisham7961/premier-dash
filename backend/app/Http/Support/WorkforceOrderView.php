@@ -14,6 +14,7 @@ use App\Domain\Workforce\Orders\OrderRights;
 use App\Domain\Workforce\Orders\OrderStanding;
 use App\Domain\Workforce\Orders\OrderWork;
 use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Orders\WhyItStands;
 use App\Domain\Workforce\Who;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
@@ -105,12 +106,11 @@ final class WorkforceOrderView
     }
 
     /** @return array{key: string, text: string, text_ar: string} */
-    private static function why(string $reason): array
+    public static function why(string $reason): array
     {
-        $key = 'workforce_board.why.'.$reason;
-        $key = trans()->has($key, 'en', false) ? $key : 'workforce_board.why.another';
+        $said = static fn (string $locale): string => WhyItStands::said($reason, $locale) ?? (string) __('workforce_board.why.another', locale: $locale);
 
-        return ['key' => $reason, 'text' => (string) __($key, locale: 'en'), 'text_ar' => (string) __($key, locale: 'ar')];
+        return ['key' => $reason, 'text' => $said('en'), 'text_ar' => $said('ar')];
     }
 
     /** @return array{what: string, asked: string|null, at: string|null}|null what has to happen before it goes on */
@@ -182,7 +182,7 @@ final class WorkforceOrderView
      * @param  iterable<WorkforceOrder>  $orders
      * @return array<int, true> by the number of the task
      */
-    private static function closed(iterable $orders, User $reader): array
+    public static function closed(iterable $orders, User $reader): array
     {
         $older = collect($orders)->map(static fn (WorkforceOrder $order) => $order->task)->filter(static fn ($task): bool => $task !== null && $task->kind !== OrderWork::KIND);
 

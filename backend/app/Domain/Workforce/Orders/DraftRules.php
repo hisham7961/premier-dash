@@ -18,6 +18,7 @@ use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Governance\Verdict;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
+use App\Domain\Workforce\Work\Methods;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
@@ -163,6 +164,7 @@ final readonly class DraftRules
 
         return array_keys(array_filter([
             'input_has_an_unknown_part' => array_diff(array_keys($input), OrderDraft::INPUT) !== [],
+            'method_is_not_there' => isset($input['method']) && ! (is_string($input['method']) && isset(Methods::all()[$input['method']])),
             'input_is_too_large' => strlen((string) json_encode([$input, $expects], JSON_UNESCAPED_UNICODE)) > (int) config('premier.workforce.orders.input_bytes'),
             'say_what_is_to_come_out' => ! is_string($result) || trim($result) === '' || mb_strlen($result) > 1000,
             'result_has_an_unknown_part' => array_diff(array_keys($expects), OrderDraft::EXPECTS) !== [] || ! in_array($expects['form'] ?? 'answer', OrderDraft::FORMS, true),

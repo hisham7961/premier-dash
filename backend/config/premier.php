@@ -627,5 +627,19 @@ return [
         ],
         // How long it is kept that a skill was used, by whom and how it ended.
         'skill_uses_keep_days' => (int) env('WORKFORCE_SKILL_USES_KEEP_DAYS', 400),
+        // What runs of all offices share. The supervisor `workforce` has as many processes as `at_once`.
+        'runs' => [
+            'at_once' => (int) env('WORKFORCE_RUNS_AT_ONCE', 3),
+            // Of these, one office may take so many. The rest is free for the next.
+            'of_an_office' => (int) env('WORKFORCE_RUNS_OF_AN_OFFICE', 2),
+            // A run nobody heard of for so long is taken up by another worker.
+            'lease_seconds' => 180,
+            // What was made less than so long ago and rests on the same is not made again.
+            'keep_minutes' => 240,
+            // Before it is tried again: so long, then five times that, and so on.
+            'pause_seconds' => 60,
+            // How often a result that did not pass is worked over before a person looks.
+            'rework' => 1,
+        ],
     ],
 ];
