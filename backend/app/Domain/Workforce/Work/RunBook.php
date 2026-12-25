@@ -139,10 +139,15 @@ final readonly class RunBook
     public function close(WorkforceRun $run, RunEnd $end, ?Purse $purse = null): void
     {
         $began = $run->began_at !== null;
+        // What is asked for anew was not said yet, or did not fit. It is not carried into the next run.
+        $run->said = (object) array_diff_key($run->said, array_column($end->asks['fields'] ?? [], null, 'name'));
         $run->fill([
             'state' => WorkforceRun::ENDED, 'outcome' => $end->outcome, 'why' => $end->why, 'asks' => $end->asks, 'ended_at' => now(), 'lease' => null, 'lease_until' => null, 'not_before' => null, ...self::spent($purse?->taken()),
         ])->save();
         WorkforceRunStep::query()->where('run_id', $run->id)->where('state', WorkforceRunStep::RUNNING)->update(['state' => WorkforceRunStep::STOPPED, 'why' => $end->why ?? 'ended', 'ended_at' => now(), 'updated_at' => now()]);
+
+        // It was called off, changed or taken elsewhere. What it made is kept, also where it had passed, and counts for nothing.
+        in_array($end->outcome, [WorkforceRun::STOPPED, WorkforceRun::CANCELLED], true) && Results::keepBack('run_id', (int) $run->id);
 
         // One that never began is nothing that happened.
         $began && $this->tell($run, null, EventType::RunEnded, ['outcome' => $end->outcome, 'why' => $end->why, 'steps_done' => $run->steps_done, 'steps_known' => $run->steps_known]);

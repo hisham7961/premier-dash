@@ -59,6 +59,8 @@ return [
         'may_not_ask_a_model' => 'The person it is done for may not use an AI model for this.',
         'no_model_is_there' => 'No AI model is set up here.',
         'no_words_that_fit' => 'No text came that says only what the result holds.',
+        'what_it_rests_on_changed' => 'What it was made of has changed since. It is done again.',
+        'its_names_may_not_leave' => 'What it says may name others, and no model that may read names is approved here.',
         'for_another_reason' => 'For a reason that has no words here.',
         'figures_differ' => 'The figures differ from the engine behind them.',
     ],

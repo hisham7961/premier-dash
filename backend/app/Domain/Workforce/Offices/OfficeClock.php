@@ -33,4 +33,10 @@ final readonly class OfficeClock
     {
         return LegalEntity::query()->withoutGlobalScopes()->findOrFail($office->companyIds()[0]);
     }
+
+    /** The zone its days begin and end in. */
+    public function zone(WorkforceOffice $office): string
+    {
+        return ReadOnce::of('zone of the office '.$office->id, fn (): string => $this->clock->zoneOf(LegalEntity::query()->withoutGlobalScopes()->findOrFail($office->companyIds()[0]))['zone']);
+    }
 }
