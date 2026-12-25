@@ -6,12 +6,13 @@ import { seeded } from './random.js';
 
 export const settle = async () => { for (let i = 0; i < 6; i++) await Promise.resolve(); };
 
-export function openMotion(layout, { motion = 'full', shown = null } = {}) {
+/** `people`: a cast with real bodies (`bodies.mjs`) in the place of those that only write down what they are told. */
+export function openMotion(layout, { motion = 'full', shown = null, people = null, px = 100, all = null } = {}) {
     const told = { doors: new Map(), lifts: new Map(), chairs: new Map(), marks: new Map(), busy: new Set(), acts: new Map(), looks: new Map(), held: new Map(), work: new Set(), meeting: new Set(), log: [], ready: 0, freed: 0 };
     const world = readPlan(layout);
     let floor = shown ?? world.floors[0].id;
     const stage = {
-        group: () => ({ add() {} }), invalidate() {}, seen: () => ({ seen: true, px: 100 }),
+        group: () => ({ add() {} }), invalidate() {}, seen: () => ({ seen: true, px }), ...(all ? { shown: all } : {}),
         busy(key, yes) { if (yes) told.busy.add(key); else told.busy.delete(key); },
         mark(id, what) { if (what) told.marks.set(id, what); else told.marks.delete(id); },
         door(id, open) { told.doors.set(id, open); }, lift(id, open) { told.lifts.set(id, open); },
@@ -31,7 +32,7 @@ export function openMotion(layout, { motion = 'full', shown = null } = {}) {
             };
         },
     };
-    const m = createMotion({ stage, cast, motion, onReady: () => { told.ready += 1; } });
+    const m = createMotion({ stage, cast: people ?? cast, motion, onReady: () => { told.ready += 1; } });
     m.setWorld(world);
     return {
         m, told, world, layout,

@@ -3,6 +3,23 @@ import { openOffice } from '../engine.js';
 import { LAYOUTS, sampleFigures } from '../samples.js';
 
 const asked = new URLSearchParams(location.search);
+if (asked.has('steady')) { // time goes on only by tick(ms): a film shows every movement at its own pace, however slowly this machine draws
+    const waiting = [];
+    let clock = 0;
+    window.requestAnimationFrame = (draw) => waiting.push(draw);
+    let quiet = false; // what is not shown is worked out and not painted
+    const mute = (gl) => { for (const name in gl) if (/^(draw(Elements|Arrays|Range)|multiDraw)/.test(name)) { const own = gl[name]; gl[name] = (...a) => (quiet ? undefined : own.apply(gl, a)); } return gl; };
+    const { getContext } = window.HTMLCanvasElement.prototype;
+    window.HTMLCanvasElement.prototype.getContext = function context(kind, ...more) {
+        const gl = getContext.call(this, kind, ...more);
+        if (!gl || !kind.startsWith('webgl') || gl.muted) return gl;
+        const { getExtension } = gl;
+        gl.getExtension = (name) => { const own = getExtension.call(gl, name); return own && name === 'WEBGL_multi_draw' && !own.muted ? Object.assign(mute(own), { muted: true }) : own; };
+        return Object.assign(mute(gl), { muted: true });
+    };
+    window.tick = (ms, seen = true) => { clock += ms; quiet = !seen; for (const draw of waiting.splice(0)) draw(clock); quiet = false; };
+    window.pump = setInterval(() => window.tick(16), 16); // until everything has come
+}
 const light = asked.get('light') ?? 'light';
 document.body.classList.toggle('dark', light === 'dark');
 if (asked.has('table')) { // table=5: the houses of so many offices
@@ -12,7 +29,7 @@ if (asked.has('table')) { // table=5: the houses of so many offices
 }
 // house=5: a trial house of so many floors, seen from outside (`stage/tower/trial.js`)
 const layout = asked.has('house') ? (await import('../stage/tower/trial.js')).trialLayout(Number(asked.get('house')), asked.get('id') ?? undefined, asked.has('stone') ? { stone: asked.get('stone'), wood: asked.get('wood'), accent: asked.get('accent') } : undefined) : LAYOUTS[asked.get('office') ?? 'small']();
-const people = sampleFigures(layout, Number(asked.get('people') ?? 8));
+const people = sampleFigures(layout, Number(asked.get('people') ?? 8), { spread: asked.has('spread') });
 const tags = new Map();
 const tag = (key, text, kind) => {
     if (!tags.has(key)) { const el = document.createElement('div'); el.className = `tag ${kind}`; el.textContent = text; document.body.append(el); tags.set(key, el); }
@@ -39,7 +56,4 @@ const office = openOffice(document.getElementById('office'), {
 office.setLayout(layout);
 office.setFigures(people.figures);
 office.setGatherings(people.gatherings);
-// what the movements will tell from what they were given: who works, and where a meeting is held
-for (const f of people.figures) if (f.posture === 'works_at_desk' || f.posture === 'reads_at_desk') office.stage.work(f.seat, true);
-for (const g of people.gatherings) office.stage.meeting(g.room, true);
 Object.assign(window, { office, layout, people });

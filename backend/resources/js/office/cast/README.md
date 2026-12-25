@@ -10,6 +10,7 @@ The outside of this folder is in the table of `../README.md`. This is the inside
 | `puppet.js` | one person: level of detail, looking, holding, sitting, the call for each picture |
 | `movements.js` | `ACTIONS`, and how one goes over into the next; the own way of walking |
 | `skeleton.js` | from turns to places of bones; hands onto a table, feet onto the floor, a thing in the hand |
+| `steps.js` | a foot that has come down stays where it is on the floor; what is too far from the body is brought after it by a step |
 | `face.js` | blinking, glances, rest smile, lips |
 | `dress.js` | the material: cloth and accent dyed by a mask |
 | `things.js` | folder, tablet, cup, pen, sheet |

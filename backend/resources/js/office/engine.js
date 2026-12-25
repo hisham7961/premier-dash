@@ -43,7 +43,7 @@ export function openOffice(canvas, options = {}) {
             follow(id) { stage.view.follow(id ? () => motion.places().get(id) : null); },
         },
         select(id) { stage.select(id); motion.select(id); },
-        stage, // for the look tool and the tests of this folder only
+        stage, crowd: motion.crowd, // for the look tool and the tests of this folder only
         pause: stage.pause,
         resume: stage.resume,
         stats() {

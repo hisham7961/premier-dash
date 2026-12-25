@@ -1,0 +1,68 @@
+# What stands, and how it is called
+
+One page for whoever builds the next piece, in place of the pieces before it. The design is `../ARCHITECTURE_AND_REUSE.md`; a signature is one `python3 $S/tools/sig.py FILE` away, an address one look into `docs/openapi.json`.
+Everything below is under `App\Domain\Workforce` unless it says otherwise. Every contract of `Contracts` is bound from the first day: what a piece does not answer yet is answered by `Missing`, which allows nothing, passes nothing and says why. Each engine answers a list of problem keys, `[]` when it happened, and has its sentences in `lang/{en,ar}/workforce_<piece>.php`; `Refusal::because($problems, 'workforce_<piece>', 403|409|422)` turns them into an answer.
+
+## Entering an office
+- **A request**: the address goes into `routes/workforce/<piece>.php`, which gives back `['office' => fn, 'center' => fn, 'mine' => fn]`. Behind `office` one office and its companies are in scope, and `{deployment}`, `{order}` … of another office are 404. Behind `mine` the open offices of the reader, behind `center` none.
+- **A job**: `OfficeContext::within($officeId, $userId, fn (WorkforceOffice $o, User $u) => …)`; rights are read anew, `OfficeIsClosed->why` says why not. `->as(ActingFor, fn)` for the work of an employee: without it nothing is charged to anybody. `->upkeep(fn, ?$office)` for a sweep nobody stands behind.
+- **Whether work may go on**: `WorkforceSwitch::worksFor($office)`. `isOnFor` only says that it may be read.
+- **Who acts**: `ActingFor::person($user, $office, ?$order)`, `::employee($deployment, $onBehalfOf, $office, $ceiling, ?$order)`; `->actor()` for an event.
+- **A ceiling**: `App\Domain\Access\AuthorityCeiling::within([...permissions], fn)`: inside, nobody holds more, the owner included. A job or notice put on the queue inside runs without it and has to set it again. Choosing who is told or who may approve belongs outside. `User::actsAsOwner()` is for what an owner may do without a named right.
+- **Somebody named by a number**: `OfficesInReach::person($id, $officeId)`; whether they reach the office: `->reaches()`.
+- **The day of an office**: `OfficeClock::today($office)`.
+- **The trail**: `OfficeTrail::write(...)`, always: it names the office, and `Access\OfficeDoors` then shows the entry only to whom the office is open.
+- **An event**: `OfficeEvents::tell($office, new OfficeEvent(EventType::…, $actor, deployment:, order:, run:, …, facts: [...]))` inside the transaction of the change. Facts are the keys of `EventType::facts()`, values are codes and whole numbers, never a sentence.
+
+## Employees (`Staff`)
+- `StaffDesk` is the only writer: `draft, rename, newVersion, write, discard, move, moveVersion, place, wouldChange`, and to read `missing, trial, may, openOrders, pool`. `StaffMoves` is the closed list of moves, each with the permission it takes.
+- States: draft, testing, in_review, approved, active or limited, suspended, retired. `limited` is what passed only part of its tests.
+- `$deployment->isAtWork()` asks state, days and that somebody who reaches the office answers for it. `isSetToWork()` is the state alone; so is a query on the column.
+- Whether a version is tested: `StaffDesk::trial($version)`, never `Trials::last()` alone.
+- Rows have a lock: employees, departments and colleagues take the `lock_version` that was shown (409 `changed_meanwhile`). Hand in a row read fresh.
+- `Terms::read($version->terms)` is the one typed reading of the terms; `Terms::between($a, $b)` says what changed and what of it is material. `TermsCheck::over` is the one check.
+- `TemplateCatalogue`: 53 roles in 10 departments, `resources/workforce/roles/*.php`; `DEPARTMENTS` are also the words of the rooms.
+- **A new permission** goes into one half of `Staff\RightsOfEmployees` (an employee may hold it, or people only).
+- `DepartmentDesk`, `PeopleDesk`: departments and people of the platform as colleagues. `standsAs()` null means that nobody said, and is shown so.
+- Name, face and link of whoever it is: `Who`.
+
+## Work (`Orders`, on the one task board)
+- Give: `OrderBoard::give(new OrderDraft(title, purpose, to, …), ActingFor)` gives `Given {order, created, problems}`; the same work asked twice is one order. An alert gives `about` and `evidence`: it is taken up again only on other evidence.
+- Every change goes through `OrderBoard` (`move, needs, answer, redirect, reassign, start, pause, goOn, cancel, reopen, close, stopped`), `$seen` is the `lock_version`. `OrderMoves` is the closed list. `Completed` needs a result that passed.
+- An approval that was given: `move($order, Stage::Queued, $by, facts: ['approval' => $id])`; its aim must be the present one.
+- Work of a project: bind `Contracts\Projects`. To be found by the search of the center: tag `Contracts\Searched`.
+- Who has a task, for older pages too: `WhoHasIt::of($task, $reader)`. A task of an employee says so by its name in the language of the reader.
+- `premier:before-older-release --to=v5|v4` hands the work of employees to whoever answers for them.
+
+## Skills (`Skills`)
+- `SkillDesk::use(ActingFor, string $key, array $input, ?Pulse): SkillResult` is the only way to run one. `SkillCatalogue::{all,get,has}`; whether one is ready in an office for a reader: `SkillStandings::in($office, $reader)`.
+- A result says `state, why, figures, tables, findings, sources, coverage, unknown, made, words`; for people `Told::result`, for a model `Told::forAModel` and nothing else.
+- Skills another piece answers (`open_task`, `schedule_work`, `message_a_colleague`, `notify`, `ask_approval`, `review_work` …): implement `AnswersASkill` and tag the class; until then they say `its_piece_is_not_there`.
+- A skill is on only after a review with a password, version by version.
+
+## Money (`Costs`)
+- `PursesOfRuns::ofRun($run, $acting, $estimate)`; before each step `allows(Amounts)`; on no, `why()` becomes the reason of the order and `again()` the time to look again; `close()` at the end.
+- Nothing is paid until a budget of the office that names the provider is in force. Without one, engines go on for nothing.
+- `Ledger::of($office, 'order'|'project'|'department'|'deployment'|'run', $id)`; charged, estimated and held stay apart. In a page only with `workforce.view_costs`.
+- Who is free and what waits: `Load`.
+
+## What is known (`Knowledge`)
+- `Recall::for(ActingFor, string $about, RecallLimits)`: only what the person and the employee may read, with its source. Call it outside a ceiling of your own.
+- `Keeper::propose|remember(ActingFor, ToKeep)`: what an employee calls a fact is kept as an inference until a person says otherwise.
+- A new kind of record to be recalled: a class with `Knowledge\Source`, tagged with it.
+- Words for a model: `ToldToAModel::of(...)`: names and ways to reach people are out, text is fenced as data.
+
+## The house of an office (`Office`)
+- `Seats::settle($office, $why)` after every change of the registry, inside its transaction; it never throws. `Seats::of($office)`: who sits where.
+- `HouseRule`, `LayoutRules`, `LayoutPlanner`: the rule of the floors and the law of what can be built, the same as `resources/js/office/plan.js` and `samples.js`; both read one file of cases, and both change together.
+- What a move would do, with desk and work in hand: `GET deployments/{d}/moves`.
+
+## The picture (`resources/js/office`)
+The engine knows neither the server nor Vue: `openOffice(canvas, …)`, `openTable(…)`, what goes in and out in `contract.js` and the readme. Loaded only when it is shown. To look at it: `node tools/office/look.mjs`.
+
+## Pages
+Shared parts, the frame and how a page is listed: `resources/js/components/workforce/README.md`. A page has its row in `Domain/Navigation/Pages/WorkforcePages.php` and none before it stands. Words in `resources/js/i18n/workforce/<piece>.{en,ar}.js`. The answer says in `may` what the reader may do: a button is shown by that alone.
+
+## Tests
+`Tests\Support\WorkforceWorld`: offices `$oursOffice, $twoBooksOffice, $ownBooksOffice, $plannedOffice, $theirsOffice, $groupOffice`, people `$owner, $insider, $stranger, $half, $adviser`; `employ`, `order`, `inOffice`, `pastTheDoors`, `putOffice`, `callAs`, `skillsAreThere`, `testsSay`. Beside it `WorkInAnOffice`, `SkillWorld`, `PaysForTheWorkforce`, `RemembersInAnOffice`.
+Take your permissions out of `ITS_PIECE_COMES` in `PermissionCatalogueTest`; a table stands in `docs/v6/data/<piece>.md` with `Class::test`; an address has its line in `GenerateOpenApi`; a limit stands in `docs/LIMITS.md`; states have their words (`EveryStateHasWordsTest`), acts on the trail their names (`ActsOnTheTrailAreNamedTest`).

@@ -21,3 +21,5 @@ Settled by us within what is approved, and open to a word of the owner at any ti
 | Lifting an emergency stop of an office | Only by whoever governs or administers the center, with a reason. A pause is lifted by whoever may set it |
 | Who arranges an office, moves desks and chooses looks | `workforce.design_office`, which nobody has until the owner gives it. A person chooses their own look |
 | An empty room | Given back after 30 days, unless it was arranged by hand |
+| Going on again after a suspension | Whoever may stop an employee (`workforce.stop`) may also let them go on, whoever stopped them: they come back exactly as they were before, never with more. Lifting a limit that belongs to their appointment asks for `workforce.appoint` |
+| What an employee may be allowed at all | A closed list. Reading how old the mirror is and what failed in it belongs to it, for whoever looks after the data; choosing and changing models, rights, budgets and users never does |

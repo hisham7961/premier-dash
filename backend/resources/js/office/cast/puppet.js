@@ -4,6 +4,7 @@ import { clad, cloth, dyeIt } from './dress.js';
 import { Face, faceShifts } from './face.js';
 import { ACTIONS, Doings } from './movements.js';
 import { Bones, HEAD, HOLDS } from './skeleton.js';
+import { Steps } from './steps.js';
 import { thing } from './things.js';
 import { chance, clamp, nearer, turnOf, turnTimes } from './turns.js';
 
@@ -50,6 +51,7 @@ export class Puppet {
     constructor({ base, clips, paint, being, look, seed, kind, wantNear, invalidate, quality }) {
         Object.assign(this, { base, clips, paint, being, invalidate, wantNear, quality });
         this.seed = chance(seed);
+        this.first = chance(`${seed} first`)();
         this.scale = base.tall;
         this.object = new Group();
         this.inner = new Group();
@@ -73,6 +75,9 @@ export class Puppet {
         this.inner.add(this.mesh);
         this.level = 'middle';
         this.body = new Bones(base.places, kind);
+        this.steps = new Steps();
+        this.where = { x: 0, z: 0, yaw: 0, scale: 1 };
+        this.stride = 1;
         this.doings = new Doings(clips, this.seed);
         this.face = new Face(this.seed);
         this.shifts = new Float32Array(base.faceCount * 6);
@@ -106,7 +111,9 @@ export class Puppet {
 
     act(action, { fade, speed = 1 } = {}) {
         const name = action in ACTIONS ? action : 'stand';
-        const own = name.startsWith('turn_') ? speed * 1.5 : name === 'walk' ? speed * this.doings.own.speed : speed;
+        // whoever goes slowly takes fewer steps and shorter ones, each by its part
+        this.stride = name === 'walk' ? Math.min(1, Math.sqrt(speed)) : 1;
+        const own = name.startsWith('turn_') ? speed * 1.5 : name === 'walk' ? (speed / this.stride) * this.doings.own.speed : speed;
         const doing = this.doings.start(name, { fade, speed: own, table: this.body.fit.on });
         this.dirty = true;
         this.invalidate();
@@ -124,15 +131,38 @@ export class Puppet {
         this.dirty = true;
     }
 
-    /** A folder, a tablet or a cup in the hand; it lies on the table, or on the knees, while somebody sits. */
-    hold(what) {
+    /**
+     * A folder, a tablet or a cup in the hand; it lies on the table, or on the knees, while somebody sits. `from`: the point
+     * of the world where another had it, from there it comes. Whoever sits at a table and is to have nothing any more takes
+     * it down beside him, and there it is gone.
+     */
+    hold(what, from = null) {
         const name = what in HOLDS ? what : null;
-        if (name === (this.carried?.name ?? null)) return;
+        if (name === (this.carried?.name ?? null)) { this.puts = false; return; }
+        if (!name && this.away > 0.5 && this.body.fit.on && this.level !== 'away') { this.puts = true; this.dirty = true; this.invalidate(); return; }
         if (this.carried) this.inner.remove(this.carried.mesh);
+        this.puts = false;
+        this.comes = null;
         this.carried = name ? { name, mesh: thing(name, this.paint) } : null;
+        if (name && from) {
+            this.object.updateWorldMatrix(true, false);
+            const at = new Vector3(from.x, from.y, from.z).applyMatrix4(back.copy(this.object.matrixWorld).invert()).divideScalar(this.scale);
+            this.comes = { at, t: 0 };
+        }
         if (name) { this.inner.add(this.carried.mesh); this.body.hold = HOLDS[name]; this.away = this.body.low > 0.5 ? 1 : 0; }
         this.dirty = true;
         this.invalidate();
+    }
+
+    /** Holds out what he has, or takes it back to his side. */
+    offer(yes) { this.offers = Boolean(yes); this.dirty = true; this.invalidate(); }
+
+    /** Where the thing in his hand is in the world, for whoever takes it. */
+    thingAt() {
+        if (!this.carried) return null;
+        this.object.updateWorldMatrix(true, false);
+        const { x, y, z } = point.copy(this.carried.mesh.position).multiplyScalar(this.scale).applyMatrix4(this.object.matrixWorld);
+        return { x, y, z };
     }
 
     /** Fainter, for somebody who comes in or leaves: 0 to 1. */
@@ -165,18 +195,31 @@ export class Puppet {
         const wait = LEVELS[this.quality].wait.find(([from]) => px >= from)[1];
         if (this.owed < wait && !changed) return false;
         if (calm && !changed && this.doings.settled && !this.sound && !this.moving()) { this.owed = 0; return false; }
-        const own = Math.min(this.owed, 0.25);
+        const own = Math.min(Math.max(this.owed, 0), 0.25);
         this.owed = 0;
+        if (this.first) { this.owed = -this.first * wait; this.first = 0; } // not all of a floor at the same picture
         this.dirty = false;
         this.gaze(own, calm);
         this.arm(own);
         this.body.reckon(this.doings.reckon());
+        this.stand(own);
         this.lay();
         this.write(own, calm);
         return true;
     }
 
-    moving() { return ['walk', 'turn_left', 'turn_right'].includes(this.doings.now.action); }
+    /** The feet on the floor they stand on; from afar nobody sees them. */
+    stand(dt) {
+        if (this.level === 'away' || this.level === 'far') { this.steps.forget(); return; }
+        const { position, rotation } = this.object;
+        const { action } = this.doings.now;
+        const how = action === 'walk' ? 'walk' : action.startsWith('turn_') ? 'turn' : this.body.low > 0.35 ? 'sit' : 'stand';
+        Object.assign(this.where, { x: position.x, z: position.z, yaw: rotation.y, scale: this.scale });
+        this.steps.hold(this.body, this.where, dt, how, this.stride);
+        if (this.steps.going) this.dirty = true;
+    }
+
+    moving() { return this.steps.going || this.puts || Boolean(this.comes) || ['walk', 'turn_left', 'turn_right'].includes(this.doings.now.action); }
 
     show(level) {
         if (level === 'near' && !this.fine) {
@@ -199,9 +242,13 @@ export class Puppet {
     arm(dt) {
         const { body } = this;
         const sits = body.low > 0.45;
-        const goal = this.carried && !sits ? 1 : 0;
+        const goal = this.carried && (!sits || this.puts) ? 1 : 0;
         body.held = body.held + clamp(goal - body.held, -dt / 0.32, dt / 0.32);
-        this.away = clamp(this.away + (sits ? dt : -dt) / 0.4, 0, 1);
+        body.gives += clamp((this.offers && this.carried ? 1 : 0) - body.gives, -dt / 0.5, dt / 0.5);
+        this.away = clamp(this.away + (sits && !(this.puts && body.held >= 1) ? dt : -dt) / 0.4, 0, 1);
+        if (this.comes) { this.comes.t += dt / 0.45; if (this.comes.t >= 1) this.comes = null; }
+        if (this.puts && (!sits || this.away <= 0)) { this.puts = false; this.away = 0; this.hold(null); }
+        if (this.puts || this.comes || (body.gives > 0 && body.gives < 1)) this.dirty = true;
     }
 
     /** What is held or used is put where the hand, or the table, has it. */
@@ -236,6 +283,7 @@ export class Puppet {
             mesh.position.lerp(rests, part);
             mesh.quaternion.slerp(carried.name === 'cup' ? UPRIGHT : FLAT, part);
         }
+        if (this.comes) { const t = this.comes.t; mesh.position.lerp(this.comes.at, 1 - t * t * (3 - 2 * t)); }
     }
 
     /** Head and eyes towards a point: the head as far as a neck goes, the eyes the rest. */
