@@ -16,7 +16,7 @@ final class ModeRequest extends FormRequest
             'scope' => ['required', 'string', 'in:office,floor,room'],
             'id' => ['required_unless:scope,office', 'prohibited_if:scope,office', 'nullable', 'string', 'max:24'],
             'by_hand' => ['required', 'boolean'],
-            'seen' => ['required', 'integer', 'min:1'],
+            'seen' => ['required', 'integer', 'min:1', 'max:2147483647'],
         ];
     }
 }

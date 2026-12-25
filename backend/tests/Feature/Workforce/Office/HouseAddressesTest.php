@@ -166,6 +166,7 @@ final class HouseAddressesTest extends TestCase
         $this->asks($this->arranger, 'GET', "layout/versions/{$first}")->assertOk()->assertJsonPath('data.version.number', $first);
         $this->asks($this->arranger, 'POST', 'layout/versions/'.$house['version']['number'].'/restore', ['seen' => $house['version']['number']])->assertUnprocessable()->assertJsonPath('problems', ['version_holds_already']);
         $this->asks($this->arranger, 'GET', 'layout/versions/999')->assertNotFound();
+        $this->asks($this->arranger, 'GET', 'layout/versions/9999999999')->assertNotFound();
     }
 
     #[Test]

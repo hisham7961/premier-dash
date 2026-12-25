@@ -5,21 +5,21 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Offices;
 
 use App\Domain\Access\EntityClock;
-use App\Domain\Access\LegalEntityContext;
+use App\Domain\Support\ReadOnce;
 use App\Models\LegalEntity;
 use App\Models\WorkforceOffice;
 use Carbon\CarbonImmutable;
 
-/** Which day it is in an office: that of its company, and in a group that of the company named first. */
+/**
+ * Which day it is in an office: that of its company, and in a group that of the company named first. It is asked by
+ * jobs and sweeps as well, before any company is in scope, and tells nothing of the company but its day.
+ */
 final readonly class OfficeClock
 {
-    public function __construct(private EntityClock $clock, private LegalEntityContext $entities) {}
+    public function __construct(private EntityClock $clock) {}
 
     public function today(WorkforceOffice $office): CarbonImmutable
     {
-        $legalEntityId = $office->companyIds()[0];
-
-        // Also in upkeep, where nobody's companies are in reach: all that is said of the company is the day.
-        return $this->entities->runOnly($legalEntityId, fn (): CarbonImmutable => $this->clock->today(LegalEntity::query()->findOrFail($legalEntityId)));
+        return ReadOnce::of('today in the office '.$office->id, fn (): CarbonImmutable => $this->clock->today(LegalEntity::query()->withoutGlobalScopes()->findOrFail($office->companyIds()[0])));
     }
 }

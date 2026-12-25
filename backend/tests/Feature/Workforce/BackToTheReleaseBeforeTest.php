@@ -35,7 +35,7 @@ final class BackToTheReleaseBeforeTest extends TestCase
 
         // Everything from the first table of the workforce on, whatever pieces came since.
         $files = array_values(array_filter(glob(database_path('migrations/*.php')) ?: [], static fn (string $file): bool => basename($file) >= '2027_07_01_091000'));
-        $this->assertGreaterThanOrEqual(7, count($files));
+        $this->assertGreaterThanOrEqual(8, count($files));
         $steps = array_map(static fn (string $file): Migration => require $file, $files);
 
         foreach (array_reverse($steps) as $step) {

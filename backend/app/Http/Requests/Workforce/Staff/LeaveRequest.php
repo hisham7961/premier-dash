@@ -13,6 +13,7 @@ final class LeaveRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'lock_version' => ['required', 'integer', 'min:1'],
             'successor_user_id' => ['nullable', 'integer', 'min:1'],
         ];
     }

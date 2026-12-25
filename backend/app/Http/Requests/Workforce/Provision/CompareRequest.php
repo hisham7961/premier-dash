@@ -13,8 +13,8 @@ final class CompareRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'from' => ['required', 'integer', 'min:1'],
-            'to' => ['required', 'integer', 'min:1', 'different:from'],
+            'from' => ['required', 'integer', 'min:1', 'max:2147483647'],
+            'to' => ['required', 'integer', 'min:1', 'max:2147483647', 'different:from'],
         ];
     }
 }

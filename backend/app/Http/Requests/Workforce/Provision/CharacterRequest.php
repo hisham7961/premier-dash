@@ -16,7 +16,7 @@ final class CharacterRequest extends FormRequest
             'stone' => ['required_without_all:wood,accent', 'string', 'max:12'],
             'wood' => ['sometimes', 'string', 'max:12'],
             'accent' => ['sometimes', 'string', 'max:12'],
-            'seen' => ['required', 'integer', 'min:1'],
+            'seen' => ['required', 'integer', 'min:1', 'max:2147483647'],
         ];
     }
 }

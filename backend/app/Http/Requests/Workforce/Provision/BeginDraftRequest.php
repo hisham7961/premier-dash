@@ -13,7 +13,7 @@ final class BeginDraftRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'from' => ['nullable', 'integer', 'min:1'],
+            'from' => ['nullable', 'integer', 'min:1', 'max:2147483647'],
         ];
     }
 }

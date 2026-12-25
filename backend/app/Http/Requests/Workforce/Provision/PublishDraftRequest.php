@@ -14,7 +14,7 @@ final class PublishDraftRequest extends FormRequest
     {
         return [
             'lock_version' => ['required', 'integer', 'min:1'],
-            'seen' => ['nullable', 'integer', 'min:1'],
+            'seen' => ['nullable', 'integer', 'min:1', 'max:2147483647'],
             'note' => ['nullable', 'string', 'max:500'],
         ];
     }

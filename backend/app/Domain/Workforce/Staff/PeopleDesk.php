@@ -32,6 +32,9 @@ use Illuminate\Support\Facades\DB;
  *
  * Whoever leaves hands over first: what they answer for, manage or review goes to somebody who is named, and work
  * that is open on their name stands in the way until the board gave it to another.
+ *
+ * The colleague handed in is the one its reader saw: one that was read before somebody else changed them is refused
+ * with `changed_meanwhile`. What they say of themselves is on no form of anybody else and is not counted.
  */
 final readonly class PeopleDesk
 {
@@ -60,7 +63,7 @@ final readonly class PeopleDesk
 
             if ($problems === []) {
                 $person ??= new WorkforcePerson(['office_id' => $office->id, 'user_id' => $user]);
-                $person->fill(['from_on' => $today, 'until_on' => null] + ($back ? ['standing_at' => null, 'standing' => 'available', 'standing_until' => null] : []));
+                $person->fill(['from_on' => $today, 'until_on' => null] + ($back ? ['standing_at' => null, 'standing' => 'available', 'standing_until' => null, 'lock_version' => $person->lock_version + 1] : []));
                 $person->fill(array_intersect_key($given, self::GIVEN))->save();
                 $this->happened('workforce.person.taken_in', 'taken_in', $office, $person, $by);
             }
@@ -83,6 +86,11 @@ final readonly class PeopleDesk
 
         return $this->deciding($office, $by, Permissions::WORKFORCE_STAFF, function () use ($person, $office, $given, $by): array {
             $now = WorkforcePerson::query()->lockForUpdate()->findOrFail($person->id);
+
+            if ($now->lock_version !== $person->lock_version) {
+                return ['changed_meanwhile'];
+            }
+
             $given = array_diff_key(array_intersect_key($given, self::GIVEN), ['until_on' => true]);
             $problems = [
                 ...($now->isHereOn($this->clock->today($office)->toDateString()) || $now->from_on?->isFuture() ? [] : ['has_left']),
@@ -92,9 +100,10 @@ final readonly class PeopleDesk
             if ($problems === []) {
                 $now->fill($given);
                 $changed = array_keys($now->getDirty());
-                $now->save();
 
                 if ($changed !== []) {
+                    $now->lock_version++;
+                    $now->save();
                     $this->happened('workforce.person.changed', 'changed', $office, $now, $by, ['changed' => $changed]);
                 }
 
@@ -198,6 +207,11 @@ final readonly class PeopleDesk
 
         return $this->deciding($office, $by, Permissions::WORKFORCE_APPOINT, function () use ($person, $office, $successor, $by): array {
             $now = WorkforcePerson::query()->lockForUpdate()->findOrFail($person->id);
+
+            if ($now->lock_version !== $person->lock_version) {
+                return ['changed_meanwhile'];
+            }
+
             $behind = $this->leavesBehind($now);
             $today = $this->clock->today($office)->toDateString();
             $hands = array_filter(array_diff_key($behind, ['open_orders' => true])) !== [];
@@ -222,12 +236,12 @@ final readonly class PeopleDesk
                 }
             }
 
-            WorkforceDepartment::query()->whereKey($behind['departments'])->update(['manager_user_id' => $successor?->id, 'updated_at' => now()]);
-            WorkforcePerson::query()->whereKey($behind['people'])->where('user_id', '<>', $successor?->id)->update(['manager_user_id' => $successor?->id, 'updated_at' => now()]);
-            WorkforcePerson::query()->whereKey($behind['people'])->where('user_id', $successor?->id)->update(['manager_user_id' => null, 'updated_at' => now()]);
+            WorkforceDepartment::query()->whereKey($behind['departments'])->update(['manager_user_id' => $successor?->id, 'lock_version' => DB::raw('lock_version + 1'), 'updated_at' => now()]);
+            WorkforcePerson::query()->whereKey($behind['people'])->where('user_id', '<>', $successor?->id)->update(['manager_user_id' => $successor?->id, 'lock_version' => DB::raw('lock_version + 1'), 'updated_at' => now()]);
+            WorkforcePerson::query()->whereKey($behind['people'])->where('user_id', $successor?->id)->update(['manager_user_id' => null, 'lock_version' => DB::raw('lock_version + 1'), 'updated_at' => now()]);
             // Yesterday was the last day, unless they came today.
             $last = $this->clock->today($office)->subDay()->toDateString();
-            $now->update(['until_on' => $now->from_on !== null && $now->from_on->toDateString() > $last ? $now->from_on->toDateString() : $last]);
+            $now->update(['lock_version' => $now->lock_version + 1, 'until_on' => $now->from_on !== null && $now->from_on->toDateString() > $last ? $now->from_on->toDateString() : $last]);
             $person->setRawAttributes($now->getAttributes(), true)->unsetRelations();
             $this->happened('workforce.person.left', 'left', $office, $now, $by, ['successor' => $successor?->id] + $behind);
 

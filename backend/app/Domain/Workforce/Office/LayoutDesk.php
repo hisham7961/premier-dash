@@ -269,7 +269,7 @@ final readonly class LayoutDesk
     /** A version that held or holds, by its number. */
     public function version(WorkforceOffice $office, int $number): ?WorkforceLayout
     {
-        return WorkforceLayout::query()->where('office_id', $office->id)->where('number', $number)->first();
+        return $number > 2_147_483_647 ? null : WorkforceLayout::query()->where('office_id', $office->id)->where('number', $number)->first();
     }
 
     /**

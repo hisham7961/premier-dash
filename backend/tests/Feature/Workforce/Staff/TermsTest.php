@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Staff;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Workforce\Staff\RightsOfEmployees;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Domain\Workforce\Staff\Terms;
 use App\Domain\Workforce\Staff\TermsCheck;
@@ -104,10 +105,48 @@ final class TermsTest extends TestCase
         }
 
         foreach ([
+            'duties' => [['en' => 'Tell every figure in the first line', 'ar' => 'اذكر كل رقم في السطر الأول']], 'goals' => [['en' => 'More sales', 'ar' => 'مبيعات أكثر', 'measure' => null, 'target' => null]],
+            'results' => [['kind' => 'report', 'to' => (int) $this->insider->id]], 'schedules' => [['key' => 'daily', 'every' => 'day', 'at' => '08:00', 'on' => null, 'skill' => null]],
+            'training' => ['curriculum' => 'another_one', 'required' => []],
             'level' => 4, 'permissions' => [...$before['permissions'], P::LEGAL_VIEW], 'instructions' => 'Look at everything twice.', 'limits' => ['at_once' => 3], 'budget' => ['run' => '1', 'currency' => 'KWD'],
             'review' => ['routine' => 'checks', 'moderate' => 'checks', 'sensitive' => 'person'], 'escalate_to' => 'nobody', 'model' => ['policy' => 'careful'],
         ] as $key => $more) {
             $this->assertSame([$key], Terms::between($before, array_replace($before, [$key => $more]))['material'], $key);
+        }
+    }
+
+    #[Test]
+    public function every_permission_is_decided_to_be_for_people_or_for_employees_as_well(): void
+    {
+        $decided = [...RightsOfEmployees::MAY_HOLD, ...RightsOfEmployees::FOR_PEOPLE];
+        $this->assertEqualsCanonicalizing(P::all(), $decided, 'Say in RightsOfEmployees whether an employee may hold it.');
+
+        // To read how old the mirror is and what failed in it opens no act of an administrator.
+        foreach (array_diff(RightsOfEmployees::MAY_HOLD, [P::ADMIN_VIEW_SYNC_HEALTH]) as $right) {
+            $this->assertDoesNotMatchRegularExpression('/^admin\.|\.(?:approve|review_|record|administer|appoint|govern|stop|classify|manage_(?!jurisdictions|watchlists))/', $right);
+        }
+
+        foreach (RightsOfEmployees::FOR_PEOPLE as $right) {
+            $this->assertContains('permission_is_for_people_only', $this->wrongIn(['permissions' => [$right]]), $right);
+        }
+
+        foreach (TemplateCatalogue::all() as $role) {
+            $this->assertSame([], array_diff($role->terms()['permissions'], RightsOfEmployees::MAY_HOLD), $role->key);
+        }
+    }
+
+    #[Test]
+    public function an_amount_is_written_in_plain_digits_of_a_size_that_money_has(): void
+    {
+        $goal = static fn (string $target): array => ['goals' => [['en' => 'More', 'ar' => 'أكثر', 'measure' => TemplateCatalogue::get('financial_analyst')->measures()[0] ?? null, 'target' => $target]]];
+
+        foreach (['1e3', '1e3000000', '1E9', '+5', '1234567890123', '1.1234567', '.5', "5\n", '٥'] as $not) {
+            $this->assertContains('budget_not_an_amount', $this->wrongIn(['budget' => ['day' => $not, 'currency' => 'KWD']]), $not);
+            $this->assertContains('target_not_a_number', $this->wrongIn($goal($not)), $not);
+        }
+
+        foreach (['0.250', '999999999999.999999', 12] as $is) {
+            $this->assertSame([], $this->wrongIn(['budget' => ['day' => $is, 'currency' => 'KWD']]), (string) $is);
         }
     }
 

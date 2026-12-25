@@ -13,7 +13,7 @@ final class GoBackRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'seen' => ['required', 'integer', 'min:1'],
+            'seen' => ['required', 'integer', 'min:1', 'max:2147483647'],
             'note' => ['nullable', 'string', 'max:500'],
         ];
     }
