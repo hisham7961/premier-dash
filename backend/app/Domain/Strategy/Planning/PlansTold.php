@@ -57,7 +57,7 @@ final readonly class PlansTold implements IsFoundBySearch, SaysWhatWaits, Speaks
             $cards[] = $health === null
                 ? new TowerCard('plans.health', Said::of('strategy_plans.health.name'), TowerCard::UNKNOWN, Said::of('strategy_plans.tower.no_health'), link: PlanPages::HEALTH)
                 : new TowerCard('plans.health', Said::of('strategy_plans.health.name'), $health->value === null ? TowerCard::UNKNOWN : ($health->blockers === [] ? TowerCard::PLAIN : TowerCard::WATCH), $health->value === null
-                    ? Said::of('strategy_plans.tower.too_little') : Said::of('strategy_plans.tower.health', ['value' => (string) BigDecimal::of((string) $health->value)->toScale(1, RoundingMode::Down)->strippedOfTrailingZeros()]), asOf: $health->worked_on->toDateString(), coverage: $health->coverage, link: PlanPages::HEALTH);
+                    ? Said::of('strategy_plans.tower.too_little') : Said::of('strategy_plans.tower.health', ['value' => self::asOnItsPage((string) $health->value)]), asOf: $health->worked_on->toDateString(), coverage: $health->coverage, link: PlanPages::HEALTH);
         }
 
         if ($plan->isEmpty()) {
@@ -152,12 +152,18 @@ final readonly class PlansTold implements IsFoundBySearch, SaysWhatWaits, Speaks
 
         return new PortfolioRow($company, [
             // Companies of different kinds do not stand in one line, so the kind is part of the name of the line.
-            new PortfolioFact(StrategicHealth::MODEL.'.'.($model ?? 'unknown_kind'), Said::of('strategy_plans.portfolio.health', ['kind' => $model === null ? Said::of('strategy_plans.portfolio.unknown_kind') : $model]),
-                value: $health?->value === null ? null : (string) $health->value, whyNone: $health?->value === null ? $why($isLess ? 'not_shown' : ($health === null ? 'not_yet' : 'too_little')) : null,
+            new PortfolioFact(StrategicHealth::MODEL.'.'.($model ?? 'unknown_kind'), Said::of('strategy_plans.portfolio.health', ['kind' => StrategicHealth::kindInWords($model)]),
+                value: $health?->value === null ? null : self::asOnItsPage((string) $health->value), whyNone: $health?->value === null ? $why($isLess ? 'not_shown' : ($health === null ? 'not_yet' : 'too_little')) : null,
                 asOf: $health?->worked_on->toDateString(), coverage: $health?->coverage, link: PlanPages::HEALTH),
             new PortfolioFact('plans.in_force', Said::of('strategy_plans.portfolio.in_force'), value: (string) count($plans), link: PlanPages::ALL),
             new PortfolioFact('plans.late', Said::of('strategy_plans.portfolio.late'), value: $plans === [] ? null : (string) $this->late($plans, $company), whyNone: $plans === [] ? Said::of('strategy_plans.tower.no_plan') : null, link: PlanPages::INITIATIVES),
         ], $isLess);
+    }
+
+    /** One decimal, and what follows it is cut, as the page of the health shows it. */
+    private static function asOnItsPage(string $value): string
+    {
+        return (string) BigDecimal::of($value)->toScale(1, RoundingMode::Down)->strippedOfTrailingZeros();
     }
 
     private function health(): ?StrategyScore

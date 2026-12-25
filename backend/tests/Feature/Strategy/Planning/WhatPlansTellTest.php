@@ -15,6 +15,7 @@ use App\Domain\Strategy\Planning\PlanLinks;
 use App\Domain\Strategy\Planning\PlansAtWork;
 use App\Domain\Strategy\Planning\PlansTold;
 use App\Domain\Strategy\Planning\ReviewsPlansWeekly;
+use App\Domain\Strategy\Planning\StrategicHealth;
 use App\Domain\Strategy\Ports\LegalStanding;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Knowledge;
@@ -72,6 +73,16 @@ final class WhatPlansTellTest extends TestCase
 
         $cards = $this->readingAs($this->insider, fn (): array => app(PlansTold::class)->cards(new TowerAsk($this->who()->without($this->insider), $this->insider, DateRange::of('2026-07-01', '2026-07-31'))));
         $this->assertSame('It stands at 57.9 of 100.', $cards[0]->said->in('en'));
+
+        $row = $this->readingAs($this->insider, fn () => app(PlansTold::class)->row($this->ours, $this->insider));
+        $this->assertSame('57.9', $row->facts[0]->value);
+    }
+
+    #[Test]
+    public function what_a_company_lives_of_is_named_in_words_beside_its_health(): void
+    {
+        $this->assertSame(['en' => 'Commission, Sells goods', 'ar' => 'عمولات، بيع البضائع'], StrategicHealth::kindInWords('commission+sells_goods'));
+        $this->assertSame('strategy_plans.portfolio.unknown_kind', StrategicHealth::kindInWords(null)->key);
     }
 
     #[Test]
