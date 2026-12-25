@@ -45,7 +45,7 @@ final class RivalComparisonController extends Controller
         $all = $this->mayRead($who, RivalDesk::reader($request));
         $parties = RivalBook::followed()->orderByRaw("case state when 'confirmed' then 0 else 1 end")->orderBy('name')->orderBy('id')->get();
         $chosen = $this->chosen($request, $all, $parties->modelKeys());
-        $rivals = $this->rivals($request, $parties);
+        $rivals = $this->rivals($request, $parties, $chosen);
         $rows = $this->comparison->of($who, $chosen, $rivals->modelKeys(), $request->validated('price', StrategyRivalPrice::LIST));
 
         return response()->json([
@@ -68,7 +68,7 @@ final class RivalComparisonController extends Controller
         $who = $this->desk->knows($entity);
         $key = $request->validated('offers.0');
         $offer = $this->mayRead($who, RivalDesk::reader($request))[$key ?? ''] ?? throw (new ModelNotFoundException)->setModel(OurOffer::class);
-        $rivals = $this->rivals($request, RivalBook::followed()->orderBy('name')->orderBy('id')->get());
+        $rivals = $this->rivals($request, RivalBook::followed()->orderBy('name')->orderBy('id')->get(), [$offer]);
         $row = $this->comparison->of($who, [$offer], $rivals->modelKeys(), $request->validated('price', StrategyRivalPrice::LIST), withRealized: false)[0];
         $since = now()->subMonths((int) $request->validated('months', 12))->toDateString();
         $overTime = $this->comparison->overTime($row, $since, $this->offers->money($who)[1]);
@@ -141,22 +141,29 @@ final class RivalComparisonController extends Controller
             return array_map(static fn (string $key): OurOffer => $all[$key], $keys);
         }
 
-        $beside = StrategyItemMatch::query()->where('verdict', '!=', StrategyItemMatch::REFUSED)->whereHas('item', static fn (Builder $item): Builder => $item->whereIn('strategy_party_id', $partyIds)->whereNull('gone_since'))->distinct()->pluck('offer_key')->flip();
+        $beside = $this->somethingBeside($partyIds)->distinct()->pluck('offer_key')->flip();
         $some = array_filter($all, static fn (OurOffer $one): bool => isset($beside[$one->key]) && ($request->validated('kind') === null || $one->kind === $request->validated('kind')));
 
         return array_slice(array_values($some), 0, self::MOST_OFFERS);
     }
 
     /**
+     * Those that were asked for, or the first of those that have something beside these offers of ours.
+     *
      * @param  Collection<int, StrategyParty>  $parties
+     * @param  list<OurOffer>  $offers
      * @return Collection<int, StrategyParty>
      */
-    private function rivals(CompareRequest $request, Collection $parties): Collection
+    private function rivals(CompareRequest $request, Collection $parties, array $offers): Collection
     {
         $ids = array_values(array_unique(array_map(static fn (mixed $one): int => StrategyParty::whichCountsFor((int) $one), $request->validated('rivals', []))));
 
         if ($ids === []) {
-            return $parties->take(self::MOST_RIVALS)->values();
+            $beside = $this->somethingBeside($parties->modelKeys())->whereIn('offer_key', array_map(static fn (OurOffer $one): string => $one->key, $offers))
+                ->with('item')->get()->map(static fn (StrategyItemMatch $one): int => (int) $one->item->strategy_party_id)->flip();
+
+            // The others follow in the order they were in.
+            return $parties->sortByDesc(static fn (StrategyParty $one): bool => $beside->has((int) $one->id))->take(self::MOST_RIVALS)->values();
         }
 
         if (array_diff($ids, $parties->modelKeys()) !== []) {
@@ -164,5 +171,17 @@ final class RivalComparisonController extends Controller
         }
 
         return $parties->sortBy(static fn (StrategyParty $one): int => (int) array_search($one->id, $ids, true))->only($ids)->values();
+    }
+
+    /**
+     * What of these competitors stands beside an offer of ours, unless somebody said that it does not belong there.
+     *
+     * @param  list<int>  $partyIds
+     * @return Builder<StrategyItemMatch>
+     */
+    private function somethingBeside(array $partyIds): Builder
+    {
+        return StrategyItemMatch::query()->where('verdict', '!=', StrategyItemMatch::REFUSED)
+            ->whereHas('item', static fn (Builder $item): Builder => $item->whereIn('strategy_party_id', $partyIds)->whereNull('gone_since'));
     }
 }

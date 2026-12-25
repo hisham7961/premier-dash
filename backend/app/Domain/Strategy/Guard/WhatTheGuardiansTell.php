@@ -6,6 +6,7 @@ namespace App\Domain\Strategy\Guard;
 
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Strategy\Contracts\BriefAsk;
 use App\Domain\Strategy\Contracts\BriefFact;
 use App\Domain\Strategy\Contracts\BriefPart;
@@ -120,6 +121,12 @@ final class WhatTheGuardiansTell implements IsFoundBySearch, SaysWhatWaits, Spea
         return new Found(self::INCIDENT, (int) $one->id, $one->titled[app()->getLocale()] ?? $one->titled['en'], GuardPages::incident($one), Said::of('strategy_guard.states.'.$one->state));
     }
 
+    /** The last day it was found in. What it warns of is still to come where it looks ahead, and then it stands under the day it was found. */
+    private static function dayOf(StrategyIncident $one): string
+    {
+        return min($one->on_day->toDateString(), BusinessTime::dayOf($one->last_changed_at));
+    }
+
     public function part(BriefAsk $ask): ?BriefPart
     {
         $company = (int) $ask->who->company->id;
@@ -130,7 +137,7 @@ final class WhatTheGuardiansTell implements IsFoundBySearch, SaysWhatWaits, Spea
             ->sortBy(static fn (StrategyIncident $one): array => [Watching::rank($one->severity), -$one->id])->take($ask->most(self::IN_A_BRIEF))
             ->map(static fn (StrategyIncident $one): BriefFact => new BriefFact(
                 $one->state === StrategyIncident::SETTLED ? Said::of('strategy_guard.over', ['title' => $one->titled]) : self::titled($one), $one->state === StrategyIncident::SETTLED ? Severity::LOW : $one->severity,
-                $one->on_day->toDateString(), needs: $one->needs, link: GuardPages::incident($one), about: 'incident:'.$one->id.':'.$one->reopened_times,
+                self::dayOf($one), needs: $one->needs, link: GuardPages::incident($one), about: 'incident:'.$one->id.':'.$one->reopened_times,
             ))->values()->all();
         $measured = StrategyRemedy::query()->where('legal_entity_id', $company)->where('measured_at', '>=', $from)->where('measured_at', '<', $to)->with('incident')->limit($ask->most(self::IN_A_BRIEF))->get()
             ->filter(static fn (StrategyRemedy $one): bool => $one->incident !== null)

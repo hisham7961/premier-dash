@@ -19,6 +19,7 @@ use App\Http\Requests\Strategy\Board\MaySayWhyRequest;
 use App\Http\Resources\Strategy\BoardAnswer;
 use App\Http\Support\GateWords;
 use App\Http\Support\Refusal;
+use App\Http\Support\Requests\AboutABudget;
 use App\Http\Support\Requests\RequestInWords;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
@@ -121,9 +122,11 @@ final class RequestsController extends Controller
         $mayRead = $this->mayRead($one, $reader);
         $mayAnswer = $mayRead && $this->gate->mayAnswer($reader, $one);
         $why = $one->isPending() && ! $mayAnswer ? $this->gate->whyNotTheirs($reader, $one) : null;
+        // A budget is signed in Arabic, whoever reads it.
+        $title = $one->operation === ApprovalOperation::RESEARCH_BUDGET_APPROVE && $mayRead ? AboutABudget::title($one, (array) $one->payload) : null;
 
         return [
-            'id' => (int) $one->id, 'operation' => $one->operation, 'operation_name' => RequestsWaiting::operation($one->operation), 'status' => $one->status, 'title' => $mayRead ? $one->payload['title'] ?? null : null, 'withheld' => ! $mayRead,
+            'id' => (int) $one->id, 'operation' => $one->operation, 'operation_name' => RequestsWaiting::operation($one->operation), 'status' => $one->status, 'title' => $mayRead ? $title['en'] ?? $one->payload['title'] ?? null : null, 'title_ar' => $mayRead ? $title['ar'] ?? $one->payload['title'] ?? null : null, 'withheld' => ! $mayRead,
             'version' => $one->subject_version, 'digest' => $mayRead ? $one->payload_digest : null, 'requested_by' => BoardAnswer::person($one->requester), 'requested_at' => $one->requested_at?->toIso8601String(), 'request_note' => $mayRead ? $one->request_note : null,
             'decided_by' => BoardAnswer::person($one->decider), 'decided_at' => $one->decided_at?->toIso8601String(), 'decision_note' => $mayRead ? $one->decision_note : null,
             'expires_at' => $one->expires_at?->toIso8601String(), 'consumed_at' => $one->consumed_at?->toIso8601String(),

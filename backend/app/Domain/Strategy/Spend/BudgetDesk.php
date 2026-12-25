@@ -32,7 +32,6 @@ use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Lang;
 use RuntimeException;
 
 /**
@@ -229,19 +228,11 @@ final readonly class BudgetDesk implements ApprovedRecord, HearsItIsNotAskedAnyM
                 }
             }
 
-            $lines[] = $budget->paid_sources === [] ? $say('nothing_paid') : $say('paid', ['sources' => implode($locale === 'ar' ? '، ' : ', ', array_map(static fn (string $one): string => self::nameOfASource($one, $locale), $budget->paid_sources))]);
+            $lines[] = $budget->paid_sources === [] ? $say('nothing_paid') : $say('paid', ['sources' => implode($locale === 'ar' ? '، ' : ', ', array_map(static fn (string $one): string => self::sourceNamed($one, $locale), $budget->paid_sources))]);
             $lines[] = (string) __('strategy_spend.when_used_up.'.$budget->when_used_up, locale: $locale);
         }
 
         return $lines;
-    }
-
-    /** What a source that is paid for is called. One nobody gave a name is named as its owner names it. */
-    private static function nameOfASource(string $source, string $locale): string
-    {
-        $key = 'strategy_spend.paid_sources.'.$source;
-
-        return Lang::has($key, $locale, false) ? (string) __($key, locale: $locale) : $source;
     }
 
     /** A whole number as it is read, by thousands. */

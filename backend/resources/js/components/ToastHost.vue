@@ -39,6 +39,12 @@ const { t } = useI18n();
     border: 1px solid var(--border);
     animation: toast-in var(--motion-base) var(--enter);
 }
+/* Over an open sheet it stands at the top of a phone, so that it covers no button at the foot of the sheet. */
+@media (max-width: 640px) {
+    body:has([aria-modal='true']) .toasts {
+        inset-block: 16px auto;
+    }
+}
 @keyframes toast-in {
     from { transform: translateY(8px); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }

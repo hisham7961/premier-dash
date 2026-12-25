@@ -367,7 +367,9 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
       row: (one) => RowTile(
         title: one['withheld'] == true
             ? words('requests.withheld')
-            : isolated('${one['title'] ?? words.named(one['operation_name'])}'),
+            : isolated(
+                words.either(one['title'], one['title_ar']) ?? words.named(one['operation_name']),
+              ),
         chips: [stateChip('request', one['status'], words('requests.states.${one['status']}'))],
         onTap: desk.tap(context, '/strategy/decisions/requests/${one['id']}'),
         lines: [
@@ -425,7 +427,7 @@ class RequestScreen extends StatelessWidget {
   Widget _head(BoardWords words, Json one) => SectionCard(
     title: words.named(one['operation_name']),
     child: BoardParts([
-      if (one['title'] case final String title when title.isNotEmpty) ProseText(isolated(title)),
+      if (words.either(one['title'], one['title_ar']) case final title?) ProseText(isolated(title)),
       Wrap(
         children: [stateChip('request', one['status'], words('requests.states.${one['status']}'))],
       ),

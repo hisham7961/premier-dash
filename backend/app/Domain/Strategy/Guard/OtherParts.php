@@ -90,10 +90,22 @@ final readonly class OtherParts
 
         return new Finding(
             $question, $fact->severity, 'flat', $said, ['en' => $in('body', 'en'), 'ar' => $in('body', 'ar')], ['en' => $in('method', 'en'), 'ar' => $in('method', 'ar')],
-            $fact->link === null ? null : ['said' => null, 'where' => ['route' => $fact->link]], array_filter(['section' => $section, 'on' => $fact->on, 'link' => $fact->link, 'evidence_ids' => $fact->evidenceIds]), [], [], $fact->needs,
+            $fact->link === null ? null : ['said' => null, 'where' => self::where($fact->link)], array_filter(['section' => $section, 'on' => $fact->on, 'link' => $fact->link, 'evidence_ids' => $fact->evidenceIds]), [], [], $fact->needs,
             self::knownBy($section, $fact), $days,
             event: $fact->matter === null || $fact->event() === null ? null : ['id' => $fact->event(), 'part' => $section, 'on' => $fact->on, 'came_to' => $fact->cameTo],
         );
+    }
+
+    /**
+     * The page and what it is opened on, each by itself, as every finding names the place to look.
+     *
+     * @return array{route: string, query?: array<string, mixed>}
+     */
+    private static function where(string $link): array
+    {
+        parse_str((string) parse_url($link, PHP_URL_QUERY), $query);
+
+        return ['route' => (string) parse_url($link, PHP_URL_PATH), ...($query === [] ? [] : ['query' => $query])];
     }
 
     /**

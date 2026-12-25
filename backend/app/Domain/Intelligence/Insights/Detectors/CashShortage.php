@@ -12,6 +12,7 @@ use App\Domain\Intelligence\CashFlow\CashFlowStatement;
 use App\Domain\Intelligence\CashFlow\Horizon;
 use App\Domain\Intelligence\CashFlow\Scenario;
 use App\Domain\Intelligence\CashFlow\Stratum;
+use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\Insights\AnswersNobody;
 use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\HasLimits;
@@ -20,7 +21,6 @@ use App\Domain\Intelligence\Insights\Unavailable;
 use App\Domain\Support\Figures;
 use App\Models\User;
 use Brick\Math\BigDecimal;
-use Carbon\CarbonImmutable;
 
 /**
  * V3 §39's *"forecast cash shortages"*, read from §35's own statement.
@@ -139,9 +139,10 @@ final class CashShortage implements AnswersNobody, Detector
         $minimum = $withAssumptions ? $statement->minimumWithAssumptions : $statement->minimum;
         $minimumOn = $withAssumptions ? $statement->minimumWithAssumptionsOn : $statement->minimumOn;
 
-        $first = (string) ($shortfalls[0]['bucket'] ?? $window['start']);
+        $first = $this->lastDayOf((string) ($shortfalls[0]['bucket'] ?? $window['start']), $statement->horizon);
+        $lowestOn = $minimumOn === null ? null : $this->lastDayOf($minimumOn, $statement->horizon);
         $currency = (string) ($shortfalls[0]['currency'] ?? '');
-        $when = $this->day($first);
+        $when = $first;
         $found = count($shortfalls);
 
         $low = Figures::money($minimum->money()?->amount, $minimum->money()?->currency);
@@ -164,13 +165,13 @@ final class CashShortage implements AnswersNobody, Detector
                     : 'يُتوقع نفاد النقد بحلول '.Figures::inline($when),
             ],
             body: [
-                'en' => $this->sentence($opening, $low, $this->day((string) $minimumOn), $found, $withAssumptions, false),
-                'ar' => $this->sentence($opening, $low, $this->day((string) $minimumOn), $found, $withAssumptions, true),
+                'en' => $this->sentence($opening, $low, (string) $lowestOn, $found, $withAssumptions, false),
+                'ar' => $this->sentence($opening, $low, (string) $lowestOn, $found, $withAssumptions, true),
             ],
             figures: array_filter([
                 'opening' => $opening,
                 'lowest_balance' => $low,
-                'lowest_on' => $minimumOn,
+                'lowest_on' => $lowestOn,
                 'first_shortfall' => $first,
                 'shortfall_closing' => isset($shortfalls[0]['closing'])
                     ? Figures::money(BigDecimal::of((string) $shortfalls[0]['closing']), $currency === '' ? null : $currency)
@@ -260,14 +261,13 @@ final class CashShortage implements AnswersNobody, Detector
         );
     }
 
-    /** A bucket key as a date a person reads. */
-    private function day(string $bucket): string
+    /**
+     * The day by which a week or a month of the statement has done what it does. A bucket is named by its first day
+     * and its balance is that of its last, so the first would be a day too early, and for the running week one gone by.
+     */
+    private function lastDayOf(string $bucket, Horizon $horizon): string
     {
-        if ($bucket === '') {
-            return '';
-        }
-
-        return CarbonImmutable::parse($bucket, BusinessTime::zone())->toDateString();
+        return Grain::bucketEnd($horizon->grain, $bucket)->min($horizon->to())->toDateString();
     }
 
     private function sentence(

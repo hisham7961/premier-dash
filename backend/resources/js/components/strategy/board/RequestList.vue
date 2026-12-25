@@ -10,7 +10,7 @@ import TablePager from '../../TablePager.vue';
 import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
-import { asWritten, saidIn } from '../../../lib/bilingual.js';
+import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { requestAt, REQUEST_STATES, REQUEST_TONES } from '../../../lib/strategy/board.js';
@@ -26,7 +26,7 @@ const states = computed(() => [every.value, ...REQUEST_STATES.map((value) => ({ 
 const operations = computed(() => [every.value, ...(meta.value?.operations ?? []).map(({ key, name }) => ({ value: key, label: saidIn(name, locale.value) }))]);
 const columns = computed(() => ['what', 'state', 'by', 'on', 'yours'].map((key) => ({ key, label: word(key), primary: key === 'what', prose: key === 'what' })));
 const rows = computed(() => found.value.map((one) => ({
-    id: one.id, one, what: one.withheld ? word('withheld') : asWritten(one.title), operation: saidIn(one.operation_name, locale.value), state: t(`strategy.board.requests.states.${one.status}`), by: asWritten(one.requested_by?.name) || word('itself'),
+    id: one.id, one, what: one.withheld ? word('withheld') : asWritten(inLocale(one, 'title', locale.value)), operation: saidIn(one.operation_name, locale.value), state: t(`strategy.board.requests.states.${one.status}`), by: asWritten(one.requested_by?.name) || word('itself'),
     on: formatDate(one.requested_at, locale.value), yours: one.status !== 'pending' ? '' : word(one.may_answer ? 'waitsForYou' : 'waitsForOthers'),
 })));
 </script>

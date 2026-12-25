@@ -8,7 +8,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
 import '../../../widgets/primitives.dart' show isolated;
 import '../../legal/act_sheet.dart' show formatsOf;
-import '../parts/said.dart' show shareOf;
+import '../parts/said.dart' show cutTo, shareOf;
 
 String told(BuildContext context, String key, [Map<String, Object?>? args]) =>
     Strings.of(context)('strategy.spend.$key', args);
@@ -45,7 +45,7 @@ String amountIn(BuildContext context, Object? unit, Object? taken) {
   if (unit != 'bytes') return countOf(context, value);
 
   final (size, name) = value >= 1e9 ? (value / 1e9, 'GB') : (value / 1e6, 'MB');
-  final places = size == size.roundToDouble() ? 0 : 1;
 
-  return amount(context, size.toStringAsFixed(places), name);
+  // Cut and not rounded, as everywhere: what was read is never told as more than it was.
+  return amount(context, cutTo(size, size == size.roundToDouble() ? 0 : 1), name);
 }

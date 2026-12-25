@@ -59,9 +59,10 @@ final class BriefController extends Controller
             ->when($request->validated('answered') === 'no', static fn ($all) => $all->whereDoesntHave('marks', static fn ($marks) => $marks->whereNotNull('acknowledged_at')))
             ->orderByDesc('days_to')->orderByDesc('id')->paginate((int) $request->validated('per_page', self::PER_PAGE));
         $marks = $this->briefs->marks(collect($page->items()), $request->user());
+        $about = $this->briefs->about(collect($page->items()), $request->user());
 
         return response()->json([
-            'data' => array_map(static fn (StrategyBrief $one): array => OfficeAnswer::brief($one, $marks[$one->id]), $page->items()),
+            'data' => array_map(static fn (StrategyBrief $one): array => [...OfficeAnswer::brief($one, $marks[$one->id]), 'about' => $about[(int) $one->id] ?? null], $page->items()),
             'meta' => [
                 'total' => $page->total(), 'current_page' => $page->currentPage(), 'per_page' => $page->perPage(), 'last_page' => $page->lastPage(),
                 'asked' => $kind === null || $slot === null ? null : WriteABrief::stateOf((int) $entity->id, $kind, $slot),

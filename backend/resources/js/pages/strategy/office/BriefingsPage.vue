@@ -31,6 +31,7 @@ const answers = computed(() => every([{ value: 'no', label: word('notAnswered') 
 const columns = computed(() => ['what', 'severity', 'written', 'taken'].map((key) => ({ key, label: word(key), primary: key === 'what', prose: key === 'what' })));
 const rows = computed(() => briefs.value.map((one) => ({
     id: one.id, severity: one.severity, what: sentenceOf(one.title, locale.value), written: formatDateTime(one.made_at, locale.value),
+    about: sentenceOf(one.about, locale.value),
     edition: one.edition > 1 ? t('strategy.office.brief.edition', { n: formatNumber(one.edition, { locale: locale.value }) }) : null,
     taken: one.marks.acknowledged_at ? asWritten(one.marks.acknowledged_by ?? '') : word('nobody'),
 })));
@@ -52,7 +53,7 @@ const rows = computed(() => briefs.value.map((one) => ({
         <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ word('showAll') }}</UiButton>
       </NothingYet>
       <DataTable v-else :columns="columns" :rows="rows" :row-to="(row) => briefAt(row.id)">
-        <template #cell-what="{ row }"><span class="what"><strong>{{ row.what }}</strong><span v-if="row.edition">{{ row.edition }}</span></span></template>
+        <template #cell-what="{ row }"><span class="what"><strong>{{ row.what }}</strong><span v-if="row.about">{{ row.about }}</span><span v-if="row.edition">{{ row.edition }}</span></span></template>
         <template #cell-severity="{ row }"><SeverityChip v-if="row.severity" :severity="row.severity" /></template>
       </DataTable>
       <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />

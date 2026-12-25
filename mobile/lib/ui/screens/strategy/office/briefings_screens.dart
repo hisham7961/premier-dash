@@ -94,6 +94,7 @@ class _BriefingsScreenState extends State<BriefingsScreen> {
       title: sentence(context, one['title']) ?? '',
       chips: [if (one['severity'] case final String severity) SeverityChip(severity)],
       lines: [
+        ?sentence(context, one['about']),
         if (howMany(one['edition']) > 1)
           say(context, 'brief.edition', {'n': countOf(context, one['edition'])}),
         say(context, 'brief.written', {'at': at(context, one['made_at'])}),

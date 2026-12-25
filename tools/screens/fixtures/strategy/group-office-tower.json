@@ -71,15 +71,15 @@
             "question": "inside"
           },
           {
-            "key": "office.figure_1",
+            "key": "office.figure_net_invoiced_sales_0",
             "title": {
-              "key": "office.figure_1",
-              "text": "How the business did",
-              "text_ar": "أداء الشركة"
+              "key": "strategy_office.figures.net_invoiced_sales",
+              "text": "Net sales",
+              "text_ar": "صافي المبيعات"
             },
             "state": "plain",
             "said": {
-              "key": "office.figure_1.said",
+              "key": "strategy_office.figures.moved",
               "text": "Net sales: 4,512.750 KWD, 18.4% less than on the same day of the week before.",
               "text_ar": "صافي المبيعات: 4,512.750 KWD، أقل بنسبة 18.4% من اليوم نفسه في الأسبوع السابق."
             },

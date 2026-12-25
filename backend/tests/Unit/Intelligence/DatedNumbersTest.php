@@ -87,7 +87,7 @@ class DatedNumbersTest extends TestCase
 
         $this->assertFalse($outlook->isAvailable());
         $this->assertCount(4, $outlook->history->points);
-        $this->assertStringContainsString('2026-04', (string) $outlook->projection->reason);
+        $this->assertStringContainsString('April 2026', (string) $outlook->projection->reason);
     }
 
     #[Test]

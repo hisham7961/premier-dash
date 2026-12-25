@@ -412,13 +412,13 @@ final class ForecastIntervalTest extends TestCase
         // The three measured buckets before the hole are named rather than silently dropped,
         // and the sentence beside them names the hole they sit behind.
         self::assertSame(['2025-01-01', '2025-02-01', '2025-03-01'], $holed->excluded);
-        self::assertStringContainsString('2025-04-01', (string) $holed->excludedReason);
+        self::assertStringContainsString('April 2025', (string) $holed->excludedReason);
         self::assertStringContainsString('8', (string) $holed->excludedReason);
         self::assertMatchesRegularExpression('/\p{Arabic}/u', (string) $holed->excludedReasonAr);
     }
 
     #[Test]
-    public function a_missing_month_is_named_as_a_month_and_isolated_in_the_arabic_sentence(): void
+    public function a_missing_month_is_named_as_a_month_in_both_sentences(): void
     {
         // The engine groups a month with `date_trunc`, so the bucket key reaches this sentence
         // as '2025-04-01 00:00:00'. A note explaining why three buckets were dropped should
@@ -433,13 +433,12 @@ final class ForecastIntervalTest extends TestCase
         $holed = $this->engine->project(Series::of($points), Grain::MONTH, 3, ForecastMethod::LINEAR_TREND);
 
         self::assertTrue($holed->available);
-        self::assertStringContainsString('2025-04-01', (string) $holed->excludedReason);
+        self::assertStringContainsString('April 2025', (string) $holed->excludedReason);
         self::assertStringNotContainsString('00:00:00', (string) $holed->excludedReason);
 
-        // And in Arabic the named month needs an isolate around it. Without one the three runs
-        // of digits are reordered and the sentence names 01-04-2025 — a readable date, and the
-        // wrong one.
-        self::assertStringContainsString("\u{2066}2025-04-01\u{2069}", (string) $holed->excludedReasonAr);
+        // And in Arabic by its Arabic name. Three runs of digits would be put into another order
+        // there and read as another day.
+        self::assertStringContainsString('أبريل 2025', (string) $holed->excludedReasonAr);
         self::assertStringNotContainsString('00:00:00', (string) $holed->excludedReasonAr);
     }
 
@@ -464,7 +463,7 @@ final class ForecastIntervalTest extends TestCase
         self::assertSame([], $holed->points);
         self::assertSame(28, $holed->has);
         self::assertSame(30, $holed->needs);
-        self::assertStringContainsString('2024-07-01', (string) $holed->reason);
+        self::assertStringContainsString('July 2024', (string) $holed->reason);
         self::assertStringContainsString('28 buckets long against 34 measured', (string) $holed->reason);
         self::assertStringContainsString(
             ForecastMethod::label(ForecastMethod::SEASONAL_NAIVE)['en'],
@@ -492,7 +491,7 @@ final class ForecastIntervalTest extends TestCase
         self::assertSame([], $result->points);
         self::assertSame(4, $result->has);
         self::assertSame(10, $result->needs);
-        self::assertStringContainsString('2026-02-01', (string) $result->reason);
+        self::assertStringContainsString('February 2026', (string) $result->reason);
         self::assertStringContainsString('too short to fit and test', (string) $result->reason);
         self::assertMatchesRegularExpression('/\p{Arabic}/u', (string) $result->reasonAr);
     }
@@ -513,7 +512,7 @@ final class ForecastIntervalTest extends TestCase
         self::assertFalse($result->available);
         self::assertSame(4, $result->has);
         self::assertSame(24, $result->needs);
-        self::assertStringContainsString('2026-02-01', (string) $result->reason);
+        self::assertStringContainsString('February 2026', (string) $result->reason);
         self::assertStringContainsString('25 measured buckets behind it', (string) $result->reason);
         self::assertMatchesRegularExpression('/\p{Arabic}/u', (string) $result->reasonAr);
     }
@@ -538,7 +537,7 @@ final class ForecastIntervalTest extends TestCase
         self::assertSame([], $result->points);
         self::assertSame(ForecastEngine::FLOOR, $result->needs);
         self::assertSame(1, $result->has);
-        self::assertStringContainsString('2025-05-01', (string) $result->reason);
+        self::assertStringContainsString('May 2025', (string) $result->reason);
         // The advice the sentence used to give — narrow the period to a continuous run — is
         // what the engine now does by itself, and it never addressed the cause: a bucket the
         // engine could not measure stays unmeasurable in a narrower window.

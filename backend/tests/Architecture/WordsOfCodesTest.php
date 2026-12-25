@@ -567,6 +567,25 @@ final class WordsOfCodesTest extends TestCase
         self::assertSame([], $unknown, 'name the list these codes come from in families()');
     }
 
+    /** The page of rights names each group of them, and a group that comes with a new part of the product is one more. */
+    #[Test]
+    public function every_group_of_permissions_has_a_name_on_both_clients(): void
+    {
+        $missing = [];
+
+        foreach ($this->clients() as $client => ['words' => $words]) {
+            foreach ($words as $language => $said) {
+                foreach (array_unique(array_column(Permissions::catalogue(), 0)) as $group) {
+                    if (trim($said['permissions.group.'.$group] ?? '') === '') {
+                        $missing[] = "{$client}, {$language}: {$group}";
+                    }
+                }
+            }
+        }
+
+        self::assertSame([], $missing);
+    }
+
     /** What was found about a country is worded for the question it answers, on both clients. */
     #[Test]
     public function a_finding_about_a_country_has_words_for_every_answer(): void

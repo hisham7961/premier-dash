@@ -40,11 +40,12 @@ final readonly class BriefReader
     {
         $evidence = $this->evidence->of($brief, $reader);
         $stale = $evidence->rows->pluck('stale', 'id')->all();
+        $readable = array_keys($stale);
         $withheld = false;
         $sections = [];
 
         foreach ($brief->sections as $section) {
-            $open = array_values(array_filter($section['facts'], fn (array $fact): bool => self::holds($reader, $brief, $fact['needs']) && array_diff($fact['evidence_ids'], array_keys($stale)) === []));
+            $open = array_values(array_filter($section['facts'], fn (array $fact): bool => self::holds($reader, $brief, $fact['needs']) && array_diff($fact['evidence_ids'], $readable) === []));
             // How many more there were is told of those this reader may read, and that there are others as everywhere.
             $left = $section['more'] ?? [];
             $theirs = array_filter($left, static fn (array $one): bool => self::holds($reader, $brief, $one['needs']));
@@ -71,6 +72,34 @@ final readonly class BriefReader
         $lines = array_values(array_filter($brief->charts, fn (array $one): bool => self::holds($reader, $brief, $one['needs'])));
 
         return new BriefRead($brief, $sections, array_map(self::line(...), $lines), new EvidenceRead($evidence->rows, $evidence->withheld), $withheld || count($lines) !== count($brief->charts));
+    }
+
+    /**
+     * What each brief of something grave is about: the gravest thing in it that this reader may read. Several of one
+     * day would look alike in a list without it. A brief of a rhythm holds many things and is known by its days.
+     *
+     * @param  Collection<int, StrategyBrief>  $briefs
+     * @return array<int, Said>
+     */
+    public function about(Collection $briefs, User $reader): array
+    {
+        $about = [];
+
+        foreach (StrategyBrief::query()->whereKey($briefs->where('kind', BriefKinds::EVENT)->pluck('id'))->get() as $brief) {
+            $readable = null;
+            $facts = array_merge(...array_column($brief->sections, 'facts'));
+            usort($facts, static fn (array $a, array $b): int => BriefMaker::rank($a['severity']) <=> BriefMaker::rank($b['severity']));
+
+            foreach ($facts as $fact) {
+                if (self::holds($reader, $brief, $fact['needs']) && array_diff($fact['evidence_ids'], $fact['evidence_ids'] === [] ? [] : $readable ??= $this->evidence->of($brief, $reader)->rows->pluck('id')->all()) === []) {
+                    $about[(int) $brief->id] = Said::fromKept($fact['said']);
+
+                    break;
+                }
+            }
+        }
+
+        return $about;
     }
 
     /**

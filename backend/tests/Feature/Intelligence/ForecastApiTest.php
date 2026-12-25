@@ -484,17 +484,13 @@ final class ForecastApiTest extends TestCase
             '2025-04-01 00:00:00', '2025-05-01 00:00:00',
         ], $response->json('data.projection.buckets_excluded'));
         // The sentence names the hole as a month. The structured field above keeps the bucket
-        // key the engine grouped by, because a client matches on it; the prose drops the time
-        // of day, because midnight says nothing about which month could not be measured.
+        // key the engine grouped by, because a client matches on it.
         $reason = (string) $response->json('data.projection.buckets_excluded_reason');
-        self::assertStringContainsString('2025-06-01', $reason);
+        self::assertStringContainsString('June 2025', $reason);
         self::assertStringNotContainsString('00:00:00', $reason);
 
-        // And in Arabic the same name is isolated, or the bidirectional algorithm repaints
-        // 2025-06-01 as 01-06-2025, which is a readable date and the wrong one.
-        $reasonAr = (string) $response->json('data.projection.buckets_excluded_reason_ar');
-        self::assertNotSame('', $reasonAr);
-        self::assertStringContainsString("\u{2066}2025-06-01\u{2069}", $reasonAr);
+        // And in Arabic by its Arabic name, where digits alone would be read as another day.
+        self::assertStringContainsString('يونيو 2025', (string) $response->json('data.projection.buckets_excluded_reason_ar'));
     }
 
     #[Test]

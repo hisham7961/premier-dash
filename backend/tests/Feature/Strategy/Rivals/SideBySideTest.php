@@ -71,6 +71,22 @@ final class SideBySideTest extends TestCase
     }
 
     #[Test]
+    public function whoever_has_something_beside_ours_stands_before_those_who_have_nothing(): void
+    {
+        $this->weSell($this->ours, ['offer.shampoo' => self::SHAMPOO]);
+
+        foreach (['Amber Shop', 'Birch Shop', 'Cedar Shop', 'Dune Shop', 'Elm Shop'] as $name) {
+            $this->named($name);
+        }
+
+        $last = $this->named('Zephyr Shop');
+        $this->asks($last, $this->shows($last, '2027-06-12', ['name' => 'Rose shampoo 250 ml', 'identifiers' => ['gtin' => '6291041500213']]), '2027-06-12', '1.800');
+        $told = $this->say('GET', 'rival-comparisons')->assertOk()->assertJsonPath('data.rows.0.cells.0.state', 'compares');
+        $this->assertSame(['Zephyr Shop', 'Amber Shop', 'Birch Shop', 'Cedar Shop', 'Dune Shop'], $told->json('data.rivals.*.name'));
+        $this->assertCount(6, $told->json('meta.rivals_to_choose'));
+    }
+
+    #[Test]
     public function a_price_in_other_money_is_converted_at_the_rate_of_its_day_and_kept_as_it_was(): void
     {
         $this->mirror('ours')->rate('USD', '2027-06-01', '2.5');

@@ -196,6 +196,11 @@ return [
         'superseded' => 'Replaced',
         'withdrawn' => 'Withdrawn',
     ],
+    'stated' => [
+        'not_known' => 'Said to be not known yet',
+        'by' => 'By :day',
+        'priority' => 'Priority :n',
+    ],
     'origins' => [
         'books' => 'The books',
         'register' => 'A register',

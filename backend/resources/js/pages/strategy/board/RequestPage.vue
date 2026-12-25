@@ -18,7 +18,7 @@ import RowList from '../../../components/legal/RowList.vue';
 import SaidLines from '../../../components/strategy/SaidLines.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
-import { asWritten, saidIn } from '../../../lib/bilingual.js';
+import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
 import { formatDateTime } from '../../../lib/format.js';
 import { REQUEST_TONES } from '../../../lib/strategy/board.js';
 import { sentencesOf } from '../../../lib/strategy/words.js';
@@ -66,7 +66,7 @@ const steps = computed(() => one.value.steps.map((step, index) => ({
 
 <template>
   <RecordState page :resource="read" :title="word('missing')" :body="word('missingBody')">
-    <StrategyPage v-if="one" :title="saidIn(one.operation_name, locale)" :subtitle="one.title">
+    <StrategyPage v-if="one" :title="saidIn(one.operation_name, locale)" :subtitle="inLocale(one, 'title', locale)">
       <template #actions><StatusChip :tone="REQUEST_TONES[one.status]" :label="t(`strategy.board.requests.states.${one.status}`)" /></template>
       <template v-if="since">
         <AlertBanner v-if="since.changed.length > 0" tone="danger" :title="word('changed')" :body="word('changedBody')" />

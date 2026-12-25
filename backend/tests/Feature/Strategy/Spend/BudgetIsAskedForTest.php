@@ -82,7 +82,10 @@ final class BudgetIsAskedForTest extends TestCase
     {
         $asked = $this->ask(['paid_sources' => ['search_service']])->assertCreated()->json('data');
         $request = (int) ResearchBudget::query()->findOrFail($asked['id'])->approval_id;
-        $said = $this->callAs($this->colleague, 'GET', $this->at().'/requests/'.$request)->assertOk()->json('data.asked');
+        $page = $this->callAs($this->colleague, 'GET', $this->at().'/requests/'.$request)->assertOk()
+            ->assertJsonPath('data.title', 'Research budget: '.__('strategy_spend.all_research', [], 'en'))
+            ->assertJsonPath('data.title_ar', 'ميزانية بحث: '.__('strategy_spend.all_research', [], 'ar'));
+        $said = $page->json('data.asked');
         $lines = collect($said)->keyBy(static fn (array $line): string => $line['label']['en']);
 
         $bounds = $lines[__('legal_requests.label.assumptions', [], 'en')]['items'];

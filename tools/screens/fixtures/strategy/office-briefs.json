@@ -21,6 +21,11 @@
         "acknowledged_at": null,
         "acknowledged_by": null,
         "is_mine": false
+      },
+      "about": {
+        "key": "strategy_guard.incident",
+        "text": "The site with our price list stopped answering.",
+        "text_ar": "توقف الموقع الذي فيه قائمة أسعارنا عن الرد."
       }
     },
     {
@@ -44,7 +49,8 @@
         "acknowledged_at": null,
         "acknowledged_by": null,
         "is_mine": false
-      }
+      },
+      "about": null
     },
     {
       "id": 11,
@@ -67,6 +73,11 @@
         "acknowledged_at": "2026-12-21T07:40:00+00:00",
         "acknowledged_by": "Hamad Al-Mutairi",
         "is_mine": false
+      },
+      "about": {
+        "key": "strategy_guard.incident",
+        "text": "A supplier raised its price by 40%.",
+        "text_ar": "رفع مورّد سعره بنسبة 40%."
       }
     },
     {
@@ -90,7 +101,8 @@
         "acknowledged_at": "2026-12-21T07:40:00+00:00",
         "acknowledged_by": "Hamad Al-Mutairi",
         "is_mine": false
-      }
+      },
+      "about": null
     },
     {
       "id": 5,
@@ -113,7 +125,8 @@
         "acknowledged_at": null,
         "acknowledged_by": null,
         "is_mine": false
-      }
+      },
+      "about": null
     }
   ],
   "meta": {

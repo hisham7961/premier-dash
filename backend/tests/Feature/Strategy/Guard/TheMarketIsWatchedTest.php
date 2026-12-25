@@ -81,6 +81,11 @@ final class TheMarketIsWatchedTest extends TestCase
     {
         $gap = $this->gap(StrategyMarketGap::CONFIRMED, '2026-01-10');
         $this->look();
+        // The page and the one record on it are told apart, for a client that puts the address together.
+        $this->assertEquals(
+            ['route' => '/strategy/gaps', 'query' => ['gap' => (string) $gap]],
+            $this->callAs($this->owner, 'GET', $this->guardAt('/incidents/'.$this->incidents()->sole()->id))->assertOk()->json('data.findings.0.look_at.where'),
+        );
         $this->laterBy(91);
         $this->look();
         $this->assertSame('open', $this->incidents()->sole()->state);

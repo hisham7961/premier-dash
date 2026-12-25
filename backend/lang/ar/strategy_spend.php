@@ -62,8 +62,6 @@ return [
         'advice_has_changed' => 'تغيّر الاقتراح منذ أن قرأته. راجعه من جديد.',
     ],
 
-    'paid_sources' => ['search_service' => 'خدمة البحث في الإنترنت'],
-
     'approval' => [
         'title' => 'ميزانية بحث: :work',
         'money' => 'بحد أقصى :amount :window',

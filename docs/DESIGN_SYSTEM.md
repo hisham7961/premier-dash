@@ -239,8 +239,9 @@ All motion respects `prefers-reduced-motion` / `MediaQuery.disableAnimations`.
 - Arabic (`ar`, RTL) and English (`en`, LTR); Arabic is the default locale.
 - Layout uses logical properties only (`margin-inline-start`, `padding-inline-end`,
   `start`/`end`) — never `left`/`right`.
-- Directional glyphs (chevrons, trend arrows, back arrows) mirror; **logos, charts, numerals,
-  currency codes and progress direction do not mirror**.
+- Directional glyphs (chevrons, trend arrows, back arrows) mirror, and a bar that fills up begins
+  where reading begins, on both clients; **logos, charts, numerals and currency codes do not
+  mirror**.
 - Dates/numbers via `Intl` (web) / `intl` (Flutter) with the business timezone **Asia/Kuwait**.
 - Numerals: Latin digits in both locales by default (owner-configurable to Arabic-Indic),
   because finance staff cross-read against Odoo.

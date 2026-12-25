@@ -183,6 +183,28 @@ final class CriticalEventsTest extends TestCase
         $this->assertStringNotContainsString('Margin', $heard[0]->title.$heard[0]->body);
     }
 
+    #[Test]
+    public function each_of_several_on_one_day_says_in_the_archive_what_it_is_about_and_to_nobody_who_may_not_read_it(): void
+    {
+        $this->speaking([SpeaksAsTold::class], static fn (): BriefPart => self::section(
+            self::fact('The supplier raised its price', Severity::CRITICAL),
+            self::fact('The supplier closed its shop', Severity::CRITICAL),
+            self::fact('The margin is gone', Severity::CRITICAL, [P::FINANCE_VIEW_PROFIT]),
+        ));
+        $this->lookAgain();
+        $this->briefOf('2026-07-04');
+        $without = $this->letInto($this->userWith([P::STRATEGY_VIEW], [$this->books['ours']->id]));
+        $archive = fn (User $reader): array => array_map(
+            static fn (array $one): ?string => $one['about']['text'] ?? null,
+            $this->callAs($reader, 'GET', $this->officeAt('/briefs'))->assertOk()->assertJsonMissingPath('data.0.sections')->json('data'),
+        );
+
+        // The brief of a day holds many things and is known by its day.
+        $this->assertEqualsCanonicalizing(['The supplier raised its price', 'The supplier closed its shop', 'The margin is gone', null], $archive($this->owner));
+        $this->assertNotContains('The margin is gone', $archive($without));
+        $this->assertContains('The supplier closed its shop', $archive($without));
+    }
+
     private function lookAgain(): void
     {
         $turn = $this->turn(TellsWhatIsGrave::NAME);

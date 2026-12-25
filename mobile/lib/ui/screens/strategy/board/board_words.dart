@@ -155,6 +155,9 @@ class BoardWords {
   /// What somebody wrote as the name of a question.
   String title(Object? decision) => named(mapOf(decision)['title']);
 
+  /// What stands in both languages, in the reader's. Null where it is in neither.
+  String? either(Object? english, Object? arabic) => inLanguage(strings, english, arabic);
+
   /// The name of a person, held together in a sentence, or null where there is none.
   String? person(Object? who) => switch (mapOrNull(who)?['name']) {
     final String name when name.isNotEmpty => isolated(name),

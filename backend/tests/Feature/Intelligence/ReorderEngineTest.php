@@ -312,7 +312,7 @@ final class ReorderEngineTest extends TestCase
 
         self::assertSame(ReorderRecommendation::NOT_ASSESSABLE, $result->risk);
         self::assertNull($result->suggestedQuantity);
-        self::assertStringContainsString('2026-05-01', (string) $result->reason);
+        self::assertStringContainsString('May 2026', (string) $result->reason);
         self::assertStringContainsString('not a bucket the business did not trade', (string) $result->reason);
         self::assertSame('50.000', $result->position->jsonSerialize()['position']);
         self::assertTrue($result->leadTime->measured);

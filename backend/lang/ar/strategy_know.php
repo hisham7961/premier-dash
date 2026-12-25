@@ -196,6 +196,11 @@ return [
         'superseded' => 'استُبدل',
         'withdrawn' => 'سُحب',
     ],
+    'stated' => [
+        'not_known' => 'ذُكر أنه غير معروف بعد',
+        'by' => 'حتى :day',
+        'priority' => 'الأولوية :n',
+    ],
     'origins' => [
         'books' => 'الدفاتر',
         'register' => 'السجلات',

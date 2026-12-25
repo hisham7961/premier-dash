@@ -14,6 +14,7 @@ use App\Domain\Strategy\Ports\StrategyTasks;
 use App\Domain\Strategy\Ports\TaskAsk;
 use App\Domain\Strategy\Profile\Facts\FactBook;
 use App\Domain\Strategy\Profile\Facts\FactDraft;
+use App\Domain\Strategy\Profile\Facts\FactInWords;
 use App\Domain\Strategy\Profile\Facts\FactShape;
 use App\Domain\Strategy\Profile\Facts\Origin;
 use App\Domain\Strategy\Said;
@@ -99,7 +100,7 @@ final class FactController extends Controller
         $by = $request->user();
         $needs = FactShape::needsOnceConfirmed($said['section'], []);
         $rests = $paper === null
-            ? new EvidenceDraft(EvidenceKind::STATEMENT, ['text' => self::written($value), 'by' => (int) $by->id], Standing::OWNER_STATED, needs: $needs)
+            ? new EvidenceDraft(EvidenceKind::STATEMENT, ['text' => FactInWords::of($said['section'], (string) $key, $value, $by->locale === 'en' ? 'en' : 'ar'), 'by' => (int) $by->id], Standing::OWNER_STATED, needs: $needs)
             : new EvidenceDraft(EvidenceKind::DOCUMENT, array_filter(['attachment_id' => (int) $paper->source['attachment_id'], 'page' => $said['page'] ?? null]), Standing::OWNER_STATED, said: Said::fromKept($paper->said), needs: $needs);
 
         [$fact, $problems] = $this->facts->state($entity, new FactDraft(
@@ -201,15 +202,5 @@ final class FactController extends Controller
     private function told(string $what, StrategyProfileFact $fact, User $by): void
     {
         $this->audit->log('strategy.profile.fact_'.$what, $fact, context: ['legal_entity_id' => (int) $fact->legal_entity_id, 'section' => $fact->section], actor: $by);
-    }
-
-    /** @param  string|array<string, mixed>|null  $value */
-    private static function written(string|array|null $value): string
-    {
-        return match (true) {
-            $value === null => '-',
-            is_string($value) => $value,
-            default => implode(', ', array_map(static fn (mixed $one): string => is_array($one) ? implode(', ', array_filter($one, is_scalar(...))) : (string) $one, array_values($value))),
-        };
     }
 }

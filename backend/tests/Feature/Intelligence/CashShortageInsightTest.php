@@ -78,6 +78,20 @@ final class CashShortageInsightTest extends TestCase
     }
 
     #[Test]
+    public function a_week_that_ends_below_nothing_is_named_by_its_last_day_and_never_by_one_gone_by(): void
+    {
+        // Due in the running week, which began on Saturday the 11th. It is Wednesday the 15th.
+        $this->payable(9, '2026-07-01', '2026-07-15', '200000');
+
+        $found = $this->finding();
+
+        $this->assertSame('2026-07-17', $found['figures']['first_shortfall']);
+        $this->assertStringEndsWith('by 17 July 2026', $found['title']);
+        $this->assertStringNotContainsString('11 July', (string) json_encode($found));
+        $this->assertGreaterThanOrEqual('2026-07-17', $found['figures']['lowest_on']);
+    }
+
+    #[Test]
     public function the_finding_looks_forward_whatever_period_was_asked_for(): void
     {
         $this->payable(9, '2026-07-01', '2026-08-15', '200000');

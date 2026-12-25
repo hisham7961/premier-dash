@@ -4,18 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Support\Requests;
 
-use App\Domain\Research\Limits\RunAllowance;
+use App\Domain\Strategy\Spend\BudgetDesk;
 use App\Models\Approval;
+use App\Models\ResearchBudget;
 
 /**
  * A budget of research. Its bounds are signed in both languages one after the other (`BudgetDesk::inLines`),
- * and whoever answers reads them in one, with the names of what it is for and of what may be paid.
+ * and whoever answers reads them in one.
  */
 final class AboutABudget implements SaysWhatIsAsked
 {
     public function say(Approval $request, array $asked, Said $said): void
     {
-        $said->words('about', self::title($asked))
+        $said->words('about', self::title($request, $asked))
             ->money('budget', $asked['budget'] ?? null, $asked['currency'] ?? null)
             ->words('reaches', self::work($asked['scope'] ?? null))
             ->items('assumptions', self::bounds(array_map(strval(...), array_values((array) ($asked['assumptions'] ?? [])))))
@@ -25,22 +26,23 @@ final class AboutABudget implements SaysWhatIsAsked
     }
 
     /**
-     * What was signed is in Arabic. Where it is the title such a budget is always given, it is said in either language.
+     * What was signed is in Arabic. Where the budget still says the same, it is said in either language.
      *
+     * @param  array<string, mixed>  $asked
      * @return array{en: string, ar: string}|null
      */
-    private static function title(array $asked): ?array
+    public static function title(Approval $request, array $asked): ?array
     {
-        $signed = (string) ($asked['title'] ?? '');
-        $work = self::work($asked['scope'] ?? null);
+        $signed = trim((string) ($asked['title'] ?? ''));
 
-        if ($signed === '' || $work === null) {
-            return $signed === '' ? null : ['en' => $signed, 'ar' => $signed];
+        if ($signed === '') {
+            return null;
         }
 
-        $usual = self::inBoth(static fn (string $language): string => (string) __('strategy_spend.approval.title', ['work' => $work[$language]], $language));
+        $budget = ResearchBudget::query()->find($request->subject_id);
+        $now = $budget === null ? null : self::inBoth(static fn (string $language): string => (string) __('strategy_spend.approval.title', ['work' => BudgetDesk::workOf($budget, $language)], $language));
 
-        return $usual['ar'] === $signed ? $usual : ['en' => $signed, 'ar' => $signed];
+        return $now !== null && $now['ar'] === $signed ? $now : ['en' => $signed, 'ar' => $signed];
     }
 
     /** @return array{en: string, ar: string}|null */
@@ -59,20 +61,12 @@ final class AboutABudget implements SaysWhatIsAsked
      */
     private static function bounds(array $lines): array
     {
-        $paid = self::inBoth(static fn (string $language): string => (string) __('strategy_spend.paid_search', [], $language));
-        $named = static fn (string $line, string $language): string => str_replace(RunAllowance::PAID_SEARCH, $paid[$language], $line);
         $half = intdiv(count($lines), 2);
 
         // The same bounds in the same order twice, or not of this desk: then each as it was signed.
-        if ($half * 2 !== count($lines)) {
-            return array_map(static fn (string $line): array => ['en' => $named($line, 'en'), 'ar' => $named($line, 'ar')], $lines);
-        }
-
-        return array_map(
-            static fn (string $arabic, string $english): array => ['en' => $named($english, 'en'), 'ar' => $named($arabic, 'ar')],
-            array_slice($lines, 0, $half),
-            array_slice($lines, $half),
-        );
+        return $half * 2 !== count($lines)
+            ? array_map(static fn (string $line): array => ['en' => $line, 'ar' => $line], $lines)
+            : array_map(static fn (string $arabic, string $english): array => ['en' => $english, 'ar' => $arabic], array_slice($lines, 0, $half), array_slice($lines, $half));
     }
 
     /**

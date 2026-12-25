@@ -17157,6 +17157,7 @@ export default {
             ai: 'Assistant',
             legal: 'Legal and compliance',
             tax: 'Tax',
+            strategy: 'Strategic Intelligence Center',
         },
     },
 

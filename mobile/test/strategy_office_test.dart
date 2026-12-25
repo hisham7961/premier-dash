@@ -732,6 +732,8 @@ void main() {
     (tester) async {
       final screen = await _open(tester, 'strategy.briefings', at: {'answered': 'no'});
       expect(screen.asked.last.query, containsPair('answered', 'no'));
+      // Two grave ones are told apart by what they are about.
+      expect(screen.lines, contains('The site with our price list stopped answering.'));
 
       await screen.tap('What was sent to me');
       expect(screen.asked.last.path, '$_at/sent');

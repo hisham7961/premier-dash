@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\Forecast;
 
+use App\Domain\Intelligence\Grain;
 use App\Domain\Support\Figures;
+use App\Domain\Support\PeriodName;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -103,8 +105,8 @@ final class ForecastEngine
         $excludedBecause = null;
 
         if ($gaps !== []) {
-            $named = self::nameBuckets($gaps);
-            $namedAr = Figures::inline($named);
+            $named = self::nameBuckets($gaps, $grain, 'en');
+            $namedAr = self::nameBuckets($gaps, $grain, 'ar');
             $holes = count($gaps);
             $usable = $history->contiguousTail($grain);
 
@@ -441,8 +443,7 @@ final class ForecastEngine
      * The first few missing buckets, written for a sentence rather than for a database.
      *
      * A bucket key arrives as the engine grouped it, which for a monthly grain is
-     * `2023-02-01 00:00:00` — a time of day that says nothing about a missing month and reads as
-     * noise inside a sentence explaining why a forecast was refused. Midnight is dropped; a
+     * `2023-02-01 00:00:00`. A reader is told the month, February 2023, and of a week its days; a
      * bucket that really is an hour keeps its hour, because then the hour is the information.
      *
      * Three at most, because the sentence names examples and not the whole list; the count
@@ -450,16 +451,17 @@ final class ForecastEngine
      *
      * @param  list<string>  $gaps
      */
-    private static function nameBuckets(array $gaps): string
+    private static function nameBuckets(array $gaps, string $grain, string $locale): string
     {
         $named = array_map(
-            static fn (string $bucket): string => str_ends_with($bucket, ' 00:00:00')
-                ? substr($bucket, 0, -9)
-                : $bucket,
+            static fn (string $bucket): string => $grain === Grain::HOUR
+                ? PeriodName::day(substr($bucket, 0, 10), $locale).' '.substr($bucket, 11, 5)
+                : PeriodName::between(substr($bucket, 0, 10), Series::step(CarbonImmutable::parse($bucket), $grain, 1)->subDay()->toDateString(), $locale, within: true),
             array_slice($gaps, 0, 3),
         );
+        $comma = $locale === 'ar' ? '، ' : ', ';
 
-        return implode(', ', $named).(count($gaps) > 3 ? ', …' : '');
+        return implode($comma, $named).(count($gaps) > 3 ? $comma.'…' : '');
     }
 
     /**
