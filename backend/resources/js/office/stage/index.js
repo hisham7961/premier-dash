@@ -7,6 +7,7 @@ import { listen } from './gestures.js';
 import { createLight } from './light.js';
 import { COLOURS, createMarks } from './marks.js';
 import { createMirror } from './mirror.js';
+import { createRig, LENS, ROOM, towards } from './camera.js';
 import { createWatch, firstStep, STEPS } from './quality.js';
 import { createGround, createRooms } from './rooms.js';
 import { createSurfaces } from './surfaces.js';
