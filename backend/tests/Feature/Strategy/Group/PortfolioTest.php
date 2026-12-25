@@ -108,7 +108,7 @@ final class PortfolioTest extends TestCase
         DB::table('sync_checkpoints')->where('odoo_connection_id', $this->books['ours']->odoo_connection_id)->update(['last_success_at' => '2026-05-15 09:00:00']);
         $of = $this->getJson($this->group('performance?'.self::MAY_2026, $this->ours))->assertOk()->json('data.0');
         $this->assertSame(['unavailable', '500.000', null], [$of['figures']['ledger_revenue']['figure']['metric']['state'], $of['figures']['ledger_revenue']['before']['value'], $of['net_margin']['value']]);
-        $this->assertStringContainsString('2026-05-14', $of['figures']['ledger_revenue']['figure']['metric']['detail']);
+        $this->assertStringContainsString('14 May 2026', $of['figures']['ledger_revenue']['figure']['metric']['detail']);
         $this->getJson($this->group('regions?'.self::MAY_2026, $this->ours))->assertOk()->assertJsonPath('data.0.state', 'not_known');
     }
 
