@@ -466,9 +466,15 @@ html:not([dir='rtl']) .table td.num :deep(.money__figure) { justify-content: fle
        others takes a line of its own, and a state longer than the card goes on in a second line. */
     .table td:has(> * + *) {
         flex-wrap: wrap;
+        row-gap: 2px;
     }
     .table td:not(.td--primary):has(> * + *) > :deep(*) {
         margin-inline-start: auto;
+    }
+    /* A value and the words under it stand at the same edge as the values above and below them. */
+    .table td:not(.td--primary, .num) > :deep(div:has(> *)),
+    html:not([dir='rtl']) .table td.num:not(.td--primary) > :deep(div:has(> *)) {
+        text-align: end;
     }
     .table td :deep(.chip) {
         white-space: normal;
