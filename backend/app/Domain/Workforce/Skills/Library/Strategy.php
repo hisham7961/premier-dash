@@ -6,6 +6,7 @@ namespace App\Domain\Workforce\Skills\Library;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Strategy\Discovery\AimKind;
+use App\Domain\Workforce\Skills\OfficeNeeds;
 use App\Domain\Workforce\Skills\Ways\AsksATool;
 use App\Domain\Workforce\Skills\Ways\AsksForAStudy;
 use App\Domain\Workforce\Skills\Ways\BeginsAnOpportunity;
@@ -13,7 +14,6 @@ use App\Domain\Workforce\Skills\Ways\DraftsAPlan;
 use App\Domain\Workforce\Skills\Ways\HearsTheCenter;
 use App\Domain\Workforce\Skills\Ways\OpensADecision;
 use App\Domain\Workforce\Skills\Ways\ReadsOurChannels;
-use App\Domain\Workforce\Skills\WhatIsThere;
 
 /** The strategic center, asked for what it found, and given what an employee prepared. The web is read by its research alone. */
 final class Strategy extends Shelf
@@ -22,7 +22,7 @@ final class Strategy extends Shelf
     {
         $view = [Permissions::STRATEGY_VIEW, Permissions::STRATEGY_USE_AI];
         $more = [Permissions::STRATEGY_VIEW_SOURCES, Permissions::STRATEGY_VIEW_FINANCE, Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::SALES_VIEW];
-        $on = [WhatIsThere::STRATEGY];
+        $on = [OfficeNeeds::STRATEGY];
         $ask = static fn (string $tool, array $takes = [], array $requires = []): AsksATool => self::tool($tool, AsksATool::COMPANY, takes: $takes, requires: $requires);
 
         return [
@@ -61,7 +61,7 @@ final class Strategy extends Shelf
 
             // The one skill that sets companies side by side. It is asked in an office of a group, by whoever holds the right for the portfolio.
             self::skill('group_portfolio', 'read_records', ['strategy', 'finance'], [...$view, Permissions::STRATEGY_VIEW_PORTFOLIO, Permissions::REPORTS_VIEW_COMBINED], [self::tool('strategy_portfolio', AsksATool::OFFICE)],
-                opens: $more, needs: [WhatIsThere::A_GROUP, ...$on], instead: ['financial_analysis', 'executive_brief'], reach: 'group'),
+                opens: $more, needs: [OfficeNeeds::A_GROUP, ...$on], instead: ['financial_analysis', 'executive_brief'], reach: 'group'),
         ];
     }
 }

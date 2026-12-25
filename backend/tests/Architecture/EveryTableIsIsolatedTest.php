@@ -64,6 +64,7 @@ final class EveryTableIsIsolatedTest extends TestCase
             'research_adapters', 'research_lists', 'research_translations',
         ],
         'How a check of the books works, in its own words' => ['books_audit_methods'],
+        'What each skill of an AI employee is and who reviewed it, the same for every office. No row names an office, a company or a figure' => ['workforce_skills'],
         'How this installation is set up' => [
             'app_settings', 'odoo_connections', 'odoo_authorized_hosts', 'odoo_authorized_host_ports', 'platform_integrations', 'locales', 'locale_messages',
             'ai_providers', 'ai_models', 'ai_routing_profiles', 'ai_routing_steps', 'ai_benchmark_cases', 'ai_benchmark_runs',

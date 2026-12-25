@@ -56,7 +56,7 @@ final readonly class ContractCheck
             'its_cost_is_not_known' => $is->cost === 'research' && $skill->atMost() == new Amounts,
             'reads_rows_that_stay_on_their_page' => array_any($skill->ways, static fn (Way $way): bool => $way instanceof ReadsAStatement && array_diff($way->reports(), ReadsAStatement::STATEMENTS) !== []),
             'its_report_needs_more_rights' => array_any($skill->ways, static fn (Way $way): bool => $way instanceof ReadsAStatement && ! in_array(Permissions::REPORTS_VIEW, $skill->mayUse(), true)),
-            'its_need_is_not_known' => array_any($is->needs, static fn (string $one): bool => ! in_array($one, WhatIsThere::ALL, true) && ! str_starts_with($one, WhatIsThere::ACTIVITY)),
+            'its_need_is_not_known' => array_any($is->needs, static fn (string $one): bool => ! in_array($one, OfficeNeeds::ALL, true) && ! str_starts_with($one, OfficeNeeds::ACTIVITY)),
         ];
 
         foreach ($skill->ways as $way) {

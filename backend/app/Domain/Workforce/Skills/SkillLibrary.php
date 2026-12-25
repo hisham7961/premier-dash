@@ -6,17 +6,17 @@ namespace App\Domain\Workforce\Skills;
 
 use App\Domain\Workforce\Contracts\Skill;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
+use App\Domain\Workforce\Skills\Library\Everyday;
 use App\Domain\Workforce\Skills\Library\Finance;
 use App\Domain\Workforce\Skills\Library\Law;
 use App\Domain\Workforce\Skills\Library\Strategy;
 use App\Domain\Workforce\Skills\Library\Trade;
-use App\Domain\Workforce\Skills\Library\Work;
 use LogicException;
 
 /** Every skill there is, by key. It is written in code: nobody adds one by a page, a text or an answer. */
 final class SkillLibrary implements SkillCatalogue
 {
-    public const SHELVES = ['finance' => Finance::class, 'trade' => Trade::class, 'law' => Law::class, 'strategy' => Strategy::class, 'work' => Work::class];
+    public const SHELVES = ['finance' => Finance::class, 'trade' => Trade::class, 'law' => Law::class, 'strategy' => Strategy::class, 'work' => Everyday::class];
 
     /** @var array<string, Ability>|null */
     private ?array $all = null;

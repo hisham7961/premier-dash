@@ -17,7 +17,7 @@ use App\Models\WorkforceOffice;
  */
 final readonly class SkillStandings
 {
-    public function __construct(private SkillCatalogue $catalogue, private SkillRegister $register, private WhatIsThere $there) {}
+    public function __construct(private SkillCatalogue $catalogue, private SkillRegister $register, private OfficeNeeds $there) {}
 
     /**
      * @return array<string, array{ready: bool, why: string|null, missing: list<string>, lacks: list<string>, instead: list<string>}> by key

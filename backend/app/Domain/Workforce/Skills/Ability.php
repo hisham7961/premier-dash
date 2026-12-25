@@ -40,7 +40,7 @@ final readonly class Ability implements Skill
 
     public function standing(WorkforceOffice $office): Standing
     {
-        return $this->standingWithout(app(WhatIsThere::class)->missing($this->definition->needs, $office), $office);
+        return $this->standingWithout(app(OfficeNeeds::class)->missing($this->definition->needs, $office), $office);
     }
 
     /**

@@ -5,24 +5,24 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Skills\Library;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Workforce\Skills\OfficeNeeds;
 use App\Domain\Workforce\Skills\Ways\AsksATool;
 use App\Domain\Workforce\Skills\Ways\Fields;
 use App\Domain\Workforce\Skills\Ways\MakesAFile;
 use App\Domain\Workforce\Skills\Ways\ReadsAStatement;
-use App\Domain\Workforce\Skills\WhatIsThere;
 
 /**
  * What keeps the work going: how good the data is, where something is written, files, and what goes to colleagues in
  * the office. Several of these are done by other parts of the workforce, which answer for them by `AnswersASkill`.
  */
-final class Work extends Shelf
+final class Everyday extends Shelf
 {
     private const EVERYBODY = ['finance', 'strategy', 'legal', 'operations', 'commercial', 'marketing', 'products', 'data', 'audit'];
 
     public static function skills(): array
     {
         $health = [Permissions::ADMIN_VIEW_SYNC_HEALTH];
-        $odoo = [WhatIsThere::BOOKS_IN_ODOO];
+        $odoo = [OfficeNeeds::BOOKS_IN_ODOO];
 
         return [
             self::skill('odoo_coverage', 'read_records', ['data', 'audit'], [Permissions::DASHBOARD_VIEW], [
@@ -45,7 +45,7 @@ final class Work extends Shelf
 
             self::skill('find_evidence', 'find_knowledge', self::EVERYBODY, [Permissions::STRATEGY_VIEW, Permissions::STRATEGY_USE_AI], [
                 self::tool('strategy_find', AsksATool::COMPANY, takes: ['words'], requires: ['words']),
-            ], opens: [Permissions::STRATEGY_VIEW_SOURCES, Permissions::STRATEGY_VIEW_FINANCE, Permissions::LEGAL_VIEW], needs: [WhatIsThere::STRATEGY], instead: ['read_document']),
+            ], opens: [Permissions::STRATEGY_VIEW_SOURCES, Permissions::STRATEGY_VIEW_FINANCE, Permissions::LEGAL_VIEW], needs: [OfficeNeeds::STRATEGY], instead: ['read_document']),
 
             self::skill('read_document', 'read_records', self::EVERYBODY, [Permissions::LEGAL_VIEW], [
                 self::tool('legal_documents', AsksATool::COMPANY, takes: ['document_id' => Fields::number(), 'part' => Fields::number(1, 1000)]),
@@ -54,7 +54,7 @@ final class Work extends Shelf
             // The same shelf. Its pages become text by the recognition of the platform, and only where that is set up.
             self::skill('read_scan', 'read_records', self::EVERYBODY, [Permissions::LEGAL_VIEW], [
                 self::tool('legal_documents', AsksATool::COMPANY, takes: ['document_id' => Fields::number(), 'part' => Fields::number(1, 1000)], requires: ['document_id']),
-            ], opens: [Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_VIEW_PRIVILEGED, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE], needs: [WhatIsThere::RECOGNITION], instead: ['read_document'], data: 'restricted'),
+            ], opens: [Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_VIEW_PRIVILEGED, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE], needs: [OfficeNeeds::RECOGNITION], instead: ['read_document'], data: 'restricted'),
 
             self::skill('report_file', 'make_report', self::EVERYBODY, [Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT], [new MakesAFile],
                 opens: self::whatReportsNeed(), needs: $odoo, instead: ['financial_reports', 'product_analysis'], effect: 'draft', review: 'checks'),
@@ -77,10 +77,10 @@ final class Work extends Shelf
             self::skill('review_work', 'review_work', ['audit', 'finance', 'legal', 'strategy', 'data'], [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_USE_AI], [], instead: ['own_figures_check', 'data_quality'], effect: 'draft', review: 'person', piece: 'quality',
                 takes: ['work' => Fields::number()], requires: ['work']),
 
-            self::skill('listen', 'read_records', self::EVERYBODY, [Permissions::AI_USE, Permissions::AI_USE_VOICE], [], needs: [WhatIsThere::VOICE], instead: ['read_document'], cost: 'model', piece: 'talk',
+            self::skill('listen', 'read_records', self::EVERYBODY, [Permissions::AI_USE, Permissions::AI_USE_VOICE], [], needs: [OfficeNeeds::VOICE], instead: ['read_document'], cost: 'model', piece: 'talk',
                 takes: ['recording' => Fields::number()], requires: ['recording']),
 
-            self::skill('speak', 'draft_document', self::EVERYBODY, [Permissions::AI_USE, Permissions::AI_USE_VOICE], [], needs: [WhatIsThere::VOICE], instead: ['message_a_colleague'], effect: 'draft', cost: 'model', piece: 'talk',
+            self::skill('speak', 'draft_document', self::EVERYBODY, [Permissions::AI_USE, Permissions::AI_USE_VOICE], [], needs: [OfficeNeeds::VOICE], instead: ['message_a_colleague'], effect: 'draft', cost: 'model', piece: 'talk',
                 takes: ['words' => Fields::words(4000, 1), 'language' => Fields::oneOf(['ar', 'en'])], requires: ['words']),
         ];
     }

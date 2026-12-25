@@ -6,10 +6,10 @@ namespace App\Domain\Workforce\Skills\Library;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\MetricRegistry;
+use App\Domain\Workforce\Skills\OfficeNeeds;
 use App\Domain\Workforce\Skills\Ways\AsksATool;
 use App\Domain\Workforce\Skills\Ways\Fields;
 use App\Domain\Workforce\Skills\Ways\ReadsFigures;
-use App\Domain\Workforce\Skills\WhatIsThere;
 
 /** What is sold, bought and kept, to whom and from whom. */
 final class Trade extends Shelf
@@ -21,7 +21,7 @@ final class Trade extends Shelf
     public static function skills(): array
     {
         $days = static fn (string $report): AsksATool => self::tool('run_report', AsksATool::BOOKS, ['report' => $report], overDays: true);
-        $odoo = [WhatIsThere::BOOKS_IN_ODOO];
+        $odoo = [OfficeNeeds::BOOKS_IN_ODOO];
 
         return [
             self::skill('product_analysis', 'read_figures', ['commercial', 'products'], [Permissions::REPORTS_VIEW, Permissions::SALES_VIEW], [
@@ -56,7 +56,7 @@ final class Trade extends Shelf
 
             self::skill('subscriptions', 'read_figures', ['commercial', 'finance'], [Permissions::SALES_VIEW_SUBSCRIPTIONS], [
                 self::tool('subscription_intelligence', AsksATool::BOOKS, takes: ['view', 'days', 'months'], overDays: true),
-            ], opens: [Permissions::SALES_VIEW_CUSTOMERS, Permissions::SALES_VIEW, Permissions::FINANCE_VIEW], needs: [...$odoo, WhatIsThere::ACTIVITY.implode('|', self::SUBSCRIPTIONS)], instead: ['customer_analysis'], fits: self::SUBSCRIPTIONS),
+            ], opens: [Permissions::SALES_VIEW_CUSTOMERS, Permissions::SALES_VIEW, Permissions::FINANCE_VIEW], needs: [...$odoo, OfficeNeeds::ACTIVITY.implode('|', self::SUBSCRIPTIONS)], instead: ['customer_analysis'], fits: self::SUBSCRIPTIONS),
         ];
     }
 }

@@ -18,7 +18,7 @@ use InvalidArgumentException;
  * Whether an office has what a skill needs, looked up when it is asked. A need is met where one of its companies meets
  * it; which of them did not is told with the result.
  */
-final readonly class WhatIsThere
+final readonly class OfficeNeeds
 {
     public const BOOKS = 'books';
 
