@@ -31,7 +31,7 @@ export default {
     },
     employee: {
         gone: 'This employee is not here', goneBody: 'It does not work in this office, or its number is another one.',
-        give: 'Give work', talk: 'Talk', more: 'Other changes', rename: 'Change name or title', look: 'Its look',
+        give: 'Give work', more: 'Other changes', rename: 'Change name or title', look: 'Its look',
         act: { place: 'Move', promotion: 'Promote', suspended: 'Pause', retired: 'Retire', active: 'Bring back', limited: 'Bring back with limits', draft: 'Bring back as a draft', transfer: 'To another company', testing: 'Hand in for its tests', in_review: 'Hand in for approval' },
         renameTitle: 'Change the name or title', renameBody: 'It is called so everywhere in this office.', nameField: 'Name', title: 'Title', reason: 'Reason', save: 'Save', saved: 'Saved',
         about: 'About', department: 'Department', manager: 'Manager', reviewer: 'Reviewer', responsible: 'Answers for it', role: 'Role', days: 'Works', from: 'from {day}', until: 'until {day}', nextTurn: 'Works by itself next', leads: 'Leads', manages: 'Manages', reviews: 'Reviews',
@@ -46,7 +46,7 @@ export default {
         memory: 'What it learned here', memoryNone: 'It has learned nothing here yet.', memoryAll: 'All it remembers',
         performance: 'Performance', performanceAll: 'Performance in full', performanceNone: 'Not enough has been reviewed to say how it does.', unknown: 'Not known yet',
         history: 'History', historyNone: 'Nothing has happened yet.', earlier: 'Earlier',
-        parts: 'Parts of the page', part: { now: 'Now', terms: 'Skills and limits', learned: 'Memory and performance', history: 'History' },
+        parts: 'Parts of the page', part: { now: 'Now', terms: 'Skills and limits', talk: 'Talk', learned: 'Memory and performance', history: 'History' },
     },
     officer: {
         title: 'As an officer', body: 'Its mandate, its pause and its approvals stand in its own center. This is what that center says.',

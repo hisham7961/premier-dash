@@ -19,6 +19,7 @@ export const EMPLOYEE_PARTS = {
         part('terms', () => import('../../components/workforce/people/TermsPart.vue')),
         part('cost', () => import('../../components/workforce/shared/CostOf.vue'), { with: (one) => ({ what: 'deployment', id: one.id }) }),
     ],
+    talk: [part('talk', () => import('../../components/workforce/shared/TalkWith.vue'), { with: (one) => ({ employee: Number(one.id), plain: true }) })],
     learned: [
         part('performance', () => import('../../components/workforce/people/PerformancePart.vue')),
         part('memory', () => import('../../components/workforce/people/MemoryPart.vue')),

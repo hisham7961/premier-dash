@@ -14,6 +14,7 @@ import UiButton from '../../../components/UiButton.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import { EMPLOYEE_PARTS } from '../../../lib/workforce/employeeParts.js';
 import { inLocale } from '../../../lib/bilingual.js';
+import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useOpenable } from '../../../composables/useOpenable.js';
 import { useStaffActs } from '../../../composables/useStaffActs.js';
@@ -28,14 +29,17 @@ const read = useWorkforceResource((ask) => ask(`/deployments/${id}`));
 const one = computed(() => read.data.value?.data ?? null);
 const { acts, act, name, dialog, moving, moved } = useStaffActs(one, () => read.load());
 
-const tabs = computed(() => Object.keys(EMPLOYEE_PARTS).map((value) => ({ value, label: word(`part.${value}`) })));
-const tab = computed(() => (Object.hasOwn(EMPLOYEE_PARTS, route.query.part ?? '') ? route.query.part : 'now'));
+/** Talking takes a permission of its own, and an assistant answers its own person alone, on their page of it. */
+const mayTalk = useAuthStore().can('workforce.use_ai');
+const offered = computed(() => Object.keys(EMPLOYEE_PARTS).filter((key) => key !== 'talk' || (mayTalk && one.value?.state !== 'retired' && !one.value?.assistant_of)));
+const tabs = computed(() => offered.value.map((value) => ({ value, label: word(`part.${value}`) })));
+const tab = computed(() => (offered.value.includes(route.query.part) ? route.query.part : 'now'));
 const go = (part) => router.replace({ query: { ...route.query, part: part === 'now' ? undefined : part } });
 const parts = computed(() => EMPLOYEE_PARTS[tab.value]);
 const given = (part) => part.with?.(one.value) ?? { one: one.value };
 
-/** Work is given and talk is held on the pages for that. A page that is not there yet is not offered. */
-const ways = computed(() => (one.value === null || one.value.state === 'retired' ? [] : [['give', `/workforce/work?to=d${id}`], ['talk', `/workforce/messages?to=d${id}`]].filter(([, to]) => opens(to))));
+/** Work is given on the page for that. A page that is not there yet is not offered. */
+const ways = computed(() => (one.value === null || one.value.state === 'retired' ? [] : [['give', `/workforce/work?to=d${id}`]].filter(([, to]) => opens(to))));
 </script>
 
 <template>

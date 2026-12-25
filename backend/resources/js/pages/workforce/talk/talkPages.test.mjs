@@ -6,13 +6,14 @@ import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 import {
     TALK_PAGES, answered, assistant, bare, closedNow, heldWithoutMe, meeting, meetings, message, messages, noAssistant, now, offer, request, talk, talkAnswers, thread,
 } from '../../../testing/workforceTalk.mjs';
+import { PEOPLE_PAGES, whole } from '../../../testing/workforcePeople.mjs';
 import { recordOf, refsOf } from '../../../lib/workforce/talk.js';
 
 /** The list of addresses is written once for the whole center. */
 const NEW = /^\/workforce\/offices\/\d+\/(messages|meetings|assistant|employees\/\d+\/(talk|work)|tasks|whom|choices).*$/;
 const RIGHTS = ['workforce.work', 'workforce.work.item', 'workforce.results.item', 'strategy.decisions'];
 const open = (path, over = {}, { locale = 'en', ...held } = {}) => openPage(path, {
-    locale, answers: { '/auth/me': holderOf([...TALK_PAGES, ...RIGHTS], { locale, ...held }), '/workforce/center/offices': workforceOffices(), ...talkAnswers(over) }, invented: NEW,
+    locale, answers: { '/auth/me': holderOf([...TALK_PAGES, ...PEOPLE_PAGES, ...RIGHTS], { locale, ...held }), '/workforce/center/offices': workforceOffices(), ...talkAnswers(over) }, invented: NEW,
 });
 const sent = (page) => page.asked.filter(({ method }) => method !== 'GET').map(({ method, path, body }) => [method, path.replace('/workforce/offices/21', ''), body]);
 const read = (page) => page.words().join(' ').replace(/[\u2066-\u2069]/g, '').replace(/\s+/g, ' ');
@@ -236,4 +237,19 @@ test('the record keeps the order in which things were said and found, and record
     const minutes = meeting().data.minutes;
     assert.deepEqual(recordOf(minutes).map(({ key }) => key), ['point-13', 'point-14', 'found-d12']);
     assert.deepEqual(refsOf([{ ref: 'result:9' }, { ref: 'result:9' }, { ref: '' }, { ref: 'order:4' }]), [{ kind: 'result', id: 9 }, { kind: 'order', id: 4 }]);
+});
+
+test('an employee is spoken with on their page, beside what they do, what holds it up, what came out and what it cost', async () => {
+    const at = (more = {}, held = {}) => open('/workforce/employees/12?part=talk', { '/deployments/12': whole(12, more), '/orders': { data: [], meta: { total: 0 } } }, held);
+    const page = await at();
+    says(page, /I am Nour, an AI employee\. I answer out of my records/, /Works on Cost of the gloves/, /It asks which company you mean/, /Charged: /, /Estimated: /);
+    assert.ok(told(page).includes('Give work') && told(page).includes('What did your work cost?'));
+    page.close();
+
+    // Without the permission, and with somebody else's assistant, there is no talk to offer.
+    for (const other of [await at({}, { permissions: ['workforce.view'] }), await at({ assistant_of: { kind: 'person', id: 9, name: 'Faisal Example' } })]) {
+        saysNot(other, /I answer out of my records/);
+        assert.ok(!told(other).includes('Talk'));
+        other.close();
+    }
 });
