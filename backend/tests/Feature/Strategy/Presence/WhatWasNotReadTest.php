@@ -209,7 +209,7 @@ final class WhatWasNotReadTest extends TestCase
         $basis = $this->say('GET', 'score')->assertOk()->json('data.basis.sites');
         // Eight pages: two shut us out, one is gone, five came.
         $this->assertSame([5, 6], [$basis['some'], $basis['of']]);
-        $this->assertMatchesRegularExpression('/^5 of 6 .* 2 more .* 2027-06-14/', $basis['said']['text']);
+        $this->assertMatchesRegularExpression('/^5 of 6 .* 2 more .* 14 June 2027/', $basis['said']['text']);
     }
 
     #[Test]

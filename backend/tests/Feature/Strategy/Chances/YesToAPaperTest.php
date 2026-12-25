@@ -307,7 +307,7 @@ final class YesToAPaperTest extends TestCase
         self::assertSame('go', $verdict()['value']);
         $this->travelTo('2026-07-08 21:30:00');
         self::assertSame('out_of_date', $verdict()['value']);
-        self::assertStringContainsString('2026-07-08', $verdict()['because'][0]['text']);
+        self::assertStringContainsString('8 July 2026', $verdict()['because'][0]['text']);
         $asks()->assertUnprocessable()->assertJsonPath('problems', ['lacks_paper_in_time']);
 
         // Agreed to in time and not begun in time: neither the work nor money for it.

@@ -23,7 +23,7 @@ const choices = { data: { activity: [], product: [], category: [], market: [], b
 const open = (setup, { answers = {}, at = '?entity=7', ...over } = {}) => {
     drawn = setup;
 
-    return openPage(`/strategy/probe-parts${at}`, { companies, selected: [1], answers: { '/strategy/center/companies': strategyCompanies(), '/strategy/companies/7/choices': choices, ...answers }, ...over });
+    return openPage(`/strategy/probe-parts${at}`, { companies, selected: [1], answers: { '/strategy/center/companies': strategyCompanies(), '/strategy/companies/7/choices': choices, ...answers }, invented: /\/(things|parties|brands\/3\/evidence(\/name)?)$/, ...over });
 };
 const show = async (name, props, over) => { const one = await part(name); return open(() => () => h(one, props), over); };
 

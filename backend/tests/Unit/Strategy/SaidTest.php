@@ -17,21 +17,23 @@ final class SaidTest extends TestCase
     public function a_day_and_a_moment_in_a_sentence_are_read_as_a_person_says_them_and_kept_as_they_were(): void
     {
         $said = Said::of('strategy_bridges.law.read_long_ago', ['day' => '2026-08-26', 'days' => '365']);
-        $this->assertStringContainsString('26 August 2026', $said->read('en'));
-        $this->assertStringContainsString('26 أغسطس 2026', $said->read('ar'));
+        $this->assertStringContainsString('26 August 2026', $said->in('en'));
+        $this->assertStringContainsString('26 أغسطس 2026', $said->in('ar'));
         $this->assertStringContainsString('26 August 2026', $said->jsonSerialize()['text']);
         $this->assertSame('2026-08-26', $said->toKept()['with']['day']);
+        // A model that words it is given the day as it is kept, so that what it writes can be compared.
+        $this->assertStringContainsString('2026-08-26', $said->withItsDaysAsKept('en'));
 
         $moment = Said::of('strategy_bridges.law.read_long_ago', ['day' => '2026-08-26 15:05', 'days' => '365']);
-        $this->assertStringContainsString('26 August 2026, 15:05', $moment->read('en'));
-        $this->assertStringContainsString('26 أغسطس 2026، 15:05', $moment->read('ar'));
+        $this->assertStringContainsString('26 August 2026, 15:05', $moment->in('en'));
+        $this->assertStringContainsString('26 أغسطس 2026، 15:05', $moment->in('ar'));
     }
 
     #[Test]
     public function what_only_looks_like_a_day_stays_as_it_was_written(): void
     {
         foreach (['2026-13-45', 'A-2026-08-26', '2026-08-26 to 2026-09-01', '1200'] as $written) {
-            $this->assertStringContainsString($written, Said::of('strategy_bridges.law.read_long_ago', ['day' => $written, 'days' => '1'])->read('en'));
+            $this->assertStringContainsString($written, Said::of('strategy_bridges.law.read_long_ago', ['day' => $written, 'days' => '1'])->in('en'));
         }
     }
 

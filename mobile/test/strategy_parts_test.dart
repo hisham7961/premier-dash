@@ -175,6 +175,28 @@ void main() {
     expect(_lines(tester), isNot(contains('0')));
   });
 
+  testWidgets('a score is written as on the web: what comes after its one decimal is left out', (
+    tester,
+  ) async {
+    for (final (sent, told) in [
+      ('58.75', '58.7'),
+      ('59.96', '59.9'),
+      ('99.95', '99.9'),
+      ('12.50', '12.5'),
+      ('64.00', '64'),
+    ]) {
+      await draw(
+        tester,
+        ScoreCard(
+          score: {..._score, 'value': sent},
+          title: 'Readiness',
+          partName: (key) => 'Part $key',
+        ),
+      );
+      expect(says(tester, '$told of 100'), isTrue, reason: sent);
+    }
+  });
+
   testWidgets('a score that cannot be worked out says why', (tester) async {
     await draw(
       tester,
@@ -328,7 +350,7 @@ void main() {
     expect(_lines(tester).where((line) => line == 'Not known'), hasLength(1));
     expect(says(tester, 'Nobody was asked.'), isTrue);
     expect(_lines(tester).where((line) => line == '0'), hasLength(1));
-    expect(says(tester, '71.3'), isTrue);
+    expect(says(tester, '71.2'), isTrue);
     // Cut off, because all of it is known only where all of it is.
     expect(says(tester, '79% of what counts is known'), isTrue);
     expect(says(tester, 'The day it is from is not known, out of date'), isTrue);

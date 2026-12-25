@@ -85,7 +85,7 @@ final readonly class OtherParts
 
     private static function finding(Question $question, string $section, BriefFact $fact, DateRange $days): Finding
     {
-        $said = ['en' => $fact->said->read('en'), 'ar' => $fact->said->read('ar')];
+        $said = ['en' => $fact->said->in('en'), 'ar' => $fact->said->in('ar')];
         $in = static fn (string $line, string $locale): string => (string) __('strategy_guard.outside.'.$line, [], $locale);
 
         return new Finding(

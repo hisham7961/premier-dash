@@ -51,7 +51,7 @@ final class BetweenTwoCompaniesTest extends TestCase
         $said = collect($standing->conditions)->first(static fn (Said $one): bool => $one->key === 'strategy_bridges.between.agreed');
 
         $this->assertSame(LegalStanding::PARTLY_KNOWN, $standing->state);
-        $this->assertStringContainsString('Loan, recorded by '.$this->entity->displayName().' with Synthetic Sister, since 2026-01-01.', (string) $said?->in('en'));
+        $this->assertStringContainsString('Loan, recorded by '.$this->entity->displayName().' with Synthetic Sister, since 1 January 2026.', (string) $said?->in('en'));
         $this->assertStringContainsString('قرض', (string) $said?->in('ar'));
         $this->assertSame([['agreement', $agreement]], array_map(static fn ($one): array => [$one->type, $one->id], $standing->references));
         $this->assertNotNull($standing->references[0]->link);

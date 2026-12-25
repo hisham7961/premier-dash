@@ -301,7 +301,7 @@ final class GuardAnswer
     {
         return match (true) {
             $why === null => null,
-            isset($why['key']) => ['text' => Said::fromKept($why)->read('en'), 'text_ar' => Said::fromKept($why)->read('ar')],
+            isset($why['key']) => ['text' => Said::fromKept($why)->in('en'), 'text_ar' => Said::fromKept($why)->in('ar')],
             default => self::two($why),
         };
     }

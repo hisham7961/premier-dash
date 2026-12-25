@@ -35,15 +35,16 @@ final readonly class Said implements JsonSerializable
         return new self($key, $with);
     }
 
+    /** As a person reads it, on a page, in a notice and in a file: a day in it is said as a person says it, 26 August 2026. */
     public function in(string $locale): string
     {
-        return $this->with($locale, static fn (string $value): string => $value);
+        return $this->with($locale, static fn (string $value, bool $isWritten): string => $isWritten ? self::daysInWords($value, $locale) : self::day($value, $locale));
     }
 
-    /** The same on a page, where a day is read as a person says it: 26 August 2026. */
-    public function read(string $locale): string
+    /** With its days as they are kept, for a model that words it: what comes back is compared with these. */
+    public function withItsDaysAsKept(string $locale): string
     {
-        return $this->with($locale, static fn (string $value, bool $isWritten): string => $isWritten ? self::daysInWords($value, $locale) : self::day($value, $locale));
+        return $this->with($locale, static fn (string $value): string => $value);
     }
 
     /** @param  \Closure(string, bool): string  $written  what a value is written as, and whether it is a text of its own */
@@ -112,6 +113,6 @@ final readonly class Said implements JsonSerializable
     /** @return array{key: string, text: string, text_ar: string} */
     public function jsonSerialize(): array
     {
-        return ['key' => $this->key, 'text' => $this->read('en'), 'text_ar' => $this->read('ar')];
+        return ['key' => $this->key, 'text' => $this->in('en'), 'text_ar' => $this->in('ar')];
     }
 }

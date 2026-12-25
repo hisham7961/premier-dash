@@ -47,7 +47,7 @@ final class ChannelsTest extends TestCase
 
         $this->assertSame([4, '2027-05-06', '0.7', '2027-06-10'], [$told['rhythm']['posts'], $told['rhythm']['since'], $told['rhythm']['a_week'], $told['rhythm']['last_on']]);
         $this->assertSame([6, 4], [$told['rhythm']['weeks'], $told['rhythm']['weeks_with_a_post']]);
-        $this->assertSame(__('strategy_presence.channel.shows_its_last_posts', ['since' => '2027-05-06'], 'en'), $told['rhythm']['said']['text']);
+        $this->assertSame(__('strategy_presence.channel.shows_its_last_posts', ['since' => '6 May 2027'], 'en'), $told['rhythm']['said']['text']);
         // The one of last week is too young to be counted, and one of the others hides how often it was seen.
         $views = collect($told['reactions'])->where('metric', 'views')->sole();
         $this->assertSame([200, 2, 3, '2027-06-14'], [$views['middle'], $views['shown_on'], $views['of'], $views['read_on']]);

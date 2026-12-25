@@ -126,9 +126,9 @@ final class WhatTheWarehouseHoldsTest extends TestCase
         $this->assertSame(['inventory' => false, 'sales_lines' => true, 'purchase_lines' => true], array_column($book['sources'], 'is_old', 'source'));
         $this->assertSame('2027-02-15T09:00:00+00:00', array_column($book['sources'], 'read_at', 'source')['sales_lines']);
         $this->assertSame(['ok', 'estimated', 'estimated', 'estimated', 'range'], array_map(static fn (string $one): string => $its[$one]['state'], ['on_hand', 'promised', 'on_the_way', 'lasts_days', 'elsewhere']));
-        $this->assertSame('The sales orders were last read on 2027-02-15.', $its['promised']['basis']);
-        $this->assertStringEndsWith('The sales orders were last read on 2027-02-15.', $its['lasts_days']['basis']);
-        $this->assertStringEndsWith('The sales orders were last read on 2027-02-15. The purchase orders were last read on 2027-02-15.', $its['elsewhere']['basis']);
+        $this->assertSame('The sales orders were last read on 15 February 2027.', $its['promised']['basis']);
+        $this->assertStringEndsWith('The sales orders were last read on 15 February 2027.', $its['lasts_days']['basis']);
+        $this->assertStringEndsWith('The sales orders were last read on 15 February 2027. The purchase orders were last read on 15 February 2027.', $its['elsewhere']['basis']);
     }
 
     #[Test]

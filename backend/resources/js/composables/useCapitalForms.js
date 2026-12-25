@@ -25,7 +25,7 @@ export function useCapitalForms(done) {
     const choices = (all, family) => all.map((value) => ({ value, label: t(`strategy.group.${family}.${value}`) }));
 
     async function make(one) {
-        const activities = (await center.get('/profile-choices')).data.activities.map((it) => ({ value: it.value, label: inLocale(it, 'name', locale.value) }));
+        const activities = (await center.get('/profile/choices')).data.activities.map((it) => ({ value: it.value, label: inLocale(it, 'name', locale.value) }));
         const key = newKey();
         const known = (one?.evidence.rows ?? []).map((it) => evidenceOption(it, locale.value));
         // One that was written in words of its own stays in the list, or a change of something else would drop it.
