@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { STANDS, narrowed, standingOf } from '../../../lib/workforce/skills.js';
 import { openPage } from '../../../testing/openPage.mjs';
 import { NOT_THERE_YET, holderOf, workforceOffices } from '../../../testing/workforce.mjs';
-import { skillHere, skillInLibrary, skillLibrary, skillsHere } from '../../../testing/workforceSkills.mjs';
+import { skillHere, skillInLibrary, skillLibrary, skillsHere, skillsWaiting } from '../../../testing/workforceSkills.mjs';
 
 const PAGES = ['workforce.skills', 'workforce.skill', 'workforce.skillReviews'];
 const open = (path, answers, { pages = PAGES, locale = 'en', ...held } = {}) => openPage(path, {
@@ -84,7 +84,7 @@ test('turning one off says that it is off everywhere, takes a reason and reads a
 });
 
 test('what waits is ticked once it was opened, and put on together in the versions that were read', async () => {
-    const answers = { [CENTER]: skillLibrary(), [`${CENTER}/decision_draft`]: skillInLibrary('decision_draft'), [`${CENTER}/plan_draft`]: skillInLibrary('plan_draft'), [`POST ${CENTER}/reviews`]: skillLibrary({ on: ['decision_draft', 'plan_draft'] }) };
+    const answers = { [`${CENTER}/reviews`]: skillsWaiting(), [`${CENTER}/decision_draft`]: skillInLibrary('decision_draft'), [`${CENTER}/plan_draft`]: skillInLibrary('plan_draft'), [`POST ${CENTER}/reviews`]: skillLibrary({ on: ['decision_draft', 'plan_draft'] }) };
     const page = await open('/workforce/skills/review', answers);
     assert.doesNotMatch(page.text(), /I have read it/, 'nothing is ticked that nobody opened');
     assert.doesNotMatch(page.text(), /Financial analysis/, 'what is on does not wait');
@@ -98,7 +98,7 @@ test('what waits is ticked once it was opened, and put on together in the versio
 });
 
 test('one that breaks its contract says how and cannot be ticked', async () => {
-    const page = await open('/workforce/skills/review', { [CENTER]: skillLibrary(), [`${CENTER}/decision_draft`]: skillInLibrary('decision_draft', { passed: false }) });
+    const page = await open('/workforce/skills/review', { [`${CENTER}/reviews`]: skillsWaiting(), [`${CENTER}/decision_draft`]: skillInLibrary('decision_draft', { passed: false }) });
     await page.click('Read it: Draft of a decision');
     assert.match(page.text(), /It breaks its contract/);
     assert.match(page.text(), /It acts outside/);
@@ -122,7 +122,7 @@ test('a word is found in either language, without its marks', () => {
 });
 
 test('in Arabic nothing of the three pages is left in English', async () => {
-    const answers = { [HERE]: skillsHere(), [CENTER]: skillLibrary(), [`${HERE}/group_portfolio`]: skillHere('group_portfolio'), [`${CENTER}/group_portfolio`]: skillInLibrary('group_portfolio'), [`${CENTER}/decision_draft`]: skillInLibrary('decision_draft') };
+    const answers = { [HERE]: skillsHere(), [`${CENTER}/reviews`]: skillsWaiting(), [`${HERE}/group_portfolio`]: skillHere('group_portfolio'), [`${CENTER}/group_portfolio`]: skillInLibrary('group_portfolio'), [`${CENTER}/decision_draft`]: skillInLibrary('decision_draft') };
     for (const path of ['/workforce/skills', '/workforce/skills/group_portfolio', '/workforce/skills/review']) {
         const page = await open(path, answers, { locale: 'ar' });
         if (path.endsWith('review')) await page.click('اقرأها: مسودة قرار');

@@ -28,8 +28,7 @@ final class SkillsController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $off = $this->register->whyEachIsOff();
-        $rows = array_map(fn (Skill $one): array => $this->shown->line($one) + self::standing($off[$one->definition()->key]), array_values($this->library->all()));
+        $rows = $this->rows();
 
         return response()->json(['data' => [
             'skills' => $rows,
@@ -37,6 +36,12 @@ final class SkillsController extends Controller
             'departments' => SkillShown::departments(array_merge(...array_column($rows, 'departments'))),
             'may' => self::may($request->user()),
         ]]);
+    }
+
+    /** What is not on, for whoever may put it on. */
+    public function waiting(): JsonResponse
+    {
+        return response()->json(['data' => ['skills' => array_values(array_filter($this->rows(), static fn (array $one): bool => ! $one['on']))]]);
     }
 
     public function show(Request $request, string $skill, ContractCheck $check): JsonResponse
@@ -57,6 +62,14 @@ final class SkillsController extends Controller
         $this->register->turnOff($known, (string) $request->validated('reason'), $request->user());
 
         return $this->told($known, $request->user(), $check);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function rows(): array
+    {
+        $off = $this->register->whyEachIsOff();
+
+        return array_map(fn (Skill $one): array => $this->shown->line($one) + self::standing($off[$one->definition()->key]), array_values($this->library->all()));
     }
 
     private function told(Skill $skill, User $reader, ContractCheck $check): JsonResponse

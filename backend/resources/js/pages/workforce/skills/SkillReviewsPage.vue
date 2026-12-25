@@ -16,7 +16,7 @@ import { useI18n } from '../../../i18n/index.js';
 
 const { t, tn } = useI18n();
 const word = (key) => t(`workforce.skills.${key}`);
-const library = useWorkforceResource((ask) => ask('/skills'));
+const library = useWorkforceResource((ask) => ask('/skills/reviews'));
 const closed = (state) => (library.data.value?.data.skills ?? []).filter((one) => state.includes(standingOf(one)));
 const waiting = computed(() => closed(['waiting', 'failed']));
 const off = computed(() => closed(['off']));

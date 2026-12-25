@@ -76,6 +76,9 @@ final class SkillAddressesTest extends TestCase
         $this->openTheOffices();
         $body = ['skills' => [['key' => 'decision_draft', 'version' => 1]], 'note' => 'Read by an invented person'];
         $this->callAs($this->insider, 'POST', self::CENTER.'/reviews', $body)->assertForbidden();
+        $this->callAs($this->insider, 'GET', self::CENTER.'/reviews')->assertForbidden();
+        $waits = collect($this->callAs($this->owner, 'GET', self::CENTER.'/reviews')->assertOk()->json('data.skills'))->keyBy('key');
+        $this->assertSame([SkillRegister::WAITS, false], [$waits['decision_draft']['why'], $waits->has('financial_analysis')], 'What is on does not wait');
         $this->callAs($this->owner, 'POST', self::CENTER.'/reviews', $body, false)->assertForbidden()->assertJsonPath('error', 'reauth_required');
         $this->callAs($this->owner, 'POST', self::CENTER.'/reviews', ['skills' => [['key' => 'decision_draft', 'version' => 1, 'on' => true]]])->assertUnprocessable()->assertJsonValidationErrors(['skills.0', 'note']);
         $this->callAs($this->owner, 'POST', self::CENTER.'/reviews', ['skills' => [['key' => 'decision_draft', 'version' => 7], ['key' => 'plan_draft', 'version' => 1]], 'note' => 'Invented'])

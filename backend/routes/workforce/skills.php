@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 return [
     'center' => static function (): void {
         Route::get('skills', [SkillsController::class, 'index'])->name('skills.index');
+        Route::get('skills/reviews', [SkillsController::class, 'waiting'])->middleware('permission:'.Permissions::WORKFORCE_GOVERN)->name('skills.waiting');
         Route::get('skills/{skill}', [SkillsController::class, 'show'])->where('skill', '[a-z_]+')->name('skills.show');
 
         Route::middleware(['permission:'.Permissions::WORKFORCE_GOVERN, 'reauth'])->group(static function (): void {

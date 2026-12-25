@@ -41,6 +41,9 @@ export function skillLibrary({ governs = true, on = [], versions = {} } = {}) {
     return { data: { skills, counts: {}, departments: DEPARTMENTS, may: governs ? ['review', 'turn_off'] : [] } };
 }
 
+/** `GET center/skills/reviews`: what is not on. */
+export const skillsWaiting = (over = {}) => ({ data: { skills: skillLibrary(over).data.skills.filter(({ on }) => !on) } });
+
 /** `GET center/skills/{key}` */
 export function skillInLibrary(key, { governs = true, passed = true, versions = [], ...over } = {}) {
     const line = skillLibrary(over).data.skills.find((one) => one.key === key);
