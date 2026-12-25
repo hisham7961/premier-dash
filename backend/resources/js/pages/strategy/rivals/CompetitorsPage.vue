@@ -23,7 +23,7 @@ import { countryName } from '../../../lib/countries.js';
 import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
-import { labelOf, PARTY_TONES } from '../../../lib/strategy/rivals.js';
+import { inTheWayOfThePage, labelOf, PARTY_TONES } from '../../../lib/strategy/rivals.js';
 import { pointsOf, sentenceOf, shareOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useDialog } from '../../../composables/useDialog.js';
@@ -44,7 +44,7 @@ const list = useStrategyList((ask, params) => ask('/rivals', params), ['state', 
 const { resource, meta, filters, set } = list;
 /** What weighed most at them, the newest first: the page answers with this before it lists anybody. */
 const news = useStrategyResource((ask) => ask('/rival-changes', { weight: 'material', per_page: 3 }));
-const lately = computed(() => (news.data.value?.data ?? []).slice(0, 3).map((one) => ({ key: one.id, name: isolateFigures(sentenceOf(one.said, locale.value)), to: `/strategy/changes?change=${one.id}`, about: [t('strategy.rivals.changes.seenOn', { day: formatDate(one.seen_on, locale.value) })] })));
+const lately = computed(() => (news.data.value?.data ?? []).slice(0, 3).map((one) => ({ key: one.id, name: inTheWayOfThePage(isolateFigures(sentenceOf(one.said, locale.value)), locale.value), to: `/strategy/changes?change=${one.id}`, about: [t('strategy.rivals.changes.seenOn', { day: formatDate(one.seen_on, locale.value) })] })));
 const dialog = useDialog((answer) => { if (answer?.data) router.push(`/strategy/competitors/${answer.data.id}`); });
 const name = () => dialog.ask(() => ({ title: word('name'), body: word('nameNote'), size: 'lg', action: word('name'), said: word('named'), fields: fields.rival.value, send: (body) => center.post('/rivals', body) }));
 const mayName = computed(() => auth.can('strategy.manage_watchlists'));

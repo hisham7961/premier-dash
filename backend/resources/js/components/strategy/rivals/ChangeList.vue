@@ -13,7 +13,7 @@ import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiInput from '../../UiInput.vue';
 import UiSelect from '../../UiSelect.vue';
-import { DIMENSIONS, labelOf, NATURE_TONES, WEIGHT_TONES } from '../../../lib/strategy/rivals.js';
+import { DIMENSIONS, inTheWayOfThePage, labelOf, NATURE_TONES, WEIGHT_TONES } from '../../../lib/strategy/rivals.js';
 import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
@@ -34,7 +34,7 @@ const evidence = ref(null);
 const day = (value) => formatDate(value, locale.value);
 
 const rows = computed(() => list.rows.value.map((one) => ({
-    key: one.id, one, name: isolateFigures(sentenceOf(one.said, locale.value)), to: `/strategy/changes?change=${one.id}`,
+    key: one.id, one, name: inTheWayOfThePage(isolateFigures(sentenceOf(one.said, locale.value)), locale.value), to: `/strategy/changes?change=${one.id}`,
     about: [one.was_seen_on ? word('seenBetween', { day: day(one.seen_on), before: day(one.was_seen_on) }) : word('seenOn', { day: day(one.seen_on) }), sentencesOf(one.because, locale.value).join(' ')],
 })));
 </script>

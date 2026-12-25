@@ -82,3 +82,6 @@ export const hasFigure = (metric) => isAvailable(metric) || isRange(metric);
 
 /** Whether other cases can be tried: only where at least one figure of ours is known. */
 export const hasCases = (effect) => [...effect.accounts, ...(effect.subscriptions ? [effect.subscriptions] : [])].some(({ cases }) => cases.some((one) => Object.values(one).some((metric) => metric?.state && hasFigure(metric))));
+
+/** A sentence that begins with the name of a competitor in the other alphabet, and still runs the way the page does. */
+export const inTheWayOfThePage = (sentence, locale) => (sentence ? `${locale === 'ar' ? '\u200F' : '\u200E'}${sentence}` : sentence);

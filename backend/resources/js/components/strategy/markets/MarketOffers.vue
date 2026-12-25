@@ -127,4 +127,8 @@ const tryIt = (one) => dialog.ask(props.forms.tryPrices(one.offer, one.prices?.c
 .tried p, .room p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .tried__price { font-weight: 600; }
 .room { display: grid; gap: 4px; padding-block-start: 16px; }
+@media (max-width: 640px) {
+    .offer h3 { flex-basis: 100%; }
+    .offer__acts { margin-inline-start: 0; }
+}
 </style>
