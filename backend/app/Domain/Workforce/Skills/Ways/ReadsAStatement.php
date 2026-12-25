@@ -134,6 +134,6 @@ final readonly class ReadsAStatement implements Way
             'key' => $key, 'kind' => $kinds[$key], 'label' => ['en' => $known[$key]->label, 'ar' => $known[$key]->labelAr],
         ], $file['columns']), $rows, title: ['en' => $report->label, 'ar' => $report->labelAr]);
         $rows === [] || $reading->source('report', $report->id.':'.$part->mark(), $reading->language === 'ar' ? $report->labelAr : $report->label, $asOf);
-        $reading->aside('method', ['en' => (string) $report->methodology, 'ar' => (string) $report->methodologyAr], 'informational', $part);
+        $reading->aside('method', ['en' => $report->methodologyFor('en'), 'ar' => $report->methodologyFor('ar')], 'informational', $part);
     }
 }
