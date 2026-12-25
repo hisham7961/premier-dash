@@ -1,6 +1,6 @@
 /** The body of the house as plain numbers for the graphics card: one shape for all that is solid, one for what is glass. No graphics here. */
 import { STOREY } from '../../plan.js';
-import { along, CEILING, GROUND, OUT, outline, roundOf, SLAB } from './house.js';
+import { along, CEILING, crownOf, GROUND, OUT, outline, roundOf, SLAB } from './house.js';
 
 /** What a face is made of; the same numbers stand in look.js. */
 export const KIND = { stone: 0, band: 1, trim: 2, light: 3, wood: 4, step: 5, ceiling: 6, bark: 7, dark: 8, cloth: 9, water: 10, earth: 11, roof: 12, board: 13, table: 14 };
@@ -214,8 +214,6 @@ function crown(b, house) {
     });
     for (const [i, j, k, l] of [[0, 1, 2, 3], [0, 3, 4, 7], [4, 5, 6, 7]]) b.quad([c[i], c[j], c[k], c[l]].map((p) => [p.x, high + 0.02, p.z]), [[0, 1, 0]], { ...how, kind: KIND.roof });
 }
-/** So high that it is seen from the street over the edge of the roof. */
-export const crownOf = (house) => 1.7 + Math.min(4, house.floors * 0.42);
 
 /** The panes: the front of every floor, and the shaft in the middle. `_part` is the floor, `_kind` 0 for the front, 1 for the shaft on a floor, 2 for the crown. */
 export function glassOf(house) {

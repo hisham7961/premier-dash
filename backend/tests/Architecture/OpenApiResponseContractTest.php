@@ -75,6 +75,11 @@ final class OpenApiResponseContractTest extends TestCase
         // reader saw. These two are bound to nothing that could have changed.
         'api.v1.legal.closing.reviewer.assign' => ['409'],
         'api.v1.legal.closing.findings.withdraw' => ['409'],
+        // An office of the workforce refuses by one method. Whoever only reads hands in nothing that could have changed since.
+        'api.v1.workforce.offices.deployments.show' => ['409'],
+        'api.v1.workforce.offices.deployments.foreseen' => ['409'],
+        'api.v1.workforce.offices.versions.show' => ['409'],
+        'api.v1.workforce.offices.people.show' => ['409'],
     ];
 
     /**

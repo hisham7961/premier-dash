@@ -566,6 +566,16 @@ Schedule::command('premier:workforce-orders')
     ->onOneServer()
     ->description('Go over the open work of every office of the workforce center');
 
+// The day of an office ends at midnight on its own clock, and somebody can lose an account at any hour. An employee
+// stops at that moment by itself; this only brings its state after it. Where the center is off it asks one setting.
+Schedule::command('premier:workforce-staff')
+    ->hourlyAt(3)
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('workforce-staff')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Suspend every employee whose last day is over or for whom nobody answers any more');
+
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();

@@ -12,7 +12,6 @@ use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Models\StrategyBrand;
 use App\Models\WorkforceOffice;
 use Brick\Math\BigDecimal;
-use Brick\Math\Exception\MathException;
 
 /**
  * The one way terms get into a version: every word known, bounded and in its place, everybody and every brand named
@@ -29,12 +28,6 @@ final readonly class TermsCheck
     private const MOST = [
         'duties' => 20, 'goals' => 12, 'skills' => 30, 'permissions' => 60, 'sources' => 6, 'may_begin' => 11, 'schedules' => 12, 'triggers' => 20, 'results' => 12, 'activities' => 20, 'brands' => 100,
     ];
-
-    /**
-     * What no version may name as its ceiling: rights to appoint, to approve, to administer and to stop belong to
-     * people, and an employee is never one of them.
-     */
-    private const FOR_PEOPLE_ONLY = '/^admin\.|\.(?:approve|administer|appoint|govern)\b|\.approve_|^workforce\.(?:staff|manage_budgets|stop|train)$|\.manage_(?:settings|rules|research|integrations)$/';
 
     private const KEY = '/^[a-z][a-z0-9_.]{0,79}$/D';
 
@@ -170,7 +163,7 @@ final readonly class TermsCheck
     {
         $wrong = [...$wrong, ...array_keys(array_filter([
             'permission_not_known' => array_any($given, static fn (mixed $one): bool => ! in_array($one, Permissions::all(), true)),
-            'permission_is_for_people_only' => array_any($given, static fn (mixed $one): bool => is_string($one) && preg_match(self::FOR_PEOPLE_ONLY, $one) === 1),
+            'permission_is_for_people_only' => array_any($given, static fn (mixed $one): bool => ! in_array($one, RightsOfEmployees::MAY_HOLD, true)),
         ]))];
 
         return self::each($given);
@@ -417,19 +410,11 @@ final readonly class TermsCheck
         return array_values(array_unique($given, SORT_REGULAR));
     }
 
-    /** An amount or a number as it is written down, never negative, or null where it is neither. */
+    /** An amount or a number in plain digits, below a million million and never negative, or null where it is not one. */
     private static function amount(mixed $given): ?string
     {
-        if (! is_int($given) && (! is_string($given) || strlen($given) > 24)) {
-            return null;
-        }
+        $written = is_int($given) || is_string($given) ? (string) $given : '';
 
-        try {
-            $amount = BigDecimal::of($given);
-        } catch (MathException) {
-            return null;
-        }
-
-        return $amount->isNegative() || $amount->getScale() > 6 ? null : (string) $amount;
+        return preg_match('/^\d{1,12}(?:\.\d{1,6})?$/D', $written) === 1 ? (string) BigDecimal::of($written) : null;
     }
 }

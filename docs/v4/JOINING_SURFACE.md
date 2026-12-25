@@ -69,6 +69,7 @@ An interface stands in the module that asks. The class that answers is bound in 
 | | `ProductCaseNews` | `ProductCaseNotices` | Who is told of harm or a recall |
 | | `SanctionsNews` | `SanctionsNotices` | What follows from a confirmed match |
 | Work | `OpenChecks` | `ChecksOpenToAReader` | Which checks of the books somebody may read the findings of |
+| Offices of the workforce | `OfficeDoors` | `DoorsOfOffices` | Which offices are open to somebody, for the entries of the audit trail that name one |
 | Advisers, officer, guardrails | `OpensReports` | `AskableRecords` | Whether a whole report was assigned by its name |
 | | `ReviewsTogether` | `ExecutiveReview` | The review of the executives |
 | | `ReadsFindings` | `FindingReader` | What a guardrail knows. A port so that its outage can be rehearsed |

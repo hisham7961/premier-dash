@@ -1147,7 +1147,8 @@ final class GenerateOpenApi extends Command
             $responses['422'] = ['$ref' => '#/components/responses/ValidationFailed'];
         }
 
-        if (in_array($name, self::CONFLICTS, true)) {
+        // Whoever writes in an office of the workforce says what they read, and is told when somebody was quicker.
+        if (in_array($name, self::CONFLICTS, true) || ($method !== 'GET' && str_starts_with($name, 'api.v1.workforce.offices.'))) {
             $responses['409'] = ['$ref' => '#/components/responses/Conflict'];
         }
 
@@ -1799,14 +1800,14 @@ final class GenerateOpenApi extends Command
         'api.v1.workforce.offices.choices.index' => 'What the pages of an office are narrowed to: its open departments, and the roles somebody has in it. `own` is a role written here.',
         'api.v1.workforce.offices.departments.index' => 'The departments of an office in their order, with the one each stands under, who leads it, how many employees and colleagues work in it, and whether it is closed. Whoever may write the staff also gets the departments of the catalogue that are not open, with whether each fits what the companies do; `fits` is null where nobody has said that.',
         'api.v1.workforce.offices.departments.store' => 'Open departments of the catalogue by `keys`, or one of your own by its name. One that was closed is opened again. Answers with the whole list.',
-        'api.v1.workforce.offices.departments.update' => 'Rename a department, move it under another one or in the order, name its lead or its manager. Whoever leads a department works in it, and leading it gives no right. Answers with the whole list.',
-        'api.v1.workforce.offices.departments.close' => 'Close a department. `to_department_id` says where whoever works in it goes, with the departments under it. Those who retired or left before stay in it, so that what was is still read.',
-        'api.v1.workforce.offices.departments.reopen' => 'Open a closed department again.',
+        'api.v1.workforce.offices.departments.update' => 'Rename a department, move it under another one or in the order, name its lead or its manager. Whoever leads a department works in it, and leading it gives no right. Answers with the whole list. `lock_version` is the one that was read; changed by somebody else since then, this answers 409.',
+        'api.v1.workforce.offices.departments.close' => 'Close a department. `to_department_id` says where whoever works in it goes, with the departments under it. Those who retired or left before stay in it, so that what was is still read. `lock_version` is the one that was read; changed by somebody else since then, this answers 409.',
+        'api.v1.workforce.offices.departments.reopen' => 'Open a closed department again. `lock_version` is the one that was read; changed by somebody else since then, this answers 409.',
         'api.v1.workforce.offices.employees.index' => 'Who works in an office, by name. Narrowed by `q` (a name or a title in either language), `department`, `role`, `kind` and `state`, sorted and paged. Without `state` those who retired are left out. `may` says what this reader may do with each.',
         'api.v1.workforce.offices.employees.pool' => 'Shared employees that can be taken into this office and are not in it. Of what they do elsewhere nothing is told.',
         'api.v1.workforce.offices.employees.store' => 'Draft an employee out of a role, with words of your own, or take a shared one into this office. It works on nothing before its terms were tested and approved. What is not named is taken from the role.',
-        'api.v1.workforce.offices.deployments.show' => 'One employee in one office: its names, place, state, the version in force and the one that is open with what is missing in it, its skills with why one of them is not ready, whom it manages and reviews, its open work, its next turn and what this reader may do. The instructions are for whoever writes, approves or governs.',
-        'api.v1.workforce.offices.deployments.update' => 'Another name, title, description or look. `lock_version` is the one that was read; changed by somebody else since then, this answers 409.',
+        'api.v1.workforce.offices.deployments.show' => 'One employee in one office: its names, place, state, the version in force and the one that is open with what is missing in it, its skills with why one of them is not ready, whom it manages and reviews, its open work, its next turn and what this reader may do. `held_back` says why one that is set to work does not work today. The instructions are for whoever writes, approves or governs.',
+        'api.v1.workforce.offices.deployments.update' => 'Another name, title, description or look. A shared employee is renamed by whoever made it, where they may in every office it stands in. `lock_version` is the one that was read; changed by somebody else since then, this answers 409.',
         'api.v1.workforce.offices.deployments.place' => 'Another department, manager, reviewer, responsible person or other days. A null takes one away. Somebody of another office is as nobody, and nobody ends up over themselves or reviews their own work.',
         'api.v1.workforce.offices.deployments.foreseen' => 'What a move (`to`) or another place would change, who stands in the way of it in words, and how much work is open. Nothing is changed by asking.',
         'api.v1.workforce.offices.deployments.move' => 'One move of an employee: handed in for its tests, to the review, back to the draft, to work, to work with limits, suspended, retired or brought back. Taking work away says why. Whoever retires hands over first, and `successor_deployment_id` takes over whom it manages and reviews. An approval has an address of its own.',
@@ -1821,9 +1822,9 @@ final class GenerateOpenApi extends Command
         'api.v1.workforce.offices.people.candidates' => 'Everybody who reaches this office, to be named as a colleague, a manager, a reviewer or the one who answers.',
         'api.v1.workforce.offices.people.show' => 'One colleague, with the employees, departments and open work that would have to be handed over.',
         'api.v1.workforce.offices.people.store' => 'Name somebody who reaches this office as a colleague of it, or take them back. It makes no account and gives no right.',
-        'api.v1.workforce.offices.people.update' => 'Another part, title, department or manager.',
+        'api.v1.workforce.offices.people.update' => 'Another part, title, department or manager. `lock_version` is the one that was read; changed by somebody else since then, this answers 409.',
         'api.v1.workforce.offices.people.stand' => 'Say how you stand: available, busy, away or not working, and until when. Only the colleague themselves does.',
-        'api.v1.workforce.offices.people.leave' => 'Somebody leaves the office. Open work on their name stands in the way, and `successor_user_id` takes over everything else they answered for. Their record stays.',
+        'api.v1.workforce.offices.people.leave' => 'Somebody leaves the office. Open work on their name stands in the way, and `successor_user_id` takes over everything else they answered for. Their record stays. `lock_version` is the one that was read; changed by somebody else since then, this answers 409.',
         'api.v1.strategy.center.companies.switch.update' => 'Turn the strategic center on or off for one company, with a password. A company this reader does not hold is not found, and one they hold in part is refused with the reason. It is turned on only once the center is on for the installation.',
         'api.v1.strategy.companies.know.profile.show' => 'Who the company is: the newest version of its profile by section, each statement with its standing, evidence, day, market and language, the sections left out for this reader, how complete and how old it is, what waits, offers that share a number, and how much was confirmed since.',
         'api.v1.strategy.companies.know.profile.evidence' => 'What one statement of the profile rests on, named by its `section`, its `key` and, where it is said of one, its `market`. `version` asks for it as that version was made. A statement this reader may not see answers 404.',

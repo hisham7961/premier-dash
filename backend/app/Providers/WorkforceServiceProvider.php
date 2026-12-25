@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Access\OfficeDoors;
 use App\Domain\Legal\Work\EmployeesOnTheBoard;
 use App\Domain\Legal\Work\NoEmployees;
 use App\Domain\Workforce\Contracts;
 use App\Domain\Workforce\Missing;
+use App\Domain\Workforce\Offices\DoorsOfOffices;
 use App\Domain\Workforce\Offices\OfficeContext;
 use Illuminate\Support\ServiceProvider;
 
@@ -57,6 +59,7 @@ final class WorkforceServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(OfficeContext::class);
+        $this->app->bind(OfficeDoors::class, DoorsOfOffices::class);
 
         foreach (self::PARTS as $part) {
             $provider = __NAMESPACE__.'\\Workforce\\'.$part.'Provider';
