@@ -274,6 +274,9 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
         // Every register of the legal center asks what it can be narrowed to. Without an answer of
         // its own a test has nothing to choose from, and nothing chosen.
         '/legal/choices/view': { data: { places: [], activities: [] } },
+        // What an assistant, a specialist or a decision shows says which AI employees stand behind it.
+        // Where a test names none, none does.
+        '/workforce/mine/who-works-on': { data: [] },
         ...answers,
     };
 

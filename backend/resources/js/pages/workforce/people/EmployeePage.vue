@@ -3,9 +3,10 @@
  * One AI employee in this office: who it is and for whom, what it does now, what it may do, what it learned and how it
  * fared, and everything that was done to it. The acts are those the server offers, and each says first what it changes.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import EmployeeHead from '../../../components/workforce/people/EmployeeHead.vue';
+import GiveWork from '../../../components/workforce/work/GiveWork.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import MoveDialog from '../../../components/workforce/shared/MoveDialog.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
@@ -14,13 +15,14 @@ import UiButton from '../../../components/UiButton.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import { EMPLOYEE_PARTS } from '../../../lib/workforce/employeeParts.js';
 import { inLocale } from '../../../lib/bilingual.js';
+import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useOpenable } from '../../../composables/useOpenable.js';
 import { useStaffActs } from '../../../composables/useStaffActs.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 
 const { t, locale } = useI18n();
-const [route, router, opens] = [useRoute(), useRouter(), useOpenable()];
+const [route, router, opens, auth] = [useRoute(), useRouter(), useOpenable(), useAuthStore()];
 const id = Number(route.params.deployment);
 const word = (key) => t(`workforce.people.employee.${key}`);
 
@@ -34,14 +36,17 @@ const go = (part) => router.replace({ query: { ...route.query, part: part === 'n
 const parts = computed(() => EMPLOYEE_PARTS[tab.value]);
 const given = (part) => part.with?.(one.value) ?? { one: one.value };
 
-/** Work is given and talk is held on the pages for that. A page that is not there yet is not offered. */
-const ways = computed(() => (one.value === null || one.value.state === 'retired' ? [] : [['give', `/workforce/work?to=d${id}`], ['talk', `/workforce/messages?to=d${id}`]].filter(([, to]) => opens(to))));
+const isGiving = ref(false);
+const mayGive = computed(() => one.value !== null && one.value.state !== 'retired' && auth.can('workforce.assign'));
+/** Talk is held on its own page. Where that is not one of the reader's it is not offered. */
+const talk = computed(() => (one.value === null || one.value.state === 'retired' ? null : opens(`/workforce/messages?to=d${id}`)));
 </script>
 
 <template>
   <WorkforcePage v-if="one" :title="inLocale(one, 'name', locale)">
     <template #actions>
-      <UiButton v-for="[key, to] in ways" :key="key" :variant="key === 'give' ? 'primary' : 'secondary'" @click="router.push(to)">{{ word(key) }}</UiButton>
+      <UiButton v-if="talk" @click="router.push(talk)">{{ word('talk') }}</UiButton>
+      <UiButton v-if="mayGive" variant="primary" @click="isGiving = true">{{ word('give') }}</UiButton>
     </template>
     <EmployeeHead :one="one" />
     <div v-if="acts.length > 0" class="acts" role="group" :aria-label="word('more')">
@@ -55,6 +60,7 @@ const ways = computed(() => (one.value === null || one.value.state === 'retired'
       </div>
     </div>
     <LegalDialog :dialog="dialog" />
+    <GiveWork v-if="isGiving" :to="`d${id}`" @close="isGiving = false" />
     <MoveDialog v-if="moving" :deployment="id" :to="moving" @close="moving = null" @done="moved" />
   </WorkforcePage>
   <WorkforcePage v-else :title="t('workforce.people.pages.employee')"><RecordState :resource="read" :title="word('gone')" :body="word('goneBody')" /></WorkforcePage>
