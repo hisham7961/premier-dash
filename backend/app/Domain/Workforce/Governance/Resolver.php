@@ -93,7 +93,7 @@ final readonly class Resolver implements Capabilities
             $policy === null => Verdict::allowed(),
             $policy->rule === WorkforcePolicy::FORBID => Verdict::refused('policy_forbids'),
             $this->approved->covers($acting->order, $act) => Verdict::allowed(),
-            default => Verdict::needsApproval(ApprovalOperation::WORKFORCE_WORK_APPROVE, 'policy_wants_approval'),
+            default => Verdict::needsApproval(ApprovalOperation::WORKFORCE_WORK_APPROVE, WorkRequests::A_RULE_WANTS_IT),
         };
     }
 

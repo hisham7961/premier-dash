@@ -25,7 +25,7 @@ final readonly class NobodyDecides implements Capabilities, Grants, Holds
         return null;
     }
 
-    public function besideTheCeiling(ActingFor $acting): array
+    public function besideTheCeiling(ActingFor $acting, ?string $act = null): array
     {
         return [];
     }

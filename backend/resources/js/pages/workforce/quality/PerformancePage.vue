@@ -1,0 +1,54 @@
+<script setup>
+/* How the work of the AI employees of an office turns out, each by the measures of its own role. They stand in the order of their departments and are not ranked. */
+import { computed } from 'vue';
+import QualityTabs from '../../../components/workforce/quality/QualityTabs.vue';
+import StaffRow from '../../../components/workforce/quality/StaffRow.vue';
+import UiField from '../../../components/UiField.vue';
+import UiSelect from '../../../components/UiSelect.vue';
+import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
+import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
+import { daysOf } from '../../../lib/strategy/words.js';
+import { inLocale } from '../../../lib/bilingual.js';
+import { isolateFigures } from '../../../components/figureText.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useWorkforceList } from '../../../composables/useWorkforceList.js';
+
+const { t, tn, locale } = useI18n();
+const word = (key, values) => t(`workforce.quality.performance.${key}`, values);
+const list = useWorkforceList((ask, params) => ask('/performance', params), ['days']);
+const now = computed(() => list.resource.data.value?.data ?? null);
+const lengths = computed(() => [30, 90, 180, 365].map((n) => ({ value: n === 90 ? '' : String(n), label: tn('workforce.quality.performance.last', n) })));
+/** In the order the server gave them, one heading for each department. */
+const departments = computed(() => {
+    const groups = [];
+    for (const one of now.value?.staff ?? []) {
+        const name = inLocale(one.who, 'department', locale.value) ?? word('noDepartment');
+        if (groups.at(-1)?.name !== name) groups.push({ name, staff: [] });
+        groups.at(-1).staff.push(one);
+    }
+
+    return groups;
+});
+const toOne = (one) => ({ path: `/workforce/performance/${one.who.id.slice(1)}`, query: list.filters.value.days ? { days: list.filters.value.days } : {} });
+</script>
+
+<template>
+  <WorkforcePage :title="t('workforce.quality.pages.performance')" :subtitle="word('subtitle')">
+    <QualityTabs of="performance" />
+    <UiField class="days" :label="word('days')" for-id="performance-days"><UiSelect id="performance-days" :model-value="list.filters.value.days" :options="lengths" @update:model-value="(days) => list.set({ days })" /></UiField>
+    <WorkforceRegion :title="t('workforce.quality.pages.performance')" quiet :resource="list.resource" :is-empty="(answer) => answer.data.staff.length === 0" :empty="word('none')" :rows="8">
+      <div v-if="now" class="parts">
+        <p class="note">{{ isolateFigures(daysOf({ start: now.from, end: now.until }, locale)) }}. {{ word('how') }}</p>
+        <section v-for="group in departments" :key="group.name"><h3>{{ group.name }}</h3><ul><StaffRow v-for="one in group.staff" :key="one.who.id" :one="one" :to="toOne(one)" /></ul></section>
+      </div>
+    </WorkforceRegion>
+  </WorkforcePage>
+</template>
+
+<style scoped>
+.days { width: 100%; max-width: 15rem; }
+.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.parts h3 { margin: 0 0 8px; font-size: 15px; line-height: 1.6; }
+.parts ul { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.note { margin: 0; max-width: 60rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+</style>

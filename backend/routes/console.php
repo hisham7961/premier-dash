@@ -620,6 +620,15 @@ Schedule::command('premier:workforce-turns')
     ->onOneServer()
     ->description('Take up the work of AI employees that is due, was left lying or has nobody at it');
 
+// A share of the finished work of every office is looked at again, and what a month came to is kept once it is over.
+Schedule::command('premier:workforce-quality')
+    ->hourlyAt(25)
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('workforce-quality')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Have a share of the finished work of every office looked at, and keep the measures of the last month');
+
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();

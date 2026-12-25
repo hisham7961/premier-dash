@@ -14,7 +14,8 @@ into an instruction, a page or a document: those are read as text.
 4. The office works, and the person holds what the skill reads, in every company of the office.
 5. The employee is at work, holds the skill and has the permission in its terms or lent for now.
 6. Its level lets it, and what it begins by itself is named in its terms.
-7. No rule of the office forbids it. A rule that asks for a yes sends it to a person.
+7. No rule of the office forbids it. A rule that asks for a yes sends it to a person. A rule for a class of data holds
+   from that class up, and for an act of which nobody can say what class it reads.
 
 Inside that, every right is asked under the ceiling of its terms (`AuthorityCeiling`), so older code called for an
 employee gives no more than its terms and its person both allow. Nothing below adds to it: a level, a rule, an officer's
@@ -30,11 +31,16 @@ said in words.
 
 There is one gate, `ApprovalGate`, and one table. The workforce asks four things of it: a version of an employee, a
 permission for a time, a budget, and a piece of work a rule holds. Each names its exact content by a digest: what was
-changed since is asked anew. Whoever asked, prepared it or is worked for does not answer, whatever they hold, and an
+changed since is asked anew. A yes covers the acts and the questions it names and no other act. Whoever asked, prepared it or is worked for does not answer, whatever they hold, and an
 employee never does. A version of level three or four takes the right to govern beside the right to appoint.
 
 The approval center of an office is a view over that table. What law, strategy and finance ask is told there to
 whoever may read it, with the page that answers it. It is never answered for them, and their rules are not touched.
+
+A request is shown whole at `/workforce/approvals/{id}`: what exactly and which version, what it changes against the one
+in force, who asks, its test, sources and limits, what it costs, who can say yes now, what keeps the reader from it and
+until when. Work that rests on a permission the reader lacks there is told only as waiting, without its title, aim,
+questions or notes, and somebody else answers it. An answer carries the digest that was read; what moved meanwhile is read again and not approved.
 
 ## Isolation
 
@@ -56,6 +62,13 @@ reason. Lifting begins nothing. A result of work that was begun before a stop wa
 A stop of the legal officer, or of public research, says first that the law is followed up by nobody meanwhile and
 wants that confirmed. Sources, providers and models have one switch each; the older pages show the same one. The rest of
 the platform goes on in every case.
+
+Who stops need not be able to read what they stop: it is counted and ended all the same. Of a stop over everything each
+office is told what ran in it alone. Whoever administers the center may stop every office, confirms that offices beyond
+their own rest as well, and is told the figures of their own.
+
+Every page that puts something to rest does it with `RestDialog` and the one address `emergency`; the page
+`/workforce/emergency` shows what rests, and tells what was asked for and what is at rest as two states.
 
 ## What is on record
 

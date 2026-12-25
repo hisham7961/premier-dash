@@ -11,6 +11,7 @@ use App\Domain\Workforce\Work\WhatWasAsked;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workforce\Work\DetailsRequest;
 use App\Http\Support\Refusal;
+use App\Http\Support\WorkforceOrderView;
 use App\Http\Support\WorkforceWorkView;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
@@ -29,9 +30,10 @@ final class RunsController extends Controller
     public function index(Request $request, WorkforceOffice $office, int $order): JsonResponse
     {
         $order = $this->order($office, $order);
+        $isClosed = self::isClosed($order, $request);
         $runs = WorkforceRun::query()->with(['deployment.employee', 'version'])->where('order_id', $order->id)->orderByDesc('number')->limit(self::MOST)->get();
 
-        return response()->json(['data' => $runs->map(static fn (WorkforceRun $one): array => WorkforceWorkView::run($one, $office, $request->user()))->all(), 'meta' => $this->asked($order, $office, $request)]);
+        return response()->json(['data' => $runs->map(static fn (WorkforceRun $one): array => WorkforceWorkView::run($one, $office, $request->user(), isClosed: $isClosed))->all(), 'meta' => $this->asked($order, $office, $request, $isClosed)]);
     }
 
     public function show(Request $request, WorkforceOffice $office, int $order, int $run): JsonResponse
@@ -39,7 +41,7 @@ final class RunsController extends Controller
         $order = $this->order($office, $order);
         $run = WorkforceRun::query()->with(['deployment.employee', 'version', 'steps'])->where('order_id', $order->id)->find($run);
 
-        return $run === null ? Refusal::notFound(self::WORDS, 'run_not_found') : response()->json(['data' => WorkforceWorkView::run($run, $office, $request->user(), withSteps: true)]);
+        return $run === null ? Refusal::notFound(self::WORDS, 'run_not_found') : response()->json(['data' => WorkforceWorkView::run($run, $office, $request->user(), withSteps: true, isClosed: self::isClosed($order, $request))]);
     }
 
     /** Answer what the last run asked, field by field. The work goes on by it. */
@@ -71,11 +73,17 @@ final class RunsController extends Controller
     }
 
     /** @return array{asks: array<string, mixed>|null, may: list<string>, seen: int} */
-    private function asked(WorkforceOrder $order, WorkforceOffice $office, Request $request): array
+    private function asked(WorkforceOrder $order, WorkforceOffice $office, Request $request, bool $isClosed): array
     {
         return [
-            'asks' => WhatWasAsked::open($order)?->asks, 'may' => array_values(array_intersect(OrderRights::of($order, $request->user(), $office)->acts(), ['answer'])), 'seen' => $order->lock_version,
+            'asks' => $isClosed ? null : WhatWasAsked::open($order)?->asks, 'may' => array_values(array_intersect(OrderRights::of($order, $request->user(), $office)->acts(), ['answer'])), 'seen' => $order->lock_version,
         ];
+    }
+
+    /** Whether the work is about a record of the law that this reader may not open. Then its page tells that it runs, and nothing of what about. */
+    private static function isClosed(WorkforceOrder $order, Request $request): bool
+    {
+        return WorkforceOrderView::closed([$order], $request->user()) !== [];
     }
 
     private function order(WorkforceOffice $office, int $order): WorkforceOrder
