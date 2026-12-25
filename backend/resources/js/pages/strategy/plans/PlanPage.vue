@@ -48,8 +48,8 @@ const open = (value) => router.replace({ path: route.path, query: { ...route.que
 </script>
 
 <template>
-  <StateBlock v-if="read.error.value?.status === 404" state="empty" :title="t('strategy.plans.missing')" :body="t('strategy.plans.missingBody')" :retryable="false" />
-  <ResourceState v-else :resource="read">
+  <StateBlock v-if="read.error.value?.status === 404" state="empty" page :title="t('strategy.plans.missing')" :body="t('strategy.plans.missingBody')" :retryable="false" />
+  <ResourceState v-else page :resource="read">
     <StrategyPage v-if="one" :title="one.version.name">
       <PlanTop :plan="one" @done="again" />
       <SegmentedTabs :model-value="tab" :options="tabs" :aria-label="t('strategy.plans.tabs.label')" @update:model-value="open" />

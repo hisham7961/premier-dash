@@ -29,8 +29,8 @@ const chosen = computed(() => incident.value.remedies.filter(({ state, weight })
 </script>
 
 <template>
-  <StateBlock v-if="read.error.value?.status === 404" state="empty" :title="t('strategy.guard.incident.missing')" :body="t('strategy.guard.incident.missingBody')" :retryable="false" />
-  <ResourceState v-else :resource="read" :rows="8">
+  <StateBlock v-if="read.error.value?.status === 404" state="empty" page :title="t('strategy.guard.incident.missing')" :body="t('strategy.guard.incident.missingBody')" :retryable="false" />
+  <ResourceState v-else page :resource="read" :rows="8">
     <StrategyPage v-if="incident" :title="sentenceOf(incident.title, locale)">
       <IncidentFacts :incident="incident" @done="read.load()" />
       <RemedyWork v-if="chosen.length > 0" :remedies="chosen" @done="read.load()" />

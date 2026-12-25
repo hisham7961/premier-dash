@@ -97,6 +97,18 @@ final class GuardAddressesTest extends TestCase
     }
 
     #[Test]
+    public function a_remedy_in_the_list_says_who_holds_its_incident(): void
+    {
+        $this->salesThatFall();
+        $this->look();
+        $found = $this->incident('sales_fall');
+        $this->callAs($this->insider, 'POST', $this->guardAt('/incidents/'.$found->id.'/take'))->assertSuccessful();
+
+        $listed = $this->read('/remedies?state=offered&per_page=50')->assertOk()->json('data');
+        $this->assertSame($this->insider->id, collect($listed)->firstWhere('incident.id', $found->id)['incident']['holder']['id']);
+    }
+
+    #[Test]
     public function who_can_be_told_is_everybody_who_may_see_the_company_in_the_center(): void
     {
         $reader = $this->letInto($this->userWith([P::STRATEGY_VIEW], [$this->books['ours']->id]), $this->ours);

@@ -50,7 +50,7 @@ async function readNow() {
 </script>
 
 <template>
-  <RecordState :resource="rival" :title="word('missing')" :body="word('missingBody')">
+  <RecordState page :resource="rival" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="inLocale(one, 'name', locale)" :subtitle="labelOf(one.kind, locale)">
       <template #actions>
         <OpenableLink class="way" :to="`/strategy/comparisons?rivals=${one.id}`">{{ word('compare') }}</OpenableLink>

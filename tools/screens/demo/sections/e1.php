@@ -366,7 +366,7 @@ return static function (LegalDemoWorld $world): void {
         $learned($this->kuwait, 'operating_and_renewal_costs', 'Yearly renewal of the licence and the chamber fee (example).', 'التجديد السنوي للرخصة ورسم الغرفة (مثال).', ['amount_low' => '600', 'amount_high' => '950', 'currency' => 'KWD']);
         $learned($this->kuwait, 'foreign_ownership', 'A foreign owner may hold up to 49% without a licence for more (example).', 'للمالك الأجنبي أن يملك حتى 49% دون ترخيص بما يزيد (مثال).', ['outcome' => 'capped', 'cap_percent' => '49']);
         $learned($this->kuwait, 'permitted_activities', 'Wholesale of medical supplies is open to a trading company (example).', 'تجارة المستلزمات الطبية بالجملة متاحة لشركة تجارية (مثال).', ['outcome' => 'permitted', ...$supplies]);
-        $learned($this->kuwait, 'audit_requirements', 'Every company files audited accounts (example).', 'تقدّم كل شركة حسابات مدققة (مثال).', ['outcome' => 'not_permitted']);
+        $learned($this->kuwait, 'audit_requirements', 'Every company files audited accounts (example).', 'تقدّم كل شركة حسابات مدققة (مثال).', ['outcome' => 'permitted', 'turnover_threshold' => '1000000', 'currency' => 'KWD']);
         $learned($this->kuwait, 'residence', 'A partner may apply for residence through the company (example).', 'للشريك أن يطلب الإقامة عن طريق الشركة (مثال).', ['outcome' => 'permitted']);
         $learned($this->kuwait, 'import_export', 'An importer is registered with customs before the first shipment (example).', 'يُقيَّد المستورد لدى الجمارك قبل أول شحنة (مثال).', ['requirements' => [
             $needs('An importer\'s card, renewed every year.', 'بطاقة مستورد تُجدَّد كل سنة.'), $needs('A certificate of origin on every shipment.', 'شهادة منشأ مع كل شحنة.', 'IQ'),
@@ -384,6 +384,7 @@ return static function (LegalDemoWorld $world): void {
         // The agent quotes in a currency no rate is on file for, so one cost cannot be converted.
         Currency::query()->firstOrCreate(['code' => 'GBP'], ['name' => 'GBP', 'symbol' => 'GBP', 'decimal_places' => 2, 'is_active' => true]);
         cache()->forget('currency_codes');
+        $learned($this->place('BH', 'country', 'BH', 'Bahrain', 'البحرين'), 'permitted_activities', 'Food supplements are sold by licensed pharmacies alone (example).', 'لا يبيع المكملات الغذائية إلا صيدلية مرخَّصة (مثال).', ['outcome' => 'not_permitted', 'activities' => ['medical_supplies_wholesale']]);
         $learned($this->kuwait, 'dissolution', 'The partners decide, a liquidator closes the books and the register strikes the company off (example).', 'يقرر الشركاء، ويقفل المصفي الدفاتر، ثم يُشطب قيد الشركة (مثال).', ['days_low' => 90, 'days_high' => 150, 'items' => [
             ['label' => 'Appoint a liquidator', 'label_ar' => 'تعيين مصفٍّ', 'days' => 10, 'amount' => '350', 'currency' => 'KWD'],
             ['label' => 'Notice to the creditors', 'label_ar' => 'إخطار الدائنين', 'days' => 60],

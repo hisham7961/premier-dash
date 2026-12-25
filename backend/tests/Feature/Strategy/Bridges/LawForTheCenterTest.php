@@ -21,6 +21,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\User;
 use App\Providers\Strategy\BridgesProvider;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -237,6 +238,25 @@ final class LawForTheCenterTest extends TestCase
 
         $this->reads([Permissions::LEGAL_VIEW]);
         $this->assertSame(Unavailable::NOT_PERMITTED, $this->standing()->costs[0]['metric']->reason);
+    }
+
+    /** A plan of four countries is read by one person at one moment, and the taxes of the company are the same for each. */
+    #[Test]
+    public function the_taxes_of_a_company_are_asked_for_once_in_a_request_and_again_for_another_reader(): void
+    {
+        $asked = 0;
+        DB::listen(static function (QueryExecuted $query) use (&$asked): void {
+            $asked += str_contains($query->sql, 'legal_tax_liability_events') ? 1 : 0;
+        });
+        $this->standing('KW');
+        $once = $asked;
+        $this->standing('BH');
+        $this->assertGreaterThan(0, $once);
+        $this->assertSame($once, $asked);
+
+        $this->reads(self::ALL);
+        $this->standing('KW');
+        $this->assertSame(2 * $once, $asked);
     }
 
     #[Test]

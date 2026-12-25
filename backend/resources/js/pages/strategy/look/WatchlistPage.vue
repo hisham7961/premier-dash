@@ -88,7 +88,7 @@ const stopped = computed(() => of('stopped'));
 </script>
 
 <template>
-  <RecordState :resource="list" :title="word('missing')" :body="word('missingBody')">
+  <RecordState page :resource="list" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="inLocale(one, 'name', locale)" :subtitle="one.is_the_centers ? word('suggestedSubtitle') : null">
       <template v-if="mayWatch" #actions>
         <UiButton @click="change">{{ word('changeList') }}</UiButton>

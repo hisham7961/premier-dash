@@ -93,6 +93,12 @@ const Map<String, String> fetchEn = {
   'strategy.fetch.ways.lists.languages': 'Those of the lists that were entered',
   'strategy.fetch.ways.lists.fresh': 'As fresh as the lists, which are asked again after a while',
   'strategy.fetch.ways.lists.reads': 'Titles and addresses, which are then read',
+  'strategy.fetch.ways.statistics.name': 'Official statistics',
+  'strategy.fetch.ways.statistics.does': 'Asks an open interface of official statistics for the numbers of a country, for the pages about markets.',
+  'strategy.fetch.ways.statistics.languages': 'Every country the source has numbers of',
+  'strategy.fetch.ways.statistics.fresh': 'As last published, asked again after thirty days',
+  'strategy.fetch.ways.statistics.reads':
+      'A number for each year, with the source and the day it was updated',
   'strategy.fetch.ways.named.name': 'Addresses of the company',
   'strategy.fetch.ways.named.does':
       'Looks for the words on the company’s own sites and on addresses it entered.',
@@ -305,6 +311,12 @@ const Map<String, String> fetchAr = {
   'strategy.fetch.ways.lists.languages': 'لغات القوائم المُدخلة وأماكنها',
   'strategy.fetch.ways.lists.fresh': 'بحداثة القوائم نفسها، ويُعاد سؤالها بعد مدة',
   'strategy.fetch.ways.lists.reads': 'العناوين، ثم تُقرأ صفحاتها',
+  'strategy.fetch.ways.statistics.name': 'الإحصاءات الرسمية',
+  'strategy.fetch.ways.statistics.does':
+      'تسأل واجهة مفتوحة للإحصاءات الرسمية عن أرقام بلد ما، لتُستخدم في صفحات الأسواق.',
+  'strategy.fetch.ways.statistics.languages': 'كل بلد لدى المصدر أرقام عنه',
+  'strategy.fetch.ways.statistics.fresh': 'كما نُشرت آخر مرة، ويُعاد السؤال بعد ثلاثين يوماً',
+  'strategy.fetch.ways.statistics.reads': 'رقم لكل سنة مع المصدر ويوم تحديثه',
   'strategy.fetch.ways.named.name': 'عناوين الشركة',
   'strategy.fetch.ways.named.does': 'تبحث عن الكلمات في مواقع الشركة وفي العناوين التي أدخلتها.',
   'strategy.fetch.ways.named.asks': 'تلك المواقع',

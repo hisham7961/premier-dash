@@ -86,7 +86,7 @@ async function keep() {
 </script>
 
 <template>
-  <RecordState :resource="paper" :title="word('missing')" :body="word('missingBody')">
+  <RecordState page :resource="paper" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="draft?.name ?? one.name" :subtitle="one.opportunity ? inLocale(one.opportunity, 'title', locale) : null">
       <template #actions>
         <OpenableLink v-if="one.opportunity" class="way" :to="`/strategy/pipeline/${one.opportunity.id}?tab=money`">{{ word('toOpportunity') }}</OpenableLink>

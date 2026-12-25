@@ -215,11 +215,15 @@ export function itinerary(router, records) {
  */
 export async function firstAddresses(router, { file, records }, reader, fault) {
     const route = itinerary(router, records);
-    for (const page of router.pages) for (const address of plainAddresses(page)) route.take(address, 'the router');
+    const theirs = reader === 'guest' ? [] : await recordsFor(file, reader);
+    // The pages that put companies side by side ask which, and show nothing before: those the center holds something of.
+    const beside = [...new Set(theirs.filter(({ path }) => path.startsWith('/strategy/')).map(({ entity }) => entity))].filter(Number.isInteger).sort((a, b) => a - b);
+    const withCompanies = (address) => (beside.length > 1 && address.startsWith('/strategy/portfolio') ? `${address}?entities=${beside.join(',')}` : address);
+    for (const page of router.pages) for (const address of plainAddresses(page)) route.take(withCompanies(address), 'the router');
     if (reader === 'guest') return route;
 
     const kinds = new Map();
-    for (const one of await recordsFor(file, reader)) {
+    for (const one of theirs) {
         const place = router.placeOf(one.path);
         if (place) kinds.set(`${place.page} ? ${place.view}`, [...(kinds.get(`${place.page} ? ${place.view}`) ?? []), one]);
         else fault({ kind: 'link', what: `the server gives ${one.is} an address that no page has: ${one.path}`, file: 'backend/app/Domain/Legal/RecordPage.php', at: null, theme: null, address: one.path, page: null, name: null, reader });

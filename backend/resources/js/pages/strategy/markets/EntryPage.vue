@@ -72,7 +72,7 @@ const versions = computed(() => one.value.versions.map((each) => ({
 </script>
 
 <template>
-  <RecordState :resource="entry" :title="word('missing')" :body="word('missingBody')">
+  <RecordState page :resource="entry" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="one.name" :subtitle="isolateFigures(word('about', { market: asWritten(marketName), n: count(one.version) }))">
       <template v-if="mayPrepare" #actions>
         <UiButton :disabled="!areReady" @click="tryOther">{{ word('tryOther') }}</UiButton>

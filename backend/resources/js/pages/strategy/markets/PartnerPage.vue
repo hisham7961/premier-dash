@@ -88,7 +88,7 @@ const settle = (check) => dialog.ask(forms.answerCheck(check, (body) => center.p
 </script>
 
 <template>
-  <RecordState :resource="partner" :title="word('missing')" :body="word('missingBody')">
+  <RecordState page :resource="partner" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="name" :subtitle="formatList(roles.map((role) => labelOf(role, locale)), locale)">
       <template v-if="mayJudge" #actions><UiButton :disabled="!areReady" @click="describe">{{ word('describe') }}</UiButton></template>
       <section class="stands">

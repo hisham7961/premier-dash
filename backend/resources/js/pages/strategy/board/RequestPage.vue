@@ -65,7 +65,7 @@ const steps = computed(() => one.value.steps.map((step, index) => ({
 </script>
 
 <template>
-  <RecordState :resource="read" :title="word('missing')" :body="word('missingBody')">
+  <RecordState page :resource="read" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="saidIn(one.operation_name, locale)" :subtitle="one.title">
       <template #actions><StatusChip :tone="REQUEST_TONES[one.status]" :label="t(`strategy.board.requests.states.${one.status}`)" /></template>
       <template v-if="since">

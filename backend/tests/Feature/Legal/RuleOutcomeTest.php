@@ -517,6 +517,15 @@ final class RuleOutcomeTest extends TestCase
         );
     }
 
+    #[Test]
+    public function what_a_rule_across_a_border_answers_is_said_in_words(): void
+    {
+        $said = OutcomeWords::of(RuleOutcome::CROSS_BORDER_TREATMENT, ['question' => 'tax_residence', 'answer' => 'residence_indicated']);
+
+        self::assertStringContainsString('It points to residence', (string) $said['en']);
+        self::assertStringContainsString('يشير إلى الإقامة', (string) $said['ar']);
+    }
+
     /** Of any month, and so said as itself and never as a number of a day. */
     #[Test]
     public function a_last_day_may_be_the_end_of_a_month_and_is_said_as_that(): void

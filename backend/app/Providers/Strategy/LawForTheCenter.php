@@ -61,6 +61,8 @@ final readonly class LawForTheCenter implements ReadsTheLaw
         private ThresholdPosition $limits,
         private TaxesOwedOnRecord $taxes,
         private BetweenTwoCompanies $dealings,
+        /** The taxes of a company, which one page asks for once for every country it names. */
+        private \ArrayObject $owed = new \ArrayObject,
     ) {}
 
     public function between(LegalEntity $one, LegalEntity $other): LegalStanding
@@ -242,8 +244,10 @@ final readonly class LawForTheCenter implements ReadsTheLaw
         }
 
         $to = $this->clock->date($company);
+        $asked = implode('|', [$company->id, $reader->id, $to->toDateString()]);
+        $this->owed[$asked] ??= $this->taxes->of($company, $to->subYear()->toDateString(), $to->toDateString(), $reader);
 
-        foreach ($this->taxes->of($company, $to->subYear()->toDateString(), $to->toDateString(), $reader) as $tax) {
+        foreach ($this->owed[$asked] as $tax) {
             $owed = $tax['outstanding'];
 
             if ($owed instanceof Metric && $owed->money()?->isPositive() === true && $within->contains('name', $tax['place'])) {

@@ -142,7 +142,10 @@ export function faultOf({ text: words, within, alone }, locale, texts, book) {
         return { kind: 'language', what: `${called[foreign]} where the ${called[locale]} is on record: ${quoted} for "${places[0][locale].slice(0, 60)}" (${places[0].path})` };
     }
 
-    const given = places.length > 0 ? [places[0].text] : [...texts.keys()].filter((one) => one.includes(text));
+    // A sentence comes in both languages with the same name in it, and the one that is meant is the one that stands here.
+    const holding = places.length > 0 ? [] : [...texts.keys()].filter((one) => one.includes(text));
+    const standing = holding.filter((one) => clean(within).includes(one));
+    const given = places.length > 0 ? [places[0].text] : standing.length > 0 ? standing : holding;
     if (few) {
         const label = alone ? places.find(({ path }) => /(^|[._])(label|title|status|state|kind|type|subject|unit)$/.test(path)) : null;
         // A record can be called by a word that the server has too.

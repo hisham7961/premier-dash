@@ -125,7 +125,7 @@ final readonly class WhatThePartsFound implements Finder
             return null;
         }
 
-        $said = ['en' => $fact->said->in('en'), 'ar' => $fact->said->in('ar')];
+        $said = ['en' => $fact->said->read('en'), 'ar' => $fact->said->read('ar')];
         $method = Said::of('strategy_chances.outside.method.'.$section);
         $about = $fact->link ?? json_encode($fact->said->toKept(), JSON_THROW_ON_ERROR);
 

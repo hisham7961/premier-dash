@@ -65,7 +65,7 @@ const PARTS = { comparison: ComparisonRecord, scenario: ScenarioRecord, collabor
 </script>
 
 <template>
-  <RecordState :resource="read" :title="word('missing')" :body="word('missingBody')">
+  <RecordState page :resource="read" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="one.name">
       <template #actions>
         <UiButton @click="show">{{ word('show') }}</UiButton>

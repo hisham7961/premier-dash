@@ -59,6 +59,17 @@ final class EvidenceAnswerTest extends TestCase
     }
 
     #[Test]
+    public function a_mark_a_page_gives_to_machines_is_no_quotation(): void
+    {
+        $answer = $this->answer([
+            EvidenceDraft::ofObservation(new Observation(32, 9, 'availability', 'Rose cream', 'in_stock', null, null, 'OM', 'in_stock', 'json_ld', null, null, '2026-12-02')),
+            EvidenceDraft::ofObservation(new Observation(33, 9, 'availability', 'Rose soap', 'out_of_stock', null, null, 'OM', 'Sold out until spring', 'text', null, null, '2026-12-02')),
+        ], [9 => 'https://shop.example/rose-cream']);
+
+        $this->assertEqualsCanonicalizing([null, 'Sold out until spring'], array_column($answer['rows'], 'quote'));
+    }
+
+    #[Test]
     public function what_its_reader_may_not_see_is_left_out_and_said_to_be_there(): void
     {
         $answer = $this->answer([

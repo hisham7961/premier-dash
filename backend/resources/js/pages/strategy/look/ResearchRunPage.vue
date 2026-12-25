@@ -75,7 +75,7 @@ const title = computed(() => t('strategy.look.research.one', { kind: said(one.va
 </script>
 
 <template>
-  <RecordState :resource="run" :title="word('missing')" :body="word('missingBody')">
+  <RecordState page :resource="run" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="title">
       <section class="stands">
         <StatusChip :tone="RUN_TONES[one.state.code]" :label="said(one.state, locale)" />

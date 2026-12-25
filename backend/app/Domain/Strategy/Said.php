@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy;
 
+use Carbon\CarbonImmutable;
 use InvalidArgumentException;
 use JsonSerializable;
 
@@ -36,13 +37,40 @@ final readonly class Said implements JsonSerializable
 
     public function in(string $locale): string
     {
-        $with = array_map(static fn (mixed $value): string => match (true) {
-            $value instanceof self => $value->in($locale),
-            is_array($value) => (string) ($value[$locale] ?? $value['en'] ?? ''),
-            default => (string) $value,
-        }, $this->with);
+        return $this->with($locale, static fn (string $value): string => $value);
+    }
 
-        return (string) __($this->key, $with, $locale);
+    /** The same on a page, where a day is read as a person says it: 26 August 2026. */
+    public function read(string $locale): string
+    {
+        return $this->with($locale, static fn (string $value, bool $isWritten): string => $isWritten ? self::daysInWords($value, $locale) : self::day($value, $locale));
+    }
+
+    /** @param  \Closure(string, bool): string  $written  what a value is written as, and whether it is a text of its own */
+    private function with(string $locale, \Closure $written): string
+    {
+        return (string) __($this->key, array_map(static fn (mixed $value): string => match (true) {
+            $value instanceof self => $value->with($locale, $written),
+            is_array($value) => $written((string) ($value[$locale] ?? $value['en'] ?? ''), true),
+            default => $written((string) $value, false),
+        }, $this->with), $locale);
+    }
+
+    /** A text another part of the platform wrote, with each day in it as a person says it. An address keeps its own. */
+    public static function daysInWords(string $text, string $locale): string
+    {
+        return (string) preg_replace_callback('~(?<![\w/.-])\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?(?![\w/-]|\.\w)~u', static fn (array $day): string => self::day($day[0], $locale), $text);
+    }
+
+    private static function day(string $value, string $locale): string
+    {
+        if (preg_match('/^(\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2}))?$/', $value, $at) !== 1 || ! strtotime($at[1])) {
+            return $value;
+        }
+
+        $day = CarbonImmutable::parse($at[1])->locale($locale)->isoFormat('D MMMM YYYY');
+
+        return isset($at[2]) ? $day.($locale === 'ar' ? '، ' : ', ').$at[2] : $day;
     }
 
     /** @return array{key: string, with: array<string, mixed>} what is stored */
@@ -84,6 +112,6 @@ final readonly class Said implements JsonSerializable
     /** @return array{key: string, text: string, text_ar: string} */
     public function jsonSerialize(): array
     {
-        return ['key' => $this->key, 'text' => $this->in('en'), 'text_ar' => $this->in('ar')];
+        return ['key' => $this->key, 'text' => $this->read('en'), 'text_ar' => $this->read('ar')];
     }
 }
