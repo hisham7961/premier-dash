@@ -196,6 +196,51 @@
 
     --enter: cubic-bezier(0.2, 0, 0, 1);
     --exit: cubic-bezier(0.4, 0, 1, 1);
+
+    /*
+     * The Virtual Headquarters has a small palette of its own: warm paper, cream plates and deep teal by day;
+     * night blue, dark glass and a line of brass in the evening. `paper` is the ground the model stands on,
+     * as the engine draws it. Only the page of the office uses these, and `contrast.test.mjs` holds the pairs.
+     */
+    --hq-paper: #f3ede8;
+    --hq-card: #fffdf9;
+    --hq-plate: #fbf4e6;
+    --hq-plate-edge: #e6d6bd;
+    --hq-ink: #2a211b;
+    --hq-muted: #695b50;
+    --hq-line: #e0d5c9;
+    --hq-edge: #8f7d6c;
+    --hq-teal: #0f5257;
+    --hq-on-teal: #fdf8ef;
+    --hq-teal-ink: #0f5257;
+    --hq-tint: #e2ece8;
+    --hq-brass: #8f6d35;
+    --hq-plan-floor: #dcc3a5;
+    --hq-plan-room: #efe2d0;
+    --hq-plan-meet: #f4e8d6;
+    --hq-plan-rest: #f1e9de;
+    --hq-plan-held: #fbe3b4;
+    --hq-plan-wall: #6f5a49;
+    --hq-plan-glass: #8fa9ad;
+    --hq-plan-wood: #9b7355;
+    --hq-plan-line: #b9a28b;
+    --hq-plan-rug: #e6d9c8;
+    --hq-plan-soft: #d9c7b2;
+    --hq-plan-chair: #55483e;
+    --hq-plan-plant: #7d9a6b;
+    --hq-plan-leaf: #4f6d43;
+    --hq-plan-lamp: #f6c566;
+    --hq-plan-shade: #dccfc2;
+    /* The signs over the heads, the same in both lights: `office/stage/marks.js` draws them in the model. */
+    --hq-sign-paper: #fffaf2;
+    --hq-sign-busy: #0f766e;
+    --hq-sign-waits: #b7791f;
+    --hq-sign-review: #4263c0;
+    --hq-sign-stopped: #6f7888;
+    --hq-sign-failed: #b93838;
+    --hq-sign-done: #2f7d46;
+    --hq-sign-old: #8a8275;
+    --hq-sign-off: #858c97;
 }
 
 :root[data-theme='dark'] {
@@ -273,6 +318,37 @@
     --scrim: rgba(2, 6, 23, 0.66);
     --scrim-soft: rgba(2, 6, 23, 0.56);
     --panel-shade: rgba(0, 0, 0, 0.66);
+
+    /* The Virtual Headquarters in the evening. */
+    --hq-paper: #111d29;
+    --hq-card: #182736;
+    --hq-plate: #15222f;
+    --hq-plate-edge: #6f5d40;
+    --hq-ink: #f5eee3;
+    --hq-muted: #b9b1a5;
+    --hq-line: #2d3d4e;
+    --hq-edge: #7d8a97;
+    --hq-teal: #1b6668;
+    --hq-on-teal: #f5fbf9;
+    --hq-teal-ink: #86d3cc;
+    --hq-tint: #1d3844;
+    --hq-brass: #c9a263;
+    --hq-plan-floor: #4a3a2e;
+    --hq-plan-room: #5b4837;
+    --hq-plan-meet: #65513e;
+    --hq-plan-rest: #54463b;
+    --hq-plan-held: #8f6a37;
+    --hq-plan-wall: #b7a48f;
+    --hq-plan-glass: #7f9aa3;
+    --hq-plan-wood: #2f221a;
+    --hq-plan-line: #8a735e;
+    --hq-plan-rug: #6d5a48;
+    --hq-plan-soft: #8b7763;
+    --hq-plan-chair: #1f1814;
+    --hq-plan-plant: #55754d;
+    --hq-plan-leaf: #8fb07c;
+    --hq-plan-lamp: #ffd286;
+    --hq-plan-shade: #0b141d;
 }
 
 *,

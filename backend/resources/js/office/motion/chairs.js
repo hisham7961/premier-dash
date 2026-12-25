@@ -49,6 +49,9 @@ export class Chairs {
         }
     }
 
+    /** Those of these seats are in their places again: the floor they stood on is another. */
+    forget(of) { for (const [id, c] of this.#out) if (of(c.seat)) { this.#stamp(c, false); this.#out.delete(id); } }
+
     /** All in their places at once. */
     clear(tell = true) {
         for (const [id, c] of this.#out) { this.#stamp(c, false); if (tell) this.stage.chair(id, null); }

@@ -129,6 +129,7 @@ return [
         'has_left' => 'غادر هذا الشخص المكتب.',
         'part_not_known' => 'الدور مدير أو مراجع أو عضو أو خبير.',
         'only_they_say_how_they_stand' => 'لا يحدد حالته إلا الشخص نفسه.',
+        'no_colleague_anywhere' => 'لست زميلًا في أي مكتب مفتوح لك، فلا يُرسم لك أحد.',
         'only_they_choose_their_look' => 'لا يختار مظهره إلا الشخص نفسه.',
         'works_here_already' => 'يعمل هذا الموظف في هذا المكتب. اختر مكتب شركة أخرى.',
         'assistant_stays_with_its_person' => 'يبقى المساعد الشخصي مع الشخص الذي يعمل له.',

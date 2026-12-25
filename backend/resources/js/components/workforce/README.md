@@ -102,6 +102,9 @@ Who: `{ id: 'd12'|'u7', being: 'ai'|'human', name, name_ar, title, title_ar, dep
 | `MoveChanges` | `told` as `deployments/{d}/moves` answers, `handed` | What a move would change and why it cannot be, where it is asked for without the form |
 | `WhoWorksOn` | `kind` (`specialist, officer, task, decision`), `which`, `entity` | On a page outside the workforce: which employees stand behind it. Nothing where nobody does or the workforce is closed to the reader |
 
+`WhoFace` takes `pictured` and `LookChoice` takes `being="human"` where a colleague chooses the figure they are drawn as.
+The house of an office (`arrange/`): `HousePlan` (`layout, seats, label`) is a floor to look at with its names and people, by plan alone; `lib/workforce/arrange.js` names its rooms (`namesIn`: two of one name are numbered) and counts its desks (`desksOf`); `useOfficeDraft` keeps a draft by itself, one request at a time, and says whether it is kept; `useHouseWords` says a version in a sentence.
+
 From `components/strategy/`: `SaidLines, GapsNote, CoverageNote, ConfidenceNote, EvidenceList, CompareTable, CenterFigure, ChartFigure`, and `DecisionBar` with its `desk`.
 From the application: `DataTable, FirstFew, FoldedPart, PlainForm, LegalDialog` with `useDialog`, `RecordState` for a record that is not there, `OpenableLink` and `OpenableName` for every way elsewhere.
 

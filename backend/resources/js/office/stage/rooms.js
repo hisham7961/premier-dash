@@ -79,7 +79,7 @@ const LEAVES = {
 };
 
 export function createRooms({ scene, surfaces }) {
-    const floors = new Map(); // id → {group, map, plan, doors, lift, entrance, trash}
+    const floors = new Map(); // id → {group, shell (what is built), guests (who is on it), floor, map, windows, doors, lift, entrance}
     const matrix = new Matrix4();
     const spin = new Quaternion();
     const spot = new Vector3();
@@ -132,9 +132,8 @@ export function createRooms({ scene, surfaces }) {
         pair.part = part;
     }
 
-    function build(floor) {
-        const group = new Group();
-        group.position.y = floor.level;
+    /** A floor as it now is. What is built of it stays where it would be the same: moving a chair moves no wall. */
+    function build(floor, own) {
         const { boxes, windows, doors } = wallBoxes(floor);
         const lift = floor.pieces.find((p) => p.kind === 'lift');
         const entrance = floor.pieces.find((p) => p.kind === 'entrance');
@@ -145,7 +144,21 @@ export function createRooms({ scene, surfaces }) {
             else if (finish !== 'oak') all.push(ground(finish, r.outline, 0));
         }
         if (lift) all.push(...liftBoxes(lift));
-        const own = { group, doors: new Map(), lift: null, entrance: null };
+        const now = JSON.stringify([all, doors, lift, entrance]);
+        Object.assign(own, { floor, windows, was: own.lit ?? own.was, lit: null });
+        own.group.position.y = floor.level;
+        own.map = () => { // reckoned when the floor is first shown, from what it was where that is the same
+            if (own.lit) return own.lit;
+            own.lit = mapOf(floor, windows, undefined, own.was);
+            own.was?.texture.dispose();
+            own.was = null;
+            return own.lit;
+        };
+        if (own.now === now) return own;
+        own.now = now;
+        clear(own);
+        const group = own.shell;
+        Object.assign(own, { doors: new Map(), lift: null, entrance: null });
         own.flat = []; // what lies flat and is polished: not seen in its own shine
         for (const [mat, geometry] of joined(all)) {
             const m = mesh(geometry, mat, mat === 'plain' || mat.startsWith('wall'));
@@ -174,43 +187,50 @@ export function createRooms({ scene, surfaces }) {
         };
         if (lift) {
             const steel = [{ mat: 'wall', tone: '#b79a72', metal: 0.88, rough: 0.34, a: { x: 0.004, y: 0.01, z: -0.015 }, b: { x: 0.996, y: 2.08, z: 0.015 }, tones: { 'y+': PAINT.cut }, wall: [0, 0, 0] }];
-                        own.lift = sliding(lift, lift.d / 2 - 0.06, 0.52, steel, [0, 0, 0]);
+            own.lift = sliding(lift, lift.d / 2 - 0.06, 0.52, steel, [0, 0, 0]);
         }
         if (entrance) {
             const front = Math.round(entrance.turn / 90) & 3; // it looks into the house
             own.entrance = sliding(entrance, 0, entrance.w / 2 - 0.02, LEAVES.glass(2.2).map((b) => (b.tone === PAINT.post ? { ...b, tone: PAINT.brass, metal: 0.9, rough: 0.3 } : b)), [[0, 0, 1, 1, 1.46], [1, 0, 1, 0, 1.46], [0, 1, 0, 1, 1.46], [1, 1, 0, 0, 1.46]][front]);
         }
-        own.windows = windows;
-        own.map = () => (own.lit ??= mapOf(floor, windows)); // reckoned when the floor is first shown
         return own;
     }
 
+    /** What is built of a floor goes; the people on it stay. */
+    const clear = (own) => {
+        own.shell.traverse((o) => { if (o.isMesh) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); });
+        own.shell.clear();
+    };
+    const fresh = () => {
+        const own = { group: new Group(), shell: new Group(), guests: new Set() };
+        own.group.add(own.shell);
+        own.group.addEventListener('childadded', ({ child }) => { own.guests.add(child); });
+        own.group.addEventListener('childremoved', ({ child }) => { own.guests.delete(child); });
+        scene.add(own.group);
+        return own;
+    };
     const free = (own) => {
-        for (const guest of [...(own.guests ?? [])]) own.group.remove(guest); // people are given back by whoever brought them
+        for (const guest of [...own.guests]) own.group.remove(guest); // people are given back by whoever brought them
         own.group.removeFromParent();
-        own.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); });
-        own.lit?.texture.dispose();
+        clear(own);
+        for (const map of [own.lit, own.was]) map?.texture.dispose();
     };
 
     return {
         floors,
-        /** Builds a world. People who stand on a floor that stays go over to the new one. */
-        setWorld(world) {
-            const guests = new Map();
-            for (const [id, own] of floors) {
-                guests.set(id, [...own.guests]);
-                free(own);
-            }
+        /** Builds a world, and of the one before keeps every floor that is the same. People stay on theirs. `onNew(own)`: a floor that was not there. */
+        setWorld(world, onNew = () => {}) {
+            const before = new Map(floors);
             floors.clear();
             for (const floor of world.floors) {
-                const own = build(floor);
-                own.guests = new Set();
-                own.group.addEventListener('childadded', ({ child }) => { own.guests.add(child); });
-                own.group.addEventListener('childremoved', ({ child }) => { own.guests.delete(child); });
-                for (const g of guests.get(floor.id) ?? []) own.group.add(g);
+                const was = before.get(floor.id);
+                before.delete(floor.id);
+                const own = was ?? fresh();
+                if (own.floor !== floor) build(floor, own);
                 floors.set(floor.id, own);
-                scene.add(own.group);
+                if (!was) onNew(own);
             }
+            for (const own of before.values()) free(own);
         },
         door(id, part) {
             for (const own of floors.values()) {

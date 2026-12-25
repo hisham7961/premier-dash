@@ -59,7 +59,7 @@ final readonly class LayoutDesk
                 return ['version_is_not_there'];
             }
 
-            $draft = WorkforceLayout::query()->create(['office_id' => $office->id, 'state' => WorkforceLayout::DRAFT, 'body' => $base->body, 'from_number' => $base->number, 'seen_number' => $current->number, 'why' => 'arranged', 'made_by' => $by->id]);
+            $draft = WorkforceLayout::query()->create(['office_id' => $office->id, 'state' => WorkforceLayout::DRAFT, 'body' => $base->body, 'from_number' => $base->number, 'seen_number' => $current->number, 'why' => 'arranged', 'made_by' => $by->id])->refresh();
 
             return [];
         });

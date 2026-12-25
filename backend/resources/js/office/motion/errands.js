@@ -40,6 +40,11 @@ export class Errands {
         this.waiting.length = 0;
     }
 
+    /** Not for these any more: their floor was arranged anew under them. */
+    drop(persons) {
+        for (let n = 0; n < this.under.length; n++) { const e = this.under[n]; if (persons.has(e.by.person) || persons.has(e.at.person)) { this.#end(e); this.under.splice(n--, 1); } }
+    }
+
     step() {
         const { crowd } = this;
         for (let n = 0; n < this.under.length; n++) if (this.#goes(this.under[n])) this.under.splice(n--, 1);

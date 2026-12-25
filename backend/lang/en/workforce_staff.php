@@ -129,6 +129,7 @@ return [
         'has_left' => 'This person has left this office.',
         'part_not_known' => 'The part is manager, reviewer, member or expert.',
         'only_they_say_how_they_stand' => 'Only they themselves say how they stand.',
+        'no_colleague_anywhere' => 'You are not a colleague in any office that is open to you, so nobody is drawn for you.',
         'only_they_choose_their_look' => 'Only they themselves choose how they are drawn.',
         'works_here_already' => 'This employee works in this office. Choose the office of another company.',
         'assistant_stays_with_its_person' => 'A personal assistant stays with the person it works for.',
