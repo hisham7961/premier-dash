@@ -24,7 +24,7 @@ export default {
     review: {
         noTitle: 'عمل بلا عنوان', madeBy: 'أنجزه', lookedBy: 'راجعه', waitsFor: 'ينتظر', answersTo: 'يرفع تقريره إلى', yours: 'تنتظرك أنت',
         askedAt: 'طُلبت في {when}', givenAt: 'رُوجعت في {when}', kind: 'النوع', askedFor: 'سبب المراجعة', level: 'من يجب أن يراجع', method: 'طريقة المراجعة', qualification: 'المؤهل', asked: 'طُلبت في', given: 'تمت في',
-        findings: 'ما وُجد', findingTask: 'فتح المهمة التي نتجت عنه', setAside: 'فحوص تم تجاوزها: {checks}. تجاوزها {who} في {when}.', open: 'فتح المراجعة',
+        findings: 'ما وُجد', noTask: 'لم تُنشأ له مهمة.', findingTask: 'فتح المهمة التي نتجت عنه', setAside: 'فحوص تم تجاوزها: {checks}. تجاوزها {who} في {when}.', open: 'فتح المراجعة',
         verdict: 'الحكم', about: 'عن هذه المراجعة', lookedAtBy: 'من يجب أن يراجع: {level}.', toWork: 'فتح العمل', toResult: 'فتح النتيجة', result: 'النتيجة، الإصدار {n}',
         notYours: 'لا يمكنك إجراء هذه المراجعة', before: { one: 'مراجعة أخرى واحدة للعمل نفسه', two: 'مراجعتان أخريان للعمل نفسه', few: '{n} مراجعات أخرى للعمل نفسه', many: '{n} مراجعة أخرى للعمل نفسه', other: '{n} مراجعة أخرى للعمل نفسه' },
         notThere: 'لا توجد مراجعة كهذه', notThereBody: 'قد تخص مكتباً آخر، أو تقوم على ما ليس لك حق الاطلاع عليه.',
@@ -68,7 +68,7 @@ export default {
         inReview: { one: 'واحدة قيد المراجعة', two: 'اثنتان قيد المراجعة', few: '{n} قيد المراجعة', many: '{n} قيد المراجعة', other: '{n} قيد المراجعة' }, stuck: { one: 'واحدة متعثرة', two: 'اثنتان متعثرتان', few: '{n} متعثرة', many: '{n} متعثرة', other: '{n} متعثرة' },
         tooFew: 'أقل من أن تُعطى نسبة', goalUp: 'الهدف {goal} أو أكثر', goalDown: 'الهدف {goal} أو أقل', short: 'دون الهدف', reached: 'تحقق', noGoal: 'لا هدف محدد', details: 'فتح التفاصيل', atLeast: '{goal} أو أكثر', atMost: '{goal} أو أقل',
         unknown: 'لا يمكن الحكم بعد على: {names}.', allUnknown: 'لا يمكن الحكم على عمله بعد: {names}.', measure: 'المقياس', value: 'النتيجة', goal: 'الهدف', from: 'مما حُسب', state: 'درجة التحقق',
-        sample: 'نُظر في {n} من أصل {all}', byWhom: 'أشخاص: {people}، ذكاء اصطناعي: {ai}',
+        sample: 'نُظر في {n} من أصل {all}', byWhom: 'أشخاص: {people}، ذكاء اصطناعي: {ai}', toNought: { one: 'تقدير واحد جاء صفراً', two: 'تقديران جاءا صفراً', few: '{n} تقديرات جاءت صفراً', many: '{n} تقديراً جاء صفراً', other: '{n} تقدير جاء صفراً' },
     },
     performance: {
         subtitle: 'كيف تأتي نتائج عمل موظفي الذكاء الاصطناعي، بمقاييس كل دور.', days: 'الأيام', last: { one: 'آخر يوم', two: 'آخر يومين', few: 'آخر {n} أيام', many: 'آخر {n} يوماً', other: 'آخر {n} يوم' },
@@ -78,7 +78,7 @@ export default {
         version: 'الإصدار {n}', everyVersion: 'كل الإصدارات', whichVersion: 'الإصدار', beside: 'بجانب', nobody: 'لا أحد', toEmployee: 'فتح صفحة هذا الموظف',
         besideTitle: 'جنباً إلى جنب', besideHow: 'على أنواع العمل التي أنجزها الاثنان فقط.', measures: 'المقاييس', months: 'شهراً بشهر', monthsHow: 'الأشهر المنتهية، كما حُسبت وقتها.', noMonths: 'لم يُحسب أي شهر بعد.',
         found: 'ما وجدته المراجعات', noneFound: 'لم تجد أي مراجعة شيئاً.', allReviews: 'كل مراجعات عمله', work: 'العمل', results: 'النتائج', open: 'ما لديه الآن', median: 'المدة المعتادة للتشغيل', models: 'النماذج المستخدمة', modelRuns: '{model} ({n})', noModel: 'لم يُستخدم أي نموذج',
-        cost: 'التكلفة', perResult: '{amount} لكل نتيجة', costNothing: 'لم يُدفع شيء', costUnknown: { one: 'تكلفة تشغيل واحد غير معروفة.', two: 'تكلفة تشغيلين غير معروفة.', few: 'تكلفة {n} مرات تشغيل غير معروفة.', many: 'تكلفة {n} مرة تشغيل غير معروفة.', other: 'تكلفة {n} مرة تشغيل غير معروفة.' },
+        cost: 'التكلفة', perResult: '{amount} لكل نتيجة', costAtLeast: '{amount} على الأقل', costNothing: 'لم يُدفع شيء', costUnknown: { one: 'تكلفة تشغيل واحد غير معروفة.', two: 'تكلفة تشغيلين غير معروفة.', few: 'تكلفة {n} مرات تشغيل غير معروفة.', many: 'تكلفة {n} مرة تشغيل غير معروفة.', other: 'تكلفة {n} مرة تشغيل غير معروفة.' },
         versions: 'الإصدارات', versionNumber: 'الإصدار', standing: 'الحالة', noVersions: 'لا إصدار له بعد.', notThere: 'لا يوجد موظف كهذا هنا', notThereBody: 'قد يعمل في مكتب آخر.',
     },
     versionStates: { draft: 'مسودة', testing: 'قيد الاختبار', in_review: 'قيد المراجعة', approved: 'معتمد', refused: 'مرفوض', replaced: 'حلّ محله غيره' },

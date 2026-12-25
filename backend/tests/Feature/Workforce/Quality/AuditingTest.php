@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Workforce\Quality;
 
+use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Quality\Auditing;
 use App\Jobs\Workforce\LookAsAReviewer;
+use App\Models\Permission;
 use App\Models\Task;
+use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceQualityRule;
@@ -217,10 +220,100 @@ final class AuditingTest extends TestCase
         self::assertSame(Stage::InReview, $this->stageOf($this->done(self::found())));
     }
 
+    #[Test]
+    public function a_third_look_goes_to_somebody_who_may_see_both_results_and_is_told(): void
+    {
+        $said = ['120.500', [P::LEGAL_VIEW]];
+        $worker = $this->ready(static function () use (&$said) {
+            return self::found($said[0], restsOn: $said[1]);
+        });
+        $this->askedBy($this->owner, $worker);
+        $said = ['131.000', []];
+        // Half of the office answers for the second, and may not see what the first rests on.
+        $second = $this->askedBy($this->insider, $worker, ['responsible_user_id' => $this->half->id]);
+        $lawyer = $this->userWith([P::STRATEGY_VIEW, P::WORKFORCE_VIEW, P::WORKFORCE_REVIEW, P::LEGAL_VIEW], [$this->books['ours']->id, $this->books['gulf']->id]);
+        $this->artisan('premier:workforce-quality');
+
+        $review = $this->reviewsOf($second)->where('kind', 'third_look')->sole();
+        self::assertSame($lawyer->id, $review->reviewer_user_id);
+        $this->callAs($lawyer, 'GET', $this->at('quality/reviews/'.$review->id))->assertOk()->assertJsonPath('data.beside_is_hidden', false);
+        self::assertSame(1, DB::table('notifications')->where('dedupe_key', 'workforce_review:'.$review->id)->where('user_id', $lawyer->id)->count());
+
+        // Whoever holds the right no more is not waited for.
+        $this->loses($lawyer, P::LEGAL_VIEW);
+        $this->travel(20)->minutes();
+        $this->artisan('premier:workforce-quality');
+        self::assertSame($this->owner->id, $this->reviewsOf($second)->where('kind', 'third_look')->sole()->reviewer_user_id);
+    }
+
+    #[Test]
+    public function whoever_asked_for_either_of_two_results_does_not_say_which_one_holds(): void
+    {
+        $said = '120.500';
+        $worker = $this->ready(static function () use (&$said) {
+            return self::found($said);
+        });
+        $this->askedBy($this->half, $worker);
+        $said = '131.000';
+        $second = $this->askedBy($this->insider, $worker);
+        $this->artisan('premier:workforce-quality');
+
+        $review = $this->reviewsOf($second)->where('kind', 'third_look')->sole();
+        self::assertSame($this->owner->id, $review->reviewer_user_id);
+        self::assertSame(['asked_for_it_themselves'], array_column($this->callAs($this->half, 'GET', $this->at('quality/reviews/'.$review->id))->assertOk()->json('data.why_not'), 'code'));
+        $this->callAs($this->half, 'POST', $this->at("quality/reviews/{$review->id}/give"), ['verdict' => 'the_other_holds', 'note' => 'Mine is right', 'seen' => 1, 'digest' => $review->digest])
+            ->assertForbidden()->assertJsonPath('problems.0', 'asked_for_it_themselves');
+    }
+
+    #[Test]
+    public function what_a_reviewer_finds_who_may_not_give_work_becomes_work_by_somebody_who_may_and_is_told(): void
+    {
+        $order = $this->done(self::found());
+        $made = $this->results($order)->sole();
+        $reviewer = $this->userWith([P::STRATEGY_VIEW, P::WORKFORCE_VIEW, P::WORKFORCE_REVIEW], [$this->books['ours']->id, $this->books['gulf']->id]);
+        $this->pastTheDoors(fn () => DB::table('workforce_orders')->where('id', $order->id)->update(['reviewer_user_id' => $reviewer->id, 'responsible_user_id' => $this->half->id]));
+        $this->pastTheDoors(fn () => DB::table('workforce_deployments')->where('id', $order->deployment_id)->update(['responsible_user_id' => $this->half->id]));
+        $look = function () use ($order, $made, $reviewer): array {
+            $id = $this->callAs($this->owner, 'POST', $this->at("quality/results/{$made->id}/look"))->assertCreated()->json('data.id');
+
+            return [$id, $this->give($reviewer, $this->reviewsOf($order)->firstWhere('id', $id), 'returned', [['issue' => 'wrong_figure', 'severity' => 'critical', 'said' => 'The return of March is missing', 'task' => true]])->assertOk()->json('data.findings.0')];
+        };
+        [$review, $found] = $look();
+
+        self::assertNull($found['not_given']);
+        $work = $this->pastTheDoors(static fn (): WorkforceOrder => WorkforceOrder::query()->findOrFail($found['order']['id']));
+        self::assertSame(['follow_up', $this->half->id], [$work->kind, $work->on_behalf_of]);
+        self::assertContains(['workforce_review', $review], array_map(static fn (array $one): array => [$one['type'], $one['id']], $work->sources));
+        self::assertStringContainsString($reviewer->name, (string) $this->pastTheDoors(static fn () => Task::query()->withoutGlobalScopes()->find($work->task_id)->detail));
+        self::assertSame([$this->half->id], DB::table('notifications')->where('dedupe_key', 'workforce_review_found:'.$review)->pluck('user_id')->all());
+
+        // Where nobody may give it, the finding says that no work came of it, and whoever answers for the worker is told.
+        $this->loses($this->half, P::WORKFORCE_ASSIGN);
+        [$review, $found] = $look();
+        self::assertSame([null, 'nobody_to_give_it'], [$found['order'], $found['not_given']['code']]);
+        self::assertStringContainsString('may give work here', $found['not_given']['en']);
+        self::assertSame([$this->half->id], DB::table('notifications')->where('dedupe_key', 'workforce_review_found:'.$review)->pluck('user_id')->all());
+    }
+
+    private function loses(User $one, string $permission): void
+    {
+        $one->permissionOverrides()->detach(Permission::query()->where('key', $permission)->value('id'));
+    }
+
     private function everythingIsDrawn(): void
     {
         $this->pastTheDoors(fn () => WorkforceQualityRule::query()->create(['office_id' => $this->oursOffice->id, 'number' => 1, 'why' => 'Invented', 'made_by' => $this->owner->id,
             'body' => ['sample' => ['routine' => 100, 'moderate' => 100, 'sensitive' => 100]]]));
+    }
+
+    /** @param  array<string, mixed>  $more */
+    private function askedBy(User $by, WorkforceDeployment $worker, array $more = []): WorkforceOrder
+    {
+        $made = $this->queued($this->oursOffice, order: ['asked_by_user_id' => $by->id, 'on_behalf_of' => $by->id] + $more, for: $worker);
+        $this->begin($made);
+        $this->aWorkerComes();
+
+        return $made;
     }
 
     private function again(WorkforceDeployment $worker): WorkforceOrder

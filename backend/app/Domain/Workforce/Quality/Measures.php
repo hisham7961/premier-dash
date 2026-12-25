@@ -63,7 +63,9 @@ final readonly class Measures
 
     public static function one(string $key, MeasureRecords $of, int $least, ?string $target = null): Measured
     {
-        $results = $of->checks->pluck('order_id')->unique()->count();
+        $had = $of->checks->pluck('order_id')->unique();
+        $alerts = $had->filter(static fn (mixed $one): bool => self::isAnAlert($of, $one));
+        $results = $had->count();
         $made = static fn (string $state, ?int $numerator, ?int $denominator, int $sample, int $all, ?string $why = null, array $extra = []): Measured => new Measured($key, $state, $numerator, $denominator, $sample, max($sample, $all), $least, $why, $target, $extra);
         $none = static fn (string $why): Measured => $made(Measured::UNAVAILABLE, null, null, 0, 0, $why);
 
@@ -77,9 +79,9 @@ final readonly class Measures
         return match ($key) {
             'accuracy' => self::sums($of->checks->where('key', 'agrees_with_the_engine')->where('state', '<>', Found::NOT_APPLICABLE), 'agreed', 'compared', $made, $none, $results),
             'coverage' => self::sums($of->checks->where('key', 'says_what_is_missing')->where('state', '<>', Found::NOT_APPLICABLE), 'covered', 'of', $made, $none, $results),
-            'accepted_first_time' => self::reviewed($of, $results, $made, $none, static fn (object $one): bool => $one->verdict === 'accepted'),
-            'false_alerts' => self::reviewed(self::alertsOf($of), $results, $made, $none, static fn (object $one): bool => in_array(Issues::FALSE_ALERT, $one->issues, true)),
-            'found_early' => self::reviewed(self::alertsOf($of), $results, $made, $none, static fn (object $one): bool => ! in_array(Issues::FOUND_TOO_LATE, $one->issues, true)),
+            'accepted_first_time' => self::reviewed($of->reviews, $had, $results, $made, $none, static fn (object $one): bool => $one->verdict === 'accepted'),
+            'false_alerts' => self::reviewed($of->reviews->filter(static fn (object $one): bool => self::isAnAlert($of, $one->order_id)), $alerts, $results, $made, $none, static fn (object $one): bool => in_array(Issues::FALSE_ALERT, $one->issues, true)),
+            'found_early' => self::reviewed($of->reviews->filter(static fn (object $one): bool => self::isAnAlert($of, $one->order_id)), $alerts, $results, $made, $none, static fn (object $one): bool => ! in_array(Issues::FOUND_TOO_LATE, $one->issues, true)),
             'rework' => $results === 0 ? $none('no_results_yet') : $made(Measured::VERIFIED, count(array_intersect_key($of->sentBack, $of->checks->pluck('order_id')->flip()->all())), $results, $results, $results),
             'on_time' => self::onTime($of, $made, $none),
             'came_true' => self::cameTrue($of, $made, $none),
@@ -143,9 +145,9 @@ final readonly class Measures
         return $kept;
     }
 
-    private static function alertsOf(MeasureRecords $of): Collection
+    private static function isAnAlert(MeasureRecords $of, int|string $order): bool
     {
-        return $of->reviews->filter(static fn (object $one): bool => in_array($of->orders->get($one->order_id)?->kind, self::ALERTS, true));
+        return in_array($of->orders->get((int) $order)?->kind, self::ALERTS, true);
     }
 
     private static function sums(Collection $checks, string $part, string $whole, \Closure $made, \Closure $none, int $results): Measured
@@ -155,37 +157,44 @@ final readonly class Measures
         return $checks->isEmpty() || $all === 0 ? $none($results === 0 ? 'no_results_yet' : 'nothing_of_this_kind') : $made(Measured::VERIFIED, (int) $checks->sum(static fn (object $one): int => (int) ($one->saw[$part] ?? 0)), $all, $checks->pluck('order_id')->unique()->count(), $results);
     }
 
-    /** Of what somebody looked at, by the first word on each piece of work. */
-    private static function reviewed(MeasureRecords|Collection $of, int $results, \Closure $made, \Closure $none, \Closure $counts): Measured
+    /**
+     * Of what somebody looked at, by the first word on each piece of work.
+     *
+     * @param  Collection<int, object>  $reviews
+     * @param  Collection<int, int|string>  $had  the work of this kind that had a result in these days
+     */
+    private static function reviewed(Collection $reviews, Collection $had, int $results, \Closure $made, \Closure $none, \Closure $counts): Measured
     {
-        $first = ($of instanceof MeasureRecords ? $of->reviews : $of)->whereIn('kind', ['due', 'sample'])->unique('order_id');
+        $first = $reviews->whereIn('kind', ['due', 'sample'])->unique('order_id');
+        $open = $had->diff($first->pluck('order_id'))->count();
 
         if ($first->isEmpty()) {
-            return $results === 0 ? $none('no_results_yet') : $made(Measured::PENDING, null, null, 0, $results, 'nobody_looked_yet');
+            return $open === 0 ? $none($results === 0 ? 'no_results_yet' : 'nothing_of_this_kind') : $made(Measured::PENDING, null, null, 0, $open, 'nobody_looked_yet');
         }
 
         $byAi = $first->where('by_ai', true)->count();
 
         // Verified only where people looked at every one of them.
-        return $made($first->count() >= $results && $byAi === 0 ? Measured::VERIFIED : Measured::SAMPLED, $first->filter($counts)->count(), $first->count(), $first->count(), $results, null, ['by_people' => $first->count() - $byAi, 'by_ai' => $byAi]);
+        return $made($open === 0 && $byAi === 0 ? Measured::VERIFIED : Measured::SAMPLED, $first->filter($counts)->count(), $first->count(), $first->count(), $first->count() + $open, null, ['by_people' => $first->count() - $byAi, 'by_ai' => $byAi]);
     }
 
-    /** Everything that was due by now, with what is late and not finished. */
+    /** Everything whose day lies in these days and has come, with what is late and not finished. */
     private static function onTime(MeasureRecords $of, \Closure $made, \Closure $none): Measured
     {
-        $due = $of->orders->filter(static fn (object $one): bool => $one->due_at !== null && CarbonImmutable::parse($one->due_at)->lte($of->now) && $one->stage !== 'cancelled');
+        $due = $of->orders->filter(static fn (object $one): bool => $one->due_now && CarbonImmutable::parse($one->due_at)->lte($of->now) && $one->stage !== 'cancelled');
         $met = $due->filter(static fn (object $one): bool => $one->completed_at !== null && in_array($one->stage, ['completed', 'closed'], true) && CarbonImmutable::parse($one->completed_at)->lte(CarbonImmutable::parse($one->due_at)));
 
         return $due->isEmpty() ? $none('nothing_was_due') : $made(Measured::VERIFIED, $met->count(), $due->count(), $due->count(), $due->count());
     }
 
+    /** Of each piece of work the last word on it, beside those whose day came and of which nobody said anything. */
     private static function cameTrue(MeasureRecords $of, \Closure $made, \Closure $none): Measured
     {
-        $said = $of->reviews->where('kind', 'outcome');
-        $waits = $of->orders->filter(static fn (object $one): bool => $one->look_on !== null && CarbonImmutable::parse($one->look_on)->lte($of->now))->count();
+        $said = $of->reviews->where('kind', 'outcome')->keyBy('order_id');
+        $waits = $of->orders->filter(static fn (object $one): bool => $one->look_now && CarbonImmutable::parse($one->look_on)->lte($of->now))->diffKeys($said)->count();
 
         return match (true) {
-            $said->isNotEmpty() => $made($said->count() >= $waits ? Measured::VERIFIED : Measured::SAMPLED, $said->where('verdict', 'came_true')->count(), $said->count(), $said->count(), $waits, null, ['partly' => $said->where('verdict', 'partly')->count(), 'did_not' => $said->where('verdict', 'did_not')->count()]),
+            $said->isNotEmpty() => $made($waits === 0 ? Measured::VERIFIED : Measured::SAMPLED, $said->where('verdict', 'came_true')->count(), $said->count(), $said->count(), $said->count() + $waits, null, ['partly' => $said->where('verdict', 'partly')->count(), 'did_not' => $said->where('verdict', 'did_not')->count()]),
             $waits > 0 => $made(Measured::PENDING, null, null, 0, $waits, 'nobody_said_what_came_of_it'),
             default => $none('no_outcome_was_expected'),
         };
@@ -193,13 +202,16 @@ final readonly class Measures
 
     private static function forecast(MeasureRecords $of, \Closure $made, \Closure $none): Measured
     {
-        $came = $of->forecasts->whereNotNull('error')->pluck('error')->sort()->values();
+        $came = $of->forecasts->where('came', true);
+        $errors = $came->whereNotNull('error')->pluck('error')->sort()->values();
+        // Missed altogether: it counts against the estimates, and there is no error in hundredths to give.
+        $toNought = $came->count() - $errors->count();
 
         return match (true) {
             $of->forecasts->isEmpty() => $none('nothing_was_forecast'),
             $came->isEmpty() => $made(Measured::PENDING, null, null, 0, $of->forecasts->count(), 'no_forecast_came_due'),
-            default => $made($came->count() === $of->forecasts->count() ? Measured::VERIFIED : Measured::SAMPLED, $came->filter(static fn (int $one): bool => $one <= self::NEAR)->count(), $came->count(), $came->count(), $of->forecasts->count(), null,
-                ['median_error_thousandths' => $came[intdiv($came->count() - 1, 2)]]),
+            default => $made($came->count() === $of->forecasts->count() ? Measured::VERIFIED : Measured::SAMPLED, $errors->filter(static fn (int $one): bool => $one <= self::NEAR)->count(), $came->count(), $came->count(), $of->forecasts->count(), null,
+                [...($errors->isEmpty() ? [] : ['median_error_thousandths' => $errors[intdiv($errors->count() - 1, 2)]]), ...($toNought === 0 ? [] : ['came_to_nought' => $toNought])]),
         };
     }
 

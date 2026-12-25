@@ -10,6 +10,7 @@ use App\Domain\Workforce\Offices\OfficeIsClosed;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Quality\AiLook;
+use App\Domain\Workforce\Quality\WhoMayReview;
 use App\Models\User;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
@@ -36,7 +37,7 @@ final class LookAsAReviewer implements ShouldQueue
         $this->onQueue('workforce');
     }
 
-    public function handle(OfficeContext $offices, WorkforceSwitch $switch, AiLook $look): void
+    public function handle(OfficeContext $offices, WorkforceSwitch $switch, AiLook $look, WhoMayReview $who): void
     {
         $asked = $offices->upkeep(fn (): ?WorkforceReview => WorkforceReview::query()->whateverItNeeds()->where('state', WorkforceReview::WAITING)->whereNotNull('reviewer_deployment_id')->find($this->review));
 
@@ -45,13 +46,18 @@ final class LookAsAReviewer implements ShouldQueue
         }
 
         try {
-            $offices->within($asked->office_id, (int) $asked->answers_to, function (WorkforceOffice $office, User $person) use ($switch, $look): void {
+            $offices->within($asked->office_id, (int) $asked->answers_to, function (WorkforceOffice $office, User $person) use ($switch, $look, $who): void {
                 $review = WorkforceReview::query()->with('reviewingEmployee.version')->find($this->review);
                 $employee = $review?->reviewingEmployee;
                 $order = $review === null ? null : WorkforceOrder::query()->whateverItNeeds()->find($review->order_id);
 
                 // While the office rests nobody begins anything. The look of the day calls again.
                 if ($review === null || $employee === null || ! $switch->worksFor($office)) {
+                    return;
+                }
+
+                // Nor does it go on while somebody holds it, its department or the work.
+                if ($order !== null && $who->isHeld($employee, $order, $office)) {
                     return;
                 }
 

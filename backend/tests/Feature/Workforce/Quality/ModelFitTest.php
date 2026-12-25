@@ -13,7 +13,9 @@ use App\Models\AiBenchmarkRun;
 use App\Models\AiModel;
 use App\Models\AiProvider;
 use App\Models\AiRoutingProfile;
+use App\Models\WorkforceReview;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ChecksWork;
@@ -104,6 +106,24 @@ final class ModelFitTest extends TestCase
         self::assertSame([40, 36, '90.0', 'good_enough', 9000, ['looked_at' => 0, 'accepted' => 0]], [$one['cases'], $one['right'], $one['share'], $one['state']['code'], $one['cost_micros'], $one['work']]);
         self::assertArrayNotHasKey('cost_micros', $of($this->insider)['models'][0]);
         self::assertSame(80, $of($this->insider)['floor']);
+    }
+
+    #[Test]
+    public function a_result_that_was_looked_at_twice_is_one_result_by_the_last_word(): void
+    {
+        foreach ([['accepted', 'returned'], ['accepted']] as $words) {
+            $made = $this->results($this->done(self::found()))->sole();
+            DB::table('workforce_deliverables')->where('id', $made->id)->update(['model' => $this->dear->gateway_name]);
+
+            foreach ($words as $at => $verdict) {
+                $this->pastTheDoors(fn () => WorkforceReview::query()->create(['office_id' => $made->office_id, 'order_id' => $made->order_id, 'deliverable_id' => $made->id, 'kind' => ['due', 'sample'][$at], 'level' => 'person', 'why' => 'asked_by_its_risk', 'state' => 'given',
+                    'verdict' => $verdict, 'method' => 'read_by_a_person', 'digest' => $made->digest, 'plan_version' => 1, 'worker_id' => $made->deployment_id, 'worker_version_id' => $made->version_id, 'reviewer_user_id' => $this->owner->id, 'given_at' => now()->addMinutes($at)]));
+            }
+        }
+
+        $kinds = $this->callAs($this->owner, 'GET', $this->at('quality/models'))->assertOk()->json('data');
+        $counts = collect($kinds)->flatMap(static fn (array $one): array => $one['models'])->where('id', $this->dear->id)->pluck('work')->where('looked_at', '>', 0)->values()->all();
+        self::assertSame([['looked_at' => 2, 'accepted' => 1]], $counts);
     }
 
     /** @return array{0: string, 1: string|null} */

@@ -24,7 +24,7 @@ export default {
     review: {
         noTitle: 'Work without a title', madeBy: 'Done by', lookedBy: 'Reviewed by', waitsFor: 'Waits for', answersTo: 'Answers to', yours: 'Waits for you',
         askedAt: 'Asked for on {when}', givenAt: 'Reviewed on {when}', kind: 'Kind', askedFor: 'Why it is reviewed', level: 'Who has to look', method: 'How it was reviewed', qualification: 'Qualification', asked: 'Asked for', given: 'Reviewed',
-        findings: 'What was found', findingTask: 'Open the task it became', setAside: 'Set aside: {checks}. By {who}, {when}.', open: 'Open the review',
+        findings: 'What was found', noTask: 'No task was made of it.', findingTask: 'Open the task it became', setAside: 'Set aside: {checks}. By {who}, {when}.', open: 'Open the review',
         verdict: 'The verdict', about: 'About this review', lookedAtBy: 'Who has to look: {level}.', toWork: 'Open the work', toResult: 'Open the result', result: 'The result, version {n}',
         notYours: 'You cannot give this review', before: { one: '{n} other review of the same work', other: '{n} other reviews of the same work' },
         notThere: 'There is no such review', notThereBody: 'It may belong to another office, or rest on something you may not see.',
@@ -67,7 +67,7 @@ export default {
         open: { one: '{n} open task', other: '{n} open tasks' }, late: { one: '{n} late', other: '{n} late' }, inReview: { one: '{n} in review', other: '{n} in review' }, stuck: { one: '{n} stuck', other: '{n} stuck' },
         tooFew: 'Too few for a share', goalUp: 'goal {goal} or more', goalDown: 'goal {goal} or less', short: 'Short of the goal', reached: 'Reached', noGoal: 'No goal set', details: 'Open the details', atLeast: '{goal} or more', atMost: '{goal} or less',
         unknown: 'Cannot be said yet: {names}.', allUnknown: 'Nothing can be said about its work yet: {names}.', measure: 'Measure', value: 'Result', goal: 'Goal', from: 'Counted from', state: 'How sure',
-        sample: '{n} looked at, of {all}', byWhom: 'By people: {people}, by AI: {ai}',
+        sample: '{n} looked at, of {all}', byWhom: 'By people: {people}, by AI: {ai}', toNought: { one: '{n} was estimated and came to nothing', other: '{n} were estimated and came to nothing' },
     },
     performance: {
         subtitle: 'How the work of the AI employees turns out, by the measures of each role.', days: 'Days', last: { one: 'The last {n} day', other: 'The last {n} days' },
@@ -77,7 +77,7 @@ export default {
         version: 'Version {n}', everyVersion: 'All versions', whichVersion: 'Version', beside: 'Beside', nobody: 'Nobody', toEmployee: 'Open the page of this employee',
         besideTitle: 'Side by side', besideHow: 'Only over the kinds of work both did.', measures: 'Measures', months: 'Month by month', monthsHow: 'Months that are over, as they were counted then.', noMonths: 'No month has been counted yet.',
         found: 'What reviews found', noneFound: 'No review has found anything.', allReviews: 'All reviews of its work', work: 'The work', results: 'Results', open: 'On its table now', median: 'Usual time for a run', models: 'Models used', modelRuns: '{model} ({n})', noModel: 'No model was used',
-        cost: 'What it cost', perResult: '{amount} for each result', costNothing: 'Nothing was paid', costUnknown: { one: 'What {n} run cost is not known.', other: 'What {n} runs cost is not known.' },
+        cost: 'What it cost', perResult: '{amount} for each result', costAtLeast: 'At least {amount}', costNothing: 'Nothing was paid', costUnknown: { one: 'What {n} run cost is not known.', other: 'What {n} runs cost is not known.' },
         versions: 'Versions', versionNumber: 'Version', standing: 'State', noVersions: 'It has no version yet.', notThere: 'There is no such AI employee here', notThereBody: 'It may work in another office.',
     },
     versionStates: { draft: 'Draft', testing: 'Being tested', in_review: 'In review', approved: 'Approved', refused: 'Refused', replaced: 'Replaced' },

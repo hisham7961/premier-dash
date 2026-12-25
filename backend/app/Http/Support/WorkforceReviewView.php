@@ -148,7 +148,7 @@ final class WorkforceReviewView
     {
         $kind = app(Inspection::class)->ofResult($made, $order, $office, askAgain: false)->about;
 
-        return app(WhoMayReview::class)->keepsPerson($reader, $made, $order, $office, $review->level, $kind, evenIfAlone: true);
+        return app(WhoMayReview::class)->keepsFrom($review, $reader, $made, $order, $office, $kind);
     }
 
     /** @return array<string, mixed> */
@@ -161,7 +161,9 @@ final class WorkforceReviewView
             'order' => self::orderOf((int) $one->order_id, (int) $one->office_id, $titles), 'made_by' => Who::employee($one->worker), 'reviewer' => $byAi ? Who::employee($one->reviewingEmployee) : Who::person($one->reviewer), 'answers_to' => Who::person($one->reportsTo),
             'verdict' => $one->verdict === null ? null : self::word('verdicts', $one->verdict), 'severity' => $one->severity === null ? null : self::word('severities', $one->severity), 'method' => $one->method === null ? null : self::word('methods', $one->method),
             'findings' => array_map(static fn (array $found): array => ['issue' => self::word('issues', $found['issue']), 'severity' => self::word('severities', $found['severity']), 'said' => $found['said'] ?? null, 'evidence' => $found['evidence'] ?? [],
-                'order' => isset($found['order']) ? ['id' => (int) $found['order'], 'to' => self::page('work', (int) $found['order'], (int) $one->office_id)] : null], $one->findings),
+                'order' => isset($found['order']) ? ['id' => (int) $found['order'], 'to' => self::page('work', (int) $found['order'], (int) $one->office_id)] : null,
+                // Why no work came of what was to be followed up.
+                'not_given' => ($found['not_given'] ?? null) === null ? null : self::whyNoTask((string) $found['not_given'])], $one->findings),
             'note' => $one->said, 'qualification' => $one->qualification, 'remarks' => self::named('notes', array_keys(array_filter(['an_ai_looked' => $byAi && $one->state === WorkforceReview::GIVEN, 'as_stated' => $one->qualification !== null, 'asked_for_it' => $one->asked_for_it && $one->kind !== WorkforceReview::OUTCOME, 'outcome' => $one->kind === WorkforceReview::OUTCOME]))),
             'set_aside' => $one->set_aside === [] ? null : ['checks' => array_map(static fn (string $key): array => ['key' => $key] + self::check($key), $one->set_aside), 'why' => $one->set_aside_why, 'by' => Who::person(User::query()->find($one->set_aside_by)), 'at' => $one->set_aside_at?->toIso8601String()],
             'asked_at' => $one->created_at?->toIso8601String(), 'given_at' => $one->given_at?->toIso8601String(), 'digest' => $one->digest, 'lock_version' => $one->lock_version, 'to' => self::page('quality/reviews', (int) $one->id, (int) $one->office_id),
@@ -172,6 +174,14 @@ final class WorkforceReviewView
     private static function result(WorkforceDeliverable $made, ?User $reader = null): array
     {
         return ['id' => (int) $made->id, 'number' => $made->number, 'form' => $made->form, 'state' => $made->state, 'made_at' => $made->created_at?->toIso8601String(), 'model' => $made->model, 'to' => self::page('results', (int) $made->id, (int) $made->office_id)] + ($reader !== null ? ['content' => array_intersect_key(WorkforceWorkView::whole($made, $reader), array_flip(self::CONTENT))] : []);
+    }
+
+    /** @return array{code: string, en: string|null, ar: string|null} */
+    private static function whyNoTask(string $code): array
+    {
+        $said = static fn (string $locale): ?string => WhyItStands::said($code, $locale) ?? (trans()->has('workforce_board.problems.'.$code, $locale, false) ? (string) __('workforce_board.problems.'.$code, locale: $locale) : null);
+
+        return ['code' => $code, 'en' => $said('en'), 'ar' => $said('ar')];
     }
 
     private static function page(string $of, int $id, int $office): string

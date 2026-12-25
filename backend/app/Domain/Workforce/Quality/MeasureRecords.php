@@ -6,6 +6,7 @@ namespace App\Domain\Workforce\Quality;
 
 use App\Domain\Workforce\Skills\Figure;
 use App\Models\WorkforceOffice;
+use App\Models\WorkforceReview;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -20,13 +21,13 @@ final readonly class MeasureRecords
 {
     /**
      * @param  Collection<int, object>  $checks  the first going through the gate of each aim: order_id, deployment_id, version_id, key, state, saw
-     * @param  Collection<int, object>  $reviews  given: order_id, worker_id, worker_version_id, verdict, issues, by_ai, kind
-     * @param  Collection<int, object>  $orders  by number: id, deployment_id, version_id, asked_by_deployment_id, kind, work, due_at, stage, ended_at, responsible, look_on
+     * @param  Collection<int, object>  $reviews  given: order_id, worker_id, worker_version_id, verdict, issues, by_ai, kind. Of the looks at results only the first of each work, whenever it was
+     * @param  Collection<int, object>  $orders  by number: id, deployment_id, version_id, kind, work, stage, responsible, given_now, and due_now and look_now where that day lies in these days
      * @param  array<int, true>  $sentBack  orders something of which went back
      * @param  Collection<int, object>  $runs  ended: deployment_id, version_id, outcome, broke, seconds, model
      * @param  Collection<int, object>  $findings  found by a reviewing employee: reviewer, version, stage of the work it became
      * @param  Collection<int, object>  $handed  work given by an employee: by, version, id, stage, went_back
-     * @param  Collection<int, object>  $forecasts  came due: deployment_id, version_id, order_id, error in thousandths
+     * @param  Collection<int, object>  $forecasts  given: deployment_id, version_id, order_id, came, and the error in thousandths, null where it came to nought and was not said to
      */
     private function __construct(
         public Collection $checks,
@@ -43,20 +44,27 @@ final readonly class MeasureRecords
     /** @param  list<int>  $employees */
     public static function of(WorkforceOffice $office, array $employees, CarbonImmutable $from, CarbonImmutable $until): self
     {
+        [$first, $last] = [$from->toDateString(), $until->subDay()->toDateString()];
         [$office, $from, $until] = [(int) $office->id, $from->utc()->toDateTimeString(), $until->utc()->toDateTimeString()];
         $checks = DB::table('workforce_checks as c')->where('c.office_id', $office)->where('c.moment', 'after')->whereIn('c.deployment_id', $employees)->where('c.created_at', '>=', $from)->where('c.created_at', '<', $until)
             ->whereNotExists(static fn ($earlier) => $earlier->selectRaw('1')->from('workforce_checks as e')->whereColumn('e.order_id', 'c.order_id')->whereColumn('e.plan_version', 'c.plan_version')->whereColumn('e.key', 'c.key')->where('e.moment', 'after')->whereColumn('e.id', '<', 'c.id'))
             ->get(['c.order_id', 'c.deployment_id', 'c.version_id', 'c.key', 'c.state', 'c.saw'])
             ->each(static fn (object $one) => $one->saw = json_decode($one->saw, true));
-        $reviews = DB::table('workforce_reviews')->where('office_id', $office)->where('state', 'given')->whereIn('worker_id', $employees)->where('given_at', '>=', $from)->where('given_at', '<', $until)->where('verdict', '<>', 'cannot_say')
+        $looks = [WorkforceReview::DUE, WorkforceReview::SAMPLE];
+        $reviews = DB::table('workforce_reviews as v')->where('office_id', $office)->where('state', 'given')->whereIn('worker_id', $employees)->where('given_at', '>=', $from)->where('given_at', '<', $until)->where('verdict', '<>', 'cannot_say')
+            // What came back and was accepted later was not accepted the first time, in whichever month that was.
+            ->where(static fn ($any) => $any->whereNotIn('kind', $looks)->orWhereNotExists(static fn ($earlier) => $earlier->selectRaw('1')->from('workforce_reviews as e')->whereColumn('e.order_id', 'v.order_id')->whereIn('e.kind', $looks)
+                ->where('e.state', 'given')->where('e.verdict', '<>', 'cannot_say')->whereRaw('(e.given_at, e.id) < (v.given_at, v.id)')))
             ->orderBy('given_at')->orderBy('id')->get(['order_id', 'worker_id', 'worker_version_id', 'verdict', 'findings', 'reviewer_deployment_id', 'kind'])
             ->map(static fn (object $one): object => (object) ['order_id' => (int) $one->order_id, 'deployment_id' => (int) $one->worker_id, 'version_id' => (int) $one->worker_version_id, 'verdict' => $one->verdict,
                 'issues' => array_column(json_decode($one->findings, true), 'issue'), 'by_ai' => $one->reviewer_deployment_id !== null, 'kind' => $one->kind]);
         $orders = DB::table('workforce_orders as o')->leftJoin('tasks as t', 't.id', '=', 'o.task_id')->where('o.office_id', $office)->whereIn('o.deployment_id', $employees)
             ->where(static fn ($any) => $any->whereIn('o.id', $checks->pluck('order_id')->merge($reviews->pluck('order_id'))->unique()->values())
                 ->orWhere(static fn ($due) => $due->where('o.due_at', '>=', $from)->where('o.due_at', '<', $until))
+                ->orWhereBetween('o.look_on', [$first, $last])
                 ->orWhere(static fn ($given) => $given->where('o.created_at', '>=', $from)->where('o.created_at', '<', $until)))
-            ->get(['o.id', 'o.deployment_id', 'o.version_id', 'o.kind', 'o.stage', 'o.due_at', 'o.look_on', 'o.responsible_user_id', 't.completed_at', DB::raw("coalesce(o.skill_key, o.input->>'method', 'none') as work"), DB::raw("(o.created_at >= '{$from}' and o.created_at < '{$until}') as given_now")])->keyBy('id');
+            ->get(['o.id', 'o.deployment_id', 'o.version_id', 'o.kind', 'o.stage', 'o.due_at', 'o.look_on', 'o.responsible_user_id', 't.completed_at', DB::raw("coalesce(o.skill_key, o.input->>'method', 'none') as work"), DB::raw("(o.created_at >= '{$from}' and o.created_at < '{$until}') as given_now"),
+                DB::raw("coalesce(o.due_at >= '{$from}' and o.due_at < '{$until}', false) as due_now"), DB::raw("coalesce(o.look_on between '{$first}' and '{$last}', false) as look_now")])->keyBy('id');
         $sentBack = DB::table('workforce_deliverables')->where('office_id', $office)->whereIn('order_id', $orders->keys())->whereIn('state', ['sent_back', 'refused'])->distinct()->pluck('order_id')->mapWithKeys(static fn (int $id): array => [$id => true])->all();
         $runs = DB::table('workforce_runs as r')->where('r.office_id', $office)->whereIn('r.deployment_id', $employees)->where('r.state', 'ended')->where('r.ended_at', '>=', $from)->where('r.ended_at', '<', $until)
             ->leftJoin('workforce_deliverables as d', 'd.run_id', '=', 'r.id')
@@ -112,11 +120,14 @@ final readonly class MeasureRecords
         foreach ($found as $one) {
             $error = null;
 
-            if ($one->came !== null && ! BigDecimal::of($one->came)->isZero()) {
+            // Nothing is so many hundredths of nought: said to be nought it was right, and anything else was missed.
+            if ($one->came !== null && BigDecimal::of($one->came)->isZero()) {
+                $error = BigDecimal::of($one->said)->isZero() ? 0 : null;
+            } elseif ($one->came !== null) {
                 $error = BigDecimal::of($one->said)->minus($one->came)->abs()->multipliedBy(1000)->dividedBy(BigDecimal::of($one->came)->abs(), 0, RoundingMode::HalfUp)->toInt();
             }
 
-            $came->push((object) ['order_id' => (int) $one->order_id, 'deployment_id' => (int) $one->deployment_id, 'version_id' => (int) $one->version_id, 'error' => $error]);
+            $came->push((object) ['order_id' => (int) $one->order_id, 'deployment_id' => (int) $one->deployment_id, 'version_id' => (int) $one->version_id, 'came' => $one->came !== null, 'error' => $error]);
         }
 
         return $came;

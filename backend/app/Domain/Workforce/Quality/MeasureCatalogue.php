@@ -12,7 +12,7 @@ namespace App\Domain\Workforce\Quality;
 final class MeasureCatalogue
 {
     /** Raised when one is counted another way, so that months counted before are not laid beside those after. */
-    public const METHOD = 1;
+    public const METHOD = 2;
 
     /** Whether more of it is better. @var array<string, bool> */
     public const ALL = [

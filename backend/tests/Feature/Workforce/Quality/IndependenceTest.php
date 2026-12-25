@@ -125,6 +125,36 @@ final class IndependenceTest extends TestCase
     }
 
     #[Test]
+    public function a_person_reviews_no_whole_they_made_a_part_of_and_no_work_of_whom_they_lead_through_another(): void
+    {
+        $keeps = fn (bool $evenIfAlone = false): array => $this->inOffice($this->oursOffice, $this->half, fn (): array => app(WhoMayReview::class)->keepsPerson(
+            $this->half, WorkforceDeliverable::query()->where('order_id', $this->order->id)->sole(), WorkforceOrder::query()->findOrFail($this->order->id), $this->oursOffice, evenIfAlone: $evenIfAlone,
+        ));
+        self::assertSame([], $keeps());
+
+        $chief = $this->colleague('chief_of_staff');
+        $this->pastTheDoors(fn () => $chief->forceFill(['manager_user_id' => $this->half->id])->save());
+        $this->pastTheDoors(fn () => $this->worker->forceFill(['manager_deployment_id' => $chief->id])->save());
+        self::assertSame(['stands_over_whoever_made_it'], $keeps());
+        $this->pastTheDoors(fn () => $this->worker->forceFill(['manager_deployment_id' => null])->save());
+
+        $part = $this->order($this->oursOffice, null, ['parent_id' => $this->order->id, 'depth' => 1]);
+        $this->pastTheDoors(fn () => DB::table('tasks')->where('id', $part->task_id)->update(['assigned_to' => $this->half->id, 'assigned_deployment_id' => null, 'assigned_by' => $this->owner->id, 'assigned_at' => now()]));
+        self::assertSame(['made_a_part_of_it'], $keeps());
+
+        // While somebody else could look, being near to it is not excused. Where nobody could, it is, and is said.
+        self::assertSame(['made_a_part_of_it'], $keeps(true));
+        $this->pastTheDoors(fn () => $this->worker->forceFill(['responsible_user_id' => $this->half->id])->save());
+        $this->owner->forceFill(['is_active' => false])->save();
+        self::assertSame([], $keeps(true));
+        $this->pastTheDoors(fn () => DB::table('tasks')->where('id', $part->task_id)->update(['state' => 'done', 'completed_by' => $this->half->id, 'completed_at' => now(), 'blocked_reason' => null]));
+        $this->pastTheDoors(fn () => DB::table('workforce_orders')->where('id', $part->id)->update(['stage' => 'completed', 'stage_reason' => null, 'awaits' => null]));
+        $review = $this->reviewsOf($this->order)->sole();
+        $this->pastTheDoors(fn () => DB::table('workforce_reviews')->where('id', $review->id)->update(['reviewer_user_id' => $this->half->id]));
+        $this->give($this->half, $review, 'accepted')->assertOk()->assertJsonPath('data.remarks.0.code', 'asked_for_it');
+    }
+
+    #[Test]
     public function the_database_itself_keeps_a_given_review_and_refuses_a_review_of_ones_own_work(): void
     {
         $review = $this->reviewsOf($this->order)->sole();

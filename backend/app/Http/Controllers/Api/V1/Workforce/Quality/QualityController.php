@@ -22,6 +22,7 @@ use App\Http\Requests\Workforce\Quality\OutcomeRequest;
 use App\Http\Support\WorkforceReviewView as View;
 use App\Models\User;
 use App\Models\WorkforceCheck;
+use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
@@ -46,7 +47,9 @@ final class QualityController extends Controller
         $given = $reviews()->where('state', WorkforceReview::GIVEN)->where('given_at', '>=', $since);
         $verdicts = $count((clone $given)->whereIn('kind', [WorkforceReview::DUE, WorkforceReview::SAMPLE]), 'verdict');
         $issues = (clone $given)->pluck('findings')->flatten(1)->filter(static fn (array $one): bool => $one['severity'] !== Severity::Note->value)->countBy('issue')->sortDesc();
-        $checks = WorkforceCheck::query()->where('office_id', $office->id)->where('moment', 'after')->where('created_at', '>=', $since)->where('state', '<>', Found::NOT_APPLICABLE)->toBase()
+        // A check says nothing of what its result rests on: it is read through the results that are open to the reader.
+        $looked = static fn () => WorkforceCheck::query()->where('office_id', $office->id)->where('moment', 'after')->where('created_at', '>=', $since)->whereIn('deliverable_id', WorkforceDeliverable::query()->where('office_id', $office->id)->select('id'));
+        $checks = $looked()->where('state', '<>', Found::NOT_APPLICABLE)->toBase()
             ->selectRaw("key, count(*) as made, count(*) filter (where state = 'failed') as failed")->groupBy('key')->get()->sortByDesc('failed');
 
         return response()->json(['data' => [
@@ -55,7 +58,7 @@ final class QualityController extends Controller
                 'oldest_at' => $reviews()->where('state', WorkforceReview::WAITING)->oldest('created_at')->first()?->created_at?->toIso8601String()],
             'given' => ['all' => $verdicts->sum(), 'accepted' => $verdicts->get('accepted', 0), 'returned' => $verdicts->get('returned', 0), 'refused' => $verdicts->get('refused', 0), 'cannot_say' => $verdicts->get('cannot_say', 0),
                 'by_people' => (clone $given)->whereNotNull('reviewer_user_id')->count(), 'by_ai' => (clone $given)->whereNotNull('reviewer_deployment_id')->count()],
-            'results' => WorkforceCheck::query()->where('office_id', $office->id)->where('moment', 'after')->where('created_at', '>=', $since)->distinct()->count('deliverable_id'),
+            'results' => $looked()->distinct()->count('deliverable_id'),
             'checks' => $checks->map(static fn (object $one): array => ['key' => $one->key, ...View::check($one->key), 'made' => (int) $one->made, 'failed' => (int) $one->failed])->values()->all(),
             'issues' => $issues->map(static fn (int $n, string $issue): array => View::word('issues', $issue) + ['count' => $n])->values()->all(),
             'needs_a_look' => View::lines($reviews()->with(View::WITH)->where('state', WorkforceReview::WAITING)

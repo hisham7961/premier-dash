@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Workforce\Quality;
 
+use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Quality\CheckList;
 use App\Domain\Workforce\Skills\SkillResult;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -161,6 +163,33 @@ final class ReviewsTest extends TestCase
         self::assertSame(Stage::InReview, $this->stageOf($order));
         $this->give($this->reviewerOf($second), $second, 'accepted')->assertOk();
         self::assertSame(Stage::Completed, $this->stageOf($order));
+    }
+
+    #[Test]
+    public function whoever_cannot_say_is_not_asked_again_while_the_same_result_waits(): void
+    {
+        $order = $this->done(self::found(), order: ['risk' => 'sensitive']);
+        $asked = [];
+
+        while (($review = $this->reviewsOf($order)->firstWhere('state', 'waiting')) !== null) {
+            $asked[] = $review->reviewer_user_id;
+            self::assertLessThan(5, count($asked));
+            $this->callAs($this->reviewerOf($review), 'POST', $this->at("quality/reviews/{$review->id}/give"), ['verdict' => 'cannot_say', 'note' => 'I do not know these books', 'seen' => 1, 'digest' => $review->digest])->assertOk();
+        }
+
+        self::assertGreaterThan(1, count($asked));
+        self::assertSame($asked, array_values(array_unique($asked)));
+        // Nobody is left: the work says so and does not wait in a review that nobody will give.
+        self::assertSame([Stage::Blocked, 'nobody_can_look_at_it'], [$this->stageOf($order), $this->pastTheDoors(fn () => $order->refresh()->stage_reason)]);
+    }
+
+    #[Test]
+    public function the_overview_counts_no_result_its_reader_may_not_know_of(): void
+    {
+        $this->done(self::found(restsOn: [P::LEGAL_VIEW]), order: ['asked_by_user_id' => $this->owner->id, 'on_behalf_of' => $this->owner->id]);
+        $seen = fn (User $reader): array => [($said = $this->callAs($reader, 'GET', $this->at('quality'))->assertOk()->json('data'))['results'], $said['checks'] === []];
+
+        self::assertSame([[0, true], [1, false]], [$seen($this->half), $seen($this->owner)]);
     }
 
     #[Test]

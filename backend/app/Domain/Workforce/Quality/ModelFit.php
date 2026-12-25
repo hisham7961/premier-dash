@@ -147,15 +147,18 @@ final readonly class ModelFit
     }
 
     /**
-     * What people said about results a model worded in this office, by the kind of work and the model.
+     * What people said about results a model worded in this office, by the kind of work and the model: of each result
+     * the last word.
      *
      * @return Collection<string, array{looked_at: int, accepted: int}>
      */
     private function reviewed(WorkforceOffice $office): Collection
     {
-        return DB::table('workforce_reviews as v')->join('workforce_deliverables as d', 'd.id', '=', 'v.deliverable_id')->leftJoin('workforce_deployments as p', 'p.id', '=', 'd.deployment_id')->leftJoin('workforce_departments as t', 't.id', '=', 'p.department_id')
-            ->where('v.office_id', $office->id)->where('v.state', 'given')->whereIn('v.kind', ['due', 'sample'])->whereNotNull('v.reviewer_user_id')->whereNotNull('d.model')->where('v.verdict', '<>', 'cannot_say')
-            ->groupBy('d.model', 't.key')->get(['d.model', 't.key', DB::raw('count(*) as looked_at'), DB::raw("count(*) filter (where v.verdict = 'accepted') as accepted")])
+        $last = DB::table('workforce_reviews')->selectRaw('distinct on (deliverable_id) deliverable_id, verdict')->where('office_id', $office->id)->where('state', 'given')->whereIn('kind', ['due', 'sample'])->whereNotNull('reviewer_user_id')->where('verdict', '<>', 'cannot_say')
+            ->orderBy('deliverable_id')->orderByDesc('given_at')->orderByDesc('id');
+
+        return DB::query()->fromSub($last, 'v')->join('workforce_deliverables as d', 'd.id', '=', 'v.deliverable_id')->leftJoin('workforce_deployments as p', 'p.id', '=', 'd.deployment_id')->leftJoin('workforce_departments as t', 't.id', '=', 'p.department_id')
+            ->whereNotNull('d.model')->groupBy('d.model', 't.key')->get(['d.model', 't.key', DB::raw('count(*) as looked_at'), DB::raw("count(*) filter (where v.verdict = 'accepted') as accepted")])
             ->groupBy(static fn (object $one): string => KindOfWork::of([], $one->key).'|'.$one->model)
             ->map(static fn (Collection $rows): array => ['looked_at' => (int) $rows->sum('looked_at'), 'accepted' => (int) $rows->sum('accepted')]);
     }

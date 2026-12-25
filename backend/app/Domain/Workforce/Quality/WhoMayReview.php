@@ -6,6 +6,8 @@ namespace App\Domain\Workforce\Quality;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Support\ReadOnce;
+use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Contracts\Holds;
 use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Models\User;
@@ -14,12 +16,15 @@ use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePerson;
+use App\Models\WorkforceReview;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
  * Who may look at a result, and who is asked. Nobody looks at what they made, at a part of what they made, at what
- * they asked for, or at the work of whoever stands over or under them. Where an office has one person and nobody
- * else, that person may look at what they asked for, and the review says so.
+ * they asked for, or at the work of whoever stands over or under them. Of two results that are laid side by side this
+ * is asked of both. Where an office has one person and nobody else, that person may look all the same, and the review
+ * says so.
  */
 final readonly class WhoMayReview
 {
@@ -29,29 +34,66 @@ final readonly class WhoMayReview
         KindOfWork::FINANCE => [Permissions::FINANCE_APPROVE_CLASSIFICATION, Permissions::FINANCE_APPROVE_CONSOLIDATION, Permissions::LEGAL_APPROVE_CLOSING, Permissions::TAX_APPROVE_RETURNS],
     ];
 
-    public function __construct(private OfficeClock $clock) {}
+    public function __construct(private OfficeClock $clock, private Holds $holds) {}
+
+    /**
+     * What keeps a person from one review, whichever results lie in it.
+     *
+     * @return list<string>
+     */
+    public function keepsFrom(WorkforceReview $review, User $person, WorkforceDeliverable $made, WorkforceOrder $order, WorkforceOffice $office, string $kind = KindOfWork::OTHER): array
+    {
+        return $this->keepsPerson($person, $made, $order, $office, $review->level, $kind, evenIfAlone: true, beside: self::besideIn($review));
+    }
 
     /**
      * What keeps a person from it.
      *
+     * @param  WorkforceDeliverable|null  $beside  the other result, where two are laid side by side
      * @return list<string>
      */
-    public function keepsPerson(User $person, WorkforceDeliverable $made, WorkforceOrder $order, WorkforceOffice $office, string $level = 'person', string $kind = KindOfWork::OTHER, bool $evenIfAlone = false): array
+    public function keepsPerson(User $person, WorkforceDeliverable $made, WorkforceOrder $order, WorkforceOffice $office, string $level = 'person', string $kind = KindOfWork::OTHER, bool $evenIfAlone = false, ?WorkforceDeliverable $beside = null): array
+    {
+        $problems = $this->shutsOut($person, $made, $order, $office, $level, $kind);
+        $near = $this->tooNear($person, $made, $order, $beside);
+
+        if ($beside !== null) {
+            $problems = array_values(array_unique([...$problems, ...$this->shutsOut($person, $beside, self::orderOf($beside), $office, $level, $kind)]));
+        }
+
+        return $problems === [] && $evenIfAlone && $near !== [] && $this->isAlone($person, $made, $order, $office, $level, $kind, $beside) ? [] : [...$problems, ...$near];
+    }
+
+    /**
+     * In what a person is too near to it to be independent. Only where nobody else is there do they look all the same.
+     *
+     * @return list<string>
+     */
+    public function tooNear(User $person, WorkforceDeliverable $made, WorkforceOrder $order, ?WorkforceDeliverable $beside = null): array
+    {
+        $near = array_keys(array_filter([
+            'stands_over_whoever_made_it' => in_array((int) $person->id, self::peopleOver($made), true),
+            'made_a_part_of_it' => self::madeAPart($person, $order),
+            'asked_for_it_themselves' => $this->askedForIt($person, $order),
+        ]));
+
+        return $beside === null ? $near : array_values(array_unique([...$near, ...$this->tooNear($person, $beside, self::orderOf($beside))]));
+    }
+
+    /** @return list<string> what no exception opens */
+    private function shutsOut(User $person, WorkforceDeliverable $made, WorkforceOrder $order, WorkforceOffice $office, string $level, string $kind): array
     {
         $holds = OfficesInReach::whyNot($person, (int) $office->id) === null ? OfficesInReach::heldAt($person, (int) $office->id) : [];
         $has = static fn (string $one): bool => $person->actsAsOwner() || in_array($one, $holds, true);
         $worker = $made->deployment;
         $wrote = $worker === null ? $order->task()->withoutGlobalScopes()->value('assigned_to') : null;
 
-        $problems = array_keys(array_filter([
+        return array_keys(array_filter([
             'may_not_review' => $holds === [] && ! $person->actsAsOwner() || ! $has(Permissions::WORKFORCE_REVIEW),
             'may_not_see_it' => array_any($made->needs, static fn (string $one): bool => ! $has($one)),
             'made_it_themselves' => $wrote !== null && (int) $wrote === (int) $person->id,
-            'stands_over_whoever_made_it' => $worker?->manager_user_id !== null && (int) $worker->manager_user_id === (int) $person->id,
             'is_not_qualified_for_it' => $level === 'qualified' && ! array_any(self::QUALIFIED[$kind] ?? array_merge(...array_values(self::QUALIFIED)), $has),
         ]));
-
-        return $problems === [] && $this->askedForIt($person, $order) && ! ($evenIfAlone && $this->isAlone($person, $made, $order, $office, $level, $kind)) ? ['asked_for_it_themselves'] : $problems;
     }
 
     /**
@@ -64,10 +106,9 @@ final readonly class WhoMayReview
     {
         $worker = $made->deployment;
         $others = WorkforceDeployment::query()->where('office_id', $office->id)->get(['id', 'office_id', 'employee_id', 'manager_deployment_id', 'reviewer_deployment_id'])->keyBy('id');
-        $parts = WorkforceOrder::query()->whateverItNeeds()->where('office_id', $office->id)
-            ->where(static fn ($parts) => $parts->where('parent_id', $order->id)->orWhereIn('id', $order->waitsFor()->select('workforce_orders.id')))->pluck('deployment_id')->all();
+        $parts = self::partsOf($order)->pluck('deployment_id')->all();
 
-        return array_keys(array_filter([
+        $problems = array_keys(array_filter([
             'only_a_person_may' => WhoLooks::stricter($level, 'reviewer') !== 'reviewer',
             'works_in_another_office' => (int) $one->office_id !== (int) $office->id,
             'is_not_at_work' => ! $one->isAtWork(),
@@ -81,14 +122,29 @@ final readonly class WhoMayReview
             'works_for_whoever_made_it' => $worker !== null && in_array((int) $worker->id, self::over($others, (int) $one->id), true),
             'they_review_each_other' => $worker !== null && (int) $one->reviewer_deployment_id === (int) $worker->id,
         ]));
+
+        return $problems === [] && $this->isHeld($one, $order, $office) ? ['is_held'] : $problems;
+    }
+
+    /**
+     * Whether somebody holds the employee that would look or the work itself. Open work goes no further either while
+     * whoever made it is held.
+     */
+    public function isHeld(WorkforceDeployment $one, WorkforceOrder $order, WorkforceOffice $office): bool
+    {
+        $person = $order->behalf;
+        $isHeld = fn (?WorkforceDeployment $who): bool => $who !== null && $person !== null && $this->holds->on(ActingFor::employee($who, $person, $office, [], $order)) !== null;
+
+        return $isHeld($one) || (! $order->stage->isSettled() && $isHeld($order->deployment));
     }
 
     /**
      * Who is asked: whoever is named for it first, then whoever has the part of a reviewer, then whoever answers for it.
      *
-     * @return array{0: User|null, 1: WorkforceDeployment|null, 2: bool} and whether they asked for it themselves, being the only one
+     * @param  list<int>  $but  people who are not asked, because they said already that they cannot say
+     * @return array{0: User|null, 1: WorkforceDeployment|null, 2: bool} and whether they are too near to it, being the only one
      */
-    public function choose(WorkforceDeliverable $made, WorkforceOrder $order, WorkforceOffice $office, string $level, string $kind = KindOfWork::OTHER): array
+    public function choose(WorkforceDeliverable $made, WorkforceOrder $order, WorkforceOffice $office, string $level, string $kind = KindOfWork::OTHER, ?WorkforceDeliverable $beside = null, array $but = []): array
     {
         $worker = $made->deployment;
 
@@ -102,11 +158,11 @@ final readonly class WhoMayReview
             }
         }
 
-        $people = $this->people($made, $order, $office);
+        $people = $this->people($made, $order, $office)->reject(static fn (User $one): bool => in_array((int) $one->id, $but, true));
 
         foreach ([false, true] as $alone) {
             foreach ($people as $person) {
-                if ($this->keepsPerson($person, $made, $order, $office, $level, $kind, $alone) === []) {
+                if ($this->keepsPerson($person, $made, $order, $office, $level, $kind, $alone, $beside) === []) {
                     return [$person, null, $alone];
                 }
             }
@@ -130,9 +186,9 @@ final readonly class WhoMayReview
     }
 
     /** Whether nobody else of the office could look at it. */
-    private function isAlone(User $person, WorkforceDeliverable $made, WorkforceOrder $order, WorkforceOffice $office, string $level, string $kind): bool
+    private function isAlone(User $person, WorkforceDeliverable $made, WorkforceOrder $order, WorkforceOffice $office, string $level, string $kind, ?WorkforceDeliverable $beside): bool
     {
-        return $this->people($made, $order, $office)->every(fn (User $one): bool => (int) $one->id === (int) $person->id || $this->keepsPerson($one, $made, $order, $office, $level, $kind) !== []);
+        return $this->people($made, $order, $office)->every(fn (User $one): bool => (int) $one->id === (int) $person->id || $this->keepsPerson($one, $made, $order, $office, $level, $kind, beside: $beside) !== []);
     }
 
     /** @return Collection<int, User> in the order they are asked */
@@ -150,6 +206,45 @@ final readonly class WhoMayReview
         ];
 
         return collect(array_values(array_unique(array_filter($numbers))))->map(static fn (int|string $one): ?User => OfficesInReach::person((int) $one, (int) $office->id))->filter()->values();
+    }
+
+    /** The other result of a review in which two lie side by side. */
+    public static function besideIn(WorkforceReview $review): ?WorkforceDeliverable
+    {
+        return $review->beside_id === null ? null : WorkforceDeliverable::query()->whateverItNeeds()->find($review->beside_id);
+    }
+
+    private static function orderOf(WorkforceDeliverable $made): WorkforceOrder
+    {
+        return WorkforceOrder::query()->whateverItNeeds()->findOrFail($made->order_id);
+    }
+
+    /** The work a whole is made of: what was given out from it, and what it waited for. */
+    private static function partsOf(WorkforceOrder $order): Builder
+    {
+        return WorkforceOrder::query()->whateverItNeeds()->where('workforce_orders.office_id', $order->office_id)
+            ->where(static fn ($parts) => $parts->where('workforce_orders.parent_id', $order->id)->orWhereIn('workforce_orders.id', $order->waitsFor()->select('workforce_orders.id')));
+    }
+
+    /** Whether a person did a part of it with their own hands. Who finished the work of an employee did not make it. */
+    private static function madeAPart(User $person, WorkforceOrder $order): bool
+    {
+        return self::partsOf($order)->whereNull('workforce_orders.deployment_id')->join('tasks', 'tasks.id', '=', 'workforce_orders.task_id')
+            ->where(static fn ($its) => $its->where('tasks.assigned_to', $person->id)->orWhere('tasks.completed_by', $person->id))->exists();
+    }
+
+    /** @return list<int> the people who lead whoever made it, and those who lead the employees over them */
+    private static function peopleOver(WorkforceDeliverable $made): array
+    {
+        $worker = $made->deployment;
+
+        if ($worker === null) {
+            return [];
+        }
+
+        $others = WorkforceDeployment::query()->where('office_id', $worker->office_id)->get(['id', 'office_id', 'manager_deployment_id', 'manager_user_id'])->keyBy('id');
+
+        return array_values(array_filter([(int) $worker->manager_user_id, ...array_map(static fn (int $one): int => (int) $others->get($one)?->manager_user_id, self::over($others, (int) $worker->id))]));
     }
 
     /**

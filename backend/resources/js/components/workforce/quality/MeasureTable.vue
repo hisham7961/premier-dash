@@ -11,7 +11,7 @@ import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ measures: { type: Array, required: true } });
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`workforce.quality.measures.${key}`, values);
 const rows = computed(() => props.measures.map((one) => ({ ...one, id: one.key })));
 const columns = computed(() => [
@@ -24,6 +24,7 @@ const from = (one) => [
     one.share !== null ? countsOf(one, t, locale.value) : null,
     one.state.code === 'sampled' ? word('sample', { n: n(one.sample), all: n(one.of_all) }) : null,
     one.extra.by_people === undefined ? null : word('byWhom', { people: n(one.extra.by_people), ai: n(one.extra.by_ai) }),
+    one.extra.came_to_nought > 0 ? tn('workforce.quality.measures.toNought', one.extra.came_to_nought) : null,
 ].filter(Boolean);
 const why = (one) => (one.why === null ? null : { text: one.why.en, text_ar: one.why.ar });
 </script>

@@ -6,6 +6,7 @@ namespace Tests\Feature\Workforce\Quality;
 
 use App\Domain\Workforce\Quality\MeasureCatalogue;
 use App\Domain\Workforce\Quality\Measured;
+use App\Domain\Workforce\Quality\Measures;
 use App\Domain\Workforce\Work\WorkResult;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
@@ -176,6 +177,84 @@ final class MeasuresTest extends TestCase
         // 5 of a hundred off is near, 10 on 80 is 125 of a thousand and is not.
         $this->is($one, 'sampled', 1, 2, 2, 3);
         self::assertSame(['median_error_thousandths' => 50], $one['extra']);
+    }
+
+    #[Test]
+    public function an_outcome_counts_once_by_the_last_word_beside_those_nobody_spoke_of(): void
+    {
+        foreach (['a', 'b', 'c'] as $one) {
+            $this->work[$one] = $this->made($this->analyst, $one, '2027-07-05', ['look_on' => '2027-07-20', 'expected_outcome' => 'The margin rises']);
+            $this->deliverable($this->work[$one], '2027-07-05');
+        }
+
+        // The day of this one lies in August.
+        $this->made($this->analyst, 'later', '2027-07-05', ['look_on' => '2027-08-02', 'expected_outcome' => 'The margin rises']);
+        $say = fn (string $of, string $verdict) => $this->callAs($this->insider, 'POST', $this->at("orders/{$this->work[$of]->id}/outcome"), ['verdict' => $verdict, 'note' => 'It is so'])->assertCreated();
+        $of = fn (string $days): array => [($one = $this->cameTrue($days))->state, $one->numerator, $one->denominator, $one->ofAll];
+        self::assertSame(['pending', null, null, 3], $of('07'));
+
+        $this->travelTo('2027-07-25 09:00:00');
+
+        foreach (['did_not', 'came_true', 'came_true', 'came_true'] as $verdict) {
+            $say('a', $verdict);
+        }
+
+        self::assertSame(['sampled', 1, 1, 3], $of('07'));
+        $say('b', 'did_not');
+        $say('c', 'came_true');
+        self::assertSame(['verified', 2, 3, 3], $of('07'));
+        $this->travelTo('2027-08-05 09:00:00');
+        self::assertSame(['pending', null, null, 1], $of('08'));
+    }
+
+    #[Test]
+    public function the_first_look_is_the_first_whenever_it_was_and_days_are_verified_by_their_own_results(): void
+    {
+        // Sent back in June and accepted in July is accepted, and not the first time.
+        $late = $this->made($this->analyst, 'late', '2027-07-03');
+        $this->looked($late, $this->deliverable($late, '2027-06-28', 'sent_back'), 'returned', '2027-06-28');
+        $this->looked($late, $this->deliverable($late, '2027-07-03', number: 2), 'accepted', '2027-07-03');
+        $this->is($this->measures('from=2027-07-01&until=2027-07-31')['accepted_first_time'], 'sampled', 2, 3, 3, 4);
+
+        // Nobody looked at what was made in the first days of June. What was looked at then was made in May.
+        foreach (['new' => '2027-06-05', 'old' => '2027-05-20'] as $title => $on) {
+            $this->work[$title] = $this->made($this->analyst, $title, $on);
+            $this->checked($this->work[$title], 'has_its_sources', 'passed', [], $on);
+        }
+
+        $this->looked($this->work['old'], $this->deliverable($this->work['old'], '2027-05-20'), 'accepted', '2027-06-02');
+        $this->is($this->measures('from=2027-06-01&until=2027-06-20')['accepted_first_time'], 'sampled', 1, 1, 1, 2);
+    }
+
+    #[Test]
+    public function work_that_is_late_is_late_in_the_month_of_its_day_and_in_no_other(): void
+    {
+        $this->made($this->analyst, 'x', '2027-08-04', ['due_at' => '2027-08-03 12:00:00', 'stage' => 'running']);
+
+        $this->is($this->measures('from=2027-07-01&until=2027-07-31')['on_time'], 'verified', 2, 4, 4, 4);
+        $this->is($this->measures('from=2027-08-01&until=2027-08-05')['on_time'], 'verified', 0, 1, 1, 1);
+    }
+
+    #[Test]
+    public function an_estimate_of_what_came_to_nought_was_missed_and_did_come_due(): void
+    {
+        foreach ([['500.000', '2027-07-10', '0.000'], ['0.000', '2027-07-11', '0.000'], ['105.000', '2027-07-12', '100.000']] as [$said, $day, $came]) {
+            $this->deliverable($this->made($this->analyst, 'forecast', '2027-07-05'), '2027-07-05', content: $this->figure($said, $day, true));
+            $this->deliverable($this->made($this->analyst, 'came', '2027-07-20'), '2027-07-20', content: $this->figure($came, $day, false));
+        }
+
+        $one = $this->measures('from=2027-07-01&until=2027-07-31')['forecast_error'];
+        $this->is($one, 'verified', 2, 3, 3, 3);
+        self::assertSame(['came_to_nought' => 1, 'median_error_thousandths' => 0], collect($one['extra'])->sortKeys()->all());
+    }
+
+    private function cameTrue(string $month): Measured
+    {
+        return $this->inOffice($this->oursOffice, $this->insider, function () use ($month): Measured {
+            $all = app(Measures::class)->records($this->oursOffice, [(int) $this->analyst->id], "2027-{$month}-01", $month === '07' ? '2027-07-31' : '2027-08-05');
+
+            return Measures::one('came_true', $all, 20);
+        });
     }
 
     private function financial(string $name, array $goals = []): WorkforceDeployment

@@ -125,6 +125,12 @@ final readonly class Auditing
         foreach ($waiting as $review) {
             $comes = $review->reviewer_deployment_id !== null && $review->reviewingEmployee?->isAtWork() === true && $review->created_at?->gt(now()->subHours(self::HOURS)) === true;
 
+            $order = $comes ? WorkforceOrder::query()->whateverItNeeds()->find($review->order_id) : null;
+
+            if ($order !== null && $this->who->isHeld($review->reviewingEmployee, $order, $office)) {
+                continue;
+            }
+
             if ($comes) {
                 LookAsAReviewer::dispatch((int) $review->id);
                 $asked++;

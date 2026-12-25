@@ -179,6 +179,30 @@ test('one employee shows its goals, its months by version, and is set beside ano
     apart.close();
 });
 
+test('a cost nobody knows is not told as nothing, and one known in part is at least that', async () => {
+    const costs = async (cost, locale = 'en') => {
+        const page = await open('/workforce/performance/12', { [`${HERE}/performance/12`]: oneOf({ cost: { runs: 2, results: 2, ...cost } }) }, { locale });
+        const text = read(page);
+        page.close();
+        return text;
+    };
+    const unknown = await costs({ unknown: 2, spent: [] });
+    assert.match(unknown, /What it cost ?Not known ?What 2 runs cost is not known/i);
+    assert.doesNotMatch(unknown, /Nothing was paid/);
+    assert.doesNotMatch(await costs({ unknown: 2, spent: [] }, 'ar'), /لم يُدفع شيء/);
+    assert.match(await costs({ unknown: 0, spent: [] }), /Nothing was paid/);
+    assert.match(await costs({ unknown: 1, spent: [{ currency: 'USD', amount: '0.300000', per_result: null }] }), /At least [^.]*0\.30?/);
+});
+
+test('a finding of which no work came says so and why', async () => {
+    const found = { ...sentBack(39).findings[0], order: null, not_given: { code: 'nobody_to_give_it', en: 'Nobody here may give work.', ar: 'لا يحق لأحد هنا توزيع العمل.' } };
+    for (const [locale, said] of [['en', /No task was made of it\. Nobody here may give work/], ['ar', /لم تُنشأ له مهمة\. لا يحق لأحد هنا توزيع العمل/]]) {
+        const page = await open('/workforce/quality/reviews/40', { [`${HERE}/quality/reviews/40`]: review({ may: [], before: [] }, { ...sentBack(40), findings: [found] }) }, { locale });
+        all(page, said);
+        page.close();
+    }
+});
+
 test('advice says what speaks for it and leads to where it is decided, and only whoever may change staff is led there', async () => {
     const answers = { [`${HERE}/quality/advice`]: advice(), '/workforce/center/advice/sharing': sharing() };
     const page = await open('/workforce/performance/advice', answers);

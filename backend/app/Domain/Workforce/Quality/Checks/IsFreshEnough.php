@@ -9,7 +9,7 @@ use App\Domain\Workforce\Quality\Inspected;
 use App\Domain\Workforce\Quality\Severity;
 use Carbon\CarbonImmutable;
 
-/** The day of the books behind it is not longer ago than the rule of the office allows. */
+/** No figure in it is of a day longer ago than the rule of the office allows. */
 final readonly class IsFreshEnough implements Check
 {
     public function key(): string
@@ -26,9 +26,11 @@ final readonly class IsFreshEnough implements Check
     {
         $days = [];
 
-        foreach ($result->pieces as $piece) {
-            if (! $piece->isOfPublicPages()) {
-                $days = [...$days, ...array_filter(array_map(static fn ($one): ?string => $one->asOf, $piece->known()))];
+        // A figure that is given for one month after the other is as recent as the last of them.
+        foreach ($result->pieces as $at => $piece) {
+            foreach ($piece->isOfPublicPages() ? [] : $piece->known() as $one) {
+                $key = $at.' '.$one->key;
+                $one->asOf === null || $days[$key] = max($days[$key] ?? '', CarbonImmutable::parse($one->asOf)->toDateString());
             }
         }
 
@@ -36,11 +38,11 @@ final readonly class IsFreshEnough implements Check
             return Found::nothingToCheck('no_day_of_the_books');
         }
 
-        // A figure of a period that is over stands on its last day. What counts is the latest day that was read.
-        $latest = CarbonImmutable::parse(max($days));
-        $saw = ['latest' => $latest->toDateString(), 'days' => $result->rule->booksDays];
-        $isOfAPast = isset($result->expects['until']) && $latest->toDateString() >= $result->expects['until'];
+        // A figure of a period that is over stands on its last day.
+        $least = min(array_filter([$result->today->subDays($result->rule->booksDays)->toDateString(), $result->expects['until'] ?? null]));
+        $old = array_filter($days, static fn (string $day): bool => $day < $least);
+        $saw = ['latest' => max($days), 'days' => $result->rule->booksDays];
 
-        return $isOfAPast || $latest->gte($result->today->subDays($result->rule->booksDays)) ? Found::passed($saw) : Found::noted('the_books_are_old', $saw);
+        return $old === [] ? Found::passed($saw) : Found::noted('the_books_are_old', $saw + ['oldest' => min($old), 'old' => count($old)]);
     }
 }

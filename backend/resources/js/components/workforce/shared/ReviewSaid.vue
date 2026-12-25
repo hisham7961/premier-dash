@@ -59,7 +59,7 @@ const aside = computed(() => (props.review.set_aside === null ? null : word('set
       <ul>
         <li v-for="(one, index) in review.findings" :key="index">
           <StateMark :told="markOf('severity', one.severity)" />
-          <div><strong>{{ saidIn(one.issue, locale) }}</strong><p v-if="one.said" dir="auto">{{ one.said }}</p><OpenableLink v-if="one.order" class="said__way" :to="one.order.to">{{ word('findingTask') }}</OpenableLink></div>
+          <div><strong>{{ saidIn(one.issue, locale) }}</strong><p v-if="one.said" dir="auto">{{ one.said }}</p><OpenableLink v-if="one.order" class="said__way" :to="one.order.to">{{ word('findingTask') }}</OpenableLink><p v-else-if="one.not_given">{{ word('noTask') }} {{ saidIn(one.not_given, locale) }}</p></div>
         </li>
       </ul>
     </div>

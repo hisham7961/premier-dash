@@ -46,6 +46,12 @@ const names = computed(() => [
     others.value.find(({ value }) => value === other.value)?.label ?? inLocale(now.value.beside?.who, 'name', locale.value),
 ]);
 
+/** What is only a part of it is said to be at least that, and where no run is known there is nothing to say. */
+const costOf = (spent, unknown) => {
+    if (spent.length === 0) return unknown > 0 ? t('strategy.parts.notKnown') : word('costNothing');
+
+    return unknown > 0 ? spent.map((amount) => word('costAtLeast', { amount })).join('. ') : spent.join('. ');
+};
 const facts = computed(() => {
     const { cost, load, median_seconds: median, models, results } = now.value;
     const spent = (cost?.spent ?? []).map((one) => [written(one.amount, one.currency, locale.value), one.per_result === null ? null : word('perResult', { amount: written(one.per_result, one.currency, locale.value) })].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '));
@@ -56,7 +62,7 @@ const facts = computed(() => {
         { key: 'median', label: word('median'), value: median === null ? t('strategy.parts.notKnown') : asLength(median, tn), sentence: true },
         { key: 'models', label: word('models'), value: models.length > 0 ? formatList(models.map((one) => word('modelRuns', { model: `\u2068${one.model}\u2069`, n: count(one.results) })), locale.value) : word('noModel'), sentence: true },
         ...(cost === null ? [] : [{
-            key: 'cost', label: word('cost'), sentence: true, value: spent.length > 0 ? spent.join('. ') : word('costNothing'),
+            key: 'cost', label: word('cost'), sentence: true, value: costOf(spent, cost.unknown),
             note: cost.unknown > 0 ? tn('workforce.quality.employee.costUnknown', cost.unknown) : null,
         }]),
     ];

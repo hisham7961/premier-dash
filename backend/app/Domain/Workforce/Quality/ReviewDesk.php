@@ -43,6 +43,9 @@ final readonly class ReviewDesk implements Contract
 
     public const BY_CHECKS = 'checked_again_by_an_ai';
 
+    /** Why a look is asked for that a person wanted. */
+    private const BY_HAND = 'asked_by_hand';
+
     public function __construct(private WhoMayReview $who, private Inspection $inspection, private OfficeEvents $events, private OfficeTrail $trail, private ReviewNotices $notices) {}
 
     public function ask(int $deliverable, ActingFor $by, string $kind = 'person'): array
@@ -72,7 +75,7 @@ final readonly class ReviewDesk implements Contract
     {
         $result = $this->inspection->ofResult($made, $order, $by->office, askAgain: false);
 
-        [$id, $problems] = $this->open($made, $order, $by->office, WorkforceReview::SAMPLE, WhoLooks::stricter($this->inspection->level($made, $order, $result), 'person'), 'asked_by_hand', $by, $result->about);
+        [$id, $problems] = $this->open($made, $order, $by->office, WorkforceReview::SAMPLE, WhoLooks::stricter($this->inspection->level($made, $order, $result), 'person'), self::BY_HAND, $by, $result->about);
         $id === null || $this->trail->write('workforce.review.asked', $by->office, WorkforceReview::query()->whateverItNeeds()->findOrFail($id), $by->user, ['deliverable' => ['before' => null, 'after' => (int) $made->id]]);
 
         return [$id, $problems];
@@ -148,7 +151,7 @@ final readonly class ReviewDesk implements Contract
             ])),
             ...($held->kind === WorkforceReview::OUTCOME ? $this->keepsFromTheOutcome($by, $made, $order) : ($by->isAnEmployee()
                 ? $this->who->keepsEmployee($by->deployment, $made, $order, $by->office, $held->level)
-                : $this->who->keepsPerson($by->user, $made, $order, $by->office, $held->level, $kind, evenIfAlone: true))),
+                : $this->who->keepsFrom($held, $by->user, $made, $order, $by->office, $kind))),
         ];
 
         if ($problems !== []) {
@@ -160,7 +163,7 @@ final readonly class ReviewDesk implements Contract
             'state' => WorkforceReview::GIVEN, 'verdict' => $verdict, 'severity' => $heaviest?->value, 'findings' => $findings, 'said' => $note, 'method' => $method, 'given_at' => now(),
             'reviewer_user_id' => $by->isAnEmployee() ? null : $by->user->id, 'reviewer_deployment_id' => $by->deployment?->id, 'reviewer_version_id' => $by->deployment?->version_id,
             'answers_to' => $by->isAnEmployee() ? ($held->answers_to ?? $by->user->id) : null, 'qualification' => $held->level === 'qualified' ? trim((string) ($said['qualification'] ?? '')) ?: null : null,
-            'asked_for_it' => ! $by->isAnEmployee() && $this->who->askedForIt($by->user, $order), 'lock_version' => $held->lock_version + 1,
+            'asked_for_it' => ! $by->isAnEmployee() && $this->who->tooNear($by->user, $made, $order, WhoMayReview::besideIn($held)) !== [], 'lock_version' => $held->lock_version + 1,
         ])->save();
 
         $this->events->tell($by->office, new OfficeEvent(EventType::ReviewGiven, $by->actor(), deployment: $made->deployment_id, order: $order->id, run: $made->run_id, facts: ['review' => (int) $held->id, 'deliverable' => (int) $made->id, 'verdict' => $verdict]));
@@ -277,11 +280,11 @@ final readonly class ReviewDesk implements Contract
             $kind = $this->inspection->ofResult($made, $order, $office, askAgain: false)->about;
             $now = $held->reviewer_user_id === null ? null : OfficesInReach::person($held->reviewer_user_id, (int) $office->id);
 
-            if ($now !== null && $this->who->keepsPerson($now, $made, $order, $office, $held->level, $kind, evenIfAlone: true) === []) {
+            if ($now !== null && $this->who->keepsFrom($held, $now, $made, $order, $office, $kind) === []) {
                 return false;
             }
 
-            [$person, , $alone] = $this->who->choose($made, $order, $office, WhoLooks::stricter($held->level, 'person'), $kind);
+            [$person, , $alone] = $this->who->choose($made, $order, $office, WhoLooks::stricter($held->level, 'person'), $kind, WhoMayReview::besideIn($held), self::whoCouldNotSay($made, $held->kind, $held->beside_id));
 
             if ($person === null) {
                 return false;
@@ -309,7 +312,7 @@ final readonly class ReviewDesk implements Contract
             [$person, $employee, $alone] = match (true) {
                 $reviewer !== null => [$reviewer, null, false],
                 $mayLook => [null, $auditor, false],
-                default => $this->who->choose($made, $order, $office, $level, $kind),
+                default => $this->who->choose($made, $order, $office, $level, $kind, $beside, [...self::whoCouldNotSay($made, $as, $beside?->id), ...($why === self::BY_HAND ? [(int) $by?->user->id] : [])]),
             };
 
             if ($person === null && $employee === null) {
@@ -344,7 +347,7 @@ final readonly class ReviewDesk implements Contract
 
         $made = WorkforceDeliverable::query()->whateverItNeeds()->findOrFail($review->deliverable_id);
         $order = WorkforceOrder::query()->whateverItNeeds()->findOrFail($review->order_id);
-        $beside = $review->beside_id === null ? null : WorkforceDeliverable::query()->whateverItNeeds()->find($review->beside_id);
+        $beside = WhoMayReview::besideIn($review);
         $kind = $this->inspection->ofResult($made, $order, $by->office, askAgain: false)->about;
         [$next, $problems] = $this->open($made, $order, $by->office, $review->kind, WhoLooks::stricter($review->level, 'person'), 'the_one_before_could_not_say', $by, $kind, $beside);
 
@@ -356,8 +359,16 @@ final readonly class ReviewDesk implements Contract
         }
     }
 
+    /** @return list<int> people who looked at this result for the same reason and could not say */
+    private static function whoCouldNotSay(WorkforceDeliverable $made, string $as, ?int $beside): array
+    {
+        return WorkforceReview::query()->whateverItNeeds()->where('deliverable_id', $made->id)->where('kind', $as)->where('beside_id', $beside)->where('verdict', 'cannot_say')->whereNotNull('reviewer_user_id')->pluck('reviewer_user_id')->map(intval(...))->all();
+    }
+
     /**
-     * Each finding that is to be followed up becomes a piece of work on the board, once for the same thing.
+     * Each finding that is to be followed up becomes a piece of work on the board, once for the same thing. It is given
+     * by whoever looked, and where they may not give work, by somebody who answers for it and may; that person is told.
+     * Where nobody may, the finding says so.
      *
      * @param  list<array<string, mixed>>  $findings
      * @return list<array<string, mixed>>
@@ -372,19 +383,40 @@ final readonly class ReviewDesk implements Contract
                 return $one;
             }
 
-            $person = $by->isAnEmployee() ? OfficesInReach::person($review->answers_to, (int) $by->office->id) : $by->user;
             $worker = $made->deployment;
+            $person = $this->whoGivesWork($review, $made, $order, $by);
+            $foundBy = $person !== null && ! $by->isAnEmployee() && (int) $person->id !== (int) $by->user->id ? (string) __('workforce_quality.finding_task.found_by', ['who' => $by->user->name], $person->locale ?? 'ar') : null;
             $title = __('workforce_quality.finding_task.title', ['issue' => __('workforce_quality.issues.'.$one['issue'], locale: $person->locale ?? 'ar'), 'title' => (string) $order->task()->withoutGlobalScopes()->value('title')], $person->locale ?? 'ar');
             $given = $person === null ? null : app(OrderBoard::class)->give(new OrderDraft(
                 title: mb_substr((string) $title, 0, 255), purpose: (string) __('workforce_quality.finding_task.purpose', locale: $person->locale ?? 'ar'),
-                to: $worker !== null && $worker->isAtWork() ? Assignee::employee($worker) : null, kind: 'follow_up', detail: $one['said'],
+                to: $worker !== null && $worker->isAtWork() ? Assignee::employee($worker) : null, kind: 'follow_up', detail: implode("\n", array_filter([$one['said'], $foundBy])) ?: null,
                 responsible: $worker?->responsible_user_id, expects: ['result' => (string) __('workforce_quality.finding_task.result', locale: $person->locale ?? 'ar')],
-                sources: [['type' => 'workforce_deliverable', 'id' => (int) $made->id, 'version' => (string) $made->number]], priority: $one['severity'] === Severity::Critical->value ? 'urgent' : ($heavy ? 'high' : 'normal'),
+                sources: [['type' => 'workforce_deliverable', 'id' => (int) $made->id, 'version' => (string) $made->number], ['type' => 'workforce_review', 'id' => (int) $review->id]], priority: $one['severity'] === Severity::Critical->value ? 'urgent' : ($heavy ? 'high' : 'normal'),
                 risk: 'routine', needs: $made->needs, about: 'finding:'.$made->id.':'.$one['issue'], evidence: hash('sha256', $made->digest.$one['issue'].($one['said'] ?? '')), begins: false,
             ), ActingFor::person($person, $by->office));
 
-            return ['order' => $given?->order === null ? null : (int) $given->order->id, 'not_given' => $given === null || $given->order === null ? ($given->problems[0] ?? 'nobody_to_give_it') : null] + $one;
+            $isGiven = $given?->order !== null;
+            // Whoever looked knows it. Whoever it was given in the name of, or answers for the worker, does not yet.
+            $this->notices->found($review, $order, $by->office, $isGiven ? (int) $person->id : $worker?->responsible_user_id, $by->isAnEmployee() ? null : $by->user);
+
+            return ['order' => $isGiven ? (int) $given->order->id : null, 'not_given' => $isGiven ? null : ($given->problems[0] ?? 'nobody_to_give_it')] + $one;
         }, $findings);
+    }
+
+    /** Whoever looked or an employee that looked reports to, or else whoever answers for the worker or the work. */
+    private function whoGivesWork(WorkforceReview $review, WorkforceDeliverable $made, WorkforceOrder $order, ActingFor $by): ?User
+    {
+        $people = array_unique(array_filter([$by->isAnEmployee() ? $review->answers_to : (int) $by->user->id, $made->deployment?->responsible_user_id, $order->responsible_user_id]));
+
+        foreach ($people as $one) {
+            $person = OfficesInReach::person((int) $one, (int) $by->office->id);
+
+            if ($person !== null && array_all([Permissions::WORKFORCE_ASSIGN, ...$made->needs], static fn (string $right): bool => OfficesInReach::holdsFor($person, $right, $by->office))) {
+                return $person;
+            }
+        }
+
+        return null;
     }
 
     /**

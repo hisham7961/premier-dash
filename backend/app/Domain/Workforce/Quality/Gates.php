@@ -20,6 +20,9 @@ final readonly class Gates implements Contract
     /** What a second go does not mend. */
     private const FOR_A_PERSON = ['is_of_this_office', 'may_be_read_by_its_readers', 'carries_no_instruction'];
 
+    /** The one remark that no work goes past without a person: an amount in words that no check can hold to the figures. */
+    public const IN_WORDS = 'an_amount_in_words';
+
     public function __construct(private Inspection $inspection, private CheckBook $book) {}
 
     public function before(ActingFor $acting, WorkforceOrder $order): Checked
@@ -47,7 +50,9 @@ final readonly class Gates implements Contract
         }
 
         [$found, $result] = $this->look($made, $order, 'after');
-        $checked = self::told($found, WhoLooks::asResultsSayIt($this->inspection->level($made, $order, $result)));
+        $level = $this->inspection->level($made, $order, $result);
+        $takesAReader = array_any($found, static fn (array $one): bool => $one[2]->state === Found::NOTED && $one[2]->why === self::IN_WORDS);
+        $checked = self::told($found, WhoLooks::asResultsSayIt($takesAReader ? WhoLooks::stricter($level, 'person') : $level));
 
         if ($checked->passed) {
             return $checked;

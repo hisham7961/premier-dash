@@ -17,7 +17,7 @@ use App\Models\WorkforceReview;
 final readonly class AiLook
 {
     /** Remarks a check cannot settle: whether the parts answer the question, and which of two results is right. */
-    private const FOR_A_READER = ['parts_are_for_a_reader', 'contradicts_another_result', 'the_books_are_old', 'every_page_is_old'];
+    private const FOR_A_READER = ['parts_are_for_a_reader', 'contradicts_another_result', 'the_books_are_old', 'every_page_is_old', Gates::IN_WORDS];
 
     public function __construct(private Gates $gates, private ReviewDesk $desk) {}
 
