@@ -21,9 +21,9 @@ export const PERIOD = { month: '2027-03', from: '2027-03-01', to: '2027-03-31', 
 const money = (charged, estimated, held, total, more = {}) => ({ charged, estimated, held, total, not_billed: 0, billed_late: 0, ...more });
 
 const LIMITS = [
-    { budget: 7, scope: 'office', target: null, provider: null, name: 'The whole office', name_ar: 'المكتب كله', when_near: 'urgent_only', window: 'month', unit: 'money', limit: '25.000000', taken: '21.183342', left: '3.816658', share: 84.7, estimated: '0.250000', state: 'near', begins_again: '2027-04-01T00:00:00+03:00' },
-    { budget: 7, scope: 'office', target: null, provider: null, name: 'The whole office', name_ar: 'المكتب كله', when_near: 'urgent_only', window: 'day', unit: 'money', limit: '4.000000', taken: '0.750001', left: '3.249999', share: 18.7, estimated: '0.000000', state: 'room', begins_again: '2027-03-21T00:00:00+03:00' },
-    { budget: 8, scope: 'deployment', target: 13, provider: null, name: `Employee: ${omar.name}`, name_ar: `الموظف: ${omar.name_ar}`, when_near: 'go_on', window: 'month', unit: 'money', limit: '3.000000', taken: '3.000000', left: '0.000000', share: 100, estimated: '0.000000', state: 'used_up', begins_again: '2027-04-01T00:00:00+03:00' },
+    { budget: 7, scope: 'office', target: null, provider: null, name: 'The whole office', name_ar: 'المكتب كله', when_near: 'urgent_only', window: 'month', unit: 'money', limit: '25.000000', taken: '21.183342', left: '3.816658', share: '84.7', estimated: '0.250000', state: 'near', begins_again: '2027-04-01T00:00:00+03:00' },
+    { budget: 7, scope: 'office', target: null, provider: null, name: 'The whole office', name_ar: 'المكتب كله', when_near: 'urgent_only', window: 'day', unit: 'money', limit: '4.000000', taken: '0.750001', left: '3.249999', share: '18.7', estimated: '0.000000', state: 'room', begins_again: '2027-03-21T00:00:00+03:00' },
+    { budget: 8, scope: 'deployment', target: 13, provider: null, name: `Employee: ${omar.name}`, name_ar: `الموظف: ${omar.name_ar}`, when_near: 'go_on', window: 'month', unit: 'money', limit: '3.000000', taken: '3.000000', left: '0.000000', share: '100.0', estimated: '0.000000', state: 'used_up', begins_again: '2027-04-01T00:00:00+03:00' },
     { budget: 8, scope: 'deployment', target: 13, provider: null, name: `Employee: ${omar.name}`, name_ar: `الموظف: ${omar.name_ar}`, when_near: 'go_on', window: 'run', unit: 'money', limit: '0.500000', taken: null, left: null, share: null, estimated: null, state: 'for_each_run', begins_again: null },
 ];
 

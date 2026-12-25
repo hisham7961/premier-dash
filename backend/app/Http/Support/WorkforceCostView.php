@@ -297,10 +297,10 @@ final readonly class WorkforceCostView
         }
 
         $left = BigDecimal::max(BigDecimal::of($limit)->minus($taken), 0);
-        $share = BigDecimal::of($limit)->isZero() ? 1.0 : BigDecimal::of($taken)->dividedBy($limit, 6, RoundingMode::HalfUp)->toFloat();
+        $share = BigDecimal::of($limit)->isZero() ? BigDecimal::one() : BigDecimal::of($taken)->dividedBy($limit, 6, RoundingMode::HalfUp);
 
-        return ['window' => $window, 'unit' => $unit, 'limit' => $limit, 'taken' => $taken, 'left' => $unit === 'money' ? $left->toScale(6)->__toString() : $left->toInt(), 'share' => round($share * 100, 1), 'estimated' => $estimated,
-            'state' => $share >= 1.0 ? 'used_up' : ($share >= (float) WorkforceBudget::NEAR ? 'near' : 'room'), 'begins_again' => $again?->toIso8601String()];
+        return ['window' => $window, 'unit' => $unit, 'limit' => $limit, 'taken' => $taken, 'left' => $unit === 'money' ? $left->toScale(6)->__toString() : $left->toInt(), 'share' => $share->multipliedBy(100)->toScale(1, RoundingMode::HalfUp)->__toString(), 'estimated' => $estimated,
+            'state' => $left->isZero() ? 'used_up' : ($share->isGreaterThanOrEqualTo(WorkforceBudget::NEAR) ? 'near' : 'room'), 'begins_again' => $again?->toIso8601String()];
     }
 
     /**
