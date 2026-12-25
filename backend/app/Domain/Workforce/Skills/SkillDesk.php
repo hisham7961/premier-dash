@@ -98,7 +98,8 @@ final readonly class SkillDesk implements Contract
 
         try {
             $isAFile = $skill instanceof Ability && array_any($skill->ways, static fn (Way $way): bool => $way instanceof MakesAFile);
-            $before = WorkforceSkillUse::query()->where(['order_id' => $acting->order?->id, 'asked' => $asked])->unless($isAFile, static fn ($uses) => $uses->where('state', SkillResult::DONE))->orderByDesc('id')->first();
+            $before = WorkforceSkillUse::query()->where(['order_id' => $acting->order?->id, 'asked' => $asked])
+                ->when($isAFile, static fn ($uses) => $uses->whereJsonLength('made', '>', 0), static fn ($uses) => $uses->where('state', SkillResult::DONE))->orderByDesc('id')->first();
 
             // Made with a right that is gone since, it is no longer theirs to be given.
             if ($before !== null && array_any($before->rests_on, fn (string $right): bool => ! OfficesInReach::holdsFor($acting->user, explode('@', $right)[0], $office) || ! in_array(explode('@', $right)[0], $this->mayUse($acting, $deployment, $skill), true))) {
