@@ -20,6 +20,7 @@ final readonly class EmployeeDraft
      * @param  array<string, mixed>  $place  keys of {@see StaffPlaces::KEYS}
      * @param  array<string, mixed>  $terms  keys of {@see Terms::UNSAID}, over those of the role
      * @param  array<string, int|string|null>|null  $begunFrom  a template of the office or a copied employee, as it is kept; a role, a shared one and nothing at all are told by the rest
+     * @param  list<int>  $writtenBefore  who wrote the words it begins from, where nobody approved those
      */
     public function __construct(
         public ?string $template = null,
@@ -31,5 +32,6 @@ final readonly class EmployeeDraft
         public array $place = [],
         public array $terms = [],
         public ?array $begunFrom = null,
+        public array $writtenBefore = [],
     ) {}
 }

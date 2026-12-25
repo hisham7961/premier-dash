@@ -104,6 +104,11 @@ final class OfficeTemplatesController extends Controller
                 default => $role?->terms() ?? [],
             },
             'words' => $words,
+            'writers' => match (true) {
+                $template !== null => Templates::version($template)->writers(),
+                $employee !== null => ($employee->version ?? $employee->versions()->first())?->writersUnapproved() ?? [],
+                default => [],
+            },
         ], array_keys(array_filter([
             'begin_from_one' => count(array_filter(Arr::only($asked, ['role', 'template_id', 'deployment_id']), static fn (mixed $one): bool => $one !== null)) > 1,
             'template_is_not_there' => isset($asked['template_id']) && $template === null,

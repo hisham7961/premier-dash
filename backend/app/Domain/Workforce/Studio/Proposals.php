@@ -25,6 +25,7 @@ use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceEmployee;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
@@ -122,7 +123,7 @@ final readonly class Proposals
             }
         }
 
-        foreach ($staff->filter(static fn (array $one): bool => $one['at_work'] && $one['skills'] !== [])->groupBy(static fn (array $one): string => implode('|', $one['skills'])) as $same) {
+        foreach ($staff->filter(static fn (array $one): bool => $one['at_work'] && $one['skills'] !== [])->groupBy(static fn (array $one): string => $one['works_for']) as $same) {
             $idle = $same->filter(static fn (array $one): bool => $one['running'] + $one['waiting'] === 0);
 
             if ($same->count() > 1 && $idle->isNotEmpty()) {
@@ -189,7 +190,9 @@ final readonly class Proposals
     /** @param  array<string, mixed>  $one */
     private function hasTooMuch(array $one, string $why, int $count, Collection $staff, callable $add): void
     {
-        $canHelp = $staff->contains(static fn (array $other): bool => $other['id'] !== $one['id'] && $other['free'] > 0 && $one['skills'] !== [] && array_diff($one['skills'], $other['skills']) === []);
+        // Somebody with a free hand, or somebody who is written down for it and not at work yet.
+        $canHelp = $staff->contains(static fn (array $other): bool => $other['id'] !== $one['id'] && ($other['free'] > 0 || $other['is_coming'])
+            && ($one['skills'] !== [] && array_diff($one['skills'], $other['skills']) === [] || $other['is_coming'] && $one['role'] !== null && $other['role']?->key === $one['role']->key));
 
         if ($canHelp) {
             return;
@@ -202,22 +205,30 @@ final readonly class Proposals
     }
 
     /**
-     * @return Collection<int, array<string, mixed>> everybody who has not retired, by number, with what they hold and how much lies before them
+     * An assistant works for one person and is no hand of the office: it neither does what lies there nor is one of two.
+     *
+     * @return Collection<int, array<string, mixed>> everybody else who has not retired, by number, with what they hold and how much lies before them
      */
     private function staff(WorkforceOffice $office): Collection
     {
         $load = array_column($this->load->of($office)['employees'], null, 'deployment');
-        $rows = D::query()->where('office_id', $office->id)->where('state', '<>', D::RETIRED)->with(['employee', 'version'])->orderBy('id')->get();
+        $rows = D::query()->where('office_id', $office->id)->where('state', '<>', D::RETIRED)
+            ->whereHas('employee', static fn (Builder $one): Builder => $one->where('kind', '<>', WorkforceEmployee::PERSONAL))->with(['employee', 'version'])->orderBy('id')->get();
         $drafts = WorkforceDeploymentVersion::query()->whereIn('deployment_id', $rows->whereNull('version_id')->modelKeys())->orderBy('number')->get()->keyBy('deployment_id');
 
         return $rows->mapWithKeys(static function (D $one) use ($load, $drafts): array {
             $terms = Terms::read(($one->version ?? $drafts->get($one->id))?->terms ?? []);
             $skills = array_keys($terms->skills);
             sort($skills);
+            // Two who hold the same for different brands or activities do not do the same.
+            [$brands, $activities] = [$terms->brands, $terms->activities];
+            sort($brands);
+            sort($activities);
 
             return [(int) $one->id => [
                 'id' => (int) $one->id, 'row' => $one, 'role' => TemplateCatalogue::get($one->employee->template_key), 'department' => $one->department_id === null ? null : (int) $one->department_id,
-                'skills' => $skills, 'at_work' => isset($load[$one->id]), 'at_once' => $one->at_once,
+                'skills' => $skills, 'works_for' => implode('|', array_map(static fn (array $these): string => implode(',', $these), [$skills, $brands, $activities])),
+                'at_work' => isset($load[$one->id]), 'is_coming' => in_array($one->state, [D::DRAFT, D::TESTING, D::IN_REVIEW, D::APPROVED], true), 'at_once' => $one->at_once,
                 'free' => $load[$one->id]['free'] ?? 0, 'running' => $load[$one->id]['running'] ?? 0, 'waiting' => $load[$one->id]['waiting'] ?? 0,
                 'wants_a_reviewer' => in_array('reviewer', $terms->review, true), 'has_a_reviewer' => $one->reviewer_user_id !== null || $one->reviewer_deployment_id !== null,
             ]];

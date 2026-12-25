@@ -22,6 +22,7 @@ use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\OfficeTrail;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Studio\Approvers;
+use App\Domain\Workforce\Studio\WordsThatGive;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment as D;
@@ -111,7 +112,7 @@ final readonly class StaffDesk
                 'look' => $draft->look ?? $template?->look ?? [], 'for_user_id' => $draft->forUser, 'created_by' => $by->id,
             ] + $words);
             $deployment = D::query()->create(['office_id' => $office->id, 'employee_id' => $employee->id, 'state_at' => now(), 'level' => $terms['level'], 'at_once' => $terms['limits']['at_once'], 'begun_from' => $from] + $place)->refresh();
-            V::query()->create(['office_id' => $office->id, 'deployment_id' => $deployment->id, 'number' => 1, 'terms' => $terms, 'made_by' => $by->id, 'written_by' => [(int) $by->id]]);
+            V::query()->create(['office_id' => $office->id, 'deployment_id' => $deployment->id, 'number' => 1, 'terms' => $terms, 'made_by' => $by->id, 'written_by' => array_values(array_unique([(int) $by->id, ...$draft->writtenBefore]))]);
 
             $this->happened('workforce.employee.drafted', $office, $deployment, $by, ['kind' => $employee->kind, 'role' => $employee->template_key, 'begun_from' => $from],
                 new OfficeEvent(EventType::DeploymentStage, Actor::person($by), deployment: (int) $deployment->id, department: self::number($deployment->department_id), facts: ['from' => null, 'to' => D::DRAFT, 'version' => 1]));
@@ -178,6 +179,7 @@ final readonly class StaffDesk
                 foreach ([$row->setRelation('office', $office), ...$elsewhere] as $one) {
                     $this->count($one);
                     $this->trail->write('workforce.employee.renamed', $one->office, $one, $by, ['changed' => $changed]);
+                    $this->offices->upkeep(fn () => $this->requests->renew($one->office, $one), $one->office);
                 }
             }
 
@@ -368,6 +370,8 @@ final readonly class StaffDesk
                 ...($row->state === D::DRAFT ? [] : $this->missingInItsPlace($row, $after, $this->inQuestion($row)?->terms ?? [])),
             ];
             $changed = array_keys(array_filter($after, static fn (mixed $value, string $key): bool => (string) $value !== (string) $now[$key], ARRAY_FILTER_USE_BOTH));
+            StaffMoves::hasTerms($row->state) && $row->version !== null && in_array('department_id', $changed, true)
+                && $problems = [...$problems, ...$this->approvers->whyNotInto($row->version, self::number($now['department_id']), self::number($after['department_id']), $office, $by)];
 
             if ($problems === [] && $changed !== []) {
                 $row->fill($after);
@@ -382,6 +386,7 @@ final readonly class StaffDesk
                     new OfficeEvent(EventType::DeploymentPlaced, Actor::person($by), deployment: (int) $row->id, department: self::number($row->department_id), facts: [
                         'department_from' => self::number($now['department_id']), 'manager_changed' => array_intersect($changed, ['manager_user_id', 'manager_deployment_id']) !== [], 'reviewer_changed' => array_intersect($changed, ['reviewer_user_id', 'reviewer_deployment_id']) !== [],
                     ]));
+                $this->requests->renew($office, $row);
             }
 
             return $problems;
@@ -725,6 +730,7 @@ final readonly class StaffDesk
 
             $one->fill($after);
             $this->count($one);
+            $this->requests->renew($office, $one);
         }
 
         WorkforceDepartment::query()->where('office_id', $office->id)->where('lead_deployment_id', $row->id)->update(['lead_deployment_id' => $successor?->id, 'lock_version' => DB::raw('lock_version + 1')]);
@@ -784,11 +790,9 @@ final readonly class StaffDesk
     /** @param  V|null  $over  the version whose words it goes on from */
     private function nextVersion(D $row, array $terms, ?V $over, User $by): V
     {
-        $wrote = $over === null || $over->approved_at !== null ? [] : [(int) $over->made_by, ...array_map(intval(...), $over->written_by)];
-
         return V::query()->create([
             'office_id' => $row->office_id, 'deployment_id' => $row->id, 'number' => 1 + (int) V::query()->where('deployment_id', $row->id)->max('number'),
-            'terms' => Terms::whole($terms), 'made_by' => $by->id, 'written_by' => array_values(array_unique([(int) $by->id, ...$wrote])),
+            'terms' => Terms::whole($terms), 'made_by' => $by->id, 'written_by' => array_values(array_unique([(int) $by->id, ...($over?->writersUnapproved() ?? [])])),
         ])->refresh();
     }
 
@@ -834,7 +838,7 @@ final readonly class StaffDesk
         return array_keys(array_filter([
             'level_is_given_by_who_governs' => ! self::mayGiveItsLevel($version, $office, $by),
             ...($field === null ? [] : [$field => true]),
-            'not_ones_own' => in_array((int) $by->id, [(int) $version->made_by, ...array_map(intval(...), $version->written_by)], true),
+            'not_ones_own' => in_array((int) $by->id, $version->writers(), true),
             'say_which_version' => $seen === null,
             'version_is_another' => $seen !== null && ! hash_equals((string) $version->digest, $seen),
             'skill_has_changed' => $this->terms->withVersions($version->terms)['skills'] != $version->terms['skills'],
@@ -941,6 +945,7 @@ final readonly class StaffDesk
             'name_it' => $words['name_en'] === null || $words['title_en'] === null,
             'words_too_long' => array_any(array_keys(self::WORDS), static fn (string $key): bool => mb_strlen((string) $words[$key]) > self::WORDS[$key]),
             'a_secret_in_the_words' => TermsCheck::holdsASecret(implode("\n", array_filter($words))),
+            'words_give_no_right' => WordsThatGive::in(implode("\n", array_filter($words))),
             // Nobody is to take an employee for a colleague, nor one employee for another.
             'name_of_a_colleague' => $names !== [] && $taken(WorkforcePerson::query()->where('office_id', $office->id)->with('user:id,name')->get()->pluck('user.name')),
             'name_is_taken' => $names !== [] && $taken(WorkforceEmployee::query()->when($employee !== null, static fn (Builder $one): Builder => $one->whereKeyNot($employee))

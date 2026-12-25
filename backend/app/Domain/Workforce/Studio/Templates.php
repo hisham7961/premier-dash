@@ -36,7 +36,7 @@ final readonly class Templates
     /**
      * @param  array<string, string|null>  $words
      * @param  array<string, mixed>  $terms  over those it is begun from
-     * @param  array{role: string|null, department: string|null, terms: array<string, mixed>, words: array<string, string|null>}  $from
+     * @param  array{role: string|null, department: string|null, terms: array<string, mixed>, words: array<string, string|null>, writers?: list<int>}  $from  `writers` wrote the terms it is begun from, where nobody approved those
      * @return array{0: T|null, 1: list<string>}
      */
     public function add(WorkforceOffice $office, array $words, array $terms, array $from, User $by): array
@@ -57,7 +57,7 @@ final readonly class Templates
             }
 
             $row = T::query()->create($words + ['office_id' => $office->id, 'role_key' => $from['role'], 'department_key' => $from['department'], 'made_by' => $by->id]);
-            $this->keep($row, 1, self::withoutPeople($whole), $by);
+            $this->keep($row, 1, self::withoutPeople($whole), $by, $from['writers'] ?? []);
             $this->trail->write('workforce.template.made', $office, $row, $by, ['role' => $row->role_key]);
 
             return [$row->refresh(), []];
@@ -86,7 +86,8 @@ final readonly class Templates
             }
 
             $changed = Terms::between($now, $whole)['changed'];
-            $changed === [] || $this->keep($row, ++$row->version, $whole, $by);
+            $before = self::version($row)->writers();
+            $changed === [] || $this->keep($row, ++$row->version, $whole, $by, $before);
             $row->fill($words);
             $this->trail->write('workforce.template.changed', $office, $row, $by, ['version' => $row->version, 'changed' => [...array_keys($row->getDirty()), ...$changed]]);
 
@@ -116,7 +117,12 @@ final readonly class Templates
     /** @return array<string, mixed> what it says now, or said in a version */
     public static function termsOf(T $template, ?int $version = null): array
     {
-        return WorkforceTemplateVersion::query()->where(['template_id' => $template->id, 'number' => $version ?? $template->version])->firstOrFail()->terms;
+        return self::version($template, $version)->terms;
+    }
+
+    public static function version(T $template, ?int $version = null): WorkforceTemplateVersion
+    {
+        return WorkforceTemplateVersion::query()->where(['template_id' => $template->id, 'number' => $version ?? $template->version])->firstOrFail();
     }
 
     /**
@@ -162,10 +168,13 @@ final readonly class Templates
         });
     }
 
-    /** @param  array<string, mixed>  $terms */
-    private function keep(T $template, int $number, array $terms, User $by): void
+    /**
+     * @param  array<string, mixed>  $terms
+     * @param  list<int>  $before  whose words it goes on from
+     */
+    private function keep(T $template, int $number, array $terms, User $by, array $before): void
     {
-        WorkforceTemplateVersion::query()->create(['office_id' => $template->office_id, 'template_id' => $template->id, 'number' => $number, 'terms' => $terms, 'made_by' => $by->id]);
+        WorkforceTemplateVersion::query()->create(['office_id' => $template->office_id, 'template_id' => $template->id, 'number' => $number, 'terms' => $terms, 'made_by' => $by->id, 'written_by' => array_values(array_unique([(int) $by->id, ...$before]))]);
     }
 
     /**

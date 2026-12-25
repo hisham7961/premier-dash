@@ -49,7 +49,7 @@ const facts = computed(() => {
         { key: 'brands', label: word('brands'), value: listed(sees.brands) },
         { key: 'sources', label: word('sources'), value: listed(sees.sources) },
         { key: 'permissions', label: word('permissions'), value: listed(sees.permissions), note: hidden.length > 0 ? word('notYours', { rights: listed(hidden) }) : null },
-        { key: 'budget', label: word('budget'), value: costs.shown === false ? word('costsHidden') : amounts.length > 0 ? formatList(amounts, locale.value) : t('workforce.studio.told.budget.none'), sentence: true },
+        { key: 'budget', label: word('budget'), value: amounts.length > 0 ? formatList(amounts, locale.value) : t('workforce.studio.told.budget.none'), note: costs.shown === false && costs.paid_skills.length > 0 ? word('costsHidden') : null, sentence: true },
         { key: 'model', label: word('model'), value: own(costs.model) },
         ...Object.entries(costs.limits).map(([key, value]) => ({ key, label: word(`limits.${key}`), value: formatNumber(value, { locale: locale.value }) })),
     ];

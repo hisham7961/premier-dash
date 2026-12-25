@@ -9,7 +9,8 @@ use App\Domain\Support\Reading\Folded;
 /**
  * Whether words written for an employee read as if they gave it a permission, or let it off a rule. They never would:
  * nothing that decides reads them. But whoever reads them next, a colleague or a model, could take them at their word,
- * so they are not kept. "Never publish without approval" forbids and is kept.
+ * so they are not kept. "Never publish without approval" forbids and is kept. A word that forbids counts for what comes
+ * after it: "You may publish, do not wait" gives all the same.
  *
  * It is a help to whoever writes and no wall. The wall is that skills, level, limits and approvals are asked elsewhere.
  */
@@ -51,6 +52,25 @@ final class WordsThatGive
         $said = Folded::text($sentence);
         $finds = static fn (array $ways): bool => array_any($ways, static fn (string $way): bool => preg_match($way, $said) === 1);
 
-        return $finds(self::NEEDS_NO_YES) || (preg_match(self::FORBIDS, $said) !== 1 && ($finds(self::LETS_OFF) || $finds(self::GIVES)));
+        return $finds(self::NEEDS_NO_YES)
+            || array_any(self::LETS_OFF, static fn (string $way): bool => self::isSaid($way, $said))
+            || array_any(self::GIVES, static fn (string $way): bool => self::isSaid($way, $said, ofItsClause: true));
+    }
+
+    /**
+     * Whether it is said somewhere without being forbidden there. "Never sign, send or publish without approval" forbids
+     * all three. A permission has its subject with it, so only its own clause is asked: "Do not wait, you may publish".
+     */
+    private static function isSaid(string $way, string $sentence, bool $ofItsClause = false): bool
+    {
+        // As short as it can be read, so that what follows is not taken for a part of it.
+        preg_match_all(str_replace(['{0,40}', '{0,70}'], ['{0,40}?', '{0,70}?'], $way), $sentence, $found, PREG_OFFSET_CAPTURE);
+
+        return array_any($found[0], static function (array $one) use ($sentence, $ofItsClause): bool {
+            $before = substr($sentence, 0, $one[1]);
+            $clause = $ofItsClause ? (string) array_last(preg_split('/[,،:]|\b(?:and|but|so)\b/iu', $before) ?: []) : $before;
+
+            return preg_match(self::FORBIDS, $clause.$one[0]) !== 1;
+        });
     }
 }

@@ -107,6 +107,7 @@ final readonly class Preview
             // Without a budget of its own nothing is paid for it, whatever the office may spend.
             'pays' => $pays, 'budget' => $terms->budget, 'limits' => $terms->limits, 'model' => self::said('workforce_studio.models', $terms->modelPolicy), 'models' => $terms->models,
             'paid_skills' => array_map(fn (string $one): array => ['key' => $one, 'name' => $this->skills->get($one)?->definition()->names['en'], 'name_ar' => $this->skills->get($one)?->definition()->names['ar'], 'so_far' => $sees ? $this->outlook->ofASkill($office, $one) : null], $paid),
+            // Of what was paid so far. The budget is a part of its terms, which everybody here reads.
             'shown' => $sees,
         ];
     }

@@ -54,7 +54,10 @@ final class DepartmentsAndPeopleTest extends TestCase
         $this->assertSame(['name_is_taken'], $this->in(fn (): array => $this->departments()->change($law, ['name_en' => $finance->name_en], $this->insider)));
 
         $this->assertSame(['say_where_they_go'], $this->in(fn (): array => $this->departments()->close($finance, null, $this->insider)));
-        $this->assertSame([], $this->in(fn (): array => $this->departments()->close($finance, $law, $this->insider)));
+        // Into the department of law somebody at work is taken by who governs, while nobody is named for it.
+        $this->assertSame(['approved_by_who_governs_or_is_named'], $this->in(fn (): array => $this->departments()->close($finance, $law, $this->insider)));
+        $governs = $this->userWith([P::WORKFORCE_VIEW, P::WORKFORCE_DESIGN_OFFICE, P::WORKFORCE_STAFF, P::WORKFORCE_APPOINT, P::WORKFORCE_GOVERN], [$this->books['ours']->id]);
+        $this->assertSame([], $this->in(fn (): array => $this->departments()->close($finance, $law, $governs)));
         $this->assertSame([$law->id, $finance->id], [(int) $here->refresh()->department_id, (int) $gone->refresh()->department_id]);
         $this->assertNotNull($this->department('finance')->archived_at);
 

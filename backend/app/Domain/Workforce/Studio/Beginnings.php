@@ -76,7 +76,7 @@ final readonly class Beginnings
         $said = $this->placed($said, $template->department_key);
 
         return [
-            $this->over($said, Templates::termsOf($template), TemplateCatalogue::get($template->role_key), ['what' => 'template', 'id' => (int) $template->id, 'version' => $template->version], $words),
+            $this->over($this->with($said, ['writtenBefore' => Templates::version($template)->writers()]), Templates::termsOf($template), TemplateCatalogue::get($template->role_key), ['what' => 'template', 'id' => (int) $template->id, 'version' => $template->version], $words),
             $template->archived_at === null ? [] : ['template_is_closed'],
         ];
     }
@@ -90,7 +90,7 @@ final readonly class Beginnings
         $said = isset($said->place['department_id']) || $of->department_id === null ? $said : $this->with($said, ['place' => ['department_id' => (int) $of->department_id] + $said->place]);
 
         return [
-            $this->over($said, Templates::withoutPeople($version?->terms ?? []), TemplateCatalogue::get($employee->template_key), ['what' => 'copy', 'id' => (int) $of->id, 'version' => $version?->number], $words),
+            $this->over($this->with($said, ['writtenBefore' => $version?->writersUnapproved() ?? []]), Templates::withoutPeople($version?->terms ?? []), TemplateCatalogue::get($employee->template_key), ['what' => 'copy', 'id' => (int) $of->id, 'version' => $version?->number], $words),
             array_keys(array_filter([
                 'copy_has_no_name' => trim(($said->words['name_en'] ?? '').($said->words['name_ar'] ?? '')) === '',
                 'assistants_are_not_copied' => $employee->kind === WorkforceEmployee::PERSONAL,

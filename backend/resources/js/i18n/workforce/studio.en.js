@@ -107,7 +107,7 @@ export default {
         of: 'What {name} may do', subtitle: 'Version {n}, for you: with the permissions of somebody else it may be less or more.', back: 'Back to its steps', acts: 'Act by act', actsNote: 'Every act is asked for again at the moment it is done.', act: 'Act', nothing: 'It could do nothing for you.',
         when: { asked: 'When you ask', on_schedule: 'On a schedule or an event', by_itself: 'By itself' }, answers: { yes: 'Yes', approval: 'After an approval', no: 'No' },
         refused: { one: '{n} act it may not do', other: '{n} acts it may not do' }, never: 'What never happens', neverNote: 'No level, permission or instruction allows this to any employee.', skills: 'Its skills', noSkills: 'It has no skill yet.', beyond: 'Refused until it may also see: {rights}',
-        sees: 'Sees, costs and limits', level: 'Level', companies: 'Companies', brands: 'Brands', sources: 'Draws on', permissions: 'May see at most', notYours: 'Not for you, since you may not see it: {rights}', budget: 'Budget', costsHidden: 'You may not see costs in this office', model: 'Choice of model',
+        sees: 'Sees, costs and limits', level: 'Level', companies: 'Companies', brands: 'Brands', sources: 'Draws on', permissions: 'May see at most', notYours: 'Not for you, since you may not see it: {rights}', budget: 'Budget', costsHidden: 'You may not see what was spent in this office so far', model: 'Choice of model',
         limits: { at_once: 'Pieces of work at once', depth: 'Times a piece may be handed on', children: 'Parts of one piece', attempts: 'Attempts', seconds: 'Seconds for an attempt', pages: 'Public pages for a piece', tokens: 'Tokens for a piece' },
     },
     compare: {

@@ -6,6 +6,7 @@ namespace Tests\Feature\Workforce\Studio;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions as P;
+use App\Domain\Workforce\Staff\Terms;
 use App\Domain\Workforce\Studio\Proposals;
 use App\Models\StrategyPlan;
 use App\Models\StrategyPlanVersion;
@@ -83,6 +84,47 @@ final class ProposalsOfStaffTest extends TestCase
         $books = array_values(array_filter($this->whole($this->writes), static fn (array $one): bool => isset(array_column($one['reasons'], 'count', 'key')['books_nobody_reads'])))[0];
         $this->assertSame(['financial_analyst', [(int) $shared->id], 'routine', 'asks_no_provider'], [$books['role'], $books['instead']['shared'], $books['risk'], $books['cost']['state']]);
         $this->assertSame(0, $this->pastTheDoors(static fn (): int => D::query()->count()));
+    }
+
+    #[Test]
+    public function two_with_the_same_skills_for_different_brands_or_for_one_person_each_are_not_two_who_do_the_same(): void
+    {
+        [$alfa, $beta] = [$this->can('stock_and_reorder') + ['brands' => [1]], $this->can('stock_and_reorder') + ['brands' => [2]]];
+        $one = $this->employ($this->oursOffice, $alfa);
+        $this->employ($this->oursOffice, $beta, ['name_en' => 'Omar', 'name_ar' => 'عمر']);
+        $this->order($this->oursOffice, $one, ['stage' => 'running']);
+        $theirs = $this->employ($this->oursOffice, $this->can('customer_analysis'), ['kind' => 'personal', 'for_user_id' => (int) $this->insider->id, 'name_en' => 'Rana', 'name_ar' => 'رنا']);
+        $this->employ($this->oursOffice, $this->can('customer_analysis'), ['kind' => 'personal', 'for_user_id' => (int) $this->owner->id, 'name_en' => 'Hala', 'name_ar' => 'هالة']);
+        $this->order($this->oursOffice, $theirs, ['stage' => 'running']);
+
+        $this->assertSame([], array_filter(array_keys($this->all($this->writes)), static fn (string $key): bool => str_starts_with($key, 'join:')));
+    }
+
+    #[Test]
+    public function an_assistant_of_one_person_is_no_free_hand_of_the_office(): void
+    {
+        $this->order($this->oursOffice, null, ['skill_key' => 'stock_and_reorder']);
+        $this->employ($this->oursOffice, $this->can('stock_and_reorder'), ['kind' => 'personal', 'for_user_id' => (int) $this->owner->id, 'name_en' => 'Omar', 'name_ar' => 'عمر']);
+
+        $this->assertSame(['appoint:inventory_monitor' => ['work_nobody_has' => 1]], $this->fromTheWork($this->writes));
+    }
+
+    #[Test]
+    public function a_proposal_is_taken_up_once_and_whoever_was_written_down_for_it_is_help_on_its_way(): void
+    {
+        $most = Terms::ceilings()['at_once'];
+        $one = $this->employ($this->oursOffice, ['limits' => ['at_once' => $most]] + $this->can('stock_and_reorder'), ['template_key' => 'inventory_monitor', 'template_version' => 1]);
+        $this->pastTheDoors(static fn () => $one->forceFill(['at_once' => $most])->save());
+        foreach ([...array_fill(0, $most, 'running'), ...array_fill(0, 4, 'queued')] as $stage) {
+            $this->order($this->oursOffice, $one, ['stage' => $stage, 'skill_key' => 'stock_and_reorder']);
+        }
+        $this->assertSame(['appoint:inventory_monitor' => ['hands_are_full' => 4]], $this->fromTheWork($this->writes));
+
+        $take = fn (string $name) => $this->asks($this->writes, 'POST', 'employees', ['role' => 'inventory_monitor', 'proposal' => 'appoint:inventory_monitor', 'name_en' => $name]);
+        $take('Dana')->assertCreated();
+        $take('Rana')->assertUnprocessable()->assertJsonPath('problems', ['proposal_is_gone']);
+        $this->assertSame([], $this->fromTheWork($this->writes));
+        $this->assertSame(1, $this->pastTheDoors(static fn (): int => D::query()->where('state', D::DRAFT)->count()));
     }
 
     /** @return array<string, mixed> */

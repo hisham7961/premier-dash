@@ -74,7 +74,7 @@ final readonly class Builder
             }, Steps::all()),
             'next' => $this->next($version, $row, $office, $reader),
             'way' => $this->way($version, $row),
-            'role' => $here, 'approved_by' => ['field' => $field, 'named' => $field === null ? [] : $this->approvers->named($office)->where('field', $field)->pluck('user_id')->map(intval(...))->values()->all()],
+            'role' => $here, 'approved_by' => ['field' => $field, 'named' => $field === null ? [] : $this->approvers->whoCan($office, $field)],
             'has_instructions' => $terms['instructions'] !== null, 'kept_from_you' => $terms['instructions'] !== null && ! $reads,
         ];
     }

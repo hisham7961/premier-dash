@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\OfficeTrail;
+use App\Domain\Workforce\Staff\Template;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Models\User;
 use App\Models\WorkforceApprover as A;
@@ -21,13 +22,19 @@ use Illuminate\Support\Facades\DB;
  * Who approves an employee whose mistakes weigh most: one of law and tax, of audit, or of finance that others rest on.
  * It is whoever the office named for that field, and while nobody is named, or none of them can come to the office any
  * more, whoever governs it. The field follows from what the employee is and holds, so that another name for a role is
- * no way past.
+ * no way past, and neither is another department before the approval than after it.
  */
 final readonly class Approvers
 {
     public const NOT_NAMED = 'approved_by_who_was_named_for_it';
 
     public const NOT_GOVERNING = 'approved_by_who_governs_or_is_named';
+
+    /** Whoever holds it says of the work of others whether it stands. */
+    private const REVIEWS = 'review_work';
+
+    /** What employees of every kind hold. It makes nobody one of a sensitive role, and to lack it makes nobody less of one. */
+    private const EVERYDAY = ['report_file', 'find_evidence', 'notify', 'open_task', 'ask_approval', 'read_document', 'read_scan'];
 
     private const MOST = 10;
 
@@ -36,9 +43,33 @@ final readonly class Approvers
     /** The field of an employee, or null where whoever appoints is enough. */
     public function fieldOf(WorkforceDeploymentVersion $version): ?string
     {
-        $row = $version->deployment;
-        $role = TemplateCatalogue::get($row?->employee?->template_key);
-        $department = $row?->department_id === null ? null : WorkforceDepartment::query()->whereKey($row->department_id)->value('key');
+        return $this->fieldIn($version, $version->deployment?->department_id);
+    }
+
+    /**
+     * What keeps this person from giving somebody with terms in force to another department. Where it comes into a
+     * field by that, its terms were not approved for it: only whoever could approve them there takes it in.
+     *
+     * @return list<string>
+     */
+    public function whyNotInto(WorkforceDeploymentVersion $inForce, ?int $from, ?int $to, WorkforceOffice $office, User $by): array
+    {
+        $field = $this->fieldIn($inForce, $to);
+
+        if ($field === null || $field === $this->fieldIn($inForce, $from)) {
+            return [];
+        }
+
+        return array_keys(array_filter([
+            ...(($why = $this->whyNotInField($field, $office, $by)) === null ? [] : [$why => true]),
+            'not_ones_own' => in_array((int) $by->id, $inForce->writers(), true),
+        ]));
+    }
+
+    private function fieldIn(WorkforceDeploymentVersion $version, ?int $department): ?string
+    {
+        $role = TemplateCatalogue::get($version->deployment?->employee?->template_key);
+        $department = $department === null ? null : WorkforceDepartment::query()->whereKey($department)->value('key');
 
         return $this->fieldFor($role?->risk === 'sensitive', $role?->department, $department, $version->terms);
     }
@@ -48,11 +79,16 @@ final readonly class Approvers
     {
         // What a qualified person has to look at is about what is owed under the law.
         $isOfTheLaw = array_any($terms['skills'] ?? [], fn (array $one): bool => $this->skills->get((string) $one['key'])?->definition()->review === 'qualified');
+        $held = array_column($terms['skills'] ?? [], 'key');
+        // The departments of the sensitive roles it does the work of, whatever it is called.
+        $as = array_map(static fn (Template $one): string => $one->department, array_filter(TemplateCatalogue::all(), static fn (Template $one): bool => $one->risk === 'sensitive'
+            && ($work = array_diff($one->skills, self::EVERYDAY)) !== [] && array_diff($work, $held) === []));
+        $of = [$ofTheRole, $department, ...$as];
 
         return match (true) {
-            $isOfTheLaw, in_array('law', [$ofTheRole, $department], true) => A::LAW,
-            in_array('audit', [$ofTheRole, $department], true) => A::AUDIT,
-            $isSensitive => A::FINANCE,
+            $isOfTheLaw, in_array('law', $of, true) => A::LAW,
+            in_array('audit', $of, true), in_array(self::REVIEWS, $held, true) => A::AUDIT,
+            $isSensitive, $as !== [] => A::FINANCE,
             default => null,
         };
     }
@@ -60,7 +96,11 @@ final readonly class Approvers
     /** What keeps this person from approving it for its field, beside everything else. */
     public function whyNot(WorkforceDeploymentVersion $version, WorkforceOffice $office, User $by): ?string
     {
-        $field = $this->fieldOf($version);
+        return $this->whyNotInField($this->fieldOf($version), $office, $by);
+    }
+
+    private function whyNotInField(?string $field, WorkforceOffice $office, User $by): ?string
+    {
         $named = $field === null ? [] : $this->whoCan($office, $field);
 
         return match (true) {
@@ -124,7 +164,7 @@ final readonly class Approvers
     }
 
     /** @return list<int> those who were named and can still approve here */
-    private function whoCan(WorkforceOffice $office, string $field): array
+    public function whoCan(WorkforceOffice $office, string $field): array
     {
         return A::query()->where(['office_id' => $office->id, 'field' => $field])->whereNull('ended_at')->pluck('user_id')->map(intval(...))
             ->filter(static fn (int $one): bool => ($who = OfficesInReach::person($one, (int) $office->id)) !== null && OfficesInReach::holdsFor($who, Permissions::WORKFORCE_APPOINT, $office))->values()->all();

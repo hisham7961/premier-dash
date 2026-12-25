@@ -210,3 +210,33 @@ test('Arabic says all of it in Arabic', async () => {
         page.close();
     }
 });
+
+test('the page asks for a name and a place while nothing is in force, whatever number the version has', async () => {
+    const later = (state) => {
+        const one = studioRecord('bare');
+        return { [`${HERE}/versions/${DANA}/builder`]: { data: { ...one, version: { ...one.version, number: 2 }, employee: { ...one.employee, state } } } };
+    };
+    const begun = await open(`/workforce/studio/versions/${DANA}?step=where`, later('draft'));
+    says(begun.text(), /Department/, /Who answers for it/, /Who reviews/);
+    begun.close();
+    const whole = await open(`/workforce/studio/versions/${DANA}`, later('draft'));
+    says(whole.text(), /Name and look/);
+    assert.doesNotMatch(whole.text(), /present version stays in force/);
+    whole.close();
+
+    const atWork = await open(`/workforce/studio/versions/${DANA}`, later('active'));
+    says(atWork.text(), /present version stays in force/);
+    assert.doesNotMatch(atWork.text(), /Name and look/);
+    atWork.close();
+    const place = await open(`/workforce/studio/versions/${DANA}?step=where`, later('active'));
+    assert.doesNotMatch(place.text(), /Who answers for it/);
+    place.close();
+});
+
+test('a preview tells the budget with the terms, and that what was spent is not for this reader', async () => {
+    const preview = studioRecord('preview');
+    const costs = { ...preview.costs, shown: false, budget: { run: null, day: null, month: '40', currency: 'USD' }, paid_skills: [{ key: 'market_research', name: 'Market research', name_ar: 'أبحاث السوق', so_far: null }] };
+    const page = await open(`/workforce/studio/versions/${REEM}/preview`, { [`${HERE}/versions/${REEM}/preview`]: { data: { ...preview, costs } } });
+    says(page.text(), /40 USD/, /may not see what was spent/);
+    page.close();
+});

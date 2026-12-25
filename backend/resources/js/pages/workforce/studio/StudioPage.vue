@@ -17,6 +17,7 @@ import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useDialog } from '../../../composables/useDialog.js';
+import { hasTerms } from '../../../lib/workforce/studio.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceApi, useWorkforceResource } from '../../../composables/useWorkforceView.js';
 
@@ -37,11 +38,10 @@ const tabs = computed(() => (now.value?.stages ?? []).map(({ key, count }) => ({
 const held = computed(() => (now.value?.held ?? []).filter(({ count }) => count > 0));
 
 /** What somebody at work does is changed by a new version, which is tested and approved like the first. */
-const WITH_TERMS = ['approved', 'active', 'limited', 'suspended'];
 const dialog = useDialog((answer) => router.push(`/workforce/studio/versions/${answer.data.id}`));
 const change = (who = null) => dialog.ask(async () => {
     const { data } = await office.get('/employees', { per_page: 100 });
-    const here = data.filter(({ state }) => WITH_TERMS.includes(state));
+    const here = data.filter(hasTerms);
 
     return {
         title: word('change.title'), body: word('change.body'), action: word('change.act'),

@@ -23,7 +23,7 @@ import { useI18n } from '../../../i18n/index.js';
 import { useStudioActs } from '../../../composables/useStudioActs.js';
 import { useStudioWords } from '../../../composables/useStudioWords.js';
 import { useWorkforceApi, useWorkforceResource } from '../../../composables/useWorkforceView.js';
-import { whoIs, withNamed } from '../../../lib/workforce/studio.js';
+import { hasTerms, whoIs, withNamed } from '../../../lib/workforce/studio.js';
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.studio.${key}`, values);
@@ -40,14 +40,14 @@ const preview = useWorkforceResource((ask) => ask(`/versions/${id}/preview`), { 
 
 const who = computed(() => (told.value ? whoIs(told.value.employee) : null));
 /** Its name and its place are its own, and no part of a version of somebody who has terms in force already. */
-const isFirst = computed(() => told.value?.version.number === 1);
-const steps = computed(() => told.value.steps.filter(({ key }) => isFirst.value || !writes.value || key !== 'who'));
+const goesOn = computed(() => told.value !== null && hasTerms(told.value.employee));
+const steps = computed(() => told.value.steps.filter(({ key }) => !goesOn.value || !writes.value || key !== 'who'));
 const office = computed(() => {
     const { responsible, reviewer, manager } = told.value.employee;
     const people = [responsible, reviewer, manager].filter((one) => one?.kind === 'person' && !here.value.people.some(({ id: known }) => known === one.id));
     const employees = [reviewer, manager].filter((one) => one?.kind === 'employee' && !here.value.employees.some(({ id: known }) => known === one.id));
 
-    return { ...here.value, skills: withNamed(here.value.skills, told.value.names.skills), people: [...here.value.people, ...people], employees: [...here.value.employees.filter((one) => one.id !== told.value.employee.id), ...employees], termsOnly: writes.value && !isFirst.value, keepsInstructions: told.value.kept_from_you };
+    return { ...here.value, skills: withNamed(here.value.skills, told.value.names.skills), people: [...here.value.people, ...people], employees: [...here.value.employees.filter((one) => one.id !== told.value.employee.id), ...employees], termsOnly: writes.value && goesOn.value, keepsInstructions: told.value.kept_from_you };
 });
 
 const board = ref(null);
@@ -75,7 +75,7 @@ const isWriting = computed(() => writes.value && steps.value.some(({ key }) => k
 <template>
   <WorkforcePage :title="told ? inLocale(told.employee, 'name', locale) : word('pages.version')" :subtitle="told ? inLocale(told.employee, 'title', locale) : null">
     <template v-if="told" #actions>
-      <UiButton v-if="writes && !isFirst" @click="discard(told, () => router.push('/workforce/studio'))">{{ word('acts.discard.act') }}</UiButton>
+      <UiButton v-if="writes && told.version.number > 1" @click="discard(told, () => router.push('/workforce/studio'))">{{ word('acts.discard.act') }}</UiButton>
       <OpenableLink class="way" :to="who.to">{{ word('build.employee') }}</OpenableLink>
     </template>
     <RecordState page :resource="record" :title="word('build.notThere')" :body="word('build.notThereBody')">
@@ -86,7 +86,7 @@ const isWriting = computed(() => writes.value && steps.value.some(({ key }) => k
         <ResourceState :resource="words" :rows="8">
           <div v-if="choices" class="build__steps">
             <p v-if="!writes" class="build__note">{{ word(`build.closed.${told.version.state === 'draft' ? 'draft' : 'other'}`) }}</p>
-            <p v-else-if="!isFirst && !isWriting" class="build__note">{{ word('build.laterVersion') }}</p>
+            <p v-else-if="goesOn && !isWriting" class="build__note">{{ word('build.laterVersion') }}</p>
             <StepsBoard ref="board" :steps="steps" :choices="choices" :office="office" :names="told.names" :writes="writes" :send="send" may-reset @opened="words.load()" />
           </div>
         </ResourceState>

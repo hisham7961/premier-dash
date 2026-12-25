@@ -22,6 +22,8 @@ export const withNamed = (library, named = []) => [...library, ...named.filter((
 
 /** From this level on an employee begins work of its own, and from the second one it works on a schedule. */
 export const BEGINS_FROM = 3;
+/** Whether an employee in this state has terms in force, as `StaffMoves::hasTerms` says it. */
+export const hasTerms = ({ state }) => ['approved', 'active', 'limited', 'suspended'].includes(state);
 export const ON_A_SCHEDULE_FROM = 2;
 
 const LIMITS = ['depth', 'children', 'attempts', 'seconds', 'pages', 'tokens'];
