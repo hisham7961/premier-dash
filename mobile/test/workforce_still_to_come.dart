@@ -4,6 +4,11 @@ library;
 
 const workforceStillToCome = <String>{
   'workforce',
+  'workforce.tower',
+  'workforce.tower.count',
+  'workforce.day',
+  'workforce.schedules',
+  'workforce.schedules.item',
   'workforce.work',
   'workforce.work.item',
   'workforce.ask',
@@ -27,6 +32,7 @@ const workforceStillToCome = <String>{
   'workforce.approvals',
   'workforce.approvals.one',
   'workforce.governance',
+  'workforce.health',
   'workforce.emergency',
   'workforce.trail',
 };
