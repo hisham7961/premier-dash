@@ -26,6 +26,9 @@ final class Reading
     /** @var list<array<string, mixed>> */
     private array $findings = [];
 
+    /** How many of the findings are no result by themselves. */
+    private int $asides = 0;
+
     /** @var array<string, array{kind: string, id: int|string, title: string|null, as_of: string|null}> */
     private array $sources = [];
 
@@ -137,7 +140,18 @@ final class Reading
      */
     public function finding(string $key, array $words, ?string $severity, Part $part, array $restsOn = []): void
     {
-        $this->findings[] = ['key' => $part->key($key), 'words' => $part->label($words), 'severity' => $severity, 'rests_on' => $restsOn];
+        $this->findings[] = ['key' => $part->key($key), 'words' => $part->said($words), 'severity' => $severity, 'rests_on' => $restsOn];
+    }
+
+    /**
+     * A word on the way to a result: how it was worked out, what to mind. It is no result by itself.
+     *
+     * @param  array{en: string, ar: string}  $words
+     */
+    public function aside(string $key, array $words, ?string $severity, Part $part): void
+    {
+        $this->finding($key, $words, $severity, $part);
+        $this->asides++;
     }
 
     public function source(string $kind, int|string $id, ?string $title, ?string $asOf = null): void
@@ -150,7 +164,8 @@ final class Reading
     /** @param  string  $why  a reason, by key */
     public function unknown(string $why): void
     {
-        $this->unknown[$why] = true;
+        // A reason is a key that has a sentence. What a tool says in one language only is none.
+        $this->unknown[preg_match('/^[A-Za-z][A-Za-z0-9_:.@|-]*$/D', $why) === 1 ? $why : 'data_not_available'] = true;
     }
 
     /** @param  iterable<string>  $permissions */
@@ -189,7 +204,7 @@ final class Reading
                 $all = $this->refused;
                 usort($all, static fn (array $a, array $b): int => array_search($a[0], self::GRAVEST, true) <=> array_search($b[0], self::GRAVEST, true));
 
-                return new SkillResult($all[0][0], $all[0][1], unknown: array_values(array_unique(array_column($all, 1))), restsOn: array_keys($this->restsOn));
+                return new SkillResult($all[0][0], $all[0][1], findings: $this->findings, unknown: array_values(array_unique([...array_column($all, 1), ...array_keys($this->unknown)])), restsOn: array_keys($this->restsOn));
             }
 
             foreach ($this->refused as [, $why]) {
@@ -210,6 +225,6 @@ final class Reading
 
     private function isEmpty(): bool
     {
-        return $this->figures === [] && $this->tables === [] && $this->findings === [] && $this->made === [];
+        return $this->figures === [] && $this->tables === [] && count($this->findings) === $this->asides && $this->made === [];
     }
 }

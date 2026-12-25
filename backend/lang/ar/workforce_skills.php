@@ -110,6 +110,12 @@ return [
         'off' => 'مركز القوى العاملة غير مفعل هنا.',
         'part_of_the_books' => 'يملك الشخص بعض دفاتر هذا المكتب فقط.',
         'not_there' => 'لم يُعثر على ذلك.',
+        'not_offered_here' => 'لا تتيح المنصة هذا لهذه الشركة.',
+        'did_not_answer' => 'جزء منه لم يستجب.',
+        'no_activity' => 'لا نشاط في هذه الفترة.',
+        'not_on_record' => 'لا يوجد شيء مسجل عنه.',
+        'law_not_settled' => 'القانون في هذا الشأن لم يُراجع هنا، أو لم يُراجع كاملا.',
+        'report_cannot_answer' => 'ليس لدى التقرير ما يجيب به بعد.',
     ],
 
     'missing' => [
@@ -140,6 +146,7 @@ return [
         'its_need_is_not_known' => 'تحتاج إلى ما لا يمكن التحقق منه.',
         'its_tool_is_not_there' => 'تستخدم أداة غير موجودة.',
         'its_tool_needs_more_rights' => 'تستخدم أداة تحتاج إلى صلاحية لا تذكرها.',
+        'reads_rows_that_stay_on_their_page' => 'تأخذ صفوف سجل يجب أن تبقى في صفحتها.',
     ],
 
     'problems' => [
@@ -326,5 +333,12 @@ return [
         'receivables' => 'مستحقات العملاء',
         'payables' => 'مستحقات الموردين',
         'cash' => 'النقد',
+        'documents' => 'المستندات',
+        'withheld_from_this_reader' => 'محجوب عنك',
+        'studies' => 'الدراسات',
+        'places' => 'البلدان',
+        'study' => 'الدراسة',
+        'recorded_on' => 'سُجل في',
+        'code' => 'الرمز',
     ],
 ];

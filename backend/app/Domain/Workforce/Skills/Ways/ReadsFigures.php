@@ -6,6 +6,7 @@ namespace App\Domain\Workforce\Skills\Ways;
 
 use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Strategy\Figures\CompanyFigures;
 use App\Domain\Strategy\Figures\Figure as CompanyFigure;
@@ -13,6 +14,7 @@ use App\Domain\Workforce\Skills\Part;
 use App\Domain\Workforce\Skills\Parts;
 use App\Domain\Workforce\Skills\Reading;
 use App\Domain\Workforce\Skills\SkillCall;
+use App\Domain\Workforce\Skills\SkillResult;
 use App\Domain\Workforce\Skills\Words;
 
 /**
@@ -56,6 +58,8 @@ final readonly class ReadsFigures implements Way
             $today = app(EntityClock::class)->today($part->company);
             $days = isset($call->input['from'], $call->input['to']) ? DateRange::of($call->input['from'], $call->input['to']) : DateRange::preset($call->input['range'] ?? $this->usual, $today);
 
+            $told = 0;
+
             foreach ($this->ids as $at => $id) {
                 if (! $call->pulse->beat($id, $at, count($this->ids))) {
                     $reading->unknown('stopped');
@@ -63,18 +67,31 @@ final readonly class ReadsFigures implements Way
                     return;
                 }
 
-                $this->tell($reading, $part, $id, $days, '');
-
-                if ($this->withTheDaysBefore) {
-                    $this->tell($reading, $part, $id, $days->previous(), '.before');
+                if (! $this->tell($reading, $part, $id, $days, '')) {
+                    continue;
                 }
+
+                $told++;
+                $this->withTheDaysBefore && $this->tell($reading, $part, $id, $days->previous(), '.before');
             }
+
+            match ($told) {
+                0 => $reading->without($part, SkillResult::REFUSED, 'not_permitted'),
+                count($this->ids) => null,
+                default => $reading->unknown('not_permitted'),
+            };
         });
     }
 
-    private function tell(Reading $reading, Part $part, string $id, DateRange $days, string $end): void
+    /** False where the reader may not see it: then it is no figure without an amount, but nothing at all. */
+    private function tell(Reading $reading, Part $part, string $id, DateRange $days, string $end): bool
     {
         $told = app(CompanyFigures::class)->metric($part->company, $id, $days);
+
+        if ($told->metric->reason === Unavailable::NOT_PERMITTED) {
+            return false;
+        }
+
         $reading->restsOn($told->metric->isAvailable() ? $told->needs : []);
         $source = CompanyFigures::restsOn($id) ?? 'books';
         $asOf = $days->endDate();
@@ -87,6 +104,8 @@ final readonly class ReadsFigures implements Way
             $of = new Part($part->company, ['company_id' => $one['company_id'], 'name' => $one['name'], 'connection_id' => 0, 'currency' => ''], $one['name']);
             $reading->metric($id.$end, $label, json_decode((string) json_encode($one['metric']), true), $of, $source, $asOf, $basis, self::unit($told));
         }
+
+        return true;
     }
 
     /** @return array<string, mixed> */

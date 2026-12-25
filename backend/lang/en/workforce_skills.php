@@ -110,6 +110,12 @@ return [
         'off' => 'The workforce center is not turned on here.',
         'part_of_the_books' => 'The person holds only some of the books behind this office.',
         'not_there' => 'That was not found.',
+        'not_offered_here' => 'The platform does not offer this for this company.',
+        'did_not_answer' => 'Part of it did not answer.',
+        'no_activity' => 'There was no activity in these days.',
+        'not_on_record' => 'Nothing about it is on record.',
+        'law_not_settled' => 'The law on this is not reviewed here, or not completely.',
+        'report_cannot_answer' => 'The report has nothing to answer from yet.',
     ],
 
     'missing' => [
@@ -140,6 +146,7 @@ return [
         'its_need_is_not_known' => 'It needs something nobody can look up.',
         'its_tool_is_not_there' => 'It uses a tool that does not exist.',
         'its_tool_needs_more_rights' => 'It uses a tool that needs a right it does not name.',
+        'reads_rows_that_stay_on_their_page' => 'It would take the rows of a register that stay on their page.',
     ],
 
     'problems' => [
@@ -326,5 +333,12 @@ return [
         'receivables' => 'Money customers owe',
         'payables' => 'Money owed to suppliers',
         'cash' => 'Cash',
+        'documents' => 'Documents',
+        'withheld_from_this_reader' => 'Held back from you',
+        'studies' => 'Studies',
+        'places' => 'Places',
+        'study' => 'Study',
+        'recorded_on' => 'Recorded on',
+        'code' => 'Code',
     ],
 ];

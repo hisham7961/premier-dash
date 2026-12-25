@@ -84,7 +84,7 @@ final class Answers
         }
 
         // Several reports stand in one result, each under its own name.
-        $report = $this->data['report']['id'] ?? null;
+        $report = $this->data['report']['key'] ?? null;
         $this->reading->table($report ?? $this->tool, $this->part, $this->columnsOf($rows, $columns), $rows, title: $report === null ? null : ['en' => ReportCatalogue::get($report)->label, 'ar' => ReportCatalogue::get($report)->labelAr]);
 
         foreach ($this->data['totals'] ?? [] as $key => $shown) {
@@ -188,8 +188,8 @@ final class Answers
             static fn (mixed $value): array => Reading::cell(['state' => $value === null ? 'unavailable' : 'estimated', 'value' => $value, 'reason' => 'not_yet_measured'] + $money),
             array_intersect_key($one, ['value' => true, 'lower' => true, 'upper' => true]),
         ), $projection['points']));
-        $this->reading->finding('method', ['en' => $projection['method_label'].'. '.$projection['methodology'], 'ar' => $projection['method_label_ar'].'. '.$projection['methodology_ar']], 'informational', $this->part);
-        $this->reading->finding('caveat', ['en' => (string) $projection['caveat'], 'ar' => (string) $projection['caveat_ar']], 'informational', $this->part);
+        $this->reading->aside('method', ['en' => $projection['method_label'].'. '.$projection['methodology'], 'ar' => $projection['method_label_ar'].'. '.$projection['methodology_ar']], 'informational', $this->part);
+        $this->reading->aside('caveat', ['en' => (string) $projection['caveat'], 'ar' => (string) $projection['caveat_ar']], 'informational', $this->part);
 
         if (($projection['accuracy']['mape'] ?? null) !== null) {
             $this->plain('forecast_error_percent', (string) $projection['accuracy']['mape'], 'percent');
@@ -225,7 +225,7 @@ final class Answers
             }
 
             if (($bridge['coverage']['state'] ?? 'full') !== 'full') {
-                $this->reading->finding('coverage', ['en' => (string) $bridge['coverage']['detail'], 'ar' => (string) $bridge['coverage']['detail_ar']], 'notable', $this->part);
+                $this->reading->aside('coverage', ['en' => (string) $bridge['coverage']['detail'], 'ar' => (string) $bridge['coverage']['detail_ar']], 'notable', $this->part);
                 $this->reading->covered((int) ($bridge['coverage']['days_observed'] ?? 0), (int) ($bridge['coverage']['days_observed'] ?? 0) + (int) ($bridge['coverage']['gap_days'] ?? 0), 'days');
             }
 
@@ -248,7 +248,8 @@ final class Answers
         $ranking = $this->data['ranking'];
 
         if (! ($ranking['available'] ?? false)) {
-            $this->reading->unknown((string) ($ranking['reason'] ?? 'no_activity'));
+            // Why, the tool says in a sentence of its own language only.
+            $this->reading->unknown('no_activity');
 
             return;
         }
@@ -364,7 +365,12 @@ final class Answers
 
     private function places(): void
     {
-        foreach ($this->data['findings'] as $one) {
+        // Asked for no place, it says which there are and what was studied before.
+        foreach (['places', 'studies'] as $list) {
+            $this->list($list, array_map(fn (array $one): array => $this->cellsOf(array_map(static fn (mixed $value): mixed => is_array($value) ? implode(', ', $value) : $value, $one)), $this->data[$list] ?? []));
+        }
+
+        foreach ($this->data['findings'] ?? [] as $one) {
             $named = $this->reading->language === 'ar' ? $one['name_ar'] : $one['name'];
             $this->list('rules_of_'.strtolower((string) $one['place']), array_map(fn (array $rule): array => [
                 'place' => $named, 'about' => $this->inLanguage($rule, 'about'), 'rule' => $this->inLanguage($rule, 'title'), 'in_force_from' => $rule['effective_from'], 'version' => $rule['rule_version_label'],
@@ -382,7 +388,7 @@ final class Answers
     private function caveats(ToolResult $answer): void
     {
         if ($answer->note !== null) {
-            $this->reading->finding('note', $answer->note, 'informational', $this->part);
+            $this->reading->aside('note', $answer->note, 'informational', $this->part);
         }
 
         $grounding = $this->data['grounding']['state'] ?? 'grounded';
@@ -392,7 +398,7 @@ final class Answers
             $why = $this->data['disclosure']['uncertainty'] ?? null;
 
             if (isset($why['en'], $why['ar'])) {
-                $this->reading->finding('law_not_settled', ['en' => $why['en'], 'ar' => $why['ar']], 'notable', $this->part);
+                $this->reading->aside('law_not_settled', ['en' => $why['en'], 'ar' => $why['ar']], 'notable', $this->part);
             }
         }
 
@@ -403,7 +409,7 @@ final class Answers
         }
 
         if ($this->data['contains_text_addressed_to_an_assistant'] ?? false) {
-            $this->reading->finding('text_for_an_assistant', Words::both('findings.text_for_an_assistant'), 'notable', $this->part);
+            $this->reading->aside('text_for_an_assistant', Words::both('findings.text_for_an_assistant'), 'notable', $this->part);
         }
 
         foreach ($this->tool === 'data_quality' || ! str_starts_with($this->tool, 'strategy_') ? [] : $this->data['findings'] as $at => $one) {
@@ -415,7 +421,7 @@ final class Answers
         }
 
         if (isset($this->data['report']['methodology'])) {
-            $this->reading->finding('method', ['en' => (string) $this->data['report']['methodology'], 'ar' => (string) $this->data['report']['methodology_ar']], 'informational', $this->part);
+            $this->reading->aside('method', ['en' => (string) $this->data['report']['methodology'], 'ar' => (string) $this->data['report']['methodology_ar']], 'informational', $this->part);
         }
     }
 

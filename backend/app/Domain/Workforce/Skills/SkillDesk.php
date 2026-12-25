@@ -219,21 +219,16 @@ final readonly class SkillDesk implements Contract
     }
 
     /**
-     * @param  array<array-key, string>  $rights
+     * @param  list<string>  $rights
      * @return list<string>
      */
     private static function withWhatTheyStandOn(array $rights): array
     {
-        $on = Permissions::refinements();
-        $all = [];
-
-        foreach ($rights as $right) {
-            for ($one = $right; $one !== null && ! isset($all[$one]); $one = $on[$one] ?? null) {
-                $all[$one] = true;
-            }
+        for ($at = 0; $at < count($rights); $at++) {
+            $rights = [...$rights, ...array_diff(Permissions::parentsOf($rights[$at]), $rights)];
         }
 
-        return array_keys($all);
+        return $rights;
     }
 
     /** The version of the skill its terms name, or false where they do not name it. */

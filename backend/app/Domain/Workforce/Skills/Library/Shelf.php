@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Skills\Library;
 
+use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Workforce\Skills\Ability;
 use App\Domain\Workforce\Skills\SkillDefinition;
 use App\Domain\Workforce\Skills\Ways\AsksATool;
@@ -13,6 +14,9 @@ use App\Domain\Workforce\Skills\Words;
 /** One part of the library: skills of one field, each with what it takes, what it costs in rights and which way it goes. */
 abstract class Shelf
 {
+    /** @var array<string, array<string, mixed>>|null what each tool takes in, from the registry */
+    private static ?array $described = null;
+
     /** @return list<Ability> */
     abstract public static function skills(): array;
 
@@ -60,12 +64,41 @@ abstract class Shelf
 
     /**
      * @param  array<string, mixed>  $always
-     * @param  array<string, array<string, mixed>>  $takes
+     * @param  array<array-key, string|array<string, mixed>>  $takes  a name takes the field in as the tool describes it
      * @param  list<string>  $requires
      */
     protected static function tool(string $tool, string $of, array $always = [], array $takes = [], array $requires = [], bool $overDays = false, bool $twice = false): AsksATool
     {
-        return new AsksATool($tool, $of, $always, $takes, $requires, $overDays, $twice);
+        self::$described ??= app(ToolRegistry::class)->schemas();
+        $described = (array) self::$described[$tool]['schema']['properties'];
+        $fields = [];
+
+        foreach ($takes as $name => $field) {
+            $fields[is_string($field) ? $field : $name] = is_string($field) ? self::withoutWords($described[$field]) : $field;
+        }
+
+        return new AsksATool($tool, $of, $always, $fields, $requires, $overDays, $twice, isset($described['start']));
+    }
+
+    /**
+     * What a tool says of a field, without what it tells a model about it.
+     *
+     * @param  array<string, mixed>  $field
+     * @return array<string, mixed>
+     */
+    private static function withoutWords(array $field): array
+    {
+        unset($field['description']);
+        $field['type'] === 'string' && ! isset($field['enum']) && $field += ['maxLength' => 200];
+
+        if (isset($field['items'])) {
+            $field['items'] = self::withoutWords($field['items']);
+            $field += ['maxItems' => 50];
+        }
+
+        isset($field['properties']) && $field['properties'] = array_map(self::withoutWords(...), $field['properties']);
+
+        return $field;
     }
 
     /**

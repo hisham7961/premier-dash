@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Workforce\Skills\Ways\AsksATool;
 use App\Domain\Workforce\Skills\Ways\Fields;
 use App\Domain\Workforce\Skills\Ways\MakesAFile;
+use App\Domain\Workforce\Skills\Ways\ReadsAStatement;
 use App\Domain\Workforce\Skills\WhatIsThere;
 
 /**
@@ -21,12 +22,11 @@ final class Work extends Shelf
     public static function skills(): array
     {
         $health = [Permissions::ADMIN_VIEW_SYNC_HEALTH];
-        $report = static fn (string $report): AsksATool => self::tool('run_report', AsksATool::BOOKS, ['report' => $report]);
         $odoo = [WhatIsThere::BOOKS_IN_ODOO];
 
         return [
             self::skill('odoo_coverage', 'read_records', ['data', 'audit'], [Permissions::DASHBOARD_VIEW], [
-                self::tool('data_freshness', AsksATool::BOOKS), $report('sync_completeness'), $report('odoo_reconciliation'),
+                self::tool('data_freshness', AsksATool::BOOKS), new ReadsAStatement(['sync_completeness']), new ReadsAStatement(['odoo_reconciliation']),
             ], opens: [...$health, Permissions::REPORTS_VIEW], needs: $odoo, instead: ['data_quality']),
 
             self::skill('data_quality', 'read_records', ['data', 'audit'], $health, [
@@ -35,12 +35,16 @@ final class Work extends Shelf
 
             self::skill('business_signals', 'read_records', ['strategy', 'finance', 'commercial', 'data'], [Permissions::DASHBOARD_VIEW], [
                 self::tool('business_insights', AsksATool::BOOKS, twice: true),
-            ], opens: [Permissions::SALES_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_EXPENSES, Permissions::INVENTORY_VIEW], needs: $odoo, instead: ['financial_analysis']),
+            ], opens: [
+                Permissions::SALES_VIEW, Permissions::SALES_VIEW_CUSTOMERS, Permissions::SALES_VIEW_SUBSCRIPTIONS, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_RECEIVABLES,
+                Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_BANK_BALANCES, Permissions::FINANCE_VIEW_SIMULATIONS, Permissions::DASHBOARD_VIEW_FORECASTS, Permissions::INVENTORY_VIEW,
+                Permissions::INVENTORY_VIEW_VALUATION, Permissions::PURCHASES_VIEW, Permissions::PURCHASES_VIEW_SUPPLIER_PRICING, Permissions::ADMIN_VIEW_SYNC_HEALTH,
+            ], needs: $odoo, instead: ['financial_analysis']),
 
-            self::skill('model_benchmark', 'read_records', ['data', 'audit'], [Permissions::REPORTS_VIEW, Permissions::AI_MANAGE], [$report('ai_benchmark')], needs: $odoo, instead: ['data_quality'], data: 'internal'),
+            self::skill('model_benchmark', 'read_records', ['data', 'audit'], [Permissions::REPORTS_VIEW, Permissions::AI_MANAGE], [new ReadsAStatement(['ai_benchmark'], ofThePlatform: true)], instead: ['data_quality'], data: 'internal'),
 
             self::skill('find_evidence', 'find_knowledge', self::EVERYBODY, [Permissions::STRATEGY_VIEW, Permissions::STRATEGY_USE_AI], [
-                self::tool('strategy_find', AsksATool::COMPANY, takes: ['words' => Fields::words(200, 2)], requires: ['words']),
+                self::tool('strategy_find', AsksATool::COMPANY, takes: ['words'], requires: ['words']),
             ], opens: [Permissions::STRATEGY_VIEW_SOURCES, Permissions::STRATEGY_VIEW_FINANCE, Permissions::LEGAL_VIEW], needs: [WhatIsThere::STRATEGY], instead: ['read_document']),
 
             self::skill('read_document', 'read_records', self::EVERYBODY, [Permissions::LEGAL_VIEW], [

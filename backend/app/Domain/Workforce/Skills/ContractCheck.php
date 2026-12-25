@@ -11,6 +11,8 @@ use App\Domain\Workforce\Contracts\Skill;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Costs\Amounts;
 use App\Domain\Workforce\Skills\Ways\AsksATool;
+use App\Domain\Workforce\Skills\Ways\ReadsAStatement;
+use App\Domain\Workforce\Skills\Ways\Way;
 
 /**
  * The contract test a version passes before anybody may turn it on. It reads the definition and uses nothing: every
@@ -52,6 +54,7 @@ final readonly class ContractCheck
             'has_no_way' => $skill->ways === [] && $skill->piece === null,
             'its_alternative_is_not_there' => array_any($skill->instead, fn (string $one): bool => $one === $is->key || $this->catalogue->get($one) === null),
             'its_cost_is_not_known' => $is->cost === 'research' && $skill->atMost() == new Amounts,
+            'reads_rows_that_stay_on_their_page' => array_any($skill->ways, static fn (Way $way): bool => $way instanceof ReadsAStatement && array_diff($way->reports(), ReadsAStatement::STATEMENTS) !== []),
             'its_need_is_not_known' => array_any($is->needs, static fn (string $one): bool => ! in_array($one, WhatIsThere::ALL, true) && ! str_starts_with($one, WhatIsThere::ACTIVITY)),
         ];
 

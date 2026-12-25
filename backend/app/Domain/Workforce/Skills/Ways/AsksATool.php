@@ -31,13 +31,12 @@ final readonly class AsksATool implements Way
     /** The companies of the office together, for what compares them side by side by itself. */
     public const OFFICE = 'office';
 
-    private const PERIOD = ['range', 'from', 'to'];
-
     /**
      * @param  array<string, mixed>  $always  arguments that belong to the skill
      * @param  array<string, array<string, mixed>>  $takes  fields it takes in besides, handed on under their name
      * @param  list<string>  $requires
      * @param  bool  $overDays  whether it is about a span of days
+     * @param  bool  $anyDays  whether it takes two days beside the spans that have a name
      * @param  bool  $twice  asked in both languages, for a tool that says its findings in one
      * @param  array{figures: list<string>|null, tables: list<string>|null}|null  $gives
      */
@@ -49,6 +48,7 @@ final readonly class AsksATool implements Way
         private array $requires = [],
         private bool $overDays = false,
         private bool $twice = false,
+        private bool $anyDays = false,
         private ?array $gives = null,
     ) {}
 
@@ -59,7 +59,7 @@ final readonly class AsksATool implements Way
 
     public function takes(): array
     {
-        return ($this->overDays ? Fields::days() : []) + $this->takes;
+        return ($this->overDays ? array_slice(Fields::days(), 0, $this->anyDays ? null : 1) : []) + $this->takes;
     }
 
     public function requires(): array
@@ -103,7 +103,8 @@ final readonly class AsksATool implements Way
             $again = $this->twice ? self::speaking($other, fn () => $registry->invoke($this->tool, $arguments, $in($other))) : null;
         } catch (ToolRefused $refused) {
             [$state, $why] = match ($refused->reason) {
-                ToolRefused::BAD_ARGUMENTS => [SkillResult::NEEDS_INPUT, 'input_does_not_fit'],
+                // What it was asked for by the skill itself is nothing the asker could put right.
+                ToolRefused::BAD_ARGUMENTS => array_intersect_key($call->input, $this->takes) === [] ? [SkillResult::REFUSED, 'not_offered_here'] : [SkillResult::NEEDS_INPUT, 'input_does_not_fit'],
                 ToolRefused::NO_COMPANIES => [SkillResult::REFUSED, 'no_books_in_odoo'],
                 ToolRefused::NOT_TURNED_ON => [SkillResult::REFUSED, 'strategy_is_off'],
                 ToolRefused::FAILED, ToolRefused::BUDGET_SPENT, ToolRefused::UNKNOWN_TOOL => [SkillResult::FAILED, 'went_wrong'],
@@ -126,10 +127,14 @@ final readonly class AsksATool implements Way
     {
         $given = array_intersect_key($input, $this->takes);
 
-        foreach ($this->overDays ? self::PERIOD : [] as $key) {
-            if (isset($input[$key])) {
-                $given[['range' => 'range', 'from' => 'start', 'to' => 'end'][$key]] = $input[$key];
-            }
+        if ($this->overDays) {
+            $given += match (true) {
+                // Two days are a span of their own to a tool, and would be passed over without that word.
+                isset($input['from'], $input['to']) => ['range' => 'custom', 'start' => $input['from'], 'end' => $input['to']],
+                isset($input['range']) => ['range' => $input['range']],
+                $this->tool === 'run_report' => ['range' => 'last_month'],
+                default => [],
+            };
         }
 
         return $this->always + $given;

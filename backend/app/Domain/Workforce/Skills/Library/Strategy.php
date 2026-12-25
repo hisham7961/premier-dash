@@ -10,7 +10,6 @@ use App\Domain\Workforce\Skills\Ways\AsksATool;
 use App\Domain\Workforce\Skills\Ways\AsksForAStudy;
 use App\Domain\Workforce\Skills\Ways\BeginsAnOpportunity;
 use App\Domain\Workforce\Skills\Ways\DraftsAPlan;
-use App\Domain\Workforce\Skills\Ways\Fields;
 use App\Domain\Workforce\Skills\Ways\HearsTheCenter;
 use App\Domain\Workforce\Skills\Ways\OpensADecision;
 use App\Domain\Workforce\Skills\Ways\ReadsOurChannels;
@@ -43,7 +42,7 @@ final class Strategy extends Shelf
 
             self::skill('reputation', 'read_records', ['marketing', 'strategy'], $view, [new HearsTheCenter('presence', 'mention:')], opens: $more, needs: $on, instead: ['website_review'], data: 'public'),
 
-            self::skill('opportunity_analysis', 'read_records', ['strategy', 'commercial'], $view, [$ask('strategy_opportunities', ['stage' => Fields::words(40)]), new HearsTheCenter('chances')], opens: $more, needs: $on, instead: ['market_research']),
+            self::skill('opportunity_analysis', 'read_records', ['strategy', 'commercial'], $view, [$ask('strategy_opportunities', ['stage']), new HearsTheCenter('chances')], opens: $more, needs: $on, instead: ['market_research']),
 
             self::skill('opportunity_draft', 'propose_strategy', ['strategy', 'commercial', 'marketing', 'products'], [Permissions::STRATEGY_VIEW, Permissions::STRATEGY_PREPARE], [new BeginsAnOpportunity],
                 needs: $on, instead: ['opportunity_analysis'], effect: 'draft', review: 'person'),
@@ -53,15 +52,15 @@ final class Strategy extends Shelf
             self::skill('plan_draft', 'propose_strategy', ['strategy', 'finance'], [Permissions::STRATEGY_VIEW, Permissions::STRATEGY_PREPARE], [new DraftsAPlan],
                 opens: [Permissions::STRATEGY_VIEW_FINANCE, Permissions::FINANCE_VIEW, Permissions::SALES_VIEW], needs: $on, instead: ['plan_follow_up', 'what_if'], effect: 'draft', review: 'person'),
 
-            self::skill('decision_analysis', 'read_records', ['strategy', 'finance', 'legal'], $view, [$ask('strategy_decisions', ['decision_id' => Fields::number(), 'state' => Fields::words(40)])], opens: $more, needs: $on, instead: ['opportunity_analysis']),
+            self::skill('decision_analysis', 'read_records', ['strategy', 'finance', 'legal'], $view, [$ask('strategy_decisions', ['decision_id', 'state'])], opens: $more, needs: $on, instead: ['opportunity_analysis']),
 
             self::skill('decision_draft', 'propose_decision', ['strategy', 'finance', 'legal', 'commercial', 'marketing', 'operations'], [Permissions::STRATEGY_VIEW, Permissions::STRATEGY_PREPARE], [new OpensADecision],
                 needs: $on, instead: ['decision_analysis'], effect: 'draft', review: 'person'),
 
-            self::skill('executive_brief', 'read_records', ['strategy'], $view, [$ask('strategy_briefs', ['kind' => Fields::words(40), 'brief_id' => Fields::number()]), $ask('strategy_waiting')], opens: $more, needs: $on, instead: ['decision_analysis', 'plan_follow_up']),
+            self::skill('executive_brief', 'read_records', ['strategy'], $view, [$ask('strategy_briefs', ['kind', 'brief_id']), $ask('strategy_waiting')], opens: $more, needs: $on, instead: ['decision_analysis', 'plan_follow_up']),
 
             // The one skill that sets companies side by side. It is asked in an office of a group, by whoever holds the right for the portfolio.
-            self::skill('group_portfolio', 'read_records', ['strategy', 'finance'], [...$view, Permissions::STRATEGY_VIEW_PORTFOLIO], [self::tool('strategy_portfolio', AsksATool::OFFICE)],
+            self::skill('group_portfolio', 'read_records', ['strategy', 'finance'], [...$view, Permissions::STRATEGY_VIEW_PORTFOLIO, Permissions::REPORTS_VIEW_COMBINED], [self::tool('strategy_portfolio', AsksATool::OFFICE)],
                 opens: $more, needs: [WhatIsThere::A_GROUP, ...$on], instead: ['financial_analysis', 'executive_brief'], reach: 'group'),
         ];
     }

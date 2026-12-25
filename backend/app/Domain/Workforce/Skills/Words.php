@@ -34,7 +34,6 @@ final class Words
             return self::both('called.'.$key);
         }
 
-        getenv('SK_LOG') && file_put_contents(getenv('SK_LOG'), $key."\n", FILE_APPEND);
         $plain = ucfirst(str_replace('_', ' ', $key));
 
         return ['en' => $plain, 'ar' => $plain];

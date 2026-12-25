@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Skills\Library;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Workforce\Skills\Ways\AsksATool;
 use App\Domain\Workforce\Skills\Ways\Fields;
 use App\Domain\Workforce\Skills\Ways\ReadsFigures;
@@ -28,16 +29,16 @@ final class Trade extends Shelf
             ], opens: [Permissions::FINANCE_VIEW_PROFIT, Permissions::PRODUCTS_VIEW], needs: $odoo, instead: ['financial_analysis']),
 
             self::skill('abc_classes', 'read_figures', ['commercial', 'operations', 'products'], [Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW], [
-                self::tool('concentration_analysis', AsksATool::BOOKS, takes: ['metric' => Fields::words(40), 'dimension' => Fields::words(40)], overDays: true),
+                self::tool('concentration_analysis', AsksATool::BOOKS, takes: ['metric' => Fields::oneOf(MetricRegistry::ids()), 'dimension'], overDays: true),
             ], opens: [Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW, Permissions::SALES_VIEW_CUSTOMERS], needs: $odoo, instead: ['product_analysis']),
 
             self::skill('demand_forecast', 'read_figures', ['commercial', 'operations'], [Permissions::DASHBOARD_VIEW_FORECASTS], [
-                self::tool('forecast', AsksATool::BOOKS, takes: ['metric' => Fields::words(40), 'grain' => Fields::oneOf(['day', 'week', 'month']), 'horizon' => Fields::number(1, 90)], requires: ['metric'], overDays: true),
+                self::tool('forecast', AsksATool::BOOKS, takes: ['metric' => Fields::oneOf(MetricRegistry::ids()), 'grain', 'horizon'], requires: ['metric'], overDays: true),
             ], opens: [Permissions::SALES_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_PROFIT, Permissions::PURCHASES_VIEW, Permissions::INVENTORY_VIEW], needs: $odoo, instead: ['product_analysis']),
 
             // It says what should be ordered. Ordering is done by a person, in Odoo.
             self::skill('stock_and_reorder', 'read_records', ['operations', 'commercial'], [Permissions::INVENTORY_VIEW], [
-                self::tool('reorder_suggestions', AsksATool::BOOKS, ['actionable_only' => true], ['product_ids' => Fields::several(Fields::number(), 50), 'limit' => Fields::number(1, 100)]),
+                self::tool('reorder_suggestions', AsksATool::BOOKS, ['actionable_only' => true], ['product_ids', 'limit']),
                 $days('expiring_lots'),
             ], opens: [Permissions::REPORTS_VIEW, Permissions::INVENTORY_VIEW_VALUATION, Permissions::PURCHASES_VIEW, Permissions::PURCHASES_VIEW_SUPPLIER_PRICING, Permissions::SALES_VIEW], needs: $odoo, instead: ['demand_forecast'], fits: [...self::RETAIL, 'logistics']),
 
@@ -47,14 +48,14 @@ final class Trade extends Shelf
 
             self::skill('commerce', 'read_figures', ['commercial', 'marketing', 'operations'], [Permissions::SALES_VIEW], [
                 new ReadsFigures(['revenue', 'order_count', 'average_order_value', 'delivery_on_time_rate', 'return_rate']), $days('sales_over_time'), $days('deliveries'),
-            ], opens: [Permissions::REPORTS_VIEW, Permissions::FINANCE_VIEW, Permissions::INVENTORY_VIEW], needs: $odoo, instead: ['financial_analysis'], fits: self::RETAIL),
+            ], opens: [Permissions::STRATEGY_VIEW_FINANCE, Permissions::REPORTS_VIEW, Permissions::FINANCE_VIEW, Permissions::INVENTORY_VIEW], needs: $odoo, instead: ['financial_analysis'], fits: self::RETAIL),
 
             self::skill('customer_analysis', 'read_records', ['commercial', 'marketing'], [Permissions::REPORTS_VIEW, Permissions::SALES_VIEW, Permissions::SALES_VIEW_CUSTOMERS], [
                 new ReadsFigures(['customer_count', 'revenue_per_customer']), $days('sales_by_customer'),
-            ], opens: [Permissions::FINANCE_VIEW_PROFIT], needs: $odoo, instead: ['product_analysis', 'receivables_review'], data: 'restricted'),
+            ], opens: [Permissions::STRATEGY_VIEW_FINANCE, Permissions::FINANCE_VIEW_PROFIT], needs: $odoo, instead: ['product_analysis', 'receivables_review'], data: 'restricted'),
 
             self::skill('subscriptions', 'read_figures', ['commercial', 'finance'], [Permissions::SALES_VIEW_SUBSCRIPTIONS], [
-                self::tool('subscription_intelligence', AsksATool::BOOKS, takes: ['view' => Fields::oneOf(['movement', 'renewals', 'cohorts', 'coverage']), 'days' => Fields::number(1, 365), 'months' => Fields::number(1, 24)], overDays: true),
+                self::tool('subscription_intelligence', AsksATool::BOOKS, takes: ['view', 'days', 'months'], overDays: true),
             ], opens: [Permissions::SALES_VIEW_CUSTOMERS, Permissions::SALES_VIEW, Permissions::FINANCE_VIEW], needs: [...$odoo, WhatIsThere::ACTIVITY.implode('|', self::SUBSCRIPTIONS)], instead: ['customer_analysis'], fits: self::SUBSCRIPTIONS),
         ];
     }
