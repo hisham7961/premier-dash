@@ -80,6 +80,8 @@ def signs(shape, person, recipe):
     neck, chest = (1.485, 1.335) if man else (1.445, 1.30)
     # the bar of an AI, on the left breast
     x, y, wide, high = 0.088 if man else 0.076, chest, 0.052, 0.019
+    if 'keffiyeh' in person.mats:  # clear of the cloth that hangs from the head
+        x = 0.052
     around = [front(shape, tri, x + dx, y + dy) for dx, dy in ((0, 0), (-0.022, 0), (0.022, 0), (0, 0.009), (0, -0.009))]
     z = [a[0] for a in around]
     right = np.array([0.044, 0, z[2] - z[1]])
@@ -202,7 +204,7 @@ def _folds(turn, v, style):
     out += (0.017 if style == 'draped' else 0.022) * fall * waves
     # the hood: a few soft lines from the temple to the back
     hood = np.exp(-((s - 0.24) / 0.12) ** 2)
-    out += 0.0028 * hood * ridge(2 * np.pi * (s * 8 + 0.35 * np.cos(t)) + 1.0)
+    out += (0.0048 if style == 'draped' else 0.0032) * hood * ridge(2 * np.pi * (s * 8 + 0.35 * np.cos(t)) + 1.0)
     # over the crown: the edge of the cloth lies double
     out += 0.0035 * np.exp(-((s - 0.075) / 0.02) ** 2)
     return out
@@ -320,6 +322,9 @@ def _normals(q):
 def scarf(person, style):
     q, turn = _laid(person, style)
     q = q + _normals(q) * _folds(turn, np.linspace(0, 1, len(q)), style)[..., None]
+    if style == 'draped':  # drawn closer over the crown
+        above = np.clip((q[..., 1] - person.rest[person.index('LEye'), 1, 3] - 0.05) / 0.07, 0, 1)
+        q[..., 0] *= 1 - 0.11 * above * above * (3 - 2 * above)
     # the skin under the cloth steps back a little, so that a brow or an ear never comes through it
     head_ = person.index('Head')
     rest = person.rest[head_, :3, 3]

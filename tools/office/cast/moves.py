@@ -191,7 +191,7 @@ def typing(sit, rest, man, seconds=13.0, fps=20):
         going[(t >= at) & (t < at + run)] = 1
         at += run + rng.uniform(0.25, 0.7)
     curl = {(f, j): v for f in range(1, 5) for j, v in (('', 24 + 3 * abs(f - 2)), ('1', 34), ('2', 20))}
-    keyboard, height = 0.40, 0.792
+    keyboard, height = 0.40 if man else 0.28, 0.792  # so far from the edge of the table that was recorded
     targets = {}
     for s, sign in (('L', 1), ('R', -1)):
         wander = gaussian_filter1d(rng.normal(0, 1, (n, 3)), fps * 0.28, axis=0, mode='wrap') * np.array([0.030, 0.006, 0.018]) * 1.4

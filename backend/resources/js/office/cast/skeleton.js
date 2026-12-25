@@ -60,7 +60,7 @@ export class Bones {
         const low = clamp((kind.standing - pose.hips[1]) / (kind.standing - kind.hips), 0, 1);
         // on the seat; a little further to the front of it where the table is far
         shift[1] = fit.seat * low;
-        shift[2] = fit.on ? clamp(fit.far - kind.edge, 0, 0.05) * low : 0;
+        shift[2] = fit.on ? clamp((fit.far - kind.edge) * 0.55, 0, 0.09) * low : 0;
         for (let k = 0; k < 4; k++) turn[k] = pose.turns[k];
         for (let k = 0; k < 3; k++) place[k] = pose.hips[k] + shift[k];
         for (let i = 1; i < N; i++) {

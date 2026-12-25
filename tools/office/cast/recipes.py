@@ -9,6 +9,7 @@ Who is made out of what. Boxes are parts of a picture (left, top, right, bottom;
     accent   what takes the colour of the accent, the same way
     eyes     the colour of the iris
     pale, cool, warm, purple    only what has little colour, or that one
+    thin, grey   short hair: its cards stay as fine as they are, and have no colour of their own
     fixed    what is dyed once and for all: (boxes, colour, how light it may stay)
     wears    what is worn when nothing is said
     tall     height against the figure of Rocketbox
@@ -39,7 +40,7 @@ PEOPLE = {
     'm02': dict(eyes=(0.24, 0.14, 0.08), base='Business_Male_05', heads=['Male_Adult_07', 'Male_Adult_15'], parts=[0.34, 0.24], grain=[0.45, 0.4, 0.15], stretch=(1.0, 0.995, 1.0), tall=1.01,
                 cloth=dict(boxes=ALL, but=SHOES_DOWN + [(0.36, 0.875, 0.62, 1)]), accent=dict(boxes=[(0.38, 0.875, 0.6, 1)]),
                 fixed=[dict(boxes=[(0.43, 0.42, 0.57, 0.64), (0.29, 0.39, 0.4, 0.57), (0.6, 0.39, 0.71, 0.57)], colour=(0.78, 0.8, 0.83), purple=True, light=1, dark=0.3)], wears=('charcoal', 'teal')),
-    'm03': dict(eyes=(0.26, 0.31, 0.35), base='Male_Adult_03', heads=['Male_Adult_14', 'Male_Adult_08'], parts=[0.3, 0.3], grain=[0.4, 0.4, 0.2], stretch=(1.0, 1.0, 1.0), skin=(0.95, 1.0, 1.03), cards=(1.5, 1.42, 1.36), tall=0.995,
+    'm03': dict(thin=True, grey=(1.12, 1.03, 0.92), eyes=(0.26, 0.31, 0.35), base='Male_Adult_03', heads=['Male_Adult_14', 'Male_Adult_08'], parts=[0.3, 0.3], grain=[0.4, 0.4, 0.2], stretch=(1.0, 1.0, 1.0), skin=(0.95, 1.0, 1.03), cards=(1.5, 1.42, 1.36), tall=0.995,
                 cloth=dict(boxes=[(0.32, 0, 0.68, 0.91), (0, 0.43, 0.29, 0.835), (0.7, 0.43, 1, 0.835)], but=[(0.24, 0.4, 0.355, 0.77)]), accent=dict(boxes=[(0.24, 0.4, 0.355, 0.76), (0.45, 0.465, 0.55, 0.63), (0.04, 0.83, 0.26, 0.87), (0.74, 0.83, 0.96, 0.87)], warm=True), wears=('slate', 'sky')),
     'm04': dict(eyes=(0.25, 0.28, 0.27), base='Business_Male_04', heads=['Male_Adult_14', 'Business_Male_03'], parts=[0.32, 0.3], grain=[0.4, 0.2, 0.4], stretch=(1.0, 1.0, 1.0), tall=1.0,
                 cloth=dict(boxes=[(0.3, 0.07, 0.7, 0.5), (0.3, 0.44, 0.7, 0.86)], but=[(0.46, 0.545, 0.545, 0.7), (0.27, 0.42, 0.34, 0.6), (0.67, 0.42, 0.73, 0.6), (0.27, 0, 0.335, 0.3), (0.66, 0, 0.73, 0.3)]),

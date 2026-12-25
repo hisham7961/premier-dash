@@ -13,7 +13,7 @@ export class Face {
     constructor(seed) {
         this.seed = seed;
         this.now = Object.fromEntries(LOOKS.map((l) => [l, 0]));
-        this.mood = 0.06 + seed() * 0.12;
+        this.mood = 0.12 + seed() * 0.12;
         this.next = 0.6 + seed() * 4;
         this.closing = -1;
         this.clock = seed() * 50;
@@ -40,9 +40,9 @@ export class Face {
         this.level = nearer(this.level, level, dt, level > this.level ? 0.035 : 0.075);
         const shape = voice?.shape?.();
         const sway = Math.sin(this.clock * 7.3) * 0.5 + Math.sin(this.clock * 4.1 + 1.7) * 0.5;
-        const open = shape ? shape.open : this.level * 0.85;
-        const wide = shape ? shape.wide : this.level * clamp(sway, 0, 1) * 0.7;
-        const round = shape ? shape.round : this.level * clamp(-sway, 0, 1) * 0.7;
+        const open = shape ? shape.open * 0.6 : this.level * 0.5;
+        const wide = shape ? shape.wide * 0.7 : this.level * clamp(sway, 0, 1) * 0.7;
+        const round = shape ? shape.round * 0.7 : this.level * clamp(-sway, 0, 1) * 0.7;
         now.open = nearer(now.open, clamp(open, 0, 1), dt, 0.03);
         now.wide = nearer(now.wide, clamp(wide, 0, 1), dt, 0.05);
         now.round = nearer(now.round, clamp(round, 0, 1), dt, 0.05);

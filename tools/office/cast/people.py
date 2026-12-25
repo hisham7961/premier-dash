@@ -11,7 +11,7 @@ import sys
 import meshoptimizer
 import numpy as np
 from PIL import Image
-from scipy.ndimage import distance_transform_edt, gaussian_filter
+from scipy.ndimage import distance_transform_edt, gaussian_filter, grey_dilation
 from scipy.spatial import cKDTree
 
 import worn
@@ -164,6 +164,7 @@ def pictures(person, recipe, others, scarf=None):
     dark = np.clip((0.33 - gaussian_filter(face.mean(-1), 2)) * 6, 0, 1)
     head[..., 2] = SKIN + (HAIR + 0.12 - SKIN) * dark
     head[..., 2][((x - 0.263) ** 2 + (y - 0.928) ** 2) < 0.07 ** 2] = EYE
+    head[..., 2][(x < 0.18) & (y > 0.58)] = 0  # the inside of the mouth, see dress.js
     # an iris of its own: darker at the rim, streaks to the middle, a pupil; the white of the eye in the shade of the lid
     dx, dy = x - 0.2636, y - 0.9325
     far, round_ = np.hypot(dx, dy), np.arctan2(dy, dx)
@@ -174,6 +175,14 @@ def pictures(person, recipe, others, scarf=None):
     white = (np.clip((0.062 - far) / 0.012, 0, 1) * 0.55)[..., None]
     face = face * (1 - white) + (face * 0.45 + np.array([0.42, 0.40, 0.385])) * white
     face = face * (1 - part) + iris * part
+    if recipe.get('grey'):  # the short hair on the skull is part of the picture of the head: it takes the grey as well
+        tri = person.tri[person.tri_mat == person.mats.index('head')]
+        eye, skull = person.rest[person.index('LEye'), :3, 3], person.rest[person.index('Head'), :3, 3]
+        mid = person.p[tri].mean(1)
+        hairy = mid[:, 1] - eye[1] > 0.012 + 0.095 * np.clip((mid[:, 2] - skull[2] - 0.02) / 0.07, 0, 1)
+        hairy &= person.uv[tri].mean(1)[:, 0] > 0.2
+        part = gaussian_filter(painted(person.uv, tri[hairy], SIZE, SIZE).astype('f4'), 14)[..., None] * 0.8
+        face = face * (1 - part) + face.mean(-1, keepdims=True) * np.array(recipe['grey'], 'f4') * part
     side = PLACES['head'][2] - PLACES['head'][0]
     half = lambda a: np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).round().astype('u1')).resize((side, side), Image.LANCZOS), 'f4') / 255
     tri = person.tri[np.isin(person.tri_mat, [person.mats.index('head')])]
@@ -188,9 +197,17 @@ def pictures(person, recipe, others, scarf=None):
         im = filled(rgba[..., :3], rgba[..., 3] > 0.35)
         if recipe.get('hair') or recipe.get('cards'):
             im = im * np.array(recipe.get('cards') or recipe['hair'], 'f4')
+        if recipe.get('grey'):
+            im = im.mean(-1, keepdims=True) * np.array(recipe['grey'], 'f4')
         m = np.zeros((*im.shape[:2], 3), 'f4')
         m[..., 2] = HAIR
-        lay(place, im, cut=np.clip(rgba[..., 3] * 1.25, 0, 1), m=m)
+        # strands of hair a little wider, that two cards meet without a gap; the lashes stay as fine as they are
+        eyes = np.array([person.rest[person.index(b), :3, 3] for b in ('LEye', 'REye')])
+        cards = person.tri[person.tri_mat == person.mats.index('opacity')]
+        near = np.linalg.norm(person.p[cards].mean(1)[:, None] - eyes, axis=2).min(1) < 0.032
+        lashes = painted(person.uv, cards[near], *size) if near.any() else np.zeros(size[::-1], bool)
+        wide = np.clip(rgba[..., 3] * 1.25, 0, 1) if recipe.get('thin') else np.clip(gaussian_filter(grey_dilation(rgba[..., 3], (5, 5)), 0.8) * 1.3, 0, 1)
+        lay(place, im, cut=np.where(lashes, np.clip(rgba[..., 3] * 1.1, 0, 1), wide), m=m)
     if 'keffiyeh' in person.mats:
         im = picture(code, 'keffiyeh_color', (512, 384))
         used = painted(person.uv, person.tri[person.tri_mat == person.mats.index('keffiyeh')], 512, 384)

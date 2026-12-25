@@ -1,6 +1,7 @@
 /**
  * What the people of the office are made of: skin, cloth and hair out of one picture each, cloth and accent dyed while it is
- * drawn. A mask says where: red the cloth, green the accent, blue how dull the surface is.
+ * drawn. A mask says where: red the cloth, green the accent, blue how dull the surface is (nothing at all: the inside
+ * of the mouth, where hardly any light comes in).
  */
 import { Color, DoubleSide, MeshStandardMaterial, Vector2 } from 'three';
 
@@ -9,7 +10,7 @@ export const ACCENTS = { teal: '#1b716c', white: '#f1f0ec', sky: '#a9c6e2', sand
 const DYED = 1 / 0.35; // the pictures hold the light and shade of dyed cloth around this mean
 
 export function cloth(being) {
-    const material = new MeshStandardMaterial({ side: DoubleSide, alphaTest: 0.42, alphaToCoverage: true, metalness: 0, roughness: 1 });
+    const material = new MeshStandardMaterial({ side: DoubleSide, alphaTest: 0.42, metalness: 0, roughness: 1 });
     const dye = { cloth: { value: new Color(CLOTHS.navy) }, accent: { value: new Color(ACCENTS.white) }, mask: { value: null } };
     material.name = `office-people-${being}`;
     material.userData.dye = dye;
@@ -22,7 +23,8 @@ export function cloth(being) {
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * dyeCloth * ${DYED.toFixed(4)}, dyeAt.r);
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * dyeAccent * ${DYED.toFixed(4)}, dyeAt.g);
     diffuseColor.rgb = min(diffuseColor.rgb, vec3(0.93));`)
-            .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = dyeAt.b;');
+            .replace('#include <roughnessmap_fragment>', 'bool inMouth = dyeAt.b < 0.06;\nfloat roughnessFactor = inMouth ? 1.0 : dyeAt.b;')
+            .replace('#include <opaque_fragment>', 'if (inMouth) outgoingLight *= 0.42;\n#include <opaque_fragment>');
     };
     material.customProgramCacheKey = () => 'office-people';
     return material;
