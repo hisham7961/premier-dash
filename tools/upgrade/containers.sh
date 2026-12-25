@@ -227,7 +227,8 @@ ask "select distinct '   ' || g.kind || ': ' || left(g.title, 160) from platform
 
 step '7, A: the old release on the new schema'
 must stop-for-a compose stop nginx worker scheduler
-must aside compose run --rm -T --no-deps php php artisan premier:before-older-release --write
+must aside compose run --rm -T --no-deps php php artisan premier:before-older-release --write \
+  --to="$(git -C "$ROOT" cat-file -e "$OLD:backend/app/Domain/Strategy" 2>/dev/null && echo v5 || echo v4)"
 code "$OLD" "$WAS"
 must old-on-new compose up -d --no-build
 well
