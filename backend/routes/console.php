@@ -556,6 +556,15 @@ Schedule::command('premier:strategy-turns')
     ->onOneServer()
     ->description('Queue the unattended work of the strategic center that is due for each company');
 
+// Everybody who works in an office has a desk. What changes the registry sees to it at once; this makes up what
+// failed, takes in whoever begins today and gives back rooms that stood empty for thirty days.
+Schedule::command('premier:workforce-desks')
+    ->everyMinute()
+    ->name('workforce-desks')
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->description('Bring the houses of the workforce offices in line with who works there');
+
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();

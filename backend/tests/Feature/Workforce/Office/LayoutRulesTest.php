@@ -1,0 +1,156 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Workforce\Office;
+
+use App\Domain\Workforce\Office\LayoutPlanner;
+use App\Domain\Workforce\Office\LayoutRules;
+use App\Domain\Workforce\Office\Needs;
+use App\Domain\Workforce\Office\Occupant;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/** What can be built is one law, read by the server and by the engine that draws: `resources/js/office/rules.test.mjs` reads the same file. */
+final class LayoutRulesTest extends TestCase
+{
+    #[Test]
+    public function the_server_says_of_each_case_what_the_engine_says(): void
+    {
+        ['layout' => $layout, 'cases' => $cases] = json_decode((string) file_get_contents(base_path('tests/fixtures/office-layouts.json')), true, flags: JSON_THROW_ON_ERROR);
+        $codes = [];
+
+        foreach ($cases as $case) {
+            $changed = $layout;
+
+            foreach ($case['set'] ?? [] as $path => $value) {
+                data_set($changed, $path, $value);
+            }
+
+            foreach ($case['drop'] ?? [] as $path) {
+                data_forget($changed, $path);
+                data_set($changed, $list = substr($path, 0, (int) strrpos($path, '.')), array_values(data_get($changed, $list)));
+            }
+
+            $this->assertSame($case['lines'], LayoutRules::problems($changed), $case['name']);
+            $this->assertSame($case['codes'], array_values(array_unique(array_column($pieces = LayoutRules::pieces($changed), 'code'))), $case['name']);
+            $this->assertCount(count($case['lines']), $pieces);
+            $codes = [...$codes, ...$case['codes']];
+        }
+
+        // Every code has a sentence, and nearly every one a case.
+        foreach (array_unique($codes) as $code) {
+            $this->assertNotSame('workforce_provision.rules.'.$code, __('workforce_provision.rules.'.$code));
+        }
+
+        $this->assertGreaterThanOrEqual(12, count(array_unique($codes)));
+    }
+
+    #[Test]
+    public function offices_of_every_size_after_many_acts_are_right_by_both_and_nobody_is_moved_who_need_not(): void
+    {
+        $layouts = [];
+
+        foreach ([3 => 8, 11 => 40, 23 => 120, 42 => 300] as $seed => $most) {
+            mt_srand($seed);
+            $departments = array_map(static fn (int $n): array => ['id' => $n, 'trade' => ['direction', 'finance', 'law', 'marketing', 'people', 'audit'][$n - 1] ?? 'people', 'open' => true, 'parent' => null], range(1, 9));
+            $who = [];
+            [$stands, $n] = [null, 0];
+
+            for ($act = 0; $act < 50; $act++) {
+                $concerned = [];
+
+                // First everybody at once, then one act after the other.
+                for ($come = $act === 0 ? $most - 10 : mt_rand(0, 1); $come > 0; $come--) {
+                    $who['d'.(++$n)] = mt_rand(1, 9);
+                    $concerned[] = 'd'.$n;
+                }
+
+                if ($act > 0 && $who !== [] && mt_rand(0, 2) === 0) {
+                    unset($who[array_rand($who)]);
+                } elseif ($act > 0 && $who !== [] && mt_rand(0, 3) === 0) {
+                    $who[$concerned[] = array_rand($who)] = mt_rand(1, 9);
+                }
+
+                $needs = new Needs($departments, array_map(static fn (string $key, int $department): Occupant => new Occupant($key, $department, $department === 6 ? Occupant::AUDITOR : Occupant::MEMBER), array_keys($who), $who), '2027-08-0'.(1 + intdiv($act, 10)));
+                $plan = LayoutPlanner::plan($needs, $stands);
+
+                $this->assertEqualsCanonicalizing(array_keys($who), array_keys($plan['seats']));
+                $this->assertCount(count($who), array_unique(array_column($plan['seats'], 'seat')));
+                $this->assertEquals([$plan['layout'], $plan['seats']], [($again = LayoutPlanner::plan($needs, $plan))['layout'], $again['seats']], 'The same is not answered twice.');
+
+                foreach ($stands['seats'] ?? [] as $key => $seat) {
+                    if (isset($who[$key]) && ! in_array($key, $concerned, true)) {
+                        $this->assertSame($seat['seat'], $plan['seats'][$key]['seat'], "{$key} was moved without a reason.");
+                    }
+                }
+
+                $stands = $plan;
+            }
+
+            $this->assertSame([], LayoutRules::problems($stands['layout']));
+            $layouts[] = $stands['layout'];
+        }
+
+        // The engine that draws them says the same.
+        $file = tempnam(sys_get_temp_dir(), 'layouts');
+        file_put_contents($file, json_encode($layouts, JSON_THROW_ON_ERROR));
+        $script = 'import {readFileSync} from "node:fs"; import {problemsOfLayout} from '.json_encode('file://'.resource_path('js/office/plan.js')).'; console.log(JSON.stringify(JSON.parse(readFileSync(process.argv[1],"utf8")).map(problemsOfLayout)));';
+        $said = shell_exec('node --input-type=module -e '.escapeshellarg($script).' '.escapeshellarg($file));
+        unlink($file);
+        $this->assertSame(array_fill(0, count($layouts), []), json_decode((string) $said, true));
+    }
+
+    #[Test]
+    public function a_house_for_three_hundred_is_planned_in_a_fifth_of_a_second(): void
+    {
+        $departments = array_map(static fn (int $n): array => ['id' => $n, 'trade' => 'finance', 'open' => true, 'parent' => null], range(1, 12));
+        $needs = static fn (int $many): Needs => new Needs($departments, array_map(static fn (int $n): Occupant => new Occupant('d'.$n, 1 + $n % 12, Occupant::MEMBER), range(1, $many)), '2027-08-01');
+        $stands = LayoutPlanner::plan($needs(299), null);
+        $quickest = PHP_INT_MAX;
+
+        for ($try = 0; $try < 5; $try++) {
+            $from = hrtime(true);
+            $plan = LayoutPlanner::plan($needs(300), $stands);
+            $quickest = min($quickest, hrtime(true) - $from);
+        }
+
+        $this->assertCount(300, $plan['seats']);
+        $this->assertLessThan(200, intdiv($quickest, 1_000_000));
+    }
+
+    #[Test]
+    public function beyond_the_house_it_says_so_and_seats_the_others(): void
+    {
+        $needs = new Needs([['id' => 1, 'trade' => 'finance', 'open' => true, 'parent' => null]], array_map(static fn (int $n): Occupant => new Occupant('d'.$n, 1, Occupant::MEMBER), range(1, 320)), '2027-08-01');
+        $plan = LayoutPlanner::plan($needs, null);
+
+        $this->assertNotSame([], $plan['without']);
+        $this->assertLessThanOrEqual(LayoutPlanner::PLACES, count($plan['seats']));
+        $this->assertSame(320, count($plan['seats']) + count($plan['without']));
+        $this->assertContains('too_many_for_a_house', array_column($plan['told'], 'what'));
+        $this->assertSame([], LayoutRules::problems($plan['layout']));
+    }
+
+    #[Test]
+    public function a_room_kept_by_hand_stands_to_the_centimetre_while_the_office_grows(): void
+    {
+        $departments = array_map(static fn (int $n): array => ['id' => $n, 'trade' => 'finance', 'open' => true, 'parent' => null], range(1, 5));
+        $needs = static fn (int $many): Needs => new Needs($departments, array_map(static fn (int $n): Occupant => new Occupant('d'.$n, 1 + $n % 5, Occupant::MEMBER), range(1, $many)), '2027-08-01');
+        $stands = LayoutPlanner::plan($needs(12), null);
+        $stands['layout']['floors'][0]['rooms'][0]['hand'] = true;
+        $stands['layout']['floors'][0]['rooms'][0]['pieces'][] = ['id' => 'mine', 'kind' => 'picture', 'x' => ($room = $stands['layout']['floors'][0]['rooms'][0])['x'] + 0.6, 'z' => $room['z'] + 0.09];
+        $kept = $stands['layout']['floors'][0]['rooms'][0];
+        $measures = static fn (array $one): array => array_intersect_key($one, array_flip(['id', 'x', 'z', 'w', 'd', 'hand']));
+
+        foreach ([20, 60, 140] as $many) {
+            $stands = LayoutPlanner::plan($needs($many), $stands);
+            $found = array_find($stands['layout']['floors'][0]['rooms'], static fn (array $one): bool => $one['id'] === $kept['id']);
+            $this->assertEquals($measures($kept), $measures($found));
+            // Everything stands where it was put. A desk may be added where it fits, and nothing else.
+            $this->assertEquals($kept['pieces'], array_slice($found['pieces'], 0, count($kept['pieces'])));
+            $this->assertSame([], array_diff(array_column(array_slice($found['pieces'], count($kept['pieces'])), 'kind'), ['desk']));
+            $this->assertCount($many, $stands['seats']);
+        }
+    }
+}

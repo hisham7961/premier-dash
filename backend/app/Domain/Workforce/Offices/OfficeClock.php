@@ -16,6 +16,7 @@ final readonly class OfficeClock
 
     public function today(WorkforceOffice $office): CarbonImmutable
     {
-        return $this->clock->today(LegalEntity::query()->findOrFail($office->companyIds()[0]));
+        // Also in upkeep, where nobody's companies are in reach: all that is said of the company is the day.
+        return $this->clock->today(LegalEntity::query()->withoutLegalEntityScope()->findOrFail($office->companyIds()[0]));
     }
 }

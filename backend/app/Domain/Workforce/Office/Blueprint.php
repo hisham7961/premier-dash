@@ -66,7 +66,9 @@ final class Blueprint
                 $slot = $room['slot'] ?? null;
                 $this->rooms[$room['id']] = [
                     'id' => $room['id'], 'set' => $room['set'] ?? null, 'trade' => $room['trade'] ?? null, 'for' => $room['for'] ?? 'other', 'department' => $room['department'] ?? null,
-                    'hand' => $room['hand'] ?? false, 'names' => $room['names'] ?? null, 'stands' => $room,
+                    'hand' => $room['hand'] ?? false, 'names' => $room['names'] ?? null,
+                    // One that was given back to the office is laid anew.
+                    'stands' => ($room['relay'] ?? false) ? ['set' => null] + $room : $room,
                 ];
 
                 if ($slot === 'back') {
@@ -628,7 +630,7 @@ final class Blueprint
             $own['set'] = $own['for'] === 'meeting' && ($room['slot'] ?? null) === 'heart' && ! $own['hand'] ? ($this->kept['lantern'] ?? $this->lantern) : $own['set'];
 
             return array_filter(['set' => $own['set'], 'for' => $own['for'], 'department' => $own['department'], 'hand' => $own['hand'], 'names' => $own['names']], static fn (mixed $one): bool => $one !== null && $one !== false)
-                + array_diff_key($room, ['set' => 0, 'for' => 0, 'department' => 0, 'hand' => 0, 'names' => 0]);
+                + array_diff_key($room, ['set' => 0, 'for' => 0, 'department' => 0, 'hand' => 0, 'names' => 0, 'relay' => 0]);
         }, $floor['rooms']);
 
         return $floor;

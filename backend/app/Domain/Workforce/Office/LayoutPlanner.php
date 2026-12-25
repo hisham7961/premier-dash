@@ -87,13 +87,15 @@ final class LayoutPlanner
             $without = [...$without, ...$this->seat((string) $home, $together)];
         }
 
+        $empty = $this->giveBack($empty);
+        $this->house->mend();
+
         foreach ($this->needs->departments as $one) {
             if ($one['open'] && $this->house->roomsOf('department:'.$one['id']) === [] && $this->house->roomsOf('own:'.$one['id']) === []) {
                 $this->openRoom('department:'.$one['id'], 2, ahead: true);
             }
         }
 
-        $empty = $this->giveBack($empty);
         $this->house->mend();
 
         return ['layout' => $this->house->layout(), 'seats' => $this->seats, 'empty' => array_intersect_key($empty, array_flip($this->house->roomIds())), 'told' => $this->told, 'without' => $without];
