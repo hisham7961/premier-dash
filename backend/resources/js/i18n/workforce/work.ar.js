@@ -1,1 +1,82 @@
-export default {};
+/* العمل في المكتب: كله، وعمل واحد، وإسناده، وما نتج عنه. */
+export default {
+    pages: { work: 'العمل', order: 'عمل واحد', results: 'النتائج', result: 'نتيجة واحدة' },
+    subtitle: 'ما أُسند هنا، وما يتطلبه القانون واستراتيجية الشركة.',
+    from: { all: 'كل المراكز', workforce: 'أُسند هنا', law: 'المركز القانوني', strategy: 'المركز الاستراتيجي' },
+    closedTitle: 'عمل يخص سجلاً غير متاح لك',
+    give: {
+        open: 'إسناد عمل', title: 'إسناد عمل', titleTo: 'إسناد عمل إلى {name}', titleTask: 'إسناد هذا العمل', send: 'إسناد', given: 'أُسند العمل.', stoodThere: 'العمل نفسه مسند من قبل، وهذا هو.',
+        who: 'من يقوم به', whoLegend: 'اختر من يقوم به', later: 'اختيار لاحق', change: 'اختيار شخص آخر', nobodyYet: 'لم يُسند إلى أحد بعد، وينتظر حتى يُختار من يقوم به.', next: 'متابعة',
+        what: 'ما المطلوب', whatHint: 'اكتب ما تريد معرفته أو الحصول عليه والغرض منه.', whatMissing: 'اكتب المطلوب أولاً.',
+        kind: 'نوع العمل', byWords: 'يُحدد من الوصف', kindHint: 'كل نوع يطلب ما يحتاج إليه قبل أن يبدأ.', nothingFits: 'ليست لدى هذا الموظف مهارة لأي نوع من العمل بعد. تُمنح المهارات في الاستوديو.',
+        notReady: '{name} (غير ممكن الآن)', due: 'الموعد', priority: 'الأولوية', more: 'تفاصيل إضافية', moreSays: 'العنوان والنتيجة المتوقعة والفترة والمسؤول ومن يراجع النتيجة',
+        name: 'العنوان', nameHint: 'إن تُرك فارغاً يُؤخذ من بداية ما كتبت.', result: 'ما تتوقع الحصول عليه', resultHint: 'إن تُرك فارغاً: جواب في أسطر قليلة مع ما يستند إليه.',
+        resultMeant: 'جواب في أسطر قليلة مع ما يستند إليه وما هو غير معروف', from: 'الأرقام من', to: 'الأرقام حتى', companies: 'عن هذه الشركات فقط', department: 'القسم',
+        responsible: 'المسؤول عنه', responsibleHint: 'إن لم تختر أحداً فأنت المسؤول.', reviewer: 'من يراجع النتيجة', risk: 'درجة الحساسية', detail: 'أي شيء آخر يلزم معرفته', task: 'يبقى العمل نفسه في مركزه.',
+        failed: 'تعذرت قراءة من يعمل هنا.',
+    },
+    priority: { low: 'منخفضة', normal: 'عادية', high: 'عالية', urgent: 'عاجلة' },
+    risk: { routine: 'اعتيادي', moderate: 'متوسط', sensitive: 'حساس' },
+    kind: {
+        direct: 'أُسند مباشرة', delegated: 'جزء من عمل آخر', collaborative: 'يُنجز بالتعاون', scheduled: 'بدأ في موعده', event: 'بدأ بسبب حدث', project: 'جزء من مشروع', approval: 'يطلب موافقة',
+        review: 'مراجعة', self_initiated: 'بدأه موظف من نفسه', follow_up: 'متابعة لعمل آخر',
+    },
+    yours: {
+        title: 'بانتظارك', none: 'لا شيء بانتظارك هنا.', all: { one: 'عرضه', two: 'عرض الاثنين', few: 'عرض الكل ({n})', many: 'عرض الكل ({n})', other: 'عرض الكل ({n})' },
+        act: { asks_you: 'الجواب', to_approve: 'اتخاذ القرار', to_review: 'مراجعته', stands_still: 'معرفة السبب', yours: 'فتحه' },
+    },
+    board: {
+        label: 'طريقة عرض العمل', board: 'لوحة', list: 'قائمة', now: 'الآن', held_up: 'متوقف', next: 'التالي', done: 'أُنجز',
+        none: { now: 'لا أحد يعمل على شيء الآن.', held_up: 'لا شيء متوقف.', next: 'لا شيء ينتظر البدء.', done: 'لم يُنجز شيء بعد.' },
+        all: 'الكل ({n})', nothing: 'لا يوجد عمل بعد', nothingSays: 'يظهر هنا ما يُسند إلى موظف أو زميل، مع ما يتطلبه القانون والاستراتيجية.', asOf: 'حتى {when}',
+    },
+    list: {
+        title: 'كل العمل', find: 'البحث عن عمل', part: 'حالته', from: 'مصدره', who: 'مع من', everybody: 'الجميع', me: 'معي', nobody: 'لا أحد بعد', oneOf: 'واحد من المكتب',
+        open: 'غير منجز', all: 'كل شيء', none: 'لا عمل يطابق ما اخترته هنا.', showAll: 'عرض كل العمل', sort: 'الترتيب حسب', due: 'الموعد', newest: 'الأحدث أولاً',
+    },
+    order: {
+        notThere: 'هذا العمل غير موجود هنا', notThereBody: 'يخص مكتباً آخر أو أنه غير متاح لك.', closed: 'هذا العمل يخص سجلاً غير متاح لك. تظهر حالته ولا يظهر مضمونه.',
+        stands: 'أين وصل', steps: 'ما تم وما سيأتي', stepsNone: 'لم يبدأ أي موظف بعد.', stepsHand: 'يقوم شخص بهذا العمل، لذلك لا تُسجل له خطوات.', results: 'النتائج', noResults: 'لم ينتج عنه شيء بعد.',
+        around: 'العمل المرتبط به', aim: 'ما طُلب', said: 'ما سُئل وما أُجيب وما سُلّم', trail: 'ما حدث', before: { one: 'محاولة سابقة واحدة', two: 'محاولتان سابقتان', few: '{n} محاولات سابقة', many: '{n} محاولة سابقة', other: '{n} محاولة سابقة' },
+        stoodHere: { one: 'هدف سابق واحد', two: 'هدفان سابقان', few: '{n} أهداف سابقة', many: '{n} هدفاً سابقاً', other: '{n} هدف سابق' }, elsewhere: 'فتحه في مركزه', again: 'آخر قراءة {when}',
+    },
+    waits: {
+        answer: 'ينتظر جواباً', approval: 'ينتظر موافقة', review: 'تنتظر نتيجته من يراجعها', decision: 'يحتاج إلى من يقرر كيف يستمر', work: 'ينتظر عملاً آخر', turn: 'ينتظر دوره، فهناك عمل آخر قبله',
+        moment: 'تُعاد المحاولة {when}', hold: 'موقوف مؤقتاً', office: 'المكتب متوقف، ويستمر العمل حين يعود', open: { approval: 'فتح الموافقة', review: 'فتح المراجعة' },
+        words: 'جوابك', wordsMissing: 'اكتب الجواب أولاً.', send: 'إرسال الجواب', sent: 'وصل الجواب ويستمر العمل.', late: 'انقطع خبره منذ {when}، وسيستأنفه عامل آخر.', theQuestion: 'السؤال',
+        notBefore: 'لا يبدأ قبل {when}', another: 'السؤال موجّه إلى من يحق له الجواب.',
+    },
+    acts: {
+        label: 'ما يمكن فعله', pause: 'إيقاف مؤقت', cancel: 'إيقاف', redirect: 'تغيير المطلوب', reassign: 'تسليمه لغيره', go_on: 'استئناف', start: 'البدء', finish: 'أُنجز', reopen: 'إعادة فتحه', close: 'إغلاقه', needs: 'انتظار عمل آخر', add_part: 'إسناد جزء منه',
+        goesOn: 'يستمر العمل.', began: 'بدأت العمل.', closed: 'أُغلق العمل.', sentBack: 'أُعيد العمل.',
+        redirectTitle: 'تغيير المطلوب من هذا العمل', redirectBody: 'يُحفظ ما تم وما زال مناسباً، ويُعاد حساب الباقي.', redirectPurpose: 'المطلوب الآن', redirectWhy: 'سبب التغيير', redirectDue: 'الموعد', redirected: 'أصبح للعمل هدف جديد.', nothingChanged: 'اكتب ما الذي تغيّر.',
+        reassignTitle: 'تسليم هذا العمل لغيره', reassignBody: 'من يستلمه يرى ما تم وما بقي.', to: 'من يستلمه', done: 'ما تم', openStill: 'ما بقي', reassigned: 'سُلّم العمل.', reviewer: 'من يراجع النتيجة',
+        finishTitle: 'تأكيد الإنجاز', finishWhat: 'ما تم وما نتج عنه', finished: 'أُنجز العمل.', reviewDone: 'أكدت أنه صحيح.', finishReview: 'ما راجعته',
+        reopenTitle: 'إعادة فتح هذا العمل', reopenWhy: 'سبب إعادة الفتح', reopened: 'فُتح العمل من جديد.',
+        needsTitle: 'جعله ينتظر عملاً آخر', needsWhat: 'العمل الذي يسبقه', needsBody: 'يبدأ حين ينتهي ذلك العمل.', needsDone: 'أصبح ينتظر ذلك العمل.', stopped: 'يجري إيقافه.', paused: 'يجري إيقافه مؤقتاً.',
+    },
+    step: {
+        why: 'السبب', gave: { figures: { one: 'رقم واحد', two: 'رقمان', few: '{n} أرقام', many: '{n} رقماً', other: '{n} رقم' }, tables: { one: 'جدول واحد', two: 'جدولان', few: '{n} جداول', many: '{n} جدولاً', other: '{n} جدول' }, findings: { one: 'ملاحظة واحدة', two: 'ملاحظتان', few: '{n} ملاحظات', many: '{n} ملاحظة', other: '{n} ملاحظة' }, sources: { one: 'مصدر واحد', two: 'مصدران', few: '{n} مصادر', many: '{n} مصدراً', other: '{n} مصدر' }, unknown: { one: 'أمر واحد غير معروف', two: 'أمران غير معروفين', few: '{n} أمور غير معروفة', many: '{n} أمراً غير معروف', other: '{n} أمر غير معروف' } },
+        gaveLead: 'نتج عنها', closed: 'يستند ما نتج عنها إلى ما لا تملك صلاحية الاطلاع عليه.', tries: { one: 'محاولة واحدة', two: 'محاولتان', few: '{n} محاولات', many: '{n} محاولة', other: '{n} محاولة' }, optional: 'يمكن تركها', attempt: 'المحاولة {n}', took: 'استغرقت {time}', began: 'بدأت {when}', ended: 'انتهت {when}', seconds: { one: 'ثانية واحدة', two: 'ثانيتين', few: '{n} ثوانٍ', many: '{n} ثانية', other: '{n} ثانية' }, minutes: { one: 'دقيقة واحدة', two: 'دقيقتين', few: '{n} دقائق', many: '{n} دقيقة', other: '{n} دقيقة' },
+        aim: 'الهدف {n}', method: 'الإصدار {n} من الموظف', takenUp: { one: 'استؤنفت مرة', two: 'استؤنفت مرتين', few: 'استؤنفت {n} مرات', many: 'استؤنفت {n} مرة', other: 'استؤنفت {n} مرة' }, kinds: { recall: 'من الذاكرة', gather: 'مما وجده غيره', skill: 'مهارة', words: 'صياغة نموذج', result: 'النتيجة', check: 'الفحوص' },
+    },
+    runs: { number: 'المحاولة', began: 'بدأت', ended: 'كيف انتهت', steps: 'الخطوات', aim: 'الهدف', cost: 'الكلفة', never: 'لم تبدأ', of: '{done} من {known}', costUnknown: 'غير معروفة' },
+    around: { parent: 'جزء من', children: 'أجزاؤه', needs: 'ينتظر', holds_up: 'ينتظر هذا العمل', none: 'عمل قائم بذاته.' },
+    aim: {
+        purpose: 'المطلوب والغرض منه', detail: 'تفاصيل إضافية', result: 'المتوقع منه', question: 'السؤال', instructions: 'التعليمات', period: 'أرقام الفترة', kind: 'كيف نشأ', asked_by: 'طلبه', on_behalf_of: 'لصالح', responsible: 'المسؤول عنه', reviewer: 'يراجع النتيجة',
+        due: 'الموعد', dueZone: '{day} بتوقيت {zone}', given: 'أُسند', department: 'القسم', priority: 'الأولوية', risk: 'درجة الحساسية', expected_outcome: 'الأثر المتوقع', look_on: 'تُراجع نتيجته', plan: 'الهدف', planOf: 'رقم {n}', why: 'سبب التغيير', number: 'الهدف {n}، {when}', from: 'من {from} إلى {to}', since: 'من {from}', upTo: 'حتى {to}',
+    },
+    said: { question: 'سؤال', answer: 'جواب', handover: 'تسليم', note: 'ملاحظة', reason: 'السبب', done: 'ما تم', open: 'ما بقي', other: 'قيل', none: 'لم يُسأل شيء ولم يُسلّم.' },
+    results: {
+        title: 'ما نتج عن العمل', subtitle: 'النتيجة النهائية وحدها اجتازت فحوصها، وما عداها مسودة.', all: 'الكل', find: 'البحث عن نتيجة', who: 'أعدها', form: 'النوع', anyForm: 'كل الأنواع', from: 'أُعدت من', to: 'أُعدت حتى', none: 'لا توجد نتائج بعد. تظهر هنا حين يُنجز موظف عملاً.', noneFits: 'لا نتيجة تطابق ما اخترته هنا.', showAll: 'عرض كل النتائج',
+        withheld: { one: 'نتيجة واحدة تستند إلى ما لا تملك صلاحية الاطلاع عليه ولم تُعرض.', two: 'نتيجتان تستندان إلى ما لا تملك صلاحية الاطلاع عليه ولم تُعرضا.', few: '{n} نتائج تستند إلى ما لا تملك صلاحية الاطلاع عليه ولم تُعرض.', many: '{n} نتيجة تستند إلى ما لا تملك صلاحية الاطلاع عليه ولم تُعرض.', other: '{n} نتيجة تستند إلى ما لا تملك صلاحية الاطلاع عليه ولم تُعرض.' }, number: 'النتيجة {n}', former: 'لهدف سابق', closed: 'نتيجة تخص سجلاً غير متاح لك', ofWork: 'العمل',
+    },
+    form: { answer: 'جواب', report: 'تقرير', table: 'جدول', draft: 'مسودة', list: 'قائمة', decision_paper: 'ورقة قرار' },
+    result: {
+        notThere: 'هذه النتيجة غير موجودة هنا', notThereBody: 'تخص مكتباً آخر أو تستند إلى ما لا تملك صلاحية الاطلاع عليه.', answer: 'باختصار', draft: 'هذه مسودة، ولا يُعتمد عليها قبل اجتياز الفحوص.', former: 'أُعدت لهدف سابق من هذا العمل.', asked: 'المطلوب', stands: 'حالتها',
+        disagree: 'جوابان مختلفان', findings: 'ما يستحق الانتباه', figures: 'الأرقام', noFigures: 'لا تحتوي هذه النتيجة على أرقام.', advice: 'ما يُنصح به', adviceSays: 'حسبته المهارة، والقرار لك.', words: 'بصياغة نموذج', wordsBy: 'كتبها {model}، {when}. المعتمد هو الأرقام أعلاه.',
+        basis: 'ما تستند إليه', sources: 'المصادر', noSources: 'لم يُذكر مصدر.', coverage: 'مقدار ما قُرئ', coverageOf: '{covered} من {of} {what}', what: { days: 'يوم', checks: 'فحص', readings: 'قراءة', other: 'جزء' }, unknown: 'ما هو غير معروف', assumptions: 'ما افتُرض', checks: 'الفحوص', checkPassed: 'اجتازه', checkFailed: 'لم يجتزه', noChecks: 'لم تُفحص بعد.', checked: 'فُحصت {when}',
+        parts: 'أجزاؤها', figure: 'الرقم', value: 'القيمة', asOf: 'حتى تاريخ', source: 'المصدر', estimated: 'تقديري', unknownValue: 'غير معروف', review: 'فتح المراجعة', toWork: 'فتح العمل', note: 'ما قيل عنها', settled: 'حُسمت {when}', severity: { urgent: 'عاجل', notable: 'يستحق النظر', informational: 'للعلم', other: 'ملاحظة' }, yes: 'نعم', no: 'لا', open: 'فتح', sourceKind: { report: 'تقرير', report_export: 'تقرير محفوظ', legal_source_search: 'مصادر قانونية', strategy_decision: 'قرار', strategy_opportunity: 'فرصة', strategy_plan: 'خطة', strategy_channel: 'قناة', strategy_research_run: 'بحث', other: 'سجل' },
+        file: { title: 'تنزيلها ملفاً', format: 'الصيغة', what: 'المحتوى', whole: 'النتيجة كاملة', make: 'إعداد الملف', saved: 'حُفظ الملف.', formats: { pdf: 'PDF', xlsx: 'Excel', csv: 'CSV' }, body: 'تُراجع صلاحياتك من جديد عند إعداده وعند تنزيله.' },
+    },
+};

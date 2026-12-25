@@ -13,6 +13,7 @@ use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceRun;
 use App\Models\WorkforceRunStep;
+use Illuminate\Support\Facades\Lang;
 
 /** Runs, their steps and their results, as both clients read them. */
 final class WorkforceWorkView
@@ -70,14 +71,22 @@ final class WorkforceWorkView
         $result = $made->result();
 
         return [
-            ...self::line($made), 'version' => $made->version?->number, 'digest' => $made->digest, 'review' => $made->review, 'checks' => array_map(static fn (array $one): array => ['key' => $one['key'], 'passed' => $one['passed'], 'why' => ($one['why'] ?? null) === null ? null : WorkforceOrderView::why((string) $one['why'])], $made->checks ?? []),
+            ...self::line($made), 'version' => $made->version?->number, 'digest' => $made->digest, 'review' => $made->review, 'checks' => array_map(static fn (array $one): array => [...self::named((string) $one['key']), 'passed' => $one['passed'], 'why' => ($one['why'] ?? null) === null ? null : WorkforceOrderView::why((string) $one['why'])], $made->checks ?? []),
             'checked_at' => $made->checked_at?->toIso8601String(), 'note' => $made->note, 'settled_at' => $made->settled_at?->toIso8601String(), 'settled_by' => Who::person($made->settledBy) ?? Who::employee($made->settledByEmployee),
             'asked' => $result->asked, 'answer' => array_map(static fn (array $one): array => ['text' => $one['en'], 'text_ar' => $one['ar']], $result->answer),
             'parts' => array_map(static fn (array $one): array => [...$one, 'why' => $one['why'] === null ? null : WorkforceOrderView::why((string) $one['why'])], $result->parts),
-            'figures' => array_map(static fn (array $one): array => ['part' => $one['part']] + $one['figure']->toArray(), $result->figures),
+            'figures' => array_map(static fn (array $one): array => ['part' => $one['part'], 'said' => $one['figure']->unknown === null ? null : WorkforceOrderView::why($one['figure']->unknown)] + $one['figure']->toArray(), $result->figures),
             'tables' => array_map(static fn (array $one): array => [...$one, 'id' => $one['part'].'.'.$one['key']], $result->tables), 'findings' => $result->findings, 'sources' => $result->sources, 'coverage' => $result->coverage,
             'unknown' => array_map(static fn (array $one): array => [...$one, 'why' => WorkforceOrderView::why($one['key'])], $result->unknown), 'assumptions' => $result->assumptions, 'advice' => $result->advice, 'made' => $result->made, 'words' => $result->words,
             'may' => OfficesInReach::holdsFor($reader, Permissions::REPORTS_EXPORT, WorkforceOffice::query()->findOrFail($made->office_id)) ? ['file'] : [], 'formats' => ReportDefinition::TABLE_FORMATS,
         ];
+    }
+
+    /** @return array{key: string, name: string|null, name_ar: string|null} a check by the name the piece that makes it gave it */
+    private static function named(string $check): array
+    {
+        $said = static fn (string $locale): ?string => Lang::has($key = 'workforce_quality.checks.'.$check.'.name', $locale, false) ? (string) __($key, locale: $locale) : null;
+
+        return ['key' => $check, 'name' => $said('en'), 'name_ar' => $said('ar')];
     }
 }

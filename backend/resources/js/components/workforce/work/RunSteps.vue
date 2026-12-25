@@ -1,0 +1,52 @@
+<script setup>
+/*
+ * The steps of one attempt in their order: what was done, what goes on, what comes, and of what was left out or
+ * went wrong, why. Each was written down when it happened. Nobody guesses how long one takes.
+ */
+import StateMark from '../shared/StateMark.vue';
+import { isolateFigures } from '../../figureText.js';
+import { inLocale } from '../../../lib/bilingual.js';
+import { formatList, formatTime } from '../../../lib/format.js';
+import { useI18n } from '../../../i18n/index.js';
+
+defineProps({
+    /** The `steps` of `GET orders/{order}/runs/{run}`. */
+    steps: { type: Array, required: true },
+});
+
+const { t, tn, locale } = useI18n();
+const word = (key, values) => t(`workforce.work.step.${key}`, values);
+
+const gave = ({ gave: it }) => {
+    const parts = it ? ['figures', 'tables', 'findings', 'sources', 'unknown'].filter((name) => it[name] > 0).map((name) => tn(`workforce.work.step.gave.${name}`, it[name])) : [];
+
+    return parts.length > 0 ? `${word('gaveLead')}: ${formatList(parts, locale.value)}` : null;
+};
+const about = (step) => [
+    step.ended_at ? formatTime(step.ended_at, locale.value) : step.began_at ? word('began', { when: formatTime(step.began_at, locale.value) }) : null,
+    step.tries > 1 ? tn('workforce.work.step.tries', step.tries) : null,
+    step.may_be_missing && ['waiting', 'skipped'].includes(step.state) ? word('optional') : null,
+].filter(Boolean);
+</script>
+
+<template>
+  <ol class="steps">
+    <li v-for="step in steps" :key="step.position" :class="{ 'steps--coming': step.state === 'waiting' }">
+      <p class="steps__title">{{ isolateFigures(inLocale(step, 'title', locale) ?? word(`kinds.${step.kind}`)) }}</p>
+      <StateMark of="step" :state="step.state" :why="step.why" />
+      <p v-if="gave(step)" class="steps__about">{{ isolateFigures(gave(step)) }}</p>
+      <p v-if="step.is_closed_to_you" class="steps__about">{{ word('closed') }}</p>
+      <p v-if="about(step).length > 0" class="steps__about"><span v-for="one in about(step)" :key="one">{{ isolateFigures(one) }}</span></p>
+    </li>
+  </ol>
+</template>
+
+<style scoped>
+.steps { margin: 0; padding: 4px 16px; padding-inline-start: 40px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.steps li { padding: 12px 0; border-block-end: 1px solid var(--border); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.steps li:last-child { border-block-end: 0; }
+.steps p { margin: 0; }
+.steps__title { font-size: 14.5px; font-weight: 600; line-height: 1.6; color: var(--text); }
+.steps--coming .steps__title { font-weight: 500; color: var(--text-muted); }
+.steps__about { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 13px; line-height: 1.7; }
+</style>

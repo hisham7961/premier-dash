@@ -1,1 +1,82 @@
-export default {};
+/* Work in an office: all of it, one piece, giving it, and what came of it. */
+export default {
+    pages: { work: 'Work', order: 'One piece of work', results: 'Results', result: 'One result' },
+    subtitle: 'What was given here, and what the law and the strategy of the company ask for.',
+    from: { all: 'Every center', workforce: 'Given here', law: 'Legal center', strategy: 'Strategic center' },
+    closedTitle: 'Work about a record that is not open to you',
+    give: {
+        open: 'Give work', title: 'Give work', titleTo: 'Give work to {name}', titleTask: 'Give this work to somebody', send: 'Give it', given: 'The work was given.', stoodThere: 'The same work stands already. This is it.',
+        who: 'Who does it', whoLegend: 'Choose who does it', later: 'Decide later', change: 'Choose somebody else', nobodyYet: 'Nobody has it yet. It waits until somebody is chosen.', next: 'Continue',
+        what: 'What is to be done', whatHint: 'Say what you want to know or have, and what it is for.', whatMissing: 'Say what is to be done.',
+        kind: 'Kind of work', byWords: 'Let the words decide', kindHint: 'Each kind asks for what it needs before it begins.', nothingFits: 'This employee has no skill for a kind of work yet. Skills are given in the Studio.',
+        notReady: '{name} (not possible now)', due: 'Until', priority: 'Priority', more: 'More about it', moreSays: 'Title, expected result, period, who answers for it and who looks at it',
+        name: 'Title', nameHint: 'Without one, the beginning of what you wrote.', result: 'What you expect to get', resultHint: 'Without one, an answer in a few lines with what it rests on.',
+        resultMeant: 'An answer in a few lines, with what it rests on and what is not known', from: 'Figures from', to: 'Figures to', companies: 'Only about these companies', department: 'Department',
+        responsible: 'Who answers for it', responsibleHint: 'Without somebody, you do.', reviewer: 'Who looks at the result', risk: 'How sensitive it is', detail: 'Anything else to know', task: 'It stays the same work in its own center.',
+        failed: 'Who works here could not be read.',
+    },
+    priority: { low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' },
+    risk: { routine: 'Routine', moderate: 'Moderate', sensitive: 'Sensitive' },
+    kind: {
+        direct: 'Given directly', delegated: 'Part of other work', collaborative: 'Done together', scheduled: 'Began by its time', event: 'Began by something that happened', project: 'Part of a project', approval: 'Asks for an approval',
+        review: 'A review', self_initiated: 'Begun by an employee', follow_up: 'Follows up on other work',
+    },
+    yours: {
+        title: 'Waits for you', none: 'Nothing waits for you here.', all: { one: 'See the one', other: 'See all {n}' },
+        act: { asks_you: 'Answer', to_approve: 'Decide', to_review: 'Look at it', stands_still: 'See why', yours: 'Open' },
+    },
+    board: {
+        label: 'How the work is shown', board: 'Board', list: 'List', now: 'Now', held_up: 'Held up', next: 'Next', done: 'Done',
+        none: { now: 'Nobody works on anything now.', held_up: 'Nothing is held up.', next: 'Nothing waits to begin.', done: 'Nothing was finished yet.' },
+        all: 'All {n}', nothing: 'No work yet', nothingSays: 'Work given to an employee or a colleague stands here, with what the law and the strategy ask for.', asOf: 'As of {when}',
+    },
+    list: {
+        title: 'All work', find: 'Find work', part: 'How it stands', from: 'Where it comes from', who: 'Who has it', everybody: 'Everybody', me: 'Me', nobody: 'Nobody yet', oneOf: 'One of the office',
+        open: 'Not finished', all: 'Everything', none: 'No work fits what is chosen here.', showAll: 'Show all work', sort: 'In the order of', due: 'When it is due', newest: 'The newest first',
+    },
+    order: {
+        notThere: 'This work is not here', notThereBody: 'It belongs to another office, or it is not open to you.', closed: 'This work is about a record that is not open to you. How it stands is shown, and what it says is not.',
+        stands: 'Where it stands', steps: 'What was done and what comes', stepsNone: 'No employee has begun yet.', stepsHand: 'A person does this work, so no steps are recorded.', results: 'Results', noResults: 'Nothing came of it yet.',
+        around: 'Work it belongs with', aim: 'What was asked', said: 'Asked, answered and handed on', trail: 'What happened', before: { one: 'One earlier attempt', other: '{n} earlier attempts' },
+        stoodHere: { one: '{n} earlier aim', other: '{n} earlier aims' }, elsewhere: 'Open it in its own center', again: 'Looked again {when}',
+    },
+    waits: {
+        answer: 'It waits for an answer', approval: 'It waits for a yes', review: 'Its result waits for somebody to look at it', decision: 'Somebody has to say how it goes on', work: 'It waits for other work', turn: 'It waits its turn: somebody works on something else first',
+        moment: 'It is tried again {when}', hold: 'It is held for now', office: 'The office rests, and it goes on when the office does', open: { approval: 'Open the approval', review: 'Open the review' },
+        words: 'Your answer', wordsMissing: 'Write an answer first.', send: 'Answer', sent: 'Answered. The work goes on.', late: 'It is not heard of since {when}. Another worker takes it up.', theQuestion: 'The question',
+        notBefore: 'It begins no earlier than {when}', another: 'Somebody who may answer is asked.',
+    },
+    acts: {
+        label: 'What can be done with it', pause: 'Pause', cancel: 'Stop', redirect: 'Redirect', reassign: 'Hand on', go_on: 'Go on', start: 'Begin', finish: 'It is done', reopen: 'Open again', close: 'Close', needs: 'Wait for other work', add_part: 'Give a part of it',
+        goesOn: 'It goes on.', began: 'You have begun.', closed: 'It is closed.', sentBack: 'It was sent back.',
+        redirectTitle: 'Redirect this work', redirectBody: 'What was found so far and still fits is kept. The rest is worked out again.', redirectPurpose: 'What is to be done now', redirectWhy: 'Why it changes', redirectDue: 'Until', redirected: 'The work has a new aim.', nothingChanged: 'Say what is different now.',
+        reassignTitle: 'Hand this work on', reassignBody: 'Whoever takes it on sees what was done and what is open.', to: 'Who takes it on', done: 'What was done', openStill: 'What is still open', reassigned: 'The work was handed on.', reviewer: 'Who looks at the result',
+        finishTitle: 'Say that it is done', finishWhat: 'What was done, and what came of it', finished: 'It is done.', reviewDone: 'You found it right.', finishReview: 'What you looked at',
+        reopenTitle: 'Open this work again', reopenWhy: 'Why it is opened again', reopened: 'It is open again.',
+        needsTitle: 'Let it wait for other work', needsWhat: 'Which work comes first', needsBody: 'It begins once that work is finished.', needsDone: 'It waits for that work now.', stopped: 'It is being stopped.', paused: 'It is being paused.',
+    },
+    step: {
+        why: 'Why', gave: { figures: { one: '{n} figure', other: '{n} figures' }, tables: { one: '{n} table', other: '{n} tables' }, findings: { one: '{n} finding', other: '{n} findings' }, sources: { one: '{n} source', other: '{n} sources' }, unknown: { one: '{n} thing not known', other: '{n} things not known' } },
+        gaveLead: 'Gave', closed: 'What it gave rests on something you do not have access to.', tries: { one: '{n} try', other: '{n} tries' }, optional: 'Can be left out', attempt: 'Attempt {n}', took: 'Took {time}', began: 'Began {when}', ended: 'Ended {when}', seconds: { one: '{n} second', other: '{n} seconds' }, minutes: { one: '{n} minute', other: '{n} minutes' },
+        aim: 'Aim {n}', method: 'Version {n} of the employee', takenUp: { one: 'Taken up again once', other: 'Taken up again {n} times' }, kinds: { recall: 'What is remembered', gather: 'What others found', skill: 'Skill', words: 'Words of a model', result: 'Result', check: 'Checks' },
+    },
+    runs: { number: 'Attempt', began: 'Began', ended: 'How it ended', steps: 'Steps', aim: 'Aim', cost: 'Cost', never: 'It did not begin', of: '{done} of {known}', costUnknown: 'Not known' },
+    around: { parent: 'Part of', children: 'Its parts', needs: 'It waits for', holds_up: 'Waits for this work', none: 'It stands alone.' },
+    aim: {
+        purpose: 'What and what for', detail: 'More about it', result: 'What is expected', question: 'Question', instructions: 'Instructions', period: 'Figures of', kind: 'How it came about', asked_by: 'Asked by', on_behalf_of: 'For', responsible: 'Answers for it', reviewer: 'Looks at the result',
+        due: 'Until', dueZone: '{day}, by the clock of {zone}', given: 'Given', department: 'Department', priority: 'Priority', risk: 'How sensitive it is', expected_outcome: 'What should come of it', look_on: 'Looked at again', plan: 'Aim', planOf: 'Number {n}', why: 'Changed because', number: 'Aim {n}, {when}', from: 'from {from} to {to}', since: 'from {from}', upTo: 'to {to}',
+    },
+    said: { question: 'Asked', answer: 'Answered', handover: 'Handed on', note: 'Noted', reason: 'Why', done: 'Done', open: 'Still open', other: 'Said', none: 'Nothing was asked or handed on.' },
+    results: {
+        title: 'What came of the work', subtitle: 'Only a final result has passed its checks. Everything else is a draft.', all: 'All', find: 'Find a result', who: 'Made by', form: 'Kind', anyForm: 'Every kind', from: 'Made from', to: 'Made until', none: 'No result yet. They stand here once an employee has finished something.', noneFits: 'No result fits what is chosen here.', showAll: 'Show all results',
+        withheld: { one: '{n} result rests on something you do not have access to and is left out.', other: '{n} results rest on something you do not have access to and are left out.' }, number: 'Result {n}', former: 'Of an earlier aim', closed: 'A result about a record that is not open to you', ofWork: 'The work',
+    },
+    form: { answer: 'Answer', report: 'Report', table: 'Table', draft: 'Draft', list: 'List', decision_paper: 'Paper for a decision' },
+    result: {
+        notThere: 'This result is not here', notThereBody: 'It belongs to another office, or it rests on something you do not have access to.', answer: 'In short', draft: 'This is a draft. It counts once it has passed.', former: 'It was made for an earlier aim of the work.', asked: 'Asked for', stands: 'How it stands',
+        disagree: 'Two answers differ', findings: 'What stands out', figures: 'Figures', noFigures: 'This result holds no figures.', advice: 'What is advised', adviceSays: 'Worked out by the skill, and yours to decide.', words: 'In the words of a model', wordsBy: 'Written by {model}, {when}. The figures above are the ones that count.',
+        basis: 'What it rests on', sources: 'Sources', noSources: 'No source is named.', coverage: 'How much was read', coverageOf: '{covered} of {of} {what}', what: { days: 'days', checks: 'checks', readings: 'readings', other: 'parts' }, unknown: 'What is not known', assumptions: 'Taken for given', checks: 'Checks', checkPassed: 'Passed', checkFailed: 'Not passed', noChecks: 'It was not checked yet.', checked: 'Checked {when}',
+        parts: 'Its parts', figure: 'Figure', value: 'Value', asOf: 'As of', source: 'Source', estimated: 'Estimated', unknownValue: 'Not known', review: 'Open the review', toWork: 'Open the work', note: 'Said about it', settled: 'Decided {when}', severity: { urgent: 'Urgent', notable: 'Worth a look', informational: 'For information', other: 'Noted' }, yes: 'Yes', no: 'No', open: 'Open', sourceKind: { report: 'Report', report_export: 'Kept report', legal_source_search: 'Legal sources', strategy_decision: 'Decision', strategy_opportunity: 'Opportunity', strategy_plan: 'Plan', strategy_channel: 'Channel', strategy_research_run: 'Research', other: 'Record' },
+        file: { title: 'Take it as a file', format: 'Format', what: 'What', whole: 'The whole result', make: 'Make the file', saved: 'The file was saved.', formats: { pdf: 'PDF', xlsx: 'Excel', csv: 'CSV' }, body: 'Your rights are asked again when it is made and when it is fetched.' },
+    },
+};
