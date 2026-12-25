@@ -419,6 +419,11 @@ A version of an employee may ask for less and never for more. Lowered here, a ce
 | Tokens of a model for one order | 200,000 | `premier.workforce.ceilings.tokens` | No further call is made for it |
 | The instructions of an employee | 4,000 characters | `TermsCheck::MOST_INSTRUCTIONS` | Refused with 422 |
 | Departments that are open in one office | 40 | `DepartmentDesk::MOST` | The same |
+| Calls to models and paid sources in one run | 40 | `premier.workforce.calls_of_a_run` | The run stops with what it has, and says so |
+| How long a result that was paid for is given again | 12 hours | `premier.workforce.kept_result_hours` | It is worked out anew. It is also when the books, the day or the rights are others |
+| Real use before a month is looked ahead to | 7 whole days | `Outlook::LEAST_DAYS` | No figure is given, and the page says why |
+| Calls paid for in that time | 10 | `Outlook::LEAST_CALLS` | The same |
+| Whole days it looks back on | 28 | `Outlook::DAYS` | What is older is not looked at |
 | Floors of the house of an office | 12 | `LayoutPlanner::FLOORS` | Whoever finds no desk stands in the lists, and whoever arranges is told |
 | Desks in the house of an office | 300 | `LayoutPlanner::PLACES` | The same |
 | Rooms on a floor somebody arranges | 20 | `LayoutBody::ROOMS` | The draft is refused in words |

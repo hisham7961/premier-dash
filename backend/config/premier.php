@@ -611,5 +611,9 @@ return [
             'pages' => 40,
             'tokens' => 200_000,
         ],
+        // Calls to models and paid sources in one run, whatever they cost.
+        'calls_of_a_run' => 40,
+        // A result that cost something is given again for as long, while the books behind it are the same.
+        'kept_result_hours' => 12,
     ],
 ];

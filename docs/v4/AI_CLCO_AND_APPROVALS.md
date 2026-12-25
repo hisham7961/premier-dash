@@ -350,6 +350,7 @@ for their own permission as well.
 | `strategy.score_model.change` | Change what each part of a score weighs | `strategy.administer` | no | once | 14 days | no |
 | `strategy.officer.mandate` | Set what the strategy adviser may do | `strategy.administer` | no | once | 14 days | no |
 | `research.budget.approve` | Approve a budget for research | `strategy.manage_research` | no | once | 14 days | no |
+| `workforce.budget.raise` | Approve what an office of the workforce may spend | `workforce.manage_budgets` | no | once | 14 days | no |
 | `strategy.guardian.change` | Change what a guardian looks for | `strategy.administer` | no | once | 14 days | no |
 | `strategy.remedy.approve` | Go ahead with a remedy | `strategy.approve`, `strategy.view_finance` | no | once | 14 days | no |
 

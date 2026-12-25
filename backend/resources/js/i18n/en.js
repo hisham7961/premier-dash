@@ -15372,6 +15372,13 @@ export default {
                         opened: 'Office of the workforce opened',
                         state_changed: 'Office of the workforce turned on, off, paused or stopped',
                     },
+                    budget: {
+                        ended: 'Budget of a workforce office ended',
+                    },
+                    cost: {
+                        billed: 'Late bill of a paid call entered',
+                        divided: 'How a group divides what its workforce costs decided',
+                    },
                     employee: {
                         drafted: 'Employee drafted',
                         renamed: 'Name or look of an employee changed',

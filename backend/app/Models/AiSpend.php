@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Research\Limits\Errand;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -54,6 +56,10 @@ class AiSpend extends Model
             'reserved_at' => 'datetime',
             'settled_at' => 'datetime',
             'units' => 'array',
+            'workforce_orders' => 'array',
+            'workforce_projects' => 'array',
+            'calls' => 'integer',
+            'billed_at' => 'datetime',
         ];
     }
 
@@ -93,6 +99,31 @@ class AiSpend extends Model
     {
         return $this->legal_entity_id === null ? null
             : Errand::ofRow((int) $this->legal_entity_id, (string) $this->module, (string) $this->run_key, $this->watchlist_id === null ? null : (int) $this->watchlist_id);
+    }
+
+    /** Whether a bill for it can be entered by hand: nobody priced it, or somebody entered one before. What the gateway measured stands. */
+    public function takesABill(): bool
+    {
+        return $this->state === self::SETTLED && (! $this->cost_known || $this->billed_at !== null);
+    }
+
+    /**
+     * What stands in the way of this bill. Less than what counts now gives room back to every limit over the call, and
+     * that is for an owner, like a budget. The same bill twice is one bill.
+     */
+    public function whyNoBill(string $usd, string $receipt, User $by): ?string
+    {
+        return match (true) {
+            ! $this->takesABill(), $this->billed_at !== null && $this->receipt === $receipt && self::asBilled($usd)->isEqualTo($this->charge()) => 'not_waiting_for_a_bill',
+            self::asBilled($usd)->isLessThan($this->charge()) && ! $by->actsAsOwner() => 'less_is_for_an_owner',
+            default => null,
+        };
+    }
+
+    /** An amount of a bill, in the digits the ledger keeps. */
+    public static function asBilled(string $usd): BigDecimal
+    {
+        return BigDecimal::of($usd)->toScale(6, RoundingMode::Up);
     }
 
     /** What this row counts against a budget: the real cost if there is one, else the estimate. */

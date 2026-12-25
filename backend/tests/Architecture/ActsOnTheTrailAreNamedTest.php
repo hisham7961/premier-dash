@@ -46,11 +46,14 @@ use App\Domain\Strategy\Guard\IncidentDesk;
 use App\Domain\Strategy\Presence\Advice\AdviceDesk;
 use App\Domain\Strategy\Presence\Findings;
 use App\Domain\Strategy\Presence\Reputation\Mentions;
+use App\Domain\Workforce\Costs\BudgetDesk;
+use App\Domain\Workforce\Costs\Division;
 use App\Domain\Workforce\Offices\OfficeTrail;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use App\Http\Controllers\Api\V1\Strategy\Know\DecidesRows;
 use App\Http\Controllers\Api\V1\Strategy\Know\FactController;
+use App\Http\Controllers\Api\V1\Workforce\Cost\CostsController;
 use App\Providers\OdooServiceProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -114,6 +117,9 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
             'legal.contract_text.approval_requested', 'legal.contract_text.put_aside', 'legal.contract_text.signed_paper_named',
         ],
         DocumentPrivilege::class => [DocumentPrivilege::MARKED, DocumentPrivilege::LIFTED, DocumentPrivilege::READ],
+        BudgetDesk::class => ['workforce.budget.ended'],
+        Division::class => ['workforce.cost.divided'],
+        CostsController::class => ['workforce.cost.billed'],
         OfficeTrail::class => [
             'workforce.office.opened', 'workforce.office.state_changed',
             'workforce.employee.drafted', 'workforce.employee.renamed', 'workforce.employee.placed', 'workforce.employee.state_changed', 'workforce.employee.retired', 'workforce.employee.brought_back',
