@@ -370,20 +370,35 @@ final class KeptCashFlowTest extends TestCase
         $ask($colleague)->assertForbidden();
     }
 
-    /** Whoever keeps an answer says what it rests on through the one place that names the reader with their view. */
+    /**
+     * Whoever keeps an answer says what it rests on through the one place that names the reader with their view, or, for
+     * a figure of a company, through the scope it was asked over with every right the reader has on record.
+     */
     #[Test]
     public function nobody_keeps_an_answer_without_saying_for_whom(): void
     {
+        $says = [
+            'CashFlowEngine' => ['$this->rests->of($context)'],
+            'CompanyFigures' => ['$over->user->authorityOnRecord()', '$over->fingerprint(hash(\'sha256\', implode(\',\', $may)))', '$this->moved->stateOf($companies)'],
+            'LawForTheCenter' => ['$this->rests->behind(EntityBooks::verifiedCompanies($company), $reader, entityIds: [(int) $company->id])'],
+            'LegalProductPriorityController' => ['$rests->behind('],
+            'LegalTaxReconciliationController' => ['$rests->behind('],
+        ];
         $callers = [];
 
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path(), \FilesystemIterator::SKIP_DOTS)) as $file) {
-            if (str_contains((string) file_get_contents((string) $file), 'KeptAnswer::of(')) {
-                $callers[] = basename((string) $file, '.php');
-                self::assertMatchesRegularExpression('/\$rests->behind\(|\$this->rests->of\(\$context\)/', (string) file_get_contents((string) $file), (string) $file);
+            $source = (string) file_get_contents((string) $file);
+
+            if (str_contains($source, 'KeptAnswer::of(')) {
+                $callers[] = $caller = basename((string) $file, '.php');
+
+                foreach ($says[$caller] ?? [] as $part) {
+                    self::assertStringContainsString($part, $source, $caller);
+                }
             }
         }
 
         sort($callers);
-        self::assertSame(['CashFlowEngine', 'LegalProductPriorityController', 'LegalTaxReconciliationController'], $callers);
+        self::assertSame(array_keys($says), $callers);
     }
 }

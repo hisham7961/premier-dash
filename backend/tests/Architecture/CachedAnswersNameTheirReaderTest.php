@@ -27,7 +27,8 @@ final class CachedAnswersNameTheirReaderTest extends TestCase
         // Its scope is a snapshot with no fingerprint of its own, so the key writes the parts out.
         'Domain/Quality/QualityCache.php' => ["':c'.implode('.', \$companies)", "':n'.implode('.', \$connections)", '$permissions'],
         // Whoever keeps an answer says what it rests on through `Legal\Tower\RestsOn::behind()`, which names the
-        // reader with their rights and view: `KeptCashFlowTest` holds every caller to it.
+        // reader with their rights and view, or for a figure of a company through the fingerprint of its scope with
+        // every right on record: `KeptCashFlowTest` holds each caller to its own.
         // The brief, who asked, for whom and the words of it, so that one request sent twice is one task.
         'Domain/Strategy/Office/BriefWork.php' => ['[$brief->id, $by->id, $for?->id, $ask->title, $ask->detail, $ask->targetOn]'],
         // The reader with every permission and company of theirs, beside the company, its day, its profile and what was written of it last.

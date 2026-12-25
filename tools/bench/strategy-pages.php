@@ -21,6 +21,7 @@ declare(strict_types=1);
  *
  * It ends with 1 where an address breaks or answers with nothing it should have. A budget passed over is named, not hidden.
  */
+use App\Domain\Strategy\Markets\PartnerDesk;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Console\Kernel;
@@ -88,7 +89,9 @@ $most = static fn (string $table, string $child, string $column): int|string|nul
 $last = static fn (string $table, string $and = 'true'): int|string|null => $one("select id from {$table} where legal_entity_id = ? and {$and} order by id desc limit 1", [$entity]);
 $records = [
     'entity' => $entity,
-    'party' => $one('select strategy_party_id as id from strategy_rival_changes where legal_entity_id = ? group by 1 order by count(*) desc, 1 limit 1', [$entity]),
+    // One that is a competitor and a partner, because both pages show it. The research beside it adds changes to others.
+    'party' => $one("select strategy_party_id as id from strategy_rival_changes c where legal_entity_id = ? group by 1 order by exists (select 1 from strategy_party_roles r where r.strategy_party_id = c.strategy_party_id
+        and r.role in ('".implode("', '", PartnerDesk::ROLES)."')) desc, count(*) desc, 1 limit 1", [$entity]),
     'opportunity' => $most('strategy_opportunities', 'strategy_opportunity_signs', 'opportunity_id'), 'paper' => $most('strategy_papers', 'strategy_paper_versions', 'strategy_paper_id'),
     'plan' => $most('strategy_plans', 'strategy_plan_readings', 'strategy_plan_id'), 'decision' => $most('strategy_decisions', 'strategy_decision_steps', 'decision_id'),
     'session' => $most('strategy_board_sessions', 'strategy_board_voices', 'session_id'), 'incident' => $most('strategy_incidents', 'strategy_incident_steps', 'incident_id'),
