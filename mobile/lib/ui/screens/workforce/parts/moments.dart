@@ -61,7 +61,7 @@ class SinceWhen extends StatelessWidget {
 class EventLine extends StatelessWidget {
   const EventLine(this.events, {super.key, this.most = 8, this.tap});
 
-  /// `[{seq, type, at, who, about: {title, title_ar, to}, facts: {stage, state, step, steps}}]`, the newest
+  /// `[{seq, type, at, who, about: {title, title_ar, to}, facts: {to, steps_done, steps_known, why}}]`, the newest
   /// first as the server sends them.
   final Object? events;
   final int most;
@@ -73,6 +73,7 @@ class EventLine extends StatelessWidget {
       'order.stage' => (StateOf.order, facts['stage']),
       'deployment.stage' => (StateOf.deployment, facts['state']),
       'version.stage' => (StateOf.version, facts['state']),
+      'project.stage' => (StateOf.project, facts['state']),
       _ => (null, null),
     };
     final Object? state = to ?? facts['to'];
@@ -102,7 +103,8 @@ class EventLine extends StatelessWidget {
             children: [
               ProseText(momentOf(context, event['at']), style: theme.bodySmall),
               ProseText(_says(strings, event), style: theme.bodyMedium),
-              if (_movedTo(event) case (final of, final state)) StateMark(of, state),
+              if (_movedTo(event) case (final of, final state))
+                StateMark(of, state, why: event['why']),
               if (mapOrNull(event['about']) case final about?)
                 LinkText(
                   isolated(inLanguage(strings, about['title'], about['title_ar']) ?? ''),
@@ -127,8 +129,9 @@ class EventLine extends StatelessWidget {
         'workforce.parts.events.${'${event['type']}'.replaceFirst('.', '_')}',
         strings('workforce.parts.events.other'),
       ),
-      if (facts case {'step': final Object step, 'steps': final Object steps})
-        strings('workforce.parts.events.step', {'n': step, 'of': steps}),
+      if ((facts['steps_done'], facts['steps_known']) case (final num done, final num known)
+          when done > 0 && known > 0)
+        strings('workforce.parts.events.step', {'n': done, 'of': known}),
       if (event['type'] == 'deployment.placed') ..._placed(strings, event),
       if (event['level'] case final Object level)
         strings('workforce.parts.events.to_level', {'n': level}),

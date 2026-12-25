@@ -4,14 +4,6 @@ library;
 
 const workforceStillToCome = <String>{
   'workforce',
-  'workforce.work',
-  'workforce.work.item',
-  'workforce.ask',
-  'workforce.projects',
-  'workforce.projects.item',
-  'workforce.results',
-  'workforce.results.item',
-  'workforce.mine',
 };
 
 /// Pages this app has and the table of the server names not yet, while the pieces of the center are joined one

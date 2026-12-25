@@ -42,14 +42,18 @@ String? riskTold(Strings strings, Object? risk) =>
 
 /// One piece of work in a line: what, who has it, where it stands, how far it is and until when.
 class OrderRow extends StatelessWidget {
-  const OrderRow(this.order, {super.key, this.isOwn = false, this.tap});
+  const OrderRow(this.order, {super.key, this.isOwn = false, this.tap, this.children = const []});
 
-  /// `{id, title, title_ar, who, stage, why, steps_done, steps_known, due, is_overdue, priority, to}`.
+  /// `{id, title, title_ar, who, stage, why, steps_done, steps_known, due, is_overdue, priority, to}`. Work of
+  /// another center has `of: 'task'` and says where it is `from`; `no_steps` where nobody counts any.
   final Json order;
 
   /// Without who has it, on the page of that person.
   final bool isOwn;
   final VoidCallback? Function(String? link)? tap;
+
+  /// What else is said or can be done in it, beneath everything.
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +66,13 @@ class OrderRow extends StatelessWidget {
       onTap: tap?.call(order['to'] as String?),
       quiet: isOver,
       chips: [
-        StateMark(StateOf.order, order['stage'], why: order['why']),
+        StateMark(
+          order['of'] == 'task' ? StateOf.task : StateOf.order,
+          order['stage'],
+          why: order['why'],
+        ),
+        if (order['from'] case final String from)
+          Text(from, style: Theme.of(context).textTheme.bodySmall),
         ?priorityChip(strings, order['priority']),
         if (due != null)
           Text(
@@ -74,8 +84,9 @@ class OrderRow extends StatelessWidget {
       ],
       lines: [if (!isOwn) nameOrNobody(strings, order['who'])],
       children: [
-        if (!isOver)
+        if (!isOver && order['no_steps'] != true)
           StepsDone(done: order['steps_done'] as int?, known: order['steps_known'] as int?),
+        ...children,
       ],
     );
   }

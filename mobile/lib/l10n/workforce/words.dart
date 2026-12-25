@@ -24,6 +24,7 @@ import 'studio.dart';
 import 'studio_phone.dart';
 import 'talk.dart';
 import 'work.dart';
+import 'work_phone.dart';
 
 const Map<String, String> workforceEn = {
   ...shellEn,
@@ -36,6 +37,7 @@ const Map<String, String> workforceEn = {
   ...studioPhoneEn,
   ...skillsEn,
   ...workEn,
+  ...workPhoneEn,
   ...opsEn,
   ...talkEn,
   ...academyEn,
@@ -59,6 +61,7 @@ const Map<String, String> workforceAr = {
   ...studioPhoneAr,
   ...skillsAr,
   ...workAr,
+  ...workPhoneAr,
   ...opsAr,
   ...talkAr,
   ...academyAr,
