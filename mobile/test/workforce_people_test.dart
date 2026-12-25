@@ -33,7 +33,11 @@ final _answers = <String, Object>{
   '$_office/employees': employeesAnswer,
   '$_office/deployments/12': {'data': wholeEmployee},
   '$_office/people': peopleAnswer,
-  '$_office/people/3': {'data': wholeColleague},
+  '$_office/colleagues/7': wholePerson(),
+  '$_office/deployments/12/history': historyOfLayla,
+  '$_office/deployments/12/officer': officerOfLayla,
+  '$_office/performance/12': performanceOfLayla,
+  '$_office/knowledge': const {'data': <Object>[], 'meta': <String, Object>{}},
   '$_office/people/candidates': candidatesAnswer,
 };
 
@@ -170,11 +174,7 @@ void main() {
         ),
         (
           'person',
-          <String, Object>{
-            '$_office/people': {
-              'data': {'may': <String>[], 'people': <Object>[]},
-            },
-          },
+          <String, Object>{'$_office/colleagues/7': 404},
           'This person is no colleague of this office',
         ),
       ]) {
@@ -265,10 +265,24 @@ void main() {
     });
 
     testWidgets('that has work in hand is not retired before somebody takes over', (tester) async {
+      var left = <Object>[
+        {
+          'order': {'title': 'Close the month', 'title_ar': 'إقفال الشهر'},
+          'why': [
+            {'en': 'It is being written.', 'ar': 'يُكتب الآن.'},
+          ],
+        },
+      ];
       final screen = await open(
         tester,
         'employee',
         answers: {
+          '$_office/deployments/12': {
+            'data': {...wholeEmployee, 'in_hand': 2},
+          },
+          'POST $_office/deployments/12/hand-over': (Asked _) => {
+            'data': {'handed': <Object>[], 'left': left},
+          },
           '$_office/deployments/12/moves': (Asked one) async => {
             'data': wouldChange(
               to: 'retired',
@@ -292,15 +306,111 @@ void main() {
       expect(screen.says('2 pieces of work are in its hands.'), isTrue);
       expect(screen.isShut('Retire it'), isTrue);
 
+      // Its work goes to a person, and whom it reviews to an employee.
+      await tester.tap(find.text('Nobody').first);
+      await screen.settle();
+      await screen.tap('هدى سالم');
+      expect(screen.says('Say who takes that over.'), isTrue);
       await screen.tap('Nobody');
       await screen.tap('Omar');
       expect(screen.says('Say who takes that over.'), isFalse);
       await screen.enter('Reason', 'Not needed');
       await screen.tap('Retire it');
+      expect(screen.says('Still needed: What is done so far.'), isTrue);
+      expect(screen.asked.where((one) => one.method == 'POST'), isEmpty);
+
+      // What stays with it keeps it here, and is said.
+      await screen.enter('What is done so far', 'Half of it');
+      await screen.tap('Retire it');
+      expect(screen.says('Close the month: It is being written.'), isTrue);
+      final handed = screen.asked.singleWhere((one) => one.method == 'POST');
+      expect(handed.path, '$_office/deployments/12/hand-over');
+      expect(handed.body, {'to': 'u7', 'reviews': 'd13', 'done': 'Half of it'});
+
+      left = [];
+      await screen.tap('Retire it');
       expect(
-        screen.asked.singleWhere((one) => one.method == 'POST').body,
-        containsPair('successor_deployment_id', 13),
+        screen.asked.lastWhere((one) => one.method == 'POST').body,
+        allOf(containsPair('successor_deployment_id', 13), containsPair('to', 'retired')),
       );
+    });
+
+    testWidgets('is promoted after what it changes was read, with a reason', (tester) async {
+      final screen = await open(
+        tester,
+        'employee',
+        answers: {
+          '$_office/deployments/12/moves': (Asked one) async => {
+            'data': {
+              ...wouldChange(to: 'promotion', needsReason: true),
+              'changes': [
+                {
+                  'what': 'title',
+                  'from': {'name': 'Accountant', 'name_ar': 'محاسبة'},
+                  'to': {'name': 'Senior accountant', 'name_ar': 'محاسبة أولى'},
+                },
+                {'what': 'next_level', 'from': null, 'to': 3},
+              ],
+            },
+          },
+          'POST $_office/deployments/12/promotion': {'data': wholeEmployee},
+        },
+      );
+      await screen.act('Promote');
+      await screen.enter('Title, in English', 'Senior accountant');
+      await screen.tap('Read what it changes');
+      expect(screen.asked.last.query, {'to': 'promotion', 'title_en': 'Senior accountant'});
+      expect(screen.says('Then: Senior accountant'), isTrue);
+      expect(screen.says('Level once approved'), isTrue);
+      await screen.tap('Promote');
+      expect(screen.asked.where((one) => one.method == 'POST'), isEmpty);
+      await screen.enter('Reason', 'A good quarter');
+      await screen.tap('Promote');
+      expect(screen.asked.singleWhere((one) => one.method == 'POST').body, {
+        'title_en': 'Senior accountant',
+        'lock_version': 5,
+        'reason': 'A good quarter',
+      });
+    });
+
+    testWidgets('tells its history with the reasons, and what of its place changed', (
+      tester,
+    ) async {
+      final screen = await open(tester, 'employee');
+      expect(screen.asked.where((one) => one.path.endsWith('/history')), isEmpty);
+      await screen.tap('History');
+      expect(screen.says('Its work was right for a quarter.'), isTrue);
+      expect(screen.says('Finance'), isTrue);
+    });
+
+    testWidgets('that is an officer tells what its own center says', (tester) async {
+      final screen = await open(
+        tester,
+        'employee',
+        answers: {
+          '$_office/deployments/12': {
+            'data': {...wholeEmployee, 'officer': 'legal'},
+          },
+        },
+      );
+      expect(screen.says('Rests until its next turn'), isTrue);
+      expect(screen.says('Paused until 28 Dec 2026'), isTrue);
+      expect(screen.says('This center is not open to you.'), isTrue);
+      final other = await open(tester, 'employee');
+      expect(other.asked.where((one) => one.path.endsWith('/officer')), isEmpty);
+    });
+
+    testWidgets('has its performance told only to whoever may read it', (tester) async {
+      final screen = await open(tester, 'employee');
+      await screen.tap('Memory and performance');
+      expect(screen.says('98.4%'), isTrue);
+      expect(screen.says('2 of 9'), isTrue);
+      expect(screen.says('Not known'), isTrue);
+
+      final closed = await open(tester, 'employee', answers: {'$_office/performance/12': 403});
+      await closed.tap('Memory and performance');
+      expect(closed.lines.where((line) => line == 'Performance'), isEmpty);
+      expect(closed.says('It has learned nothing here yet.'), isTrue);
     });
 
     testWidgets('has its place changed with only what is another', (tester) async {
@@ -368,6 +478,9 @@ void main() {
         tester,
         'employee',
         answers: {
+          'POST $_office/deployments/12/hand-over': const {
+            'data': {'handed': <Object>[], 'left': <Object>[]},
+          },
           '$_office/deployments/12/moves': (Asked one) async => {
             'data': wouldChange(to: 'transfer', needsReason: true),
           },
@@ -383,9 +496,11 @@ void main() {
       await screen.act('Move it to another office');
       await screen.tap('Choose an office');
       await screen.tap('Second Retail');
+      // Two pieces of work stand open with it here, and they stay here with somebody else.
+      await screen.enter('What is done so far', 'Counted twice');
       await screen.enter('Reason', 'More work there');
       await screen.tap('Move it to another office');
-      expect(screen.asked.singleWhere((one) => one.method == 'POST').body, {
+      expect(screen.asked.singleWhere((one) => one.path.endsWith('/transfer')).body, {
         'lock_version': 5,
         'office_id': 22,
         'reason': 'More work there',
@@ -484,7 +599,7 @@ void main() {
         tester,
         'person',
         answers: {
-          'PUT $_office/people/3/standing': {'data': wholeColleague},
+          'PUT $_office/people/3/standing': {'data': colleagueRow()},
         },
       );
       expect(screen.says('Busy, until'), isTrue);
@@ -506,20 +621,136 @@ void main() {
         tester,
         'person',
         answers: {
-          '$_office/people/3': {
-            'data': {
-              ...wholeColleague,
+          '$_office/colleagues/7': wholePerson(
+            part: const {
               'standing': null,
               'standing_until': null,
               'standing_at': null,
               'may': <String>[],
             },
-          },
+          ),
         },
       );
 
       expect(screen.says('Has not said whether they are there'), isTrue);
       expect(screen.says('Whether I am there'), isFalse);
+    });
+
+    testWidgets('who begins later or whose last day is over is said to, with the day', (
+      tester,
+    ) async {
+      final later = await open(
+        tester,
+        'person',
+        answers: {
+          '$_office/colleagues/7': wholePerson(
+            part: const {
+              'here': false,
+              'begins_later': true,
+              'from_on': '2027-02-01',
+              'may': <String>[],
+            },
+          ),
+        },
+      );
+      expect(later.says('Begins on 1 Feb 2027.'), isTrue);
+
+      final over = await open(
+        tester,
+        'person',
+        answers: {
+          '$_office/colleagues/7': wholePerson(
+            part: const {
+              'here': false,
+              'begins_later': false,
+              'until_on': '2026-12-20',
+              'may': ['leave'],
+            },
+          ),
+        },
+      );
+      expect(over.says('Worked here until 20 Dec 2026.'), isTrue);
+      expect(over.says('Busy'), isFalse);
+    });
+
+    testWidgets('hands over their work, what they answer for and what they review to others', (
+      tester,
+    ) async {
+      final screen = await open(
+        tester,
+        'person',
+        answers: {
+          '$_office/colleagues/7': wholePerson(
+            over: const {
+              'in_hand': 1,
+              'to_review': 2,
+              'may': ['hand_over'],
+            },
+          ),
+          'POST $_office/people/3/hand-over': {
+            'data': {
+              'handed': <Object>[],
+              'left': [
+                {
+                  'order': null,
+                  'why': [
+                    {'en': 'It is being written.', 'ar': 'يُكتب الآن.'},
+                  ],
+                },
+              ],
+            },
+          },
+        },
+      );
+      await screen.act('Hand over their work');
+      // They answer for nothing that is open, so nobody is asked for that.
+      expect(screen.says('Who answers for it from now on'), isFalse);
+      await screen.tap('Who has it from now on');
+      await screen.tap('Layla');
+      await screen.tap('Who reviews from now on what they were to review');
+      await screen.tap('Omar');
+      await screen.enter('What is done so far', 'The first half');
+      await screen.tap('Hand over');
+      expect(screen.asked.singleWhere((one) => one.method == 'POST').body, {
+        'to': 'd12',
+        'reviews': 'd13',
+        'done': 'The first half',
+      });
+      expect(screen.says('This stayed'), isTrue);
+      expect(screen.says('Work that is not open to you: It is being written.'), isTrue);
+    });
+
+    testWidgets('who only reaches the office can be taken in from their page', (tester) async {
+      final screen = await open(
+        tester,
+        'person',
+        answers: {
+          '$_office/colleagues/7': wholePerson(
+            over: const {
+              'colleague': null,
+              'may': ['take_in'],
+              'may_approve': [
+                {
+                  'key': 'workforce_budget_raise',
+                  'may': false,
+                  'why': 'without_the_permission',
+                  'permission': {'name': 'Set budgets', 'name_ar': 'تحديد الميزانيات'},
+                },
+              ],
+            },
+          ),
+          'POST $_office/people': {'data': <String, Object>{}},
+        },
+      );
+      expect(screen.says('Reaches this office and has no part in it yet.'), isTrue);
+      expect(screen.says('Set budgets'), isTrue);
+      await screen.tap('Take in a colleague');
+      await tester.tap(find.text('Take in a colleague').last);
+      await screen.settle();
+      expect(
+        screen.asked.singleWhere((one) => one.method == 'POST').body,
+        allOf(containsPair('user_id', 7), containsPair('part', 'member')),
+      );
     });
   });
 
@@ -539,21 +770,6 @@ void main() {
 
       return staff;
     }
-
-    testWidgets('finds a colleague by their account, among those who left as well', (tester) async {
-      final staff = await of(tester, {
-        '$_office/people': (Asked one) async => one.query['former'] == null
-            ? {
-                'data': {'may': <String>[], 'people': <Object>[]},
-              }
-            : peopleAnswer,
-      });
-
-      await tester.runAsync(() async {
-        expect((await staff.colleagueOf(7))?['id'], 3);
-        expect(await staff.colleagueOf(99), isNull);
-      });
-    });
 
     testWidgets('chooses among the colleagues where the list of candidates is closed', (
       tester,

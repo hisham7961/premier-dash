@@ -1,0 +1,128 @@
+/// How the quality of an office is written: the mark of each word the server says, and what a measure comes to.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/money.dart';
+import '../../../../l10n/strings.dart';
+import '../../../../models/compliance.dart' show Signal;
+import '../../../../models/json.dart';
+import '../../../../models/papers.dart';
+import '../../../widgets/primitives.dart';
+import '../../legal/act_sheet.dart' show formatsOf;
+import '../../strategy/parts/words.dart' show countOf;
+import '../parts/moments.dart' show dayOf;
+import '../parts/said_mark.dart';
+
+String qualitySay(Strings strings, String key, [Map<String, Object?>? args]) =>
+    strings('workforce.quality.$key', args);
+
+/// `{code, en, ar}` in the reader's language, or null.
+String? saidIn(Strings strings, Object? word) =>
+    word is Map ? inLanguage(strings, word['en'], word['ar']) : null;
+
+const _pending = Icons.schedule_rounded;
+const _check = Icons.check_rounded;
+const _close = Icons.close_rounded;
+const _alert = Icons.priority_high_rounded;
+const _again = Icons.sync_rounded;
+const _note = Icons.menu_book_outlined;
+const _free = Icons.circle_outlined;
+const _unknown = Icons.remove_rounded;
+
+const _marks = <String, Map<String, (Signal, IconData)>>{
+  'review': {
+    'waiting': (Signal.warning, _pending),
+    'given': (Signal.positive, _check),
+    'withdrawn': (Signal.none, _close),
+  },
+  'verdict': {
+    'accepted': (Signal.positive, _check),
+    'returned': (Signal.warning, _again),
+    'refused': (Signal.danger, _close),
+    'cannot_say': (Signal.none, _unknown),
+    'this_one_holds': (Signal.positive, _check),
+    'the_other_holds': (Signal.danger, _close),
+    'both_stand': (Signal.warning, _alert),
+    'came_true': (Signal.positive, _check),
+    'partly': (Signal.warning, _alert),
+    'did_not': (Signal.danger, _close),
+  },
+  'check': {
+    'passed': (Signal.positive, _check),
+    'noted': (Signal.info, _note),
+    'failed': (Signal.danger, _alert),
+    'not_applicable': (Signal.none, _free),
+  },
+  'severity': {
+    'note': (Signal.none, _note),
+    'minor': (Signal.info, _note),
+    'material': (Signal.warning, _alert),
+    'critical': (Signal.danger, _alert),
+  },
+  'measure': {
+    'verified': (Signal.positive, _check),
+    'sampled': (Signal.info, Icons.fact_check_outlined),
+    'self': (Signal.none, _free),
+    'pending': (Signal.warning, _pending),
+    'unavailable': (Signal.none, _unknown),
+  },
+  'fit': {
+    'good_enough': (Signal.positive, _check),
+    'not_good_enough': (Signal.danger, _close),
+    'cannot_say': (Signal.none, _unknown),
+  },
+  'advice': {
+    'train': (Signal.info, _note),
+    'specialise': (Signal.info, Icons.tune_rounded),
+    'join': (Signal.none, _again),
+    'move_work': (Signal.warning, _again),
+    'hold': (Signal.danger, Icons.pause_rounded),
+    'retire': (Signal.none, Icons.power_settings_new_rounded),
+    'share': (Signal.none, _free),
+  },
+};
+
+/// A word of the server with its mark: `SaidMark(word)` of a verdict, a check, a measure …
+SaidMark saidMark(Strings strings, String of, Object? word) {
+  final (signal, icon) = _marks[of]![mapOrNull(word)?['code']] ?? (Signal.none, _unknown);
+
+  return SaidMark(saidIn(strings, word) ?? strings('strategy.parts.notKnown'), signal, icon);
+}
+
+/// `90.0` as `90%`, and `92.5` as `92.5%`; null where there is none.
+String? shareSaid(BuildContext context, Object? share) {
+  final value = Decimal.tryParse(share);
+  if (value == null) return null;
+  final isWhole = (double.tryParse('$share') ?? 0) % 1 == 0;
+
+  return isolated('${formatsOf(context).decimal(value, places: isWhole ? 0 : 1)}%');
+}
+
+/// `18 of 20`, or null where nothing was counted.
+String? countsSaid(BuildContext context, Json measure) {
+  final (of, all) = (measure['numerator'], measure['denominator']);
+
+  return of == null || all is! num || all <= 0
+      ? null
+      : qualitySay(Strings.of(context), 'of', {
+          'n': countOf(context, of),
+          'all': countOf(context, all),
+        });
+}
+
+/// What a measure comes to: its share, or its counts where too little was counted for one, or null where
+/// nothing was.
+String? measuredSaid(BuildContext context, Json measure) =>
+    shareSaid(context, measure['share']) ?? countsSaid(context, measure);
+
+/// The goal of a measure as a plain percent.
+String goalSaid(BuildContext context, Object? target) => shareSaid(context, target) ?? '';
+
+/// `{name, name_ar}` and `{how, how_ar}` of a check or a measure.
+String namedIn(Strings strings, Json one) => inLanguage(strings, one['name'], one['name_ar']) ?? '';
+String? howIn(Strings strings, Json one) => inLanguage(strings, one['how'], one['how_ar']);
+
+/// `24 Sep – 22 Dec`: each day apart, so that the first is read first in both directions.
+String daysSaid(BuildContext context, Object? from, Object? until) =>
+    '${dayOf(context, from)} – ${dayOf(context, until)}';
