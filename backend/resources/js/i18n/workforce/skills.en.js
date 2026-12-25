@@ -2,7 +2,7 @@ export default {
     pages: { skills: 'Skills', skill: 'Skill', reviews: 'Reviewing skills' },
     subtitle: 'What the AI employees can do, from the services Premier Dash already has. A skill reads and prepares; it changes nothing in Odoo and sends nothing outside.',
     shelves: { finance: 'Finance', trade: 'Trade', law: 'Law and compliance', strategy: 'Strategy and market', work: 'Everyday work' },
-    leaves: { none: 'Nothing, it only reads', draft: 'A draft', task: 'A task', notice: 'A message or a notice inside Premier Dash' },
+    leaves: { none: 'Only reads', draft: 'A draft', task: 'A task', notice: 'A message or a notice inside Premier Dash' },
     looks: { none: 'Nobody has to', checks: 'Automatic checks', person: 'A person', qualified: 'A qualified person' },
     costs: { none: 'Nothing', model: 'Use of an AI model', research: 'The research budget' },
     data: { public: 'Public', internal: 'Internal', confidential: 'Confidential', restricted: 'Restricted' },
@@ -13,6 +13,7 @@ export default {
     },
     stands: { label: 'Whether it can be used here', all: 'All', ready: 'Ready', missing: 'Something is missing', refused: 'Not permitted to you', closed: 'Not on' },
     list: {
+        costs: 'Costs: {what}', looks: 'Looked at by: {who}',
         skill: 'Skill', stands: 'In this office', held: 'Who has it', nobody: 'Nobody yet', holders: { one: '{n} employee', other: '{n} employees' },
         none: 'The library holds no skill yet.', noneFits: 'No skill fits what is chosen above.',
         toReview: { one: 'Review {n} waiting skill', other: 'Review {n} waiting skills' },
@@ -24,9 +25,9 @@ export default {
     },
     terms: {
         title: 'What it does', note: 'Having a skill gives no right. The rights of whoever asks are checked again at each use.',
-        leaves: 'Leaves behind', gives: 'Gives', takes: 'Is asked with', data: 'Data', reach: 'Reads', costs: 'Costs', looks: 'Looks at the result',
+        leaves: 'Leaves behind', gives: 'Gives', takes: 'Takes', data: 'Data', reach: 'Reads', costs: 'Costs', looks: 'Looks at the result',
         rights: 'Asks for the right to', more: 'Gives more with the right to', needs: 'Has to be there', worksFor: 'Departments', suits: 'Made for these activities',
-        noRight: 'No right besides the center itself', always: '{what} (always)', any: { figures: 'Figures, as the records have them', tables: 'Tables, as the records have them' },
+        noRight: 'No right besides the center itself', always: '{what} (always)', any: { both: 'Figures and tables, as the records have them', figures: 'Figures, as the records have them', tables: 'Tables, as the records have them' },
     },
     holders: {
         title: 'Who has it here', none: 'No employee of this office has this skill.', older: 'Reviewed with version {n}, now it is {now}: may read with it and draft nothing',

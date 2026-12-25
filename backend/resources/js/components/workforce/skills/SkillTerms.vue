@@ -22,10 +22,11 @@ const named = (items) => listed((items ?? []).map(nameOf));
 
 /** Null is what the data has, whatever that is; an empty list is none of them. */
 const given = (what) => (props.skill.gives[what] === null ? word(`any.${what}`) : named(props.skill.gives[what]));
+const gives = computed(() => (props.skill.gives.figures === null && props.skill.gives.tables === null ? word('any.both') : listed([given('figures'), given('tables')].filter(Boolean))));
 
 const facts = computed(() => [
     { key: 'leaves', value: t(`workforce.skills.leaves.${props.skill.effect}`) },
-    { key: 'gives', value: listed([given('figures'), given('tables')].filter(Boolean)) },
+    { key: 'gives', value: gives.value },
     { key: 'takes', value: listed(props.skill.takes.map((one) => (one.required ? t('workforce.skills.terms.always', { what: nameOf(one) }) : nameOf(one)))) },
     { key: 'data', value: t(`workforce.skills.data.${props.skill.data}`) },
     { key: 'reach', value: t(`workforce.skills.reach.${props.skill.reach}`) },

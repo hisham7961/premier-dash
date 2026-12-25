@@ -12,7 +12,7 @@ use App\Domain\Workforce\Staff\TemplateCatalogue;
 final readonly class SkillShown
 {
     /** What a department of the library is called among those of an office, where the two are called differently. */
-    private const DEPARTMENT_OF = ['legal' => 'law', 'commercial' => 'commerce'];
+    public const DEPARTMENT_OF = ['legal' => 'law', 'commercial' => 'commerce'];
 
     /** A period is asked for in one of two ways, and is one thing to whoever asks. */
     private const PERIOD = ['range', 'from', 'to'];

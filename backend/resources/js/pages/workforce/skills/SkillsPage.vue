@@ -45,15 +45,18 @@ const leavesChoices = computed(() => [any('leaves'), ...EFFECTS.map((value) => (
 const hidden = computed(() => ['field', 'leaves'].filter((key) => filters.value[key]).length);
 
 const columns = computed(() => [
-    { key: 'skill', label: word('list.skill'), primary: true, prose: true, width: '34%' },
+    { key: 'skill', label: word('list.skill'), primary: true, prose: true, width: '42%' },
     { key: 'stands', label: word('list.stands'), prose: true },
-    { key: 'leaves', label: word('terms.leaves'), nothing: (row) => row.effect === 'none' },
-    { key: 'looks', label: word('terms.looks'), nothing: (row) => ['none', 'checks'].includes(row.review) },
-    { key: 'costs', label: word('terms.costs'), nothing: (row) => row.cost === 'none' },
+    { key: 'leaves', label: word('terms.leaves'), prose: true },
     { key: 'held', label: word('list.held'), sentence: true, numeric: true },
 ]);
 /** What is missing, by name; any other reason in the server's sentence. */
 const whyNot = (row) => (row.missing.length > 0 ? formatList(row.missing.map(({ said }) => saidIn(said, locale.value)), locale.value) : null);
+/** What it costs and who looks at its result, where that is more than nothing and the automatic checks. */
+const terms = (row) => [
+    row.cost === 'none' ? null : word('list.costs', { what: word(`costs.${row.cost}`) }),
+    ['none', 'checks'].includes(row.review) ? null : word('list.looks', { who: word(`looks.${row.review}`) }),
+].filter(Boolean);
 const held = (row) => (row.held_by === 0 ? word('list.nobody') : tn('workforce.skills.list.holders', row.held_by));
 </script>
 
@@ -86,9 +89,7 @@ const held = (row) => (row.held_by === 0 ? word('list.nobody') : tn('workforce.s
           <span class="purpose">{{ inLocale(row, 'purpose', locale) }}</span>
         </template>
         <template #cell-stands="{ row }"><StateMark of="skill" :state="standingOf(row)" :why="whyNot(row)" /></template>
-        <template #cell-leaves="{ row }">{{ word(`leaves.${row.effect}`) }}</template>
-        <template #cell-looks="{ row }">{{ word(`looks.${row.review}`) }}</template>
-        <template #cell-costs="{ row }">{{ word(`costs.${row.cost}`) }}</template>
+        <template #cell-leaves="{ row }">{{ word(`leaves.${row.effect}`) }}<span v-for="line in terms(row)" :key="line" class="purpose">{{ line }}</span></template>
         <template #cell-held="{ row }">{{ held(row) }}</template>
       </DataTable>
     </WorkforceRegion>

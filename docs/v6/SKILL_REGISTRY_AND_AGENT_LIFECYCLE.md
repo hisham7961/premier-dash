@@ -51,6 +51,12 @@ calls no skill: a skill is called by the runtime of the workforce and by nothing
 | Checked | `premier:workforce-skills` holds each to its contract once a day. One that fails goes off, and that is on the audit trail |
 | Turned off | By a person, with a reason, for every office at once. A new version does not turn it on again. A review does |
 
+### Where it is seen
+
+`/workforce/skills` shows the library as it stands in the office in view: ready, or why not and what is missing. One skill has its own page, with what it
+takes and gives in words, who of the office has it, how it was used lately and its versions. `/workforce/skills/review` is for whoever governs:
+each waiting version is opened and read, and what was read is put on together with one note and one password. No page runs a skill.
+
 ## The life of an AI employee
 
 A template or a person's wish becomes a draft of terms: duties, skills by key and version, permissions and limits. The

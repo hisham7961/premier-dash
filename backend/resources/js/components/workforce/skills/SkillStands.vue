@@ -48,5 +48,5 @@ const lacks = computed(() => formatList(props.skill.lacks.map((one) => asWritten
 .stands p { margin: 0 0 8px; }
 .stands h3 { margin: 14px 0 4px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
 .stands ul { margin: 0; padding-inline-start: 18px; }
-.stands__instead a { display: inline-flex; align-items: center; min-height: 32px; }
+.stands__instead a { display: inline-flex; align-items: center; min-height: 32px; color: var(--brand-ink); font-weight: 600; }
 </style>

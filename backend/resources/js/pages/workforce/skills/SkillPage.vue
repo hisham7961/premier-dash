@@ -50,30 +50,30 @@ const holders = computed(() => (skill.value?.holders ?? []).map((one) => ({ ...o
     </template>
 
     <RecordState page :resource="here" :title="word('page.notThere')" :body="word('page.notThereBody')">
-      <WorkforceRegion :title="word('here.title')"><SkillStands :skill="skill" /></WorkforceRegion>
-      <WorkforceRegion :title="word('terms.title')" :subtitle="word('terms.note')"><SkillTerms :skill="skill" /></WorkforceRegion>
-
-      <WorkforceRegion :title="word('holders.title')" :is-empty="() => holders.length === 0" :empty="word('holders.none')">
-        <ul class="holders">
-          <li v-for="one in holders" :key="one.deployment">
-            <WhoLine :who="one.who" />
-            <StateMark of="deployment" :state="one.state" :why="one.is_older ? word('holders.older', { n: one.version, now: skill.version }) : null" />
-          </li>
-        </ul>
-      </WorkforceRegion>
-      <p class="ask">{{ word('holders.how') }} <OpenableLink to="/workforce/work">{{ word('holders.toWork') }}</OpenableLink></p>
-
-      <WorkforceRegion :title="word('uses.title')"><SkillUses :uses="skill.uses" /></WorkforceRegion>
-      <WorkforceRegion :title="word('versions.title')" :subtitle="word('versions.note')" :resource="shared" :rows="2"><SkillVersions v-if="known" :skill="known" /></WorkforceRegion>
+      <div class="parts">
+        <WorkforceRegion :title="word('here.title')"><SkillStands :skill="skill" /></WorkforceRegion>
+        <WorkforceRegion :title="word('terms.title')" :subtitle="word('terms.note')"><SkillTerms :skill="skill" /></WorkforceRegion>
+        <WorkforceRegion :title="word('holders.title')" :is-empty="() => holders.length === 0" :empty="word('holders.none')" :subtitle="word('holders.how')">
+          <template #actions><OpenableLink class="ask" to="/workforce/work">{{ word('holders.toWork') }}</OpenableLink></template>
+          <ul class="holders">
+            <li v-for="one in holders" :key="one.deployment">
+              <WhoLine :who="one.who" />
+              <StateMark of="deployment" :state="one.state" :why="one.is_older ? word('holders.older', { n: one.version, now: skill.version }) : null" />
+            </li>
+          </ul>
+        </WorkforceRegion>
+        <WorkforceRegion :title="word('uses.title')"><SkillUses :uses="skill.uses" /></WorkforceRegion>
+        <WorkforceRegion :title="word('versions.title')" :subtitle="word('versions.note')" :resource="shared" :rows="2"><SkillVersions v-if="known" :skill="known" /></WorkforceRegion>
+      </div>
     </RecordState>
     <LegalDialog :dialog="dialog" />
   </WorkforcePage>
 </template>
 
 <style scoped>
+.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 .holders { list-style: none; margin: 0; padding: 0; }
 .holders li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 10px 0; border-block-end: 1px solid var(--border); }
 .holders li:last-child { border-block-end: 0; }
-.ask { margin: -8px 0 20px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-.ask a { color: var(--brand-ink); font-weight: 600; }
+.ask { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
 </style>

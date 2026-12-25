@@ -1,6 +1,6 @@
 <script setup>
 /*
- * One skill that waits for a review: its name and what it may leave behind, and behind a press everything a
+ * One skill that waits for a review, and why where it is more than that: its name and what it may leave behind, and behind a press everything a
  * reviewer has to know. It can be ticked once that was opened, and not where it breaks its contract.
  */
 import { computed, ref } from 'vue';
@@ -43,7 +43,7 @@ function toggle() {
       <div class="skill__words">
         <span class="skill__name"><bdi>{{ name }}</bdi></span>
         <span class="skill__purpose">{{ inLocale(skill, 'purpose', locale) }}</span>
-        <StateMark of="skill" :state="standingOf(skill)" :why="saidIn(skill.said, locale)" />
+        <StateMark of="skill" :state="standingOf(skill)" :why="skill.why === 'waits_for_review' ? null : saidIn(skill.said, locale)" />
       </div>
       <UiButton size="sm" :aria-expanded="isOpen ? 'true' : 'false'" :aria-label="`${word(isOpen ? 'close' : 'read')}: ${name}`" @click="toggle">{{ word(isOpen ? 'close' : 'read') }}</UiButton>
     </div>
@@ -58,6 +58,7 @@ function toggle() {
 .skill { padding: 14px 16px; border-block-end: 1px solid var(--border); }
 .skill:last-child { border-block-end: 0; }
 .skill__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.skill__head > button { flex: none; }
 .skill__words { display: grid; gap: 2px; min-width: 0; line-height: 1.6; }
 .skill__name { font-weight: 600; }
 .skill__purpose { font-size: 13px; color: var(--text-muted); }
