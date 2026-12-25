@@ -564,6 +564,15 @@ Schedule::command('premier:workforce-knowledge')
     ->onOneServer()
     ->description('End what an office of the workforce remembers on its last day, and forget what it agreed to forget');
 
+// Everybody who works in an office has a desk. What changes the registry sees to it at once; this makes up what
+// failed, takes in whoever begins today and gives back rooms that stood empty for thirty days.
+Schedule::command('premier:workforce-desks')
+    ->everyMinute()
+    ->name('workforce-desks')
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->description('Bring the houses of the workforce offices in line with who works there');
+
 // The day of an office ends at midnight on its own clock, and somebody can lose an account at any hour. An employee
 // stops at that moment by itself; this only brings its state after it. Where the center is off it asks one setting.
 Schedule::command('premier:workforce-staff')

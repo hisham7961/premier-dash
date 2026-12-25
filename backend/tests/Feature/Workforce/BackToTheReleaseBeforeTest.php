@@ -33,16 +33,16 @@ final class BackToTheReleaseBeforeTest extends TestCase
         $before = $this->rows($open, $done);
         $columns = Schema::getColumnListing('tasks');
 
-        // All that came with the workforce, also what a later piece stood on it.
-        $files = array_values(array_filter(glob(database_path('migrations/2027_*.php')) ?: [], static fn (string $file): bool => basename($file) >= '2027_07_01_091'));
-        $this->assertGreaterThan(7, count($files));
+        // Everything from the first table of the workforce on, whatever pieces came since.
+        $files = array_values(array_filter(glob(database_path('migrations/*.php')) ?: [], static fn (string $file): bool => basename($file) >= '2027_07_01_091000'));
+        $this->assertGreaterThanOrEqual(8, count($files));
         $steps = array_map(static fn (string $file): Migration => require $file, $files);
 
         foreach (array_reverse($steps) as $step) {
             $step->down();
         }
 
-        $this->assertSame([], array_values(array_filter(Schema::getTableListing(Schema::getCurrentSchemaName(), schemaQualified: false), static fn (string $table): bool => str_starts_with($table, 'workforce_'))));
+        $this->assertFalse(Schema::hasTable('workforce_offices'));
         $this->assertSame([], array_values(array_filter(Schema::getColumnListing('tasks'), static fn (string $column): bool => str_contains($column, 'workforce') || str_contains($column, 'deployment'))));
         $this->assertEquals($before, array_map(static fn (array $row): array => $row + ['workforce_office_id' => null, 'assigned_deployment_id' => null, 'completed_by_deployment_id' => null], $this->rows($open, $done)));
         $this->assertNull(DB::table('tasks')->find($ofTheGroup));

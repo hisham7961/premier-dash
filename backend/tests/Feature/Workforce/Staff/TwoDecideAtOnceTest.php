@@ -44,7 +44,8 @@ final class TwoDecideAtOnceTest extends TestCase
         ksort($answers);
 
         $this->assertSame(['changed_meanwhile' => 3, 'done' => 1], $answers);
-        $this->assertSame(1, DB::table('workforce_events')->where('deployment_id', $id)->count());
+        // Told once each: that it is suspended, and which desk it keeps.
+        $this->assertEquals(['deployment.stage' => 1, 'seat.changed' => 1], DB::table('workforce_events')->where('deployment_id', $id)->groupBy('type')->selectRaw('type, count(*) as told')->pluck('told', 'type')->all());
     }
 
     /** @return array{problems: list<string>} */

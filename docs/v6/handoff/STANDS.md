@@ -56,6 +56,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 
 ## The house of an office (`Office`)
 - `Seats::settle($office, $why)` after every change of the registry, inside its transaction; it never throws. `Seats::of($office)`: who sits where.
+- `LayoutDesk` (draft, publish, go back, marks by hand, desks put and exchanged) and `RoomSetDesk` are the only writers besides; looks: `Staff\Looks`; into another company: `Staff\StaffTransfer`.
 - `HouseRule`, `LayoutRules`, `LayoutPlanner`: the rule of the floors and the law of what can be built, the same as `resources/js/office/plan.js` and `samples.js`; both read one file of cases, and both change together.
 - What a move would do, with desk and work in hand: `GET deployments/{d}/moves`.
 
