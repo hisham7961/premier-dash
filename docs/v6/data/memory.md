@@ -31,3 +31,4 @@ removed it and why. It reaches former versions and whatever was made from it, un
 | An item of another office was never there, before anything sent is looked at | `KnowledgeAddressesTest::an_item_of_a_stranger_or_of_a_sister_office_was_never_there_before_anything_sent_is_looked_at` |
 | A preference is found by its person alone and opens nothing | `KnowledgeAddressesTest::a_preference_is_for_its_person_alone_and_one_said_for_an_office_stands_before_the_general_one` |
 | Common knowledge names nobody and keeps nobody who asked | `KnowledgeAddressesTest::common_knowledge_names_nobody_is_read_by_a_person_first_and_tells_nobody_who_looked_for_it` |
+| The law in force and the history of the company are read under legal permissions, and what was made of a letter costs what the letter costs | `RecallTest::the_law_in_force_and_the_history_of_the_company_are_read_there_by_who_may_open_them` |

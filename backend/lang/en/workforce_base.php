@@ -23,6 +23,7 @@ return [
         'office_is_off' => 'The office is off, so there is nothing to pause or stop in it.',
         'state_not_known' => 'An office is on, off, paused or stopped.',
         'say_why' => 'Say why the office is to rest. Whoever works in it will read it.',
+        'say_why_it_goes_on' => 'Say why the stop is lifted. Whoever works in the office will read it.',
         'name_several_companies' => 'Name at least two companies for a group. They stay the same afterwards.',
         'name_the_group' => 'Give the group a name in Arabic and in English.',
     ],
