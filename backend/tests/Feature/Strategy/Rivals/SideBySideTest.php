@@ -85,6 +85,24 @@ final class SideBySideTest extends TestCase
         $this->say('GET', 'rival-comparisons')->assertJsonPath('data.rows.0.cells.0.pair.percent', '10.0');
     }
 
+    #[Test]
+    public function in_a_market_whose_currency_has_no_rate_here_prices_are_compared_in_that_currency(): void
+    {
+        $there = ['currency' => 'OMR'] + self::SHAMPOO['price'];
+        $this->weSell($this->ours, ['offer.shampoo' => ['price' => $there] + self::SHAMPOO]);
+
+        foreach (['Quay Goods' => ['1.800', 'OMR'], 'Dune Care' => ['2.200', 'OMR'], 'Palm Shop' => ['2.500', 'OMR'], 'Cape Store' => ['2.000', 'KWD']] as $name => [$amount, $currency]) {
+            $rival = $this->named($name);
+            $this->asks($rival, $this->shows($rival, '2027-06-12', ['name' => 'Rose shampoo 250 ml', 'identifiers' => ['gtin' => '6291041500213']]), '2027-06-12', $amount, ['currency' => $currency]);
+        }
+
+        $row = $this->say('GET', 'rival-comparisons')->assertOk()->json('data.rows.0');
+        $this->assertSame([3, '0.880', 'OMR', '-9.1'], [$row['among']['counted'], $row['among']['middle']['amount'], $row['among']['middle']['currency'], $row['among']['percent']]);
+        // The one that asks in our own money stands apart, since nothing leads from one to the other.
+        $apart = array_values(array_filter($row['cells'], static fn (array $cell): bool => $cell['state'] === 'refused'));
+        $this->assertSame([1, ['strategy_rivals.compare.no_rate']], [count($apart), array_column($apart[0]['why'], 'key')]);
+    }
+
     /** @return array<string, array{array<string, mixed>, string}> */
     public static function whatDoesNotCompare(): array
     {

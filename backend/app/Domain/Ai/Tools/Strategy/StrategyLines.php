@@ -9,6 +9,7 @@ use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\LegalGround;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Strategy\Ports\RecordInSentences;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,7 +33,7 @@ final class StrategyLines
     private const NAMES = ['customer' => 'customer', 'supplier' => 'supplier', 'product' => 'product', 'offer' => 'product', 'person' => 'person', 'brand' => 'brand', 'category' => 'category'];
 
     /** What somebody wrote in their own words. It is no name, and as one it would leave as a reference and say nothing. */
-    public const WHOLE_SENTENCES = ['words' => 1, 'because' => 1, 'reason' => 1, 'why' => 1, 'note' => 1, 'text' => 1];
+    public const WHOLE_SENTENCES = RecordInSentences::WHOLE_SENTENCES;
 
     /** @var list<array<string, mixed>> */
     private array $rows = [];
@@ -124,6 +125,12 @@ final class StrategyLines
         $this->more += max(0, $read->count() - $most);
 
         return $read->take($most);
+    }
+
+    /** That whoever was asked did not tell of all it has. */
+    public function thereIsMore(bool $is): void
+    {
+        $this->more += $is ? 1 : 0;
     }
 
     /** What was counted over everything the reader may see, and not over the lines that found room here. */

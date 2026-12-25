@@ -7,7 +7,6 @@ namespace App\Providers\Strategy;
 use App\Domain\Access\Permissions;
 use App\Domain\Strategy\Contracts\HearsOfAChange;
 use App\Domain\Strategy\Contracts\IsFoundBySearch;
-use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\SpeaksInABrief;
 use App\Domain\Strategy\Contracts\TakesATurn;
 use App\Domain\Strategy\Contracts\TellsTheTower;
@@ -19,7 +18,6 @@ use App\Domain\Strategy\Office\OfficeHears;
 use App\Domain\Strategy\Office\OfficeTold;
 use App\Domain\Strategy\Office\TellsWhatIsGrave;
 use App\Domain\Strategy\Office\Tower;
-use App\Domain\Strategy\Office\WhatWaits;
 use App\Domain\Strategy\Office\WritesTheBriefs;
 use App\Domain\Strategy\Work\KindOfWork;
 use App\Domain\Strategy\Work\KindsOfWork;
@@ -34,7 +32,6 @@ final class OfficeProvider extends ServiceProvider
     {
         $this->app->when(BriefMaker::class)->needs('$parts')->giveTagged(SpeaksInABrief::class);
         $this->app->when(Tower::class)->needs('$parts')->giveTagged(TellsTheTower::class);
-        $this->app->when(WhatWaits::class)->needs('$parts')->giveTagged(SaysWhatWaits::class);
         $this->app->when(CenterInTheSearch::class)->needs('$parts')->giveTagged(IsFoundBySearch::class);
         $this->app->when(CenterInTheSearch::class)->needs('$names')->give(StrategyServiceProvider::PARTS);
 

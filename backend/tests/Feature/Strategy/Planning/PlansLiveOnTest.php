@@ -119,6 +119,22 @@ final class PlansLiveOnTest extends TestCase
     }
 
     #[Test]
+    public function a_plan_names_the_profile_it_was_written_by_and_the_draft_after_a_change_names_the_newer_one(): void
+    {
+        $first = $this->weAre();
+        $this->theLawSays(LegalStanding::CLEAR);
+        $this->weSold('2026-01-01', '2026-06-30', '1000');
+        $this->inForce(['assumptions' => [['key' => 'margin', 'text' => 'Sales stay about as they are', 'metric' => 'net_invoiced_sales', 'over' => 'month', 'expected' => '1000', 'tolerance' => '10']]]);
+        $this->travelTo('2026-10-15 09:00:00');
+        $this->weSold('2026-07-01', '2026-09-30', '700');
+        $second = $this->weAre(['BH' => 'present', 'OM' => 'planned']);
+        $this->reviews();
+
+        $this->assertNotSame($first->versionId, $second->versionId);
+        $this->assertSame([1 => $first->versionId, 2 => $second->versionId], $this->unattended($this->ours, static fn (): array => StrategyPlanVersion::query()->whateverItNeeds()->pluck('profile_version_id', 'version')->all()));
+    }
+
+    #[Test]
     public function a_changed_profile_or_law_has_the_plans_looked_at_and_the_work_asks_whether_the_center_is_on(): void
     {
         Queue::fake();

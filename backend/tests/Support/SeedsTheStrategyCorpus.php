@@ -34,12 +34,14 @@ use App\Models\User;
 /** The invented companies the strategic cases of the corpus are about, written down in {@see StrategyEvaluationCases}. */
 trait SeedsTheStrategyCorpus
 {
+    use SeedsTheBusyCompany;
+
     private function seedTheStrategyCorpus(): void
     {
         $by = $this->ruleCurator();
         AppSetting::set('strategy.center', ['on' => true, 'since' => now()->toIso8601String(), 'by' => (int) $by->id, 'reason' => null], 'strategy');
 
-        foreach (['plan' => true, 'plan_empty' => true, 'plan_off' => false] as $who => $isOn) {
+        foreach (['plan' => true, 'plan_empty' => true, 'plan_off' => false, 'plan_busy' => true] as $who => $isOn) {
             $this->aLegalPerson($who, Jurisdiction::query()->where('code', 'XB')->firstOrFail());
             StrategyCompany::query()->withoutLegalEntityScope()->create(['legal_entity_id' => $this->legalPersons[$who]->id, 'is_on' => $isOn, 'turned_at' => now(), 'turned_by' => $by->id]);
         }
@@ -50,6 +52,9 @@ trait SeedsTheStrategyCorpus
             $this->theDecision($by);
             $this->theBrief();
         });
+
+        $busy = $this->legalPersons['plan_busy'];
+        app(LegalEntityContext::class)->runOnly((int) $busy->id, fn () => $this->seedTheBusyCompany($busy, (int) $this->legalBooks['plan_busy']->id, $by));
     }
 
     private function whatIsKnown(User $by): void

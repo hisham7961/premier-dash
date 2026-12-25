@@ -116,6 +116,10 @@ export const useAuthStore = defineStore('auth', {
         canSomewhere() {
             return (permission) => this.can(permission) || this.givenFor(permission).length > 0;
         },
+        /** Whether several companies may be read as one. */
+        mayCombine() {
+            return this.can('reports.view_combined');
+        },
 
         /** What the server said of a page by its name, or null where it is not one of theirs. */
         pageOf: (state) => (name) => state.user?.pages?.[name] ?? null,
@@ -288,7 +292,7 @@ export const useAuthStore = defineStore('auth', {
             useFilterStore().confineToGranted(
                 this.companies,
                 this.user?.selected_company_ids ?? [],
-                this.can('reports.view_combined'),
+                this.mayCombine,
             );
         },
 

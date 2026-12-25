@@ -145,7 +145,8 @@ final readonly class Comparison
         $thatDay = new StatedPrice($ours->amount, $price->seen_on->toDateString(), $ours->measure, $ours->period, $ours->place, $ours->tax, $ours->shipping, $ours->shippingAmount, $ours->isSure);
         $pair = $this->prices->between($thatDay, self::stated($item, $price), $currency, $companyId, isTheSamePack: $verdict === StrategyItemMatch::EXACT && self::hasOurNumber($offer, $item));
 
-        return $pair->compares() ? $pair->theirs : null;
+        // A line has one currency.
+        return $pair->compares() && $pair->theirs?->currency === $currency ? $pair->theirs : null;
     }
 
     public static function stated(StrategyRivalItem $item, StrategyRivalPrice $price): StatedPrice
@@ -235,7 +236,7 @@ final readonly class Comparison
     }
 
     /**
-     * Where we stand among those that compare, on the basis that most of them share.
+     * Where we stand among those that compare, on the basis and in the currency that most of them share.
      *
      * @param  list<array<string, mixed>>  $cells
      * @return array{cells: list<array<string, mixed>>, among: array<string, mixed>}
@@ -246,25 +247,25 @@ final readonly class Comparison
 
         foreach ($cells as $at => $cell) {
             if (($cell['pair'] ?? null) instanceof PricePair) {
-                $byBasis[$cell['pair']->basis][$at] = $cell['pair']->theirs;
+                $byBasis[$cell['pair']->basis.' '.$cell['pair']->theirs?->currency][$at] = $cell['pair']->theirs;
             }
         }
 
         uasort($byBasis, static fn (array $a, array $b): int => count($b) <=> count($a));
-        $basis = array_key_first($byBasis);
-        $among = ComparablePrices::among($basis === null ? [] : $byBasis[$basis]);
+        $shared = array_first($byBasis) ?? [];
+        $among = ComparablePrices::among($shared);
 
         foreach ($among['far_off'] as $at) {
             $cells[$at]['is_far_off'] = true;
             $cells[$at]['limits'][] = Said::of('strategy_rivals.compare.far_off');
         }
 
-        $ours = $basis === null ? null : $cells[array_key_first($byBasis[$basis])]['pair']->ours;
+        $pair = $shared === [] ? null : $cells[array_key_first($shared)]['pair'];
         $isEnough = $among['counted'] >= self::LEAST_FOR_A_PLACE;
 
         return ['cells' => $cells, 'among' => [
-            'basis' => $basis, 'counted' => $among['counted'], 'middle' => $isEnough ? $among['middle'] : null, 'low' => $among['low'], 'high' => $among['high'],
-            'percent' => $isEnough && $ours !== null ? ComparablePrices::percent($among['middle'], $ours) : null,
+            'basis' => $pair?->basis, 'counted' => $among['counted'], 'middle' => $isEnough ? $among['middle'] : null, 'low' => $among['low'], 'high' => $among['high'],
+            'percent' => $isEnough && $pair?->ours !== null ? ComparablePrices::percent($among['middle'], $pair->ours) : null,
             'why_none' => $isEnough ? null : Said::of('strategy_rivals.compare.too_few', ['count' => $among['counted'], 'least' => self::LEAST_FOR_A_PLACE]),
         ]];
     }

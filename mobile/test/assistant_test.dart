@@ -498,6 +498,51 @@ void main() {
       expect(find.textContaining('Delta Care Pharmacy'), findsOneWidget);
     });
 
+    testWidgets('beside long figures the name of a line keeps its place', (tester) async {
+      final block = AnswerBlock.from({
+        'type': 'table',
+        'columns': [
+          {'key': 'customer', 'label': 'Customer', 'kind': 'dimension'},
+          for (final key in ['revenue', 'cost', 'profit'])
+            {'key': key, 'label': key, 'kind': 'metric'},
+        ],
+        'rows': [
+          {
+            'customer': 'Delta Care Pharmacy',
+            for (final key in ['revenue', 'cost', 'profit']) key: '177,808,613.250 KWD',
+          },
+        ],
+      })!;
+
+      await start();
+      tester.view.physicalSize = const Size(320, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          localizationsDelegates: const [
+            Strings.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          home: Scaffold(
+            body: ListView(children: [AnswerBlockView(block: block)]),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(Table), findsOneWidget);
+      expect(tester.getSize(find.text('Delta Care Pharmacy')).width, greaterThan(60));
+      for (final figure in find.text('177,808,613.250 KWD').evaluate()) {
+        // The figure stands whole on its line, and its currency under it at most.
+        expect(figure.size!.height, lessThan(50));
+      }
+    });
+
     testWidgets('a refusal is drawn as one', (tester) async {
       await start();
       await open(tester, ConversationScreen(auth: auth, filters: filters, conversation: 5));

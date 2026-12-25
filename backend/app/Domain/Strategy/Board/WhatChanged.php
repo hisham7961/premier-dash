@@ -14,6 +14,7 @@ use App\Domain\Strategy\Scoring\ScoreDesk;
 use App\Models\StrategyBoardSession;
 use App\Models\StrategyDecision;
 use App\Models\StrategyDecisionVersion;
+use App\Models\User;
 
 /**
  * What a version of a decision rested on and says something else today: the same figures over the same days,
@@ -27,12 +28,36 @@ final readonly class WhatChanged
 
     public function __construct(private PacketMaker $maker, private EvidenceDesk $evidence, private EntityClock $clock, private ScoreDesk $scores) {}
 
-    /** @return array{changed: list<Said>, unanswered: list<Said>, needs: list<string>} */
+    /**
+     * What somebody may be told of it.
+     *
+     * Whether a part of it is not shown to them hangs on what it rests on and never on what has moved, so
+     * that the word "withheld" does not tell anybody that something they may not read has changed. With a
+     * part that is not shown nobody can say that all of it is the same: that is not known to them.
+     *
+     * @param  array{changed: list<Said>, unanswered: list<Said>, of_changed: list<list<string>>, of_unanswered: list<list<string>>, needs: list<string>}  $told
+     * @return array{is_the_same: bool|null, changed: list<Said>, cannot_be_checked: list<Said>, withheld: bool}
+     */
+    public static function toldTo(User $reader, int $company, array $told): array
+    {
+        $open = static fn (string $which): array => array_values(array_filter($told[$which], static fn (int $at): bool => Packet::mayRead($reader, $company, $told['of_'.$which][$at]), ARRAY_FILTER_USE_KEY));
+        [$changed, $unanswered, $withheld] = [$open('changed'), $open('unanswered'), ! Packet::mayRead($reader, $company, $told['needs'])];
+
+        return ['is_the_same' => $changed !== [] || $unanswered !== [] ? false : ($withheld ? null : true), 'changed' => $changed, 'cannot_be_checked' => $unanswered, 'withheld' => $withheld];
+    }
+
+    /**
+     * Everything that has moved, for whoever decides on it here. Beside each what its reader has to hold, and
+     * in `needs` what all of it takes that the version rests on, moved or not.
+     *
+     * @return array{changed: list<Said>, unanswered: list<Said>, of_changed: list<list<string>>, of_unanswered: list<list<string>>, needs: list<string>}
+     */
     public function since(Knowledge $who, StrategyDecisionVersion $version): array
     {
         $session = $version->session()->whateverItNeeds()->first();
         $changed = $unanswered = [];
-        $needs = [[]];
+        // What is said of the version itself takes nothing beside it.
+        $ofChanged = $ofUnanswered = [];
         $today = $this->clock->today($who->company)->toDateString();
 
         if ($version->holds_until !== null && $version->holds_until->toDateString() < $today) {
@@ -51,7 +76,7 @@ final readonly class WhatChanged
         }
 
         if ($session === null) {
-            return ['changed' => $changed, 'unanswered' => [], 'needs' => []];
+            return ['changed' => $changed, 'unanswered' => [], 'of_changed' => array_fill(0, count($changed), []), 'of_unanswered' => [], 'needs' => []];
         }
 
         $packet = Packet::fromKept($session->packet);
@@ -66,11 +91,11 @@ final readonly class WhatChanged
                 // What could not be answered then either says nothing about now.
                 if ($then->isKnown()) {
                     $unanswered[] = Said::of('strategy_board.changed.cannot_be_read', ['what' => $then->said]);
-                    $needs[] = $then->needs;
+                    $ofUnanswered[count($unanswered) - 1] = $then->needs;
                 }
             } elseif (($now[$key] ?? null)?->mark !== $then->mark) {
                 $changed[] = Said::of(isset($now[$key]) ? 'strategy_board.changed.says_something_else' : 'strategy_board.changed.is_gone', ['what' => $then->said]);
-                $needs[] = $then->needs;
+                $ofChanged[count($changed) - 1] = Packet::together([$then->needs, ($now[$key] ?? null)->needs ?? []]);
             }
         }
 
@@ -94,7 +119,11 @@ final readonly class WhatChanged
             $changed[] = Said::of('strategy_board.changed.evidence', ['count' => count($stale)]);
         }
 
-        return ['changed' => $changed, 'unanswered' => $unanswered, 'needs' => Packet::together($needs)];
+        return [
+            'changed' => $changed, 'unanswered' => $unanswered,
+            'of_changed' => array_map(static fn (int $at): array => $ofChanged[$at] ?? [], array_keys($changed)), 'of_unanswered' => array_map(static fn (int $at): array => $ofUnanswered[$at] ?? [], array_keys($unanswered)),
+            'needs' => Packet::together([[], ...array_map(static fn (string $key): array => $packet->get($key)->needs, $keys)]),
+        ];
     }
 
     /** Whether the board would weigh by something else today than it did. */

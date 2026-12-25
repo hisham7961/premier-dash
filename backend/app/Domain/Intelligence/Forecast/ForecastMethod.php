@@ -58,6 +58,24 @@ final class ForecastMethod
         self::CROSTON_SBA,
     ];
 
+    /**
+     * The number of each method as it is worked out today.
+     *
+     * It goes up with whatever changes what the method says of the same history: its arithmetic, its
+     * weights, its window, what it leaves out. A forecast that is kept keeps the number it was made with,
+     * so that one method worked out in two ways can be told apart by whoever looks back.
+     */
+    public const VERSIONS = [
+        self::NAIVE => '1',
+        self::SEASONAL_NAIVE => '1',
+        self::MOVING_AVERAGE => '1',
+        self::EXPONENTIAL_SMOOTHING => '1',
+        self::LINEAR_TREND => '1',
+        self::SEASONAL_TREND => '1',
+        self::CROSTON => '1',
+        self::CROSTON_SBA => '1',
+    ];
+
     /** The intermittent-demand methods, which are offered only on a sparse series. */
     public const INTERMITTENT = [self::CROSTON, self::CROSTON_SBA];
 
@@ -181,6 +199,19 @@ final class ForecastMethod
             self::CROSTON_SBA => ['en' => 'Intermittent demand (bias-corrected)', 'ar' => 'الطلب المتقطّع (مصحَّح الانحياز)'],
             default => ['en' => $method, 'ar' => $method],
         };
+    }
+
+    /**
+     * The name of a method with the number it was worked out by. A forecast kept before methods had numbers
+     * has none, and none is given to it.
+     *
+     * @return array{en: string, ar: string}
+     */
+    public static function named(string $method, ?string $version): array
+    {
+        $label = self::label($method);
+
+        return $version === null ? $label : ['en' => "{$label['en']}, version {$version}", 'ar' => "{$label['ar']}، الإصدار {$version}"];
     }
 
     /** @return array{en: string, ar: string} */

@@ -11,7 +11,7 @@ import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
-    /** `{ first, count, parts_that_could_not_say }` */
+    /** `{ first, count, has_more, parts_that_could_not_say }` */
     waiting: { type: Object, required: true },
 });
 
@@ -29,7 +29,7 @@ const couldNot = computed(() => props.waiting.parts_that_could_not_say);
   <CenterRegion :title="word('title')">
     <RowList v-if="rows.length > 0" :rows="rows"><template #aside="{ row }"><SeverityChip :severity="row.severity" /></template></RowList>
     <NothingYet v-else :text="word(couldNot > 0 ? 'noneKnown' : 'none')" />
-    <p v-if="waiting.count > rows.length" class="note">{{ isolateFigures(tn('strategy.office.waiting.all', waiting.count, { shown: formatNumber(rows.length, { locale }) })) }}</p>
+    <p v-if="waiting.count > rows.length || waiting.has_more" class="note">{{ isolateFigures(tn(`strategy.office.waiting.${waiting.has_more ? 'allAndMore' : 'all'}`, waiting.count, { shown: formatNumber(rows.length, { locale }) })) }}</p>
     <p v-if="couldNot > 0" class="note" role="status">{{ isolateFigures(tn('strategy.office.waiting.couldNot', couldNot)) }}</p>
   </CenterRegion>
 </template>

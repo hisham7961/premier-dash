@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Access\AuditLogger;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -17,6 +18,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class AiConversation extends Model
 {
+    /** The records that keep the number of a conversation. */
+    private const LEAD_TO_IT = [StrategyMeeting::class, StrategyDecision::class, LegalExecutiveRun::class];
+
     protected $guarded = ['id'];
 
     protected $attributes = [
@@ -34,6 +38,14 @@ class AiConversation extends Model
         // scan set aside is the one that stays, for whoever runs the platform to decide about.
         static::deleting(function (self $conversation): void {
             $conversation->attachments()->get()->each->letGo();
+
+            // What led to it says that it is gone, in place of a way that opens nothing.
+            foreach (self::LEAD_TO_IT as $record) {
+                foreach ($record::query()->withoutGlobalScopes()->where('ai_conversation_id', $conversation->id)->get() as $one) {
+                    $one->forceFill(['ai_conversation_id' => null, 'conversation_gone_at' => now()->utc()])->save();
+                    app(AuditLogger::class)->log('ai.conversation_gone', $one, [], ['conversation_id' => (int) $conversation->id, 'legal_entity_id' => (int) $one->legal_entity_id]);
+                }
+            }
         });
     }
 

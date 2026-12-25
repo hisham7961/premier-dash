@@ -12,6 +12,7 @@ use App\Domain\Strategy\Chances\PaperDesk;
 use App\Domain\Strategy\Chances\StageApproval;
 use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Contracts\TowerAsk;
+use App\Domain\Strategy\Contracts\Waiting;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceDraft;
 use App\Domain\Strategy\Evidence\EvidenceKind;
@@ -464,6 +465,28 @@ final class YesToAPaperTest extends TestCase
         $this->callAs($this->insider, 'POST', $this->chancesAt('/'.$one['id'].'/reviews'), $review)->assertStatus(409);
         $card = $this->readingAs($this->insider, fn (): array => app(ChancesTold::class)->cards(new TowerAsk(app(CompanyKnowledge::class)->of($this->ours), $this->insider, DateRange::of('2026-08-01', '2026-08-22'))))[0];
         self::assertSame(['act', 1], [$card->state, $card->count]);
+    }
+
+    public function test_a_step_that_is_due_is_told_however_many_others_its_holder_has(): void
+    {
+        $one = $this->begun();
+        $copies = fn (int $from, int $to, array $with) => $this->unattended($this->ours, static function () use ($one, $from, $to, $with): void {
+            $row = (array) DB::table('strategy_opportunities')->find($one['id']);
+
+            foreach (range($from, $to) as $nth) {
+                DB::table('strategy_opportunities')->insert([...array_diff_key($row, ['id' => null]), 'key' => 'copy-'.$nth, ...$with]);
+            }
+        });
+        $copies(1, 60, []);
+        $copies(61, 61, ['next_step_on' => '2026-07-08']);
+        $copies(62, 62, ['next_review_on' => '2026-07-01']);
+        $told = fn (): array => $this->readingAs($this->insider, fn (): array => app(ChancesTold::class)->waiting($this->ours, $this->insider));
+        self::assertSame(['chances.next_step', 'chances.review'], array_column($told(), 'kind'));
+
+        // Of very many the most pressing are told, and that there are others.
+        $copies(100, 160, ['next_step_on' => '2026-07-09']);
+        $steps = array_values(array_filter($told(), static fn (Waiting $one): bool => $one->kind === 'chances.next_step'));
+        self::assertSame([50, '2026-07-08', true, 1], [count($steps), $steps[0]->dueOn, end($steps)->hasMoreBehind, count(array_filter($steps, static fn (Waiting $one): bool => $one->hasMoreBehind))]);
     }
 
     public function test_the_surfaces_tell_each_reader_what_they_may_see(): void

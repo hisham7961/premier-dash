@@ -81,6 +81,8 @@ const act = (key, body) => props.forms.center.post(`/decisions/${props.one.id}/$
       <SaidLines :said="one.waits_for" />
       <FactList :facts="facts" />
       <OpenableLink v-if="one.origin?.link" class="way" :to="one.origin.link">{{ word('toOrigin') }}</OpenableLink>
+      <OpenableLink v-if="one.conversation?.link" class="way" :to="one.conversation.link">{{ word('toConversation') }}</OpenableLink>
+      <p v-else-if="one.conversation?.gone_at" class="note">{{ word('conversationGone', { day: day(one.conversation.gone_at) }) }}</p>
       <SaidLines v-if="mayPrepare && one.version" :title="word('lacks')" :said="lacks" />
       <p v-if="mayPrepare && mayBeWritten(one) && !one.version" class="note">{{ word('writeFirst') }}</p>
       <p v-if="sits" class="note">{{ word('sits') }}</p>

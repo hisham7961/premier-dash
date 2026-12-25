@@ -42,7 +42,7 @@ const day = (value) => formatDate(value, locale.value);
 const list = useStrategyList((ask, params) => ask('/inbox', { whose: 'all', ...params }), ['whose', 'shown', 'severity', 'kind'], { opens: { shown: 'all' } });
 const { resource, rows: entries, meta, filters, set } = list;
 
-const kindNames = computed(() => new Map((meta.value?.counts.by_kind ?? []).map(({ kind, name, count }) => [kind, { name: sentenceOf(name, locale.value), count }])));
+const kindNames = computed(() => new Map((meta.value?.counts.by_kind ?? []).map(({ kind, name, count, has_more: hasMore }) => [kind, { name: sentenceOf(name, locale.value), count: hasMore ? word('moreThan', { n: count }) : count }])));
 const every = { value: '', label: t('strategy.board.all') };
 const whose = computed(() => [{ value: '', label: word('whoseAll') }, ...['mine', 'others'].map((value) => ({ value, label: word(value) }))]);
 const shown = computed(() => [{ value: '', label: word('now') }, ...['put_off', 'all'].map((value) => ({ value, label: word(value) }))]);
@@ -98,7 +98,8 @@ const groups = computed(() => SEVERITIES.map((severity) => ({
       <UiField :label="word('kind')" for-id="inbox-kind"><UiSelect id="inbox-kind" :options="kinds" :model-value="filters.kind" @update:model-value="set({ kind: $event })" /></UiField>
       <UiField :label="word('shown')" for-id="inbox-shown"><UiSelect id="inbox-shown" :options="shown" :model-value="filters.shown" @update:model-value="set({ shown: $event })" /></UiField>
     </FilterBar>
-    <SaidLines v-if="meta && !meta.is_whole" class="lacks" tone="danger" :said="meta.could_not_say" />
+    <SaidLines v-if="meta?.could_not_say" class="lacks" tone="danger" :said="meta.could_not_say" />
+    <SaidLines v-if="meta?.more" class="lacks" :said="meta.more" />
     <p v-if="meta?.counts.overdue > 0" class="late">{{ tn('strategy.board.inbox.overdue', meta.counts.overdue) }}</p>
     <RefusalNote :reasons="refusals" />
     <NothingHere v-if="groups.length === 0" :list="list" :none="meta?.is_whole === false ? word('noneKnown') : word('none')" :opens-with="word('now')" />

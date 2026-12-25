@@ -41,6 +41,9 @@ return [
                 Route::post('remedies/{remedy}/'.$act, [RemediesController::class, $act])->whereNumber('remedy')->middleware($prepare)->name('remedies.'.$act);
             }
 
+            Route::put('remedies/{remedy}/cost', [RemediesController::class, 'cost'])->whereNumber('remedy')->middleware($prepare)->name('remedies.cost');
+            Route::delete('remedies/{remedy}/cost', [RemediesController::class, 'takeCostBack'])->whereNumber('remedy')->middleware($prepare)->name('remedies.cost.take-back');
+
             Route::get('forecasts', [RemediesController::class, 'forecasts'])->name('forecasts.index');
         });
     },

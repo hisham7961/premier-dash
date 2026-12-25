@@ -68,6 +68,8 @@ final class InventoryPosition implements JsonSerializable
         public readonly bool $convertible = true,
         public readonly ?string $reason = null,
         public readonly ?string $reasonAr = null,
+        /** False for what Odoo keeps no stock of. What was ordered of it is known all the same. */
+        public readonly bool $counted = true,
     ) {}
 
     public static function of(
@@ -108,6 +110,25 @@ final class InventoryPosition implements JsonSerializable
         );
     }
 
+    /**
+     * Of a service there is no shelf. What customers were promised and what a supplier owes stand in the orders
+     * and stay; how much is on hand is nobody's to say, and nought would be a reason to buy.
+     */
+    public function withoutAShelf(string $reason, string $reasonAr): self
+    {
+        return new self(
+            $this->productId, $this->companyId, $this->productName, $this->onHand, $this->reserved, $this->odooAvailable,
+            $this->outstandingDemand, $this->incoming, $this->unit, $this->nextIncomingDate, $this->convertible,
+            $this->reason ?? $reason, $this->reasonAr ?? $reasonAr, counted: false,
+        );
+    }
+
+    /** Whether it says how much there is. Where it does not, {@see $reason} says why and nothing can be recommended. */
+    public function isReadable(): bool
+    {
+        return $this->convertible && $this->counted;
+    }
+
     /** On hand, less what is promised, plus what is on its way. */
     public function position(): BigDecimal
     {
@@ -136,7 +157,7 @@ final class InventoryPosition implements JsonSerializable
 
     public function jsonSerialize(): array
     {
-        if (! $this->convertible) {
+        if (! $this->isReadable()) {
             return [
                 'product_id' => $this->productId,
                 'company_id' => $this->companyId,

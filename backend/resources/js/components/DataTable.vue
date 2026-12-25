@@ -447,6 +447,17 @@ html:not([dir='rtl']) .table td.num :deep(.money__figure) { justify-content: fle
     html[lang^='ar'] .table td::before {
         font-family: var(--font-arabic);
     }
+    /* A cell of several parts, such as a state and what is missing: one that has no room beside the
+       others takes a line of its own, and a state longer than the card goes on in a second line. */
+    .table td:has(> * + *) {
+        flex-wrap: wrap;
+    }
+    .table td:not(.td--primary):has(> * + *) > :deep(*) {
+        margin-inline-start: auto;
+    }
+    .table td :deep(.chip) {
+        white-space: normal;
+    }
     /* The record's name is the card's heading: no label, full width, a little larger. */
     .table td.td--primary {
         order: -1;
@@ -480,6 +491,10 @@ html:not([dir='rtl']) .table td.num :deep(.money__figure) { justify-content: fle
     /* Why there is no amount is a sentence, and one that ran on would leave the card. */
     .table td.td--nowrap > *:not(.money--unavailable) {
         white-space: nowrap;
+    }
+    /* The words under a figure, such as the span it lies in, go on in a new line. */
+    .table td.td--nowrap :deep(small) {
+        white-space: normal;
     }
     /* The rule that parts a total from its column. A card has an edge of its own. */
     .table tfoot td {

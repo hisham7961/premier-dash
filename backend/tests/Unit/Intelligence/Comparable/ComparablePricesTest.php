@@ -120,6 +120,16 @@ final class ComparablePricesTest extends TestCase
     }
 
     #[Test]
+    public function two_prices_in_one_currency_need_no_rate(): void
+    {
+        $sar = ['currency' => 'SAR'];
+        $pair = $this->between(self::price('20.00', 'Soap 100 g', $sar), self::price('25.00', 'Soap 100 g', $sar));
+
+        $this->assertSame([[], '20.00', '25.00', 'SAR', '25.0'], [$pair->why, $pair->ours?->toResponseString(), $pair->theirs?->toResponseString(), $pair->theirs?->currency, $pair->percent]);
+        $this->assertContains('no_rate', $this->between(self::price('20.00', 'Soap 100 g', $sar), self::price('5.00', 'Soap 100 g', ['currency' => 'USD']))->why);
+    }
+
+    #[Test]
     public function what_nobody_states_weakens_a_comparison_and_is_said(): void
     {
         $pair = $this->between(self::price('2.000', 'Soap 100 g', ['place' => 'OM', 'tax' => 'included']), self::price('2.000', 'Soap 100 g'));

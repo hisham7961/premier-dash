@@ -24,7 +24,7 @@ the pieces be built side by side. A contract here is fixed; whoever needs it cha
 | Module | Owns | May use |
 |---|---|---|
 | `Research` | Addresses, rules for hosts, retrieval, rendering, search adapters, extraction, pages and their versions, public observations, visits, limits in pages, bytes, time and money (as a port) | `Access`, `Support` |
-| `Strategy` | Everything of the center | `Access`, `Analytics`, `Approvals`, `Budgeting`, `Business`, `Consolidation`, `Intelligence`, `Money`, `Notifications`, `Quality`, `Reporting`, `Research` |
+| `Strategy` | Everything of the center | `Access`, `Analytics`, `Approvals`, `Business`, `Intelligence`, `Money`, `Notifications`, `Research`. What budgets, statements and data quality know comes through `Intelligence` and through ports, and of `Consolidation` it reads the finished reports |
 
 `Legal` and `Ai` may use `Research`; `Ai` may use `Strategy`. `Strategy` does not import `Legal`, `Ai` or `Odoo`. No class of either module may lead to an Odoo client (a test like `ConsolidationNeverReachesOdooTest`). What the center needs of them comes in one of three ways:
 
@@ -77,7 +77,7 @@ markets, opportunities, strategic health.
 | Interface | Asked by | Answers |
 |---|---|---|
 | `TellsTheTower::cards(TowerAsk): list<TowerCard>` | control tower | figure or count, state, day, coverage, where it leads |
-| `SaysWhatWaits::waiting(LegalEntity, User): list<Waiting>` | decision center | what somebody has to decide, with severity, day, link |
+| `SaysWhatWaits::waiting(LegalEntity, User): list<Waiting>` | `Center\Inbox`, and through it decision center, tower, office, reminder and assistant | what somebody has to decide, with severity, day, link; `Waiting::atMost` where a part tells only of the first, so that the list can say that more waits |
 | `IsFoundBySearch::find(LegalEntity, User, string, int): list<Found>` | search of the center | kind, title, link |
 | `SpeaksInABrief::part(BriefAsk): ?BriefPart` | briefs, meeting | facts of a span of days, with evidence; null where nothing can be said, and a part that says "nothing changed" where that is known |
 | `TakesATurn::dueSlot(LegalEntity, $now): ?string`, `take(Turn): TurnTold` | the officer | one bounded, repeatable step of unattended work |
@@ -127,6 +127,31 @@ Text of a page is data: it goes to a model only through `Quoted`, never as an in
 | `cso` | `strategy_officer_mandates`, `strategy_officer_runs`, `strategy_officer_steps` |
 
 A piece adds what it needs beyond this list and says so in its report. Versions are never changed; a table of versions has a trigger or a test that holds it.
+
+### What the specification names, and where each of it is kept
+
+The third column is what stood before V5 and carries it. A table was added only for what none of them could hold.
+
+| Named in §29 | Kept in | What was there |
+|---|---|---|
+| strategic company profile version and evidence links | `strategy_profile_versions`, `strategy_profile_facts`, `strategy_evidence`, `strategy_evidence_links` | `legal_entities`, `legal_documents` |
+| business activity/brand association | `strategy_brands`, `strategy_brand_roles` | `company_business_activities`, `product_brands` |
+| digital asset | `strategy_assets` | |
+| marketplace/social identity candidate | `strategy_assets`, which waits for a person until it is confirmed | |
+| external source and source status/version | `research_hosts`, `research_pages`, `research_page_versions` | |
+| public observation and normalized facts | `research_observations` | |
+| company-scoped research task, watchlist and source association | `strategy_research_runs`, `strategy_research_steps`, `strategy_watchlists`, `strategy_watch_items` | |
+| competitor entity/peer match and observation versions | `strategy_parties`, `strategy_rivals`, `strategy_rival_prices`, `strategy_rival_changes` | |
+| product/service mapping | `strategy_offers`, `strategy_item_matches` | `products` |
+| market profile and market evidence | `strategy_markets`, `strategy_market_facts`, `strategy_market_entry_versions` | |
+| partner/supplier candidacy | `strategy_partners`, `strategy_partner_checks` | |
+| opportunity evaluation/feasibility, stage and approval | `strategy_opportunities`, `strategy_opportunity_moves`, `strategy_paper_versions` | `approvals` |
+| strategic plan/version, OKR and initiative | `strategy_plans`, `strategy_plan_versions`, `strategy_objectives`, `strategy_key_results`, `strategy_initiatives` | `tasks`, `budget_plans` |
+| detector definition, finding and remediation | `strategy_guardians`, `strategy_guardian_versions`, `strategy_findings`, `strategy_incidents`, `strategy_remedies` | |
+| decision board session, decision/version/evidence, execution and outcome | `strategy_board_sessions`, `strategy_decisions`, `strategy_decision_versions`, `strategy_outcomes` | `approvals`, `tasks` |
+| briefing snapshot and review | `strategy_briefs`, `strategy_brief_marks` | `report_exports` |
+| research usage, budget reservation and policy | `research_budgets`, `research_ceilings`, `research_usage` | `ai_budgets`, `ai_spend` |
+| external source/crawler capability | `research_adapters`, `research_lists` | |
 
 ## 7. Permissions
 

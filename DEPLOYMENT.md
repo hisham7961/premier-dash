@@ -25,6 +25,7 @@ host**, which is what to reach for if the owner's provider does not offer Docker
 | An Arabic-capable font | any | Required *with* Chromium, not after it. The browser draws with the machine's fontconfig fonts, and a server with none renders an Arabic report as a page of empty boxes — which is worse than no PDF, because it looks like a file. |
 
 | Tesseract with Arabic and English, and poppler | 5, and any current | They read the words on photographs and scanned pages, here on the server. The Docker image installs them; a host install has to. |
+| The browser of the research | its own two containers | Only where public pages that a script writes are to be read, which is off as delivered. It takes up to 1 GB of memory and one processor: docs/v5/UPGRADE.md §5. It is not the Chromium above, and shares nothing with it. |
 | ClamAV | 1.4 or later | Only where uploaded files are to be scanned for malware, which is off as delivered. It takes 3 to 4 GB of memory beside everything else, so the small server above is not enough for it: docs/RUNBOOK.md §10. |
 
 PHP extensions: `pdo_pgsql`, `mbstring`, `intl`, `zip`, `redis`, `opcache`, `pcntl`, `bcmath`.
@@ -512,3 +513,8 @@ for one company. That is a setting inside the application (Center settings, Part
 kept in its own database with a trail of who changed it, and it needs nothing deployed. All of them
 are on when the application is installed. Turning one off hides its page, answers its addresses with
 403 `not_turned_on` and stops what it does by itself. Nothing recorded in it is removed.
+
+The Strategic Intelligence Center is the other way round: it arrives off, and is turned on for the installation and then
+for each company under Strategic Intelligence Center, Settings and permissions. It works in the containers there are, in
+two lanes of the worker (`strategy` and `research`) with two processes each. Up to then it reads nothing, asks for nothing
+and keeps nothing: [docs/v5/UPGRADE.md](docs/v5/UPGRADE.md) §2 to §4.

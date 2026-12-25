@@ -21,6 +21,7 @@ import '../models/subscriptions.dart';
 import '../models/user_admin.dart';
 import '../models/targets.dart';
 import '../models/what_if.dart';
+import 'open_questions.dart';
 import '../models/reports.dart';
 import '../models/brands.dart';
 import '../models/budgets.dart';
@@ -483,8 +484,9 @@ class AssistantRepository {
   /// counts as ready.
   Future<AssistantStatus> status() async => AssistantStatus.from(await _api.get('/ai/status'));
 
-  Future<List<Conversation>> conversations() async {
-    final body = await _api.get('/ai/conversations');
+  /// [about] is what they were asked about, as `strategy_company:3`. All of them without it.
+  Future<List<Conversation>> conversations({String? about}) async {
+    final body = await _api.get('/ai/conversations', query: {'about': ?about});
     return ((body['data'] as List?) ?? const [])
         .whereType<Map>()
         .map((row) => Conversation.from(row.cast<String, dynamic>()))
@@ -624,21 +626,35 @@ class AssistantRepository {
   /// question. The sentence is then written on the server, which is what keeps this handset
   /// and the browser asking the model the same thing — and means no prose composed here is
   /// ever handed to a model.
-  Future<({Conversation conversation, ChatMessage question, ChatMessage message})> ask({
+  ///
+  /// [inView] is whose records are read, `{entities, companies}`, where the subject says so itself and does not
+  /// leave it to what was chosen elsewhere.
+  ///
+  /// [apart] is said where the reader began another conversation on purpose while the first answer
+  /// was still coming. Otherwise a question without a conversation goes into the one that waits for
+  /// its first answer about the same thing, and the answer says that it `joined` it. [waitsFor] is the
+  /// conversation the question was told to wait for before.
+  Future<Answered> ask({
     String? question,
     Map<String, dynamic>? context,
     String? intent,
     int? conversation,
     List<int> attachments = const [],
+    Map<String, dynamic> inView = const {},
+    bool apart = false,
+    int? waitsFor,
   }) async {
     final body = await _api.post(
       '/ai/conversations/ask',
       body: {
+        ...inView,
         'question': ?question,
         'context': ?context,
         'intent': ?intent,
-        'conversation_id': ?conversation,
+        'conversation_id': ?(waitsFor ?? conversation),
+        if (waitsFor != null) 'waited': true,
         if (attachments.isNotEmpty) 'attachment_ids': attachments,
+        if (apart) 'apart': true,
       },
     );
 
@@ -651,6 +667,7 @@ class AssistantRepository {
       // by pressing a button has no text in the composer to rebuild it from.
       question: ChatMessage.from(mapOf(data['question']).cast<String, dynamic>()),
       message: ChatMessage.from(mapOf(data['message']).cast<String, dynamic>()),
+      joined: data['joined'] == true,
     );
   }
 

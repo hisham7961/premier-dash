@@ -7,6 +7,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Domain\Platform\ErrorCapture;
+use App\Domain\Strategy\Ports\WordsNotKept;
 use App\Domain\Support\RefusedInBoth;
 use App\Http\Middleware\ApiContract;
 use App\Http\Middleware\AskOnceWhileReading;
@@ -283,6 +284,10 @@ return Application::configure(basePath: dirname(__DIR__))
             // One that brings its own answer is answered with that, wherever it was stopped.
             if ($e instanceof HttpResponseException) {
                 return $e->getResponse();
+            }
+
+            if ($e instanceof WordsNotKept) {
+                return Refusal::because([$e->getMessage()], 'strategy_core');
             }
 
             [$status, $error, [$english, $arabic]] = match (true) {

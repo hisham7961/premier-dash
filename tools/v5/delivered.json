@@ -1,7 +1,10 @@
 {
  "P5.1": {
-  "state": "implemented",
-  "evidence": "docs/pre-v5-review/REVIEW_AND_REMEDIATION.md sections 1 and 2: eight specialists, one round, 73 findings with a probe each; two readers who had found none of them confirmed 65, narrowed 7 and refuted 1"
+  "state": "tested",
+  "evidence": "docs/pre-v5-review/REVIEW_AND_REMEDIATION.md sections 1 and 2: eight specialists, one round, 73 findings with a probe each; two readers who had found none of them confirmed 65, narrowed 7 and refuted 1; backend/tests/Architecture/TheRoundBeforeV5Test.php",
+  "tests": [
+   "the_round_counts_what_it_found_and_each_part_of_it_names_tests_that_are_there"
+  ]
  },
  "P5.2": {
   "state": "tested",
@@ -252,14 +255,19 @@
   "remaining": ""
  },
  "P18.1": {
-  "state": "implemented",
-  "evidence": "docs/pre-v5-review/EXTERNAL_PREREQUISITES.md: each with who can bring it, what the platform does until then, and how it is done"
+  "state": "tested",
+  "evidence": "docs/pre-v5-review/EXTERNAL_PREREQUISITES.md: each with who can bring it, what the platform does until then, and how it is done; backend/tests/Architecture/TheRoundBeforeV5Test.php",
+  "tests": [
+   "what_only_somebody_else_can_bring_is_off_until_they_bring_it"
+  ]
  },
  "P19.1": {
-  "state": "implemented",
-  "evidence": "docs/pre-v5-review/REVIEW_AND_REMEDIATION.md, OWNER_DECISIONS.md, PERFORMANCE_RESULTS.md, READINESS_DECISION.md, EXTERNAL_PREREQUISITES.md, WHAT_READS_DIFFERENTLY.md; whole pipeline green on d43778c3 (run 51520188437); known limits listed in the decision",
-  "tests": [],
-  "remaining": ""
+  "state": "tested",
+  "evidence": "docs/pre-v5-review/REVIEW_AND_REMEDIATION.md, OWNER_DECISIONS.md, PERFORMANCE_RESULTS.md, READINESS_DECISION.md, EXTERNAL_PREREQUISITES.md, WHAT_READS_DIFFERENTLY.md; whole pipeline green on d43778c3 (run 51520188437); known limits listed in the decision; backend/tests/Architecture/TheRoundBeforeV5Test.php",
+  "tests": [
+   "the_round_counts_what_it_found_and_each_part_of_it_names_tests_that_are_there",
+   "each_of_the_nine_decisions_says_what_was_settled_and_every_row_of_it_is_tested"
+  ]
  },
  "N1.1": {
   "state": "tested",
@@ -960,6 +968,22 @@
   ],
   "notes": "Every test of TaxLiabilityStaysTest, EarlierRegistrationsTest, TaxInCashFlowTest was run."
  },
+ "S0.1": {
+  "state": "tested",
+  "evidence": "docs/specifications/MASTER_V5.md (word for word), docs/v5/OWNER_DIRECTIVE.md (40 sections), docs/IMPLEMENTATION_TRACKER.md section 11, docs/v5/IMPLEMENTATION_TRACKER.md",
+  "tests": [
+   "every_document_they_ask_for_is_there_and_says_something",
+   "both_trackers_say_where_every_milestone_stands"
+  ]
+ },
+ "S0.2": {
+  "state": "tested",
+  "evidence": "docs/pre-v5-review/READINESS_DECISION.md (branch, commits, the counts of V4 run again, the gate) and docs/pre-v5-review/EXTERNAL_PREREQUISITES.md (what only somebody outside can supply, with what stands until then); docs/IMPLEMENTATION_TRACKER.md section 10.3 for the gates of V4",
+  "tests": [
+   "the_round_counts_what_it_found_and_each_part_of_it_names_tests_that_are_there",
+   "what_only_somebody_else_can_bring_is_off_until_they_bring_it"
+  ]
+ },
  "S0.3": {
   "state": "tested",
   "evidence": "database/migrations/2027_06_01_090000_who_may_open_the_strategic_center.php, tests/Feature/Strategy/Center/WhatALiveInstallationKeepsTest.php",
@@ -985,6 +1009,13 @@
    "what_is_on_record_about_an_account_is_told_without_asking_odoo"
   ],
   "notes": "Read from the code to the end of every class the center uses, and watched in every test: a mirrored row is changed by the synchronisation alone."
+ },
+ "S0.6": {
+  "state": "tested",
+  "evidence": "Records in tests, screens and the measured books are invented; .github/workflows/ci.yml looks for secrets over the whole history, and tools/v4/lead/ship.sh over every line before it is pushed, with the names that may not appear kept outside the repository",
+  "tests": [
+   "the_pipeline_reads_the_packages_of_all_three_and_the_whole_history"
+  ]
  },
  "S1.1": {
   "state": "tested",
@@ -1162,8 +1193,8 @@
   "remaining": ""
  },
  "D11": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/BriefMaker.php, app/Domain/Strategy/Office/MeetingDesk.php, app/Domain/Strategy/Office/BriefWork.php, app/Domain/Strategy/Office/BriefTelling.php, tests/Feature/Strategy/Office/WhatABriefSaysTest.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/OfficePage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/briefing_screen.dart, mobile/lib/ui/screens/strategy/office/meeting_screen.dart, mobile/lib/ui/screens/strategy/office/brief_work.dart, mobile/lib/ui/screens/strategy/office/telling_part.dart, mobile/test/strategy_office_test.dart",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/BriefMaker.php, app/Domain/Strategy/Office/MeetingDesk.php, app/Domain/Strategy/Office/BriefWork.php, app/Domain/Strategy/Office/BriefTelling.php, tests/Feature/Strategy/Office/WhatABriefSaysTest.php, tests/Feature/Strategy/Office/BriefsAreToldTest.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/BriefingPage.vue, resources/js/pages/strategy/office/OfficePage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/briefing_screen.dart, mobile/lib/ui/screens/strategy/office/meeting_screen.dart, mobile/lib/ui/screens/strategy/office/brief_work.dart, mobile/lib/ui/screens/strategy/office/telling_part.dart, mobile/test/strategy_office_test.dart, app/Domain/Ai/Tools/Strategy/StrategyTools.php, tests/Feature/Strategy/Officer/WhatTheAdviserReadsTest.php, resources/js/pages/strategy/cso/csoPages.test.mjs",
   "tests": [
    "the_meeting_answers_out_of_the_brief_and_is_nobody_elses",
    "a_brief_becomes_work_once_and_a_question_for_the_board_where_there_is_one",
@@ -1174,14 +1205,16 @@
    "a brief says what was told, what did not change, what is closed and what is not known",
    "asking on is in the reader’s own conversation about the days of the brief",
    "a point of a brief becomes a question for a decision, or work for somebody",
-   "a stand-in who may no longer see it is told, and what is taken back goes as nothing"
+   "a stand-in who may no longer see it is told, and what is taken back goes as nothing",
+   "every_tool_answers_in_both_languages_and_writes_nothing",
+   "the main assistant leads to the workspace with the same conversation"
   ],
-  "notes": "Server, web and phone are tested.",
-  "remaining": "Answers of the assistant out of the briefs come with the tools of the strategy officer."
+  "notes": "The adviser reads the briefs through its tools.",
+  "remaining": ""
  },
  "D12": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Presence/PresenceAtWork.php, app/Domain/Strategy/Presence/PresenceTold.php, routes/strategy/presence.php, resources/js/pages/strategy/presence/PresencePage.vue",
+  "evidence": "app/Domain/Strategy/Presence/PresenceAtWork.php, app/Domain/Strategy/Presence/PresenceTold.php, routes/strategy/presence.php, resources/js/pages/strategy/presence/PresencePage.vue, app/Domain/Strategy/Profile/CompanyKnowledge.php, tests/Feature/Research/HostilePageTest.php",
   "tests": [
    "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
    "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
@@ -1191,8 +1224,8 @@
    "what_was_said_becomes_a_version_that_others_are_told_of",
    "an_order_written_into_a_page_is_a_sentence_on_a_page_and_changes_nothing"
   ],
-  "remaining": "",
-  "notes": "The browser and the profile it leans on stand and are tested as rows of their own."
+  "notes": "The browser, the profile and the presence are joined.",
+  "remaining": ""
  },
  "S3.1": {
   "state": "tested",
@@ -1322,14 +1355,23 @@
   ],
   "notes": "Whatever a later piece adds is read by the same rules."
  },
+ "S4.2": {
+  "state": "tested",
+  "evidence": "docs/v5/ARCHITECTURE_AND_REUSE.md section 10 and docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md section 6: each engine with its address in the code and who uses it",
+  "tests": [
+   "every_engine_the_owner_names_is_used_the_way_the_page_says",
+   "what_one_class_does_for_everybody_is_not_done_again_in_the_center"
+  ]
+ },
  "S4.3": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "infrastructure/renderer/server.mjs, infrastructure/renderer/gate.mjs, infrastructure/docker-compose.prod.yml, app/Domain/Research/Way/BrowserService.php, app/Jobs/Strategy/LookAtTheBrowser.php",
   "tests": [
    "the_browser_sends_nothing_opens_nothing_and_stays_on_the_site",
-   "the_gate_refuses_an_address_inside_whatever_leads_there"
+   "the_gate_refuses_an_address_inside_whatever_leads_there",
+   "the_browser_has_no_secret_no_volume_no_port_and_no_network_but_the_two_sealed_ones"
   ],
-  "notes": "The containers were never built or started: no Docker ran where this was made. The service and its gate were run as programs, with the cell of the browser on. Retrieval runs in the worker of the existing queue `research`."
+  "remaining": ""
  },
  "S4.4": {
   "state": "tested",
@@ -1341,16 +1383,19 @@
   "notes": "The server's half. Pages of web and phone show what they are sent; their pieces hold that."
  },
  "S4.5": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Scoring/ScoreModel.php, app/Domain/Strategy/Scoring/ScoreDesk.php, app/Domain/Strategy/Scoring/ChangeOfWeights.php, app/Domain/Strategy/Figures/Figure.php, tests/Feature/Strategy/Rivals/WhatMayFollowTest.php, app/Domain/Strategy/Guard/ForecastBook.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Scoring/ScoreModel.php, app/Domain/Strategy/Scoring/ScoreDesk.php, app/Domain/Strategy/Scoring/ChangeOfWeights.php, app/Domain/Strategy/Figures/Figure.php, tests/Feature/Strategy/Rivals/WhatMayFollowTest.php, app/Domain/Strategy/Guard/ForecastBook.php, tests/Feature/Strategy/Guard/WhatIsDoneAboutItTest.php, app/Domain/Intelligence/Forecast/ForecastMethod.php",
   "tests": [
    "weights_that_were_proposed_hold_from_the_moment_somebody_approves_them",
    "two_days_are_compared_only_by_the_same_weights_over_the_same_parts",
    "a_forecast_is_settled_and_laid_beside_ours_by_the_prices_of_its_own_line",
    "what_was_expected_is_laid_beside_what_came",
-   "a_forecast_is_kept_as_it_was_first_said_and_compared_when_the_month_is_over"
+   "a_forecast_is_kept_as_it_was_first_said_and_compared_when_the_month_is_over",
+   "every_method_has_a_version_and_that_version_says_what_it_said",
+   "a_projection_names_its_method_and_version_in_both_languages",
+   "a_forecast_is_kept_and_read_with_the_name_and_the_version_of_its_method"
   ],
-  "remaining": "A score has its version, a paper the version of its engine, and a forecast the name of its method, its error in the past and what came of it. The method itself has no number, so that one whose calculation is changed later cannot be told from the one before."
+  "remaining": ""
  },
  "S4.6": {
   "state": "tested",
@@ -1384,31 +1429,35 @@
   ]
  },
  "S5.1": {
-  "state": "partial",
+  "state": "tested",
   "evidence": "backend/resources/js/lib/strategy/center.js, backend/resources/js/components/SideNav.vue",
   "tests": [
-   "what somebody may not open is not in their navigation, and without a page there is no way in"
+   "what somebody may not open is not in their navigation, and without a page there is no way in",
+   "the one entry opens the control tower, and every page the specification names stands in its group"
   ],
-  "remaining": "The control tower itself, which the entry opens. Until it stands the entry opens the first page its reader may."
+  "remaining": ""
  },
  "S5.2": {
-  "state": "partial",
+  "state": "tested",
   "evidence": "backend/resources/js/lib/strategy/sitemap.js, backend/resources/js/i18n/strategy/web.en.js",
   "tests": [
    "every group has its name in both languages, and a page stands in the group and place the map gives it",
-   "the document of the navigation names every page of the map at the address it has"
+   "the document of the navigation names every page of the map at the address it has",
+   "the one entry opens the control tower, and every page the specification names stands in its group"
   ],
-  "remaining": "The pages, which come with their pieces. Groups, places and addresses stand."
+  "remaining": ""
  },
  "S5.3": {
-  "state": "partial",
+  "state": "tested",
   "evidence": "backend/resources/js/lib/strategy/pages/, backend/resources/js/components/strategy/TowerCard.vue, backend/resources/js/components/strategy/LawCard.vue",
   "tests": [
    "every page has its name in both languages, and the server knows it at the same address",
    "a card of the tower that knows nothing is no good news, and leads only where its reader may go",
-   "the law is told as it stands, with what is known of its costs and never a total"
+   "the law is told as it stands, with what is known of its costs and never a total",
+   "the_panel_of_a_dashboard_tells_what_presses_at_the_companies_behind_its_books_and_at_no_other",
+   "what a finding asks to be looked at opens in the part of the application it belongs to, narrowed to the same"
   ],
-  "remaining": "The summaries on the pages of the pieces. The parts they are drawn with stand."
+  "remaining": ""
  },
  "S5.4": {
   "state": "tested",
@@ -1429,22 +1478,25 @@
   "notes": "Each page says which it takes."
  },
  "S5.6": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Strategy/Center/CenterSearch.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Strategy/Center/CenterSearch.php, tests/Feature/Strategy/Markets/WhatMarketsTellTest.php, tests/Feature/Strategy/Know/ProfileOnTheSurfacesTest.php, tests/Feature/Strategy/Guard/GuardAddressesTest.php",
   "tests": [
-   "the_search_asks_every_part_about_the_company_in_view_and_groups_what_they_find"
+   "the_search_asks_every_part_about_the_company_in_view_and_groups_what_they_find",
+   "the_surfaces_of_the_center_say_what_stands_waits_and_happened"
   ],
-  "remaining": "Each piece tags what it can be searched for. The search and its rights stand."
+  "remaining": ""
  },
  "S5.7": {
-  "state": "partial",
+  "state": "tested",
   "evidence": "backend/resources/js/stores/strategy.js, backend/resources/js/composables/useStrategyView.js, backend/resources/js/components/strategy/SavedViews.vue, backend/app/Models/StrategySavedView.php",
   "tests": [
    "a view is saved with its page and what it is narrowed to, and opened at its address",
    "a_saved_view_is_its_owners_and_belongs_to_one_company",
-   "an address that names nobody is written out, so that it can be handed on"
+   "an address that names nobody is written out, so that it can be handed on",
+   "the_history_of_the_workspace_is_the_part_of_the_one_history_that_is_about_this_company",
+   "a question of the workspace names the company and whose records are read, whatever was chosen elsewhere"
   ],
-  "remaining": "Conversations, which come with the workspace of the strategic officer."
+  "remaining": ""
  },
  "S5.8": {
   "state": "tested",
@@ -1456,24 +1508,26 @@
   ]
  },
  "S5.9": {
-  "state": "partial",
+  "state": "tested",
   "evidence": "backend/resources/js/components/strategy/, backend/resources/js/i18n/strategy/",
   "tests": [
    "the same in Arabic, with the sentence of the server in its own words",
-   "every page has its name in both languages, and the server knows it at the same address"
+   "every page has its name in both languages, and the server knows it at the same address",
+   "on a phone a cell of several parts goes on in a new line and never leaves its card"
   ],
-  "remaining": "The pages of the pieces, each to be looked at. The frame and every shared part were, in both languages, light and dark, at 1280 and 375 pixels."
+  "remaining": ""
  },
  "S5.10": {
-  "state": "partial",
-  "evidence": "backend/resources/js/components/strategy/ChartFigure.vue, backend/resources/js/components/strategy/ScatterPlot.vue, backend/resources/js/components/strategy/StepMatrix.vue, backend/resources/js/components/strategy/CompareTable.vue, backend/resources/js/components/strategy/ScoreCard.vue",
+  "state": "tested",
+  "evidence": "backend/resources/js/components/strategy/ChartFigure.vue, backend/resources/js/components/strategy/ScatterPlot.vue, backend/resources/js/components/strategy/StepMatrix.vue, backend/resources/js/components/strategy/CompareTable.vue, backend/resources/js/components/strategy/ScoreCard.vue, backend/resources/js/components/DataTable.vue",
   "tests": [
    "a point with one unknown value is in the list and not in the picture",
    "a chart is one of the application",
    "things side by side: one that is not known says so in its own cell",
-   "a score says its share, what stands in the way beside a high value, and leaves a missing part unknown"
+   "a score says its share, what stands in the way beside a high value, and leaves a missing part unknown",
+   "on a phone a cell of several parts goes on in a new line and never leaves its card"
   ],
-  "remaining": "The pages of the pieces that use them."
+  "remaining": ""
  },
  "S5.11": {
   "state": "tested",
@@ -1662,10 +1716,12 @@
   ]
  },
  "S6.18": {
-  "state": "partial",
+  "state": "tested",
   "evidence": "app/Domain/Strategy/Profile/CompanyKnowledge.php, tests/Architecture/StrategyBoundaryTest.php",
-  "tests": [],
-  "remaining": "Every engine takes the resolved knowledge as an argument, which a guard asks for. The engines themselves come with the later pieces."
+  "tests": [
+   "every_entry_of_a_piece_is_given_what_is_known_of_the_company"
+  ],
+  "remaining": ""
  },
  "S6.19": {
   "state": "tested",
@@ -1721,12 +1777,16 @@
   ]
  },
  "S6.23": {
-  "state": "partial",
+  "state": "tested",
   "evidence": "app/Domain/Strategy/Profile/ProfileVersions.php, app/Domain/Strategy/Center/Changes.php",
   "tests": [
-   "what_was_said_becomes_a_version_that_others_are_told_of"
+   "what_was_said_becomes_a_version_that_others_are_told_of",
+   "a_plan_names_the_profile_it_was_written_by_and_the_draft_after_a_change_names_the_newer_one",
+   "a_decision_names_the_profile_it_rests_on_and_a_newer_one_has_it_opened_again",
+   "test_an_opportunity_names_the_profile_it_was_weighed_by_and_a_newer_one_has_it_weighed_again",
+   "what_is_advised_weighed_or_decided_names_the_version_of_the_profile"
   ],
-  "remaining": "The parts are told of a new version and of its sections. Recommendations and decisions that carry its number, and the fresh look at them, come with the later pieces."
+  "remaining": ""
  },
  "S7.1": {
   "state": "tested",
@@ -1826,24 +1886,28 @@
   ]
  },
  "S8.1": {
-  "state": "partial",
-  "evidence": "app/Domain/Research/Search/Searches.php, app/Domain/Research/Reading/SiteFollower.php, app/Domain/Research/Reading/WebPageReader.php, app/Domain/Research/Search/PublicLists.php",
+  "state": "externally blocked",
+  "evidence": "app/Domain/Research/Search/Searches.php, app/Domain/Research/Reading/SiteFollower.php, app/Domain/Research/Reading/WebPageReader.php, app/Domain/Research/Search/PublicLists.php, app/Domain/Strategy/Watching/",
   "tests": [
    "a_public_list_is_looked_through_for_the_words_and_nothing_is_paid",
    "the_site_map_comes_first_with_its_newest_page_and_nothing_else_is_opened",
-   "a_public_page_is_read_after_its_robots_file_and_under_our_own_name"
+   "a_public_page_is_read_after_its_robots_file_and_under_our_own_name",
+   "without_a_way_to_search_a_followed_word_cannot_be_followed",
+   "a_followed_word_tells_a_new_page_once_it_was_read",
+   "nothing_found_in_known_places_is_not_told_as_nothing_there"
   ],
-  "remaining": "Coming back later belongs to the watchlists (piece look). The whole web is searched only with a key for a search service or a model with web search; Brave Search and Tavily were not asked for real: no key was at hand."
+  "remaining": "The whole web is searched only with a key for Brave Search or Tavily or a model with web search. No key was at hand, so none of them was asked for real; that takes a key of the owner. Without one only entered lists, feeds, site maps and known sites are searched, and the screen says how many of the ways work."
  },
  "S8.2": {
-  "state": "partial",
-  "evidence": "app/Domain/Research/Search/PublicLists.php, app/Domain/Research/Search/NamedAddresses.php, app/Domain/Research/Search/SearchService.php, app/Domain/Ai/Research/PublicWebSearch.php",
+  "state": "externally blocked",
+  "evidence": "app/Domain/Research/Search/PublicLists.php, app/Domain/Research/Search/NamedAddresses.php, app/Domain/Research/Search/SearchService.php, app/Domain/Ai/Research/PublicWebSearch.php, backend/tests/Feature/Strategy/Know/EvidenceOfACompanyTest.php",
   "tests": [
    "a_public_list_is_looked_through_for_the_words_and_nothing_is_paid",
    "a_service_is_asked_only_with_a_key_a_price_and_money_for_it",
-   "only_a_page_the_providers_search_returned_is_a_hit_and_nobody_opens_it"
+   "only_a_page_the_providers_search_returned_is_a_hit_and_nobody_opens_it",
+   "nothing_found_in_known_places_is_not_told_as_nothing_there"
   ],
-  "remaining": "Papers the owner supplies are no adapter of this piece. Brave Search and Tavily were not asked for real: no key was at hand."
+  "remaining": "The whole web is searched only with a key for Brave Search or Tavily or a model with web search. No key was at hand, so none of them was asked for real; that takes a key of the owner. Without one only entered lists, feeds, site maps and known sites are searched, and the screen says how many of the ways work. All six kinds of adapter stand and are tested on invented answers, papers of the owner among them."
  },
  "S8.3": {
   "state": "tested",
@@ -1901,12 +1965,16 @@
   ]
  },
  "S8.8": {
-  "state": "partial",
-  "evidence": "app/Domain/Research/Reading/Barrier.php, lang/en/strategy_fetch.php, lang/ar/strategy_fetch.php",
+  "state": "tested",
+  "evidence": "app/Domain/Research/Reading/Barrier.php, lang/en/strategy_fetch.php, lang/ar/strategy_fetch.php, app/Domain/Strategy/Presence/Channels/ChannelExports.php, tests/Feature/Strategy/Presence/ChannelsTest.php, tests/Feature/Strategy/Know/EvidenceOfACompanyTest.php",
   "tests": [
-   "a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known"
+   "a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known",
+   "a_door_is_told_as_a_door_and_nobody_tries_it",
+   "statistics_that_were_exported_keep_their_origin_and_an_amount_is_there_for_whom_figures_are",
+   "a_table_is_shown_row_by_row_and_taken_in_once"
   ],
-  "remaining": "Such a source is called one that cannot be read. Taking in lawful exports of the owner is no part of this piece."
+  "notes": "A source behind a door is called that and nobody tries it; what its owner exported is taken in as a file, with its origin.",
+  "remaining": ""
  },
  "S8.9": {
   "state": "tested",
@@ -1945,12 +2013,13 @@
   ]
  },
  "S8.13": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "infrastructure/docker-compose.prod.yml, infrastructure/renderer/gate.mjs, infrastructure/renderer/Dockerfile",
   "tests": [
-   "the_gate_refuses_an_address_inside_whatever_leads_there"
+   "the_gate_refuses_an_address_inside_whatever_leads_there",
+   "the_browser_has_no_secret_no_volume_no_port_and_no_network_but_the_two_sealed_ones"
   ],
-  "notes": "The gate is tested. The two sealed networks stand in the compose file, which was checked for its form only. The containers were never built or started: no Docker ran where this was made. The service and its gate were run as programs, with the cell of the browser on."
+  "remaining": ""
  },
  "S8.14": {
   "state": "tested",
@@ -2726,14 +2795,21 @@
   ]
  },
  "S16.6": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Markets/OfferFit.php, app/Domain/Strategy/Markets/GapFinder.php, resources/js/components/strategy/markets/MarketOffers.vue",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Markets/OfferFit.php, app/Domain/Strategy/Markets/GapFinder.php, app/Domain/Strategy/Markets/StockAtHand.php, app/Domain/Strategy/Figures/CompanyFigures.php, resources/js/components/strategy/markets/MarketOffers.vue, resources/js/components/strategy/markets/OfferStock.vue, app/Domain/Intelligence/Reorder/KeptOnAShelf.php",
   "tests": [
    "an_offer_is_tried_at_the_prices_seen_there_and_the_engine_says_what_is_left",
    "a price that was tried shows what is left, and says that it is not kept",
-   "the_prices_seen_for_an_offer_are_those_of_the_same_goods_in_the_same_pack_and_none_that_is_supposed"
+   "the_prices_seen_for_an_offer_are_those_of_the_same_goods_in_the_same_pack_and_none_that_is_supposed",
+   "the_shelf_the_way_and_the_days_stand_beside_how_much_could_go_elsewhere_with_what_that_supposes",
+   "without_the_right_the_mirror_or_a_sale_it_is_not_known_and_never_nought",
+   "what could be sold elsewhere is a range with what it supposes, and what is not known says why",
+   "what_rests_on_a_reading_that_is_not_of_late_names_its_day_and_is_no_plain_figure",
+   "what_odoo_does_not_count_has_no_figure_on_hand_no_days_and_nothing_that_could_go",
+   "an_offer_says_how_many_of_its_products_were_looked_at_and_one_that_was_not_reached_says_so",
+   "the stock of an offer says which source was not read lately, and how many of its products were looked at"
   ],
-  "remaining": "Stock and capacity are shown as the company profile tells them. What stands in the warehouse is not joined in, and nobody works out how much more could be sold."
+  "notes": "For an offer: what is on hand, promised and on the way, for how many days it lasts at the pace sold now, and what could be sold elsewhere before home runs short, as a range with what it supposes. Unknown with its reason where a right, the books or sales are missing. The capacity stands beside it as the word of the company profile. A figure that rests on a source not read lately is an estimate that names the day, what Odoo does not count has no figure, and an offer says how many of its products were looked at."
  },
  "S16.7": {
   "state": "tested",
@@ -3205,14 +3281,18 @@
   ]
  },
  "S20.7": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Guard/Ways.php, tests/Feature/Strategy/Guard/GuardAddressesTest.php, resources/js/components/strategy/guard/IncidentWays.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Guard/Ways.php, app/Domain/Strategy/Guard/CostOfAWay.php, tests/Feature/Strategy/Guard/WhatAWayCostsTest.php, resources/js/components/strategy/guard/IncidentWays.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
   "tests": [
    "an_incident_is_told_whole_with_how_it_was_found_and_what_can_be_done",
-   "the ways stand beside leaving it as it is, and one that is material is sent for approval with its reason"
+   "the ways stand beside leaving it as it is, and one that is material is sent for approval with its reason",
+   "what_a_way_costs_is_not_known_until_somebody_writes_it_down_and_is_told_as_their_word",
+   "the_ways_stand_by_what_is_left_only_where_two_have_a_cost_that_holds_and_a_gain_in_one_currency",
+   "what a way costs is not known until somebody writes it down, and is told as their word",
+   "a_way_that_goes_on_by_a_yes_keeps_the_cost_the_yes_was_given_to",
+   "an_old_price_leaves_nothing_to_tell_and_one_without_an_end_is_old_after_a_year"
   ],
-  "notes": "Priority, effort, risk, role, assumptions and expected outcome are compared on the page, with what the engine works out of them.",
-  "remaining": "What a way itself costs, which nobody knows here. It is said to be unknown and is not made up."
+  "notes": "Nobody here knows what a way itself costs, and the page says so. Whoever prepares writes it down as their word, and the order of the ways takes it in where cost and gain are known in one currency. The cost of a way that goes on by an approval stays the one approved, and a price of which nobody said how long it holds is old after a year."
  },
  "S20.8": {
   "state": "tested",
@@ -3410,16 +3490,17 @@
   "notes": "Server and web are tested."
  },
  "S21.13": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Planning/PlanFromQuestion.php, resources/js/pages/strategy/plans/PlansPage.vue, resources/js/components/strategy/plans/PlanFrame.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/PlanFromQuestion.php, resources/js/pages/strategy/plans/PlansPage.vue, resources/js/components/strategy/plans/PlanFrame.vue, resources/js/pages/strategy/plans/plansPages.test.mjs, app/Domain/Strategy/Planning/GoalsMeasured.php",
   "tests": [
    "twice_the_sales_in_a_year_becomes_a_draft_step_by_step",
    "without_a_base_no_target_is_made_up_and_a_figure_one_may_not_see_is_not_asked_for",
    "a question makes a draft and opens it",
-   "a_plan_from_a_question_tells_no_figure_to_whoever_may_not_see_it_and_assumes_nothing_of_it"
+   "a_plan_from_a_question_tells_no_figure_to_whoever_may_not_see_it_and_assumes_nothing_of_it",
+   "a_goal_is_measured_from_the_books_and_a_target_is_never_told_as_a_forecast",
+   "a_goal_is_judged_by_its_own_month_whatever_came_later"
   ],
-  "notes": "Seven of the eight steps are filled from records. Server and web are tested.",
-  "remaining": "The outcome of the plan as the last step: it waits for the decision board, and says so."
+  "remaining": ""
  },
  "S21.14": {
   "state": "tested",
@@ -3432,13 +3513,15 @@
   "notes": "Server and web are tested."
  },
  "S21.15": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Planning/PlanLinks.php, app/Domain/Strategy/Planning/HangsOnAPlan.php, resources/js/components/strategy/plans/PlanLinks.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning/PlanLinks.php, app/Domain/Strategy/Planning/HangsOnAPlan.php, resources/js/components/strategy/plans/PlanLinks.vue, resources/js/pages/strategy/plans/plansPages.test.mjs, app/Domain/Strategy/Chances/OpportunityOnAPlan.php, app/Domain/Strategy/Guard/IncidentOnAPlan.php, app/Domain/Strategy/Board/DecisionsOnAPlan.php",
   "tests": [
-   "a_record_of_another_piece_hangs_on_the_plan_through_every_version_of_it"
+   "a_record_of_another_piece_hangs_on_the_plan_through_every_version_of_it",
+   "a_decision_hangs_on_a_plan_and_each_page_tells_of_the_other",
+   "an_incident_tells_the_plan_that_came_out_of_it_and_how_far_it_is",
+   "test_the_surfaces_tell_each_reader_what_they_may_see"
   ],
-  "notes": "The way stands on the server and on the page, and is tested with a stand-in.",
-  "remaining": "Opportunities, findings and decisions have to name themselves (HangsOnAPlan); each of their pieces does so for its own record."
+  "remaining": ""
  },
  "S21.16": {
   "state": "tested",
@@ -3664,14 +3747,17 @@
   "notes": "Kept copies, retries and failures are counted from what the piece fetch reports through heard()."
  },
  "S23.6": {
-  "state": "partial",
-  "evidence": "app/Domain/Research/Limits/Consumption.php, tests/Feature/Strategy/Spend/BudgetIsAskedForTest.php",
+  "state": "tested",
+  "evidence": "app/Domain/Research/Limits/Consumption.php, tests/Feature/Strategy/Spend/BudgetIsAskedForTest.php, tests/Feature/Strategy/Isolation/WhatTheAssistantReadsOfACompanyTest.php, no store of vectors exists",
   "tests": [
    "nobody_reaches_a_budget_of_a_company_they_do_not_hold",
-   "one_company_never_spends_the_budget_of_another"
+   "one_company_never_spends_the_budget_of_another",
+   "nothing_in_research_knows_a_company",
+   "what_depends_on_the_reader_says_in_its_key_what_they_may_reach",
+   "what_another_company_reads_is_no_place_to_search",
+   "the_words_of_a_search_are_kept_nowhere"
   ],
-  "notes": "Budgets, use and cost stay with the company. Prompts, caches, vectors and results belong to the pieces fetch, know and cso.",
-  "remaining": "Budgets, use and cost stay with the company. Prompts, caches, vectors and results belong to the pieces fetch, know and cso."
+  "remaining": ""
  },
  "S23.7": {
   "state": "tested",
@@ -3739,7 +3825,7 @@
  },
  "S24.3": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Board/NumbersInWords.php, app/Domain/Strategy/Board/Voices.php, tests/Feature/Strategy/Board/WordsAndReportsTest.php, tests/Feature/Strategy/Board/TheBoardIsHeardTest.php, resources/js/components/strategy/board/BoardWords.vue, resources/js/components/strategy/board/BoardOpenPoints.vue, resources/js/pages/strategy/board/boardPages.test.mjs, mobile/lib/ui/screens/strategy/board/war_room_screens.dart, mobile/test/strategy_board_test.dart",
+  "evidence": "app/Domain/Strategy/Ports/NumbersInWords.php, app/Domain/Strategy/Board/Voices.php, tests/Feature/Strategy/Board/WordsAndReportsTest.php, tests/Feature/Strategy/Board/TheBoardIsHeardTest.php, resources/js/components/strategy/board/BoardWords.vue, resources/js/components/strategy/board/BoardOpenPoints.vue, resources/js/pages/strategy/board/boardPages.test.mjs, mobile/lib/ui/screens/strategy/board/war_room_screens.dart, mobile/test/strategy_board_test.dart",
   "tests": [
    "the_words_of_a_model_are_kept_only_where_each_number_in_them_was_given_to_it",
    "the_options_are_weighed_by_rules_beside_leaving_it_as_it_is",
@@ -3829,7 +3915,7 @@
  },
  "S25.1": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Center/Inbox.php, app/Domain/Strategy/Approval/RequestsWaiting.php, tests/Feature/Strategy/Board/WhatWaitsForSomebodyTest.php, tests/Feature/Strategy/Board/PlansMeetTheBoardTest.php, resources/js/components/strategy/board/BoardInbox.vue, resources/js/pages/strategy/board/DecisionsPage.vue, resources/js/pages/strategy/board/boardPages.test.mjs, mobile/lib/ui/screens/strategy/board/decisions_screens.dart, mobile/test/strategy_board_test.dart",
+  "evidence": "app/Domain/Strategy/Center/Inbox.php, app/Domain/Strategy/Approval/RequestsWaiting.php, tests/Feature/Strategy/Board/WhatWaitsForSomebodyTest.php, tests/Feature/Strategy/Board/PlansMeetTheBoardTest.php, resources/js/components/strategy/board/BoardInbox.vue, resources/js/pages/strategy/board/DecisionsPage.vue, resources/js/pages/strategy/board/boardPages.test.mjs, mobile/lib/ui/screens/strategy/board/decisions_screens.dart, mobile/test/strategy_board_test.dart, app/Domain/Strategy/Contracts/Waiting.php",
   "tests": [
    "a_request_is_one_entry_for_whoever_decides_it_and_leads_to_its_answer",
    "what_was_put_off_comes_back_on_its_day_or_once_it_is_graver_and_only_for_whoever_put_it_off",
@@ -3840,7 +3926,11 @@
    "asks for everything open to the reader, and says so of a filtered one",
    "a part that could not be asked changes what an empty list means",
    "a list narrowed to a kind keeps its name when the last of it is taken, $locale",
-   "a kind that was never named is not told by its key"
+   "a kind that was never named is not told by its key",
+   "a_part_that_tells_only_of_the_first_says_so_wherever_it_is_read",
+   "the_office_and_the_assistant_count_what_the_inbox_counts",
+   "a_step_that_is_due_is_told_however_many_others_its_holder_has",
+   "many_that_nobody_took_do_not_push_out_the_one_somebody_has"
   ],
   "notes": "Server, web and phone are tested.",
   "remaining": ""
@@ -4098,8 +4188,8 @@
   "notes": "Server, web and phone are tested."
  },
  "S26.11": {
-  "state": "partial",
-  "evidence": "app/Domain/Strategy/Office/MeetingDesk.php, app/Domain/Ai/Chat/Subjects.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/OfficePage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/meeting_screen.dart, mobile/lib/ui/screens/assistant_screen.dart, mobile/test/strategy_office_test.dart",
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office/MeetingDesk.php, app/Domain/Ai/Chat/Subjects.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/OfficePage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/meeting_screen.dart, mobile/lib/ui/screens/assistant_screen.dart, mobile/test/strategy_office_test.dart, app/Domain/Ai/Tools/Strategy/StrategyTools.php, tests/Feature/Strategy/Officer/WhatTheAdviserReadsTest.php, resources/js/pages/strategy/cso/csoPages.test.mjs",
   "tests": [
    "the_meeting_answers_out_of_the_brief_and_is_nobody_elses",
    "it_is_held_in_a_conversation_of_ones_own_about_this_company_alone",
@@ -4107,10 +4197,14 @@
    "the meeting answers six questions under their names, and asks on about this company and these days",
    "where the assistant is closed, not set up or without a voice the meeting says which, and still answers",
    "asking on is in the reader’s own conversation about the days of the brief",
-   "asking says why it is closed, and the answers of the brief stand all the same"
+   "asking says why it is closed, and the answers of the brief stand all the same",
+   "every_tool_answers_in_both_languages_and_writes_nothing",
+   "a_question_on_strategy_goes_to_the_adviser_and_one_of_law_or_sales_does_not",
+   "a_meeting_or_a_brief_is_worded_from_the_sentences_its_reader_was_given",
+   "a question of the workspace names the company and whose records are read, whatever was chosen elsewhere"
   ],
-  "notes": "Server, web and phone are tested.",
-  "remaining": "What the officer and the specialists answer from comes with their tools."
+  "notes": "A question asked on goes to the adviser, who reads the briefs, plans, decisions and findings of the company through its tools.",
+  "remaining": ""
  },
  "S26.12": {
   "state": "tested",
@@ -4202,7 +4296,7 @@
  },
  "S27.4": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Office/Tower.php, app/Domain/Strategy/Office/OfficeTold.php, app/Domain/Strategy/Office/WhatWaits.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/TowerPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/tower_screen.dart, mobile/lib/ui/screens/strategy/office/tower_in_short.dart, mobile/test/strategy_office_test.dart",
+  "evidence": "app/Domain/Strategy/Office/Tower.php, app/Domain/Strategy/Office/OfficeTold.php, app/Domain/Strategy/Office/WhatWaits.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/TowerPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/tower_screen.dart, mobile/lib/ui/screens/strategy/office/tower_in_short.dart, mobile/test/strategy_office_test.dart, app/Domain/Strategy/Office/WaitingNow.php",
   "tests": [
    "the_tower_answers_four_questions_and_says_which_part_could_not_be_asked",
    "what_is_kept_of_the_tower_goes_with_any_right_version_day_or_change",
@@ -4210,7 +4304,8 @@
    "the panel of a dashboard says what presses, and keeps nothing pressing apart from nothing known",
    "the tower tells what presses first and names what is not known without a nought",
    "the panel of a dashboard says what presses at each of its companies",
-   "a dashboard draws that panel, asks it again with the rest, and leads into the center"
+   "a dashboard draws that panel, asks it again with the rest, and leads into the center",
+   "a list that does not hold all that waits says so, also where no more than it holds were counted"
   ],
   "notes": "Server, web and phone are tested."
  },
@@ -4314,12 +4409,14 @@
   ]
  },
  "S28.8": {
-  "state": "implemented",
-  "evidence": "app/Domain/Access/Permissions.php, database/migrations/2027_06_01_090000_who_may_open_the_strategic_center.php",
+  "state": "tested",
+  "evidence": "app/Domain/Access/Permissions.php, database/migrations/2027_06_01_090000_who_may_open_the_strategic_center.php, tests/Feature/Strategy/Center/EachRightOfItsOwnTest.php",
   "tests": [
-   "every_declared_permission_exists_in_a_migrated_database"
+   "every_declared_permission_exists_in_a_migrated_database",
+   "everything_named_has_its_right_and_no_right_stands_for_two",
+   "whoever_holds_everything_but_one_right_is_turned_away_wherever_it_is_asked_for"
   ],
-  "notes": "Which of them no address asks for yet is listed in PermissionCatalogueTest and shrinks with the pieces."
+  "remaining": ""
  },
  "S28.9": {
   "state": "tested",
@@ -4337,14 +4434,21 @@
   ]
  },
  "S28.10": {
-  "state": "partial",
-  "evidence": "app/Domain/Ai/Privacy/Minimiser.php, app/Domain/Ai/Tools/Strategy/StrategyLines.php, app/Domain/Ai/Wording/StrategyWriter.php, docs/v5/data/cso.md, docs/LIMITS.md",
+  "state": "tested",
+  "evidence": "app/Domain/Ai/Privacy/Minimiser.php, app/Domain/Ai/Tools/Strategy/StrategyLines.php, app/Domain/Ai/Wording/StrategyWriter.php, app/Domain/Ai/Chat/ConversationsKept.php, app/Console/Commands/PruneConversations.php, resources/js/components/ConversationsKept.vue, docs/v5/data/cso.md, docs/LIMITS.md",
   "tests": [
    "whoever_a_lookup_calls_by_name_is_declared_and_leaves_as_a_reference",
    "a_text_holds_what_the_record_holds_and_the_names_leave_as_references",
-   "an_answer_closes_with_the_right_it_rested_on_with_the_center_and_with_the_company"
-  ],
-  "remaining": "Masking, the least that is sent and the privacy modes are tested. Conversations have no end of their own: they are kept until their owner deletes them, as before V5, and nobody has set a period."
+   "an_answer_closes_with_the_right_it_rested_on_with_the_center_and_with_the_company",
+   "what_is_past_its_day_goes_whole_and_the_ledger_and_the_trail_stay",
+   "before_it_is_set_the_page_says_how_many_would_go_and_nothing_about_them",
+   "fewer_than_thirty_days_are_refused_wherever_they_are_asked_for",
+   "it_is_set_by_whoever_administers_the_assistant_with_password_and_reason_and_stands_on_the_trail",
+   "what_still_runs_keeps_its_conversation_and_says_afterwards_that_it_is_gone",
+   "what_is_begun_on_an_old_conversation_while_the_night_waits_for_it_keeps_it",
+   "a_period_that_is_lifted_or_made_longer_while_the_night_runs_holds_from_the_next_piece_on",
+   "every_piece_a_night_took_is_on_the_trail_also_when_the_night_does_not_come_to_its_end"
+  ]
  },
  "S28.11": {
   "state": "tested",
@@ -4376,9 +4480,12 @@
   "notes": "Known ways of saying one of the three, in both languages. A list of ways is never the last one."
  },
  "S29.1": {
-  "state": "implemented",
-  "evidence": "docs/v5/ARCHITECTURE_AND_REUSE.md, docs/v5/data/core.md",
-  "tests": []
+  "state": "tested",
+  "evidence": "docs/v5/ARCHITECTURE_AND_REUSE.md, docs/v5/data/core.md, tests/Architecture/TheCenterRestsOnWhatStoodTest.php",
+  "tests": [
+   "everything_the_specification_wants_kept_has_a_place_that_is_there"
+  ],
+  "remaining": ""
  },
  "S29.2": {
   "state": "tested",
@@ -4433,6 +4540,172 @@
    "what_waits_out_of_sight_is_told_as_out_of_sight_and_not_as_what_it_is"
   ]
  },
+ "S30.1": {
+  "state": "tested",
+  "evidence": "docs/v5/data/tests-of-section-30.md, backend/tests/Architecture/TestsOfSection30Test.php, backend/tests/Feature/Strategy/Know/WhatTheBooksSayTest.php, backend/tests/Feature/Strategy/Know/RegistersOfACompanyTest.php, backend/tests/Feature/Strategy/Profile/WhatTheProfileChangesTest.php, backend/tests/Feature/Strategy/Chances/WhatIsFoundTest.php, backend/tests/Feature/Strategy/Rivals/SideBySideTest.php, backend/tests/Unit/Intelligence/Comparable/ComparablePricesTest.php",
+  "tests": [
+   "every_case_of_the_paragraph_is_named_with_the_tests_that_hold_it",
+   "brands_products_countries_and_best_sellers_are_proposed_and_nothing_is_decided",
+   "the_same_brand_has_another_role_in_another_company",
+   "the_page_of_a_reseller_is_followed_and_is_not_ours",
+   "another_profile_leads_to_another_answer",
+   "test_a_shop_a_house_of_plans_and_one_that_is_both_each_hear_of_their_own_kind",
+   "a_plan_for_five_stands_beside_one_for_fifty_by_what_each_user_costs",
+   "plans_for_unlike_numbers_of_users_are_compared_by_the_user_and_the_month",
+   "what_the_profile_says_of_a_price_is_read_for_what_it_is",
+   "the_same_article_is_found_by_its_number_and_compared_at_its_list_price",
+   "another_size_is_compared_by_what_a_hundred_cost",
+   "the_same_words_find_other_peers_for_a_shop_for_a_host_and_for_an_app",
+   "a_fit_says_what_speaks_for_it_and_what_against_and_how_much_is_known",
+   "with_a_thin_profile_everything_is_a_lead_and_the_missing_facts_are_named"
+  ],
+  "notes": "Each case of the paragraph stands with its tests in docs/v5/data/tests-of-section-30.md.",
+  "remaining": ""
+ },
+ "S30.2": {
+  "state": "tested",
+  "evidence": "docs/v5/data/tests-of-section-30.md, backend/tests/Architecture/TestsOfSection30Test.php, backend/tests/Feature/Research/ReadingAPageTest.php, backend/tests/Feature/Research/RenderedPageTest.php, backend/tests/Feature/Research/ReadingFactsTest.php, backend/tests/Feature/Research/FollowingASiteTest.php, backend/tests/Feature/Strategy/Look/ResearchRunsTest.php, backend/tests/Feature/Strategy/Look/WatchingTest.php",
+  "tests": [
+   "every_case_of_the_paragraph_is_named_with_the_tests_that_hold_it",
+   "a_public_page_is_read_after_its_robots_file_and_under_our_own_name",
+   "a_page_that_its_script_writes_is_read_as_a_visitor_sees_it",
+   "a_product_is_read_with_its_offer_its_rating_and_the_words_each_was_read_from",
+   "the_site_map_comes_first_with_its_newest_page_and_nothing_else_is_opened",
+   "the_browser_sends_nothing_opens_nothing_and_stays_on_the_site",
+   "a_host_and_a_part_of_a_host_are_closed_by_a_person_and_a_kept_copy_with_them",
+   "what_is_left_out_is_neither_read_nor_kept",
+   "a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known",
+   "what_cannot_be_seen_says_so_and_keeps_what_was_seen_last",
+   "the_robots_file_decides_by_our_name_and_by_its_longest_line",
+   "a_robots_file_that_cannot_be_read_means_no_reading_and_a_missing_one_does_not",
+   "our_own_application_and_the_doors_of_a_connected_odoo_are_never_read_and_its_shop_is",
+   "a_door_is_told_as_a_door_and_nobody_tries_it"
+  ],
+  "notes": "Each case of the paragraph stands with its tests in docs/v5/data/tests-of-section-30.md.",
+  "remaining": ""
+ },
+ "S30.3": {
+  "state": "tested",
+  "evidence": "docs/v5/data/tests-of-section-30.md, backend/tests/Architecture/TestsOfSection30Test.php, backend/tests/Feature/Strategy/Know/RegistersOfACompanyTest.php, backend/tests/Feature/Strategy/Know/WhatHasEndedTest.php, backend/tests/Feature/Strategy/Look/ResearchRunsTest.php, backend/tests/Feature/Strategy/Presence/OurNameElsewhereTest.php, backend/tests/Feature/Strategy/Presence/ReadingOurSitesTest.php, backend/tests/Feature/Strategy/Presence/WhatADecisionCoversTest.php",
+  "tests": [
+   "every_case_of_the_paragraph_is_named_with_the_tests_that_hold_it",
+   "what_our_site_links_to_is_offered_and_never_taken_for_ours_by_itself",
+   "a_site_shows_that_an_account_is_ours_as_long_as_it_is_ours_itself",
+   "what_is_found_is_a_candidate_with_its_evidence_and_never_more_than_that",
+   "what_a_person_made_of_it_stays_and_the_law_is_only_a_link",
+   "a_site_that_does_not_answer_is_counted_over_our_own_visits_and_becomes_urgent_the_second_time",
+   "pages_that_are_gone_take_their_turn_and_the_others_are_looked_at_again",
+   "a_price_that_moved_is_told_with_what_it_was_and_weighed_by_its_share",
+   "a_channel_is_told_by_its_rhythm_and_a_hidden_count_stays_unknown",
+   "a_draft_stays_a_draft_whoever_writes_it_and_no_address_publishes_one",
+   "every_class_that_opens_a_connection_sends_or_starts_a_program_is_named_with_whom_it_speaks_to",
+   "statistics_that_were_exported_keep_their_origin_and_an_amount_is_there_for_whom_figures_are",
+   "a_change_on_a_page_is_told_to_every_piece_with_the_fact_it_was_read_from",
+   "a_page_somebody_else_read_goes_into_the_history_of_the_competitor_whose_it_is"
+  ],
+  "notes": "Each case of the paragraph stands with its tests in docs/v5/data/tests-of-section-30.md.",
+  "remaining": ""
+ },
+ "S30.4": {
+  "state": "tested",
+  "evidence": "docs/v5/data/tests-of-section-30.md, backend/tests/Architecture/TestsOfSection30Test.php, backend/tests/Feature/Strategy/Rivals/SideBySideTest.php, backend/tests/Unit/Intelligence/Comparable/ComparablePricesTest.php, backend/tests/Feature/Strategy/Look/ResearchRunsTest.php, backend/tests/Feature/Strategy/Markets/WhatANumberSaysTest.php, backend/tests/Feature/Strategy/Rivals/ReadingRivalsTest.php, backend/tests/Feature/Strategy/Markets/WhatASuggestionRestsOnTest.php",
+  "tests": [
+   "every_case_of_the_paragraph_is_named_with_the_tests_that_hold_it",
+   "the_same_article_is_found_by_its_number_and_compared_at_its_list_price",
+   "one_letter_tells_two_articles_of_a_brand_apart",
+   "a_person_says_what_belongs_together_and_the_reckoning_does_not_take_it_back",
+   "a_price_in_other_money_is_converted_at_the_rate_of_its_day_and_kept_as_it_was",
+   "a_size_that_is_stated_apart_is_read_together_with_what_the_name_sells",
+   "a_plan_is_compared_by_the_month",
+   "weight_and_volume_do_not_compare",
+   "what_nobody_states_weakens_a_comparison_and_is_said",
+   "a_price_that_falls_as_its_tax_becomes_known_is_told_with_that_and_other_terms_are_told_as_such",
+   "only_what_holds_today_is_on_offer_and_what_is_no_longer_shown_does_not_compare",
+   "two_sources_that_disagree_both_stand_there_and_a_copy_is_no_second_source",
+   "two_things_that_were_counted_are_two_numbers_and_one_source_that_says_something_new_has_corrected_itself",
+   "a_figure_about_their_business_is_only_ever_their_own_claim"
+  ],
+  "notes": "Each case of the paragraph stands with its tests in docs/v5/data/tests-of-section-30.md.",
+  "remaining": ""
+ },
+ "S30.5": {
+  "state": "tested",
+  "evidence": "docs/v5/data/tests-of-section-30.md, backend/tests/Architecture/TestsOfSection30Test.php, backend/tests/Feature/Strategy/Guard/GuardAddressesTest.php, backend/tests/Feature/Strategy/Guard/GuardiansLookTest.php, backend/tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php, backend/tests/Unit/Intelligence/AnomalyDetectorTest.php, backend/tests/Feature/Strategy/Guard/WhatWasNotAnsweredTest.php, backend/tests/Feature/Strategy/Office/BriefsAreToldTest.php",
+  "tests": [
+   "every_case_of_the_paragraph_is_named_with_the_tests_that_hold_it",
+   "before_anything_looked_the_eight_guardians_stand_there_and_say_so",
+   "every_guardian_has_its_questions_and_every_question_somebody_who_answers",
+   "sales_that_fall_a_little_each_month_are_found_and_the_month_under_way_is_not_one_of_them",
+   "sales_that_fall_become_one_incident_with_what_speaks_for_it_and_ways_to_go_on",
+   "a_collapse_is_reported_as_readily_as_a_spike",
+   "a_cost_that_creeps_is_found_and_an_unknown_cost_stays_unknown",
+   "costs_that_grow_while_income_does_not_are_found_and_costs_that_grow_with_it_are_not",
+   "an_important_customer_who_buys_less_is_named_and_a_small_one_is_not",
+   "fewer_customers_who_come_back_are_counted_over_two_spans",
+   "a_shelf_that_empties_before_its_days_are_over_is_found_and_a_full_one_is_not",
+   "what_falls_due_is_laid_against_what_is_there_and_nothing_is_said_without_a_balance",
+   "deliveries_that_got_later_are_found_and_ones_that_always_were_are_not",
+   "nothing_is_concluded_from_books_that_were_not_read_and_that_is_said_once"
+  ],
+  "notes": "Each case of the paragraph stands with its tests in docs/v5/data/tests-of-section-30.md.",
+  "remaining": ""
+ },
+ "S30.6": {
+  "state": "tested",
+  "evidence": "docs/v5/data/tests-of-section-30.md, backend/tests/Architecture/TestsOfSection30Test.php, backend/tests/Feature/Strategy/Planning/PlansAreWrittenAndApprovedTest.php, backend/tests/Feature/Strategy/Planning/PlansLiveOnTest.php, backend/tests/Feature/Strategy/Planning/PlansStayTrueTest.php, backend/tests/Feature/Strategy/Scoring/ScoreDeskTest.php, backend/tests/Feature/Strategy/Planning/WhatPlansTellTest.php, backend/tests/Feature/Strategy/Group/PortfolioTest.php",
+  "tests": [
+   "every_case_of_the_paragraph_is_named_with_the_tests_that_hold_it",
+   "a_change_of_a_plan_in_force_is_a_new_version_that_says_why_and_what_is_given_up",
+   "a_goal_is_measured_from_the_books_and_a_target_is_never_told_as_a_forecast",
+   "a_goal_is_judged_by_its_own_month_whatever_came_later",
+   "a_refusal_says_why_and_a_new_draft_can_be_written_on_what_was_refused",
+   "a_yes_is_given_by_somebody_else_with_a_password_to_exactly_what_was_read",
+   "under_the_least_coverage_there_is_no_value_and_the_score_says_how_much_is_known",
+   "a_part_that_is_not_known_takes_its_weight_out_and_is_never_a_nought",
+   "what_stands_in_the_way_is_told_beside_a_high_value_and_does_not_lower_it",
+   "where_the_law_stands_in_the_way_nobody_can_say_yes",
+   "what_stands_in_the_way_is_told_beside_any_value_and_only_to_whoever_may_see_it",
+   "each_company_stands_by_itself_and_two_accounts_are_not_added",
+   "what_a_part_says_of_one_company_is_not_filled_in_for_another_and_a_part_that_fails_stops_none",
+   "without_the_right_to_combine_or_to_figures_the_door_stays_shut"
+  ],
+  "notes": "Each case of the paragraph stands with its tests in docs/v5/data/tests-of-section-30.md.",
+  "remaining": ""
+ },
+ "S30.7": {
+  "state": "tested",
+  "evidence": "tests/Support/StrategyEvaluationCases.php, tests/Support/StrategyCasesOfABusyCompany.php, tests/Support/StrategyAnswersInOtherWords.php, app/Domain/Ai/Benchmark/WorkedOut.php, app/Domain/Ai/Benchmark/EvaluationReport.php, app/Domain/Ai/Benchmark/WithoutAModel.php, app/Console/Commands/EvaluateWithoutAModel.php, docs/v5/RESEARCH_BUDGET_AND_AI_EVALUATION.md",
+  "tests": [
+   "the_cases_on_strategy_are_forty_of_their_own_and_every_kind_is_asked_in_both_languages",
+   "the_application_measures_what_the_corpus_says_it_should",
+   "a_right_answer_is_called_right_and_a_wrong_one_wrong_in_every_kind",
+   "it_reports_the_sample_the_time_and_what_was_not_run",
+   "what_a_model_was_measured_at_is_told_by_kind_with_what_was_not_tried",
+   "an_answer_in_other_words_is_called_right_and_one_that_denies_it_or_turns_its_figures_round_wrong"
+  ]
+ },
+ "S30.8": {
+  "state": "tested",
+  "evidence": "docs/v5/data/tests-of-section-30.md, backend/tests/Architecture/TestsOfSection30Test.php, backend/tests/Feature/Strategy/Board/ADecisionLivesTest.php, backend/tests/Feature/Strategy/Isolation/WhatWaitsInTheQueueTest.php, backend/tests/Feature/Strategy/Office/BriefsAreToldTest.php, backend/tests/Feature/Strategy/Chances/YesToAPaperTest.php, backend/tests/Feature/Strategy/Board/WhatWaitsForSomebodyTest.php, backend/tests/Architecture/ActsOfTheCenterTest.php",
+  "tests": [
+   "every_case_of_the_paragraph_is_named_with_the_tests_that_hold_it",
+   "where_the_business_wants_two_people_whoever_wrote_it_does_not_approve_it_and_a_yes_is_for_what_was_read",
+   "what_changes_after_the_request_or_the_yes_takes_both_away",
+   "what_somebody_asked_for_is_done_only_while_they_may_still_ask_for_it",
+   "a_yes_ends_with_the_right_of_whoever_gave_it",
+   "whoever_lost_the_company_or_paused_is_told_nothing",
+   "a_question_goes_from_the_board_over_the_gate_to_its_outcome_and_its_lesson",
+   "test_the_page_of_every_approval_says_yes_as_well_and_whoever_asked_takes_it_back",
+   "what_was_put_off_comes_back_on_its_day_or_once_it_is_graver_and_only_for_whoever_put_it_off",
+   "what_the_books_hold_is_read_there_and_only_once_those_days_were_read",
+   "a_decision_is_judged_by_days_that_come_after_it",
+   "an_outcome_is_that_of_the_version_that_was_begun",
+   "what_cannot_be_read_now_is_no_change_and_lets_nothing_begin",
+   "test_money_during_preparation_takes_a_yes_of_its_own_and_moves_nothing"
+  ],
+  "notes": "Each case of the paragraph stands with its tests in docs/v5/data/tests-of-section-30.md.",
+  "remaining": ""
+ },
  "S30.9": {
   "state": "tested",
   "evidence": "app/Domain/Access/CompanyAuthority.php, app/Http/Middleware/EnterStrategyCompany.php, app/Http/Middleware/EnterStrategyGroup.php, tests/Feature/Strategy/Isolation, app/Domain/Ai/Chat/ReadScope.php",
@@ -4465,6 +4738,27 @@
    "a_limit_holds_from_the_first_minute_of_the_day_and_the_month_of_the_company"
   ]
  },
+ "S30.11": {
+  "state": "tested",
+  "evidence": "docs/v5/data/tests-of-section-30.md, backend/tests/Architecture/TestsOfSection30Test.php, backend/resources/js/lib/strategy/center.test.mjs, mobile/test/legal_frame_test.dart, mobile/test/strategy_frame_test.dart, backend/resources/js/router.test.mjs, mobile/test/navigation_test.dart, backend/resources/js/releaseBefore.test.mjs",
+  "tests": [
+   "every_case_of_the_paragraph_is_named_with_the_tests_that_hold_it",
+   "the main menu has one entry for the law and one for strategy, and every page of either stands behind it",
+   "the one entry of the main menu leads to the first page its reader may open",
+   "is one entry of the app, and where somebody starts who has nothing else",
+   "a reader reaches every route whose permissions they do hold",
+   "is grouped under the same four headings the web uses, in order",
+   "every entry of the menu is offered to the same readers",
+   "every row of the menu is offered to the same readers and opens the same screen",
+   "every page has its name in both languages, and the server knows it at the same address",
+   "has the pages of the web, in its order, or says why one stays there",
+   "every address a notice can carry opens a page of this client",
+   "another company is asked for anew, and a brand of the first does not come along",
+   "an answer about the company that was left is dropped when it comes late"
+  ],
+  "notes": "Each case of the paragraph stands with its tests in docs/v5/data/tests-of-section-30.md.",
+  "remaining": ""
+ },
  "S30.12": {
   "state": "tested",
   "evidence": "app/Domain/Strategy/Guard/GuardLook.php, app/Domain/Strategy/Guard/LookEngine.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, resources/js/pages/strategy/guard/GuardiansPage.vue, resources/js/pages/strategy/guard/guardPages.test.mjs, tests/Feature/Strategy/Guard/WhatWasNotAnsweredTest.php",
@@ -4478,16 +4772,17 @@
   ]
  },
  "S30.14": {
-  "state": "partial",
-  "evidence": ".github/workflows/ci.yml, scripts/tests/backup-restore.test.sh, backend/app/Domain/Legal/Restore/EntityRestore.php, docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md",
+  "state": "tested",
+  "evidence": ".github/workflows/ci.yml, scripts/tests/backup-restore.test.sh, backend/app/Domain/Legal/Restore/EntityRestore.php, docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md, docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md, backend/tests/Feature/Platform/ThereAndBackTest.php, backend/tests/Feature/Platform/WhatIsNeverRemovedTest.php",
   "tests": [
    "the_pipeline_reads_the_packages_of_all_three_and_the_whole_history",
    "the_strategic_center_comes_back_off_and_its_budgets_ended",
    "turning_it_on_or_off_takes_the_permission_and_a_password",
-   "every_class_that_opens_a_connection_sends_or_starts_a_program_is_named_with_whom_it_speaks_to"
+   "every_class_that_opens_a_connection_sends_or_starts_a_program_is_named_with_whom_it_speaks_to",
+   "its_tables_go_and_come_back_and_no_record_beside_them_and_no_grant_is_touched",
+   "turning_it_off_and_on_again_leaves_every_record_as_it_was"
   ],
-  "notes": "Scans, way out, backup and restore and switches are done.",
-  "remaining": "Migration there and back on a database with data, which is point 6 of the brief and handed to somebody else."
+  "remaining": ""
  },
  "S30.15": {
   "state": "tested",
@@ -4498,20 +4793,150 @@
   ],
   "notes": "Paid research has a switch of its own in piece spend."
  },
+ "S31.0": {
+  "state": "tested",
+  "evidence": "docs/pre-v5-review/READINESS_DECISION.md, docs/v5/ARCHITECTURE_AND_REUSE.md, tools/v5/requirements.txt (477 rows), docs/pre-v5-review/EXTERNAL_PREREQUISITES.md",
+  "tests": [
+   "both_trackers_say_where_every_milestone_stands",
+   "every_engine_the_owner_names_is_used_the_way_the_page_says"
+  ]
+ },
+ "S31.1": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Profile, app/Domain/Strategy/Center, app/Domain/Strategy/Evidence: companies with Odoo, without, mixed and only planned have a profile in versions, and its private words reach nobody else and no search",
+  "tests": [
+   "a_company_that_is_only_planned_is_described_like_any_other",
+   "a_company_nobody_wrote_about_is_version_0_and_every_section_that_has_to_be_there_is_a_gap",
+   "only_a_name_the_company_marked_as_public_may_leave",
+   "another_company_is_not_there_whatever_is_sent",
+   "an_approved_version_is_changed_by_nobody_and_no_company_reads_that_of_another"
+  ]
+ },
+ "S31.2": {
+  "state": "tested",
+  "evidence": "app/Domain/Research, app/Domain/Strategy/Discovery, app/Domain/Strategy/Watching, app/Domain/Ai/Spend: search and reading of public pages without a paid service, hostile and inner addresses closed, one ledger with limits that hold for two at once",
+  "tests": [
+   "without_an_approved_budget_nothing_is_paid_and_what_is_free_goes_on",
+   "two_who_reach_for_the_last_cent_do_not_both_get_it",
+   "the_same_question_on_the_same_day_is_asked_once",
+   "what_is_found_is_a_candidate_with_its_evidence_and_never_more_than_that",
+   "nobody_to_ask_is_told_as_that_and_can_be_asked_again"
+  ]
+ },
+ "S31.3": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Presence: our own sites, channels and what is written of us are read and held against the profile and the catalogue; nothing can be posted",
+  "tests": [
+   "a_shop_is_gone_through_and_nobody_ever_asks_for_a_cart_a_checkout_or_an_account",
+   "what_a_page_says_is_held_against_the_catalogue_and_the_profile",
+   "a_site_stands_beside_confirmed_competitors_with_what_was_read_of_theirs"
+  ]
+ },
+ "S31.4": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Rivals, app/Domain/Strategy/Markets, app/Domain/Strategy/Scoring: competitors by a reason that belongs to the company, prices held against each other under conditions, changes over time, markets, and private figures of others never made up",
+  "tests": [
+   "the_same_article_is_found_by_its_number_and_compared_at_its_list_price",
+   "what_does_not_compare_says_why_and_shows_no_figure",
+   "a_figure_about_their_business_is_only_ever_their_own_claim",
+   "a_fact_says_what_it_counts_and_is_replaced_and_never_changed"
+  ]
+ },
+ "S31.5": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Markets, app/Domain/Strategy/Chances: going into a market, partners, and an opportunity from its first sign to what was learned, with the figures of the shared engines",
+  "tests": [
+   "test_from_the_first_thought_to_what_was_learned",
+   "test_the_figures_are_those_of_the_engine_and_what_is_wrong_with_a_plan_is_said_at_its_field",
+   "test_an_unread_law_and_an_unmet_condition_are_never_a_go",
+   "the_law_is_read_each_time_and_a_paper_it_blocks_is_never_ready"
+  ]
+ },
+ "S31.6": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Guard, app/Domain/Intelligence/Insights/Watch: eight guardians with 44 questions, incidents with one cause, ways to go on that are approved, done by people and measured",
+  "tests": [
+   "every_guardian_has_its_questions_and_every_question_somebody_who_answers",
+   "two_questions_about_the_same_customer_come_to_one_incident",
+   "nothing_is_concluded_from_books_that_were_not_read_and_that_is_said_once",
+   "sales_that_fall_a_little_each_month_are_found_and_the_month_under_way_is_not_one_of_them"
+  ]
+ },
+ "S31.7": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Planning, app/Domain/Strategy/Group: plans in versions with goals from the engines, analyses, and the group beside each other only for who may",
+  "tests": [
+   "a_change_of_a_plan_in_force_is_a_new_version_that_says_why_and_what_is_given_up",
+   "a_yes_is_given_by_somebody_else_with_a_password_to_exactly_what_was_read",
+   "where_the_law_stands_in_the_way_nobody_can_say_yes",
+   "each_company_stands_by_itself_and_two_accounts_are_not_added",
+   "without_the_right_to_combine_or_to_figures_the_door_stays_shut"
+  ]
+ },
+ "S31.8": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Board: voices that answer from the engines, dissent on record, a decision for one version and its outcome measured later",
+  "tests": [
+   "a_question_goes_from_the_board_over_the_gate_to_its_outcome_and_its_lesson",
+   "the_options_are_weighed_by_rules_beside_leaving_it_as_it_is",
+   "what_nobody_worked_out_counts_as_unknown_and_not_as_nought",
+   "that_nobody_speaks_against_another_is_told_only_to_whoever_hears_every_voice",
+   "nobody_reaches_a_decision_of_another_company_or_writes_money_they_may_not_see"
+  ]
+ },
+ "S31.9": {
+  "state": "tested",
+  "evidence": "app/Domain/Strategy/Office, app/Domain/Strategy/Officer, resources/js/pages/strategy, mobile/lib/ui/screens/strategy: briefs, the meeting, what waits, the strategy adviser with its mandate, one workspace, and every page of the center on web and phone",
+  "tests": [
+   "has the pages of the web, in its order, or says why one stays there",
+   "every page reads from right to left, narrow, with large text and in the dark",
+   "what_needs_a_person_is_a_closed_list_and_no_mandate_can_let_the_officer_do_it",
+   "one_engine_answers_whoever_asks",
+   "every page says what the server told, in both languages, and leaves no word open"
+  ]
+ },
+ "S32.1": {
+  "state": "tested",
+  "evidence": "docs/v5/REQUIREMENT_COMPLETION_MATRIX.md, docs/v5/IMPLEMENTATION_TRACKER.md, docs/v5/RESUME_HERE.md, docs/IMPLEMENTATION_TRACKER.md section 11, tools/v5/matrix.py",
+  "tests": [
+   "every_document_they_ask_for_is_there_and_says_something",
+   "both_trackers_say_where_every_milestone_stands",
+   "whoever_goes_on_finds_every_file_they_are_sent_to",
+   "every_gate_names_tests_that_are_there"
+  ]
+ },
+ "S32.2": {
+  "state": "tested",
+  "evidence": "docs/v5/ARCHITECTURE_AND_REUSE.md",
+  "tests": [
+   "every_document_they_ask_for_is_there_and_says_something",
+   "every_engine_the_owner_names_is_used_the_way_the_page_says",
+   "what_one_class_does_for_everybody_is_not_done_again_in_the_center"
+  ]
+ },
  "S32.3": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "docs/v5/STRATEGIC_PROFILE_AND_BRAND_KNOWLEDGE.md, docs/v5/data/know.md",
-  "tests": []
+  "tests": [
+   "the_page_on_the_profile_names_every_standing_its_limits_and_its_pages"
+  ],
+  "remaining": ""
  },
  "S32.4": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md",
-  "tests": []
+  "tests": [
+   "the_page_on_the_reader_names_every_state_setting_and_limit"
+  ],
+  "remaining": ""
  },
  "S32.5": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "docs/v5/SOURCE_AND_MARKET_COVERAGE.md",
-  "tests": []
+  "tests": [
+   "the_page_on_coverage_has_a_line_for_every_kind_of_source"
+  ],
+  "remaining": ""
  },
  "S32.6": {
   "state": "tested",
@@ -4537,11 +4962,13 @@
   ]
  },
  "S32.9": {
-  "state": "partial",
-  "evidence": "docs/v5/RESEARCH_BUDGET_AND_AI_EVALUATION.md",
-  "tests": [],
-  "notes": "The first half stands. The half on the evaluation of answers is written by piece cso.",
-  "remaining": "The first half stands. The half on the evaluation of answers is written by piece cso."
+  "state": "tested",
+  "evidence": "docs/v5/RESEARCH_BUDGET_AND_AI_EVALUATION.md, held against the code by backend/tests/Architecture/WhatTheEvaluationAsksIsDescribedTest.php",
+  "tests": [
+   "every_question_to_the_adviser_stands_there_once_among_those_of_its_kind",
+   "what_a_model_is_proposed_by_and_what_a_used_up_budget_does_are_the_ones_of_the_code",
+   "every_command_and_every_test_it_names_is_there"
+  ]
  },
  "S32.10": {
   "state": "tested",
@@ -4571,6 +4998,16 @@
    "work_an_older_release_cannot_open_waits_beside_it_and_comes_back_whole_with_the_upgrade"
   ]
  },
+ "S33.1": {
+  "state": "tested",
+  "evidence": "One application, one added entry in the menu, and whatever the release before offered is offered still: backend/tests/Architecture/ReleaseBeforeTest.php, backend/app/Domain/Navigation/Pages/StrategyPages.php, docs/v5/ARCHITECTURE_AND_REUSE.md section 10",
+  "tests": [
+   "what_it_offered_is_offered_still",
+   "every_role_opens_what_it_opened",
+   "one_address_takes_a_question_and_both_clients_send_theirs_there",
+   "what_one_class_does_for_everybody_is_not_done_again_in_the_center"
+  ]
+ },
  "X31.1": {
   "state": "tested",
   "evidence": "docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md, backend/tests/Architecture/SecurityOfTheCenterTest.php",
@@ -4591,20 +5028,54 @@
   ]
  },
  "X33.1": {
-  "state": "partial",
-  "evidence": "mobile/lib/ui/screens/strategy/, mobile/lib/l10n/strategy/words.dart, docs/v5/NAVIGATION_AND_PARITY.md",
+  "state": "tested",
+  "evidence": "mobile/lib/ui/screens/strategy/, mobile/lib/ui/screens/strategy/cso/officer_screen.dart, mobile/lib/ui/screens/strategy/cso/workspace_screen.dart, mobile/lib/ui/screens/assistant_screen.dart, mobile/lib/ui/screens/legal/answer_offer.dart, mobile/lib/l10n/strategy/words.dart, mobile/test/strategy_still_to_come.dart, mobile/test/strategy_officer_test.dart, docs/v5/NAVIGATION_AND_PARITY.md",
   "tests": [
    "in Arabic and in large text everything is said and nothing runs over",
    "things compared are swiped or stepped through, one card each",
-   "a picture is a sentence and a list for whoever cannot see it"
+   "a picture is a sentence and a list for whoever cannot see it",
+   "every page reads from right to left, narrow, with large text and in the dark",
+   "has the pages of the web, in its order, or says why one stays there",
+   "a table that says more in words gives each line its name in full",
+   "a mandate in force says at its own address that its day has passed, or that the adviser rests",
+   "a draft is made once, however the talk is scrolled, left and opened again",
+   "the way to all conversations stands for whoever may open the assistant"
   ],
-  "remaining": "The pages of the pieces on the phone. What Android and iOS cannot do is said in the document."
+  "remaining": ""
+ },
+ "X38.1": {
+  "state": "tested",
+  "evidence": "docs/v5/RESUME_HERE.md, docs/v5/IMPLEMENTATION_TRACKER.md, tools/v4/lead/setup.sh, tools/v5/lead; every joined piece is pushed to the branch",
+  "tests": [
+   "whoever_goes_on_finds_every_file_they_are_sent_to",
+   "both_trackers_say_where_every_milestone_stands"
+  ]
  },
  "A1.1": {
   "state": "tested",
   "evidence": "backend/resources/js/i18n/en.js, backend/resources/js/i18n/ar.js, backend/resources/js/components/SideNav.vue",
   "tests": [
    "what somebody may not open is not in their navigation, and without a page there is no way in"
+  ]
+ },
+ "A1.2": {
+  "state": "tested",
+  "evidence": "The same three as S1.1 to S1.3: the business center as it was, the one legal center, and the strategic center beside them",
+  "tests": [
+   "a_light_way_becomes_a_task_and_is_measured_once_its_days_are_over",
+   "a_paper_is_worked_out_by_the_engine_says_what_holds_it_back_and_is_ready_only_when_all_is_settled",
+   "every form can be opened in both languages",
+   "every page is whole in both languages, and no figure drifts in an Arabic sentence",
+   "every page says what the server told, in both languages, and leaves no word open",
+   "markets_stand_beside_each_other_by_what_is_known_of_both_and_nothing_is_filled_in",
+   "nothing on record yet, a competitor that is gone and a server that fails each say so",
+   "sales_that_fall_become_one_incident_with_what_speaks_for_it_and_ways_to_go_on",
+   "stand beside one another, and one is chosen with its reason",
+   "that were chosen show their step, their result and what else happened",
+   "the tabs of a competitor ask only for their own side, and a price entered by hand names its day",
+   "the ways stand beside leaving it as it is, and one that is material is sent for approval with its reason",
+   "the_pages_of_a_competitor_are_followed_and_a_change_is_seen_on_the_next_day",
+   "the_shared_pages_are_told_what_is_known_and_what_is_not"
   ]
  },
  "A1.3": {
@@ -4616,6 +5087,33 @@
    "brands_products_countries_and_best_sellers_are_proposed_and_nothing_is_decided"
   ],
   "notes": "The ABC analysis gives the best sellers their class."
+ },
+ "A2.1": {
+  "state": "tested",
+  "evidence": "The rows D01 to D11, each with its place in the code and its tests; docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md names what holds them",
+  "tests": [
+   "a_brief_becomes_work_once_and_a_question_for_the_board_where_there_is_one",
+   "a_price_that_moved_is_told_with_what_it_was_and_weighed_by_its_share",
+   "a_price_that_rises_month_after_month_is_a_change_an_assumption_and_a_forecast_and_each_says_which",
+   "a_yes_is_given_by_somebody_else_with_a_password_to_exactly_what_was_read",
+   "an_effect_is_supposed_in_cases_and_shown_only_to_who_may_read_the_figures",
+   "each_company_stands_by_itself_and_two_accounts_are_not_added",
+   "new_figures_make_a_guardian_look_once_they_have_rested_and_not_at_every_reading",
+   "options_of_several_companies_are_laid_in_one_currency_and_nothing_is_moved",
+   "test_from_the_first_thought_to_what_was_learned",
+   "test_two_products_bought_together_are_an_opportunity_and_it_is_found_once",
+   "the_meeting_answers_out_of_the_brief_and_is_nobody_elses",
+   "the_options_are_weighed_by_rules_beside_leaving_it_as_it_is",
+   "the_same_question_on_the_same_day_is_asked_once",
+   "the_same_thing_found_again_stays_one_incident_and_one_that_is_over_comes_back_as_itself",
+   "the_words_of_a_model_are_kept_only_where_each_number_in_them_was_given_to_it",
+   "tokens_the_run_and_the_day_are_bounds_of_their_own",
+   "what_changed_becomes_a_draft_with_the_old_and_the_new_and_the_plan_and_its_targets_stay",
+   "what_is_due_is_done_by_its_day_its_weight_and_what_it_spends",
+   "what_needs_a_person_is_a_closed_list_and_no_mandate_can_let_the_officer_do_it",
+   "without_an_approved_budget_nothing_is_paid_and_what_is_free_goes_on",
+   "without_being_asked_it_looks_every_third_day_for_another_kind_and_only_with_a_profile"
+  ]
  },
  "A3.1": {
   "state": "tested",
@@ -4648,6 +5146,19 @@
   ],
   "remaining": "",
   "notes": "The books and our own pages make the profile, and the profile makes who is a fitting competitor."
+ },
+ "A3.4": {
+  "state": "tested",
+  "evidence": "backend/tests/Feature/Strategy/Profile/WhatTheProfileChangesTest.php, backend/tests/Support/StandsBehindAProfile.php, backend/tests/Feature/Strategy/Rivals/WhatTheRegistersSayTest.php, backend/tests/Feature/Strategy/Board/TheBoardKeepsToTheProfileTest.php",
+  "tests": [
+   "another_profile_leads_to_another_answer",
+   "whoever_reads_the_profile_is_tried_with_another_one",
+   "a_price_entered_in_the_register_is_the_one_a_competitor_is_compared_with",
+   "the_advice_follows_the_budget_of_the_company",
+   "a_plan_is_held_against_the_budget_the_company_named_for_as_long_as_it_names_it"
+  ],
+  "notes": "Every reader of the profile is named there with the question that tries it.",
+  "remaining": ""
  },
  "A3.5": {
   "state": "tested",
@@ -4701,13 +5212,16 @@
   ]
  },
  "A4.5": {
-  "state": "partial",
-  "evidence": "app/Domain/Research/Reading/WebPageReader.php, app/Domain/Research/Search/Searches.php, app/Domain/Research/Reading/SiteFollower.php, docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md",
+  "state": "externally blocked",
+  "evidence": "app/Domain/Research/Reading/WebPageReader.php, app/Domain/Research/Search/Searches.php, app/Domain/Research/Reading/SiteFollower.php, docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md, app/Domain/Strategy/Watching/",
   "tests": [
    "the_site_map_comes_first_with_its_newest_page_and_nothing_else_is_opened",
-   "a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known"
+   "a_page_that_went_or_is_closed_is_told_as_that_and_what_it_said_stays_known",
+   "without_a_way_to_search_a_followed_word_cannot_be_followed",
+   "a_followed_word_tells_a_new_page_once_it_was_read",
+   "nothing_found_in_known_places_is_not_told_as_nothing_there"
   ],
-  "remaining": "Finding changes by itself needs the watchlists (piece look). Brave Search and Tavily were not asked for real: no key was at hand."
+  "remaining": "The whole web is searched only with a key for Brave Search or Tavily or a model with web search. No key was at hand, so none of them was asked for real; that takes a key of the owner. Without one only entered lists, feeds, site maps and known sites are searched, and the screen says how many of the ways work."
  },
  "A4.6": {
   "state": "tested",
@@ -4833,25 +5347,28 @@
   "notes": "Server, web and phone are tested."
  },
  "A6.1": {
-  "state": "partial",
+  "state": "tested",
   "evidence": "backend/resources/js/lib/strategy/center.js, backend/resources/js/lib/strategy/sitemap.js",
   "tests": [
    "what somebody may not open is not in their navigation, and without a page there is no way in",
-   "the document of the navigation names every page of the map at the address it has"
+   "the document of the navigation names every page of the map at the address it has",
+   "the one entry opens the control tower, and every page the specification names stands in its group"
   ],
-  "remaining": "The control tower and the pages of the pieces."
+  "remaining": ""
  },
  "A6.2": {
-  "state": "partial",
-  "evidence": "backend/resources/js/pages/strategy/StrategyCenter.vue, backend/resources/js/components/strategy/",
+  "state": "tested",
+  "evidence": "backend/resources/js/pages/strategy/StrategyCenter.vue, backend/resources/js/components/strategy/, mobile/lib/ui/screens/strategy/cso, mobile/test/strategy_officer_test.dart",
   "tests": [
    "somebody_chooses_between_their_own_companies_and_is_told_which_are_closed_to_them_and_which_are_off",
    "what a page is narrowed to is taken up by the button, together, and stands in its address",
    "the_search_asks_every_part_about_the_company_in_view_and_groups_what_they_find",
    "a view is saved with its page and what it is narrowed to, and opened at its address",
-   "a point with one unknown value is in the list and not in the picture"
-  ],
-  "remaining": "The pages of the pieces. Companies, filters, search, address, saved views and the charts with their captions stand."
+   "a point with one unknown value is in the list and not in the picture",
+   "on a phone a cell of several parts goes on in a new line and never leaves its card",
+   "has the pages of the web, in its order, or says why one stays there",
+   "every page reads from right to left, narrow, with large text and in the dark"
+  ]
  },
  "A6.3": {
   "state": "tested",

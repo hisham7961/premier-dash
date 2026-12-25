@@ -110,7 +110,7 @@ the page and not here: [RESEARCH_BUDGET_AND_AI_EVALUATION.md](RESEARCH_BUDGET_AN
 | Files of reports, a brief as a file among them | 48 hours (`EXPORT_RETENTION_HOURS`), unless held | The entry in the history. The brief itself stays, and a file of it can be made again |
 | Notices somebody has read | 90 days, unread ones four times as long | What they were about |
 | **Facts read from public pages, evidence, versions of the profile, of plans, papers and decisions, approvals, briefs, scores, findings and what came of them, mandates and the work of the strategy adviser** | For good | Nothing removes them: no command of the night, and no switch. A correction is a new record beside the old one |
-| Answers of the assistant and of the board | For good. Whoever asked can delete their own conversation | A sitting of the board and its record stay with the decision |
+| Answers of the assistant and of the board | For good, unless the owner sets a time for conversations under the settings of the assistant. Whoever asked can delete their own at any time | A sitting of the board and its record stay with the decision |
 | Files somebody brings into the center, as evidence or as figures of a channel | For good. They lie with the other stored files, and the database lets go of none that evidence was read from | Nothing leaves |
 
 They grow. What to watch in a backup: `research_page_versions`, `research_observations`, `strategy_evidence` and `audit_logs`.

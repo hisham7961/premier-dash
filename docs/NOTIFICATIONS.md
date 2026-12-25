@@ -64,6 +64,17 @@ them is shown the switch, and each notice asks for its own.
 | `legal_product_case` | A report that a product seriously harmed somebody was recorded, or a recall was opened. Told at once, at any hour, to whoever holds the company | `legal.manage_obligations` | yes |
 | `legal_sanctions_match` | Somebody confirmed that a party an entity deals with is on a sanctions list. It names nobody and goes once for a party, whichever lists name it | `legal.manage_obligations` | yes |
 | `legal_filing_answered` | An authority's system, asked by this platform, said that it accepted or rejected a filing sent to it from here, or gave an answer somebody has to read | `legal.view`, and `tax.prepare_returns` for the last | yes |
+| `legal_closing_unfinished` | A filing is due within 30 days, or fewer where a rule says so, and the closing it is made from has open steps or lacks something | `legal.prepare_closing` | yes |
+| `legal_officer` | The legal officer left something to look at, could not finish, or tried something outside and heard nothing back | `legal.manage_obligations` | yes |
+| `audit_findings` | The daily checks of a company's books found something they had not found before. Only checks the reader may open are counted | `legal.view` | yes |
+| `product_paper_expiring` | A registration, licence, certificate, safety review or appointment kept for a product runs out within the days a rule names, or has run out | `legal.view` | yes |
+| `strategy_brief` | A brief of the strategic center somebody asked for is ready. Which and when is set there | `strategy.view` | yes |
+| `strategy_brief_critical` | Something grave was found between two briefs. Where nobody answers it goes to whoever is named for it, and then to whoever administers the center | `strategy.view` | yes |
+| `strategy_incident` | A guardian found something that is new, got worse or came back, from the degree set for that guardian on. Also when nobody took it on, or a way to go on is late | `strategy.view` | yes |
+| `strategy_reminder` | Something of the center waits for this person longer than the mandate of the strategy adviser allows. At most once a day | `strategy.view` | yes |
+| `strategy_watch_change` | Something on a watchlist changed, from the weight on that the list names | `strategy.view` | yes |
+| `rival_change` | A competitor changed a price, began an offer or went into a market of the company in a way that weighs | `strategy.view` | yes |
+| `legal_work_health` | A piece of legal work gave up, work piles up, or the budget the assistants work from is nearly gone | `admin.view_errors` | **no** |
 | `sync_failing` | Data has stopped arriving from Odoo | `admin.view_sync_health` | **no** |
 | `odoo_key_expiring` | 30, 14, 7 or 1 day of key life left | `admin.manage_odoo` | **no** |
 | `odoo_key_expired` | The key has lapsed | `admin.manage_odoo` | **no** |
@@ -81,6 +92,10 @@ Every type is named by an entry in `routes/console.php` or raised by a command o
 `NotificationScheduleTest` fails when one is not. `budget_overspent` was not, for as long as it
 existed: it had a detector, a catalogue entry and a switch on the settings screen, and nothing ever
 evaluated it.
+
+The five of the strategic center and `rival_change` come only once the center is on for the company, and
+each asks for the rights of what it rests on as well: whoever may not see profit is not told of it by
+an alert either. None says on a locked screen which competitor, customer or figure it is about.
 
 Those that cannot be silenced are all about the platform rather than the business. A
 dashboard that has stopped updating keeps rendering figures that look authoritative; if it
@@ -391,6 +406,8 @@ Every candidate carries a `dedupe_key`, unique per user. The key says what the a
 | | `guardrail:{warned or blocked}:{policy version}:{operation}:{company}:{date}` | once per policy, operation and company a day |
 | | `guardrail:advised:{entity}:risk-{id}`, `:obligation-{id}` | once for the breach confirmed last, however many operations go ahead over it |
 | `legal_approval_pending`, `decision_waiting` | `legal_approval:{request}` | never; one key for both, so nobody is told of one request twice |
+| `strategy_incident` | `strategy_incident:{incident}:{times it came back}:{degree}` | once for each degree it reaches, and again when it came back. Several found together are one alert a day |
+| `strategy_reminder` | `strategy_reminder:{company}:{person}:{date}` | daily while something waits |
 | `sync_failing` | `sync_failing:{connection}:{date}` | daily while it lasts |
 | `security_event` | `security:{audit_log_id}` | never |
 | `malware_scan` | `malware_scan:{audit_log_id}` | never; the trail says once that the scanner stopped answering, and not again until it answered in between |

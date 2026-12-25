@@ -51,7 +51,9 @@ final class WhatMayFollowTest extends TestCase
         $forecast = $told['forecast'];
         $this->assertSame(['month', 14, 3], [$forecast['forecast']['grain'], $forecast['forecast']['sample'], count($forecast['forecast']['points'])]);
         $this->assertNotNull($forecast['forecast']['accuracy']['mape']);
-        $this->assertNotEmpty($forecast['forecast']['method_label']['en']);
+        $this->assertSame('1', $forecast['forecast']['method_version']);
+        $this->assertStringEndsWith(', version 1', $forecast['forecast']['method_label']['en']);
+        $this->assertStringEndsWith('، الإصدار 1', $forecast['forecast']['method_label']['ar']);
         $this->assertSame(['2027-06-01', '2027-08-31'], [$forecast['expected_from'], $forecast['expected_to']]);
         $this->assertContains('strategy_rivals.ahead.rests_on', array_column($forecast['limits'], 'key'));
 

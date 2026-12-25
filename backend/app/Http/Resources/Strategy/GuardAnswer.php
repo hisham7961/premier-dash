@@ -7,11 +7,13 @@ namespace App\Http\Resources\Strategy;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EntityClock;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Intelligence\Forecast\ForecastMethod;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Figures\Figure;
 use App\Domain\Strategy\Guard\ChangeOfAGuardian;
 use App\Domain\Strategy\Guard\Connected;
+use App\Domain\Strategy\Guard\CostOfAWay;
 use App\Domain\Strategy\Guard\Due;
 use App\Domain\Strategy\Guard\GuardWords;
 use App\Domain\Strategy\Guard\Questions;
@@ -149,6 +151,7 @@ final class GuardAnswer
     /** @return array<string, mixed> with everything on it that this reader may see */
     public static function wholeIncident(StrategyIncident $one, User $reader): array
     {
+        [$ways, $order] = app(CostOfAWay::class)->ordered($one->remedies()->with(['holder', 'askedBy', 'costBy'])->orderBy('rank')->get(), $reader);
         $links = app(PlanLinks::class);
         $clues = array_values(array_filter($one->diagnosis, static fn (array $clue): bool => self::holds($reader, $clue['needs'], $one)));
 
@@ -162,7 +165,9 @@ final class GuardAnswer
             'connected' => array_map(static fn (array $other): array => [
                 'id' => (int) $other['incident']->id, 'title' => self::two($other['incident']->titled), 'severity' => $other['incident']->severity, 'how' => $other['how'],
             ], Connected::with($one)),
-            'remedies' => $one->remedies()->with(['holder', 'askedBy'])->orderBy('rank')->get()->map(static fn (StrategyRemedy $remedy): array => self::remedy($remedy, $reader))->values()->all(),
+            'remedies' => $ways->map(static fn (StrategyRemedy $remedy): array => self::remedy($remedy, $reader))->all(),
+            // What the order of the ways rests on where somebody wrote down what one costs.
+            'remedies_order' => $order,
             'plans' => $links->of($one), 'plans_withheld' => $links->withheld($one),
             'history' => $one->steps()->with('person')->orderByDesc('id')->limit(100)->get()->map(static fn (StrategyIncidentStep $step): array => [
                 'step' => $step->step, 'said' => Said::fromKept($step->said), 'note' => $step->note, 'by' => $step->person?->name, 'at' => $step->created_at->toIso8601String(),
@@ -198,7 +203,8 @@ final class GuardAnswer
             'state' => $one->state, 'state_said' => Said::of('strategy_guard.remedy_states.'.$one->state), 'weight' => $one->weight, 'weight_said' => Said::of('strategy_guard.weights.'.$one->weight),
             'needs_approval' => $one->weight === StrategyRemedy::MATERIAL, 'risk' => $one->risk, 'effort' => $one->effort, 'role' => $one->role, 'role_said' => Said::of('strategy_guard.roles.'.$one->role), 'rank' => $one->rank,
             'assumptions' => array_map(static fn (array $given): array => $given + ['name' => Said::of('strategy_guard.levers.'.$given['lever'])], $one->assumptions),
-            // What it costs beside this is not known here, and that is said by leaving it out and not by a nought.
+            // Nothing here knows what it costs. It is there where somebody wrote it down, as their word, and else it is not said at all.
+            'cost' => app(CostOfAWay::class)->told($one, $reader), 'may_say_cost' => CostOfAWay::isOpen($one),
             'simulated' => $maySee ? ['days' => $simulated['days'], 'lines' => array_map(static fn (array $line): array => [
                 'figure' => $line['figure'], 'now' => Metric::fromKept($line['now']), 'then' => Metric::fromKept($line['then']), 'change' => Metric::fromKept($line['change']),
             ], $simulated['lines'])] : null,
@@ -225,7 +231,8 @@ final class GuardAnswer
 
         return [
             'id' => (int) $one->id, 'metric' => $one->metric, 'kind' => self::kind($one->metric), ...self::metricName($one->metric), 'days' => [$one->days_from->toDateString(), $one->days_to->toDateString()], 'made_on' => $one->made_on->toDateString(),
-            'expected' => $metric($one->expected), 'low' => $metric($one->low), 'high' => $metric($one->high), 'past' => $metric($one->past), 'method' => $one->method,
+            'expected' => $metric($one->expected), 'low' => $metric($one->low), 'high' => $metric($one->high), 'past' => $metric($one->past),
+            'method' => $one->method, 'method_version' => $one->method_version, 'method_label' => ForecastMethod::named($one->method, $one->method_version),
             'months_known' => $one->observations, 'times_checked_before' => $one->folds, 'error_percent' => $one->error_percent === null ? null : Watching::plain((string) $one->error_percent),
             'state' => $one->state, 'state_said' => Said::of('strategy_guard.forecast_states.'.$one->state), 'actual' => $metric($one->actual), 'off_percent' => $one->off_percent === null ? null : Watching::plain((string) $one->off_percent), 'was_within' => $one->was_within,
             'checked_at' => $one->checked_at?->toIso8601String(), 'waits_for' => $one->waits === null ? null : Said::fromKept($one->waits),

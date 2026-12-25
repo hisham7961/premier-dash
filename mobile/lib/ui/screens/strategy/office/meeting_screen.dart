@@ -277,6 +277,7 @@ class _Room extends StatelessWidget {
     final waiting = {
       'first': one['waiting'],
       'count': one['waiting_count'],
+      'has_more': one['waiting_has_more'],
       'parts_that_could_not_say': one['parts_that_could_not_say'],
     };
 

@@ -72,6 +72,15 @@ test('an incident says what speaks against it and what is not known, and that to
     view.close();
 });
 
+test('what a finding asks to be looked at opens in the part of the application it belongs to, narrowed to the same', async () => {
+    const view = await open('/strategy/incidents/7?entity=7');
+    const asked = fixture('guard-incidents-one').data.findings.map((one) => one.look_at?.where).find((where) => where?.route === '/statistics');
+    const links = view.all('a').map((one) => String(one.props.href));
+
+    assert.ok(links.some((link) => link.startsWith('/statistics?') && Object.entries(asked.query).every(([key, value]) => link.includes(`${key}=${value}`))), links.join(' '));
+    view.close();
+});
+
 test('the ways stand beside leaving it as it is, and one that is material is sent for approval with its reason', async () => {
     const view = await open('/strategy/incidents/7?entity=7', { [`POST ${AT}/remedies/3/choose`]: { data: {} } });
     assert.match(view.text(), /Leave it as it is/);
@@ -82,6 +91,21 @@ test('the ways stand beside leaving it as it is, and one that is material is sen
     await view.click('Choose this way');
 
     assert.deepEqual(sent(view, '/remedies/3/choose')[0].body, { because: 'Our costs went up' });
+    view.close();
+});
+
+test('what a way costs is not known until somebody writes it down, and is told as their word', async () => {
+    const view = await open('/strategy/incidents/7?entity=7', { [`PUT ${AT}/remedies/3/cost`]: { data: {} } });
+    for (const words of ['Not known', 'Old price', 'Written down by Invented Person', 'do not change the order', 'Nobody here knows what a way costs.']) assert.ok(view.text().includes(words), words);
+    await view.click('Write down the cost');
+    await view.fill('Amount', '120.5');
+    await view.fill('Amount: Currency', 'KWD');
+    await view.fill('How often', 'once');
+    await view.fill('What it rests on', 'quoted');
+    await view.fill('Where it comes from', 'Invented agency');
+    await view.fill('Day of the offer or the assumption', '2027-06-01');
+    await view.click('Save the cost');
+    assert.deepEqual(sent(view, '/remedies/3/cost')[0].body, { amount: '120.5', currency: 'KWD', every: 'once', basis: 'quoted', from: 'Invented agency', on: '2027-06-01' });
     view.close();
 });
 
@@ -150,6 +174,7 @@ test('forecasts under three are not judged, and one without a range says so', as
     const view = await open('/strategy/forecasts?entity=7');
     assert.match(view.text(), /Too few to say/);
     assert.match(view.text(), /No range: too few months to tell one/);
+    assert.match(view.text(), /Moving average, version 1/, 'a forecast names how it was worked out and the number of that way');
     view.close();
 
     const none = await open('/strategy/forecasts?entity=7', { [`${AT}/forecasts`]: { data: { figures: [], forecasts: [] } } });

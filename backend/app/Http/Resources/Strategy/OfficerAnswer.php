@@ -56,11 +56,12 @@ final readonly class OfficerAnswer
             'today' => $run === null ? null : [...$this->runs(collect([$run]))[0], 'steps' => $this->steps($run, $reader)],
             'may' => [
                 'administer' => $administers,
-                'pause' => $administers && $this->switch->isOnFor($company) && $row?->is_stopped !== true,
+                // One that rests without an end cannot rest longer.
+                'pause' => $administers && $this->switch->isOnFor($company) && $row?->is_stopped !== true && ! ($row?->rests() === true && $row->paused_until === null),
                 'resume' => $administers && $row?->rests() === true && ! $row->is_stopped,
                 'stop' => $administers && $this->switch->isOnFor($company) && $row?->is_stopped !== true,
                 'propose' => $administers,
-                'answer_steps' => Rounds::mayAnswer($reader, $id),
+                'answer_steps' => Rounds::mayAnswer($reader, $id) && $this->switch->isOnFor($company) && $stands->takesAnswers(),
             ],
             'choices' => $this->choices(),
         ];
@@ -77,6 +78,7 @@ final readonly class OfficerAnswer
             'id' => (int) $one->id,
             'version' => $one->version,
             'state' => ['key' => $one->state, ...self::inBoth('states.'.$one->state)],
+            'day_passed' => $one->state === StrategyOfficerMandate::IN_FORCE && $this->mandates->of((int) $one->legal_entity_id)->hasEnded,
             'terms' => $terms->toKept(),
             'in_words' => ['text' => TermsInWords::lines($terms, 'en'), 'text_ar' => TermsInWords::lines($terms, 'ar')],
             'hears' => User::query()->withTrashed()->whereKey($terms->hears)->orderBy('name')->get()->map(static fn (User $person): array => ['id' => (int) $person->id, 'name' => $person->name])->all(),
@@ -87,6 +89,7 @@ final readonly class OfficerAnswer
             'proposed_at' => $one->created_at?->toIso8601String(),
             'decided_by' => $one->decidedBy?->name,
             'decided_at' => $one->decided_at?->toIso8601String(),
+            'refused_because' => $one->state === StrategyOfficerMandate::REFUSED ? $one->approval?->decision_note : null,
             'ended_by' => $one->endedBy?->name,
             'ended_at' => $one->ended_at?->toIso8601String(),
             'approval' => ! $waits ? null : [

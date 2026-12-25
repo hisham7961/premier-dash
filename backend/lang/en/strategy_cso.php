@@ -128,7 +128,7 @@ return [
         ],
         'states' => ['good' => 'Good', 'watch' => 'To watch', 'act' => 'Act now', 'plain' => 'For information', 'unknown' => 'Not known'],
         'budget_states' => ['in_force' => 'In force', 'waiting' => 'Waits for approval'],
-        'counts' => ['plans' => 'Plans', 'markets' => 'Markets', 'briefs' => 'Briefs', 'decisions' => 'Decisions', 'waiting' => 'Things that wait', 'waiting_for_you' => 'Things that wait for you', 'competitors' => 'Competitors followed', 'opportunities' => 'Opportunities', 'incidents' => 'Open incidents'],
+        'counts' => ['plans' => 'Plans', 'markets' => 'Markets', 'briefs' => 'Briefs', 'decisions' => 'Decisions', 'waiting' => 'Things that wait', 'waiting_for_you' => 'Things that wait for you', 'put_off' => 'Things you put off until a later day', 'competitors' => 'Competitors followed', 'opportunities' => 'Opportunities', 'incidents' => 'Open incidents'],
         'notes' => [
             'held_back' => 'Part of this is held back, because it rests on records you may not see.',
             'did_not_answer' => 'Part of the strategic center did not answer, so this is not complete.',
@@ -291,6 +291,7 @@ return [
         'strategy_is_off' => 'The strategic center is off for this company, so nothing is approved in it now.',
         'unknown' => 'What this was asked about is not there any more.',
         'center_is_off' => 'The strategic center is off for this company.',
+        'rests_longer_already' => 'The adviser rests longer than that already. A rest is not made shorter: let the adviser go on, which takes your password, then pause it anew until that day.',
         'it_is_stopped' => 'The adviser was stopped. It begins again once a mandate is approved.',
         'it_rests' => 'The adviser is paused or stopped. Let it go on first.',
         'step_does_not_wait' => 'This piece of work is not waiting for an answer any more.',

@@ -99,7 +99,7 @@ final readonly class HowItTurnedOut
 
         return [
             'metric' => $metric, 'days_from' => $told['from'], 'days_to' => $told['to'], 'expected' => $in($told['expected']), 'low' => $in($told['low']), 'high' => $in($told['high']),
-            'past' => $in($told['past']), 'method' => (string) $projection->method, 'observations' => $told['known'], 'folds' => $projection->accuracy->folds,
+            'past' => $in($told['past']), 'method' => (string) $projection->method, 'method_version' => $projection->methodVersion(), 'observations' => $told['known'], 'folds' => $projection->accuracy->folds,
             'error_percent' => $projection->accuracy->mape === null ? null : (string) $projection->accuracy->mape->toScale(2, RoundingMode::HalfUp),
             'made_on' => CarbonImmutable::now(BusinessTime::zone())->toDateString(),
         ];

@@ -19,7 +19,7 @@ const { t, tn, locale } = useI18n();
 const word = (key) => t(`strategy.office.office.${key}`);
 const answers = computed(() => props.meeting.answers.map((one) => ({
     ...one,
-    waits: one.key === 'today' && (one.waiting_count > 0 || one.parts_that_could_not_say > 0) ? { first: one.waiting, count: one.waiting_count, parts_that_could_not_say: one.parts_that_could_not_say } : null,
+    waits: one.key === 'today' && (one.waiting_count > 0 || one.parts_that_could_not_say > 0) ? { first: one.waiting, count: one.waiting_count, has_more: one.waiting_has_more, parts_that_could_not_say: one.parts_that_could_not_say } : null,
 })));
 </script>
 

@@ -31,6 +31,7 @@ import UiSelect from '../../components/UiSelect.vue';
 import UiSwitch from '../../components/UiSwitch.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
+import ConversationsKept from '../../components/ConversationsKept.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import ProgressBar from '../../components/ProgressBar.vue';
 import { ai } from '../../api/endpoints.js';
@@ -496,6 +497,8 @@ onMounted(async () => {
                     </UiButton>
                 </div>
             </UiCard>
+
+            <ConversationsKept />
 
             <!-- ── Providers ─────────────────────────────────────────────────────────── -->
             <UiCard :title="t('ai.providers.title')">

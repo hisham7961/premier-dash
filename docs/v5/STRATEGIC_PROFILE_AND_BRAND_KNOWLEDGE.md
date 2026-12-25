@@ -30,7 +30,7 @@ decided it and why, and the evidence it rests on.
 
 | Standing | Meaning |
 |---|---|
-| From the company's own records | Read from the books or a register |
+| From the company’s own records | Read from the books or a register |
 | Stated by the company | A person said it, or a table or paper of the company does |
 | Seen on a public page | Read from a page, with its address and day |
 | Concluded from other facts | Worked out by a method that is named, such as the range of prices |

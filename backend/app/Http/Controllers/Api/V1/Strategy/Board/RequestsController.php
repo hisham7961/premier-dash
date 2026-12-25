@@ -10,7 +10,6 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Strategy\Approval\RequestsWaiting;
 use App\Domain\Strategy\Board\BoardPages;
 use App\Domain\Strategy\Board\DecisionApproval;
-use App\Domain\Strategy\Board\Packet;
 use App\Domain\Strategy\Board\WhatChanged;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Http\Controllers\Controller;
@@ -157,9 +156,8 @@ final class RequestsController extends Controller
     private static function changedSince(StrategyDecisionVersion $record, User $reader): array
     {
         $told = app(WhatChanged::class)->since(app(CompanyKnowledge::class)->of($record->legalEntity()->firstOrFail()), $record);
-        $mayRead = Packet::mayRead($reader, (int) $record->legal_entity_id, $told['needs']);
 
-        return ['is_the_same' => $told['changed'] === [] && $told['unanswered'] === [], 'changed' => $mayRead ? $told['changed'] : [], 'cannot_be_checked' => $mayRead ? $told['unanswered'] : [], 'withheld' => ! $mayRead];
+        return WhatChanged::toldTo($reader, (int) $record->legal_entity_id, $told);
     }
 
     private static function catalogueOf(Approval $one): string

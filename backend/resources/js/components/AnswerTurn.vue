@@ -308,7 +308,7 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
                     <FileNeeds :needs="block.file_needs" />
                 </section>
 
-                <AnswerOffer v-else-if="block.type === 'offer'" :offer="block" />
+                <AnswerOffer v-else-if="block.type === 'offer'" :offer="block" :turn="message.id" />
 
                 <AlertBanner
                     v-else-if="block.type === 'note'"

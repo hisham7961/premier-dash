@@ -118,6 +118,20 @@ final class WhatPlansTellTest extends TestCase
     }
 
     #[Test]
+    public function an_assumption_that_watches_another_figure_tells_each_value_in_what_it_was_counted_in(): void
+    {
+        $this->weSold('2026-12-01', '2027-01-31', '1000');
+        $line = ['key' => 'hold', 'text' => 'It stays', 'metric' => 'net_invoiced_sales', 'over' => 'month', 'expected' => '1000', 'tolerance' => '10'];
+        $plan = $this->inForce(['assumptions' => [$line]]);
+        $revision = $this->say('POST', "plans/{$plan}/versions")->assertCreated()->json('data.version.revision');
+        $this->say('PATCH', "plans/{$plan}/versions/2", ['revision' => $revision, 'assumptions' => [['metric' => 'margin_percent', 'expected' => '40'] + $line]])->assertOk();
+
+        $change = array_column($this->say('GET', "plans/{$plan}/difference?to=2")->assertOk()->json('data.changes'), null, 'part')['assumptions'];
+        $this->assertSame(['1000', '40'], [array_column($change['fields'], 'was', 'field')['expected'], array_column($change['fields'], 'now', 'field')['expected']]);
+        $this->assertSame(['was' => ['unit' => 'money', 'currency' => 'KWD'], 'now' => ['unit' => 'percent', 'currency' => null]], $change['counted_in']);
+    }
+
+    #[Test]
     public function evidence_can_be_chosen_before_it_belongs_to_anything(): void
     {
         $id = $this->say('POST', 'analyses', ['kind' => 'swot', 'name' => 'Invented analysis'])->json('data.id');

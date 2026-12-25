@@ -3,11 +3,14 @@
 Every row is of one company and is read through its scope. Whatever rests on figures, the law or evidence
 names in `needs` the permissions they cost, and whoever lacks one is not shown it and is told that something
 is held back. What waits for somebody has no table: it is read where it is, and a request for approval is the
-row of the one gate.
+row of the one gate. `Center\Inbox` is the one place that gathers it: the list of decisions, the control tower, the
+executive office, the reminder of the strategy adviser and the assistant all read it there, so a thing counts once and
+alike on each of them, and what somebody put off presses on them nowhere. A part tells of the most pressing it has and
+says when there are others; the list then says that more waits than it holds, and never that it is whole.
 
 | What | Tables |
 |---|---|
-| A question, its state, who holds it, its day, and where it came from; `origin_key` makes a thing that is brought twice one question | `strategy_decisions` |
+| A question, its state, who holds it, its day, and where it came from; `origin_key` makes a thing that is brought twice one question. `ai_conversation_id` names the conversation it was drafted in, for whoever asked alone, and `conversation_gone_at` when that was deleted | `strategy_decisions` |
 | What was written of it: options, weights, assumptions, the choice, who is responsible, until when it holds and by what it is judged. One draft or request at a time, one that is approved; the database refuses a change of one that was handed in | `strategy_decision_versions` |
 | A meeting of the board about one version, with every fact it was given, frozen, and the parts that could not answer; the database refuses a change of one that was heard | `strategy_board_sessions` |
 | What each of the eight voices said, which facts it was given and which it rests on | `strategy_board_voices` |

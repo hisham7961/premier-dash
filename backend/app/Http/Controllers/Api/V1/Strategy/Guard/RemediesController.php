@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Strategy\Guard;
 
+use App\Domain\Strategy\Guard\CostOfAWay;
 use App\Domain\Strategy\Guard\ForecastBook;
 use App\Domain\Strategy\Guard\RemedyDesk;
 use App\Domain\Strategy\Ports\StrategyTasks;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Strategy\Guard\ChooseRemedyRequest;
+use App\Http\Requests\Strategy\Guard\CostOfAWayRequest;
 use App\Http\Requests\Strategy\Guard\ListRemediesRequest;
 use App\Http\Requests\Strategy\Guard\RemedyDoneRequest;
 use App\Http\Requests\Strategy\Guard\SayWhyRequest;
@@ -33,7 +35,7 @@ final class RemediesController extends Controller
     public function index(ListRemediesRequest $request, LegalEntity $entity): JsonResponse
     {
         $state = $request->validated('state', 'going');
-        $found = StrategyRemedy::query()->with(['holder', 'askedBy', 'incident.holder'])->whereHas('incident')->where('weight', '!=', StrategyRemedy::NOTHING)
+        $found = StrategyRemedy::query()->with(['holder', 'askedBy', 'costBy', 'incident.holder'])->whereHas('incident')->where('weight', '!=', StrategyRemedy::NOTHING)
             ->when($state !== 'all', static fn ($all) => $all->whereIn('state', $state === 'going' ? self::GOING : [$state]))
             ->when($request->validated('whose') === 'mine', static fn ($all) => $all->where('holder_id', $request->user()->id))
             ->orderByRaw('coalesce(due_on, measure_on) nulls last')->orderByDesc('id')->paginate((int) $request->validated('per_page', self::PER_PAGE));
@@ -74,6 +76,17 @@ final class RemediesController extends Controller
         return $this->after($this->desk->drop($remedy, $request->user(), $request->validated('note')), $remedy, $request->user());
     }
 
+    /** Somebody writes down what a way costs, as their word. */
+    public function cost(CostOfAWayRequest $request, LegalEntity $entity, StrategyRemedy $remedy, CostOfAWay $costs): JsonResponse
+    {
+        return $this->after($costs->say($remedy, $request->user(), $request->cost()), $remedy, $request->user());
+    }
+
+    public function takeCostBack(Request $request, LegalEntity $entity, StrategyRemedy $remedy, CostOfAWay $costs): JsonResponse
+    {
+        return $this->after($costs->say($remedy, $request->user(), null), $remedy, $request->user());
+    }
+
     /** What was said of the months ahead, and how far off it was where they are over. */
     public function forecasts(LegalEntity $entity): JsonResponse
     {
@@ -88,6 +101,6 @@ final class RemediesController extends Controller
     /** @param  list<string>  $problems */
     private function after(array $problems, StrategyRemedy $remedy, User $reader): JsonResponse
     {
-        return $problems === [] ? response()->json(['data' => GuardAnswer::remedy($remedy->refresh()->load(['holder', 'askedBy']), $reader)]) : Refusal::because($problems, 'strategy_guard');
+        return $problems === [] ? response()->json(['data' => GuardAnswer::remedy($remedy->refresh()->load(['holder', 'askedBy', 'costBy']), $reader)]) : Refusal::because($problems, 'strategy_guard');
     }
 }

@@ -385,6 +385,7 @@ export default {
     coverage: {
         subtitle: 'How much of what you follow is really seen, and what is late, refused or waiting.',
         title: 'How it stands',
+        noneFollowed: 'Nothing is followed yet. What is suggested is looked at once somebody follows it.',
         lead: '{fresh} of {all} followed items were seen on time',
         note: 'It counts only what is followed. What nobody follows is not in it, and a page that could not be opened says nothing about what is on it.',
         none: 'Nothing is followed yet, so there is nothing to see late.',

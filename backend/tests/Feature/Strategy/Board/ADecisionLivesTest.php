@@ -8,6 +8,9 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Strategy\Approval\WhatIsApproved;
 use App\Domain\Strategy\Board\Criteria;
+use App\Domain\Strategy\Board\DecisionApproval;
+use App\Domain\Strategy\Center\Changes;
+use App\Domain\Strategy\Contracts\Change;
 use App\Domain\Strategy\Ports\LegalStanding;
 use App\Domain\Strategy\Profile\Section;
 use App\Domain\Strategy\Profile\Statement;
@@ -23,6 +26,7 @@ use App\Models\StrategyLesson;
 use App\Models\StrategyOutcome;
 use App\Models\StrategyProfileVersion;
 use App\Models\StrategyScoreModel;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -118,6 +122,24 @@ final class ADecisionLivesTest extends TestCase
         $this->act($given, 'begin')->assertUnprocessable()->assertJsonPath('problems', ['changed_since_it_was_approved']);
         $told = $this->callAs($this->insider, 'GET', $this->at("decisions/{$given->id}/changes"))->assertOk()->getContent();
         $this->assertStringContainsString('More shops', (string) $told);
+    }
+
+    #[Test]
+    public function a_decision_names_the_profile_it_rests_on_and_a_newer_one_has_it_opened_again(): void
+    {
+        $by = $this->known()->versionId;
+        $decision = $this->opened();
+        $this->answers($this->asked($decision))->assertOk();
+        $named = fn (): array => $this->unattended($this->ours, static fn (): array => StrategyDecisionVersion::query()->whateverItNeeds()->where('decision_id', $decision->id)->whereNotNull('session_id')->pluck('profile_version_id')->all());
+        $this->assertSame([$by], $named());
+
+        $this->unattended($this->ours, function (): void {
+            StrategyProfileVersion::make($this->ours, [Section::GOALS => [new Statement('goal:1', ['name' => 'Fewer shops'], Standing::OWNER_STATED, isPublic: false)]], $this->owner);
+            app(Changes::class)->tell($this->ours, new Change(Change::PROFILE, now()->toImmutable(), 'strategy_profile_versions', 1, [Section::GOALS]));
+        });
+
+        $this->assertSame('reopened', $this->decision($decision->id)->state);
+        $this->assertSame([$by], $named(), 'What was agreed keeps the number it was agreed by.');
     }
 
     #[Test]
@@ -334,6 +356,38 @@ final class ADecisionLivesTest extends TestCase
         $this->act($done, 'outcome', ['value' => '900', 'note' => 'Counted again'])->assertUnprocessable();
         $this->assertSame([1, 1], [$ends()['done'], $ends()['dropped']]);
         $this->assertSame(1, StrategyOutcome::query()->withoutGlobalScopes()->count());
+    }
+
+    #[Test]
+    public function whoever_may_not_read_what_it_rests_on_is_not_told_that_it_has_changed(): void
+    {
+        [$waits, $given] = [$this->opened(), $this->opened()];
+        $asked = $this->asked($waits);
+        $this->answers($this->asked($given))->assertOk();
+        $blind = $this->letInto($this->userWith([P::STRATEGY_VIEW, P::STRATEGY_PREPARE, P::STRATEGY_APPROVE], [$this->books['ours']->id]), $this->ownBooks);
+        $seen = fn (User $reader): array => [
+            $this->callAs($reader, 'GET', $this->at('requests/'.$asked))->assertOk()->json('data.changed_since'),
+            array_diff_key($this->callAs($reader, 'GET', $this->at("decisions/{$given->id}/changes"))->assertOk()->json('data'), ['version' => 1]),
+            // What the gate would hold against their yes.
+            $this->unattended($this->ours, fn (): array => app(DecisionApproval::class)->objections($this->decision($waits->id)->versions()->whateverItNeeds()->sole(), $reader)),
+        ];
+        $before = $seen($blind);
+        $unknown = ['is_the_same' => null, 'changed' => [], 'cannot_be_checked' => [], 'withheld' => true];
+        // Whoever may not read what is asked is not told of the request whether something moved, in no word at all.
+        $this->assertSame([null, $unknown, ['part_not_shown']], $before);
+
+        $this->law->state = LegalStanding::PARTLY_KNOWN;
+        $this->assertSame($before, $seen($blind), 'The answer tells that something moved which they may not read.');
+        $this->act($given, 'begin', by: $blind)->assertUnprocessable()->assertJsonPath('problems', ['has_to_be_looked_at_first']);
+
+        // What anybody may read is told to them too, and the rest stays what it was: not shown.
+        $this->travelTo('2027-05-03 09:00:00');
+        $told = $this->callAs($blind, 'GET', $this->at("decisions/{$given->id}/changes"))->assertOk()->json('data');
+        $this->assertSame([false, ['strategy_board.changed.its_day_has_gone', 'strategy_board.changed.its_days_have_gone'], true], [$told['is_the_same'], array_column($told['changed'], 'key'), $told['withheld']]);
+
+        $whole = $this->callAs($this->approver, 'GET', $this->at("decisions/{$given->id}/changes"))->json('data');
+        $this->assertSame([false, false], [$whole['is_the_same'], $whole['withheld']]);
+        $this->assertGreaterThan(count($told['changed']), count($whole['changed']));
     }
 
     #[Test]

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strategy\Markets;
 
+use App\Domain\Strategy\Said;
 use App\Models\Jurisdiction;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -29,13 +30,22 @@ final class PlaceBook
         return $this->countries ??= Jurisdiction::query()->inUse()->with('parent')->where('level', 'country')->orderBy('name')->get()->keyBy('country_code');
     }
 
-    /** @return array{en: string, ar: string} */
+    /**
+     * As the register has it, else as the languages know it. Where neither does it is told by its two
+     * letters, and that it has no name yet, so that nobody takes the letters for one.
+     *
+     * @return array{en: string, ar: string}
+     */
     public function name(string $country): array
     {
         $place = $this->countries()->get($country);
-        $in = static fn (string $language): string => (string) Locale::getDisplayRegion('-'.$country, $language);
+        $in = static function (?string $kept, string $language) use ($country): string {
+            $known = trim((string) $kept) !== '' ? trim((string) $kept) : trim((string) Locale::getDisplayRegion('-'.$country, $language));
 
-        return ['en' => $place?->name ?? $in('en'), 'ar' => $place?->name_ar ?? $in('ar')];
+            return in_array($known, ['', $country, 'Unknown Region', 'منطقة غير معروفة'], true) ? Said::of('strategy_markets.no_name_yet', ['code' => $country])->in($language) : $known;
+        };
+
+        return ['en' => $in($place?->name, 'en'), 'ar' => $in($place?->name_ar, 'ar')];
     }
 
     /** The region it belongs to on the register: a bloc of countries, where it has one. */

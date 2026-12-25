@@ -32,6 +32,9 @@ final readonly class ComparablePrices
     public function __construct(private ?CurrencyConverter $converter = null) {}
 
     /**
+     * The two stand in the currency that is asked for, or in their own where both have the same one and no rate
+     * leads from it.
+     *
      * @param  bool  $isTheSamePack  a number on both says they are one and the same article
      * @param  int|null  $companyId  whose books hold the rates
      */
@@ -42,7 +45,13 @@ final readonly class ComparablePrices
         $why = [...$why, ...$unlike];
         // What sending costs is added on the side that asks for it, where the other has it in its price.
         $withSending = $ours->shipping !== $theirs->shipping && $ours->shipping !== 'unknown' && $theirs->shipping !== 'unknown';
-        [$here, $there] = [$this->worth($ours, $currency, $companyId, $withSending), $this->worth($theirs, $currency, $companyId, $withSending)];
+        $in = fn (string $currency): array => [$this->worth($ours, $currency, $companyId, $withSending), $this->worth($theirs, $currency, $companyId, $withSending)];
+        [$here, $there] = $in($currency);
+
+        if (($here === null || $there === null) && $ours->amount->currency === $theirs->amount->currency) {
+            // Both are stated in one currency, and beside one another they need no rate.
+            [$here, $there] = $in($ours->amount->currency);
+        }
 
         if ($here === null || $there === null) {
             $why[] = 'no_rate';

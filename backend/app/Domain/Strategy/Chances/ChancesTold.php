@@ -31,6 +31,7 @@ use App\Models\StrategyOpportunityMove;
 use App\Models\StrategyOpportunityReading;
 use App\Models\StrategyPaper;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as Rows;
 
@@ -51,43 +52,34 @@ final readonly class ChancesTold implements IsFoundBySearch, SaysWhatWaits, Spea
     public function waiting(LegalEntity $company, User $reader): array
     {
         $today = $this->clock->today($company);
-        $theirs = self::open((int) $company->id)->where('owner_id', $reader->id)->limit(self::AT_MOST)->get();
-        $waits = [];
+        $soon = $today->addDays(7)->toDateString();
+        $theirs = static fn (): Builder => self::open((int) $company->id)->where('owner_id', $reader->id);
+        $steps = $theirs()->where('next_step_on', '<=', $soon)->orderBy('next_step_on')->orderBy('id')->limit(self::AT_MOST + 1)->get()
+            ->map(static fn (One $one): Waiting => self::waits('next_step', $one, $one->next_step_on->lessThan($today) ? Severity::HIGH : Severity::MEDIUM, $one->updated_at, $one->next_step_on));
+        // One whose next step is due is looked at with it.
+        $reviews = $theirs()->where('next_review_on', '<=', $today->toDateString())->where(static fn (Builder $later): Builder => $later->whereNull('next_step_on')->orWhere('next_step_on', '>', $soon))
+            ->orderBy('next_review_on')->orderBy('id')->limit(self::AT_MOST + 1)->get()
+            ->map(static fn (One $one): Waiting => self::waits('review', $one, Severity::MEDIUM, $one->updated_at, $one->next_review_on));
+        $own = One::query()->where('legal_entity_id', $company->id)->where('owner_id', $reader->id);
+        $back = (clone $own)->where('stage', One::DEFERRED)->where('deferred_until', '<=', $today->toDateString())->orderBy('deferred_until')->orderBy('id')->limit(self::AT_MOST + 1)->get()
+            ->map(static fn (One $one): Waiting => self::waits('put_off_until_now', $one, Severity::MEDIUM, $one->closed_at ?? $one->updated_at, $one->deferred_until));
+        $over = (clone $own)->where('stage', One::COMPLETED)->orderBy('closed_at')->orderBy('id')->limit(self::AT_MOST + 1)->get()
+            ->map(static fn (One $one): Waiting => self::waits('came_of_it', $one, Severity::MEDIUM, $one->closed_at ?? $one->updated_at, $one->deferred_until));
+        $waits = array_merge(...array_map(static fn (iterable $all): array => Waiting::atMost(self::AT_MOST, $all), [$steps, $reviews, $back, $over]));
 
-        foreach ($theirs as $one) {
-            [$what, $on, $severity] = match (true) {
-                $one->next_step_on !== null && $one->next_step_on->lessThanOrEqualTo($today->addDays(7)) => ['next_step', $one->next_step_on->toDateString(), $one->next_step_on->lessThan($today) ? Severity::HIGH : Severity::MEDIUM],
-                $one->next_review_on !== null && $one->next_review_on->lessThanOrEqualTo($today) => ['review', $one->next_review_on->toDateString(), Severity::MEDIUM],
-                default => [null, null, null],
-            };
-            $what !== null && $waits[] = new Waiting('chances.'.$what, (int) $one->id, self::said('waits.'.$what, $one), $severity, $one->updated_at->toDateString(), ChancePages::one($one), $on);
+        if (! CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_PREPARE, (int) $company->id)) {
+            return $waits;
         }
 
-        foreach (One::query()->where('legal_entity_id', $company->id)->where('owner_id', $reader->id)->where(static fn (Builder $either): Builder => $either
-            ->where(static fn (Builder $done): Builder => $done->where('stage', One::COMPLETED))
-            ->orWhere(static fn (Builder $put): Builder => $put->where('stage', One::DEFERRED)->where('deferred_until', '<=', $today->toDateString())))->limit(self::AT_MOST)->get() as $one) {
-            $what = $one->stage === One::DEFERRED ? 'put_off_until_now' : 'came_of_it';
-            $waits[] = new Waiting('chances.'.$what, (int) $one->id, self::said('waits.'.$what, $one), Severity::MEDIUM, ($one->closed_at ?? $one->updated_at)->toDateString(), ChancePages::one($one), $one->deferred_until?->toDateString());
-        }
+        // One of the two stands for both.
+        $twice = self::open((int) $company->id)->whereNotNull('party_joined_at')->whereNull('joined_to_id')
+            ->whereExists(static fn (Rows $twin): Rows => $twin->from('strategy_opportunities as twin')->selectRaw('1')->where('twin.legal_entity_id', $company->id)->whereColumn('twin.party_id', 'strategy_opportunities.party_id')->whereColumn('twin.idea', 'strategy_opportunities.idea')->whereColumn('twin.id', '!=', 'strategy_opportunities.id')->whereNull('twin.joined_to_id'))
+            ->lazyById(self::AT_MOST)->filter(static fn (One $one): bool => $one->twins()->exists())->unique(static fn (One $one): string => $one->party_id.'|'.$one->idea)
+            ->map(static fn (One $one): Waiting => self::waits('twice', $one, Severity::MEDIUM, $one->party_joined_at));
+        $free = self::open((int) $company->id)->whereNull('owner_id')->orderByDesc('found_on')->orderByDesc('id')->limit(self::FREE_AT_MOST + 1)->get()
+            ->map(static fn (One $one): Waiting => self::waits('nobody_took', $one, Severity::LOW, $one->found_on, isTheirs: false));
 
-        if (CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_PREPARE, (int) $company->id)) {
-            $told = [];
-
-            foreach (self::open((int) $company->id)->whereNotNull('party_joined_at')->whereNull('joined_to_id')
-                ->whereExists(static fn (Rows $twin): Rows => $twin->from('strategy_opportunities as twin')->selectRaw('1')->where('twin.legal_entity_id', $company->id)->whereColumn('twin.party_id', 'strategy_opportunities.party_id')->whereColumn('twin.idea', 'strategy_opportunities.idea')->whereColumn('twin.id', '!=', 'strategy_opportunities.id')->whereNull('twin.joined_to_id'))
-                ->orderBy('id')->limit(self::AT_MOST)->get() as $one) {
-                if (! isset($told[$one->party_id.'|'.$one->idea]) && $one->twins()->exists()) {
-                    $told[$one->party_id.'|'.$one->idea] = true;
-                    $waits[] = new Waiting('chances.twice', (int) $one->id, self::said('waits.twice', $one), Severity::MEDIUM, $one->party_joined_at->toDateString(), ChancePages::one($one));
-                }
-            }
-
-            foreach (self::open((int) $company->id)->whereNull('owner_id')->orderByDesc('found_on')->orderByDesc('id')->limit(self::FREE_AT_MOST)->get() as $one) {
-                $waits[] = new Waiting('chances.nobody_took', (int) $one->id, self::said('waits.nobody_took', $one), Severity::LOW, $one->found_on->toDateString(), ChancePages::one($one), isTheirs: false);
-            }
-        }
-
-        return $waits;
+        return [...$waits, ...Waiting::atMost(self::AT_MOST, $twice), ...Waiting::atMost(self::FREE_AT_MOST, $free)];
     }
 
     public function cards(TowerAsk $ask): array
@@ -226,6 +218,11 @@ final readonly class ChancesTold implements IsFoundBySearch, SaysWhatWaits, Spea
     private static function open(int $company): Builder
     {
         return One::query()->where('legal_entity_id', $company)->whereIn('stage', One::OPEN);
+    }
+
+    private static function waits(string $what, One $one, string $severity, CarbonInterface $since, ?CarbonInterface $on = null, bool $isTheirs = true): Waiting
+    {
+        return new Waiting('chances.'.$what, (int) $one->id, self::said('waits.'.$what, $one), $severity, $since->toDateString(), ChancePages::one($one), $on?->toDateString(), $isTheirs);
     }
 
     private static function said(string $line, One $one): Said

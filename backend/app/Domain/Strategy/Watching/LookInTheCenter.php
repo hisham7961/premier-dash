@@ -86,26 +86,26 @@ final readonly class LookInTheCenter implements IsFoundBySearch, SaysWhatWaits, 
     {
         $decides = $reader->hasPermission(Permissions::STRATEGY_EVALUATE_SOURCES);
         $steers = $reader->hasPermission(Permissions::STRATEGY_MANAGE_WATCHLISTS);
-        $finds = $this->suggested($company)->orderByDesc('relevance')->orderBy('id')->limit(self::MOST_WAITING)->get()->map(static fn (StrategyFind $one): Waiting => new Waiting(
+        $finds = $this->suggested($company)->orderByDesc('relevance')->orderBy('id')->limit(self::MOST_WAITING + 1)->get()->map(static fn (StrategyFind $one): Waiting => new Waiting(
             'look.candidate', (int) $one->id, Said::of('strategy_look.waits.candidate', ['name' => $one->name, 'kind' => Said::of('strategy_look.kinds.'.$one->kind)]), Severity::LOW,
             $one->found_on->toDateString(), self::FINDS.'/'.$one->id, isTheirs: $decides,
         ));
         $stopped = ! $reader->hasPermission(Permissions::STRATEGY_VIEW_SOURCES) ? collect() : StrategyResearchRun::query()->where('legal_entity_id', $company->id)->where('state', StrategyResearchRun::FAILED)
-            ->where('ended_at', '>=', now()->subDays(7))->whereNotNull('asked_by')->orderBy('id')->limit(self::MOST_WAITING)->get()->map(fn (StrategyResearchRun $one): Waiting => new Waiting(
+            ->where('ended_at', '>=', now()->subDays(7))->whereNotNull('asked_by')->orderBy('id')->limit(self::MOST_WAITING + 1)->get()->map(fn (StrategyResearchRun $one): Waiting => new Waiting(
                 'look.run', (int) $one->id, Said::of('strategy_look.waits.run', ['kind' => Said::of('strategy_look.kinds.'.$one->kind)]), Severity::MEDIUM,
                 CarbonImmutable::parse($one->ended_at)->setTimezone($this->clock->zoneOf($company)['zone'])->toDateString(), self::RESEARCH.'/runs/'.$one->id, isTheirs: $steers,
             ));
         $deaf = $this->items($company)->filter(static fn (StrategyWatchItem $one): bool => $one->origin === StrategyWatchItem::SEED && HowItStands::of($one, $one->watchlist, CarbonImmutable::now()) === HowItStands::CANNOT)
-            ->take(self::MOST_WAITING)->map(fn (StrategyWatchItem $one): Waiting => new Waiting(
+            ->map(fn (StrategyWatchItem $one): Waiting => new Waiting(
                 'look.watched', (int) $one->id, Said::of('strategy_look.waits.cannot', ['name' => $one->name]), Severity::MEDIUM,
                 CarbonImmutable::parse($one->asked_at ?? $one->created_at)->setTimezone($this->clock->zoneOf($company)['zone'])->toDateString(), self::WATCHED.'/'.$one->id, isTheirs: $steers,
             ));
 
         // A try is given its three times first.
-        $left = JoinedParties::whoWent((int) $company->id)->whereNull('went_over_at')->where('decided_at', '<', now()->subHour())->orderBy('id')->limit(self::MOST_WAITING)->get()
+        $left = JoinedParties::whoWent((int) $company->id)->whereNull('went_over_at')->where('decided_at', '<', now()->subHour())->lazyById(self::MOST_WAITING)
             ->filter(static fn (StrategyParty $one): bool => $one->mayBeReadBy($reader))->map(fn (StrategyParty $one): ?Waiting => $this->notOver($one, $company))->filter();
 
-        return [...$left->values()->all(), ...$stopped->all(), ...$deaf->values()->all(), ...$finds->all()];
+        return array_merge(...array_map(static fn (iterable $all): array => Waiting::atMost(self::MOST_WAITING, $all), [$left, $stopped, $deaf, $finds]));
     }
 
     /** Somebody was joined with another, and what is kept of them has not come over. Nobody has to decide it, and everybody has to know that something is missing. */

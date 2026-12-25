@@ -444,17 +444,17 @@ of the owner, and the slow answers. Its gate is `docs/pre-v5-review/READINESS_DE
 
 | Milestone | Brought | Joined with | State | Open, and what blocks it |
 |---|---|---|---|---|
-| M0, baseline | Every requirement as a row, what is reused by name and address, the architecture and its contracts | `docs/v5/ARCHITECTURE_AND_REUSE.md`, `tools/v5/` | ⟨state⟩ | Nothing |
-| M1, foundation and profile | The profile of a company with its versions, what the books say of it, brands and public addresses, evidence, rights and the switch of the center | `539ac033`, `1c3a1a44`, `2c8bc96a`, `4b9796ab`, `b6865033` | ⟨state⟩ | Nothing |
-| M2, research and cost | One reader of public pages and a browser of its own, watchlists, one ledger and one limit for everything that costs, research of the law on the same service | `e9ff1dcf`, `7f4f3f2d`, `b0896e40`, `147fc407` | ⟨state⟩ | A search service and a model need the owner's keys and a budget |
-| M3, digital presence | Own sites and channels, what others write in sums, the score of a brand | `d7602221` | ⟨state⟩ | Most networks show nothing without an account |
-| M4, competitors and markets | Competitors by reason, prices held against each other under conditions, changes, what may follow, markets | `ed8da23c`, `cc8bc89e` | ⟨state⟩ | Nothing |
-| M5, expansion and opportunities | Going into a market, partners, an opportunity from its first sign to what was learned | `cc8bc89e`, `e015da0c` | ⟨state⟩ | Nothing |
-| M6, autopilot | Eight guardians, incidents with one cause, remedies approved and measured | `9e11a969` | ⟨state⟩ | Nothing |
-| M7, strategy and portfolio | Plans in versions, goals from the engines, analyses, the group and its capital | `0d5ac4c9`, `f5b8fbf2` | ⟨state⟩ | Nothing |
-| M8, board and memory | Voices that disagree on record, a decision for one version, its outcome measured later | `1b7214a5` | ⟨state⟩ | Words by a model need a key and a budget |
-| M9, office and one interface | Briefs, the meeting, the inbox, the strategy adviser with its mandate, one workspace, every page on web and phone | `794ec963`, `838e1e23`, ⟨phones⟩ | ⟨state⟩ | Trying it on real phones |
-| M10, release verification | Isolation, threats, what a profile changes, speed, there and back, the pages looked at, the one full round | `88be2002`, ⟨lanes⟩ | ⟨state⟩ | Merging and deploying are the owner's to order |
+| M0, baseline | Every requirement as a row, what is reused by name and address, the architecture and its contracts | `docs/v5/ARCHITECTURE_AND_REUSE.md`, `tools/v5/` | Finished: every row has a state, and the tools hold it | Nothing |
+| M1, foundation and profile | The profile of a company with its versions, what the books say of it, brands and public addresses, evidence, rights and the switch of the center | `539ac033`, `1c3a1a44`, `2c8bc96a`, `4b9796ab`, `b6865033` | Finished: built, read by somebody else, repaired and joined | Nothing |
+| M2, research and cost | One reader of public pages and a browser of its own, watchlists, one ledger and one limit for everything that costs, research of the law on the same service | `e9ff1dcf`, `7f4f3f2d`, `b0896e40`, `147fc407` | Finished: built, read by somebody else, repaired and joined | A search service and a model need the owner's keys and a budget |
+| M3, digital presence | Own sites and channels, what others write in sums, the score of a brand | `d7602221` | Finished: built, read by somebody else, repaired and joined | Most networks show nothing without an account |
+| M4, competitors and markets | Competitors by reason, prices held against each other under conditions, changes, what may follow, markets | `ed8da23c`, `cc8bc89e` | Finished: built, read by somebody else, repaired and joined | Nothing |
+| M5, expansion and opportunities | Going into a market, partners, an opportunity from its first sign to what was learned | `cc8bc89e`, `e015da0c` | Finished: built, read by somebody else, repaired and joined | Nothing |
+| M6, autopilot | Eight guardians, incidents with one cause, remedies approved and measured | `9e11a969` | Finished: built, read by somebody else, repaired and joined | Nothing |
+| M7, strategy and portfolio | Plans in versions, goals from the engines, analyses, the group and its capital | `0d5ac4c9`, `f5b8fbf2` | Finished: built, read by somebody else, repaired and joined | Nothing |
+| M8, board and memory | Voices that disagree on record, a decision for one version, its outcome measured later | `1b7214a5` | Finished: built, read by somebody else, repaired and joined | Words by a model need a key and a budget |
+| M9, office and one interface | Briefs, the meeting, the inbox, the strategy adviser with its mandate, one workspace, every page on web and phone | `794ec963`, `838e1e23`, and on the phone `1dfaf470`, `9e4aa6d2`, `aad31877`, `a9d95b0e`, `cc50a6cf`, `94cfe3ec`, `8962820e`, `4040791e`, `34f052fc`, `096b0873` | Finished: built, read by somebody else, repaired and joined | Trying it on real phones |
+| M10, release verification | Isolation, threats, what a profile changes, speed, there and back, the pages looked at, the one full round | `88be2002`, `2d9ee482`, `befc9c25`, `1e156d55`, `91bf67d6`, and where the pieces meet `19c284d8`, `b7e575f1`, `33ee8ff3`, `432e2086`, `5bafdac3`, ⟨eyes⟩ | ⟨state⟩ | Merging and deploying are the owner's to order |
 
 ### 11.2 The gate of each milestone
 
@@ -485,7 +485,7 @@ A line is written only when the command was run on that commit and its output wa
 
 | Gate | Commit | Day | Passed | Failed | Skipped | Where the output is |
 |---|---|---|---|---|---|---|
-| Before V5 | `d43778c3` | 2026-12-24 | 13,378 of the server, 2,189 of the web, 2,849 of the phone | 0 | ⟨⟩ | run 51520188437 of `ci.yml` |
+| Before V5 | `d43778c3` | 2026-12-24 | 13,378 of the server, 2,189 of the web, 2,849 of the phone | 0 | 2 of the server, 1 of the phone | run 51520188437 of `ci.yml` |
 | M10, CI | ⟨⟩ | ⟨⟩ | ⟨⟩ | ⟨⟩ | ⟨⟩ | ⟨⟩ |
 | M10, from the release before and back | ⟨⟩ | ⟨⟩ | ⟨⟩ | ⟨⟩ | ⟨⟩ | ⟨⟩ |
 

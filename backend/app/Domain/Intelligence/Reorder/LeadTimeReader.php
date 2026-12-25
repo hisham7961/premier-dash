@@ -94,6 +94,11 @@ final class LeadTimeReader
             ? ($observations['partlyReceived'][$companyId][$supplier['odoo_id']] ?? 0)
             : 0;
 
+        // Bought for the first time, it has no order to measure, and a wait somebody entered is all there is to go by.
+        if ($supplier === null && $configured !== null) {
+            return LeadTime::configured(BigDecimal::of($configured), supplierOdooId: null, supplierName: null);
+        }
+
         if ($supplier === null) {
             return LeadTime::unknown(
                 'This product has never been bought on a confirmed purchase order in this company, '

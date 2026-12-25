@@ -870,7 +870,9 @@ class FootButton extends StatelessWidget {
   const FootButton(this.words, this.onTap, {super.key});
 
   final String words;
-  final VoidCallback onTap;
+
+  /// Null while it is being done.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Align(

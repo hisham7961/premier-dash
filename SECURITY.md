@@ -253,9 +253,15 @@ letters and digits alone, and one in which a passage is still found is not kept.
   Tested over every range in every encoding in
   `backend/tests/Unit/Odoo/HostGuardIpRangeTest.php`.
 - **One list for everything that goes out** — `App\Domain\Support\PublicAddress` says which addresses are not
-  public. The Odoo client, the reader of official sources, monitoring, push and sign-in ask it. A name is looked
-  up once for each hop, the connection goes to the addresses that were judged, no outgoing proxy stands between,
-  and an answer is cut off at its ceiling while it arrives.
+  public. The Odoo client, the reader of official sources, research, monitoring, push and sign-in ask it. A name is
+  looked up once for each hop, the connection goes to the addresses that were judged, and an answer is cut off at its
+  ceiling while it arrives. No proxy stands between unless the operator names one (`OUTGOING_PROXY`); `HTTPS_PROXY`
+  is not followed.
+- **Public pages** are read for the compliance center and the strategic center by one reader without an account, a
+  cookie or a way to send anything but a request for a page. What it brings back is material and never an order, whatever
+  the page says. The browser for pages that a script writes is optional and lives in containers of its own, without a key
+  and without a way to the application or to an Odoo in a private network:
+  [docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md](docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md).
 - **An Odoo inside a private network** is refused as shipped. A server can allow it in its own file, and then one
   address is opened for one account after four acts of people: [docs/PRIVATE_ODOO.md](docs/PRIVATE_ODOO.md).
 - **Files that arrive.** A file is checked against its bytes, whatever its name says. Archives and files
@@ -383,6 +389,9 @@ process. If you have been given access and you find something, tell the owner di
 - [ ] Two other people who may recover accounts, each on 2FA. Without them nobody can let the owner
       back in
 - [ ] `php artisan premier:reset-password` used to set the first real password, not a default
+- [ ] Decided whether research may open pages in a browser. If so, `renderer` and `gate` run in the two networks they
+      are shipped with, and neither publishes a port
+- [ ] Decided who may turn the strategic center on, manage its research and approve its budgets. Up to then only the owner may
 
 ---
 
@@ -395,3 +404,17 @@ Two documents say it, and a test holds each to the code:
 - [docs/V4_ISOLATION_MATRIX.md](docs/V4_ISOLATION_MATRIX.md): every way to reach a record, and the
   test that shows it is closed to whoever should not. `scripts/isolation-gate.sh` runs exactly those.
   Run it before a release.
+
+## 13. What could go wrong with the strategic center
+
+[docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md](docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md) says it: the sixteen threats of the specification with what
+holds each and the tests that prove it, every way to reach a record of a company, and every door through which something
+leaves. `SecurityOfTheCenterTest` holds the page to the code. In short:
+
+- The center publishes, answers, sends, buys, pays, contacts and files nothing, and writes nothing to Odoo. There is no
+  program for it, and `NothingOfTheCenterLeavesTest` fails when a class appears that opens another way out.
+- A company of the center is opened only to somebody who holds all of its books. Several are laid together only by request
+  and with a right of its own.
+- Only words a person marked as public go into a search. Goals, limits, exclusions and figures cannot be marked.
+- What an adviser of the program does by itself stands in a mandate that somebody approved with a password, and anybody who
+  runs the center can stop it at once and without one.

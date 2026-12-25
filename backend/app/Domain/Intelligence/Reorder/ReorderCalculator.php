@@ -120,7 +120,7 @@ final class ReorderCalculator
      */
     private function refusal(InventoryPosition $position, LeadTime $leadTime, DemandRate $demand): ?array
     {
-        if (! $position->convertible) {
+        if (! $position->isReadable()) {
             return ['en' => (string) $position->reason, 'ar' => (string) $position->reasonAr];
         }
 

@@ -61,6 +61,15 @@ class MarketsRepository {
   /// `data`, one for each offer, and `meta` with what the company could take on.
   Future<Json> offers(int market) => _desk.read('markets/$market/offers');
 
+  /// What the warehouse holds of one offer, by the companies whose books it is in.
+  Future<Json> stock(int market, Object? offer) async => mapOf(
+    listOf(
+      (await _desk.read('markets/$market/stock', {
+        'offers': ['$offer'],
+      }))['data'],
+    ).firstOrNull,
+  );
+
   /// At most twelve beside one another. [among] names them; otherwise the followed ones come first.
   Future<Json> comparison(Map<String, String> filters, {List<String> among = const []}) =>
       _desk.read('market-comparison', {...filters, if (among.isNotEmpty) 'markets': among});

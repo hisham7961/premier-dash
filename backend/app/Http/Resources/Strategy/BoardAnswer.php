@@ -21,6 +21,7 @@ use App\Domain\Strategy\Board\Voices;
 use App\Domain\Strategy\Center\InboxEntry;
 use App\Domain\Strategy\Confidence;
 use App\Domain\Strategy\Contracts\Waiting;
+use App\Domain\Strategy\Officer\OfficerPages;
 use App\Domain\Strategy\Planning\PlanLinks;
 use App\Domain\Strategy\Said;
 use App\Http\Support\Refusal;
@@ -115,6 +116,23 @@ final class BoardAnswer
         ];
     }
 
+    /**
+     * The conversation it was offered in. Only its owner is told that there is one, and can go back to it.
+     *
+     * @return array{link: string|null, gone_at: string|null}|null
+     */
+    private static function conversation(StrategyDecision $one, User $reader): ?array
+    {
+        if ((int) $one->asked_by !== (int) $reader->id || ($one->ai_conversation_id === null && $one->conversation_gone_at === null)) {
+            return null;
+        }
+
+        return [
+            'link' => $one->ai_conversation_id === null ? null : OfficerPages::WORKSPACE.'?entity='.(int) $one->legal_entity_id.'&conversation='.$one->ai_conversation_id,
+            'gone_at' => $one->conversation_gone_at?->toIso8601String(),
+        ];
+    }
+
     /** @return array<string, mixed> */
     public static function wholeDecision(StrategyDecision $one, User $reader): array
     {
@@ -125,6 +143,7 @@ final class BoardAnswer
 
         return [
             ...self::decision($one),
+            'conversation' => self::conversation($one, $reader),
             'closed_note' => $one->closed_note,
             'look_again' => self::changes($one->look_again, $company, $reader), 'looked_again_at' => $one->looked_again_at?->toIso8601String(),
             'waits_for' => $one->waits === null ? null : Said::fromKept($one->waits),

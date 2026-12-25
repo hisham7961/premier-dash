@@ -746,7 +746,9 @@
        "on": "2026-07-05"
       }
      ]
-    }
+    },
+    "cost": null,
+    "may_say_cost": false
    },
    {
     "id": 2,
@@ -944,7 +946,46 @@
     "done_note": null,
     "measure_on": null,
     "waits_for": null,
-    "result": null
+    "result": null,
+    "cost": {
+     "metric": {
+      "state": "ok",
+      "value": "450.000",
+      "currency": "KWD",
+      "decimals": 3
+     },
+     "every": "month",
+     "every_said": {
+      "key": "strategy_guard.cost.every.month",
+      "text": "a month",
+      "text_ar": "في الشهر"
+     },
+     "basis": "quoted",
+     "basis_said": {
+      "key": "strategy_guard.cost.bases.quoted",
+      "text": "Quoted",
+      "text_ar": "بعرض سعر"
+     },
+     "from": "Invented agency",
+     "on": "2027-03-02",
+     "holds_until": "2027-04-01",
+     "is_old": true,
+     "by": "Invented Person",
+     "written_at": "2027-03-02T08:00:00+00:00",
+     "said": {
+      "key": "strategy_guard.cost.said.quoted",
+      "text": "It costs 450.000 KWD, a month. Written down by Invented Person from an offer of 2027-03-02 (Invented agency). It held until 2027-04-01 and is an old one now.",
+      "text_ar": "كلفتها 450.000 KWD، في الشهر. كتبها Invented Person من عرض سعر في 2027-03-02 (Invented agency). سرت حتى 2027-04-01 وأصبحت قديمة."
+     },
+     "left": {
+      "state": "unavailable",
+      "value": null,
+      "reason": "not_known",
+      "detail": "What is left is not known: it takes what the way would bring and what it costs in one currency.",
+      "detail_ar": "ما يبقى غير معروف: يلزم أن يُعرف ما تجلبه هذه الطريقة وما تكلفه بعملة واحدة."
+     }
+    },
+    "may_say_cost": false
    },
    {
     "id": 3,
@@ -1133,7 +1174,9 @@
     "done_note": null,
     "measure_on": null,
     "waits_for": null,
-    "result": null
+    "result": null,
+    "cost": null,
+    "may_say_cost": true
    },
    {
     "id": 4,
@@ -1314,7 +1357,9 @@
     "done_note": null,
     "measure_on": null,
     "waits_for": null,
-    "result": null
+    "result": null,
+    "cost": null,
+    "may_say_cost": false
    }
   ],
   "plans": [],
@@ -1386,6 +1431,11 @@
     "by": null,
     "at": "2026-07-05T05:00:00+00:00"
    }
-  ]
+  ],
+  "remedies_order": {
+   "key": "strategy_guard.cost.order.not_taken_in",
+   "text": "The costs that were written down do not change the order. For that at least two ways need a cost that still holds and a gain in the same currency.",
+   "text_ar": "لا تغيّر الكلفة المكتوبة الترتيب. يلزم لذلك طريقتان على الأقل لكل منهما كلفة سارية وما تجلبه بالعملة نفسها."
+  }
  }
 }

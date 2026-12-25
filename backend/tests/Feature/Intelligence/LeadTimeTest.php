@@ -337,6 +337,16 @@ final class LeadTimeTest extends TestCase
         self::assertStringContainsString('لم يُشترَ هذا المنتج قط', (string) $lead->reasonAr);
     }
 
+    /** The refusal says that entering a wait would answer it, and it does. */
+    #[Test]
+    public function a_wait_entered_for_a_product_never_bought_is_used_and_names_no_supplier(): void
+    {
+        $lead = $this->readWithConfigured(['7']);
+
+        self::assertSame([true, LeadTime::CONFIGURED, '7.00', null], [$lead->measured, $lead->source, $lead->jsonSerialize()['days'], $lead->jsonSerialize()['supplier']]);
+        self::assertStringContainsString('was entered, not measured', $lead->jsonSerialize()['basis']);
+    }
+
     #[Test]
     public function an_entered_lead_time_is_used_where_nothing_was_measured_and_says_so(): void
     {

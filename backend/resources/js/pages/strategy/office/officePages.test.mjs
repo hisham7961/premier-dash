@@ -51,6 +51,17 @@ test('a tower without a card, a line or a matter says which of them is missing, 
     view.close();
 });
 
+test('a list that does not hold all that waits says so, also where no more than it holds were counted', async () => {
+    const { data } = read('office-tower');
+    const tower = (waiting) => ({ [`${AT}/tower`]: { data: { ...data, waiting: { ...data.waiting, ...waiting } } } });
+    const said = async (waiting) => { const view = await open('/strategy?entity=7', tower(waiting)); const text = view.text(); view.close(); return text; };
+    const shown = data.waiting.first.length;
+
+    assert.match(await said({ count: 240, has_more: true }), new RegExp(`More than 240 matters wait\\. The ${shown} that press most are shown`));
+    assert.match(await said({ count: shown, has_more: true }), new RegExp(`More than ${shown} matters wait`));
+    assert.doesNotMatch(await said({ count: shown, has_more: false }), /matters? waits?\b.*shown|More than/);
+});
+
 test('several companies stand side by side, and one that is left out is named', async () => {
     const view = await open('/strategy?entities=7,8');
 

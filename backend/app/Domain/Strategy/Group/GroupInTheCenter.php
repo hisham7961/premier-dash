@@ -79,14 +79,14 @@ final readonly class GroupInTheCenter implements IsFoundBySearch, SaysWhatWaits,
         $decides = CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_PREPARE, (int) $company->id);
         $zone = $this->clock->zoneOf($company)['zone'];
 
-        return $this->asked($company)->take(self::MOST)->map(static function (StrategyCapitalOption $one) use ($decides, $zone): Waiting {
+        return Waiting::atMost(self::MOST, $this->asked($company)->take(self::MOST + 1)->map(static function (StrategyCapitalOption $one) use ($decides, $zone): Waiting {
             $begins = OptionInFigures::of($one)->beginsIn($one);
 
             return new Waiting(
                 'group.capital_option', (int) $one->id, Said::of('strategy_group.waits.option', ['title' => $one->title]), $one->act === StrategyCapitalOption::STOP ? Severity::MEDIUM : Severity::LOW,
                 CarbonImmutable::parse($one->asked_at)->setTimezone($zone)->toDateString(), self::OPTIONS.'/'.$one->id, $begins === null ? null : $begins.'-01', $decides,
             );
-        })->values()->all();
+        }));
     }
 
     public function find(LegalEntity $company, User $reader, string $words, int $limit): array

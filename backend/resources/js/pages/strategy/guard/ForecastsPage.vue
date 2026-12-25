@@ -8,6 +8,7 @@ import FigureValue from '../../../components/FigureValue.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import { formatDate, formatNumber } from '../../../lib/format.js';
+import { saidIn } from '../../../lib/bilingual.js';
 import { nameOf, percentOf, spanOf } from '../../../lib/strategy/guard.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -26,7 +27,7 @@ const good = computed(() => (all.value?.figures ?? []).map((one) => ({
     off: one.off_on_average === null ? word('tooFew') : percentOf(one.off_on_average, locale.value),
 })));
 const told = computed(() => (all.value?.forecasts ?? []).map((one) => ({
-    id: one.id, one, figure: nameOf(one, locale.value), days: spanOf(one.days, locale.value), waits: one.waits_for ? sentenceOf(one.waits_for, locale.value) : null, isOver: one.state !== 'waiting', madeOn: formatDate(one.made_on, locale.value),
+    id: one.id, one, figure: nameOf(one, locale.value), method: saidIn(one.method_label, locale.value), days: spanOf(one.days, locale.value), waits: one.waits_for ? sentenceOf(one.waits_for, locale.value) : null, isOver: one.state !== 'waiting', madeOn: formatDate(one.made_on, locale.value),
     basis: tn('strategy.guard.forecasts.basisOf', one.months_known), offBy: one.off_percent === null ? t('strategy.parts.notKnown') : percentOf(one.off_percent, locale.value),
     state: one.was_within === null ? sentenceOf(one.state_said, locale.value) : word(one.was_within ? 'inside' : 'outside'), tone: { true: 'positive', false: 'warning', null: 'neutral' }[one.was_within],
 })));
@@ -43,6 +44,7 @@ const parts = computed(() => [
   <StrategyPage :title="t('strategy.guard.pages.forecasts')" :subtitle="word('subtitle')">
     <CenterRegion v-for="part in parts" :key="part.key" framed :title="word(part.key)" :resource="part.key === 'ahead' ? asked : null" :is-empty="() => all?.forecasts.length === 0" :empty="word('none')" :rows="6">
       <DataTable :columns="part.columns" :rows="part.rows" :state="part.rows.length === 0 ? 'empty' : 'ready'" :empty-text="part.empty" :most="12">
+        <template #cell-figure="{ row }"><span class="days">{{ row.figure }}<span class="quiet">{{ row.method }}</span></span></template>
         <template #cell-days="{ row }"><span class="days">{{ row.days }}<span v-if="row.waits" class="quiet">{{ row.waits }}</span></span></template>
         <template #cell-expected="{ row }"><FigureValue :metric="row.one.expected" :kind="row.one.kind" /></template>
         <template #cell-range="{ row }">
