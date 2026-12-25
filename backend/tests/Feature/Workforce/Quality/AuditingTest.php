@@ -159,6 +159,33 @@ final class AuditingTest extends TestCase
     }
 
     #[Test]
+    public function a_look_that_waits_for_somebody_who_is_gone_is_asked_of_somebody_else(): void
+    {
+        $order = $this->done(self::found(), order: ['risk' => 'sensitive']);
+        $review = $this->reviewsOf($order)->sole();
+        $first = $this->reviewerOf($review);
+        $first->forceFill(['is_active' => false])->save();
+        $this->travel(20)->minutes();
+        $this->artisan('premier:workforce-quality')->assertSuccessful();
+        $next = $this->reviewsOf($order)->sole();
+        self::assertNotContains($next->reviewer_user_id, [null, $first->id, $this->insider->id]);
+
+        $first->forceFill(['is_active' => true])->save();
+
+        // An auditor that never came to it: after a day a person is asked.
+        $this->everythingIsDrawn();
+        $finished = $this->done(self::found());
+        $auditor = $this->colleague('chief_auditor');
+        $this->artisan('premier:workforce-quality');
+        self::assertSame($auditor->id, $this->reviewsOf($finished)->sole()->reviewer_deployment_id);
+        $this->travel(25)->hours();
+        $this->artisan('premier:workforce-quality');
+        $waits = $this->reviewsOf($finished)->sole();
+        self::assertNull($waits->reviewer_deployment_id);
+        self::assertNotNull($waits->reviewer_user_id);
+    }
+
+    #[Test]
     public function the_draw_is_the_same_every_time_and_about_as_many_as_the_rule_says(): void
     {
         $drawn = array_filter(range(1, 5000), static fn (int $one): bool => Auditing::isDrawn($one, 15));

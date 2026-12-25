@@ -30,6 +30,9 @@ final readonly class Auditing
     /** What was finished longer ago is not drawn any more. */
     private const DAYS = 14;
 
+    /** An employee that did not come to a look in this time is not waited for. */
+    private const HOURS = 24;
+
     /** At most so many are asked for at once, so that nobody is buried. */
     private const AT_ONCE = 25;
 
@@ -113,10 +116,23 @@ final readonly class Auditing
         return hexdec(substr(hash('sha256', 'sample:'.$deliverable), 0, 8)) % 100 < $ofAHundred;
     }
 
-    /** A look that was asked for and never made, because the office rested or a worker stopped. */
+    /** A look that was asked for and never made, because the office rested, a worker stopped or somebody left. */
     private function askAgain(WorkforceOffice $office): int
     {
-        return WorkforceReview::query()->whateverItNeeds()->where('office_id', $office->id)->where('state', WorkforceReview::WAITING)->whereNotNull('reviewer_deployment_id')->where('created_at', '<', now()->subMinutes(15))->limit(50)->pluck('id')
-            ->each(static fn (int $id) => LookAsAReviewer::dispatch($id))->count();
+        $asked = 0;
+        $waiting = WorkforceReview::query()->whateverItNeeds()->with(['reviewingEmployee.responsible', 'reviewingEmployee.office'])->where('office_id', $office->id)->where('state', WorkforceReview::WAITING)->where('created_at', '<', now()->subMinutes(15))->orderBy('id')->limit(200)->get();
+
+        foreach ($waiting as $review) {
+            $comes = $review->reviewer_deployment_id !== null && $review->reviewingEmployee?->isAtWork() === true && $review->created_at?->gt(now()->subHours(self::HOURS)) === true;
+
+            if ($comes) {
+                LookAsAReviewer::dispatch((int) $review->id);
+                $asked++;
+            } else {
+                $asked += $this->desk->handOver($review, $office) ? 1 : 0;
+            }
+        }
+
+        return $asked;
     }
 }

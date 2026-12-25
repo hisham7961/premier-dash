@@ -258,6 +258,42 @@ final readonly class ReviewDesk implements Contract
         return $stale->each(static fn (WorkforceReview $one) => $one->fill(['state' => WorkforceReview::WITHDRAWN, 'lock_version' => $one->lock_version + 1])->save())->count();
     }
 
+    /**
+     * A look that waits for somebody who is gone, holds the right no more, or is an employee that did not come to it,
+     * is asked of a person who may.
+     */
+    public function handOver(WorkforceReview $review, WorkforceOffice $office): bool
+    {
+        return DB::transaction(function () use ($review, $office): bool {
+            OrderBoard::holdTheWorkOf((int) $office->id);
+            $held = WorkforceReview::query()->whateverItNeeds()->where('state', WorkforceReview::WAITING)->lockForUpdate()->find($review->id);
+            $made = $held === null ? null : WorkforceDeliverable::query()->whateverItNeeds()->find($held->deliverable_id);
+            $order = $held === null ? null : WorkforceOrder::query()->whateverItNeeds()->find($held->order_id);
+
+            if ($made === null || $order === null) {
+                return false;
+            }
+
+            $kind = $this->inspection->ofResult($made, $order, $office, askAgain: false)->about;
+            $now = $held->reviewer_user_id === null ? null : OfficesInReach::person($held->reviewer_user_id, (int) $office->id);
+
+            if ($now !== null && $this->who->keepsPerson($now, $made, $order, $office, $held->level, $kind, evenIfAlone: true) === []) {
+                return false;
+            }
+
+            [$person, , $alone] = $this->who->choose($made, $order, $office, WhoLooks::stricter($held->level, 'person'), $kind);
+
+            if ($person === null) {
+                return false;
+            }
+
+            $held->fill(['reviewer_user_id' => $person->id, 'reviewer_deployment_id' => null, 'answers_to' => null, 'asked_for_it' => $alone, 'lock_version' => $held->lock_version + 1])->save();
+            $this->notices->waits($held, $order, $office, null);
+
+            return true;
+        });
+    }
+
     /** @return array{0: int|null, 1: list<string>} */
     private function open(WorkforceDeliverable $made, WorkforceOrder $order, WorkforceOffice $office, string $as, string $level, string $why, ?ActingFor $by, string $kind, ?WorkforceDeliverable $beside = null, ?User $reviewer = null, ?WorkforceDeployment $auditor = null): array
     {
