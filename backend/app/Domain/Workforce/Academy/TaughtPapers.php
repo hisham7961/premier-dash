@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Academy;
 
 use App\Domain\Ai\Attachments\LegalTextReader;
+use App\Domain\Strategy\Standing;
 use App\Domain\Workforce\Knowledge\AtSource;
 use App\Domain\Workforce\Knowledge\Known;
 use App\Domain\Workforce\Knowledge\Source;
 use App\Domain\Workforce\Knowledge\SourceAsk;
-use App\Domain\Strategy\Standing;
 use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceMaterial;
 use Illuminate\Database\Eloquent\Builder;

@@ -74,6 +74,10 @@ test('a paper is a draft until a person read it beside what was understood, and 
     all(page, /تُعد الرفوف من اليمين/);
     page.close();
 
+    const newer = await open('/workforce/academy/materials/33', { [`${HERE}/academy/materials/33`]: its.material('approved', { replaces_id: 32, version: 2 }) });
+    assert.equal(leads(newer, '/workforce/academy/materials/32'), true, 'the version before it can be read');
+    newer.close();
+
     const nobody = await open('/workforce/academy/materials', { [`${HERE}/academy/materials`]: its.materials([], false) });
     assert.equal(told(nobody).some((one) => /^Add/.test(one)), false, 'who may not teach is offered no form');
     nobody.close();

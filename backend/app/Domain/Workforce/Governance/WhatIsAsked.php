@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Governance;
 
-use App\Domain\Workforce\Academy\LessonDecision;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Workforce\Academy\LessonDecision;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\Stage;

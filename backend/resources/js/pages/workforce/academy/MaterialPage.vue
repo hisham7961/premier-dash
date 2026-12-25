@@ -8,6 +8,7 @@ import { useRoute } from 'vue-router';
 import AlertBanner from '../../../components/AlertBanner.vue';
 import FactList from '../../../components/legal/FactList.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import StateMark from '../../../components/workforce/shared/StateMark.vue';
 import UiButton from '../../../components/UiButton.vue';
@@ -53,10 +54,9 @@ const facts = computed(() => {
         { key: 'read', label: word('readBy'), value: by(it.read_by, it.read_at), sentence: true },
         { key: 'approved', label: word('approvedBy'), value: by(it.approved_by, it.approved_at), sentence: true, note: it.by_one_person ? t('workforce.academy.onePerson') : null },
         { key: 'ended', label: word('ended'), value: day(it.ended_at), sentence: true, note: it.ended_why === 'replaced' ? t('workforce.academy.replaced') : it.ended_why },
-        { key: 'memory', label: word('memory'), value: it.knowledge_id ? t('workforce.academy.lessons.open') : null, to: `/workforce/memory/${it.knowledge_id}`, sentence: true },
-        { key: 'before', label: word('before'), value: it.replaces_id ? t('workforce.academy.lessons.open') : null, to: `/workforce/academy/materials/${it.replaces_id}`, sentence: true },
     ].filter(({ value }) => value);
 });
+const ways = computed(() => [['memory', paper.value.knowledge_id, '/workforce/memory'], ['before', paper.value.replaces_id, '/workforce/academy/materials']].filter(([, id]) => id).map(([key, id, to]) => ({ key, to: `${to}/${id}` })));
 </script>
 
 <template>
@@ -78,7 +78,7 @@ const facts = computed(() => {
           </WorkforceRegion>
           <p>{{ word('gave') }}</p>
         </div>
-        <WorkforceRegion :title="word('about')"><FactList :facts="facts" /></WorkforceRegion>
+        <WorkforceRegion :title="word('about')"><FactList :facts="facts" /><p v-if="ways.length > 0" class="ways"><OpenableLink v-for="{ key, to } in ways" :key="key" :to="to">{{ word(key) }}</OpenableLink></p></WorkforceRegion>
       </div>
     </RecordState>
     <LegalDialog :dialog="dialog" />
@@ -86,6 +86,8 @@ const facts = computed(() => {
 </template>
 
 <style scoped>
+.ways { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; }
+.ways a { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
 .one { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 28px 32px; align-items: start; }
 .one__main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
 .one p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
