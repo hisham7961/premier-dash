@@ -481,6 +481,8 @@ final class GenerateOpenApi extends Command
         'api.v1.workforce.offices.knowledge.correct' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.knowledge.store' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.results.files' => ['201' => 'Envelope'],
+        'api.v1.workforce.offices.quality.results.look' => ['201' => 'Envelope'],
+        'api.v1.workforce.offices.orders.outcome' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.governance.policies.store' => ['200' => 'Envelope', '201' => 'Envelope'],
         'api.v1.workforce.offices.governance.grants.store' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.emergency.place' => ['201' => 'Envelope'],
