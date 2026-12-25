@@ -112,6 +112,7 @@ final class OfficesController extends Controller
         $companies = $names->only($office->companyIds())->values();
         // Whoever cannot enter it for another reason than the switch may do nothing to it either.
         $knows = in_array($why, [null, OfficesInReach::OFF], true);
+        $may = static fn (string $to): bool => $knows && array_any(OfficeDesk::takes($office->state, $to), static fn (string $one): bool => OfficesInReach::holdsFor($reader, $one, $office));
         $turns = $knows && OfficesInReach::holdsFor($reader, P::WORKFORCE_ADMINISTER, $office);
 
         return [
@@ -127,7 +128,9 @@ final class OfficesController extends Controller
             'may' => array_keys(array_filter([
                 'enter' => $why === null,
                 'turn' => $turns,
-                'stop' => $office->state !== WorkforceOffice::OFF && ($turns || ($knows && OfficesInReach::holdsFor($reader, P::WORKFORCE_STOP, $office))),
+                'stop' => in_array($office->state, [WorkforceOffice::ON, WorkforceOffice::PAUSED], true) && $may(WorkforceOffice::STOPPED),
+                // A pause or a stop, by whoever may lift that one.
+                'lift' => in_array($office->state, [WorkforceOffice::PAUSED, WorkforceOffice::STOPPED], true) && $may(WorkforceOffice::ON),
             ])),
         ];
     }

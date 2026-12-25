@@ -72,6 +72,20 @@ final readonly class OfficeDesk
     }
 
     /**
+     * Whoever holds one of these may put an office from one state into another.
+     *
+     * @return list<string>
+     */
+    public static function takes(string $from, string $to): array
+    {
+        return [Permissions::WORKFORCE_ADMINISTER, ...match (true) {
+            in_array(WorkforceOffice::OFF, [$from, $to], true) => [],
+            $from === WorkforceOffice::STOPPED && $to !== WorkforceOffice::STOPPED => [Permissions::WORKFORCE_GOVERN],
+            default => [Permissions::WORKFORCE_STOP],
+        }];
+    }
+
+    /**
      * Any of its four states. Turning it on or off is for whoever administers the center; a pause, a stop and the
      * way back from them to work are for whoever may stop work as well.
      *
@@ -81,15 +95,17 @@ final readonly class OfficeDesk
     {
         return $this->offices->upkeep(fn (): array => DB::transaction(function () use ($office, $state, $by, $reason): array {
             $row = WorkforceOffice::query()->whereKey($office->id)->lockForUpdate()->firstOrFail();
-            $turns = in_array(WorkforceOffice::OFF, [$row->state, $state], true);
+            // A pause is lifted by whoever may set one. A stop only by whoever governs or administers, who says why.
+            $lifts = $row->state === WorkforceOffice::STOPPED && $state !== WorkforceOffice::STOPPED;
             $why = OfficesInReach::whyNot($by, (int) $row->id);
             $problems = match (true) {
                 ! in_array($state, WorkforceOffice::STATES, true) => ['state_not_known'],
                 ! in_array($why, [null, OfficesInReach::OFF], true),
-                ! OfficesInReach::holdsFor($by, Permissions::WORKFORCE_ADMINISTER, $row) && ($turns || ! OfficesInReach::holdsFor($by, Permissions::WORKFORCE_STOP, $row)) => ['not_permitted'],
+                ! array_any(self::takes($row->state, $state), static fn (string $one): bool => OfficesInReach::holdsFor($by, $one, $row)) => ['not_permitted'],
                 $state !== WorkforceOffice::OFF && ! $this->switch->isOn() => ['center_is_off'],
                 in_array($state, [WorkforceOffice::PAUSED, WorkforceOffice::STOPPED], true) && $row->state === WorkforceOffice::OFF => ['office_is_off'],
                 in_array($state, [WorkforceOffice::PAUSED, WorkforceOffice::STOPPED], true) && trim((string) $reason) === '' => ['say_why'],
+                $lifts && trim((string) $reason) === '' => ['say_why_it_goes_on'],
                 default => [],
             };
 

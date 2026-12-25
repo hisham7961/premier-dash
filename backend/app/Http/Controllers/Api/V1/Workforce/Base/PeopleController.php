@@ -57,8 +57,8 @@ final class PeopleController extends Controller
     {
         $here = WorkforcePerson::query()->where(fn (Builder $one): Builder => $one->whereNull('until_on')->orWhere('until_on', '>=', $this->clock->today($office)->toDateString()))->pluck('user_id')->all();
 
-        return response()->json(['data' => User::query()->where('is_active', true)->orderBy('name')->get()
-            ->filter(static fn (User $one): bool => OfficesInReach::person($one->id, (int) $office->id) !== null)
+        return response()->json(['data' => User::query()->with(['role', 'permissionOverrides'])->where('is_active', true)->orderBy('name')->get()
+            ->filter(static fn (User $one): bool => OfficesInReach::whyNot($one, (int) $office->id) === null)
             ->map(static fn (User $one): array => [...StaffAnswer::person($one), 'is_a_colleague' => in_array((int) $one->id, $here, true), 'may_review' => OfficesInReach::holdsFor($one, P::WORKFORCE_REVIEW, $office)])->values()->all()]);
     }
 

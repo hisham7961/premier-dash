@@ -111,7 +111,9 @@ final readonly class TermsCheck
     /** @param  list<string>  $wrong */
     private function itsDuties(array $given, array $all, WorkforceOffice $office, array &$wrong): array
     {
-        return array_map(fn (mixed $one): array => $this->inWords($one, $wrong), $given);
+        return array_map(function (mixed $one) use (&$wrong): array {
+            return $this->inWords($one, $wrong);
+        }, $given);
     }
 
     private function itsGoals(array $given, array $all, WorkforceOffice $office, array &$wrong): array

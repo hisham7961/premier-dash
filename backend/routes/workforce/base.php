@@ -26,7 +26,7 @@ return [
     },
     'office' => static function (): void {
         Route::put('state', [OfficesController::class, 'put'])->withoutMiddleware('workforce.office')
-            ->middleware(['workforce.office:'.EnterWorkforceOffice::WHILE_OFF, 'permission:'.Permissions::WORKFORCE_ADMINISTER.'|'.Permissions::WORKFORCE_STOP, 'reauth'])->name('state.update');
+            ->middleware(['workforce.office:'.EnterWorkforceOffice::WHILE_OFF, 'permission:'.Permissions::WORKFORCE_ADMINISTER.'|'.Permissions::WORKFORCE_STOP.'|'.Permissions::WORKFORCE_GOVERN, 'reauth'])->name('state.update');
 
         $staff = 'permission:'.Permissions::WORKFORCE_STAFF;
         $appoint = 'permission:'.Permissions::WORKFORCE_APPOINT;
