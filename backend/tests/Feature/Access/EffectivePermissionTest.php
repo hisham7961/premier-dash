@@ -316,6 +316,19 @@ final class EffectivePermissionTest extends TestCase
     }
 
     #[Test]
+    public function what_a_person_is_given_by_name_is_listed_by_name_in_whichever_order_it_was_written(): void
+    {
+        $admin = $this->withSecondFactor($this->userWithEverything([$this->companyId]));
+        $colleague = $this->userWith([Permissions::DASHBOARD_VIEW], [$this->companyId]);
+        $byName = [Permissions::DASHBOARD_VIEW, Permissions::FINANCE_VIEW_PROFIT, Permissions::SALES_VIEW];
+
+        foreach ([array_reverse($byName), [$byName[1]], $byName, [$byName[2], $byName[0], $byName[1]]] as $written) {
+            $listed = $this->actingAs($admin)->patchJson('/api/v1/admin/users/'.$colleague->id, ['permission_overrides' => $written])->assertOk()->json('data.permission_overrides.*.key');
+            self::assertSame(array_values(array_intersect($byName, $written)), $listed);
+        }
+    }
+
+    #[Test]
     public function the_preview_names_the_companies_that_bound_every_permission_in_it(): void
     {
         $admin = $this->withSecondFactor($this->userWithEverything([$this->companyId]));
