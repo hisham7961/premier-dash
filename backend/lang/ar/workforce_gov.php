@@ -139,5 +139,7 @@ return [
         'grant' => 'صلاحيات إضافية لمدة محددة: :name',
         'work' => 'عمل :name: :title',
         'work_of_nobody' => 'عمل: :title',
+        'plan' => 'خطة «:title»، الإصدار :number',
+        'result' => 'نتيجة «:title»',
     ],
 ];

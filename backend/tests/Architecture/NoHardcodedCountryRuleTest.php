@@ -73,6 +73,14 @@ final class NoHardcodedCountryRuleTest extends TestCase
             [self::NAMED],
             'Odoo hands over the name of a country and not its code. This turns the one into the other.',
         ],
+        'app/Domain/Workforce/Plans/Asked.php' => [
+            [self::NAMED],
+            'Countries offered first where a request names none. Any other can be named, and nothing follows from standing here.',
+        ],
+        'app/Domain/Workforce/Plans/WordsOfARequest.php' => [
+            [self::NAMED],
+            'The Arabic name of one country is a common word as well, so it is not read out of a sentence as a place.',
+        ],
         'app/Domain/Odoo/Fixtures/DemoDatasetGenerator.php' => [
             [self::NAMED, self::COMPARED, self::NUMBERED, self::TAXED],
             'Invented companies with invented customers and taxes, in the shape Odoo would send them. No figure of a real company passes through it.',

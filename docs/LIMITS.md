@@ -284,6 +284,11 @@ How deep it is divided, its attempts, time, pages and tokens stand with the ceil
 | Time a meeting nobody does anything in stays open | 120 minutes | `premier.workforce.talk.quiet_minutes`, `WORKFORCE_MEETING_QUIET_MINUTES` | It ends and says that nobody ended it |
 | Messages of one thread shown at once | 200 | `MessageList::MOST` | The first 200 are shown |
 | Rows of a page of work | 100 | `OrdersRequest::MOST_ROWS` | Refused with 422 |
+| Projects not finished yet in one office | 60 | `premier.workforce.projects.open`, `WORKFORCE_OPEN_PROJECTS` | A new request is refused until one is finished |
+| Versions of the plan of one project | 30 | `premier.workforce.projects.versions` | The plan is not changed any more |
+| Steps of a plan | 12 | `premier.workforce.ceilings.children` | The plan does not pass |
+| Steps of a plan behind each other | 6 | `PlanCheck::LONGEST` | The same |
+| Days the rest waits for a step that may be missing, while that waits for a person | 3 | `premier.workforce.projects.patience_days`, `WORKFORCE_PROJECT_PATIENCE_DAYS` | It goes on, and the result says what is missing |
 
 ## 9. The legal centre
 

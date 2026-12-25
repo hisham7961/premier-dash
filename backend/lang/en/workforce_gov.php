@@ -144,5 +144,7 @@ return [
         'grant' => 'More permissions for :name for a time',
         'work' => 'Work of :name: :title',
         'work_of_nobody' => 'Work: :title',
+        'plan' => 'The plan of “:title”, version :number',
+        'result' => 'The result of “:title”',
     ],
 ];

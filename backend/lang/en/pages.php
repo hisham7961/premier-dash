@@ -85,6 +85,8 @@ return [
             'emergency' => ['stop' => 'Pausing and stopping work'],
             'settings' => ['turn' => 'Turning the center and an office on and off'],
             'work' => ['give' => 'Giving work', 'item' => ['give' => 'Giving work', 'costs' => 'What it cost']],
+            'ask' => ['plan' => 'Asking for a project'],
+            'projects' => ['ask' => 'Asking for a project', 'item' => ['ask' => 'Asking for a project', 'decide' => 'Agreeing to a plan and deciding on its result', 'costs' => 'What it cost']],
             'results' => ['item' => ['file' => 'Taking a result along as a file']],
         ],
         'legal' => [
