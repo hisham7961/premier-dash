@@ -10,6 +10,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation as O;
 use App\Domain\Approvals\ApprovalWords;
 use App\Domain\Strategy\Board\BoardPages;
+use App\Domain\Workforce\Academy\LessonDesk;
 use App\Domain\Workforce\Governance\ApprovalCenter;
 use App\Domain\Workforce\Governance\HoldBook;
 use App\Domain\Workforce\Governance\HoldDesk;
@@ -29,6 +30,7 @@ use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceGrant;
 use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
+use App\Models\WorkforceLesson;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePolicy;
 
@@ -106,7 +108,7 @@ final readonly class GovAnswer
         return [
             ...$this->request($one, $office, $reader),
             'asked' => $here ? $this->words->of($one, (array) $one->payload, $reader) : [],
-            'about' => $here ? $this->aboutOf($one, $office) : null,
+            'about' => $here ? $this->aboutOf($one, $office, $reader) : null,
             'steps' => ApprovalEvent::query()->where('approval_id', $one->id)->with('actor')->orderBy('id')->get()->map(static fn (ApprovalEvent $step): array => [
                 'action' => $step->action, 'from' => $step->from_status, 'to' => $step->to_status, 'by' => StaffAnswer::person($step->actor), 'at' => $step->occurred_at?->toIso8601String(),
                 'note' => $here && $step->action !== ApprovalEvent::REFUSED ? $step->note : null,
@@ -116,7 +118,7 @@ final readonly class GovAnswer
     }
 
     /** @return array<string, mixed>|null the record behind it: what changes, what it was tested with, what it may cost */
-    private function aboutOf(Approval $one, WorkforceOffice $office): ?array
+    private function aboutOf(Approval $one, WorkforceOffice $office, User $reader): ?array
     {
         if ($one->operation === O::WORKFORCE_VERSION_APPROVE) {
             $version = WorkforceDeploymentVersion::query()->with(['deployment.employee', 'deployment.version'])->find($one->subject_id);
@@ -139,6 +141,12 @@ final readonly class GovAnswer
             $grant = WorkforceGrant::query()->with(['deployment.employee', 'asker', 'giver', 'ender', 'order.task'])->find($one->subject_id);
 
             return $grant === null ? null : ['kind' => 'grant'] + self::grant($grant, $office, null);
+        }
+
+        if ($one->operation === O::WORKFORCE_LESSON_ADOPT) {
+            $lesson = WorkforceLesson::query()->with(['order', 'deployment.employee', 'maker', 'reviewer', 'settler'])->find($one->subject_id);
+
+            return $lesson === null ? null : ['kind' => 'lesson', 'is_the_same' => LessonDesk::digest($lesson) === $one->subject_version] + app(AcademyAnswer::class)->lesson($lesson, $office, $reader);
         }
 
         if ($one->operation === O::WORKFORCE_WORK_APPROVE) {

@@ -10,7 +10,7 @@ final readonly class Curriculum
     /**
      * @param  string  $key  the role it comes from, or `own` for an employee nobody made from a template
      * @param  list<Exercise>  $exercises
-     * @param  list<array{id: int, title: array{en: string, ar: string}, version: int, knows: list<array<string, mixed>>, materials: list<int>, comes_first: list<string>}>  $added  by the office
+     * @param  list<array{id: int, title: array{en: string, ar: string}, version: int, knows: list<array<string, mixed>>, materials: list<int>, exercises: list<int>, comes_first: list<int>}>  $added  by the office
      * @param  int  $holdsDays  for how long a trial says something
      */
     public function __construct(public string $key, public array $exercises, public array $added, public int $holdsDays) {}

@@ -21,7 +21,7 @@ final class MaterialActRequest extends FormRequest
             'from' => ['nullable', 'required_if:act,approve', 'date_format:Y-m-d'],
             'until' => ['nullable', 'date_format:Y-m-d'],
             'why' => ['nullable', 'required_if:act,end', 'string', 'max:300'],
-            'confirm' => ['nullable', 'required_if:act,approve', 'required_if:act,end', 'accepted'],
+            'confirm' => ['accepted_if:act,approve', 'accepted_if:act,end'],
 
         ];
     }

@@ -32,7 +32,7 @@ return [
 
             foreach (['materials' => ['material', MaterialsController::class], 'exercises' => ['exercise', ExercisesController::class], 'curricula' => ['curriculum', CurriculaController::class]] as $at => [$one, $controller]) {
                 Route::get($at, [$controller, 'index'])->name("{$at}.index");
-                Route::post($at, [$controller, 'store'])->middleware([$teach, ...($at === 'materials' ? ['throttle:uploads'] : [])])->name("{$at}.store");
+                Route::post($at, [$controller, 'store'])->middleware($teach)->name("{$at}.store");
                 Route::get("{$at}/{{$one}}", [$controller, 'show'])->whereNumber($one)->name("{$at}.show");
                 Route::post("{$at}/{{$one}}/act", [$controller, 'act'])->whereNumber($one)->middleware($teach)->name("{$at}.act");
                 $at === 'materials' || Route::put("{$at}/{{$one}}", [$controller, 'update'])->whereNumber($one)->middleware($teach)->name("{$at}.update");

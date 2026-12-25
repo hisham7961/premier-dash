@@ -267,6 +267,11 @@ How deep it is divided, its attempts, time, pages and tokens stand with the ceil
 | First pause before a fault is tried again | 60 seconds | `premier.workforce.runs.pause_seconds` | Five times as long after each further attempt |
 | Times a result that did not pass is worked over by itself | 1 | `premier.workforce.runs.rework` | A person looks at it |
 | Rows of a page of work | 100 | `OrdersRequest::MOST_ROWS` | Refused with 422 |
+| Words of a paper an office teaches from | 200,000 characters | `Materials::LONGEST` | Refused with 422 |
+| Part of a paper that is told at once | 600 characters | `TaughtPapers::LETTERS` | The part that speaks of what was asked, and a link to the whole |
+| Expected answers of one exercise | 20 | `OwnExercises::MOST_POINTS` | Refused with 422 |
+| Days a test of an employee holds | 365, or fewer where a curriculum of the office says so | `Curricula::HOLDS_DAYS` | Whoever is to begin is tested anew. Whoever works goes on and is shown as due 30 days before |
+| Minutes a test may be under way | 30 | `TrialDesk::LOST_AFTER_MINUTES` | It counts as not run |
 
 ## 9. The legal centre
 

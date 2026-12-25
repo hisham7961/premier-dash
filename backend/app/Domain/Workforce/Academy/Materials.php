@@ -29,9 +29,6 @@ final readonly class Materials
 {
     public const LONGEST = 200000;
 
-    /** What is remembered of a paper where nobody put it shorter. */
-    private const IN_SHORT = 1000;
-
     public function __construct(private Shelf $shelf, private Attachments $files, private LegalTextReader $reader, private Keeper $keeper, private KnowledgeDesk $knowledge, private OfficeDay $day) {}
 
     /**
@@ -127,28 +124,23 @@ final readonly class Materials
             }
 
             $office = WorkforceOffice::query()->findOrFail($row->office_id);
-            $short = trim($inShort ?? mb_substr((string) $row->text, 0, self::IN_SHORT));
+            $short = trim((string) $inShort);
             // Of a role there is no place in the memory, so what is meant for one is remembered for the office and says for whom.
             [$layer, $visibility] = $row->department_id !== null ? [WorkforceKnowledge::OF_THE_WORK, 'department'] : ($row->deployment_id !== null ? [WorkforceKnowledge::OF_AN_EMPLOYEE, 'close'] : [WorkforceKnowledge::OF_THE_COMPANY, 'office']);
-            [$kept, $problems] = $this->keeper->remember(ActingFor::person($by, $office), new ToKeep(
+            // It holds before it is remembered: nothing is remembered of a source that does not.
+            $row->fill(['state' => WorkforceMaterial::APPROVED, 'effective_from' => $from, 'until' => $until, 'approved_by' => $by->id, 'approved_at' => now()])->save();
+            $before = $row->replaces_id === null ? null : WorkforceMaterial::query()->whateverItNeeds()->where('state', WorkforceMaterial::APPROVED)->find($row->replaces_id);
+            $before === null || $this->isOver($before, 'replaced', $by)->save();
+            // The paper is found by its own words. Remembered is what somebody put shorter, and not twice where it says just that.
+            [$kept, $problems] = $short === '' ? [null, []] : $this->keeper->remember(ActingFor::person($by, $office), new ToKeep(
                 kind: in_array($row->kind, ['procedure', 'policy', 'standard'], true) ? 'instruction' : 'fact', about: $row->title, text: $short,
                 source: ['kind' => TaughtPapers::KEY, 'id' => (int) $row->id, 'title' => $row->title, 'version' => (string) $row->version, 'on' => $from], restsOn: $row->needs, until: $until,
                 layer: $layer, departmentId: $row->department_id, deploymentId: $row->deployment_id, visibility: $visibility, language: $row->language, appliesTo: $row->role, from: $from,
-                replaces: $row->replaces_id === null ? null : WorkforceMaterial::query()->whateverItNeeds()->whereKey($row->replaces_id)->value('knowledge_id'),
             ));
 
-            if ($kept === null) {
-                return $problems;
-            }
+            $row->knowledge_id = $kept;
 
-            $row->fill(['state' => WorkforceMaterial::APPROVED, 'effective_from' => $from, 'until' => $until, 'approved_by' => $by->id, 'approved_at' => now(), 'knowledge_id' => $kept]);
-
-            if ($row->replaces_id !== null) {
-                WorkforceMaterial::query()->whateverItNeeds()->whereKey($row->replaces_id)->where('state', WorkforceMaterial::APPROVED)
-                    ->update(['state' => WorkforceMaterial::ENDED, 'ended_by' => $by->id, 'ended_at' => now(), 'ended_why' => 'replaced']);
-            }
-
-            return [];
+            return $kept === null && $problems !== ['the_source_says_it'] ? $problems : [];
         });
     }
 
@@ -160,21 +152,26 @@ final readonly class Materials
                 return ['state_moved'];
             }
 
-            $kept = $row->knowledge_id === null ? null : WorkforceKnowledge::query()->find($row->knowledge_id);
-
-            // What was remembered of it is no longer taught either. Whoever may not end that is told so before anything ends.
-            if ($kept !== null && in_array($kept->state, ['approved', 'proposed'], true)) {
-                $problems = $this->shelf->may($by, $kept->office()->firstOrFail(), Permissions::WORKFORCE_KNOWLEDGE) ? $this->knowledge->end($kept, $why, $by) : ['its_knowledge_is_not_yours_to_end'];
-
-                if ($problems !== []) {
-                    return $problems;
-                }
-            }
-
-            $row->fill(['state' => WorkforceMaterial::ENDED, 'ended_by' => $by->id, 'ended_at' => now(), 'ended_why' => $why]);
+            $this->isOver($row, $why, $by);
 
             return [];
         });
+    }
+
+    /**
+     * It is not taught any more, and what was remembered of it ends with it. Whoever may not end that leaves it: with
+     * its paper gone it is told to nobody.
+     */
+    private function isOver(WorkforceMaterial $row, string $why, User $by): WorkforceMaterial
+    {
+        $row->fill(['state' => WorkforceMaterial::ENDED, 'ended_by' => $by->id, 'ended_at' => now(), 'ended_why' => $why]);
+        $kept = $row->knowledge_id === null ? null : WorkforceKnowledge::query()->whateverItNeeds()->find($row->knowledge_id);
+
+        if ($kept !== null && $kept->state === WorkforceKnowledge::APPROVED && $this->shelf->may($by, $kept->office()->firstOrFail(), Permissions::WORKFORCE_KNOWLEDGE)) {
+            $this->knowledge->end($kept, $why, $by);
+        }
+
+        return $row;
     }
 
     /** How it stands today, where the calendar says more than the row. */

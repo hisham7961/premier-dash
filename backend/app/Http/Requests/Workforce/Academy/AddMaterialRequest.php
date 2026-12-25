@@ -21,7 +21,7 @@ final class AddMaterialRequest extends FormRequest
             'title' => ['required', 'string', 'max:200'],
             'language' => ['required', 'string', 'in:ar,en'],
             'text' => ['nullable', 'required_without:file', 'prohibits:file', 'string', 'max:'.Materials::LONGEST],
-            'file' => ['nullable', 'file', 'max:'.(int) config('ai.attachments.max_kilobytes', 20480)],
+            'file' => ['nullable', 'file', 'max:'.intdiv((int) config('premier.ai.attachments.max_bytes', 10 * 1024 * 1024), 1024)],
             'needs' => ['nullable', 'array', 'max:10'],
             'needs.*' => ['string', Rule::in(Permissions::all())],
             'department_id' => ['nullable', 'integer', 'min:1'],

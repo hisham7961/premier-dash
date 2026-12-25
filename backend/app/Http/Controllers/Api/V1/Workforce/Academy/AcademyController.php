@@ -109,13 +109,13 @@ final class AcademyController extends Controller
 
         return response()->json(['data' => [
             'employee' => StaffAnswer::employee($deployment), 'version' => ['id' => (int) $version->id, 'number' => $version->number, 'state' => $version->state],
-            'curriculum' => $this->answer->curriculum($curriculum),
+            'curriculum' => ['added' => $this->steps($curriculum, $answers)] + $this->answer->curriculum($curriculum),
             // What counts for this version, which may be the test of an earlier one that it does not differ from.
             'holds' => ['was_tried' => $holds->passed !== null, 'passed' => $holds->passed, 'covers' => array_map($this->answer->skill(...), $holds->covers), 'why' => AcademyAnswer::why($holds->passed === null ? $holds->why : null)],
             'trial' => $whole === null ? null : $this->answer->trialRow($whole), 'under_way' => $under === null ? null : $this->answer->trialRow($under),
             'skills' => $this->parts($curriculum, $answers, array_map(strval(...), array_column((array) ($version->terms['skills'] ?? []), 'key'))),
             'gates' => $this->items(array_values(array_filter($curriculum->exercises, static fn (Exercise $one): bool => $one->skill === null)), $answers),
-            'may' => ['try' => OfficesInReach::holdsFor($request->user(), Permissions::WORKFORCE_TRAIN, $office) && $deployment->state !== WorkforceDeployment::RETIRED && $under === null && ($version->terms['skills'] ?? []) !== []
+            'may' => ['try' => OfficesInReach::holdsFor($request->user(), Permissions::WORKFORCE_TRAIN, $office) && $deployment->state !== WorkforceDeployment::RETIRED && $under === null && $version->digest !== null && ($version->terms['skills'] ?? []) !== []
                 && ! in_array($version->state, [WorkforceDeploymentVersion::REFUSED, WorkforceDeploymentVersion::REPLACED], true)],
         ]]);
     }
@@ -136,6 +136,27 @@ final class AcademyController extends Controller
             'curriculum' => $this->answer->curriculum($curriculum), 'skills' => $this->parts($curriculum, collect(), $skills),
             'gates' => $this->items(array_values(array_filter($curriculum->exercises, static fn (Exercise $one): bool => $one->skill === null)), collect()),
         ]]);
+    }
+
+    /**
+     * How far it is with what the office added. It is through with one when every exercise of it was right the last
+     * time, and with one that has none nobody can say.
+     *
+     * @param  Collection<string, WorkforceTrialAnswer>  $answers
+     * @return list<array<string, mixed>>
+     */
+    private function steps(Curriculum $curriculum, Collection $answers): array
+    {
+        $through = [];
+
+        foreach ($curriculum->added as $one) {
+            $its = array_filter($curriculum->exercises, static fn (Exercise $its): bool => in_array($its->id, $one['exercises'], true));
+            $right = count(array_filter($its, static fn (Exercise $its): bool => ($last = $answers->get($its->key)) !== null && $last->exercise_version === $its->version && $last->state === WorkforceTrialAnswer::RIGHT));
+            $through[$one['id']] = ['of' => count($its), 'right' => $right, 'is_through' => $its === [] ? null : $right === count($its)];
+        }
+
+        // What comes first and is not among what is meant for this employee asks nothing of it.
+        return array_map(static fn (array $one): array => $one + $through[$one['id']] + ['waits_for' => array_values(array_filter($one['comes_first'], static fn (int $first): bool => ($through[$first]['is_through'] ?? true) === false))], $curriculum->added);
     }
 
     /**

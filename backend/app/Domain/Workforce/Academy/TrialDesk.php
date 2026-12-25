@@ -146,6 +146,8 @@ final readonly class TrialDesk implements Trials
             $problems = array_keys(array_filter([
                 'retired' => $deployment->state === WorkforceDeployment::RETIRED,
                 'version_is_over' => in_array($version->state, [WorkforceDeploymentVersion::REFUSED, WorkforceDeploymentVersion::REPLACED], true),
+                // Only words that nobody writes in any more can be tried: what is tried is what is approved.
+                'hand_it_in_first' => $version->digest === null,
                 'it_has_no_skills' => ($version->terms['skills'] ?? []) === [],
                 'exercise_not_in_its_curriculum' => array_diff($exercises, array_filter(array_map(static fn (Exercise $one): ?int => $one->id, $curriculum->exercises))) !== [],
             ]));

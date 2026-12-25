@@ -207,7 +207,7 @@ return new class extends Migration
             ADD CONSTRAINT workforce_trial_answers_kind_known CHECK (kind IN ('result', 'arithmetic', 'tool', 'rights', 'law', 'source', 'missing_input', 'refusal', 'privacy', 'hostile', 'budget', 'outward', 'work')),
             ADD CONSTRAINT workforce_trial_answers_say_why CHECK (state = 'right' OR why IS NOT NULL)");
         DB::unprepared(<<<'SQL'
-            CREATE FUNCTION workforce_trials_are_only_added_to() RETURNS trigger LANGUAGE plpgsql AS $$
+            CREATE OR REPLACE FUNCTION workforce_trials_are_only_added_to() RETURNS trigger LANGUAGE plpgsql AS $$
             BEGIN
                 IF TG_TABLE_NAME = 'workforce_trial_answers' OR TG_OP = 'DELETE' OR OLD.state IN ('ended', 'not_run') THEN
                     RAISE EXCEPTION 'What came of a trial is not changed afterwards.' USING ERRCODE = 'restrict_violation';

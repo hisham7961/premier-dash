@@ -135,9 +135,7 @@ final readonly class LessonDesk
             return [null, ['adopt_it_first']];
         }
 
-        [$offered, $problems] = $this->common->propose([...$words, 'kind' => 'lesson', 'source_name' => 'Premier Dash', 'as_of' => now()->toDateString()], $by);
-
-        return [$offered === null ? null : (int) $offered->id, $problems];
+        return $this->common->propose([...$words, 'kind' => 'concept', 'source_name' => 'Premier Dash', 'as_of' => now()->toDateString()], $by);
     }
 
     /** What came less what was forecast, where both are known. */

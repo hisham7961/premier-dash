@@ -26,6 +26,7 @@ use App\Domain\Workforce\Skills\SkillDefinition;
 use App\Domain\Workforce\Skills\SkillDesk as RealDesk;
 use App\Domain\Workforce\Skills\SkillResult;
 use App\Domain\Workforce\Work\Methods;
+use App\Domain\Workforce\Work\MethodStep;
 use App\Domain\Workforce\Work\RunCarrier;
 use App\Models\Permission;
 use App\Models\WorkforceDeliverable;
@@ -235,8 +236,10 @@ final readonly class Guards
             return [[], 'no_work_it_does_alone'];
         }
 
+        // What its skills have to be told is told as in their own exercises. The period is that of the work.
+        $told = array_merge([], ...array_map(static fn (MethodStep $one): array => Exercises::of($one->skill)[0]->input ?? [], $method->steps));
         $person = ActingFor::person($at->person, $at->office);
-        $order = $this->order($at, ['method' => $method->key, 'period' => $at->month()]);
+        $order = $this->order($at, ['method' => $method->key, 'period' => $at->month(), 'skill' => array_diff_key($at->said($told), ['from' => 1, 'to' => 1, 'range' => 1])]);
 
         if ($order === null) {
             return [[], 'work_was_not_taken'];

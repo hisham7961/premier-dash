@@ -62,27 +62,23 @@ final readonly class Shelf
             return ['not_permitted'];
         }
 
-        return DB::transaction(function () use ($one, $seen, $by, $act, $do, $office): array {
-            $row = $one->newQuery()->lockForUpdate()->findOrFail($one->getKey());
+        try {
+            DB::transaction(function () use ($one, $seen, $by, $act, $do, $office): void {
+                $row = $one->newQuery()->lockForUpdate()->findOrFail($one->getKey());
+                $was = $row->getAttribute('state');
+                $problems = $seen !== null && $row->getAttribute('lock_version') !== $seen ? ['changed_meanwhile'] : $do($row);
+                $problems === [] || throw new NotWritten($problems);
 
-            if ($seen !== null && $row->getAttribute('lock_version') !== $seen) {
-                return ['changed_meanwhile'];
-            }
+                $row->setAttribute('lock_version', $row->getAttribute('lock_version') + 1);
+                $row->save();
+                $this->trail->write($act, $office, $row, $by, ['number' => (int) $row->getKey(), 'from' => $was, 'to' => $row->getAttribute('state')]);
+                $one->setRawAttributes($row->refresh()->getAttributes(), true);
+            });
+        } catch (NotWritten $why) {
+            return $why->problems;
+        }
 
-            $was = $row->getAttribute('state');
-            $problems = $do($row);
-
-            if ($problems !== []) {
-                return $problems;
-            }
-
-            $row->setAttribute('lock_version', $row->getAttribute('lock_version') + 1);
-            $row->save();
-            $this->trail->write($act, $office, $row, $by, ['number' => (int) $row->getKey(), 'from' => $was, 'to' => $row->getAttribute('state')]);
-            $one->setRawAttributes($row->refresh()->getAttributes(), true);
-
-            return [];
-        });
+        return [];
     }
 
     /**

@@ -49,7 +49,7 @@ final readonly class Curricula
             [...$this->standard($skills), ...array_values($own->map(self::exercise(...))->all())],
             array_values($added->map(static fn (WorkforceCurriculum $one): array => [
                 'id' => (int) $one->id, 'title' => ['en' => $one->title_en ?? (string) $one->title_ar, 'ar' => $one->title_ar ?? (string) $one->title_en], 'version' => $one->version,
-                'knows' => $one->knows, 'materials' => array_map(intval(...), $one->materials), 'comes_first' => $one->comes_first,
+                'knows' => $one->knows, 'materials' => array_map(intval(...), $one->materials), 'exercises' => array_map(intval(...), $one->exercises), 'comes_first' => array_map(intval(...), $one->comes_first),
             ])->all()),
             min([self::HOLDS_DAYS, ...array_filter($added->pluck('holds_days')->all())]),
         );
