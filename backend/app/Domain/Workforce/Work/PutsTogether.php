@@ -110,7 +110,13 @@ final class PutsTogether
         $title = $one['title'] ?? '#'.$one['order'];
         $all['parts'][] = ['key' => $part, 'title' => ['en' => $title, 'ar' => $title], 'skill' => null, 'skill_version' => null, 'state' => SkillResult::DONE, 'why' => null];
 
-        foreach (['figures', 'tables', 'findings', 'coverage', 'unknown', 'advice'] as $what) {
+        // Two pieces of work that read the same books mind the same things. It is said once.
+        $said = array_column($all['findings'], 'words');
+        $new = array_values(array_filter($its->findings, static fn (array $one): bool => ! in_array($one['words'], $said)));
+
+        $all['findings'] = [...$all['findings'], ...array_map($of, $new)];
+
+        foreach (['figures', 'tables', 'coverage', 'unknown', 'advice'] as $what) {
             $all[$what] = [...$all[$what], ...array_map($of, $its->{$what})];
         }
     }

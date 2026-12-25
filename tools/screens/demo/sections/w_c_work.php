@@ -79,13 +79,13 @@ return static function (LegalDemoWorld $world): void {
      * Today. For every reason to wait there is a piece of work: `cash` and `buyers` wait for a look. What waits for a
      * yes, for money and under a hold is with the rules and the budgets.
      */
-    $center->on(0, static function () use ($center, $here, $how, $looks): void {
+    $center->on(0, static function () use ($center, $here, $how): void {
         // It waits for an answer about what it cannot guess.
         $center->give($here, 'chief', 'question', 'cco', 'أثر خصم على الأدوات المنزلية', 'لنقرر قبل موسم التخفيضات', 'الأثر على الهامش والمبيعات', $how('what_would_happen', ['to' => 'd'.$center->kept['trading.cfo']]));
         // For other work, for a day to begin, for somebody who was not chosen yet.
         $center->give($here, 'manager', 'letters', 'receivables_analyst', 'مسودة رسائل للعملاء المتأخرين', 'بعد أن تُعرف السيولة ومن عليه مبالغ', 'رسالة لكل عميل', ['after' => [$center->kept['order.cash']], 'due_on' => $center->day(-4)]);
         $center->give($here, 'chief', 'nobody', null, 'Count the spare parts in the second store', 'The count of the year is due', 'A list with quantities', ['department' => $center->department($here, 'operations'), 'priority' => 'low']);
-        $center->give($here, 'chief', 'visit', 'u:colleague', 'زيارة العميل الأكبر في حولي', 'لنتفق على مواعيد التسليم الجديدة', 'ما اتُّفق عليه ومن يتابعه', ['due_on' => $center->day(1), 'priority' => 'urgent']);
+        $center->give($here, 'chief', 'visit', 'u:colleague', 'زيارة العميل الأكبر في حولي', 'لنتفق على مواعيد التسليم الجديدة', 'ما اتُّفق عليه ومن يتابعه', ['due_on' => $center->day(-1), 'priority' => 'urgent']);
         // Paused and called off by a person.
         $center->give($here, 'chief', 'paused', 'product_analyst', 'Which products to show at the fair', 'The fair is in two months', 'Ten products with the reason for each', ['begins' => false]);
         $center->onOrder($here, 'chief', 'paused', 'pause', ['why' => 'The place at the fair is not sure yet.']);

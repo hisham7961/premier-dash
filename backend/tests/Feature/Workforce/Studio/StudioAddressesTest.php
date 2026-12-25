@@ -211,6 +211,10 @@ final class StudioAddressesTest extends TestCase
         $history = $this->asks($this->insider, 'GET', "deployments/{$done->id}/history")->assertOk()->json('data');
         $this->assertSame(['active', 'approved', 'in_review', 'testing', 'draft'], array_values(array_map(static fn (array $one): string => $one['facts']['to'], array_filter($history, static fn (array $one): bool => $one['type'] === 'deployment.stage'))));
         $this->assertSame('u'.$this->appoints->id, $history[0]['who']['id']);
+
+        // Somebody at work whose next version is being written waits among those who never worked.
+        $this->asks($this->writes, 'POST', "deployments/{$done->id}/versions", ['lock_version' => (int) $done->refresh()->lock_version, 'terms' => ['tone' => 'brief']])->assertCreated();
+        $this->assertSame([2, 0, 0, 0], array_column($this->asks($this->writes, 'GET', 'studio')->assertOk()->json('data.stages'), 'count'));
     }
 
     #[Test]

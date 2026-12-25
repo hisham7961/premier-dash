@@ -329,7 +329,7 @@ final class Answers
         $this->figure('break_even_revenue', $all['break_even']['revenue'] ?? null);
 
         foreach ($all['warnings'] as $one) {
-            $this->reading->finding($one['code'], ['en' => $one['message'], 'ar' => $one['message_ar']], self::SEVERITIES[$one['severity']] ?? 'notable', $this->part);
+            $this->reading->aside($one['code'], ['en' => $one['message'], 'ar' => $one['message_ar']], self::SEVERITIES[$one['severity']] ?? 'notable', $this->part);
         }
     }
 
@@ -352,8 +352,9 @@ final class Answers
             }
         }
 
+        // What the statement does not know. It is read under the figures and not in their place.
         foreach ($plan['warnings'] as $one) {
-            $this->reading->finding($one['code'], ['en' => $one['en'], 'ar' => $one['ar']], 'notable', $this->part);
+            $this->reading->aside($one['code'], ['en' => $one['en'], 'ar' => $one['ar']], 'notable', $this->part);
         }
     }
 

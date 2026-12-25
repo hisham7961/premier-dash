@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Ai\Agents\AgentRegistry;
 use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
+use App\Domain\Workforce\Skills\Ways\ReadsFigures;
 use App\Domain\Workforce\Staff\EmployeeDraft;
 use App\Domain\Workforce\Staff\RightsOfEmployees;
 use App\Domain\Workforce\Staff\StaffDesk;
@@ -105,6 +106,9 @@ final class TemplateCatalogueTest extends TestCase
                 $this->assertArrayHasKey($skill, $library, $key.' names '.$skill);
                 $takes = array_intersect($library[$skill]->definition()->permissions, RightsOfEmployees::MAY_HOLD);
                 $this->assertSame([], array_values(array_diff($takes, $role->permissions)), $key.' cannot use '.$skill);
+                // The figures of a company are read with this right beside their own. Without it the skill answers nothing.
+                $readsFigures = array_any($library[$skill]->ways, static fn (object $way): bool => $way instanceof ReadsFigures);
+                $readsFigures && $this->assertContains(P::STRATEGY_VIEW_FINANCE, $role->permissions, $key.' reads no figure with '.$skill);
                 $held[$skill] = true;
             }
 

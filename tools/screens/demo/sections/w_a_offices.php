@@ -17,7 +17,7 @@ require_once __DIR__.'/../WorkforceCenter.php';
 return static function (LegalDemoWorld $world): void {
     $center = WorkforceCenter::in($world);
 
-    $center->on(24, static function () use ($center, $world): void {
+    $center->on(24, static function () use ($center): void {
         $all = array_keys(P::catalogue());
         $both = ['trading', 'emirates', 'holding', 'planned'];
         $finance = [
@@ -28,7 +28,7 @@ return static function (LegalDemoWorld $world): void {
         // Runs the staff of every office. Whatever he writes is approved by the owner.
         $center->person('chief', 'طارق السحابي', array_values(array_diff($all, [P::WORKFORCE_ADMINISTER, P::STRATEGY_ADMINISTER])), $both);
         // Leads finance in one office: gives work there, looks at results and sees what they cost.
-        $center->person('manager', 'هدى النخيل', [...$finance, P::WORKFORCE_VIEW, P::WORKFORCE_USE_AI, P::WORKFORCE_ASSIGN, P::WORKFORCE_PLAN, P::WORKFORCE_REVIEW, P::WORKFORCE_VIEW_COSTS], ['trading']);
+        $center->person('manager', 'هدى النخيل', [...$finance, P::WORKFORCE_VIEW, P::WORKFORCE_USE_AI, P::WORKFORCE_ASSIGN, P::WORKFORCE_PLAN, P::WORKFORCE_REVIEW, P::WORKFORCE_VIEW_COSTS, P::STRATEGY_VIEW, P::STRATEGY_VIEW_FINANCE], ['trading']);
         // Approves employees and results of the law.
         $center->person('counsel', 'Dalal Al-Marsa', [
             P::DASHBOARD_VIEW, P::REPORTS_VIEW, P::LEGAL_VIEW, P::AI_USE, P::WORKFORCE_VIEW, P::WORKFORCE_USE_AI, P::WORKFORCE_ASSIGN, P::WORKFORCE_REVIEW, P::WORKFORCE_APPOINT, P::WORKFORCE_STOP, P::WORKFORCE_VIEW_AUDIT,

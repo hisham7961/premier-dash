@@ -15,7 +15,6 @@ declare(strict_types=1);
  * nothing else answers them; the pages go on saying that nobody was tested. The academy brings a section of its own.
  */
 
-use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\Academy\Trial;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\SkillDesk;
@@ -23,6 +22,8 @@ use App\Domain\Workforce\Contracts\Trials;
 use App\Domain\Workforce\Missing\NoAcademy;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Skills\SkillResult;
+use App\Models\Invoice;
+use App\Models\InvoiceItem;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceDeploymentVersion;
@@ -79,8 +80,14 @@ final class WorkforceCenter
     {
         $began = microtime(true);
         try { // TEMPORARY
-        $said = $this->askAt($this->people[$who], $how, str_starts_with($where, '/') ? $where : '/workforce/offices/'.$this->offices[$office].'/'.$where, $body)['data'] ?? [];
-        } catch (Throwable $e) { if (! getenv('GOES_ON')) { throw $e; } $at = collect($e->getTrace())->first(fn ($f) => str_contains($f['file'] ?? '', 'sections/')); fwrite(STDERR, 'REFUSED '.basename($at['file']).':'.$at['line'].' '.preg_replace('/"message(_ar)?":"[^"]*",?/', '', mb_substr($e->getMessage(), 0, 420))."\n"); $said = ['id' => 0, 'seen' => 0]; } // TEMPORARY
+            $said = $this->askAt($this->people[$who], $how, str_starts_with($where, '/') ? $where : '/workforce/offices/'.$this->offices[$office].'/'.$where, $body)['data'] ?? [];
+        } catch (Throwable $e) {
+            if (! getenv('GOES_ON')) {
+                throw $e;
+            } $at = collect($e->getTrace())->first(fn ($f) => str_contains($f['file'] ?? '', 'sections/'));
+            fwrite(STDERR, 'REFUSED '.basename($at['file']).':'.$at['line'].' '.preg_replace('/"message(_ar)?":"[^"]*",?/', '', mb_substr($e->getMessage(), 0, 420))."\n");
+            $said = ['id' => 0, 'seen' => 0];
+        } // TEMPORARY
         $this->took("{$how} {$where} ".($body['title'] ?? ''), $began);
 
         return $said;
@@ -286,6 +293,19 @@ final class WorkforceCenter
             return app(OfficeContext::class)->as($acting, static fn (): SkillResult => app(SkillDesk::class)->use($acting, $skill, $input));
         });
         $said->state === SkillResult::DONE || throw new RuntimeException("{$employee} did not {$skill}: {$said->state} {$said->why}");
+    }
+
+    /** Odoo gives an invoice that was written later and dated in days which were looked at already. */
+    public function anInvoiceCameLate(string $from, string $to): void
+    {
+        $company = $this->world->entities['trading']->companyLinks()->pluck('company_id');
+        $like = Invoice::query()->withoutGlobalScopes()->whereIn('company_id', $company)->where('move_type', 'out_invoice')->where('state', 'posted')->whereBetween('invoice_date', [$from, $to])->whereHas('items')->orderBy('id')->firstOrFail();
+        [$number, $line] = [(int) Invoice::query()->withoutGlobalScopes()->max('odoo_id'), (int) InvoiceItem::query()->withoutGlobalScopes()->max('odoo_id')];
+        $late = $like->replicate()->forceFill(['odoo_id' => $number + 1, 'name' => $like->name.'/LATE']);
+        $late->save();
+        foreach (InvoiceItem::query()->withoutGlobalScopes()->where('invoice_id', $like->id)->get() as $at => $item) {
+            $item->replicate()->forceFill(['invoice_id' => $late->id, 'move_odoo_id' => $number + 1, 'odoo_id' => $line + 1 + $at])->save();
+        }
     }
 
     private function workNobodyAsksFor(): void

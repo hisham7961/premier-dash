@@ -70,7 +70,7 @@ final class HouseAddressesTest extends TestCase
         $layla = $this->seated();
         $seat = $this->asks($this->arranger, 'GET', 'layout')->json('data.seats.0');
         $this->asks($this->arranger, 'GET', 'layout/draft')->assertNotFound();
-        $draft = $this->asks($this->arranger, 'POST', 'layout/draft')->assertCreated()->assertJsonPath('data.problems', [])->assertJsonPath('data.would.move', [])->json('data');
+        $draft = $this->asks($this->arranger, 'POST', 'layout/draft')->assertCreated()->assertJsonPath('data.lock_version', 1)->assertJsonPath('data.problems', [])->assertJsonPath('data.would.move', [])->json('data');
         $this->asks($this->arranger, 'POST', 'layout/draft')->assertOk()->assertJsonPath('data.lock_version', 1);
 
         // As it was read it is written, and nothing is by hand by that.

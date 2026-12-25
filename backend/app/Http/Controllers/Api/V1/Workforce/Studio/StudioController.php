@@ -53,7 +53,7 @@ final class StudioController extends Controller
     {
         $reader = $request->user();
         $rows = WorkforceDeployment::query()->where('state', '<>', WorkforceDeployment::RETIRED)->with(StaffAnswer::ROW)->orderByDesc('state_at')->orderBy('id')->get();
-        $latest = WorkforceDeploymentVersion::query()->whereIn('deployment_id', $rows->modelKeys())->selectRaw('DISTINCT ON (deployment_id) *')->with(['maker', 'approver', 'deployment.employee', 'deployment.department'])->orderBy('deployment_id')->orderByDesc('number')->get()->keyBy('deployment_id');
+        $latest = WorkforceDeploymentVersion::query()->whereIn('deployment_id', $rows->modelKeys())->selectRaw('DISTINCT ON (deployment_id) *')->with(['maker', 'approver', 'deployment.employee', 'deployment.department', 'deployment.version'])->orderBy('deployment_id')->orderByDesc('number')->get()->keyBy('deployment_id');
         $stages = [WorkforceDeploymentVersion::DRAFT => [], WorkforceDeploymentVersion::TESTING => [], WorkforceDeploymentVersion::IN_REVIEW => [], WorkforceDeploymentVersion::APPROVED => []];
 
         foreach ($rows as $row) {

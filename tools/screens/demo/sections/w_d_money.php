@@ -21,21 +21,26 @@ return static function (LegalDemoWorld $world): void {
 
     $center->on(24, static function () use ($center, $here, $budget): void {
         $center->say('owner', 'POST', $here, 'costs/budgets/now', $budget('office', null, '12.5', 'Words for the results of the first month.') + ['run_money' => '0.5']);
-        $center->say('owner', 'POST', $here, 'costs/budgets/now', $budget('department', $center->department($here, 'finance'), '0.06', 'Finance needs few words.'));
+        $center->say('owner', 'POST', $here, 'costs/budgets/now', $budget('department', $center->department($here, 'finance'), '0.018', 'Finance needs few words.'));
         $center->say('owner', 'POST', $here, 'costs/budgets/now', $budget('department', $center->department($here, 'products'), '0.015', 'To try it once.', 'urgent_only'));
     });
 
     $center->on(3, static function () use ($center, $here, $words): void {
         $center->give($here, 'manager', 'worded', 'financial_analyst', 'ملخص مالي لاجتماع الشركاء', 'ليُقرأ في دقيقتين', 'فقرة واحدة فوق الأرقام', $words('finance_picture'));
+        $center->give($here, 'chief', 'worded_products', 'product_analyst', 'المنتجات الراكدة بكلمات قليلة', 'لنشرة الأسبوع', 'فقرة واحدة فوق الجدول', $words('product_review'));
+        // An invoice came late, so the same question about the same month has two answers. A third look settles which counts.
+        $center->anInvoiceCameLate($center->day(54), $center->day(25));
         $center->itsPriceIsTold = false;
-        $center->give($here, 'owner', 'unpriced', 'cfo', 'القوائم المالية بكلمات قليلة', 'لمن لا يقرأ الجداول', 'فقرة واحدة فوق القائمة', array_replace_recursive($words('financial_statement'), ['input' => ['skill' => ['report' => 'profit_and_loss']]]));
+        $center->give($here, 'chief', 'unpriced', 'sales_analyst', 'مبيعات الشهر بكلمات قليلة', 'لمن لا يقرأ الجداول', 'فقرة واحدة فوق الجدول', $words('sales_review'));
         $center->itsPriceIsTold = true;
     });
 
-    // The manager may not see profit, so nobody who works for the manager reads it either: this one stands still.
+    // It takes the salaries behind the figures, which no employee is given: this one stands still.
     $center->on(1, static fn () => $center->give($here, 'manager', 'not_allowed', 'cfo', 'قائمة الأرباح والخسائر للشهر الماضي', 'لاجتماع القسم', 'القائمة كاملة', ['input' => ['method' => 'financial_statement', 'period' => ['from' => $center->day(54), 'to' => $center->day(25)], 'skill' => ['report' => 'profit_and_loss']]]));
 
     $center->on(1, static function () use ($center, $here, $budget): void {
         $center->say('chief', 'POST', $here, 'costs/budgets', $budget('department', $center->department($here, 'strategy'), '4', 'The market of the Emirates is to be read before the end of the month.'));
     });
+
+    $center->on(0, static fn () => $center->give($here, 'manager', 'too_dear', 'cash_flow_analyst', 'السيولة بكلمات قليلة', 'لرسالة إلى البنك', 'فقرة واحدة فوق الأرقام', $words('cash_outlook')));
 };

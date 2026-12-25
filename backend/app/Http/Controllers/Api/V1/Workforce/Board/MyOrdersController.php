@@ -27,7 +27,7 @@ final class MyOrdersController extends Controller
         foreach (OrderList::waitingFor($request->user()) as $what => $orders) {
             $groups[] = [
                 'what' => $what, 'label' => __('workforce_board.waiting.'.$what, locale: 'en'), 'label_ar' => __('workforce_board.waiting.'.$what, locale: 'ar'), 'total' => (clone $orders)->count(),
-                'orders' => self::withActs($orders->with('office.members')->orderByRaw('due_at nulls last')->orderBy('id')->limit($most)->get(), $request->user()),
+                'orders' => self::withActs($orders->with(['office.members', 'office.legalEntity'])->orderByRaw('due_at nulls last')->orderBy('id')->limit($most)->get(), $request->user()),
             ];
         }
 

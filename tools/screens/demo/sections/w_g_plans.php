@@ -24,17 +24,15 @@ return static function (LegalDemoWorld $world): void {
         $center->onProject($here, 'owner', 'collecting', 'decide', ['yes' => true, 'note' => 'نبدأ بالثلاثة الأكبر.', 'next' => [
             ['title' => 'الاتصال بأكبر ثلاثة عملاء متأخرين', 'to' => 'u'.$center->people['manager']->id, 'due_on' => $center->day(5)], ['title' => 'Agree on instalments with the two hospitals', 'to' => 'u'.$center->people['chief']->id, 'due_on' => $center->day(-6)],
         ]]);
+        $center->project($here, 'manager', 'dear', 'Why was the last month so expensive?', ['known' => ['playbook' => 'dear_month'], 'title' => 'An expensive month', 'begins' => true]);
         $center->project($here, 'manager', 'cash', 'هل ستنقص السيولة في الأسابيع القادمة وماذا نفعل؟', ['known' => ['playbook' => 'pressure_on_cash'], 'title' => 'ضغط السيولة في نهاية العام', 'begins' => true, 'priority' => 'high']);
     });
 
-    $center->on(7, static function () use ($center, $here): void {
-        $center->lookAtTheSteps($here, 'cash');
-        $center->project($here, 'manager', 'dear', 'Why was the last month so expensive?', ['known' => ['playbook' => 'dear_month'], 'title' => 'An expensive month', 'begins' => true]);
-    });
+    $center->on(7, static fn () => $center->lookAtTheSteps($here, 'cash'));
 
     $center->on(3, static function () use ($center, $here): void {
         $center->lookAtTheSteps($here, 'cash');
-        $center->lookAtTheSteps($here, 'dear', ['expenses' => ['refused', ['findings' => [['issue' => 'wrong_figure', 'severity' => 'critical', 'said' => 'One rent is counted twice, so the month looks dearer than it was.']]]]]);
+        $center->lookAtTheSteps($here, 'dear', ['entries' => ['refused', ['findings' => [['issue' => 'wrong_figure', 'severity' => 'critical', 'said' => 'One rent is counted twice, so the month looks dearer than it was.']]]]]);
         $center->onProject($here, 'chief', 'collecting', 'outcome', ['outcome' => 'partly', 'note' => 'سدّد اثنان من الثلاثة، والثالث طلب التقسيط.']);
         $center->project($here, 'manager', 'month', 'المراجعة المالية الشهرية', ['known' => ['playbook' => 'month_of_finance'], 'title' => 'المراجعة المالية للشهر الماضي', 'begins' => true, 'due_on' => $center->day(-2)]);
     });

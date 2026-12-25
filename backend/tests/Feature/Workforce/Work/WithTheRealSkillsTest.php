@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Work\Methods;
+use App\Domain\Workforce\Work\PutsTogether;
 use App\Jobs\Workforce\CarryARun;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
@@ -72,7 +73,27 @@ final class WithTheRealSkillsTest extends TestCase
         $this->travel(1)->minutes();
         $this->work();
         self::assertSame(Stage::Completed, $this->stageOf($order), (string) $order->refresh()->stage_reason);
+        $this->assertBeginsWithAFigure($order);
         self::assertSame([['lever' => 'selling_price', 'change_percent' => '3']], $this->lastRun($order)->steps->firstWhere('kind', 'skill')->input['assumptions']);
+    }
+
+    #[Test]
+    public function what_a_forecast_of_cash_does_not_know_stands_under_its_figures(): void
+    {
+        $order = $this->given($this->oursOffice, 'cash_outlook');
+        $this->work();
+        $this->assertBeginsWithAFigure($order);
+        $made = $this->results($order)->sole()->result();
+        $twice = PutsTogether::of($made->asked, [], others: array_map(static fn (int $n): array => ['id' => $n, 'order' => $n, 'title' => null, 'as_of' => null, 'result' => $made], [1, 2]), whole: true);
+        self::assertSame(array_column($made->findings, 'key'), array_column($twice->findings, 'key'), 'Two that mind the same say it once.');
+    }
+
+    private function assertBeginsWithAFigure(WorkforceOrder $order): void
+    {
+        $made = $this->results($order)->sole()->result();
+        $figure = array_find($made->figures, static fn (array $one): bool => $one['figure']->value !== null)['figure'];
+        self::assertStringContainsString($figure->label['en'], $made->answer[0]['en']);
+        self::assertNotSame([], array_filter($made->findings, static fn (array $one): bool => $one['is_an_aside'] ?? false), 'Nothing of it is left out.');
     }
 
     #[Test]

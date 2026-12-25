@@ -26,7 +26,7 @@ return [
         ],
         'goals' => [['What is held up is found early', 'اكتشاف التعطل مبكراً', 'found_early']],
         'specialist' => 'statistics', 'skills' => ['odoo_coverage', 'commerce', 'data_quality', 'report_file', 'business_signals'],
-        'permissions' => ['dashboard.view', 'sales.view', 'reports.view', 'admin.view_sync_health', 'reports.export'], 'needs' => ['sales'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
+        'permissions' => ['dashboard.view', 'sales.view', 'reports.view', 'admin.view_sync_health', 'reports.export', 'strategy.view_finance'], 'needs' => ['sales'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
     ],
     'inventory_monitor' => [
         'title' => ['Inventory Monitor', 'مراقب المخزون'], 'name' => ['Saad', 'سعد'], 'look' => 'm04',
@@ -50,7 +50,7 @@ return [
         ],
         'goals' => [['Forecasts come close to what happened', 'قرب التوقعات مما حدث', 'forecast_error']],
         'specialist' => 'forecasting', 'skills' => ['demand_forecast', 'abc_classes', 'commerce', 'report_file'],
-        'permissions' => ['dashboard.view', 'dashboard.view_forecasts', 'sales.view', 'products.view', 'reports.view', 'reports.export'], 'needs' => ['sales'], 'fits' => ['trading', 'retail', 'wholesale', 'ecommerce'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
+        'permissions' => ['dashboard.view', 'dashboard.view_forecasts', 'sales.view', 'products.view', 'reports.view', 'reports.export', 'strategy.view_finance'], 'needs' => ['sales'], 'fits' => ['trading', 'retail', 'wholesale', 'ecommerce'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
     ],
     'supply_monitor' => [
         'title' => ['Shipment and Supply Monitor', 'مراقب الشحن والتوريد'], 'name' => ['Waleed', 'وليد'], 'look' => 'm06',

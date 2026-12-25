@@ -14,7 +14,7 @@ return [
         ],
         'goals' => [['What was passed holds later on', 'أن يصمد ما أُجيز لاحقاً', 'accuracy'], ['Every finding names its proof', 'أن تذكر كل ملاحظة دليلها', 'evidence']],
         'specialist' => 'audit', 'skills' => ['review_work', 'find_evidence', 'financial_analysis', 'data_quality', 'legal_risks', 'open_task', 'report_file', 'own_figures_check'],
-        'permissions' => ['dashboard.view', 'finance.view', 'finance.view_expenses', 'reports.view', 'legal.view', 'strategy.view', 'workforce.review', 'workforce.assign', 'workforce.view', 'workforce.use_ai', 'strategy.use_ai', 'admin.view_sync_health', 'reports.export'], 'needs' => [], 'level' => 3, 'rhythm' => 'week', 'risk' => 'sensitive',
+        'permissions' => ['dashboard.view', 'finance.view', 'finance.view_expenses', 'reports.view', 'legal.view', 'strategy.view', 'workforce.review', 'workforce.assign', 'workforce.view', 'workforce.use_ai', 'strategy.use_ai', 'admin.view_sync_health', 'reports.export', 'strategy.view_finance'], 'needs' => [], 'level' => 3, 'rhythm' => 'week', 'risk' => 'sensitive',
     ],
     'financial_reviewer' => [
         'title' => ['Financial Reviewer', 'مدقق مالي'], 'name' => ['Jaber', 'جابر'], 'look' => 'm07',
@@ -26,7 +26,7 @@ return [
         ],
         'goals' => [['What was passed holds later on', 'أن يصمد ما أُجيز لاحقاً', 'accuracy']],
         'specialist' => 'audit', 'skills' => ['review_work', 'financial_analysis', 'financial_reports', 'find_evidence', 'own_figures_check'],
-        'permissions' => ['dashboard.view', 'finance.view', 'finance.view_profit', 'finance.view_expenses', 'reports.view', 'workforce.review', 'workforce.view', 'workforce.use_ai', 'strategy.view', 'strategy.use_ai'], 'needs' => ['books'], 'level' => 2, 'rhythm' => 'on_request', 'risk' => 'sensitive',
+        'permissions' => ['dashboard.view', 'finance.view', 'finance.view_profit', 'finance.view_expenses', 'reports.view', 'workforce.review', 'workforce.view', 'workforce.use_ai', 'strategy.view', 'strategy.use_ai', 'strategy.view_finance'], 'needs' => ['books'], 'level' => 2, 'rhythm' => 'on_request', 'risk' => 'sensitive',
     ],
     'report_reviewer' => [
         'title' => ['Report Reviewer', 'مدقق التقارير'], 'her' => 'مدققة التقارير', 'name' => ['Asma', 'أسماء'], 'look' => 'w06',
