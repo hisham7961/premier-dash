@@ -16112,6 +16112,8 @@ export default {
                         redirected: 'تغيّر هدف عمل',
                         handed_on: 'سُلّم عمل إلى غير من كان معه',
                         goes_without: 'استُغني في عمل عن عمل آخر',
+                        accepted: 'قبِل العمل من أُسند إليه',
+                        evidence_added: 'أُضيف ما يثبت عملاً',
                     },
                     project: {
                         asked: 'طُلب مشروع',

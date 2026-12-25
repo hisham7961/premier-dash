@@ -112,7 +112,7 @@ export default {
     },
     compare: {
         of: 'What changes for {name}', back: 'Back to its steps', sides: 'The versions', version: 'Version {n}', madeBy: 'Written by {name} on {when}', approvedBy: 'Approved by {name} on {when}', beside: 'Beside', usual: 'The one in force or before', one: 'Version {n}, {state}',
-        changes: 'Version {n} beside version {with}', first: 'The first version', firstNote: 'There is nothing to put beside it yet. This is all it says.', same: 'Nothing is different.', material: 'It has to be tested and approved anew.', light: 'Nothing in it asks for new tests.', history: 'What happened so far',
+        changes: 'Version {n} beside version {with}', first: 'The first version', firstNote: 'There is nothing to put beside it yet. This is all it says.', same: 'Nothing is different.', material: 'It has to be tested and approved anew.', light: 'Nothing in it asks for new tests.',
     },
     templates: {
         subtitle: 'Patterns of this office to begin employees with. They keep what is done and how, and no person, money or memory.', open: 'Offered', closed: 'Closed', none: 'This office has no template yet. The roles of Premier Dash are there without one.', noneClosed: 'No template was closed.',

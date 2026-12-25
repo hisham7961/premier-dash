@@ -22,7 +22,17 @@ final class OrderActRequest extends FormRequest
             'cancel' => ['why' => self::WHY, 'with_parts' => ['sometimes', 'boolean']],
             'finish' => ['done' => self::WHY],
             'needs' => ['order' => ['required', 'integer', 'min:1'], 'kind' => ['sometimes', 'in:finished,result']],
+            'decline' => ['why' => self::WHY],
+            'ask_back' => ['question' => self::WHY],
+            'attach' => ['said' => self::WHY, ...self::shown()],
+            'done_outside' => ['said' => self::WHY, ...self::shown(), 'happened_on' => ['required', 'date_format:Y-m-d']],
             default => [],
         };
+    }
+
+    /** @return array<string, list<mixed>> what shows it: a paper of the company, or where it is found outside */
+    private static function shown(): array
+    {
+        return ['document_id' => ['sometimes', 'nullable', 'integer', 'min:1'], 'reference' => ['sometimes', 'nullable', 'string', 'max:200'], 'happened_on' => ['sometimes', 'nullable', 'date_format:Y-m-d']];
     }
 }

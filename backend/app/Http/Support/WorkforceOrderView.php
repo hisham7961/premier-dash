@@ -83,6 +83,7 @@ final class WorkforceOrderView
             'aims' => $isClosed ? [] : self::aims($order),
             'said' => $isClosed ? [] : self::said($order),
             'trail' => self::trail($order),
+            'accepted_at' => $isClosed ? null : $order->acceptedAt()?->toIso8601String(),
             'may' => OrderRights::of($order, $reader, $office)->acts(),
         ];
     }
@@ -168,7 +169,7 @@ final class WorkforceOrderView
     private static function said(WorkforceOrder $order): array
     {
         return WorkforceOrderNote::query()->with(['person:id,name', 'employee.employee'])->where('order_id', $order->id)->orderBy('id')->get()->map(static fn (WorkforceOrderNote $one): array => [
-            'id' => (int) $one->id, 'kind' => $one->kind, 'said' => $one->said, 'open' => $one->open, 'by' => Who::person($one->person) ?? Who::employee($one->employee), 'at' => $one->created_at?->toIso8601String(),
+            'id' => (int) $one->id, 'kind' => $one->kind, 'said' => $one->said, 'open' => $one->open, 'reference' => $one->reference, 'happened_on' => $one->happened_on?->toDateString(), 'document_id' => $one->document_id !== null && app(LegalDocumentView::class)->opens((int) $one->document_id) ? $one->document_id : null, 'by' => Who::person($one->person) ?? Who::employee($one->employee), 'at' => $one->created_at?->toIso8601String(),
         ])->all();
     }
 

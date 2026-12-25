@@ -15420,6 +15420,8 @@ export default {
                         redirected: 'Aim of a piece of work changed',
                         handed_on: 'Work handed on',
                         goes_without: 'Work told to go on without other work',
+                        accepted: 'Work accepted by whoever was given it',
+                        evidence_added: 'Evidence put beside a piece of work',
                     },
                     project: {
                         asked: 'Project asked for',

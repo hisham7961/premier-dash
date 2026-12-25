@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\KeptInAnOffice;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -50,6 +51,19 @@ class WorkforcePerson extends Model
     public function isHereOn(string $day): bool
     {
         return ($this->from_on === null || $this->from_on->toDateString() <= $day) && ($this->until_on === null || $this->until_on->toDateString() >= $day);
+    }
+
+    /** Whether their last day was before this one. Whoever is yet to begin has not left. */
+    public function hasLeftBy(string $day): bool
+    {
+        return $this->until_on !== null && $this->until_on->toDateString() < $day;
+    }
+
+    /** @return Builder<WorkforceDeployment> the assistant that works for them alone */
+    public function assistants(): Builder
+    {
+        return WorkforceDeployment::query()->where('office_id', $this->office_id)->where('state', '<>', WorkforceDeployment::RETIRED)
+            ->whereIn('employee_id', WorkforceEmployee::query()->whateverTheOffice()->where('for_user_id', $this->user_id)->select('id'));
     }
 
     /** @return BelongsTo<User, $this> */

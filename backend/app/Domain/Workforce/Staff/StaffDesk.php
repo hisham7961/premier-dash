@@ -14,13 +14,11 @@ use App\Domain\Workforce\Contracts\Seats;
 use App\Domain\Workforce\Contracts\Trials;
 use App\Domain\Workforce\Events\EventType;
 use App\Domain\Workforce\Events\OfficeEvent;
-use App\Domain\Workforce\Events\OfficeEvents;
 use App\Domain\Workforce\Governance\HoldBook;
 use App\Domain\Workforce\Governance\VersionRequests;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\OfficeTrail;
-use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Studio\Approvers;
 use App\Domain\Workforce\Studio\WordsThatGive;
 use App\Models\User;
@@ -62,10 +60,11 @@ final readonly class StaffDesk
         private Trials $trials,
         private Schedules $schedules,
         private Seats $seats,
-        private OfficeEvents $events,
+        private StaffEvents $events,
         private OfficeTrail $trail,
         private OfficeContext $offices,
         private WorksToday $today,
+        private StillHere $here,
         private HoldBook $holds,
         private VersionRequests $requests,
         private Approvers $approvers,
@@ -130,9 +129,9 @@ final readonly class StaffDesk
      * @param  array{cast: string, cloth: string, accent: string}|null  $look
      * @return list<string>
      */
-    public function rename(D $deployment, array $words, ?array $look, User $by): array
+    public function rename(D $deployment, array $words, ?array $look, User $by, ?string $reason = null): array
     {
-        return DB::transaction(fn (): array => $this->renamed($deployment, $this->holdWhereItStands($deployment), $words, $look, $by));
+        return DB::transaction(fn (): array => $this->renamed($deployment, $this->holdWhereItStands($deployment), $words, $look, $by, $reason));
     }
 
     /**
@@ -141,9 +140,9 @@ final readonly class StaffDesk
      * @param  array{cast: string, cloth: string, accent: string}|null  $look
      * @return list<string>
      */
-    private function renamed(D $deployment, array $held, array $words, ?array $look, User $by): array
+    private function renamed(D $deployment, array $held, array $words, ?array $look, User $by, ?string $reason): array
     {
-        return $this->on($deployment, function (D $row, WorkforceOffice $office) use ($held, $words, $look, $by): array {
+        return $this->on($deployment, function (D $row, WorkforceOffice $office) use ($held, $words, $look, $by, $reason): array {
             $employee = $row->employee()->lockForUpdate()->firstOrFail();
             $elsewhere = $this->elsewhere($row, $employee);
 
@@ -180,6 +179,13 @@ final readonly class StaffDesk
                     $this->count($one);
                     $this->trail->write('workforce.employee.renamed', $one->office, $one, $by, ['changed' => $changed]);
                     $this->offices->upkeep(fn () => $this->requests->renew($one->office, $one), $one->office);
+
+                    // Another name or title is part of the story of somebody. What they wear is not.
+                    if (array_intersect($changed, ['name_en', 'name_ar', 'title_en', 'title_ar']) !== []) {
+                        $this->offices->upkeep(fn () => $this->events->tell($one->office, new OfficeEvent(EventType::DeploymentRenamed, Actor::person($by), deployment: (int) $one->id, department: self::number($one->department_id), facts: [
+                            'name_changed' => array_intersect($changed, ['name_en', 'name_ar']) !== [], 'title_changed' => array_intersect($changed, ['title_en', 'title_ar']) !== [],
+                        ]), (int) $one->id === (int) $row->id ? $reason : null), $one->office);
+                    }
                 }
             }
 
@@ -220,10 +226,10 @@ final readonly class StaffDesk
      * @param  array<string, mixed>  $terms  keys of {@see Terms::UNSAID}; what is not named stays as it is
      * @return array{0: V|null, 1: list<string>}
      */
-    public function newVersion(D $deployment, array $terms, User $by): array
+    public function newVersion(D $deployment, array $terms, User $by, ?string $reason = null): array
     {
         $version = null;
-        $problems = $this->on($deployment, function (D $row, WorkforceOffice $office) use ($terms, $by, &$version): array {
+        $problems = $this->on($deployment, function (D $row, WorkforceOffice $office) use ($terms, $by, $reason, &$version): array {
             $last = $this->last($row);
             [$whole, $wrong] = $this->terms->over($terms, ($row->version ?? $last)?->terms ?? [], $office);
             $problems = [...array_keys(array_filter([
@@ -235,7 +241,7 @@ final readonly class StaffDesk
             if ($problems === []) {
                 $version = $this->nextVersion($row, $whole, $row->version ?? $last, $by);
                 $this->count($row);
-                $this->happened('workforce.version.drafted', $office, $row, $by, ['version' => $version->number], $this->ofVersion($version, null, Actor::person($by)));
+                $this->happened('workforce.version.drafted', $office, $row, $by, ['version' => $version->number], $this->ofVersion($version, null, Actor::person($by)), $reason);
             }
 
             return $problems;
@@ -326,7 +332,7 @@ final readonly class StaffDesk
                 // What an employee without terms does, its version does.
                 in_array($state, [D::TESTING, D::IN_REVIEW, D::APPROVED], true) => $open === null ? ['no_version_is_open'] : $this->moveOpen($row, $office, $open, $state, $by, $reason, $with),
                 $state === D::DRAFT && $row->state !== D::RETIRED => $open === null ? ['no_version_is_open'] : $this->moveOpen($row, $office, $open, V::REFUSED, $by, $reason, $with),
-                $state === D::DRAFT => $this->bringBack($row, $office, $by),
+                $state === D::DRAFT => $this->bringBack($row, $office, $by, $reason),
                 $state === D::RETIRED => $this->retire($row, $office, $by, $reason, $with['successor'] ?? null),
                 default => $this->toWork($row, $office, $state, $by, $reason),
             };
@@ -356,10 +362,10 @@ final readonly class StaffDesk
      * @param  array<string, mixed>  $place  keys of {@see StaffPlaces::KEYS}; what is not named stays
      * @return list<string>
      */
-    public function place(D $deployment, array $place, User $by): array
+    public function place(D $deployment, array $place, User $by, ?string $reason = null): array
     {
-        return $this->on($deployment, function (D $row, WorkforceOffice $office) use ($place, $by): array {
-            $now = self::placeOf($row);
+        return $this->on($deployment, function (D $row, WorkforceOffice $office) use ($place, $by, $reason): array {
+            $now = StaffPlaces::of($row);
             $after = StaffPlaces::after($now, $place);
             $problems = [
                 ...array_keys(array_filter([
@@ -375,18 +381,14 @@ final readonly class StaffDesk
 
             if ($problems === [] && $changed !== []) {
                 $row->fill($after);
-
                 // Whoever goes to another department leads the one they leave no longer.
-                if (in_array('department_id', $changed, true)) {
-                    WorkforceDepartment::query()->where('office_id', $office->id)->where('lead_deployment_id', $row->id)->whereKeyNot((int) $after['department_id'])->update(['lead_deployment_id' => null, 'lock_version' => DB::raw('lock_version + 1')]);
-                }
+                $led = ! in_array('department_id', $changed, true) ? 0
+                    : WorkforceDepartment::query()->where('office_id', $office->id)->where('lead_deployment_id', $row->id)->whereKeyNot((int) $after['department_id'])->update(['lead_deployment_id' => null, 'lock_version' => DB::raw('lock_version + 1')]);
 
                 $this->count($row);
-                $this->happened('workforce.employee.placed', $office, $row, $by, ['changed' => $changed, 'from' => array_intersect_key($now, array_flip($changed)), 'to' => array_intersect_key($after, array_flip($changed))],
-                    new OfficeEvent(EventType::DeploymentPlaced, Actor::person($by), deployment: (int) $row->id, department: self::number($row->department_id), facts: [
-                        'department_from' => self::number($now['department_id']), 'manager_changed' => array_intersect($changed, ['manager_user_id', 'manager_deployment_id']) !== [], 'reviewer_changed' => array_intersect($changed, ['reviewer_user_id', 'reviewer_deployment_id']) !== [],
-                    ]));
                 $this->requests->renew($office, $row);
+                $this->happened('workforce.employee.placed', $office, $row, $by, why: $reason, changes: ['changed' => $changed, 'from' => array_intersect_key($now, array_flip($changed)), 'to' => array_intersect_key($after, array_flip($changed))],
+                    events: StaffEvents::placed($row, $now, $by, leads: $led > 0 ? false : null));
             }
 
             return $problems;
@@ -428,15 +430,16 @@ final readonly class StaffDesk
     /**
      * What an act of the registry can change about an employee.
      *
-     * @return array{state: string, version: int|null, level: int, department: int|null, manager: string|null, reviewer: string|null, responsible: int|null, from_on: string|null, until_on: string|null, leads: list<int>, manages: list<int>, reviews: list<int>, desk: array<string, mixed>|null} manager and reviewer as `person:4` or `employee:9`
+     * @return array{title: array{name: string, name_ar: string}, state: string, version: int|null, level: int, department: int|null, manager: string|null, reviewer: string|null, responsible: int|null, from_on: string|null, until_on: string|null, leads: list<int>, manages: list<int>, reviews: list<int>, desk: array<string, mixed>|null} manager and reviewer as `person:4` or `employee:9`
      */
     public function picture(D $deployment): array
     {
-        $row = D::query()->with('version')->findOrFail($deployment->id);
+        $row = D::query()->with(['version', 'employee'])->findOrFail($deployment->id);
         $who = static fn (mixed $person, mixed $employee): ?string => $person !== null ? 'person:'.$person : ($employee !== null ? 'employee:'.$employee : null);
         $ids = static fn (string $column): array => D::query()->where('office_id', $row->office_id)->where($column, $row->id)->where('state', '<>', D::RETIRED)->orderBy('id')->pluck('id')->map(intval(...))->all();
 
         return [
+            'title' => ['name' => (string) $row->employee?->title_en, 'name_ar' => (string) $row->employee?->title_ar],
             'state' => $row->state, 'version' => $row->version?->number, 'level' => $row->level, 'department' => self::number($row->department_id),
             'manager' => $who($row->manager_user_id, $row->manager_deployment_id), 'reviewer' => $who($row->reviewer_user_id, $row->reviewer_deployment_id),
             'responsible' => self::number($row->responsible_user_id), 'from_on' => $row->from_on?->toDateString(), 'until_on' => $row->until_on?->toDateString(),
@@ -473,7 +476,7 @@ final readonly class StaffDesk
         $office = $row->office()->firstOrFail();
         [$terms, $wrong] = $this->terms->over([], $version->terms, $office);
 
-        return array_values(array_unique([...$wrong, ...$this->terms->lacking($terms), ...$this->places->problems($office, self::placeOf($row), (int) $row->id), ...$this->missingInItsPlace($row, self::placeOf($row), $terms)]));
+        return array_values(array_unique([...$wrong, ...$this->terms->lacking($terms), ...$this->places->problems($office, StaffPlaces::of($row), (int) $row->id), ...$this->missingInItsPlace($row, StaffPlaces::of($row), $terms)]));
     }
 
     /**
@@ -546,11 +549,10 @@ final readonly class StaffDesk
                 ->orWhereIn('id', D::query()->whateverTheOffice()->select('employee_id')->whereIn('office_id', OfficesInReach::of($by))->where('state', '<>', D::RETIRED)));
     }
 
-    /** @return Builder<WorkforceOrder> work in hand, whoever asks: it is counted and not shown */
+    /** @return Builder<WorkforceOrder> work in hand or to be reviewed, whoever asks: it is counted and not shown */
     public function openOrders(D $deployment): Builder
     {
-        return WorkforceOrder::query()->withoutGlobalScopes()->where('office_id', $deployment->office_id)->where('deployment_id', $deployment->id)
-            ->whereNotIn('stage', array_column(array_filter(Stage::cases(), static fn (Stage $one): bool => $one->isSettled()), 'value'));
+        return Handover::openWorkOf($deployment);
     }
 
     /** Whether a version is on its way: one is written, tested or reviewed at a time. */
@@ -616,7 +618,7 @@ final readonly class StaffDesk
             default => 'workforce.version.refused',
         };
         $this->happened($action, $office, $row, $by, ['version' => $version->number, 'version_digest' => $version->digest],
-            $this->ofVersion($version, $from, Actor::person($by)), ...($row->state === $was ? [] : [$this->ofState($row, $was, Actor::person($by), $version->number)]));
+            [$this->ofVersion($version, $from, Actor::person($by)), ...($row->state === $was ? [] : [$this->ofState($row, $was, Actor::person($by), $version->number)])], $reason);
         $this->requests->follow($office, $row, $version, $by, $with['approval'] ?? null);
 
         return [];
@@ -678,7 +680,7 @@ final readonly class StaffDesk
             Looks::begin($row);
         }
 
-        $this->happened('workforce.employee.state_changed', $office, $row, $by, ['state' => ['from' => $from, 'to' => $state]], $this->ofState($row, $from, $by === null ? Actor::platform() : Actor::person($by), $version->number));
+        $this->happened('workforce.employee.state_changed', $office, $row, $by, ['state' => ['from' => $from, 'to' => $state]], why: $reason, events: $this->ofState($row, $from, $by === null ? Actor::platform() : Actor::person($by), $version->number));
         match (true) {
             $state === D::SUSPENDED => $this->holds->begins($office, WorkforceHold::EMPLOYEE, (int) $row->id, (string) $row->state_reason, $by),
             $from === D::SUSPENDED => $this->holds->ends($office, WorkforceHold::EMPLOYEE, (int) $row->id, $by, $row->state_reason),
@@ -712,36 +714,43 @@ final readonly class StaffDesk
         $handed = [];
 
         foreach ($managed as $one) {
-            $handed[] = [$one, $successor === null || (int) $one->id === (int) $successor->id
-                ? ['manager_user_id' => $row->manager_user_id, 'manager_deployment_id' => $row->manager_deployment_id] : ['manager_user_id' => null, 'manager_deployment_id' => $successor->id]];
+            $handed[(int) $one->id] = $successor === null || (int) $one->id === (int) $successor->id
+                ? ['manager_user_id' => $row->manager_user_id, 'manager_deployment_id' => $row->manager_deployment_id] : ['manager_user_id' => null, 'manager_deployment_id' => $successor->id];
         }
 
         foreach ($reviewed as $one) {
-            $handed[] = [$one, ['reviewer_user_id' => null, 'reviewer_deployment_id' => $successor?->id]];
+            $handed[(int) $one->id] = ['reviewer_user_id' => null, 'reviewer_deployment_id' => $successor?->id] + ($handed[(int) $one->id] ?? []);
         }
 
-        foreach ($handed as [$one, $place]) {
-            $one->refresh();
-            $after = StaffPlaces::after(self::placeOf($one), $place);
+        $told = [];
 
-            if ($this->places->problems($office, $after, (int) $one->id, array_keys($place)) !== []) {
+        foreach ($handed as $id => $place) {
+            $one = D::query()->findOrFail($id);
+            $was = StaffPlaces::of($one);
+            $after = StaffPlaces::after($was, $place);
+
+            if ($this->places->problems($office, $after, $id, array_keys($place)) !== []) {
                 return ['successor_cannot_take_over'];
             }
 
             $one->fill($after);
             $this->count($one);
             $this->requests->renew($office, $one);
+            // Each of them reads in its own history whose place was taken over, and why.
+            $told[] = StaffEvents::placed($one, $was, $by, because: 'employee_retired');
         }
 
-        WorkforceDepartment::query()->where('office_id', $office->id)->where('lead_deployment_id', $row->id)->update(['lead_deployment_id' => $successor?->id, 'lock_version' => DB::raw('lock_version + 1')]);
+        $led = WorkforceDepartment::query()->where('office_id', $office->id)->where('lead_deployment_id', $row->id);
+        $told = [...$told, ...($successor === null ? [] : (clone $led)->orderBy('id')->pluck('id')->map(static fn (int $one): OfficeEvent => StaffEvents::leads((int) $successor->id, $one, true, $by, 'employee_retired'))->all())];
+        $led->update(['lead_deployment_id' => $successor?->id, 'lock_version' => DB::raw('lock_version + 1')]);
         V::query()->where('office_id', $office->id)->where('deployment_id', $row->id)->whereIn('state', [V::TESTING, V::IN_REVIEW])->update(['state' => V::REFUSED, 'updated_at' => now()]);
 
         if (! D::query()->withoutGlobalScopes()->where('employee_id', $row->employee_id)->where('state', '<>', D::RETIRED)->exists()) {
             $employee->forceFill(['retired_at' => now()])->save();
         }
 
-        $this->happened('workforce.employee.retired', $office, $row, $by, ['state' => ['from' => $from, 'to' => D::RETIRED], 'successor' => $successor?->id, 'handed_over' => array_values(array_unique(array_map(static fn (array $one): int => (int) $one[0]->id, $handed)))],
-            $this->ofState($row, $from, Actor::person($by), $row->version?->number));
+        $this->happened('workforce.employee.retired', $office, $row, $by, ['state' => ['from' => $from, 'to' => D::RETIRED], 'successor' => $successor?->id, 'handed_over' => array_keys($handed)], why: $reason,
+            events: [$this->ofState($row, $from, Actor::person($by), $row->version?->number), ...$told]);
 
         if ($from === D::SUSPENDED) {
             $this->holds->ends($office, WorkforceHold::EMPLOYEE, (int) $row->id, $by, $reason);
@@ -751,10 +760,10 @@ final readonly class StaffDesk
     }
 
     /** @return list<string> */
-    private function bringBack(D $row, WorkforceOffice $office, User $by): array
+    private function bringBack(D $row, WorkforceOffice $office, User $by, ?string $reason): array
     {
         $employee = WorkforceEmployee::query()->whateverTheOffice()->lockForUpdate()->findOrFail($row->employee_id);
-        $place = self::placeOf($row);
+        $place = StaffPlaces::of($row);
         $problems = [
             ...array_keys(array_filter([
                 'is_here_already' => D::query()->where('office_id', $office->id)->where('employee_id', $row->employee_id)->where('state', '<>', D::RETIRED)->exists(),
@@ -782,7 +791,7 @@ final readonly class StaffDesk
         $version = $last?->state === V::DRAFT ? $last : $this->nextVersion($row, ($row->version ?? $last)?->terms ?? [], $row->version ?? $last, $by);
         $this->count($row);
         $employee->forceFill(['retired_at' => null])->save();
-        $this->happened('workforce.employee.brought_back', $office, $row, $by, ['version' => $version->number], $this->ofState($row, D::RETIRED, Actor::person($by), $version->number));
+        $this->happened('workforce.employee.brought_back', $office, $row, $by, ['version' => $version->number], $this->ofState($row, D::RETIRED, Actor::person($by), $version->number), $reason);
 
         return [];
     }
@@ -900,7 +909,7 @@ final readonly class StaffDesk
 
         return [
             ...array_keys(array_filter([
-                'person_is_not_here' => $for !== null && OfficesInReach::person($for, (int) $office->id) === null,
+                'person_is_not_here' => $for !== null && $this->here->named($for, $office) === null,
                 'has_an_assistant_already' => $another('for_user_id', $for),
                 'officer_is_here_already' => $another('officer', $officer),
             ])),
@@ -986,12 +995,6 @@ final readonly class StaffDesk
         return $place;
     }
 
-    /** @return array<string, mixed> */
-    private static function placeOf(D $row): array
-    {
-        return array_replace($row->only(StaffPlaces::KEYS), ['from_on' => $row->from_on?->toDateString(), 'until_on' => $row->until_on?->toDateString()]);
-    }
-
     /** The version of this very employee, held. */
     private function ofThis(D $row, V $version): V
     {
@@ -1011,7 +1014,7 @@ final readonly class StaffDesk
 
     private function ofState(D $row, string $from, Actor $actor, ?int $version): OfficeEvent
     {
-        return new OfficeEvent(EventType::DeploymentStage, $actor, deployment: (int) $row->id, department: self::number($row->department_id), facts: ['from' => $from, 'to' => $row->state, 'version' => $version]);
+        return new OfficeEvent(EventType::DeploymentStage, $actor, deployment: (int) $row->id, department: self::number($row->department_id), facts: ['from' => $from, 'to' => $row->state, 'version' => $version] + (StaffEvents::isAKey($row->state_reason) ? ['why' => $row->state_reason] : []));
     }
 
     private function ofVersion(V $version, ?string $from, Actor $actor): OfficeEvent
@@ -1020,16 +1023,19 @@ final readonly class StaffDesk
     }
 
     /** The trail, the desks, and last the events, which hold the row of the office. */
-    private function happened(string $action, WorkforceOffice $office, D $row, ?User $by, array $changes, OfficeEvent ...$events): void
+    private function happened(string $action, WorkforceOffice $office, D $row, ?User $by, array $changes, OfficeEvent|array $events = [], ?string $why = null): void
     {
         $this->trail->write($action, $office, $row, $by, $changes);
+
+        $events = is_array($events) ? $events : [$events];
 
         if ($events !== []) {
             $this->seats->settle($office, 'deployment_'.$row->state);
         }
 
-        foreach ($events as $event) {
-            $this->events->tell($office, $event);
+        foreach ($events as $at => $event) {
+            // Said once, with the first of what came of one act.
+            $this->events->tell($office, $event, $at === 0 ? $why : null);
         }
     }
 

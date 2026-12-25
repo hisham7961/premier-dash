@@ -4,11 +4,10 @@
  * long lists cut. `studioRecord(name)` gives a copy of one, which a test may change.
  */
 import records from './workforceStudio.json' with { type: 'json' };
+import { history } from './workforcePeople.mjs';
 
 export const STUDIO_PAGES = ['workforce.studio', 'workforce.studio.new', 'workforce.studio.templates', 'workforce.studio.template', 'workforce.studio.version', 'workforce.studio.preview', 'workforce.studio.compare'];
 export const HERE = '/workforce/offices/21';
-/** What `docs/openapi.json` does not name yet of the studio. It goes once that is written again. */
-export const STUDIO_NOT_THERE_YET = /^\/workforce\/offices\/\d+\/(studio(\/.*)?|versions\/\d+\/(builder|preview|compare)|deployments\/\d+\/history)$/;
 /** The numbers of the versions: Reem, who can be handed in, Bilal in review, and Dana, who lacks nearly everything. */
 export const REEM = records.builder.version.id;
 export const BILAL = records.reviewed.version.id;
@@ -51,7 +50,7 @@ export function studioAnswers(more = {}) {
         [`${HERE}/employees`]: { data: [employed(12, 'Mariam', 'مريم'), employed(13, 'Salem', 'سالم')], meta: { total: 2, current_page: 1, per_page: 100, last_page: 1 } },
         ...versionOf(builder), ...versionOf(bare), ...versionOf(reviewed),
         [`${HERE}/versions/${LATER}/compare`]: { data: compare }, [`${HERE}/versions/${REEM}/compare`]: { data: { ...compare, version: builder.version, employee: builder.employee, with: null } },
-        ...Object.fromEntries([compare.employee.id, builder.employee.id].flatMap((id) => [[`${HERE}/deployments/${id}/versions`, { data: records.versions }], [`${HERE}/deployments/${id}/history`, { data: records.history }]])),
+        ...Object.fromEntries([compare.employee.id, builder.employee.id].flatMap((id) => [[`${HERE}/deployments/${id}/versions`, { data: records.versions }], [`${HERE}/deployments/${id}/history`, history()]])),
         ...more,
     });
 }

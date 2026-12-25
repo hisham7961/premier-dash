@@ -32,6 +32,7 @@ enum EventType: string
     case DeploymentStage = 'deployment.stage';
     case VersionStage = 'version.stage';
     case DeploymentPlaced = 'deployment.placed';
+    case DeploymentRenamed = 'deployment.renamed';
     case DepartmentChanged = 'department.changed';
     case HoldPlaced = 'hold.placed';
     case HoldLifted = 'hold.lifted';
@@ -44,7 +45,7 @@ enum EventType: string
 
     public function version(): int
     {
-        return 1;
+        return $this === self::DeploymentPlaced ? 2 : 1;
     }
 
     /** @return list<string> the keys it may be told with */
@@ -66,7 +67,8 @@ enum EventType: string
             self::MessageSent => ['message', 'kind'],
             self::DeploymentStage => ['from', 'to', 'why', 'version'],
             self::VersionStage => ['from', 'to', 'number'],
-            self::DeploymentPlaced => ['department_from', 'manager_changed', 'reviewer_changed'],
+            self::DeploymentPlaced => ['department_from', 'manager_changed', 'reviewer_changed', 'responsible_changed', 'days_changed', 'leads', 'why'],
+            self::DeploymentRenamed => ['name_changed', 'title_changed'],
             self::DepartmentChanged => ['what'],
             self::HoldPlaced, self::HoldLifted => ['hold', 'scope', 'why'],
             self::ScheduleMissed => ['schedule', 'slot', 'why'],

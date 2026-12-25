@@ -44,6 +44,25 @@
   ],
   "remaining": "Runs, memory and measured results come with the pieces work, memory and quality"
  },
+ "S1.4": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Staff/Officers.php backend/app/Http/Resources/Workforce/OfficerPart.php backend/resources/js/components/workforce/people/OfficerPart.vue",
+  "tests": [
+   "the_officer_is_told_as_its_own_center_tells_it_and_only_to_whoever_may_open_that_center",
+   "the_officer_of_the_law_shows_the_runs_of_its_own_page",
+   "an_office_that_opens_has_a_place_for_each_officer_and_one_that_was_retired_stays_so",
+   "an officer shows what its own center says and leads there"
+  ]
+ },
+ "S1.5": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Staff/WhoWorksOn.php backend/resources/js/components/workforce/shared/WhoWorksOn.vue backend/resources/js/pages/strategy/board/DecisionPage.vue backend/resources/js/pages/legal/OfficerPage.vue",
+  "tests": [
+   "the_older_centers_are_told_who_stands_behind_what_they_show_and_only_from_offices_that_are_open",
+   "the page of a decision leads to the employee behind it, in its own office, and asks nothing where the workforce is closed"
+  ],
+  "remaining": "A task of the older centers has no page of its own, only a line; its work opens in the workforce. The same on the phone"
+ },
  "S1.6": {
   "state": "partial",
   "evidence": "backend/app/Domain/Workforce/Governance/Acts.php backend/app/Domain/Workforce/Governance/Resolver.php backend/resources/js/pages/workforce/gov/GovernancePage.vue",
@@ -52,6 +71,15 @@
    "levels say what is done when asked and what is begun by itself, and what nobody ever does"
   ],
   "remaining": "What may be done, from which level and what never stand and are tested. The skills that do it belong to other pieces."
+ },
+ "D01": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Studio/RolesHere.php backend/app/Domain/Workforce/Studio/Proposals.php backend/app/Domain/Workforce/Studio/Beginnings.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/tests/Feature/Workforce/Studio/ProposalsOfStaffTest.php backend/resources/js/pages/workforce/studio/StudioPage.vue backend/resources/js/pages/workforce/studio/NewEmployeePage.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs",
+  "tests": [
+   "every_role_can_be_begun_in_every_kind_of_company_and_says_what_it_lacks",
+   "a_proposal_says_why_with_its_count_and_day_and_makes_nobody"
+  ],
+  "remaining": "The academy answers Contracts/Trials in its own piece; until it is joined every test reads as not done, and nobody passes on."
  },
  "D02": {
   "state": "tested",
@@ -101,6 +129,27 @@
    "stopping an office says first what it does, and every warning is confirmed",
    "the trail tells who did what and what changed in words, one it does not know as well"
   ]
+ },
+ "D08": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Staff/Organisation.php backend/resources/js/pages/workforce/people/OrganisationPage.vue backend/resources/js/pages/workforce/people/PersonPage.vue backend/resources/js/pages/workforce/people/MyWorkPage.vue",
+  "tests": [
+   "the_line_to_a_manager_and_to_a_reviewer_are_two_and_whoever_has_no_manager_follows_the_department",
+   "a_colleague_is_found_by_the_number_of_their_account_and_what_they_may_approve_says_why_not",
+   "whoever_was_given_work_says_that_they_do_it_and_only_once",
+   "an_assistant_works_for_its_person_alone_and_ends_with_them",
+   "an_assistant_rests_once_its_person_no_longer_reaches_the_office_whoever_answers_for_it"
+  ],
+  "remaining": "Meetings and personal assistance come with their own pieces"
+ },
+ "D09": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Studio/Builder.php backend/app/Domain/Workforce/Studio/Templates.php backend/app/Domain/Workforce/Studio/Proposals.php backend/app/Http/Controllers/Api/V1/Workforce/Studio/StudioController.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/pages/workforce/studio/StudioPage.vue backend/resources/js/pages/workforce/studio/VersionPage.vue backend/resources/js/pages/workforce/studio/TemplatesPage.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs",
+  "tests": [
+   "the_studio_tells_what_waits_and_where",
+   "a_template_keeps_terms_and_no_person_and_each_of_its_versions"
+  ],
+  "remaining": "The academy answers Contracts/Trials in its own piece; until it is joined every test reads as not done, and nobody passes on."
  },
  "D11": {
   "state": "partial",
@@ -183,14 +232,15 @@
   ]
  },
  "S4.1": {
-  "state": "partial",
-  "evidence": "The phone: mobile/lib/ui/screens/workforce/people/organisation_screen.dart",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Staff/Organisation.php backend/app/Domain/Workforce/Staff/DepartmentDesk.php backend/app/Domain/Workforce/Staff/StaffDesk.php backend/resources/js/pages/workforce/people/OrganisationPage.vue",
   "tests": [
-   "keeps a department whose parent is not in the list",
-   "gets a department of its own under another",
-   "closes a department and says where its people go"
-  ],
-  "remaining": "The phone half stands; the page of the web is under way."
+   "an_office_without_departments_has_its_owner_at_the_top_and_everybody_under_them",
+   "the_line_to_a_manager_and_to_a_reviewer_are_two_and_whoever_has_no_manager_follows_the_department",
+   "a_line_that_nobody_drew_never_goes_round_in_a_circle",
+   "the tree tells who stands under whom, who reviews, and that somebody no longer reaches the office",
+   "what_an_employee_is_to_review_goes_to_another_one_before_it_retires"
+  ]
  },
  "S4.2": {
   "state": "tested",
@@ -233,6 +283,28 @@
    "every_role_speaks_both_languages_and_stands_on_what_exists"
   ],
   "remaining": ""
+ },
+ "S4.7": {
+  "state": "tested",
+  "evidence": "backend/resources/workforce/roles/operations.php backend/app/Domain/Workforce/Studio/RolesHere.php backend/app/Domain/Workforce/Studio/RoleNeeds.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php",
+  "tests": [
+   "every_role_can_be_begun_in_every_kind_of_company_and_says_what_it_lacks"
+  ]
+ },
+ "S4.8": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Studio/RoleNeeds.php backend/app/Domain/Workforce/Studio/RolesHere.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/components/workforce/studio/RoleChoice.vue backend/resources/js/components/workforce/studio/RoleStands.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs",
+  "tests": [
+   "every_role_can_be_begun_in_every_kind_of_company_and_says_what_it_lacks",
+   "every_word_to_choose_from_is_there_in_both_languages"
+  ]
+ },
+ "S4.9": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Studio/Templates.php backend/app/Http/Controllers/Api/V1/Workforce/Studio/OfficeTemplatesController.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/pages/workforce/studio/TemplatesPage.vue backend/resources/js/pages/workforce/studio/TemplatePage.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs",
+  "tests": [
+   "a_template_keeps_terms_and_no_person_and_each_of_its_versions"
+  ]
  },
  "S5.1": {
   "state": "partial",
@@ -292,14 +364,35 @@
   "remaining": "Search and export come with their pieces"
  },
  "S5.7": {
-  "state": "partial",
-  "evidence": "The phone: mobile/lib/ui/screens/workforce/people/employee_screen.dart mobile/lib/ui/screens/workforce/people/move_sheet.dart",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Staff/Organisation.php backend/app/Domain/Workforce/Staff/Handover.php backend/app/Domain/Workforce/Staff/PromotionOfAnEmployee.php backend/resources/js/components/workforce/shared/MoveDialog.vue backend/resources/js/components/workforce/people/FormerPart.vue",
   "tests": [
-   "has its place changed with only what is another",
-   "that has work in hand is not retired before somebody takes over",
-   "goes to another office only where one is open, and is not carried along"
-  ],
-  "remaining": "The phone half stands: tree, supervisor, reviewer, moving, retiring and former membership; the page of the web is under way."
+   "a_manager_who_left_is_told_as_gone_and_their_place_as_one_to_fill",
+   "sixty_employees_cost_no_more_questions_than_two",
+   "a_promotion_says_first_what_it_changes_and_then_changes_it_with_its_reason",
+   "work_is_handed_over_while_something_runs_and_nothing_is_lost",
+   "a move says what it changes before it is done, and is sent with the reason and nothing that was only looked at",
+   "whoever_is_past_their_last_day_manages_and_answers_no_longer_and_hands_it_over_in_one_act",
+   "the_last_day_of_whoever_retired_is_told_by_the_clock_of_the_office",
+   "another_place_is_told_by_what_of_it_changed"
+  ]
+ },
+ "S5.8": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Studio/Proposals.php backend/app/Http/Controllers/Api/V1/Workforce/Studio/ProposalsController.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/tests/Feature/Workforce/Studio/ProposalsOfStaffTest.php backend/resources/js/components/workforce/studio/ProposalsPart.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs",
+  "tests": [
+   "work_that_waits_while_somebody_has_time_asks_for_nobody",
+   "what_a_reader_may_not_see_is_not_told_as_a_reason_and_what_is_there_already_is_named",
+   "a_proposal_says_why_with_its_count_and_day_and_makes_nobody"
+  ]
+ },
+ "S5.9": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Studio/ProposalAnswers.php backend/app/Domain/Workforce/Studio/Proposals.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/components/workforce/studio/ProposalsPart.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs",
+  "tests": [
+   "a_proposal_says_why_with_its_count_and_day_and_makes_nobody",
+   "a_proposal_is_taken_up_once_and_whoever_was_written_down_for_it_is_help_on_its_way"
+  ]
  },
  "S5.10": {
   "state": "tested",
@@ -309,6 +402,101 @@
    "a_record_of_another_office_is_not_there_whether_it_is_a_strangers_a_sisters_or_the_groups"
   ],
   "remaining": ""
+ },
+ "S6.1": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Studio/Beginnings.php backend/app/Domain/Workforce/Studio/Builder.php backend/app/Domain/Workforce/Studio/Steps.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/pages/workforce/studio/NewEmployeePage.vue backend/resources/js/components/workforce/shared/LookChoice.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs",
+  "tests": [
+   "a_beginning_is_shown_before_anybody_is_made"
+  ]
+ },
+ "S6.2": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Studio/Steps.php backend/app/Domain/Workforce/Studio/TermsInWords.php backend/app/Http/Controllers/Api/V1/Workforce/Studio/StudioController.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/components/workforce/studio/StepForm.vue backend/resources/js/lib/workforce/studio.js backend/resources/js/lib/workforce/studio.test.mjs backend/resources/js/pages/workforce/studio/studioPages.test.mjs",
+  "tests": [
+   "every_word_to_choose_from_is_there_in_both_languages",
+   "a_beginning_is_shown_before_anybody_is_made"
+  ],
+  "remaining": "An event to begin at can be taken out and not chosen: the list of events has to be named by the piece that hears them (ops). Everything else of the row is written, shown and tested."
+ },
+ "S6.3": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Studio/WordsThatGive.php backend/app/Domain/Workforce/Staff/TermsCheck.php backend/app/Domain/Workforce/Studio/Comparison.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/components/workforce/studio/StepForm.vue",
+  "tests": [
+   "words_that_read_like_a_permission_are_not_kept",
+   "words_that_got_through_still_open_nothing",
+   "instructions_are_read_by_who_writes_or_decides_and_two_writers_do_not_overwrite_each_other"
+  ]
+ },
+ "S6.4": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Studio/Builder.php backend/app/Domain/Workforce/Studio/Preview.php backend/app/Domain/Workforce/Studio/Comparison.php backend/app/Http/Controllers/Api/V1/Workforce/Studio/VersionPagesController.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/pages/workforce/studio/VersionPage.vue backend/resources/js/pages/workforce/studio/PreviewPage.vue backend/resources/js/pages/workforce/studio/ComparePage.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs",
+  "tests": [
+   "the_next_stage_is_named_with_who_gives_it_and_what_stands_in_the_way",
+   "what_is_promised_before_is_what_is_decided_at_work",
+   "whoever_has_work_in_hand_is_moved_with_it_and_retires_without_it"
+  ],
+  "remaining": "The academy answers Contracts/Trials in its own piece; until it is joined every test reads as not done, and nobody passes on."
+ },
+ "S6.5": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Studio/Comparison.php backend/app/Http/Controllers/Api/V1/Workforce/Studio/VersionPagesController.php backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/pages/workforce/studio/ComparePage.vue backend/resources/js/components/workforce/shared/VersionChanges.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs backend/tests/Feature/Workforce/Studio/WhoSaysYesToWhatTest.php",
+  "tests": [
+   "a_version_is_approved_by_somebody_else_as_it_was_read_and_a_material_change_goes_the_whole_way_again",
+   "the_studio_tells_what_waits_and_where",
+   "whoever_has_work_in_hand_is_moved_with_it_and_retires_without_it",
+   "a_draft_that_keeps_its_skills_changes_none_of_them_and_a_newer_version_of_one_says_so",
+   "an_approval_is_of_the_name_and_the_place_that_were_read"
+  ]
+ },
+ "S6.6": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Studio/Beginnings.php backend/app/Domain/Workforce/Studio/Templates.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/resources/js/components/workforce/studio/BeginWith.vue backend/tests/Feature/Workforce/Studio/WhoSaysYesToWhatTest.php",
+  "tests": [
+   "a_copy_takes_terms_along_and_nothing_else",
+   "whoever_wrote_words_that_nobody_approved_does_not_approve_them_in_a_copy_or_from_a_template"
+  ]
+ },
+ "S6.7": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Studio/Proposals.php backend/app/Domain/Workforce/Studio/Builder.php backend/app/Domain/Workforce/Studio/ProposalAnswers.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/pages/workforce/studio/StudioPage.vue backend/resources/js/pages/workforce/studio/VersionPage.vue backend/resources/js/components/workforce/studio/NextStage.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs",
+  "tests": [
+   "a_proposal_says_why_with_its_count_and_day_and_makes_nobody",
+   "nobody_works_because_they_have_a_name",
+   "whoever_has_work_in_hand_is_moved_with_it_and_retires_without_it"
+  ],
+  "remaining": "The academy answers Contracts/Trials in its own piece; until it is joined every test reads as not done, and nobody passes on."
+ },
+ "S6.8": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Contracts/Trials.php backend/app/Domain/Workforce/Staff/StaffDesk.php backend/app/Domain/Workforce/Studio/Builder.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/resources/js/components/workforce/studio/NextStage.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs",
+  "tests": [
+   "nobody_works_because_they_have_a_name",
+   "the_next_stage_is_named_with_who_gives_it_and_what_stands_in_the_way"
+  ],
+  "remaining": "The academy answers Contracts/Trials in its own piece; until it is joined every test reads as not done, and nobody passes on."
+ },
+ "S6.9": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Studio/Approvers.php backend/app/Http/Controllers/Api/V1/Workforce/Studio/ApproversController.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/components/workforce/studio/ApproversPart.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs backend/tests/Feature/Workforce/Studio/WhoSaysYesToWhatTest.php",
+  "tests": [
+   "an_employee_of_law_is_approved_by_whoever_was_named_for_it_and_until_then_by_who_governs",
+   "every_sensitive_role_has_its_approver_whatever_it_is_called",
+   "whoever_has_terms_in_force_comes_into_a_field_only_by_who_approves_for_it",
+   "nobody_takes_what_they_wrote_themselves_into_a_field",
+   "whoever_was_named_and_can_approve_no_more_is_not_told_as_the_one_who_does"
+  ]
+ },
+ "S6.10": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Studio/Proposals.php backend/tests/Feature/Workforce/Studio/ProposalsOfStaffTest.php backend/resources/js/components/workforce/studio/ProposalsPart.vue backend/resources/js/pages/workforce/studio/studioPages.test.mjs",
+  "tests": [
+   "work_that_waits_while_somebody_has_time_asks_for_nobody",
+   "an_employee_whose_role_has_the_skill_is_taught_it_before_another_is_taken_in",
+   "two_who_do_the_same_are_named_when_one_of_them_does_nothing",
+   "two_with_the_same_skills_for_different_brands_or_for_one_person_each_are_not_two_who_do_the_same",
+   "an_assistant_of_one_person_is_no_free_hand_of_the_office"
+  ]
  },
  "S7.1": {
   "state": "tested",
@@ -560,31 +748,81 @@
   "remaining": "The same on the phone"
  },
  "S10.1": {
-  "state": "partial",
-  "evidence": "The phone: mobile/lib/ui/screens/workforce/people/people_screen.dart mobile/lib/ui/screens/workforce/people/person_screen.dart",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Staff/PeopleDesk.php backend/app/Http/Resources/Workforce/PeopleAnswer.php backend/resources/js/pages/workforce/people/PeoplePage.vue",
   "tests": [
-   "finds a colleague by their account, among those who left as well",
-   "chooses among the colleagues where the list of candidates is closed"
-  ],
-  "remaining": "The phone half stands; the page of the web is under way."
+   "a_colleague_is_found_by_the_number_of_their_account_and_what_they_may_approve_says_why_not",
+   "a_colleague_who_lost_the_company_is_told_so_and_their_work_goes_to_another",
+   "taking somebody in chooses among those who reach the office already"
+  ]
  },
  "S10.2": {
-  "state": "partial",
-  "evidence": "The phone: mobile/lib/ui/screens/workforce/parts/who.dart",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Staff/Organisation.php backend/resources/js/components/workforce/shared/WhoLine.vue backend/app/Domain/Workforce/Orders/OrderRights.php",
   "tests": [
-   "are told apart by a word wherever they stand",
-   "differs by shape and by word"
-  ],
-  "remaining": "On the screens of the phone they are told apart by shape and word; rights and trail are proven by the server pieces, the page of the web is under way."
+   "an_employee_never_says_that_something_was_done_outside_and_its_result_waits_for_a_person_who_shows_it",
+   "the tree tells who stands under whom, who reviews, and that somebody no longer reaches the office"
+  ]
  },
  "S10.3": {
-  "state": "partial",
-  "evidence": "The phone: mobile/lib/ui/screens/workforce/people/person_screen.dart",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Staff/PeopleDesk.php backend/resources/js/composables/usePeopleActs.js backend/resources/js/components/workforce/people/StandingMark.vue",
   "tests": [
-   "says themselves whether they are there",
-   "of whom nobody knows whether they are there is said to be not known"
+   "how_somebody_stands_is_said_by_themselves_and_is_not_known_until_they_did",
+   "a_colleague_is_found_by_the_number_of_their_account_and_what_they_may_approve_says_why_not",
+   "a colleague is found by the number of the account and offered what may be done",
+   "whoever_begins_later_is_told_so_and_is_offered_what_can_be_done"
+  ]
+ },
+ "S10.4": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Orders/OrderBoard.php backend/resources/js/pages/workforce/people/MyWorkPage.vue",
+  "tests": [
+   "a_question_goes_back_to_whoever_gave_the_work_and_the_answer_brings_it_back",
+   "what is mine is accepted and declined in the office it belongs to"
+  ]
+ },
+ "S10.5": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Orders/OrderBoard.php backend/app/Domain/Workforce/Orders/OrderRights.php backend/app/Http/Controllers/Api/V1/Workforce/People/WorkInHandController.php backend/resources/js/composables/useWorkActs.js",
+  "tests": [
+   "whoever_was_given_work_says_that_they_do_it_and_only_once",
+   "a_declined_piece_of_work_says_why_and_waits_with_whoever_gave_it",
+   "evidence_is_put_beside_the_work_and_moves_nothing",
+   "what_was_done_outside_is_said_by_a_person_with_a_day_and_something_that_shows_it",
+   "work_that_waits_for_the_review_of_a_colleague_goes_to_another_reviewer_before_they_leave",
+   "an_acceptance_stands_for_the_aim_it_was_given_on",
+   "one_piece_of_work_is_counted_once_and_what_stayed_in_one_respect_was_not_handed_over",
+   "a_look_that_waits_for_a_colleague_whose_last_day_is_over_is_asked_of_whoever_reviews_now"
+  ]
+ },
+ "S10.6": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Orders/OrderBoard.php backend/database/migrations/2027_07_08_091000_a_colleague_accepts_declines_and_says_what_happened_outside.php",
+  "tests": [
+   "what_was_done_outside_is_said_by_a_person_with_a_day_and_something_that_shows_it",
+   "an_employee_never_says_that_something_was_done_outside_and_its_result_waits_for_a_person_who_shows_it",
+   "the_table_itself_takes_no_word_of_an_employee_that_something_happened_outside"
+  ]
+ },
+ "S10.7": {
+  "state": "tested",
+  "evidence": "backend/app/Http/Controllers/Api/V1/Workforce/People/ColleaguesController.php backend/resources/js/pages/workforce/people/PersonPage.vue",
+  "tests": [
+   "a_colleague_is_found_by_the_number_of_their_account_and_what_they_may_approve_says_why_not",
+   "a colleague is found by the number of the account and offered what may be done"
+  ]
+ },
+ "S10.8": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Orders/OrderList.php backend/app/Domain/Workforce/Orders/OrderNotices.php backend/app/Domain/Workforce/Staff/Handover.php backend/resources/js/pages/workforce/people/MyWorkPage.vue",
+  "tests": [
+   "work_is_handed_over_while_something_runs_and_nothing_is_lost",
+   "a_colleague_who_lost_the_company_is_told_so_and_their_work_goes_to_another",
+   "what is mine is accepted and declined in the office it belongs to",
+   "an_employee_whose_manager_reviewer_or_answering_person_changed_reads_who_did_it_and_what_it_came_of"
   ],
-  "remaining": "The phone half stands; the page of the web is under way."
+  "remaining": "Meetings and their action points come with the piece for meetings"
  },
  "S12.1": {
   "state": "tested",
@@ -1185,6 +1423,16 @@
    "closes with a right that is taken away while it is read"
   ]
  },
+ "S20.4": {
+  "state": "partial",
+  "evidence": "backend/resources/js/pages/workforce/people/EmployeePage.vue backend/resources/js/lib/workforce/employeeParts.js",
+  "tests": [
+   "a_shared_employee_is_told_in_each_office_by_what_it_is_there",
+   "an employee is told with its lines, its work and its results, and only the acts the server offers",
+   "who_stands_behind_a_task_or_a_decision_is_told_to_whoever_may_open_it"
+  ],
+  "remaining": "One page of an employee; those of a task, an approval and a report are of work and governance. The same on the phone"
+ },
  "S21.1": {
   "state": "implemented",
   "evidence": "backend/resources/js/office/stage/rooms.js backend/resources/js/office/stage/walls.js backend/resources/js/office/stage/light.js backend/resources/js/office/stage/dress.js tools/office/space/interior.py backend/resources/office/NOTICES.md",
@@ -1523,6 +1771,16 @@
   ],
   "remaining": ""
  },
+ "M2": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Skills/SkillDesk.php backend/app/Domain/Workforce/Governance/Resolver.php backend/app/Domain/Workforce/Studio/Preview.php backend/tests/Feature/Workforce/Studio/FromANameToWorkTest.php backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php backend/resources/js/pages/workforce/studio/PreviewPage.vue",
+  "tests": [
+   "nobody_works_because_they_have_a_name",
+   "words_that_got_through_still_open_nothing",
+   "what_is_promised_before_is_what_is_decided_at_work"
+  ],
+  "remaining": "The academy answers Contracts/Trials in its own piece; until it is joined every test reads as not done, and nobody passes on."
+ },
  "M3": {
   "state": "partial",
   "evidence": "backend/app/Domain/Workforce/Work/PutsTogether.php",
@@ -1561,6 +1819,13 @@
    "awaits no page that is here, nor one that stays on the web"
   ],
   "remaining": "No second navigation on web or phone; 21 pages named in mobile/test/workforce_still_to_come.dart are not on the phone yet."
+ },
+ "S30.3": {
+  "state": "tested",
+  "evidence": "docs/v6/WORKFORCE_ORGANIZATION_AND_STUDIO.md docs/v6/data/studio.md backend/tests/Feature/Workforce/Studio/StudioAddressesTest.php",
+  "tests": [
+   "nothing_of_one_office_is_known_in_another"
+  ]
  },
  "S30.4": {
   "state": "tested",
@@ -1601,6 +1866,17 @@
    "every_role_speaks_both_languages_and_stands_on_what_exists"
   ],
   "remaining": ""
+ },
+ "A3.1": {
+  "state": "partial",
+  "evidence": "backend/resources/js/pages/workforce/people/EmployeePage.vue backend/app/Domain/Workforce/Staff/EmployeeHistory.php backend/resources/js/components/workforce/people/HistoryPart.vue backend/resources/js/components/workforce/people/TermsPart.vue backend/resources/js/components/workforce/people/PerformancePart.vue",
+  "tests": [
+   "its_history_says_what_was_done_by_whom_and_why",
+   "a part that fails, is closed or is not there yet never takes the page with it",
+   "its history says who, when and why, and goes further back",
+   "each_kind_of_promotion_and_a_return_keeps_its_own_reason_in_the_history"
+  ],
+  "remaining": "Training comes with the academy as one line in employeeParts.js; performance shows once quality is joined; talk once its page is registered"
  },
  "A3.2": {
   "state": "tested",

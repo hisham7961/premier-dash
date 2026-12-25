@@ -29,7 +29,7 @@ const isOver = computed(() => ['completed', 'closed', 'cancelled'].includes(prop
 </script>
 
 <template>
-  <li class="order" :class="{ 'order--wide': !compact }">
+  <li class="order" :class="{ 'order--wide': !compact, 'order--own': own && !compact }">
     <div class="order__what">
       <p class="order__title"><OpenableName :to="order.to ?? null"><bdi>{{ inLocale(order, 'title', locale) }}</bdi></OpenableName></p>
       <p class="order__about">
@@ -56,5 +56,6 @@ const isOver = computed(() => ['completed', 'closed', 'cancelled'].includes(prop
 .order__due--late { color: var(--danger-text); font-weight: 600; }
 @media (min-width: 760px) {
     .order--wide { grid-template-columns: minmax(0, 1fr) minmax(180px, 260px) 150px; align-items: center; }
+    .order--own { grid-template-columns: minmax(0, 1fr) 150px; }
 }
 </style>

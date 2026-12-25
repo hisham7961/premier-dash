@@ -84,7 +84,7 @@ final class HttpCompanyScopeTest extends TestCase
                 .'`odoo_connection_id` and gated by the administrative permission on the route, '
                 .'not by the company grant.',
         ],
-        'Controllers/Api/V1/Workforce/Board/OrdersController.php::found' => [
+        'Controllers/Api/V1/Workforce/Board/ActsOnOrders.php::found' => [
             'kind' => 'narrowed',
             'why' => 'The order is found inside the office of the address, which the door opened, and the task '
                 .'is the one beside it. Whether its words may be read is asked of `WorkIsAbout` afterwards.',

@@ -4,13 +4,14 @@
  * or gone, the questions offered, the box to write in and, where this device and the assistant allow it, to speak
  * into. What is asked and answered is kept by `useAsking`; what stands before the first question is the page's.
  */
-import { useId } from 'vue';
+import { computed, useId } from 'vue';
 import AnswerTurn from './AnswerTurn.vue';
 import DictationNote from './DictationNote.vue';
 import StateBlock from './StateBlock.vue';
 import UiButton from './UiButton.vue';
 import UiIcon from './UiIcon.vue';
 import UiTextArea from './UiTextArea.vue';
+import WhoWorksOn from './workforce/shared/WhoWorksOn.vue';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -33,6 +34,9 @@ const { t } = useI18n();
 const id = useId();
 const { messages, question, sending, speaking, opening, thread, canReadAloud, offered, ask, readAloud } = props.asking;
 
+/** The specialist who gave the last answer, for the employees who work with what it knows. */
+const answeredBy = computed(() => messages.value.findLast((message) => message.answered_by?.agent)?.answered_by.agent ?? null);
+
 function send() {
     props.dictation?.forget();
     ask();
@@ -47,6 +51,7 @@ function send() {
       <StateBlock v-else-if="opening" :state="opening" @retry="$emit('again')" />
       <slot v-else-if="messages.length === 0" name="start" />
       <AnswerTurn v-for="message in messages" :key="message.id" :message="message" :speaking="speaking" :can-read-aloud="canReadAloud" @speak="readAloud" />
+      <WhoWorksOn kind="specialist" :which="answeredBy" />
       <div v-if="sending" class="busy-bar" role="progressbar" :aria-label="t('ask.thinking')" />
     </div>
     <div v-if="offered.length > 0" class="asking__offered">
