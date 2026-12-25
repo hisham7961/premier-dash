@@ -990,8 +990,8 @@ final class UserAdminController extends Controller
             'other_companies' => $companies->count() - count($shown),
             'implicit_companies' => $implicit,
             // Each with its direction, because a revoke and a grant look nothing alike to an
-            // administrator and the flat list of keys could not tell them apart.
-            'permission_overrides' => $user->permissionOverrides->map(fn (Permission $p): array => [
+            // administrator and the flat list of keys could not tell them apart. By name, so that they keep their places.
+            'permission_overrides' => $user->permissionOverrides->sortBy('key')->map(fn (Permission $p): array => [
                 'key' => $p->key,
                 'granted' => (bool) $p->pivot->granted,
             ])->values()->all(),
