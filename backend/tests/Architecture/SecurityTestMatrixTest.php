@@ -140,8 +140,8 @@ final class SecurityTestMatrixTest extends TestCase
     {
         $named = [];
 
-        // And the page each part of the strategic center has about its records and who may open them.
-        $ofTheCenter = array_map(static fn (string $page): string => 'docs/v5/data/'.basename($page), glob(base_path('../docs/v5/data/*.md')) ?: []);
+        // And the page each part of the strategic center and of the workforce center has about its records and who may open them.
+        $ofTheCenter = array_map(static fn (string $page): string => (string) strstr($page, 'docs/v'), glob(base_path('../docs/v[56]/data/*.md')) ?: []);
 
         foreach ($ofTheCenter as $page) {
             $this->assertEveryTestIsThere($this->document($page), $page);

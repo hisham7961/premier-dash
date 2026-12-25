@@ -41,7 +41,7 @@ class WorkforceOrder extends Model
         return [
             'stage' => Stage::class, 'input' => 'array', 'expects' => 'array', 'sources' => 'array', 'limits' => 'array',
             'due_at' => 'immutable_datetime', 'stage_at' => 'immutable_datetime', 'retry_at' => 'immutable_datetime', 'look_on' => 'immutable_date',
-            'office_id' => 'integer', 'on_behalf_of' => 'integer', 'depth' => 'integer', 'attempts' => 'integer', 'plan_version' => 'integer', 'lock_version' => 'integer',
+            'office_id' => 'integer', 'on_behalf_of' => 'integer', 'came_from_id' => 'integer', 'depth' => 'integer', 'attempts' => 'integer', 'plan_version' => 'integer', 'lock_version' => 'integer',
         ];
     }
 

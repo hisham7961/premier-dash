@@ -88,22 +88,22 @@ final class OfficesInTheCenterTest extends TestCase
     public function an_office_is_opened_by_whoever_administers_it_for_every_company_of_it(): void
     {
         $new = $this->legalEntity(null, ['name' => 'Fourth House', 'name_ar' => 'الدار الرابعة']);
-        $this->open($this->insider, ['companies' => [$new->id]])->assertNotFound();
+        $this->open($this->insider, ['legal_entities' => [$new->id]])->assertNotFound();
         $this->letInto($this->insider, $new);
 
-        $answer = $this->open($this->insider, ['companies' => [$new->id]])->assertCreated();
+        $answer = $this->open($this->insider, ['legal_entities' => [$new->id]])->assertCreated();
         $row = collect($answer->json('data.offices'))->first(static fn (array $one): bool => $one['companies'][0]['id'] === $new->id);
         $this->assertSame(['off', 'off', ['turn']], [$row['state'], $row['why'], $row['may']]);
 
         // Asked again it is the same one.
-        $this->open($this->insider, ['companies' => [$new->id]])->assertCreated();
+        $this->open($this->insider, ['legal_entities' => [$new->id]])->assertCreated();
         $this->assertSame(1, $this->pastTheDoors(static fn (): int => WorkforceOffice::query()->where('legal_entity_id', $new->id)->count()));
 
-        $this->open($this->insider, ['companies' => [$new->id, $this->theirs->id], 'name_en' => 'Mine', 'name_ar' => 'لي'])->assertNotFound();
-        $this->open($this->half, ['companies' => [$this->twoBooks->id]])->assertForbidden();
-        $this->open($this->insider, ['companies' => [$new->id, $this->ours->id]])->assertUnprocessable();
-        $this->open($this->insider, ['companies' => [$new->id, $this->ours->id], 'name_en' => 'Two Houses', 'name_ar' => 'الداران'])->assertCreated();
-        $this->open($this->userWith([P::WORKFORCE_VIEW], [$this->books['ours']->id]), ['companies' => [$this->ours->id]])->assertForbidden();
+        $this->open($this->insider, ['legal_entities' => [$new->id, $this->theirs->id], 'name_en' => 'Mine', 'name_ar' => 'لي'])->assertNotFound();
+        $this->open($this->half, ['legal_entities' => [$this->twoBooks->id]])->assertForbidden();
+        $this->open($this->insider, ['legal_entities' => [$new->id, $this->ours->id]])->assertUnprocessable();
+        $this->open($this->insider, ['legal_entities' => [$new->id, $this->ours->id], 'name_en' => 'Two Houses', 'name_ar' => 'الداران'])->assertCreated();
+        $this->open($this->userWith([P::WORKFORCE_VIEW], [$this->books['ours']->id]), ['legal_entities' => [$this->ours->id]])->assertForbidden();
     }
 
     #[Test]

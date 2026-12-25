@@ -108,6 +108,31 @@ final class WhatAnOfficeHoldsTest extends TestCase
         )?->name_en));
     }
 
+    #[Test]
+    public function an_order_keeps_how_it_is_to_be_done_where_it_came_from_and_why_it_rests(): void
+    {
+        $deployment = $this->employ($this->oursOffice, as: ['template_key' => 'finance.analyst', 'template_version' => 2, 'about_en' => 'Reads the margin.', 'about_ar' => 'تقرأ الهامش.']);
+        $input = ['from' => '2027-06-01', 'to' => '2027-06-30'];
+        $order = $this->order($this->oursOffice, $deployment, [
+            'kind' => 'scheduled', 'asked_by_user_id' => null, 'came_from' => 'schedule', 'came_from_id' => 12, 'skill_key' => 'profit.margin', 'playbook_key' => 'finance.month',
+            'input' => $input, 'input_digest' => hash('sha256', (string) json_encode($input)), 'expected_outcome' => 'One table', 'stage' => 'blocked', 'stage_reason' => 'costs_are_missing', 'stage_note' => 'Two products',
+        ]);
+
+        $this->assertEquals([$input, 'profit.margin', 'finance.month', 12, 'One table', 'costs_are_missing', 'Two products'], [
+            $order->input, $order->skill_key, $order->playbook_key, $order->came_from_id, $order->expected_outcome, $order->stage_reason, $order->stage_note,
+        ]);
+        $this->assertSame(['finance.analyst', 2, 'تقرأ الهامش.'], $this->pastTheDoors(static function () use ($deployment): array {
+            $employee = WorkforceEmployee::query()->findOrFail($deployment->employee_id);
+
+            return [$employee->template_key, $employee->template_version, $employee->about_ar];
+        }));
+
+        // Work that rests without a reason, and an order that came from nowhere, are not kept.
+        $this->refused(static fn () => DB::table('workforce_orders')->where('id', $order->id)->update(['stage_reason' => null]));
+        $this->refused(static fn () => DB::table('workforce_orders')->where('id', $order->id)->update(['came_from_id' => null]));
+        $this->refused(fn () => $this->order($this->oursOffice, $deployment, ['asked_by_user_id' => null]));
+    }
+
     private function refused(\Closure $work): void
     {
         try {

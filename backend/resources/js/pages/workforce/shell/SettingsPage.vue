@@ -59,7 +59,7 @@ function turn(office) {
 
 const openFor = (office) => dialog.ask({
     title: word('openFor', { company: asWritten(nameOf(office)) }), body: word('openForBody'), action: word('open'), said: word('opened'), fields: [],
-    send: () => workforce.openOffice({ companies: [office.companies[0].id] }),
+    send: () => workforce.openOffice({ legal_entities: [office.companies[0].id] }),
 });
 
 /** Every company somebody holds completely stands in the list, with an office or without. */
@@ -70,7 +70,7 @@ const openGroup = () => dialog.ask({
         { key: 'name', type: 'both', label: word('groupName'), required: true },
         { key: 'companies', type: 'several', label: word('groupCompanies'), hint: word('groupHint'), options: companies.value, required: true },
     ],
-    send: ({ name, name_ar: nameAr, companies: chosen }) => workforce.openOffice({ name_en: name, name_ar: nameAr, companies: chosen }),
+    send: ({ name, name_ar: nameAr, companies: chosen }) => workforce.openOffice({ name_en: name, name_ar: nameAr, legal_entities: chosen }),
 });
 
 const columns = computed(() => [...['office', 'kind', 'companies', 'state'].map((key) => ({ key, label: word(key), nothing: (row) => key === 'companies' && row.kind !== 'group' })), ...(rows.value.some(({ may }) => may.some((act) => act !== 'enter')) ? [{ key: 'act', label: word('act') }] : [])]);

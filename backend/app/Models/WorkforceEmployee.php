@@ -36,7 +36,7 @@ class WorkforceEmployee extends Model
 
     protected function casts(): array
     {
-        return ['look' => 'array', 'retired_at' => 'immutable_datetime', 'home_office_id' => 'integer', 'for_user_id' => 'integer'];
+        return ['look' => 'array', 'retired_at' => 'immutable_datetime', 'home_office_id' => 'integer', 'for_user_id' => 'integer', 'template_version' => 'integer'];
     }
 
     public function displayName(string $language): string

@@ -41,7 +41,7 @@ final class OfficesController extends Controller
     public function store(OpenOfficeRequest $request): JsonResponse
     {
         $by = $request->user();
-        $asked = array_map(intval(...), array_values($request->validated('companies')));
+        $asked = array_map(intval(...), array_values($request->validated('legal_entities')));
 
         // A company they may not know of is not there, before anything else is said.
         if ($by->isFromOutside() || array_diff($asked, LegalEntityContext::grantedTo($by)) !== []) {
