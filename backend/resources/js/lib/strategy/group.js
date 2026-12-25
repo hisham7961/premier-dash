@@ -42,6 +42,14 @@ export const optionAt = ({ id, company_id: company }) => pageOf(`/strategy/capit
 /** Whether a line over several companies has anything about this one: a value, a figure, or one for each of its books. */
 export const isTold = ({ fact }) => fact !== null && ((fact.value ?? null) !== null || isAvailable(fact.figure?.metric) || (fact.figure?.parts ?? []).length > 0);
 
+/** What an owner asks for first. The other lines follow in the order the server sends them. */
+const FIRST = ['plans.health', 'guard.incidents', 'board.decisions', 'group.capital', 'chances.open', 'plans.late', 'presence.score'];
+export const inOrder = (lines) => {
+    const place = ({ key }) => (FIRST.findIndex((one) => key.startsWith(one)) + 1) || FIRST.length + 1;
+
+    return [...lines].sort((one, other) => place(one) - place(other));
+};
+
 /** `2026-09` or a first day as a month in words. */
 export const monthOf = (month, locale) => (month ? formatBucket(month.length === 7 ? `${month}-01` : month, 'month', locale, { long: true }) : null);
 

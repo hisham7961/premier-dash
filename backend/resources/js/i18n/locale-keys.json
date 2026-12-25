@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 24923,
-    "web_count": 22501,
-    "handset_count": 19099,
+    "count": 24925,
+    "web_count": 22503,
+    "handset_count": 19100,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -2308,6 +2308,7 @@
         "assistant.noConversations",
         "assistant.notReady",
         "assistant.offer.draft",
+        "assistant.offer.drafted",
         "assistant.offer.failed",
         "assistant.offer.kicker",
         "assistant.offer.made",
@@ -21035,6 +21036,7 @@
         "strategy.look.coverage.lastIs",
         "strategy.look.coverage.lead",
         "strategy.look.coverage.next",
+        "strategy.look.coverage.noNext",
         "strategy.look.coverage.none",
         "strategy.look.coverage.noneFollowed",
         "strategy.look.coverage.notTried",

@@ -47,7 +47,7 @@ const columns = computed(() => [
 ]);
 /** The last try with what became of it, or why there is none. */
 function lastOf(item) {
-    if (item.stands.code === 'suggested') return '–';
+    if (item.stands.code === 'suggested') return word('notTried');
     if (item.last.asked_at === null) return ['snoozed', 'paused'].includes(item.stands.code) ? words.trouble(item) : word('notTried');
 
     return word('lastIs', { when: words.at(item.last.asked_at), what: said(item.last.reason, locale.value) ?? said(item.last.came_to, locale.value) ?? '–' });
@@ -55,7 +55,7 @@ function lastOf(item) {
 const rows = computed(() => (all.value?.items ?? []).filter((item) => filters.value.stands === '' || item.stands.code === filters.value.stands).map((item) => ({
     id: item.id, item, name: item.name, of: [said(item.kind, locale.value), inLocale(item.list, 'name', locale.value)].join('. '),
     seen: words.at(item.seen_at) ?? t('strategy.look.item.notSeen'),
-    last: lastOf(item), next: item.next_at && Date.parse(item.next_at) <= Date.now() ? word('due') : words.at(item.next_at) ?? '–',
+    last: lastOf(item), next: item.next_at && Date.parse(item.next_at) <= Date.now() ? word('due') : words.at(item.next_at) ?? word('noNext'),
 })));
 const cost = computed(() => [
     { key: 'pages', label: word('pagesRead'), value: count(all.value.cost.pages), sentence: true },

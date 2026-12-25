@@ -90,7 +90,7 @@ export default {
         subtitle: 'Questions about the strategy of one company, answered from its records with their sources.',
         officer: 'What the adviser does by itself',
         about: 'About {name}',
-        body: 'The answer covers this company only, as far as its records are open to you. Suggestions, forecasts, drafts, approved decisions and measured results are marked as what they are. The adviser approves nothing and carries nothing out.',
+        body: 'The answer covers this company only, as far as its records are open to you. The adviser approves nothing and carries nothing out.',
         placeholder: 'Ask about the strategy of this company',
         closed: 'Nothing can be asked now',
         without: 'What needs no assistant is open as always:',

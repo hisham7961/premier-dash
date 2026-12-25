@@ -36,7 +36,7 @@ const rows = computed(() => runs.value.map((run) => ({
 
 <template>
   <CenterRegion :title="word('title')" :resource="resource" :is-empty="() => rows.length === 0" :empty="word('none')">
-    <DataTable :columns="columns" :rows="rows" :row-to="(row) => at(row.id)">
+    <DataTable :columns="columns" :rows="rows" :most="5" :row-to="(row) => at(row.id)">
       <template #cell-state="{ row }"><StatusChip :tone="RUN_TONES[row.state]" :label="word(`states.${row.state}`)" /></template>
       <template #cell-came="{ row }">{{ isolateFigures(row.came) }}</template>
     </DataTable>

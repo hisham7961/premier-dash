@@ -82,7 +82,7 @@ class MandateFacts extends StatelessWidget {
                 when said.isNotEmpty) ...[
               const SizedBox(height: 7),
               Text(t(why), style: Theme.of(context).textTheme.bodySmall),
-              ProseText(said),
+              ProseText(named(said)),
             ],
         ],
       ],

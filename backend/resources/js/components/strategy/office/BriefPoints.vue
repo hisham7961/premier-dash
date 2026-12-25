@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import EvidenceList from '../EvidenceList.vue';
+import FirstFew from '../../FirstFew.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
 import RowList from '../../legal/RowList.vue';
 import SeverityChip from '../SeverityChip.vue';
@@ -21,6 +22,8 @@ const props = defineProps({
     evidence: { type: Object, default: null },
     /** `useBriefWork`, where this reader makes something of a point. */
     work: { type: Object, default: null },
+    /** How many are in view until somebody asks for the others. What presses most comes first. */
+    most: { type: Number, default: 10 },
 });
 
 const { t, locale } = useI18n();
@@ -49,11 +52,25 @@ const rows = computed(() => props.facts.map((fact) => {
 </script>
 
 <template>
-  <RowList :rows="rows">
-    <template #within="{ row }"><FoldedPart v-if="row.evidence" :label="word('brief.evidence')"><EvidenceList :evidence="row.evidence" /></FoldedPart></template>
-    <template #aside="{ row }"><SeverityChip v-if="row.fact.severity" :severity="row.fact.severity" /></template>
-    <template v-if="work?.mayFollowUp.value" #acts="{ row }">
-      <UiButton size="sm" variant="ghost" :aria-label="word('acts.followUpOf', { what: row.said })" :loading="work.dialog.opening.value === row.key" @click="work.followUp(row.fact)">{{ word('acts.followUp') }}</UiButton>
-    </template>
-  </RowList>
+  <FirstFew v-slot="{ rows: shown }" :rows="rows" :most="most">
+    <RowList :rows="shown">
+      <template #within="{ row }"><FoldedPart v-if="row.evidence" :label="word('brief.evidence')"><EvidenceList :evidence="row.evidence" /></FoldedPart></template>
+      <template #aside="{ row }">
+        <div class="beside">
+          <!-- That nothing presses needs no chip on every point. -->
+          <SeverityChip v-if="row.fact.severity && row.fact.severity !== 'low'" :severity="row.fact.severity" />
+          <UiButton v-if="work?.mayFollowUp.value" size="sm" variant="ghost" :aria-label="word('acts.followUpOf', { what: row.said })" :loading="work.dialog.opening.value === row.key" @click="work.followUp(row.fact)">{{ word('acts.followUp') }}</UiButton>
+        </div>
+      </template>
+    </RowList>
+  </FirstFew>
 </template>
+
+<style scoped>
+.beside { display: flex; align-items: center; gap: 4px 8px; margin-block: -4px; }
+@media (max-width: 640px) {
+    /* Beneath the point, and in line with its words where the button stands alone. */
+    .beside { flex-basis: 100%; margin-block: -4px -6px; }
+    .beside > button:first-child { margin-inline-start: -11px; }
+}
+</style>

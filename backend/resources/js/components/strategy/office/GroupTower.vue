@@ -7,6 +7,7 @@ import { computed, ref, watch } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
 import CompareTable from '../CompareTable.vue';
 import FactValue from '../FactValue.vue';
+import FirstFew from '../../FirstFew.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
@@ -50,17 +51,21 @@ const isOne = computed(() => (read.data.value?.meta.last_page ?? 1) === 1);
       <div class="group">
         <section v-for="one in tablesOf(answer.data)" :key="one.key" class="group__question">
           <h3>{{ one.name }}</h3>
-          <CompareTable :things="thingsOf(answer.data.companies)" :lines="one.lines" :caption="one.name">
-            <template v-for="line in one.lines" :key="line.key" #[`cell-${line.key}`]="{ fact: card, thing }">
-              <div v-if="card" class="group__cell">
-                <StatusChip v-if="TONES[card.state]" :tone="TONES[card.state]" :label="t(`strategy.parts.tower.${card.state}`)" />
-                <FactValue v-if="card.figure || card.count" :fact="{ figure: card.figure, count: card.count }" />
-                <OpenableLink v-if="card.link" :to="card.link" :aria-label="`${line.label}: ${thing.name}`">{{ sentenceOf(card.said, locale) ?? line.label }}</OpenableLink>
-                <span v-else>{{ sentenceOf(card.said, locale) }}</span>
-              </div>
-              <span v-else class="group__none">{{ word('noCard') }}</span>
-            </template>
-          </CompareTable>
+          <FirstFew v-slot="{ rows: lines }" :rows="one.lines" :most="4">
+            <CompareTable :things="thingsOf(answer.data.companies)" :lines="lines" :caption="one.name">
+              <template v-for="line in lines" :key="line.key" #[`cell-${line.key}`]="{ fact: card, thing }">
+                <div v-if="card" class="group__cell">
+                  <div v-if="TONES[card.state] || card.figure || card.count" class="group__stands">
+                    <FactValue v-if="card.figure || card.count" :fact="{ figure: card.figure, count: card.count }" />
+                    <StatusChip v-if="TONES[card.state]" :tone="TONES[card.state]" :label="t(`strategy.parts.tower.${card.state}`)" />
+                  </div>
+                  <OpenableLink v-if="card.link" :to="card.link" :aria-label="`${line.label}: ${thing.name}`">{{ sentenceOf(card.said, locale) ?? line.label }}</OpenableLink>
+                  <span v-else>{{ sentenceOf(card.said, locale) }}</span>
+                </div>
+                <span v-else class="group__none">{{ word('noCard') }}</span>
+              </template>
+            </CompareTable>
+          </FirstFew>
         </section>
         <TablePager v-if="!isOne" :meta="answer.meta" @page="page = $event" />
         <p v-if="answer.data.left_out.length > 0" class="group__none">{{ word('leftOut', { names: formatList(answer.data.left_out.map(({ company }) => nameOf(company)), locale) }) }}</p>
@@ -73,6 +78,7 @@ const isOne = computed(() => (read.data.value?.meta.last_page ?? 1) === 1);
 .group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .group__question h3 { margin: 0 0 10px; font-size: 15px; line-height: 1.6; font-weight: 600; color: var(--text); }
 .group__cell { display: grid; justify-items: start; gap: 6px; font-size: 13.5px; line-height: 1.6; color: var(--text); }
-.group__cell a { color: var(--brand-ink); text-decoration: underline; text-underline-offset: 3px; }
+.group__stands { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.group__cell a { font-weight: 600; color: var(--brand-ink); }
 .group__none { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 </style>
