@@ -26,6 +26,8 @@ const props = defineProps({
     /** Part of the answer no longer holds. */
     stale: { type: [Function, Boolean], default: false },
     framed: { type: Boolean, default: false },
+    /** The page or its tab has this name already, so the heading is only read aloud. */
+    quiet: { type: Boolean, default: false },
     rows: { type: Number, default: 4 },
 });
 
@@ -38,7 +40,7 @@ const word = (key) => t(`strategy.parts.region.${key}`);
 </script>
 
 <template>
-  <PageSection :title="title" :subtitle="subtitle" :framed="framed && !nothing">
+  <PageSection :title="title" :subtitle="subtitle" :framed="framed && !nothing" :quiet="quiet">
     <template v-if="$slots.actions" #actions><slot name="actions" /></template>
     <component :is="resource ? ResourceState : 'div'" v-bind="resource ? { resource, rows } : {}">
       <p v-if="holds(stale)" class="note note--old" role="status">{{ t('strategy.parts.fresh.region') }}</p>
