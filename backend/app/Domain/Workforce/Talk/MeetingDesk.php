@@ -517,10 +517,11 @@ final readonly class MeetingDesk
             'that_moment_is_over' => $draft->startsAt?->isPast() === true,
             'an_assistant_speaks_for_nobody' => $personal,
             'order_not_found' => $about !== null && $about[0] === 'order' && ! WorkforceOrder::query()->seenBy($by->user)->where('office_id', $by->office->id)->whereKey($about[1])->exists(),
+            'an_employee_speaks_of_its_own_work' => $by->isAnEmployee() && ($about === null || $about[0] !== 'order' || $by->order === null || $about[1] !== (int) $by->order->id),
             'department_not_found' => $about !== null && $about[0] === 'department' && ! WorkforceDepartment::query()->where('office_id', $by->office->id)->whereKey($about[1])->exists(),
             'project_not_found' => $about !== null && $about[0] === 'project' && ! $this->projects->takesWork($about[1], $by->office),
             'too_many_in_a_meeting' => count($draft->people) + count($draft->employees) + 1 > (int) config('premier.workforce.talk.people_in_a_meeting'),
-            'nobody_is_asked_in' => $draft->people === [] && $draft->employees === [],
+            'nobody_is_asked_in' => ! $by->isAnEmployee() && $draft->people === [] && $draft->employees === [],
         ])) ?: [...$this->whoIsNotThere($draft->people, array_keys($draft->employees), $by->office), ...$this->references->problems($draft->evidence, $by)];
     }
 

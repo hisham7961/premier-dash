@@ -8,6 +8,7 @@ use App\Domain\Ai\Chat\Colleagues;
 use App\Domain\Strategy\Contracts\AddsToABrief;
 use App\Domain\Workforce\Contracts\Searched;
 use App\Domain\Workforce\Skills\AnswersASkill;
+use App\Domain\Workforce\Talk\AsksForAMeeting;
 use App\Domain\Workforce\Talk\FindsTalk;
 use App\Domain\Workforce\Talk\InTheOneConversation;
 use App\Domain\Workforce\Talk\ListensToARecording;
@@ -23,7 +24,7 @@ final class TalkProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(Colleagues::class, InTheOneConversation::class);
-        $this->app->tag([MessagesAColleague::class, NotifiesItsPerson::class, ListensToARecording::class, SpeaksAloud::class], AnswersASkill::class);
+        $this->app->tag([MessagesAColleague::class, NotifiesItsPerson::class, AsksForAMeeting::class, ListensToARecording::class, SpeaksAloud::class], AnswersASkill::class);
         $this->app->tag(FindsTalk::class, Searched::class);
         $this->app->tag(WorkforceInABrief::class, AddsToABrief::class);
     }

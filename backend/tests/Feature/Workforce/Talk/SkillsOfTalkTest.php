@@ -9,6 +9,7 @@ use App\Domain\Workforce\Missing\EmptyPurse;
 use App\Domain\Workforce\Missing\NoPulse;
 use App\Domain\Workforce\Skills\SkillCall;
 use App\Domain\Workforce\Skills\SkillResult;
+use App\Domain\Workforce\Talk\AsksForAMeeting;
 use App\Domain\Workforce\Talk\ListensToARecording;
 use App\Domain\Workforce\Talk\MessagesAColleague;
 use App\Domain\Workforce\Talk\NotifiesItsPerson;
@@ -60,6 +61,18 @@ final class SkillsOfTalkTest extends TestCase
         $told = $this->use(NotifiesItsPerson::class, ['words' => 'The list is ready.']);
         self::assertSame('The person was told inside the platform.', $told->words['en']);
         $this->callAs($this->insider, 'GET', "/api/v1/workforce/offices/{$this->oursOffice->id}/messages")->assertOk()->assertJsonPath('data.0.from.being', 'ai')->assertJsonPath('data.0.words', 'The list is ready.');
+    }
+
+    #[Test]
+    public function it_asks_its_person_for_a_meeting_and_invites_nobody(): void
+    {
+        $asked = $this->use(AsksForAMeeting::class, ['about' => 'Gloves', 'why' => 'To choose a supplier']);
+        self::assertTrue($asked->isDone());
+        self::assertSame($asked->made, $this->use(AsksForAMeeting::class, ['about' => 'Gloves again', 'why' => 'To choose'])->made);
+
+        $url = "/api/v1/workforce/offices/{$this->oursOffice->id}/meetings/{$asked->made[0]['id']}";
+        $this->callAs($this->insider, 'GET', $url)->assertOk()->assertJsonPath('data.state', 'asked')->assertJsonPath('data.asked_by.being', 'ai')->assertJsonPath('data.may', ['agree', 'decline'])->assertJsonCount(1, 'data.minutes.people');
+        $this->callAs($this->insider, 'POST', "$url/decline", ['seen' => 1, 'why' => 'A message is enough'])->assertOk()->assertJsonPath('data.state', 'declined');
     }
 
     #[Test]

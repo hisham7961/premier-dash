@@ -71,6 +71,9 @@ final class Everyday extends Shelf
             self::skill('notify', 'notify', self::EVERYBODY, [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_USE_AI], [], instead: ['message_a_colleague', 'open_task'], data: 'internal', effect: 'notice', piece: 'talk',
                 takes: ['words' => Fields::words(500, 2)], requires: ['words']),
 
+            self::skill('ask_for_a_meeting', 'open_meeting', self::EVERYBODY, [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_USE_AI, Permissions::WORKFORCE_ASSIGN], [], instead: ['message_a_colleague', 'ask_approval'], data: 'internal', effect: 'notice', piece: 'talk',
+                takes: ['about' => Fields::words(200, 3), 'why' => Fields::words(2000, 3)], requires: ['about', 'why']),
+
             self::skill('ask_approval', 'ask_approval', self::EVERYBODY, [Permissions::WORKFORCE_VIEW, Permissions::WORKFORCE_USE_AI], [], instead: ['decision_draft'], data: 'internal', effect: 'notice', piece: 'gov',
                 takes: ['what' => Fields::words(1000, 3), 'why' => Fields::words(4000)], requires: ['what']),
 

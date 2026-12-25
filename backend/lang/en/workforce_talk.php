@@ -205,6 +205,7 @@ return [
     'skill' => [
         'wrote' => 'Wrote message :number to the colleague.',
         'asked' => 'Asked the colleague in message :number. The answer will be the result of its work.',
+        'asked_for_a_meeting' => 'A meeting was asked for. There is none until the person agrees.',
         'told' => 'The person was told inside the platform.',
         'in_the_inbox' => 'It stands in the inbox of the person. No notice was shown.',
     ],

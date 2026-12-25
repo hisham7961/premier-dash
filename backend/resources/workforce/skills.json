@@ -7,6 +7,10 @@
         "version": 1,
         "digest": "98fea0f57e8f1f261c807960efe8fe400ce9b091636f7af60a2200c378a70779"
     },
+    "ask_for_a_meeting": {
+        "version": 1,
+        "digest": "b41f87b287d9f0f72251cddff985639b653e6dd5851ef64d802991c640a08bdb"
+    },
     "business_signals": {
         "version": 1,
         "digest": "df1fa0ff960e7e22966bedea3f4685a2113c10439df790f54fe60c48b92ac353"

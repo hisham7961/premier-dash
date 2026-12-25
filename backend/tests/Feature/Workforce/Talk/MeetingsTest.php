@@ -98,7 +98,7 @@ final class MeetingsTest extends TestCase
     public function an_employee_can_ask_for_a_meeting_and_there_is_none_until_a_person_agrees(): void
     {
         $order = $this->take($this->given($this->layla));
-        [$asked, $problems] = $this->inOffice($this->oursOffice, $this->insider, fn (): array => app(MeetingDesk::class)->call(new MeetingDraft('Gloves', 'To choose a supplier', people: [(int) $this->second->id]), $this->as($this->layla, $order)));
+        [$asked, $problems] = $this->inOffice($this->oursOffice, $this->insider, fn (): array => app(MeetingDesk::class)->call(new MeetingDraft('Gloves', 'To choose a supplier', people: [(int) $this->second->id], about: ['order', (int) $order->id]), $this->as($this->layla, $order)));
         self::assertSame([[], 'asked', null], [$problems, $asked->state, $asked->opened_at]);
         self::assertSame(['not_yours_to_do'], $this->does($this->second, $asked, 'agree', null, 1, fails: true));
         $this->does($this->insider, $asked, 'agree', null, 1);
