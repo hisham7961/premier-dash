@@ -8,6 +8,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Workforce\Orders\Stage;
 use App\Models\Approval;
 use App\Models\User;
+use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePolicy;
@@ -18,7 +19,10 @@ use App\Models\WorkforcePolicy;
  */
 final readonly class WorkRequests
 {
-    public function __construct(private AtTheGate $gate) {}
+    /** Why work stands where a rule of the office wants a yes: {@see Resolver}. */
+    public const A_RULE_WANTS_IT = 'policy_wants_approval';
+
+    public function __construct(private AtTheGate $gate, private Policies $policies) {}
 
     /**
      * Called by the board after each move, in the same transaction.
@@ -45,7 +49,7 @@ final readonly class WorkRequests
         // What was agreed to for this aim is asked for again with it: one yes covers the whole of the work.
         $before = Approval::query()->withoutGlobalScopes()->forSubject($order->getMorphClass(), (int) $order->id)->forOperation(ApprovalOperation::WORKFORCE_WORK_APPROVE)
             ->whereIn('status', [Approval::APPROVED, Approval::PENDING])->latest('id')->first()?->payload ?? [];
-        $acts = array_values(array_unique([...($before['acts'] ?? []), ...($acts ?? $this->wanted($office, $order))]));
+        $acts = array_values(array_unique([...($before['acts'] ?? []), ...($acts ?? ($question === null ? $this->wanted($office, $order) : []))]));
         sort($acts);
 
         $questions = ($before['aim'] ?? null) === $aim ? ($before['questions'] ?? []) : [];
@@ -59,9 +63,18 @@ final readonly class WorkRequests
         return $this->gate->ask($office, ApprovalOperation::WORKFORCE_WORK_APPROVE, $order, (string) $order->plan_version, $payload, User::query()->findOrFail($order->on_behalf_of), about: ['deployment' => $order->deployment_id, 'order' => (int) $order->id]);
     }
 
-    /** @return list<string> the acts a policy of this office wants an approval for */
+    /**
+     * Work that was laid down for a rule of the office, without a word of which act: each act a rule wants a yes for
+     * from the employee that has it. Laid down for anything else, as with a question of the employee, it names none,
+     * and a yes to that is a yes to nothing more.
+     *
+     * @return list<string>
+     */
     private function wanted(WorkforceOffice $office, WorkforceOrder $order): array
     {
-        return WorkforcePolicy::query()->inForce()->where('office_id', $office->id)->where('rule', WorkforcePolicy::APPROVE)->pluck('act')->unique()->values()->all();
+        $employee = $order->stage_reason !== self::A_RULE_WANTS_IT || $order->deployment_id === null ? null
+            : WorkforceDeployment::query()->whateverTheOffice()->where('office_id', $office->id)->find($order->deployment_id);
+
+        return $employee === null ? [] : array_values(array_filter(Acts::all(), fn (string $act): bool => $this->policies->over($office, $employee, $act)?->rule === WorkforcePolicy::APPROVE));
     }
 }

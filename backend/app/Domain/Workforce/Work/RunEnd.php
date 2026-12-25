@@ -13,7 +13,7 @@ final readonly class RunEnd
 {
     /**
      * @param  string|null  $outcome  null: it is laid by and goes on later from where it stands
-     * @param  array{note?: string, retry_at?: DateTimeInterface, deliverable?: int}  $facts  what the move of the order asks for
+     * @param  array{note?: string, retry_at?: DateTimeInterface, deliverable?: int, acts?: list<string>}  $facts  what the move of the order asks for
      * @param  array<string, mixed>|null  $asks  what somebody has to say first: {@see Questions}
      */
     private function __construct(public ?string $outcome, public ?string $why, public ?Stage $to, public array $facts = [], public ?array $asks = null, public ?DateTimeInterface $notBefore = null) {}
@@ -39,9 +39,10 @@ final readonly class RunEnd
         return new self(WorkforceRun::NEEDS_ANSWER, $why, Stage::NeedsAnswer, ['note' => $question], $asks);
     }
 
-    public static function needsApproval(string $why): self
+    /** @param  list<string>  $acts  what it stopped at. None: it asked a person to agree to something in words */
+    public static function needsApproval(string $why, array $acts): self
     {
-        return new self(WorkforceRun::NEEDS_APPROVAL, $why, Stage::NeedsApproval);
+        return new self(WorkforceRun::NEEDS_APPROVAL, $why, Stage::NeedsApproval, ['acts' => $acts]);
     }
 
     public static function again(string $why, DateTimeInterface $at): self

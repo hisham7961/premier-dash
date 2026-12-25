@@ -3,12 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { STANDS, narrowed, standingOf } from '../../../lib/workforce/skills.js';
 import { openPage } from '../../../testing/openPage.mjs';
-import { NOT_THERE_YET, holderOf, workforceOffices } from '../../../testing/workforce.mjs';
+import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 import { skillHere, skillInLibrary, skillLibrary, skillsHere, skillsWaiting } from '../../../testing/workforceSkills.mjs';
 
 const PAGES = ['workforce.skills', 'workforce.skill', 'workforce.skillReviews'];
 const open = (path, answers, { pages = PAGES, locale = 'en', ...held } = {}) => openPage(path, {
-    locale, answers: { '/auth/me': holderOf(pages, { locale, ...held }), '/workforce/center/offices': workforceOffices(), ...answers }, invented: NOT_THERE_YET,
+    locale, answers: { '/auth/me': holderOf(pages, { locale, ...held }), '/workforce/center/offices': workforceOffices(), ...answers },
 });
 const HERE = '/workforce/offices/21/skills';
 const CENTER = '/workforce/center/skills';

@@ -20,6 +20,7 @@ use App\Domain\Research\Limits\Errand;
 use App\Domain\Strategy\Ports\ToWord;
 use App\Domain\Strategy\Ports\Words;
 use App\Domain\Strategy\Said;
+use App\Models\AiModel;
 use App\Models\User;
 
 /**
@@ -31,6 +32,9 @@ use App\Models\User;
  */
 final readonly class StrategyWriter
 {
+    /** The order of the models its words are asked of. */
+    public const PROFILE = 'chat';
+
     private const TOKENS_BACK = 1_500;
 
     private const MOST_LETTERS = 24_000;
@@ -58,8 +62,9 @@ final readonly class StrategyWriter
     /**
      * @param  list<string>  $only  the models it may be asked of, or every one
      * @param  string|null  $why  where there are none: `no_model`, `budget`, `nothing_to_say` or `no_words_that_fit`
+     * @param  AiModel|null  $rather  one of the profile that fits this better than the first
      */
-    public function write(ToWord $asked, Errand $errand, User $reader, string $language, array $only = [], ?string &$why = null): ?Words
+    public function write(ToWord $asked, Errand $errand, User $reader, string $language, array $only = [], ?string &$why = null, ?AiModel $rather = null): ?Words
     {
         $why = 'no_model';
 
@@ -68,7 +73,7 @@ final readonly class StrategyWriter
         }
 
         try {
-            $choice = $this->choice();
+            $choice = $this->choice($rather);
         } catch (AiGatewayException) {
             return null;
         }
@@ -195,12 +200,22 @@ final readonly class StrategyWriter
      *
      * @throws AiGatewayException
      */
-    private function choice(): Choice
+    /** As what a record goes out now: confidential, or internal with its names masked. Null where no way is open. */
+    public function classedAs(): ?string
     {
         try {
-            return $this->router->choose('chat', Classification::CONFIDENTIAL);
+            return $this->choice()->decision->classification;
+        } catch (AiGatewayException) {
+            return null;
+        }
+    }
+
+    private function choice(?AiModel $rather = null): Choice
+    {
+        try {
+            return $this->router->choose(self::PROFILE, Classification::CONFIDENTIAL, pin: $rather);
         } catch (AiGatewayException $refusal) {
-            $reduced = $this->router->choose('chat', Classification::INTERNAL);
+            $reduced = $this->router->choose(self::PROFILE, Classification::INTERNAL, pin: $rather);
 
             return $reduced->mustMinimise() ? $reduced : throw $refusal;
         }

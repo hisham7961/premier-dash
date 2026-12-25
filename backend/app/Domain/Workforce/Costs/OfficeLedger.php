@@ -93,6 +93,18 @@ final readonly class OfficeLedger implements Ledger
     }
 
     /**
+     * What each of these runs came to as the ledger has it now, a bill that came later in it.
+     *
+     * @param  list<int>  $runs
+     * @return array<int, array<string, mixed>> by the run; one that asked for nothing that costs is not among them
+     */
+    public function ofRuns(WorkforceOffice $office, array $runs): array
+    {
+        return $this->rows($office)->whereIn('workforce_run_id', $runs)->toBase()->selectRaw('workforce_run_id as of, '.self::columns())->groupBy('workforce_run_id')->get()
+            ->mapWithKeys(static fn (object $row): array => [(int) $row->of => self::told($row)])->all();
+    }
+
+    /**
      * @param  array{0: CarbonImmutable, 1: CarbonImmutable}|null  $between
      * @return Builder<WorkforcePurse>
      */

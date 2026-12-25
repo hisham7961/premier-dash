@@ -8,7 +8,7 @@ export const SITEMAP = {
     workforce: ['employees', 'studio', 'templates', 'skills', 'people', 'assistant'],
     operations: ['tower', 'ask', 'work', 'projects', 'schedules', 'results', 'messages'],
     learning: ['academy', 'memory', 'lessons', 'performance', 'models', 'cost'],
-    governance: ['approvals', 'governance', 'quality', 'emergency', 'health', 'settings'],
+    governance: ['approvals', 'governance', 'quality', 'emergency', 'trail', 'health', 'settings'],
 };
 
 export const WORKFORCE_GROUPS = Object.keys(SITEMAP);

@@ -16,6 +16,7 @@ final class ForeseeHoldRequest extends FormRequest
         return [
             'scope' => ['required', Rule::in(WorkforceHold::SCOPES)],
             'target' => ['nullable', 'integer', 'min:1'],
+            'kind' => ['nullable', Rule::in([WorkforceHold::PAUSE, WorkforceHold::STOP])],
         ];
     }
 }

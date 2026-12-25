@@ -10,6 +10,7 @@ use App\Domain\Workforce\Skills\Ways\AsksATool;
 use App\Domain\Workforce\Skills\Ways\Fields;
 use App\Domain\Workforce\Skills\Ways\MakesAFile;
 use App\Domain\Workforce\Skills\Ways\ReadsAStatement;
+use App\Domain\Workforce\Skills\Ways\ReadsHowModelsDo;
 
 /**
  * What keeps the work going: how good the data is, where something is written, files, and what goes to colleagues in
@@ -41,7 +42,7 @@ final class Everyday extends Shelf
                 Permissions::INVENTORY_VIEW_VALUATION, Permissions::PURCHASES_VIEW, Permissions::PURCHASES_VIEW_SUPPLIER_PRICING, Permissions::ADMIN_VIEW_SYNC_HEALTH,
             ], needs: $odoo, instead: ['financial_analysis']),
 
-            self::skill('model_benchmark', 'read_records', ['data', 'audit'], [Permissions::REPORTS_VIEW, Permissions::AI_MANAGE], [new ReadsAStatement(['ai_benchmark'], ofThePlatform: true)], instead: ['data_quality'], data: 'internal'),
+            self::skill('model_benchmark', 'read_records', ['data', 'audit'], [Permissions::WORKFORCE_VIEW], [new ReadsHowModelsDo], opens: [Permissions::WORKFORCE_VIEW_COSTS], instead: ['data_quality'], data: 'internal', version: 2),
 
             self::skill('find_evidence', 'find_knowledge', self::EVERYBODY, [Permissions::STRATEGY_VIEW, Permissions::STRATEGY_USE_AI], [
                 self::tool('strategy_find', AsksATool::COMPANY, takes: ['words'], requires: ['words']),

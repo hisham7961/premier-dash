@@ -26,7 +26,7 @@ final class AboutAnEmployee implements SaysWhatIsAsked
                 ->typed('purpose', $asked['purpose'] ?? null)->typed('why', $asked['because'] ?? null)
                 ->day('until', $asked['ends_at'] ?? null),
             ApprovalOperation::WORKFORCE_WORK_APPROVE => $said->typed('purpose', WhatIsAsked::purpose($request))
-                ->items('it_asks', self::questions((array) ($asked['questions'] ?? [])))
+                ->items('it_asks', self::questions(WhatIsAsked::questions($request)))
                 ->items('acts_asked', self::acts($asked['acts'] ?? [])),
             ApprovalOperation::WORKFORCE_PLAN_START => $said->typed('purpose', $asked['purpose'] ?? null)->count('steps', $asked['steps'] ?? null)
                 ->money('budget', $asked['cost']['amount'] ?? null, $asked['cost']['currency'] ?? null),

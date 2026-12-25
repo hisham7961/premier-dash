@@ -29,7 +29,9 @@ export default {
         step: { waiting: 'لاحقاً', running: 'قيد التنفيذ', done: 'تمت', kept: 'أُنجزت سابقاً وما زالت صحيحة', skipped: 'تُركت', asks: 'تطلب معلومة', refused: 'رُفضت', failed: 'لم تنجح', stopped: 'أُوقفت', unclear: 'تحتاج إلى من يراجعها', unknown: 'غير معروف' },
         deployment: { draft: 'مسودة', testing: 'قيد الاختبار', in_review: 'قيد المراجعة', approved: 'معتمد', active: 'نشط', limited: 'نشط بحدود', suspended: 'معلّق', retired: 'متقاعد', unknown: 'غير معروف' },
         office: { on: 'يعمل', off: 'متوقف', paused: 'موقوف مؤقتاً', stopped: 'أُوقف', none: 'لم يُفتح', unknown: 'غير معروف' },
-        approval: { pending: 'بانتظار القرار', approved: 'معتمد', rejected: 'مرفوض', withdrawn: 'مسحوب', expired: 'انتهت مهلته', consumed: 'اعتُمد ونُفّذ', unknown: 'غير معروف' },
+        approval: { pending: 'بانتظار القرار', approved: 'معتمد', rejected: 'مرفوض', withdrawn: 'مسحوب', superseded: 'حلّ محله طلب أحدث', expired: 'انتهت مهلته', consumed: 'اعتُمد ونُفّذ', unknown: 'غير معروف' },
+        hold: { stopping: 'طُلب الإيقاف ولم يكتمل', rests: 'متوقف ومؤكَّد', lifted: 'استُؤنف العمل', unknown: 'غير معروف' },
+        grant: { asked: 'بانتظار القرار', in_force: 'سارية', refused: 'مرفوضة', withdrawn: 'سُحب طلبها', taken_back: 'سُحبت', ran_out: 'انتهت مدتها', unknown: 'غير معروف' },
         knowledge: { proposed: 'بانتظار الاعتماد', approved: 'معتمد', coming: 'يسري من يوم لاحق', refused: 'مرفوض', expired: 'لم يعد سارياً', replaced: 'حلّ محله تصحيح', withdrawn: 'مسحوب', unknown: 'غير معروف' },
         skill: {
             ready: 'جاهزة', on: 'مشغّلة', missing: 'ينقصها شيء', refused: 'غير مسموحة لك', elsewhere: 'غير متوفرة بعد', waiting: 'تنتظر المراجعة', failed: 'لم تجتز الفحص', off: 'موقوفة', unknown: 'غير معروف',
@@ -54,7 +56,7 @@ export default {
         means: { 1: 'ينجز ما يُكلَّف به.', 2: 'ويتابع أيضاً حسب الجدول والأحداث، ويُبلغ.', 3: 'ويبدأ أيضاً أعمالاً داخلية من تلقاء نفسه ضمن حدوده.', 4: 'ويخطط أيضاً ويوزّع العمل على موظفين آخرين.' },
     },
     limit: { of: 'من', none: 'لا حد محدد', unknown: 'غير معروف', estimated: 'تقديري', over: 'استُنفد' },
-    approval: { behalf: 'لصالح {name}', asked: 'طُلب في {when}', until: 'يمكن البت فيه حتى {when}', decide: 'اتخاذ القرار', read: 'قراءة' },
+    approval: { behalf: 'لصالح {name}', asked: 'طُلب في {when}', until: 'يمكن البت فيه حتى {when}', decide: 'اتخاذ القرار', read: 'قراءة', ownPage: 'فتح صفحته' },
     events: {
         none: 'لم يحدث شيء هنا بعد.', other: 'سُجّل حدث', step: 'الخطوة {n} من {of}',
         order_given: 'أُسند عمل', order_stage: 'تقدّم العمل', run_began: 'بدأ العمل', run_step: 'أُنجزت خطوة', run_ended: 'انتهى العمل',
@@ -64,6 +66,17 @@ export default {
         project_stage: 'تقدّم المشروع', schedule_missed: 'فات موعد مقرر', layout_changed: 'تغيّر توزيع الغرف', person_standing: 'حدّد زميل حالة وجوده',
     },
     choose: { find: 'الاسم أو المسمى أو القسم', kind: 'من يُعرض', all: 'الكل', ai: 'موظفو الذكاء الاصطناعي', human: 'الزملاء', nobody: 'لا يعمل أحد في هذا المكتب بعد.', noneFound: 'لا أحد يطابق هذه الكلمات.' },
+    rest: {
+        choose: 'ما الذي يُوقَف', chooseFirst: 'اختره أولاً.', reading: 'يجري حساب ما سيتوقف',
+        would: 'ما سيتوقف', goesOn: 'ما يستمر', cannot: 'ما لا يمكن استرجاعه', warnings: 'اقرأ هذا قبل المتابعة', nothing: 'لا عمل جارٍ فيه الآن.',
+        running: { one: 'عمل واحد جارٍ الآن', two: 'عملان جاريان الآن', few: '{n} أعمال جارية الآن', many: '{n} عملاً جارياً الآن', other: '{n} عمل جارٍ الآن' },
+        waiting: { one: 'عمل واحد ينتظر', two: 'عملان ينتظران', few: '{n} أعمال تنتظر', many: '{n} عملاً ينتظر', other: '{n} عمل ينتظر' },
+        employees: { one: 'موظف واحد', two: 'موظفان', few: '{n} موظفين', many: '{n} موظفاً', other: '{n} موظف' },
+        offices: { one: 'مكتب واحد', two: 'مكتبان', few: '{n} مكاتب', many: '{n} مكتباً', other: '{n} مكتب' },
+        inFlight: 'حُجز {amount} لطلبات أُرسلت بالفعل.', confirm: 'قرأت هذا', confirmMissing: 'اقرأ كلاً من هذه وأكّده.',
+        pause: 'إيقاف مؤقت', stop: 'إيقاف', title: { pause: 'هل تريد الإيقاف المؤقت: {name}؟', stop: 'هل تريد الإيقاف: {name}؟' },
+        body: { pause: 'يُنهي العمل الجاري خطوته الحالية ثم ينتظر. ولا يبدأ شيء جديد حتى يأذن أحدهم بالاستئناف.', stop: 'يُنهي العمل الجاري خطوته الحالية، وتُحجز أي نتيجة تصل بعد ذلك ليراجعها شخص. ولا يأذن بالاستئناف إلا من يتولى الحوكمة.' },
+    },
     stop: {
         stop: 'إيقاف', pause: 'إيقاف مؤقت', reason: 'السبب', reasonHint: 'يُحفظ معه لمن يراجعه لاحقاً.', reasonMissing: 'اذكر السبب في كلمات قليلة.',
         stopTitle: { work: 'هل تريد إيقاف «{name}»؟', employee: 'هل تريد إيقاف {name}؟', department: 'هل تريد إيقاف قسم {name}؟', office: 'هل تريد إيقاف مكتب {name}؟' },
