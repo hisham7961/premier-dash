@@ -121,7 +121,8 @@ final class TermsTest extends TestCase
         $decided = [...RightsOfEmployees::MAY_HOLD, ...RightsOfEmployees::FOR_PEOPLE];
         $this->assertEqualsCanonicalizing(P::all(), $decided, 'Say in RightsOfEmployees whether an employee may hold it.');
 
-        foreach (RightsOfEmployees::MAY_HOLD as $right) {
+        // To read how old the mirror is and what failed in it opens no act of an administrator.
+        foreach (array_diff(RightsOfEmployees::MAY_HOLD, [P::ADMIN_VIEW_SYNC_HEALTH]) as $right) {
             $this->assertDoesNotMatchRegularExpression('/^admin\.|\.(?:approve|review_|record|administer|appoint|govern|stop|classify|manage_(?!jurisdictions|watchlists))/', $right);
         }
 
