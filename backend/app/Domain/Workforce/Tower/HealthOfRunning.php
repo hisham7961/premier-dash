@@ -56,7 +56,7 @@ final readonly class HealthOfRunning
     public function ofThePlatform(): array
     {
         return $this->running(null) + [
-            'offices' => WorkforceOffice::query()->toBase()->groupBy('state')->selectRaw('state, count(*) as n')->pluck('n', 'state')->map(intval(...))->all(),
+            'offices' => WorkforceOffice::query()->toBase()->groupBy('state')->selectRaw('state, count(*) as n')->pluck('n', 'state')->map(static fn (mixed $one): int => (int) $one)->all(),
             'work' => ['open' => WorkforceOrder::query()->whateverItNeeds()->whereNotIn('stage', Stage::settled())->count(), 'overdue' => OrderList::overdue(WorkforceOrder::query()->whateverItNeeds())->count()] + $this->oldest(null),
             'queue' => $this->queue(), 'looks' => $this->looks(), 'models' => Breaker::state(), 'left_in_peace' => $this->leftInPeace(), 'as_of' => now()->toIso8601String(), 'hours' => self::HOURS,
         ];

@@ -12,6 +12,7 @@ use App\Domain\Intelligence\Insights\Watch\SourcesStand;
 use App\Domain\Intelligence\Insights\Watch\SourceStanding;
 use App\Domain\Workforce\Governance\SwitchDesk;
 use App\Domain\Workforce\Offices\OfficeContext;
+use App\Domain\Workforce\Orders\OrderList;
 use App\Domain\Workforce\Recovery\StuckWork;
 use App\Domain\Workforce\Recovery\WhatIsDone;
 use App\Domain\Workforce\Rhythm\OfficeHours;
@@ -34,6 +35,7 @@ use App\Models\WorkforceHeard;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceSchedule;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection as Rows;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -84,8 +86,8 @@ final class TowerController extends Controller
         return response()->json([
             'data' => match ($one['group']) {
                 Tower::WORK => $this->work($office, $rows, $reader),
-                Tower::EMPLOYEES => $rows->each(static fn (WorkforceDeployment $who) => $who->loadMissing(['employee', 'department']))->map(static fn (WorkforceDeployment $who): array => $staff->row($who, $office, $reader))->all(),
-                Tower::SCHEDULES => $rows->map(fn (WorkforceSchedule $is): array => $this->answer->schedule($is, $office, $reader))->all(),
+                Tower::EMPLOYEES => (new Rows($rows->all()))->loadMissing(StaffAnswer::ROW)->toBase()->map(static fn (WorkforceDeployment $who): array => $staff->row($who, $office, $reader))->all(),
+                Tower::SCHEDULES => $this->answer->schedules($rows, $office, $reader),
                 Tower::APPROVALS => $rows->map(static fn ($asked): array => $gov->request($asked, $office, $reader))->all(),
                 default => $one['by']?->lines($rows, $reader) ?? [],
             },
@@ -109,7 +111,7 @@ final class TowerController extends Controller
         $page = WorkforceHeard::query()->where('office_id', $office->id)->when($request->validated('state'), static fn ($some, string $state) => $some->where('state', $state))->orderByDesc('heard_at')->orderByDesc('id')->paginate((int) ($request->validated('per_page') ?? 25));
 
         return response()->json([
-            'data' => array_map(fn (WorkforceHeard $one): array => $this->answer->heard($one, $request->user()), $page->items()),
+            'data' => $this->answer->heard($page->items(), $request->user()),
             'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage(), 'triggers' => array_map(static fn (string $key): array => ['key' => $key, 'names' => TriggerCatalogue::names($key)], TriggerCatalogue::all())],
         ]);
     }
@@ -127,7 +129,7 @@ final class TowerController extends Controller
     /** @return list<array<string, mixed>> */
     private function work(WorkforceOffice $office, Collection $rows, User $reader): array
     {
-        $rows->each(static fn ($order) => $order->loadMissing(['deployment.employee', 'deployment.department', 'task' => static fn ($task) => $task->withoutGlobalScopes()->with('assignee:id,name')]));
+        $rows = (new Rows($rows->all()))->loadMissing([...OrderList::WITH, 'task' => static fn ($task) => $task->withoutGlobalScopes()->with('assignee:id,name')]);
         $others = $reader->hasPermission(Permissions::WORKFORCE_ASSIGN) ? StuckWork::others($office, $rows) : [];
 
         return array_map(static fn (array $line): array => $line + ['others' => array_map(Who::employee(...), $others[(int) $line['id']] ?? [])], array_values(WorkforceOrderView::lines($rows, $reader)));

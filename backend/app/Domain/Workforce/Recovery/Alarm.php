@@ -123,7 +123,7 @@ final readonly class Alarm
     public static function sentBack(WorkforceOffice $office): array
     {
         return WorkforceDeliverable::query()->withoutGlobalScopes()->where('office_id', $office->id)->whereIn('state', [WorkforceDeliverable::SENT_BACK, WorkforceDeliverable::REFUSED])->where('created_at', '>=', now()->subDays(7)->utc())->whereNotNull('deployment_id')
-            ->toBase()->groupBy('deployment_id')->havingRaw('count(distinct order_id) >= ?', [self::said('quality')])->orderBy('deployment_id')->selectRaw('deployment_id, count(distinct order_id) as n')->pluck('n', 'deployment_id')->map(intval(...))->all();
+            ->toBase()->groupBy('deployment_id')->havingRaw('count(distinct order_id) >= ?', [self::said('quality')])->orderBy('deployment_id')->selectRaw('deployment_id, count(distinct order_id) as n')->pluck('n', 'deployment_id')->map(static fn (mixed $one): int => (int) $one)->all();
     }
 
     /** Today against a usual day of the two weeks before, or null where there is no usual day to hold it against. */

@@ -45,7 +45,7 @@ final class SchedulesController extends Controller
             ->orderByRaw("array_position(array['proposed', 'stopped', 'on', 'ended']::text[], state::text)")->orderByRaw('next_at nulls last')->orderBy('id')->paginate((int) ($request->validated('per_page') ?? 50));
 
         return response()->json([
-            'data' => array_map(fn (WorkforceSchedule $one): array => $this->answer->schedule($one, $office, $request->user()), $page->items()),
+            'data' => $this->answer->schedules($page->items(), $office, $request->user()),
             'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()] + $this->hoursOf($office, $request->user()),
         ]);
     }
@@ -62,11 +62,10 @@ final class SchedulesController extends Controller
         $until = CarbonImmutable::now($hours['zone'])->startOfDay()->addDays((int) ($request->validated('days') ?? 7));
         $told = [];
 
-        foreach ($this->all($office)->inForce()->where('next_at', '<', $until->utc())->orderBy('next_at')->get() as $one) {
-            if ($this->holds->standing($office, WorkforceHold::SCHEDULE, (int) $one->id) !== null) {
-                continue;
-            }
+        // What is paused comes at no time.
+        $held = WorkforceHold::query()->where('office_id', $office->id)->where('scope', WorkforceHold::SCHEDULE)->whereNull('lifted_at')->select('schedule_id');
 
+        foreach ($this->all($office)->inForce()->where('next_at', '<', $until->utc())->whereNotIn('id', $held)->orderBy('next_at')->get() as $one) {
             $cadence = $this->hours->cadence($one, $office, $hours);
 
             for ($at = CarbonImmutable::instance($one->next_at); $at->lessThan($until) && count($told) < self::MOST_TIMES; $at = $cadence->after($at)) {
@@ -164,12 +163,12 @@ final class SchedulesController extends Controller
 
     private function told(Request $request, WorkforceOffice $office, WorkforceSchedule $one, int $status = 200): JsonResponse
     {
-        return response()->json(['data' => $this->answer->schedule($one, $office, $request->user()) + ['before' => array_map(static fn (array $turn): array => ['why' => OpsAnswer::why($turn['why'])] + $turn, ScheduleTurns::before($one, $office))]], $status);
+        return response()->json(['data' => $this->answer->schedules([$one], $office, $request->user())[0] + ['before' => array_map(static fn (array $turn): array => ['why' => OpsAnswer::why($turn['why'])] + $turn, ScheduleTurns::before($one, $office))]], $status);
     }
 
     private function all(WorkforceOffice $office)
     {
-        return WorkforceSchedule::query()->where('office_id', $office->id)->with(['deployment.employee', 'deployment.department', 'behalf:id,name', 'lastOrder']);
+        return WorkforceSchedule::query()->where('office_id', $office->id)->with(['deployment.employee', 'deployment.department']);
     }
 
     private function found(WorkforceOffice $office, int $schedule): WorkforceSchedule
