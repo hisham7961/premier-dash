@@ -10,14 +10,19 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation as O;
 use App\Domain\Approvals\ApprovalWords;
 use App\Domain\Strategy\Board\BoardPages;
+use App\Domain\Workforce\Contracts\SkillCatalogue;
+use App\Domain\Workforce\Costs\InDollars;
+use App\Domain\Workforce\Costs\OfficeLedger;
 use App\Domain\Workforce\Governance\ApprovalCenter;
 use App\Domain\Workforce\Governance\HoldBook;
 use App\Domain\Workforce\Governance\HoldDesk;
 use App\Domain\Workforce\Governance\Reckoning;
 use App\Domain\Workforce\Governance\WhatIsAsked;
+use App\Domain\Workforce\Governance\WhoDecides;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Staff\StaffDesk;
 use App\Domain\Workforce\Staff\Terms;
+use App\Domain\Workforce\Studio\Comparison;
 use App\Http\Support\Refusal;
 use App\Http\Support\Requests\RequestInWords;
 use App\Models\Approval;
@@ -31,13 +36,19 @@ use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePolicy;
+use Brick\Math\BigDecimal;
 
 /** How the governing of an office is told: every key with its words in both languages. */
 final readonly class GovAnswer
 {
     public const WORDS = 'workforce_gov';
 
-    public function __construct(private ApprovalGate $gate, private RequestInWords $words, private HoldDesk $desk, private HoldBook $book, private StaffDesk $staff) {}
+    /** So many of those who may decide are named. */
+    private const NAMED = 12;
+
+    public function __construct(
+        private ApprovalGate $gate, private WhoDecides $who, private RequestInWords $words, private HoldDesk $desk, private HoldBook $book, private StaffDesk $staff, private SkillCatalogue $skills, private OfficeLedger $ledger, private Comparison $comparison,
+    ) {}
 
     /** @return array{key: string, name: string, name_ar: string} */
     public static function said(string $group, string $key): array
@@ -80,8 +91,13 @@ final readonly class GovAnswer
     public function request(Approval $one, WorkforceOffice $office, User $reader): array
     {
         $here = ApprovalCenter::isAnsweredHere($one);
-        $mayAnswer = $this->gate->mayAnswer($reader, $one);
-        $why = $one->isPending() && ! $mayAnswer ? $this->gate->whyNotTheirs($reader, $one) : null;
+        // What somebody wrote beside work that is not open to this reader tells of it as well.
+        $isKept = $here && WhatIsAsked::isKeptFrom($one, $reader);
+        $mayAnswer = ! $isKept && $this->gate->mayAnswer($reader, $one);
+        $why = match (true) {
+            ! $one->isPending() || $mayAnswer => null,
+            default => $this->gate->whyNotTheirs($reader, $one) ?? ($isKept ? 'the_work_is_not_open_to_you' : null),
+        };
         $title = $here ? WhatIsAsked::title($one) : null;
 
         return [
@@ -89,8 +105,8 @@ final readonly class GovAnswer
             'operation' => ['key' => $one->operation, 'name' => (string) (__('legal.approval_operation', [], 'en')[$one->operation] ?? $one->operation), 'name_ar' => (string) (__('legal.approval_operation', [], 'ar')[$one->operation] ?? $one->operation)],
             'of' => self::centerOf($one), 'answered_here' => $here, 'to' => self::pageOf($one, $office),
             'status' => $one->status, 'title' => $title['en'] ?? null, 'title_ar' => $title['ar'] ?? null, 'version' => $one->subject_version, 'digest' => $here ? $one->payload_digest : null,
-            'asked_by' => StaffAnswer::person($one->requester), 'asked_at' => $one->requested_at?->toIso8601String(), 'note' => $here ? $one->request_note : null,
-            'decided_by' => StaffAnswer::person($one->decider), 'decided_at' => $one->decided_at?->toIso8601String(), 'answer' => $here ? $one->decision_note : null, 'expires_at' => $one->expires_at?->toIso8601String(),
+            'asked_by' => StaffAnswer::person($one->requester), 'asked_at' => $one->requested_at?->toIso8601String(), 'note' => $here && ! $isKept ? $one->request_note : null,
+            'decided_by' => StaffAnswer::person($one->decider), 'decided_at' => $one->decided_at?->toIso8601String(), 'answer' => $here && ! $isKept ? $one->decision_note : null, 'expires_at' => $one->expires_at?->toIso8601String(),
             'may' => [...($mayAnswer && $here ? ['approve', 'refuse'] : []), ...($here && $one->isPending() && (int) $one->requested_by === (int) $reader->id ? ['withdraw'] : [])],
             'waits_for_you' => $mayAnswer,
             'why_not_yours' => $why === null ? null : self::sentences([$why])[0],
@@ -102,21 +118,42 @@ final readonly class GovAnswer
     public function wholeRequest(Approval $one, WorkforceOffice $office, User $reader): array
     {
         $here = ApprovalCenter::isAnsweredHere($one);
+        $line = $this->request($one, $office, $reader);
+        $isKept = $here && WhatIsAsked::isKeptFrom($one, $reader);
+        // What the button would be refused with is said where the button would stand.
+        $against = $here && in_array('approve', $line['may'], true) ? $this->who->against($one, $reader) : [];
 
         return [
-            ...$this->request($one, $office, $reader),
+            ...$line,
+            'may' => $against === [] ? $line['may'] : array_values(array_diff($line['may'], ['approve'])),
+            'in_the_way' => self::sentences($against),
+            'decides' => $this->decides($one, $office),
             'asked' => $here ? $this->words->of($one, (array) $one->payload, $reader) : [],
-            'about' => $here ? $this->aboutOf($one, $office) : null,
+            'about' => $here && ! $isKept ? $this->aboutOf($one, $office, $reader) : null,
             'steps' => ApprovalEvent::query()->where('approval_id', $one->id)->with('actor')->orderBy('id')->get()->map(static fn (ApprovalEvent $step): array => [
                 'action' => $step->action, 'from' => $step->from_status, 'to' => $step->to_status, 'by' => StaffAnswer::person($step->actor), 'at' => $step->occurred_at?->toIso8601String(),
-                'note' => $here && $step->action !== ApprovalEvent::REFUSED ? $step->note : null,
+                'note' => $here && ! $isKept && $step->action !== ApprovalEvent::REFUSED ? $step->note : null,
                 'because' => $here && $step->action === ApprovalEvent::REFUSED ? self::sentences(array_values(array_filter(explode(' ', (string) $step->note)))) : [],
             ])->all(),
         ];
     }
 
+    /** @return array{permissions: list<array<string, string>>, second_person: bool, people: list<array<string, mixed>>|null, more: int} who may say yes to it now. Null where it is told on the page of another center */
+    private function decides(Approval $one, WorkforceOffice $office): array
+    {
+        // A version of the third or fourth level takes somebody who governs as well.
+        $governs = $one->operation === O::WORKFORCE_VERSION_APPROVE && (int) ($one->payload['level'] ?? 0) >= Terms::BEGINS_FROM ? [P::WORKFORCE_GOVERN] : [];
+        $needs = array_values(array_unique(array_filter([O::permissionFor($one->operation), ...O::alsoCosts($one->operation), ...$governs])));
+        $people = ApprovalCenter::isAnsweredHere($one) && $one->isPending() ? $this->who->mayApprove($one, $office) : null;
+
+        return [
+            'permissions' => self::permissions($needs), 'second_person' => O::needsASecondPerson($one->operation),
+            'people' => $people === null ? null : array_map(StaffAnswer::person(...), array_slice($people, 0, self::NAMED)), 'more' => max(0, count($people ?? []) - self::NAMED),
+        ];
+    }
+
     /** @return array<string, mixed>|null the record behind it: what changes, what it was tested with, what it may cost */
-    private function aboutOf(Approval $one, WorkforceOffice $office): ?array
+    private function aboutOf(Approval $one, WorkforceOffice $office, User $reader): ?array
     {
         if ($one->operation === O::WORKFORCE_VERSION_APPROVE) {
             $version = WorkforceDeploymentVersion::query()->with(['deployment.employee', 'deployment.version'])->find($one->subject_id);
@@ -130,8 +167,9 @@ final readonly class GovAnswer
 
             return [
                 'kind' => 'version', 'id' => (int) $version->id, 'employee' => StaffAnswer::employee($version->deployment), 'state' => $version->state,
-                'changes' => self::changes($now, $next), 'budget' => $next->budget, 'missing' => $this->staff->missing($version),
-                'test' => ['passed' => $trial->passed, 'covers' => $trial->covers],
+                'number' => (int) $version->number, 'before' => $version->deployment->version?->number,
+                'changes' => $this->changes($now, $next), 'compared' => $this->comparison->of($version->deployment->version->terms ?? [], $version->terms, $office, $reader), 'budget' => $next->budget, 'missing' => self::sentences($this->staff->missing($version)),
+                'test' => ['passed' => $trial->passed, 'covers' => $this->skillsNamed($trial->covers), 'at' => $trial->at?->format(DATE_ATOM), 'why' => $trial->why === null ? null : self::sentences([$trial->why])[0]],
             ];
         }
 
@@ -146,7 +184,7 @@ final readonly class GovAnswer
 
             return $order === null ? null : [
                 'kind' => 'work', 'id' => (int) $order->id, 'employee' => StaffAnswer::employee($order->deployment), 'state' => $order->stage->value,
-                'acts' => self::each('acts', (array) ($one->payload['acts'] ?? [])), 'questions' => array_values((array) ($one->payload['questions'] ?? [])), 'limits' => $order->limits, 'risk' => $order->risk,
+                'acts' => self::each('acts', (array) ($one->payload['acts'] ?? [])), 'questions' => array_values((array) ($one->payload['questions'] ?? [])), 'limits' => $order->limits, 'risk' => $order->risk, 'sources' => self::each('sources', array_values(array_intersect((array) $order->sources, Terms::SOURCES))),
                 'is_the_same' => (string) $order->plan_version === (string) $one->subject_version && ($one->payload['deployment'] ?? null) === $order->deployment_id,
             ];
         }
@@ -155,7 +193,7 @@ final readonly class GovAnswer
     }
 
     /** @return list<array<string, mixed>> what differs from what is in force: added and taken away, or before and after */
-    private static function changes(?Terms $now, Terms $next): array
+    private function changes(?Terms $now, Terms $next): array
     {
         $changes = [];
 
@@ -165,10 +203,11 @@ final readonly class GovAnswer
 
         foreach (['permissions' => [$now?->permissions ?? [], $next->permissions], 'skills' => [array_keys($now?->skills ?? []), array_keys($next->skills)], 'may_begin' => [$now?->mayBegin ?? [], $next->mayBegin], 'sources' => [$now?->sources ?? [], $next->sources]] as $what => [$before, $after]) {
             [$added, $gone] = [array_values(array_diff($after, $before)), array_values(array_diff($before, $after))];
-            $named = static fn (array $keys): array => match ($what) {
+            $named = fn (array $keys): array => match ($what) {
                 'permissions' => self::permissions($keys),
                 'may_begin' => self::each('acts', $keys),
-                default => $keys,
+                'sources' => self::each('sources', $keys),
+                default => $this->skillsNamed($keys),
             };
             $added === [] && $gone === [] || $changes[] = ['what' => $what, 'added' => $named($added), 'taken_away' => $named($gone)];
         }
@@ -178,6 +217,19 @@ final readonly class GovAnswer
         }
 
         return $changes;
+    }
+
+    /**
+     * @param  array<array-key, int|string>  $keys
+     * @return list<array{key: string, name: string, name_ar: string}>
+     */
+    private function skillsNamed(array $keys): array
+    {
+        return array_values(array_map(function (int|string $key): array {
+            $names = $this->skills->get((string) $key)?->definition()->names;
+
+            return ['key' => (string) $key, 'name' => $names['en'] ?? (string) $key, 'name_ar' => $names['ar'] ?? (string) $key];
+        }, $keys));
     }
 
     /** @return array<string, mixed> */
@@ -211,17 +263,21 @@ final readonly class GovAnswer
     public function hold(WorkforceHold $one, ?WorkforceOffice $office, User $reader): array
     {
         $isTheirs = $one->office_id !== null || $this->desk->mayPlace(null, WorkforceHold::EVERYTHING, $reader);
-        $running = $one->lifted_at !== null || $one->confirmed_at !== null ? 0 : $this->book->running($one)->count();
+        // Everything is told here as far as it is of here: what stood still or still runs elsewhere is of those offices.
+        $told = $this->desk->officesTold($office, $reader);
+        $running = $one->lifted_at !== null ? 0 : $this->book->running($one)->whereIn('office_id', $told)->count();
+        $isOfAll = $one->office_id !== null || ($office === null && $isTheirs);
 
         return [
             'id' => (int) $one->id, 'office_id' => $one->office_id, 'scope' => self::said('scopes', $one->scope), 'kind' => self::said('kinds', $one->kind), 'about' => $this->heldOf($one),
             'why' => $isTheirs ? $one->why : null, 'asked_by' => $isTheirs ? StaffAnswer::person($one->asker) : null, 'asked_at' => $one->asked_at->toIso8601String(),
-            'ran' => count($one->ran), 'still_running' => $running, 'state' => match (true) {
+            'ran' => $this->book->ranIn($one, $told), 'still_running' => $running, 'in_flight' => $running === 0 ? null : $this->inFlight($one, $office, $reader), 'state' => match (true) {
                 $one->lifted_at !== null => 'lifted',
-                $one->confirmed_at !== null => 'rests',
-                default => 'stopping',
+                $running > 0 || ($isOfAll && $one->confirmed_at === null) => 'stopping',
+                default => 'rests',
             },
-            'confirmed_at' => $one->confirmed_at?->toIso8601String(), 'lifted_by' => $isTheirs ? StaffAnswer::person($one->lifter) : null, 'lifted_at' => $one->lifted_at?->toIso8601String(), 'lifted_why' => $isTheirs ? $one->lifted_why : null,
+            // When all of it had come to rest tells of other offices as well.
+            'confirmed_at' => $isOfAll && $running === 0 ? $one->confirmed_at?->toIso8601String() : null, 'lifted_by' => $isTheirs ? StaffAnswer::person($one->lifter) : null, 'lifted_at' => $one->lifted_at?->toIso8601String(), 'lifted_why' => $isTheirs ? $one->lifted_why : null,
             'may' => $one->lifted_at === null && $this->desk->mayLift($one, $office, $reader) ? ['lift'] : [], 'lifting_takes_a_reason' => $one->kind === WorkforceHold::STOP,
         ];
     }
@@ -249,10 +305,36 @@ final readonly class GovAnswer
         }];
     }
 
+    /**
+     * What is held for calls under way of work that ends, in the offices this reader is told of: it was sent and is
+     * billed. Null for whoever may not see costs.
+     *
+     * @return array{amount: string, currency: string}|null
+     */
+    public function inFlight(WorkforceHold $hold, ?WorkforceOffice $here, User $reader): ?array
+    {
+        $held = BigDecimal::zero();
+
+        foreach ($this->book->running($hold)->whereIn('office_id', $this->desk->officesTold($here, $reader))->get(['id', 'office_id'])->groupBy('office_id') as $officeId => $orders) {
+            $office = WorkforceOffice::query()->whateverTheOffice()->with('members')->find($officeId);
+
+            if ($office === null || ! OfficesInReach::holdsFor($reader, P::WORKFORCE_VIEW_COSTS, $office)) {
+                return null;
+            }
+
+            // A call belongs to its order and to every order above it: each is counted once.
+            $calls = $this->ledger->rows($office)->where(static fn ($any) => $orders->each(static fn (WorkforceOrder $order) => $any->orWhereRaw('workforce_orders @> ?::jsonb', [json_encode([(int) $order->id])])));
+            $held = $held->plus($this->ledger->sum($calls)['held']);
+        }
+
+        return ['amount' => $held->toScale(6)->__toString(), 'currency' => InDollars::CURRENCY];
+    }
+
     /** @return array<string, mixed> */
-    public static function reckoning(Reckoning $told): array
+    public static function reckoning(Reckoning $told, ?array $inFlight = null): array
     {
         return [
+            'in_flight' => $inFlight,
             'may' => $told->problems === [], 'problems' => self::sentences($told->problems), 'work' => $told->work,
             'warnings' => self::each('warnings', $told->warnings), 'goes_on' => self::each('goes_on', $told->goesOn), 'cannot' => self::each('cannot', $told->cannot),
         ];

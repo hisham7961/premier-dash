@@ -7,6 +7,7 @@ namespace Tests\Feature\Workforce\Governance;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Capabilities;
+use App\Domain\Workforce\Contracts\Grants;
 use App\Domain\Workforce\Governance\Acts;
 use App\Domain\Workforce\Governance\HoldBook;
 use App\Domain\Workforce\Governance\Verdict;
@@ -66,6 +67,8 @@ final class WhatAnEmployeeMayDoTest extends TestCase
         yield 'the office wants a yes' => [['policy' => ['act' => 'read_figures', 'rule' => 'approve']] + $figures, 'policy_wants_approval'];
         yield 'the office forbids data from the class of the skill on' => [['policy' => ['data' => 'internal', 'rule' => 'forbid']] + $figures, 'policy_forbids'];
         yield 'the office forbids data above the class of the skill' => [['policy' => ['data' => 'confidential', 'rule' => 'forbid']] + $figures, null];
+        yield 'the office forbids a class of data and nobody can say what the act reads' => [['act' => 'open_task', 'level' => 3, 'policy' => ['act' => 'open_task', 'data' => 'public', 'rule' => 'forbid']], 'policy_forbids'];
+        yield 'the office wants a yes for a class of data and nobody can say what the act reads' => [['act' => 'hand_over', 'level' => 4, 'policy' => ['act' => 'hand_over', 'data' => 'restricted', 'rule' => 'approve']], 'policy_wants_approval'];
         yield 'the office forbids another act' => [['policy' => ['act' => 'simulate', 'rule' => 'forbid']] + $figures, null];
         yield 'a no goes before a yes that is wanted' => [['policy' => ['act' => 'read_figures', 'rule' => 'approve'], 'and' => ['data' => 'public', 'rule' => 'forbid']] + $figures, 'policy_forbids'];
         yield 'the office rests' => [['hold' => 'office'] + $figures, 'held_office'];
@@ -139,6 +142,10 @@ final class WhatAnEmployeeMayDoTest extends TestCase
         self::assertSame('beyond_its_terms', $this->ask($employee, $order, 'simulate', $profit)->why, 'It was lent for another act.');
         self::assertSame('beyond_its_terms', $this->ask($employee, $other, 'read_figures', $profit)->why, 'It was lent for another piece of work.');
         self::assertSame('not_permitted', $this->ask($employee, $order, 'read_figures', $payroll)->why, 'The person does not hold it.');
+
+        // What reads with it asks by its act, and one that names none gets nothing that was lent for certain acts.
+        $beside = fn (?string $act): array => app(Grants::class)->besideTheCeiling(ActingFor::employee($employee, $this->insider, $this->oursOffice, [], $order), $act);
+        self::assertSame([[P::FINANCE_VIEW_PROFIT], [], []], array_map(static fn (?string $act): array => array_values(array_intersect($beside($act), [P::FINANCE_VIEW_PROFIT])), ['read_figures', 'simulate', null]));
 
         $this->pastTheDoors(fn () => $grant->forceFill(['asked_at' => now()->subDays(3), 'ends_at' => now()->subSecond()])->save());
         self::assertSame('beyond_its_terms', $this->ask($employee, $order, 'read_figures', $profit)->why, 'Its time is over.');

@@ -17,6 +17,7 @@ use App\Domain\Workforce\Staff\Terms;
 use App\Models\ResearchPause;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
+use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforcePolicy;
 
@@ -74,9 +75,33 @@ final readonly class Resolver implements Capabilities
             return Verdict::refused('employee_not_at_work');
         }
 
-        $terms = Terms::read($employee->version->terms);
+        return $this->byItsTerms($acting, $office, $employee, Terms::read($employee->version->terms), $act, $skill, $acting->order?->kind);
+    }
+
+    /**
+     * What a version would allow once its employee is at work, for this person, whether it is in force or not. It goes
+     * through the same steps as {@see of()} and leaves out what passes: a pause, an office that rests, a day still to
+     * come, an approval that was given. Nothing is done on the word of it.
+     *
+     * @param  string|null  $kind  of the work: `scheduled`, `self_initiated`, or null where a person asked
+     */
+    public function wouldBe(WorkforceDeploymentVersion $version, User $person, WorkforceOffice $office, string $act, ?SkillDefinition $skill = null, ?string $kind = null): Verdict
+    {
+        $employee = (clone $version->deployment)->setRelation('version', $version);
+        $no = match (true) {
+            in_array($act, Acts::NEVER, true) => 'never_done_here',
+            ! Acts::isKnown($act) => 'act_not_known',
+            default => $this->whyNotThePerson($person, $office, $act, $skill) ?? $this->whyNotOutside($office, $act),
+        };
+        $terms = Terms::read($version->terms);
+
+        return $no !== null ? Verdict::refused($no) : $this->byItsTerms(ActingFor::employee($employee, $person, $office, $terms->permissions), $office, $employee, $terms, $act, $skill, $kind);
+    }
+
+    private function byItsTerms(ActingFor $acting, WorkforceOffice $office, WorkforceDeployment $employee, Terms $terms, string $act, ?SkillDefinition $skill, ?string $kind): Verdict
+    {
         $no = $this->whyNotTheTerms($acting, $employee, $terms, $act, $skill)
-            ?? $this->whyNotTheLevel($acting, $terms->level, $terms, $act)
+            ?? $this->whyNotTheLevel($kind, $terms->level, $terms, $act)
             ?? ($skill !== null && $skill->cost !== 'none' && $this->holds->onTheMoneyOf($office) !== null ? 'money_is_stopped' : null);
 
         if ($no !== null) {
@@ -89,7 +114,7 @@ final readonly class Resolver implements Capabilities
             $policy === null => Verdict::allowed(),
             $policy->rule === WorkforcePolicy::FORBID => Verdict::refused('policy_forbids'),
             $this->approved->covers($acting->order, $act) => Verdict::allowed(),
-            default => Verdict::needsApproval(ApprovalOperation::WORKFORCE_WORK_APPROVE, 'policy_wants_approval'),
+            default => Verdict::needsApproval(ApprovalOperation::WORKFORCE_WORK_APPROVE, WorkRequests::A_RULE_WANTS_IT),
         };
     }
 
@@ -123,9 +148,8 @@ final readonly class Resolver implements Capabilities
         };
     }
 
-    private function whyNotTheLevel(ActingFor $acting, int $level, Terms $terms, string $act): ?string
+    private function whyNotTheLevel(?string $kind, int $level, Terms $terms, string $act): ?string
     {
-        $kind = $acting->order?->kind;
         $alone = in_array($kind, self::BY_ITSELF, true);
         $least = Acts::from($act, $alone);
         $least = $least !== null && $kind === 'self_initiated' ? max(Terms::BEGINS_FROM, $least) : $least;

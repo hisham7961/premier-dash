@@ -97,6 +97,7 @@ final readonly class OfficeDesk
     public function put(WorkforceOffice $office, string $state, User $by, ?string $reason = null): array
     {
         return $this->offices->upkeep(fn (): array => DB::transaction(function () use ($office, $state, $by, $reason): array {
+            HoldBook::holdTheWorkUnder($office);
             $row = WorkforceOffice::query()->whereKey($office->id)->lockForUpdate()->firstOrFail();
             // A pause is lifted by whoever may set one. A stop only by whoever governs or administers, who says why.
             $lifts = $row->state === WorkforceOffice::STOPPED && $state !== WorkforceOffice::STOPPED;

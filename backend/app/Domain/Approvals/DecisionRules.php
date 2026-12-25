@@ -36,4 +36,12 @@ final class DecisionRules
 
         return $rule === null ? null : $this->container->make($rule);
     }
+
+    /** The rule of an operation that is told only to some, or null. Any other is not built for the question. */
+    public function toldOnlyToSome(string $operation): ?ToldOnlyToSome
+    {
+        $rule = $this->rules[$operation] ?? null;
+
+        return $rule !== null && is_a($rule, ToldOnlyToSome::class, true) ? $this->container->make($rule) : null;
+    }
 }

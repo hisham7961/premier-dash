@@ -59,6 +59,17 @@ class WorkforceGrant extends Model
         return $grants->where('state', self::IN_FORCE)->where('ends_at', '>', now());
     }
 
+    /**
+     * Asked for, or in force.
+     *
+     * @param  Builder<self>  $grants
+     * @return Builder<self>
+     */
+    public function scopeOpen(Builder $grants): Builder
+    {
+        return $grants->where(static fn (Builder $either): Builder => $either->where('state', self::ASKED)->orWhere(static fn (Builder $now): Builder => $now->inForce()));
+    }
+
     /** @return BelongsTo<WorkforceDeployment, $this> */
     public function deployment(): BelongsTo
     {

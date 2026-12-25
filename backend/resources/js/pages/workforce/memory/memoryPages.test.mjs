@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import { besideWhatDisagrees } from '../../../lib/workforce/memory.js';
 import { openPage } from '../../../testing/openPage.mjs';
 import { holderOf } from '../../../testing/workforce.mjs';
-import { COMMON, ITEMS, MEMORY_NOT_THERE_YET, MEMORY_PAGES, item, listOf, memoryAnswers, shownItem, wishes } from '../../../testing/workforceMemory.mjs';
+import { COMMON, ITEMS, MEMORY_PAGES, item, listOf, memoryAnswers, shownItem, wishes } from '../../../testing/workforceMemory.mjs';
 
 const K = '/workforce/offices/21/knowledge';
 const open = (path, answers = {}, { locale = 'en', offices = {} } = {}) => openPage(path, {
-    locale, invented: MEMORY_NOT_THERE_YET, answers: { '/auth/me': holderOf([...MEMORY_PAGES, 'strategy.plan'], { locale }), ...memoryAnswers(offices), ...answers },
+    locale, answers: { '/auth/me': holderOf([...MEMORY_PAGES, 'strategy.plan'], { locale }), ...memoryAnswers(offices), ...answers },
 });
 const sent = (page) => page.asked.filter(({ method, path }) => method !== 'GET' && path.startsWith('/workforce/')).map(({ method, path, body }) => [method, path, body]);
 const asked = (page, path) => page.asked.filter((one) => one.path === path).map(({ query }) => Object.fromEntries([...query].filter(([name]) => name !== 'companies[]')));

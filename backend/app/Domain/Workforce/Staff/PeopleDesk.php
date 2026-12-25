@@ -10,6 +10,7 @@ use App\Domain\Workforce\Contracts\Seats;
 use App\Domain\Workforce\Events\EventType;
 use App\Domain\Workforce\Events\OfficeEvent;
 use App\Domain\Workforce\Events\OfficeEvents;
+use App\Domain\Workforce\Governance\VersionRequests;
 use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\OfficeTrail;
@@ -38,7 +39,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class PeopleDesk
 {
-    public function __construct(private OfficeTrail $trail, private OfficeEvents $events, private Seats $seats, private OfficeClock $clock, private StaffPlaces $places) {}
+    public function __construct(private OfficeTrail $trail, private OfficeEvents $events, private Seats $seats, private OfficeClock $clock, private StaffPlaces $places, private VersionRequests $requests) {}
 
     /**
      * Takes somebody in, or back.
@@ -233,6 +234,7 @@ final readonly class PeopleDesk
                     }
 
                     $employee->update([$column => $successor?->id, 'lock_version' => $employee->lock_version + 1]);
+                    $this->requests->renew($office, $employee);
                 }
             }
 

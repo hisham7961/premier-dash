@@ -58,6 +58,10 @@ return [
             'analysis' => ['prepare' => 'Writing plans and saying how they go'],
         ],
         'workforce' => [
+            'studio' => [
+                'proposals' => 'Which staff the office could do with', 'approvers' => 'Naming who approves a field',
+                'template' => ['write' => 'Writing templates'], 'version' => ['write' => 'Writing an employee', 'approve' => 'Approving an employee'],
+            ],
             'skill' => ['review' => 'Reviewing skills'],
             'group' => 'The office of a group',
             'performance' => ['item' => ['costs' => 'What the work cost'], 'costs' => 'What the work cost', 'advice' => ['staff' => 'Changing the staff']],

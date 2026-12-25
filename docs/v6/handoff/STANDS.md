@@ -61,7 +61,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - `Verdict::needsAnApproval()`: move the order to `needs_approval` with that reason and `facts: ['acts' => [$act]]`. The request is made by itself, its yes queues the order again and `WorkApprovals::covers($order, $act)` holds until plan, aim, input or employee change.
 - Work of the kinds `scheduled`, `event`, `self_initiated` is done by itself: from level 3 on the act has to stand in `may_begin`.
 - `Contracts\Holds::on($acting): ?Hold` for a pause or a stop; `HoldsInForce::since($acting, $began)` before a result is handed over. A completion after a stop goes to a person.
-- `Contracts\Grants::besideTheCeiling($acting)`: what was lent for a time. Put it beside the ceiling.
+- `Contracts\Grants::besideTheCeiling($acting, $act)`: what was lent for a time and for this act. Put it beside the ceiling. Without an act only what was lent for any.
 - One gate and one table for approvals (`ApprovalGate`); the approval center of an office (`ApprovalCenter`, `GET approvals`) is a view over it. Whoever asked, prepared it or is worked for never answers. Level 3 and 4 take `workforce.govern` beside `workforce.appoint`.
 - Research, provider and model have one switch each: `SwitchDesk`.
 

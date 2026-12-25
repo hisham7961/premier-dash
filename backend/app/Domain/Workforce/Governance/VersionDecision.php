@@ -29,7 +29,7 @@ final readonly class VersionDecision implements DecisionRule, HoldsItsRecord, Na
     {
         $version = $this->version($request);
 
-        return $version === null ? [] : array_values(array_unique([(int) $version->made_by, ...array_map(intval(...), $version->written_by)]));
+        return $version === null ? [] : $version->writers();
     }
 
     public function objections(Approval $request, User $by, string $decision): array
@@ -39,6 +39,8 @@ final readonly class VersionDecision implements DecisionRule, HoldsItsRecord, Na
         return match (true) {
             $version === null => ['unknown:record'],
             $decision !== Approval::APPROVED => $version->state === V::IN_REVIEW ? [] : ['state_moved'],
+            // Its name and its place are read with its words.
+            ($request->payload['who'] ?? null) !== VersionRequests::who($version->deployment) => ['version_is_another'],
             default => $this->inside->whyNot($request, $by, fn (WorkforceOffice $office): array => $this->desk->whyNotToBeApproved($version, $office, $by, (string) ($request->payload['digest'] ?? ''))),
         };
     }

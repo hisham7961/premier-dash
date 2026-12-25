@@ -17,6 +17,7 @@ use App\Domain\Workforce\Staff\Template;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Domain\Workforce\Staff\Terms;
 use App\Domain\Workforce\Staff\WorksToday;
+use App\Domain\Workforce\Studio\Comparison;
 use App\Http\Support\Refusal;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
@@ -37,7 +38,11 @@ final readonly class StaffAnswer
     public const WORDS = 'workforce_staff';
 
     /** What a row of employees needs beside itself. @var list<string> */
-    public const ROW = ['employee.assistantOf', 'department', 'managerPerson', 'managerEmployee.employee', 'reviewerPerson', 'reviewerEmployee.employee', 'responsible', 'version'];
+    public const ROW = [
+        'employee.assistantOf', 'department', 'managerEmployee.employee', 'reviewerEmployee.employee', 'version',
+        // Whoever is named is asked whether they still reach the office.
+        'managerPerson.role', 'managerPerson.permissionOverrides', 'reviewerPerson.role', 'reviewerPerson.permissionOverrides', 'responsible.role', 'responsible.permissionOverrides',
+    ];
 
     public function __construct(private StaffDesk $desk, private SkillCatalogue $skills, private Schedules $schedules, private OfficeClock $clock, private WorksToday $today) {}
 
@@ -132,9 +137,9 @@ final readonly class StaffAnswer
             'approved_by' => self::person($one->approver), 'approved_at' => $one->approved_at?->toIso8601String(), 'effective_at' => $one->effective_at?->toIso8601String(),
             'may' => [
                 ...($one->state === WorkforceDeploymentVersion::DRAFT && OfficesInReach::holdsFor($reader, P::WORKFORCE_STAFF, $office) ? ['write'] : []),
-                ...array_values(array_filter(StaffMoves::OF_A_VERSION[$one->state], static fn (string $to): bool => array_any(StaffMoves::takes($one->state, $to), static fn (string $permission): bool => OfficesInReach::holdsFor($reader, $permission, $office))
-                    // Whoever wrote in it, or may not give its level, is not offered to approve it.
-                    && ($to !== WorkforceDeploymentVersion::APPROVED || (! in_array((int) $reader->id, [(int) $one->made_by, ...array_map(intval(...), $one->written_by)], true) && StaffDesk::mayGiveItsLevel($one, $office, $reader))))),
+                ...array_values(array_filter(StaffMoves::OF_A_VERSION[$one->state], fn (string $to): bool => array_any(StaffMoves::takes($one->state, $to), static fn (string $permission): bool => OfficesInReach::holdsFor($reader, $permission, $office))
+                    // Whoever wrote in it, or may not give its level or approve in its field, is not offered to approve it.
+                    && ($to !== WorkforceDeploymentVersion::APPROVED || (! in_array((int) $reader->id, $one->writers(), true) && $this->desk->mayApproveSuch($one, $office, $reader))))),
             ],
         ];
     }
@@ -164,7 +169,7 @@ final readonly class StaffAnswer
     private function terms(array $stored, WorkforceOffice $office, User $reader): array
     {
         $terms = Terms::whole($stored);
-        $reads = array_any([P::WORKFORCE_STAFF, P::WORKFORCE_APPOINT, P::WORKFORCE_GOVERN], static fn (string $one): bool => OfficesInReach::holdsFor($reader, $one, $office));
+        $reads = Comparison::readsInstructions($office, $reader);
 
         return array_replace($terms, [
             'instructions' => $reads ? $terms['instructions'] : null, 'has_instructions' => $terms['instructions'] !== null,
@@ -188,8 +193,13 @@ final readonly class StaffAnswer
         }, array_keys($terms->skills));
     }
 
+    public function trialOf(WorkforceDeploymentVersion $one): Trial
+    {
+        return $this->desk->trial($one);
+    }
+
     /** @return array{passed: bool|null, covers: list<string>, at: string|null, why: string|null} */
-    private static function trial(Trial $trial): array
+    public static function trial(Trial $trial): array
     {
         return ['passed' => $trial->passed, 'covers' => $trial->covers, 'at' => $trial->at?->format(DATE_ATOM), 'why' => $trial->why];
     }

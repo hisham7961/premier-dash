@@ -12,9 +12,11 @@ use App\Domain\Workforce\Contracts\Seats;
 use App\Domain\Workforce\Events\EventType;
 use App\Domain\Workforce\Events\OfficeEvent;
 use App\Domain\Workforce\Events\OfficeEvents;
+use App\Domain\Workforce\Governance\VersionRequests;
 use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\OfficeTrail;
+use App\Domain\Workforce\Studio\Approvers;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
@@ -34,7 +36,7 @@ final readonly class DepartmentDesk
 {
     public const MOST = 40;
 
-    public function __construct(private OfficeTrail $trail, private OfficeEvents $events, private Seats $seats, private OfficeClock $clock) {}
+    public function __construct(private OfficeTrail $trail, private OfficeEvents $events, private Seats $seats, private OfficeClock $clock, private Approvers $approvers, private VersionRequests $requests) {}
 
     /** What the companies of an office do, as far as somebody said. @return list<string> */
     public function activities(WorkforceOffice $office): array
@@ -185,12 +187,18 @@ final readonly class DepartmentDesk
                 'not_permitted' => (clone $employees)->whereNotIn('state', [WorkforceDeployment::DRAFT, WorkforceDeployment::TESTING, WorkforceDeployment::IN_REVIEW])->exists() && ! OfficesInReach::holdsFor($by, Permissions::WORKFORCE_APPOINT, $office),
             ]));
 
+            // Whoever comes into a field of its own by it is taken in there by whoever approves for that field.
+            foreach ($problems === [] ? (clone $employees)->whereNotNull('version_id')->with('version')->orderBy('id')->get() : [] as $one) {
+                $problems = [...$problems, ...(StaffMoves::hasTerms($one->state) ? $this->approvers->whyNotInto($one->version, (int) $now->id, (int) $to?->id, $office, $by) : [])];
+            }
+
             if ($problems !== []) {
-                return $problems;
+                return array_values(array_unique($problems));
             }
 
             $moved = (clone $employees)->orderBy('id')->pluck('id')->map(intval(...))->all();
             $employees->update(['department_id' => $to?->id, 'lock_version' => DB::raw('lock_version + 1'), 'updated_at' => now()]);
+            WorkforceDeployment::query()->whereKey($moved)->orderBy('id')->get()->each(fn (WorkforceDeployment $one) => $this->requests->renew($office, $one));
             $people->update(['department_id' => $to?->id, 'lock_version' => DB::raw('lock_version + 1'), 'updated_at' => now()]);
             $under->update(['parent_id' => $to?->id, 'lock_version' => DB::raw('lock_version + 1'), 'updated_at' => now()]);
             $now->update(['archived_at' => now(), 'lead_deployment_id' => null, 'lock_version' => $now->lock_version + 1]);

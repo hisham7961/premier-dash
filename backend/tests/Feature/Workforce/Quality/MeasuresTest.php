@@ -131,14 +131,21 @@ final class MeasuresTest extends TestCase
     }
 
     #[Test]
-    public function what_it_cost_is_for_those_who_may_see_costs_and_never_added_over_currencies(): void
+    public function what_it_cost_is_the_ledger_for_those_who_may_see_costs_and_a_call_without_a_price_is_no_nought(): void
     {
         $address = $this->at('performance/'.$this->analyst->id.'?from=2027-07-01&until=2027-07-31');
         self::assertNull($this->callAs($this->insider, 'GET', $address)->assertOk()->json('data.cost'));
 
         $cost = $this->callAs($this->owner, 'GET', $address)->assertOk()->json('data.cost');
-        // 0.10 and 0.20 dollars, 0.05 euros, two runs nobody knows the price of.
-        self::assertSame(['runs' => 5, 'unknown' => 2, 'results' => 3, 'spent' => [['currency' => 'EUR', 'amount' => '0.050000', 'per_result' => null], ['currency' => 'USD', 'amount' => '0.300000', 'per_result' => null]]], $cost);
+        // 0.10, 0.20 and 0.05 dollars, and two runs with a call nobody was told the price of.
+        self::assertSame(['runs' => 5, 'unknown' => 2, 'results' => 3, 'spent' => [['currency' => 'USD', 'amount' => '0.350000', 'per_result' => null]]], $cost);
+
+        // The bill of one of them comes later, and the other asked for nothing that costs.
+        [$first, $second] = DB::table('ai_spend')->where('workforce_office_id', $this->oursOffice->id)->where('cost_known', false)->orderBy('id')->pluck('id')->all();
+        DB::table('ai_spend')->where('id', $first)->update(['cost_known' => true, 'actual_cost' => '0.10', 'billed_at' => '2027-07-25 09:00:00']);
+        DB::table('ai_spend')->where('id', $second)->delete();
+        $cost = $this->callAs($this->owner, 'GET', $address)->assertOk()->json('data.cost');
+        self::assertSame(['runs' => 5, 'unknown' => 0, 'results' => 3, 'spent' => [['currency' => 'USD', 'amount' => '0.450000', 'per_result' => '0.150000']]], $cost);
     }
 
     #[Test]
@@ -286,10 +293,10 @@ final class MeasuresTest extends TestCase
         $this->checked($this->work['two'], 'agrees_with_the_engine', 'passed', $all(5, 5), '2027-07-13');
         $first = $this->deliverable($this->work['two'], '2027-07-11', 'sent_back');
         $this->looked($this->work['two'], $first, 'returned', '2027-07-11');
-        $this->looked($this->work['two'], $this->deliverable($this->work['two'], '2027-07-13', run: ['0.10', 'USD'], number: 2), 'accepted', '2027-07-13');
-        $this->looked($this->work['one'], $this->deliverable($this->work['one'], '2027-07-09', run: ['0.20', 'USD']), 'accepted', '2027-07-09');
+        $this->looked($this->work['two'], $this->deliverable($this->work['two'], '2027-07-13', run: '0.10', number: 2), 'accepted', '2027-07-13');
+        $this->looked($this->work['one'], $this->deliverable($this->work['one'], '2027-07-09', run: '0.20'), 'accepted', '2027-07-09');
         $auditor = $this->employ($this->oursOffice, [], ['name_en' => 'Salem', 'template_key' => 'chief_auditor', 'template_version' => 1], state: WorkforceDeployment::DRAFT);
-        $this->looked($this->work['four'], $this->deliverable($this->work['four'], '2027-07-22', run: ['0.05', 'EUR']), 'accepted', '2027-07-23', $auditor);
+        $this->looked($this->work['four'], $this->deliverable($this->work['four'], '2027-07-22', run: '0.05'), 'accepted', '2027-07-23', $auditor);
         $this->ran($this->work['three'], '2027-07-20', null);
         $this->ran($this->work['five'], '2027-07-22', null, 'failed');
     }
@@ -319,18 +326,22 @@ final class MeasuresTest extends TestCase
             'digest' => str_repeat('a', 64), 'state' => 'made', 'plan_version' => 1, 'deployment_id' => $order->deployment_id, 'version_id' => $order->version_id, 'created_at' => '2027-07-09 09:00:00', 'updated_at' => '2027-07-09 09:00:00']));
     }
 
-    /** @param  array{0: string, 1: string}|null  $run */
-    private function deliverable(WorkforceOrder $order, string $on, string $state = 'passed', ?array $run = null, int $number = 1, ?string $content = null): int
+    /** @param  string|null  $run  what the run that made it cost, or null where no run did */
+    private function deliverable(WorkforceOrder $order, string $on, string $state = 'passed', ?string $run = null, int $number = 1, ?string $content = null): int
     {
         return DB::table('workforce_deliverables')->insertGetId(['office_id' => $order->office_id, 'order_id' => $order->id, 'run_id' => $run === null ? null : $this->ran($order, $on, $run), 'number' => $number, 'form' => 'answer', 'content' => $content ?? json_encode((new WorkResult(['purpose' => 'To know', 'form' => 'answer', 'plan' => 1], []))->toArray()), 'digest' => str_repeat('b', 64),
             'state' => $state, 'why' => $state === 'passed' ? null : 'sent_back', 'plan_version' => 1, 'deployment_id' => $order->deployment_id, 'version_id' => $order->version_id, 'checked_at' => $on.' 09:00:00', 'settled_at' => $on.' 09:00:00', 'created_at' => $on.' 09:00:00', 'updated_at' => $on.' 09:00:00']);
     }
 
-    /** @param  array{0: string, 1: string}|null  $cost */
-    private function ran(WorkforceOrder $order, string $on, ?array $cost, string $outcome = 'completed'): int
+    /** @param  string|null  $cost  in dollars, or null where the provider named no price */
+    private function ran(WorkforceOrder $order, string $on, ?string $cost, string $outcome = 'completed'): int
     {
-        return DB::table('workforce_runs')->insertGetId(['office_id' => $order->office_id, 'order_id' => $order->id, 'number' => 1, 'state' => 'ended', 'deployment_id' => $order->deployment_id, 'version_id' => $order->version_id, 'on_behalf_of' => $order->on_behalf_of,
-            'queued_at' => $on.' 08:00:00', 'began_at' => $on.' 08:00:00', 'ended_at' => $on.' 09:00:00', 'outcome' => $outcome, 'why' => $outcome === 'completed' ? null : 'went_wrong', 'cost' => $cost[0] ?? null, 'cost_currency' => $cost[1] ?? null, 'created_at' => $on.' 08:00:00', 'updated_at' => $on.' 09:00:00']);
+        $run = DB::table('workforce_runs')->insertGetId(['office_id' => $order->office_id, 'order_id' => $order->id, 'number' => 1, 'state' => 'ended', 'deployment_id' => $order->deployment_id, 'version_id' => $order->version_id, 'on_behalf_of' => $order->on_behalf_of,
+            'queued_at' => $on.' 08:00:00', 'began_at' => $on.' 08:00:00', 'ended_at' => $on.' 09:00:00', 'outcome' => $outcome, 'why' => $outcome === 'completed' ? null : 'went_wrong', 'cost' => $cost, 'cost_currency' => $cost === null ? null : 'USD', 'created_at' => $on.' 08:00:00', 'updated_at' => $on.' 09:00:00']);
+        DB::table('ai_spend')->insert(['state' => 'settled', 'estimated_cost' => '0.90', 'actual_cost' => $cost, 'cost_known' => $cost !== null, 'purpose' => 'strategy_words', 'provider' => 'invented', 'reserved_at' => $on.' 08:10:00', 'settled_at' => $on.' 08:11:00',
+            'workforce_office_id' => $order->office_id, 'workforce_deployment_id' => $order->deployment_id, 'workforce_order_id' => $order->id, 'workforce_run_id' => $run, 'calls' => 1]);
+
+        return $run;
     }
 
     private function looked(WorkforceOrder $order, int $deliverable, string $verdict, string $on, ?WorkforceDeployment $by = null): void
