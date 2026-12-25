@@ -283,6 +283,7 @@ class _Rules extends StatelessWidget {
         SectionCard(
           title: t('numbers'),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               FactRow(t('least_sample'), value: many('results', rules['least_sample'])),
               FactRow(t('books_days'), value: many('days', rules['books_days'])),

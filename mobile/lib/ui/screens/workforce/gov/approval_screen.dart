@@ -103,6 +103,7 @@ class _OfficeApprovalScreenState extends State<OfficeApprovalScreen> {
             for (final one in rowsOf(request['in_the_way']))
               ProseText(inLanguage(strings, one['en'], one['ar']) ?? ''),
             Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 FactRow(t('who'), value: nameOrNobody(strings, request['asked_by'])),
                 FactRow(t('askedAt'), value: momentOf(context, request['asked_at'])),

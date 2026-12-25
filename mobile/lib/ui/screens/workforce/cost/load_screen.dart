@@ -82,6 +82,7 @@ class LoadScreen extends StatelessWidget {
               if (now['may_be_more'] == true) QuietLine(t('more')),
               if (open > 0)
                 Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (final (key, label) in const [
                       ('waiting', 'waiting'),

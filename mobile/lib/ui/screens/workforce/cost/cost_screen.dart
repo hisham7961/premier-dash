@@ -262,6 +262,7 @@ class _Outlook extends StatelessWidget {
           if (outlook['low'] != null && outlook['high'] != null)
             ProseText(t('range', {'low': money(outlook['low']), 'high': money(outlook['high'])})),
           Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               FactRow(t('soFar'), value: money(outlook['so_far'])),
               FactRow(t('days'), value: count(outlook['days_left'])),
@@ -509,6 +510,7 @@ class _Savings extends StatelessWidget {
       title: t('title'),
       head: [
         Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final (key, label) in const [
               ('orders_done', 'done'),

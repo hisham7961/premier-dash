@@ -24,7 +24,6 @@ import '../parts/moments.dart';
 import '../parts/put_to_rest.dart';
 import '../parts/said_mark.dart';
 import '../parts/states.dart';
-import '../parts/who.dart';
 import '../workforce_links.dart';
 import '../workforce_page.dart';
 import 'gov_words.dart';
@@ -102,7 +101,6 @@ class EmergencyScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        WhileUnderWay(isOn: standing.any((one) => one['state'] == 'stopping')),
         RowsCard(
           title: t('standing'),
           empty: t('nothingRests'),
@@ -122,6 +120,7 @@ class EmergencyScreen extends StatelessWidget {
             title: t('everything'),
             subtitle: t('everythingNote'),
             child: ActBar(
+              firm: false,
               first: PageAct.asking(
                 t('stopEverything'),
                 (page) => putToRest(
@@ -150,6 +149,7 @@ class EmergencyScreen extends StatelessWidget {
               children: [for (final one in before) row(one)],
             ),
           ),
+        WhileUnderWay(isOn: standing.any((one) => one['state'] == 'stopping')),
       ],
     );
   }
@@ -313,7 +313,7 @@ class HoldRow extends StatelessWidget {
     String? signed(String key, Object? who, Object? at) => at == null
         ? null
         : t(who == null ? '${key}Nobody' : key, {
-            'name': nameOrNobody(strings, who),
+            'name': signedBy(strings, who),
             'when': momentOf(context, at),
           });
 

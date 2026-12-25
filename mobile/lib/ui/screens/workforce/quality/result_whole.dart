@@ -11,7 +11,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
-import '../../legal/compliance_pieces.dart' show FewRows, RowTile, StateChip;
+import '../../legal/compliance_pieces.dart' show FewRows, StateChip;
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../../strategy/parts/words.dart' show countOf;
 import '../cost/cost_words.dart' show amountSaid;
@@ -234,13 +234,22 @@ class _Table extends StatelessWidget {
         ),
         FewRows([
           for (final row in rowsOf(table['rows']))
-            RowTile(
-              title: cell(row, columns.first),
-              lines: [
-                for (final column in columns.skip(1))
-                  if (cell(row, column) case final said when said.isNotEmpty)
-                    '${saidIn(strings, column['label']) ?? ''}: $said',
-              ],
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 2,
+                children: [
+                  ProseText(
+                    cell(row, columns.first),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  for (final column in columns.skip(1))
+                    if (cell(row, column) case final said when said.isNotEmpty)
+                      QuietLine('${saidIn(strings, column['label']) ?? ''}: $said'),
+                ],
+              ),
             ),
         ], most: 6),
       ],

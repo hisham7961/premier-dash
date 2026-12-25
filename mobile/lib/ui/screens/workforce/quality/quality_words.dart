@@ -11,6 +11,7 @@ import '../../../../models/papers.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../strategy/parts/words.dart' show countOf;
+import '../parts/moments.dart' show dayOf;
 import '../parts/said_mark.dart';
 
 String qualitySay(Strings strings, String key, [Map<String, Object?>? args]) =>
@@ -121,3 +122,7 @@ String goalSaid(BuildContext context, Object? target) => shareSaid(context, targ
 /// `{name, name_ar}` and `{how, how_ar}` of a check or a measure.
 String namedIn(Strings strings, Json one) => inLanguage(strings, one['name'], one['name_ar']) ?? '';
 String? howIn(Strings strings, Json one) => inLanguage(strings, one['how'], one['how_ar']);
+
+/// `24 Sep – 22 Dec`: each day apart, so that the first is read first in both directions.
+String daysSaid(BuildContext context, Object? from, Object? until) =>
+    '${dayOf(context, from)} – ${dayOf(context, until)}';

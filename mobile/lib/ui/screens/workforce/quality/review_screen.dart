@@ -306,6 +306,7 @@ class _TwoResults extends StatelessWidget {
         if (review['beside_is_hidden'] == true) ProseText(t('hidden')),
         for (final one in differences)
           Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               FactRow(
                 saidIn(strings, one['label']) ?? t('figure'),

@@ -18,6 +18,9 @@ String govSay(Strings strings, String key, [Map<String, Object?>? args]) =>
 String? nameIn(Strings strings, Object? one) =>
     one is Map ? inLanguage(strings, one['name'], one['name_ar']) : null;
 
+/// Whoever signed something, by the name alone: only people set a rule, lend a permission or stop work.
+String signedBy(Strings strings, Object? who) => isolated(nameIn(strings, who) ?? '');
+
 /// Several of them as one run.
 String namesIn(BuildContext context, Object? many) =>
     formatsOf(context)

@@ -2,6 +2,8 @@
 /// measured is not nought, and a verdict is given to the result that was read.
 library;
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/json.dart';
@@ -259,6 +261,54 @@ void main() {
       screen.asked.map((one) => one.path),
       isNot(contains('/workforce/center/advice/sharing')),
     );
+  });
+
+  testWidgets('the figures of an office that was left do not come under the next one', (
+    tester,
+  ) async {
+    final late = Completer<Object>();
+    final screen = await open(
+      tester,
+      _pages['performance']!,
+      answers: {
+        '$office/performance': (Asked _) => late.future,
+        '/workforce/offices/22/performance': {
+          'data': {'from': '2026-09-24', 'until': '2026-12-22', 'staff': <Object>[]},
+        },
+      },
+    );
+    await screen.tap('First Trading');
+    await screen.tap('Second Retail');
+    late.complete(kept('quality')['$office/performance']!);
+    await screen.settle();
+
+    expect(screen.says('Nour'), isFalse);
+  });
+
+  testWidgets('a right taken away while a page is open closes what stood on it', (tester) async {
+    var isTaken = false;
+    final screen = await open(
+      tester,
+      _pages['performance']!,
+      answers: {
+        '$office/performance': (Asked _) async => isTaken
+            ? (403, {'code': 'forbidden', 'message': 'No', 'message_ar': 'لا'})
+            : kept('quality')['$office/performance']!,
+      },
+    );
+    expect(screen.says('Nour'), isTrue);
+
+    isTaken = true;
+    await screen.tap('Days');
+    await screen.tap('The last 30 days');
+    expect(screen.says('Nour'), isFalse);
+  });
+
+  testWidgets('a range of days is read from its first day in both directions', (tester) async {
+    final screen = await open(tester, _pages['performance']!, locale: 'ar');
+    final range = screen.lines.firstWhere((line) => line.contains('–'));
+
+    expect(range.indexOf('سبتمبر'), lessThan(range.indexOf('ديسمبر')));
   });
 
   test('the rules go out as they came in when nothing was changed', () {

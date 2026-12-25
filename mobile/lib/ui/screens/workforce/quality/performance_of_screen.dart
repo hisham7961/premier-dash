@@ -18,7 +18,6 @@ import '../../strategy/parts/record.dart' show RecordSection;
 import '../../strategy/parts/words.dart' show countOf;
 import '../cost/cost_words.dart' show amountSaid, lengthSaid;
 import '../parts/asking.dart' show QuietLine;
-import '../parts/moments.dart';
 import '../parts/who.dart';
 import '../workforce_links.dart';
 import '../workforce_page.dart';
@@ -148,7 +147,7 @@ class _PerformanceOfScreenState extends State<PerformanceOfScreen> {
         RowsCard(
           title: t('measures'),
           note:
-              '${isolated('${dayOf(context, now['from'])} – ${dayOf(context, now['until'])}')}. '
+              '${daysSaid(context, now['from'], now['until'])}. '
               '${qualitySay(strings, 'performance.how')}',
           rows: [for (final one in rowsOf(now['measures'])) MeasureRow(one)],
         ),
@@ -213,7 +212,9 @@ class MeasureRow extends StatelessWidget {
       title: namedIn(strings, measure),
       figure: Text(
         said ?? strings('strategy.parts.notKnown'),
-        style: said == null ? Theme.of(context).textTheme.bodySmall : null,
+        style: said == null
+            ? Theme.of(context).textTheme.bodySmall
+            : Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
       ),
       lines: [howIn(strings, measure)],
       children: [
@@ -437,6 +438,7 @@ class _Work extends StatelessWidget {
     return SectionCard(
       title: t('work'),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           FactRow(t('results'), value: countOf(context, now['results'])),
           FactRow(t('open'), value: loadSaid(strings, mapOf(now['load']))),

@@ -11,12 +11,11 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../widgets/choice_menu.dart';
-import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
+import '../../legal/compliance_pieces.dart' show LinkLine;
 import '../parts/asking.dart' show QuietLine;
 import '../parts/further_pages.dart';
-import '../parts/moments.dart';
 import '../parts/said_mark.dart';
 import '../parts/who.dart';
 import '../workforce_links.dart';
@@ -122,9 +121,7 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        QuietLine(
-          '${isolated('${dayOf(context, now['from'])} – ${dayOf(context, now['until'])}')}. ${t('how')}',
-        ),
+        QuietLine('${daysSaid(context, now['from'], now['until'])}. ${t('how')}'),
         for (final group in departments)
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -221,11 +218,7 @@ class _Staff extends StatelessWidget {
                   'names': formatsOf(context).list(unknown),
                 }),
               ),
-            if (onTap case final open?)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton(onPressed: open, child: Text(t('details'))),
-              ),
+            if (onTap case final open?) LinkLine(t('details'), open),
           ],
         ),
       ),

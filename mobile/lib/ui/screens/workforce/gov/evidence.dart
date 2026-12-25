@@ -71,6 +71,7 @@ class EvidenceCard extends StatelessWidget {
           ],
           if (kind == 'work')
             Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (riskTold(strings, about['risk']) case final risk?)
                   FactRow(t('risk'), value: risk),

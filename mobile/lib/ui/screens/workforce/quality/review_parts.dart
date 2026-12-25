@@ -142,6 +142,7 @@ class ReviewSaid extends StatelessWidget {
           if (aside['why'] case final String why when why.isNotEmpty) QuoteText(why),
         ],
         Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final (label, value) in [
               ('kind', saidIn(strings, review['kind'])),

@@ -104,6 +104,7 @@ class GovernanceScreen extends StatelessWidget {
           Card(
             clipBehavior: Clip.antiAlias,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (ended.isNotEmpty)
                   Folded(
@@ -345,7 +346,7 @@ class _Policy extends StatelessWidget {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => govSay(strings, 'policy.$key', args);
     String signed(String key, Object? by, Object? at) => t(key, {
-      'name': by == null ? t('nobody') : nameOrNobody(strings, by),
+      'name': by == null ? t('nobody') : signedBy(strings, by),
       'day': dayOf(context, at),
     });
 
@@ -388,7 +389,7 @@ class GrantRow extends StatelessWidget {
     final state = mapOrNull(grant['state'])?['key'] ?? grant['state'];
     final stands = const {'asked', 'in_force'}.contains(state);
     String signed(String key, Object? by, Object? at) => t(key, {
-      'name': by == null ? t('platform') : nameOrNobody(strings, by),
+      'name': by == null ? t('platform') : signedBy(strings, by),
       'when': momentOf(context, at),
     });
     final acts = _acts(context, state);
