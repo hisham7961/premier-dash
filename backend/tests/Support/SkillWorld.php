@@ -17,6 +17,7 @@ use App\Domain\Workforce\Skills\SkillResult;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
+use Illuminate\Support\Facades\DB;
 
 /** The offices, with every skill reviewed and an office whose governance lets every act be asked for. */
 trait SkillWorld
@@ -65,6 +66,15 @@ trait SkillWorld
         $all = app(SkillCatalogue::class)->all();
 
         return $this->employ($office, ['skills' => array_map(static fn (string $key): array => ['key' => $key, 'version' => $all[$key]->definition()->version], $skills), 'permissions' => $permissions ?? self::everyRight()]);
+    }
+
+    /** An order of one product in the books of a company, the product known to it by name. */
+    private function sell(string $which, string $product, string $amount, ?int $partner = null): void
+    {
+        $books = $this->mirror($which);
+        $number = $books->product($product);
+        $order = $books->order('O/'.$number, '2026-05-04', [['product' => $number, 'ordered' => '2', 'subtotal' => $amount]], $partner === null ? [] : ['partner' => $partner]);
+        DB::table('sales_order_items')->where('sales_order_id', $order->id)->update(['product_id' => DB::table('products')->where('odoo_connection_id', $books->company->odoo_connection_id)->where('odoo_id', $number)->value('id')]);
     }
 
     /** @param  array<string, mixed>  $input */

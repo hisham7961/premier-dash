@@ -15372,6 +15372,11 @@ export default {
                         opened: 'Office of the workforce opened',
                         state_changed: 'Office of the workforce turned on, off, paused or stopped',
                     },
+                    skill: {
+                        reviewed: 'Skill of the workforce reviewed and put on',
+                        turned_off: 'Skill of the workforce turned off',
+                        did_not_pass: 'Skill of the workforce went off because it broke its contract',
+                    },
                 },
                 strategy: {
                     decision: {

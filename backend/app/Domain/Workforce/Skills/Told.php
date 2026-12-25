@@ -11,9 +11,6 @@ use App\Domain\Ai\Privacy\Minimiser;
 /** A result of a skill as an address or a message shows it, and as a model hears of it. */
 final class Told
 {
-    /** What is known by its kind as a person, a company or a partner, and is masked before a model reads it. */
-    private const NAMED = ['customer', 'supplier', 'partner', 'company', 'contact', 'employee', 'salesperson', 'party', 'legal_entity'];
-
     private const FENCE = '-----RESULT OF A SKILL';
 
     /** @return array<string, mixed> */
@@ -57,7 +54,7 @@ final class Told
     public static function forAModel(SkillResult $result, SkillDefinition $skill, Minimiser $names): string
     {
         foreach ($result->sources as $source) {
-            if (in_array($source['kind'], self::NAMED, true) && $source['title'] !== null) {
+            if (isset(Minimiser::KINDS[$source['kind']]) && $source['title'] !== null) {
                 $names->learn($source['kind'], $source['id'], $source['title']);
             }
         }

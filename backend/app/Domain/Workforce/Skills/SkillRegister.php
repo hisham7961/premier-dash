@@ -161,8 +161,8 @@ final class SkillRegister
         $row = $rows->firstWhere('version', $skill->definition()->version);
 
         return match (true) {
-            // A decision to do without it is not undone by a release.
-            $rows->first()?->off_because !== null || $row?->off_because !== null => self::IS_OFF,
+            // A decision to do without it is not undone by a release: what a person said last counts, of whichever version.
+            $rows->first(static fn (WorkforceSkill $one): bool => $one->off_because !== null || $one->reviewed_at !== null)?->off_because !== null || $row?->off_because !== null => self::IS_OFF,
             $row === null, $row->checked_at === null => self::needsAReview($skill) ? self::WAITS : null,
             $row->digest !== self::digest($skill) => self::CHANGED,
             $row->found !== [] => self::DID_NOT_PASS,
