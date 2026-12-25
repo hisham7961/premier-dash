@@ -53,8 +53,10 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
     const meetings = new Set();
     const marks = new Map();
     u.uRooms.value = inside.uRooms.value = life.rooms;
-    u.uMapAll.value = life.maps;
 
+    /** The map of a floor: `{texture, plan}`, and `light` where some of its lamps burn only for somebody. */
+    const mapAt = (f) => { const own = rooms.floors.get(f.id); return typeof own.map === 'function' ? own.map() : own; };
+    const burns = (when, key) => (when === 'work' ? working : meetings).has(key);
     const unbuild = () => { for (const m of built) { m.removeFromParent(); m.geometry.dispose(); m.dispose?.(); } built = []; };
 
     function build() {
@@ -71,10 +73,8 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
         scene.add(...built);
         look.wear(house);
         sign.write(house.sign, said, invalidate);
-        const own = world.floors.map((f) => rooms.floors.get(f.id));
-        const strips = stripsOf(own.map((o) => o.plan));
+        const strips = stripsOf(world.floors.map((f) => mapAt(f).plan));
         strips.forEach((s, k) => { u.uPlans.value[k].set(...s); inside.uPlans.value[k].set(...s); });
-        life.gather(own.map((o) => ({ picture: o.texture?.image })));
         inside.uDeep.value.set(house.depth, 1);
         street = createStreet(house, aspect);
         levels = null;
@@ -85,12 +85,13 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
         if (!world) return;
         if (!all) { furniture.show(world.floors[into]?.id); return; }
         const things = [];
-        for (const f of world.floors) { furniture.show(f.id); things.push(...furniture.standing()); }
+        const seen = new Map(); // what of it is seen, one by one: an empty tray and what hangs on a sunken wall are not
+        for (const f of world.floors) { furniture.show(f.id); for (const t of furniture.standing()) { things.push(t); seen.set(t, (t.parts ?? []).map((one) => one.mesh.getVisibleAt(one.id))); } }
         furniture.show(world.floors[into]?.id); // the floor one stands on stays the one that is asked about
-        for (const t of things) for (const one of t.parts ?? []) {
+        for (const t of things) for (const [n, one] of (t.parts ?? []).entries()) {
             const plain = one.plain ?? one.fine;
             if (t.fine && one.plain !== undefined) one.mesh.setGeometryIdAt(one.id, one.plain);
-            one.mesh.setVisibleAt(one.id, plain !== undefined && (one.plain !== undefined || !t.fine));
+            one.mesh.setVisibleAt(one.id, plain !== undefined && (one.plain !== undefined || !t.fine) && seen.get(t)[n]);
         }
         for (const t of things) t.fine = false;
     }
@@ -103,7 +104,9 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
         cover.visible = false;
         for (const [id, own] of rooms.floors) own.group.visible = yes || id === world.floors[into]?.id;
         furnish(yes);
-        inside.uHouse.value.x = yes ? world.floors.length : 0;
+        inside.uStack.value.x = yes ? world.floors.length : 0;
+        if (yes && life.maps()) surfaces.shared.uMap.value = life.maps();
+        if (!yes && world.floors[into]) surfaces.shared.uMap.value = mapAt(world.floors[into]).texture;
         if (!yes) { dots.hide(); inside.uRise.value = 0; }
         stale = true;
     }
@@ -119,20 +122,26 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
         return out;
     }
 
+    /** What is lit, told anew only for the floors where something has changed. */
     function relight(here) {
         const next = levelsOf(world, { people: here, working, meetings });
-        const told = JSON.stringify([[...next.rooms], [...next.floors]]);
-        if (told === levels) return;
-        levels = told;
-        life.light(world, world.floors.map((f) => rooms.floors.get(f.id).plan), next);
+        const seats = [...working].map((id) => [world.seats.get(id)?.floor, id]);
+        const now = world.floors.map((f) => JSON.stringify([next.floors.get(f.id), f.rooms.map((r) => [next.rooms.get(r.id), meetings.has(r.id)]), seats.filter(([on]) => on === f.id)]));
+        if (levels && now.every((n, k) => n === levels[k])) return;
+        const maps = world.floors.map(mapAt);
+        const other = maps.map((_, k) => !levels || now[k] !== levels[k]);
+        levels = now;
+        maps.forEach((m, k) => { if (other[k]) m.light?.(burns); });
+        u.uMapAll.value = surfaces.shared.uMap.value = life.gather(maps.map((m, k) => (other[k] ? m.texture?.image : null)));
+        life.light(world, maps.map((m) => m.plan), next);
         const shaft = u.uShaft.value.fill(0);
         for (const { floor, room } of house.lantern?.rooms ?? []) if (meetings.has(room)) shaft[floor] = shaft[house.floors] = 1;
     }
 
     function set() {
         const now = passage(p);
-        inside.uHouse.value.z = u.uInto.value = p > 0 ? into : -9;
-        inside.uHouse.value.w = now.roofless;
+        inside.uStack.value.z = u.uInto.value = p > 0 ? into : -9;
+        inside.uStack.value.w = now.roofless;
         inside.uRise.value = u.uRise.value = now.rise;
         u.uFront.value = now.front;
         u.uGone.value = Math.min(1, now.roofless * 1.02);
@@ -177,7 +186,7 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
             look.hour(name);
             if (dressed) for (const n of nightly) { n.was.copy(n.colour); n.colour.set(n.own); }
             const h = HOURS[name] ?? HOURS.light;
-            inside.uHouse.value.y = 1;
+            inside.uStack.value.y = 1;
             inside.uRoomLight.value.set(1, 0.74, 0.46).multiplyScalar(name === 'dark' ? 0.66 : 0.62);
             inside.uCast.value.copy(u.uFrom.value);
             inside.uDeep.value.y = name === 'dark' ? 0 : 1;
@@ -232,7 +241,7 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
         },
         stale: () => stale,
         inPicture: (point) => inPicture(point, street.now, aspect),
-        renew() { life.maps.needsUpdate = life.rooms.needsUpdate = true; },
+        renew() { if (life.maps()) life.maps().needsUpdate = true; life.rooms.needsUpdate = true; },
         close() {
             unbuild();
             for (const m of [...outside, cover]) m.removeFromParent();

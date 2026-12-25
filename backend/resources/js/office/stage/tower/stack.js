@@ -12,7 +12,7 @@ export const HOOKS = ['uniform vec4 uPlan;', 'uniform float uLevel;', 'uniform v
 
 export function stackUniforms() {
     return {
-        uHouse: { value: new Vector4(0, 1, -9, 0) }, // number of floors, or 0 where only one is seen; how much of the lamps; the floor one goes to; how far it has lost its roof
+        uStack: { value: new Vector4(0, 1, -9, 0) }, // number of floors, or 0 where only one is seen; how much of the lamps; the floor one goes to; how far it has lost its roof
         uPlans: { value: Array.from({ length: MOST }, () => new Vector4(0, 0, 1, 1)) },
         uRooms: { value: null }, uCast: { value: new Vector3() }, uDeep: { value: new Vector2(18, 0) }, uRise: { value: 0 }, uRoomLight: { value: new Vector3() },
     };
@@ -22,19 +22,19 @@ export function stackShader(shader, own, shared) {
     if (!shader.fragmentShader.includes(HOOKS[0])) return shader; // a material that takes no part in the light of the rooms
     Object.assign(shader.uniforms, own, { uPlanOne: shared.uPlan, uLevelOne: shared.uLevel, uLampOne: shared.uLamp });
     shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nuniform vec4 uHouse;\nuniform float uRise;')
-        .replace('#include <logdepthbuf_vertex>', `if (uHouse.x > 0.5 && vAt.y > (uHouse.z + 1.0) * ${STOREY.toFixed(2)} - ${(SLAB + 0.08).toFixed(2)} && uRise > 0.0) { mvPosition += viewMatrix * vec4(0.0, uRise, 0.0, 0.0); gl_Position = projectionMatrix * mvPosition; }
+        .replace('#include <common>', '#include <common>\nuniform vec4 uStack;\nuniform float uRise;')
+        .replace('#include <logdepthbuf_vertex>', `if (uStack.x > 0.5 && vAt.y > (uStack.z + 1.0) * ${STOREY.toFixed(2)} - ${(SLAB + 0.08).toFixed(2)} && uRise > 0.0) { mvPosition += viewMatrix * vec4(0.0, uRise, 0.0, 0.0); gl_Position = projectionMatrix * mvPosition; }
 #include <logdepthbuf_vertex>`);
     shader.fragmentShader = shader.fragmentShader
-        .replace(HOOKS[0], `uniform vec4 uPlanOne; uniform vec4 uHouse; uniform vec4 uPlans[${MOST}]; uniform sampler2D uRooms; uniform vec3 uCast; uniform vec2 uDeep; uniform vec3 uRoomLight;
-float storey() { return clamp(floor((vAt.y + ${SLAB.toFixed(2)}) / ${STOREY.toFixed(2)}), 0.0, uHouse.x - 1.0); }
-vec4 planHere() { return uHouse.x > 0.5 ? uPlans[int(storey())] : uPlanOne; }
-float bared() { return uHouse.x < 0.5 ? 1.0 : abs(storey() - uHouse.z) < 0.5 ? uHouse.w : 0.0; }
-float litHere() { vec4 q = planHere(); return uHouse.x > 0.5 ? mix(texture2D(uRooms, (vAt.xz - q.xy) * q.zw).r * uHouse.y, 1.0, bared()) : 1.0; }
+        .replace(HOOKS[0], `uniform vec4 uPlanOne; uniform vec4 uStack; uniform vec4 uPlans[${MOST}]; uniform sampler2D uRooms; uniform vec3 uCast; uniform vec2 uDeep; uniform vec3 uRoomLight;
+float storey() { return clamp(floor((vAt.y + ${SLAB.toFixed(2)}) / ${STOREY.toFixed(2)}), 0.0, uStack.x - 1.0); }
+vec4 planHere() { return uStack.x > 0.5 ? uPlans[int(storey())] : uPlanOne; }
+float bared() { return uStack.x < 0.5 ? 1.0 : abs(storey() - uStack.z) < 0.5 ? uStack.w : 0.0; }
+float litHere() { vec4 q = planHere(); return uStack.x > 0.5 ? mix(texture2D(uRooms, (vAt.xz - q.xy) * q.zw).r * uStack.y, 1.0, bared()) : 1.0; }
 #define uPlan planHere()`)
-        .replace(HOOKS[1], `uniform float uLevelOne;\n#define uLevel (uHouse.x > 0.5 ? storey() * ${STOREY.toFixed(2)} : uLevelOne)`)
-        .replace(HOOKS[2], 'uniform vec3 uLampOne;\n#define uLamp (uLampOne * litHere() * (uHouse.x > 0.5 ? 1.9 - 0.9 * bared() : 1.0))')
-        .replace(HOOKS[3], `if (uHouse.x > 0.5) {
+        .replace(HOOKS[1], `uniform float uLevelOne;\n#define uLevel (uStack.x > 0.5 ? storey() * ${STOREY.toFixed(2)} : uLevelOne)`)
+        .replace(HOOKS[2], 'uniform vec3 uLampOne;\n#define uLamp (uLampOne * litHere() * (uStack.x > 0.5 ? 1.9 - 0.9 * bared() : 1.0))')
+        .replace(HOOKS[3], `if (uStack.x > 0.5) {
     // under a ceiling: the sun only as far as it falls in below the slab, less of the sky, and the light of the room itself
     float open_ = bared();
     float up_ = vAt.y - storey() * ${STOREY.toFixed(2)};

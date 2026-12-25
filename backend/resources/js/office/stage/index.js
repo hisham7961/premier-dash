@@ -156,7 +156,7 @@ export function createStage(canvas, options = {}) {
         }
         const flat = Math.hypot(back.x, back.z) || 1;
         const eye = surfaces.shared.uEye.value;
-        if (Math.abs(eye.x - back.x / flat) + Math.abs(eye.y - back.z / flat) > 1e-4) { eye.set(back.x / flat, back.z / flat); stale = true; }
+        if (Math.abs(eye.x - back.x / flat) + Math.abs(eye.y - back.z / flat) > 1e-4) { eye.set(back.x / flat, back.z / flat); stale = true; if (inTower) tower.stood(); }
         if (current && !inTower && (Math.abs(looked.far - now.far) > now.far * 0.04 || Math.hypot(looked.x - now.x, looked.z - now.z) > now.far * 0.03)) {
             looked = { far: now.far, x: now.x, z: now.z };
             const high = canvas.clientHeight * renderer.getPixelRatio();
