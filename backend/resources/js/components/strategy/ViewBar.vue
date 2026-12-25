@@ -105,7 +105,7 @@ const words = computed(() => {
 </script>
 
 <template>
-  <section class="view" :aria-label="t('strategy.web.view.label')">
+  <section class="view" :class="{ 'view--named': options.length > 0 }":aria-label="t('strategy.web.view.label')">
     <UiField v-if="options.length > 0" class="view__company" :label="t('strategy.web.view.company')" :hint="hint" :for-id="companyId">
       <UiSelect :id="companyId" :model-value="isSeveral ? SEVERAL : store.company?.id ?? ''" :options="options" @update:model-value="choose" />
     </UiField>
@@ -164,6 +164,14 @@ const words = computed(() => {
 /* Too narrow for all of it in one line, so the acts stand in a line of their own. */
 @media (max-width: 1259px) {
     .view__acts { flex-basis: 100%; margin-block-start: 0; }
+}
+/* On a phone the acts stand at the end of the line that names the company, and the page begins sooner. */
+@media (max-width: 599px) {
+    .view--named { position: relative; padding-block-start: 8px; }
+    .view--named .view__company :deep(.field__label) { display: flex; align-items: center; min-height: 34px; }
+    .view--named .view__company { gap: 2px; }
+    .view--named .view__acts { position: absolute; inset-block-start: 8px; inset-inline-end: 16px; flex-basis: auto; gap: 0 4px; }
+    .view--named .view__acts :deep(.btn) { min-height: 34px; padding-inline: 8px; font-size: 13px; color: var(--brand-ink); background: none; border-color: transparent; }
 }
 @media (min-width: 900px) {
     .view { padding: 20px 32px 0; }
