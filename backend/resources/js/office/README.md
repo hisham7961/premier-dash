@@ -114,6 +114,7 @@ Each table where people meet has an `order` in `resources/office/furniture.json`
 8. A room is told by its **trade** (`trades`): what stands in its shelves, what hangs on its wall, what lies on its table, its colour. `@tall`, `@hang` and `@table` in a set stand for these. Never by a word in the picture.
 9. Pieces are pinned to a side of the room (`w e c`, `n s`) and mirrored on the right half. What hangs on the back wall takes the nearest free stretch; in the outer wall it hangs close together, so that a window has room.
 10. `problemsOfLayout` has to be empty: it tells what stands in a wall, on another thing or in a cut corner, and every place nobody can reach from the entrance or the lift.
+11. The server holds the same rule (`HouseRule`) and the same law (`LayoutRules`). Whoever changes one changes the other: `tests/fixtures/office-layouts.json` is read by both. `shared_*` and `audit_*` are laid like `dept_*`. A department may stand in front as well, except where its desks would meet the cut corner (`NOT_IN_FRONT` in `Blueprint`), and a wing on the left needs two rooms at the back.
 
 What holds for all three:
 

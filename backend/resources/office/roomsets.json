@@ -1,6 +1,6 @@
 {
     "_": "The rooms an office is put together from, and by which measures; how, stands in resources/js/office/README.md (\"How a floor is laid\"). A piece keeps its distance from the west side (w), the east side (e) or the middle (c), and from the back (n) or the front (s). A kind that begins with @ is given by the trade of the room. `like`: the same room with another kind.",
-    "house": {"deep": [{"key": "x1", "kind": "rug", "w": 2.0, "s": 1.1}, {"key": "x2", "kind": "armchair", "w": 1.2, "s": 1.15, "turn": 90}, {"key": "x3", "kind": "low_table_round", "w": 2.15, "s": 1.05}, {"key": "x4", "kind": "armchair", "w": 3.1, "s": 1.15, "turn": 270}], "back": 5.0, "wing": 5.0, "front": 3.9, "way": 1.5, "bay": 2.5, "cut": 2.0, "widest": 28, "people": 26},
+    "house": {"deep": [{"key": "x1", "kind": "rug", "w": 3.3, "s": 0.95}, {"key": "x2", "kind": "armchair", "w": 2.32, "s": 0.6, "turn": 90}, {"key": "x3", "kind": "low_table_round", "w": 3.14, "s": 0.55}, {"key": "x4", "kind": "armchair", "w": 3.97, "s": 0.6, "turn": 270}], "back": 5.0, "wing": 5.0, "front": 3.9, "way": 1.5, "bay": 2.5, "cut": 2.0, "widest": 28, "people": 26},
     "trades": {
         "finance": {"tall": "ledger_shelf", "hang": "picture", "table": "table_round_4", "tint": "navy"},
         "law": {"tall": "law_shelf", "hang": "picture", "table": "table_round_4", "tint": "walnut"},
@@ -83,8 +83,18 @@
             {"key": "d8", "kind": "desk", "e": 1.69, "n": 3.09, "turn": 270},
             {"key": "p2", "kind": "plant_low", "c": 0, "n": 2.4}
         ]},
+        "shared_1": {"like": "dept_1", "kind": "shared"},
+        "shared_2": {"like": "dept_2", "kind": "shared"},
+        "shared_3": {"like": "dept_3", "kind": "shared"},
         "shared_4": {"like": "dept_4", "kind": "shared"},
+        "shared_6": {"like": "dept_6", "kind": "shared"},
+        "shared_8": {"like": "dept_8", "kind": "shared"},
+        "audit_1": {"like": "dept_1", "kind": "audit"},
         "audit_2": {"like": "dept_2", "kind": "audit"},
+        "audit_3": {"like": "dept_3", "kind": "audit"},
+        "audit_4": {"like": "dept_4", "kind": "audit"},
+        "audit_6": {"like": "dept_6", "kind": "audit"},
+        "audit_8": {"like": "dept_8", "kind": "audit"},
         "executive": {"kind": "executive", "for": 1, "w": 6.4, "d": 5.9, "finish": "walnut", "tint": "sand", "walls": {"n": "solid", "e": "glass", "s": "glass", "w": "glass"}, "door": "e", "pieces": [
             {"key": "b1", "kind": "bookshelf", "w": 1.0, "n": 0.2},
             {"key": "b2", "kind": "bookshelf", "w": 2.62, "n": 0.2},

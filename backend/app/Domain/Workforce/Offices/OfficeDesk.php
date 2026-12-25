@@ -7,6 +7,7 @@ namespace App\Domain\Workforce\Offices;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Workforce\Contracts\Seats;
 use App\Models\LegalEntity;
 use App\Models\User;
 use App\Models\WorkforceOffice;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 /** The only writer of offices: makes them, and turns them on, off, to a pause and to a stop. */
 final readonly class OfficeDesk
 {
-    public function __construct(private OfficeTrail $trail, private WorkforceSwitch $switch, private OfficeContext $offices) {}
+    public function __construct(private OfficeTrail $trail, private WorkforceSwitch $switch, private OfficeContext $offices, private Seats $seats) {}
 
     /** The office of a company. It is made off where there is none yet, and two at once make one. */
     public function forCompany(LegalEntity $company, ?User $by = null): WorkforceOffice
@@ -146,5 +147,7 @@ final readonly class OfficeDesk
         }
 
         $this->trail->write('workforce.office.opened', $office->load('members'), $office, $by);
+        // The house stands before anybody works in it.
+        $this->seats->settle($office, 'office_opened');
     }
 }
