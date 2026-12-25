@@ -1,0 +1,13 @@
+# `quality` — gates, reviews, what is measured, which model fits (migrations `2027_07_11`)
+
+Paragraphs: §14, §19, §4.1 (Chief Auditor), §28.7. Sheet: `docs/v5/handoff/reuse/ai.md` (benchmark, figure check). Stands on `base`; `work` calls `Contracts\Gates` before and after, and asks `ReviewDesk`.
+
+`Quality\Gates`: before (rights, context, cost, freshness, a task that can be done) and after (the shape asked for, each figure equal to the engine's at the same day and scope, currency, rate, sources with day, what is unknown is said, right company, no unsafe instruction carried on, nothing private for the reader it goes to, no claim of an act). Each check is a small class with a name in words, a severity and what it saw; `workforce_checks` keeps them. A material fault sends the work back; how often is bounded; then a person.
+`Quality\ReviewDesk`: who must look, by risk and policy (routine: checks and a sample; moderate: a second look by another employee or person; sensitive: a named person, qualified where V4 asks for it). Nobody reviews what they made, asked for as its maker, or manage as its maker's subordinate; an employee that reviews is called an AI that looked and never an auditor, lawyer or accountant. A review says method, versions, issue, severity, decision, evidence. Two results that contradict each other are laid side by side for a third look; no made-up agreement.
+The Chief Auditor: samples finished work by risk, answers to the owner or the named reviewer and not to who is audited; findings go to the existing board as tasks.
+`Quality\Measures`: for each role the measures of §14 with target, numerator, denominator, method, sample, days, state `verified|sampled|self|pending|unavailable`; from records only; under the least sample there is no share, but the counts; compared only with like work or an earlier version. Never number of tasks, tokens, alerts or hours; never people.
+`Quality\ModelFit`: from the benchmark and reviewed work: which approved model is good enough for which kind of work, with cases, cost, time; routing takes it inside approved settings and never below the floor of law, finance and privacy. `Quality\Advice`: train, specialise, join, move work, share, retire: with evidence, to `studio`; nothing by itself.
+
+Pages: quality (Governance and Control: what waits for review, findings, checks that fail, samples), performance and models (Learning and Performance).
+
+Hold by tests: figures worked out by hand against wrong, old, other-currency and other-company results; each gate with one that passes and one that does not; self-review by every way round; override by a person with reason, that opens no outward act; measures from a made-up month counted by hand; no share without a sample.

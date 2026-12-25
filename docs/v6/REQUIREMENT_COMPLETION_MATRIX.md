@@ -6,13 +6,13 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | State | Rows |
 |---|---:|
-| planned | 309 |
-| partial | 0 |
-| implemented | 0 |
-| tested | 0 |
+| planned | 302 |
+| partial | 11 |
+| implemented | 2 |
+| tested | 4 |
 | verified | 0 |
 | externally blocked | 0 |
-| **all** | **309** |
+| **all** | **319** |
 
 ## Before V6, and how the work is led
 
@@ -36,7 +36,7 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| S1.1 | One workspace, AI Workforce Center, in which the owner and authorised managers create, give work, watch, review, train and govern employees and work with real colleagues | planned |  |  |
+| S1.1 | One workspace, AI Workforce Center, in which the owner and authorised managers create, give work, watch, review, train and govern employees and work with real colleagues | partial | backend/resources/js/pages/workforce/WorkforceCenter.vue backend/resources/js/lib/workforce/center.js<br>Tests: `the office and its filters are kept from page to page, and a company of a group is offered in a group alone` | The one workspace and its settings stand; creating, giving work, watching, reviewing, training and governing are the pages of the other pieces. |
 | S1.2 | An employee is a named identity on real shared abilities, with duties, approved tools, budget, runs, evidence, memory and measured results; no figure for decoration, no prompt alone, no model of its own | planned |  |  |
 | S1.3 | What a figure shows comes from what really happened to its work; the picture cannot make up productivity; an employee without work is shown without work; AI and people are told apart | planned |  |  |
 | S1.4 | The legal officer of V4 and the strategy officer of V5 are the same specialists in the workforce: one record, one mandate, one history, seen from both places | planned |  |  |
@@ -57,7 +57,7 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | D08 | One workforce of people and AI: existing identities, human managers, named tasks, meetings, approvals, personal assistance, clear responsibility | planned |  |  |
 | D09 | Studio: a builder of employees, a library of skills, templates of roles, proposals, tests before activation, updates in approved versions | planned |  |  |
 | D10 | Resilient workforce: reliable scheduled and event work, independent checks by risk, recovery, bounded repeats, dependencies, budgets, escalation, live oversight | planned |  |  |
-| D11 | One entry in the main menu, a serious realistic office, a choice of authorised companies and group, a click on an employee or department, themes and both languages; correctness before ornament | planned |  |  |
+| D11 | One entry in the main menu, a serious realistic office, a choice of authorised companies and group, a click on an employee or department, themes and both languages; correctness before ornament | partial | backend/resources/js/components/SideNav.vue backend/resources/js/components/workforce/OfficeBar.vue<br>Tests: `the office and its filters are kept from page to page, and a company of a group is offered in a group alone` | One entry, choice of company and group, themes and both languages stand; the drawn office and the click on an employee or department are the piece office. |
 
 ## Reuse (section 3)
 
@@ -312,9 +312,9 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| S20.1 | Exactly one new entry in the main menu, with five groups: Virtual Headquarters, Workforce Management, Operations Center, Learning and Performance, Governance and Control | planned |  |  |
-| S20.2 | Filters by company, department, role, days; a group explicitly; search within scope, saved views, links, notices and inbox; scope kept in navigation, talk, office, reports and details | planned |  |  |
-| S20.3 | A link gives no access; answers that come late after a change of scope are dropped; other entries of the menu stay; V4 and V5 stay in their centers | planned |  |  |
+| S20.1 | Exactly one new entry in the main menu, with five groups: Virtual Headquarters, Workforce Management, Operations Center, Learning and Performance, Governance and Control | tested | backend/resources/js/lib/workforce/sitemap.js backend/resources/js/components/SideNav.vue<br>Tests: `the main menu has one entry for the center, and five groups stand behind it` |  |
+| S20.2 | Filters by company, department, role, days; a group explicitly; search within scope, saved views, links, notices and inbox; scope kept in navigation, talk, office, reports and details | partial | backend/resources/js/composables/useWorkforceView.js backend/resources/js/components/workforce/KeptViews.vue backend/resources/js/components/workforce/OfficeSheet.vue<br>Tests: `a page asks behind the door of the office in view, with the filters it takes and no other`, `a view is saved with its page, the way it is read and what it is narrowed to` | Filters, scope, links, search field and saved views stand on the web; the server has to answer choices, search and saved views, and notices and inbox come with their pieces. |
+| S20.3 | A link gives no access; answers that come late after a change of scope are dropped; other entries of the menu stay; V4 and V5 stay in their centers | tested | backend/resources/js/pages/workforce/WorkforceCenter.vue backend/resources/js/components/workforce/ClosedOffice.vue<br>Tests: `an answer about the office that was left is dropped when it comes late`, `an office that is not in the list is not opened, whatever the address says, and the way back is offered` |  |
 | S20.4 | One page of a task, an employee, an approval and a report, the same state in every place | planned |  |  |
 | S20.5 | Control Tower: employees available, working, waiting, blocked, off; tasks, priorities, done with evidence, late, at risk; approvals; projects; quality; cost; research and models; quality of data and last sync; queues; next checks; links | planned |  |  |
 | S20.6 | Every count opens exactly its list, with time, basis and method; unknown and stale told; a group shows only what is granted; no standing invented numbers | planned |  |  |
@@ -323,7 +323,7 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| S21.1 | Original and premium: a realistic miniature of an office seen at an angle, with wood, stone, glass, good furniture, calm light, sparing plants, navy and neutral colours with a restrained teal; no pixels, toys, neon or clutter | planned |  |  |
+| S21.1 | Original and premium: a realistic miniature of an office seen at an angle, with wood, stone, glass, good furniture, calm light, sparing plants, navy and neutral colours with a restrained teal; no pixels, toys, neon or clutter | implemented | backend/resources/js/office/stage/rooms.js backend/resources/js/office/stage/walls.js backend/resources/js/office/stage/light.js backend/resources/js/office/stage/dress.js tools/office/space/furniture.py backend/resources/office/NOTICES.md | Looked at in the invented offices by day and evening; the owner's own word on the look is still to come. |
 | S21.2 | Small believable people, told apart as AI or human in the details, original look, no likeness of a real person | planned |  |  |
 | S21.3 | On a wide screen: choice of company and role, Office or Management, floors and departments, the canvas, short live state and legend, and a panel for what is chosen | planned |  |  |
 | S21.4 | The panel: role, state, manager, task, real progress or unknown, last change, timeline, results, next step, cost if allowed, talk, give work, review, approve and stop | planned |  |  |
@@ -331,7 +331,7 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | S21.6 | Plans of floors that grow and shrink with departments and employees, seats moved by who may, several floors, going to an employee quickly; no new code for a new employee | planned |  |  |
 | S21.7 | Only permitted rooms, people, tasks and words; nothing hidden is hinted at; scopes are never mixed on one floor | planned |  |  |
 | S21.8 | Name, role, look and colours of clothes within the templates; a shared specialist is never shown at two jobs at once without saying so | planned |  |  |
-| S21.9 | Light and dark by the theme, both elegant and legible; labels in the language of the reader with the geometry left as it is | planned |  |  |
+| S21.9 | Light and dark by the theme, both elegant and legible; labels in the language of the reader with the geometry left as it is | partial | backend/resources/js/office/stage/light.js backend/resources/js/office/stage/lamps.js | Day and evening stand and are switched by setLight. The labels in the reader's language are drawn by the page (piece office). |
 | S21.10 | Nothing running, paused, off, offline: each has its honest picture; no invented percentages, people or text | planned |  |  |
 
 ## What moves and why (section 22)
@@ -349,14 +349,14 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
-| S23.1 | Office View and Management View on the same addresses and rights, with choice, scope and filters kept | planned |  |  |
+| S23.1 | Office View and Management View on the same addresses and rights, with choice, scope and filters kept | partial | backend/resources/js/composables/useWorkforceView.js backend/resources/js/components/workforce/OfficeBar.vue<br>Tests: `a view is saved with its page, the way it is read and what it is narrowed to` | The frame keeps view, choice, scope and filters at one address; the two views themselves are drawn by the piece office. |
 | S23.2 | A light plan of the office in two dimensions with the same states and actions where three are not possible | planned |  |  |
 | S23.3 | The phone has an equal office, native and light, from the same state, without a second sign-in or remote script; differences are written down and equal function is shown | planned |  |  |
-| S23.4 | Small files, levels of detail, shared shapes, loaded when needed, culled, nothing drawn when hidden or idle, choice of quality and motion | planned |  |  |
+| S23.4 | Small files, levels of detail, shared shapes, loaded when needed, culled, nothing drawn when hidden or idle, choice of quality and motion | tested | backend/resources/js/office/stage/quality.js backend/resources/js/office/stage/furniture.js backend/resources/js/office/stage/index.js backend/resources/js/office/files.js<br>Tests: `the files of the rooms stay within their weight: 2 MB before the first picture, 4 MB in all`, `the picture gets plainer when most pictures come late, and not for one that does`, `the walls of a floor are joined into few shapes, and none of their faces is lost` | Rooms and furniture. Levels of detail of people belong to cast. Frame times on real devices are not measured: this container has no graphics card. |
 | S23.5 | Measured with 10, 30 and 60 employees and more, told as it was measured; a lost context comes back | planned |  |  |
 | S23.6 | On a narrow screen: jump to an employee, simple canvas, buttons to zoom, readable details; nothing that matters only by hovering | planned |  |  |
 | S23.7 | Words beside colour, contrast, keyboard and focus, another way for screen readers, the system's wish for less motion, both directions, all themes | planned |  |  |
-| S23.8 | The rest of the platform is untouched when the office is off | planned |  |  |
+| S23.8 | The rest of the platform is untouched when the office is off | partial | backend/resources/js/stores/workforce.js backend/resources/js/router.js<br>Tests: `off, off here, no office yet, held in part, not permitted and nobody’s are told apart, and nothing is asked for` | On the web no other page asks the center for anything; that the engine and the server leave the platform alone when the office is off is proven by their pieces. |
 | S23.9 | Every page looked at in the target widths, both themes and both languages, with invented records that are called so | planned |  |  |
 
 ## The Premier Virtual Office Engine (section 23.1)
@@ -364,7 +364,7 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | Row | Asked | State | Evidence and tests | Missing |
 |---|---|---|---|---|
 | S23E.1 | The ten references examined at an exact revision: licence, rights in each asset, fit, care, quality, safety, weight, web and phone; what was taken, changed and refused, and why | planned |  |  |
-| S23E.2 | One engine in the web client, apart from AI, business, identity, orders, memory, meetings, rights and data; no copy of a whole project | planned |  |  |
+| S23E.2 | One engine in the web client, apart from AI, business, identity, orders, memory, meetings, rights and data; no copy of a whole project | tested | backend/resources/js/office/engine.js backend/resources/js/office/contract.js backend/resources/js/office/README.md<br>Tests: `the engine stands by itself: it takes in three.js and its own files, and nothing of the product` |  |
 | S23E.3 | Professional human figures with skeletons, real proportions and materials, dress and look that can be changed | planned |  |  |
 | S23E.4 | Natural movement with blended changes between standing, walking, sitting down, sitting, typing, meeting and getting up; right speed, turning and posture; a fallback where a clip is missing | planned |  |  |
 | S23E.5 | Head and hands move, faces and gestures are subtle and professional | planned |  |  |
@@ -372,10 +372,10 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | S23E.7 | Real ways over rooms and floors, around obstacles and each other, not through walls, no jumping, places taken and freed, a safe answer to a blocked way, bounded cost | planned |  |  |
 | S23E.8 | Chairs, desks, doors and areas are used at their places with the right pose | planned |  |  |
 | S23E.9 | Meetings and groups by real sessions, seats and turns of speaking; decoration told apart | planned |  |  |
-| S23E.10 | Camera: nearer, aside, round, the whole, a choice, quickly to company, department and floor, by mouse, touch and keyboard | planned |  |  |
-| S23E.11 | Several companies, the headquarters of the group, departments, floors, rooms, furniture and looks that can be arranged | planned |  |  |
+| S23E.10 | Camera: nearer, aside, round, the whole, a choice, quickly to company, department and floor, by mouse, touch and keyboard | partial | backend/resources/js/office/stage/camera.js backend/resources/js/office/stage/gestures.js backend/resources/js/office/stage/index.js<br>Tests: `nobody loses the building, whatever is pressed`, `what lies under the pointer stays there while one goes nearer`, `to the right is to the right as it is seen, from every side`, `the camera comes to rest, and is there at once when nothing may move`, `the whole of every floor is in the first picture, on a wide screen and on a phone` | The camera is whole: nearer, aside, round, whole, room, figure, following, floor, by mouse, fingers and keys. The choice of a company and department is the page's (piece office). |
+| S23E.11 | Several companies, the headquarters of the group, departments, floors, rooms, furniture and looks that can be arranged | partial | backend/resources/js/office/stage/rooms.js backend/resources/js/office/stage/walls.js backend/resources/js/office/stage/dress.js<br>Tests: `every door of the plan has its leaf in a wall, and every closed room a wall in its colour`, `every kind of furniture has its shape, near and far, as large as the plan takes it for`, `there is a chair at every place one sits at, not every desk is the same, and all is so again tomorrow` | Any layout is drawn, with floors, rooms, finishes and tints. Planning and arranging a layout is the piece office. |
 | S23E.12 | Poses follow employee, task, run, meeting and approval; the record holds even while the picture is late or fails | planned |  |  |
-| S23E.13 | Work grows with what is seen: levels of detail, shared shapes, compressed pictures and shapes, budget for skeletons and ways, culling, streaming, rest when hidden; measured | planned |  |  |
+| S23E.13 | Work grows with what is seen: levels of detail, shared shapes, compressed pictures and shapes, budget for skeletons and ways, culling, streaming, rest when hidden; measured | partial | backend/resources/js/office/stage/furniture.js backend/resources/js/office/stage/quality.js backend/resources/js/office/stage/index.js tools/office/space/shape.py<br>Tests: `the files of the rooms stay within their weight: 2 MB before the first picture, 4 MB in all`, `the picture gets plainer when most pictures come late, and not for one that does` | Rooms: 41 draws and up to 107,000 triangles with shadows for a whole floor. Budgets for skeletons and ways belong to cast and move; frame times on real devices are not measured. |
 | S23E.14 | Rights: licence of code and of each model, texture, clip, sound and font, notices kept, revisions pinned, scanned, unclear ones refused; the composition is Premier Dash's own | planned |  |  |
 | S23E.15 | Shown at work: ways, blending, furniture, floors, meetings, camera, dress, layout, scoped events and coming back, right states, limits, light fallback, with pictures of real movement and figures | planned |  |  |
 
@@ -451,7 +451,7 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | M5 | Feedback that improves with evidence; rights taken away; a shared specialist in two companies | planned |  |  |
 | M6 | Right roles and evidence, talk with an employee, shared tasks, reviewed decision, no invented act or attendance | planned |  |  |
 | M7 | Results and costs checked independently; failure, restart, budget and fallback proven | planned |  |  |
-| M8 | Every view works on real data; no second navigation | planned |  |  |
+| M8 | Every view works on real data; no second navigation | partial | backend/resources/js/lib/workforce/sitemap.js backend/resources/js/composables/useWorkforceView.js<br>Tests: `an answer is asked for behind the door of an office, and never by an address of its own` | No second navigation, and no invented figure in the frame; the views on real data are the pages of the other pieces. |
 | M9 | The office on real states with isolation, no invented productivity and no cost by pictures | planned |  |  |
 | M10 | Full regression, isolation, quality, cost, speed, builds, backup and migration, guide, report, list of what waits outside | planned |  |  |
 
@@ -470,7 +470,7 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | S30.9 | docs/v6/OPERATIONS_RECOVERY_AND_QUALITY.md | planned |  |  |
 | S30.10 | docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md | planned |  |  |
 | S30.11 | docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md | planned |  |  |
-| S30.12 | docs/v6/NAVIGATION_PARITY_AND_ACCESSIBILITY.md | planned |  |  |
+| S30.12 | docs/v6/NAVIGATION_PARITY_AND_ACCESSIBILITY.md | partial | docs/v6/NAVIGATION_PARITY_AND_ACCESSIBILITY.md | The web is described as it stands; two lines about the phone are entered by the piece that builds it. |
 | S30.13 | docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md | planned |  |  |
 | S30.14 | docs/v6/FINAL_OWNER_REPORT_AR.md, in Arabic, with the ten decisions, what was reused, the staff, cost, security, both views, parity, limits, approvals and evidence | planned |  |  |
 | S30.15 | For each requirement its state with evidence, exact commands, counts, measures, revision and pipeline; what was not run is not claimed | planned |  |  |
@@ -485,5 +485,20 @@ O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/R
 | A3.2 | Stopping an employee, task, department, company, sources, paid model or all of V6 is real and leaves the rest of the platform running | planned |  |  |
 | A3.3 | The proposed day: sync and quality, finance, market and strategy, the brief, watching during the day, a summary at its end; each company sets its own hours | planned |  |  |
 | A4.1 | People of high quality, realistic and original, not cartoon or cube; walking, sitting, standing, typing; head, hands and faces; lips where possible, with limits said | planned |  |  |
-| A4.2 | An exclusive, fine and original look of Premier Dash; no copy of a reference project or its assets without right | planned |  |  |
+| A4.2 | An exclusive, fine and original look of Premier Dash; no copy of a reference project or its assets without right | implemented | tools/office/space/furniture.py tools/office/space/build.py backend/resources/office/NOTICES.md | Shapes and composition of the rooms are made here; six CC0 surfaces are recorded with author and hash. The people are the piece cast. |
 | A5.1 | What could not be tried is written down and not claimed; after V6 the work goes on with stability, speed, real tests and quality | planned |  |  |
+
+## The approved look of the Virtual Headquarters, 25 December 2026
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| L1 | A floor as a compact, full and warm cut model: rooms around the glass meeting room in the middle, wood, stone, glass in slim frames, walnut, lamps, shelves, plants; each department known by its room | planned |  |  |
+| L2 | The whole building with all its floors and the people in them, by day and in the evening, from one floor to twelve; the lantern lit only where a meeting is held | planned |  |  |
+| L3 | From the building to a floor, a room, a person and back as one move; by pointer, finger, keys and from a list | planned |  |  |
+| L4 | Realistic people in business dress, the dress of the Gulf and headscarf included, with natural movements, something in the hand when they walk, a portrait for the pages | planned |  |  |
+| L5 | People walk only for what happened: to a meeting, a review, to hand over a folder, once; on a ring of light in the colour of their state | planned |  |  |
+| L6 | State over the head and at the feet, never by colour alone; screens, lamps, wall screens lit only where work goes on; folders and cards as many as records wait | planned |  |  |
+| L7 | The page around it: Office and Management, plates, lines to the floors, list of floors, panel, counts and legend, in both languages and lights, with counted steps and no invented figure | planned |  |  |
+| L8 | Every office has a building of its own (name, height, stone, wood, accent), and the table of the group shows the buildings of those a reader may open | planned |  |  |
+| L9 | Nobody sees a floor, a light, a folder or a name of an office, a department or an order they may not open | planned |  |  |
+| L10 | Our pictures beside the approved ones, judged by the ten questions of the direction, by day and in the evening, wide and on a phone | planned |  |  |
