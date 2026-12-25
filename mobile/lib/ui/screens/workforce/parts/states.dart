@@ -37,6 +37,11 @@ enum StateOf {
   /// One attempt at a piece of work, and a step of it.
   run,
   step,
+
+  /// A meeting, one point of its minutes, and what somebody did in it. Being invited is no attendance.
+  meeting,
+  point,
+  attendance,
 }
 
 const _check = Icons.check_rounded;
@@ -216,6 +221,34 @@ const _states = <StateOf, Map<String, (Signal, IconData)>>{
     'failed': (Signal.danger, _alert),
     'stopped': (Signal.warning, _pause),
     'unclear': (Signal.warning, _alert),
+  },
+  StateOf.meeting: {
+    'asked': (Signal.warning, _decide),
+    'planned': (Signal.none, _pending),
+    'open': (Signal.info, Icons.forum_outlined),
+    'ended': (Signal.positive, _check),
+    'called_off': (Signal.none, _close),
+    'declined': (Signal.none, _close),
+  },
+  StateOf.point: {
+    'noted': (Signal.none, _free),
+    'open': (Signal.warning, _ask),
+    'answered': (Signal.positive, _check),
+    'proposed': (Signal.warning, _pending),
+    'approved': (Signal.positive, _check),
+    'refused': (Signal.danger, _close),
+    'given': (Signal.positive, _check),
+    'withdrawn': (Signal.none, _close),
+  },
+  StateOf.attendance: {
+    'invited': (Signal.none, _free),
+    'joined': (Signal.positive, _check),
+    'left': (Signal.none, _check),
+    'gave': (Signal.positive, _check),
+    'works_on_it': (Signal.info, _running),
+    'gave_nothing': (Signal.warning, _alert),
+    'could_not': (Signal.danger, _blocked),
+    'not_asked_yet': (Signal.none, _pending),
   },
 };
 

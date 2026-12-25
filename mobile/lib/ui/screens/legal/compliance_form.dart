@@ -284,7 +284,7 @@ class _Asked extends StatelessWidget {
         required: question.required,
         onChanged: (day) => onChanged(day ?? ''),
       ),
-      'moment' => _MomentField(
+      'moment' => MomentField(
         label: label,
         value: chosen.isEmpty ? null : chosen,
         hint: [?help, strings('legal.compliance.form.businessTime')].join(' '),
@@ -416,8 +416,9 @@ class _AmountField extends StatelessWidget {
 }
 
 /// A day and an hour, in the time the business keeps wherever this phone is.
-class _MomentField extends StatelessWidget {
-  const _MomentField({
+class MomentField extends StatelessWidget {
+  const MomentField({
+    super.key,
     required this.label,
     required this.value,
     required this.onChanged,
