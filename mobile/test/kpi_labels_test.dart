@@ -245,8 +245,11 @@ void _parityTests() {
       if (!['Zero', 'Two', 'Few', 'Many'].any(key.endsWith)) key,
   };
 
-  test('every key of the strategic center is in both tables of its file', () {
-    for (final file in Directory('lib/l10n/strategy').listSync().whereType<File>()) {
+  test('every key of the centers made of pieces is in both tables of its file', () {
+    for (final file in [
+      for (final center in const ['strategy', 'workforce'])
+        ...Directory('lib/l10n/$center').listSync().whereType<File>(),
+    ]) {
       final tables = {
         for (final table in RegExp(
           r'const Map<String, String> \w+(En|Ar) = (?:<String, String>)?\{(.*?)\};',

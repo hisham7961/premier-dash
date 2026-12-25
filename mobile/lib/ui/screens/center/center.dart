@@ -1,7 +1,7 @@
 /// A center: one entry of the app's menu with grouped pages behind it, made out of the list of its
 /// pages.
 ///
-/// The legal center and the strategic center are each a list handed to this. Whose a page is, the
+/// The legal, the strategic and the workforce center are each a list handed to this. Whose a page is, the
 /// server says by its id; nothing here asks for a permission.
 library;
 
@@ -27,6 +27,56 @@ abstract interface class CenterPage<G extends Enum> {
   String get label;
 
   Widget screen(AuthController auth, FiltersController filters);
+}
+
+/// Makes the screen of a page. [at] is what its address leaves open and what a link asks for besides, by
+/// name: `{'brand': '12', 'tab': 'offers'}`. Opened out of the menu it holds nothing.
+typedef OpensAPage = Widget Function(
+  AuthController auth,
+  FiltersController filters,
+  Map<String, String> at,
+);
+
+/// The number of a record a link names. Null where it names none.
+int? numberIn(Map<String, String> at, String name) => int.tryParse(at[name] ?? '');
+
+/// Pages in the order a center names them in within their groups. One that is not named comes last in its
+/// group.
+List<P> inOrderOf<G extends Enum, P extends CenterPage<G>>(
+  Map<G, List<String>> sitemap,
+  List<P> pages, {
+  required String Function(P page) nameOf,
+}) => [
+  for (final MapEntry(key: group, value: names) in sitemap.entries) ...[
+    for (final name in names) ...pages.where((page) => page.group == group && nameOf(page) == name),
+    ...pages.where((page) => page.group == group && !names.contains(nameOf(page))),
+  ],
+];
+
+/// The page an address is of, with what stands in the places it leaves open. One that is written out
+/// comes before one that takes a number there. Null where none of them stands there.
+({P module, Map<String, String> at})? pageByAddress<P extends CenterPage>(
+  Iterable<P> pages,
+  String path,
+) {
+  final said = Uri(path: path).pathSegments.where((part) => part.isNotEmpty).toList();
+  ({P module, Map<String, String> at})? found;
+
+  for (final module in pages) {
+    final written = module.address.split('/').where((part) => part.isNotEmpty).toList();
+    if (written.length != said.length) continue;
+    final at = <String, String>{};
+    final fits = [
+      for (final (index, part) in written.indexed)
+        if (part.startsWith(':'))
+          (at[part.substring(1)] = said[index]).isNotEmpty
+        else
+          part == said[index],
+    ].every((one) => one);
+    if (fits && (found == null || at.length < found.at.length)) found = (module: module, at: at);
+  }
+
+  return found;
 }
 
 class PagesCenter<G extends Enum, P extends CenterPage<G>> {
