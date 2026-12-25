@@ -21,15 +21,17 @@ export function openOffice(canvas, options = {}) {
         const people = [];
         for (const [id, at] of motion.places()) people.push({ id, ...stage.project(at.floor, at.x, at.y + 1.95, at.z) });
         const rooms = [...world.rooms.values()].map((r) => ({ id: r.id, ...stage.project(r.floor, r.centre.x, 0, r.z + r.d) }));
-        options.onSpots({ figures: people, rooms });
+        options.onSpots({ figures: people, rooms, floors: stage.floorSpots() });
     };
     const offFrame = stage.onFrame((dt) => motion.update(dt));
     const offDrawn = stage.onDrawn(tellSpots);
 
     return {
-        setLayout(layout) { world = readPlan(layout); stage.setWorld(world); motion.setWorld(world); if (figures.length) motion.setFigures(figures); },
+        setLayout(layout) { world = readPlan(layout); world.character = layout.character; stage.setWorld(world); motion.setWorld(world); if (figures.length) motion.setFigures(figures); },
         setFigures(list) { figures = list; if (world) motion.setFigures(list); },
         setGatherings: motion.setGatherings,
+        setCounts: stage.counts,
+        setHour: stage.setHour,
         bring: motion.bring,
         setLight: stage.setLight,
         setMotion(how) { stage.setMotion(how); motion.setMotion(how); },
@@ -37,7 +39,7 @@ export function openOffice(canvas, options = {}) {
         setVoice: motion.setVoice,
         view: {
             ...stage.view,
-            goTo(what) { stage.view.goTo(what.figure ? { point: motion.places().get(what.figure) } : what); },
+            goTo(what) { stage.view.goTo(what.figure && !what.building ? { point: motion.places().get(what.figure) } : what); },
             follow(id) { stage.view.follow(id ? () => motion.places().get(id) : null); },
         },
         select(id) { stage.select(id); motion.select(id); },

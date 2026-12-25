@@ -111,7 +111,7 @@ final readonly class WorkLimits
     /** @return array<string, int> */
     private function ceilings(): array
     {
-        return self::units((array) config('premier.workforce.run'));
+        return self::units([...(array) config('premier.workforce.ceilings'), 'calls' => (int) config('premier.workforce.calls_of_a_run')]);
     }
 
     /**

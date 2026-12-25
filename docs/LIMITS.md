@@ -404,21 +404,24 @@ not fit is not made, and says so.
 | Strategic plans side by side | 4 | `PlanMaterialController::MOST_SIDE_BY_SIDE` | The comparison is refused |
 | How long a reading says how a goal of a plan stands | 45 days | `GoalProgress::READING_HOLDS_DAYS` | The goal is told as not known, with the day of the reading |
 
-## 12. Work of the workforce
+## 12. An employee of the workforce
+
+A version of an employee may ask for less and never for more. Lowered here, a ceiling is lower at once for whoever was approved with more.
 
 | What | Limit | Set by | When it is reached |
 |---|---|---|---|
-| Tries of one run | 3 | `premier.workforce.run.attempts` | The work stands as failed and a person decides |
-| How deep work is cut from work | 3 | `premier.workforce.run.depth` | Nothing more is cut from it |
-| Pieces cut from one piece of work | 12, of which 4 at the same time | `premier.workforce.run.children`, `premier.workforce.run.children_at_once` | The rest waits, or is not cut |
-| Time of one run | 30 minutes | `premier.workforce.run.seconds` | It stops with what it has, and says so |
-| Calls to models and paid sources in one run | 40 | `premier.workforce.run.calls` | The same |
-| Tokens of one run | 400,000 | `premier.workforce.run.tokens` | The same |
-| Pages of the web read in one run | 120 | `premier.workforce.run.pages` | The same |
+| Work an employee does at once in one office | 3 | `premier.workforce.ceilings.at_once` | The next waits |
+| How deep work is handed on from one employee to another | 3 | `premier.workforce.ceilings.depth` | It is not handed on, and the order says so |
+| Pieces one order is divided into | 12 | `premier.workforce.ceilings.children` | The same |
+| Attempts at one order | 3 | `premier.workforce.ceilings.attempts` | The order fails and is with a person |
+| Time one attempt works | 900 seconds | `premier.workforce.ceilings.seconds` | The attempt ends |
+| Public pages read for one order | 40 | `premier.workforce.ceilings.pages` | Nothing more is read for it |
+| Tokens of a model for one order | 200,000 | `premier.workforce.ceilings.tokens` | No further call is made for it |
+| The instructions of an employee | 4,000 characters | `TermsCheck::MOST_INSTRUCTIONS` | Refused with 422 |
+| Departments that are open in one office | 40 | `DepartmentDesk::MOST` | The same |
+| Calls to models and paid sources in one run | 40 | `premier.workforce.calls_of_a_run` | The run stops with what it has, and says so |
 | How long a result that was paid for is given again | 12 hours | `premier.workforce.kept_result_hours` | It is worked out anew. It is also when the books, the day or the rights are others |
 | Real use before a month is looked ahead to | 7 whole days and 10 calls, of the last 28 days | A constant of the program | No figure is given, and the page says why |
-
-The terms of an employee, a piece of work and a budget can each say less, never more.
 
 ## 13. What has no ceiling
 

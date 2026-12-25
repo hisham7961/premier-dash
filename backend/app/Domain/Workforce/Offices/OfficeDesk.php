@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Workforce\Offices;
 
-use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
@@ -17,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 /** The only writer of offices: makes them, and turns them on, off, to a pause and to a stop. */
 final readonly class OfficeDesk
 {
-    public function __construct(private AuditLogger $audit, private WorkforceSwitch $switch, private OfficeContext $offices) {}
+    public function __construct(private OfficeTrail $trail, private WorkforceSwitch $switch, private OfficeContext $offices) {}
 
     /** The office of a company. It is made off where there is none yet, and two at once make one. */
     public function forCompany(LegalEntity $company, ?User $by = null): WorkforceOffice
@@ -73,6 +72,20 @@ final readonly class OfficeDesk
     }
 
     /**
+     * Whoever holds one of these may put an office from one state into another.
+     *
+     * @return list<string>
+     */
+    public static function takes(string $from, string $to): array
+    {
+        return [Permissions::WORKFORCE_ADMINISTER, ...match (true) {
+            in_array(WorkforceOffice::OFF, [$from, $to], true) => [],
+            $from === WorkforceOffice::STOPPED && $to !== WorkforceOffice::STOPPED => [Permissions::WORKFORCE_GOVERN],
+            default => [Permissions::WORKFORCE_STOP],
+        }];
+    }
+
+    /**
      * Any of its four states. Turning it on or off is for whoever administers the center; a pause, a stop and the
      * way back from them to work are for whoever may stop work as well.
      *
@@ -82,22 +95,24 @@ final readonly class OfficeDesk
     {
         return $this->offices->upkeep(fn (): array => DB::transaction(function () use ($office, $state, $by, $reason): array {
             $row = WorkforceOffice::query()->whereKey($office->id)->lockForUpdate()->firstOrFail();
-            $turns = in_array(WorkforceOffice::OFF, [$row->state, $state], true);
+            // A pause is lifted by whoever may set one. A stop only by whoever governs or administers, who says why.
+            $lifts = $row->state === WorkforceOffice::STOPPED && $state !== WorkforceOffice::STOPPED;
             $why = OfficesInReach::whyNot($by, (int) $row->id);
             $problems = match (true) {
                 ! in_array($state, WorkforceOffice::STATES, true) => ['state_not_known'],
                 ! in_array($why, [null, OfficesInReach::OFF], true),
-                ! OfficesInReach::holdsFor($by, Permissions::WORKFORCE_ADMINISTER, $row) && ($turns || ! OfficesInReach::holdsFor($by, Permissions::WORKFORCE_STOP, $row)) => ['not_permitted'],
+                ! array_any(self::takes($row->state, $state), static fn (string $one): bool => OfficesInReach::holdsFor($by, $one, $row)) => ['not_permitted'],
                 $state !== WorkforceOffice::OFF && ! $this->switch->isOn() => ['center_is_off'],
                 in_array($state, [WorkforceOffice::PAUSED, WorkforceOffice::STOPPED], true) && $row->state === WorkforceOffice::OFF => ['office_is_off'],
                 in_array($state, [WorkforceOffice::PAUSED, WorkforceOffice::STOPPED], true) && trim((string) $reason) === '' => ['say_why'],
+                $lifts && trim((string) $reason) === '' => ['say_why_it_goes_on'],
                 default => [],
             };
 
             if ($problems === [] && $row->state !== $state) {
                 $before = $row->state;
                 $row->forceFill(['state' => $state, 'state_reason' => $reason, 'state_by' => $by->id, 'state_at' => now(), 'lock_version' => $row->lock_version + 1])->save();
-                $this->onTheTrail('workforce.office.state_changed', $row, $row->companyIds(), $by, ['state' => ['from' => $before, 'to' => $state]]);
+                $this->trail->write('workforce.office.state_changed', $row, $row, $by, ['state' => ['from' => $before, 'to' => $state]]);
             }
 
             // Whoever asked goes on with what stands now.
@@ -130,20 +145,6 @@ final readonly class OfficeDesk
             WorkforceOfficeMember::query()->create(['office_id' => $office->id, 'legal_entity_id' => $company]);
         }
 
-        $this->onTheTrail('workforce.office.opened', $office, $companies, $by);
-    }
-
-    /**
-     * One entry for each company, so that each finds it under its own name. That of a group names all of them, and is
-     * read by whoever holds them all.
-     *
-     * @param  list<int>  $companies
-     * @param  array<string, mixed>  $changes
-     */
-    private function onTheTrail(string $action, WorkforceOffice $office, array $companies, ?User $by, array $changes = []): void
-    {
-        foreach ($companies as $company) {
-            $this->audit->log($action, $office, $changes, ['legal_entity_id' => $company] + (count($companies) === 1 ? [] : ['legal_entity_ids' => $companies]), $by);
-        }
+        $this->trail->write('workforce.office.opened', $office->load('members'), $office, $by);
     }
 }

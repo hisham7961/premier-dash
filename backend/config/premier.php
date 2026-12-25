@@ -537,17 +537,6 @@ return [
     /*
      * What one run of an employee may take at the most. Its version and the order may say less and never more.
      */
-    'workforce' => [
-        'run' => [
-            'attempts' => 3,
-            'depth' => 3,
-            'children' => 12,
-            'children_at_once' => 4,
-            'seconds' => 1800,
-            'calls' => 40,
-            'tokens' => 400_000,
-            'pages' => 120,
-        ],
         // A result that cost something is given again for as long, while the books behind it are the same.
         'kept_result_hours' => 12,
     ],
@@ -613,5 +602,25 @@ return [
         'excerpt_length' => 300,
         'keep_days' => (int) env('RESEARCH_KEEP_DAYS', 180),
         'visit_days' => 90,
+    ],
+
+    /*
+     * The AI Workforce Center. A version of an employee may name less than these and never more, and what is
+     * lowered here holds at once for everybody.
+     */
+    'workforce' => [
+        'ceilings' => [
+            'at_once' => 3,
+            'depth' => 3,
+            'children' => 12,
+            'attempts' => 3,
+            'seconds' => 900,
+            'pages' => 40,
+            'tokens' => 200_000,
+        ],
+        // Calls to models and paid sources in one run, whatever they cost.
+        'calls_of_a_run' => 40,
+        // A result that cost something is given again for as long, while the books behind it are the same.
+        'kept_result_hours' => 12,
     ],
 ];

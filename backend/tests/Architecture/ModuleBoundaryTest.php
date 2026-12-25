@@ -115,7 +115,7 @@ final class ModuleBoundaryTest extends TestCase
         'Sync' => ['Business', 'Money', 'Odoo', 'Tax'],
         'Tax' => ['Access'],
         // Above all others: none of them knows it. What it may ever use is in `WorkforceBoundaryTest`.
-        'Workforce' => ['Access'],
+        'Workforce' => ['Access', 'Business'],
     ];
 
     /**

@@ -17,12 +17,13 @@ in the documents of the virtual office.
 
 | | At the most, until somebody says less | Said by |
 |---|---|---|
-| Tries | 3 | `premier.workforce.run.attempts` |
-| Work cut from work | 3 deep, 12 pieces, 4 at the same time | `premier.workforce.run.depth`, `premier.workforce.run.children`, `premier.workforce.run.children_at_once` |
-| Time | 30 minutes | `premier.workforce.run.seconds` |
-| Calls to models and paid sources | 40 | `premier.workforce.run.calls` |
-| Tokens | 400,000 | `premier.workforce.run.tokens` |
-| Pages of the web | 120 | `premier.workforce.run.pages` |
+| Tries | 3 | `premier.workforce.ceilings.attempts` |
+| Work cut from work | 3 deep, 12 pieces | `premier.workforce.ceilings.depth`, `premier.workforce.ceilings.children` |
+| Work an employee does at once in one office | 3 | `premier.workforce.ceilings.at_once` |
+| Time | 15 minutes | `premier.workforce.ceilings.seconds` |
+| Calls to models and paid sources | 40 | `premier.workforce.calls_of_a_run` |
+| Tokens | 200,000 | `premier.workforce.ceilings.tokens` |
+| Pages of the web | 40 | `premier.workforce.ceilings.pages` |
 
 The terms of an employee, an order and a budget can each say less, never more. The least of them holds.
 

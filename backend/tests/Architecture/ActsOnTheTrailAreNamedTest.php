@@ -48,7 +48,7 @@ use App\Domain\Strategy\Presence\Findings;
 use App\Domain\Strategy\Presence\Reputation\Mentions;
 use App\Domain\Workforce\Costs\BudgetDesk;
 use App\Domain\Workforce\Costs\Division;
-use App\Domain\Workforce\Offices\OfficeDesk;
+use App\Domain\Workforce\Offices\OfficeTrail;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use App\Http\Controllers\Api\V1\Strategy\Know\DecidesRows;
@@ -117,10 +117,16 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
             'legal.contract_text.approval_requested', 'legal.contract_text.put_aside', 'legal.contract_text.signed_paper_named',
         ],
         DocumentPrivilege::class => [DocumentPrivilege::MARKED, DocumentPrivilege::LIFTED, DocumentPrivilege::READ],
-        OfficeDesk::class => ['workforce.office.opened', 'workforce.office.state_changed'],
         BudgetDesk::class => ['workforce.budget.ended'],
         Division::class => ['workforce.cost.divided'],
         CostsController::class => ['workforce.cost.billed'],
+        OfficeTrail::class => [
+            'workforce.office.opened', 'workforce.office.state_changed',
+            'workforce.employee.drafted', 'workforce.employee.renamed', 'workforce.employee.placed', 'workforce.employee.state_changed', 'workforce.employee.retired', 'workforce.employee.brought_back',
+            'workforce.version.drafted', 'workforce.version.written', 'workforce.version.discarded', 'workforce.version.handed_in', 'workforce.version.to_review', 'workforce.version.approved', 'workforce.version.refused',
+            'workforce.department.opened', 'workforce.department.changed', 'workforce.department.closed',
+            'workforce.person.taken_in', 'workforce.person.changed', 'workforce.person.left',
+        ],
         GroupOptionDesk::class => [
             'strategy.capital_option.asked', 'strategy.capital_option.withdrawn', 'strategy.capital_option.went_ahead', 'strategy.capital_option.turned_down',
             'strategy.capital_tie.said', 'strategy.capital_tie.taken_back',

@@ -189,7 +189,7 @@ final class WhatAnOfficeMaySpendTest extends TestCase
     #[Test]
     public function a_run_has_a_purse_that_says_why_it_has_to_stop_and_outlives_a_restart(): void
     {
-        config(['premier.workforce.run.tokens' => 3_000_000]);
+        config(['premier.workforce.ceilings.tokens' => 3_000_000]);
         $this->budget($this->oursOffice, '100', ['limits' => ['pages' => ['run' => 10]]]);
         $layla = $this->employ($this->oursOffice, ['limits' => ['seconds' => 600, 'tokens' => 3_000_000, 'pages' => 20], 'budget' => ['run' => '2', 'currency' => 'USD']]);
         $order = $this->order($this->oursOffice, $layla);

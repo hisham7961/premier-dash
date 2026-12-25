@@ -1,93 +1,173 @@
 /**
- * The map of a floor, seen from above: red, the warm light of its lamps; green, how open it lies (less along the walls);
- * blue, the daylight below its windows. The light of a room ends at its walls. Drawn once for a floor, read by every
- * material of it.
+ * The light of a floor, reckoned once and kept as a small picture seen from above, which every material of the floor
+ * reads: the warm light of the lamps at the height of the floor (red) and of a table (alpha), how open it lies (green,
+ * less along the walls) and the daylight below its windows (blue). The light of a lamp falls off with its distance and
+ * ends at what is not glass. A lamp that burns only while somebody works or a meeting is held is kept by itself and is
+ * added when that is told. Plain numbers, so it can be tested; `mapOf` makes the picture.
  */
-import { CanvasTexture, LinearFilter, NoColorSpace } from 'three';
+import { DataTexture, LinearFilter, NoColorSpace, RGBAFormat, UnsignedByteType } from 'three';
+import { FURNITURE, turned, within } from '../plan.js';
 
-const PIXELS = 22; // for a metre
+const PIXELS = 11; // for a metre
 const RIM = 1; // metres around the floor
-/** Where a piece brings light with it: how strong, how far. The middle of the light is a little before the piece, where people are. */
+export const MOST = 2.2; // the light that is written as full
+const LAYERS = [0.1, 1.25]; // at these heights
+
+/**
+ * What brings light with it: `[x, y, z, how strong, how far, halo]` in the measure of the piece, the halo as its radius in metres (0: none is seen).
+ * `when`: always, or only while somebody works at its first place, or while a meeting is held in its room.
+ */
 const LAMPS = {
-    desk: [0.5, 1.7, -0.5], executive_desk: [0.7, 2.4, 0], reception_desk: [0.75, 2.4, 0], table_round_4: [0.6, 2, 0], table_8: [0.7, 2.7, 0], table_12: [0.75, 3.4, 0],
-    sofa: [0.4, 1.8, 0.4], floor_lamp: [0.8, 1.9, 0], coffee_bar: [0.65, 1.9, 0.4], review_wall: [0.6, 1.9, 0.5], bookshelf: [0.45, 1.5, 0.4], display: [0.3, 1.5, 0.5], lift: [0.5, 2, 1.3], entrance: [0.45, 2.2, 0.8],
+    desk: { when: 'work', at: [[0, 1.05, -0.15, 0.75, 1.7, 0]] },
+    executive_desk: { when: 'work', at: [[-0.78, 1.18, 0.1, 1.15, 2.4, 0.42]] },
+    reception_desk: { at: [[0, 0.95, 0.75, 0.6, 1.9, 0], [0.9, 1.35, 0.15, 0.7, 1.8, 0.34]] },
+    table_round_6: { when: 'meeting', at: [[0, 2.1, 0, 2.3, 4.2, 0]] }, table_oval_10: { when: 'meeting', at: [[-1, 2.1, 0, 1.7, 4.2, 0], [1, 2.1, 0, 1.7, 4.2, 0]] },
+    table_oval_14: { when: 'meeting', at: [[-1.7, 2.1, 0, 1.5, 4.2, 0], [0, 2.1, 0, 1.5, 4.2, 0], [1.7, 2.1, 0, 1.5, 4.2, 0]] },
+    table_8: { when: 'meeting', at: [[0, 2.1, 0, 1.9, 3.8, 0]] }, table_12: { when: 'meeting', at: [[-1.3, 2.1, 0, 1.6, 4, 0], [1.3, 2.1, 0, 1.6, 4, 0]] },
+    table_round_4: { at: [[0, 2, 0, 0.6, 2.2, 0]] }, model_table: { at: [[0, 1.9, 0, 0.8, 2, 0]] },
+    floor_lamp: { at: [[0, 1.42, 0, 1.3, 3.1, 0.62]] }, side_table: { at: [[0, 0.92, 0, 0.95, 2.4, 0.46]] }, credenza: { at: [[0.62, 1.16, 0, 0.8, 2.2, 0.44]] }, ledger_shelf: { at: [[0.66, 1.5, 0, 0.8, 2.2, 0.42]] },
+    wall_lamp: { at: [[0, 1.74, 0.1, 0.95, 2.7, 0.5]] }, picture: { at: [[0, 1.75, 0.3, 0.45, 1.7, 0]] }, green_wall: { at: [[0, 1.9, 0.45, 0.55, 2, 0]] }, relief: { at: [[0, 1.8, 0.3, 0.45, 1.7, 0]] }, swatches: { at: [[0, 1.8, 0.35, 0.5, 1.8, 0]] }, plan_board: { at: [[0, 1.8, 0.35, 0.45, 1.8, 0]] },
+    wall_screen: { when: 'meeting', at: [[0, 1.4, 0.3, 0.5, 2, 0]] },
+    bookshelf: { at: [[0, 1.35, 0.35, 0.65, 1.9, 0]] }, law_shelf: { at: [[0, 1.35, 0.35, 0.65, 1.9, 0]] }, binder_shelf: { at: [[0, 1.35, 0.35, 0.5, 1.8, 0]] }, product_shelf: { at: [[0, 1.35, 0.35, 0.7, 1.9, 0]] },
+    coffee_bar: { at: [[0, 1.5, 0.35, 0.8, 2.2, 0]] }, lift: { at: [[0, 2.1, 1.3, 0.8, 2.4, 0]] }, entrance: { at: [[-1.35, 1.75, 0.1, 0.9, 3, 0], [1.35, 1.75, 0.1, 0.9, 3, 0]] },
 };
+const IN_MEETING = new Set(['wall_lamp', 'picture']); // in a room of glass even these wait for a meeting
 
 export function planOf(floor) {
     return { x: -RIM, z: -RIM, w: floor.width + 2 * RIM, d: floor.depth + 2 * RIM };
 }
 
-export function drawMap(floor, windows) {
+/** Every lamp of a floor: `{x, y, z, strong, far, halo, when, key}`, where `key` is the seat or the room it burns for. */
+export function lampsOf(floor) {
+    const out = [];
+    const meets = new Set(floor.rooms.filter((r) => r.kind === 'meeting').map((r) => r.id));
+    for (const p of floor.pieces) {
+        const lamp = LAMPS[p.kind];
+        if (!lamp) continue;
+        const when = meets.has(p.room) && IN_MEETING.has(p.kind) ? 'meeting' : lamp.when ?? 'always';
+        for (const [x, y, z, strong, far, halo] of lamp.at) {
+            const at = turned(x, z, p.turn);
+            out.push({
+                x: p.x + at.x, y, z: p.z + at.z, strong, far, halo, when, key: when === 'work' ? `${p.id}:1` : when === 'meeting' ? p.room : null,
+                ...(FURNITURE[p.kind].wall && !within(floor.outline, p.x - Math.sin((p.turn * Math.PI) / 180) * 0.6, p.z - Math.cos((p.turn * Math.PI) / 180) * 0.6) ? { hangs: turned(0, 1, p.turn) } : {}),
+            });
+        }
+    }
+    // a quiet light from above in the middle of a room, so that no corner of the house is lost in the evening
+    for (const r of floor.rooms) if (r.kind !== 'meeting') out.push({ x: r.x + r.w / 2, y: 2.6, z: r.z + r.d * 0.6, strong: 0.7, far: 3.4, halo: 0, when: 'always', key: null });
+    // the ways between the rooms: quiet lights in even steps, where there is no room
+    const free = (x, z) => within(floor.outline, x, z, 0.4) && !floor.rooms.some((r) => within(r.outline, x, z, -0.3)) && !floor.blocks.some((b) => x > b.x1 && x < b.x2 && z > b.z1 && z < b.z2);
+    const step = 2.4;
+    for (let z = floor.depth - 0.9; z > 0; z -= step) for (let x = 0.7 + ((floor.width - 1.4) % step) / 2; x < floor.width; x += step) if (free(x, z)) out.push({ x, y: 2.5, z, strong: 0.85, far: 2.1, halo: 0, when: 'always', key: null });
+    return out;
+}
+
+/** Does the straight line between two points cross this wall? */
+function crosses(ax, az, bx, bz, w) {
+    const side = (px, pz, qx, qz, rx, rz) => (qx - px) * (rz - pz) - (qz - pz) * (rx - px);
+    return side(w.x1, w.z1, w.x2, w.z2, ax, az) * side(w.x1, w.z1, w.x2, w.z2, bx, bz) < 0 && side(ax, az, bx, bz, w.x1, w.z1) * side(ax, az, bx, bz, w.x2, w.z2) < 0;
+}
+
+/** The light of one lamp on its part of the floor, at both heights. */
+export function patchOf(lamp, floor, plan, wide, deep) {
+    const [px, pz] = [(lamp.x - plan.x) * (wide / plan.w), (lamp.z - plan.z) * (deep / plan.d)];
+    const reach = Math.ceil(lamp.far * PIXELS);
+    const [i1, j1] = [Math.max(0, Math.floor(px) - reach), Math.max(0, Math.floor(pz) - reach)];
+    const [i2, j2] = [Math.min(wide, Math.ceil(px) + reach), Math.min(deep, Math.ceil(pz) + reach)];
+    const w = Math.max(0, i2 - i1);
+    const light = new Float32Array(w * Math.max(0, j2 - j1) * 2);
+    const walls = floor.walls.filter((o) => o.kind !== 'glass' && lamp.y < o.high + 0.2 && Math.max(o.x1, o.x2) > lamp.x - lamp.far && Math.min(o.x1, o.x2) < lamp.x + lamp.far && Math.max(o.z1, o.z2) > lamp.z - lamp.far && Math.min(o.z1, o.z2) < lamp.z + lamp.far);
+    for (let j = j1; j < j2; j++) for (let i = i1; i < i2; i++) {
+        const [x, z] = [plan.x + ((i + 0.5) / wide) * plan.w, plan.z + ((j + 0.5) / deep) * plan.d];
+        const flat = Math.hypot(x - lamp.x, z - lamp.z);
+        if (flat >= lamp.far || walls.some((o) => crosses(lamp.x, lamp.z, x, z, o))) continue;
+        const end = (1 - (flat / lamp.far) ** 4) ** 2;
+        LAYERS.forEach((y, k) => { light[((j - j1) * w + i - i1) * 2 + k] = (lamp.strong * end) / (0.75 + 0.55 * (flat * flat + (lamp.y - y) ** 2)) ** 1.35; });
+    }
+    return { i: i1, j: j1, w, light };
+}
+
+/** The whole light of a floor in numbers. `lit(when, key)`: does what burns for this seat or room burn now? */
+export function reckon(floor, windows) {
     const plan = planOf(floor);
-    const scale = Math.min(PIXELS, 2048 / plan.w, 2048 / plan.d);
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.ceil(plan.w * scale);
-    canvas.height = Math.ceil(plan.d * scale);
-    const c = canvas.getContext('2d');
-    c.scale(scale, scale);
-    c.translate(-plan.x, -plan.z);
-    c.fillStyle = 'rgb(8,255,0)';
-    c.fillRect(plan.x, plan.z, plan.w, plan.d);
-    c.fillStyle = 'rgb(42,255,0)';
-    c.fillRect(0, 0, floor.width, floor.depth);
-    c.globalCompositeOperation = 'lighter';
-    const pool = (x, z, strong, far) => {
-        const g = c.createRadialGradient(x, z, 0, x, z, far);
-        for (const [at, part] of [[0, 1], [0.25, 0.8], [0.5, 0.42], [0.75, 0.13], [1, 0]]) g.addColorStop(at, `rgba(255,0,0,${(part * strong).toFixed(3)})`);
-        c.fillStyle = g;
-        c.fillRect(x - far, z - far, 2 * far, 2 * far);
-    };
-    const lampsOf = (pieces) => {
-        for (const p of pieces) {
-            const lamp = LAMPS[p.kind];
-            if (!lamp) continue;
-            const turn = (p.turn * Math.PI) / 180;
-            pool(p.x + Math.sin(turn) * lamp[2], p.z + Math.cos(turn) * lamp[2], lamp[0], lamp[1]);
+    const [wide, deep] = [Math.ceil(plan.w * PIXELS), Math.ceil(plan.d * PIXELS)];
+    const base = new Float32Array(wide * deep * 2);
+    const rest = new Uint8Array(wide * deep * 2); // open, day
+    const lamps = lampsOf(floor);
+    const add = (to, patch, sign = 1) => {
+        for (let n = 0; n < patch.light.length; n += 2) {
+            const at = ((patch.j + Math.floor(n / 2 / patch.w)) * wide + patch.i + ((n / 2) % patch.w)) * 2;
+            to[at] += patch.light[n] * sign; to[at + 1] += patch.light[n + 1] * sign;
         }
     };
-    const inside = (x, z, w, d, draw) => { c.save(); c.beginPath(); c.rect(x, z, w, d); c.clip(); draw(); c.restore(); };
-    for (const r of floor.rooms) {
-        inside(r.x, r.z, r.w, r.d, () => {
-            c.fillStyle = 'rgb(24,0,0)';
-            c.fillRect(r.x, r.z, r.w, r.d);
-            lampsOf(floor.pieces.filter((p) => p.room === r.id));
-        });
+    const own = [];
+    for (const lamp of lamps) {
+        const patch = patchOf(lamp, floor, plan, wide, deep);
+        if (lamp.when === 'always') add(base, patch); else own.push({ ...patch, when: lamp.when, key: lamp.key });
     }
-    // the open floor: spots in even steps along its longer side
-    lampsOf(floor.pieces.filter((p) => !p.room));
-    const rows = [...new Set(floor.rooms.map((r) => r.z + r.d))].sort((a, b) => a - b).filter((z) => floor.rooms.some((r) => r.z > z + 1 && r.z < z + 5));
-    for (const z of rows) {
-        const wide = Math.min(...floor.rooms.filter((r) => r.z > z + 1).map((r) => r.z)) - z;
-        inside(0, z, floor.width, wide, () => { for (let x = 1.4; x < floor.width; x += 2.4) pool(x, z + wide / 2, 0.36, 1.8); });
-    }
-    // daylight through the windows, longer to the middle of the room
-    for (const w of windows) {
-        const deep = 2.6 * w.inward;
-        const g = w.axis === 'x' ? c.createLinearGradient(0, w.at, 0, w.at + deep) : c.createLinearGradient(w.at, 0, w.at + deep, 0);
-        g.addColorStop(0, 'rgba(0,0,255,0.75)'); g.addColorStop(0.35, 'rgba(0,0,255,0.45)'); g.addColorStop(1, 'rgba(0,0,255,0)');
-        c.fillStyle = g;
-        c.beginPath();
-        const line = w.axis === 'x' ? [[w.from, w.at], [w.to, w.at], [w.to + 0.5, w.at + deep], [w.from - 0.5, w.at + deep]] : [[w.at, w.from], [w.at, w.to], [w.at + deep, w.to + 0.5], [w.at + deep, w.from - 0.5]];
-        line.forEach(([x, z], n) => (n ? c.lineTo(x, z) : c.moveTo(x, z)));
-        c.fill();
-    }
-    // the shade along what stands
-    c.globalCompositeOperation = 'multiply';
-    for (const w of floor.walls) {
-        if (w.kind === 'glass') continue;
-        const far = w.kind === 'half' ? 0.45 : 0.75;
-        for (const sign of [-1, 1]) {
-            const [x, z] = [w.axis === 'x' ? w.x1 : w.x1 + (sign * w.thick) / 2, w.axis === 'x' ? w.z1 + (sign * w.thick) / 2 : w.z1];
-            const g = w.axis === 'x' ? c.createLinearGradient(0, z, 0, z + sign * far) : c.createLinearGradient(x, 0, x + sign * far, 0);
-            g.addColorStop(0, 'rgb(255,150,255)'); g.addColorStop(0.3, 'rgb(255,205,255)'); g.addColorStop(1, 'rgb(255,255,255)');
-            c.fillStyle = g;
-            if (w.axis === 'x') c.fillRect(w.x1, Math.min(z, z + sign * far), w.x2 - w.x1, far); else c.fillRect(Math.min(x, x + sign * far), w.z1, far, w.z2 - w.z1);
+    const hard = [...floor.walls, ...floor.slants].map((o) => ({ ...o, far: { solid: 0.95, half: 0.5, glass: 0.22 }[o.kind], deep: { solid: 0.52, half: 0.35, glass: 0.16 }[o.kind] }));
+    const fromLine = (x, z, o) => {
+        const [dx, dz] = [o.x2 - o.x1, o.z2 - o.z1];
+        const t = Math.min(1, Math.max(0, ((x - o.x1) * dx + (z - o.z1) * dz) / (dx * dx + dz * dz || 1)));
+        return Math.hypot(x - o.x1 - dx * t, z - o.z1 - dz * t);
+    };
+    for (let j = 0; j < deep; j++) for (let i = 0; i < wide; i++) {
+        const [x, z] = [plan.x + (i + 0.5) / wide * plan.w, plan.z + (j + 0.5) / deep * plan.d];
+        let open = 1;
+        for (const o of hard) {
+            if (x < Math.min(o.x1, o.x2) - 1 || x > Math.max(o.x1, o.x2) + 1 || z < Math.min(o.z1, o.z2) - 1 || z > Math.max(o.z1, o.z2) + 1) continue;
+            const far = fromLine(x, z, o);
+            if (far < o.far) open *= 1 - o.deep * (1 - far / o.far) ** 1.6;
         }
+        let day = 0;
+        for (const w of windows) day += dayAt(w, x, z);
+        rest[(j * wide + i) * 2] = Math.round(open * 255);
+        rest[(j * wide + i) * 2 + 1] = Math.round(Math.min(1, day) * 255);
     }
-    const texture = new CanvasTexture(canvas);
+    return { plan, wide, deep, base, rest, own, add, lamps };
+}
+
+/** Daylight behind a window: strong below it, gone after three metres, wider with each. */
+function dayAt(w, x, z) {
+    let [along, into, long] = [0, 0, 0];
+    if (w.axis === 'd') {
+        long = Math.hypot(w.x2 - w.x1, w.z2 - w.z1);
+        along = ((x - w.x1) * (w.x2 - w.x1) + (z - w.z1) * (w.z2 - w.z1)) / long;
+        into = -((x - w.x1) * w.nx + (z - w.z1) * w.nz);
+    } else {
+        long = w.to - w.from;
+        along = (w.axis === 'x' ? x : z) - w.from;
+        into = ((w.axis === 'x' ? z : x) - w.at) * w.inward;
+    }
+    if (into < 0 || into > 3.2) return 0;
+    const spread = 0.25 + into * 0.4;
+    const beside = Math.max(0, -along, along - long);
+    return Math.max(0, 1 - beside / spread) * (1 - into / 3.2) ** 1.5;
+}
+
+/** The picture of a floor's light. `light(lit)` writes it anew after something was switched on or off. */
+export function mapOf(floor, windows, lit = () => false) {
+    const seen = reckon(floor, windows);
+    const { wide, deep, rest } = seen;
+    const bytes = new Uint8Array(wide * deep * 4);
+    const texture = new DataTexture(bytes, wide, deep, RGBAFormat, UnsignedByteType);
     texture.colorSpace = NoColorSpace;
-    texture.flipY = false;
-    texture.generateMipmaps = false;
     texture.minFilter = texture.magFilter = LinearFilter;
-    return { texture, plan };
+    const sum = new Float32Array(wide * deep * 2);
+    const own = {
+        texture, plan: seen.plan, lamps: seen.lamps,
+        light(is) {
+            sum.set(seen.base);
+            for (const patch of seen.own) if (is(patch.when, patch.key)) seen.add(sum, patch);
+            for (let n = 0; n < wide * deep; n++) {
+                bytes[n * 4] = Math.min(255, Math.sqrt(sum[n * 2] / MOST) * 255);
+                bytes[n * 4 + 1] = rest[n * 2];
+                bytes[n * 4 + 2] = rest[n * 2 + 1];
+                bytes[n * 4 + 3] = Math.min(255, Math.sqrt(sum[n * 2 + 1] / MOST) * 255);
+            }
+            texture.needsUpdate = true;
+        },
+    };
+    own.light(lit);
+    return own;
 }
