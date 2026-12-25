@@ -21,8 +21,13 @@ function hung(pieces, at, floor) {
     for (const p of pieces.filter((q) => FURNITURE[q.kind].wall).sort((a, b) => FURNITURE[b.kind].w - FURNITURE[a.kind].w)) {
         const half = FURNITURE[p.kind].w / 2;
         const free = (x) => x - half >= from && x + half <= to && taken.every(([a, b]) => x + half + 0.12 <= a || x - half - 0.12 >= b);
-        const step = Array.from({ length: 160 }, (_, n) => (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 0.05).find((n) => free(p.x + n));
-        if (step === undefined) continue;
+        if (p.kind === 'wall_lamp' && [...out.values()].some((o) => o.kind === 'wall_lamp') && at.w < 5) continue; // one is enough on a short wall
+        const apart = (x) => [...out.values()].every((o) => o.kind !== 'wall_lamp' || p.kind !== 'wall_lamp' || Math.abs(o.x - x) > 1.6);
+        const spots = Array.from({ length: 160 }, (_, n) => (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 0.05).filter((n) => free(p.x + n) && apart(p.x + n));
+        if (!spots.length) continue;
+        // in the outer wall of the house a window wants the longest stretch: things hang close together there
+        const left = (x) => { const all = [...taken, [x - half, x + half]].sort((a, b) => a[0] - b[0]); let [end, most] = [from, 0]; for (const [a, b] of [...all, [to, to]]) { most = Math.max(most, a - end); end = Math.max(end, b); } return Math.min(most, 2.9); };
+        const step = at.z < 0.1 ? spots.reduce((a, b) => (left(p.x + b) - Math.abs(b) * 0.05 > left(p.x + a) - Math.abs(a) * 0.05 ? b : a)) : spots[0];
         const x = cm(p.x + step);
         taken.push([x - half, x + half]);
         out.set(p.id, { ...p, x });

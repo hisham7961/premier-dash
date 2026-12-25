@@ -56,7 +56,7 @@ export function dressed(world, windows = new Map()) {
         }
         for (const w of windows.get(floor.id) ?? []) {
             if (!w.framed || w.axis !== 'x' || w.at > 0.1) continue;
-            const taken = (x) => floor.pieces.some((p) => p.z < 0.7 && Math.abs(p.x - x) < FURNITURE[p.kind].w / 2 + 0.2 && FURNITURE[p.kind].h > 1);
+            const taken = (x) => floor.pieces.some((p) => p.z < 0.7 && Math.abs(p.x - x) < FURNITURE[p.kind].w / 2 + 0.2 && FURNITURE[p.kind].h > 1 && !FURNITURE[p.kind].crown);
             for (const x of [w.from - 0.14, w.to + 0.14]) if (!taken(x)) things.push({ shape: 'curtain', floor: floor.id, x, z: w.at + 0.17, turn: 0, dye: CREAM, hangs: { x: 0, z: 1 } });
         }
     }

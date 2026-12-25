@@ -53,6 +53,8 @@ export function lampsOf(floor) {
             });
         }
     }
+    // a quiet light from above in the middle of a room, so that no corner of the house is lost in the evening
+    for (const r of floor.rooms) if (r.kind !== 'meeting') out.push({ x: r.x + r.w / 2, y: 2.6, z: r.z + r.d * 0.6, strong: 0.7, far: 3.4, halo: 0, when: 'always', key: null });
     // the ways between the rooms: quiet lights in even steps, where there is no room
     const free = (x, z) => within(floor.outline, x, z, 0.4) && !floor.rooms.some((r) => within(r.outline, x, z, -0.3)) && !floor.blocks.some((b) => x > b.x1 && x < b.x2 && z > b.z1 && z < b.z2);
     const step = 2.4;

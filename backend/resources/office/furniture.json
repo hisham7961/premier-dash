@@ -39,7 +39,7 @@
     "swatches": { "w": 2.0, "d": 0.08, "h": 2.0, "solid": false, "wall": true, "seats": [] },
     "plan_board": { "w": 2.2, "d": 0.08, "h": 2.0, "solid": false, "wall": true, "seats": [] },
     "dark_screens": { "w": 2.2, "d": 0.1, "h": 2.0, "solid": false, "wall": true, "seats": [] },
-    "green_wall": { "w": 2.2, "d": 0.2, "h": 2.0, "solid": false, "wall": true, "seats": [] },
+    "green_wall": { "w": 2.2, "d": 0.2, "h": 2.0, "crown": 0.55, "solid": false, "wall": true, "seats": [] },
     "wall_screen": { "w": 2.0, "d": 0.08, "h": 2.0, "solid": false, "wall": true, "seats": [] },
     "wall_lamp": { "w": 0.2, "d": 0.16, "h": 2.0, "solid": false, "wall": true, "seats": [] },
     "curtain": { "w": 0.45, "d": 0.14, "h": 2.4, "solid": false, "wall": true, "seats": [] },

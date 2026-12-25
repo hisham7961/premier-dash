@@ -607,7 +607,7 @@ def green_wall(s):
         s.box(2.2, 0.045, 0.15, 0, y, -0.02, edge=0.004, **WALNUT)
     n = s.pick(250, 130)
     for k in range(n):
-        x = -1.0 + 2.0 * ((k * 0.5698403) % 1)
+        x = -0.85 + 1.7 * ((k * 0.5698403) % 1)
         y = 0.34 + 1.56 * ((k * 0.7548777 + 0.31) % 1)
         band = math.sin(x * 3.2 + y * 2.1) + math.sin(y * 5 - x * 1.4)
         tone_ = GREENS[k % 4] if band < 0.4 else ('#6f8f4a', '#86a35c', '#5b8048')[k % 3]
