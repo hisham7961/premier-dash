@@ -49,6 +49,12 @@ final readonly class HowItStands
         );
     }
 
+    /** Whether a yes or a no to a piece of work is taken up now. While it rests, what waits is answered afterwards. */
+    public function takesAnswers(): bool
+    {
+        return ! in_array($this->state, [self::STOPPED, self::PAUSED, self::MANDATE_ENDED], true);
+    }
+
     /** A pause ends with the beginning of a day, so its last day is the one before. */
     private static function lastDay(LegalEntity $company, CarbonImmutable $ends, EntityClock $clock): string
     {

@@ -10,10 +10,13 @@ import '../../../../models/papers.dart' show Json;
 import '../../../widgets/states.dart';
 
 class RecordSection extends StatelessWidget {
-  const RecordSection({super.key, required this.load, required this.builder});
+  const RecordSection({super.key, required this.load, required this.builder, this.missing});
 
   final Future<Json> Function() load;
   final Widget Function(BuildContext context, Json one) builder;
+
+  /// Said where it is not here, in words of its own.
+  final String? missing;
 
   @override
   Widget build(BuildContext context) => AsyncSection<Json?>(
@@ -30,7 +33,7 @@ class RecordSection extends StatelessWidget {
     builder: (context, one) => one == null
         ? StateBlock(
             state: LoadState.empty,
-            title: Strings.of(context)('strategy.parts.missing.title'),
+            title: missing ?? Strings.of(context)('strategy.parts.missing.title'),
             body: Strings.of(context)('strategy.parts.missing.body'),
           )
         : builder(context, one),

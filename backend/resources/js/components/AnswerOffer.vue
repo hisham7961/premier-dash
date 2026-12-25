@@ -4,7 +4,7 @@
  * center. Nothing is made until the reader presses, and then it is their own request, checked like any
  * other. A file is kept in their export history, and a draft opens on its page.
  */
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import RefusalNote from './legal/RefusalNote.vue';
 import UiButton from './UiButton.vue';
@@ -15,17 +15,24 @@ import { isolateFigures } from './figureText.js';
 import { said } from '../lib/legalDuty.js';
 import { saveResponse, tokenOf } from '../lib/download.js';
 import { useAct } from '../composables/useAct.js';
+import { useDraftsMade } from '../stores/draftsMade.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
     /** An `offer` block of an answer. */
     offer: { type: Object, required: true },
+    /** The answer it stands in. The same offer in another answer is another one. */
+    turn: { type: [String, Number], default: null },
 });
 
 const { t, locale } = useI18n();
 const router = useRouter();
 const { busy, refusals, run } = useAct();
 const made = ref(false);
+const drafts = useDraftsMade();
+/** Whoever went elsewhere while the draft was being made is not taken away from there. */
+let isHere = true;
+onBeforeUnmount(() => { isHere = false; });
 
 /** What is made this way, and whose it is. Any other address is not called. */
 const address = computed(() => /^\/legal\/entities\/(\d+)\/(advisor-packs|contract-texts)$/.exec(props.offer.path ?? '')
@@ -40,15 +47,20 @@ const period = computed(() => {
     return from && to ? t('assistant.offer.period', { from: formatDate(from, locale.value), to: formatDate(to, locale.value) }) : null;
 });
 
+const key = computed(() => JSON.stringify([props.turn, props.offer.path, props.offer.parameters]));
+/** Where the draft of this offer stands, once it was made. It is not made a second time. */
+const drafted = computed(() => drafts.at[key.value] ?? null);
+
 const begin = () => run(async () => {
+    const of = key.value;
     if (opensAt.value !== null) {
         const { data } = await strategy.draft(entity.value, address.value[2], props.offer.parameters);
-        router.push(`${opensAt.value}/${data.id}?entity=${entity.value}`);
-
-        return;
+        drafts.at[of] = `${opensAt.value}/${data.id}?entity=${entity.value}`;
+    } else {
+        const { data } = await contractTexts.begin(entity.value, props.offer.parameters);
+        drafts.at[of] = router.resolve({ name: 'legal.contractText', params: { text: data.id }, query: { entity: data.legal_entity_id } }).fullPath;
     }
-    const { data } = await contractTexts.begin(entity.value, props.offer.parameters);
-    router.push({ name: 'legal.contractText', params: { text: data.id }, query: { entity: data.legal_entity_id } });
+    if (isHere) router.push(drafts.at[of]);
 });
 async function make() {
     made.value = await run(async () => {
@@ -75,6 +87,7 @@ async function make() {
       <li v-for="part in offer.holds" :key="part.en">{{ said(part, locale) }}</li>
     </ul>
     <p v-if="!offer.can_make" class="offer__line">{{ said(offer.why_not, locale) }}</p>
+    <p v-else-if="drafted" class="offer__line"><RouterLink :to="drafted">{{ t('assistant.offer.openDraft') }}</RouterLink></p>
     <div v-else class="offer__act">
       <UiButton size="sm" variant="secondary" :loading="busy" @click="isDraft ? begin() : make()">{{ t(opensAt ? 'assistant.offer.draft' : isDraft ? 'legal.contractText.begin.draftDo' : 'assistant.offer.make') }}</UiButton>
       <span v-if="made" role="status">{{ t('assistant.offer.made') }}</span>

@@ -74,4 +74,6 @@ const strategyAddresses = <String, String>{
   'strategy.office': '/strategy/office',
   'strategy.briefings': '/strategy/briefings',
   'strategy.brief': '/strategy/briefings/:brief',
+  'strategy.officer': '/strategy/officer',
+  'strategy.workspace': '/strategy/workspace',
 };

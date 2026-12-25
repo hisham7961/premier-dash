@@ -46,7 +46,7 @@ final readonly class OfficerTells implements IsFoundBySearch, SaysWhatWaits, Spe
     {
         $id = (int) $company->id;
         $administers = CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_ADMINISTER, $id);
-        $answers = Rounds::mayAnswer($reader, $id);
+        $answers = Rounds::mayAnswer($reader, $id) && HowItStands::of($id, $this->mandates, $this->clock)->takesAnswers();
         $waiting = StrategyOfficerMandate::query()->where('legal_entity_id', $id)->where('state', StrategyOfficerMandate::PROPOSED)->with('approval')->get()
             ->map(fn (StrategyOfficerMandate $one): Waiting => new Waiting(
                 'cso.mandate', (int) $one->id, Said::of('strategy_cso.waits.mandate', ['version' => $one->version]), Severity::MEDIUM, $this->dayOf($company, $one->created_at),

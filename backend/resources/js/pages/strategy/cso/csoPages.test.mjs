@@ -182,6 +182,21 @@ test('an earlier answer marks what kind of statement a line is, and what it offe
     await view.click('Create the draft');
     assert.deepEqual(sent(view, '/decisions'), [{ kind: 'other', language: 'en', question: 'Move the spring campaign?', why: 'Two competitors begin in March.' }]);
     assert.equal(view.where().path, '/strategy/decisions/12');
+
+    // Whoever comes back to the answer finds the draft it made, and does not make another.
+    await view.go(`${WORKSPACE}&conversation=7001`);
+    assert.doesNotMatch(view.text(), /Create the draft/);
+    assert.ok(view.all('a').some((one) => one.props.href === '/strategy/decisions/12?entity=7' && one.text().includes('Open the draft')));
+    assert.equal(sent(view, '/decisions').length, 1);
+    view.close();
+});
+
+test('a mandate that was refused says by whom and why, and is not told as approved', async () => {
+    const { data } = fixture('officer-mandates');
+    const refused = { ...data[0], id: 90, state: { ...data[0].state, key: 'refused', en: 'Refused', ar: 'مرفوض' }, decided_by: 'Noura Invented', decided_at: '2027-02-10T08:00:00+00:00', refused_because: 'Too much at once' };
+    const view = await open(`${OFFICER}&mandate=90`, { [`${AT}/mandates`]: { data: [refused] } });
+
+    assert.match(view.text(), /Refused by[\s\S]*Noura Invented[\s\S]*Why it was refused[\s\S]*Too much at once/);
     view.close();
 });
 

@@ -25,6 +25,8 @@ export function useMandateFacts() {
             { key: 'proposed', label: word('proposedBy'), value: by(mandate.proposed_by, mandate.proposed_at), sentence: true },
             { key: 'approved', label: word('approved'), value: mandate.state.key === 'refused' ? null : by(mandate.decided_by, mandate.decided_at), sentence: true },
             { key: 'because', label: word('because'), value: asWritten(mandate.because ?? '') },
+            { key: 'refused', label: word('refusedBy'), value: mandate.state.key === 'refused' ? by(mandate.decided_by, mandate.decided_at) : null, sentence: true },
+            { key: 'refusedBecause', label: word('refusedBecause'), value: asWritten(mandate.refused_because ?? '') },
         ]),
     ];
 }

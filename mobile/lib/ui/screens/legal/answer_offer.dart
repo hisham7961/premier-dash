@@ -1,10 +1,13 @@
-/// What an answer offers to make: a file, or the first draft of a contract. Nothing is made until the
+/// What an answer offers to make: a file, the first draft of a contract, or a draft in the strategic center. Nothing is made until the
 /// reader presses, and then it is their own request, checked like any other. A file is kept in their
 /// export history, and a draft opens on its page.
 library;
 
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/strategy/strategy_desk.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
@@ -19,40 +22,68 @@ import 'legal_links.dart';
 import 'paper_pieces.dart';
 
 class AnswerOffer extends StatefulWidget {
-  const AnswerOffer(this.offer, {super.key, required this.auth, required this.filters});
+  const AnswerOffer(this.offer, {super.key, required this.auth, required this.filters, this.turn});
 
   /// An `offer` block of an answer.
   final Json offer;
   final AuthController auth;
   final FiltersController filters;
 
+  /// The answer it stands in. The same offer in another answer is another one.
+  final int? turn;
+
   @override
   State<AnswerOffer> createState() => _AnswerOfferState();
 }
 
-class _AnswerOfferState extends State<AnswerOffer> with Acts {
+class _AnswerOfferState extends State<AnswerOffer> with Acts, AutomaticKeepAliveClientMixin {
   bool _made = false;
 
-  /// The two things that are made this way, and whose they are. Any other address is not called.
-  late final _address = RegExp(r'^/legal/entities/(\d+)/(advisor-packs|contract-texts)$')
-      .firstMatch('${widget.offer['path']}');
+  /// What came of it, and what is on its way, stays while the conversation is scrolled.
+  @override
+  bool get wantKeepAlive => busy || _made || _drafted != null || refusals.isNotEmpty;
 
-  bool get _isDraft => _address?[2] == 'contract-texts';
+  /// Where the draft this offer made stands. It is not made a second time, also when the conversation is opened again.
+  String? get _drafted => widget.filters.drafted[_key];
+
+  late final _key = '${widget.turn} ${widget.offer['path']} ${jsonEncode(_asked)}';
+
+  /// The things that are made this way, and whose they are. Any other address is not called.
+  late final _address = const [
+    r'^/legal/entities/(\d+)/(advisor-packs|contract-texts)$',
+    r'^/strategy/companies/(\d+)/(plans|opportunities|decisions)$',
+  ].map((address) => RegExp(address).firstMatch('${widget.offer['path']}')).nonNulls.firstOrNull;
+
+  /// Where a draft opens once it is made. Null for a file.
+  String? get _opensAt => const {
+    'plans': '/strategy/plans',
+    'opportunities': '/strategy/pipeline',
+    'decisions': '/strategy/decisions',
+    'contract-texts': '/legal/documents/contracts',
+  }[_address?[2]];
 
   Json get _asked => mapOf(widget.offer['parameters']);
 
-  Future<void> _begin(int entity) async {
-    final desk = Desk(auth: widget.auth, filters: widget.filters, entity: {'id': entity});
-    Json draft = const {};
-    final done = await act(() async => draft = await desk.papers.beginContract(_asked));
+  Future<void> Function()? _open(BuildContext context) =>
+      legalLink(context, _drafted, auth: widget.auth, filters: widget.filters);
+
+  Future<void> _draft(int entity) async {
+    final said = Strings.of(context)('strategy.cso.phone.drafted');
+    final done = await act(() async {
+      final Json draft;
+      if (_address![2] == 'contract-texts') {
+        final desk = Desk(auth: widget.auth, filters: widget.filters, entity: {'id': entity});
+        draft = await desk.papers.beginContract(_asked);
+      } else {
+        final desk = StrategyDesk.ofCompany(widget.auth.api, entity);
+        draft = mapOf((await desk.post(_address[2]!, _asked))['data']);
+      }
+      widget.filters.drafted[_key] = '$_opensAt/${draft['id']}?entity=$entity';
+    });
     if (!done || !mounted) return;
 
-    await legalLink(
-      context,
-      '/legal/documents/contracts/${draft['id']}?entity=$entity',
-      auth: widget.auth,
-      filters: widget.filters,
-    )?.call();
+    sayDone(context, said);
+    await _open(context)?.call();
   }
 
   Future<void> _make(int entity) async {
@@ -76,6 +107,7 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final entity = int.tryParse(_address?[1] ?? '');
     if (entity == null) return const SizedBox.shrink();
 
@@ -129,6 +161,10 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts {
           const SizedBox(height: 8),
           if (offer['can_make'] != true)
             ProseText(saidOf(strings, offer['why_not']) ?? '', style: theme.textTheme.bodyMedium)
+          else if (_drafted != null)
+            _open(context) == null
+                ? ProseText(strings('strategy.cso.phone.drafted'))
+                : LinkText(strings('strategy.cso.phone.openDraft'), onTap: _open(context))
           else
             Wrap(
               spacing: 12,
@@ -137,13 +173,15 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts {
               children: [
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
-                  onPressed: busy ? null : () => _isDraft ? _begin(entity) : _make(entity),
+                  onPressed: busy ? null : () => _opensAt == null ? _make(entity) : _draft(entity),
                   child: busy
                       ? const PressedMark()
                       : Text(
-                          _isDraft
-                              ? strings('legal.contractText.begin.draftDo')
-                              : strings('assistant.offer.make'),
+                          strings(switch (_address?[2]) {
+                            'advisor-packs' => 'assistant.offer.make',
+                            'contract-texts' => 'legal.contractText.begin.draftDo',
+                            _ => 'assistant.offer.draft',
+                          }),
                         ),
                 ),
                 if (_made)

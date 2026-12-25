@@ -76,7 +76,7 @@ export default {
             responsible: 'Answers for it', responsibleGone: 'May no longer administer the center. Name somebody else in a new mandate.',
             until: 'Holds until', untilOpen: 'No last day', hears: 'Is reminded', administrators: 'Whoever administers the center for this company',
             quiet: 'No reminders', quietHours: 'From {from} to {to}', neverQuiet: 'Reminders may come at any hour',
-            approved: 'Approved by', proposedBy: 'Asked for by', because: 'Reason', decided: '{who}, {when}', expires: 'The request holds until',
+            approved: 'Approved by', proposedBy: 'Asked for by', because: 'Reason', refusedBy: 'Refused by', refusedBecause: 'Why it was refused', decided: '{who}, {when}', expires: 'The request holds until',
             limits: { steps_a_day: 'Pieces of work a day, at most', minutes_a_day: 'Minutes of work a day, at most', tasks_a_day: 'Tasks it may open a day, at most', remind_after_days: 'Days before it reminds somebody' },
             approve: 'Approve', approveBody: 'From now on the adviser works for this company within these words.', isInForce: 'The mandate is in force.',
             refuse: 'Refuse', refuseBody: 'What held before goes on.', refused: 'The mandate was refused.', note: 'Note', why: 'Reason',

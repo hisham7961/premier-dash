@@ -122,7 +122,7 @@ final class MandateOfTheOfficerTest extends TestCase
         $third = $ask('drafts');
         $this->callAs($this->second, 'POST', $this->officer('mandates/'.$second['id'].'/approve'), ['digest' => $second['approval']['digest']])->assertUnprocessable();
         $this->callAs($this->second, 'POST', $this->officer('mandates/'.$third['id'].'/refuse'), ['digest' => $third['approval']['digest']])->assertUnprocessable()->assertJsonValidationErrors('note');
-        $this->callAs($this->second, 'POST', $this->officer('mandates/'.$third['id'].'/refuse'), ['digest' => $third['approval']['digest'], 'note' => 'No'])->assertOk()->assertJsonPath('data.state.key', 'refused');
+        $this->callAs($this->second, 'POST', $this->officer('mandates/'.$third['id'].'/refuse'), ['digest' => $third['approval']['digest'], 'note' => 'No'])->assertOk()->assertJsonPath('data.state.key', 'refused')->assertJsonPath('data.refused_because', 'No');
         $fourth = $this->mandate(['duties' => ['briefs' => 'off']]);
 
         $this->assertSame([[$first->id, 'replaced'], [$second['id'], 'withdrawn'], [$third['id'], 'refused'], [$fourth->id, 'in_force']], $this->unattended($this->ours, fn (): array => StrategyOfficerMandate::query()->orderBy('version')->get()
@@ -291,6 +291,43 @@ final class MandateOfTheOfficerTest extends TestCase
         $this->assertSame(['cso.mandate_ends'], $waits());
         $this->insider->forceFill(['is_active' => false])->save();
         $this->assertSame(['cso.mandate_ends', 'cso.nobody_answers'], $waits());
+    }
+
+    #[Test]
+    public function an_answer_to_a_piece_is_asked_for_only_while_the_officer_would_take_it_up(): void
+    {
+        $this->mandate(['duties' => ['monitoring' => 'asks']], with: ['until' => '2027-06-01']);
+        $this->piece('strategy.guard.look', slot: '2027-06-01');
+        $this->tick();
+        $step = $this->step('strategy.guard.look');
+        $this->assertSame(StrategyOfficerStep::WAITS_FOR_A_YES, $step->state);
+        // Whether it is asked for on the page, and whether it stands among what waits for this reader.
+        $asked = fn (): array => [
+            $this->callAs($this->insider, 'GET', $this->officer())->json('data.may.answer_steps'),
+            collect($this->readingAs($this->insider, fn (): array => app(OfficerTells::class)->waiting($this->ours, $this->insider)))->firstWhere('kind', 'cso.step')->isTheirs,
+        ];
+        $this->assertSame([true, true], $asked());
+
+        $this->callAs($this->insider, 'POST', $this->officer('pause'))->assertOk()->assertJsonPath('data.may.answer_steps', false);
+        $this->assertSame([false, false], $asked());
+        foreach ([true, false] as $yes) {
+            $this->callAs($this->insider, 'POST', $this->officer('steps/'.$step->id.'/answer'), ['yes' => $yes])->assertUnprocessable()->assertJsonPath('problems', ['it_rests']);
+        }
+        $this->callAs($this->insider, 'POST', $this->officer('resume'))->assertOk()->assertJsonPath('data.may.answer_steps', true);
+
+        $this->travel(1)->days();
+        $this->assertSame([false, false], $asked());
+    }
+
+    #[Test]
+    public function a_mandate_says_that_its_last_day_is_over_also_while_the_officer_is_paused(): void
+    {
+        $its = $this->mandate(with: ['until' => '2027-06-01']);
+        $passed = fn (): array => [$this->callAs($this->insider, 'GET', $this->officer('mandates/'.$its->id))->json('data.day_passed'), $this->callAs($this->insider, 'GET', $this->officer())->json('data.mandate.day_passed')];
+        $this->assertSame([false, false], $passed());
+        $this->callAs($this->insider, 'POST', $this->officer('pause'))->assertOk();
+        $this->travel(1)->days();
+        $this->assertSame([true, true], $passed());
     }
 
     private function remedy(): StrategyRemedy

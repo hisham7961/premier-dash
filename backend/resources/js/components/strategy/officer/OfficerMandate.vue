@@ -36,6 +36,8 @@ const word = (key, values) => t(`strategy.cso.officer.mandate.${key}`, values);
 const version = (one) => word('version', { n: formatNumber(one.version, { locale: locale.value }) });
 
 /** Stopping ends the mandate, and the usual one does not take its place. */
+/** Its last day is over, also while the adviser is paused. */
+const hasEnded = computed(() => props.officer.state === 'mandate_ended' || props.officer.mandate?.day_passed === true);
 const hasNone = computed(() => props.officer.is_usual && props.officer.state === 'stopped');
 
 const history = useStrategyResource((ask) => ask('/officer/mandates'), { also: () => props.turn });
@@ -67,7 +69,7 @@ const write = () => dialog.ask(async () => {
     </template>
     <div class="mandate">
       <p v-if="officer.is_usual" class="mandate__note">{{ word(hasNone ? 'none' : 'usual') }}</p>
-      <p v-else class="mandate__head"><strong>{{ isolateFigures(version(officer.mandate)) }}</strong><StatusChip :tone="officer.state === 'mandate_ended' ? 'warning' : MANDATE_TONES[officer.mandate.state.key]" :label="officer.state === 'mandate_ended' ? t('strategy.cso.officer.stands.mandate_ended') : sentenceOf(officer.mandate.state, locale)" /></p>
+      <p v-else class="mandate__head"><strong>{{ isolateFigures(version(officer.mandate)) }}</strong><StatusChip :tone="hasEnded ? 'warning' : MANDATE_TONES[officer.mandate.state.key]" :label="hasEnded ? t('strategy.cso.officer.stands.mandate_ended') : sentenceOf(officer.mandate.state, locale)" /></p>
       <FactList v-if="!hasNone" :facts="factsOf(officer.terms, officer.mandate)" />
       <p v-if="!officer.may.propose" class="mandate__note">{{ word('onlyAdministrators') }}</p>
       <FoldedPart v-if="rows.length > 0" :key="String(isThere)" :open="isThere" :label="`${word('earlier')} (${formatNumber(rows.length, { locale })})`">
