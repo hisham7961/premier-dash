@@ -5108,7 +5108,7 @@
  },
  "X40.1": {
   "state": "tested",
-  "evidence": ".github/workflows/ci.yml (reads the repository, sends nothing, merges nothing and deploys nothing), docs/IMPLEMENTATION_TRACKER.md (section 11.4), docs/v5/FINAL_OWNER_REPORT_AR.md (its head and section 25: main is where it was, nothing is deployed, both wait for the owner)",
+  "evidence": ".github/workflows/ci.yml (reads the repository, sends nothing, merges nothing and deploys nothing), docs/IMPLEMENTATION_TRACKER.md (section 11.4), docs/v5/FINAL_OWNER_REPORT_AR.md (its head and section 25: main was moved on the owner's word of 25 December 2026, and nothing is deployed)",
   "tests": [
    "the_pipeline_builds_a_release_and_sends_it_nowhere",
    "the_report_to_the_owner_answers_everything_that_was_asked_of_it"

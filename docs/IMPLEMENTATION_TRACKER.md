@@ -488,7 +488,11 @@ A line is written only when the command was run on that commit and its output wa
 | Before V5 | `d43778c3` | 2026-12-24 | 13,376 of the server, 2,189 of the web, 2,849 of the phone | 0 | 2 of the server, 1 of the phone | run 51520188437 of `ci.yml` |
 | M10, CI | `6e8efe73` | 2026-12-25 | 15,442 of the server, 2,699 of the web, 3,495 of the phone | 0 | 2 of the server, 1 of the phone | run 51740465954 of `ci.yml` |
 | M10, from the release before and back | `6e8efe73` | 2026-12-25 | From `fb44e9e6` and from `d61d8c7` to this release in containers, and the ways back | 0 | 0 | run 51740484812 of `ci.yml`, with `only` set to `upgrade` |
+| M10, with every document filled in | `97bd4ccf` | 2026-12-25 | 15,444 of the server, 2,699 of the web, 3,495 of the phone | 0 | the same | run 51745277909 of `ci.yml` |
 
 ### 11.4 What nobody does without the owner's word
 
-Merge into `main`, deploy, repair the owner's mirror, pay for anything outside, put a legal rule in force, begin V6.
+Deploy, repair the owner's mirror, pay for anything outside, put a legal rule in force, begin V6.
+
+The merge waited for that word as well. The owner gave it on 25 December 2026, and `main` was moved by a fast-forward from
+`fb44e9e6` to the commit that says so here: the tree of `97bd4ccf`, with documents alone changed.

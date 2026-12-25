@@ -28,7 +28,7 @@ authoritative source of business data, and this platform **never writes to it**.
 | [docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md](docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md), [docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md](docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md) | What is read on public pages and how, what leaves the platform, and what holds each threat |
 | [docs/v5/ARCHITECTURE_AND_REUSE.md](docs/v5/ARCHITECTURE_AND_REUSE.md) | What V5 reuses of the platform, and what it added |
 | [docs/pre-v5-review/READINESS_DECISION.md](docs/pre-v5-review/READINESS_DECISION.md) | The round before V5: what was found, corrected, decided and measured |
-| [docs/v4/FINAL_OWNER_REPORT_AR.md](docs/v4/FINAL_OWNER_REPORT_AR.md), [docs/v4/REQUIREMENT_COMPLETION_MATRIX.md](docs/v4/REQUIREMENT_COMPLETION_MATRIX.md) | The release before, V4, which `main` holds |
+| [docs/v4/FINAL_OWNER_REPORT_AR.md](docs/v4/FINAL_OWNER_REPORT_AR.md), [docs/v4/REQUIREMENT_COMPLETION_MATRIX.md](docs/v4/REQUIREMENT_COMPLETION_MATRIX.md) | The release before, V4 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | System shape, module boundaries, read-only guarantee, decisions |
 | [SECURITY.md](SECURITY.md) | Threat model, Odoo user setup, key rotation, hardening checklist |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | VPS deployment, Docker, backups, rollback |
@@ -111,8 +111,8 @@ a real sync fails: a failure is reported as a failure.
 The [final report](docs/v5/FINAL_OWNER_REPORT_AR.md) is the honest account of V5: what is built, what was run
 and with what result, and what nobody has tried. In short: the strategic center arrives off and empty, publishes,
 buys and contacts nothing, and pays for nothing without an approved budget. No law of any country is shipped as
-approved, no government service, paid search, real model or real phone was used, and nothing is merged into `main`
-or deployed until the owner orders it. [PROJECT_STATUS.md](PROJECT_STATUS.md) is the state of the first release and is kept as it was.
+approved, no government service, paid search, real model or real phone was used, and nothing is deployed until the
+owner orders it. [PROJECT_STATUS.md](PROJECT_STATUS.md) is the state of the first release and is kept as it was.
 
 ## Tests
 
