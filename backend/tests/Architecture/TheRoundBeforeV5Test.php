@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Domain\Ai\Gateway\AiGateway;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\TestsNamedInDocuments;
 use Tests\TestCase;
@@ -15,6 +16,7 @@ use Tests\TestCase;
  */
 final class TheRoundBeforeV5Test extends TestCase
 {
+    use RefreshDatabase; // the settings are read from their table, whatever test ran before this one
     use TestsNamedInDocuments;
 
     private const FOLDER = 'docs/pre-v5-review/';
