@@ -26,6 +26,7 @@ final class AboutAnEmployee implements SaysWhatIsAsked
                 ->typed('purpose', $asked['purpose'] ?? null)->typed('why', $asked['because'] ?? null)
                 ->day('until', $asked['ends_at'] ?? null),
             ApprovalOperation::WORKFORCE_WORK_APPROVE => $said->typed('purpose', WhatIsAsked::purpose($request))
+                ->items('it_asks', self::questions((array) ($asked['questions'] ?? [])))
                 ->items('acts_asked', self::acts($asked['acts'] ?? [])),
             ApprovalOperation::WORKFORCE_PLAN_START => $said->typed('purpose', $asked['purpose'] ?? null)->count('steps', $asked['steps'] ?? null)
                 ->money('budget', $asked['cost']['amount'] ?? null, $asked['cost']['currency'] ?? null),
@@ -46,6 +47,19 @@ final class AboutAnEmployee implements SaysWhatIsAsked
 
             return ['en' => $name, 'ar' => $nameAr];
         }, $keys));
+    }
+
+    /**
+     * @param  array<array-key, array{what: string, why: string}>  $questions  as the employee wrote them
+     * @return list<array{en: string, ar: string}>
+     */
+    private static function questions(array $questions): array
+    {
+        return array_values(array_map(static function (array $one): array {
+            $said = $one['what'].($one['why'] === '' ? '' : ' ('.$one['why'].')');
+
+            return ['en' => $said, 'ar' => $said];
+        }, $questions));
     }
 
     /**

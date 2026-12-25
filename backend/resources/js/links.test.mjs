@@ -50,6 +50,7 @@ const NO_MORE_THAN_ITSELF = {
     'pages/strategy/group/CapitalPage.vue': ['strategy.portfolioCapital', ['strategy.portfolioRecord']],
     'pages/strategy/group/RecordsPage.vue': ['strategy.portfolioRecords', ['strategy.portfolioRecord']],
     'pages/strategy/group/RecordPage.vue': ['strategy.portfolioRecord', ['strategy.portfolio']],
+    'pages/workforce/memory/MemoryPage.vue': ['workforce.memory', ['workforce.memory']],
 };
 
 /** What is drawn or followed only after somebody was asked. */

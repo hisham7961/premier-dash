@@ -375,8 +375,7 @@ test('what one country held back is put on the register with its paper, a docume
         await page.fill('What it rests on (In English)', 'The certificate names both payments.');
         await page.fill('What it rests on (In Arabic)', 'الشهادة تسمّي الدفعتين.');
         await page.fill('The paper that proves it', 'cert');
-        await new Promise((resolve) => setTimeout(resolve, 300));
-        await page.settle();
+        await page.until(() => page.all('button').some((piece) => piece.text().startsWith('Certificate of the authority')));
         await page.fire(page.all('button').find((piece) => piece.text().startsWith('Certificate of the authority')), 'click');
         await press(page, 'Put it on the register');
 

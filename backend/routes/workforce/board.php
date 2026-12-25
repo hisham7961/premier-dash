@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\Workforce\Board\OfficeSearchController;
 use App\Http\Controllers\Api\V1\Workforce\Board\OfficeTasksController;
 use App\Http\Controllers\Api\V1\Workforce\Board\OrdersController;
 use App\Http\Controllers\Api\V1\Workforce\Board\SavedViewsController;
+use App\Http\Controllers\Api\V1\Workforce\Board\WhomController;
 use Illuminate\Support\Facades\Route;
 
 return [
@@ -36,7 +37,9 @@ return [
             });
         });
 
-        Route::get('tasks', OfficeTasksController::class)->middleware($view)->name('orders.tasks');
+        Route::get('tasks', [OfficeTasksController::class, 'index'])->middleware($view)->name('orders.tasks');
+        Route::get('tasks/board', [OfficeTasksController::class, 'board'])->middleware($view)->name('orders.board');
+        Route::get('whom', WhomController::class)->middleware($assign)->name('orders.whom');
         Route::get('search', OfficeSearchController::class)->middleware($view)->name('search');
         Route::get('views', [SavedViewsController::class, 'index'])->middleware($view)->name('views.index');
         Route::post('views', [SavedViewsController::class, 'store'])->middleware($view)->name('views.store');

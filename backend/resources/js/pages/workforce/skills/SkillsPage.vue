@@ -100,7 +100,7 @@ const held = (row) => (row.held_by === 0 ? word('list.nobody') : tn('workforce.s
 .filters { margin-block-end: 12px; }
 .tabs { margin-block-end: 16px; max-width: 100%; overflow-x: auto; }
 .review { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
-.skill { font-weight: 600; color: var(--text-primary); }
+.skill { font-weight: 600; color: var(--text); }
 .skill:hover { color: var(--brand-ink); text-decoration: underline; }
 .purpose { display: block; font-size: 13px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
 </style>

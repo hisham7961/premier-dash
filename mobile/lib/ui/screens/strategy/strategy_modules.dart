@@ -43,6 +43,8 @@ import 'pages/rivals.dart';
 import 'pages/spend.dart';
 import 'pages/web.dart';
 
+export '../center/center.dart' show OpensAPage, numberIn;
+
 /// The groups of the center, in the order it draws them. One with nothing to open is not drawn.
 enum StrategyGroup {
   overview,
@@ -92,17 +94,6 @@ const sitemap = <StrategyGroup, List<String>>{
   StrategyGroup.executive: ['warRoom', 'decisions', 'office', 'briefings', 'accountability'],
   StrategyGroup.administration: ['workspace', 'officer', 'sources', 'budget', 'settings'],
 };
-
-/// Makes the screen of a page. [at] is what its address leaves open and what a link asks for besides, by
-/// name: `{'brand': '12', 'tab': 'offers'}`. Opened out of the menu it holds nothing.
-typedef OpensAPage = Widget Function(
-  AuthController auth,
-  FiltersController filters,
-  Map<String, String> at,
-);
-
-/// The number of a record a link names. Null where it names none.
-int? numberIn(Map<String, String> at, String name) => int.tryParse(at[name] ?? '');
 
 class StrategyModule implements CenterPage<StrategyGroup> {
   const StrategyModule(
@@ -191,35 +182,13 @@ PagesCenter<StrategyGroup, StrategyModule> get strategyCenter => PagesCenter(
 );
 
 /// Pages in the order of the [sitemap].
-List<StrategyModule> inOrder(List<StrategyModule> pages) => [
-  for (final MapEntry(key: group, value: names) in sitemap.entries) ...[
-    for (final name in names) ...pages.where((page) => page.group == group && page.name == name),
-    ...pages.where((page) => page.group == group && !names.contains(page.name)),
-  ],
-];
+List<StrategyModule> inOrder(List<StrategyModule> pages) =>
+    inOrderOf(sitemap, pages, nameOf: (page) => page.name);
 
-/// The page an address is of, with what stands in the places it leaves open. One that is written out
-/// comes before one that takes a number there. Null where this app has no such page.
-({StrategyModule module, Map<String, String> at})? strategyPageAt(String path) {
-  final said = Uri(path: path).pathSegments.where((part) => part.isNotEmpty).toList();
-  ({StrategyModule module, Map<String, String> at})? found;
-
-  for (final module in strategyPages) {
-    final written = module.address.split('/').where((part) => part.isNotEmpty).toList();
-    if (written.length != said.length) continue;
-    final at = <String, String>{};
-    final fits = [
-      for (final (index, part) in written.indexed)
-        if (part.startsWith(':'))
-          (at[part.substring(1)] = said[index]).isNotEmpty
-        else
-          part == said[index],
-    ].every((one) => one);
-    if (fits && (found == null || at.length < found.at.length)) found = (module: module, at: at);
-  }
-
-  return found;
-}
+/// The page an address is of, with what stands in the places it leaves open. Null where this app has no
+/// such page.
+({StrategyModule module, Map<String, String> at})? strategyPageAt(String path) =>
+    pageByAddress(strategyPages, path);
 
 /// The page the one entry of the menu leads to: the control tower where it is theirs, or else the first
 /// page of the center that is. Null for whoever may open none.

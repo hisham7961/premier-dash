@@ -27,8 +27,9 @@ final class WorkforcePages
         return [
             new Page('workforce', '/workforce', [P::WORKFORCE_VIEW], $offices, parts: ['group' => [P::WORKFORCE_VIEW_GROUP, P::REPORTS_VIEW_COMBINED]]),
             // The work of an office, one piece of it, and what came out.
-            new Page('workforce.work', '/workforce/work', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.orders.index', 'workforce.offices.methods'], parts: ['give' => [P::WORKFORCE_ASSIGN]]),
-            new Page('workforce.work.item', '/workforce/work/:order', [P::WORKFORCE_VIEW], ['workforce.offices.orders.show', 'workforce.offices.runs.index'], parts: ['give' => [P::WORKFORCE_ASSIGN], 'costs' => [P::WORKFORCE_VIEW_COSTS]]),
+            new Page('workforce.work', '/workforce/work', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.orders.board', 'workforce.offices.orders.tasks'], parts: ['give' => [P::WORKFORCE_ASSIGN]]),
+            new Page('workforce.work.item', '/workforce/work/:order', [P::WORKFORCE_VIEW], ['workforce.offices.orders.show', 'workforce.offices.runs.index', 'workforce.offices.runs.show', 'workforce.offices.results.index'], parts: ['give' => [P::WORKFORCE_ASSIGN], 'costs' => [P::WORKFORCE_VIEW_COSTS]]),
+            new Page('workforce.ask', '/workforce/ask', [P::WORKFORCE_VIEW, P::WORKFORCE_ASSIGN], ['workforce.offices.index', 'workforce.offices.playbooks']),
             new Page('workforce.projects', '/workforce/projects', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.projects.index', 'workforce.offices.playbooks'], parts: ['ask' => [P::WORKFORCE_ASSIGN]]),
             new Page('workforce.projects.item', '/workforce/projects/:project', [P::WORKFORCE_VIEW], ['workforce.offices.projects.show'], parts: ['ask' => [P::WORKFORCE_ASSIGN], 'decide' => [P::WORKFORCE_PLAN]]),
             new Page('workforce.results', '/workforce/results', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.results.index']),
@@ -48,7 +49,7 @@ final class WorkforcePages
             new Page('workforce.preferences', '/workforce/preferences', [P::WORKFORCE_VIEW], ['workforce.mine.preferences.index']),
             // Governance and Control.
             new Page('workforce.approvals', '/workforce/approvals', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.approvals.index']),
-            new Page('workforce.approvals.one', '/workforce/approvals/{approval}', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.approvals.show']),
+            new Page('workforce.approvals.one', '/workforce/approvals/:approval', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.approvals.show']),
             new Page('workforce.governance', '/workforce/governance', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.governance.show'], parts: ['set' => [P::WORKFORCE_GOVERN]]),
             new Page('workforce.emergency', '/workforce/emergency', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.emergency.show'], parts: ['stop' => [P::WORKFORCE_STOP]]),
             new Page('workforce.trail', '/workforce/trail', [P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_AUDIT], [...$offices, 'workforce.offices.trail']),

@@ -21,6 +21,22 @@ export const STATES = {
         failed: [bad, 'alert'], running: [busy, 'running'], in_review: [busy, 'audit'], stopping: [waits, 'stop'],
         completed: [good, 'check'], closed: [good, 'check'], cancelled: [quiet, 'close'], unknown: [quiet, 'unknown'],
     },
+    /** A piece of work another center has: the state of its task. */
+    task: { open: [quiet, 'pending'], in_progress: [busy, 'running'], blocked: [bad, 'blocked'], done: [good, 'check'], cancelled: [quiet, 'close'], unknown: [quiet, 'unknown'] },
+    /** How a result stands. Only `passed` counts as one. */
+    result: {
+        passed: [good, 'check'], in_review: [busy, 'audit'], made: [quiet, 'pending'], sent_back: [waits, 'alert'], refused: [bad, 'close'], kept_back: [waits, 'stop'], unknown: [quiet, 'unknown'],
+    },
+    /** One attempt at the work: its state while it lasts, and how it ended. */
+    run: {
+        queued: [quiet, 'pending'], running: [busy, 'running'], stopping: [waits, 'stop'], left: [waits, 'alert'], completed: [good, 'check'], in_review: [busy, 'audit'], needs_answer: [waits, 'definitions'],
+        needs_approval: [waits, 'decisions'], retry: [waits, 'pending'], blocked: [bad, 'blocked'], failed: [bad, 'alert'], cancelled: [quiet, 'close'], stopped: [waits, 'pause'], unknown: [quiet, 'unknown'],
+    },
+    /** One step of an attempt. */
+    step: {
+        waiting: [quiet, 'free'], running: [busy, 'running'], done: [good, 'check'], kept: [good, 'check'], skipped: [quiet, 'close'], asks: [waits, 'definitions'], refused: [waits, 'blocked'], failed: [bad, 'alert'],
+        stopped: [waits, 'pause'], unclear: [waits, 'alert'], unknown: [quiet, 'unknown'],
+    },
     /** How far an employee may work here: the state of a deployment. */
     deployment: {
         draft: [quiet, 'free'], testing: [busy, 'running'], in_review: [busy, 'audit'], approved: [good, 'decisions'],

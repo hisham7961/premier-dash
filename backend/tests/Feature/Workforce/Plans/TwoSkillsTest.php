@@ -45,7 +45,7 @@ final class TwoSkillsTest extends TestCase
         self::assertSame(SkillResult::DONE, $result->state, (string) $result->why);
 
         $order = $this->pastTheDoors(static fn (): WorkforceOrder => WorkforceOrder::query()->findOrFail($result->made[0]['id']));
-        self::assertSame(['planned', (int) $this->layla->id, (int) $this->layla->id, $this->insider->id], [$order->stage->value, $order->asked_by_deployment_id, $order->deployment_id, $order->on_behalf_of]);
+        self::assertSame(['planned', (int) $this->layla->id, $this->insider->id, $this->owner->id], [$order->stage->value, $order->deployment_id, $order->on_behalf_of, $order->responsible_user_id]);
         // Said once more it is the same piece of work.
         self::assertSame($order->id, $this->uses('open_task', ['title' => '  Look at the three LARGEST customers '] + $as)->made[0]['id']);
         self::assertSame(1, $this->pastTheDoors(static fn (): int => WorkforceOrder::query()->count()));

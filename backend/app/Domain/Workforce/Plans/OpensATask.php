@@ -40,11 +40,12 @@ final readonly class OpensATask implements AnswersASkill
         $title = trim((string) $call->input['title']);
         $what = trim((string) ($call->input['what'] ?? '')) ?: $title;
         $isTheirs = $for->isAnEmployee();
+        // It is the person behind the employee who puts it on the board, with their rights, and it waits there for a word.
         $given = $this->board->give(new OrderDraft(
-            $title, mb_substr($what, 0, 2000), $isTheirs ? Assignee::employee($for->deployment) : Assignee::person($for->user), kind: $isTheirs ? 'event' : 'self_initiated', detail: $what === $title ? null : $what,
-            input: ['instructions' => $what], expects: ['result' => mb_substr($what, 0, 1000)], dueOn: $call->input['due_on'] ?? null,
+            $title, mb_substr($what, 0, 2000), $isTheirs ? Assignee::employee($for->deployment) : Assignee::person($for->user), kind: 'self_initiated', detail: $what === $title ? null : $what,
+            input: ['instructions' => $what], expects: ['result' => mb_substr($what, 0, 1000)], responsible: (int) AsksForApproval::whoAnswers($for)->id, dueOn: $call->input['due_on'] ?? null,
             key: 'open_task:'.implode(':', [$for->deployment?->id ?? 'u'.$for->user->id, $for->order?->id ?? 0, mb_strtolower(Folded::text($title.'|'.$what)), $call->input['due_on'] ?? '']), begins: false,
-        ), $isTheirs ? ActingFor::employee($for->deployment, $for->user, $for->office, $for->ceiling ?? []) : $for);
+        ), ActingFor::person($for->user, $for->office));
 
         return $given->order === null ? SkillResult::without(SkillResult::REFUSED, $given->problems[0] ?? 'went_wrong')
             : new SkillResult(SkillResult::DONE, sources: [['kind' => 'order', 'id' => (int) $given->order->id, 'title' => $title, 'as_of' => now()->toDateString()]], restsOn: [Permissions::WORKFORCE_VIEW], made: [['kind' => 'order', 'id' => (int) $given->order->id]]);
