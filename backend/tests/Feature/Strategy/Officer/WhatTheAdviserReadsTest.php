@@ -238,7 +238,7 @@ final class WhatTheAdviserReadsTest extends TestCase
         $stands = fn (array $as) => StrategyCompany::query()->withoutGlobalScopes()->where('legal_entity_id', $this->ours->id)->update($as);
         // On the clock of the company the pause ends with the beginning of the third of June.
         $stands(['is_paused' => true, 'paused_at' => now(), 'paused_until' => '2027-06-02 21:00:00']);
-        $this->assertSame(trans('strategy_cso.tower.paused_until', ['day' => '2027-06-02']), $rows()[0]['says']);
+        $this->assertSame(trans('strategy_cso.tower.paused_until', ['day' => '2 June 2027']), $rows()[0]['says']);
         $stands(['is_stopped' => true, 'paused_until' => null]);
         $told = $rows();
         $this->assertSame([trans('strategy_cso.tower.stopped'), null], [$told[0]['says'], $line($told, $duty)]);
