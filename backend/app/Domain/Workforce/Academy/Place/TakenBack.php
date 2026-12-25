@@ -15,6 +15,7 @@ use Illuminate\Http\Client\Factory as HttpClient;
 use Illuminate\Mail\MailManager;
 use Illuminate\Queue\Connectors\NullConnector;
 use Illuminate\Queue\QueueManager;
+use Illuminate\Session\SessionManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Str;
@@ -27,7 +28,7 @@ use Throwable;
  */
 final readonly class TakenBack
 {
-    private const ASIDE = ['cache', 'cache.store', 'cache.psr6', 'queue', 'queue.connection', 'filesystem', 'filesystem.disk', 'filesystem.cloud', 'mail.manager', 'mailer', HttpClient::class];
+    private const ASIDE = ['cache', 'cache.store', 'cache.psr6', 'queue', 'queue.connection', 'filesystem', 'filesystem.disk', 'filesystem.cloud', 'mail.manager', 'mailer', 'session', 'session.store', HttpClient::class];
 
     public function __construct(private Application $app) {}
 
@@ -40,7 +41,7 @@ final readonly class TakenBack
     public function after(callable $work): mixed
     {
         $settings = $this->app->make(Repository::class);
-        $was = $settings->get(['cache.default', 'cache.stores', 'queue.default', 'queue.connections', 'filesystems.disks', 'mail.default']);
+        $was = $settings->get(['cache.default', 'cache.stores', 'queue.default', 'queue.connections', 'filesystems.disks', 'mail.default', 'session.driver']);
         $kept = $this->putAside();
         $files = sys_get_temp_dir().'/premier-practice-'.Str::uuid();
         $level = DB::transactionLevel();
@@ -51,6 +52,7 @@ final readonly class TakenBack
                 'queue.connections' => array_map(static fn (): array => ['driver' => 'null'], (array) $was['queue.connections']),
                 'filesystems.disks' => array_map(static fn (string $disk): array => ['driver' => 'local', 'root' => $files.'/'.$disk, 'throw' => true], array_combine($disks = array_map(strval(...), array_keys((array) $was['filesystems.disks'])), $disks)),
                 'mail.default' => 'array',
+                'session.driver' => 'array',
             ]);
             $this->leaveNoWayOut();
             DB::beginTransaction();
@@ -104,6 +106,7 @@ final readonly class TakenBack
         $queues = new QueueManager($this->app);
         $queues->addConnector('null', static fn (): NullConnector => new NullConnector);
         $this->app->instance('queue', $queues);
+        $this->app->instance('session', new SessionManager($this->app));
     }
 
     /** @return array<string, mixed> what stood there, and what was made for this one piece of work and holds some of it */

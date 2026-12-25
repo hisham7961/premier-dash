@@ -21,4 +21,7 @@ interface BooksOfInvention
      * @return list<Company> in the same order
      */
     public function write(array $companies): array;
+
+    /** @return array<string, int> the number each product was read under, by its code */
+    public function products(Company $of): array;
 }

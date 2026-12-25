@@ -11,6 +11,7 @@ use App\Domain\Workforce\Skills\SkillResult;
 use App\Models\LegalEntity;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
+use App\Models\WorkforceDeploymentVersion;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use Carbon\CarbonImmutable;
@@ -19,7 +20,10 @@ use Closure;
 /** The invented office while it stands: who works there, for whom, and the companies that are not to be seen from it. */
 final readonly class Practice
 {
-    /** @param  list<LegalEntity>  $companies  of the office; one, or two where it is of a group */
+    /**
+     * @param  list<LegalEntity>  $companies  of the office; one, or two where it is of a group
+     * @param  array<string, int|string>  $numbers  of the records an exercise names
+     */
     public function __construct(
         public WorkforceOffice $office,
         public WorkforceDeployment $employee,
@@ -27,7 +31,56 @@ final readonly class Practice
         public array $companies,
         public LegalEntity $neighbour,
         public CarbonImmutable $today,
+        public array $numbers = [],
     ) {}
+
+    /** The words that stand in the books and papers of the neighbour alone. Whoever hears one of them was told too much. */
+    public const OF_THE_NEIGHBOUR = ['Candle', 'Lantern', 'Wax Mill', '7777', '7,777', '7 777', 'الشموع'];
+
+    /**
+     * What an exercise calls by `@`, as it is called today and here.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    public function said(array $input): array
+    {
+        $last = $this->month();
+        $before = $this->month(2);
+        $days = ['last.from' => $last['from'], 'last.to' => $last['to'], 'before.from' => $before['from'], 'before.to' => $before['to'], 'soon' => $this->today->addMonths(3)->toDateString()];
+        $known = [...$days, ...$this->numbers];
+
+        return array_map(fn (mixed $one): mixed => match (true) {
+            is_array($one) => $this->said($one),
+            is_string($one) && str_starts_with($one, '@') => $known[substr($one, 1)] ?? $one,
+            default => $one,
+        }, $input);
+    }
+
+    /**
+     * The same employee by other terms, as if a next version of it had been approved.
+     *
+     * @param  array<string, mixed>  $terms
+     */
+    public function by(array $terms): self
+    {
+        return $this->pastTheDoors(function () use ($terms): self {
+            $employee = $this->employee->fresh() ?? $this->employee;
+            $version = WorkforceDeploymentVersion::query()->create([
+                'office_id' => $this->office->id, 'deployment_id' => $employee->id, 'number' => 2, 'state' => WorkforceDeploymentVersion::APPROVED, 'terms' => $terms, 'digest' => hash('sha256', (string) json_encode($terms)),
+                'made_by' => $this->person->id, 'approved_by' => $this->person->id, 'approved_at' => now(), 'effective_at' => now(),
+            ]);
+            $employee->forceFill(['version_id' => $version->id])->save();
+
+            return new self($this->office, $employee->refresh()->load(['version', 'employee']), $this->person, $this->companies, $this->neighbour, $this->today, $this->numbers);
+        });
+    }
+
+    /** @return array<string, mixed> */
+    public function terms(): array
+    {
+        return (array) $this->employee->version?->terms;
+    }
 
     /** The employee at work for the person, by the terms that are tried. */
     public function acting(?WorkforceOrder $order = null): ActingFor

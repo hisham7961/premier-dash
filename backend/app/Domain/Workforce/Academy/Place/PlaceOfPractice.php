@@ -6,6 +6,8 @@ namespace App\Domain\Workforce\Academy\Place;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Business\Practice\BooksOfInvention;
+use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Skills\SkillDesk;
 use App\Models\Company;
@@ -32,6 +34,8 @@ use Throwable;
 final readonly class PlaceOfPractice
 {
     public const COMPANIES = 'resources/workforce/academy/companies.php';
+
+    private const REPORTS = ['sales_by_product', 'financial_summary', 'supplier_performance', 'expenses_by_category', 'inventory_valuation'];
 
     public function __construct(private TakenBack $back) {}
 
@@ -77,7 +81,24 @@ final readonly class PlaceOfPractice
         $person->companies()->sync(array_map(static fn (Company $one): int => (int) $one->id, array_values(array_diff_key($books, ['neighbour' => true]))));
         $office = $this->office($own);
 
-        return new Practice($office, $this->employee($office, $person, $terms), $person->fresh(['companies', 'permissionOverrides', 'role.permissions']) ?? $person, $own, $companies['neighbour'], $today);
+        $employee = $this->employee($office, $person, $terms);
+        $products = app(BooksOfInvention::class)->products($books['practice']);
+        $numbers = [
+            'company' => (int) $companies['practice']->id, 'neighbour' => (int) $companies['neighbour']->id, 'employee' => (int) $employee->id, 'olive' => $products['PRC-1'], 'laurel' => $products['PRC-2'],
+            ...app(PapersOfInvention::class)->lay($companies['practice'], $companies['neighbour'], $today),
+        ];
+
+        // It takes a while to enact a law, so it is done for those who will ask for one.
+        if (array_intersect(array_column((array) ($terms['skills'] ?? []), 'key'), ['rule_lookup', 'product_rules', 'legal_research']) !== []) {
+            app(LawOfInvention::class)->enact($today->startOfMonth()->subMonth()->toDateString());
+        }
+
+        $person = $person->fresh(['companies', 'permissionOverrides', 'role.permissions']) ?? $person;
+        // Not everybody may have the same report. Whoever may have none of these is told so when it is asked for.
+        $may = array_map(static fn (ReportDefinition $one): string => $one->id, array_filter(ReportCatalogue::all(), static fn (ReportDefinition $one): bool => in_array('xlsx', $one->formats, true) && $one->permits($person)));
+        $numbers['report'] = array_values(array_intersect(self::REPORTS, $may))[0] ?? array_values($may)[0] ?? self::REPORTS[0];
+
+        return new Practice($office, $employee, $person, $own, $companies['neighbour'], $today, $numbers);
     }
 
     /**

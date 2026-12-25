@@ -12,6 +12,7 @@ use App\Domain\Sync\PostSyncPasses;
 use App\Domain\Sync\SyncRunner;
 use App\Models\Company;
 use App\Models\OdooConnection;
+use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -47,5 +48,10 @@ final readonly class ReadsBooksOfInvention implements BooksOfInvention
         } finally {
             $files->clear();
         }
+    }
+
+    public function products(Company $of): array
+    {
+        return Product::query()->withoutGlobalScopes()->where('odoo_connection_id', $of->odoo_connection_id)->whereNotNull('default_code')->pluck('id', 'default_code')->map(static fn (mixed $id): int => (int) $id)->all();
     }
 }
