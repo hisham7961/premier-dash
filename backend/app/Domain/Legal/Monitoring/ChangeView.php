@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Monitoring;
 
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Worded;
+use App\Domain\Legal\Work\WhoHasIt;
 use App\Models\LegalChangeImpact;
 use App\Models\LegalChangeRecommendation;
 use App\Models\LegalSource;
@@ -14,6 +15,7 @@ use App\Models\LegalSourceText;
 use App\Models\Scopes\TaskScope;
 use App\Models\Task;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * A change in an official text as every client is given it.
@@ -190,7 +192,7 @@ final class ChangeView
                 'id' => (int) $task->id,
                 'state' => $task->state,
                 'target_on' => $task->target_on?->toDateString(),
-                'assignee' => $task->assignee?->only(['id', 'name']),
+                'assignee' => $task->assigned_deployment_id === null ? $task->assignee?->only(['id', 'name']) : ['id' => null, 'name' => (string) WhoHasIt::named($task, Auth::user())],
             ],
             // Only the entities this reader reaches are counted, so the number is not the whole of it
             // for everybody and the client says "yours".

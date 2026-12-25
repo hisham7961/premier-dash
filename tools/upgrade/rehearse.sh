@@ -127,7 +127,8 @@ php "$ROOT/tools/upgrade/words.php" "$DB"
 TASKS="$(ask 'select count(*) from tasks')"
 
 step "The release at $OLD on the new schema, once the work it cannot open is set aside"
-must aside new premier:before-older-release --write
+# Only the release with the strategy opens the work of the strategy.
+must aside new premier:before-older-release --write --to="$(git -C "$ROOT" cat-file -e "$OLD:backend/app/Domain/Strategy" 2>/dev/null && echo v5 || echo v4)"
 echo "   $(ask 'select count(*) from tasks_set_aside') pieces of work"
 php "$ROOT/tools/upgrade/addresses.php" "$WAS" "$DB" "$WORK/addresses.json"
 

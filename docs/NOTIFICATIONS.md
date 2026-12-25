@@ -73,6 +73,8 @@ them is shown the switch, and each notice asks for its own.
 | `strategy_incident` | A guardian found something that is new, got worse or came back, from the degree set for that guardian on. Also when nobody took it on, or a way to go on is late | `strategy.view` | yes |
 | `strategy_reminder` | Something of the center waits for this person longer than the mandate of the strategy adviser allows. At most once a day | `strategy.view` | yes |
 | `strategy_watch_change` | Something on a watchlist changed, from the weight on that the list names | `strategy.view` | yes |
+| `workforce_given` | Somebody gave the reader a piece of work in the workforce center, or work they asked for is done | `workforce.view` | yes |
+| `workforce_waits` | Work the reader answers for needs an answer, an approval or a review, is held up, did not succeed or is overdue | `workforce.view` | yes |
 | `rival_change` | A competitor changed a price, began an offer or went into a market of the company in a way that weighs | `strategy.view` | yes |
 | `legal_work_health` | A piece of legal work gave up, work piles up, or the budget the assistants work from is nearly gone | `admin.view_errors` | **no** |
 | `sync_failing` | Data has stopped arriving from Odoo | `admin.view_sync_health` | **no** |
@@ -408,6 +410,7 @@ Every candidate carries a `dedupe_key`, unique per user. The key says what the a
 | `legal_approval_pending`, `decision_waiting` | `legal_approval:{request}` | never; one key for both, so nobody is told of one request twice |
 | `strategy_incident` | `strategy_incident:{incident}:{times it came back}:{degree}` | once for each degree it reaches, and again when it came back. Several found together are one alert a day |
 | `strategy_reminder` | `strategy_reminder:{company}:{person}:{date}` | daily while something waits |
+| `workforce_given`, `workforce_waits` | `workforce_order:{order}:{what happened}:{which change}` | once for each change of the work, and once for a day it missed |
 | `sync_failing` | `sync_failing:{connection}:{date}` | daily while it lasts |
 | `security_event` | `security:{audit_log_id}` | never |
 | `malware_scan` | `malware_scan:{audit_log_id}` | never; the trail says once that the scanner stopped answering, and not again until it answered in between |

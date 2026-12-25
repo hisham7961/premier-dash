@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Work;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Legal\Worded;
 use App\Models\Concerns\ReadWithItsNeeds;
+use App\Models\Concerns\ReadWithItsNeedsInAnOffice;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Contracts\Container\Container;
@@ -27,6 +28,9 @@ final class TaskSubjects
 
     /** @var array<string, class-string<Model>> the records that say themselves what their reader has to hold */
     private array $withNeeds = [];
+
+    /** @var array<string, class-string<Model>> the same of an office of the workforce */
+    private array $withNeedsInAnOffice = [];
 
     /** @var array<string, TaskKind> */
     private array $kinds = [];
@@ -49,6 +53,10 @@ final class TaskSubjects
             $this->withNeeds[$name] = $record;
         }
 
+        if (in_array(ReadWithItsNeedsInAnOffice::class, class_uses_recursive($record), true)) {
+            $this->withNeedsInAnOffice[$name] = $record;
+        }
+
         foreach ([$kind, ...$more] as $one) {
             if (($this->about[$one->key] ?? $name) !== $name) {
                 throw new InvalidArgumentException("The work called '{$one->key}' is about something else already.");
@@ -63,6 +71,18 @@ final class TaskSubjects
     public function withNeeds(): array
     {
         return $this->withNeeds;
+    }
+
+    /** @return array<string, class-string<Model>> */
+    public function withNeedsInAnOffice(): array
+    {
+        return $this->withNeedsInAnOffice;
+    }
+
+    /** @return list<string> the kinds of work of an office, which nobody has to whom that office is closed */
+    public function ofAnOffice(): array
+    {
+        return array_keys(array_filter($this->kinds, static fn (TaskKind $kind): bool => str_starts_with($kind->permission, 'workforce.')));
     }
 
     public function kind(?string $key): ?TaskKind

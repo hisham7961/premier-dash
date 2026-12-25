@@ -20,6 +20,7 @@ final readonly class TaskKind
      * @param  bool  $severalAtOnce  whether one record may have several of it to do at the same time
      * @param  bool  $namesSomebody  whether it is only ever opened for somebody
      * @param  bool  $closesOnEvidence  whether it is done only once somebody says what was done or files what shows it
+     * @param  bool  $opensAgain  whether the same piece of work may be taken up again after it was finished
      */
     public function __construct(
         public string $key,
@@ -30,6 +31,7 @@ final readonly class TaskKind
         public bool $severalAtOnce = false,
         public bool $namesSomebody = false,
         public bool $closesOnEvidence = false,
+        public bool $opensAgain = false,
     ) {
         if (preg_match('/^[a-z]+(\.[a-z_]+)+$/', $key) !== 1 || strlen($key) > 48) {
             throw new InvalidArgumentException("'{$key}' is no name for a kind of work: its module, a dot and its own name.");

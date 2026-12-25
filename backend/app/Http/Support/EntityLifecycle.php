@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Legal\Governance\LifecycleCases;
 use App\Domain\Legal\Governance\LifecyclePlan;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Work\WhoHasIt;
 use App\Models\LegalBankOpening;
 use App\Models\LegalDocument;
 use App\Models\LegalEntityRegistration;
@@ -34,7 +35,7 @@ final readonly class EntityLifecycle
         'stages.registration.evidenceDocument.'.LegalDocument::FILED_UNDER, 'stages.registration.verifiedBy',
     ];
 
-    private function __construct(private bool $mayReadParties, private EntityRecords $records, private EntityActs $acts) {}
+    private function __construct(private bool $mayReadParties, private EntityRecords $records, private EntityActs $acts, private ?User $reader) {}
 
     public static function for(?User $reader): self
     {
@@ -42,6 +43,7 @@ final readonly class EntityLifecycle
             $reader?->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES) === true,
             EntityRecords::for($reader),
             EntityActs::for($reader),
+            $reader,
         );
     }
 
@@ -105,7 +107,8 @@ final readonly class EntityLifecycle
                 'id' => (int) $task->id,
                 'state' => $task->state,
                 'owner_id' => $task->assigned_to === null ? null : (int) $task->assigned_to,
-                'owner' => $task->assignee?->name,
+                'owner' => WhoHasIt::named($task, $this->reader),
+                'who_has_it' => WhoHasIt::of($task, $this->reader),
                 'due_on' => $task->target_on?->toDateString(),
                 'is_late' => ! $stage->isSettled() && $task->target_on !== null
                     && $task->target_on->toDateString() < (new EntityClock)->today($case->loadMissing('legalEntity')->legalEntity)->toDateString(),

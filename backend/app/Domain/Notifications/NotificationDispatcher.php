@@ -543,7 +543,7 @@ final class NotificationDispatcher
 
         foreach ($urgent ? $this->everyWayOut() : $rule->outwardChannels() as $channel) {
             if ($channel === Channels::PUSH) {
-                SendPushNotification::dispatch((int) $notification->id);
+                SendPushNotification::dispatch((int) $notification->id)->afterCommit();
                 $this->outcomes['pushed']++;
 
                 continue;

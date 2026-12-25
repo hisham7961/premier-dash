@@ -119,6 +119,8 @@ final class Engagement
      */
     public const NEVER_TOLD = [
         'rival_change',
+        'workforce_given',
+        'workforce_waits',
         'daily_summary',
         'executive_brief',
         'strategy_incident',

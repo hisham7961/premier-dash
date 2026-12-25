@@ -14,6 +14,7 @@ use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\Scopes\NeedsScope;
+use App\Models\Scopes\OfficeNeedsScope;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -121,7 +122,8 @@ final readonly class WorkIsAbout
      */
     public function problems(?Model $record): array
     {
-        $open = $record === null ? null : ($this->open()[$record->getMorphClass()] ?? null);
+        // What is about to be written is asked of whoever writes it.
+        $open = $record === null || ! $record->exists ? null : ($this->open()[$record->getMorphClass()] ?? null);
 
         return $open === null || $open->whereKey($record->getKey())->exists()
             ? []
@@ -168,6 +170,7 @@ final readonly class WorkIsAbout
                 fn (string $record): Builder => NeedsScope::openTo($record::query(), $this->reader, $this->reader === null ? [] : LegalEntityContext::grantedTo($this->reader)),
                 app(TaskSubjects::class)->withNeeds(),
             ),
+            ...array_map(fn (string $record): Builder => OfficeNeedsScope::openTo($record::query(), $this->reader), app(TaskSubjects::class)->withNeedsInAnOffice()),
         ];
     }
 

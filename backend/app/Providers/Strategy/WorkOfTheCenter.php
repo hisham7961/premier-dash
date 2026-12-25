@@ -10,6 +10,7 @@ use App\Domain\Legal\Work\TaskKind;
 use App\Domain\Legal\Work\TaskSubject;
 use App\Domain\Legal\Work\TaskSubjects;
 use App\Domain\Legal\Work\TaskTrail;
+use App\Domain\Legal\Work\WhoHasIt;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Legal\Work\WorkIsAbout;
 use App\Domain\Strategy\Approval\RequestsWaiting;
@@ -150,7 +151,7 @@ final readonly class WorkOfTheCenter implements SaysWhatWaits, StrategyTasks, Ta
             ->orderByRaw('case when state in (?, ?) then 1 else 0 end', Task::SETTLED)->orderByRaw('target_on nulls last')->orderByDesc('id')->limit(100)->get()
             ->map(static fn (Task $task): array => [
                 'id' => (int) $task->id, 'kind' => (string) $task->kind, 'title' => (string) $task->title, 'state' => (string) $task->state,
-                'assigned_to' => $task->assignee?->name, 'target_on' => $task->target_on?->toDateString(),
+                'assigned_to' => WhoHasIt::named($task, $reader), 'who_has_it' => WhoHasIt::of($task, $reader), 'target_on' => $task->target_on?->toDateString(),
                 'is_mine' => (int) $task->assigned_to === (int) $reader->id,
             ])->values()->all();
     }
@@ -184,7 +185,7 @@ final readonly class WorkOfTheCenter implements SaysWhatWaits, StrategyTasks, Ta
         // Each for itself: many that nobody holds must not push out what is in the reader's own name.
         return [
             ...$told($ofTheCompany()->where('assigned_to', $reader->id)),
-            ...$gives === [] ? [] : $told($ofTheCompany()->where(static fn (Builder $either): Builder => $either->where(static fn (Builder $free): Builder => $free->whereNull('assigned_to')->whereIn('kind', $gives))
+            ...$gives === [] ? [] : $told($ofTheCompany()->where(static fn (Builder $either): Builder => $either->where(static fn (Builder $free): Builder => $free->heldByNobody()->whereIn('kind', $gives))
                 ->orWhere(static fn (Builder $gone): Builder => $gone->whereIn('id', $left)->where('assigned_to', '!=', $reader->id)))),
         ];
     }
