@@ -14,6 +14,7 @@ use App\Domain\Legal\Work\Inbox;
 use App\Domain\Navigation\Page;
 use App\Domain\Navigation\PageAccess;
 use App\Domain\Strategy\Center\StrategySwitch;
+use App\Domain\Workforce\Offices\WorkforceSwitch;
 use App\Http\Support\Consolidation\KeptTwice;
 use App\Http\Support\EngagementView;
 use App\Models\User;
@@ -46,7 +47,10 @@ class UserResource extends JsonResource
     {
         $scope = app(ScopeSelection::class);
         $off = app(CapabilityStates::class)->offForReader($this->resource);
-        $offAsWell = app(StrategySwitch::class)->isOffFor($this->resource) ? [Page::STRATEGY] : [];
+        $offAsWell = [
+            ...(app(StrategySwitch::class)->isOffFor($this->resource) ? [Page::STRATEGY] : []),
+            ...(app(WorkforceSwitch::class)->isOffFor($this->resource) ? [Page::WORKFORCE] : []),
+        ];
         $resting = app(CapabilityStates::class)->offForReader($this->resource, resting: true);
 
         return [

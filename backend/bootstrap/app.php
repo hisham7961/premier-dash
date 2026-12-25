@@ -9,6 +9,7 @@ use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Domain\Platform\ErrorCapture;
 use App\Domain\Strategy\Ports\WordsNotKept;
 use App\Domain\Support\RefusedInBoth;
+use App\Domain\Workforce\Offices\OfficeIsClosed;
 use App\Http\Middleware\ApiContract;
 use App\Http\Middleware\AskOnceWhileReading;
 use App\Http\Middleware\AuthorityStandsUnderTheAddress;
@@ -20,6 +21,8 @@ use App\Http\Middleware\EnsureStrongAuthentication;
 use App\Http\Middleware\EnsureTwoFactorConfirmed;
 use App\Http\Middleware\EnterStrategyCompany;
 use App\Http\Middleware\EnterStrategyGroup;
+use App\Http\Middleware\EnterWorkforceOffice;
+use App\Http\Middleware\EnterWorkforceOffices;
 use App\Http\Middleware\KeepAdvisersToTheirEngagement;
 use App\Http\Middleware\OneDraftOfAnOffer;
 use App\Http\Middleware\RecordRefusedRecoveries;
@@ -35,6 +38,7 @@ use App\Http\Middleware\StampAuthority;
 use App\Http\Middleware\StampPlatformState;
 use App\Http\Support\Refusal;
 use App\Http\Support\SpokenValidator;
+use App\Http\Support\WorkforceDoor;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -68,6 +72,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'offer.once' => OneDraftOfAnOffer::class,
             'strategy.company' => EnterStrategyCompany::class,
             'strategy.group' => EnterStrategyGroup::class,
+            'workforce.office' => EnterWorkforceOffice::class,
+            'workforce.mine' => EnterWorkforceOffices::class,
         ]);
 
         // Ahead of authentication on purpose. A build too old for this server should be told
@@ -152,6 +158,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // company, and what stands behind that is looked for among the records of this company alone.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnterStrategyCompany::class);
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnterStrategyGroup::class);
+        // An office of the workforce does the same with its companies.
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnterWorkforceOffice::class);
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnterWorkforceOffices::class);
 
         // Behind binding, which has found every record of the address by then, and ahead of
         // everything that reads what was sent.
@@ -290,6 +299,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
             if ($e instanceof WordsNotKept) {
                 return Refusal::because([$e->getMessage()], 'strategy_core');
+            }
+
+            // Closed since the door was asked, or asked for without one.
+            if ($e instanceof OfficeIsClosed) {
+                return WorkforceDoor::closed($e->why);
             }
 
             [$status, $error, [$english, $arabic]] = match (true) {

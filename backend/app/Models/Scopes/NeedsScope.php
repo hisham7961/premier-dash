@@ -77,8 +77,8 @@ final class NeedsScope implements Scope
         });
     }
 
-    /** @return list<string> */
-    private static function heldAt(User $reader, int $entityId): array
+    /** @return list<string> what they hold for this one of their companies */
+    public static function heldAt(User $reader, int $entityId): array
     {
         return $reader->isFromOutside() ? [] : ReadOnce::of('held by '.$reader->id.' at entity '.$entityId, static function () use ($reader, $entityId): array {
             $some = array_keys($reader->companyPermissions() + $reader->entityPermissions());
