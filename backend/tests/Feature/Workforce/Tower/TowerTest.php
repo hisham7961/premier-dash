@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Tower;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Workforce\Costs\OfficeLedger;
+use App\Domain\Workforce\Governance\ApprovalCenter;
+use App\Domain\Workforce\Rhythm\OfficeHours;
+use App\Domain\Workforce\Tower\Tower;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Models\WorkforceOffice;
@@ -79,8 +83,11 @@ final class TowerTest extends TestCase
     {
         $told = $this->ask6($this->insider, 'GET', '/tower', in: $this->ownBooksOffice)->assertOk()->json('data');
         self::assertSame(0, $told['counts']['work']['open']);
-        self::assertSame(['projects'], array_column($told['not_counted'], 'group'));
-        self::assertArrayNotHasKey('projects', $told['counts']);
+        self::assertSame([[], 0], [$told['not_counted'], $told['counts']['projects']['open']]);
+        // Where a piece is not there to count its own, it is named and not told as nought.
+        $alone = new Tower(app(OfficeHours::class), app(ApprovalCenter::class), app(OfficeLedger::class), []);
+        self::assertSame(['projects', 'quality'], $alone->notCountedYet());
+        self::assertSame(['employees', 'work', 'schedules', 'approvals'], $this->inOffice($this->ownBooksOffice, $this->insider, fn (): array => array_values(array_unique(array_column($alone->counts($this->ownBooksOffice, $this->insider), 'group')))));
         self::assertSame([null, null, 'no_books_are_read'], [$told['cost_today'], $told['books_read']['oldest'], $told['books_read']['why']['key']]);
         self::assertSame('0', rtrim(rtrim($this->ask6($this->owner, 'GET', '/tower')->json('data.cost_today.total'), '0'), '.') ?: '0');
         $day = $this->ask6($this->insider, 'GET', '/day', in: $this->ownBooksOffice)->assertOk()->json('data');
@@ -141,6 +148,9 @@ final class TowerTest extends TestCase
         $rests = $this->ask6($this->insider, 'POST', $path.'/pause', ['seen' => $now['seen'], 'why' => 'Not this week'])->assertOk()->json('data');
         self::assertSame(['Not this week', null, true], [$rests['paused']['why'], $rests['next_at'], in_array('go_on', $rests['may'], true)]);
         self::assertSame([], $this->ask6($this->insider, 'GET', '/schedules/coming')->json('data'));
+        $tower = $this->ask6($this->insider, 'GET', '/tower')->json('data');
+        self::assertSame([0, 1, []], [$tower['counts']['schedules']['today'], $tower['counts']['schedules']['paused'], $tower['next']]);
+        self::assertSame(0, $this->ask6($this->insider, 'GET', '/day')->json('data.counts.tomorrow'));
         $this->ask6($this->insider, 'POST', $path.'/go-on', ['seen' => $rests['seen']])->assertOk()->assertJsonPath('data.paused', null);
         self::assertCount(7, $this->ask6($this->insider, 'GET', '/schedules/coming')->json('data'));
 

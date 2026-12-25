@@ -38,6 +38,10 @@ export default {
             ready: 'جاهزة', on: 'مشغّلة', missing: 'ينقصها شيء', refused: 'غير مسموحة لك', elsewhere: 'غير متوفرة بعد', waiting: 'تنتظر المراجعة', failed: 'لم تجتز الفحص', off: 'موقوفة', unknown: 'غير معروف',
         },
         use: { done: 'اكتمل', nothing_found: 'لم يوجد شيء', needs_input: 'يحتاج إلى جواب أولاً', refused: 'رُفض', failed: 'لم ينجح', unknown: 'غير معروف' },
+        schedule: { proposed: 'مقترح', on: 'مفعّل', paused: 'موقوف مؤقتاً', stopped: 'متوقف', ended: 'منتهٍ', unknown: 'غير معروف' },
+        turn: { given: 'بدأ في موعده', made_up: 'بدأ بعد موعده', still_open: 'تُرك لأن سابقه لم يكتمل', missed: 'فات موعده', refused: 'غير مسموح', told: 'أُبلغ به', unknown: 'غير معروف' },
+        heard: { waiting: 'ينتظر أحداثاً مماثلة', given: 'أصبح عملاً', joined: 'أُضيف إلى عمل قائم', nothing: 'لم ينتج عنه شيء', unknown: 'غير معروف' },
+        look: { waiting: 'ينتظر المراجعة', given: 'رُوجع', unknown: 'غير معروف' },
         verdict: { passed: 'اجتاز المراجعة', changes: 'طُلبت تعديلات', rejected: 'مرفوض', escalated: 'أُحيل إلى غيره', none: 'لم يُراجَع بعد', unknown: 'غير معروف' },
     },
     steps: {

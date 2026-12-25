@@ -63,9 +63,8 @@ final class SchedulesController extends Controller
         $told = [];
 
         // What is paused comes at no time.
-        $held = WorkforceHold::query()->where('office_id', $office->id)->where('scope', WorkforceHold::SCHEDULE)->whereNull('lifted_at')->select('schedule_id');
 
-        foreach ($this->all($office)->inForce()->where('next_at', '<', $until->utc())->whereNotIn('id', $held)->orderBy('next_at')->get() as $one) {
+        foreach ($this->all($office)->inForce()->paused(false)->where('next_at', '<', $until->utc())->orderBy('next_at')->get() as $one) {
             $cadence = $this->hours->cadence($one, $office, $hours);
 
             for ($at = CarbonImmutable::instance($one->next_at); $at->lessThan($until) && count($told) < self::MOST_TIMES; $at = $cadence->after($at)) {
@@ -81,7 +80,7 @@ final class SchedulesController extends Controller
     public function fits(Request $request, WorkforceOffice $office, DayThatFits $fits): JsonResponse
     {
         return response()->json([
-            'data' => array_map(static fn (array $one): array => ['deployment' => $one['deployment'] === null ? null : (int) $one['deployment']->id, 'who' => $one['deployment'] === null ? null : Who::employee($one['deployment']), 'why_not' => OpsAnswer::why($one['why_not'])] + $one, $fits->of($office)),
+            'data' => array_map(fn (array $one): array => ['work' => $one['method'] === null ? null : $this->book->called(null, $one['method']), 'deployment' => $one['deployment'] === null ? null : (int) $one['deployment']->id, 'who' => $one['deployment'] === null ? null : Who::employee($one['deployment']), 'why_not' => OpsAnswer::why($one['why_not'])] + $one, $fits->of($office)),
             'meta' => $this->hoursOf($office, $request->user()),
         ]);
     }

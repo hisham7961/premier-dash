@@ -294,7 +294,9 @@ final readonly class ScheduleTurns
     {
         return self::whose($office)->narrow(WorkTurn::query()->withoutCompanyScope())->where(['what' => self::TURN, 'about' => self::about($one)])->orderByDesc('slot')->limit($most)->get()
             ->map(static fn (WorkTurn $turn): array => [
-                'slot' => (string) $turn->slot, 'state' => (string) $turn->state, 'why' => $turn->why === null ? null : (string) last(explode(':', $turn->why, 2)), 'came_to' => $turn->came_to['came_to'] ?? null,
+                'slot' => (string) $turn->slot, 'state' => (string) $turn->state, 'why' => $turn->why === null ? null : (string) last(explode(':', $turn->why, 2)), 
+                // One that was not begun keeps in its reason which of the two it was: missed, or refused.
+                'came_to' => $turn->came_to['came_to'] ?? ($turn->state === WorkTurn::REFUSED && $turn->why !== null ? explode(':', $turn->why, 2)[0] : null),
                 'order' => $turn->came_to['order'] ?? null, 'at' => $turn->taken_at->toIso8601String(),
             ])->all();
     }

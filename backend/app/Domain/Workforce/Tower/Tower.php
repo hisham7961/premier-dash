@@ -76,7 +76,7 @@ final readonly class Tower
                 'failed_today' => EndOfDay::failed($office, $today, $today->addDay()),
             ],
             self::SCHEDULES => [
-                'today' => $schedules()->inForce()->where('next_at', '<', $today->addDay()->utc()), 'missed' => $schedules()->inForce()->where('missed_in_a_row', '>', 0), 'proposed' => $schedules()->where('state', WorkforceSchedule::PROPOSED), 'stopped' => $schedules()->where('state', WorkforceSchedule::STOPPED),
+                'today' => $schedules()->inForce()->paused(false)->where('next_at', '<', $today->addDay()->utc()), 'missed' => $schedules()->inForce()->where('missed_in_a_row', '>', 0), 'paused' => $schedules()->inForce()->paused(), 'proposed' => $schedules()->where('state', WorkforceSchedule::PROPOSED), 'stopped' => $schedules()->where('state', WorkforceSchedule::STOPPED),
             ],
         ];
         $all = [];

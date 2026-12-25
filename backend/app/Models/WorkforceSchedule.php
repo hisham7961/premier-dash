@@ -83,6 +83,17 @@ class WorkforceSchedule extends Model
         return $schedules->where('state', self::ON);
     }
 
+    /**
+     * Those that lie still by the hand of a person, or those that do not.
+     *
+     * @param  Builder<self>  $schedules
+     * @return Builder<self>
+     */
+    public function scopePaused(Builder $schedules, bool $are = true): Builder
+    {
+        return $schedules->whereIn('workforce_schedules.id', WorkforceHold::query()->where('scope', WorkforceHold::SCHEDULE)->whereNull('lifted_at')->whereNotNull('schedule_id')->select('schedule_id'), not: ! $are);
+    }
+
     /** For whom it works at this moment, by number. */
     public function person(): ?int
     {

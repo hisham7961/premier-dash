@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Tower;
 
 use App\Domain\Ai\Gateway\Breaker;
+use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Costs\Load;
 use App\Domain\Workforce\Orders\OrderList;
 use App\Domain\Workforce\Orders\Stage;
@@ -33,7 +34,7 @@ final readonly class HealthOfRunning
 
     private const HOURS = 24;
 
-    public function __construct(private RoomOnTheMachine $room, private Breakers $breakers, private Alarm $alarm, private Load $load) {}
+    public function __construct(private RoomOnTheMachine $room, private Breakers $breakers, private Alarm $alarm, private Load $load, private SkillCatalogue $skills) {}
 
     /** Each look says that it was made, as its last act. */
     public static function looked(string $command): void
@@ -91,13 +92,13 @@ final readonly class HealthOfRunning
         ];
     }
 
-    /** How the skills answered, those with trouble first. @return list<array{skill: string, used: int, failed: int, refused: int, ms: int|null, last_at: string|null}> */
+    /** How the skills answered, those with trouble first. @return list<array{skill: string, names: array{en: string, ar: string}|null, used: int, failed: int, refused: int, ms: int|null, last_at: string|null}> */
     private function tools(?int $office, \DateTimeInterface $since): array
     {
         return DB::table('workforce_skill_uses')->when($office !== null, static fn ($some) => $some->where('office_id', $office))->where('used_at', '>=', $since)->groupBy('skill_key')
             ->selectRaw("skill_key, count(*) as used, count(*) filter (where state = 'failed') as failed, count(*) filter (where state = 'refused') as refused, avg(took_ms)::bigint as ms, max(used_at) as last_at")
             ->orderByDesc('failed')->orderByDesc('used')->orderBy('skill_key')->limit(30)->get()
-            ->map(static fn (object $one): array => ['skill' => $one->skill_key, 'used' => (int) $one->used, 'failed' => (int) $one->failed, 'refused' => (int) $one->refused, 'ms' => $one->ms === null ? null : (int) $one->ms, 'last_at' => self::moment($one->last_at)])->all();
+            ->map(fn (object $one): array => ['skill' => $one->skill_key, 'names' => $this->called($one->skill_key), 'used' => (int) $one->used, 'failed' => (int) $one->failed, 'refused' => (int) $one->refused, 'ms' => $one->ms === null ? null : (int) $one->ms, 'last_at' => self::moment($one->last_at)])->all();
     }
 
     /** @return array{oldest: string|null} since when the oldest open work has stood where it stands */
@@ -116,12 +117,12 @@ final readonly class HealthOfRunning
         }, array_keys(self::LOOKS), self::LOOKS);
     }
 
-    /** @return list<array{skill: string, until: string}> */
+    /** @return list<array{skill: string, names: array{en: string, ar: string}|null, until: string}> */
     private function leftInPeace(): array
     {
         $open = $this->breakers->open();
 
-        return array_map(static fn (string $skill, CarbonImmutable $until): array => ['skill' => $skill, 'until' => $until->toIso8601String()], array_keys($open), $open);
+        return array_map(fn (string $skill, CarbonImmutable $until): array => ['skill' => $skill, 'names' => $this->called($skill), 'until' => $until->toIso8601String()], array_keys($open), $open);
     }
 
     /** @return array{jobs: int|null, why: string|null} */
@@ -134,6 +135,12 @@ final readonly class HealthOfRunning
 
             return ['jobs' => null, 'why' => 'queue_does_not_answer'];
         }
+    }
+
+    /** @return array{en: string, ar: string}|null what people call a skill, where it still is one */
+    private function called(string $skill): ?array
+    {
+        return $this->skills->get($skill)?->definition()->names;
     }
 
     private static function moment(mixed $at): ?string

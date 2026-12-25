@@ -48,7 +48,7 @@ final readonly class EndOfDay
         $open = self::orders($office)->whereNotIn('stage', Stage::settled());
         $late = OrderList::overdue(self::orders($office));
         $due = self::orders($office)->whereNotIn('stage', Stage::settled())->where('due_at', '>', $to->utc())->where('due_at', '<=', $after->utc());
-        $schedules = WorkforceSchedule::query()->where('office_id', $office->id)->with('deployment.employee')->inForce()->where('next_at', '<', $after->utc())->orderBy('next_at')->get();
+        $schedules = WorkforceSchedule::query()->where('office_id', $office->id)->with('deployment.employee')->inForce()->paused(false)->where('next_at', '<', $after->utc())->orderBy('next_at')->get();
         // One that comes again today and tomorrow is asked for tomorrow by its rhythm, not by its next time alone.
         $tomorrow = $schedules->map(function (WorkforceSchedule $one) use ($office, $hours, $to, $after): ?array {
             $next = $this->hours->cadence($one, $office, $hours)->after(max($to->subSecond(), now()->toImmutable()));

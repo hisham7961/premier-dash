@@ -62,7 +62,7 @@ final class TowerController extends Controller
             // Of these nobody counts yet, and that is said: it is not nought.
             'not_counted' => array_map(static fn (string $group): array => ['group' => $group, 'why' => OpsAnswer::why('its_piece_is_not_there')], $this->tower->notCountedYet()),
             'cost_today' => $this->tower->costToday($office, $request->user()),
-            'next' => WorkforceSchedule::query()->where('office_id', $office->id)->with(['deployment.employee', 'deployment.department'])->inForce()->orderBy('next_at')->limit(5)->get()
+            'next' => WorkforceSchedule::query()->where('office_id', $office->id)->with(['deployment.employee', 'deployment.department'])->inForce()->paused(false)->orderBy('next_at')->limit(5)->get()
                 ->map(static fn (WorkforceSchedule $one): array => ['schedule' => (int) $one->id, 'names' => $one->names, 'who' => $one->deployment === null ? null : Who::employee($one->deployment), 'at' => $one->next_at->toIso8601String()])->all(),
             'books_read' => ['oldest' => $reads === [] ? null : min($reads)->toIso8601String(), 'why' => $reads === [] ? OpsAnswer::why('no_books_are_read') : null],
             'models' => Breaker::state(), 'switches' => $switches->of($office, $request->user()),
