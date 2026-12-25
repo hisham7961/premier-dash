@@ -550,7 +550,7 @@ final class ReportCatalogue
                     // payload's own English key path — `revenue / net_invoiced_sales` — in a
                     // report whose every column header is in both languages.
                     ReportColumn::localisedText('figure', 'Figure', 'الرقم'),
-                    ReportColumn::text('state', 'State', 'الحالة'),
+                    ReportColumn::status('state', 'State', 'الحالة', StatusLabels::FIGURE_STATE),
                     ReportColumn::money('value', 'Value', 'القيمة'),
                     ReportColumn::text('currency', 'Currency', 'العملة'),
                     // Amounts, percentages, buckets and their subtotal all arrive in the one
