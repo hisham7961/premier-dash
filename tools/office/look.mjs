@@ -47,6 +47,7 @@ if (!shot && !film) {
         const wait = async (ms) => { if (!steady) await page.waitForTimeout(ms); else for (let left = ms; left > 0; left -= 50) await page.evaluate(`tick(${Math.min(50, left)}, false)`); }; // without a picture
         if (flag('do')) console.log('did:', JSON.stringify(await page.evaluate(`(async () => { ${readFileSync(flag('do'), 'utf8')} })()`)));
         await wait(Number(flag('wait', 600)));
+        if (shot && steady) await page.evaluate('tick(20); tick(20)');
         if (shot) await page.screenshot({ path: shot });
         if (film) {
             mkdirSync(film, { recursive: true });

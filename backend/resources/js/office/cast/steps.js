@@ -12,6 +12,7 @@ const LIFTS = 0.045;
 const LEAP = 0.6; // metres: whoever is put somewhere else at once begins there
 const LIMIT = { stand: { far: 0.12, turn: 0.45 }, turn: { far: 0.16, turn: 0.6 }, walk: { far: 0.24, turn: 0.75 }, sit: { far: 0.26, turn: 0.7 } };
 const ease = (t) => t * t * (3 - 2 * t);
+const foot = new Float32Array(4);
 const short = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 class Foot {
@@ -19,7 +20,10 @@ class Foot {
 }
 
 export class Steps {
-    constructor() { this.feet = [new Foot(), new Foot()]; this.at = null; this.stride = 1; }
+    constructor() { this.feet = [new Foot(), new Foot()]; this.knows = false; this.x = 0; this.z = 0; this.stride = 1; }
+
+    /** Nobody has seen his feet for a while: he begins where he is. */
+    forget() { this.knows = false; }
 
     /**
      * @param {import('./skeleton.js').Bones} body
@@ -30,15 +34,16 @@ export class Steps {
     hold(body, at, dt, how, stride = 1) {
         const [s, c] = [Math.sin(at.yaw), Math.cos(at.yaw)];
         const { scale } = at;
-        const far = this.at ? Math.hypot(at.x - this.at.x, at.z - this.at.z) : Infinity;
-        this.at = { x: at.x, z: at.z };
+        const far = this.knows ? Math.hypot(at.x - this.x, at.z - this.z) : Infinity;
+        this.knows = true; this.x = at.x; this.z = at.z;
         const limit = LIMIT[how];
         this.stride += (stride - this.stride) * Math.min(1, dt / 0.15);
         const short_ = how === 'walk' && this.stride < 0.995 ? this.stride : 1;
         for (let n = 0; n < 2; n++) {
             const f = this.feet[n];
             const other = this.feet[1 - n];
-            const [lx, ly, z0, yaw] = body.footOf(n);
+            body.footOf(n, foot);
+            const lx = foot[0], ly = foot[1], z0 = foot[2], yaw = foot[3];
             const lz = z0 * short_;
             const ahead = dt > 0 ? (lz - f.was) / dt : 0;
             f.was = lz;

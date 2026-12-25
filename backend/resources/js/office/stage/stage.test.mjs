@@ -281,3 +281,11 @@ test('the engine stands by itself: it takes in three.js and its own files, and n
         assert.doesNotMatch(text, /\b(?:axios|WebSocket|EventSource|XMLHttpRequest|eval)\b|\bfetch\(|new Function/, file);
     }
 });
+
+test('the door of the stage says every name once: the last of two would silently win', () => {
+    const source = readFileSync(new URL('./index.js', import.meta.url), 'utf8');
+    const door = source.slice(source.lastIndexOf('    return {\n'));
+    const names = [...door.matchAll(/^ {8}(?:async |get )?(\w+)(?=[:(,])/gm)].map((m) => m[1]);
+    assert.ok(names.includes('shown') && names.length > 15);
+    assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
+});

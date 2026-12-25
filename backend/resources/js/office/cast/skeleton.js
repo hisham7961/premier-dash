@@ -101,10 +101,11 @@ export class Bones {
         }
     }
 
-    /** The toes of a foot on the floor, how high they are, and where it points: `[x, y, z, yaw]`. */
-    footOf(n) {
+    /** The toes of a foot on the floor, how high they are, and where it points: x, y, z, yaw into `out`. */
+    footOf(n, out) {
         const { place } = this, toe = AFTER_FOOT[n][0] * 3, heel = LEGS[n][2] * 3;
-        return [place[toe], place[toe + 1], place[toe + 2], Math.atan2(place[toe] - place[heel], place[toe + 2] - place[heel + 2])];
+        out[0] = place[toe]; out[1] = place[toe + 1]; out[2] = place[toe + 2]; out[3] = Math.atan2(place[toe] - place[heel], place[toe + 2] - place[heel + 2]);
+        return out;
     }
 
     /** Moves a foot by so much and turns it about its toes; the leg follows. */

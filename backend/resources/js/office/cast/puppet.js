@@ -51,6 +51,7 @@ export class Puppet {
     constructor({ base, clips, paint, being, look, seed, kind, wantNear, invalidate, quality }) {
         Object.assign(this, { base, clips, paint, being, invalidate, wantNear, quality });
         this.seed = chance(seed);
+        this.first = chance(`${seed} first`)();
         this.scale = base.tall;
         this.object = new Group();
         this.inner = new Group();
@@ -75,6 +76,7 @@ export class Puppet {
         this.level = 'middle';
         this.body = new Bones(base.places, kind);
         this.steps = new Steps();
+        this.where = { x: 0, z: 0, yaw: 0, scale: 1 };
         this.stride = 1;
         this.doings = new Doings(clips, this.seed);
         this.face = new Face(this.seed);
@@ -193,8 +195,9 @@ export class Puppet {
         const wait = LEVELS[this.quality].wait.find(([from]) => px >= from)[1];
         if (this.owed < wait && !changed) return false;
         if (calm && !changed && this.doings.settled && !this.sound && !this.moving()) { this.owed = 0; return false; }
-        const own = Math.min(this.owed, 0.25);
+        const own = Math.min(Math.max(this.owed, 0), 0.25);
         this.owed = 0;
+        if (this.first) { this.owed = -this.first * wait; this.first = 0; } // not all of a floor at the same picture
         this.dirty = false;
         this.gaze(own, calm);
         this.arm(own);
@@ -207,11 +210,12 @@ export class Puppet {
 
     /** The feet on the floor they stand on; from afar nobody sees them. */
     stand(dt) {
-        if (this.level === 'away') { this.steps.at = null; return; }
+        if (this.level === 'away' || this.level === 'far') { this.steps.forget(); return; }
         const { position, rotation } = this.object;
         const { action } = this.doings.now;
         const how = action === 'walk' ? 'walk' : action.startsWith('turn_') ? 'turn' : this.body.low > 0.35 ? 'sit' : 'stand';
-        this.steps.hold(this.body, { x: position.x, z: position.z, yaw: rotation.y, scale: this.scale }, dt, how, this.stride);
+        Object.assign(this.where, { x: position.x, z: position.z, yaw: rotation.y, scale: this.scale });
+        this.steps.hold(this.body, this.where, dt, how, this.stride);
         if (this.steps.going) this.dirty = true;
     }
 
