@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Derived;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
@@ -50,7 +51,7 @@ final class Dealings
     private array $sales = [];
 
     /** @param  User|null  $reader  who is to be shown the figure, or null where a rule asks */
-    public function __construct(private readonly DealingsInTheBooks $books, private readonly ?User $reader = null) {}
+    public function __construct(private readonly DealingsInTheBooks $books, private readonly ?User $reader = null, private readonly bool $isShown = false) {}
 
     /** What each part of the books costs to be shown. */
     public static function permissionFor(string $reads, ?string $side = null): string
@@ -72,7 +73,7 @@ final class Dealings
     {
         $asked = DealingFigure::catalogue()[$figure];
 
-        if ($this->reader !== null && ! $this->reader->hasPermission(self::permissionFor($asked['reads'], $asked['side']))) {
+        if (($this->isShown || $this->reader !== null) && ! app(AuthorityCeiling::class)->opens($this->reader, self::permissionFor($asked['reads'], $asked['side']))) {
             return KnownAmount::unknown(Metric::unavailable(Unavailable::NOT_PERMITTED), self::NOT_OPEN);
         }
 

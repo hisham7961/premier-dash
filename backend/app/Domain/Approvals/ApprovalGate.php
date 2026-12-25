@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Approvals;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
@@ -564,7 +565,9 @@ final class ApprovalGate
         // Read anew: a relation that was loaded before the change would answer for yesterday.
         $by = $given->decided_by === null ? null : User::query()->find($given->decided_by);
 
-        return $by !== null && $by->is_active && self::stillReaches($by, $given) && $this->mayDecideThis($by, $given);
+        return $by !== null && $by->is_active && app(AuthorityCeiling::class)->ofTheirOwn(
+            fn (): bool => self::stillReaches($by, $given) && $this->mayDecideThis($by, $given),
+        );
     }
 
     /** Whether somebody may still answer this or act on it. One that is neither keeps nobody from asking again. */

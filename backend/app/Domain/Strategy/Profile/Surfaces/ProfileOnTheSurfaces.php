@@ -21,6 +21,7 @@ use App\Domain\Strategy\Contracts\TellsTheTower;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Contracts\Waiting;
+use App\Domain\Strategy\Planning\Needed;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Difference;
 use App\Domain\Strategy\Profile\Facts\FactBook;
@@ -135,7 +136,7 @@ final readonly class ProfileOnTheSurfaces implements SaysWhatWaits, SpeaksInABri
             }
 
             foreach ($sections as $key => $changed) {
-                if ($ask->reader !== null && array_filter($needs[$key], static fn (string $permission): bool => ! CompanyAuthority::holdsForEntity($ask->reader, $permission, (int) $company->id)) !== []) {
+                if (! Needed::holds($ask->reader, $needs[$key], (int) $company->id)) {
                     continue;
                 }
 

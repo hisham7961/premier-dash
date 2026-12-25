@@ -114,7 +114,7 @@ final readonly class PlansTold implements IsFoundBySearch, SaysWhatWaits, Speaks
     public function part(BriefAsk $ask): ?BriefPart
     {
         [$from, $to] = [$ask->days->startDate(), $ask->days->endDate()];
-        $all = static fn (Builder $query): Builder => $ask->reader === null ? $query->whateverItNeeds() : $query;
+        $all = static fn (Builder $query): Builder => $ask->isForWhoeverMayRead() ? $query->whateverItNeeds() : $query;
         $facts = [];
 
         foreach ($all(StrategyPlanVersion::query())->whereIn('state', [StrategyPlanVersion::IN_FORCE, StrategyPlanVersion::REPLACED])->whereBetween('decided_at', [$ask->days->start->startOfDay()->utc(), $ask->days->end->endOfDay()->utc()])->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get() as $one) {

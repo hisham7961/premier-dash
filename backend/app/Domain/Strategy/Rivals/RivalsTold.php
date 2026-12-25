@@ -128,8 +128,8 @@ final readonly class RivalsTold implements IsFoundBySearch, SaysWhatWaits, Speak
     {
         [$from, $to] = [$ask->days->start->toDateString(), $ask->days->end->toDateString()];
         $title = Said::of('strategy_rivals.brief.title');
-        $theirs = static fn (Builder $party): Builder => $party->when($ask->reader === null, static fn (Builder $all): Builder => $all->whateverItNeeds());
-        $changes = $this->changes($from, $to, $ask->reader === null)->whereIn('weight', [StrategyRivalChange::MATERIAL, StrategyRivalChange::NOTABLE])
+        $theirs = static fn (Builder $party): Builder => $party->when($ask->isForWhoeverMayRead(), static fn (Builder $all): Builder => $all->whateverItNeeds());
+        $changes = $this->changes($from, $to, $ask->isForWhoeverMayRead())->whereIn('weight', [StrategyRivalChange::MATERIAL, StrategyRivalChange::NOTABLE])
             // Somebody who was said to be no competitor is none, whatever was read of them before.
             ->whereHas('party', static fn (Builder $party): Builder => $theirs($party)->whereIn('state', [StrategyParty::SUGGESTED, StrategyParty::CONFIRMED]))
             ->with(['party' => static fn (BelongsTo $party): BelongsTo => $party->whateverItNeeds()])->orderByRaw("case weight when 'material' then 0 else 1 end")->orderByDesc('seen_on')->orderByDesc('id')->limit($ask->most(self::MOST_FACTS))->get();

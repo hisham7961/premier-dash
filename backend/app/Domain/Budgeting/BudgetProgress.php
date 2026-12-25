@@ -325,7 +325,7 @@ final class BudgetProgress
             return Metric::unavailable(Unavailable::NO_COMPANY_IN_SCOPE);
         }
 
-        if ($user !== null && ! BudgetMeasure::isReadableBy($user, $subject->measure)) {
+        if (! BudgetMeasure::isReadableBy($user, $subject->measure)) {
             return Metric::unavailable(Unavailable::NOT_PERMITTED);
         }
 

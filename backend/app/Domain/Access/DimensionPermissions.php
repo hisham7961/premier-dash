@@ -245,8 +245,14 @@ final class DimensionPermissions
     /** Whether this reader may group or filter by this dimension. */
     public static function permitted(string $dimension, User $user): bool
     {
+        return self::isOpenTo($dimension, $user);
+    }
+
+    /** The same of a reader, or of work done for nobody, which only a ceiling keeps from one. */
+    public static function isOpenTo(string $dimension, ?User $reader): bool
+    {
         $permission = self::for($dimension);
 
-        return $permission === null || $user->hasPermission($permission);
+        return $permission === null || app(AuthorityCeiling::class)->opens($reader, $permission);
     }
 }

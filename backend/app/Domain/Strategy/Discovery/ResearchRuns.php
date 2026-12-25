@@ -144,11 +144,18 @@ final readonly class ResearchRuns
 
     private function work(StrategyResearchRun $run, Knowledge $who, Turn|\DateTimeInterface $until): StrategyResearchRun
     {
-        if (! WhoAsked::stillMay($run->asked_by === null ? null : (int) $run->asked_by, (int) $run->legal_entity_id)) {
+        $asked = [$run->asked_by === null ? null : (int) $run->asked_by, (int) $run->legal_entity_id];
+
+        if (! WhoAsked::stands(...$asked)) {
             StrategyResearchRun::query()->whateverItNeeds()->whereKey($run->id)->whereIn('state', StrategyResearchRun::OPEN)
                 ->update(['state' => StrategyResearchRun::STOPPED, 'reason' => 'asked_by_nobody_who_may', 'ended_at' => now(), 'again_at' => null]);
 
             return $run->refresh();
+        }
+
+        // Work that may not look outside leaves it as it is, for whoever may.
+        if (! WhoAsked::stillMay(...$asked)) {
+            return $run;
         }
 
         // It is asked in the same statement whether it is still open: somebody may have stopped it a moment ago.

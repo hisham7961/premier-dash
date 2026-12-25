@@ -290,6 +290,21 @@ final class CompanyAuthority
     }
 
     /**
+     * Where work of the strategy center may be read in what is being asked now. Null is wherever the work
+     * reaches: it is done for nobody, and no ceiling keeps it from the center.
+     *
+     * @return list<int>|null
+     */
+    public static function whereStrategyIsRead(?User $reader): ?array
+    {
+        return match (true) {
+            $reader !== null => self::whereStrategyIsOpen($reader),
+            app(AuthorityCeiling::class)->allows(Permissions::STRATEGY_VIEW) => null,
+            default => [],
+        };
+    }
+
+    /**
      * Those of these legal entities of which this person has every set of books, asked once for all of them.
      *
      * @param  list<int>  $entities

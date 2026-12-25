@@ -30,6 +30,8 @@ final class EveryRightIsAskedUnderTheCeilingTest extends TestCase
 
     private const ANOTHER = 'the same word for the contents of a paper';
 
+    private const THEIR_WORD = 'whether what somebody else said on record still stands: a yes or no, which opens nothing to the work';
+
     /** @var array<string, array<string, array{int, string}>> how often each file reads the account past the ceiling, and what for */
     private const PASSES_IT_BY = [
         'is_owner' => [
@@ -99,6 +101,21 @@ final class EveryRightIsAskedUnderTheCeilingTest extends TestCase
             'Domain/Access/EngagementInForce.php' => [1, 'where it is worked out'],
             'Domain/Access/CompanyAuthority.php' => [2, self::THE_GATE],
         ],
+        'ofTheirOwn' => [
+            'Domain/Access/AuthorityCeiling.php' => [1, 'where it is worked out'],
+            'Domain/Approvals/ApprovalGate.php' => [1, self::THEIR_WORD],
+            'Domain/Strategy/Board/Holder.php' => [1, self::THEIR_WORD],
+            'Domain/Strategy/Center/WhoAsked.php' => [1, self::THEIR_WORD],
+            'Domain/Strategy/Officer/MandateDesk.php' => [1, self::THEIR_WORD],
+        ],
+    ];
+
+    /** Where a right is asked of a reader only, so that no ceiling is asked where there is none, and why that holds. */
+    private const ONLY_OF_A_READER = [
+        'Domain/Legal/SourceRegistry.php' => 'asks it of the person who is named, and naming nobody takes none',
+        'Http/Controllers/Api/V1/Legal/LegalApprovalController.php' => 'says no where there is no reader',
+        'Providers/HorizonServiceProvider.php' => 'says no where there is no reader',
+        'Providers/Legal/TaxBalances.php' => 'asks the ceiling for nobody just before',
     ];
 
     #[Test]
@@ -122,6 +139,21 @@ final class EveryRightIsAskedUnderTheCeilingTest extends TestCase
 
             self::assertSame($known, $there, "Ask hasPermission(), CompanyAuthority or actsAsOwner() instead of {$word}, or say here why the ceiling is not asked.");
         }
+    }
+
+    #[Test]
+    public function a_right_that_a_figure_takes_is_asked_of_work_done_for_nobody_as_well(): void
+    {
+        $found = [];
+
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root = realpath(__DIR__.'/../../app').'/', FilesystemIterator::SKIP_DOTS)) as $file) {
+            if (preg_match('/(?:\$\w*|->)(?:reader|user|viewer) !== null\s*&&[^;{]*?!\s*[^;{]*?(?:hasPermission|holds|mayRead|maySee|missingFor|permitted\(|eadableBy)/', (string) file_get_contents((string) $file)) === 1) {
+                $found[] = str_replace($root, '', (string) $file);
+            }
+        }
+
+        sort($found);
+        self::assertSame(array_keys(self::ONLY_OF_A_READER), $found, 'Ask AuthorityCeiling::opens(), missingForFigures() or Needed::holds(), which answer for nobody too, or say here why not.');
     }
 
     /** @return iterable<string, list<string>> by file, its names and texts without a comment */

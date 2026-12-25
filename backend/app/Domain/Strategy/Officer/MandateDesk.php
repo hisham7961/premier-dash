@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Officer;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\EntityClock;
 use App\Domain\Access\Permissions;
@@ -164,7 +165,9 @@ final readonly class MandateDesk implements ApprovedRecord, HearsItIsNotAskedAny
     {
         $person = User::query()->find($personId);
 
-        return $person !== null && $person->is_active && CompanyAuthority::holdsForEntity($person, Permissions::STRATEGY_ADMINISTER, $companyId);
+        return $person !== null && $person->is_active && app(AuthorityCeiling::class)->ofTheirOwn(
+            static fn (): bool => CompanyAuthority::holdsForEntity($person, Permissions::STRATEGY_ADMINISTER, $companyId),
+        );
     }
 
     /**

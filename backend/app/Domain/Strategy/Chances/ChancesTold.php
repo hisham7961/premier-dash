@@ -24,6 +24,7 @@ use App\Domain\Strategy\Contracts\TellsTheTower;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Contracts\Waiting;
+use App\Domain\Strategy\Planning\Needed;
 use App\Domain\Strategy\Said;
 use App\Models\LegalEntity;
 use App\Models\StrategyOpportunity as One;
@@ -171,7 +172,7 @@ final readonly class ChancesTold implements IsFoundBySearch, SaysWhatWaits, Spea
         }
 
         // That nothing came can only be said where every day was looked at to its end and the reader sees everything.
-        return $ask->reader !== null && $this->seesOnlyAPart($ask->reader, $company) ? null : ($this->lookedOnEveryDay($ask, $company) ? BriefPart::nothingChanged(self::SECTION, $title) : null);
+        return $this->seesOnlyAPart($ask->reader, $company) ? null : ($this->lookedOnEveryDay($ask, $company) ? BriefPart::nothingChanged(self::SECTION, $title) : null);
     }
 
     public function row(LegalEntity $company, User $reader): PortfolioRow
@@ -189,15 +190,9 @@ final readonly class ChancesTold implements IsFoundBySearch, SaysWhatWaits, Spea
     }
 
     /** Opportunities rest on sales, purchases, stock and money. Whoever lacks one of these may miss some. */
-    public function seesOnlyAPart(User $reader, int $company): bool
+    public function seesOnlyAPart(?User $reader, int $company): bool
     {
-        foreach ([Permissions::STRATEGY_VIEW_FINANCE, Permissions::SALES_VIEW, Permissions::PURCHASES_VIEW, Permissions::INVENTORY_VIEW] as $permission) {
-            if (! CompanyAuthority::holdsForEntity($reader, $permission, $company)) {
-                return true;
-            }
-        }
-
-        return false;
+        return ! Needed::holds($reader, [Permissions::STRATEGY_VIEW_FINANCE, Permissions::SALES_VIEW, Permissions::PURCHASES_VIEW, Permissions::INVENTORY_VIEW], $company);
     }
 
     private function lastLook(int $company): ?StrategyOpportunityLook

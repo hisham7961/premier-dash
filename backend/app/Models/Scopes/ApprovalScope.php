@@ -77,10 +77,10 @@ final class ApprovalScope implements Scope
         }
 
         // What the strategy center asks is about a company as one, and is there for whoever its pages are open to.
-        if (($reader = $companies->user()) !== null) {
+        if (($open = CompanyAuthority::whereStrategyIsRead($companies->user())) !== null) {
             $builder->where(static fn (Builder $either): Builder => $either
                 ->whereNotIn($table.'.operation', ApprovalOperation::OF_STRATEGY)
-                ->orWhereIn($table.'.legal_entity_id', CompanyAuthority::whereStrategyIsOpen($reader)));
+                ->orWhereIn($table.'.legal_entity_id', $open));
         }
 
         $companyIds = $companies->ids();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Derived;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
@@ -47,7 +48,7 @@ final readonly class Traded
     public const NONE_ARE_KEPT = 'this_odoo_account_keeps_no_subscriptions';
 
     /** @param  User|null  $reader  who is to be shown the figure, or null where a rule asks */
-    public function __construct(private TradeInTheBooks $books, private ?User $reader = null) {}
+    public function __construct(private TradeInTheBooks $books, private ?User $reader = null, private bool $isShown = false) {}
 
     /** What each figure costs to be shown: what the same figure costs elsewhere on the platform. */
     public static function permissionFor(string $figure): string
@@ -79,7 +80,7 @@ final readonly class Traded
      */
     public function figure(string $figure, LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?string $country = null, ?string $state = null, ?PartOfTrade $only = null, ?ExchangeRates $at = null): KnownAmount
     {
-        if ($this->reader !== null && ! $this->reader->hasPermission(self::permissionFor($figure))) {
+        if (($this->isShown || $this->reader !== null) && ! app(AuthorityCeiling::class)->opens($this->reader, self::permissionFor($figure))) {
             return KnownAmount::unknown(Metric::unavailable(Unavailable::NOT_PERMITTED), Dealings::NOT_OPEN);
         }
 

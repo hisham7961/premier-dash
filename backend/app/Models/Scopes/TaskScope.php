@@ -84,10 +84,10 @@ final class TaskScope implements Scope
         $offices = $asksOfLetters && $companies->user() !== null ? OfficesInReach::of($companies->user()) : app(OfficeContext::class)->ids();
 
         // Work of the strategy center is about a company as one, and is there for whoever its pages are open to.
-        if (($reader = $companies->user()) !== null && ($ofTheWhole = app(TaskSubjects::class)->aboutTheWhole()) !== []) {
+        if (($open = CompanyAuthority::whereStrategyIsRead($companies->user())) !== null && ($ofTheWhole = app(TaskSubjects::class)->aboutTheWhole()) !== []) {
             $builder->where(static fn (Builder $either): Builder => $either
                 ->whereNotIn($table.'.kind', $ofTheWhole)
-                ->orWhereIn($table.'.legal_entity_id', CompanyAuthority::whereStrategyIsOpen($reader)));
+                ->orWhereIn($table.'.legal_entity_id', $open));
         }
 
         $builder->where(function (Builder $outer) use ($table, $companyIds, $entityIds, $asksOfLetters, $offices): void {
