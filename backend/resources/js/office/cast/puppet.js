@@ -78,7 +78,7 @@ export class Puppet {
         this.steps = new Steps();
         this.where = { x: 0, z: 0, yaw: 0, scale: 1 };
         this.stride = 1;
-        this.doings = new Doings(clips, this.seed);
+        this.doings = new Doings(clips, this.seed, kind);
         this.face = new Face(this.seed);
         this.shifts = new Float32Array(base.faceCount * 6);
         this.head = new Float32Array(12);
@@ -168,7 +168,7 @@ export class Puppet {
     /** Fainter, for somebody who comes in or leaves: 0 to 1. */
     fade(part) {
         this.material.userData.dye.part.value = part;
-        if (this.material.transparent !== part < 1) { this.material.transparent = part < 1; this.material.needsUpdate = true; }
+        if (this.material.transparent !== part < 1) { this.material.transparent = part < 1; this.material.alphaToCoverage = part >= 1; this.material.needsUpdate = true; }
         this.mesh.castShadow = part > 0.6;
         for (const m of [this.carried?.mesh, ...this.props]) if (m) m.visible = part > 0.6;
         this.invalidate();
@@ -254,7 +254,7 @@ export class Puppet {
     /** What is held or used is put where the hand, or the table, has it. */
     lay() {
         const { body, carried } = this;
-        const wants = this.level !== 'away' && this.doings.part > 0.6 && body.fit.on ? this.doings.now.what.things ?? [] : [];
+        const wants = this.level !== 'away' && this.doings.part > 0.6 && body.fit.on ? this.doings.now.things : [];
         if (this.props.length !== wants.length) {
             for (const m of this.props) this.inner.remove(m);
             this.props = wants.map((name) => thing(name, this.paint));

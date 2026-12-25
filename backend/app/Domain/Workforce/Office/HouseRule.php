@@ -16,9 +16,6 @@ final class HouseRule
     /** How far a room at a back corner reaches past the wing before it: there its door is. */
     private const PAST = 1.3;
 
-    /** How deep the rooms at the front are at least. */
-    private const FRONT = 5.9;
-
     public const WINGS = ['west', 'east', 'left', 'right'];
 
     public static function cm(float|int $n): float
@@ -56,7 +53,7 @@ final class HouseRule
 
         return [
             'lantern' => $lantern, 'width' => $width, 'side' => self::cm($side),
-            'depth' => self::cm(max($house['back'] + $house['way'] + $heart['d'] + $house['front'], $house['back'] + $house['wing'] + self::FRONT)),
+            'depth' => self::cm(max($house['back'] + $house['way'] + $heart['d'] + $house['front'], $house['back'] + $house['wing'] + $house['fore'])),
         ];
     }
 

@@ -37,7 +37,7 @@ for (const key of ['w01', 'm01']) {
 
 /** A body of one kind that does something, moved to a moment, and where its bones are then. */
 function moved(kind, action, { seat, table = null, hold = null, seed = 'a' } = {}) {
-    const body = new Bones(bodies[kind].places, kind), doings = new Doings(clips[kind], chance(seed));
+    const body = new Bones(bodies[kind].places, kind), doings = new Doings(clips[kind], chance(seed), kind);
     body.sitting(seat, table);
     if (hold) { body.hold = HOLDS[hold]; body.held = 1; }
     doings.start(action, { fade: 0.001, table: Boolean(table) });
@@ -112,6 +112,22 @@ test('going over from anything into anything, even interrupted, no hand and no h
             now.forEach((p, i) => assert.ok(apart(p, last[i]) < 0.14, `${kind} ${it.doings.now.action}: ${apart(p, last[i])}`));
             last = now;
         }
+    }
+});
+
+test('whoever listens at a table changes his posture within half a minute, softly, and his hands stay on the table or go to his chin', () => {
+    for (const kind of ['women', 'men']) for (const action of ['listen', 'sit']) {
+        const it = moved(kind, action, { seat: 0.46, table: { far: 0.32, high: 0.74 } });
+        const hands = ['L_Hand', 'R_Hand'];
+        const first = hands.map(it.to(1 / 30));
+        let last = first, farthest = 0, quickest = 0;
+        for (let n = 0; n < 30 * 60; n++) {
+            const now = hands.map(it.to(1 / 60));
+            now.forEach((p, i) => { farthest = Math.max(farthest, apart(p, first[i])); quickest = Math.max(quickest, apart(p, last[i]) * 60); assert.ok(p[1] > 0.7 && p[1] < 1.35, `${kind} ${action}: a hand at ${p[1]}`); });
+            last = now;
+        }
+        if (action === 'listen') assert.ok(farthest > 0.12, `${kind} ${action}: ${farthest}`);
+        assert.ok(quickest < 1.6, `${kind} ${action}: ${quickest} m/s`);
     }
 });
 

@@ -6,7 +6,7 @@ import { STOREY } from '../../plan.js';
 import { seedOf } from '../dress.js';
 
 export const MOST = 12; // floors a house can have
-export const OUT = { glass: 0.34, slab: 1.0, roof: 2.5, plinth: 3.6 }; // metres beyond the outline of the floors
+export const OUT = { glass: 0.34, slab: 1.0, roof: 1.9, plinth: 3.6 }; // metres beyond the outline of the floors
 export const CEILING = 2.7; // over the floor; the walls inside end at 2.6
 export const SLAB = 0.42;
 export const GROUND = -1.02; // the street; the ground floor lies three steps above it
@@ -99,8 +99,8 @@ export function houseOf(world, character) {
     // One or two floors: a long wall the house leans against. From three on: a blade that stands above the roof.
     const flat = floors <= 2;
     house.core = flat
-        ? { x1: -9.4, x2: -0.75, z1: depth - 1.4, z2: depth + 0.5, top: top + (floors === 1 ? 0.95 : 0.7), flat }
-        : { x1: -5.9, x2: -0.75, z1: depth * 0.42, z2: depth + 2.9, top: top + 1.5 + floors * 0.12, flat };
+        ? { x1: -6.9, x2: -0.75, z1: depth - 1.4, z2: depth + 0.5, top: top + (floors === 1 ? 0.95 : 0.7), flat }
+        : { x1: -5.1, x2: -0.75, z1: depth * 0.42, z2: depth + 2.9, top: top + 1.5 + floors * 0.12, flat };
     const core = house.core;
     const wide = core.x2 - core.x1;
     house.sign = flat
@@ -118,8 +118,8 @@ export function houseOf(world, character) {
     const pool = { x1: way + 4.6, x2: width + 1.2, z1: front + 1.5, z2: front + 6.2 };
     house.pool = pool.x2 - pool.x1 > 5 ? pool : null;
     house.trees = [
-        { x: flat ? -12.4 : -7.4, z: front + (flat ? 0.6 : 2.4), high: 5.6 }, { x: width + 6.4, z: front + 0.4, high: 6.6 }, { x: width + 8.2, z: depth * 0.42, high: 5.8 }, { x: -12.6, z: depth * 0.6, high: 6.4 },
-        ...(way > 9 ? [{ x: Math.max(1.5, way - (flat ? 7.4 : 9.4)), z: front + (flat ? 4.4 : 3), high: 4.5 }] : []),
+        { x: flat ? -10.2 : -7.4, z: front + (flat ? 0.6 : 2.4), high: 5.6 }, { x: width + 6.4, z: front + 0.4, high: 6.6 }, { x: width + 8.2, z: depth * 0.42, high: 5.8 }, { x: -12.6, z: depth * 0.6, high: 6.4 },
+        ...(way > 9 ? [{ x: flat ? 2.6 : Math.max(1.5, way - 9.4), z: front + (flat ? 4.4 : 3), high: flat ? 4 : 4.5 }] : []),
     ].map((t, n) => ({ ...t, seed: seedOf(`${world.id}/tree${n}`) }));
     house.hedges = [
         { x1: -0.2, x2: way - 3.6, z1: front + 1.1, z2: front + 1.8 }, { x1: -11.5, x2: -6.6, z1: front - 1.4, z2: front - 0.6 }, { x1: width + 4.5, x2: width + 5.3, z1: depth * 0.2, z2: front - 1 },

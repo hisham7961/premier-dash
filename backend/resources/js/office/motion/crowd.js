@@ -1118,7 +1118,7 @@ export class Crowd {
         if (lift.moving) {
             const p = lift.moving;
             const inside = lift.inside.includes(p);
-            const done = inside ? p.phase === 'inside' || (p.way && p.way.length - p.s < 0.35) : (p.x - lift.front.x) * lift.dir.x + (p.z - lift.front.z) * lift.dir.z > -0.05 || apart(p, lift.front) > 0.75 || p.phase !== 'walk';
+            const done = inside ? p.phase === 'inside' || (p.way && p.way.length - p.s < 0.8) : (p.x - lift.front.x) * lift.dir.x + (p.z - lift.front.z) * lift.dir.z > -0.05 || apart(p, lift.front) > 0.75 || p.phase !== 'walk';
             if (!done) {
                 if (this.now - lift.since <= 8) return;
                 lift.moving = null;

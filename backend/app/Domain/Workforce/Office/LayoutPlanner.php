@@ -274,7 +274,7 @@ final class LayoutPlanner
                 continue;
             }
 
-            // The house is full by the rule. Empty rooms go first, then the lounges, then somebody sits with others.
+            // The house is full by the rule. Empty rooms go first, then somebody sits with others.
             $this->house->pressed = true;
 
             if ($this->clearEmpty() || $this->grow($this->house->roomsOf($home), $many) || $this->openRoom($home, $many)) {
@@ -405,7 +405,7 @@ final class LayoutPlanner
     }
 
     /**
-     * A room of their own: one that is free, else the room at the front left of a floor their department is on. For the
+     * A room of their own: one that is free, else one more on a floor their department is on ({@see Blueprint::putOwn}). For the
      * direction also a smaller one elsewhere on its floor.
      *
      * @return array{0: string, 1: string}|null

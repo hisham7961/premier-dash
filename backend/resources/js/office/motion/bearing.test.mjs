@@ -69,7 +69,7 @@ test('what is brought goes from the hand of the one to the other, who reads in i
 test('two who go to the same meeting at the same time go beside each other where there is room, and through the door one after the other', async () => {
     const o = openMotion(LAYOUTS.group());
     // the far wing of the floor: there is a long way to the lantern
-    const list = ['r1.d1:1', 'r1.d2:1'].map((s, n) => desk(o.world, s, n));
+    const list = ['r1.d5:1', 'r1.d6:1'].map((s, n) => desk(o.world, s, n));
     await o.figures(list);
     o.run(1);
     const there = meets(list, tableOf(o.world, 'f1.m'));

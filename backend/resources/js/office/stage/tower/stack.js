@@ -33,7 +33,7 @@ float bared() { return uStack.x < 0.5 ? 1.0 : abs(storey() - uStack.z) < 0.5 ? u
 float litHere() { vec4 q = planHere(); return uStack.x > 0.5 ? mix(texture2D(uRooms, (vAt.xz - q.xy) * q.zw).r * uStack.y, 1.0, bared()) : 1.0; }
 #define uPlan planHere()`)
         .replace(HOOKS[1], `uniform float uLevelOne;\n#define uLevel (uStack.x > 0.5 ? storey() * ${STOREY.toFixed(2)} : uLevelOne)`)
-        .replace(HOOKS[2], 'uniform vec3 uLampOne;\n#define uLamp (uLampOne * litHere() * (uStack.x > 0.5 ? 1.9 - 0.9 * bared() : 1.0))')
+        .replace(HOOKS[2], 'uniform vec3 uLampOne;\n#define uLamp (uLampOne * litHere() * (uStack.x > 0.5 ? 2.5 - 1.5 * bared() : 1.0))')
         .replace(HOOKS[3], `if (uStack.x > 0.5) {
     // under a ceiling: the sun only as far as it falls in below the slab, less of the sky, and the light of the room itself
     float open_ = bared();

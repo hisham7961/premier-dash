@@ -38,6 +38,7 @@ if (!shot && !film) {
     try {
         const [width, height] = flag('size', '1600x900').split('x').map(Number);
         const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: Number(flag('scale', 1)) });
+        page.setDefaultTimeout(180_000);
         page.on('pageerror', (e) => { failed = true; console.error('page:', e.message); });
         page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) console.error(`${m.type()}:`, m.text().slice(0, 400)); });
         await page.goto(address);
@@ -47,8 +48,10 @@ if (!shot && !film) {
         const wait = async (ms) => { if (!steady) await page.waitForTimeout(ms); else for (let left = ms; left > 0; left -= 50) await page.evaluate(`tick(${Math.min(50, left)}, false)`); }; // without a picture
         if (flag('do')) console.log('did:', JSON.stringify(await page.evaluate(`(async () => { ${readFileSync(flag('do'), 'utf8')} })()`)));
         await wait(Number(flag('wait', 600)));
+        // with steady and bare the canvas alone, in the moment it was drawn: a slow machine may have let go of it before the page is photographed
         if (shot && steady) await page.evaluate('tick(20); tick(20)');
-        if (shot) await page.screenshot({ path: shot });
+        if (shot && steady && query.has('bare')) writeFileSync(shot, Buffer.from((await page.evaluate("office.stage?.invalidate(); tick(1); document.getElementById('office').toDataURL('image/png')")).split(',')[1], 'base64'));
+        else if (shot) await page.screenshot({ path: shot });
         if (film) {
             mkdirSync(film, { recursive: true });
             for (let n = 0; n < Number(flag('frames', 24)); n++) {
