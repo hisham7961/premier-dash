@@ -3,6 +3,7 @@
  * and out, and README.md for its three parts. Loaded only when an office is opened.
  */
 import { createArranging } from './arrange/index.js';
+import { createDrawing } from './arrange/drawing.js';
 import { fitted } from './arrange/people.js';
 import { createStage } from './stage/index.js';
 import { createCast } from './cast/index.js';
@@ -63,7 +64,7 @@ export function openOffice(canvas, options = {}) {
             if (stage.outside()) stage.view.goTo({ floor: stage.view.floor() });
             const from = settled(how.layout ?? layout, layout);
             arranging = createArranging({
-                stage, motion, canvas, reader, light: lightNow, still: () => still,
+                stage, motion, canvas, reader, light: lightNow, still: () => still, drawing: createDrawing({ scene: stage.scene, invalidate: stage.invalidate }),
                 settle(next, of) { world = next; Object.assign(world, { character: of.character, of }); motion.changeWorld(world); if (figures.length) motion.setFigures(fitted(figures, world)); },
             }, { whoSits, ...how, layout: from });
             return arranging;

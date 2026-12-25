@@ -3,64 +3,8 @@
  * and no page of the product shows one: there the server says who is where.
  */
 import { FURNITURE, readPlan, tableOf } from './plan.js';
+import { cm, house, roomOf, set } from './roomsets.js';
 import cast from '../../office/cast.json' with { type: 'json' };
-import roomsets from '../../office/roomsets.json' with { type: 'json' };
-
-const { house, trades, sets } = roomsets;
-const cm = (n) => Math.round(n * 100) / 100;
-const set = (name) => (sets[name].like ? { ...sets[sets[name].like], ...sets[name] } : sets[name]);
-
-/** One room by its set: `mirrored` where it stands on the right, so that its door is towards the middle; `at` as it lies on the floor. */
-/** What hangs on the back wall takes the nearest free stretch of it: not behind a shelf, not over another thing. A lamp that finds none is left out. */
-function hung(pieces, at, floor) {
-    const taken = pieces.filter((p) => { const f = FURNITURE[p.kind]; return !f.wall && !f.crown && f.h > 1.2 && p.z - at.z - f.d / 2 < 0.35; }).map((p) => [p.x - FURNITURE[p.kind].w / 2, p.x + FURNITURE[p.kind].w / 2]);
-    const cut = at.z < 0.1 ? floor.cut : 0;
-    const from = Math.max(at.x + 0.12, cut + 0.1);
-    const to = Math.min(at.x + at.w - 0.12, floor.width - cut - 0.1);
-    const out = new Map();
-    for (const p of pieces.filter((q) => FURNITURE[q.kind].wall).sort((a, b) => FURNITURE[b.kind].w - FURNITURE[a.kind].w)) {
-        const half = FURNITURE[p.kind].w / 2;
-        const free = (x) => x - half >= from && x + half <= to && taken.every(([a, b]) => x + half + 0.12 <= a || x - half - 0.12 >= b);
-        if (p.kind === 'wall_lamp' && [...out.values()].some((o) => o.kind === 'wall_lamp') && at.w < 5) continue; // one is enough on a short wall
-        const apart = (x) => [...out.values()].every((o) => o.kind !== 'wall_lamp' || p.kind !== 'wall_lamp' || Math.abs(o.x - x) > 1.6);
-        const spots = Array.from({ length: 160 }, (_, n) => (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 0.05).filter((n) => free(p.x + n) && apart(p.x + n));
-        if (!spots.length) continue;
-        // in the outer wall of the house a window wants the longest stretch: things hang close together there
-        const left = (x) => { const all = [...taken, [x - half, x + half]].sort((a, b) => a[0] - b[0]); let [end, most] = [from, 0]; for (const [a, b] of [...all, [to, to]]) { most = Math.max(most, a - end); end = Math.max(end, b); } return Math.min(most, 2.9); };
-        const step = at.z < 0.1 ? spots.reduce((a, b) => (left(p.x + b) - Math.abs(b) * 0.05 > left(p.x + a) - Math.abs(a) * 0.05 ? b : a)) : spots[0];
-        const x = cm(p.x + step);
-        taken.push([x - half, x + half]);
-        out.set(p.id, { ...p, x });
-    }
-    return pieces.filter((p) => !FURNITURE[p.kind].wall || out.has(p.id)).map((p) => out.get(p.id) ?? p);
-}
-
-function roomOf({ id, label, set: name, trade }, at, { mirrored = false, door = null, floor }) {
-    const own = set(name);
-    const habits = trades[trade ?? 'direction'];
-    const [west, east] = mirrored ? ['e', 'w'] : ['w', 'e'];
-    const list = [...own.pieces, ...(own.kind === 'open' && at.d >= own.d + 0.9 ? house.deep : [])];
-    const pieces = hung(list.map((p) => {
-        const kind = p.kind.startsWith('@') ? habits[p.kind.slice(1)] : p.kind;
-        const side = mirrored ? -1 : 1;
-        const x = p.c !== undefined ? at.w / 2 + p.c * side : p[west] !== undefined ? p[west] : at.w - p[east];
-        const turn = (((p.turn ?? 0) * side) % 360 + 360) % 360;
-        const piece = { id: `${id}.${p.key}`, kind, x: at.x + x, z: at.z + (FURNITURE[kind].wall ? 0.06 + FURNITURE[kind].d / 2 : p.n ?? at.d - p.s) };
-        // what hangs or stands at the back goes along the wall until it is clear of the cut corner of the house
-        const { w, d } = FURNITURE[kind];
-        const [half, deep] = turn % 180 === 90 ? [d / 2, w / 2] : [w / 2, d / 2];
-        for (const end of [-1, 1]) for (const back of [-1, 1]) {
-            const [ex, ez] = [end < 0 ? piece.x - half : floor.width - piece.x - half, back < 0 ? piece.z - deep : floor.depth - piece.z - deep];
-            const over = floor.cut + 0.05 - ex - ez;
-            if (over > 0) piece.x -= end * over;
-        }
-        return { ...piece, x: cm(piece.x), z: cm(piece.z), ...(turn ? { turn } : {}) };
-    }), at, floor);
-    return {
-        id, label, kind: own.kind, ...at, ...(own.cut ? { cut: own.cut } : {}), ...(trade ? { trade } : {}), walls: mirrored ? { ...own.walls, w: own.walls.e, e: own.walls.w } : own.walls,
-        doors: door ? [door] : [], pieces, finish: own.finish ?? 'oak', tint: own.tint ?? habits.tint,
-    };
-}
 
 /**
  * A house by the rule of the readme. A floor: `{id, label, back: [rooms from the left], west, east, left, right}`, a room

@@ -6,6 +6,7 @@ import { createReader, problemsOfLayout, readPlan } from '../plan.js';
 import { LAYOUTS } from '../samples.js';
 import { dressed } from '../stage/dress.js';
 import { createArranging } from './index.js';
+import { createDrawing } from './drawing.js';
 import { fitted } from './people.js';
 
 const PX = 50; // so many pixels are a metre; the stand-in looks straight down
@@ -24,7 +25,7 @@ function open(layout, more = {}) {
         view: { floor: () => on, look: () => ({ turn: 0 }), goTo(what) { log.went = what; if (what.floor) on = what.floor; } },
     };
     const reader = createReader();
-    const it = createArranging({ stage, motion: { carry(where) { log.motion = where; } }, canvas, reader, light: 'light', still: () => Boolean(more.still), settle() {} }, {
+    const it = createArranging({ stage, motion: { carry(where) { log.motion = where; } }, canvas, reader, light: 'light', still: () => Boolean(more.still), settle() {}, drawing: createDrawing({ scene: stage.scene, invalidate: stage.invalidate }) }, {
         layout, onChange: (next, problems, what) => log.told.push({ next, problems, what }), onPick: (pick) => log.picks.push(pick), onProblems: (list) => log.problems.push(list), onSpots: (spots) => { log.spots = spots; }, whoSits: (id) => (id === 'a.d' ? ['sara'] : []), ...more,
     });
     const send = (type, more_) => { const e = Object.assign(new Event(type, { cancelable: true, bubbles: true }), { button: 0, isPrimary: true, pointerId: 1, pointerType: 'mouse', shiftKey: false, ctrlKey: false, metaKey: false, altKey: false }, more_); canvas.dispatchEvent(e); return e; };

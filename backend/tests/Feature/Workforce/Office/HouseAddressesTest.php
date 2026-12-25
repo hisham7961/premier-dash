@@ -12,6 +12,7 @@ use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment as D;
 use App\Models\WorkforceEvent;
 use App\Models\WorkforceLayout;
+use App\Models\WorkforcePerson;
 use App\Models\WorkforceRoomSet;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
@@ -389,6 +390,32 @@ final class HouseAddressesTest extends TestCase
         foreach (['layout', 'layout/versions', 'layout/draft', 'room-sets'] as $where) {
             $this->callAs($this->arranger, 'GET', "/api/v1/workforce/offices/{$this->theirsOffice->id}/{$where}")->assertNotFound();
         }
+    }
+
+    #[Test]
+    public function a_colleague_chooses_once_and_only_the_offices_they_belong_to_and_may_enter_follow(): void
+    {
+        $look = ['cast' => 'm03', 'cloth' => 'olive', 'accent' => 'sky'];
+        $mine = fn (User $who, string $how = 'GET', array $with = []): TestResponse => $this->callAs($who, $how, '/api/v1/workforce/mine/look', $with);
+        $mine($this->both)->assertOk()->assertJsonPath('data.offices', []);
+        $mine($this->both, 'PUT', ['look' => $look])->assertUnprocessable()->assertJsonPath('problems', ['no_colleague_anywhere']);
+
+        // In ours and in theirs; the other colleague of ours is somebody else. The third office is closed to them.
+        [$ours, $theirs, $closed, $gone] = $this->pastTheDoors(fn (): array => array_map(
+            fn (array $one): int => (int) WorkforcePerson::query()->forceCreate(['office_id' => $one[0]->id, 'user_id' => $one[1]->id, 'look' => [], 'title_en' => 'Invented', 'title_ar' => 'مخترع'])->id,
+            [[$this->oursOffice, $this->both], [$this->theirsOffice, $this->both], [$this->twoBooksOffice, $this->both], [$this->oursOffice, $this->insider]],
+        ));
+        $told = $mine($this->both)->assertOk()->assertJsonPath('data.offices.0.chosen', false)->json('data.offices');
+        $this->assertSame([[$this->oursOffice->id, $ours], [$this->theirsOffice->id, $theirs]], array_map(static fn (array $one): array => [$one['office']['id'], $one['person']], $told));
+
+        $mine($this->both, 'PUT', ['look' => ['cast' => 'm99'] + $look])->assertUnprocessable()->assertJsonPath('problems', ['look_not_known']);
+        $mine($this->both, 'PUT', ['look' => $look])->assertOk()->assertJsonPath('data.offices.1.chosen', true)->assertJsonPath('data.offices.1.look', $look);
+        $kept = $this->pastTheDoors(static fn (): array => WorkforcePerson::query()->whereKey([$ours, $theirs, $closed, $gone])->orderBy('id')->get()->map(static fn (WorkforcePerson $one): array => $one->look)->all());
+        $this->assertEquals([$look, $look, [], []], $kept);
+
+        // Somebody whose last day is over is drawn there no more.
+        $this->pastTheDoors(static fn () => WorkforcePerson::query()->whereKey($ours)->update(['until_on' => now()->subDays(3)->toDateString()]));
+        $mine($this->both)->assertOk()->assertJsonCount(1, 'data.offices')->assertJsonPath('data.offices.0.office.id', $this->theirsOffice->id);
     }
 
     #[Test]

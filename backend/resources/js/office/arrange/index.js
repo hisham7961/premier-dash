@@ -9,7 +9,6 @@
 import { FURNITURE, footprint, settled, turned } from '../plan.js';
 import * as change from './change.js';
 import { cling, clingLine } from './cling.js';
-import { createDrawing } from './drawing.js';
 import { freePlace } from './places.js';
 
 const { STEP, find, quarter } = change;
@@ -35,7 +34,7 @@ const taken = (base, now) => (p) => {
  * @param {import('../contract.js').ArrangeOptions} options
  * @returns {import('../contract.js').Arranging & {close: () => void, frame: (dt: number) => void, spots: () => void, light: (name: string) => void}}
  */
-export function createArranging({ stage, motion, canvas, reader, light, still, settle }, options) {
+export function createArranging({ stage, motion, canvas, reader, light, still, settle, drawing }, options) {
     let { layout } = options;
     let world = reader.read(layout);
     let problems = reader.problems(layout);
@@ -55,7 +54,6 @@ export function createArranging({ stage, motion, canvas, reader, light, still, s
     const drawn = new Map(); // piece → where it is drawn, as long as that is not where it stands
     const press = { down: null, others: 0 };
     let nudge = null;
-    const drawing = createDrawing({ scene: stage.scene, invalidate: stage.invalidate });
     drawing.light(light);
 
     const floorNow = () => world.floors.find((f) => f.id === stage.view.floor()) ?? world.floors[0];
