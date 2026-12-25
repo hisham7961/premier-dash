@@ -14,6 +14,7 @@ final class PlaceEmployeeRequest extends FormRequest
     {
         return [
             'lock_version' => ['required', 'integer', 'min:1'],
+            'reason' => ['sometimes', 'nullable', 'string', 'max:1000'],
             'department_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'manager_user_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'manager_deployment_id' => ['sometimes', 'nullable', 'integer', 'min:1'],

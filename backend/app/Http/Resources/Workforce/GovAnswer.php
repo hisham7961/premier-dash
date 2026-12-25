@@ -23,6 +23,7 @@ use App\Domain\Workforce\Governance\WhoDecides;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Staff\StaffDesk;
 use App\Domain\Workforce\Staff\Terms;
+use App\Domain\Workforce\Studio\Comparison;
 use App\Http\Support\Refusal;
 use App\Http\Support\Requests\RequestInWords;
 use App\Models\Approval;
@@ -48,7 +49,7 @@ final readonly class GovAnswer
     private const NAMED = 12;
 
     public function __construct(
-        private ApprovalGate $gate, private WhoDecides $who, private RequestInWords $words, private HoldDesk $desk, private HoldBook $book, private StaffDesk $staff, private SkillCatalogue $skills, private OfficeLedger $ledger,
+        private ApprovalGate $gate, private WhoDecides $who, private RequestInWords $words, private HoldDesk $desk, private HoldBook $book, private StaffDesk $staff, private SkillCatalogue $skills, private OfficeLedger $ledger, private Comparison $comparison,
     ) {}
 
     /** @return array{key: string, name: string, name_ar: string} */
@@ -169,7 +170,7 @@ final readonly class GovAnswer
             return [
                 'kind' => 'version', 'id' => (int) $version->id, 'employee' => StaffAnswer::employee($version->deployment), 'state' => $version->state,
                 'number' => (int) $version->number, 'before' => $version->deployment->version?->number,
-                'changes' => $this->changes($now, $next), 'budget' => $next->budget, 'missing' => self::sentences($this->staff->missing($version)),
+                'changes' => $this->changes($now, $next), 'compared' => $this->comparison->of($version->deployment->version->terms ?? [], $version->terms, $office, $reader), 'budget' => $next->budget, 'missing' => self::sentences($this->staff->missing($version)),
                 'test' => ['passed' => $trial->passed, 'covers' => $this->skillsNamed($trial->covers), 'at' => $trial->at?->format(DATE_ATOM), 'why' => $trial->why === null ? null : self::sentences([$trial->why])[0]],
             ];
         }

@@ -10,7 +10,6 @@ use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\OrderDraft;
 use App\Domain\Workforce\Orders\OrderList;
-use App\Domain\Workforce\Orders\OrderRights;
 use App\Domain\Workforce\Orders\WhoIsMeant;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workforce\Board\GiveOrderRequest;
@@ -21,13 +20,14 @@ use App\Http\Support\WorkforceOrderView;
 use App\Models\Task;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
-use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /** The work of one office: the list, one of them whole, giving some, and every act on it. */
 final class OrdersController extends Controller
 {
+    use ActsOnOrders;
+
     public const WORDS = 'workforce_board';
 
     public function __construct(private readonly OrderBoard $board, private readonly EntityClock $clock) {}
@@ -154,39 +154,5 @@ final class OrdersController extends Controller
 
             return $other === null ? ['order_not_found'] : $this->board->needs($one, $other, $by, $request->validated('kind') ?? 'finished', $seen);
         });
-    }
-
-    /** @param  Closure(WorkforceOrder, ActingFor, int): list<string>  $act */
-    private function act(OrderActRequest $request, WorkforceOffice $office, int $number, string $name, Closure $act): JsonResponse
-    {
-        $order = $this->found($office, $number);
-        $seen = (int) $request->validated('seen');
-        $why = OrderRights::of($order, $request->user(), $office)->whyNot($name);
-
-        if ($why !== null) {
-            // Whoever looked at an older state is told that first: it says why the act is not offered any more.
-            $why = $why === OrderRights::NOT_NOW && $seen !== $order->lock_version ? OrderBoard::CHANGED : $why;
-
-            return Refusal::because([$why], self::WORDS, match ($why) {
-                OrderRights::NOT_YOURS => 403,
-                OrderBoard::CHANGED => 409,
-                default => 422,
-            });
-        }
-
-        $problems = $act($order, ActingFor::person($request->user(), $office), $seen);
-
-        return $problems === [] ? $this->told($request, $office, $this->found($office, $number)) : Refusal::because($problems, self::WORDS, $problems === [OrderBoard::CHANGED] ? 409 : 422);
-    }
-
-    private function found(WorkforceOffice $office, int $order): WorkforceOrder
-    {
-        return WorkforceOrder::query()->where('office_id', $office->id)->with(['task' => static fn ($task) => $task->withoutGlobalScopes()->with('assignee:id,name')])->findOrFail($order);
-    }
-
-    /** @param  array<string, mixed>  $meta */
-    private function told(Request $request, WorkforceOffice $office, WorkforceOrder $order, int $status = 200, array $meta = []): JsonResponse
-    {
-        return response()->json(['data' => WorkforceOrderView::whole($order, $office, $request->user())] + ($meta === [] ? [] : ['meta' => $meta]), $status);
     }
 }

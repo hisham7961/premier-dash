@@ -44,7 +44,7 @@ class WorkforceDeployment extends Model
 
     protected function casts(): array
     {
-        return ['office_id' => 'integer', 'employee_id' => 'integer', 'level' => 'integer', 'at_once' => 'integer', 'lock_version' => 'integer', 'state_at' => 'immutable_datetime', 'from_on' => 'immutable_date', 'until_on' => 'immutable_date'];
+        return ['office_id' => 'integer', 'begun_from' => 'array', 'employee_id' => 'integer', 'level' => 'integer', 'at_once' => 'integer', 'lock_version' => 'integer', 'state_at' => 'immutable_datetime', 'from_on' => 'immutable_date', 'until_on' => 'immutable_date'];
     }
 
     /** Whether somebody set it to work. That it works today as well is asked with {@see isAtWork()}. */

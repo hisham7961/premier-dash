@@ -1,0 +1,89 @@
+<script setup>
+/* One template of the office: its terms step by step, how it stands here, its versions and who was begun from it. */
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
+import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import RecordState from '../../../components/legal/RecordState.vue';
+import ResourceState from '../../../components/ResourceState.vue';
+import RoleStands from '../../../components/workforce/studio/RoleStands.vue';
+import StepsBoard from '../../../components/workforce/studio/StepsBoard.vue';
+import UiButton from '../../../components/UiButton.vue';
+import WhoLine from '../../../components/workforce/shared/WhoLine.vue';
+import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
+import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
+import { TERMS_OF, whoIs, withNamed } from '../../../lib/workforce/studio.js';
+import { formatDate } from '../../../lib/format.js';
+import { inLocale } from '../../../lib/bilingual.js';
+import { isolateFigures } from '../../../components/figureText.js';
+import { useDialog } from '../../../composables/useDialog.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useStudioWords } from '../../../composables/useStudioWords.js';
+import { useWorkforceApi, useWorkforceResource } from '../../../composables/useWorkforceView.js';
+
+const { t, locale } = useI18n();
+const word = (key, values) => t(`workforce.studio.templates.${key}`, values);
+const id = Number(useRoute().params.template);
+const api = useWorkforceApi();
+const record = useWorkforceResource((ask) => ask(`/studio/templates/${id}`));
+const told = computed(() => record.data.value?.data ?? null);
+const may = (act) => told.value?.may.includes(act) ?? false;
+const own = (row, what = 'name') => inLocale(row, what, locale.value);
+const { words, choices, office: here } = useStudioWords({ writes: () => may('change'), ready: () => told.value !== null });
+
+/** The same steps as an employee has, without its name and place, its money and the people in it. */
+const steps = computed(() => choices.value.steps.filter(({ key }) => key in TERMS_OF).map((one) => ({ ...one, ...(one.key === 'where' ? { name: word('madeFor'), name_ar: word('madeFor') } : {}), terms: Object.fromEntries(TERMS_OF[one.key].map((key) => [key, told.value.terms[key]])), missing: [], thoughts: [] })));
+const office = computed(() => ({ ...here.value, skills: withNamed(here.value.skills, told.value.names.skills), people: [], termsOnly: true, withoutMoney: true, keepsInstructions: told.value.has_instructions && told.value.terms.instructions === null }));
+
+async function send({ terms }) {
+    try {
+        await api.put(`/studio/templates/${id}`, { lock_version: told.value.lock_version, terms });
+    } finally {
+        await record.load();
+    }
+}
+const dialog = useDialog(() => record.load());
+const rename = () => dialog.ask({
+    title: word('rename'), action: t('app.save'), said: word('isSaved'),
+    fields: [{ key: 'title', type: 'both', label: word('title'), required: 'either' }, { key: 'about', type: 'bothLong', label: word('about') }],
+    held: { title: told.value.title, title_ar: told.value.title_ar, about: told.value.about, about_ar: told.value.about_ar },
+    send: ({ title, title_ar, about, about_ar }) => api.put(`/studio/templates/${id}`, { lock_version: told.value.lock_version, title_en: title ?? null, title_ar: title_ar ?? null, about_en: about ?? null, about_ar: about_ar ?? null }),
+});
+const turn = (act) => dialog.ask({ title: word(`${act}.title`, { name: own(told.value, 'title') }), body: word(`${act}.body`), action: word(`${act}.act`), said: word(`${act}.done`), danger: act === 'close', send: () => api.post(`/studio/templates/${id}/${act}`, { lock_version: told.value.lock_version }) });
+</script>
+
+<template>
+  <WorkforcePage :title="told ? own(told, 'title') : t('workforce.studio.pages.template')" :subtitle="told ? own(told, 'about') : null">
+    <template v-if="told" #actions>
+      <UiButton v-if="may('close')" variant="ghost" @click="turn('close')">{{ word('close.act') }}</UiButton>
+      <UiButton v-if="may('reopen')" @click="turn('reopen')">{{ word('reopen.act') }}</UiButton>
+      <UiButton v-if="may('change')" @click="rename">{{ word('rename') }}</UiButton>
+      <OpenableLink v-if="may('begin')" class="way" :to="{ path: '/workforce/studio/new', query: { from: `template:${id}` } }">{{ word('begin') }}</OpenableLink>
+    </template>
+    <RecordState page :resource="record" :title="word('notThere')" :body="word('notThereBody')">
+      <div v-if="told" class="template">
+        <div class="template__steps">
+          <p v-if="told.closed_at" class="quiet" role="status">{{ word('isClosed', { when: formatDate(told.closed_at, locale) }) }}</p>
+          <p v-else-if="may('change')" class="quiet">{{ word('changeNote') }}</p>
+          <ResourceState :resource="words" :rows="8"><StepsBoard v-if="choices" :steps="steps" :choices="choices" :office="office" :names="told.names" :writes="may('change')" :send="send" /></ResourceState>
+        </div>
+        <aside class="template__beside">
+          <WorkforceRegion :title="t('workforce.studio.new.needs')"><RoleStands :role="told.here" /></WorkforceRegion>
+          <WorkforceRegion :title="word('employees')" :is-empty="() => told.employees.length === 0" :empty="word('noEmployees')"><ul><li v-for="one in told.employees" :key="one.id"><WhoLine :who="whoIs(one)" /></li></ul></WorkforceRegion>
+          <WorkforceRegion :title="word('versions')"><ul><li v-for="one in told.versions" :key="one.number">{{ isolateFigures(word('versionBy', { n: one.number, name: own(one.made_by) ?? '', when: formatDate(one.at, locale) })) }}</li></ul></WorkforceRegion>
+        </aside>
+      </div>
+    </RecordState>
+    <LegalDialog :dialog="dialog" />
+  </WorkforcePage>
+</template>
+
+<style scoped>
+.template { display: grid; grid-template-columns: minmax(0, 7fr) minmax(260px, 3fr); gap: 28px 40px; align-items: start; }
+.template__steps { min-width: 0; }
+.template__beside { display: grid; gap: 24px; min-width: 0; padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.template__beside ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; line-height: 1.7; }
+.quiet { margin: 0 0 8px; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
+@media (max-width: 1100px) { .template { grid-template-columns: minmax(0, 1fr); } }
+</style>

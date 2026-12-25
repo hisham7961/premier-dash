@@ -15,6 +15,7 @@ import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import WhoWorksOn from '../../../components/workforce/shared/WhoWorksOn.vue';
 import { isUnderWay, mayBeWritten, titleOf, saidToTheReader } from '../../../lib/strategy/board.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
@@ -64,6 +65,7 @@ const at = (name) => ({ query: { ...(route.query.entity ? { entity: route.query.
   <RecordState page :resource="read" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="titleOf(one, locale)" :subtitle="sentenceOf(one.kind_name, locale)">
       <DecisionStanding :one="one" :may-prepare="mayPrepare" :forms="forms" @ask="ask" @done="done" />
+      <WhoWorksOn kind="decision" :which="one.id" />
       <div class="tabs"><SegmentedTabs :options="tabs" :model-value="tab" :aria-label="word('view')" @update:model-value="router.replace(at($event))" /></div>
       <DecisionContent v-if="tab === 'question'" :version="one.version" :evidence="`/decisions/${one.id}/evidence`" :material="material" :may-write="mayWrite" @ask="ask" />
       <DecisionHearings v-else-if="tab === 'board'" :one="one" />
