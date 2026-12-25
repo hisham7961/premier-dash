@@ -27,6 +27,8 @@ final class TakeUpAgain implements ShouldBeUnique, ShouldQueue
 
     public int $tries = 1;
 
+    public int $timeout = 60;
+
     public function __construct(public readonly ?int $office)
     {
         $this->onQueue('workforce');

@@ -58,6 +58,8 @@ return [
             'analysis' => ['prepare' => 'Writing plans and saying how they go'],
         ],
         'workforce' => [
+            'tower' => ['costs' => 'What the day cost'],
+            'schedules' => ['set' => 'Setting schedules and quiet hours', 'item' => ['set' => 'Changing this schedule']],
             'skill' => ['review' => 'Reviewing skills'],
             'group' => 'The office of a group',
             'performance' => ['item' => ['costs' => 'What the work cost'], 'costs' => 'What the work cost', 'advice' => ['staff' => 'Changing the staff']],
