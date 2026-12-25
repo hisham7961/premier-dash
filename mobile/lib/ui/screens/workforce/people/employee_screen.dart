@@ -22,12 +22,15 @@ import '../../strategy/parts/listing.dart' show CenterTabs;
 import '../../strategy/parts/record.dart' show RecordSection;
 import '../../strategy/parts/words.dart' show countOf;
 import '../closed_office.dart' show listOfActs;
+import '../cost/cost_parts.dart' show CostOf;
 import '../parts/amounts.dart';
 import '../parts/asking.dart';
 import '../parts/foot.dart';
 import '../parts/moments.dart';
 import '../parts/states.dart';
 import '../parts/who.dart';
+import '../work/give_work.dart' show giveWork;
+import '../work/work_of_somebody.dart';
 import '../workforce_links.dart';
 import '../workforce_page.dart';
 import 'employee_parts.dart';
@@ -76,12 +79,46 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
           load: () => staff.employee(widget.id),
           builder: (context, one) => SaysItsActs(
             _foot,
-            acts: _EmployeeActs(staff, one, subject, widget.filters.workforce).of(context),
+            acts: [
+              if (one['state'] != 'retired' && (widget.auth.user?.can('workforce.assign') ?? false))
+                PageAct.taking(
+                  _t(Strings.of(context), 'give'),
+                  (page) => giveWork(
+                    page,
+                    auth: widget.auth,
+                    filters: widget.filters,
+                    to: 'd${widget.id}',
+                  ),
+                ),
+              ..._EmployeeActs(staff, one, subject, widget.filters.workforce).of(context),
+            ],
             child: _Record(
               one,
               staff: staff,
               desk: subject.desk,
               tap: _tap(context, subject),
+              ofWork: [
+                WorkOfSomebody(
+                  'd${widget.id}',
+                  words: 'employee',
+                  office: subject,
+                  auth: widget.auth,
+                  filters: widget.filters,
+                ),
+                ResultsOfSomebody(
+                  'd${widget.id}',
+                  office: subject,
+                  auth: widget.auth,
+                  filters: widget.filters,
+                ),
+              ],
+              cost: CostOf(
+                'deployment',
+                widget.id,
+                office: subject,
+                auth: widget.auth,
+                filters: widget.filters,
+              ),
               isPart: _part,
               onPart: (part) => setState(() => _part = part),
             ),
@@ -108,6 +145,8 @@ class _Record extends StatelessWidget {
     required this.staff,
     required this.desk,
     required this.tap,
+    required this.ofWork,
+    required this.cost,
     required this.isPart,
     required this.onPart,
   });
@@ -120,6 +159,10 @@ class _Record extends StatelessWidget {
   final String isPart;
   final ValueChanged<String> onPart;
   final VoidCallback? Function(String? link) tap;
+
+  /// What it has in hand and what came of it, and what its work cost.
+  final List<Widget> ofWork;
+  final Widget cost;
 
   @override
   Widget build(BuildContext context) {
@@ -158,10 +201,12 @@ class _Record extends StatelessWidget {
     if (mapOrNull(one['open_version']) case final version?)
       _version(context, strings, version, _t(strings, 'openVersion')),
     _skills(context, strings),
+    cost,
   ];
 
   List<Widget> _now(BuildContext context, Strings strings) => [
     if (one['officer'] != null) OfficerPart(staff, deployment: idOf(one['id']), tap: tap),
+    ...ofWork,
     _place(context, strings),
     for (final part in const ['manages', 'reviews'])
       if (listOf(one[part]).isNotEmpty)

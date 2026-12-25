@@ -12,7 +12,7 @@ import '../../../../models/papers.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart' show FewRows, StateChip;
-import '../../legal/paper_pieces.dart' show QuoteText;
+import '../../legal/paper_pieces.dart' show LinkText, QuoteText;
 import '../../strategy/parts/words.dart' show countOf;
 import '../cost/cost_words.dart' show amountSaid;
 import '../parts/asking.dart' show QuietLine;
@@ -61,10 +61,13 @@ String resultValue(BuildContext context, Object? value, {String kind = 'figure'}
 }
 
 class ResultInWhole extends StatelessWidget {
-  const ResultInWhole(this.result, {super.key});
+  const ResultInWhole(this.result, {super.key, this.tap});
 
   /// The `content` of a result in a review, which has the shape of `GET results/{id}`.
   final Json result;
+
+  /// Opens what a row of a table names. Without it, or where this app has no such page, nothing is shown.
+  final VoidCallback? Function(String? link)? tap;
 
   static const _signals = {'urgent': Signal.danger, 'notable': Signal.warning};
 
@@ -141,7 +144,7 @@ class ResultInWhole extends StatelessWidget {
                 ],
               ),
           ]),
-        for (final table in rowsOf(result['tables'])) _Table(table),
+        for (final table in rowsOf(result['tables'])) _Table(table, tap: tap),
         if (rowsOf(result['advice']) case final advice when advice.isNotEmpty)
           part(t('advice'), [
             for (final one in advice) ProseText(saidIn(strings, one['words']) ?? ''),
@@ -208,9 +211,10 @@ class ResultInWhole extends StatelessWidget {
 
 /// A table on a narrow window: a row for each of its rows, named by the first column, with the others under it.
 class _Table extends StatelessWidget {
-  const _Table(this.table);
+  const _Table(this.table, {this.tap});
 
   final Json table;
+  final VoidCallback? Function(String? link)? tap;
 
   @override
   Widget build(BuildContext context) {
@@ -246,7 +250,10 @@ class _Table extends StatelessWidget {
                         ?.copyWith(fontWeight: FontWeight.w600),
                   ),
                   for (final column in columns.skip(1))
-                    if (cell(row, column) case final said when said.isNotEmpty)
+                    if (column['kind'] == 'link') ...[
+                      if (tap?.call(row[column['key']] as String?) case final open?)
+                        LinkText(_say(strings, 'open'), onTap: open),
+                    ] else if (cell(row, column) case final said when said.isNotEmpty)
                       QuietLine('${saidIn(strings, column['label']) ?? ''}: $said'),
                 ],
               ),

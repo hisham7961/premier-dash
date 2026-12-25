@@ -1,0 +1,1414 @@
+{
+ "/workforce/offices/21/tasks/board": {
+  "data": {
+   "yours": [
+    {
+     "what": "asks_you",
+     "label": "Asks you a question",
+     "label_ar": "سؤال لك",
+     "total": 1,
+     "rows": [
+      {
+       "id": 104,
+       "from": "workforce",
+       "kind": "general",
+       "title": "أرقام الربع الأخير",
+       "is_closed_to_you": false,
+       "state": "open",
+       "reason": null,
+       "due": "2026-12-28",
+       "holder": null,
+       "who": {
+        "id": "d12",
+        "being": "ai",
+        "title": "Financial analyst",
+        "title_ar": "محللة مالية",
+        "state": "active",
+        "department": null,
+        "name": "Nour",
+        "name_ar": "نور",
+        "photo": null,
+        "to": "/workforce/employees/12"
+       },
+       "order_id": 4,
+       "order": {
+        "id": 4,
+        "office_id": 21,
+        "task_id": 104,
+        "title": "أرقام الربع الأخير",
+        "title_ar": null,
+        "is_closed_to_you": false,
+        "who": {
+         "id": "d12",
+         "being": "ai",
+         "title": "Financial analyst",
+         "title_ar": "محللة مالية",
+         "state": "active",
+         "department": null,
+         "name": "Nour",
+         "name_ar": "نور",
+         "photo": null,
+         "to": "/workforce/employees/12"
+        },
+        "department": null,
+        "stage": "needs_answer",
+        "task_state": "open",
+        "why": null,
+        "note": null,
+        "since": "2026-12-21T08:00:00Z",
+        "steps_done": null,
+        "steps_known": null,
+        "due": "2026-12-28",
+        "due_zone": "Asia/Kuwait",
+        "is_overdue": false,
+        "priority": "normal",
+        "risk": "routine",
+        "project_id": null,
+        "parent_id": null,
+        "at": "2026-12-21T08:00:00Z",
+        "seen": 3,
+        "plan_version": 1,
+        "to": "/workforce/work/4"
+       },
+       "to": "/workforce/work/4"
+      }
+     ]
+    },
+    {
+     "what": "to_approve",
+     "label": "Waits for your approval",
+     "label_ar": "بانتظار موافقتك",
+     "total": 0,
+     "rows": []
+    },
+    {
+     "what": "to_review",
+     "label": "To be looked at by you",
+     "label_ar": "بانتظار مراجعتك",
+     "total": 0,
+     "rows": []
+    },
+    {
+     "what": "yours",
+     "label": "Yours to do",
+     "label_ar": "عليك",
+     "total": 0,
+     "rows": []
+    },
+    {
+     "what": "stands_still",
+     "label": "Stands still",
+     "label_ar": "متوقف",
+     "total": 0,
+     "rows": []
+    }
+   ],
+   "parts": [
+    {
+     "part": "now",
+     "total": 1,
+     "rows": [
+      {
+       "id": 105,
+       "from": "workforce",
+       "kind": "general",
+       "title": "تكلفة التوصيل",
+       "is_closed_to_you": false,
+       "state": "open",
+       "reason": null,
+       "due": "2026-12-28",
+       "holder": null,
+       "who": {
+        "id": "d12",
+        "being": "ai",
+        "title": "Financial analyst",
+        "title_ar": "محللة مالية",
+        "state": "active",
+        "department": null,
+        "name": "Nour",
+        "name_ar": "نور",
+        "photo": null,
+        "to": "/workforce/employees/12"
+       },
+       "order_id": 5,
+       "order": {
+        "id": 5,
+        "office_id": 21,
+        "task_id": 105,
+        "title": "تكلفة التوصيل",
+        "title_ar": null,
+        "is_closed_to_you": false,
+        "who": {
+         "id": "d12",
+         "being": "ai",
+         "title": "Financial analyst",
+         "title_ar": "محللة مالية",
+         "state": "active",
+         "department": null,
+         "name": "Nour",
+         "name_ar": "نور",
+         "photo": null,
+         "to": "/workforce/employees/12"
+        },
+        "department": null,
+        "stage": "running",
+        "task_state": "open",
+        "why": null,
+        "note": null,
+        "since": "2026-12-21T08:00:00Z",
+        "steps_done": 2,
+        "steps_known": 6,
+        "due": "2026-12-28",
+        "due_zone": "Asia/Kuwait",
+        "is_overdue": false,
+        "priority": "normal",
+        "risk": "routine",
+        "project_id": null,
+        "parent_id": null,
+        "at": "2026-12-21T08:00:00Z",
+        "seen": 3,
+        "plan_version": 1,
+        "to": "/workforce/work/5"
+       },
+       "to": "/workforce/work/5"
+      }
+     ]
+    },
+    {
+     "part": "held_up",
+     "total": 11,
+     "rows": [
+      {
+       "id": 104,
+       "from": "workforce",
+       "kind": "general",
+       "title": "أرقام الربع الأخير",
+       "is_closed_to_you": false,
+       "state": "open",
+       "reason": null,
+       "due": "2026-12-28",
+       "holder": null,
+       "who": {
+        "id": "d12",
+        "being": "ai",
+        "title": "Financial analyst",
+        "title_ar": "محللة مالية",
+        "state": "active",
+        "department": null,
+        "name": "Nour",
+        "name_ar": "نور",
+        "photo": null,
+        "to": "/workforce/employees/12"
+       },
+       "order_id": 4,
+       "order": {
+        "id": 4,
+        "office_id": 21,
+        "task_id": 104,
+        "title": "أرقام الربع الأخير",
+        "title_ar": null,
+        "is_closed_to_you": false,
+        "who": {
+         "id": "d12",
+         "being": "ai",
+         "title": "Financial analyst",
+         "title_ar": "محللة مالية",
+         "state": "active",
+         "department": null,
+         "name": "Nour",
+         "name_ar": "نور",
+         "photo": null,
+         "to": "/workforce/employees/12"
+        },
+        "department": null,
+        "stage": "needs_answer",
+        "task_state": "open",
+        "why": null,
+        "note": null,
+        "since": "2026-12-21T08:00:00Z",
+        "steps_done": null,
+        "steps_known": null,
+        "due": "2026-12-28",
+        "due_zone": "Asia/Kuwait",
+        "is_overdue": false,
+        "priority": "normal",
+        "risk": "routine",
+        "project_id": null,
+        "parent_id": null,
+        "at": "2026-12-21T08:00:00Z",
+        "seen": 3,
+        "plan_version": 1,
+        "to": "/workforce/work/4"
+       },
+       "to": "/workforce/work/4"
+      },
+      {
+       "id": 501,
+       "from": "law",
+       "kind": "renewal",
+       "title": "رخصة المخزن",
+       "is_closed_to_you": false,
+       "state": "blocked",
+       "reason": "بانتظار الوزارة",
+       "due": "2026-12-24",
+       "holder": {
+        "id": "u7",
+        "being": "human",
+        "title": "Accountant",
+        "title_ar": "محاسبة",
+        "state": null,
+        "department": null,
+        "name": "Rana Example",
+        "name_ar": "رنا مثال",
+        "photo": null,
+        "to": "/workforce/colleagues/7"
+       },
+       "who": {
+        "id": "u7",
+        "being": "human",
+        "title": "Accountant",
+        "title_ar": "محاسبة",
+        "state": null,
+        "department": null,
+        "name": "Rana Example",
+        "name_ar": "رنا مثال",
+        "photo": null,
+        "to": "/workforce/colleagues/7"
+       },
+       "order_id": null,
+       "order": null,
+       "to": "/legal/status/4"
+      }
+     ]
+    },
+    {
+     "part": "next",
+     "total": 2,
+     "rows": [
+      {
+       "id": 502,
+       "from": "strategy",
+       "kind": "research",
+       "title": "قراءة سوق جدة",
+       "is_closed_to_you": false,
+       "state": "open",
+       "reason": null,
+       "due": null,
+       "holder": null,
+       "who": null,
+       "order_id": null,
+       "order": null,
+       "to": "/strategy/plans/9"
+      },
+      {
+       "id": 106,
+       "from": "workforce",
+       "kind": "general",
+       "title": null,
+       "is_closed_to_you": true,
+       "state": "open",
+       "reason": null,
+       "due": "2026-12-28",
+       "holder": null,
+       "who": {
+        "id": "u7",
+        "being": "human",
+        "title": "Accountant",
+        "title_ar": "محاسبة",
+        "state": null,
+        "department": null,
+        "name": "Rana Example",
+        "name_ar": "رنا مثال",
+        "photo": null,
+        "to": "/workforce/colleagues/7"
+       },
+       "order_id": 6,
+       "order": {
+        "id": 6,
+        "office_id": 21,
+        "task_id": 106,
+        "title": null,
+        "title_ar": null,
+        "is_closed_to_you": true,
+        "who": {
+         "id": "u7",
+         "being": "human",
+         "title": "Accountant",
+         "title_ar": "محاسبة",
+         "state": null,
+         "department": null,
+         "name": "Rana Example",
+         "name_ar": "رنا مثال",
+         "photo": null,
+         "to": "/workforce/colleagues/7"
+        },
+        "department": null,
+        "stage": "running",
+        "task_state": "open",
+        "why": null,
+        "note": null,
+        "since": "2026-12-21T08:00:00Z",
+        "steps_done": null,
+        "steps_known": null,
+        "due": "2026-12-28",
+        "due_zone": "Asia/Kuwait",
+        "is_overdue": false,
+        "priority": "normal",
+        "risk": "routine",
+        "project_id": null,
+        "parent_id": null,
+        "at": "2026-12-21T08:00:00Z",
+        "seen": 3,
+        "plan_version": 1,
+        "to": "/workforce/work/6"
+       },
+       "to": null
+      }
+     ]
+    },
+    {
+     "part": "done",
+     "total": 0,
+     "rows": []
+    }
+   ]
+  },
+  "meta": {
+   "most": 8,
+   "may": [
+    "give"
+   ],
+   "as_of": "2026-12-22T09:00:00Z"
+  }
+ },
+ "/workforce/offices/21/tasks": {
+  "data": [
+   {
+    "id": 105,
+    "from": "workforce",
+    "kind": "general",
+    "title": "تكلفة التوصيل",
+    "is_closed_to_you": false,
+    "state": "open",
+    "reason": null,
+    "due": "2026-12-28",
+    "holder": null,
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "title": "Financial analyst",
+     "title_ar": "محللة مالية",
+     "state": "active",
+     "department": null,
+     "name": "Nour",
+     "name_ar": "نور",
+     "photo": null,
+     "to": "/workforce/employees/12"
+    },
+    "order_id": 5,
+    "order": {
+     "id": 5,
+     "office_id": 21,
+     "task_id": 105,
+     "title": "تكلفة التوصيل",
+     "title_ar": null,
+     "is_closed_to_you": false,
+     "who": {
+      "id": "d12",
+      "being": "ai",
+      "title": "Financial analyst",
+      "title_ar": "محللة مالية",
+      "state": "active",
+      "department": null,
+      "name": "Nour",
+      "name_ar": "نور",
+      "photo": null,
+      "to": "/workforce/employees/12"
+     },
+     "department": null,
+     "stage": "running",
+     "task_state": "open",
+     "why": null,
+     "note": null,
+     "since": "2026-12-21T08:00:00Z",
+     "steps_done": 2,
+     "steps_known": 6,
+     "due": "2026-12-28",
+     "due_zone": "Asia/Kuwait",
+     "is_overdue": false,
+     "priority": "normal",
+     "risk": "routine",
+     "project_id": null,
+     "parent_id": null,
+     "at": "2026-12-21T08:00:00Z",
+     "seen": 3,
+     "plan_version": 1,
+     "to": "/workforce/work/5"
+    },
+    "to": "/workforce/work/5"
+   },
+   {
+    "id": 501,
+    "from": "law",
+    "kind": "renewal",
+    "title": "رخصة المخزن",
+    "is_closed_to_you": false,
+    "state": "blocked",
+    "reason": "بانتظار الوزارة",
+    "due": "2026-12-24",
+    "holder": {
+     "id": "u7",
+     "being": "human",
+     "title": "Accountant",
+     "title_ar": "محاسبة",
+     "state": null,
+     "department": null,
+     "name": "Rana Example",
+     "name_ar": "رنا مثال",
+     "photo": null,
+     "to": "/workforce/colleagues/7"
+    },
+    "who": {
+     "id": "u7",
+     "being": "human",
+     "title": "Accountant",
+     "title_ar": "محاسبة",
+     "state": null,
+     "department": null,
+     "name": "Rana Example",
+     "name_ar": "رنا مثال",
+     "photo": null,
+     "to": "/workforce/colleagues/7"
+    },
+    "order_id": null,
+    "order": null,
+    "to": "/legal/status/4"
+   },
+   {
+    "id": 502,
+    "from": "strategy",
+    "kind": "research",
+    "title": "قراءة سوق جدة",
+    "is_closed_to_you": false,
+    "state": "open",
+    "reason": null,
+    "due": null,
+    "holder": null,
+    "who": null,
+    "order_id": null,
+    "order": null,
+    "to": "/strategy/plans/9"
+   }
+  ],
+  "meta": {
+   "total": 3,
+   "page": 1,
+   "pages": 1,
+   "may": [
+    "give"
+   ]
+  }
+ },
+ "/workforce/offices/21/orders": {
+  "data": [
+   {
+    "id": 5,
+    "office_id": 21,
+    "task_id": 105,
+    "title": "تكلفة التوصيل",
+    "title_ar": null,
+    "is_closed_to_you": false,
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "title": "Financial analyst",
+     "title_ar": "محللة مالية",
+     "state": "active",
+     "department": null,
+     "name": "Nour",
+     "name_ar": "نور",
+     "photo": null,
+     "to": "/workforce/employees/12"
+    },
+    "department": null,
+    "stage": "running",
+    "task_state": "open",
+    "why": null,
+    "note": null,
+    "since": "2026-12-21T08:00:00Z",
+    "steps_done": 2,
+    "steps_known": 6,
+    "due": "2026-12-28",
+    "due_zone": "Asia/Kuwait",
+    "is_overdue": false,
+    "priority": "normal",
+    "risk": "routine",
+    "project_id": null,
+    "parent_id": null,
+    "at": "2026-12-21T08:00:00Z",
+    "seen": 3,
+    "plan_version": 1,
+    "to": "/workforce/work/5"
+   }
+  ],
+  "meta": {
+   "total": 1,
+   "page": 1,
+   "pages": 1
+  }
+ },
+ "/workforce/offices/21/orders/4": {
+  "data": {
+   "id": 4,
+   "office_id": 21,
+   "task_id": 104,
+   "title": "أرقام الربع الأخير",
+   "title_ar": null,
+   "is_closed_to_you": false,
+   "who": {
+    "id": "d12",
+    "being": "ai",
+    "title": "Financial analyst",
+    "title_ar": "محللة مالية",
+    "state": "active",
+    "department": null,
+    "name": "Nour",
+    "name_ar": "نور",
+    "photo": null,
+    "to": "/workforce/employees/12"
+   },
+   "department": null,
+   "stage": "running",
+   "task_state": "open",
+   "why": null,
+   "note": null,
+   "since": "2026-12-21T08:00:00Z",
+   "steps_done": null,
+   "steps_known": null,
+   "due": "2026-12-28",
+   "due_zone": "Asia/Kuwait",
+   "is_overdue": false,
+   "priority": "normal",
+   "risk": "routine",
+   "project_id": null,
+   "parent_id": null,
+   "at": "2026-12-21T08:00:00Z",
+   "seen": 3,
+   "plan_version": 1,
+   "to": "/workforce/work/4",
+   "detail": null,
+   "kind": "direct",
+   "purpose": "معرفة سبب انخفاض هامش الربح",
+   "input": {
+    "period": {
+     "from": "2026-10-01",
+     "to": "2026-12-20"
+    }
+   },
+   "expects": {
+    "result": "جواب في أسطر"
+   },
+   "sources": [],
+   "expected_outcome": null,
+   "look_on": null,
+   "skill": null,
+   "playbook": null,
+   "limits": {},
+   "attempts": 1,
+   "version": 2,
+   "asked_by": {
+    "id": "u7",
+    "being": "human",
+    "title": "Accountant",
+    "title_ar": "محاسبة",
+    "state": null,
+    "department": null,
+    "name": "Rana Example",
+    "name_ar": "رنا مثال",
+    "photo": null,
+    "to": "/workforce/colleagues/7"
+   },
+   "on_behalf_of": {
+    "id": "u7",
+    "being": "human",
+    "title": "Accountant",
+    "title_ar": "محاسبة",
+    "state": null,
+    "department": null,
+    "name": "Rana Example",
+    "name_ar": "رنا مثال",
+    "photo": null,
+    "to": "/workforce/colleagues/7"
+   },
+   "responsible": {
+    "id": "u7",
+    "being": "human",
+    "title": "Accountant",
+    "title_ar": "محاسبة",
+    "state": null,
+    "department": null,
+    "name": "Rana Example",
+    "name_ar": "رنا مثال",
+    "photo": null,
+    "to": "/workforce/colleagues/7"
+   },
+   "reviewer": null,
+   "came_from": null,
+   "about": null,
+   "needs_permissions": [],
+   "parent": null,
+   "children": [],
+   "needs": [],
+   "holds_up": [],
+   "waits_for": null,
+   "decided_at": null,
+   "run": {
+    "id": 31,
+    "state": "running",
+    "steps_done": 1,
+    "steps_known": 3,
+    "heard_at": "2026-12-22T08:59:00Z"
+   },
+   "links": [],
+   "aims": [
+    {
+     "number": 1,
+     "purpose": "معرفة سبب انخفاض هامش الربح",
+     "input": {},
+     "expects": {},
+     "due": null,
+     "why": null,
+     "by": {
+      "id": "u7",
+      "being": "human",
+      "title": "Accountant",
+      "title_ar": "محاسبة",
+      "state": null,
+      "department": null,
+      "name": "Rana Example",
+      "name_ar": "رنا مثال",
+      "photo": null,
+      "to": "/workforce/colleagues/7"
+     },
+     "at": "2026-12-21T08:00:00Z"
+    }
+   ],
+   "said": [],
+   "trail": [
+    {
+     "id": 1,
+     "seq": 1,
+     "type": "order.given",
+     "at": "2026-12-21T08:00:00Z",
+     "who": {
+      "id": "u7",
+      "being": "human",
+      "title": "Accountant",
+      "title_ar": "محاسبة",
+      "state": null,
+      "department": null,
+      "name": "Rana Example",
+      "name_ar": "رنا مثال",
+      "photo": null,
+      "to": "/workforce/colleagues/7"
+     },
+     "about": null,
+     "facts": [],
+     "why": null
+    }
+   ],
+   "may": [
+    "redirect",
+    "reassign",
+    "pause",
+    "cancel"
+   ]
+  }
+ },
+ "/workforce/offices/21/orders/4/runs": {
+  "data": [
+   {
+    "id": 31,
+    "number": 2,
+    "state": "running",
+    "plan_version": 1,
+    "employee_version": 2,
+    "steps_done": 1,
+    "steps_known": 3,
+    "step": "Margins",
+    "heard_at": "2026-12-22T08:59:00Z",
+    "not_before": null,
+    "why": null,
+    "outcome": null,
+    "asked": null,
+    "cost": null,
+    "began_at": "2026-12-21T08:00:00Z",
+    "ended_at": null,
+    "steps": [
+     {
+      "position": 1,
+      "kind": "skill",
+      "title": "Sales by month",
+      "title_ar": "المبيعات شهراً بشهر",
+      "state": "done",
+      "why": null,
+      "tries": 1,
+      "began_at": null,
+      "ended_at": "2026-12-21T08:00:00Z",
+      "gave": {
+       "figures": 4,
+       "tables": 1,
+       "findings": 0,
+       "sources": 2,
+       "unknown": 1
+      },
+      "is_closed_to_you": false,
+      "is_kept_from_before": false,
+      "may_be_missing": false
+     },
+     {
+      "position": 2,
+      "kind": "skill",
+      "title": "Margins",
+      "title_ar": "هامش الربح",
+      "state": "running",
+      "why": null,
+      "tries": 2,
+      "began_at": "2026-12-21T08:00:00Z",
+      "ended_at": null,
+      "gave": null,
+      "is_closed_to_you": false,
+      "is_kept_from_before": false,
+      "may_be_missing": false
+     },
+     {
+      "position": 3,
+      "kind": "words",
+      "title": "Words of a model",
+      "title_ar": "صياغة نموذج",
+      "state": "waiting",
+      "why": null,
+      "tries": 1,
+      "began_at": null,
+      "ended_at": null,
+      "gave": null,
+      "is_closed_to_you": false,
+      "is_kept_from_before": false,
+      "may_be_missing": true
+     }
+    ]
+   },
+   {
+    "id": 30,
+    "number": 1,
+    "state": "over",
+    "plan_version": 1,
+    "employee_version": 2,
+    "steps_done": 1,
+    "steps_known": 3,
+    "step": "Margins",
+    "heard_at": "2026-12-22T08:59:00Z",
+    "not_before": null,
+    "why": {
+     "key": "source_is_silent",
+     "text": "A source did not answer.",
+     "text_ar": "لم يجب أحد المصادر."
+    },
+    "outcome": "failed",
+    "asked": null,
+    "cost": null,
+    "began_at": "2026-12-21T08:00:00Z",
+    "ended_at": null,
+    "steps": [
+     {
+      "position": 1,
+      "kind": "skill",
+      "title": "Sales by month",
+      "title_ar": "المبيعات شهراً بشهر",
+      "state": "done",
+      "why": null,
+      "tries": 1,
+      "began_at": null,
+      "ended_at": "2026-12-21T08:00:00Z",
+      "gave": {
+       "figures": 4,
+       "tables": 1,
+       "findings": 0,
+       "sources": 2,
+       "unknown": 1
+      },
+      "is_closed_to_you": false,
+      "is_kept_from_before": false,
+      "may_be_missing": false
+     },
+     {
+      "position": 2,
+      "kind": "skill",
+      "title": "Margins",
+      "title_ar": "هامش الربح",
+      "state": "running",
+      "why": null,
+      "tries": 2,
+      "began_at": "2026-12-21T08:00:00Z",
+      "ended_at": null,
+      "gave": null,
+      "is_closed_to_you": false,
+      "is_kept_from_before": false,
+      "may_be_missing": false
+     },
+     {
+      "position": 3,
+      "kind": "words",
+      "title": "Words of a model",
+      "title_ar": "صياغة نموذج",
+      "state": "waiting",
+      "why": null,
+      "tries": 1,
+      "began_at": null,
+      "ended_at": null,
+      "gave": null,
+      "is_closed_to_you": false,
+      "is_kept_from_before": false,
+      "may_be_missing": true
+     }
+    ]
+   }
+  ],
+  "meta": {
+   "asks": null,
+   "may": [],
+   "seen": 3
+  }
+ },
+ "/workforce/offices/21/orders/4/runs/31": {
+  "data": {
+   "id": 31,
+   "number": 2,
+   "state": "running",
+   "plan_version": 1,
+   "employee_version": 2,
+   "steps_done": 1,
+   "steps_known": 3,
+   "step": "Margins",
+   "heard_at": "2026-12-22T08:59:00Z",
+   "not_before": null,
+   "why": null,
+   "outcome": null,
+   "asked": null,
+   "cost": null,
+   "began_at": "2026-12-21T08:00:00Z",
+   "ended_at": null,
+   "steps": [
+    {
+     "position": 1,
+     "kind": "skill",
+     "title": "Sales by month",
+     "title_ar": "المبيعات شهراً بشهر",
+     "state": "done",
+     "why": null,
+     "tries": 1,
+     "began_at": null,
+     "ended_at": "2026-12-21T08:00:00Z",
+     "gave": {
+      "figures": 4,
+      "tables": 1,
+      "findings": 0,
+      "sources": 2,
+      "unknown": 1
+     },
+     "is_closed_to_you": false,
+     "is_kept_from_before": false,
+     "may_be_missing": false
+    },
+    {
+     "position": 2,
+     "kind": "skill",
+     "title": "Margins",
+     "title_ar": "هامش الربح",
+     "state": "running",
+     "why": null,
+     "tries": 2,
+     "began_at": "2026-12-21T08:00:00Z",
+     "ended_at": null,
+     "gave": null,
+     "is_closed_to_you": false,
+     "is_kept_from_before": false,
+     "may_be_missing": false
+    },
+    {
+     "position": 3,
+     "kind": "words",
+     "title": "Words of a model",
+     "title_ar": "صياغة نموذج",
+     "state": "waiting",
+     "why": null,
+     "tries": 1,
+     "began_at": null,
+     "ended_at": null,
+     "gave": null,
+     "is_closed_to_you": false,
+     "is_kept_from_before": false,
+     "may_be_missing": true
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/results": {
+  "data": [
+   {
+    "id": 9,
+    "order_id": 4,
+    "run_id": 31,
+    "number": 1,
+    "form": "report",
+    "title": "أرقام الربع الأخير",
+    "is_closed_to_you": false,
+    "state": "passed",
+    "state_text": {
+     "key": "passed",
+     "text": "passed",
+     "text_ar": "passed"
+    },
+    "why": null,
+    "is_final": true,
+    "first_line": {
+     "text": "The margin fell by 2.4%.",
+     "text_ar": "انخفض هامش الربح بنسبة 2.4%."
+    },
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "title": "Financial analyst",
+     "title_ar": "محللة مالية",
+     "state": "active",
+     "department": null,
+     "name": "Nour",
+     "name_ar": "نور",
+     "photo": null,
+     "to": "/workforce/employees/12"
+    },
+    "plan_version": 1,
+    "is_of_a_former_aim": false,
+    "at": "2026-12-21T08:00:00Z",
+    "to": "/workforce/results/9",
+    "to_order": "/workforce/work/4",
+    "to_review": null
+   },
+   {
+    "id": 8,
+    "order_id": 4,
+    "run_id": 31,
+    "number": 1,
+    "form": "report",
+    "title": "أرقام الربع الأخير",
+    "is_closed_to_you": false,
+    "state": "in_review",
+    "state_text": {
+     "key": "in_review",
+     "text": "in_review",
+     "text_ar": "in_review"
+    },
+    "why": null,
+    "is_final": false,
+    "first_line": {
+     "text": "The margin fell by 2.4%.",
+     "text_ar": "انخفض هامش الربح بنسبة 2.4%."
+    },
+    "who": {
+     "id": "d12",
+     "being": "ai",
+     "title": "Financial analyst",
+     "title_ar": "محللة مالية",
+     "state": "active",
+     "department": null,
+     "name": "Nour",
+     "name_ar": "نور",
+     "photo": null,
+     "to": "/workforce/employees/12"
+    },
+    "plan_version": 1,
+    "is_of_a_former_aim": false,
+    "at": "2026-12-21T08:00:00Z",
+    "to": "/workforce/results/8",
+    "to_order": "/workforce/work/4",
+    "to_review": "/workforce/quality/reviews/3"
+   }
+  ],
+  "meta": {
+   "total": 2,
+   "page": 1,
+   "pages": 1,
+   "withheld": 0
+  }
+ },
+ "/workforce/offices/21/results/9": {
+  "data": {
+   "id": 9,
+   "order_id": 4,
+   "run_id": 31,
+   "number": 1,
+   "form": "report",
+   "title": "أرقام الربع الأخير",
+   "is_closed_to_you": false,
+   "state": "passed",
+   "state_text": {
+    "key": "passed",
+    "text": "passed",
+    "text_ar": "passed"
+   },
+   "why": null,
+   "is_final": true,
+   "first_line": {
+    "text": "The margin fell by 2.4%.",
+    "text_ar": "انخفض هامش الربح بنسبة 2.4%."
+   },
+   "who": {
+    "id": "d12",
+    "being": "ai",
+    "title": "Financial analyst",
+    "title_ar": "محللة مالية",
+    "state": "active",
+    "department": null,
+    "name": "Nour",
+    "name_ar": "نور",
+    "photo": null,
+    "to": "/workforce/employees/12"
+   },
+   "plan_version": 1,
+   "is_of_a_former_aim": false,
+   "at": "2026-12-21T08:00:00Z",
+   "to": "/workforce/results/9",
+   "to_order": "/workforce/work/4",
+   "to_review": null,
+   "content": {},
+   "answer": [
+    {
+     "text": "The margin fell by 2.4%.",
+     "text_ar": "انخفض هامش الربح بنسبة 2.4%."
+    }
+   ],
+   "findings": [
+    {
+     "key": "margin.fell",
+     "part": "a",
+     "severity": "urgent",
+     "words": {
+      "en": "Costs rose in November.",
+      "ar": "ارتفعت التكاليف في نوفمبر."
+     }
+    },
+    {
+     "key": "disagree.margin",
+     "part": "a",
+     "severity": "notable",
+     "words": {
+      "en": "Two answers name another margin.",
+      "ar": "ذكر جوابان هامشين مختلفين."
+     }
+    }
+   ],
+   "figures": [
+    {
+     "key": "net",
+     "part": "a",
+     "label": {
+      "en": "Net sales",
+      "ar": "صافي المبيعات"
+     },
+     "value": "1250.500",
+     "currency": "KWD",
+     "unit": "money",
+     "as_of": "2026-12-20",
+     "source": null,
+     "unknown": null,
+     "estimated": true,
+     "said": null
+    },
+    {
+     "key": "cost",
+     "part": "a",
+     "label": {
+      "en": "Delivery cost",
+      "ar": "تكلفة التوصيل"
+     },
+     "value": null,
+     "currency": "KWD",
+     "unit": "money",
+     "as_of": null,
+     "source": null,
+     "unknown": "no_cost_yet",
+     "estimated": false,
+     "said": {
+      "key": "no_cost_yet",
+      "text": "No cost is recorded.",
+      "text_ar": "لم تُسجل أي تكلفة."
+     }
+    }
+   ],
+   "tables": [
+    {
+     "id": "by_shop",
+     "part": "a",
+     "title": {
+      "en": "By shop",
+      "ar": "حسب المتجر"
+     },
+     "columns": [
+      {
+       "key": "shop",
+       "kind": "text",
+       "label": {
+        "en": "Shop",
+        "ar": "المتجر"
+       }
+      },
+      {
+       "key": "share",
+       "kind": "figure",
+       "label": {
+        "en": "Share",
+        "ar": "الحصة"
+       }
+      },
+      {
+       "key": "net",
+       "kind": "figure",
+       "label": {
+        "en": "Net sales",
+        "ar": "صافي المبيعات"
+       }
+      }
+     ],
+     "rows": [
+      {
+       "shop": "السالمية",
+       "share": {
+        "value": "61.5",
+        "unit": "percent",
+        "currency": null,
+        "unknown": null,
+        "estimated": false
+       },
+       "net": {
+        "value": null,
+        "unit": "money",
+        "currency": "KWD",
+        "unknown": "no_cost_yet",
+        "estimated": false
+       }
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "kind": "report",
+     "id": 2,
+     "title": "تقرير المبيعات",
+     "as_of": "2026-12-20"
+    }
+   ],
+   "coverage": [
+    {
+     "covered": 78,
+     "of": 81,
+     "unit": "days",
+     "what": "days"
+    }
+   ],
+   "unknown": [
+    {
+     "why": {
+      "key": "no_cost_yet",
+      "text": "No cost is recorded.",
+      "text_ar": "لم تُسجل أي تكلفة."
+     }
+    }
+   ],
+   "assumptions": [
+    {
+     "key": "rate",
+     "words": {
+      "en": "The rate of today was used for all months.",
+      "ar": "استُخدم سعر اليوم لكل الأشهر."
+     }
+    }
+   ],
+   "advice": [
+    {
+     "words": {
+      "en": "Agree on delivery prices again.",
+      "ar": "إعادة الاتفاق على أسعار التوصيل."
+     }
+    }
+   ],
+   "words": null,
+   "parts": [],
+   "checks": [
+    {
+     "key": "names_its_sources",
+     "name": "Names its sources",
+     "name_ar": "يذكر مصادره",
+     "passed": true,
+     "why": null
+    },
+    {
+     "key": "agrees",
+     "name": "Does not contradict itself",
+     "name_ar": "لا يناقض نفسه",
+     "passed": false,
+     "why": {
+      "key": "agrees",
+      "text": "Two parts name another margin.",
+      "text_ar": "ذكر جزآن هامشين مختلفين."
+     }
+    }
+   ],
+   "checked_at": "2026-12-21T08:00:00Z",
+   "note": null,
+   "settled_by": null,
+   "settled_at": null,
+   "may": [
+    "file"
+   ],
+   "formats": [
+    "pdf",
+    "xlsx",
+    "csv"
+   ]
+  }
+ },
+ "/workforce/offices/21/whom": {
+  "data": [
+   {
+    "id": "d12",
+    "being": "ai",
+    "title": "Financial analyst",
+    "title_ar": "محللة مالية",
+    "state": "active",
+    "department": null,
+    "name": "Nour",
+    "name_ar": "نور",
+    "photo": null,
+    "to": "/workforce/employees/12",
+    "held": null,
+    "may_review": false
+   },
+   {
+    "id": "d13",
+    "being": "ai",
+    "title": "Financial analyst",
+    "title_ar": "محللة مالية",
+    "state": "active",
+    "department": null,
+    "name": "Salem",
+    "name_ar": "سالم",
+    "photo": null,
+    "to": "/workforce/employees/12",
+    "held": {
+     "key": "paused",
+     "text": "It is paused.",
+     "text_ar": "موقوف مؤقتاً."
+    },
+    "may_review": false
+   },
+   {
+    "id": "u7",
+    "being": "human",
+    "title": "Accountant",
+    "title_ar": "محاسبة",
+    "state": null,
+    "department": null,
+    "name": "Rana Example",
+    "name_ar": "رنا مثال",
+    "photo": null,
+    "to": "/workforce/colleagues/7",
+    "held": null,
+    "may_review": true
+   }
+  ],
+  "meta": {
+   "may": [
+    "give"
+   ]
+  }
+ },
+ "/workforce/offices/21/methods": {
+  "data": [
+   {
+    "key": "margins",
+    "name": "Margins of a period",
+    "name_ar": "هوامش فترة",
+    "for": "Says why a margin changed.",
+    "for_ar": "يوضح سبب تغير الهامش.",
+    "form": "report",
+    "skills": [
+     "finance"
+    ],
+    "who": [],
+    "is_ready": true,
+    "why": null,
+    "fields": [
+     {
+      "name": "market",
+      "label": {
+       "en": "Market",
+       "ar": "السوق"
+      },
+      "type": "text",
+      "choices": [],
+      "is_needed": true
+     },
+     {
+      "name": "depth",
+      "label": {
+       "en": "How deep",
+       "ar": "مدى التفصيل"
+      },
+      "type": "choice",
+      "choices": [
+       {
+        "value": "short",
+        "label": {
+         "en": "Short",
+         "ar": "مختصر"
+        }
+       }
+      ],
+      "is_needed": false
+     }
+    ]
+   },
+   {
+    "key": "cash",
+    "name": "Cash in sight",
+    "name_ar": "النقد المتوقع",
+    "for": "Looks ahead.",
+    "for_ar": "ينظر إلى المقبل.",
+    "form": "report",
+    "skills": [
+     "cash"
+    ],
+    "who": [],
+    "is_ready": false,
+    "why": {
+     "key": "source_missing",
+     "text": "No bank account is connected.",
+     "text_ar": "لا يوجد حساب بنكي مرتبط."
+    },
+    "fields": []
+   }
+  ]
+ },
+ "/workforce/offices/21/choices": {
+  "data": {
+   "department": [
+    {
+     "value": 3,
+     "name": "Purchasing",
+     "name_ar": "المشتريات"
+    }
+   ]
+  }
+ }
+}
