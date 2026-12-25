@@ -100,8 +100,9 @@ export default {
         kinds: {
             WorkforceOffice: 'مكتب', WorkforceDeployment: 'موظف', WorkforceDeploymentVersion: 'إصدار موظف', WorkforceEmployee: 'موظف', WorkforceDepartment: 'قسم', WorkforcePerson: 'زميل', WorkforcePolicy: 'قاعدة',
             WorkforceGrant: 'صلاحيات لمدة', WorkforceHold: 'إيقاف', WorkforceOrder: 'مهمة', WorkforceBudget: 'ميزانية', WorkforceDeliverable: 'نتيجة', WorkforceKnowledge: 'معرفة', WorkforceLayout: 'مخطط الغرف', WorkforceRoomSet: 'مجموعة غرف',
+            WorkforceProject: 'مشروع', WorkforceRun: 'تشغيل', WorkforceReview: 'مراجعة', WorkforceQualityRule: 'قواعد الجودة', WorkforceTemplate: 'قالب موظف', WorkforceStaffingProposal: 'اقتراح توظيف', WorkforceApprover: 'معتمِد الموظفين', WorkforceSavedView: 'عرض محفوظ', WorkforceKnowledgeTerm: 'ما يحتفظ به المكتب', AiSpend: 'طلب مدفوع',
             WorkforceSkill: 'مهارة', WorkforceCostShare: 'توزيع التكاليف', WorkforcePreference: 'تفضيل', WorkforcePublicKnowledge: 'معرفة مشتركة',
         },
-        said: { fields: 'البيانات:', permissions: 'الصلاحيات:', acts: 'الأفعال:', act: 'الفعل:', scope: 'ما أُوقف:', kind: 'كيف:', rule: 'القاعدة:', state: 'الحالة:' },
+        said: { brand: 'العلامة التجارية:', activity: 'النشاط:', fields: 'البيانات:', permissions: 'الصلاحيات:', acts: 'الأفعال:', act: 'الفعل:', scope: 'ما أُوقف:', kind: 'كيف:', rule: 'القاعدة:', state: 'الحالة:' },
     },
 };

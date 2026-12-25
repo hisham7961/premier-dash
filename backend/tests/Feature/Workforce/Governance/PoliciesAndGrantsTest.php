@@ -8,12 +8,16 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Capabilities;
 use App\Domain\Workforce\Contracts\Grants;
+use App\Http\Resources\Workforce\TrailInWords;
 use App\Models\AuditLog;
 use App\Models\Permission;
 use App\Models\StrategyBrand;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
+use App\Models\WorkforceGrant;
+use App\Models\WorkforceProject;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -185,6 +189,9 @@ final class PoliciesAndGrantsTest extends TestCase
         $rule(['brand' => $huda])->assertCreated()->assertJsonPath('data.brand.id', $huda);
         $rule(['activity' => 'retail', 'rule' => 'approve'])->assertCreated()->assertJsonPath('data.activity.key', 'retail');
 
+        $told = collect($this->asks($this->governor, 'GET', 'trail?action=workforce.policy.set')->assertOk()->json('data'))->pluck('said')->flatten(1)->mapWithKeys(static fn (array $one): array => [$one['what'] => $one['names'][0]['name'] ?? null]);
+        self::assertSame(['Huda', 'Retail'], [$told['brand'], explode(' ', (string) $told['activity'])[0]], 'The trail names both.');
+
         $said = function (array $input = [], array $terms = [], ?int $under = null): array {
             $one = $this->employ($this->oursOffice, $terms + ['level' => 2]);
             $order = $this->order($this->oursOffice, $one, ['input' => $input, 'parent_id' => $under, 'depth' => $under === null ? 0 : 1]);
@@ -202,6 +209,18 @@ final class PoliciesAndGrantsTest extends TestCase
         self::assertNull($said(['records' => [['type' => 'brand', 'id' => $other]]], ['brands' => [$huda, $other]])[0], 'Somebody said which of its brands it is about.');
         self::assertSame('policy_wants_approval', $said(['activity' => 'retail'])[0]);
         self::assertNull($said(['activity' => 'services'])[0]);
+    }
+
+    #[Test]
+    public function a_state_on_the_trail_is_told_as_the_state_of_what_it_belongs_to(): void
+    {
+        $order = $this->order($this->oursOffice, $this->employ($this->oursOffice));
+        $of = static fn (Model $about, array $changes): array => TrailInWords::of(new AuditLog(['subject_type' => $about->getMorphClass(), 'changes' => $changes]));
+
+        self::assertSame([['what' => 'state', 'of' => 'order', 'from' => 'queued', 'to' => 'running']], $of($order, ['stage' => ['before' => 'queued', 'after' => 'running']]));
+        self::assertSame([['what' => 'state', 'of' => 'project', 'from' => 'planning', 'to' => 'proposed']], $of(new WorkforceProject, ['state' => ['before' => 'planning', 'after' => 'proposed']]));
+        self::assertSame([['what' => 'state', 'of' => 'office', 'from' => 'on', 'to' => 'paused']], $of($this->oursOffice, ['state' => ['from' => 'on', 'to' => 'paused']]));
+        self::assertSame([], $of(new WorkforceGrant, ['state' => ['from' => 'asked', 'to' => 'invented']]), 'What has no words here is not told in those of something else.');
     }
 
     #[Test]

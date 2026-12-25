@@ -210,6 +210,46 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         }
     }
 
+    /**
+     * Most of the workforce hands its acts to a writer of its own, so the call itself says nothing. Whatever is
+     * written there like an act is one, but for what is named here: no word of it reaches the trail.
+     */
+    private const NO_ACTS_OF_THE_WORKFORCE = [
+        'workforce.review.look_failed', 'workforce.review.not_given', 'workforce.run.worker_lost',
+    ];
+
+    #[Test]
+    public function every_act_of_the_workforce_has_a_name_on_the_web_and_on_the_phone(): void
+    {
+        $acts = array_diff($this->actsOfTheWorkforce(), self::NO_ACTS_OF_THE_WORKFORCE);
+        self::assertGreaterThan(75, count($acts), 'the acts of the workforce are no longer found');
+        $phone = (string) file_get_contents(__DIR__.'/../../../mobile/lib/l10n/workforce/acts.dart');
+        [$english, $arabic] = explode('actsAr', $phone);
+
+        foreach ([...self::DICTIONARIES, 'phone, English' => $english, 'phone, Arabic' => $arabic] as $where => $words) {
+            $named = is_int($where) ? self::namesIn($words) : (preg_match_all("/'admin\.audit\.actions\.([a-z_.]+)':/", $words, $found) > 0 ? $found[1] : []);
+            self::assertSame([], array_values(array_diff($acts, $named)), (is_int($where) ? basename($words) : $where.' (node tools/v6/phone_words.mjs acts)').' lacks these acts');
+        }
+    }
+
+    /** @return list<string> */
+    private function actsOfTheWorkforce(): array
+    {
+        $acts = [];
+
+        foreach (['Domain/Workforce', 'Http/Controllers/Api/V1/Workforce', 'Providers/Workforce', 'Console/Commands'] as $place) {
+            foreach (is_dir(self::APP.'/'.$place) ? new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(self::APP.'/'.$place, \FilesystemIterator::SKIP_DOTS)) : [] as $file) {
+                $source = (string) preg_replace('/\b(?:__|trans_choice|config|has|routeIs)\(\s*\'[^\']*\'/', '', (string) file_get_contents((string) $file));
+                preg_match_all("/'(workforce(?:\.[a-z_]+){2})'/", $source, $found);
+                $acts = [...$acts, ...$found[1]];
+            }
+        }
+
+        sort($acts);
+
+        return array_values(array_unique($acts));
+    }
+
     #[Test]
     public function a_call_this_cannot_read_is_written_out_by_hand(): void
     {

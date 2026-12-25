@@ -98,8 +98,9 @@ export default {
         kinds: {
             WorkforceOffice: 'Office', WorkforceDeployment: 'Employee', WorkforceDeploymentVersion: 'Version of an employee', WorkforceEmployee: 'Employee', WorkforceDepartment: 'Department', WorkforcePerson: 'Colleague', WorkforcePolicy: 'Rule',
             WorkforceGrant: 'Lent permissions', WorkforceHold: 'Pause or stop', WorkforceOrder: 'Task', WorkforceBudget: 'Budget', WorkforceDeliverable: 'Result', WorkforceKnowledge: 'Knowledge', WorkforceLayout: 'Plan of the rooms', WorkforceRoomSet: 'Set of rooms',
+            WorkforceProject: 'Project', WorkforceRun: 'Run', WorkforceReview: 'Review', WorkforceQualityRule: 'Rules for quality', WorkforceTemplate: 'Template of an employee', WorkforceStaffingProposal: 'Proposal of staff', WorkforceApprover: 'Approver of employees', WorkforceSavedView: 'Kept view', WorkforceKnowledgeTerm: 'What the office keeps', AiSpend: 'Paid call',
             WorkforceSkill: 'Skill', WorkforceCostShare: 'Division of costs', WorkforcePreference: 'Preference', WorkforcePublicKnowledge: 'Common knowledge',
         },
-        said: { permissions: 'Permissions:', acts: 'Acts:', fields: 'Data:', act: 'Act:', scope: 'What:', kind: 'How:', rule: 'Rule:', state: 'State:' },
+        said: { brand: 'Brand:', activity: 'Activity:', permissions: 'Permissions:', acts: 'Acts:', fields: 'Data:', act: 'Act:', scope: 'What:', kind: 'How:', rule: 'Rule:', state: 'State:' },
     },
 };
