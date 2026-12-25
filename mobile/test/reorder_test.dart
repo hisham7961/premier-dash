@@ -275,6 +275,19 @@ void main() {
       expect(find.text('14'), findsOneWidget);
     });
 
+    testWidgets('what has no shelf prints a dash for what is on hand, and no unit beside it', (
+      tester,
+    ) async {
+      final body = _withActionableRow();
+      (body['data'] as List)[0].addAll({'inventory_position': null, 'on_hand': null});
+      await start(reorder: body);
+      await open(tester);
+
+      expect(find.text('— Units'), findsNothing);
+      expect(find.text('130.000 Units'), findsNothing);
+      expect(find.text('—'), findsWidgets);
+    });
+
     testWidgets('picking a band asks the server for that band', (tester) async {
       await start();
       await open(tester);

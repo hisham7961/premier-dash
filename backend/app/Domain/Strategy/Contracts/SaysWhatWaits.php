@@ -11,5 +11,5 @@ use App\Models\User;
 interface SaysWhatWaits
 {
     /** @return list<Waiting> the most pressing first; a piece that does not tell of all says so with {@see Waiting::atMost} */
-    public function waiting(LegalEntity $company, User $reader): array;
+    public function waiting(LegalEntity $company, User $reader, PutOff $putOff): array;
 }

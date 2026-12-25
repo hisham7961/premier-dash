@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Profile\Section;
 use App\Domain\Strategy\Standing;
@@ -165,6 +166,24 @@ final class StrategyBoundaryTest extends TestCase
         })::class)));
     }
 
+    /**
+     * A part that tells of so many and no more counts them past what the reader put off, or whoever put off all
+     * that is listed would never be told of the next ones.
+     */
+    #[Test]
+    public function what_a_reader_put_off_takes_no_place_in_a_part_that_tells_only_of_the_first(): void
+    {
+        $parts = array_map(static fn (object $part): string => $part::class, [...$this->app->tagged(SaysWhatWaits::class)]);
+        $this->assertGreaterThan(12, count($parts));
+        $found = array_filter($parts, static function (string $part): bool {
+            $reads = self::withoutItsComments(self::sourceOf(new \ReflectionMethod($part, 'waiting')));
+
+            return preg_match('/->(?:limit|take)\((?!\$putOff->reading\()/', $reads) === 1 || preg_match('/hasMoreBehind/', $reads) === 1;
+        });
+
+        $this->assertSame([], array_values($found));
+    }
+
     /** Pages of the public are shared, and one that said for whom it was read would tell the others. */
     #[Test]
     public function nothing_in_research_knows_a_company(): void
@@ -265,6 +284,13 @@ final class StrategyBoundaryTest extends TestCase
         }
 
         return $found;
+    }
+
+    private static function sourceOf(\ReflectionMethod $method): string
+    {
+        $lines = file((string) $method->getFileName()) ?: [];
+
+        return '<?php '.implode('', array_slice($lines, $method->getStartLine() - 1, $method->getEndLine() - $method->getStartLine() + 1));
     }
 
     /** @return array<string, string> by its place under `app/`, without its comments */

@@ -513,6 +513,12 @@ void main() {
 
       await screen.tap('Write down the cost');
       expect(screen.lines, contains('What it costs: Raise selling prices'));
+      // A currency said before its amount stays said, and alone it is no answer.
+      await screen.enter('Currency', 'omr');
+      await screen.tap('Save the cost');
+      expect(_sent(screen), isEmpty);
+      await screen.enter('Amount', '300');
+      await screen.enter('Amount', '');
       await screen.enter('Amount', '٤٥٠٫٥');
       await screen.tap('How often');
       await screen.tap('Every month');
@@ -527,7 +533,7 @@ void main() {
       expect(DateTime.tryParse('${body.remove('on')}'), isNotNull);
       expect(body, {
         'amount': '450.5',
-        'currency': 'KWD',
+        'currency': 'OMR',
         'every': 'month',
         'basis': 'quoted',
         'from': 'A print shop',

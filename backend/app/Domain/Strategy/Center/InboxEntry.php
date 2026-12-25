@@ -12,6 +12,7 @@ final readonly class InboxEntry
     /**
      * @param  list<Waiting>  $also  what other parts say about the same thing
      * @param  string|null  $putOffUntil  only while it is put off
+     * @param  list<string>  $moreBehind  the kinds of which others wait behind this one that were not told
      */
     public function __construct(
         public Waiting $first,
@@ -23,5 +24,6 @@ final readonly class InboxEntry
         public ?string $seenAt,
         public ?string $putOffUntil,
         public ?string $note,
+        public array $moreBehind = [],
     ) {}
 }

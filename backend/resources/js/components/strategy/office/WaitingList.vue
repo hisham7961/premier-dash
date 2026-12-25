@@ -23,13 +23,15 @@ const rows = computed(() => props.waiting.first.map((one) => ({
     about: [one.due_on ? word('due', { day: day(one.due_on) }) : word('since', { day: day(one.since) }), one.is_theirs === false ? word('others') : null].filter(Boolean),
 })));
 const couldNot = computed(() => props.waiting.parts_that_could_not_say);
+const isCut = computed(() => props.waiting.count > 0 && (props.waiting.has_more || props.waiting.count > rows.value.length));
+const none = computed(() => (props.waiting.has_more ? 'onlyMore' : couldNot.value > 0 ? 'noneKnown' : 'none'));
 </script>
 
 <template>
   <CenterRegion :title="word('title')">
     <RowList v-if="rows.length > 0" :rows="rows"><template #aside="{ row }"><SeverityChip :severity="row.severity" /></template></RowList>
-    <NothingYet v-else :text="word(couldNot > 0 ? 'noneKnown' : 'none')" />
-    <p v-if="waiting.count > rows.length || waiting.has_more" class="note">{{ isolateFigures(tn(`strategy.office.waiting.${waiting.has_more ? 'allAndMore' : 'all'}`, waiting.count, { shown: formatNumber(rows.length, { locale }) })) }}</p>
+    <NothingYet v-else :text="word(none)" />
+    <p v-if="isCut" class="note">{{ isolateFigures(tn(`strategy.office.waiting.${waiting.has_more ? 'allAndMore' : 'all'}`, waiting.count, { shown: formatNumber(rows.length, { locale }) })) }}</p>
     <p v-if="couldNot > 0" class="note" role="status">{{ isolateFigures(tn('strategy.office.waiting.couldNot', couldNot)) }}</p>
   </CenterRegion>
 </template>

@@ -15,6 +15,7 @@ use App\Domain\Strategy\Contracts\Found;
 use App\Domain\Strategy\Contracts\IsFoundBySearch;
 use App\Domain\Strategy\Contracts\PortfolioFact;
 use App\Domain\Strategy\Contracts\PortfolioRow;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\SpeaksInABrief;
@@ -76,18 +77,18 @@ final readonly class PresenceTold implements IsFoundBySearch, SaysWhatWaits, Spe
         return [new TowerCard('presence.sites', $title, $state, Said::of('strategy_presence.tower.'.$said, ['count' => (int) $count]), count: $count, asOf: $readOn, coverage: $coverage, link: PresenceLinks::ALL), $this->scoreCard($ask->who->company)];
     }
 
-    public function waiting(LegalEntity $company, User $reader): array
+    public function waiting(LegalEntity $company, User $reader, PutOff $putOff): array
     {
         $may = static fn (string $permission): bool => CompanyAuthority::holdsForEntity($reader, $permission, (int) $company->id);
-        $findings = $this->open()->with('place')->whereIn('severity', [Severity::CRITICAL, Severity::HIGH])->orderByRaw(self::BY_SEVERITY)->orderBy('id')->limit(self::MOST_WAITING + 1)->get()
+        $findings = $this->open()->with('place')->whereIn('severity', [Severity::CRITICAL, Severity::HIGH])->orderByRaw(self::BY_SEVERITY)->orderBy('id')->limit($putOff->reading(self::MOST_WAITING))->get()
             ->map(static fn (Finding $one): Waiting => new Waiting('presence.finding', (int) $one->id, Said::fromKept($one->said), $one->severity, $one->first_seen_on->toDateString(), PresenceLinks::finding((int) $one->strategy_presence_place_id, (int) $one->id), isTheirs: $may(Permissions::STRATEGY_EVALUATE_SOURCES)));
-        $mentions = StrategyMention::query()->where('state', StrategyMention::OPEN)->whereNotNull('issue')->orderByRaw("case strength when 'strong' then 0 when 'moderate' then 1 else 2 end")->orderBy('id')->limit(self::MOST_WAITING + 1)->get()
+        $mentions = StrategyMention::query()->where('state', StrategyMention::OPEN)->whereNotNull('issue')->orderByRaw("case strength when 'strong' then 0 when 'moderate' then 1 else 2 end")->orderBy('id')->limit($putOff->reading(self::MOST_WAITING))->get()
             ->map(static fn (StrategyMention $one): Waiting => new Waiting('presence.mention', (int) $one->id, Said::of('strategy_presence.waits.mention', ['where' => $one->host, 'issue' => Said::of('strategy_presence.issues.'.$one->issue)]),
                 $one->strength === 'strong' ? Severity::HIGH : Severity::MEDIUM, $one->first_seen_on->toDateString(), PresenceLinks::mention((int) $one->id), isTheirs: $may(Permissions::STRATEGY_EVALUATE_SOURCES)));
-        $advice = StrategyPresenceAdvice::query()->where('state', StrategyPresenceAdvice::PROPOSED)->where('priority', 1)->orderBy('id')->limit(self::MOST_WAITING + 1)->get()
+        $advice = StrategyPresenceAdvice::query()->where('state', StrategyPresenceAdvice::PROPOSED)->where('priority', 1)->orderBy('id')->limit($putOff->reading(self::MOST_WAITING))->get()
             ->map(static fn (StrategyPresenceAdvice $one): Waiting => new Waiting('presence.advice', (int) $one->id, Said::fromKept($one->said), Severity::MEDIUM, $one->created_at->toDateString(), PresenceLinks::advice((int) $one->id), isTheirs: $may(Permissions::STRATEGY_PREPARE)));
 
-        return array_merge(...array_map(static fn (iterable $all): array => Waiting::atMost(self::MOST_WAITING, $all), [$findings, $mentions, $advice]));
+        return array_merge(...array_map(static fn (iterable $all): array => Waiting::atMost(self::MOST_WAITING, $all, $putOff), [$findings, $mentions, $advice]));
     }
 
     public function find(LegalEntity $company, User $reader, string $words, int $limit): array

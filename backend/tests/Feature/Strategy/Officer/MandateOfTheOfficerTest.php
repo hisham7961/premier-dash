@@ -7,6 +7,7 @@ namespace Tests\Feature\Strategy\Officer;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Notifications\NotificationTypes;
 use App\Domain\Strategy\Center\Turns;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\TakesATurn;
 use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Contracts\TurnTold;
@@ -26,6 +27,7 @@ use App\Models\Notification;
 use App\Models\StrategyIncident;
 use App\Models\StrategyOfficerMandate;
 use App\Models\StrategyOfficerStep;
+use App\Models\StrategyParty;
 use App\Models\StrategyRemedy;
 use App\Models\UserLegalEntityAccess;
 use Carbon\CarbonImmutable;
@@ -283,11 +285,35 @@ final class MandateOfTheOfficerTest extends TestCase
         $this->assertCount(2, $told());
     }
 
+    /** A list that was cut is not a number of all that waits. */
+    #[Test]
+    public function a_reminder_says_more_than_where_others_wait_behind_what_was_counted(): void
+    {
+        $hears = $this->letInto($this->userWith([P::STRATEGY_VIEW, P::STRATEGY_EVALUATE_SOURCES], [$this->books['ours']->id]));
+        $this->mandate(['hears' => [$hears->id], 'limits' => ['remind_after_days' => 2]]);
+        $suggest = fn (int $from, int $to) => $this->unattended($this->ours, function () use ($from, $to): void {
+            foreach (range($from, $to) as $nth) {
+                $party = StrategyParty::query()->create(['legal_entity_id' => $this->ours->id, 'name' => 'Rival '.$nth, 'domain' => 'rival-'.$nth.'.example', 'found_by' => 'rivals', 'confidence' => ['level' => 'low', 'because' => []]]);
+                DB::table('strategy_party_roles')->insert(['legal_entity_id' => $this->ours->id, 'strategy_party_id' => $party->id, 'role' => 'competitor', 'created_at' => now(), 'updated_at' => now()]);
+            }
+        });
+        $remind = function (): array {
+            $this->travel(4)->days();
+            $this->unattended($this->ours, fn () => app(RemindsOfWhatWaits::class)->take(new Turn($this->ours, 'x', now()->addMinutes(5)->toImmutable())));
+
+            return Notification::query()->withoutGlobalScopes()->where('type', NotificationTypes::STRATEGY_REMINDER)->latest('id')->firstOrFail()->only(['title', 'title_ar']);
+        };
+        $suggest(1, 20);
+        $this->assertSame(['title' => '20 matters wait for you', 'title_ar' => '20 أمرًا تنتظرك'], $remind());
+        $suggest(21, 35);
+        $this->assertSame(['title' => 'More than 20 matters wait for you', 'title_ar' => 'ينتظرك أكثر من 20 أمرًا'], $remind());
+    }
+
     #[Test]
     public function what_waits_for_an_answer_and_a_mandate_nobody_answers_for_stand_where_everybody_looks(): void
     {
         $this->mandate(with: ['until' => '2027-06-05']);
-        $waits = fn (): array => array_column(json_decode(json_encode($this->readingAs($this->second, fn (): array => app(OfficerTells::class)->waiting($this->ours, $this->second)), JSON_THROW_ON_ERROR), true), 'kind');
+        $waits = fn (): array => array_column(json_decode(json_encode($this->readingAs($this->second, fn (): array => app(OfficerTells::class)->waiting($this->ours, $this->second, new PutOff)), JSON_THROW_ON_ERROR), true), 'kind');
         $this->assertSame(['cso.mandate_ends'], $waits());
         $this->insider->forceFill(['is_active' => false])->save();
         $this->assertSame(['cso.mandate_ends', 'cso.nobody_answers'], $waits());
@@ -304,7 +330,7 @@ final class MandateOfTheOfficerTest extends TestCase
         // Whether it is asked for on the page, and whether it stands among what waits for this reader.
         $asked = fn (): array => [
             $this->callAs($this->insider, 'GET', $this->officer())->json('data.may.answer_steps'),
-            collect($this->readingAs($this->insider, fn (): array => app(OfficerTells::class)->waiting($this->ours, $this->insider)))->firstWhere('kind', 'cso.step')->isTheirs,
+            collect($this->readingAs($this->insider, fn (): array => app(OfficerTells::class)->waiting($this->ours, $this->insider, new PutOff)))->firstWhere('kind', 'cso.step')->isTheirs,
         ];
         $this->assertSame([true, true], $asked());
 

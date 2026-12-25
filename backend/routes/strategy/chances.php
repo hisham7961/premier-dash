@@ -19,7 +19,7 @@ return [
             $approve = 'permission:'.Permissions::STRATEGY_APPROVE;
 
             Route::get('/', [OpportunityController::class, 'index'])->name('index');
-            Route::post('/', [OpportunityController::class, 'store'])->middleware($prepare)->name('store');
+            Route::post('/', [OpportunityController::class, 'store'])->middleware([$prepare, 'offer.once'])->name('store');
             Route::get('board', [OpportunityController::class, 'board'])->name('board');
             Route::get('choices', [OpportunityController::class, 'choices'])->middleware($prepare)->name('choices');
             Route::get('evidence', [OpportunityController::class, 'atHand'])->middleware($prepare)->name('evidence.at_hand');

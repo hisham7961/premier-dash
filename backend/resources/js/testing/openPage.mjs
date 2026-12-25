@@ -247,14 +247,15 @@ export const NOT_YET = Symbol('not yet');
 
 /**
  * @param {string} path the address, with its query
- * @param {{answers?: object, otherwise?: Function, locale?: 'ar'|'en', permissions?: string[], companies?: object[], selected?: number[], outside?: object}} options
+ * @param {{answers?: object, otherwise?: Function, locale?: 'ar'|'en', permissions?: string[], companies?: object[], selected?: number[], outside?: object, beside?: object}} options
  *     `otherwise` is the answer to whatever `answers` does not name.
  *     `permissions` makes the reader somebody who holds only those; without it they are the owner.
  *     `selected` says which of the companies are chosen at the top; without it all of them are.
  *     `outside` is the component of a page for somebody with a link and no session, which stands in no
  *     router. What follows the `#` of the path is what opens it
+ *     `beside` is a part of the shell that stands next to every page, such as the panel of the assistant
  */
-export async function openPage(path, { answers = {}, otherwise, locale = 'en', permissions, companies, selected, outside } = {}) {
+export async function openPage(path, { answers = {}, otherwise, locale = 'en', permissions, companies, selected, outside, beside } = {}) {
     const asked = [];
     const unanswered = [];
     let waiting = 0;
@@ -324,7 +325,7 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
     const app = createRenderer(surface).createApp({
         // The shell listens for its reader's rights; what else it draws is no part of a page.
         setup() { if (!outside) useOwnRights(); },
-        render: () => h(outside ?? resolveComponent('router-view')),
+        render: () => [h(outside ?? resolveComponent('router-view')), ...(beside ? [h(beside)] : [])],
     });
     // Named wherever a store is read from outside the page: a page closed long ago can still have a
     // timer, and whatever ran last is the one a store without a name belongs to.
@@ -422,6 +423,12 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
         async leave(path) {
             await router.push(path);
             for (let turn = 0; turn < 5; turn += 1) await new Promise((resolve) => setTimeout(resolve, 0));
+        },
+
+        /** Open the panel of the assistant, which stands `beside` every page. */
+        async openPanel(subject) {
+            useUiStore(pinia).openAsk(subject);
+            await settle();
         },
 
         /** What has been said in passing, in the corner of the screen. */

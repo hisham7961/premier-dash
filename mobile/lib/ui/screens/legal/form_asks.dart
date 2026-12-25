@@ -120,7 +120,7 @@ List<FormAsk> bothAsks(
 /// An amount in [name] and the money it is in, in [currency].
 ///
 /// They are one question on the form and two in the answers, so the amount carries both until
-/// [amountOf] takes them apart.
+/// [amountOf] takes them apart. A currency said before its amount stays said.
 FormAsk amountAsk(
   Strings strings,
   String name,
@@ -137,18 +137,18 @@ FormAsk amountAsk(
     currency: currency,
     hint: hint,
     error: error,
-    onChanged: (amount) => onChanged('${amount['amount'] ?? ''}'.trim().isEmpty ? null : amount),
+    onChanged: onChanged,
   ),
   required: required,
+  isBlank: (answer) => '${mapOf(answer)['amount'] ?? ''}'.trim().isEmpty,
 );
 
 /// `{name: "1200.5", currency: "KWD"}` out of what [amountAsk] was answered with, or nothing. Where the
 /// currency was taken out, the server says that it is missing.
 Json amountOf(Json answers, String name, String currency) => switch (answers[name]) {
-  {'amount': final Object? amount} && final Map<dynamic, dynamic> both => {
-    name: figureTyped(amount),
-    currency: '${both['currency'] ?? ''}'.trim().toUpperCase(),
-  },
+  {'amount': final Object? amount} && final Map<dynamic, dynamic> both
+      when '${amount ?? ''}'.trim().isNotEmpty =>
+    {name: figureTyped(amount), currency: '${both['currency'] ?? ''}'.trim().toUpperCase()},
   _ => const {},
 };
 

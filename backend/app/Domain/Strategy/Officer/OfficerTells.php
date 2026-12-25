@@ -12,6 +12,7 @@ use App\Domain\Strategy\Contracts\BriefFact;
 use App\Domain\Strategy\Contracts\BriefPart;
 use App\Domain\Strategy\Contracts\Found;
 use App\Domain\Strategy\Contracts\IsFoundBySearch;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\SpeaksInABrief;
@@ -42,7 +43,7 @@ final readonly class OfficerTells implements IsFoundBySearch, SaysWhatWaits, Spe
 
     public function __construct(private Mandates $mandates, private EntityClock $clock) {}
 
-    public function waiting(LegalEntity $company, User $reader): array
+    public function waiting(LegalEntity $company, User $reader, PutOff $putOff): array
     {
         $id = (int) $company->id;
         $administers = CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_ADMINISTER, $id);

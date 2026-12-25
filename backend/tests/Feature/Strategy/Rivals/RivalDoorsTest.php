@@ -7,6 +7,7 @@ namespace Tests\Feature\Strategy\Rivals;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Strategy\Contracts\BriefAsk;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Section;
@@ -173,7 +174,7 @@ final class RivalDoorsTest extends TestCase
         [$quay, $item] = $this->seenTwice();
         $part = $in(fn () => $told->part(new BriefAsk($who, $days)));
         $this->assertSame(['high', '2027-06-14'], [$part->facts[0]->severity, $part->facts[0]->on]);
-        $this->assertSame(['rivals.match'], array_map(static fn ($one): string => $one->kind, $in(fn () => $told->waiting($this->ours, $this->insider))));
+        $this->assertSame(['rivals.match'], array_map(static fn ($one): string => $one->kind, $in(fn () => $told->waiting($this->ours, $this->insider, new PutOff))));
         $this->assertSame([['competitor', $quay], ['item', $item]], [
             ...array_map(static fn ($one): array => [$one->kind, $one->id], $in(fn () => $told->find($this->ours, $this->insider, 'Quay', 5))),
             ...array_map(static fn ($one): array => [$one->kind, $one->id], $in(fn () => $told->find($this->ours, $this->insider, 'rose', 5))),
@@ -237,7 +238,7 @@ final class RivalDoorsTest extends TestCase
         $this->say('GET', 'rival-matches')->assertOk()->assertJsonCount(0, 'data');
         $this->say('GET', "rivals/{$quay}/items/{$item}")->assertOk()->assertJsonCount(0, 'data.matches');
         $this->say('GET', "rival-responses/{$answer}")->assertOk()->assertJsonPath('data.effect_is_withheld', true)->assertJsonMissingPath('data.effect');
-        $waits = fn (User $reader): array => $this->readingAs($reader, fn () => $this->unattended($this->ours, fn (): array => array_map(static fn ($one): string => $one->kind, app(RivalsTold::class)->waiting($this->ours, $reader))));
+        $waits = fn (User $reader): array => $this->readingAs($reader, fn () => $this->unattended($this->ours, fn (): array => array_map(static fn ($one): string => $one->kind, app(RivalsTold::class)->waiting($this->ours, $reader, new PutOff))));
         $this->assertSame([], $waits($this->insider));
 
         // Whoever may read it sees the name of today, and that the match was decided about something else.

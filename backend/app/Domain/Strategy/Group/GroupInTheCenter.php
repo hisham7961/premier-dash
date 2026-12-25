@@ -18,6 +18,7 @@ use App\Domain\Strategy\Contracts\Found;
 use App\Domain\Strategy\Contracts\IsFoundBySearch;
 use App\Domain\Strategy\Contracts\PortfolioFact;
 use App\Domain\Strategy\Contracts\PortfolioRow;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\SpeaksInABrief;
@@ -70,7 +71,7 @@ final readonly class GroupInTheCenter implements IsFoundBySearch, SaysWhatWaits,
         )];
     }
 
-    public function waiting(LegalEntity $company, User $reader): array
+    public function waiting(LegalEntity $company, User $reader, PutOff $putOff): array
     {
         if (! self::maySee($company, $reader)) {
             return [];
@@ -79,14 +80,16 @@ final readonly class GroupInTheCenter implements IsFoundBySearch, SaysWhatWaits,
         $decides = CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_PREPARE, (int) $company->id);
         $zone = $this->clock->zoneOf($company)['zone'];
 
-        return Waiting::atMost(self::MOST, $this->asked($company)->take(self::MOST + 1)->map(static function (StrategyCapitalOption $one) use ($decides, $zone): Waiting {
+        $asked = $this->asked($company)->map(static function (StrategyCapitalOption $one) use ($decides, $zone): Waiting {
             $begins = OptionInFigures::of($one)->beginsIn($one);
 
             return new Waiting(
                 'group.capital_option', (int) $one->id, Said::of('strategy_group.waits.option', ['title' => $one->title]), $one->act === StrategyCapitalOption::STOP ? Severity::MEDIUM : Severity::LOW,
                 CarbonImmutable::parse($one->asked_at)->setTimezone($zone)->toDateString(), self::OPTIONS.'/'.$one->id, $begins === null ? null : $begins.'-01', $decides,
             );
-        }));
+        });
+
+        return Waiting::atMost(self::MOST, $asked, $putOff);
     }
 
     public function find(LegalEntity $company, User $reader, string $words, int $limit): array

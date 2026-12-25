@@ -383,6 +383,7 @@ final class EveryTableIsIsolatedTest extends TestCase
     private const READ_AROUND_THE_SCOPE = [
         'app/Domain/Access/LegalEntityContext.php::legal_entity_companies' => 'Works out the scope, from the companies this one person was granted.',
         'app/Domain/Legal/Guardrails/GroupAuthority.php::legal_entities' => 'Asks whether one person holds the whole group, which only a look at the whole group can answer. A yes or a no comes out.',
+        'app/Domain/Legal/Guardrails/GroupAuthority.php::legal_entity_companies' => 'The same question, about a legal person that no company was matched to. A yes or a no comes out.',
         'app/Domain/Legal/Capabilities/CapabilityStates.php::legal_entity_module_switches' => 'Every decision about which parts of the centre are on, kept together because each request asks. It is only ever asked about a legal person the caller already holds, and only a yes or a no comes out.',
         'app/Domain/Legal/Restore/EntityRestore.php::legal_entities' => 'A command run on the server, asking of one number whether it is still the entity the backup knew by it. Only its day of creation comes out.',
         'app/Domain/Notifications/Detectors/ReadsVerifiedLinks.php::legal_entity_companies' => 'A scheduled check, asking which company each legal person\'s notice is filed under. Only numbers come out, and the dispatcher then asks who may read that company.',
@@ -397,9 +398,11 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Http/Support/EngagementView.php::legal_entities' => 'The names of the businesses on engagements the caller already read: an adviser\'s own, so that one that has ended is still named to them, or those of businesses whoever engages people reaches themselves.',
         'app/Providers/Consolidation/PairedByTheRegister.php::intercompany_links' => 'Which documents of two companies somebody linked, asked by the numbers of the documents on both sides, all of them out of books that very consolidation was permitted to read. Only those numbers come out.',
         'app/Domain/Legal/Restore/EntityRestore.php::user_legal_entity_access' => 'A command run on the server, ending an engagement that comes back out of a copy. Only the day the same adviser was next engaged for the same business is read.',
+        'app/Domain/Legal/Restore/EntityRestore.php::legal_closing_periods' => 'The same command, asking whether the period an exception out of the copy belongs to is closed here, by the number of that period. Nothing of it comes out.',
         'app/Console/Commands/UpgradeInstallation.php::legal_entity_module_switches' => 'A command run on the server, asking which parts of the centre were ever turned on or off. Only the names of parts come out, and of no business.',
         'app/Console/Commands/UpgradeInstallation.php::legal_monitoring_runs' => 'The same command, counting the businesses nothing was ever worked out for. Only a number comes out.',
         'app/Console/Commands/UpgradeInstallation.php::legal_obligations' => 'The same command, counting the duties that were met before somebody had to accept their evidence. Only a number comes out.',
+        'app/Console/Commands/UpgradeInstallation.php::legal_obligation_evidence' => 'The same count, asking whether somebody accepted a proof of the duty. Only a number comes out.',
         'app/Domain/Legal/Workspace/LegalSearch.php::legal_obligations' => 'What a filing is called, by the duty it answers, asked of filings the search already found through their model. It puts the nearest name first.',
         'app/Domain/Legal/Workspace/Search/GroupKinds.php::intercompany_arrangements' => 'The same for a pricing file, by the agreement it is about.',
         'app/Domain/Legal/Workspace/Search/LawKinds.php::legal_guardrail_policy_versions' => 'The same for a guardrail policy, by the title of its latest version.',
@@ -439,21 +442,21 @@ final class EveryTableIsIsolatedTest extends TestCase
                     $probes[] = $path.'::'.$found[1];
                 }
 
-                if (preg_match('/(?:DB::table|DB::connection\([^)]*\)->table|->from)\(\s*[\'"]('.$names.')\b|\b(?:from|join|update|into)\s+"?('.$names.')\b/', $statement, $found) !== 1) {
-                    continue;
+                preg_match_all('/(?:DB::table|DB::connection\([^)]*\)->table|->from)\(\s*[\'"]('.$names.')\b|\b(?:from|join|update|into)\s+"?('.$names.')\b/', $statement, $found, PREG_SET_ORDER);
+
+                foreach ($found as $one) {
+                    $table = $one[2] ?? $one[1];
+                    // Who is asking says whose rows are wanted in the table of grants, and nowhere else.
+                    $owner = $table === 'user_legal_entity_access' ? 'user_id|legal_entity_id' : 'legal_entity_id|company_id|odoo_connection_id';
+
+                    // Naming the owner through the row the statement stands inside is naming it: that row was
+                    // itself read through the scope.
+                    if (preg_match('/[wW]here(?:In|IntegerInRaw)?\(\s*[\'"](?:\w+\.)?(?:'.$owner.')[\'"]|whereColumn\(\s*[\'"]\w+\.('.$owner.')[\'"],\s*[\'"]\w+\.\1[\'"]|insert(?:OrIgnore|GetId)?\(/', $statement) === 1) {
+                        continue;
+                    }
+
+                    $open[] = $path.'::'.$table;
                 }
-
-                $table = $found[2] ?? $found[1];
-                // Who is asking says whose rows are wanted in the table of grants, and nowhere else.
-                $owner = $table === 'user_legal_entity_access' ? 'user_id|legal_entity_id' : 'legal_entity_id|company_id|odoo_connection_id';
-
-                // Naming the owner through the row the statement stands inside is naming it: that row was
-                // itself read through the scope.
-                if (preg_match('/[wW]here(?:In|IntegerInRaw)?\(\s*[\'"](?:\w+\.)?(?:'.$owner.')[\'"]|whereColumn\(\s*[\'"]\w+\.('.$owner.')[\'"],\s*[\'"]\w+\.\1[\'"]|insert(?:OrIgnore|GetId)?\(/', $statement) === 1) {
-                    continue;
-                }
-
-                $open[] = $path.'::'.$table;
             }
         }
 

@@ -7,6 +7,7 @@ namespace Tests\Feature\Strategy\Presence;
 use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Strategy\Contracts\BriefAsk;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\Turn;
 use App\Domain\Strategy\Ports\PutsIntoWords;
@@ -123,7 +124,7 @@ final class PresenceDoorsTest extends TestCase
 
         $this->present($this->ours);
         $this->lookAround();
-        [$cards, $waiting, $found, $row] = $this->readingAs($this->insider, fn (): array => [$told->cards($ask()), $told->waiting($this->ours, $this->insider), $told->find($this->ours, $this->insider, 'rosalie.example', 5), $told->row($this->ours, $this->insider)]);
+        [$cards, $waiting, $found, $row] = $this->readingAs($this->insider, fn (): array => [$told->cards($ask()), $told->waiting($this->ours, $this->insider, new PutOff), $told->find($this->ours, $this->insider, 'rosalie.example', 5), $told->row($this->ours, $this->insider)]);
         $this->assertSame(['watch', 1, '2027-06-14'], [$cards[0]->state, $cards[0]->count, $cards[0]->asOf]);
         $this->assertContains('presence.finding', array_column($waiting, 'kind'));
         $this->assertFalse($waiting[0]->isTheirs);

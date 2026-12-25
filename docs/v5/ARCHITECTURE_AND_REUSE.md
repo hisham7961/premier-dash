@@ -77,7 +77,7 @@ markets, opportunities, strategic health.
 | Interface | Asked by | Answers |
 |---|---|---|
 | `TellsTheTower::cards(TowerAsk): list<TowerCard>` | control tower | figure or count, state, day, coverage, where it leads |
-| `SaysWhatWaits::waiting(LegalEntity, User): list<Waiting>` | `Center\Inbox`, and through it decision center, tower, office, reminder and assistant | what somebody has to decide, with severity, day, link; `Waiting::atMost` where a part tells only of the first, so that the list can say that more waits |
+| `SaysWhatWaits::waiting(LegalEntity, User, PutOff): list<Waiting>` | `Center\Inbox`, and through it decision center, tower, office, reminder and assistant | what somebody has to decide, with severity, day, link. A part that tells only of the first goes through `Waiting::atMost` and limits its query by `PutOff::reading`: what the reader put off takes no place there, and the list can say that more waits |
 | `IsFoundBySearch::find(LegalEntity, User, string, int): list<Found>` | search of the center | kind, title, link |
 | `SpeaksInABrief::part(BriefAsk): ?BriefPart` | briefs, meeting | facts of a span of days, with evidence; null where nothing can be said, and a part that says "nothing changed" where that is known |
 | `TakesATurn::dueSlot(LegalEntity, $now): ?string`, `take(Turn): TurnTold` | the officer | one bounded, repeatable step of unattended work |

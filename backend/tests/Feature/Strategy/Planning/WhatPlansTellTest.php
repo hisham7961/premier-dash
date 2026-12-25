@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Strategy\Contracts\BriefAsk;
 use App\Domain\Strategy\Contracts\Found;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Planning\HangsOnAPlan;
 use App\Domain\Strategy\Planning\PlanLinks;
@@ -127,7 +128,7 @@ final class WhatPlansTellTest extends TestCase
         $this->assertSame([['plans.health', 'unknown'], ['plans.goals', 'unknown']], $this->cards());
         $plan = $this->begun();
         $this->say('POST', "plans/{$plan}/versions/1/submit", ['revision' => 1])->assertOk();
-        $waiting = fn (User $who): array => $this->readingAs($who, fn (): array => array_map(static fn ($one): array => [$one->kind, $one->isTheirs, $one->link], app(PlansTold::class)->waiting($this->ours, $who)));
+        $waiting = fn (User $who): array => $this->readingAs($who, fn (): array => array_map(static fn ($one): array => [$one->kind, $one->isTheirs, $one->link], app(PlansTold::class)->waiting($this->ours, $who, new PutOff)));
         $this->assertSame([['plans.version', false, "/strategy/plans/{$plan}?version=1"]], $waiting($this->insider));
         $this->assertSame([['plans.version', true, "/strategy/plans/{$plan}?version=1"]], $waiting($this->decider));
 

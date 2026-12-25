@@ -775,7 +775,8 @@ class FormAsk {
        kinds = const [],
        from = null,
        to = null,
-       draw = null;
+       draw = null,
+       isBlank = null;
 
   const FormAsk.day(this.name, this.label, {this.hint, this.required = false, this.from, this.to})
     : _kind = _Asks.day,
@@ -784,7 +785,8 @@ class FormAsk {
       kinds = const [],
       lines = 1,
       number = false,
-      draw = null;
+      draw = null,
+      isBlank = null;
 
   const FormAsk.choice(this.name, this.label, this.choices, {this.hint, this.required = false})
     : _kind = _Asks.choice,
@@ -794,7 +796,8 @@ class FormAsk {
       number = false,
       from = null,
       to = null,
-      draw = null;
+      draw = null,
+      isBlank = null;
 
   /// On or off. Where it is [required], the form is sent only once it is on.
   const FormAsk.yes(this.name, this.label, {this.hint, this.required = false})
@@ -806,7 +809,8 @@ class FormAsk {
       number = false,
       from = null,
       to = null,
-      draw = null;
+      draw = null,
+      isBlank = null;
 
   /// Answered with a [ChosenFile].
   const FormAsk.file(this.name, this.label, this.kinds, {this.hint, this.required = false})
@@ -817,10 +821,12 @@ class FormAsk {
       number = false,
       from = null,
       to = null,
-      draw = null;
+      draw = null,
+      isBlank = null;
 
-  /// Asked in a way of its own, by the field [draw] gives.
-  const FormAsk.own(this.name, this.label, this.draw, {this.required = false})
+  /// Asked in a way of its own, by the field [draw] gives. Where it can be half answered, [isBlank] says
+  /// of which answers there is nothing to send yet; what was given so far stays in the field.
+  const FormAsk.own(this.name, this.label, this.draw, {this.required = false, this.isBlank})
     : _kind = _Asks.own,
       hint = null,
       choices = const [],
@@ -846,11 +852,17 @@ class FormAsk {
   final DateTime? from;
   final DateTime? to;
   final Widget Function(Object? value, ValueChanged<Object?> onChanged, String? error)? draw;
+  final bool Function(Object? answer)? isBlank;
 
   /// Answered with one of [choices], which can be none for now.
   bool get isChoice => _kind == _Asks.choice;
 
   bool _offers(Object answer) => choices.any((one) => one.$1 == '$answer');
+
+  bool _isMissing(Object? answer) => switch (_kind) {
+    _Asks.yes => answer != true,
+    _ => isBlank?.call(answer) ?? '${answer ?? ''}'.trim().isEmpty,
+  };
 
   /// This question, as a field that holds [value].
   Widget field(Object? value, ValueChanged<Object?> onChanged, {String? error}) => switch (_kind) {
@@ -990,14 +1002,13 @@ class _FormSheetState extends State<FormSheet> with Acts {
       if (_answers.containsKey(ask.name))
         ask.name: switch (_standing(ask)) {
           final String typed when ask.number => figureTyped(typed),
-          final answer => answer,
+          final answer => (ask.isBlank?.call(answer) ?? false) ? null : answer,
         },
   };
 
   String? _error(FormAsk ask) {
-    final answer = _standing(ask);
-    final missing = ask._kind == _Asks.yes ? answer != true : '${answer ?? ''}'.trim().isEmpty;
-    if (ask.required && missing) return Strings.of(context)('legal.frame.needed');
+    final isMissing = ask.required && ask._isMissing(_standing(ask));
+    if (isMissing) return Strings.of(context)('legal.frame.needed');
 
     return widget.wrong?.call(ask.name, _sent);
   }

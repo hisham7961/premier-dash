@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Strategy\Chances\StagesOfAnOpportunity;
 use App\Domain\Strategy\Contracts\Change;
 use App\Domain\Strategy\Contracts\HearsOfAChange;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Parties\KeepsRowsOfAParty;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Domain\Strategy\Profile\Knowledge;
@@ -213,7 +214,7 @@ final class TwoPartiesThatBecameOneTest extends TestCase
         // The program thinks again and settles nothing.
         $this->unattended($this->ours, fn () => app(ItemMatches::class)->look(app(CompanyKnowledge::class)->of($this->ours), [StrategyRivalItem::query()->findOrFail($ofQuay)]));
         $this->assertTrue($matches()['offer.shampoo']['is_disputed']);
-        $waits = $this->readingAs($this->insider, fn (): array => app(RivalsTold::class)->waiting($this->ours, $this->insider));
+        $waits = $this->readingAs($this->insider, fn (): array => app(RivalsTold::class)->waiting($this->ours, $this->insider, new PutOff));
         $this->assertContains('strategy_rivals.waits.match_disputed', array_map(static fn ($one): string => $one->title->key, $waits));
 
         $this->decides('offer.shampoo', $ofTwin, 'exact');

@@ -9,6 +9,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Strategy\Board\BoardPages;
 use App\Domain\Strategy\Board\DecisionApproval;
 use App\Domain\Strategy\Board\Packet;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\Waiting;
@@ -32,10 +33,10 @@ final readonly class RequestsWaiting implements SaysWhatWaits
 
     public function __construct(private ApprovalGate $gate, private ApprovedRecords $records) {}
 
-    public function waiting(LegalEntity $company, User $reader): array
+    public function waiting(LegalEntity $company, User $reader, PutOff $putOff): array
     {
         // Whose a request is stands in no column, so they are gone through until enough are found.
-        return Waiting::atMost(self::AT_MOST, $this->pending($company)->lazyById(self::AT_MOST)->map(function (Approval $one) use ($company, $reader): ?Waiting {
+        $all = $this->pending($company)->lazyById(self::AT_MOST)->map(function (Approval $one) use ($company, $reader): ?Waiting {
             $isTheirs = $this->gate->mayAnswer($reader, $one);
             $isTheirOwn = (int) $one->requested_by === (int) $reader->id;
 
@@ -43,7 +44,13 @@ final readonly class RequestsWaiting implements SaysWhatWaits
                 self::KIND, (int) $one->id, Said::of('strategy_board.waits.'.($isTheirs ? 'approval' : 'your_request'), ['what' => self::operation((string) $one->operation), 'title' => (string) ($one->payload['title'] ?? '')]),
                 $this->severityOf($one), $one->requested_at->toDateString(), BoardPages::request((int) $one->id, (int) $company->id), isTheirs: $isTheirs,
             );
-        })->filter());
+        })->filter()->remember();
+
+        // Each for itself: those a reader asked for must not push out those they are to answer.
+        return [
+            ...Waiting::atMost(self::AT_MOST, $all->filter(static fn (Waiting $one): bool => $one->isTheirs), $putOff),
+            ...Waiting::atMost(self::AT_MOST, $all->reject(static fn (Waiting $one): bool => $one->isTheirs), $putOff),
+        ];
     }
 
     /** @return Builder<Approval> */

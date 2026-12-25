@@ -465,7 +465,7 @@ const Map<String, String> rivalsEn = {
   'strategy.rivals.compare.overTimeOffer': 'Offer prices only.',
   'strategy.rivals.compare.sharedBasis': 'Each price stands on the unit both share.',
   'strategy.rivals.compare.oursNow': 'Ours comes to {amount} on the same basis today.',
-  'strategy.rivals.compare.noSharedBasis': 'These prices share no unit, period or terms with ours, so there is no line. The readings stand below as they were recorded.',
+  'strategy.rivals.compare.noSharedBasis': 'None of these prices could be laid on one basis with ours, so there is no line. The readings stand below as they were recorded.',
   'strategy.rivals.compare.noReadings':
       'No price of theirs has been seen for this offer in the last 24 months.',
   'strategy.rivals.compare.noBasis': 'Does not compare',
@@ -946,7 +946,8 @@ const Map<String, String> rivalsAr = {
   'strategy.rivals.compare.overTimeOffer': 'أسعار العروض فقط.',
   'strategy.rivals.compare.sharedBasis': 'كل سعر محسوب على الوحدة المشتركة بين الطرفين.',
   'strategy.rivals.compare.oursNow': 'سعرنا اليوم {amount} على الأساس نفسه.',
-  'strategy.rivals.compare.noSharedBasis': 'لا تشترك هذه الأسعار مع سعرنا في وحدة أو مدة أو شروط، فلا يوجد خط. القراءات أدناه كما سُجّلت.',
+  'strategy.rivals.compare.noSharedBasis':
+      'تعذر وضع أي من هذه الأسعار على أساس واحد مع سعرنا، فلا يوجد خط. القراءات أدناه كما سُجّلت.',
   'strategy.rivals.compare.noReadings': 'لم يُشاهد لهم سعر مقابل هذا العرض في آخر 24 شهراً.',
   'strategy.rivals.compare.noBasis': 'لا يقبل المقارنة',
   'strategy.rivals.compare.columns.recorded': 'كما سُجّل',

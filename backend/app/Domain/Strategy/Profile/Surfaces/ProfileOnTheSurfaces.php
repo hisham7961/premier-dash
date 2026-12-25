@@ -12,6 +12,7 @@ use App\Domain\Strategy\Contracts\BriefFact;
 use App\Domain\Strategy\Contracts\BriefPart;
 use App\Domain\Strategy\Contracts\PortfolioFact;
 use App\Domain\Strategy\Contracts\PortfolioRow;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\SpeaksInABrief;
@@ -69,7 +70,7 @@ final readonly class ProfileOnTheSurfaces implements SaysWhatWaits, SpeaksInABri
     }
 
     /** One line for each sort of decision, whatever the number of rows behind it: a hundred brands are looked through together. */
-    public function waiting(LegalEntity $company, User $reader): array
+    public function waiting(LegalEntity $company, User $reader, PutOff $putOff): array
     {
         $mayDecide = CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_MANAGE_PROFILE, (int) $company->id);
         $mayDecideAssets = CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_MANAGE_ASSETS, (int) $company->id);

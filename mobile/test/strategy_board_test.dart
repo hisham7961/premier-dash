@@ -415,6 +415,22 @@ void main() {
       expect(screen.says('Alerts could not be asked.'), isTrue);
       expect(screen.says('Nothing is known to wait'), isTrue);
       expect(screen.says('Nothing waits now.'), isFalse);
+
+      // Where every part answered and more waits than was gathered, that is what it says.
+      final cut = await _open(
+        tester,
+        'decisions',
+        answers: {
+          '$_at/inbox': _nothing('inbox', {
+            'is_whole': false,
+            'could_not_say': null,
+            'more': _said('More waits than is listed here.'),
+          }),
+        },
+      );
+      expect(cut.says('None is among what was gathered.'), isTrue);
+      expect(cut.says('not every part could be asked'), isFalse);
+      expect(cut.says('Nothing waits now.'), isFalse);
     });
 
     testWidgets('that more waits than a list can hold is said, and is no fault', (tester) async {

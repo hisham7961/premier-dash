@@ -6,6 +6,7 @@ namespace Tests\Feature\Strategy\Center;
 
 use App\Domain\Access\Permissions as P;
 use App\Domain\Strategy\Board\BoardTold;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Models\StrategyDecision;
 use App\Models\StrategyMarket;
 use App\Models\StrategyResearchExclusion;
@@ -76,7 +77,7 @@ final class NothingEndsWithoutSayingSoTest extends TestCase
             'legal_entity_id' => $this->ours->id, 'kind' => 'other', 'question' => 'Question '.$at, 'language' => 'en', 'state' => 'draft', 'asked_by' => $this->reader->id,
         ]), range(1, 104)));
 
-        $told = $this->readingAs($this->reader, fn (): array => app(BoardTold::class)->waiting($this->ours, $this->reader));
+        $told = $this->readingAs($this->reader, fn (): array => app(BoardTold::class)->waiting($this->ours, $this->reader, new PutOff));
         $this->assertCount(104, $told);
         $this->callAs($this->reader, 'GET', "/api/v1/strategy/companies/{$this->ours->id}/inbox?whose=all")->assertOk()->assertJsonPath('meta.total', 104);
     }

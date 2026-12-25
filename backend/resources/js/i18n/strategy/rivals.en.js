@@ -148,7 +148,7 @@ export default {
         none: 'Nothing of theirs has been laid beside an offer of ours yet. Choose an offer above, or lay an item beside it on the page of a competitor.', noRivals: 'No competitor is followed yet.', toDirectory: 'Go to the competitors', noOffers: 'The company profile names no offer yet.',
         sideBySide: 'Side by side', sideBySideNote: 'What each side names. Where one is silent, it is not known whether it has it.', nothingBeside: 'None of theirs is like this offer.', names: 'Named', namesNot: 'Not named', lines: { brand: 'Brand', size: 'Size', period: 'Paid' },
         overTime: 'Their prices over time', overTimeList: 'List prices only. Offers are left out.', overTimeOffer: 'Offer prices only.', sharedBasis: 'Each price stands on the unit both share.', oursNow: 'Ours comes to {amount} on the same basis today.',
-        noSharedBasis: 'These prices share no unit, period or terms with ours, so there is no line. The readings stand below as they were recorded.', noReadings: 'No price of theirs has been seen for this offer in the last 24 months.', noBasis: 'Does not compare',
+        noSharedBasis: 'None of these prices could be laid on one basis with ours, so there is no line. The readings stand below as they were recorded.', noReadings: 'No price of theirs has been seen for this offer in the last 24 months.', noBasis: 'Does not compare',
         columns: { day: 'Day', who: 'Competitor', recorded: 'As recorded', basis: 'On the shared basis', where: 'Country' },
     },
     forms: {

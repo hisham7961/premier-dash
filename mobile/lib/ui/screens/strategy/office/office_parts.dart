@@ -64,7 +64,7 @@ class WaitingCard extends StatelessWidget {
     final couldNot = howMany(waiting['parts_that_could_not_say']);
     final hasMore = waiting['has_more'] == true;
     final notes = [
-      if (count > first.length || hasMore)
+      if (count > 0 && (count > first.length || hasMore))
         sayMany(context, hasMore ? 'waiting.allAndMore' : 'waiting.all', count, {
           'shown': countOf(context, first.length),
         }),
@@ -73,7 +73,11 @@ class WaitingCard extends StatelessWidget {
 
     return RowsCard(
       title: t('title'),
-      empty: t(couldNot > 0 ? 'noneKnown' : 'none'),
+      empty: t(switch (couldNot) {
+        _ when hasMore => 'onlyMore',
+        > 0 => 'noneKnown',
+        _ => 'none',
+      }),
       rows: [
         for (final one in first)
           RowTile(

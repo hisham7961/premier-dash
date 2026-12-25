@@ -11,6 +11,7 @@ use App\Domain\Research\Limits\BudgetsInForce;
 use App\Domain\Research\Limits\Consumption;
 use App\Domain\Research\Limits\ResearchPauses;
 use App\Domain\Research\Limits\Unit;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\TellsTheTower;
@@ -63,7 +64,7 @@ final readonly class ResearchInTheCenter implements SaysWhatWaits, TellsTheTower
         )];
     }
 
-    public function waiting(LegalEntity $company, User $reader): array
+    public function waiting(LegalEntity $company, User $reader, PutOff $putOff): array
     {
         if (! $reader->hasPermission(Permissions::STRATEGY_VIEW_SOURCES)) {
             return [];

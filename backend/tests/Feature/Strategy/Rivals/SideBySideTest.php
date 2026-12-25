@@ -326,6 +326,38 @@ final class SideBySideTest extends TestCase
         DB::transaction(fn () => $this->unattended($this->ours, static fn () => StrategyRivalPrice::query()->first()?->update(['amount' => '9'])));
     }
 
+    /** Prices asked for in one currency are not split by the day from which a rate is known. */
+    #[Test]
+    public function a_row_and_the_lines_beneath_it_stand_in_one_currency(): void
+    {
+        $this->mirror('ours')->rate('OMR', '2027-06-10', '1.25');
+        $this->weSell($this->ours, ['offer.shampoo' => ['price' => ['currency' => 'OMR', 'on' => '2027-06-12', 'place' => 'OM'] + self::SHAMPOO['price']] + self::SHAMPOO]);
+        $asked = ['Quay Goods' => ['1.800', '2027-06-12'], 'Dune Care' => ['2.200', '2027-06-12'], 'Palm Shop' => ['2.500', '2027-06-08'], 'Cape Store' => ['2.300', '2027-06-08']];
+        $all = [];
+
+        foreach ($asked as $name => [$amount, $day]) {
+            $all[$name] = $this->named($name);
+            $this->asks($all[$name], $this->shows($all[$name], $day, ['name' => 'Rose shampoo 250 ml', 'identifiers' => ['gtin' => '6291041500213']]), $day, $amount, ['currency' => 'OMR', 'place' => 'OM']);
+        }
+
+        $row = $this->say('GET', 'rival-comparisons')->assertOk()->json('data.rows.0');
+        $this->assertSame([4, '0.900', 'OMR', '-11.1'], [$row['among']['counted'], $row['among']['middle']['amount'], $row['among']['middle']['currency'], $row['among']['percent']]);
+        $this->assertSame(['OMR'], array_values(array_unique(array_map(static fn (array $cell): string => $cell['pair']['theirs']['currency'], $row['cells']))));
+        $line = $this->say('GET', 'rival-comparisons/series?offers[]=offer.shampoo')->assertOk()->json('data');
+        $this->assertSame(['0.800', 'OMR'], array_values(array_intersect_key($line['ours_on_basis'], ['amount' => 1, 'currency' => 1])));
+        $this->assertEqualsCanonicalizing(['0.720', '0.880', '1.000', '0.920'], array_map(static fn (array $one): string => $one['points'][0]['on_basis']['amount'], $line['lines']));
+
+        // Where every pair of the row reaches the money of the company it stands in that, and what was seen
+        // before the first rate stays on the line all the same.
+        $only = $this->say('GET', 'rival-comparisons?rivals[]='.$all['Quay Goods'])->json('data.rows.0.cells.0.pair.theirs');
+        $this->assertSame(['0.576', 'KWD'], [$only['amount'], $only['currency']]);
+        $item = StrategyRivalItem::query()->withoutGlobalScopes()->where('strategy_party_id', $all['Quay Goods'])->value('id');
+        $this->asks($all['Quay Goods'], (int) $item, '2027-06-02', '2.000', ['currency' => 'OMR', 'place' => 'OM']);
+        $its = $this->say('GET', 'rival-comparisons/series?offers[]=offer.shampoo&rivals[]='.$all['Quay Goods'])->json('data');
+        $this->assertSame([['0.800', 'OMR'], ['0.720', 'OMR']], array_map(static fn (array $point): array => [$point['on_basis']['amount'], $point['on_basis']['currency']], $its['lines'][0]['points']));
+        $this->assertSame('OMR', $its['ours_on_basis']['currency']);
+    }
+
     #[Test]
     public function the_line_over_time_keeps_what_was_recorded_beside_what_compares(): void
     {

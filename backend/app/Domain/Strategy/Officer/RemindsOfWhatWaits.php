@@ -73,9 +73,9 @@ final readonly class RemindsOfWhatWaits implements TakesATurn
                 return new TurnTold(TurnTold::PARTLY, couldNot: [Said::of('strategy_cso.turn.no_time')]);
             }
 
-            [$late, $isNew, $isWhole] = $this->late($company, $person, $now->toDateString(), $terms->limits['remind_after_days']);
+            [$late, $isNew, $hasMore, $isWhole] = $this->late($company, $person, $now->toDateString(), $terms->limits['remind_after_days']);
             $missed = $missed || ! $isWhole;
-            $told += $isNew ? $this->tell($company, $person, $late, $now->toDateString(), $isWhole) : 0;
+            $told += $isNew ? $this->tell($company, $person, $late, $now->toDateString(), $hasMore, $isWhole) : 0;
         }
 
         return new TurnTold(
@@ -93,7 +93,8 @@ final readonly class RemindsOfWhatWaits implements TakesATurn
     /**
      * How much waits for one person longer than it should, as they see it themselves.
      *
-     * @return array{0: int, 1: bool, 2: bool} whether any of it became late since they were last told, and whether every part answered
+     * @return array{0: int, 1: bool, 2: bool, 3: bool} whether any of it became late since they were last told, whether others wait
+     *                                                  behind any of it that were not counted, and whether every part answered
      */
     private function late(LegalEntity $company, User $person, string $today, int $after): array
     {
@@ -102,15 +103,16 @@ final readonly class RemindsOfWhatWaits implements TakesATurn
 
         return $this->inTurn->in($company, $person, function () use ($company, $person, $today, $after, $last): array {
             $told = $this->inbox->of($company, $person);
-            [$late, $isNew] = [0, false];
+            [$late, $isNew, $hasMore] = [0, false, false];
 
             foreach ($told['entries'] as $one) {
                 $day = $one->isTheirs && $one->putOffUntil === null ? self::becameLateOn($one, $today, $after) : null;
                 $late += $day === null ? 0 : 1;
                 $isNew = $isNew || ($day !== null && ($last === null || $day > $last));
+                $hasMore = $hasMore || ($day !== null && $one->moreBehind !== []);
             }
 
-            return [$late, $isNew, $told['could_not_say'] === 0];
+            return [$late, $isNew, $hasMore, $told['could_not_say'] === 0];
         });
     }
 
@@ -127,14 +129,14 @@ final readonly class RemindsOfWhatWaits implements TakesATurn
         return $days === [] ? null : max($days);
     }
 
-    private function tell(LegalEntity $company, User $person, int $late, string $today, bool $isWhole): int
+    private function tell(LegalEntity $company, User $person, int $late, string $today, bool $hasMore, bool $isWhole): int
     {
         $before = $this->dispatcher->outcomes();
         $in = static fn (string $line, string $language): string => trans_choice('strategy_cso.notice.'.$line, $late, ['count' => (string) $late], $language);
         $this->dispatcher->dispatch(new Candidate(
             type: NotificationTypes::STRATEGY_REMINDER, companyId: null,
             dedupeKey: 'strategy_reminder:'.$company->id.':'.$person->id.':'.$today, severity: 'info',
-            title: $in('title', 'en'), titleAr: $in('title', 'ar'), body: $in($isWhole ? 'body' : 'body_not_all', 'en'), bodyAr: $in($isWhole ? 'body' : 'body_not_all', 'ar'),
+            title: $in($hasMore ? 'title_more' : 'title', 'en'), titleAr: $in($hasMore ? 'title_more' : 'title', 'ar'), body: $in($isWhole ? 'body' : 'body_not_all', 'en'), bodyAr: $in($isWhole ? 'body' : 'body_not_all', 'ar'),
             deepLink: OfficerPages::officer((int) $company->id), onlyForUserId: (int) $person->id, ageExempt: true, announceOnFirstRun: true, legalEntityId: (int) $company->id,
         ), new DetectionWindow(null, now()->toImmutable()));
 

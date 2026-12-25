@@ -21,6 +21,7 @@ use App\Http\Middleware\EnsureTwoFactorConfirmed;
 use App\Http\Middleware\EnterStrategyCompany;
 use App\Http\Middleware\EnterStrategyGroup;
 use App\Http\Middleware\KeepAdvisersToTheirEngagement;
+use App\Http\Middleware\OneDraftOfAnOffer;
 use App\Http\Middleware\RecordRefusedRecoveries;
 use App\Http\Middleware\RecordsStandUnderTheirAddress;
 use App\Http\Middleware\RequirePasswordChange;
@@ -64,6 +65,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'two_factor' => EnsureTwoFactorConfirmed::class,
             'guardrail' => EnforceGuardrail::class,
             'scanned' => ScanUploads::class,
+            'offer.once' => OneDraftOfAnOffer::class,
             'strategy.company' => EnterStrategyCompany::class,
             'strategy.group' => EnterStrategyGroup::class,
         ]);

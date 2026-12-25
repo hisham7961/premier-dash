@@ -17,4 +17,12 @@ final class Severity
 
     /** The one that presses most first. */
     public const ALL = [self::CRITICAL, self::HIGH, self::MEDIUM, self::LOW];
+
+    /** The lower, the more it presses. A word that is none of them presses least. */
+    public static function rank(string $severity): int
+    {
+        $at = array_search($severity, self::ALL, true);
+
+        return $at === false ? count(self::ALL) : (int) $at;
+    }
 }

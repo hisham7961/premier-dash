@@ -20,7 +20,7 @@ return [
 
         Route::name('plans.')->group(static function () use ($prepare, $approve, $yes): void {
             Route::get('plans', [PlanController::class, 'index'])->name('index');
-            Route::post('plans', [PlanController::class, 'store'])->middleware($prepare)->name('store');
+            Route::post('plans', [PlanController::class, 'store'])->middleware([$prepare, 'offer.once'])->name('store');
             Route::post('plans/from-question', [PlanController::class, 'ask'])->middleware($prepare)->name('ask');
             Route::get('plan-material', [PlanMaterialController::class, 'show'])->name('material');
             Route::get('plan-evidence', [PlanMaterialController::class, 'evidence'])->name('evidence_at_hand');

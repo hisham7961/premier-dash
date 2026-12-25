@@ -342,12 +342,15 @@ What to expect of it:
   companies are matched again and people are given access again.
 - **What could still be used comes back closed.** An old copy is no authority to do anything today. A
   request nobody had answered comes back withdrawn, an agreement nobody had used comes back with its
-  time over, and a link to a data room or a release that still stood comes back taken back. The engagement
-  of an adviser comes back ended, and what was still asked under it is taken back within the hour. **Nobody
-  works by itself out of an old copy either:** the leave of the legal officer comes back taken back, the
-  strategic center comes back off, its adviser stopped until a mandate is approved anew, and its budgets
-  ended. Who signed what stays readable, a closed year keeps its signatures, and what is still wanted is
-  asked for again.
+  time over, and a link to a data room or a release that still stood comes back taken back. So do a
+  permission on the books of the company, the leave to read it beside another one, what had been accepted
+  as missing from a period that is still open, and somebody's judgement of a duty in the place of the one
+  worked out; a data room that had been let out comes back ended. The engagement of an adviser comes back
+  ended, and what was still asked under it is taken back within the hour. **Nobody works by itself out of
+  an old copy either:** the leave of the legal officer comes back taken back, a task that came round again
+  comes back switched off, the strategic center comes back off, its adviser stopped until a mandate is
+  approved anew, and its budgets ended. Who signed what stays readable, a closed year keeps its
+  signatures, and what is still wanted is asked for again.
 - **Files** come back only from the folder given with `--files=`, laid out as the private disk is
   (`legal-documents/<entity>/…`), which is how `restore.sh` unpacks them. A file that is not the one
   recorded when it arrived is taken away again, and the document says that its file is missing. A

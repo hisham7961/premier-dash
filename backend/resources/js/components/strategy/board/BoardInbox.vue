@@ -102,7 +102,7 @@ const groups = computed(() => SEVERITIES.map((severity) => ({
     <SaidLines v-if="meta?.more" class="lacks" :said="meta.more" />
     <p v-if="meta?.counts.overdue > 0" class="late">{{ tn('strategy.board.inbox.overdue', meta.counts.overdue) }}</p>
     <RefusalNote :reasons="refusals" />
-    <NothingHere v-if="groups.length === 0" :list="list" :none="meta?.is_whole === false ? word('noneKnown') : word('none')" :opens-with="word('now')" />
+    <NothingHere v-if="groups.length === 0" :list="list" :none="word(meta?.could_not_say ? 'noneKnown' : meta?.more ? 'noneSoFar' : 'none')" :opens-with="word('now')" />
     <section v-for="group in groups" :key="group.severity" class="group">
       <h3><SeverityChip :severity="group.severity" /></h3>
       <RowList :rows="group.rows">

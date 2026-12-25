@@ -347,11 +347,12 @@ final class ReorderRecommendation implements JsonSerializable
             'actionable' => $this->actionable(),
             'unit' => $this->position->unit,
 
-            'on_hand' => $this->scaled($this->position->onHand),
-            'free' => $this->scaled($this->position->free()),
-            'incoming' => $this->scaled($this->position->incoming),
+            // What was ordered of something without a shelf is known, and how much of it there is, is not.
+            'on_hand' => $this->position->isReadable() ? $this->scaled($this->position->onHand) : null,
+            'free' => $this->position->isReadable() ? $this->scaled($this->position->free()) : null,
+            'incoming' => $this->position->convertible ? $this->scaled($this->position->incoming) : null,
             'next_incoming_date' => $this->position->nextIncomingDate,
-            'inventory_position' => $this->scaled($this->position->position()),
+            'inventory_position' => $this->position->isReadable() ? $this->scaled($this->position->position()) : null,
 
             'demand_per_day' => $this->demand->available
                 ? $this->scaled($this->demand->perDay())

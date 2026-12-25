@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Strategy\Contracts\BriefAsk;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Group\GroupInTheCenter;
 use App\Models\LegalEntity;
@@ -75,7 +76,7 @@ final class CapitalOnTheSurfacesTest extends TestCase
             $days = DateRange::of('2026-07-01', '2026-07-31');
 
             return [
-                'cards' => $its->cards(new TowerAsk($who, $reader, $days)), 'waits' => $its->waiting($company, $reader), 'found' => $its->find($company, $reader, 'second', 5),
+                'cards' => $its->cards(new TowerAsk($who, $reader, $days)), 'waits' => $its->waiting($company, $reader, new PutOff), 'found' => $its->find($company, $reader, 'second', 5),
                 'brief' => $its->part(new BriefAsk($who, $days, $reader)), 'row' => $its->row($company, $reader),
             ];
         });

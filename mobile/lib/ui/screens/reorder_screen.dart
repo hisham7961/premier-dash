@@ -333,7 +333,10 @@ class _Row extends StatelessWidget {
             children: [
               _Fact(
                 label: strings('reorder.onHand'),
-                value: '${row.inventoryPosition ?? row.onHand ?? '—'} ${row.unit ?? ''}'.trim(),
+                value: switch (row.inventoryPosition ?? row.onHand) {
+                  null => '—',
+                  final there => '$there ${row.unit ?? ''}'.trim(),
+                },
               ),
               // Cover is in days, and a product nobody could measure demand for has none:
               // a nought here would read as "out tomorrow", which is a different claim.

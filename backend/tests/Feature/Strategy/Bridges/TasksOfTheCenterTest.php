@@ -11,6 +11,7 @@ use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Legal\Work\WorkIsAbout;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Waiting;
 use App\Domain\Strategy\Ports\StrategyTasks;
@@ -263,7 +264,7 @@ final class TasksOfTheCenterTest extends TestCase
             $said = [];
 
             foreach (app()->tagged(SaysWhatWaits::class) as $one) {
-                array_push($said, ...$one->waiting($of ?? LegalEntity::query()->firstOrFail(), $reader));
+                array_push($said, ...$one->waiting($of ?? LegalEntity::query()->firstOrFail(), $reader, new PutOff));
             }
 
             return array_values(array_filter($said, static fn (Waiting $one): bool => str_starts_with($one->kind, 'bridges.')));

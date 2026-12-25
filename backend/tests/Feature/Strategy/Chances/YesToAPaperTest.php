@@ -11,6 +11,7 @@ use App\Domain\Strategy\Chances\ChancesTold;
 use App\Domain\Strategy\Chances\PaperDesk;
 use App\Domain\Strategy\Chances\StageApproval;
 use App\Domain\Strategy\Confidence;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\Waiting;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
@@ -480,7 +481,7 @@ final class YesToAPaperTest extends TestCase
         $copies(1, 60, []);
         $copies(61, 61, ['next_step_on' => '2026-07-08']);
         $copies(62, 62, ['next_review_on' => '2026-07-01']);
-        $told = fn (): array => $this->readingAs($this->insider, fn (): array => app(ChancesTold::class)->waiting($this->ours, $this->insider));
+        $told = fn (): array => $this->readingAs($this->insider, fn (): array => app(ChancesTold::class)->waiting($this->ours, $this->insider, new PutOff));
         self::assertSame(['chances.next_step', 'chances.review'], array_column($told(), 'kind'));
 
         // Of very many the most pressing are told, and that there are others.
@@ -489,15 +490,46 @@ final class YesToAPaperTest extends TestCase
         self::assertSame([50, '2026-07-08', true, 1], [count($steps), $steps[0]->dueOn, end($steps)->hasMoreBehind, count(array_filter($steps, static fn (Waiting $one): bool => $one->hasMoreBehind))]);
     }
 
+    /** Whoever puts off all that is listed is told of the next ones, and never that nothing waits while more does. */
+    public function test_what_a_reader_put_off_takes_the_place_of_nothing_else_that_waits(): void
+    {
+        $one = $this->begun();
+        $this->unattended($this->ours, static function () use ($one): void {
+            $row = (array) DB::table('strategy_opportunities')->find($one['id']);
+
+            foreach (range(1, 12) as $nth) {
+                DB::table('strategy_opportunities')->insert([...array_diff_key($row, ['id' => null]), 'key' => 'copy-'.$nth, 'owner_id' => null, 'titled' => json_encode(['en' => 'Idea '.$nth, 'ar' => 'فكرة '.$nth])]);
+            }
+        });
+        $at = fn (string $path): string => '/api/v1/strategy/companies/'.$this->ours->id.'/'.$path;
+        $list = fn (string $asked = ''): array => $this->callAs($this->insider, 'GET', $at('inbox?whose=all&kind=chances.nobody_took&per_page=100'.$asked))->assertOk()->json();
+        $putOff = fn (array $entries): array => array_map(fn (array $entry) => $this->callAs($this->insider, 'PUT', $at('inbox/marks'), ['kind' => $entry['kind'], 'record_id' => $entry['record_id'], 'put_off_until' => '2026-08-30'])->assertOk(), $entries);
+        $ids = static fn (array $answer): array => array_column($answer['data'], 'record_id');
+
+        $first = $list();
+        self::assertSame([5, false], [count($first['data']), $first['meta']['is_whole']]);
+        $putOff($first['data']);
+        $next = $list();
+        self::assertSame([5, false, []], [count($next['data']), $next['meta']['is_whole'], array_intersect($ids($first), $ids($next))], 'The next five, and that others are behind them.');
+        $putOff($next['data']);
+        $last = $list();
+        self::assertSame([2, true, null], [count($last['data']), $last['meta']['is_whole'], $last['meta']['more']]);
+        self::assertCount(10, $list('&shown=put_off')['data'], 'What was put off is there for whoever asks for it.');
+
+        $this->callAs($this->insider, 'GET', $at('office/today'))->assertOk()->assertJsonPath('data.waiting.has_more', false);
+        $putOff($last['data']);
+        self::assertSame([[], true], [$list()['data'], $list()['meta']['is_whole']]);
+    }
+
     public function test_the_surfaces_tell_each_reader_what_they_may_see(): void
     {
         $one = $this->begun();
         $this->act($one, 'PATCH', '', ['next_step' => 'Call the landlord', 'next_step_on' => '2026-07-08']);
         $told = app(ChancesTold::class);
-        $waits = $this->readingAs($this->insider, fn (): array => $told->waiting($this->ours, $this->insider));
+        $waits = $this->readingAs($this->insider, fn (): array => $told->waiting($this->ours, $this->insider, new PutOff));
         self::assertSame(['chances.next_step'], array_map(static fn ($one): string => $one->kind, $waits));
         $other = $this->another([P::STRATEGY_PREPARE]);
-        self::assertSame([], $this->readingAs($other, fn (): array => $told->waiting($this->ours, $other)));
+        self::assertSame([], $this->readingAs($other, fn (): array => $told->waiting($this->ours, $other, new PutOff)));
         $kinds = array_values(array_filter([...$this->app->tagged(HangsOnAPlan::class)], static fn (HangsOnAPlan $kind): bool => $kind->kind() === 'chances.opportunity'));
         self::assertCount(1, $kinds);
         $tell = fn (LegalEntity $company): array => $this->readingAs($this->insider, fn (): array => $kinds[0]->tell(app(CompanyKnowledge::class)->of($company), [$one['id']], $this->insider));

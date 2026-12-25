@@ -18,6 +18,7 @@ export default {
         title: 'What waits for you',
         none: 'Nothing waits for you.',
         noneKnown: 'Nothing that waits is known.',
+        onlyMore: 'More waits than could be gathered here.',
         since: 'Since {day}',
         due: 'Due {day}',
         others: 'Waits for somebody else',

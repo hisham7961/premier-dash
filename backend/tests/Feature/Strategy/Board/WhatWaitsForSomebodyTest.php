@@ -11,6 +11,7 @@ use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Strategy\Board\Calibrations;
 use App\Domain\Strategy\Center\Inbox;
 use App\Domain\Strategy\Contracts\Proposal;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\TheBoard;
@@ -23,6 +24,7 @@ use App\Models\LegalEntity;
 use App\Models\StrategyCalibration;
 use App\Models\StrategyDecision;
 use App\Models\User;
+use Closure;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Lang;
@@ -94,7 +96,7 @@ final class WhatWaitsForSomebodyTest extends TestCase
         $this->opened();
         $this->app->bind('breaks', static fn (): SaysWhatWaits => new class implements SaysWhatWaits
         {
-            public function waiting(LegalEntity $company, User $reader): array
+            public function waiting(LegalEntity $company, User $reader, PutOff $putOff): array
             {
                 throw new RuntimeException('It is broken.');
             }
@@ -107,16 +109,20 @@ final class WhatWaitsForSomebodyTest extends TestCase
     public function a_part_that_tells_only_of_the_first_says_so_wherever_it_is_read(): void
     {
         $this->theBoardIsReady(writer: [...self::WRITES, P::AI_USE, P::STRATEGY_USE_AI]);
-        $told = static fn (int $many): array => Waiting::atMost(2, array_map(static fn (int $nth): Waiting => new Waiting('rivals.suggested', 900 + $nth, Said::of('strategy_rivals.waits.suggested', ['who' => 'Invented '.$nth]), Severity::LOW, '2027-02-01', '/strategy/competitors/'.(900 + $nth)), range(1, $many)));
+        $told = static fn (int $many, PutOff $putOff = new PutOff): array => Waiting::atMost(2, array_map(static fn (int $nth): Waiting => new Waiting('rivals.suggested', 900 + $nth, Said::of('strategy_rivals.waits.suggested', ['who' => 'Invented '.$nth]), Severity::LOW, '2027-02-01', '/strategy/competitors/'.(900 + $nth), isTheirs: false), range(1, $many)), $putOff);
         $this->assertSame([false, false], array_column($told(2), 'hasMoreBehind'));
-        $this->app->bind('goes.on', static fn (): SaysWhatWaits => new class($told(3)) implements SaysWhatWaits
+        // Put off, a thing is told besides so many, until it has become graver.
+        $putOff = static fn (string $severity): PutOff => new PutOff(['rivals.suggested:901' => ['until' => '2027-03-01', 'severity' => $severity]]);
+        $this->assertSame([[false, false, false], [false, true]], [array_column($told(3, $putOff(Severity::LOW)), 'hasMoreBehind'), array_column($told(3, new PutOff(['look.candidate:901' => ['until' => '2027-03-01', 'severity' => Severity::LOW]])), 'hasMoreBehind')]);
+        $this->assertSame(['2027-03-01', null], [$putOff(Severity::LOW)->until('rivals.suggested', 901, Severity::LOW), $putOff(Severity::LOW)->until('rivals.suggested', 901, Severity::HIGH)]);
+        $this->app->bind('goes.on', static fn (): SaysWhatWaits => new class($told) implements SaysWhatWaits
         {
-            /** @param  list<Waiting>  $told */
-            public function __construct(private readonly array $told) {}
+            /** @param  Closure(int, PutOff): list<Waiting>  $told */
+            public function __construct(private readonly Closure $told) {}
 
-            public function waiting(LegalEntity $company, User $reader): array
+            public function waiting(LegalEntity $company, User $reader, PutOff $putOff): array
             {
-                return $this->told;
+                return ($this->told)(3, $putOff);
             }
         });
         $this->app->tag(['goes.on'], SaysWhatWaits::class);
@@ -127,6 +133,10 @@ final class WhatWaitsForSomebodyTest extends TestCase
         $this->assertStringContainsString('منافسون مقترحون', $meta['more']['text_ar']);
         $kinds = array_column($meta['counts']['by_kind'], null, 'kind');
         $this->assertSame([2, true, false], [$kinds['rivals.suggested']['count'], $kinds['rivals.suggested']['has_more'], $kinds['know.version']['has_more']]);
+
+        // It is said of the list somebody asked for: none of these is theirs, and the other kinds are all there.
+        $isWhole = fn (string $asked): bool => $this->callAs($this->insider, 'GET', $this->at('inbox?'.$asked))->assertOk()->json('meta.is_whole');
+        $this->assertSame([true, true, true, false, false, false], array_map($isWhole, ['whose=mine', 'whose=all&kind=know.version', 'whose=all&shown=put_off', 'whose=others', 'whose=all&shown=all', 'whose=all&severity=critical']));
 
         $this->callAs($this->insider, 'GET', $this->at('office/today'))->assertOk()->assertJsonPath('data.waiting.count', $meta['total'])->assertJsonPath('data.waiting.has_more', true)->assertJsonPath('data.waiting.parts_that_could_not_say', 0);
         $this->assertTrue($this->asTheAssistantReads($this->insider)['there_is_more']);
@@ -145,7 +155,7 @@ final class WhatWaitsForSomebodyTest extends TestCase
         {
             public function __construct(private readonly int $version) {}
 
-            public function waiting(LegalEntity $company, User $reader): array
+            public function waiting(LegalEntity $company, User $reader, PutOff $putOff): array
             {
                 return [new Waiting('board.version', $this->version, Said::of('strategy_board.asked.something', ['kind' => 'Invented']), Severity::LOW, '2027-02-01', '/strategy/decisions', isTheirs: false)];
             }

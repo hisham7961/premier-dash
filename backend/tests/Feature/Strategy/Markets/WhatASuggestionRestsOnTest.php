@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions as P;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Research\Observation;
 use App\Domain\Strategy\Confidence;
+use App\Domain\Strategy\Contracts\PutOff;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Evidence\EvidenceDesk;
 use App\Domain\Strategy\Evidence\EvidenceDraft;
@@ -147,7 +148,7 @@ final class WhatASuggestionRestsOnTest extends TestCase
         $this->think();
         $this->assertSame(['followed', ['The profile of the company named it before, and does not name it now.']], $of()['Bahrain']);
         $this->assertSame(['gone', ['The profile of the company leaves it out.']], $of()['Oman']);
-        $waiting = $this->readingAs($this->insider, fn () => app(MarketsTold::class)->waiting($this->ours, $this->insider));
+        $waiting = $this->readingAs($this->insider, fn () => app(MarketsTold::class)->waiting($this->ours, $this->insider, new PutOff));
         $this->assertNotContains('markets.suggested', array_map(static fn ($one): string => $one->kind, $waiting));
     }
 

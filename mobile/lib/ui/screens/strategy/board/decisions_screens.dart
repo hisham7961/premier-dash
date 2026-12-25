@@ -145,7 +145,11 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
         none: (_, {required isNarrowed}) => nothingHere(
           words.strings,
           isNarrowed: isNarrowed,
-          otherwise: words(couldNotSay.isEmpty ? 'inbox.none' : 'inbox.noneKnown'),
+          otherwise: words(switch (more) {
+            _ when couldNotSay.isNotEmpty => 'inbox.noneKnown',
+            [] => 'inbox.none',
+            _ => 'inbox.noneSoFar',
+          }),
         ),
         notes: (answer) => [
           words('inbox.subtitle'),
