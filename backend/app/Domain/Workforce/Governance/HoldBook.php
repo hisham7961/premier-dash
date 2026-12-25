@@ -125,9 +125,17 @@ final readonly class HoldBook
         return $found;
     }
 
-    /** What stands over everything is told in every office that is on, without who did it and why: it is nobody's of them. */
+    /**
+     * An employee has an event of its own for its state, and one thing is told once.
+     *
+     * What stands over everything is told in every office that is on, without who did it and why: it is nobody's of them.
+     */
     private function tell(EventType $type, WorkforceHold $hold, ?WorkforceOffice $office, ?User $by): void
     {
+        if ($hold->scope === WorkforceHold::EMPLOYEE) {
+            return;
+        }
+
         $offices = $office !== null ? [$office] : WorkforceOffice::query()->whateverTheOffice()->where('state', '<>', WorkforceOffice::OFF)->orderBy('id')->get()->all();
 
         foreach ($offices as $one) {

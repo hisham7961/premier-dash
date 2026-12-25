@@ -24,6 +24,6 @@ final readonly class WorkApprovals
         return $now !== null && Approval::query()->withoutGlobalScopes()->forSubject($now->getMorphClass(), (int) $now->id)
             ->forOperation(ApprovalOperation::WORKFORCE_WORK_APPROVE)->usable()->where('subject_version', (string) $now->plan_version)->get()
             ->contains(fn (Approval $given): bool => in_array($act, (array) ($given->payload['acts'] ?? []), true)
-                && hash_equals((string) ($given->payload['aim'] ?? ''), (string) $now->input_digest) && $this->gate->stillGivenBy($given));
+                && ($given->payload['deployment'] ?? null) === $now->deployment_id && hash_equals((string) ($given->payload['aim'] ?? ''), trim((string) $now->input_digest)) && $this->gate->stillGivenBy($given));
     }
 }

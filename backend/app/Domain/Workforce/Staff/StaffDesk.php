@@ -16,6 +16,7 @@ use App\Domain\Workforce\Events\EventType;
 use App\Domain\Workforce\Events\OfficeEvent;
 use App\Domain\Workforce\Events\OfficeEvents;
 use App\Domain\Workforce\Governance\HoldBook;
+use App\Domain\Workforce\Governance\VersionRequests;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\OfficeTrail;
@@ -64,6 +65,7 @@ final readonly class StaffDesk
         private OfficeContext $offices,
         private WorksToday $today,
         private HoldBook $holds,
+        private VersionRequests $requests,
     ) {}
 
     /**
@@ -550,7 +552,7 @@ final readonly class StaffDesk
         $problems = match ($state) {
             V::TESTING => $this->missing($version),
             V::IN_REVIEW => self::whyNotPassed($trial),
-            V::APPROVED => [...$this->whyNotApproved($version, $office, $by, $with['seen'] ?? null), ...$this->missing($version), ...self::whyNotPassed($trial)],
+            V::APPROVED => $this->whyNotInOrder($version, $office, $by, $with['seen'] ?? null, $trial),
             default => [],
         };
 
@@ -595,8 +597,9 @@ final readonly class StaffDesk
             V::APPROVED => 'workforce.version.approved',
             default => 'workforce.version.refused',
         };
-        $this->happened($action, $office, $row, $by, ['version' => $version->number, 'digest' => $version->digest],
+        $this->happened($action, $office, $row, $by, ['version' => $version->number, 'version_digest' => $version->digest],
             $this->ofVersion($version, $from, Actor::person($by)), ...($row->state === $was ? [] : [$this->ofState($row, $was, Actor::person($by), $version->number)]));
+        $this->requests->follow($office, $row, $version, $by, $with['approval'] ?? null);
 
         return [];
     }
@@ -789,6 +792,25 @@ final readonly class StaffDesk
             StaffMoves::isExplained($from, $to, $before) && trim((string) $reason) === '' => ['say_why'],
             default => [],
         };
+    }
+
+    /**
+     * What keeps this person from approving a version in its review, before they say so. Inside its office.
+     *
+     * @param  string|null  $seen  the digest they read
+     * @return list<string>
+     */
+    public function whyNotToBeApproved(V $version, WorkforceOffice $office, User $by, ?string $seen): array
+    {
+        $no = $this->whyNoMove(StaffMoves::OF_A_VERSION, $version->state, V::APPROVED, $office, $by, null);
+
+        return $no !== [] ? $no : array_values(array_unique($this->whyNotInOrder($version, $office, $by, $seen, $this->trial($version))));
+    }
+
+    /** @return list<string> */
+    private function whyNotInOrder(V $version, WorkforceOffice $office, User $by, ?string $seen, Trial $trial): array
+    {
+        return [...$this->whyNotApproved($version, $office, $by, $seen), ...$this->missing($version), ...self::whyNotPassed($trial)];
     }
 
     /** @return list<string> */
