@@ -1,0 +1,129 @@
+<script setup>
+/*
+ * One request with everything a yes rests on: what exactly and which version, who asks and for whom, on what
+ * evidence, what it costs, who may decide and why the reader may not, until when, and what happened with it.
+ * An answer is given to what was read here: its fingerprint goes along, and what moved meanwhile is not answered.
+ */
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
+import CostOf from '../../../components/workforce/shared/CostOf.vue';
+import DecidesPart from '../../../components/workforce/gov/DecidesPart.vue';
+import EvidencePart from '../../../components/workforce/gov/EvidencePart.vue';
+import FactList from '../../../components/legal/FactList.vue';
+import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import PageSection from '../../../components/PageSection.vue';
+import RecordState from '../../../components/legal/RecordState.vue';
+import RequestSummary from '../../../components/legal/RequestSummary.vue';
+import StateMark from '../../../components/workforce/shared/StateMark.vue';
+import StepsTaken from '../../../components/workforce/gov/StepsTaken.vue';
+import UiButton from '../../../components/UiButton.vue';
+import VersionChanges from '../../../components/workforce/gov/VersionChanges.vue';
+import WhoLine from '../../../components/workforce/shared/WhoLine.vue';
+import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
+import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { formatDateTime } from '../../../lib/format.js';
+import { nameOf, sentenceOf, whoOf, whyNotOf } from '../../../lib/workforce/gov.js';
+import { useDialog } from '../../../composables/useDialog.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useWorkforceApi, useWorkforceResource } from '../../../composables/useWorkforceView.js';
+
+const { t, locale } = useI18n();
+const id = Number(useRoute().params.approval);
+const api = useWorkforceApi();
+const word = (key, values) => t(`workforce.gov.approval.${key}`, values);
+const when = (value) => (value ? formatDateTime(value, locale.value) : null);
+
+const read = useWorkforceResource((ask) => ask(`/approvals/${id}`));
+const request = computed(() => read.data.value?.data ?? null);
+const title = computed(() => inLocale(request.value, 'title', locale.value) ?? nameOf(request.value.operation, locale.value));
+const about = computed(() => request.value.about);
+const waits = computed(() => request.value.status === 'pending');
+/** What stands where a button would. */
+const against = computed(() => [whyNotOf(request.value, t, locale.value), ...request.value.in_the_way.map((one) => sentenceOf(one, locale.value))].filter(Boolean));
+
+const facts = computed(() => {
+    const one = request.value;
+
+    return [
+        { key: 'kind', label: word('kind'), value: nameOf(one.operation, locale.value), sentence: true },
+        { key: 'version', label: word('version'), value: one.version },
+        { key: 'asked', label: word('askedAt'), value: when(one.asked_at) },
+        { key: 'until', label: word('until'), value: waits.value ? when(one.expires_at) ?? word('noEnd') : null, sentence: true },
+        { key: 'decided', label: word('decidedBy'), value: one.decided_by && asWritten(one.decided_by.name), sentence: true, note: one.answer },
+        { key: 'when', label: word('decidedAt'), value: when(one.decided_at) },
+    ];
+});
+
+const dialog = useDialog(() => read.load());
+const ACTS = [['approve', 'primary'], ['refuse', 'secondary'], ['withdraw', 'secondary']];
+const acts = computed(() => ACTS.filter(([key]) => request.value.may.includes(key)));
+
+function act(what) {
+    const seen = request.value;
+    const isWithdrawn = what === 'withdraw';
+    dialog.ask({
+        title: word(`${what}Title`), body: word(`${what}Body`), action: word(what), said: word(`${what}Done`), danger: what === 'refuse',
+        fields: [{ key: 'note', type: 'long', label: word(isWithdrawn ? 'why' : 'note'), hint: word('noteHint'), required: what === 'refuse', wide: true }],
+        send: async ({ note = null }) => {
+            try {
+                return await api.post(`/approvals/${id}/${what}`, isWithdrawn ? { why: note } : { digest: seen.digest, note });
+            } catch (error) {
+                // It moved, or somebody else was first: what stands now is read behind the dialog.
+                if (error?.status === 409) read.load();
+                throw error;
+            }
+        },
+    });
+}
+</script>
+
+<template>
+  <WorkforcePage v-if="request" :title="title">
+    <template v-if="acts.length > 0" #actions><UiButton v-for="[key, look] in acts" :key="key" :variant="look" @click="act(key)">{{ word(key) }}</UiButton></template>
+    <div class="stands">
+      <StateMark of="approval" :state="request.status" />
+      <p v-if="waits && request.waits_for_you && request.answered_here && against.length === 0">{{ word('waitsForYou') }}</p>
+      <ul v-else-if="against.length > 0"><li v-for="one in against" :key="one">{{ one }}</li></ul>
+    </div>
+    <div class="ask">
+      <div class="ask__main">
+        <PageSection v-if="!request.answered_here" :title="word('elsewhere')">
+          <p class="quiet">{{ word(`elsewhereBody.${request.of}`) }}</p>
+          <OpenableLink class="way" :to="request.to">{{ word(`elsewhereWay.${request.of}`) }}</OpenableLink>
+        </PageSection>
+        <template v-else>
+          <PageSection :title="word('what')">
+            <RequestSummary :lines="request.asked" />
+            <p v-if="request.note" class="note"><bdi>{{ request.note }}</bdi></p>
+          </PageSection>
+          <VersionChanges v-if="about?.kind === 'version'" :version="about" />
+          <EvidencePart :request="request" />
+          <PageSection v-if="about?.kind !== 'version' && about?.kind !== 'work'" :title="word('cost')"><p class="quiet">{{ word(request.operation.key === 'workforce.budget.raise' ? 'costIsAsked' : 'costNone') }}</p></PageSection>
+        </template>
+        <CostOf v-if="about?.kind === 'work'" what="order" :id="about.id" />
+      </div>
+      <aside class="ask__side">
+        <DecidesPart :request="request" />
+        <PageSection :title="word('who')"><WhoLine :who="whoOf(request.asked_by)" /><p v-if="about?.employee" class="for">{{ word('about') }}</p><WhoLine v-if="about?.employee" :who="whoOf(about.employee)" /></PageSection>
+        <PageSection :title="word('facts')"><FactList :facts="facts" /></PageSection>
+        <StepsTaken :steps="request.steps" />
+      </aside>
+    </div>
+    <LegalDialog :dialog="dialog" />
+  </WorkforcePage>
+  <WorkforcePage v-else :title="t('workforce.gov.pages.approval')"><RecordState :resource="read" :title="word('gone')" :body="word('goneBody')" /></WorkforcePage>
+</template>
+
+<style scoped>
+.stands { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px 14px; font-size: 14px; line-height: 1.7; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.stands p, .stands ul { margin: 0; }
+.stands ul { padding: 0; list-style: none; }
+.ask { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 28px 32px; align-items: start; }
+.ask__main, .ask__side { min-width: 0; display: grid; gap: 28px; align-content: start; }
+.quiet { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.note { margin: 10px 0 0; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.for { margin: 12px 0 6px; font-size: 13px; color: var(--text-muted); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; color: var(--brand-ink); }
+@media (max-width: 1000px) { .ask { grid-template-columns: minmax(0, 1fr); } }
+</style>

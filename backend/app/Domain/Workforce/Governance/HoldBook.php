@@ -8,6 +8,7 @@ use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Events\EventType;
 use App\Domain\Workforce\Events\OfficeEvent;
 use App\Domain\Workforce\Events\OfficeEvents;
+use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\Stage;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
@@ -28,6 +29,7 @@ final readonly class HoldBook
     /** What was put to rest. Put to rest again, or harder, it is another hold and the one before ends with it. */
     public function begins(?WorkforceOffice $office, string $scope, ?int $target, string $why, ?User $by, string $kind = WorkforceHold::PAUSE): WorkforceHold
     {
+        self::holdTheWorkUnder($office);
         $before = $this->standing($office, $scope, $target);
 
         if ($before !== null && $before->kind === $kind) {
@@ -43,6 +45,17 @@ final readonly class HoldBook
         $this->tell(EventType::HoldPlaced, $hold, $office, $by);
 
         return $hold;
+    }
+
+    /**
+     * Whoever begins work asks for the holds with the work of its office held. Held here as well, it has either begun
+     * and is counted as running, or finds the hold. Taken before any row, by whoever locks one on the way here.
+     */
+    public static function holdTheWorkUnder(?WorkforceOffice $office): void
+    {
+        foreach ($office !== null ? [(int) $office->id] : WorkforceOffice::query()->whateverTheOffice()->orderBy('id')->pluck('id') as $one) {
+            OrderBoard::holdTheWorkOf((int) $one);
+        }
     }
 
     public function ends(?WorkforceOffice $office, string $scope, ?int $target, ?User $by, ?string $why): ?WorkforceHold
@@ -66,7 +79,8 @@ final readonly class HoldBook
     }
 
     /**
-     * The work under a hold that has not come to rest yet.
+     * The work under a hold that has not come to rest yet, whatever its reader holds: it is counted and asked to end,
+     * and never shown.
      *
      * @return Builder<WorkforceOrder>
      */
@@ -76,13 +90,23 @@ final readonly class HoldBook
     }
 
     /**
+     * How much of what ran when it was placed is of these offices.
+     *
+     * @param  list<int>  $offices
+     */
+    public function ranIn(WorkforceHold $hold, array $offices): int
+    {
+        return $hold->office_id !== null ? count($hold->ran) : WorkforceOrder::query()->whateverTheOffice()->whateverItNeeds()->whereKey($hold->ran)->whereIn('office_id', $offices)->count();
+    }
+
+    /**
      * All work a hold stands over, whatever its stage. Money alone holds no work.
      *
      * @return Builder<WorkforceOrder>
      */
     public function under(WorkforceHold $hold): Builder
     {
-        $orders = WorkforceOrder::query()->whateverTheOffice()->when($hold->office_id !== null, static fn (Builder $here): Builder => $here->where('office_id', $hold->office_id));
+        $orders = WorkforceOrder::query()->whateverTheOffice()->whateverItNeeds()->when($hold->office_id !== null, static fn (Builder $here): Builder => $here->where('office_id', $hold->office_id));
 
         return match ($hold->scope) {
             WorkforceHold::EVERYTHING, WorkforceHold::OFFICE => $orders,
@@ -115,10 +139,10 @@ final readonly class HoldBook
      */
     private static function withItsParts(int $office, callable $first): array
     {
-        $found = $next = $first(WorkforceOrder::query()->whateverTheOffice()->where('office_id', $office))->pluck('id')->map(intval(...))->all();
+        $found = $next = $first(WorkforceOrder::query()->whateverTheOffice()->whateverItNeeds()->where('office_id', $office))->pluck('id')->map(intval(...))->all();
 
         while ($next !== []) {
-            $next = array_values(array_diff(WorkforceOrder::query()->whateverTheOffice()->where('office_id', $office)->whereIn('parent_id', $next)->pluck('id')->map(intval(...))->all(), $found));
+            $next = array_values(array_diff(WorkforceOrder::query()->whateverTheOffice()->whateverItNeeds()->where('office_id', $office)->whereIn('parent_id', $next)->pluck('id')->map(intval(...))->all(), $found));
             $found = [...$found, ...$next];
         }
 

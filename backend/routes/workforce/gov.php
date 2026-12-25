@@ -49,6 +49,7 @@ return [
             Route::get('/', [EmergencyController::class, 'show'])->middleware($view)->name('show');
             Route::middleware($stops)->group(static function (): void {
                 Route::get('foreseen', [EmergencyController::class, 'foreseen'])->name('foreseen');
+                Route::get('targets', [EmergencyController::class, 'targets'])->name('targets');
                 Route::post('/', [EmergencyController::class, 'place'])->middleware('reauth')->name('place');
                 Route::post('{hold}/lift', [EmergencyController::class, 'lift'])->middleware('reauth')->name('lift');
                 Route::put('switches', [EmergencyController::class, 'turn'])->middleware('reauth')->name('switches.update');
