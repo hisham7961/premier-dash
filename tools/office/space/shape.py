@@ -349,16 +349,19 @@ def _tree_without_floor(shape):
 
 
 def write_glb(path, shapes, strength=0.85):
-    """One mesh a shape, one part a material, numbers of 8 and 16 bits (KHR_mesh_quantization)."""
+    """One mesh a shape, one part a material, numbers of 8 and 16 bits (KHR_mesh_quantization).
+
+    How a surface answers light is the same for many points one after the other, so it is not told for each of them:
+    `extras.surf` of a part says how many points, then rough, metal, glow and dyed (0 to 255), again and again.
+    """
     binary = bytearray()
-    views, accessors, meshes, nodes = [], [], [], []
+    accessors, meshes, nodes = [], [], []
+    kinds = {}  # one stretch of the file for all numbers of a kind: a view for each would be a page of text
 
     def put(array, stride, target, **accessor):
-        while len(binary) % 4:
-            binary.append(0)
-        views.append({'buffer': 0, 'byteOffset': len(binary), 'byteLength': array.nbytes, 'target': target, **({'byteStride': stride} if stride else {})})
-        binary.extend(array.tobytes())
-        accessors.append({'bufferView': len(views) - 1, **accessor})
+        view, data = kinds.setdefault(stride, ({'buffer': 0, 'target': target, **({'byteStride': stride} if stride else {})}, bytearray()))
+        accessors.append({'bufferView': list(kinds).index(stride), 'byteOffset': len(data), **accessor})
+        data.extend(array.tobytes())
         return len(accessors) - 1
 
     for shape in shapes:
@@ -373,8 +376,7 @@ def write_glb(path, shapes, strength=0.85):
             nor = np.zeros((count, 4), np.int8)
             uv = np.zeros((count, 2), np.int16)
             ton = np.zeros((count, 4), np.uint8)
-            srf = np.zeros((count, 4), np.uint8)
-            tri, n = [], 0
+            surf, tri, n = [], [], 0
             for p in parts:
                 k = len(p['pos'])
                 how = p['how']
@@ -383,7 +385,11 @@ def write_glb(path, shapes, strength=0.85):
                 uv[n:n + k] = np.round(np.clip(p['uv'] / REACH, -1, 1) * 32767)
                 ton[n:n + k, :3] = np.round((np.array([tone(c) for c in map(how['paint'], p['own'])]) if 'paint' in how else np.array(tone(how['tone']))) * 255)
                 ton[n:n + k, 3] = np.round(np.clip(1 - (1 - p['ao']) * strength, 0, 1) * 255)
-                srf[n:n + k] = np.round(np.array([how['rough'], how['metal'], how['glow'], how['dyed']]) * 255)
+                same = [int(v) for v in np.round(np.array([how['rough'], how['metal'], how['glow'], how['dyed']]) * 255)]
+                if surf and surf[-1][1:] == same:
+                    surf[-1][0] += k
+                else:
+                    surf.append([k, *same])
                 tri.append(p['tri'] + n)
                 n += k
             low, high = pos[:, :3].min(0).tolist(), pos[:, :3].max(0).tolist()  # as kept, not as meant: glTF 2.0, 3.6.2.5
@@ -391,14 +397,18 @@ def write_glb(path, shapes, strength=0.85):
                 'POSITION': put(pos, 8, 34962, componentType=5122, normalized=True, count=count, type='VEC3', min=low, max=high),
                 'NORMAL': put(nor, 4, 34962, componentType=5120, normalized=True, count=count, type='VEC3'),
                 '_TONE': put(ton, 4, 34962, componentType=5121, normalized=True, count=count, type='VEC4'),
-                '_SURF': put(srf, 4, 34962, componentType=5121, normalized=True, count=count, type='VEC4'),
             }
             if mat in MAPPED:
                 attributes['TEXCOORD_0'] = put(uv, 4, 34962, componentType=5122, normalized=True, count=count, type='VEC2')
             flat = np.concatenate(tri).astype(np.uint16).reshape(-1)
-            primitives.append({'attributes': attributes, 'material': index, 'indices': put(flat, None, 34963, componentType=5123, count=len(flat), type='SCALAR')})
+            primitives.append({'attributes': attributes, 'material': index, 'extras': {'surf': [v for run in surf for v in run]}, 'indices': put(flat, None, 34963, componentType=5123, count=len(flat), type='SCALAR')})
         meshes.append({'name': shape.name, 'primitives': primitives})
         nodes.append({'mesh': len(meshes) - 1, 'name': shape.name, 'scale': [REACH] * 3})
+    views = []
+    for view, data in kinds.values():
+        binary.extend(b'\0' * (-len(binary) % 4))
+        views.append({**view, 'byteOffset': len(binary), 'byteLength': len(data)})
+        binary.extend(data)
     head = {
         'asset': {'version': '2.0', 'generator': 'tools/office/space/build.py'},
         'extensionsUsed': ['KHR_mesh_quantization'], 'extensionsRequired': ['KHR_mesh_quantization'],

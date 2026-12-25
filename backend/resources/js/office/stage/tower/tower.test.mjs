@@ -12,7 +12,8 @@ import { bodyOf, createStreet, facing, inPicture, passage, plateOf, poseAt, stan
 import { glassOf, solidOf, windowsOf } from './shapes.js';
 import { linesOf, readsLeft } from './sign.js';
 import { HOOKS, stacked, stackShader, stackUniforms } from './stack.js';
-import { BOARD, litBays, settle } from './table.js';
+import { BOARD, BODY, firstLook, litBays, settle } from './table.js';
+import { gardenOf } from './garden.js';
 import { trialLayout, trialOffices } from './trial.js';
 
 const SCREENS = [1600 / 900, 1024 / 768, 390 / 844];
@@ -44,6 +45,35 @@ test('houses of one to twelve floors stand as high as their floors, whole in the
             }
             assert.ok(standpoint(pose).y > GROUND + 1, 'one stands on the street, not below it');
         }
+    }
+});
+
+test('no leaf of a tree hangs before the name on the wall, from wherever the house is first seen', () => {
+    for (const world of [...heights.map(worldOf), ...own]) {
+        const house = houseOf(world);
+        const { sign } = house;
+        const leaves = gardenOf(house, solidOf(house));
+        const from = sign.x + (sign.flat ? 0 : -sign.w / 2);
+        for (const aspect of SCREENS) {
+            const pose = facing(house, aspect);
+            const corners = [from, from + sign.w].flatMap((x) => [0, sign.mark].map((y) => inPicture({ x, y: sign.y + y, z: sign.z }, pose, aspect)));
+            const [xs, ys, deep] = [corners.map((c) => c.x), corners.map((c) => c.y), Math.min(...corners.map((c) => c.deep))];
+            const before = leaves.filter((leaf) => { const at = inPicture(leaf, pose, aspect); return at.deep < deep && at.x > Math.min(...xs) && at.x < Math.max(...xs) && at.y > Math.min(...ys) && at.y < Math.max(...ys); });
+            assert.equal(before.length, 0, `${world.id}, ${aspect.toFixed(2)}`);
+        }
+    }
+});
+
+test('on a phone a low house goes away into the height of the picture: no empty street below it, no empty sky for half of it', () => {
+    const aspect = 390 / 844;
+    for (const world of [worldOf(1), worldOf(2), ...own.filter((w) => w.floors.length <= 2)]) {
+        const house = houseOf(world);
+        const pose = facing(house, aspect);
+        const top = inPicture({ x: house.core.x1, y: house.core.top, z: house.core.z2 }, pose, aspect).y;
+        const water = inPicture({ x: house.pool.x1, y: GROUND, z: house.pool.z2 }, pose, aspect).y;
+        assert.ok(top > 0.2 && top < 0.75, `${world.id}: the stone ends at ${top.toFixed(2)}`);
+        assert.ok(water < -0.3 && water > -1, `${world.id}: the water at ${water.toFixed(2)}`);
+        assert.ok(inPicture({ x: 10, y: 1, z: house.depth }, pose, aspect).x < 1, `${world.id}: ten metres of its front`);
     }
 });
 
@@ -199,6 +229,32 @@ test('one to twelve offices stand on the table without touching', () => {
         places.forEach((a, n) => places.slice(n + 1).forEach((b) => assert.ok(Math.abs(a.x - b.x) >= BOARD.x2 - BOARD.x1 || Math.abs(a.z - b.z) >= BOARD.z2 - BOARD.z1)));
     }
     assert.equal(trialOffices(12).length, 12);
+});
+
+test('from the first look at the table at most a quarter of the front of any house is behind another, the higher ones stand behind', () => {
+    const seenOf = (tops, aspect) => {
+        const models = settle(tops.length, aspect, tops).map((at, n) => ({ x: at.x - (BOARD.x1 + BOARD.x2) / 2, z: at.z - (BOARD.z1 + BOARD.z2) / 2, top: tops[n] }));
+        const eye = standpoint(firstLook(models, aspect));
+        const meets = (p, m) => { // does the look at a point go through this house, stone and all?
+            let [from, to] = [0, 0.999];
+            for (const [key, low, high] of [['x', m.x - 7, m.x + BODY.width], ['y', 0, m.top], ['z', m.z, m.z + BODY.depth]]) {
+                const [a, b] = [(low - eye[key]) / (p[key] - eye[key]), (high - eye[key]) / (p[key] - eye[key])];
+                from = Math.max(from, Math.min(a, b)); to = Math.min(to, Math.max(a, b));
+            }
+            return from < to;
+        };
+        return models.map((m) => {
+            const front = Array.from({ length: 13 * 7 }, (_, n) => ({ x: m.x - 7 + ((n % 13) / 12) * (BODY.width + 7), y: (m.top * Math.floor(n / 13)) / 6, z: m.z + BODY.depth + 0.5 }));
+            return front.filter((p) => models.some((o) => o !== m && meets(p, o))).length / front.length;
+        });
+    };
+    const high = (floors) => floors * STOREY + 1.5;
+    for (const aspect of SCREENS) for (let count = 2; count <= 12; count++) {
+        for (const tops of [...[1, 3, 5, 8].map((n) => Array(count).fill(high(n))), trialOffices(count).map((o) => high(o.floors)), trialOffices(count).map((o) => high(o.floors)).reverse()]) {
+            const worst = Math.max(...seenOf(tops, aspect));
+            assert.ok(worst <= 0.25, `${count} offices, ${aspect.toFixed(2)}: ${worst.toFixed(2)}`);
+        }
+    }
 });
 
 test('a house of any height stays within its measure of triangles, and every number in it is one', () => {
