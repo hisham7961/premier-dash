@@ -11,6 +11,7 @@ use App\Domain\Support\Figures;
 use App\Models\LegalEntity;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Generator;
 use Illuminate\Support\Facades\DB;
@@ -81,7 +82,7 @@ final readonly class CostFile
         if ($companies !== null) {
             $who = LegalEntity::query()->whereKey(array_keys($companies['shares']))->get()->keyBy('id');
             $shares = array_map(static fn (int $company, string $amount): array => $row($say('companies'), Figures::name($who->get($company)?->displayName($locale) ?? $say('unnamed')), ['total' => $amount]), array_keys($companies['shares']), $companies['shares']);
-            $tables['companies'] = [$say('companies'), [...$shares, ...((float) $companies['undivided'] > 0 ? [$row($say('companies'), $say('undivided'), ['total' => $companies['undivided']])] : [])]];
+            $tables['companies'] = [$say('companies'), [...$shares, ...(BigDecimal::of($companies['undivided'] ?? 0)->isPositive() ? [$row($say('companies'), $say('undivided'), ['total' => $companies['undivided']])] : [])]];
         }
 
         $heads = array_combine(array_keys(self::COLUMNS), array_map($say, array_keys(self::COLUMNS)));

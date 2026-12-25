@@ -21,5 +21,6 @@ Proved by:
 `PausesAndStopsTest::a_result_that_comes_after_an_emergency_stop_waits_for_a_person`,
 `PoliciesAndGrantsTest::permissions_are_lent_by_somebody_else_who_holds_them_until_a_day_and_taken_back_at_once`,
 `PoliciesAndGrantsTest::another_office_and_somebody_from_outside_find_nothing_here`,
+`ProjectsInTheOneApprovalCenterTest::a_plan_waits_there_with_whom_each_part_is_given_to_and_begins_as_it_was_read`,
 `WhatWaitsForAnApprovalTest::what_changed_after_somebody_read_it_is_not_approved_as_they_read_it`,
 `WhatAnEmployeeMayDoTest` with a case for each verdict.
