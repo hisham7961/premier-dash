@@ -3,6 +3,14 @@
 library;
 
 const workforceAddresses = <String, String>{
+  'workforce.mine': '/workforce/my-work',
+  'workforce.work': '/workforce/work',
+  'workforce.work.item': '/workforce/work/:order',
+  'workforce.results': '/workforce/results',
+  'workforce.results.item': '/workforce/results/:result',
+  'workforce.ask': '/workforce/ask',
+  'workforce.projects': '/workforce/projects',
+  'workforce.projects.item': '/workforce/projects/:project',
   'workforce.costs': '/workforce/costs',
   'workforce.costs.budgets': '/workforce/costs/budgets',
   'workforce.costs.lines': '/workforce/costs/lines',

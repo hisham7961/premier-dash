@@ -1,7 +1,7 @@
 <script setup>
 /*
- * What an answer offers to make: a file, the first draft of a contract, or a draft in the strategic
- * center. Nothing is made until the reader presses, and then it is their own request, checked like any
+ * What an answer offers to make: a file, the first draft of a contract, a draft in the strategic
+ * center, or a piece of work for the AI employee somebody speaks with. Nothing is made until the reader presses, and then it is their own request, checked like any
  * other. A file is kept in their export history, and a draft opens on its page.
  */
 import { computed, onBeforeUnmount, ref } from 'vue';
@@ -10,6 +10,7 @@ import RefusalNote from './legal/RefusalNote.vue';
 import UiButton from './UiButton.vue';
 import { contractTexts, exportsApi, legalWorkspace as api } from '../api/endpoints.js';
 import { strategy } from '../api/strategy.js';
+import { workforce } from '../api/workforce.js';
 import { formatDate } from '../lib/format.js';
 import { isolateFigures } from './figureText.js';
 import { said } from '../lib/legalDuty.js';
@@ -36,7 +37,9 @@ onBeforeUnmount(() => { isHere = false; });
 
 /** What is made this way, and whose it is. Any other address is not called. */
 const address = computed(() => /^\/legal\/entities\/(\d+)\/(advisor-packs|contract-texts)$/.exec(props.offer.path ?? '')
-    ?? /^\/strategy\/companies\/(\d+)\/(plans|opportunities|decisions)$/.exec(props.offer.path ?? ''));
+    ?? /^\/strategy\/companies\/(\d+)\/(plans|opportunities|decisions)$/.exec(props.offer.path ?? '')
+    ?? /^\/workforce\/offices\/(\d+)\/employees\/(\d+)\/work$/.exec(props.offer.path ?? ''));
+const isWork = computed(() => (props.offer.path ?? '').startsWith('/workforce/'));
 const entity = computed(() => address.value?.[1] ?? null);
 /** Where a draft of the strategic center opens once it is made. */
 const opensAt = computed(() => ({ plans: '/strategy/plans', opportunities: '/strategy/pipeline', decisions: '/strategy/decisions' })[address.value?.[2]] ?? null);
@@ -70,6 +73,12 @@ const begin = () => run(async () => {
     }
     if (isHere && router.currentRoute.value.fullPath === askedAt) router.push(drafts.at[of]);
 });
+/** The talk goes on beside it: the work opens where its reader follows the link. */
+const take = () => run(async () => {
+    const of = key.value;
+    const { data } = await workforce.takeWork(entity.value, address.value[2], { ...props.offer.parameters, ...(props.turn === null ? {} : { offered_in: props.turn }) });
+    drafts.at[of] = data.to;
+});
 async function make() {
     made.value = await run(async () => {
         const { data } = await api.advisorPack(entity.value, props.offer.parameters);
@@ -84,8 +93,8 @@ async function make() {
 <template>
   <section v-if="entity" class="offer">
     <p class="offer__head">
-      <span class="quiet">{{ t(drafted ? 'assistant.offer.drafted' : 'assistant.offer.kicker') }}</span>
-      <strong class="offer__name">{{ said(offer.label, locale) }}</strong>
+      <span class="quiet">{{ t(isWork ? (drafted ? 'assistant.offer.given' : 'assistant.offer.asWork') : drafted ? 'assistant.offer.drafted' : 'assistant.offer.kicker') }}</span>
+      <strong class="offer__name"><bdi>{{ isWork && offer.parameters?.question ? offer.parameters.question : said(offer.label, locale) }}</bdi></strong>
     </p>
     <p v-if="offer.about || period" class="quiet offer__line">
       <bdi v-if="offer.about">{{ offer.about }}</bdi>
@@ -95,9 +104,9 @@ async function make() {
       <li v-for="part in offer.holds" :key="part.en">{{ said(part, locale) }}</li>
     </ul>
     <p v-if="!offer.can_make" class="offer__line">{{ said(offer.why_not, locale) }}</p>
-    <p v-else-if="drafted" class="offer__line"><RouterLink :to="drafted">{{ t('assistant.offer.openDraft') }}</RouterLink></p>
+    <p v-else-if="drafted" class="offer__line"><RouterLink :to="drafted">{{ t(isWork ? 'assistant.offer.openWork' : 'assistant.offer.openDraft') }}</RouterLink></p>
     <div v-else class="offer__act">
-      <UiButton size="sm" variant="secondary" :loading="busy || Boolean(drafts.underWay[key])" @click="isDraft ? begin() : make()">{{ t(opensAt ? 'assistant.offer.draft' : isDraft ? 'legal.contractText.begin.draftDo' : 'assistant.offer.make') }}</UiButton>
+      <UiButton size="sm" variant="secondary" :loading="busy || Boolean(drafts.underWay[key])" @click="isWork ? take() : isDraft ? begin() : make()">{{ t(isWork ? 'assistant.offer.giveWork' : opensAt ? 'assistant.offer.draft' : isDraft ? 'legal.contractText.begin.draftDo' : 'assistant.offer.make') }}</UiButton>
       <span v-if="made" role="status">{{ t('assistant.offer.made') }}</span>
     </div>
     <RefusalNote :reasons="refusals" />

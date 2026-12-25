@@ -19,6 +19,9 @@ final class LayoutBody
     /** Metres a house may have along each side. */
     public const LONG = 40;
 
+    /** Metres a corner of a house or a room may be cut. */
+    public const CUT = 4;
+
     /** Names of an own thing begin otherwise than those the office gives itself. */
     private const ID = '/^[a-z][a-z0-9_-]{0,23}$/D';
 
@@ -242,7 +245,7 @@ final class LayoutBody
         }
 
         $floor = [
-            'id' => $id, 'width' => $this->number($sent['width'] ?? null, 6, self::LONG), 'depth' => $this->number($sent['depth'] ?? null, 6, self::LONG), 'cut' => $this->number($sent['cut'] ?? 0, 0, 4),
+            'id' => $id, 'width' => $this->number($sent['width'] ?? null, 6, self::LONG), 'depth' => $this->number($sent['depth'] ?? null, 6, self::LONG), 'cut' => $this->number($sent['cut'] ?? 0, 0, self::CUT),
             'rooms' => array_map(fn (mixed $one): array => $this->room($one, $departments), $sent['rooms']), 'pieces' => $this->pieces($sent['pieces'] ?? []),
         ];
         $walls = static fn (array $one): array => [$one['width'], $one['depth'], $one['cut'] ?? 0, $one['pieces'] ?? [], array_map(static fn (array $room): array => array_intersect_key($room, ['id' => 0, 'x' => 0, 'z' => 0, 'w' => 0, 'd' => 0, 'cut' => 0, 'walls' => 0, 'doors' => 0]), $one['rooms'])];
@@ -289,7 +292,7 @@ final class LayoutBody
         $room = array_filter([
             'id' => $this->id($sent['id'] ?? null, $before !== null), 'kind' => $kind,
             'x' => $this->number($sent['x'] ?? null, 0, self::LONG), 'z' => $this->number($sent['z'] ?? null, 0, self::LONG), 'w' => $this->number($sent['w'] ?? null, 1, self::LONG), 'd' => $this->number($sent['d'] ?? null, 1, self::LONG),
-            'cut' => isset($sent['cut']) ? $this->number($sent['cut'], 0, 4) : null, 'trade' => $sent['trade'] ?? null, 'walls' => $walls,
+            'cut' => isset($sent['cut']) ? $this->number($sent['cut'], 0, self::CUT) : null, 'trade' => $sent['trade'] ?? null, 'walls' => $walls,
             'doors' => array_map(fn (mixed $one): array => $this->door($one), $doors), 'pieces' => $this->pieces($sent['pieces'] ?? []), 'finish' => $sent['finish'] ?? null, 'tint' => $sent['tint'] ?? null,
         ], static fn (mixed $one): bool => $one !== null);
         $dressed = static fn (array $one): array => array_intersect_key($one, ['kind' => 0, 'trade' => 0, 'pieces' => 0, 'finish' => 0, 'tint' => 0, 'x' => 0, 'z' => 0, 'w' => 0, 'd' => 0]);

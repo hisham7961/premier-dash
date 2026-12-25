@@ -28,7 +28,7 @@ final class WhomController extends Controller
 {
     public function __invoke(Request $request, WorkforceOffice $office, OfficeClock $clock, WorksToday $works): JsonResponse
     {
-        $employees = WorkforceDeployment::query()->with(['employee', 'department', 'version', 'responsible.role', 'responsible.permissionOverrides'])->where('office_id', $office->id)
+        $employees = WorkforceDeployment::query()->with(['employee', 'department', 'version', 'responsible.role', 'responsible.permissionOverrides'])->seenBy($request->user())->where('office_id', $office->id)
             ->whereIn('state', [WorkforceDeployment::ACTIVE, WorkforceDeployment::LIMITED, WorkforceDeployment::SUSPENDED])->orderBy('id')->get()
             ->map(static fn (WorkforceDeployment $one): array => [
                 ...(array) Who::employee($one), 'held' => $one->isSetToWork() && $works->whyNot($one, $office) === [] ? null : WorkforceOrderView::why(OrderStanding::NOT_AT_WORK), 'may_review' => false,

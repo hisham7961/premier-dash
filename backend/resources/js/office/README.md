@@ -2,7 +2,7 @@
 
 How it has to look: `docs/v6/OFFICE_VISUAL_DIRECTION.md`, the look the owner approved.
 
-People in rooms, drawn from what they are given. `contract.js` is the outside: what a page hands in and gets back. This page is the inside. No file here imports Vue, the API, the router, a store or a word of the interface.
+People in rooms, drawn from what they are given, and arranged by hand (`arrange/`). `contract.js` is the outside: what a page hands in and gets back. This page is the inside. No file here imports Vue, the API, the router, a store or a word of the interface.
 
 `engine.js` joins three parts, each in a folder of its own, each with one door (`index.js`). `plan.js` is the one reading of a layout that all of them, the light plan of the page and the tests stand on.
 Metres; x right, z to the front, y up; a turn in degrees, 0 faces +z, 90 faces +x (`object.rotation.y = turn · π / 180`). Time in seconds.
@@ -11,7 +11,8 @@ Metres; x right, z to the front, y up; a turn in degrees, 0 faces +z, 90 faces +
 
 | | |
 |---|---|
-| `setWorld(world)` | the reading of `plan.js`; builds the floors anew |
+| `setWorld(world)` | the reading of `plan.js`; builds the floors that are not the very same objects as before |
+| `arranges({tap, hover}\|null)`, `raises(yes)`, `carry(piece, pose → pose\|null)`, `ray(clientX, clientY)`, `measure()` | for `arrange/`: walls low and one looks from above; walls up for a moment; a piece drawn elsewhere than it stands; what lies under a pointer; pixels of a metre |
 | `ready(): Promise` | everything stands that the first picture needs |
 | `group(floorId): Object3D` | where people of that floor are added. Their materials take part in the light of the rooms from then on; one that comes later is given to `lit(material)` |
 | `onFrame(fn(dt))`, `onDrawn(fn)` | before and after each picture; both give back a function that ends it |
@@ -77,6 +78,8 @@ Inside: `walls.js` (what walls are made of, and how far one sinks), `rooms.js` (
 | | |
 |---|---|
 | `setWorld`, `setFigures`, `setGatherings`, `bring`, `setMotion`, `setVoice`, `select` | as in `contract.js` |
+| `changeWorld(world)` | the same house after a change: whoever sits goes with his desk, whoever walks looks for his way again, on other floors nothing happens |
+| `carry(piece → (pose → pose)\|null)` | in the picture alone, whoever sits at a piece while it is in somebody's hand |
 | `update(dt)` | once before each picture |
 | `places(): Map<id, {floor, x, y, z, turn, walking, sitting, settled}>` | where they are drawn now, not where they belong; whoever is in a lift between two floors is not in it |
 | `stats(): {walking, faded}` | `faded`: how often somebody was put at his place because there was no way |
@@ -100,6 +103,20 @@ How `motion` is made, and what it asks of the others:
 - `bring` (`errands.js`): once an id; waits until both sit or stand at their places, one errand to or from a person at a time, nobody leaves a meeting for it; not shown any more after three minutes. Another place given on the way ends it. While it lasts he is not `settled`, and `Puppet.hold` has the thing. At the side of the other he holds it out, it goes over into the other's hand or on his table, and who got it at his desk reads in it for five seconds.
 - `stage.work` is told for who works or reads at a desk and sits there; `stage.meeting` once somebody of a given gathering sits in its room.
 - `stand-in.mjs` has a stage and people without graphics and offices drawn from a seed, `bodies.mjs` the real bodies from the disk and a watch over their feet, for tests.
+
+## Arranging
+
+`office.arrange(options)` (`arrange/index.js`) takes a layout and gives back layouts. It writes nothing, knows no word, and holds no second law.
+
+- **`change.js`** what can be done to a layout, each a function from a layout to the next. No layout is changed in place: what did not change is the same object in both. On that stand undo without an end (a list of layouts) and the speed in a house of twelve floors: `createReader` in `plan.js` keeps the reading and the problems of each floor by its object, the stage and the motion leave floors alone that they know. **Whoever changes a layout in place breaks all of this.**
+- **`cling.js`** where a piece goes that a hand moves: in steps of 10 cm, to walls with its back, edge to edge and in line with its neighbours; what hangs always hangs. **`places.js`** finds a place for something that is added; each guess is shown to the law.
+- **`drawing.js`** the grid, the lines, the handles and the hatching. **`people.js`** who goes on where while a draft is shown.
+- While something is **in the hand** only the picture moves (`stage.carry`, `motion.carry`) and the law is asked for that floor at each step. When it is let go the floor is built, lit and walked anew. Walls that are pulled are drawn as often as the machine has time for it.
+- A server's answer goes through `settled(next, before)`: floors that are the same by their content become the same objects again.
+- **`catalogue.js`** the kinds in groups, **`pictures.js`** their pictures (`node tools/office/pictures.mjs`): both need nothing of the engine.
+- **`../flat.js`** `arrangeFlat(host, {layout, floor, onDraw, …})` the same tools over the light plan, without a canvas and without three: the page draws the plan (`components/office/PlanDrawing.vue`) and the marks (`PlanMarks.vue`) from what `onDraw` says. `arrange/index.js` is given what draws (`drawing`), so that the plan loads nothing of the model.
+- **`../roomsets.js`** the rooms the product offers; `asRoomSet(name)` gives one with a door of its own.
+- **`wardrobe.js`** (door: `../wardrobe.js`) one person from near, in a light of its own.
 
 ## Who sits where at a table
 

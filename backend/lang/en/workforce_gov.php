@@ -54,6 +54,7 @@ return [
 
     // Why an employee may not take a step now.
     'why' => [
+        'works_for_its_person_alone' => 'This assistant works for its person alone.',
         'never_done_here' => 'No employee ever does this.',
         'act_not_known' => 'This is not something an employee can do.',
         'person_has_lost_the_office' => 'The person this is done for does not reach the office any more.',

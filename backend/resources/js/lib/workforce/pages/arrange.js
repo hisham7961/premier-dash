@@ -1,1 +1,17 @@
-export default [];
+export default [
+    { id: 'workforce.rooms', to: '/workforce/rooms', key: 'rooms', group: 'headquarters',
+        component: () => import('../../../pages/workforce/arrange/RoomsPage.vue'),
+    },
+    { id: 'workforce.rooms.arrange', to: '/workforce/rooms/arrange', key: 'arrange', within: 'workforce.rooms',
+        component: () => import('../../../pages/workforce/arrange/ArrangePage.vue'),
+    },
+    { id: 'workforce.rooms.versions', to: '/workforce/rooms/versions', key: 'versions', within: 'workforce.rooms',
+        component: () => import('../../../pages/workforce/arrange/VersionsPage.vue'),
+    },
+    { id: 'workforce.employee.look', to: '/workforce/employees/:deployment(\\d+)/look', key: 'look', within: 'workforce.employees',
+        component: () => import('../../../pages/workforce/arrange/EmployeeLookPage.vue'),
+    },
+    { id: 'workforce.look', to: '/workforce/my-look', key: 'myLook', group: 'operations', of: 'mine',
+        component: () => import('../../../pages/workforce/arrange/MyLookPage.vue'),
+    },
+];

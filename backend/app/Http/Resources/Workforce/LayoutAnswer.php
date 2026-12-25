@@ -118,7 +118,7 @@ final readonly class LayoutAnswer
             'rooms' => $named('rooms', Catalogue::ROOM_KINDS), 'walls' => $named('walls', Catalogue::WALL_KINDS), 'finishes' => $named('finishes', Catalogue::FINISHES), 'tints' => $named('tints', Catalogue::TINTS),
             'character' => array_map(static fn (string $what): array => $named('character', array_map(static fn (string $one): string => $what.'_'.$one, Catalogue::CHARACTER[$what])), array_combine(array_keys(Catalogue::CHARACTER), array_keys(Catalogue::CHARACTER))),
             'looks' => ['cast' => array_map(static fn (string $key): array => ['key' => $key, 'shape' => $cast['cast'][$key]['shape'], 'usual' => $cast['cast'][$key]['usual']], array_keys($cast['cast'])), 'cloths' => $named('cloths', $cast['cloths']), 'accents' => $named('accents', $cast['accents'])],
-            'most' => ['floors' => LayoutPlanner::FLOORS, 'places' => LayoutPlanner::PLACES, 'rooms_on_a_floor' => LayoutBody::ROOMS, 'pieces_in_a_room' => LayoutBody::PIECES, 'metres' => LayoutBody::LONG, 'room_sets' => RoomSetDesk::MOST],
+            'most' => ['floors' => LayoutPlanner::FLOORS, 'places' => LayoutPlanner::PLACES, 'rooms_on_a_floor' => LayoutBody::ROOMS, 'pieces_in_a_room' => LayoutBody::PIECES, 'metres' => LayoutBody::LONG, 'cut' => LayoutBody::CUT, 'room_sets' => RoomSetDesk::MOST],
         ];
     }
 

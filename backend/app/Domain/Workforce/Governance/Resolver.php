@@ -100,6 +100,10 @@ final readonly class Resolver implements Capabilities
 
     private function byItsTerms(ActingFor $acting, WorkforceOffice $office, WorkforceDeployment $employee, Terms $terms, string $act, ?SkillDefinition $skill, ?string $kind): Verdict
     {
+        if ($employee->isPersonal() && (int) $employee->employee?->for_user_id !== (int) $acting->user->id) {
+            return Verdict::refused('works_for_its_person_alone');
+        }
+
         $no = $this->whyNotTheTerms($acting, $employee, $terms, $act, $skill)
             ?? $this->whyNotTheLevel($kind, $terms->level, $terms, $act)
             ?? ($skill !== null && $skill->cost !== 'none' && $this->holds->onTheMoneyOf($office) !== null ? 'money_is_stopped' : null);
@@ -138,7 +142,7 @@ final readonly class Resolver implements Capabilities
         }
 
         // Of what the work began with, only what the terms of today still name.
-        $may = self::withWhatTheyStandOn([...array_intersect($acting->ceiling ?? [], $terms->permissions), ...$this->grants->lent($acting, $act)]);
+        $may = $employee->allowed(self::withWhatTheyStandOn([...array_intersect($acting->ceiling ?? [], $terms->permissions), ...$this->grants->lent($acting, $act)]));
 
         return match (true) {
             ! array_key_exists($skill->key, $terms->skills) => 'not_among_its_skills',

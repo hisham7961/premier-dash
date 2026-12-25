@@ -10,7 +10,7 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - **Who acts**: `ActingFor::person($user, $office, ?$order)`, `::employee($deployment, $onBehalfOf, $office, $ceiling, ?$order)`; `->actor()` for an event.
 - **A ceiling**: `App\Domain\Access\AuthorityCeiling::within([...permissions], fn)`: inside, nobody holds more, the owner included. A job or notice put on the queue inside runs without it and has to set it again. Choosing who is told or who may approve belongs outside. `User::actsAsOwner()` is for what an owner may do without a named right.
 - **Somebody named by a number**: `OfficesInReach::person($id, $officeId)`; whether they reach the office: `->reaches()`.
-- **The day of an office**: `OfficeClock::today($office)`, its zone `OfficeClock::zone($office)`.
+- **The day of an office**: `OfficeClock` (taken from the container): `->today($office)`, its zone `->zone($office)`. After 21:00 UTC the day of an office in Kuwait is another than `now()`: a test that names a day asks the clock of its office.
 - **The trail**: `OfficeTrail::write(...)`, always: it names the office, and `Access\OfficeDoors` then shows the entry only to whom the office is open.
 - **An event**: `OfficeEvents::tell($office, new OfficeEvent(EventType::…, $actor, deployment:, order:, run:, …, facts: [...]))` inside the transaction of the change. Facts are the keys of `EventType::facts()`, values are codes and whole numbers, never a sentence.
 
@@ -72,6 +72,14 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - On a page: `<WorkQuality :order :result />` in `components/workforce/shared/`; checks and one review as `CheckRows` and `ReviewSaid`.
 - Measures come from `MeasureCatalogue` with their sample. What cannot be measured is `unavailable` and never nought; nothing is sorted or ranked by a measure.
 
+## Talking and meeting (`Talk`)
+- The conversation of the platform stays the only one: `POST /ai/conversations/ask` with a `context.kind` of `workforce_employee`, `workforce_assistant` or `workforce_meeting`; `Ai\Chat\Colleagues` answers for them. Without a model an employee answers out of its records. What it cannot answer becomes one offer, and one offer is one piece of work.
+- A message: `Talk\Messages::send(MessageDraft, ActingFor)`. A meeting: `Talk\MeetingDesk::call(MeetingDraft, ActingFor)`. Both give back the record, or in codes what stands against it. A message goes only to those who can open what it is about.
+- What really runs now, in which room and who has a part in it: `Talk\GoingOn::in($office)`, one query however many there are. Minutes: `Talk\Minutes`; what came out of work, in words for a reader: `Talk\WhatCameOut::of(orders, reader)`.
+- **What is private stays private at every door**: the work of a personal assistant belongs to its person, what a meeting gave to whoever may open it or has a part in that work. The rule stands in `seenBy(User)` of `WorkforceOrder`, `WorkforceDeployment` and `WorkforceReview`: every list, sum of lines, search or notice that names one of them asks it.
+- Nobody decides in a meeting what they proposed there, but the owner. A legal or strategic decision is never made in a meeting: the point leads to where it is.
+- On a page: `<TalkWith :employee />` beside an employee, `<MessagesAbout :about="{ kind, id, name }" />` on what is written about, `useWriting()`, `useRecords()`; `ChooseWho` takes `several`, `FormFields` the type `moment`.
+
 ## Skills (`Skills`)
 - `SkillDesk::use(ActingFor, string $key, array $input, ?Pulse): SkillResult` is the only way to run one. `SkillCatalogue::{all,get,has}`; whether one is ready in an office for a reader: `SkillStandings::in($office, $reader)`.
 - A result says `state, why, figures, tables, findings, sources, coverage, unknown, made, words`; for people `Told::result`, for a model `Told::forAModel` and nothing else.
@@ -109,8 +117,15 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 - What a move would do, with desk and work in hand: `GET deployments/{d}/moves`.
 - What was arranged by hand and is given back is laid anew by its set, in the modes and in a draft alike; a room of one's own is not given back. A draft reads against the version it was begun from (`from`), and `would.move` names everybody whose desk changes.
 
+- On a page: `HousePlan` (`layout, seats, label`) and `lib/workforce/arrange.js` (`namesIn, desksOf, sittersOf`); the draft of the workshop is `useOfficeDraft`; a figure from near `FigureStage`, the choice of a look `LookChoice` and `WhoFace pictured`.
+
+## Who is where, and what they do (`Office\Projection`, `../OFFICE_DESIGN_AND_STATE_MAPPING.md`)
+- `Office\StateMapping` is the one table from a record to state, posture, mark and place, `Office\Projection` the one answer about an office: `GET offices/{o}/now`, `/events?after&known`, `/figures/{d12|u7}`, `GET mine/houses`. Whoever shows somebody at work anywhere takes it from there and makes up no state of their own. A new kind of record that moves somebody gets its row in the table.
+- Work closed to the reader keeps its true state and tells no word more (`is_withheld`). A colleague is there only while they reach the office. `lib/workforce/office.js` `handsOf` says when "nothing in hand" may be said.
+- On a page: `composables/useOfficePicture.js` follows an office; `components/office/{MarkSign, PlanDrawing, HouseFront, LeadLines}` are the drawn parts, on the palette `--hq-…`. Links into the picture: `/workforce/office?office=1&at=f2&picked=d12`.
+
 ## The picture (`resources/js/office`)
-The engine knows neither the server nor Vue: `openOffice(canvas, …)`, `openTable(…)`, what goes in and out in `contract.js` and the readme. Loaded only when it is shown. To look at it: `node tools/office/look.mjs`.
+The engine knows neither the server nor Vue: `openOffice(canvas, …)`, `openTable(…)`, `office.arrange(…)`, `openWardrobe(…)`, and without three `arrangeFlat(…)`; what goes in and out in `contract.js` and the readme. Loaded only when it is shown. A layout that was read is never changed in place. To look at it: `node tools/office/look.mjs`.
 
 ## Pages
 Shared parts, the frame and how a page is listed: `resources/js/components/workforce/README.md`. A page has its row in `Domain/Navigation/Pages/WorkforcePages.php` and none before it stands. Words in `resources/js/i18n/workforce/<piece>.{en,ar}.js`. The answer says in `may` what the reader may do: a button is shown by that alone.

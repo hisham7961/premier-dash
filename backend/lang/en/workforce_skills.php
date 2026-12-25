@@ -63,6 +63,7 @@ return [
         'open_task' => ['name' => 'Open a task', 'purpose' => 'Puts a task on the one task board.'],
         'schedule_work' => ['name' => 'Schedule work', 'purpose' => 'Proposes that something is done again every day, week or month.'],
         'message_a_colleague' => ['name' => 'Message inside the office', 'purpose' => 'Writes to a colleague in the office. Nothing leaves the platform.'],
+        'ask_for_a_meeting' => ['name' => 'Ask for a meeting', 'purpose' => 'Asks the person it works for to call a meeting about its work. Nobody is invited until they agree.'],
         'notify' => ['name' => 'Notice inside the platform', 'purpose' => 'Tells people of the office something they should know.'],
         'ask_approval' => ['name' => 'Ask for approval', 'purpose' => 'Asks the person who may approve something, and waits.'],
         'review_work' => ['name' => 'Review of results', 'purpose' => 'Reads the result of a colleague against its checklist.'],
@@ -434,6 +435,7 @@ return [
     ],
     'takes_in' => [
         'message_a_colleague' => ['to' => 'To which colleague', 'words' => 'The message'],
+        'ask_for_a_meeting' => ['about' => 'What it is about', 'why' => 'What it is for'],
         'notify' => ['to' => 'To whom', 'words' => 'The notice'],
         'speak' => ['words' => 'What is to be read aloud'],
         'ask_approval' => ['what' => 'What is to be approved'],

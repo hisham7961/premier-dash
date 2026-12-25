@@ -25,7 +25,7 @@ final readonly class NothingDrawn implements Projection, Seats, StateMapping
             'layout' => null, 'figures' => [], 'gatherings' => [], 'counts' => null, 'why' => self::WHY];
     }
 
-    public function after(WorkforceOffice $office, User $reader, int $seq): array
+    public function after(WorkforceOffice $office, User $reader, int $seq, ?string $known = null): array
     {
         return ['seq' => $office->last_seq, 'resync' => $seq !== $office->last_seq, 'poll_after' => 20, 'events' => [], 'figures' => [], 'gone' => [], 'gatherings' => [], 'counts' => null, 'why' => self::WHY];
     }

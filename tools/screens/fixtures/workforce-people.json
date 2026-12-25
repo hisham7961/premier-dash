@@ -1,0 +1,1584 @@
+{
+ "/workforce/offices/21/organisation": {
+  "data": {
+   "nodes": [
+    {
+     "id": "u1",
+     "being": "human",
+     "name": "Lina Haddad",
+     "name_ar": "لينا حداد",
+     "title": null,
+     "title_ar": null,
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "to": "/workforce/people/1",
+     "under": null,
+     "line": "to_the_top",
+     "reviewer": null,
+     "department_id": null,
+     "is_an_owner": true,
+     "part": "manager",
+     "reaches_the_office": true,
+     "standing": "available",
+     "level": null,
+     "officer": null,
+     "state": null,
+     "from_on": "2027-01-04",
+     "until_on": null
+    },
+    {
+     "id": "u3",
+     "being": "human",
+     "name": "Omar Saleh",
+     "name_ar": "عمر صالح",
+     "title": null,
+     "title_ar": null,
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "to": "/workforce/people/3",
+     "under": "u1",
+     "line": "named",
+     "reviewer": null,
+     "department_id": 2,
+     "is_an_owner": false,
+     "part": "manager",
+     "reaches_the_office": true,
+     "standing": "busy",
+     "level": null,
+     "officer": null,
+     "state": null,
+     "from_on": "2027-01-04",
+     "until_on": null
+    },
+    {
+     "id": "u4",
+     "being": "human",
+     "name": "Huda Nasser",
+     "name_ar": "هدى ناصر",
+     "title": null,
+     "title_ar": null,
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "to": "/workforce/people/4",
+     "under": "u3",
+     "line": "by_the_department",
+     "reviewer": null,
+     "department_id": 2,
+     "is_an_owner": false,
+     "part": "reviewer",
+     "reaches_the_office": false,
+     "standing": null,
+     "level": null,
+     "officer": null,
+     "state": null,
+     "from_on": "2027-01-04",
+     "until_on": null
+    },
+    {
+     "id": "d12",
+     "being": "ai",
+     "name": "Layla",
+     "name_ar": "ليلى",
+     "title": "Head of finance",
+     "title_ar": "رئيسة المالية",
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": "layla"
+     },
+     "to": "/workforce/employees/12",
+     "under": "u1",
+     "line": "named",
+     "reviewer": "u3",
+     "department_id": 1,
+     "is_an_owner": false,
+     "part": null,
+     "reaches_the_office": true,
+     "standing": null,
+     "level": 3,
+     "officer": null,
+     "state": "active",
+     "from_on": "2027-01-04",
+     "until_on": null
+    },
+    {
+     "id": "d13",
+     "being": "ai",
+     "name": "Majed",
+     "name_ar": "ماجد",
+     "title": "Accountant",
+     "title_ar": "محاسب",
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": "majed"
+     },
+     "to": "/workforce/employees/13",
+     "under": "d12",
+     "line": "by_the_department",
+     "reviewer": "u1",
+     "department_id": 1,
+     "is_an_owner": false,
+     "part": null,
+     "reaches_the_office": true,
+     "standing": null,
+     "level": 2,
+     "officer": null,
+     "state": "active",
+     "from_on": "2027-01-04",
+     "until_on": null
+    },
+    {
+     "id": "d14",
+     "being": "ai",
+     "name": "Rana",
+     "name_ar": "رنا",
+     "title": "Buyer",
+     "title_ar": "مشترية",
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": "rana"
+     },
+     "to": "/workforce/employees/14",
+     "under": "u3",
+     "line": "named",
+     "reviewer": "u1",
+     "department_id": 2,
+     "is_an_owner": false,
+     "part": null,
+     "reaches_the_office": true,
+     "standing": null,
+     "level": 1,
+     "officer": null,
+     "state": "suspended",
+     "from_on": "2027-01-04",
+     "until_on": null
+    },
+    {
+     "id": "d15",
+     "being": "ai",
+     "name": "The legal officer",
+     "name_ar": "المسؤول القانوني",
+     "title": "Legal officer",
+     "title_ar": "مسؤول قانوني",
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "to": "/workforce/employees/15",
+     "under": "u1",
+     "line": "named",
+     "reviewer": "u3",
+     "department_id": null,
+     "is_an_owner": false,
+     "part": null,
+     "reaches_the_office": true,
+     "standing": null,
+     "level": 2,
+     "officer": "legal",
+     "state": "active",
+     "from_on": "2027-01-04",
+     "until_on": null
+    }
+   ],
+   "departments": [
+    {
+     "id": 1,
+     "name": "Finance",
+     "name_ar": "المالية",
+     "key": "finance",
+     "under": null,
+     "lead": "d12",
+     "manager": "u1"
+    },
+    {
+     "id": 2,
+     "name": "Purchasing",
+     "name_ar": "المشتريات",
+     "key": "purchasing",
+     "under": null,
+     "lead": null,
+     "manager": "u3"
+    }
+   ],
+   "may": [
+    "staff"
+   ],
+   "empty": [
+    {
+     "what": "nobody_leads",
+     "department": {
+      "id": 2,
+      "name": "Purchasing",
+      "name_ar": "المشتريات"
+     },
+     "who": null
+    }
+   ],
+   "former": {
+    "total": 2,
+    "people": [],
+    "employees": [
+     {
+      "id": "d9",
+      "being": "ai",
+      "name": "Sami",
+      "name_ar": "سامي",
+      "title": "Buyer",
+      "title_ar": "مشترية",
+      "department": null,
+      "department_ar": null,
+      "look": {
+       "cast": "rana"
+      },
+      "to": "/workforce/employees/14",
+      "from_on": "2026-11-02",
+      "until_on": "2027-03-01"
+     }
+    ]
+   }
+  }
+ },
+ "/workforce/offices/21/departments": {
+  "data": {
+   "may": [
+    "open"
+   ],
+   "could_open": [],
+   "departments": [
+    {
+     "id": 1,
+     "name": "Finance",
+     "name_ar": "المالية",
+     "key": "finance",
+     "under": null,
+     "lead": {
+      "kind": "employee",
+      "id": 12,
+      "name": "Layla",
+      "name_ar": "ليلى",
+      "title": "Head of finance",
+      "title_ar": "رئيسة المالية",
+      "look": {
+       "cast": "layla"
+      }
+     },
+     "manager": {
+      "kind": "person",
+      "id": 1,
+      "name": "Lina Haddad",
+      "name_ar": "لينا حداد"
+     },
+     "position": 1,
+     "employees": 2,
+     "people": 1,
+     "closed_at": null,
+     "lock_version": 1,
+     "may": [
+      "change",
+      "close"
+     ]
+    },
+    {
+     "id": 2,
+     "name": "Purchasing",
+     "name_ar": "المشتريات",
+     "key": "purchasing",
+     "under": null,
+     "lead": null,
+     "manager": {
+      "kind": "person",
+      "id": 3,
+      "name": "Omar Saleh",
+      "name_ar": "عمر صالح"
+     },
+     "position": 2,
+     "employees": 1,
+     "people": 2,
+     "closed_at": null,
+     "lock_version": 3,
+     "may": [
+      "change",
+      "close"
+     ]
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/employees": {
+  "data": [
+   {
+    "kind": "permanent",
+    "id": 12,
+    "name": "Layla",
+    "name_ar": "ليلى",
+    "title": "Head of finance",
+    "title_ar": "رئيسة المالية",
+    "look": {
+     "cast": "layla"
+    },
+    "employee_id": 112,
+    "role": "accountant",
+    "specialist": null,
+    "officer": null,
+    "assistant_of": null,
+    "department": {
+     "id": 1,
+     "name": "Finance",
+     "name_ar": "المالية"
+    },
+    "manager": {
+     "kind": "person",
+     "id": 1,
+     "name": "Lina Haddad",
+     "name_ar": "لينا حداد"
+    },
+    "reviewer": {
+     "kind": "person",
+     "id": 3,
+     "name": "Omar Saleh",
+     "name_ar": "عمر صالح"
+    },
+    "responsible": {
+     "kind": "person",
+     "id": 1,
+     "name": "Lina Haddad",
+     "name_ar": "لينا حداد"
+    },
+    "level": 3,
+    "at_once": 2,
+    "state": "active",
+    "state_reason": null,
+    "state_reason_ar": null,
+    "state_at": "2027-02-10T08:00:00+00:00",
+    "held_back": [],
+    "version": 3,
+    "from_on": "2027-01-04",
+    "until_on": null,
+    "lock_version": 5,
+    "may": [
+     "rename",
+     "place",
+     "limited",
+     "suspended",
+     "retired"
+    ]
+   },
+   {
+    "kind": "permanent",
+    "id": 13,
+    "name": "Majed",
+    "name_ar": "ماجد",
+    "title": "Accountant",
+    "title_ar": "محاسب",
+    "look": {
+     "cast": "majed"
+    },
+    "employee_id": 113,
+    "role": "accountant",
+    "specialist": null,
+    "officer": null,
+    "assistant_of": null,
+    "department": {
+     "id": 1,
+     "name": "Finance",
+     "name_ar": "المالية"
+    },
+    "manager": {
+     "kind": "employee",
+     "id": 12,
+     "name": "Layla",
+     "name_ar": "ليلى",
+     "title": "Head of finance",
+     "title_ar": "رئيسة المالية",
+     "look": {
+      "cast": "layla"
+     }
+    },
+    "reviewer": {
+     "kind": "person",
+     "id": 3,
+     "name": "Omar Saleh",
+     "name_ar": "عمر صالح"
+    },
+    "responsible": {
+     "kind": "person",
+     "id": 1,
+     "name": "Lina Haddad",
+     "name_ar": "لينا حداد"
+    },
+    "level": 2,
+    "at_once": 2,
+    "state": "active",
+    "state_reason": null,
+    "state_reason_ar": null,
+    "state_at": "2027-02-10T08:00:00+00:00",
+    "held_back": [],
+    "version": 3,
+    "from_on": "2027-01-04",
+    "until_on": null,
+    "lock_version": 5,
+    "may": [
+     "rename",
+     "place",
+     "limited",
+     "suspended",
+     "retired"
+    ]
+   },
+   {
+    "kind": "permanent",
+    "id": 14,
+    "name": "Rana",
+    "name_ar": "رنا",
+    "title": "Buyer",
+    "title_ar": "مشترية",
+    "look": {
+     "cast": "rana"
+    },
+    "employee_id": 114,
+    "role": "accountant",
+    "specialist": null,
+    "officer": null,
+    "assistant_of": null,
+    "department": {
+     "id": 2,
+     "name": "Purchasing",
+     "name_ar": "المشتريات"
+    },
+    "manager": {
+     "kind": "person",
+     "id": 1,
+     "name": "Lina Haddad",
+     "name_ar": "لينا حداد"
+    },
+    "reviewer": {
+     "kind": "person",
+     "id": 3,
+     "name": "Omar Saleh",
+     "name_ar": "عمر صالح"
+    },
+    "responsible": {
+     "kind": "person",
+     "id": 1,
+     "name": "Lina Haddad",
+     "name_ar": "لينا حداد"
+    },
+    "level": 2,
+    "at_once": 2,
+    "state": "suspended",
+    "state_reason": null,
+    "state_reason_ar": null,
+    "state_at": "2027-02-10T08:00:00+00:00",
+    "held_back": [],
+    "version": 3,
+    "from_on": "2027-01-04",
+    "until_on": null,
+    "lock_version": 5,
+    "may": [
+     "rename",
+     "place",
+     "limited",
+     "suspended",
+     "retired"
+    ]
+   },
+   {
+    "kind": "permanent",
+    "id": 15,
+    "name": "The legal officer",
+    "name_ar": "المسؤول القانوني",
+    "title": "Legal officer",
+    "title_ar": "مسؤول قانوني",
+    "look": {
+     "cast": null
+    },
+    "employee_id": 115,
+    "role": "accountant",
+    "specialist": null,
+    "officer": "legal",
+    "assistant_of": null,
+    "department": null,
+    "manager": {
+     "kind": "person",
+     "id": 1,
+     "name": "Lina Haddad",
+     "name_ar": "لينا حداد"
+    },
+    "reviewer": {
+     "kind": "person",
+     "id": 3,
+     "name": "Omar Saleh",
+     "name_ar": "عمر صالح"
+    },
+    "responsible": {
+     "kind": "person",
+     "id": 1,
+     "name": "Lina Haddad",
+     "name_ar": "لينا حداد"
+    },
+    "level": 2,
+    "at_once": 2,
+    "state": "active",
+    "state_reason": null,
+    "state_reason_ar": null,
+    "state_at": "2027-02-10T08:00:00+00:00",
+    "held_back": [],
+    "version": 3,
+    "from_on": "2027-01-04",
+    "until_on": null,
+    "lock_version": 5,
+    "may": [
+     "rename",
+     "place",
+     "limited",
+     "suspended",
+     "retired"
+    ]
+   }
+  ],
+  "meta": {
+   "total": 4,
+   "current_page": 1,
+   "per_page": 25,
+   "last_page": 1
+  }
+ },
+ "/workforce/offices/21/deployments/13": {
+  "data": {
+   "kind": "permanent",
+   "id": 13,
+   "name": "Majed",
+   "name_ar": "ماجد",
+   "title": "Accountant",
+   "title_ar": "محاسب",
+   "look": {
+    "cast": "majed"
+   },
+   "employee_id": 113,
+   "role": "accountant",
+   "specialist": null,
+   "officer": null,
+   "assistant_of": null,
+   "department": {
+    "id": 1,
+    "name": "Finance",
+    "name_ar": "المالية"
+   },
+   "manager": {
+    "kind": "person",
+    "id": 1,
+    "name": "Lina Haddad",
+    "name_ar": "لينا حداد"
+   },
+   "reviewer": {
+    "kind": "person",
+    "id": 3,
+    "name": "Omar Saleh",
+    "name_ar": "عمر صالح"
+   },
+   "responsible": {
+    "kind": "person",
+    "id": 1,
+    "name": "Lina Haddad",
+    "name_ar": "لينا حداد"
+   },
+   "level": 2,
+   "at_once": 2,
+   "state": "active",
+   "state_reason": null,
+   "state_reason_ar": null,
+   "state_at": "2027-02-10T08:00:00+00:00",
+   "held_back": [],
+   "version": 3,
+   "from_on": "2027-01-04",
+   "until_on": null,
+   "lock_version": 5,
+   "may": [
+    "rename",
+    "place",
+    "limited",
+    "suspended",
+    "retired"
+   ],
+   "about": "Keeps the books straight.",
+   "about_ar": "يحافظ على انتظام الدفاتر.",
+   "in_force": {
+    "number": 3,
+    "approved_by": {
+     "kind": "person",
+     "id": 1,
+     "name": "Lina Haddad",
+     "name_ar": "لينا حداد"
+    },
+    "approved_at": "2027-02-10T08:00:00+00:00",
+    "terms": {
+     "duties": [
+      {
+       "en": "Reads the bank every morning",
+       "ar": "تراجع البنك كل صباح"
+      }
+     ],
+     "goals": [
+      {
+       "en": "Open items",
+       "ar": "البنود المعلقة",
+       "target": "< 10"
+      }
+     ],
+     "escalate_to": "manager",
+     "review": {},
+     "model": {
+      "policy": "balanced",
+      "allowed": []
+     },
+     "limits": {
+      "at_once": 2,
+      "depth": 2,
+      "children": 5,
+      "attempts": 3,
+      "seconds": 900,
+      "pages": 40,
+      "tokens": 200000
+     },
+     "budget": {
+      "run": "2.00",
+      "day": "10.00",
+      "month": null,
+      "currency": "USD"
+     }
+    }
+   },
+   "open_version": null,
+   "skills": [
+    {
+     "key": "read_the_books",
+     "name": "Read the books",
+     "name_ar": "قراءة الدفاتر",
+     "version": 1,
+     "ready": true,
+     "why": null,
+     "missing": []
+    },
+    {
+     "key": "web",
+     "name": "Search the web",
+     "name_ar": "البحث في الشبكة",
+     "version": 1,
+     "ready": false,
+     "why": null,
+     "missing": []
+    }
+   ],
+   "leads": [],
+   "manages": [],
+   "reviews": [
+    {
+     "kind": "employee",
+     "id": 14,
+     "name": "Rana",
+     "name_ar": "رنا",
+     "title": "Buyer",
+     "title_ar": "مشترية",
+     "look": {
+      "cast": "rana"
+     }
+    }
+   ],
+   "open_orders": 2,
+   "in_hand": 2,
+   "to_review": 0,
+   "next_turn": "2027-07-09T04:00:00+00:00"
+  }
+ },
+ "/workforce/offices/21/deployments/15": {
+  "data": {
+   "kind": "permanent",
+   "id": 15,
+   "name": "The legal officer",
+   "name_ar": "المسؤول القانوني",
+   "title": "Legal officer",
+   "title_ar": "مسؤول قانوني",
+   "look": {
+    "cast": null
+   },
+   "employee_id": 115,
+   "role": "accountant",
+   "specialist": null,
+   "officer": "legal",
+   "assistant_of": null,
+   "department": {
+    "id": 1,
+    "name": "Finance",
+    "name_ar": "المالية"
+   },
+   "manager": {
+    "kind": "person",
+    "id": 1,
+    "name": "Lina Haddad",
+    "name_ar": "لينا حداد"
+   },
+   "reviewer": {
+    "kind": "person",
+    "id": 3,
+    "name": "Omar Saleh",
+    "name_ar": "عمر صالح"
+   },
+   "responsible": {
+    "kind": "person",
+    "id": 1,
+    "name": "Lina Haddad",
+    "name_ar": "لينا حداد"
+   },
+   "level": 2,
+   "at_once": 2,
+   "state": "active",
+   "state_reason": null,
+   "state_reason_ar": null,
+   "state_at": "2027-02-10T08:00:00+00:00",
+   "held_back": [],
+   "version": 3,
+   "from_on": "2027-01-04",
+   "until_on": null,
+   "lock_version": 5,
+   "may": [
+    "rename",
+    "place",
+    "limited",
+    "suspended",
+    "retired"
+   ],
+   "about": "Keeps the books straight.",
+   "about_ar": "يحافظ على انتظام الدفاتر.",
+   "in_force": {
+    "number": 3,
+    "approved_by": {
+     "kind": "person",
+     "id": 1,
+     "name": "Lina Haddad",
+     "name_ar": "لينا حداد"
+    },
+    "approved_at": "2027-02-10T08:00:00+00:00",
+    "terms": {
+     "duties": [
+      {
+       "en": "Reads the bank every morning",
+       "ar": "تراجع البنك كل صباح"
+      }
+     ],
+     "goals": [
+      {
+       "en": "Open items",
+       "ar": "البنود المعلقة",
+       "target": "< 10"
+      }
+     ],
+     "escalate_to": "manager",
+     "review": {},
+     "model": {
+      "policy": "balanced",
+      "allowed": []
+     },
+     "limits": {
+      "at_once": 2,
+      "depth": 2,
+      "children": 5,
+      "attempts": 3,
+      "seconds": 900,
+      "pages": 40,
+      "tokens": 200000
+     },
+     "budget": {
+      "run": "2.00",
+      "day": "10.00",
+      "month": null,
+      "currency": "USD"
+     }
+    }
+   },
+   "open_version": null,
+   "skills": [
+    {
+     "key": "read_the_books",
+     "name": "Read the books",
+     "name_ar": "قراءة الدفاتر",
+     "version": 1,
+     "ready": true,
+     "why": null,
+     "missing": []
+    },
+    {
+     "key": "web",
+     "name": "Search the web",
+     "name_ar": "البحث في الشبكة",
+     "version": 1,
+     "ready": false,
+     "why": null,
+     "missing": []
+    }
+   ],
+   "leads": [],
+   "manages": [],
+   "reviews": [
+    {
+     "kind": "employee",
+     "id": 14,
+     "name": "Rana",
+     "name_ar": "رنا",
+     "title": "Buyer",
+     "title_ar": "مشترية",
+     "look": {
+      "cast": "rana"
+     }
+    }
+   ],
+   "open_orders": 2,
+   "in_hand": 2,
+   "to_review": 0,
+   "next_turn": "2027-07-09T04:00:00+00:00"
+  }
+ },
+ "/workforce/offices/21/deployments/13/history": {
+  "data": [
+   {
+    "seq": 9,
+    "type": "deployment.placed",
+    "at": "2027-05-04T09:00:00+00:00",
+    "about": null,
+    "facts": {},
+    "who": {
+     "id": "u1",
+     "being": "human",
+     "name": "Lina Haddad",
+     "name_ar": "لينا حداد",
+     "title": null,
+     "title_ar": null,
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "to": "/workforce/people/1"
+    },
+    "said": "Its work was right for a quarter.",
+    "level": null,
+    "department": null,
+    "department_from": null
+   },
+   {
+    "seq": 4,
+    "type": "deployment.stage",
+    "at": "2027-05-04T09:00:00+00:00",
+    "about": null,
+    "facts": {
+     "from": "testing",
+     "to": "active"
+    },
+    "who": {
+     "id": "u1",
+     "being": "human",
+     "name": "Lina Haddad",
+     "name_ar": "لينا حداد",
+     "title": null,
+     "title_ar": null,
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": null
+     },
+     "to": "/workforce/people/1"
+    },
+    "said": null,
+    "level": null,
+    "department": null,
+    "department_from": null
+   }
+  ],
+  "meta": {
+   "more": true
+  }
+ },
+ "/workforce/offices/21/deployments/15/officer": {
+  "data": {
+   "officer": "legal",
+   "companies": [
+    {
+     "company": {
+      "id": 7,
+      "name": "Rosalie Trading",
+      "name_ar": "روزالي للتجارة"
+     },
+     "why": null,
+     "to": "/legal/officer?entity=7",
+     "state": "rests_until_due",
+     "mandate": {
+      "given_by": "Lina Haddad",
+      "since": "2027-03-01",
+      "until": null,
+      "next_at": "2027-07-10T04:00:00+00:00",
+      "may": []
+     },
+     "pause": null,
+     "waiting": 1,
+     "runs": [
+      {
+       "id": 5,
+       "at": "2027-07-07T04:00:00+00:00",
+       "state": "finished",
+       "name": null,
+       "name_ar": null,
+       "to": "/legal/officer/runs/5"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/deployments/13/moves": {
+  "data": {
+   "can": true,
+   "why": [],
+   "details": [],
+   "open_orders": 2,
+   "needs": {
+    "held": true,
+    "approval": true,
+    "handover": false
+   },
+   "changes": [
+    {
+     "what": "level",
+     "from": 2,
+     "to": 3
+    },
+    {
+     "what": "department",
+     "from": {
+      "id": 1,
+      "name": "Finance",
+      "name_ar": "المالية"
+     },
+     "to": {
+      "id": 2,
+      "name": "Purchasing",
+      "name_ar": "المشتريات"
+     }
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/performance/13": {
+  "data": {
+   "measures": [
+    {
+     "key": "accuracy",
+     "name": "Right results",
+     "name_ar": "نتائج صحيحة",
+     "how": "Figures that were the same when the books were asked again.",
+     "how_ar": "أرقام جاءت كما هي عند سؤال الدفاتر من جديد.",
+     "state": {
+      "code": "verified",
+      "en": "Verified",
+      "ar": "مثبت"
+     },
+     "why": null,
+     "share": "98.4",
+     "numerator": 246,
+     "denominator": 250,
+     "sample": 250,
+     "of_all": 250,
+     "least_sample": 20,
+     "more_is_better": true,
+     "target": "99.0",
+     "reaches": false,
+     "extra": {}
+    },
+    {
+     "key": "accepted_first_time",
+     "name": "Accepted the first time",
+     "name_ar": "مقبولة من المرة الأولى",
+     "how": "Results accepted at the first review.",
+     "how_ar": "نتائج قُبلت في أول مراجعة.",
+     "state": {
+      "code": "sampled",
+      "en": "From a sample",
+      "ar": "من عينة"
+     },
+     "why": null,
+     "share": "90.0",
+     "numerator": 27,
+     "denominator": 30,
+     "sample": 30,
+     "of_all": 84,
+     "least_sample": 20,
+     "more_is_better": true,
+     "target": "85.0",
+     "reaches": true,
+     "extra": {
+      "by_people": 18,
+      "by_ai": 12
+     }
+    },
+    {
+     "key": "rework",
+     "name": "Had to be done again",
+     "name_ar": "احتاجت إلى إعادة",
+     "how": "Work of which a result was sent back.",
+     "how_ar": "أعمال أُعيدت إحدى نتائجها.",
+     "state": {
+      "code": "pending",
+      "en": "Not judged yet",
+      "ar": "لم يُحكم عليه بعد"
+     },
+     "why": {
+      "code": "too_few_to_say",
+      "en": "Too few to give a share. The counts are shown.",
+      "ar": "أقل من أن تُعطى نسبة. وتُعرض الأعداد."
+     },
+     "share": null,
+     "numerator": 2,
+     "denominator": 9,
+     "sample": 9,
+     "of_all": 9,
+     "least_sample": 20,
+     "more_is_better": false,
+     "target": null,
+     "reaches": null,
+     "extra": {}
+    },
+    {
+     "key": "on_time",
+     "name": "Finished on time",
+     "name_ar": "أُنجزت في موعدها",
+     "how": "Work finished by its day.",
+     "how_ar": "أعمال أُنجزت في يومها.",
+     "state": {
+      "code": "verified",
+      "en": "Verified",
+      "ar": "مثبت"
+     },
+     "why": null,
+     "share": "92.5",
+     "numerator": 37,
+     "denominator": 40,
+     "sample": 40,
+     "of_all": 40,
+     "least_sample": 20,
+     "more_is_better": true,
+     "target": null,
+     "reaches": null,
+     "extra": {}
+    },
+    {
+     "key": "forecast_error",
+     "name": "Forecast against what came",
+     "name_ar": "التوقع مقابل ما حدث",
+     "how": "Estimates within a tenth of what was measured.",
+     "how_ar": "تقديرات لم تبتعد أكثر من عُشر عما قيس.",
+     "state": {
+      "code": "unavailable",
+      "en": "Not available",
+      "ar": "غير متاح"
+     },
+     "why": {
+      "code": "nothing_was_forecast",
+      "en": "Nothing was forecast in these days.",
+      "ar": "لم يُتوقع شيء في هذه الأيام."
+     },
+     "share": null,
+     "numerator": null,
+     "denominator": null,
+     "sample": 0,
+     "of_all": 0,
+     "least_sample": 20,
+     "more_is_better": true,
+     "target": null,
+     "reaches": null,
+     "extra": {}
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/orders": {
+  "data": [
+   {
+    "id": 31,
+    "title": "Work 31",
+    "title_ar": "عمل 31",
+    "who": {
+     "id": "d13",
+     "being": "ai",
+     "name": "Majed",
+     "name_ar": "ماجد",
+     "title": "Accountant",
+     "title_ar": "محاسب",
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": "majed"
+     },
+     "to": "/workforce/employees/13"
+    },
+    "stage": "queued",
+    "why": null,
+    "steps_done": 0,
+    "steps_known": null,
+    "due": "2027-07-20",
+    "is_overdue": false,
+    "priority": "normal",
+    "to": "/workforce/work/31",
+    "seen": 4,
+    "is_closed_to_you": false
+   },
+   {
+    "id": 33,
+    "title": "Work 33",
+    "title_ar": "عمل 33",
+    "who": {
+     "id": "d13",
+     "being": "ai",
+     "name": "Majed",
+     "name_ar": "ماجد",
+     "title": "Accountant",
+     "title_ar": "محاسب",
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": "majed"
+     },
+     "to": "/workforce/employees/13"
+    },
+    "stage": "running",
+    "why": null,
+    "steps_done": 2,
+    "steps_known": 5,
+    "due": "2027-07-20",
+    "is_overdue": false,
+    "priority": "normal",
+    "to": "/workforce/work/33",
+    "seen": 4,
+    "is_closed_to_you": false
+   }
+  ],
+  "meta": {
+   "total": 2,
+   "current_page": 1,
+   "per_page": 25,
+   "last_page": 1
+  }
+ },
+ "/workforce/offices/21/results": {
+  "data": [
+   {
+    "id": 8,
+    "title": "Week of the bank",
+    "is_closed_to_you": false,
+    "state": "accepted",
+    "state_text": {
+     "text": "Accepted",
+     "text_ar": "مقبولة"
+    },
+    "first_line": {
+     "text": "Three items are open.",
+     "text_ar": "ثلاثة بنود معلقة."
+    },
+    "who": {
+     "id": "d13",
+     "being": "ai",
+     "name": "Majed",
+     "name_ar": "ماجد",
+     "title": "Accountant",
+     "title_ar": "محاسب",
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": "majed"
+     },
+     "to": "/workforce/employees/13"
+    },
+    "at": "2027-07-06T08:00:00+00:00",
+    "to": "/workforce/results/8"
+   }
+  ],
+  "meta": {
+   "total": 1,
+   "current_page": 1,
+   "per_page": 25,
+   "last_page": 1
+  }
+ },
+ "/workforce/offices/21/knowledge": {
+  "data": [],
+  "meta": {
+   "total": 0,
+   "current_page": 1,
+   "per_page": 25,
+   "last_page": 1
+  }
+ },
+ "/workforce/offices/21/people": {
+  "data": {
+   "may": [
+    "take_in"
+   ],
+   "people": [
+    {
+     "id": 30,
+     "person": {
+      "id": 3,
+      "name": "Omar Saleh",
+      "name_ar": "عمر صالح"
+     },
+     "part": "member",
+     "title": "Purchasing lead",
+     "title_ar": "مسؤول المشتريات",
+     "look": {
+      "cast": null
+     },
+     "department": {
+      "id": 2,
+      "name": "Purchasing",
+      "name_ar": "المشتريات"
+     },
+     "manager": {
+      "id": 1,
+      "name": "Lina Haddad",
+      "name_ar": "لينا حداد"
+     },
+     "standing": "busy",
+     "standing_until": null,
+     "standing_at": "2027-07-01T08:00:00+00:00",
+     "from_on": "2027-01-04",
+     "until_on": null,
+     "here": true,
+     "begins_later": false,
+     "reaches_the_office": true,
+     "lock_version": 2,
+     "may": [
+      "change",
+      "leave"
+     ]
+    },
+    {
+     "id": 40,
+     "person": {
+      "id": 4,
+      "name": "Huda Nasser",
+      "name_ar": "هدى ناصر"
+     },
+     "part": "reviewer",
+     "title": "Purchasing lead",
+     "title_ar": "مسؤول المشتريات",
+     "look": {
+      "cast": null
+     },
+     "department": {
+      "id": 2,
+      "name": "Purchasing",
+      "name_ar": "المشتريات"
+     },
+     "manager": {
+      "id": 1,
+      "name": "Lina Haddad",
+      "name_ar": "لينا حداد"
+     },
+     "standing": null,
+     "standing_until": null,
+     "standing_at": "2027-07-01T08:00:00+00:00",
+     "from_on": "2027-01-04",
+     "until_on": null,
+     "here": true,
+     "begins_later": false,
+     "reaches_the_office": true,
+     "lock_version": 2,
+     "may": [
+      "change",
+      "leave"
+     ]
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/people/candidates": {
+  "data": [
+   {
+    "id": 5,
+    "name": "Yousef Karam",
+    "name_ar": "يوسف كرم",
+    "is_a_colleague": false,
+    "may_review": true
+   },
+   {
+    "id": 3,
+    "name": "Omar Saleh",
+    "name_ar": "عمر صالح",
+    "is_a_colleague": true,
+    "may_review": true
+   }
+  ]
+ },
+ "/workforce/offices/21/colleagues/3": {
+  "data": {
+   "who": {
+    "id": "u3",
+    "being": "human",
+    "name": "Omar Saleh",
+    "name_ar": "عمر صالح",
+    "title": "Purchasing lead",
+    "title_ar": "مسؤول المشتريات",
+    "department": null,
+    "department_ar": null,
+    "look": {
+     "cast": null
+    },
+    "to": "/workforce/people/3"
+   },
+   "is_you": false,
+   "colleague": {
+    "id": 30,
+    "person": {
+     "id": 3,
+     "name": "Omar Saleh",
+     "name_ar": "عمر صالح"
+    },
+    "part": "member",
+    "title": "Purchasing lead",
+    "title_ar": "مسؤول المشتريات",
+    "look": {
+     "cast": null
+    },
+    "department": {
+     "id": 2,
+     "name": "Purchasing",
+     "name_ar": "المشتريات"
+    },
+    "manager": {
+     "id": 1,
+     "name": "Lina Haddad",
+     "name_ar": "لينا حداد"
+    },
+    "standing": "busy",
+    "standing_until": null,
+    "standing_at": "2027-07-01T08:00:00+00:00",
+    "from_on": "2027-01-04",
+    "until_on": null,
+    "here": true,
+    "begins_later": false,
+    "reaches_the_office": true,
+    "lock_version": 2,
+    "may": [
+     "change",
+     "leave"
+    ]
+   },
+   "reaches_the_office": true,
+   "is_an_owner": false,
+   "answers_for": [
+    {
+     "id": "d14",
+     "being": "ai",
+     "name": "Rana",
+     "name_ar": "رنا",
+     "title": "Buyer",
+     "title_ar": "مشترية",
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": "rana"
+     },
+     "to": "/workforce/employees/14"
+    }
+   ],
+   "manages": [
+    {
+     "id": "d14",
+     "being": "ai",
+     "name": "Rana",
+     "name_ar": "رنا",
+     "title": "Buyer",
+     "title_ar": "مشترية",
+     "department": null,
+     "department_ar": null,
+     "look": {
+      "cast": "rana"
+     },
+     "to": "/workforce/employees/14"
+    }
+   ],
+   "reviews": [],
+   "manages_people": [],
+   "departments": [
+    {
+     "id": 2,
+     "name": "Purchasing",
+     "name_ar": "المشتريات"
+    }
+   ],
+   "assistants": [],
+   "in_hand": 1,
+   "answered_for": 2,
+   "to_review": 0,
+   "open_orders": 3,
+   "may": [
+    "hand_over"
+   ],
+   "may_approve": [
+    {
+     "key": "workforce_work_approve",
+     "may": true,
+     "why": null,
+     "permission": null
+    },
+    {
+     "key": "workforce_budget_raise",
+     "may": false,
+     "why": "without_the_permission",
+     "permission": {
+      "name": "Set budgets",
+      "name_ar": "تحديد الميزانيات"
+     }
+    }
+   ]
+  }
+ },
+ "/workforce/mine/orders": {
+  "data": {
+   "groups": [
+    {
+     "what": "asks_you",
+     "label": "Asks you",
+     "label_ar": "يسألك",
+     "total": 1,
+     "orders": [
+      {
+       "id": 31,
+       "title": "Work 31",
+       "title_ar": "عمل 31",
+       "who": {
+        "id": "d13",
+        "being": "ai",
+        "name": "Majed",
+        "name_ar": "ماجد",
+        "title": "Accountant",
+        "title_ar": "محاسب",
+        "department": null,
+        "department_ar": null,
+        "look": {
+         "cast": "majed"
+        },
+        "to": "/workforce/employees/13"
+       },
+       "stage": "needs_answer",
+       "why": null,
+       "steps_done": 0,
+       "steps_known": null,
+       "due": "2027-07-20",
+       "is_overdue": false,
+       "priority": "normal",
+       "to": "/workforce/work/31",
+       "seen": 4,
+       "is_closed_to_you": false,
+       "office": {
+        "id": 22,
+        "name": "Gulf Harbour",
+        "name_ar": "ميناء الخليج"
+       },
+       "accepted_at": null,
+       "note": "Which supplier?",
+       "note_ar": null,
+       "may": [
+        "answer",
+        "pause"
+       ]
+      }
+     ]
+    },
+    {
+     "what": "to_review",
+     "label": "To review",
+     "label_ar": "للمراجعة",
+     "total": 0,
+     "orders": []
+    },
+    {
+     "what": "yours",
+     "label": "In your hands",
+     "label_ar": "بين يديك",
+     "total": 1,
+     "orders": [
+      {
+       "id": 32,
+       "title": "Work 32",
+       "title_ar": "عمل 32",
+       "who": {
+        "id": "u1",
+        "being": "human",
+        "name": "Lina Haddad",
+        "name_ar": "لينا حداد",
+        "title": null,
+        "title_ar": null,
+        "department": null,
+        "department_ar": null,
+        "look": {
+         "cast": null
+        },
+        "to": "/workforce/people/1"
+       },
+       "stage": "queued",
+       "why": null,
+       "steps_done": 0,
+       "steps_known": null,
+       "due": "2027-07-20",
+       "is_overdue": false,
+       "priority": "normal",
+       "to": "/workforce/work/32",
+       "seen": 4,
+       "is_closed_to_you": false,
+       "office": {
+        "id": 21,
+        "name": "Rosalie Trading",
+        "name_ar": "روزالي للتجارة"
+       },
+       "accepted_at": null,
+       "may": [
+        "pause",
+        "start",
+        "finish",
+        "accept",
+        "decline",
+        "ask_back",
+        "attach",
+        "done_outside"
+       ]
+      }
+     ]
+    },
+    {
+     "what": "declined",
+     "label": "Declined",
+     "label_ar": "اعتُذر عنه",
+     "total": 0,
+     "orders": []
+    },
+    {
+     "what": "stands_still",
+     "label": "Stands still",
+     "label_ar": "متوقف",
+     "total": 0,
+     "orders": []
+    }
+   ]
+  }
+ }
+}

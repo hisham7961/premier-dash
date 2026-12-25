@@ -21,6 +21,8 @@ final class CachedAnswersNameTheirReaderTest extends TestCase
      * @var array<string, list<string>>
      */
     private const DEPENDS_ON_THE_READER = [
+        // What a page was given last, as digests: by the office, the reader, and the house and every right the answer rests on.
+        'Domain/Workforce/Office/Projection.php' => ['{$office->id}', '{$reader->id}', '{$standsOn}'],
         'Domain/Analytics/KpiService.php' => ['$context->fingerprint(', '$permissions'],
         'Domain/Intelligence/Insights/InsightCache.php' => ['$context->fingerprint(', '$permissions'],
         'Domain/Intelligence/Abc/KeptRanking.php' => ['$context->fingerprint(', '$permissions'],

@@ -17,16 +17,21 @@ const props = defineProps({
     legend: { type: String, required: true },
     /** As `lib/workforce/people.js` describes them, each with its `state`, and `held` (`{ text, text_ar }`) where it cannot be chosen. */
     people: { type: Array, required: true },
-    /** The id of whoever is chosen, `d12` or `u7`. */
-    modelValue: { type: String, default: null },
+    /** The id of whoever is chosen, `d12` or `u7`; with `several` a list of them. */
+    modelValue: { type: [String, Array], default: null },
+    several: { type: Boolean, default: false },
 });
-defineEmits(['update:modelValue']);
+const emit = defineEmits(['update:modelValue']);
 
 const { t, locale } = useI18n();
 const id = useId();
 const words = ref('');
 const being = ref('all');
 
+const isChosen = (who) => (props.several ? props.modelValue ?? [] : [props.modelValue]).includes(who.id);
+function choose(who, on) {
+    emit('update:modelValue', !props.several ? who.id : on ? [...(props.modelValue ?? []), who.id] : (props.modelValue ?? []).filter((one) => one !== who.id));
+}
 const kinds = computed(() => ['all', 'ai', 'human'].map((value) => ({ value, label: t(`workforce.parts.choose.${value}`) })));
 const hasBoth = computed(() => ['ai', 'human'].every((one) => props.people.some((who) => who.being === one)));
 const found = computed(() => {
@@ -46,7 +51,7 @@ const found = computed(() => {
     <p v-if="found.length === 0" class="choose__none" role="status">{{ t(people.length === 0 ? 'workforce.parts.choose.nobody' : 'workforce.parts.choose.noneFound') }}</p>
     <div v-else class="choose__list">
       <label v-for="who in found" :key="who.id" class="choose__one" :class="{ 'choose__one--held': who.held }">
-        <input type="radio" :name="id" :value="who.id" :checked="who.id === modelValue" :disabled="Boolean(who.held)" @change="$emit('update:modelValue', who.id)" />
+        <input :type="several ? 'checkbox' : 'radio'" :name="id" :value="who.id" :checked="isChosen(who)" :disabled="Boolean(who.held)" @change="choose(who, $event.target.checked)" />
         <WhoLine :who="who" :size="32" plain />
         <span v-if="who.held" class="choose__why">{{ saidIn({ en: who.held.text, ar: who.held.text_ar }, locale) }}</span>
         <StateMark v-else-if="who.state" :state="who.state" />

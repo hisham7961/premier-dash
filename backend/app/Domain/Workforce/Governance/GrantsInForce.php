@@ -24,7 +24,8 @@ final readonly class GrantsInForce implements Grants
 
     public function besideTheCeiling(ActingFor $acting, ?string $act = null): array
     {
-        return $this->lent($acting, $act);
+        // Lent for some kinds of data alone, it opens nothing to whoever cannot leave the others out.
+        return array_keys(array_filter($this->fields($acting, $act), is_null(...)));
     }
 
     /**

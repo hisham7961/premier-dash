@@ -80,7 +80,8 @@ final readonly class Seats implements Contract
 
     /**
      * A layout with the names of its floors and rooms, in both languages. A room is called after its department, as
-     * that is called today, unless somebody gave it a name.
+     * that is called today, unless somebody gave it a name;
+     * `named` says of each whether somebody did.
      *
      * @return array<string, mixed>
      */
@@ -90,7 +91,7 @@ final readonly class Seats implements Contract
         $departments = WorkforceDepartment::query()->where('office_id', $office->id)->get(['id', 'name_en', 'name_ar', 'key'])->keyBy('id');
 
         foreach ($body['floors'] as $n => $floor) {
-            $body['floors'][$n] = self::called($floor['names'] ?? self::words($n === 0 ? 'ground' : 'floor', ['number' => $n])) + array_diff_key($floor, ['names' => 0]);
+            $body['floors'][$n] = self::called($floor['names'] ?? self::words($n === 0 ? 'ground' : 'floor', ['number' => $n])) + ['named' => isset($floor['names'])] + array_diff_key($floor, ['names' => 0]);
 
             foreach ($floor['rooms'] as $m => $room) {
                 $department = $departments[$room['department'] ?? 0] ?? null;

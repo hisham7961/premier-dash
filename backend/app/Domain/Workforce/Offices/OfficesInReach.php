@@ -103,10 +103,10 @@ final readonly class OfficesInReach
         return array_all($office->companyIds(), static fn (int $company): bool => CompanyAuthority::holdsForEntity($reader, $permission, $company));
     }
 
-    /** @return list<string> the permissions somebody holds for every company of an office */
-    public static function heldAt(User $reader, int $officeId): array
+    /** @return list<string> the permissions somebody holds for every company of an office, given as it is at hand or by its number */
+    public static function heldAt(User $reader, int|WorkforceOffice $of): array
     {
-        $office = self::rows()->find($officeId);
+        $office = $of instanceof WorkforceOffice ? $of : self::rows()->find($of);
         $held = array_map(static fn (int $company): array => NeedsScope::heldAt($reader, $company), $office?->companyIds() ?? []);
 
         return $held === [] ? [] : array_values(array_intersect(...$held));

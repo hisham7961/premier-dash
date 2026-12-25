@@ -26,8 +26,14 @@ final class WorkforcePages
 
         return [
             new Page('workforce', '/workforce', [P::WORKFORCE_VIEW], $offices, parts: ['group' => [P::WORKFORCE_VIEW_GROUP, P::REPORTS_VIEW_COMBINED]]),
+            // The office as it is seen. Its page is led to from here and drawn by the piece that builds the pages.
+            new Page('workforce.office', '/workforce/office', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.now', 'workforce.offices.events', 'workforce.offices.figures.show', 'workforce.offices.layout.show', 'workforce.mine.houses'], parts: ['arrange' => [P::WORKFORCE_DESIGN_OFFICE], 'give' => [P::WORKFORCE_ASSIGN], 'costs' => [P::WORKFORCE_VIEW_COSTS]]),
             // Virtual Headquarters: who works for whom.
             new Page('workforce.organisation', '/workforce/organisation', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.organisation', 'workforce.offices.departments.index'], parts: ['staff' => [P::WORKFORCE_STAFF]]),
+            // The house of the office: what stands, the draft somebody arranges, and its versions. Arranging is one right.
+            new Page('workforce.rooms', '/workforce/rooms', [P::WORKFORCE_VIEW, P::WORKFORCE_DESIGN_OFFICE], [...$offices, 'workforce.offices.layout.show', 'workforce.offices.layout.choices', 'workforce.offices.room_sets.index']),
+            new Page('workforce.rooms.arrange', '/workforce/rooms/arrange', [P::WORKFORCE_VIEW, P::WORKFORCE_DESIGN_OFFICE], ['workforce.offices.layout.show', 'workforce.offices.layout.choices', 'workforce.offices.room_sets.index']),
+            new Page('workforce.rooms.versions', '/workforce/rooms/versions', [P::WORKFORCE_VIEW, P::WORKFORCE_DESIGN_OFFICE], ['workforce.offices.layout.versions.index']),
             // The work of an office, one piece of it, and what came out.
             new Page('workforce.work', '/workforce/work', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.orders.board', 'workforce.offices.orders.tasks'], parts: ['give' => [P::WORKFORCE_ASSIGN]]),
             new Page('workforce.work.item', '/workforce/work/:order', [P::WORKFORCE_VIEW], ['workforce.offices.orders.show', 'workforce.offices.runs.index', 'workforce.offices.runs.show', 'workforce.offices.results.index'], parts: ['give' => [P::WORKFORCE_ASSIGN], 'costs' => [P::WORKFORCE_VIEW_COSTS]]),
@@ -41,10 +47,12 @@ final class WorkforcePages
             // Each part of the page of an employee asks an address of its own, and says so itself where it is closed.
             new Page('workforce.employee', '/workforce/employees/:deployment', [P::WORKFORCE_VIEW], ['workforce.offices.deployments.show', 'workforce.offices.deployments.history'],
                 parts: ['staff' => [P::WORKFORCE_STAFF], 'appoint' => [P::WORKFORCE_APPOINT], 'give' => [P::WORKFORCE_ASSIGN], 'costs' => [P::WORKFORCE_VIEW_COSTS]]),
+            new Page('workforce.employee.look', '/workforce/employees/:deployment/look', [P::WORKFORCE_VIEW, P::WORKFORCE_DESIGN_OFFICE], ['workforce.offices.deployments.show']),
             new Page('workforce.people', '/workforce/people', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.people.index'], parts: ['staff' => [P::WORKFORCE_STAFF]]),
             new Page('workforce.person', '/workforce/people/:person', [P::WORKFORCE_VIEW], ['workforce.offices.colleagues.show'], parts: ['staff' => [P::WORKFORCE_STAFF], 'give' => [P::WORKFORCE_ASSIGN]]),
             // What waits for one person, over every office that is open to them.
             new Page('workforce.mine', '/workforce/my-work', [P::WORKFORCE_VIEW], ['workforce.mine.orders']),
+            new Page('workforce.look', '/workforce/my-look', [P::WORKFORCE_VIEW], ['workforce.mine.look.show']),
             // Whoever writes an employee and whoever approves one work in it. Only the first is told of proposals.
             new Page('workforce.studio', '/workforce/studio', [P::WORKFORCE_VIEW], ['workforce.offices.studio.show'], [P::WORKFORCE_STAFF, P::WORKFORCE_APPOINT], ['proposals' => [P::WORKFORCE_STAFF], 'approvers' => [P::WORKFORCE_GOVERN]]),
             new Page('workforce.studio.new', '/workforce/studio/new', [P::WORKFORCE_VIEW, P::WORKFORCE_STAFF], ['workforce.offices.studio.roles', 'workforce.offices.studio.beginning']),
@@ -69,6 +77,12 @@ final class WorkforcePages
             new Page('workforce.memoryItem', '/workforce/memory/:knowledge', [P::WORKFORCE_VIEW], ['workforce.offices.knowledge.show'], parts: ['keep' => [P::WORKFORCE_KNOWLEDGE], 'hold' => [P::LEGAL_MANAGE_SETTINGS]]),
             new Page('workforce.publicKnowledge', '/workforce/public-knowledge', [P::WORKFORCE_VIEW], ['workforce.center.public_knowledge.index'], parts: ['propose' => [P::WORKFORCE_KNOWLEDGE], 'decide' => [P::WORKFORCE_ADMINISTER]]),
             new Page('workforce.preferences', '/workforce/preferences', [P::WORKFORCE_VIEW], ['workforce.mine.preferences.index']),
+            // What is said: messages, meetings with their minutes, and the assistant of whoever reads. The talk with an employee is a part of its page.
+            new Page('workforce.messages', '/workforce/messages', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.messages.index'], parts: ['ask' => [P::WORKFORCE_ASSIGN]]),
+            new Page('workforce.messages.one', '/workforce/messages/:message', [P::WORKFORCE_VIEW], ['workforce.offices.messages.show'], parts: ['ask' => [P::WORKFORCE_ASSIGN]]),
+            new Page('workforce.meetings', '/workforce/meetings', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.meetings.index', 'workforce.offices.meetings.now'], parts: ['call' => [P::WORKFORCE_ASSIGN]]),
+            new Page('workforce.meetings.one', '/workforce/meetings/:meeting', [P::WORKFORCE_VIEW], ['workforce.offices.meetings.show'], parts: ['call' => [P::WORKFORCE_ASSIGN], 'decide' => [P::WORKFORCE_REVIEW], 'speak' => [P::WORKFORCE_USE_AI, P::AI_USE]]),
+            new Page('workforce.assistant', '/workforce/assistant', [P::WORKFORCE_VIEW, P::WORKFORCE_USE_AI], [...$offices, 'workforce.offices.assistant.show'], parts: ['speak' => [P::AI_USE]]),
             // Governance and Control.
             new Page('workforce.quality', '/workforce/quality', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.quality.show'], parts: ['review' => [P::WORKFORCE_REVIEW]]),
             new Page('workforce.quality.item', '/workforce/quality/reviews/:review', [P::WORKFORCE_VIEW], ['workforce.offices.quality.reviews.show'], parts: ['review' => [P::WORKFORCE_REVIEW]]),

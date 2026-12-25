@@ -11,6 +11,7 @@
  * |---|---|
  * | `text`, `long`, `date` | words, several lines of them, a day; a text may suggest `options` |
  * | `both`, `bothLong` | the same in English and in Arabic: `key` and `key_ar`; a needed one is `required` in both, or says `'english'` where the Arabic may wait and `'either'` where one of them is enough |
+ * | `moment` | a day and a time, held as typed; `momentFrom` of `lib/compliance.js` gives what is sent |
  * | `number` | a figure, sent as the plain decimal the server reads |
  * | `share` | a percentage, sent as a part of one |
  * | `percent` | a percentage, sent as it is written |

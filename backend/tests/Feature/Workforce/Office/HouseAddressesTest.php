@@ -12,6 +12,7 @@ use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment as D;
 use App\Models\WorkforceEvent;
 use App\Models\WorkforceLayout;
+use App\Models\WorkforcePerson;
 use App\Models\WorkforceRoomSet;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
@@ -70,7 +71,7 @@ final class HouseAddressesTest extends TestCase
         $layla = $this->seated();
         $seat = $this->asks($this->arranger, 'GET', 'layout')->json('data.seats.0');
         $this->asks($this->arranger, 'GET', 'layout/draft')->assertNotFound();
-        $draft = $this->asks($this->arranger, 'POST', 'layout/draft')->assertCreated()->assertJsonPath('data.problems', [])->assertJsonPath('data.would.move', [])->json('data');
+        $draft = $this->asks($this->arranger, 'POST', 'layout/draft')->assertCreated()->assertJsonPath('data.lock_version', 1)->assertJsonPath('data.problems', [])->assertJsonPath('data.would.move', [])->json('data');
         $this->asks($this->arranger, 'POST', 'layout/draft')->assertOk()->assertJsonPath('data.lock_version', 1);
 
         // As it was read it is written, and nothing is by hand by that.
@@ -336,6 +337,29 @@ final class HouseAddressesTest extends TestCase
     }
 
     #[Test]
+    public function a_name_and_a_character_that_are_taken_back_leave_the_draft_as_it_began(): void
+    {
+        $this->seated();
+        $began = $this->asks($this->arranger, 'POST', 'layout/draft')->json('data.layout');
+        $at = array_find_key($began['floors'][0]['rooms'], static fn (array $room): bool => isset($room['department']));
+        $said = $began;
+        $said['character'] = ['stone' => 'grey'];
+        $said['floors'][0]['names'] = ['en' => 'Lobby', 'ar' => 'البهو'];
+        $said['floors'][0]['rooms'][$at]['names'] = ['en' => 'Treasury', 'ar' => ''];
+
+        $now = $this->write($said, 1)->assertOk()->json('data.layout');
+        $this->assertSame([true, 'Lobby', 'البهو'], [$now['floors'][0]['named'], $now['floors'][0]['label'], $now['floors'][0]['label_ar']]);
+        $this->assertSame([true, 'Treasury'], [$now['floors'][0]['rooms'][$at]['named'], $now['floors'][0]['rooms'][$at]['label']]);
+
+        // A name that is there is told as such, so it can be sent again; one that is not is sent as none.
+        $began['floors'][0]['names'] = $began['floors'][0]['rooms'][$at]['names'] = null;
+        $back = $this->write(['character' => $began['character'] ?? []] + $began, 2)->assertOk()->json('data.layout');
+        unset($began['floors'][0]['names'], $began['floors'][0]['rooms'][$at]['names']);
+        $this->assertFalse($back['floors'][0]['named']);
+        $this->assertEquals($began, $back);
+    }
+
+    #[Test]
     public function a_room_is_kept_and_copied_as_furniture_and_says_nothing_of_where_it_comes_from(): void
     {
         $layla = $this->seated();
@@ -389,6 +413,32 @@ final class HouseAddressesTest extends TestCase
         foreach (['layout', 'layout/versions', 'layout/draft', 'room-sets'] as $where) {
             $this->callAs($this->arranger, 'GET', "/api/v1/workforce/offices/{$this->theirsOffice->id}/{$where}")->assertNotFound();
         }
+    }
+
+    #[Test]
+    public function a_colleague_chooses_once_and_only_the_offices_they_belong_to_and_may_enter_follow(): void
+    {
+        $look = ['cast' => 'm03', 'cloth' => 'olive', 'accent' => 'sky'];
+        $mine = fn (User $who, string $how = 'GET', array $with = []): TestResponse => $this->callAs($who, $how, '/api/v1/workforce/mine/look', $with);
+        $mine($this->both)->assertOk()->assertJsonPath('data.offices', []);
+        $mine($this->both, 'PUT', ['look' => $look])->assertUnprocessable()->assertJsonPath('problems', ['no_colleague_anywhere']);
+
+        // In ours and in theirs; the other colleague of ours is somebody else. The third office is closed to them.
+        [$ours, $theirs, $closed, $gone] = $this->pastTheDoors(fn (): array => array_map(
+            fn (array $one): int => (int) WorkforcePerson::query()->forceCreate(['office_id' => $one[0]->id, 'user_id' => $one[1]->id, 'look' => [], 'title_en' => 'Invented', 'title_ar' => 'مخترع'])->id,
+            [[$this->oursOffice, $this->both], [$this->theirsOffice, $this->both], [$this->twoBooksOffice, $this->both], [$this->oursOffice, $this->insider]],
+        ));
+        $told = $mine($this->both)->assertOk()->assertJsonPath('data.offices.0.chosen', false)->json('data.offices');
+        $this->assertSame([[$this->oursOffice->id, $ours], [$this->theirsOffice->id, $theirs]], array_map(static fn (array $one): array => [$one['office']['id'], $one['person']], $told));
+
+        $mine($this->both, 'PUT', ['look' => ['cast' => 'm99'] + $look])->assertUnprocessable()->assertJsonPath('problems', ['look_not_known']);
+        $mine($this->both, 'PUT', ['look' => $look])->assertOk()->assertJsonPath('data.offices.1.chosen', true)->assertJsonPath('data.offices.1.look', $look);
+        $kept = $this->pastTheDoors(static fn (): array => WorkforcePerson::query()->whereKey([$ours, $theirs, $closed, $gone])->orderBy('id')->get()->map(static fn (WorkforcePerson $one): array => $one->look)->all());
+        $this->assertEquals([$look, $look, [], []], $kept);
+
+        // Somebody whose last day is over is drawn there no more.
+        $this->pastTheDoors(static fn () => WorkforcePerson::query()->whereKey($ours)->update(['until_on' => now()->subDays(3)->toDateString()]));
+        $mine($this->both)->assertOk()->assertJsonCount(1, 'data.offices')->assertJsonPath('data.offices.0.office.id', $this->theirsOffice->id);
     }
 
     #[Test]

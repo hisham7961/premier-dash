@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Skills;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Contracts\Grants;
 use App\Domain\Workforce\Governance\FieldsLent;
 use App\Domain\Workforce\Skills\Figure;
 use App\Domain\Workforce\Skills\SkillResult;
@@ -43,8 +45,13 @@ final class WhatWasLentForSomeDataTest extends TestCase
         self::assertContains('left_out_money', $result->unknown);
         self::assertSame([], $result->findings);
 
+        // Whoever cannot leave the other kinds out, like what the company remembers, is not told that it holds it.
+        $beside = fn (): array => app(Grants::class)->besideTheCeiling(ActingFor::employee($one, $this->insider, $this->oursOffice, self::MAY));
+        self::assertSame([], $beside());
+
         // Lent once more without a limit, or named in its terms, nothing is held back.
         $this->pastTheDoors(static fn () => $grant->forceFill(['fields' => []])->save());
+        self::assertSame([P::FINANCE_VIEW], $beside());
         self::assertStringContainsString('1000.5', (string) json_encode($this->useAs($one, $this->oursOffice, 'financial_analysis', self::MAY)->tables));
         $this->pastTheDoors(static fn () => $grant->forceFill(['fields' => ['days']])->save());
         self::assertStringNotContainsString('1000.5', (string) json_encode($this->useAs($one, $this->oursOffice, 'financial_analysis', self::MAY)->tables));

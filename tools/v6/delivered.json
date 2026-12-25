@@ -1,4 +1,22 @@
 {
+ "O1.1": {
+  "state": "implemented",
+  "evidence": "docs/v6/READINESS_BEFORE_V6.md",
+  "tests": [],
+  "remaining": ""
+ },
+ "O1.2": {
+  "state": "implemented",
+  "evidence": "docs/v6/READINESS_BEFORE_V6.md docs/v4/OWNER_DECISIONS.md docs/pre-v5-review/OWNER_DECISIONS.md docs/v6/OWNER_DECISIONS.md backend/tests/Architecture/ReleaseBeforeTest.php",
+  "tests": [],
+  "remaining": ""
+ },
+ "O2.1": {
+  "state": "implemented",
+  "evidence": "docs/specifications/MASTER_V6.md docs/v6/OWNER_DIRECTIVE.md docs/v6/IMPLEMENTATION_TRACKER.md docs/v6/RESUME_HERE.md",
+  "tests": [],
+  "remaining": ""
+ },
  "O8.1": {
   "state": "implemented",
   "evidence": "backend/app/Models/WorkforceEmployee.php backend/app/Domain/Workforce/Events/EventType.php backend/app/Domain/Workforce/Contracts/SkillCatalogue.php backend/tests/Architecture/WorkforceBoundaryTest.php",
@@ -43,6 +61,19 @@
    "an_employee_begins_only_after_tests_and_an_approval_by_somebody_who_did_not_write_it"
   ],
   "remaining": "Runs, memory and measured results come with the pieces work, memory and quality"
+ },
+ "S1.3": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Office/StateMapping.php backend/app/Domain/Workforce/Office/OfficeRecords.php backend/resources/js/lib/workforce/office.js",
+  "tests": [
+   "nobody_is_drawn_at_work_without_a_run_that_is_heard_of",
+   "a_piece_of_work_is_seen_from_its_queue_to_what_came_of_it",
+   "people_are_seen_as_they_said_or_at_what_they_began",
+   "steps nobody knows the number of are never a share",
+   "whoever has nothing in hand has a grey ring and never the sign of work",
+   "an_assistant_whose_person_left_is_off_and_the_others_of_the_office_are_not",
+   "nothing in hand is said of an employee who is available, and of nobody whose work is not known"
+  ]
  },
  "S1.4": {
   "state": "tested",
@@ -93,14 +124,16 @@
  },
  "D03": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Work/RunCarrier.php backend/app/Domain/Workforce/Work/OrderRunner.php backend/resources/workforce/methods.php backend/app/Domain/Workforce/Orders/WorkOfAnOffice.php backend/resources/js/pages/workforce/work/WorkPage.vue backend/resources/js/pages/workforce/work/OrderPage.vue backend/resources/js/components/workforce/work/GiveWork.vue",
+  "evidence": "backend/app/Domain/Workforce/Work/RunCarrier.php backend/app/Domain/Workforce/Work/OrderRunner.php backend/resources/workforce/methods.php backend/app/Domain/Workforce/Orders/WorkOfAnOffice.php backend/resources/js/pages/workforce/work/WorkPage.vue backend/resources/js/pages/workforce/work/OrderPage.vue backend/resources/js/components/workforce/work/GiveWork.vue mobile/lib/ui/screens/workforce/work/order_screen.dart mobile/lib/ui/screens/workforce/plan/project_screen.dart mobile/test/workforce_work_test.dart mobile/test/workforce_chief_test.dart",
   "tests": [
    "it_is_done_step_by_step_and_completed_by_a_result_that_passed",
    "results_of_other_work_are_joined_side_by_side_and_a_difference_is_said",
    "the board says first what waits for the reader, then what goes on, what is held up and why, and what comes",
-   "giving work shows what its kind needs before it is sent, and sends nothing while that is missing"
+   "giving work shows what its kind needs before it is sent, and sends nothing while that is missing",
+   "is read as what, who, how it stands, what came out and what happened",
+   "under way tells each part by its piece of work alone"
   ],
-  "remaining": "Dividing work, playbooks and schedules come with the pieces chief and ops; the same on the phone"
+  "remaining": "Schedules come with the piece ops"
  },
  "D05": {
   "state": "partial",
@@ -129,6 +162,17 @@
    "stopping an office says first what it does, and every warning is confirmed",
    "the trail tells who did what and what changed in words, one it does not know as well"
   ]
+ },
+ "D07": {
+  "state": "partial",
+  "evidence": "backend/app/Http/Controllers/Api/V1/Workforce/Office/PictureController.php backend/app/Domain/Workforce/Office/Houses.php backend/resources/js/pages/workforce/office/OfficePage.vue backend/resources/js/components/workforce/office/OfficeStage.vue",
+  "tests": [
+   "the_houses_of_a_reader_stand_side_by_side_and_the_others_are_not_mentioned",
+   "the plan holds the rooms with their counts, everybody who is there, and how all of them stand",
+   "the management view tells the same people with the same words and opens the same panel",
+   "the houses of all offices are drawn without a model too, and are asked for once somebody looks at them"
+  ],
+  "remaining": "The web is whole. The office on the phone (Flutter) is not there yet."
  },
  "D08": {
   "state": "partial",
@@ -166,6 +210,12 @@
    "nothing_in_it_reaches_odoo_the_mirror_or_anybody_outside"
   ],
   "remaining": "Holds as long as the pieces to come keep it; the guard runs with every one of them"
+ },
+ "S3.2": {
+  "state": "implemented",
+  "evidence": "docs/v6/handoff/reuse docs/v6/ARCHITECTURE_AND_REUSE.md",
+  "tests": [],
+  "remaining": ""
  },
  "S3.3": {
   "state": "tested",
@@ -253,7 +303,7 @@
  },
  "S4.3": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, docs/v6/data/chief.md, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue",
+  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, docs/v6/data/chief.md, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue mobile/lib/ui/screens/workforce/plan/ask_screen.dart mobile/lib/ui/screens/workforce/plan/projects_screen.dart mobile/lib/ui/screens/workforce/plan/project_screen.dart mobile/lib/ui/screens/workforce/plan/project_acts.dart mobile/test/workforce_chief_test.dart",
   "tests": [
    "test_the_chief_of_staff_begins_by_itself_only_what_is_routine_and_when_it_may",
    "test_it_carries_out_nothing_more_than_whoever_asked_may",
@@ -263,9 +313,12 @@
    "a wish in own words becomes a plan at once: who does what, what waits, what it costs, will not do and misses",
    "the projects stand in the order of what comes first, with why, how far each is and who answers for it",
    "test_a_time_that_is_named_is_the_time_it_is_about",
-   "test_one_wish_for_a_model_is_one_call_and_what_it_said_stays_with_the_words"
+   "test_one_wish_for_a_model_is_one_call_and_what_it_said_stays_with_the_words",
+   "shows the plan and keeps nothing before it is asked for",
+   "offers exactly what the server lets",
+   "begins by a yes to the version that was read"
   ],
-  "remaining": "The phone: asking, projects, one project. A project begun by an alert or a time comes with ops"
+  "remaining": "A project begun by an alert or a time comes with ops"
  },
  "S4.4": {
   "state": "tested",
@@ -362,12 +415,13 @@
   "remaining": "Totals over offices are told by cost, quality and the tower, which hold it there"
  },
  "S5.5": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Staff/PlacesTest.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Staff/StaffDesk.php backend/tests/Feature/Workforce/Staff/PlacesTest.php backend/app/Domain/Workforce/Office/Projection.php backend/app/Domain/Workforce/Office/StateMapping.php",
   "tests": [
-   "a_shared_employee_has_one_name_and_shows_in_an_office_nothing_of_another"
-  ],
-  "remaining": "What the pages say of a shared employee is with the studio and the office"
+   "a_shared_employee_has_one_name_and_shows_in_an_office_nothing_of_another",
+   "a_shared_specialist_shows_its_work_here_and_only_that_it_has_more_elsewhere",
+   "a_shared_employee_has_a_desk_in_each_office_and_neither_tells_of_the_other"
+  ]
  },
  "S5.6": {
   "state": "partial",
@@ -632,8 +686,8 @@
   ]
  },
  "S8.1": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Legal/Work/TaskBoard.php backend/app/Domain/Workforce/Orders/OrderBoard.php backend/app/Http/Controllers/Api/V1/Workforce/Board/OfficeTasksController.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Legal/Work/TaskBoard.php backend/app/Domain/Workforce/Orders/OrderBoard.php backend/app/Http/Controllers/Api/V1/Workforce/Board/OfficeTasksController.php backend/resources/js/pages/workforce/work/WorkPage.vue mobile/lib/ui/screens/workforce/work/work_screen.dart mobile/lib/data/workforce/orders_repository.dart mobile/test/workforce_work_test.dart",
   "tests": [
    "the_tasks_of_every_center_stand_here_as_they_stand_there",
    "a_task_of_the_law_given_to_an_employee_is_the_same_task_with_an_order_beside_it",
@@ -641,21 +695,24 @@
    "work_an_older_release_cannot_open_waits_beside_it_and_comes_back_whole_with_the_upgrade",
    "work_of_another_center_is_given_and_changed_here_only_by_whom_that_center_lets",
    "a_result_is_kept_as_a_result_and_a_person_says_what_happened_outside",
-   "the_way_back_is_open_with_work_that_one_employee_handed_to_another"
+   "the_way_back_is_open_with_work_that_one_employee_handed_to_another",
+   "stands in the order of the server, each with its office and the act it asks for"
   ],
-  "remaining": "The page of the board on the web and on the phone comes with the piece work"
+  "remaining": ""
  },
  "S8.2": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/app/Domain/Workforce/Orders, backend/app/Domain/Workforce/Plans/OpensATask.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue",
+  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/app/Domain/Workforce/Orders, backend/app/Domain/Workforce/Plans/OpensATask.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue mobile/lib/ui/screens/workforce/plan/ask_screen.dart mobile/lib/ui/screens/workforce/work/give_work.dart mobile/test/workforce_chief_test.dart mobile/test/workforce_work_test.dart",
   "tests": [
    "test_a_plan_somebody_said_yes_to_is_carried_out_and_joined",
    "test_an_employee_opens_one_piece_of_work_for_itself_which_a_person_lets_begin",
    "test_somebody_who_may_not_begin_a_plan_asks_for_the_yes_and_it_begins_with_it",
    "each part tells how it stands by its piece of work alone",
-   "test_the_whole_of_another_version_is_what_it_would_be_if_it_were_asked_for_now"
+   "test_the_whole_of_another_version_is_what_it_would_be_if_it_were_asked_for_now",
+   "asks one thing at a time and sends it once with its key",
+   "shows the plan and keeps nothing before it is asked for"
   ],
-  "remaining": "Work on a schedule and by an event comes with ops. The phone: asking, projects, one project"
+  "remaining": "Work on a schedule and by an event comes with ops"
  },
  "S8.3": {
   "state": "partial",
@@ -670,14 +727,15 @@
   "remaining": "The page of an order comes with the piece work. Results, evidence and reviews are filled by the pieces that make them"
  },
  "S8.4": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Work/RunBook.php backend/app/Models/WorkforceRun.php backend/app/Models/WorkforceRunStep.php backend/resources/js/pages/workforce/work/OrderPage.vue backend/resources/js/components/workforce/work/RunSteps.vue backend/resources/js/components/workforce/work/RunsBefore.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Work/RunBook.php backend/app/Models/WorkforceRun.php backend/app/Models/WorkforceRunStep.php backend/resources/js/pages/workforce/work/OrderPage.vue backend/resources/js/components/workforce/work/RunSteps.vue backend/resources/js/components/workforce/work/RunsBefore.vue mobile/lib/ui/screens/workforce/work/order_parts.dart mobile/test/workforce_work_test.dart",
   "tests": [
    "one_of_them_does_it_and_it_is_done_once",
    "what_goes_wrong_is_tried_again_after_a_growing_pause_and_then_it_failed",
-   "the steps say what was done with what it gave, what goes on, and of an attempt before how it ended and why"
+   "the steps say what was done with what it gave, what goes on, and of an attempt before how it ended and why",
+   "is read as what, who, how it stands, what came out and what happened"
   ],
-  "remaining": "The page of runs on the phone"
+  "remaining": ""
  },
  "S8.5": {
   "state": "tested",
@@ -711,17 +769,18 @@
   "remaining": "The checks themselves and the desk of reviews come with the piece quality"
  },
  "S8.7": {
-  "state": "partial",
-  "evidence": "backend/app/Http/Support/WorkforceWorkView.php backend/app/Domain/Workforce/Work/RunBook.php backend/resources/js/components/workforce/work/StandsNow.vue backend/resources/js/components/workforce/work/RunSteps.vue",
+  "state": "tested",
+  "evidence": "backend/app/Http/Support/WorkforceWorkView.php backend/app/Domain/Workforce/Work/RunBook.php backend/resources/js/components/workforce/work/StandsNow.vue backend/resources/js/components/workforce/work/RunSteps.vue mobile/lib/ui/screens/workforce/parts/work.dart mobile/lib/ui/screens/workforce/work/order_screen.dart mobile/test/workforce_work_test.dart",
   "tests": [
    "it_is_done_step_by_step_and_completed_by_a_result_that_passed",
-   "the steps say what was done with what it gave, what goes on, and of an attempt before how it ended and why"
+   "the steps say what was done with what it gave, what goes on, and of an attempt before how it ended and why",
+   "shows no progress the server does not tell"
   ],
-  "remaining": "The same on the phone"
+  "remaining": ""
  },
  "S8.8": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/app/Domain/Workforce/Plans/PlanCheck.php, backend/app/Domain/Workforce/Work/RunCarrier.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/app/Domain/Workforce/Plans/PlanCheck.php, backend/app/Domain/Workforce/Work/RunCarrier.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue mobile/lib/ui/screens/workforce/plan/plan_parts.dart mobile/lib/ui/screens/workforce/plan/project_screen.dart mobile/test/workforce_chief_test.dart",
   "tests": [
    "test_a_plan_somebody_changes_is_held_to_the_same_rules",
    "test_a_step_that_fails_and_may_be_missing_keeps_nobody_waiting",
@@ -731,9 +790,11 @@
    "a step stands in the column it begins in, and one that is tied to none stands beside them",
    "each part tells how it stands by its piece of work alone",
    "test_a_plan_holds_to_the_days_it_was_made_for",
-   "test_a_plan_that_cannot_begin_by_policy_leaves_nothing_on_the_board"
+   "test_a_plan_that_cannot_begin_by_policy_leaves_nothing_on_the_board",
+   "shows the plan and keeps nothing before it is asked for",
+   "under way tells each part by its piece of work alone"
   ],
-  "remaining": "The phone: the plan of a project as a list"
+  "remaining": ""
  },
  "S8.9": {
   "state": "partial",
@@ -768,8 +829,8 @@
   "remaining": ""
  },
  "S8.12": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue mobile/lib/ui/screens/workforce/plan/ask_screen.dart mobile/lib/ui/screens/workforce/plan/plan_parts.dart mobile/lib/data/workforce/chief_repository.dart mobile/test/workforce_chief_test.dart",
   "tests": [
    "test_the_same_request_in_both_languages_is_the_same_plan",
    "test_what_is_missing_is_one_question_and_the_answer_completes_the_plan",
@@ -778,46 +839,109 @@
    "one question comes first, its answer goes with the same words, and the plan follows",
    "who is missing is settled by one press, and what was settled goes with the words when they are asked for",
    "test_a_yes_of_the_board_to_one_result_is_no_yes_to_the_next",
-   "test_a_yes_at_the_gate_that_cannot_begin_says_why_and_can_be_said_again"
+   "test_a_yes_at_the_gate_that_cannot_begin_says_why_and_can_be_said_again",
+   "shows the plan and keeps nothing before it is asked for",
+   "asks one question and takes its answer along",
+   "gives a part to somebody else only by a press",
+   "a model reads the request only behind its own button"
   ],
-  "remaining": "The phone: asking, projects, one project"
+  "remaining": ""
  },
  "S8.13": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/app/Domain/Workforce/Plans/LaysBefore.php, backend/app/Domain/Workforce/Plans/ResultDecision.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Plans, backend/app/Http/Controllers/Api/V1/Workforce/Chief, backend/resources/workforce/playbooks.php, backend/app/Domain/Workforce/Plans/LaysBefore.php, backend/app/Domain/Workforce/Plans/ResultDecision.php, backend/resources/js/pages/workforce/chief, backend/resources/js/components/workforce/plan, backend/resources/js/components/StepGraph.vue mobile/lib/ui/screens/workforce/plan/projects_screen.dart mobile/lib/ui/screens/workforce/plan/project_screen.dart mobile/test/workforce_chief_test.dart",
   "tests": [
    "test_a_matter_of_strategy_is_decided_on_the_board_of_the_company_and_nowhere_else",
    "test_a_legal_matter_waits_at_the_gate_for_somebody_who_may_approve_it",
    "test_versions_of_the_plan_stay_readable",
    "the result is decided with a note and what follows; where the board or an approval decides, the way there is shown",
    "test_each_part_tells_when_it_was_done_and_what_came_of_it_and_the_project_what_happened",
-   "test_legal_work_asked_for_alone_is_reviewed_and_decided_on_as_in_its_playbook"
+   "test_legal_work_asked_for_alone_is_reviewed_and_decided_on_as_in_its_playbook",
+   "that is decided on the board has no decision of its own",
+   "under way tells each part by its piece of work alone",
+   "projects say how many are open and over"
   ],
-  "remaining": "The phone: projects and one project"
+  "remaining": ""
+ },
+ "S9.1": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/Messages.php backend/app/Domain/Workforce/Talk/MessagesAColleague.php backend/resources/js/pages/workforce/talk/MessagePage.vue backend/resources/js/components/workforce/talk/MessageWhole.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "a_request_is_one_piece_of_work_and_its_answer_is_the_result_of_that",
+   "what_it_asks_a_colleague_is_work_and_what_it_tells_is_a_note_and_both_happen_once"
+  ]
+ },
+ "S9.2": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/Messages.php backend/app/Domain/Workforce/Talk/WhatCameOut.php backend/app/Domain/Workforce/Talk/WhatItPointsTo.php backend/database/migrations/2027_07_12_090000_what_is_said_and_met_about_in_an_office_belongs_to_its_work.php backend/resources/js/pages/workforce/talk/MessagesPage.vue backend/resources/js/components/workforce/talk/MessageRow.vue backend/resources/js/composables/useTalk.js backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "a_request_is_one_piece_of_work_and_its_answer_is_the_result_of_that",
+   "the_address_takes_what_is_written_and_nothing_else"
+  ]
+ },
+ "S9.3": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/WhatItPointsTo.php backend/app/Domain/Workforce/Talk/Messages.php backend/resources/js/components/workforce/talk/RefList.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "a_message_is_no_way_round_a_right_not_by_pointing_not_by_repeating_and_not_by_asking_the_next",
+   "it_points_to_what_the_office_knows_and_to_meetings_by_the_rights_of_whoever_reads",
+   "a_message_goes_only_to_those_who_can_open_what_it_is_about",
+   "what_a_message_is_about_is_named_to_whoever_may_open_that_work"
+  ]
+ },
+ "S9.4": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/Messages.php backend/config/premier.php backend/resources/js/components/workforce/talk/MessageWhole.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "two_employees_never_ask_each_other_in_a_circle",
+   "an_employee_writes_about_its_own_work_only_and_not_without_end"
+  ]
+ },
+ "S9.5": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Talk/MessageList.php backend/routes/workforce/talk.php backend/resources/js/pages/workforce/talk/MessagesPage.vue backend/resources/js/pages/workforce/talk/MessagePage.vue backend/resources/js/components/workforce/shared/MessagesAbout.vue backend/resources/js/pages/workforce/work/OrderPage.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "somebody_is_told_once_and_only_in_the_office_and_reading_is_what_they_did"
+  ],
+  "remaining": "Inbox, mentions, a piece of work and a meeting have their view. The view of a project stands on the shared part MessagesAbout and needs the page of the project, which comes with the piece chief."
+ },
+ "S9.6": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/TalkNotices.php backend/app/Domain/Workforce/Talk/Messages.php backend/resources/js/components/workforce/talk/MessageWhole.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "somebody_is_told_once_and_only_in_the_office_and_reading_is_what_they_did",
+   "its_person_is_told_inside_the_platform",
+   "each_sender_has_work_of_their_own_and_a_secret_in_a_request_goes_no_further"
+  ]
  },
  "S9.7": {
-  "state": "partial",
-  "evidence": "backend/app/Http/Support/WorkforceWorkView.php backend/app/Http/Controllers/Api/V1/Workforce/Work/RunsController.php backend/resources/js/pages/workforce/work/OrderPage.vue backend/resources/js/components/workforce/work/RunSteps.vue backend/resources/js/components/workforce/work/ResultBasis.vue",
+  "state": "tested",
+  "evidence": "backend/app/Http/Support/WorkforceWorkView.php backend/app/Http/Controllers/Api/V1/Workforce/Work/RunsController.php backend/resources/js/pages/workforce/work/OrderPage.vue backend/resources/js/components/workforce/work/RunSteps.vue backend/resources/js/components/workforce/work/ResultBasis.vue mobile/lib/ui/screens/workforce/work/order_screen.dart mobile/lib/ui/screens/workforce/work/order_parts.dart mobile/lib/ui/screens/workforce/work/result_screen.dart mobile/test/workforce_work_test.dart",
   "tests": [
    "work_is_given_asks_for_what_is_missing_is_answered_and_read_as_a_result",
    "a_result_is_open_only_to_whoever_holds_what_it_rests_on_and_so_is_its_file",
    "the steps say what was done with what it gave, what goes on, and of an attempt before how it ended and why",
-   "results tell what counts from a draft, and say how many are left out"
+   "results tell what counts from a draft, and say how many are left out",
+   "is read as what, who, how it stands, what came out and what happened",
+   "says the answer first, then figures with what is not known beside them"
   ],
-  "remaining": "The same on the phone"
+  "remaining": ""
  },
  "S9.8": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Work/RunCarrier.php backend/app/Domain/Workforce/Work/WhatWasAsked.php backend/resources/js/components/workforce/work/StandsNow.vue backend/resources/js/composables/useOrderActs.js",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Work/RunCarrier.php backend/app/Domain/Workforce/Work/WhatWasAsked.php backend/resources/js/components/workforce/work/StandsNow.vue backend/resources/js/composables/useOrderActs.js mobile/lib/ui/screens/workforce/work/order_acts.dart mobile/lib/ui/screens/workforce/work/order_parts.dart mobile/test/workforce_work_test.dart",
   "tests": [
    "told_to_stop_it_ends_at_the_next_step_and_what_was_made_too_late_is_kept_back",
    "what_changed_in_what_it_was_asked_with_is_worked_out_again_and_nothing_else",
    "stopping takes a reason and goes with what was seen; work that waits for a yes leads to it",
    "work given another aim keeps the one it had, and somebody else meanwhile is told and nothing is lost",
    "held_in_the_middle_it_comes_to_rest_and_goes_on_from_its_last_step_after_the_lift",
-   "the_last_answer_is_the_one_that_is_used"
+   "the_last_answer_is_the_one_that_is_used",
+   "a question is answered in its place, and a change meanwhile keeps the words",
+   "handing on, stopping and closing say what follows first",
+   "offers only what the server lets"
   ],
-  "remaining": "The same on the phone"
+  "remaining": ""
  },
  "S10.1": {
   "state": "tested",
@@ -895,6 +1019,106 @@
    "an_employee_whose_manager_reviewer_or_answering_person_changed_reads_who_did_it_and_what_it_came_of"
   ],
   "remaining": "Meetings and their action points come with the piece for meetings"
+ },
+ "S10.9": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/AssistantDesk.php backend/app/Domain/Workforce/Talk/WithTheirAssistant.php backend/resources/js/pages/workforce/talk/AssistantPage.vue backend/resources/js/components/workforce/shared/TalkWith.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "a_person_asks_for_one_and_it_works_only_after_it_was_approved",
+   "without_a_model_it_answers_out_of_records_and_writes_to_nobody_but_its_person",
+   "it_counts_all_there_is_and_says_where_something_is_not_open_to_it"
+  ]
+ },
+ "S10.10": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/AssistantDesk.php backend/app/Domain/Workforce/Talk/InTheOneConversation.php backend/app/Models/WorkforceDeployment.php backend/resources/js/pages/workforce/talk/AssistantPage.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "nothing_is_allowed_until_the_person_allows_it_and_no_more_than_they_hold",
+   "work_that_stands_on_what_was_taken_back_is_cancelled",
+   "nobody_but_its_person_learns_of_its_work_at_any_door",
+   "what_an_answer_quoted_closes_with_the_right_to_it"
+  ]
+ },
+ "S10.11": {
+  "state": "implemented",
+  "evidence": "backend/app/Domain/Workforce/Talk/SpeaksAloud.php backend/app/Domain/Workforce/Talk/ListensToARecording.php backend/resources/js/components/workforce/shared/TalkWith.vue backend/resources/js/components/workforce/talk/WritePoint.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "where_there_is_no_voice_the_office_says_so_in_words"
+  ],
+  "remaining": "Text, dictation where the platform hears, and reading aloud by the device of the reader. The platform itself has no voice, and says so."
+ },
+ "S11.1": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/InTheOneConversation.php backend/app/Domain/Workforce/Talk/WithAnEmployee.php backend/app/Domain/Workforce/Talk/WhatItDoes.php backend/app/Domain/Ai/Chat/Colleagues.php backend/resources/js/components/workforce/shared/TalkWith.vue backend/resources/js/components/AnswerOffer.vue backend/resources/js/lib/workforce/employeeParts.js backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "an_employee_tells_of_its_own_work_out_of_its_records",
+   "what_it_cannot_answer_it_offers_to_take_as_work_and_one_offer_is_one_piece_of_work",
+   "what_a_result_takes_to_be_read_is_asked_when_it_is_told_and_again_when_the_turn_is_opened"
+  ]
+ },
+ "S11.2": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/MeetingDesk.php backend/app/Domain/Workforce/Talk/MeetingDraft.php backend/resources/js/pages/workforce/talk/MeetingsPage.vue backend/resources/js/components/workforce/talk/CallMeeting.vue backend/resources/js/components/workforce/talk/AskWho.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "the_address_calls_one_once_and_every_act_says_what_it_needs"
+  ]
+ },
+ "S11.3": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/MeetingDesk.php backend/app/Domain/Workforce/Talk/Minutes.php backend/resources/js/pages/workforce/talk/MeetingsPage.vue backend/resources/js/components/workforce/talk/PointItem.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "a_decision_counts_when_somebody_who_may_review_said_so_and_those_of_other_centers_are_decided_there",
+   "a_result_laid_before_it_is_what_the_employees_work_with",
+   "nobody_but_the_owner_decides_what_they_proposed_themselves"
+  ]
+ },
+ "S11.4": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/Minutes.php backend/app/Domain/Workforce/Talk/WhatCameOut.php backend/resources/js/pages/workforce/talk/MeetingPage.vue backend/resources/js/components/workforce/talk/RecordPart.vue backend/resources/js/components/workforce/talk/CameOut.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "attendance_is_what_somebody_did_and_never_who_was_invited",
+   "whoever_was_away_reads_what_was_done_and_learns_what_is_theirs",
+   "a_question_is_answered_for_as_long_as_an_answer_to_it_stands"
+  ]
+ },
+ "S11.5": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/GoingOn.php backend/app/Domain/Workforce/Talk/Minutes.php backend/resources/js/components/workforce/talk/WhoWasThere.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs backend/database/migrations/2027_07_16_091000_attendance_of_a_meeting_is_kept_stay_by_stay.php",
+  "tests": [
+   "attendance_is_what_somebody_did_and_never_who_was_invited",
+   "nobody_stands_in_a_meeting_that_is_planned_and_the_picture_takes_one_query_for_all_of_them",
+   "one_that_went_quiet_ends_and_says_that_nobody_ended_it",
+   "each_stay_has_its_own_hours_and_one_nobody_ended_lasts_until_what_somebody_did_last",
+   "whatever_somebody_does_in_it_keeps_a_meeting_going"
+  ]
+ },
+ "S11.6": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/Minutes.php backend/app/Domain/Workforce/Talk/MeetingDesk.php backend/resources/js/pages/workforce/talk/MeetingPage.vue backend/resources/js/components/workforce/talk/InShort.vue backend/resources/js/components/workforce/talk/PointList.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "whoever_was_away_reads_what_was_done_and_learns_what_is_theirs",
+   "an_action_becomes_one_piece_of_work_however_often_it_is_pressed",
+   "minutes_somebody_confirmed_stand_for_as_long_as_nothing_else_came_out_and_forgetting_words_is_no_change"
+  ]
+ },
+ "S11.7": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/MeetingDesk.php backend/app/Domain/Workforce/Talk/TalkUpkeep.php backend/app/Domain/Workforce/Talk/MeetingRights.php backend/resources/js/composables/useMeetingActs.js backend/resources/js/components/workforce/talk/WhoWasThere.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs backend/app/Models/WorkforceOrder.php",
+  "tests": [
+   "what_was_said_is_kept_of_those_who_agreed_and_of_nobody_else",
+   "words_go_when_those_of_a_conversation_would_and_never_from_work_that_is_open",
+   "whoever_is_not_in_it_learns_that_it_runs_and_no_more",
+   "what_a_meeting_gives_as_work_is_told_to_whoever_may_open_it_or_has_a_part_in_that_work"
+  ]
+ },
+ "S11.8": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/AsksForAMeeting.php backend/app/Domain/Workforce/Talk/MeetingDesk.php backend/resources/js/components/workforce/talk/MeetingRow.vue backend/resources/js/composables/useMeetingActs.js backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "an_employee_can_ask_for_a_meeting_and_there_is_none_until_a_person_agrees",
+   "it_asks_its_person_for_a_meeting_and_invites_nobody",
+   "while_the_office_rests_no_meeting_begins_and_one_can_still_be_planned"
+  ]
  },
  "S12.1": {
   "state": "tested",
@@ -1216,6 +1440,13 @@
   ],
   "remaining": "A repeated analysis is joined by the key of an order (board), and critical work is begun first where work is let in (ops)"
  },
+ "S15.9": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Office/Picture.php backend/app/Domain/Workforce/Office/Projection.php",
+  "tests": [
+   "sixty_who_work_are_read_with_as_many_questions_as_a_few_and_a_day_of_looking_costs_nothing"
+  ]
+ },
  "S15.10": {
   "state": "partial",
   "evidence": "backend/lang/en/workforce_cost.php backend/lang/ar/workforce_cost.php backend/app/Http/Support/WorkforceCostView.php backend/resources/js/pages/workforce/cost/CostPage.vue",
@@ -1507,8 +1738,8 @@
   ]
  },
  "S20.4": {
-  "state": "partial",
-  "evidence": "backend/resources/js/pages/workforce/people/EmployeePage.vue backend/resources/js/lib/workforce/employeeParts.js The phone: mobile/lib/ui/screens/workforce/people/employee_screen.dart mobile/lib/ui/screens/workforce/people/employee_parts.dart mobile/lib/ui/screens/workforce/people/history_part.dart mobile/lib/ui/screens/workforce/people/hand_over.dart",
+  "state": "tested",
+  "evidence": "backend/resources/js/pages/workforce/people/EmployeePage.vue backend/resources/js/lib/workforce/employeeParts.js The phone: mobile/lib/ui/screens/workforce/people/employee_screen.dart mobile/lib/ui/screens/workforce/people/employee_parts.dart mobile/lib/ui/screens/workforce/people/history_part.dart mobile/lib/ui/screens/workforce/people/hand_over.dart mobile/lib/ui/screens/workforce/work/order_screen.dart mobile/lib/ui/screens/workforce/work/result_screen.dart mobile/test/workforce_work_test.dart",
   "tests": [
    "a_shared_employee_is_told_in_each_office_by_what_it_is_there",
    "an employee is told with its lines, its work and its results, and only the acts the server offers",
@@ -1516,9 +1747,11 @@
    "is promoted after what it changes was read, with a reason",
    "tells its history with the reasons, and what of its place changed",
    "that is an officer tells what its own center says",
-   "has its performance told only to whoever may read it"
+   "has its performance told only to whoever may read it",
+   "is read as what, who, how it stands, what came out and what happened",
+   "an employee shows what it has in hand and lately made, with giving work first"
   ],
-  "remaining": "The page of an employee stands on web and phone. On the phone those of a task, a report and an approval come with their own pieces"
+  "remaining": ""
  },
  "S21.1": {
   "state": "implemented",
@@ -1536,41 +1769,159 @@
   ],
   "remaining": ""
  },
+ "S21.3": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Office/Picture.php backend/app/Domain/Navigation/Pages/WorkforcePages.php backend/resources/js/pages/workforce/office/OfficePage.vue backend/resources/js/components/workforce/office/OfficeStage.vue backend/resources/js/components/workforce/office/FloorsList.vue backend/resources/js/components/workforce/office/CountsBar.vue",
+  "tests": [
+   "only_what_is_different_is_sent_and_a_moment_that_passes_is_a_difference",
+   "the plan holds the rooms with their counts, everybody who is there, and how all of them stand",
+   "a count opens the list of who it is, and the floors lead through the house",
+   "it is narrowed as the bar says, and the house stays whole"
+  ]
+ },
+ "S21.4": {
+  "state": "tested",
+  "evidence": "backend/app/Http/Resources/Workforce/FigureAnswer.php backend/resources/js/components/workforce/office/FigurePanel.vue",
+  "tests": [
+   "the_panel_tells_who_answers_for_it_its_steps_and_what_the_reader_may_do",
+   "somebody who is pressed is told beside the plan: what they do, the steps, what waits for a decision and what comes next",
+   "whoever may not act is offered nothing, and what is closed to them is said to be closed",
+   "the_work_somebody_is_at_is_called_off_from_the_panel_by_whoever_may",
+   "work is called off only by whoever may, whatever else they may do",
+   "the panel and the list say of whoever is held, busy or closed what is known, and never that they have nothing"
+  ]
+ },
+ "S21.5": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Office/OfficePlaces.php backend/app/Domain/Workforce/Office/Houses.php backend/resources/js/components/workforce/office/RoomPanel.vue",
+  "tests": [
+   "who_sits_in_a_meeting_is_drawn_at_its_table_and_who_was_only_asked_is_not",
+   "a_shared_specialist_shows_its_work_here_and_only_that_it_has_more_elsewhere",
+   "a room tells who sits there and which meeting is held in it",
+   "every house stands in the list however many pages they fill, each with its own count and none added up"
+  ]
+ },
  "S21.6": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Office/LayoutPlanner.php backend/app/Domain/Workforce/Office/LayoutDesk.php backend/routes/workforce/provision.php backend/tests/Feature/Workforce/Office/LayoutRulesTest.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Office/LayoutPlanner.php backend/app/Domain/Workforce/Office/LayoutDesk.php backend/routes/workforce/provision.php backend/tests/Feature/Workforce/Office/LayoutRulesTest.php backend/resources/js/pages/workforce/office/officePage.test.mjs backend/resources/js/pages/workforce/arrange/arrangePages.test.mjs",
   "tests": [
    "offices_of_every_size_after_many_acts_are_right_by_both_and_nobody_is_moved_who_need_not",
-   "a_desk_is_given_by_hand_two_are_exchanged_and_no_work_changes"
-  ],
-  "remaining": "The pages: going to an employee quickly, and moving a seat in the picture"
+   "a_desk_is_given_by_hand_two_are_exchanged_and_no_work_changes",
+   "the management view tells the same people with the same words and opens the same panel",
+   "a free desk is given, that of somebody else is exchanged, and the choice goes back to the office"
+  ]
+ },
+ "S21.7": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Office/OfficeRecords.php backend/app/Domain/Workforce/Office/Picture.php backend/resources/js/pages/workforce/office/OfficePage.vue",
+  "tests": [
+   "work_whose_words_are_closed_is_seen_as_work_and_nothing_more_is_told",
+   "a_stranger_half_an_owner_and_an_adviser_are_told_nothing",
+   "an_event_of_closed_work_is_not_told_either",
+   "whoever may not act is offered nothing, and what is closed to them is said to be closed",
+   "a picture that is no longer the reader’s to see is taken away at once, and one that cannot be followed is asked for whole",
+   "a_look_at_closed_work_is_shown_as_work_and_not_as_a_look"
+  ]
  },
  "S21.8": {
-  "state": "partial",
-  "evidence": "backend/resources/js/office/cast/dress.js backend/resources/office/cast.json backend/resources/js/office/cast/cast.test.mjs",
+  "state": "tested",
+  "evidence": "backend/resources/js/office/cast/dress.js backend/resources/office/cast.json backend/resources/js/office/cast/cast.test.mjs backend/app/Domain/Workforce/Office/Projection.php backend/app/Domain/Workforce/Office/StateMapping.php backend/resources/js/pages/workforce/office/officePage.test.mjs",
   "tests": [
-   "the colours that can be chosen are the colours that are there"
-  ],
-  "remaining": "Look, cloth and accent are here, within the list of cast.json. Name and role are written by the page beside the figure, and that a shared specialist is said to be shared at a second job belongs to the projection and the page (office, live)."
+   "the colours that can be chosen are the colours that are there",
+   "a_shared_specialist_shows_its_work_here_and_only_that_it_has_more_elsewhere",
+   "the management view tells the same people with the same words and opens the same panel",
+   "an employee is dressed with the state it was read in, and a person dresses themselves for every office"
+  ]
  },
  "S21.9": {
-  "state": "partial",
-  "evidence": "backend/resources/js/office/stage/light.js backend/resources/js/office/stage/lamps.js backend/resources/js/office/stage/glow.js backend/resources/js/office/stage/marks.js",
+  "state": "tested",
+  "evidence": "backend/resources/js/office/stage/light.js backend/resources/js/office/stage/lamps.js backend/resources/js/office/stage/glow.js backend/resources/js/office/stage/marks.js backend/resources/js/pages/workforce/office/officePage.test.mjs",
   "tests": [
    "the sun goes from east to west and is highest at noon",
-   "the light of a lamp falls off, ends at a wall, and burns only for whom it burns"
-  ],
-  "remaining": "Day and evening stand and are switched by setLight, the hour by setHour. The labels in the reader's language are drawn by the page of piece office over the picture (onSpots)."
+   "the light of a lamp falls off, ends at a wall, and burns only for whom it burns",
+   "it is Arabic from the plate to the panel"
+  ]
+ },
+ "S21.10": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Office/Picture.php backend/app/Domain/Workforce/Office/Seen.php backend/resources/js/pages/workforce/office/OfficePage.vue backend/resources/js/composables/useOfficePicture.js",
+  "tests": [
+   "an_office_nobody_works_in_an_office_at_rest_and_one_that_is_off_are_each_told_as_they_are",
+   "nobody_is_drawn_at_work_without_a_run_that_is_heard_of",
+   "nothing yet, a house that is being built, a refusal and a failure are each said as they are",
+   "an answer about another office is not drawn, and a lost connection is said with the hour of what still stands",
+   "steps nobody knows the number of are never a share",
+   "whoever_does_not_reach_the_office_any_more_is_not_in_it"
+  ]
+ },
+ "S22.1": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Office/Seen.php backend/app/Domain/Workforce/Office/StateMapping.php docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md backend/resources/js/lib/workforce/office.js",
+  "tests": [
+   "every_row_is_written_down_and_drawn_by_what_the_engine_knows",
+   "a_stage_of_the_board_is_seen_by_its_own_state",
+   "what_a_hold_stopped_comes_to_rest_and_is_at_rest",
+   "every state a figure can have stands in one count and no more",
+   "every_reason_not_to_work_today_has_its_own_words"
+  ]
  },
  "S22.2": {
-  "state": "partial",
-  "evidence": "backend/resources/js/office/motion/index.js backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/errands.js backend/resources/js/office/motion/motion.test.mjs backend/resources/js/office/motion/bearing.test.mjs",
+  "state": "tested",
+  "evidence": "backend/resources/js/office/motion/index.js backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/errands.js backend/resources/js/office/motion/motion.test.mjs backend/resources/js/office/motion/bearing.test.mjs backend/app/Domain/Workforce/Office/Projection.php backend/app/Domain/Workforce/Office/StateMapping.php",
   "tests": [
    "something is brought once: with it in the hand to the side of the other, a moment there, and back to his own chair",
    "without movement nothing is brought, and it is not made up for later",
-   "to a meeting one takes something along, it lies before him there, and back at his desk he puts it away"
-  ],
-  "remaining": "The engine walks somebody only for a changed place or a handing over it was given, and has no way to write anything. That both come from real records is the projection of the piece office."
+   "to a meeting one takes something along, it lies before him there, and back at his desk he puts it away",
+   "work_is_carried_once_from_who_gave_it_to_who_got_it",
+   "only_what_is_different_is_sent_and_a_moment_that_passes_is_a_difference",
+   "sixty_who_work_are_read_with_as_many_questions_as_a_few_and_a_day_of_looking_costs_nothing"
+  ]
+ },
+ "S22.3": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Office/Picture.php backend/app/Http/Resources/Workforce/FigureAnswer.php backend/resources/js/pages/workforce/office/OfficePage.vue backend/resources/js/components/workforce/office/CountsBar.vue",
+  "tests": [
+   "a_piece_of_work_is_seen_from_its_queue_to_what_came_of_it",
+   "the_lists_and_the_picture_are_told_by_the_same_table",
+   "the_houses_of_a_reader_stand_side_by_side_and_the_others_are_not_mentioned",
+   "every state is counted once, so that the counts together are everybody",
+   "what happens in the office arrives by itself, and changes only whom it is about",
+   "every hour on the page is that of the office"
+  ]
+ },
+ "S22.4": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Office/Projection.php backend/resources/js/composables/useOfficePicture.js",
+  "tests": [
+   "only_what_is_different_is_sent_and_a_moment_that_passes_is_a_difference",
+   "what_cannot_be_followed_is_asked_for_anew",
+   "a_right_that_was_taken_away_or_another_house_begins_it_anew",
+   "what happens in the office arrives by itself, and changes only whom it is about",
+   "an answer about another office is not drawn, and a lost connection is said with the hour of what still stands",
+   "a picture that is no longer the reader’s to see is taken away at once, and one that cannot be followed is asked for whole",
+   "a picture that has to be asked for whole and does not come is old, and is taken away where it is refused"
+  ]
+ },
+ "S22.5": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Office/Picture.php backend/app/Domain/Workforce/Office/Projection.php backend/resources/js/components/workforce/office/OfficeModel.vue",
+  "tests": [
+   "work_whose_words_are_closed_is_seen_as_work_and_nothing_more_is_told",
+   "an_assistant_has_its_desk_and_its_work_is_its_persons_alone",
+   "whoever has nothing in hand has a grey ring and never the sign of work"
+  ]
+ },
+ "S22.6": {
+  "state": "tested",
+  "evidence": "backend/app/Http/Resources/Workforce/FigureAnswer.php backend/resources/js/components/workforce/office/FigurePanel.vue backend/resources/js/pages/workforce/office/OfficePage.vue",
+  "tests": [
+   "the_panel_tells_who_answers_for_it_its_steps_and_what_the_reader_may_do",
+   "somebody who is pressed is told beside the plan: what they do, the steps, what waits for a decision and what comes next",
+   "whoever may not act is offered nothing, and what is closed to them is said to be closed",
+   "the_work_somebody_is_at_is_called_off_from_the_panel_by_whoever_may",
+   "what an act was opened for stays its work while its employee ",
+   "the page leads to arranging the office and to its meetings, for whoever has those pages and may do it"
+  ]
  },
  "S23.1": {
   "state": "partial",
@@ -1579,6 +1930,16 @@
    "is read as an office or as lists, at one address and on one choice"
   ],
   "remaining": "The phone keeps view, choice, scope and filters at one address; the two views themselves are drawn by the pieces of the office."
+ },
+ "S23.2": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Office/Picture.php backend/resources/js/components/workforce/office/FlatPlan.vue backend/resources/js/components/office/PlanDrawing.vue",
+  "tests": [
+   "a_piece_of_work_is_seen_from_its_queue_to_what_came_of_it",
+   "the plan holds the rooms with their counts, everybody who is there, and how all of them stand",
+   "somebody who is pressed is told beside the plan: what they do, the steps, what waits for a decision and what comes next",
+   "the houses of all offices are drawn without a model too, and are asked for once somebody looks at them"
+  ]
  },
  "S23.4": {
   "state": "tested",
@@ -1590,6 +1951,17 @@
   ],
   "remaining": "Rooms and furniture. Levels of detail of people belong to cast. Frame times on real devices are not measured: this container has no graphics card."
  },
+ "S23.7": {
+  "state": "partial",
+  "evidence": "backend/lang/en/workforce_office.php backend/lang/ar/workforce_office.php backend/resources/js/pages/workforce/office/OfficePage.vue backend/resources/js/components/office/MarkSign.vue",
+  "tests": [
+   "every_row_is_written_down_and_drawn_by_what_the_engine_knows",
+   "the signs have the colours the model gives them, and the words of the page are read on every ground of it",
+   "the management view tells the same people with the same words and opens the same panel",
+   "it is Arabic from the plate to the panel"
+  ],
+  "remaining": "Built and tested: words beside every sign, contrast, buttons for everybody and every room, less motion, both directions and themes. Nobody has read it with a real screen reader yet."
+ },
  "S23.8": {
   "state": "partial",
   "evidence": "The phone: mobile/lib/ui/screens/workforce/closed_office.dart",
@@ -1598,6 +1970,12 @@
    "that is not theirs asks for nothing of an office"
   ],
   "remaining": "On the phone no other page asks the center for anything; that the engine and the server leave the platform alone is proven by their pieces."
+ },
+ "S23E.1": {
+  "state": "implemented",
+  "evidence": "docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md",
+  "tests": [],
+  "remaining": ""
  },
  "S23E.2": {
   "state": "tested",
@@ -1670,48 +2048,54 @@
   ]
  },
  "S23E.9": {
-  "state": "partial",
-  "evidence": "backend/resources/js/office/motion/gaze.js backend/resources/js/office/motion/index.js backend/resources/js/office/motion/motion.test.mjs backend/resources/js/office/motion/bearing.test.mjs backend/resources/office/furniture.json backend/resources/js/office/plan.js backend/resources/js/office/plan.test.mjs",
+  "state": "tested",
+  "evidence": "backend/resources/js/office/motion/gaze.js backend/resources/js/office/motion/index.js backend/resources/js/office/motion/motion.test.mjs backend/resources/js/office/motion/bearing.test.mjs backend/resources/office/furniture.json backend/resources/js/office/plan.js backend/resources/js/office/plan.test.mjs backend/app/Domain/Workforce/Office/Projection.php backend/app/Domain/Workforce/Office/StateMapping.php backend/app/Domain/Workforce/Talk/GoingOn.php",
   "tests": [
    "in a meeting they look at whoever speaks, and at the next one as soon as he speaks",
    "the light over a table burns once somebody of the meeting sits there, and until it is over",
-   "a table is filled from its head, then on both sides in turn: never six on one side and nobody opposite"
-  ],
-  "remaining": "Seats, looking at the speaker and the light over the table follow the gatherings that are handed in. That these are real sessions and turns is the pieces talk and office."
+   "a table is filled from its head, then on both sides in turn: never six on one side and nobody opposite",
+   "who_sits_in_a_meeting_is_drawn_at_its_table_and_who_was_only_asked_is_not",
+   "an_employee_sits_at_the_table_only_while_its_part_is_worked_on",
+   "a room tells who sits there and which meeting is held in it"
+  ]
  },
  "S23E.10": {
-  "state": "partial",
-  "evidence": "backend/resources/js/office/stage/camera.js backend/resources/js/office/stage/gestures.js backend/resources/js/office/stage/index.js",
+  "state": "tested",
+  "evidence": "backend/resources/js/office/stage/camera.js backend/resources/js/office/stage/gestures.js backend/resources/js/office/stage/index.js backend/resources/js/pages/workforce/office/officePage.test.mjs",
   "tests": [
    "nobody loses the building, whatever is pressed",
    "what lies under the pointer stays there while one goes nearer",
    "to the right is to the right as it is seen, from every side",
    "the camera comes to rest, and is there at once when nothing may move",
-   "the whole of every floor is in the first picture, on a wide screen and on a phone"
-  ],
-  "remaining": "The camera is whole: nearer, aside, round, the whole, room, figure, following, floor, by mouse, fingers and keys. Going to a company and to a building waits for the view of the building (piece tower) and the page (piece office)."
+   "the whole of every floor is in the first picture, on a wide screen and on a phone",
+   "the houses of all offices are drawn without a model too, and are asked for once somebody looks at them",
+   "a count opens the list of who it is, and the floors lead through the house"
+  ]
  },
  "S23E.11": {
-  "state": "partial",
-  "evidence": "backend/resources/office/roomsets.json backend/resources/office/furniture.json backend/resources/js/office/samples.js backend/resources/js/office/plan.js",
+  "state": "tested",
+  "evidence": "backend/resources/office/roomsets.json backend/resources/office/furniture.json backend/resources/js/office/samples.js backend/resources/js/office/plan.js backend/resources/js/pages/workforce/arrange/arrangePages.test.mjs backend/app/Domain/Workforce/Office/LayoutPlanner.php",
   "tests": [
    "every door of the plan has its leaf in a wall, and every closed room a wall in its colour",
    "every kind of furniture has its shape, near and far, as large as the plan takes it for",
    "there is a chair at every place one sits at, not every desk is the same, and all is so again tomorrow",
    "every set of a room can be laid in a house, on each floor with the meeting room at the same place",
    "a floor of three rooms is laid by the same rule as one of nine",
-   "no floor of the samples has a fault, and what stands in a cut corner stands nowhere"
-  ],
-  "remaining": "Any layout is drawn; the room sets and the rule by which a floor is laid stand and are tested. Planning it from the registry is the piece provision, arranging it by hand the piece arrange."
+   "no floor of the samples has a fault, and what stands in a cut corner stands nowhere",
+   "a_house_is_laid_the_same_to_the_centimetre_on_both_sides",
+   "a room is changed by its fields without the picture, and the draft keeps itself"
+  ]
  },
  "S23E.12": {
-  "state": "partial",
-  "evidence": "backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/index.js backend/resources/js/office/motion/motion.test.mjs backend/resources/js/office/motion/bearing.test.mjs",
+  "state": "tested",
+  "evidence": "backend/resources/js/office/motion/crowd.js backend/resources/js/office/motion/index.js backend/resources/js/office/motion/motion.test.mjs backend/resources/js/office/motion/bearing.test.mjs backend/app/Domain/Workforce/Office/Projection.php backend/app/Domain/Workforce/Office/StateMapping.php docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md",
   "tests": [
    "another posture at the same place is no reason to get up",
-   "whoever is given another place on the way goes there, and nobody leaves a meeting to bring something"
-  ],
-  "remaining": "Postures given are shown, and a late or failed picture changes nothing outside the engine. The table from employee, task, run, meeting and approval to posture is the piece office."
+   "whoever is given another place on the way goes there, and nobody leaves a meeting to bring something",
+   "every_row_is_written_down_and_drawn_by_what_the_engine_knows",
+   "a_piece_of_work_is_seen_from_its_queue_to_what_came_of_it",
+   "an answer about another office is not drawn, and a lost connection is said with the hour of what still stands"
+  ]
  },
  "S23E.13": {
   "state": "partial",
@@ -1724,14 +2108,27 @@
  },
  "S24.1": {
   "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Work/ResultFile.php backend/app/Http/Controllers/Api/V1/Workforce/Work/ResultsController.php backend/resources/js/pages/workforce/work/ResultPage.vue backend/resources/js/components/workforce/work/ResultFigures.vue",
+  "evidence": "backend/app/Domain/Workforce/Work/ResultFile.php backend/app/Http/Controllers/Api/V1/Workforce/Work/ResultsController.php backend/resources/js/pages/workforce/work/ResultPage.vue backend/resources/js/components/workforce/work/ResultFigures.vue mobile/lib/ui/screens/workforce/work/result_screen.dart mobile/lib/ui/screens/workforce/quality/result_whole.dart mobile/test/workforce_work_test.dart",
   "tests": [
    "a_result_is_open_only_to_whoever_holds_what_it_rests_on_and_so_is_its_file",
    "one result says its answer, what differs first, figures as they came and what is not known with its reason",
    "a result that waits for a look is a draft and leads to its review, and only whoever may takes it as a file",
-   "an_answer_begins_with_what_was_found_and_how_it_was_worked_out_stands_under_the_findings"
+   "an_answer_begins_with_what_was_found_and_how_it_was_worked_out_stands_under_the_findings",
+   "says the answer first, then figures with what is not known beside them",
+   "the file of a table is asked for in its format",
+   "is made into a file only for whoever may"
   ],
-  "remaining": "A PDF of a result made on a full tree and looked at; the same on the phone"
+  "remaining": "A PDF of a result made on a full tree and looked at"
+ },
+ "S24.2": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Talk/WorkforceInABrief.php backend/app/Domain/Strategy/Contracts/AddsToABrief.php",
+  "tests": [
+   "it_counts_what_was_done_what_holds_up_and_what_comes_next",
+   "while_the_center_or_the_office_is_off_the_brief_is_word_for_word_what_it_was",
+   "finished_work_is_counted_on_the_day_it_was_finished_and_closing_it_later_changes_nothing"
+  ],
+  "remaining": "Progress, obstacles, decisions, cost and what is next are there, and the brief of the strategic center shows them. Risks and chances come with the piece chief."
  },
  "S24.4": {
   "state": "partial",
@@ -1829,12 +2226,13 @@
   "remaining": ""
  },
  "S26.5": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Events/OfficeEvents.php backend/tests/Feature/Workforce/Events/OfficeEventsTest.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Events/OfficeEvents.php backend/tests/Feature/Workforce/Events/OfficeEventsTest.php backend/app/Domain/Workforce/Office/Projection.php backend/app/Domain/Workforce/Office/StateMapping.php",
   "tests": [
-   "the_numbers_of_an_office_have_no_gap_and_no_double_under_parallel_writes"
-  ],
-  "remaining": "The projection of the office reads kept state; it is a piece of its own"
+   "the_numbers_of_an_office_have_no_gap_and_no_double_under_parallel_writes",
+   "the_lists_and_the_picture_are_told_by_the_same_table",
+   "nobody_is_drawn_at_work_without_a_run_that_is_heard_of"
+  ]
  },
  "S27.1": {
   "state": "tested",
@@ -1846,6 +2244,12 @@
    "each_move_is_for_whoever_holds_its_permission_and_says_why_where_it_takes_something_away",
    "whoever_may_only_stop_puts_an_employee_back_to_what_it_was_and_to_nothing_more"
   ],
+  "remaining": ""
+ },
+ "M0": {
+  "state": "implemented",
+  "evidence": "docs/v6/READINESS_BEFORE_V6.md docs/v6/ARCHITECTURE_AND_REUSE.md docs/v6/OFFICE_VISUAL_DIRECTION.md",
+  "tests": [],
   "remaining": ""
  },
  "M1": {
@@ -1890,6 +2294,14 @@
    "stopping an office says first what it does, and every warning is confirmed"
   ]
  },
+ "M6": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Talk/InTheOneConversation.php backend/app/Domain/Workforce/Talk/MeetingDesk.php backend/app/Domain/Workforce/Talk/Messages.php backend/resources/js/pages/workforce/talk/MeetingPage.vue backend/resources/js/components/workforce/shared/TalkWith.vue backend/resources/js/pages/workforce/talk/talkPages.test.mjs",
+  "tests": [
+   "what_it_cannot_answer_it_offers_to_take_as_work_and_one_offer_is_one_piece_of_work",
+   "attendance_is_what_somebody_did_and_never_who_was_invited"
+  ]
+ },
  "M7": {
   "state": "partial",
   "evidence": "backend/app/Domain/Workforce/Quality/ReviewDesk.php backend/app/Domain/Workforce/Quality/CostOfResults.php backend/tests/Feature/Workforce/Quality/ReviewsTest.php backend/tests/Feature/Workforce/Quality/MeasuresTest.php",
@@ -1906,6 +2318,29 @@
    "awaits no page that is here, nor one that stays on the web"
   ],
   "remaining": "No second navigation on web or phone; 21 pages named in mobile/test/workforce_still_to_come.dart are not on the phone yet."
+ },
+ "M9": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Office/Picture.php backend/app/Domain/Workforce/Office/Projection.php backend/resources/js/pages/workforce/office/OfficePage.vue backend/resources/js/components/workforce/office/OfficeStage.vue",
+  "tests": [
+   "work_whose_words_are_closed_is_seen_as_work_and_nothing_more_is_told",
+   "sixty_who_work_are_read_with_as_many_questions_as_a_few_and_a_day_of_looking_costs_nothing",
+   "the plan holds the rooms with their counts, everybody who is there, and how all of them stand",
+   "the engine is loaded by the model and by the table alone, and never by the page",
+   "a picture that is no longer the reader’s to see is taken away at once, and one that cannot be followed is asked for whole"
+  ]
+ },
+ "S30.1": {
+  "state": "implemented",
+  "evidence": "docs/specifications/MASTER_V6.md docs/IMPLEMENTATION_TRACKER.md",
+  "tests": [],
+  "remaining": ""
+ },
+ "S30.2": {
+  "state": "implemented",
+  "evidence": "docs/v6/REQUIREMENT_COMPLETION_MATRIX.md docs/v6/ARCHITECTURE_AND_REUSE.md",
+  "tests": [],
+  "remaining": ""
  },
  "S30.3": {
   "state": "tested",
@@ -1940,6 +2375,19 @@
   "evidence": "docs/v6/GOVERNANCE_ISOLATION_AND_APPROVALS.md",
   "tests": []
  },
+ "S30.10": {
+  "state": "tested",
+  "evidence": "docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md",
+  "tests": [
+   "every_row_is_written_down_and_drawn_by_what_the_engine_knows"
+  ]
+ },
+ "S30.11": {
+  "state": "implemented",
+  "evidence": "docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md",
+  "tests": [],
+  "remaining": ""
+ },
  "S30.12": {
   "state": "partial",
   "evidence": "docs/v6/NAVIGATION_PARITY_AND_ACCESSIBILITY.md",
@@ -1956,14 +2404,15 @@
  },
  "A3.1": {
   "state": "partial",
-  "evidence": "backend/resources/js/pages/workforce/people/EmployeePage.vue backend/app/Domain/Workforce/Staff/EmployeeHistory.php backend/resources/js/components/workforce/people/HistoryPart.vue backend/resources/js/components/workforce/people/TermsPart.vue backend/resources/js/components/workforce/people/PerformancePart.vue",
+  "evidence": "backend/resources/js/pages/workforce/people/EmployeePage.vue backend/app/Domain/Workforce/Staff/EmployeeHistory.php backend/resources/js/components/workforce/people/HistoryPart.vue backend/resources/js/components/workforce/people/TermsPart.vue backend/resources/js/components/workforce/people/PerformancePart.vue mobile/lib/ui/screens/workforce/work/work_of_somebody.dart mobile/lib/ui/screens/workforce/work/give_work.dart mobile/test/workforce_work_test.dart",
   "tests": [
    "its_history_says_what_was_done_by_whom_and_why",
    "a part that fails, is closed or is not there yet never takes the page with it",
    "its history says who, when and why, and goes further back",
-   "each_kind_of_promotion_and_a_return_keeps_its_own_reason_in_the_history"
+   "each_kind_of_promotion_and_a_return_keeps_its_own_reason_in_the_history",
+   "an employee shows what it has in hand and lately made, with giving work first"
   ],
-  "remaining": "Training comes with the academy as one line in employeeParts.js; performance shows once quality is joined; talk once its page is registered"
+  "remaining": "Talking from the page once the phone has its page of messages; training with the academy"
  },
  "A3.2": {
   "state": "tested",
@@ -2044,38 +2493,64 @@
   "remaining": ""
  },
  "L5": {
-  "state": "partial",
-  "evidence": "backend/resources/js/office/motion/errands.js backend/resources/js/office/motion/things.js backend/resources/js/office/motion/habits.js backend/resources/js/office/motion/crowd.js backend/resources/js/office/cast/steps.js backend/resources/js/office/cast/puppet.js backend/resources/js/office/motion/bearing.test.mjs backend/resources/js/office/motion/motion.test.mjs",
+  "state": "tested",
+  "evidence": "backend/resources/js/office/motion/errands.js backend/resources/js/office/motion/things.js backend/resources/js/office/motion/habits.js backend/resources/js/office/motion/crowd.js backend/resources/js/office/cast/steps.js backend/resources/js/office/cast/puppet.js backend/resources/js/office/motion/bearing.test.mjs backend/resources/js/office/motion/motion.test.mjs backend/app/Domain/Workforce/Office/Projection.php backend/app/Domain/Workforce/Office/StateMapping.php",
   "tests": [
    "something is brought once: with it in the hand to the side of the other, a moment there, and back to his own chair",
    "two bring each other something, and three bring something to one: one after the other, and everybody is back",
    "what is brought goes from the hand of the one to the other, who reads in it for a while and puts it away",
    "to a meeting one takes something along, it lies before him there, and back at his desk he puts it away",
    "two who go to the same meeting at the same time go beside each other where there is room, and through the door one after the other",
-   "with real bodies: from the desk to the table and back again, one foot always stands still on the floor"
-  ],
-  "remaining": "The engine shows once what it is told; that it is told what the records say, an order handed over or a result sent for review, is the projection and the page of the piece office."
+   "with real bodies: from the desk to the table and back again, one foot always stands still on the floor",
+   "work_is_carried_once_from_who_gave_it_to_who_got_it",
+   "a_piece_of_work_is_seen_from_its_queue_to_what_came_of_it"
+  ]
  },
  "L6": {
-  "state": "partial",
-  "evidence": "backend/resources/js/office/stage/marks.js backend/resources/js/office/stage/furniture.js backend/resources/js/office/stage/lamps.js backend/resources/js/office/stage/index.js backend/resources/js/office/motion/index.js",
+  "state": "tested",
+  "evidence": "backend/resources/js/office/stage/marks.js backend/resources/js/office/stage/furniture.js backend/resources/js/office/stage/lamps.js backend/resources/js/office/stage/index.js backend/resources/js/office/motion/index.js backend/app/Domain/Workforce/Office/Projection.php backend/app/Domain/Workforce/Office/StateMapping.php backend/resources/js/pages/workforce/office/officePage.test.mjs",
   "tests": [
    "what waits is counted, not told: folders and cards by number, and more than nine as nine",
    "the light over a table burns once somebody of the meeting sits there, and until it is over",
-   "the light of a lamp falls off, ends at a wall, and burns only for whom it burns"
-  ],
-  "remaining": "The engine shows all of it (mark, work, meeting, setCounts). The counts themselves come from the page of piece office, which has to hand in how many records wait at a desk and at a board."
+   "the light of a lamp falls off, ends at a wall, and burns only for whom it burns",
+   "of_several_pieces_of_work_what_runs_is_seen_and_the_rest_lies_on_the_desk",
+   "every state is counted once, so that the counts together are everybody"
+  ]
+ },
+ "L7": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Office/Picture.php backend/app/Http/Resources/Workforce/FigureAnswer.php backend/resources/js/pages/workforce/office/OfficePage.vue backend/resources/js/components/workforce/office/OfficeStage.vue backend/resources/js/components/office/LeadLines.vue backend/resources/js/lib/workforce/plates.js",
+  "tests": [
+   "a_piece_of_work_is_seen_from_its_queue_to_what_came_of_it",
+   "the plates of the floors never cover one another or leave the picture, beside the house, over it or before it",
+   "every state is counted once, so that the counts together are everybody",
+   "it is Arabic from the plate to the panel",
+   "the plate of a room leaves those who sit behind it free, and stays where it went while that is free"
+  ]
  },
  "L8": {
-  "state": "partial",
-  "evidence": "backend/resources/js/office/stage/tower/house.js backend/resources/js/office/stage/tower/sign.js backend/resources/js/office/stage/tower/table.js backend/resources/js/office/table.js backend/resources/js/office/contract.js",
+  "state": "tested",
+  "evidence": "backend/resources/js/office/stage/tower/house.js backend/resources/js/office/stage/tower/sign.js backend/resources/js/office/stage/tower/table.js backend/resources/js/office/table.js backend/resources/js/office/contract.js backend/app/Domain/Workforce/Office/Houses.php backend/resources/js/components/workforce/office/HousesTable.vue",
   "tests": [
    "a building keeps its face: said, or from its name, and offices differ",
    "the name on the wall is whole and within it, in Arabic and in English, however long",
    "on the table windows are lit as the share says: none for none, all for all, at least one for a little",
-   "one to twelve offices stand on the table without touching"
-  ],
-  "remaining": "The building and the table stand in the engine. The page has to open the table with the offices its reader may open, and to give name and character from the registry."
+   "one to twelve offices stand on the table without touching",
+   "the_houses_of_a_reader_stand_side_by_side_and_the_others_are_not_mentioned",
+   "every house stands in the list however many pages they fill, each with its own count and none added up"
+  ]
+ },
+ "L9": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Office/Houses.php backend/app/Domain/Workforce/Office/Picture.php backend/resources/js/pages/workforce/office/OfficePage.vue",
+  "tests": [
+   "the_houses_of_a_reader_stand_side_by_side_and_the_others_are_not_mentioned",
+   "work_whose_words_are_closed_is_seen_as_work_and_nothing_more_is_told",
+   "a_stranger_half_an_owner_and_an_adviser_are_told_nothing",
+   "whoever may not act is offered nothing, and what is closed to them is said to be closed",
+   "a house is lit by those who work in it: a floor nobody has a desk on stays dark",
+   "a_look_at_closed_work_is_shown_as_work_and_not_as_a_look"
+  ]
  },
  "S23D.1": {
   "state": "tested",
@@ -2102,29 +2577,64 @@
   "remaining": ""
  },
  "S23D.3": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Office/LayoutDesk.php backend/app/Domain/Workforce/Office/Blueprint.php backend/tests/Feature/Workforce/Office/HouseAddressesTest.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Office/LayoutDesk.php backend/app/Domain/Workforce/Office/Blueprint.php backend/tests/Feature/Workforce/Office/HouseAddressesTest.php backend/resources/js/pages/workforce/arrange/arrangePages.test.mjs",
   "tests": [
    "a_room_is_kept_by_hand_and_given_back",
    "a_room_kept_by_hand_stands_to_the_centimetre_while_the_office_grows",
    "an_office_given_back_lays_its_rooms_anew_and_everybody_has_a_desk_in_them",
-   "whatever_is_kept_by_hand_and_given_back_everybody_sits_at_a_desk_of_the_house_and_it_can_be_built"
-  ],
-  "remaining": "The page that sets the marks"
+   "whatever_is_kept_by_hand_and_given_back_everybody_sits_at_a_desk_of_the_house_and_it_can_be_built",
+   "the house is told: its version, who sits where, what is kept by hand, and the rooms kept",
+   "what goes back to the office is said to be laid anew before it is done, and an outrun page is told"
+  ]
+ },
+ "S23D.4": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/arrange/index.js backend/resources/js/office/arrange/change.js backend/resources/js/office/arrange/cling.js backend/resources/js/office/arrange/catalogue.js backend/resources/js/office/arrange/index.test.mjs backend/resources/js/office/arrange/change.test.mjs backend/resources/js/office/arrange/groundwork.test.mjs backend/resources/js/office/arrange/catalogue.test.mjs backend/resources/js/pages/workforce/arrange/ArrangePage.vue backend/resources/js/components/workforce/arrange/Workshop.vue backend/resources/js/components/workforce/arrange/ChosenPanel.vue backend/resources/js/components/workforce/arrange/CataloguePart.vue backend/resources/js/office/flat.js backend/resources/js/office/flat.test.mjs backend/resources/js/composables/useOfficeDraft.js backend/resources/js/pages/workforce/arrange/arrangePages.test.mjs backend/resources/js/lib/workforce/arrange.js backend/resources/js/lib/workforce/arrange.test.mjs backend/tests/Feature/Workforce/Office/HouseAddressesTest.php",
+  "tests": [
+   "every tool gives back a layout and what was done, and undo goes to the beginning and redo forward again",
+   "where it cannot stand is told at once in words, and Escape puts it back",
+   "the keys: ten centimetres, half a metre with Shift, one step however long they are held; R turns, Delete removes, Ctrl Z brings back",
+   "somebody arranges: whoever sits is taken along with the desk and does not get up, and all others go on as if nothing had happened",
+   "a room is changed by its fields without the picture, and the draft keeps itself",
+   "what cannot stand is said with its place, and is not published",
+   "before it is published everybody whose desk changes is named, and it is sent with what was seen",
+   "what somebody else published meanwhile is shown first, and only then replaced",
+   "without a connection the change stays, is said not to be kept, and is sent again",
+   "a draft changed in another window is not written over; loaded again it is theirs that is gone on with, and it is kept",
+   "a name stays as it is typed while the one before it is being kept",
+   "a name taken back is taken back on the server too",
+   "a_name_and_a_character_that_are_taken_back_leave_the_draft_as_it_began",
+   "what was changed while another change is being kept is kept too when the page is left",
+   "in a narrow window the plan is looked at, and neither a hand nor a key changes anything in it",
+   "the Delete key asks like the button before a desk or a room goes from under somebody",
+   "where more people lose their desk than are named, the question says how many more",
+   "a measure there is no room for is said, and the field shows what holds",
+   "the name of a room is written within its own room, under its back wall on the plan and over its front edge in the model"
+  ]
+ },
+ "S23D.5": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/wardrobe.js backend/resources/js/office/arrange/wardrobe.js backend/resources/js/office/motion/index.js backend/resources/js/office/arrange/groundwork.test.mjs backend/resources/js/pages/workforce/arrange/EmployeeLookPage.vue backend/resources/js/pages/workforce/arrange/MyLookPage.vue backend/resources/js/components/workforce/arrange/FigureStage.vue backend/app/Http/Controllers/Api/V1/Workforce/Provision/MyLookController.php backend/tests/Feature/Workforce/Office/HouseAddressesTest.php backend/resources/js/pages/workforce/arrange/arrangePages.test.mjs",
+  "tests": [
+   "another person chosen for somebody stands in the same place, and the one before is given back",
+   "an employee is dressed with the state it was read in, and a person dresses themselves for every office",
+   "a_colleague_chooses_once_and_only_the_offices_they_belong_to_and_may_enter_follow"
+  ]
  },
  "S23D.6": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Staff/MoveAsked.php backend/app/Domain/Workforce/Staff/StaffTransfer.php backend/app/Domain/Workforce/Office/Settlement.php backend/tests/Feature/Workforce/Office/HouseAddressesTest.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Staff/MoveAsked.php backend/app/Domain/Workforce/Staff/StaffTransfer.php backend/app/Domain/Workforce/Office/Settlement.php backend/tests/Feature/Workforce/Office/HouseAddressesTest.php backend/resources/js/components/workforce/shared/MoveDialog.vue backend/resources/js/pages/workforce/people/peoplePages.test.mjs",
   "tests": [
    "what_a_move_would_do_is_told_with_desk_and_room_and_nothing_happens",
    "to_another_company_is_an_end_here_and_a_beginning_there_and_neither_tells_of_the_other",
-   "a_pause_keeps_the_desk_and_whoever_comes_back_finds_the_one_they_had"
-  ],
-  "remaining": "The page that asks before a move"
+   "a_pause_keeps_the_desk_and_whoever_comes_back_finds_the_one_they_had",
+   "a move says what it changes before it is done, and is sent with the reason and nothing that was only looked at"
+  ]
  },
  "S23D.7": {
-  "state": "partial",
-  "evidence": "backend/app/Domain/Workforce/Office/LayoutDesk.php backend/app/Domain/Workforce/Office/LayoutDiff.php backend/app/Domain/Workforce/Office/LayoutBody.php backend/tests/Feature/Workforce/Office/HouseAddressesTest.php",
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Office/LayoutDesk.php backend/app/Domain/Workforce/Office/LayoutDiff.php backend/app/Domain/Workforce/Office/LayoutBody.php backend/tests/Feature/Workforce/Office/HouseAddressesTest.php backend/resources/js/pages/workforce/arrange/arrangePages.test.mjs",
   "tests": [
    "a_draft_is_written_whole_told_what_cannot_be_built_and_published_as_a_version",
    "nobody_overwrites_what_another_person_published_and_what_the_office_did_is_taken_along",
@@ -2132,9 +2642,25 @@
    "what_is_given_back_in_a_draft_is_laid_there_at_once_and_a_room_of_ones_own_is_not_given_back",
    "what_a_draft_took_out_can_be_put_back_and_ids_of_the_office_are_not_given_to_other_things",
    "who_would_move_is_told_as_it_then_happens",
-   "a_draft_names_the_version_it_began_from_and_a_floor_keeps_the_name_it_was_given"
-  ],
-  "remaining": "The page that arranges"
+   "a_draft_names_the_version_it_began_from_and_a_floor_keeps_the_name_it_was_given",
+   "before it is published everybody whose desk changes is named, and it is sent with what was seen",
+   "what somebody else published meanwhile is shown first, and only then replaced",
+   "two versions are compared in words, and going back says which was the newest"
+  ]
+ },
+ "S23D.8": {
+  "state": "tested",
+  "evidence": "backend/resources/js/office/arrange/change.js backend/resources/js/office/arrange/index.js backend/resources/js/office/arrange/change.test.mjs backend/resources/js/pages/workforce/arrange/RoomsPage.vue backend/resources/js/pages/workforce/arrange/VersionsPage.vue backend/resources/js/components/workforce/arrange/SeatsPart.vue backend/resources/js/components/workforce/arrange/ModesPart.vue backend/resources/js/components/workforce/arrange/RoomSetsPart.vue backend/resources/js/components/workforce/arrange/FloorsPart.vue backend/resources/js/pages/workforce/arrange/arrangePages.test.mjs",
+  "tests": [
+   "a room becomes a set and a set becomes a room: the same furniture, no name, no department, new numbers",
+   "a floor is added with the outline of the house and its lift where the others have it; the ground floor stays below",
+   "the answer of the server holds without being a step; another draft begins anew",
+   "a free desk is given, that of somebody else is exchanged, and the choice goes back to the office",
+   "what goes back to the office is said to be laid anew before it is done, and an outrun page is told",
+   "whoever may not arrange is told so and offered nothing, and an office without rooms says when they come",
+   "two versions are compared in words, and going back says which was the newest",
+   "from any page of the list, going back names the version in force and counts no newer one as seen"
+  ]
  },
  "S23D.9": {
   "state": "tested",

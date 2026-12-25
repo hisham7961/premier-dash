@@ -24,6 +24,8 @@ const _pages = {
   'workforce.employee': 'open',
   'workforce.people': 'open',
   'workforce.person': 'open',
+  // Held by workforce_work_test.dart, beside the work it leads to.
+  'workforce.mine': 'open',
 };
 
 const _office = '/workforce/offices/21';

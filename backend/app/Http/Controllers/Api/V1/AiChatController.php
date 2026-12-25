@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Ai\Agents\AgentRegistry;
@@ -15,6 +16,7 @@ use App\Domain\Ai\Attachments\AttachmentView;
 use App\Domain\Ai\Attachments\Limits;
 use App\Domain\Ai\Chat\AskedAbout;
 use App\Domain\Ai\Chat\AskedTurn;
+use App\Domain\Ai\Chat\Colleagues;
 use App\Domain\Ai\Chat\Conversations;
 use App\Domain\Ai\Chat\ConversationsKept;
 use App\Domain\Ai\Chat\Intents;
@@ -77,13 +79,14 @@ class AiChatController extends Controller
         private readonly Subjects $subjects,
         private readonly LegalEntityContext $entities,
         private readonly DraftsMade $drafts,
+        private readonly Colleagues $colleagues,
     ) {}
 
     /** This reader's conversations, newest activity first. */
     public function index(Request $request): JsonResponse
     {
         // One history. A page that is about one record shows the part of it that was asked about that record.
-        $asked = $request->validate(['about' => ['sometimes', 'string', 'max:64', 'regex:/^('.implode('|', AskedAbout::kinds()).'):[A-Za-z0-9_.-]+$/D']]);
+        $asked = $request->validate(['about' => ['sometimes', 'string', 'max:64', 'regex:/^('.implode('|', [...AskedAbout::kinds(), ...AskedAbout::OF_AN_OFFICE]).'):[A-Za-z0-9_.-]+$/D']]);
         $about = isset($asked['about']) ? explode(':', $asked['about'], 2) : null;
 
         $allowed = $this->scope($request)->ids();
@@ -211,7 +214,10 @@ class AiChatController extends Controller
         $companies = $this->scope($request);
         $locale = $this->locale($request);
 
-        if (! ReadScope::for($user, $companies)->coversAnybody()) {
+        $isOfAnOffice = in_array($validated['context']['kind'] ?? null, AskedAbout::OF_AN_OFFICE, true);
+
+        // An office is of legal entities, and one of them may have no company here. Whom they may speak with is asked below.
+        if (! $isOfAnOffice && ! ReadScope::for($user, $companies)->coversAnybody()) {
             // Said here as well as inside the Answerer, because this is the one case where the
             // reader is better served by a 422 than by a stored refusal in a new conversation.
             throw ValidationException::withMessages([
@@ -231,15 +237,17 @@ class AiChatController extends Controller
 
         if (is_array($validated['context'] ?? null) && $validated['context'] !== []) {
             try {
-                $about = $this->subjects->resolve($validated['context'], $user, $companies);
+                $about = $isOfAnOffice
+                    ? $this->colleagues->subject((string) $validated['context']['kind'], (string) ($validated['context']['id'] ?? ''), $user) ?? throw new SubjectRefused('not somebody they may speak with')
+                    : $this->subjects->resolve($validated['context'], $user, $companies);
             } catch (SubjectRefused $refused) {
                 throw $refused->asValidation($locale);
             }
         }
 
-        if ($about?->legalEntityId !== null) {
+        if ($about !== null && $about->belongsTo() !== []) {
             // Asked from one entity's page, so it is about that entity, however many this reader has.
-            $this->entities->resolve($user, [$about->legalEntityId]);
+            $this->entities->resolve($user, $about->belongsTo());
         }
 
         // What was said and attached before is judged by every company in view, whatever this question is about.
@@ -270,10 +278,10 @@ class AiChatController extends Controller
 
         // The books it may be answered from are that entity's own. One that has none is not answered about
         // with the sales of whichever company happens to be chosen at the top of the page.
-        $others = $about?->legalEntityId === null ? [] : array_values(array_diff($companies->ids(), $about->companyIds));
+        $others = $about === null || $about->belongsTo() === [] ? [] : array_values(array_diff($companies->ids(), $about->companyIds));
 
         try {
-            $turn = $companies->runWithout($others, fn (): AskedTurn => $this->threads->inTurn(
+            $ask = fn (): AskedTurn => $companies->runWithout($others, fn (): AskedTurn => $this->threads->inTurn(
                 $conversation, $companies, $question, $about, array_map(static fn (AiAttachment $file): int => (int) $file->id, $attached), $inView,
                 fn (): AskedTurn => $this->conversations->ask(
                     $user,
@@ -288,6 +296,8 @@ class AiChatController extends Controller
                 ),
                 $waited,
             ));
+            // Whoever answers may read less than the reader may. Nothing on the way to the answer is read past that.
+            $turn = $about?->ceiling === null ? $ask() : app(AuthorityCeiling::class)->within($about->ceiling, $ask);
         } catch (StillAnswering $first) {
             $refusal = Refusal::because(['still_answering'], 'ai_conversations', 409);
 

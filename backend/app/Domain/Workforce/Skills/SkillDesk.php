@@ -347,7 +347,9 @@ final readonly class SkillDesk implements Contract
         // Out of a file or a record nothing can be left out afterwards, so only what was lent whole counts there.
         $lent = array_filter(app(Grants::class)->fields($acting, self::actOf($skill)), static fn (?array $fields): bool => $fields === null || $skill->definition()->effect === 'none');
 
-        return array_values(array_intersect($all, self::withWhatTheyStandOn([...$names, ...array_keys($lent)])));
+        $rights = array_values(array_intersect($all, self::withWhatTheyStandOn([...$names, ...array_keys($lent)])));
+
+        return $deployment === null ? $rights : $deployment->allowed($rights);
     }
 
     /** What was read with a permission that was lent for some kinds of data alone is given without the others, and says so. */

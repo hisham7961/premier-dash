@@ -228,7 +228,7 @@ test('the models of each kind of work say whether they fit, on what cases, and w
 test('a piece of work shows its whole way: sent back with the reason, corrected and accepted; and both acts go where they belong', async () => {
     const answers = {
         [`${HERE}/orders/4`]: orderIn('completed'), [`${HERE}/orders/4/runs`]: runs(), [`${HERE}/orders/4/runs/31`]: { data: run() }, [`${HERE}/results`]: results([resultLine(9, 'passed')]), [`${HERE}/costs/of/order/4`]: costOf(),
-        [`${HERE}/orders/4/quality`]: workQuality(), [`POST ${HERE}/quality/results/9/look`]: { data: line(50, { kind: 'sample' }) }, [`POST ${HERE}/orders/4/outcome`]: { data: line(51) },
+        [`${HERE}/orders/4/quality`]: workQuality(), [`${HERE}/messages`]: { data: [], meta: { total: 0, may: [] } }, [`POST ${HERE}/quality/results/9/look`]: { data: line(50, { kind: 'sample' }) }, [`POST ${HERE}/orders/4/outcome`]: { data: line(51) },
     };
     const page = await open('/workforce/work/4', answers);
     all(page, /Result, version 2.*Accepted.*Result, version 1.*Figures agree with the books ?Does not hold ?A figure is not what the books say.*Sent back.*Wrong figure/, /What came of it is to be looked at on/);

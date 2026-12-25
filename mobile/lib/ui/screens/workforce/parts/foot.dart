@@ -20,9 +20,13 @@ import '../../legal/compliance_pieces.dart' show ActBar, PageAct;
 class FootActs extends ValueNotifier<List<PageAct>> {
   FootActs() : super(const []);
 
+  /// What the record waits for stands on the page itself, so none of these speaks for it.
+  bool _isQuiet = false;
+
   bool _isGone = false;
 
-  void _say(List<PageAct> acts) {
+  void _say(List<PageAct> acts, {bool isQuiet = false}) {
+    _isQuiet = isQuiet;
     if (!_isGone && !(acts.isEmpty && value.isEmpty)) value = acts;
   }
 
@@ -34,12 +38,21 @@ class FootActs extends ValueNotifier<List<PageAct>> {
 }
 
 class SaysItsActs extends StatefulWidget {
-  const SaysItsActs(this.foot, {super.key, required this.acts, required this.child});
+  const SaysItsActs(
+    this.foot, {
+    super.key,
+    required this.acts,
+    required this.child,
+    this.isQuiet = false,
+  });
 
   final FootActs foot;
 
   /// The one the record waits for comes first.
   final List<PageAct> acts;
+
+  /// The record is answered in its own place on the page: then all of these stand behind the one word.
+  final bool isQuiet;
   final Widget child;
 
   @override
@@ -68,7 +81,9 @@ class _SaysItsActsState extends State<SaysItsActs> {
   }
 
   void _say() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (mounted) widget.foot._say([for (final act in widget.acts) _fromHere(act)]);
+    if (mounted) {
+      widget.foot._say([for (final act in widget.acts) _fromHere(act)], isQuiet: widget.isQuiet);
+    }
   });
 
   /// An act reads the page again when it is done, and the page is around the record and not around the bar.
@@ -109,7 +124,11 @@ class FootBar extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [ActBar(first: acts.first, others: acts.sublist(1))],
+                  children: [
+                    foot._isQuiet
+                        ? ActBar(others: acts)
+                        : ActBar(first: acts.first, others: acts.sublist(1)),
+                  ],
                 ),
               ),
             ),

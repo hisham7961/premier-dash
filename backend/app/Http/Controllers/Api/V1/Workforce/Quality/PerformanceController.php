@@ -75,7 +75,7 @@ final class PerformanceController extends Controller
             'versions' => $versions->map(static fn (WorkforceDeploymentVersion $v): array => ['id' => (int) $v->id, 'number' => $v->number, 'state' => $v->state, 'results' => $all->only((int) $one->id, (int) $v->id)->checks->pluck('order_id')->unique()->count()])->all(),
             'models' => $its->runs->whereNotNull('model')->countBy('model')->map(static fn (int $n, string $model): array => ['model' => $model, 'results' => $n])->values()->all(),
             'months' => $months, 'months_left_out' => $shut,
-            'findings' => View::lines(WorkforceReview::query()->with(View::WITH)->where('worker_id', $one->id)->where('state', WorkforceReview::GIVEN)->whereRaw("findings <> '[]'::jsonb")->orderByDesc('given_at')->limit(10)->get()),
+            'findings' => View::lines(WorkforceReview::query()->seenBy($request->user())->with(View::WITH)->where('worker_id', $one->id)->where('state', WorkforceReview::GIVEN)->whereRaw("findings <> '[]'::jsonb")->orderByDesc('given_at')->limit(10)->get()),
             // Whom it can be laid beside: whoever has the same role here.
             'others' => $one->employee?->template_key === null ? [] : WorkforceDeployment::query()->with(['employee', 'department'])->where('office_id', $office->id)->whereKeyNot($one->id)->whereNotNull('version_id')->whereHas('employee', static fn ($of) => $of->where('template_key', $one->employee->template_key))->orderBy('id')->limit(50)->get()->map(static fn (WorkforceDeployment $of): array => Who::employee($of))->all(),
             'beside' => $request->filled('with') || $request->filled('with_version') ? $this->beside($one, $version, $with, $other, $office, $all) : null, 'may' => $costs === null ? [] : ['view_costs'],

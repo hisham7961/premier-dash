@@ -39,6 +39,9 @@ final class NotificationScheduleTest extends TestCase
         // Told as the work is given or stops, and by the look over every office for what is overdue.
         NotificationTypes::WORKFORCE_GIVEN => 'premier:workforce-orders',
         NotificationTypes::WORKFORCE_WAITS => 'premier:workforce-orders',
+        // Told as somebody writes or calls a meeting, and by the look over the open ones when one went quiet.
+        NotificationTypes::WORKFORCE_MESSAGE => 'premier:workforce-talk',
+        NotificationTypes::WORKFORCE_MEETING => 'premier:workforce-talk',
     ];
 
     #[Test]

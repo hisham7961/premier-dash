@@ -29,5 +29,7 @@ export const workforce = {
     dropView: (id, view) => api.delete(`/workforce/offices/${id}/views/${view}`),
     turnCenter: (body) => api.put('/workforce/center/switch', body),
     openOffice: (body) => api.post('/workforce/center/offices', body),
+    /** What an employee offered to take as work, at the address its answer named. It is one piece of work however often it is sent. */
+    takeWork: (office, employee, body) => api.post(`/workforce/offices/${office}/employees/${employee}/work`, body),
     turnOffice: (id, body) => api.put(`/workforce/offices/${id}/state`, body),
 };

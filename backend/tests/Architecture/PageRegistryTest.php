@@ -41,6 +41,7 @@ final class PageRegistryTest extends TestCase
         'legal.rule.write' => [Permissions::LEGAL_MANAGE_JURISDICTIONS],
         'legal.entity-file' => [Permissions::LEGAL_MANAGE_DOCUMENTS],
         'legal.redacted-copy' => [Permissions::LEGAL_MANAGE_DOCUMENTS],
+        'workforce.employee.look' => [Permissions::WORKFORCE_DESIGN_OFFICE],
     ];
 
     /** One of them is enough, and which of them decides what the page holds. */

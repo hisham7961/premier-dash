@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domain\Access\Permissions;
 use App\Http\Controllers\Api\V1\Workforce\Provision\LayoutController;
 use App\Http\Controllers\Api\V1\Workforce\Provision\LayoutDraftController;
+use App\Http\Controllers\Api\V1\Workforce\Provision\MyLookController;
 use App\Http\Controllers\Api\V1\Workforce\Provision\RoomSetsController;
 use App\Http\Controllers\Api\V1\Workforce\Provision\StaffMovesController;
 use Illuminate\Support\Facades\Route;
@@ -49,5 +50,11 @@ return [
             Route::put('look', [StaffMovesController::class, 'look'])->middleware($arrange)->name('look');
         });
         Route::put('people/{person}/look', [StaffMovesController::class, 'ownLook'])->whereNumber('person')->name('people.look');
+    },
+    'mine' => static function (): void {
+        Route::middleware('permission:'.Permissions::WORKFORCE_VIEW)->prefix('look')->name('look.')->group(static function (): void {
+            Route::get('/', [MyLookController::class, 'show'])->name('show');
+            Route::put('/', [MyLookController::class, 'update'])->name('update');
+        });
     },
 ];
