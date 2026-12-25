@@ -46,6 +46,14 @@ function blocksOf(piece, kind) {
     });
 }
 
+const CHAIR = 0.24; // half as wide as a chair stands on the floor, less what nobody sees
+const ON_LEGS = new Set(['work', 'meet', 'visit']); // the places with a chair of their own; one sits on a sofa itself
+/** How far a place lies from the nearest edge of a piece, however that is turned; 0 on it. */
+function besideOf(seat, piece) {
+    const at = turned(seat.x - piece.x, seat.z - piece.z, -(piece.turn ?? 0));
+    return Math.min(...blocksOf({ id: piece.id, x: 0, z: 0 }, FURNITURE[piece.kind]).map((b) => Math.hypot(Math.max(b.x1 - at.x, 0, at.x - b.x2), Math.max(b.z1 - at.z, 0, at.z - b.z2))));
+}
+
 const clip = (points, keep) => { // what is left of an outline on one side of a line
     const out = [];
     points.forEach((p, n) => {
@@ -348,6 +356,7 @@ export function problemsOfLayout(layout) {
     for (const seat of world.seats.values()) if (!seat.approach.length) found.push(`seat ${seat.id}: no spot beside it to sit down from`);
     const chairs = [...world.seats.values()].filter((s) => !['lift', 'entry'].includes(s.kind));
     chairs.forEach((a, n) => { for (const b of chairs.slice(n + 1)) if (a.floor === b.floor && Math.hypot(a.x - b.x, a.z - b.z) < 0.6) found.push(`seats ${a.id} and ${b.id}: one on the other`); });
+    for (const a of chairs.filter((s) => ON_LEGS.has(s.kind))) for (const p of world.floors.find((f) => f.id === a.floor).pieces) if (FURNITURE[p.kind].solid && p.id !== a.piece && besideOf(a, p) < CHAIR) found.push(`seat ${a.id} and piece ${p.id}: one on the other`);
     for (const floor of world.floors) found.push(...unreached(world, floor));
     if (world.floors.length > 1) for (const floor of world.floors) if (!world.ways.some((w) => w.floor === floor.id && w.kind === 'lift')) found.push(`floor ${floor.id}: no lift`);
     if (world.floors.length && !world.ways.some((w) => w.floor === world.floors[0].id)) found.push('no entrance and no lift on the ground floor');

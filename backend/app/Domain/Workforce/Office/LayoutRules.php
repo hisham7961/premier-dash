@@ -24,6 +24,11 @@ final class LayoutRules
     /** From the corner nearest the origin, on along the back. */
     private const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 
+    /** Half as wide as a chair stands on the floor, less what nobody sees; and the places with a chair of their own. */
+    private const CHAIR = 0.24;
+
+    private const ON_LEGS = ['work', 'meet', 'visit'];
+
     /** The two piers of stone beside an entrance. */
     private const PIER = ['w' => 0.9, 'd' => 0.75];
 
@@ -187,6 +192,16 @@ final class LayoutRules
         }
 
         foreach ($read as $floor) {
+            foreach ($floor['seats'] as $seat) {
+                foreach (in_array($seat['kind'], self::ON_LEGS, true) ? $floor['solid'] : [] as $piece) {
+                    if ($seat['piece'] !== $piece['id'] && self::beside($seat, $piece) < self::CHAIR) {
+                        $this->say('one_on_the_other', 'seat', $seat['id'], "seat {$seat['id']} and piece {$piece['id']}: one on the other", $piece['id']);
+                    }
+                }
+            }
+        }
+
+        foreach ($read as $floor) {
             foreach (self::unreached($floor) as $seat) {
                 $this->say('no_way_to_it', 'seat', $seat, "seat {$seat}: no way to it from the entrance or the lift");
             }
@@ -211,19 +226,21 @@ final class LayoutRules
      * A floor as somebody walks on it: what is in the way, and every place with the free spots beside it.
      *
      * @param  array<string, mixed>  $floor
-     * @return array{id: string, width: float|int, depth: float|int, blocks: list<array<int|string, mixed>>, seats: list<array<string, mixed>>}
+     * @return array{id: string, width: float|int, depth: float|int, blocks: list<array<int|string, mixed>>, solid: list<array<string, mixed>>, seats: list<array<string, mixed>>}
      */
     private function read(array $floor): array
     {
         $furniture = Catalogue::furniture();
         $blocks = self::cutBlocks($floor);
         $pieces = [];
+        $solid = [];
 
         foreach (self::allPieces($floor) as [$piece]) {
             $kind = $furniture[$piece['kind']];
             $pieces[] = $piece;
 
             if ($kind['solid']) {
+                $solid[] = $piece;
                 $blocks = [...$blocks, ...self::blocksOf($piece, $kind)];
             }
 
@@ -236,12 +253,12 @@ final class LayoutRules
             $blocks[] = [min($x1, $x2) - $thick / 2, min($z1, $z2) - $thick / 2, max($x1, $x2) + $thick / 2, max($z1, $z2) + $thick / 2, null];
         }
 
-        $read = ['id' => $floor['id'], 'width' => $floor['width'], 'depth' => $floor['depth'], 'blocks' => $blocks, 'seats' => []];
+        $read = ['id' => $floor['id'], 'width' => $floor['width'], 'depth' => $floor['depth'], 'blocks' => $blocks, 'solid' => $solid, 'seats' => []];
 
         foreach ($pieces as $piece) {
             foreach ($furniture[$piece['kind']]['seats'] as $seat) {
                 [$x, $z] = self::turned($seat['x'], $seat['z'], $piece['turn'] ?? 0);
-                $own = ['id' => $piece['id'].':'.$seat['key'], 'kind' => $seat['kind'], 'x' => HouseRule::cm($piece['x'] + $x), 'z' => HouseRule::cm($piece['z'] + $z), 'turn' => fmod(fmod(($piece['turn'] ?? 0) + $seat['turn'], 360) + 360, 360)];
+                $own = ['id' => $piece['id'].':'.$seat['key'], 'piece' => $piece['id'], 'kind' => $seat['kind'], 'x' => HouseRule::cm($piece['x'] + $x), 'z' => HouseRule::cm($piece['z'] + $z), 'turn' => fmod(fmod(($piece['turn'] ?? 0) + $seat['turn'], 360) + 360, 360)];
                 $read['seats'][] = $own + ['approach' => self::approaches($read, $own, $piece['id'])];
             }
         }
@@ -500,6 +517,20 @@ final class LayoutRules
 
             return [$mx + (($n - 4.5) / 9) * $w, $mz - $half, $mx + (($n - 3.5) / 9) * $w, $mz + $half, $piece['id']];
         }, range(0, 8));
+    }
+
+    /**
+     * How far a place lies from the nearest edge of a piece, however that is turned; 0 on it.
+     *
+     * @param  array<string, mixed>  $seat
+     * @param  array<string, mixed>  $piece
+     */
+    private static function beside(array $seat, array $piece): float
+    {
+        [$x, $z] = self::turned($seat['x'] - $piece['x'], $seat['z'] - $piece['z'], -($piece['turn'] ?? 0));
+        $boxes = self::blocksOf(['id' => $piece['id'], 'x' => 0, 'z' => 0], Catalogue::furniture()[$piece['kind']]);
+
+        return min(array_map(static fn (array $b): float => hypot(max($b[0] - $x, 0, $x - $b[2]), max($b[1] - $z, 0, $z - $b[3])), $boxes));
     }
 
     /**
