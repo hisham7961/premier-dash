@@ -232,6 +232,8 @@ final class WebPageReader implements PageReader
             $this->approach->tellPace($shown, $read);
         }
 
+        // Cut off by its time before it showed anything, it had its browser. What it lacked was the time.
+        $needs = $shown->isWhole ? $needs : [PageRead::FAILED, Why::TIMED_OUT];
         $told = is_array($read) ? $read : ($read->needsAScript ? $needs : [PageRead::READ, null]);
         $this->keeper->note($host, $page, ResearchVisit::RENDER, $told, $shown);
 

@@ -451,6 +451,26 @@ final class ReadingAPageTest extends TestCase
     }
 
     #[Test]
+    public function a_browser_that_ran_out_of_time_before_anything_was_shown_is_not_told_as_a_page_that_needs_one(): void
+    {
+        $this->web(['app.example.test/plans' => ['body' => '<title>Plans</title><div id="app"></div><script src="/app.js"></script>']]);
+
+        foreach ([[true, [PageRead::NEEDS_A_BROWSER, Why::A_SCRIPT]], [false, [PageRead::FAILED, Why::TIMED_OUT]]] as [$isWhole, $told]) {
+            $this->app->instance(RendersPages::class, new class($isWhole) implements RendersPages
+            {
+                public function __construct(private readonly bool $isWhole) {}
+
+                public function render(Address $address): Arrival
+                {
+                    return new Arrival($address, null, 200, '<title>Plans</title><div id="app"></div><script src="/app.js"></script>', ['content-type' => 'text/html; charset=utf-8'], isWhole: $this->isWhole);
+                }
+            });
+
+            self::assertSame($told, [($read = $this->readPage('https://app.example.test/plans', renders: 1))->state, $read->reason]);
+        }
+    }
+
+    #[Test]
     public function what_a_script_writes_is_read_anew_although_the_document_round_it_is_unchanged(): void
     {
         $shell = '<title>Lamp</title><div id="app"></div><script src="/app.js"></script>';

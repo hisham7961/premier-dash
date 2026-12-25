@@ -217,9 +217,10 @@ final class RenderedPageTest extends TestCase
     public function a_page_still_loading_when_its_time_is_up_says_so(): void
     {
         $this->web(['shop.example.test/slow' => ['body' => self::page('document.getElementById("root").innerHTML = "<p>'.str_repeat('Loading our prices. ', 12).'</p>";').'<script src="/slow.js"></script>'],
-            'shop.example.test/slow.js' => ['php' => 'sleep(8); $send("HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 2\r\n\r\n//");']]);
+            'shop.example.test/slow.js' => ['php' => 'sleep(20); $send("HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 2\r\n\r\n//");']]);
         $this->theBrowserRuns();
-        config(['premier.research.render_seconds' => 5]);
+        // Enough for a browser to begin and to show the first words, also on a machine that is busy.
+        config(['premier.research.render_seconds' => 12]);
 
         $read = $this->readPage('https://shop.example.test/slow', renders: 1);
 
