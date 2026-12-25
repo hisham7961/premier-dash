@@ -1,0 +1,115 @@
+/// Who could take something over, and giving on what a colleague has in hand, answers for and was to review: each
+/// to whoever fits, and what stayed is said with its reason.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../data/workforce/staff_repository.dart';
+import '../../../../l10n/strings.dart';
+import '../../../../models/json.dart';
+import '../../../../models/papers.dart';
+import '../../../widgets/primitives.dart';
+import '../../legal/act_sheet.dart';
+import '../../legal/compliance_pieces.dart' show PageAct, settledOn;
+import '../../legal/form_asks.dart' show Choice;
+import '../parts/asking.dart';
+import '../parts/who.dart';
+import 'staff_words.dart';
+
+/// `d13` for an employee and `u7` for a person, as the server reads one.
+String? whoIs(Object? said) => switch (Somebody.from(said)) {
+  final who? =>
+    '${who.isAi ? 'd' : 'u'}${'${mapOf(said)['id']}'.replaceFirst(RegExp('^[du]'), '')}',
+  null => null,
+};
+
+/// The number in [whoIs], where it is of that kind: `d` or `u`.
+int? numberIn(Object? who, String kind) =>
+    who is String && who.startsWith(kind) ? int.tryParse(who.substring(1)) : null;
+
+/// Whoever could take work over: the employees that work here and the people who reach the office. [butNot] is
+/// whoever gives it on.
+Future<({List<Choice> employees, List<Choice> people})> whoTakesOver(
+  Strings strings,
+  StaffRepository staff, {
+  required String butNot,
+}) async {
+  final (employees, people) = await (
+    staff.employees({'per_page': '100'}, 1),
+    staff.candidates(),
+  ).wait;
+  List<Choice> among(List<Json> all) => whoChoices(strings, [
+    for (final one in all)
+      if (whoIs(one) != butNot && one['state'] != 'retired') one,
+  ], valueOf: (one) => whoIs(one)!);
+
+  return (
+    employees: among(rowsOf(employees['data'])),
+    people: among([for (final one in people) asPerson(one)!]),
+  );
+}
+
+/// What stayed where it was, each with why.
+List<String> whatStayed(Strings strings, List<Json> left) => [
+  for (final one in left)
+    '${switch (mapOrNull(one['order'])) {
+      final order? => isolated(inLanguage(strings, order['title'], order['title_ar']) ?? strings('workforce.parts.move.closedWork')),
+      null => strings('workforce.parts.move.closedWork'),
+    }}: ${[for (final why in rowsOf(one['why'])) ?inLanguage(strings, why['en'], why['ar'])].join(' ')}',
+];
+
+/// [all] is one person as `colleagues/{user}` tells of them, and [id] their part in the office. What there is
+/// none of is not asked about.
+PageAct handOverAct(Strings strings, StaffRepository staff, Json all, {required int id}) {
+  String t(String key, [Map<String, Object?>? args]) => peopleSay(strings, 'person.$key', args);
+  bool has(String key) => (all[key] as num? ?? 0) > 0;
+
+  return PageAct.asking(t('handOver'), (page) async {
+    final others = await whoTakesOver(strings, staff, butNot: whoIs(all['who']) ?? '');
+    if (!page.mounted) return;
+    final everybody = [...others.people, ...others.employees];
+    final left = await showSheet<List<Json>>(
+      page,
+      FormSheet(
+        title: t('handTitle', {'name': namedIn(strings, all['who'])}),
+        body: t('handBody'),
+        action: t('handAct'),
+        asks: (_) => [
+          if (has('in_hand')) FormAsk.choice('to', t('to'), everybody, required: true),
+          if (has('answered_for'))
+            FormAsk.choice('answers', t('answers'), others.people, required: true),
+          if (has('to_review'))
+            FormAsk.choice('reviews', t('reviewsIt'), everybody, required: true),
+          FormAsk.words('done', t('done'), required: true, lines: 3),
+          FormAsk.words('open', t('open'), lines: 3),
+        ],
+        send: (answers) => staff.handOver(
+          id,
+          isPerson: true,
+          to: answers['to'] as String?,
+          answers: numberIn(answers['answers'], 'u'),
+          reviews: answers['reviews'] as String?,
+          done: '${answers['done']}',
+          open: answers['open'] as String?,
+        ),
+      ),
+    );
+    if (left == null || !page.mounted) return;
+    // Nothing is passed over in silence.
+    await settledOn(page, left.isEmpty ? t('handed') : null);
+    if (left.isEmpty || !page.mounted) return;
+    await showSheet<void>(
+      page,
+      Builder(
+        builder: (sheet) => ActSheet(
+          title: t('leftOver'),
+          action: strings('app.close'),
+          onDone: () => Navigator.of(sheet).pop(),
+          busy: false,
+          refusals: const [],
+          children: [for (final line in whatStayed(strings, left)) ProseText(line)],
+        ),
+      ),
+    );
+  });
+}

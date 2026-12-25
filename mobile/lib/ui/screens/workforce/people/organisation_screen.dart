@@ -110,7 +110,7 @@ class OrganisationScreen extends StatelessWidget {
         ),
         if (closed.isNotEmpty)
           Folded(
-            title: strings.plural('workforce.people.organisation.closedMany', closed.length),
+            title: strings.plural('workforce.phone.people.organisation.closedMany', closed.length),
             flush: true,
             children: [for (final one in closed) _row(context, strings, subject, one)],
           ),
@@ -147,7 +147,10 @@ class OrganisationScreen extends StatelessWidget {
                 '${one['key']}',
                 inLanguage(strings, one['name'], one['name_ar']) ?? '',
                 together(strings, [
-                  strings.plural('workforce.people.organisation.roles', idOf(one['roles'] ?? 0)),
+                  strings.plural(
+                    'workforce.phone.people.organisation.roles',
+                    idOf(one['roles'] ?? 0),
+                  ),
                   if (one['fits'] == true) _t(strings, 'fits'),
                 ]),
               ),

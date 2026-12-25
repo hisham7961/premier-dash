@@ -65,9 +65,7 @@ class _QuestionState extends State<_Question> {
           answers: _answers,
           errors: {
             if (_isMissing)
-              widget.asks.first.name: Strings.of(context)('legal.form.needed', {
-                'fields': widget.asks.first.label,
-              }),
+              widget.asks.first.name: Strings.of(context)('legal.compliance.form.needed'),
           },
           onChanged: (name, answer) => setState(() => _answers = {..._answers, name: answer}),
         ),

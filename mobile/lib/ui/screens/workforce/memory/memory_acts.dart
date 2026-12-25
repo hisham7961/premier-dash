@@ -79,7 +79,7 @@ PageAct addAct(Strings strings, MemoryRepository memory, Json meta) {
   ];
 
   return askAct(
-    memorySay(strings, 'list.${keeps ? 'add' : 'propose'}'),
+    memorySay(strings, keeps ? 'list.add' : 'list.propose'),
     title: _say(strings, keeps ? 'addTitle' : 'proposeTitle'),
     body: _say(strings, keeps ? 'addBody' : 'proposeBody'),
     action: _say(strings, keeps ? 'save' : 'send'),

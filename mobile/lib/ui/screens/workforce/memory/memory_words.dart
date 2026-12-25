@@ -61,7 +61,7 @@ String placeOfItem(Strings strings, Json item) {
 /// What it is about, or what stands in the place of that where the words are not told.
 String calledItem(Strings strings, Json item) => switch (item['about']) {
   final String about => isolated(about),
-  _ => memorySay(strings, 'list.${item['withheld'] == 'forgotten' ? 'removed' : 'closed'}'),
+  _ => memorySay(strings, item['withheld'] == 'forgotten' ? 'list.removed' : 'list.closed'),
 };
 
 /// The way to whatever page of this app an address names, or null.
