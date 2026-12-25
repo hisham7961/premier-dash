@@ -5,6 +5,7 @@ declare(strict_types=1);
 // The shape of a role is told in `TemplateCatalogue`. A role that changes gets the next version.
 return [
     'cfo' => [
+        'version' => 2,
         'title' => ['Chief Financial Officer', 'المدير المالي'], 'executive' => true, 'name' => ['Khalid', 'خالد'], 'look' => 'm05',
         'about' => ['Holds the financial picture together: results, cash, expenses, receivables and what an investment would mean.', 'يجمع الصورة المالية: النتائج والسيولة والمصاريف والذمم وأثر أي استثمار.'],
         'duties' => [
@@ -14,10 +15,11 @@ return [
         ],
         'goals' => [['Figures agree with the books', 'مطابقة الأرقام للدفاتر', 'accuracy'], ['Every conclusion names its source', 'أن يذكر كل استنتاج مصدره', 'evidence']],
         'specialist' => 'cfo', 'skills' => ['financial_analysis', 'financial_reports', 'cash_forecast', 'profitability', 'what_if', 'report_file', 'open_task', 'ask_approval', 'group_portfolio', 'tax_position', 'executive_brief'],
-        'permissions' => ['dashboard.view', 'dashboard.view_forecasts', 'finance.view', 'finance.view_profit', 'finance.view_expenses', 'finance.view_receivables', 'finance.view_payables', 'finance.view_bank_balances', 'finance.view_simulations', 'reports.view', 'workforce.assign', 'reports.export', 'workforce.view', 'workforce.use_ai', 'strategy.view', 'strategy.use_ai', 'strategy.view_portfolio', 'reports.view_combined', 'legal.view', 'tax.view_exposure'],
+        'permissions' => ['dashboard.view', 'dashboard.view_forecasts', 'finance.view', 'finance.view_profit', 'finance.view_expenses', 'finance.view_receivables', 'finance.view_payables', 'finance.view_bank_balances', 'finance.view_simulations', 'reports.view', 'workforce.assign', 'reports.export', 'workforce.view', 'workforce.use_ai', 'strategy.view', 'strategy.use_ai', 'strategy.view_portfolio', 'reports.view_combined', 'legal.view', 'tax.view_exposure', 'strategy.view_finance'],
         'needs' => ['books'], 'level' => 3, 'rhythm' => 'workday', 'risk' => 'moderate',
     ],
     'financial_analyst' => [
+        'version' => 2,
         'title' => ['Financial Analyst', 'محلل مالي'], 'her' => 'محللة مالية', 'name' => ['Reem', 'ريم'], 'look' => 'w01',
         'about' => ['Reads the results of the company and says what moved them.', 'تقرأ نتائج الشركة وتبيّن ما غيّرها.'],
         'duties' => [
@@ -27,9 +29,10 @@ return [
         ],
         'goals' => [['Figures agree with the books', 'مطابقة الأرقام للدفاتر', 'accuracy']],
         'specialist' => 'cfo', 'skills' => ['financial_analysis', 'financial_reports', 'profitability', 'find_evidence', 'report_file'],
-        'permissions' => ['dashboard.view', 'finance.view', 'finance.view_profit', 'finance.view_expenses', 'reports.view', 'strategy.view', 'strategy.use_ai', 'reports.export'], 'needs' => ['books'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'routine',
+        'permissions' => ['dashboard.view', 'finance.view', 'finance.view_profit', 'finance.view_expenses', 'reports.view', 'strategy.view', 'strategy.use_ai', 'reports.export', 'strategy.view_finance'], 'needs' => ['books'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'routine',
     ],
     'reporting_accountant' => [
+        'version' => 2,
         'title' => ['Reporting and Closing Accountant', 'محاسب التقارير والإقفال'], 'name' => ['Bilal', 'بلال'], 'look' => 'm04',
         'about' => ['Prepares what a period needs before it is closed, and says what is still open.', 'يُعدّ ما تحتاجه الفترة قبل إقفالها ويبيّن ما بقي مفتوحاً.'],
         'duties' => [
@@ -39,9 +42,10 @@ return [
         ],
         'goals' => [['What is open is found before the closing', 'اكتشاف المعلّقات قبل الإقفال', 'found_early']],
         'specialist' => 'accounting', 'skills' => ['financial_reports', 'financial_analysis', 'data_quality', 'report_file', 'tax_position'],
-        'permissions' => ['dashboard.view', 'finance.view', 'finance.view_expenses', 'finance.view_reconciliations', 'reports.view', 'admin.view_sync_health', 'reports.export', 'legal.view', 'tax.view_exposure'], 'needs' => ['books'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'sensitive',
+        'permissions' => ['dashboard.view', 'finance.view', 'finance.view_expenses', 'finance.view_reconciliations', 'reports.view', 'admin.view_sync_health', 'reports.export', 'legal.view', 'tax.view_exposure', 'strategy.view_finance'], 'needs' => ['books'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'sensitive',
     ],
     'expense_controller' => [
+        'version' => 2,
         'title' => ['Expense Controller', 'مراقب المصاريف'], 'name' => ['Tariq', 'طارق'], 'look' => 'm06',
         'about' => ['Watches what is spent, on what, and where it leaves the usual.', 'يراقب ما يُنفق وأوجه الإنفاق وما يخرج عن المعتاد.'],
         'duties' => [
@@ -51,9 +55,10 @@ return [
         ],
         'goals' => [['What is unusual is found in the month it happens', 'اكتشاف غير المعتاد في شهره', 'found_early']],
         'specialist' => 'expense', 'skills' => ['expense_analysis', 'financial_analysis', 'find_evidence', 'notify'],
-        'permissions' => ['dashboard.view', 'finance.view', 'finance.view_expenses', 'reports.view', 'strategy.view', 'strategy.use_ai', 'workforce.view', 'workforce.use_ai'], 'needs' => ['books'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
+        'permissions' => ['dashboard.view', 'finance.view', 'finance.view_expenses', 'reports.view', 'strategy.view', 'strategy.use_ai', 'workforce.view', 'workforce.use_ai', 'strategy.view_finance'], 'needs' => ['books'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
     ],
     'cash_flow_analyst' => [
+        'version' => 2,
         'title' => ['Cash Flow Analyst', 'محلل السيولة'], 'her' => 'محللة السيولة', 'name' => ['Noura', 'نورة'], 'look' => 'w06',
         'about' => ['Says how long the money lasts and when it becomes tight.', 'تبيّن إلى متى تكفي السيولة ومتى تضيق.'],
         'duties' => [
@@ -63,9 +68,10 @@ return [
         ],
         'goals' => [['Forecasts come close to what happened', 'قرب التوقعات مما حدث', 'forecast_error']],
         'specialist' => 'cash_planning', 'skills' => ['cash_forecast', 'receivables_review', 'what_if', 'notify'],
-        'permissions' => ['dashboard.view', 'dashboard.view_forecasts', 'finance.view', 'finance.view_bank_balances', 'finance.view_receivables', 'finance.view_payables', 'finance.view_simulations', 'workforce.view', 'workforce.use_ai'], 'needs' => ['books', 'bank'], 'level' => 2, 'rhythm' => 'workday', 'risk' => 'moderate',
+        'permissions' => ['dashboard.view', 'dashboard.view_forecasts', 'finance.view', 'finance.view_bank_balances', 'finance.view_receivables', 'finance.view_payables', 'finance.view_simulations', 'workforce.view', 'workforce.use_ai', 'strategy.view_finance'], 'needs' => ['books', 'bank'], 'level' => 2, 'rhythm' => 'workday', 'risk' => 'moderate',
     ],
     'receivables_analyst' => [
+        'version' => 2,
         'title' => ['Receivables and Collections Analyst', 'مراقب التحصيل'], 'name' => ['Omar', 'عمر'], 'look' => 'm02',
         'about' => ['Knows who owes what and since when, and in which order to ask for it.', 'يعرف من عليه ماذا ومنذ متى، وبأي ترتيب يُطالَب به.'],
         'duties' => [
@@ -75,9 +81,10 @@ return [
         ],
         'goals' => [['Late invoices are pointed at in time', 'التنبيه إلى الفواتير المتأخرة في وقتها', 'found_early']],
         'specialist' => 'cfo', 'skills' => ['receivables_review', 'customer_analysis', 'report_file', 'notify'],
-        'permissions' => ['dashboard.view', 'finance.view', 'finance.view_receivables', 'sales.view_customers', 'reports.view', 'sales.view', 'reports.export', 'workforce.view', 'workforce.use_ai'], 'needs' => ['books', 'customers'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
+        'permissions' => ['dashboard.view', 'finance.view', 'finance.view_receivables', 'sales.view_customers', 'reports.view', 'sales.view', 'reports.export', 'workforce.view', 'workforce.use_ai', 'strategy.view_finance'], 'needs' => ['books', 'customers'], 'level' => 2, 'rhythm' => 'week', 'risk' => 'routine',
     ],
     'profitability_analyst' => [
+        'version' => 2,
         'title' => ['Profitability Analyst', 'محلل الربحية'], 'her' => 'محللة الربحية', 'name' => ['Dana', 'دانة'], 'look' => 'w04',
         'about' => ['Says what is earned on a product, a customer and a channel, as far as the costs are known.', 'تبيّن الربح لكل منتج وعميل وقناة بقدر ما تُعرف التكاليف.'],
         'duties' => [
@@ -87,6 +94,6 @@ return [
         ],
         'goals' => [['Figures agree with the books', 'مطابقة الأرقام للدفاتر', 'accuracy']],
         'specialist' => 'cfo', 'skills' => ['profitability', 'what_if', 'abc_classes', 'report_file'],
-        'permissions' => ['dashboard.view', 'finance.view', 'finance.view_profit', 'finance.view_cost_of_sales', 'products.view', 'products.view_cost', 'sales.view', 'finance.view_simulations', 'reports.view', 'reports.export'], 'needs' => ['books', 'sales'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'moderate',
+        'permissions' => ['dashboard.view', 'finance.view', 'finance.view_profit', 'finance.view_cost_of_sales', 'products.view', 'products.view_cost', 'sales.view', 'finance.view_simulations', 'reports.view', 'reports.export', 'strategy.view_finance'], 'needs' => ['books', 'sales'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'moderate',
     ],
 ];

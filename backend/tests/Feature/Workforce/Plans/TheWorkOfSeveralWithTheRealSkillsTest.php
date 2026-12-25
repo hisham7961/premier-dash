@@ -57,11 +57,15 @@ final class TheWorkOfSeveralWithTheRealSkillsTest extends TestCase
     {
         [, $made] = $this->monthOf($this->oursOffice, ['receivables_analyst']);
 
-        // Sold for 1,000.500 and rent of 40.000: what is left is 960.500, and it is owed in whole.
+        // The books hold an invoice of 1,000.500, an entry of a sale of the same amount beside it, and rent of
+        // 40.000: 2,001.000 owed, and 1,961.000 left. No cost of sales is posted, so what the trade earned before
+        // that is not known and is not worked out.
         $figures = $this->figuresOf($made);
         self::assertSame(['1000.500', 'KWD'], $figures['net_invoiced_sales'] ?? null, json_encode($figures));
         self::assertSame(['40.000', 'KWD'], $figures['operating_expenses'] ?? null, json_encode($figures));
-        self::assertSame(['960.500', 'KWD'], $figures['operating_profit'] ?? null, json_encode($figures));
+        self::assertSame(['1961.000', 'KWD'], $figures['net_profit'] ?? null, json_encode($figures));
+        self::assertSame(['2001.000', 'KWD'], $figures['receivables'] ?? null, json_encode($figures));
+        self::assertSame(['', null], $figures['operating_profit'] ?? null, json_encode($figures));
 
         // Nobody does the part of what customers owe, and the whole says so by its name.
         $said = json_encode($made->result()->toArray(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
@@ -79,12 +83,14 @@ final class TheWorkOfSeveralWithTheRealSkillsTest extends TestCase
     public function in_an_office_of_a_group_every_figure_stays_with_its_company_and_its_currency(): void
     {
         [, $made] = $this->monthOf($this->twoBooksOffice, []);
-        $found = array_values(array_filter($this->every($made), static fn (array $one): bool => str_starts_with($one[0], 'net_invoiced_sales')));
+        $found = array_values(array_filter($this->every($made), static fn (array $one): bool => str_starts_with($one[0], 'net_invoiced_sales@')));
+        $found = array_values(array_unique($found, SORT_REGULAR));
         sort($found);
 
-        // 100.000 in one set of books and 200.000 in the other, and nowhere their sum.
-        self::assertSame(['100.000', '200.000'], array_values(array_unique(array_column($found, 1))), json_encode($found));
-        self::assertCount(count(array_unique(array_column($found, 1))), array_unique(array_column($found, 0)), 'Each stands under a name of its own.');
+        // 100.00 in one set of books and 200.00 in the other, and nowhere their sum.
+        self::assertSame([['100.00', 'AED'], ['200.00', 'SAR']], array_map(static fn (array $one): array => [$one[1], $one[2]], $found), json_encode($found));
+        self::assertNotContains('300.00', array_column($this->every($made), 1));
+        self::assertNotContains('300.000', array_column($this->every($made), 1));
     }
 
     /**

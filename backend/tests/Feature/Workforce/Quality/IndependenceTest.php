@@ -165,7 +165,7 @@ final class IndependenceTest extends TestCase
             DB::table('tasks')->where('id', $byHand->task_id)->update(['assigned_to' => $writer->id, 'assigned_deployment_id' => null, 'assigned_by' => $this->owner->id, 'assigned_at' => now()]);
 
             foreach ([[$writer, $between], [$between, $this->half]] as [$one, $over]) {
-                WorkforcePerson::query()->updateOrCreate(['office_id' => $this->oursOffice->id, 'user_id' => $one->id], ['part' => 'employee', 'manager_user_id' => $over->id]);
+                WorkforcePerson::query()->updateOrCreate(['office_id' => $this->oursOffice->id, 'user_id' => $one->id], ['part' => 'member', 'manager_user_id' => $over->id]);
             }
         });
         $keeps = fn (User $who): array => $this->inOffice($this->oursOffice, $who, function () use ($who, $byHand): array {
