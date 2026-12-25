@@ -1,0 +1,1208 @@
+{
+ "/workforce/offices/21/costs": {
+  "data": {
+   "period": {
+    "month": "2027-03",
+    "from": "2027-03-01",
+    "to": "2027-03-31",
+    "zone": "Asia/Kuwait",
+    "now": "2027-03",
+    "first": "2027-01"
+   },
+   "currency": "USD",
+   "spent": {
+    "charged": "20.433341",
+    "estimated": "0.250000",
+    "held": "0.500001",
+    "total": "21.183342",
+    "not_billed": 1,
+    "billed_late": 2,
+    "beside": {
+     "amount": "6.503",
+     "currency": "KWD",
+     "rate_on": "2027-03-18"
+    }
+   },
+   "used": {
+    "calls": 318,
+    "tokens": 1842300,
+    "pages": 64,
+    "searches": 0,
+    "seconds": 5400,
+    "runs": 47
+   },
+   "limits": [
+    {
+     "budget": 7,
+     "scope": "office",
+     "target": null,
+     "provider": null,
+     "name": "The whole office",
+     "name_ar": "المكتب كله",
+     "when_near": "urgent_only",
+     "window": "month",
+     "unit": "money",
+     "limit": "25.000000",
+     "taken": "21.183342",
+     "left": "3.816658",
+     "share": "84.7",
+     "estimated": "0.250000",
+     "state": "near",
+     "begins_again": "2027-04-01T00:00:00+03:00"
+    },
+    {
+     "budget": 7,
+     "scope": "office",
+     "target": null,
+     "provider": null,
+     "name": "The whole office",
+     "name_ar": "المكتب كله",
+     "when_near": "urgent_only",
+     "window": "day",
+     "unit": "money",
+     "limit": "4.000000",
+     "taken": "0.750001",
+     "left": "3.249999",
+     "share": "18.7",
+     "estimated": "0.000000",
+     "state": "room",
+     "begins_again": "2027-03-21T00:00:00+03:00"
+    },
+    {
+     "budget": 8,
+     "scope": "deployment",
+     "target": 13,
+     "provider": null,
+     "name": "Employee: Omar, Market Researcher",
+     "name_ar": "الموظف: عمر، باحث أسواق",
+     "when_near": "go_on",
+     "window": "month",
+     "unit": "money",
+     "limit": "3.000000",
+     "taken": "3.000000",
+     "left": "0.000000",
+     "share": "100.0",
+     "estimated": "0.000000",
+     "state": "used_up",
+     "begins_again": "2027-04-01T00:00:00+03:00"
+    },
+    {
+     "budget": 8,
+     "scope": "deployment",
+     "target": 13,
+     "provider": null,
+     "name": "Employee: Omar, Market Researcher",
+     "name_ar": "الموظف: عمر، باحث أسواق",
+     "when_near": "go_on",
+     "window": "run",
+     "unit": "money",
+     "limit": "0.500000",
+     "taken": null,
+     "left": null,
+     "share": null,
+     "estimated": null,
+     "state": "for_each_run",
+     "begins_again": null
+    }
+   ],
+   "pays_for_something": true,
+   "waits_for_a_budget": [
+    {
+     "order": 41,
+     "title": "مراجعة هامش الربع الأول",
+     "deployment": 13,
+     "employee": "Omar, Market Researcher",
+     "employee_ar": "عمر، باحث أسواق",
+     "priority": "urgent",
+     "stage": "queued",
+     "why": "employee_limit",
+     "said": {
+      "text": "The budget of the employee has no room left for it.",
+      "text_ar": "لم يبق في ميزانية الموظف متسع لذلك."
+     },
+     "due_at": "2027-03-21T14:00:00Z",
+     "since": "2027-03-19T08:10:00Z"
+    },
+    {
+     "order": 42,
+     "title": "Compare the prices of three suppliers",
+     "deployment": null,
+     "employee": null,
+     "employee_ar": null,
+     "priority": "normal",
+     "stage": "queued",
+     "why": "employee_limit",
+     "said": {
+      "text": "The budget of the employee has no room left for it.",
+      "text_ar": "لم يبق في ميزانية الموظف متسع لذلك."
+     },
+     "due_at": null,
+     "since": "2027-03-19T08:10:00Z"
+    }
+   ],
+   "waits_for_a_budget_in_all": 2,
+   "may_be_more": false,
+   "outlook": {
+    "state": "estimated",
+    "amount": "38.50",
+    "low": "33.00",
+    "high": "44.00",
+    "so_far": "21.183342",
+    "days_left": 11,
+    "month": "2027-03",
+    "basis": {
+     "days": 14,
+     "calls": 301,
+     "from": "2027-03-06",
+     "to": "2027-03-19",
+     "estimated": "0.250000"
+    },
+    "assumes": [
+     "work_goes_on_as_before",
+     "prices_stay",
+     "part_of_it_is_estimated"
+    ],
+    "said": null
+   },
+   "savings": {
+    "orders_done": 62,
+    "orders_without_a_model": 38,
+    "results_used_again": 11,
+    "cheaper_models": [
+     {
+      "work": {
+       "name": "Summaries",
+       "name_ar": "التلخيص"
+      },
+      "now": {
+       "id": 3,
+       "name": "Clear Large",
+       "name_ar": "كلير الكبير",
+       "quality": {
+        "share": "96.4"
+       },
+       "cost_micros": 4200,
+       "measured_on": "2027-02-11"
+      },
+      "proposed": {
+       "name": "Clear Small",
+       "name_ar": "كلير الصغير",
+       "quality": {
+        "share": "96.9"
+       },
+       "cost_micros": 900,
+       "measured_on": "2027-02-11"
+      },
+      "answers": 56
+     }
+    ]
+   },
+   "division": null,
+   "not_measured": [
+    "storage",
+    "computing"
+   ],
+   "watching": {
+    "en": "An employee who watches something around the clock starts when there is something to do. While nothing happens no model is asked and nothing is paid.",
+    "ar": "الموظف الذي يتابع أمرًا على مدار الساعة يبدأ حين يوجد ما يستدعي العمل. وما دام لا شيء يحدث فلا يُسأل أي نموذج ولا يُدفع شيء."
+   },
+   "may": [
+    "ask",
+    "ask_and_approve",
+    "bill"
+   ]
+  }
+ },
+ "/workforce/offices/21/costs/by/department": {
+  "data": {
+   "period": {
+    "month": "2027-03",
+    "from": "2027-03-01",
+    "to": "2027-03-31",
+    "zone": "Asia/Kuwait",
+    "now": "2027-03",
+    "first": "2027-01"
+   },
+   "by": "department",
+   "currency": "USD",
+   "rows": [
+    {
+     "of": 4,
+     "name": "Finance",
+     "name_ar": "المالية",
+     "spent": {
+      "charged": "17.433341",
+      "estimated": "0.250000",
+      "held": "0.500001",
+      "total": "18.183342",
+      "not_billed": 0,
+      "billed_late": 0
+     },
+     "calls": 252,
+     "tokens": 1500300,
+     "entries": 252
+    },
+    {
+     "of": 5,
+     "name": "Research",
+     "name_ar": "البحث",
+     "spent": {
+      "charged": "3.000000",
+      "estimated": "0.000000",
+      "held": "0.000000",
+      "total": "3.000000",
+      "not_billed": 0,
+      "billed_late": 0
+     },
+     "calls": 60,
+     "tokens": 342000,
+     "entries": 60
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/costs/by/deployment": {
+  "data": {
+   "period": {
+    "month": "2027-03",
+    "from": "2027-03-01",
+    "to": "2027-03-31",
+    "zone": "Asia/Kuwait",
+    "now": "2027-03",
+    "first": "2027-01"
+   },
+   "by": "deployment",
+   "currency": "USD",
+   "rows": []
+  }
+ },
+ "/workforce/offices/21/costs/by/role": {
+  "data": {
+   "period": {
+    "month": "2027-03",
+    "from": "2027-03-01",
+    "to": "2027-03-31",
+    "zone": "Asia/Kuwait",
+    "now": "2027-03",
+    "first": "2027-01"
+   },
+   "by": "role",
+   "currency": "USD",
+   "rows": []
+  }
+ },
+ "/workforce/offices/21/costs/by/project": {
+  "data": {
+   "period": {
+    "month": "2027-03",
+    "from": "2027-03-01",
+    "to": "2027-03-31",
+    "zone": "Asia/Kuwait",
+    "now": "2027-03",
+    "first": "2027-01"
+   },
+   "by": "project",
+   "currency": "USD",
+   "rows": []
+  }
+ },
+ "/workforce/offices/21/costs/by/order": {
+  "data": {
+   "period": {
+    "month": "2027-03",
+    "from": "2027-03-01",
+    "to": "2027-03-31",
+    "zone": "Asia/Kuwait",
+    "now": "2027-03",
+    "first": "2027-01"
+   },
+   "by": "order",
+   "currency": "USD",
+   "rows": [
+    {
+     "of": 39,
+     "name": "Look at the margin",
+     "name_ar": "Look at the margin",
+     "spent": {
+      "charged": "12.000000",
+      "estimated": "0.250000",
+      "held": "0.000000",
+      "total": "12.250000",
+      "not_billed": 0,
+      "billed_late": 0
+     },
+     "calls": 140,
+     "tokens": 900000,
+     "entries": 140
+    },
+    {
+     "of": null,
+     "name": null,
+     "name_ar": null,
+     "spent": {
+      "charged": "8.433341",
+      "estimated": "0.000000",
+      "held": "0.500001",
+      "total": "8.933342",
+      "not_billed": 0,
+      "billed_late": 0
+     },
+     "calls": 178,
+     "tokens": 942300,
+     "entries": 178
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/costs/by/run": {
+  "data": {
+   "period": {
+    "month": "2027-03",
+    "from": "2027-03-01",
+    "to": "2027-03-31",
+    "zone": "Asia/Kuwait",
+    "now": "2027-03",
+    "first": "2027-01"
+   },
+   "by": "run",
+   "currency": "USD",
+   "rows": []
+  }
+ },
+ "/workforce/offices/21/costs/by/model": {
+  "data": {
+   "period": {
+    "month": "2027-03",
+    "from": "2027-03-01",
+    "to": "2027-03-31",
+    "zone": "Asia/Kuwait",
+    "now": "2027-03",
+    "first": "2027-01"
+   },
+   "by": "model",
+   "currency": "USD",
+   "rows": []
+  }
+ },
+ "/workforce/offices/21/costs/by/provider": {
+  "data": {
+   "period": {
+    "month": "2027-03",
+    "from": "2027-03-01",
+    "to": "2027-03-31",
+    "zone": "Asia/Kuwait",
+    "now": "2027-03",
+    "first": "2027-01"
+   },
+   "by": "provider",
+   "currency": "USD",
+   "rows": []
+  }
+ },
+ "/workforce/offices/21/costs/by/skill": {
+  "data": {
+   "period": {
+    "month": "2027-03",
+    "from": "2027-03-01",
+    "to": "2027-03-31",
+    "zone": "Asia/Kuwait",
+    "now": "2027-03",
+    "first": "2027-01"
+   },
+   "by": "skill",
+   "currency": "USD",
+   "rows": []
+  }
+ },
+ "/workforce/offices/21/costs/by/source": {
+  "data": {
+   "period": {
+    "month": "2027-03",
+    "from": "2027-03-01",
+    "to": "2027-03-31",
+    "zone": "Asia/Kuwait",
+    "now": "2027-03",
+    "first": "2027-01"
+   },
+   "by": "source",
+   "currency": "USD",
+   "rows": []
+  }
+ },
+ "/workforce/offices/21/costs/by/purpose": {
+  "data": {
+   "period": {
+    "month": "2027-03",
+    "from": "2027-03-01",
+    "to": "2027-03-31",
+    "zone": "Asia/Kuwait",
+    "now": "2027-03",
+    "first": "2027-01"
+   },
+   "by": "purpose",
+   "currency": "USD",
+   "rows": [
+    {
+     "of": "an_inner_name",
+     "name": null,
+     "name_ar": null,
+     "spent": {
+      "charged": "20.433341",
+      "estimated": "0.250000",
+      "held": "0.500001",
+      "total": "21.183342",
+      "not_billed": 0,
+      "billed_late": 0
+     },
+     "calls": 318,
+     "tokens": 1842300,
+     "entries": 318
+    }
+   ]
+  }
+ },
+ "/workforce/offices/21/costs/entries": {
+  "data": [
+   {
+    "id": 903,
+    "at": "2027-03-19T07:25:00Z",
+    "run": 88,
+    "deployment": {
+     "id": 12,
+     "name": "Layla, Financial Analyst",
+     "name_ar": "ليلى، محللة مالية"
+    },
+    "order": {
+     "id": 39,
+     "name": "Look at the margin",
+     "name_ar": "Look at the margin"
+    },
+    "model": {
+     "id": 3,
+     "name": "Clear Large",
+     "name_ar": "كلير الكبير"
+    },
+    "provider": {
+     "id": "clear",
+     "name": "Clear Models",
+     "name_ar": "نماذج كلير"
+    },
+    "skill": {
+     "id": "finance.margin",
+     "name": "Margins",
+     "name_ar": "الهوامش"
+    },
+    "source": null,
+    "state": "held",
+    "amount": "0.500001",
+    "currency": "USD",
+    "expected": "0.500001",
+    "calls": 1,
+    "tokens": null,
+    "takes_a_bill": false,
+    "billed_at": null,
+    "receipt": null
+   },
+   {
+    "id": 902,
+    "at": "2027-03-19T07:25:00Z",
+    "run": 88,
+    "deployment": {
+     "id": 12,
+     "name": "Layla, Financial Analyst",
+     "name_ar": "ليلى، محللة مالية"
+    },
+    "order": {
+     "id": 39,
+     "name": "Look at the margin",
+     "name_ar": "Look at the margin"
+    },
+    "model": {
+     "id": 3,
+     "name": "Clear Large",
+     "name_ar": "كلير الكبير"
+    },
+    "provider": {
+     "id": "clear",
+     "name": "Clear Models",
+     "name_ar": "نماذج كلير"
+    },
+    "skill": {
+     "id": "finance.margin",
+     "name": "Margins",
+     "name_ar": "الهوامش"
+    },
+    "source": null,
+    "state": "estimated",
+    "amount": "0.250000",
+    "currency": "USD",
+    "expected": "0.250000",
+    "calls": 1,
+    "tokens": 18400,
+    "takes_a_bill": true,
+    "billed_at": null,
+    "receipt": null
+   },
+   {
+    "id": 901,
+    "at": "2027-03-19T07:25:00Z",
+    "run": 88,
+    "deployment": {
+     "id": 13,
+     "name": "Omar, Market Researcher",
+     "name_ar": "عمر، باحث أسواق"
+    },
+    "order": null,
+    "model": null,
+    "provider": {
+     "id": "search_service",
+     "name": "Paid search service",
+     "name_ar": "خدمة بحث مدفوعة"
+    },
+    "skill": null,
+    "source": {
+     "id": "markets",
+     "name": "Markets and expansion",
+     "name_ar": "الأسواق والتوسع"
+    },
+    "state": "charged",
+    "amount": "0.333333",
+    "currency": "USD",
+    "expected": "0.300000",
+    "calls": 1,
+    "tokens": null,
+    "takes_a_bill": true,
+    "billed_at": "2027-03-20T06:00:00Z",
+    "receipt": "Bill 7"
+   },
+   {
+    "id": 900,
+    "at": "2027-03-19T07:25:00Z",
+    "run": 88,
+    "deployment": {
+     "id": 12,
+     "name": "Layla, Financial Analyst",
+     "name_ar": "ليلى، محللة مالية"
+    },
+    "order": {
+     "id": 39,
+     "name": "Look at the margin",
+     "name_ar": "Look at the margin"
+    },
+    "model": {
+     "id": 3,
+     "name": "Clear Large",
+     "name_ar": "كلير الكبير"
+    },
+    "provider": {
+     "id": "clear",
+     "name": "Clear Models",
+     "name_ar": "نماذج كلير"
+    },
+    "skill": {
+     "id": "finance.margin",
+     "name": "Margins",
+     "name_ar": "الهوامش"
+    },
+    "source": null,
+    "state": "charged",
+    "amount": "0.000001",
+    "currency": "USD",
+    "expected": "0.000001",
+    "calls": 1,
+    "tokens": 12,
+    "takes_a_bill": false,
+    "billed_at": null,
+    "receipt": "req_7f2c91"
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "last_page": 1,
+   "per_page": 25,
+   "total": 4,
+   "period": {
+    "month": "2027-03",
+    "from": "2027-03-01",
+    "to": "2027-03-31",
+    "zone": "Asia/Kuwait",
+    "now": "2027-03",
+    "first": "2027-01"
+   },
+   "narrowed": [],
+   "may": [
+    "bill"
+   ]
+  }
+ },
+ "/workforce/offices/21/costs/load": {
+  "data": {
+   "open": 9,
+   "by_stage": {
+    "queued": 3,
+    "running": 4,
+    "waiting": 2
+   },
+   "waiting": 5,
+   "waiting_since": "2027-03-18T05:00:00Z",
+   "overdue": 1,
+   "employees": [
+    {
+     "deployment": 12,
+     "name": "Layla, Financial Analyst",
+     "name_ar": "ليلى، محللة مالية",
+     "state": "active",
+     "at_once": 3,
+     "running": 3,
+     "waiting": 2,
+     "free": 0,
+     "skills": [
+      {
+       "key": "finance.margin",
+       "name": "Margins",
+       "name_ar": "الهوامش"
+      },
+      {
+       "key": "finance.cash",
+       "name": "Cash flow",
+       "name_ar": "التدفق النقدي"
+      }
+     ]
+    },
+    {
+     "deployment": 13,
+     "name": "Omar, Market Researcher",
+     "name_ar": "عمر، باحث أسواق",
+     "state": "limited",
+     "at_once": 2,
+     "running": 1,
+     "waiting": 3,
+     "free": 1,
+     "skills": []
+    }
+   ],
+   "next": [
+    {
+     "order": 43,
+     "title": "Close the month",
+     "deployment": 12,
+     "employee": "Layla, Financial Analyst",
+     "employee_ar": "ليلى، محللة مالية",
+     "priority": "urgent",
+     "stage": "queued",
+     "why": null,
+     "said": null,
+     "due_at": "2027-03-20T14:00:00Z",
+     "since": "2027-03-19T08:10:00Z"
+    },
+    {
+     "order": 41,
+     "title": "مراجعة هامش الربع الأول",
+     "deployment": 13,
+     "employee": "Omar, Market Researcher",
+     "employee_ar": "عمر، باحث أسواق",
+     "priority": "urgent",
+     "stage": "queued",
+     "why": "employee_limit",
+     "said": {
+      "text": "The budget of the employee has no room left for it.",
+      "text_ar": "لم يبق في ميزانية الموظف متسع لذلك."
+     },
+     "due_at": "2027-03-21T14:00:00Z",
+     "since": "2027-03-19T08:10:00Z"
+    },
+    {
+     "order": 42,
+     "title": "Compare the prices of three suppliers",
+     "deployment": null,
+     "employee": null,
+     "employee_ar": null,
+     "priority": "normal",
+     "stage": "queued",
+     "why": "employee_limit",
+     "said": {
+      "text": "The budget of the employee has no room left for it.",
+      "text_ar": "لم يبق في ميزانية الموظف متسع لذلك."
+     },
+     "due_at": null,
+     "since": "2027-03-19T08:10:00Z"
+    },
+    {
+     "order": 44,
+     "title": "ملخص الأسبوع",
+     "deployment": 12,
+     "employee": "Layla, Financial Analyst",
+     "employee_ar": "ليلى، محللة مالية",
+     "priority": "low",
+     "stage": "queued",
+     "why": null,
+     "said": null,
+     "due_at": null,
+     "since": "2027-03-19T08:10:00Z"
+    }
+   ],
+   "waits_for_a_budget": [
+    {
+     "order": 41,
+     "title": "مراجعة هامش الربع الأول",
+     "deployment": 13,
+     "employee": "Omar, Market Researcher",
+     "employee_ar": "عمر، باحث أسواق",
+     "priority": "urgent",
+     "stage": "queued",
+     "why": "employee_limit",
+     "said": {
+      "text": "The budget of the employee has no room left for it.",
+      "text_ar": "لم يبق في ميزانية الموظف متسع لذلك."
+     },
+     "due_at": "2027-03-21T14:00:00Z",
+     "since": "2027-03-19T08:10:00Z"
+    },
+    {
+     "order": 42,
+     "title": "Compare the prices of three suppliers",
+     "deployment": null,
+     "employee": null,
+     "employee_ar": null,
+     "priority": "normal",
+     "stage": "queued",
+     "why": "employee_limit",
+     "said": {
+      "text": "The budget of the employee has no room left for it.",
+      "text_ar": "لم يبق في ميزانية الموظف متسع لذلك."
+     },
+     "due_at": null,
+     "since": "2027-03-19T08:10:00Z"
+    }
+   ],
+   "waits_for_a_budget_in_all": 2,
+   "may_be_more": false
+  }
+ },
+ "/workforce/offices/21/costs/budgets": {
+  "data": {
+   "in_force": [
+    {
+     "id": 7,
+     "version": 2,
+     "scope": "office",
+     "target": null,
+     "provider": null,
+     "name": "The whole office",
+     "name_ar": "المكتب كله",
+     "state": "in_force",
+     "currency": "KWD",
+     "money": {
+      "month": "7.675000",
+      "day": "1.228000",
+      "run": null
+     },
+     "in_dollars": {
+      "month": "25.000000",
+      "day": "4.000000",
+      "run": null,
+      "rate_on": "2027-03-01"
+     },
+     "limits": {
+      "tokens": {
+       "month": 5000000
+      },
+      "seconds": {
+       "run": 900
+      },
+      "at_once": 3
+     },
+     "paid_sources": [
+      {
+       "key": "clear",
+       "name": "Clear Models",
+       "name_ar": "نماذج كلير"
+      },
+      {
+       "key": "search_service",
+       "name": "Paid search service",
+       "name_ar": "خدمة بحث مدفوعة"
+      }
+     ],
+     "when_near": "urgent_only",
+     "until": null,
+     "because": "العمل المالي اليومي",
+     "asked_by": "Mariam Alharbi",
+     "asked_at": "2027-03-01T06:00:00Z",
+     "decided_by": "Yousef Alali",
+     "decided_at": "2027-03-01T07:00:00Z",
+     "ended_at": null,
+     "cannot_begin": null,
+     "standing": [
+      {
+       "budget": 7,
+       "scope": "office",
+       "target": null,
+       "provider": null,
+       "name": "The whole office",
+       "name_ar": "المكتب كله",
+       "when_near": "urgent_only",
+       "window": "month",
+       "unit": "money",
+       "limit": "25.000000",
+       "taken": "21.183342",
+       "left": "3.816658",
+       "share": "84.7",
+       "estimated": "0.250000",
+       "state": "near",
+       "begins_again": "2027-04-01T00:00:00+03:00"
+      },
+      {
+       "budget": 7,
+       "scope": "office",
+       "target": null,
+       "provider": null,
+       "name": "The whole office",
+       "name_ar": "المكتب كله",
+       "when_near": "urgent_only",
+       "window": "day",
+       "unit": "money",
+       "limit": "4.000000",
+       "taken": "0.750001",
+       "left": "3.249999",
+       "share": "18.7",
+       "estimated": "0.000000",
+       "state": "room",
+       "begins_again": "2027-03-21T00:00:00+03:00"
+      }
+     ],
+     "approval": null,
+     "may": [
+      "end"
+     ]
+    },
+    {
+     "id": 8,
+     "version": 2,
+     "scope": "deployment",
+     "target": 13,
+     "provider": null,
+     "name": "Employee: Omar, Market Researcher",
+     "name_ar": "الموظف: عمر، باحث أسواق",
+     "state": "in_force",
+     "currency": "USD",
+     "money": {
+      "month": "3.000000",
+      "day": null,
+      "run": "0.500000"
+     },
+     "in_dollars": {
+      "month": "3.000000",
+      "day": null,
+      "run": "0.500000",
+      "rate_on": null
+     },
+     "limits": {},
+     "paid_sources": [
+      {
+       "key": "clear",
+       "name": "Clear Models",
+       "name_ar": "نماذج كلير"
+      },
+      {
+       "key": "search_service",
+       "name": "Paid search service",
+       "name_ar": "خدمة بحث مدفوعة"
+      }
+     ],
+     "when_near": "go_on",
+     "until": null,
+     "because": "Market reports",
+     "asked_by": "Mariam Alharbi",
+     "asked_at": "2027-03-01T06:00:00Z",
+     "decided_by": "Yousef Alali",
+     "decided_at": "2027-03-01T07:00:00Z",
+     "ended_at": null,
+     "cannot_begin": null,
+     "standing": [
+      {
+       "budget": 8,
+       "scope": "deployment",
+       "target": 13,
+       "provider": null,
+       "name": "Employee: Omar, Market Researcher",
+       "name_ar": "الموظف: عمر، باحث أسواق",
+       "when_near": "go_on",
+       "window": "month",
+       "unit": "money",
+       "limit": "3.000000",
+       "taken": "3.000000",
+       "left": "0.000000",
+       "share": "100.0",
+       "estimated": "0.000000",
+       "state": "used_up",
+       "begins_again": "2027-04-01T00:00:00+03:00"
+      },
+      {
+       "budget": 8,
+       "scope": "deployment",
+       "target": 13,
+       "provider": null,
+       "name": "Employee: Omar, Market Researcher",
+       "name_ar": "الموظف: عمر، باحث أسواق",
+       "when_near": "go_on",
+       "window": "run",
+       "unit": "money",
+       "limit": "0.500000",
+       "taken": null,
+       "left": null,
+       "share": null,
+       "estimated": null,
+       "state": "for_each_run",
+       "begins_again": null
+      }
+     ],
+     "approval": null,
+     "may": [
+      "end"
+     ]
+    }
+   ],
+   "waiting": [
+    {
+     "id": 9,
+     "version": 2,
+     "scope": "department",
+     "target": 5,
+     "provider": null,
+     "name": "Department: Research",
+     "name_ar": "القسم: البحث",
+     "state": "waiting",
+     "currency": "USD",
+     "money": {
+      "month": "40.000000",
+      "day": null,
+      "run": null
+     },
+     "in_dollars": {
+      "month": "40.000000",
+      "day": null,
+      "run": null,
+      "rate_on": null
+     },
+     "limits": {},
+     "paid_sources": [
+      {
+       "key": "clear",
+       "name": "Clear Models",
+       "name_ar": "نماذج كلير"
+      },
+      {
+       "key": "search_service",
+       "name": "Paid search service",
+       "name_ar": "خدمة بحث مدفوعة"
+      }
+     ],
+     "when_near": "urgent_only",
+     "until": "2027-06-30",
+     "because": "Two new markets",
+     "asked_by": "Mariam Alharbi",
+     "asked_at": "2027-03-01T06:00:00Z",
+     "decided_by": null,
+     "decided_at": null,
+     "ended_at": null,
+     "cannot_begin": null,
+     "standing": [],
+     "approval": {
+      "id": 501,
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "may": [
+      "approve",
+      "refuse",
+      "withdraw"
+     ]
+    }
+   ],
+   "before": [
+    {
+     "id": 5,
+     "version": 1,
+     "scope": "office",
+     "target": null,
+     "provider": null,
+     "name": "The whole office",
+     "name_ar": "المكتب كله",
+     "state": "replaced",
+     "currency": "KWD",
+     "money": {
+      "month": "7.675000",
+      "day": "1.228000",
+      "run": null
+     },
+     "in_dollars": {
+      "month": "25.000000",
+      "day": "4.000000",
+      "run": null,
+      "rate_on": "2027-03-01"
+     },
+     "limits": {
+      "tokens": {
+       "month": 5000000
+      },
+      "seconds": {
+       "run": 900
+      },
+      "at_once": 3
+     },
+     "paid_sources": [
+      {
+       "key": "clear",
+       "name": "Clear Models",
+       "name_ar": "نماذج كلير"
+      },
+      {
+       "key": "search_service",
+       "name": "Paid search service",
+       "name_ar": "خدمة بحث مدفوعة"
+      }
+     ],
+     "when_near": "urgent_only",
+     "until": null,
+     "because": "العمل المالي اليومي",
+     "asked_by": "Mariam Alharbi",
+     "asked_at": "2027-03-01T06:00:00Z",
+     "decided_by": "Yousef Alali",
+     "decided_at": "2027-03-01T07:00:00Z",
+     "ended_at": "2027-03-01T07:00:00Z",
+     "cannot_begin": null,
+     "standing": [],
+     "approval": null,
+     "may": []
+    }
+   ],
+   "pays_for_something": true,
+   "may": [
+    "ask",
+    "ask_and_approve",
+    "bill"
+   ]
+  }
+ },
+ "/workforce/offices/21/costs/budgets/choices": {
+  "data": {
+   "departments": [
+    {
+     "id": 4,
+     "name": "Finance",
+     "name_ar": "المالية"
+    },
+    {
+     "id": 5,
+     "name": "Research",
+     "name_ar": "البحث"
+    }
+   ],
+   "roles": [
+    {
+     "id": "financial_analyst",
+     "name": "Financial Analyst",
+     "name_ar": "محلل مالي"
+    }
+   ],
+   "deployments": [
+    {
+     "id": 12,
+     "name": "Layla, Financial Analyst",
+     "name_ar": "ليلى، محللة مالية"
+    },
+    {
+     "id": 13,
+     "name": "Omar, Market Researcher",
+     "name_ar": "عمر، باحث أسواق"
+    }
+   ],
+   "projects": [
+    {
+     "id": 2,
+     "name": null,
+     "name_ar": null
+    }
+   ],
+   "providers": [
+    {
+     "key": "clear",
+     "name": "Clear Models",
+     "name_ar": "نماذج كلير",
+     "is_on": true,
+     "has_a_price": true
+    },
+    {
+     "key": "quiet",
+     "name": "Quiet Models",
+     "name_ar": "نماذج هادئة",
+     "is_on": false,
+     "has_a_price": false
+    },
+    {
+     "key": "search_service",
+     "name": "Paid search service",
+     "name_ar": "خدمة بحث مدفوعة",
+     "is_on": null,
+     "has_a_price": null
+    }
+   ],
+   "currencies": [
+    "USD",
+    "KWD"
+   ],
+   "units": {
+    "tokens": [
+     "day",
+     "month",
+     "run"
+    ],
+    "calls": [
+     "day",
+     "month",
+     "run"
+    ],
+    "pages": [
+     "day",
+     "month",
+     "run"
+    ],
+    "seconds": [
+     "run"
+    ]
+   },
+   "when_near": [
+    "go_on",
+    "urgent_only"
+   ],
+   "today": "2027-03-20"
+  }
+ },
+ "/workforce/offices/21/costs/of/order/39": {
+  "data": {
+   "of": {
+    "kind": "order",
+    "id": 39
+   },
+   "currency": "USD",
+   "spent": {
+    "charged": "12.000000",
+    "estimated": "0.250000",
+    "held": "0.000000",
+    "total": "12.250000",
+    "not_billed": 1,
+    "billed_late": 0
+   },
+   "used": {
+    "calls": 140,
+    "tokens": 900000,
+    "pages": 0,
+    "searches": 0,
+    "seconds": 620,
+    "runs": 9
+   },
+   "limits": [],
+   "with_what_is_under_it": true
+  }
+ }
+}
