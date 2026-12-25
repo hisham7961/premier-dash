@@ -53,7 +53,7 @@ const setAside = () => dialog.ask({
 
 <template>
   <WorkforcePage :title="review?.order.title ?? t('workforce.quality.pages.review')" :subtitle="review ? saidIn(review.kind, locale) : null">
-    <RecordState page :resource="asked" :title="word('notThere')" :body="word('notThereBody')">
+    <RecordState :resource="asked" :title="word('notThere')" :body="word('notThereBody')">
       <div v-if="review" class="parts">
         <WorkforceRegion v-if="!waits" :title="word('verdict')" framed><ReviewSaid class="within" :review="review" /></WorkforceRegion>
 

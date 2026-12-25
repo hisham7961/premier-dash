@@ -558,7 +558,7 @@ final class ReportCatalogue
                     // more: it says nothing about a row that repeats another, or one that is
                     // the sum of the rows above it. This does.
                     ReportColumn::localisedText('basis', 'What this row is', 'ما يمثله هذا الصف'),
-                    ReportColumn::text('reason', 'If unavailable, why', 'سبب عدم التوفر'),
+                    ReportColumn::localisedText('reason', 'If unavailable, why', 'سبب عدم التوفر'),
                 ],
                 sensitiveHint: Permissions::FINANCE_VIEW_PROFIT,
                 methodology: 'Every figure the finance screen computes, including the unavailable ones. A figure that could not be computed is listed with its reason rather than omitted, because an export that drops them reads as a complete picture. The value column is not a column to add up: it carries amounts, percentages, the five receivables-ageing buckets and their own subtotal, and each comparison figure is repeated beside its previous period. Read the "what this row is" column before totalling anything — only rows marked as an amount are additive.',

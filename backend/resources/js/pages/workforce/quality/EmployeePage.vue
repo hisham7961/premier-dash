@@ -72,7 +72,7 @@ const versionColumns = computed(() => [{ key: 'number', label: word('versionNumb
 
 <template>
   <WorkforcePage :title="now ? inLocale(now.who, 'name', locale) : t('workforce.quality.pages.employee')" :subtitle="t('workforce.quality.pages.performance')">
-    <RecordState page :resource="list.resource" :title="word('notThere')" :body="word('notThereBody')">
+    <RecordState :resource="list.resource" :title="word('notThere')" :body="word('notThereBody')">
       <div v-if="now" class="parts">
         <div class="head">
           <div class="head__who"><WhoLine :who="now.who" :size="44" /><OpenableLink v-if="now.who.to" class="way" :to="now.who.to">{{ word('toEmployee') }}</OpenableLink></div>

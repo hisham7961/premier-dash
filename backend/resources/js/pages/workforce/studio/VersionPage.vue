@@ -78,7 +78,7 @@ const isWriting = computed(() => writes.value && steps.value.some(({ key }) => k
       <UiButton v-if="writes && told.version.number > 1" @click="discard(told, () => router.push('/workforce/studio'))">{{ word('acts.discard.act') }}</UiButton>
       <OpenableLink class="way" :to="who.to">{{ word('build.employee') }}</OpenableLink>
     </template>
-    <RecordState page :resource="record" :title="word('build.notThere')" :body="word('build.notThereBody')">
+    <RecordState :resource="record" :title="word('build.notThere')" :body="word('build.notThereBody')">
       <div v-if="told" class="build" :class="{ 'build--writing': isWriting }">
         <NextStage v-if="!isWriting" class="build__next" :told="told" :opening="dialog.opening.value" :writes="writes" @move="(next) => move(next, told)" @step="(key) => board.open(key)">
           <OpenableLink v-if="told.version.number > 1" class="way" :to="`/workforce/studio/versions/${id}/compare`">{{ word('build.compare') }}</OpenableLink>

@@ -56,7 +56,7 @@ const LEDS = { order: 'led_order', approval: 'led_approval' };
 
 <template>
   <WorkforcePage :title="project?.title ?? t('workforce.chief.pages.project')">
-    <RecordState page :resource="record" :title="word('notThere')" :body="word('notThereBody')">
+    <RecordState :resource="record" :title="word('notThere')" :body="word('notThereBody')">
       <div class="project">
         <WorkforceRegion quiet :title="word('stands')"><ProjectStands :project="project" :acts="acts" /></WorkforceRegion>
 

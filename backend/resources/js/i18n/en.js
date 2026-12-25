@@ -11794,6 +11794,7 @@ export default {
     status: {
         figure_state: {
             ok: 'Measured',
+            estimated: 'Estimate',
             partial: 'Partly measured',
             unavailable: 'Not available',
         },

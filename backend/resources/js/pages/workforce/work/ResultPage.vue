@@ -52,7 +52,7 @@ const takeFile = () => dialog.ask({
 <template>
   <WorkforcePage :title="title" :subtitle="result ? isolateFigures(t('workforce.work.results.number', { n: result.number })) : null">
     <template v-if="result?.may.includes('file')" #actions><UiButton @click="takeFile">{{ word('file.title') }}</UiButton></template>
-    <RecordState page :resource="record" :title="word('notThere')" :body="word('notThereBody')">
+    <RecordState :resource="record" :title="word('notThere')" :body="word('notThereBody')">
       <div class="result">
         <div class="result__main">
           <div class="result__head">

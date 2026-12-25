@@ -39,7 +39,7 @@ final class WithTheRealSkillsTest extends TestCase
     #[Test]
     public function an_answer_begins_with_what_was_found_and_how_it_was_worked_out_stands_under_the_findings(): void
     {
-        $offices = [[$this->oursOffice, 'Net invoiced sales: 1,000.50 KWD, as of 2026-05-31.'], [$this->twoBooksOffice, 'Net invoiced sales, Second Company: 100 AED, as of 2026-05-31.']];
+        $offices = [[$this->oursOffice, 'Net invoiced sales: 1,000.50 KWD, as of 31 May 2026.'], [$this->twoBooksOffice, 'Net invoiced sales, Second Company: 100 AED, as of 31 May 2026.']];
 
         foreach ($offices as [$office, $first]) {
             $order = $this->given($office, 'finance_picture');

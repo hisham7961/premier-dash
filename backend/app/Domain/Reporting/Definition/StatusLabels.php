@@ -294,6 +294,7 @@ final class StatusLabels
              */
             self::FIGURE_STATE => [
                 'ok' => ['en' => 'Measured', 'ar' => 'مقاس'],
+                'estimated' => ['en' => 'Estimate', 'ar' => 'تقدير'],
                 'partial' => ['en' => 'Partly measured', 'ar' => 'مقاس جزئياً'],
                 'unavailable' => ['en' => 'Not available', 'ar' => 'غير متوفر'],
             ],

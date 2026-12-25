@@ -58,7 +58,7 @@ useWhileUnderWay(() => isMoving(order.value), () => record.load());
 
 <template>
   <WorkforcePage :title="title">
-    <RecordState page :resource="record" :title="word('notThere')" :body="word('notThereBody')">
+    <RecordState :resource="record" :title="word('notThere')" :body="word('notThereBody')">
       <div class="work">
         <div class="work__main">
           <p v-if="order.is_closed_to_you" class="work__note">{{ word('closed') }}</p>

@@ -49,7 +49,7 @@ const holders = computed(() => (skill.value?.holders ?? []).map((one) => ({ ...o
       <UiButton v-if="mayPutOn" variant="primary" @click="putOn([known])">{{ word('acts.putOn') }}</UiButton>
     </template>
 
-    <RecordState page :resource="here" :title="word('page.notThere')" :body="word('page.notThereBody')">
+    <RecordState :resource="here" :title="word('page.notThere')" :body="word('page.notThereBody')">
       <div class="parts">
         <WorkforceRegion :title="word('here.title')"><SkillStands :skill="skill" /></WorkforceRegion>
         <WorkforceRegion :title="word('terms.title')" :subtitle="word('terms.note')"><SkillTerms :skill="skill" /></WorkforceRegion>

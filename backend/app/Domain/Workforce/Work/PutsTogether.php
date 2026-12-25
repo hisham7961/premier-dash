@@ -8,6 +8,7 @@ use App\Domain\Workforce\Knowledge\Known;
 use App\Domain\Workforce\Skills\Figure;
 use App\Domain\Workforce\Skills\SkillResult;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
 
 /**
  * One result out of what the steps gave. It adds nothing up, judges nothing and leaves nothing out: the lines of the
@@ -165,7 +166,7 @@ final class PutsTogether
 
         foreach (array_slice($figures, 0, self::MOST_FIGURES) as ['figure' => $one]) {
             $lines[] = $say($one->estimated ? 'about' : 'figure', static fn (string $in): array => [
-                'what' => $one->label[$in], 'amount' => self::amount($one), 'day' => $one->asOf === null ? '' : (string) __('workforce_work.answer.as_of', ['day' => substr($one->asOf, 0, 10)], $in),
+                'what' => $one->label[$in], 'amount' => self::amount($one), 'day' => $one->asOf === null ? '' : (string) __('workforce_work.answer.as_of', ['day' => CarbonImmutable::parse(substr($one->asOf, 0, 10))->locale($in)->isoFormat('D MMMM YYYY')], $in),
             ]);
         }
 

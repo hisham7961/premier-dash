@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Reporting;
 
+use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Reporting\Definition\ReportColumn;
+use App\Domain\Reporting\Definition\StatusLabels;
+use App\Domain\Reporting\ReportFile;
 use App\Models\AccountingEntry;
 use App\Models\AccountingEntryLine;
 use Brick\Math\BigDecimal;
@@ -91,6 +95,23 @@ final class FinancialSummaryRowsTest extends TestCase
             self::assertStringNotContainsString(' / ', (string) $row['figure']);
             self::assertStringNotContainsString('_', (string) $row['figure']);
             self::assertStringNotContainsString('_', (string) $row['figure_ar']);
+        }
+    }
+
+    #[Test]
+    public function the_state_of_a_row_and_why_it_has_no_value_are_said_in_the_language_of_the_file(): void
+    {
+        $rows = $this->rows();
+        $words = StatusLabels::sets()[StatusLabels::FIGURE_STATE];
+        self::assertSame([], array_diff(array_column($rows, 'state'), array_keys($words)));
+        self::assertSame('تقدير', $words['estimated']['ar']);
+
+        $silent = array_values(array_filter($rows, static fn (array $row): bool => $row['reason'] !== null));
+        self::assertNotSame([], $silent);
+        $columns = array_values(array_filter(ReportCatalogue::get('financial_summary')->columns, static fn (ReportColumn $one): bool => $one->id === 'reason'));
+
+        foreach ($silent as $row) {
+            self::assertMatchesRegularExpression('/\p{Arabic}/u', ReportFile::line($row, $columns, true)[0], $row['figure']);
         }
     }
 

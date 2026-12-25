@@ -12341,6 +12341,7 @@ export default {
     status: {
         figure_state: {
             ok: 'مقاس',
+            estimated: 'تقدير',
             partial: 'مقاس جزئياً',
             unavailable: 'غير متوفر',
         },

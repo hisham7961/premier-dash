@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import OrderRow from '../shared/OrderRow.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { inOffice } from '../../../lib/workforce/filters.js';
 import { formatDateTime } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -22,7 +23,7 @@ const FEW = 3;
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.people.${key}`, values);
 /** The page of the work names its office, whichever is open. */
-const line = computed(() => ({ ...props.order, to: props.order.to && `${props.order.to}?office=${props.order.office.id}` }));
+const line = computed(() => ({ ...props.order, to: inOffice(props.order.to, props.order.office.id) }));
 const about = computed(() => [inLocale(props.order.office, 'name', locale.value), props.order.accepted_at && word('mine.accepted', { when: formatDateTime(props.order.accepted_at, locale.value) })].filter(Boolean));
 const [first, rest] = [computed(() => props.acts.slice(0, FEW)), computed(() => props.acts.slice(FEW))];
 const title = computed(() => asWritten(inLocale(props.order, 'title', locale.value) ?? ''));

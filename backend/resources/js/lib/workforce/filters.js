@@ -14,6 +14,9 @@ export const OF_AN_OFFICE = ['entity', 'department', 'role'];
 /** The two ways to read a page that can be drawn as an office. */
 export const VIEWS = ['office', 'management'];
 
+/** An address of a page of an office, which says whose it is. Some of what the server gives says so already. */
+export const inOffice = (to, id) => (!to || /[?&]office=/.test(to) ? to : `${to}${to.includes('?') ? '&' : '?'}office=${id}`);
+
 /** Which names each of them has in an address. */
 export const inAddress = (filter) => (filter === 'days' ? ['range', 'start', 'end'] : [filter]);
 

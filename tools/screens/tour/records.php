@@ -152,7 +152,8 @@ foreach (array_filter(array_column($asks('center/offices')['data']['offices'] ??
 
         foreach ($rows as $row) {
             // What is decided in another center has its page there.
-            if (! isset($row['id']) || (isset($row['to']) && is_string($row['to']) && ! str_starts_with($row['to'], '/workforce/'))) {
+            $row['id'] = $row['person']['id'] ?? $row['id'] ?? null; // a colleague has the page of the person
+            if ($row['id'] === null || (isset($row['to']) && is_string($row['to']) && ! str_starts_with($row['to'], '/workforce/'))) {
                 continue;
             }
 

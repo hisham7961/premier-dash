@@ -60,7 +60,7 @@ const turn = (act) => dialog.ask({ title: word(`${act}.title`, { name: own(told.
       <UiButton v-if="may('change')" @click="rename">{{ word('rename') }}</UiButton>
       <OpenableLink v-if="may('begin')" class="way" :to="{ path: '/workforce/studio/new', query: { from: `template:${id}` } }">{{ word('begin') }}</OpenableLink>
     </template>
-    <RecordState page :resource="record" :title="word('notThere')" :body="word('notThereBody')">
+    <RecordState :resource="record" :title="word('notThere')" :body="word('notThereBody')">
       <div v-if="told" class="template">
         <div class="template__steps">
           <p v-if="told.closed_at" class="quiet" role="status">{{ word('isClosed', { when: formatDate(told.closed_at, locale) }) }}</p>

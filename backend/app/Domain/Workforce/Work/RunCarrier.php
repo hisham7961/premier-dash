@@ -247,7 +247,8 @@ final readonly class RunCarrier
                     'recall' => $this->recall($run, $step, $order, $acting),
                     'gather' => $this->gather($run, $step, $order),
                     'skill' => $this->skill($run, $step, $order, $method, $acting, $purse, $pulse, $said),
-                    'words' => $this->putIntoWords($run, $step, $order, $method, $acting, $purse),
+                    // As the employee whose work it is, so that the model is paid from what they, their department and this work may spend.
+                    'words' => $this->offices->as($acting, fn (): ?RunEnd => $this->putIntoWords($run, $step, $order, $method, $acting, $purse)),
                     'result' => $this->putTogether($run, $step, $order, $method),
                     'check' => $this->check($run, $step, $order, $acting),
                 });
