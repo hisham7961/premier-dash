@@ -17,6 +17,8 @@
  *   --languages=ar,en  --themes=light,dark  --widths=desktop,phone (and tablet)
  *   --corners=...     `ar-light-desktop,en-dark-phone`: these alone, in place of the three above
  *   --records=2       how many records of one kind are opened, those that differ most from each other
+ *   --offices=trading  which offices of the AI Workforce Center its pages are opened in, by the names in the
+ *                     file of tokens; the first of them unless said otherwise, and `all` is every one
  *   --states=...      `loading,error,forbidden,offline`: every page once more with its answers held back
  *   --press           press what opens something, a tab, a folded part or a form, and judge that too;
  *                     nothing is written, because no request but a reading one leaves the browser
@@ -134,6 +136,9 @@ async function through(queue, each) {
  * opened as in a new window, so the address has to say it.
  */
 function goingOn(link, from) {
+    // The AI Workforce Center keeps the office from page to page in the same way.
+    const [office, itsOwn] = [from, link].map((address) => new URL(address, BASE).searchParams.get('office'));
+    if (office && !itsOwn && /^\/workforce(\/|\?|$)/.test(link)) return `${link}${link.includes('?') ? '&' : '?'}office=${office}`;
     const [entity, own] = [from, link].map((address) => new URL(address, BASE).searchParams.get('entity'));
     if (!entity || own || !/^\/legal\/(?!entities\/)[^?]*\/\d+/.test(link)) return link;
 

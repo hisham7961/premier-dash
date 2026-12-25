@@ -21,7 +21,7 @@ const from = (path) => import(pathToFileURL(join(BACKEND, 'resources/js', path))
 /** How many of the addresses that differ only in the words behind the `?` are opened of one page. */
 const WORDED = 6;
 /** What is said behind the `?` about whose figures and which days, and never about which page. */
-const NOT_THE_PAGE = new Set(['entity', 'entities', 'companies', 'range', 'from', 'to', 'page', 'per_page', 'sort', 'direction', 'next']);
+const NOT_THE_PAGE = new Set(['office', 'entity', 'entities', 'companies', 'range', 'from', 'to', 'page', 'per_page', 'sort', 'direction', 'next']);
 
 /** An address nobody gave to anything, for the page that says so. */
 const NOWHERE = '/nowhere';
@@ -59,6 +59,8 @@ export async function theRouter() {
             guest: Boolean(meta.guest),
             fromOutside: Boolean(meta.fromOutside),
             asks: asksOf(name),
+            // A page of the AI Workforce Center that is read of one office.
+            ofAnOffice: meta.page?.of === 'office',
             within: typeof meta.within === 'object' && meta.within ? meta.within.name : meta.within ?? null,
             params: [...path.matchAll(/:(\w+)(?:\(((?:[^()\\]|\\.)*)\))?([?*+])?/g)].map(([, key, asked, many]) => ({ key, asked: asked ?? null, optional: many === '?' })),
         }));
@@ -77,6 +79,7 @@ export async function theRouter() {
                 // Each word in an address is a page of its own. A number is one record of many.
                 page: [name, ...words].join(' '),
                 view: said.join('&'),
+                office: Number(query.office) || null,
                 exact: said.map((key) => (isNumber(String(query[key])) ? key : `${key}=${query[key]}`)).join('&'),
             };
         },
@@ -173,8 +176,9 @@ export function mostDifferent(records, count) {
  *
  * @param {object} router what `theRouter()` gave
  * @param {number} records how many records of one kind are opened
+ * @param {number[]} offices the offices whose pages are opened, each of them with as many records
  */
-export function itinerary(router, records) {
+export function itinerary(router, records, offices = []) {
     const taken = new Map(); // address → { address, name, page, found }
     const counts = new Map();
     const views = new Map();
@@ -185,15 +189,15 @@ export function itinerary(router, records) {
         /** Takes an address in, or says null where the page has enough of them, or null where it leads to none. */
         take(address, found) {
             const place = router.placeOf(address);
-            if (place === null) return null;
+            if (place === null || (place.office !== null && offices.length > 0 && !offices.includes(place.office))) return null;
 
             const query = [...new URL(address, 'http://here').searchParams].filter(([key]) => key !== 'next');
             const clean = new URL(address, 'http://here').pathname + (query.length > 0 ? `?${new URLSearchParams(query)}` : '');
             if (taken.has(clean)) return null;
 
             // One record is opened once as it is, and once in each view that a link asks for.
-            const key = `${place.page} ? ${place.exact}`;
-            const ofView = `${place.page} ? ${place.view}`;
+            const key = `${place.page} ? ${place.exact} @ ${place.office ?? ''}`;
+            const ofView = `${place.page} ? ${place.view} @ ${place.office ?? ''}`;
             if ((counts.get(key) ?? 0) >= (/\d/.test(new URL(clean, 'http://here').pathname) || place.exact.length > 0 ? (place.exact.length > 0 ? 1 : records) : 1)) return null;
             if (place.view !== '' && (views.get(ofView) ?? 0) >= WORDED) return null;
 
@@ -213,19 +217,24 @@ export function itinerary(router, records) {
  * @param {object} order what `asked()` gave
  * @param {function} fault takes down an address of the server that no page has
  */
-export async function firstAddresses(router, { file, records }, reader, fault) {
-    const route = itinerary(router, records);
+export async function firstAddresses(router, { file, records, offices = [] }, reader, fault) {
     const theirs = reader === 'guest' ? [] : await recordsFor(file, reader);
+    // Whoever does not reach the offices that were asked for is looked at in the first one that they do.
+    const reached = [...new Set(theirs.map(({ office }) => office).filter(Boolean))];
+    const inOffices = reached.length === 0 ? offices.slice(0, 1) : offices.some((one) => reached.includes(one)) ? offices.filter((one) => reached.includes(one)) : reached.slice(0, 1);
+    const route = itinerary(router, records, inOffices);
     // The pages that put companies side by side ask which, and show nothing before: those the center holds something of.
     const beside = [...new Set(theirs.filter(({ path }) => path.startsWith('/strategy/')).map(({ entity }) => entity))].filter(Number.isInteger).sort((a, b) => a - b);
     const withCompanies = (address) => (beside.length > 1 && address.startsWith('/strategy/portfolio') ? `${address}?entities=${beside.join(',')}` : address);
-    for (const page of router.pages) for (const address of plainAddresses(page)) route.take(withCompanies(address), 'the router');
+    const asRead = (page, address) => (page.ofAnOffice && inOffices.length > 0 ? inOffices.map((office) => `${address}?office=${office}`) : [withCompanies(address)]);
+    for (const page of router.pages) for (const address of plainAddresses(page)) for (const one of asRead(page, address)) route.take(one, 'the router');
     if (reader === 'guest') return route;
 
     const kinds = new Map();
     for (const one of theirs) {
         const place = router.placeOf(one.path);
-        if (place) kinds.set(`${place.page} ? ${place.view}`, [...(kinds.get(`${place.page} ? ${place.view}`) ?? []), one]);
+        const kind = place && `${place.page} ? ${place.view} @ ${place.office ?? ''}`;
+        if (kind) kinds.set(kind, [...(kinds.get(kind) ?? []), one]);
         else fault({ kind: 'link', what: `the server gives ${one.is} an address that no page has: ${one.path}`, file: 'backend/app/Domain/Legal/RecordPage.php', at: null, theme: null, address: one.path, page: null, name: null, reader });
     }
     for (const kind of kinds.values()) for (const { path, is } of mostDifferent(kind, records)) route.take(path, is);

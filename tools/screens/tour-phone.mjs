@@ -15,6 +15,7 @@
  *   --languages=ar,en  --themes=light,dark  --widths=phone,large (somebody whose text is at one and a half)
  *   --corners=...     `ar-light-phone,en-dark-large`: these alone, in place of the three above
  *   --records=2       how many records of one kind are opened
+ *   --offices=trading  as for `tour.mjs`
  *   --states=...      `loading,error,forbidden,offline`: every page once more with its answers held back
  *   --press=none      open the tabs, the menu and the addresses, and press nothing on the pages
  *   --pictures        keep a picture of every page, in each theme

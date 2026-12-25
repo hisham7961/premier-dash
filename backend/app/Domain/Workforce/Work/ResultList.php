@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 final class ResultList
 {
     /** What stands among the results of an office: the last of each piece of work, or every one of a piece. */
-    public const WITH = ['deployment.employee', 'order.task'];
+    public const WITH = ['deployment.employee', 'deployment.department', 'order.task'];
 
     /**
      * @param  array<string, mixed>  $wanted

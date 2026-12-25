@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * What the work costs. The office may pay for words of a model from the first day. Finance has little of it left,
+ * the products have used up theirs, and somebody asks for more. One answer came without saying what it cost.
+ */
+
+require_once __DIR__.'/../WorkforceCenter.php';
+
+return static function (LegalDemoWorld $world): void {
+    $center = WorkforceCenter::in($world);
+    $here = 'trading';
+    // It puts nothing into figures, so whatever stands in the record it holds.
+    $center->modelSays('', 'تعرض النتيجة ما في الدفاتر كما هو، وتذكر ما لم يُعرف وسببه. ويستحق ما تغيّر أكثر من غيره نظرة قبل اتخاذ قرار.');
+    $budget = static fn (string $scope, ?int $target, string $money, string $because, string $near = 'go_on'): array => ['scope' => $scope] + ($target === null ? [] : ['target' => $target]) + [
+        'currency' => 'USD', 'month_money' => $money, 'paid_sources' => ['capture'], 'limits' => [], 'when_near' => $near, 'because' => $because,
+    ];
+    $words = static fn (string $method): array => ['input' => ['method' => $method, 'period' => ['from' => $center->day(54), 'to' => $center->day(25)]], 'expects' => ['words' => true, 'language' => 'ar']];
+
+    $center->on(24, static function () use ($center, $here, $budget): void {
+        $center->say('owner', 'POST', $here, 'costs/budgets/now', $budget('office', null, '12.5', 'Words for the results of the first month.') + ['run_money' => '0.5']);
+        $center->say('owner', 'POST', $here, 'costs/budgets/now', $budget('department', $center->department($here, 'finance'), '0.06', 'Finance needs few words.'));
+        $center->say('owner', 'POST', $here, 'costs/budgets/now', $budget('department', $center->department($here, 'products'), '0.015', 'To try it once.', 'urgent_only'));
+    });
+
+    $center->on(3, static function () use ($center, $here, $words): void {
+        $center->give($here, 'manager', 'worded', 'financial_analyst', 'ملخص مالي لاجتماع الشركاء', 'ليُقرأ في دقيقتين', 'فقرة واحدة فوق الأرقام', $words('finance_picture'));
+        $center->itsPriceIsTold = false;
+        $center->give($here, 'owner', 'unpriced', 'cfo', 'القوائم المالية بكلمات قليلة', 'لمن لا يقرأ الجداول', 'فقرة واحدة فوق القائمة', array_replace_recursive($words('financial_statement'), ['input' => ['skill' => ['report' => 'profit_and_loss']]]));
+        $center->itsPriceIsTold = true;
+    });
+
+    // The manager may not see profit, so nobody who works for the manager reads it either: this one stands still.
+    $center->on(1, static fn () => $center->give($here, 'manager', 'not_allowed', 'cfo', 'قائمة الأرباح والخسائر للشهر الماضي', 'لاجتماع القسم', 'القائمة كاملة', ['input' => ['method' => 'financial_statement', 'period' => ['from' => $center->day(54), 'to' => $center->day(25)], 'skill' => ['report' => 'profit_and_loss']]]));
+
+    $center->on(1, static function () use ($center, $here, $budget): void {
+        $center->say('chief', 'POST', $here, 'costs/budgets', $budget('department', $center->department($here, 'strategy'), '4', 'The market of the Emirates is to be read before the end of the month.'));
+    });
+};

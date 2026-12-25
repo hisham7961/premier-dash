@@ -20,8 +20,11 @@ use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\RecordPage;
 use App\Models\Company;
 use App\Models\LegalEntity;
+use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -96,6 +99,69 @@ foreach (glob($backend.'/app/Models/*.php') ?: [] as $path) {
         }
 
         $found[] = ['path' => $page, 'is' => class_basename($class), 'id' => $record->getKey(), 'entity' => $at($record), 'shows' => $shows];
+    }
+}
+
+/*
+ * What the AI Workforce Center has a page for is asked of its own lists, as this person and office by office: who may
+ * open what is decided there, and by nobody else. An answer of another kind than a list means that it is not theirs.
+ */
+$asks = static function (string $path) use ($reader): array {
+    $asked = Request::create('/api/v1/workforce/'.$path, server: ['HTTP_ACCEPT' => 'application/json']);
+    $asked->setUserResolver(static fn (): User => $reader);
+    Auth::guard('sanctum')->setUser($reader);
+    $answer = app()->handle($asked);
+    $said = $answer->getStatusCode() === 200 ? json_decode((string) $answer->getContent(), true) : null;
+
+    return is_array($said) ? $said : [];
+};
+/** The coded words an answer says about one thing, a few levels down. */
+$words = static function (array $row, string $of = '') use (&$words): array {
+    $all = [];
+    foreach ($row as $name => $value) {
+        $all = [...$all, ...match (true) {
+            $value === null, $value === '', $value === [], $value === false => [],
+            is_array($value) => array_is_list($value) || substr_count($of, '.') > 1 ? ["{$of}{$name}"] : $words($value, "{$of}{$name}."),
+            is_string($value) && preg_match('/^[a-z][a-z_]{1,40}$/', $value) === 1 => ["{$of}{$name}={$value}"],
+            default => ["{$of}{$name}"],
+        }];
+    }
+
+    return $all;
+};
+$lists = [
+    'employees' => ['WorkforceDeployment', ['employees/{id}', 'performance/{id}']],
+    'people' => ['WorkforcePerson', ['people/{id}']],
+    'orders?per_page=50' => ['WorkforceOrder', ['work/{id}']],
+    'results?per_page=50' => ['WorkforceDeliverable', ['results/{id}']],
+    'projects?per_page=50' => ['WorkforceProject', ['projects/{id}']],
+    'quality/reviews?per_page=50' => ['WorkforceReview', ['quality/reviews/{id}']],
+    'approvals?per_page=50' => ['Approval', ['approvals/{id}']],
+    'knowledge?per_page=50' => ['WorkforceKnowledge', ['memory/{id}']],
+    'studio/templates' => ['WorkforceTemplate', ['studio/templates/{id}']],
+    'studio' => ['WorkforceDeploymentVersion', ['studio/versions/{id}', 'studio/versions/{id}/preview', 'studio/versions/{id}/compare']],
+];
+
+foreach (array_filter(array_column($asks('center/offices')['data']['offices'] ?? [], 'id')) as $office) {
+    $found[] = ['path' => '/workforce?office='.$office, 'is' => 'WorkforceOffice', 'id' => $office, 'entity' => null, 'office' => $office, 'shows' => []];
+
+    foreach ($lists as $list => [$is, $pages]) {
+        $said = $asks("offices/{$office}/{$list}")['data'] ?? [];
+        // Some say more than a list. What is in it lies under a word of its own, and in the studio by how far it is.
+        $rows = array_is_list($said) ? $said : ($said['people'] ?? array_merge(...array_column($said['stages'] ?? [], 'versions')));
+
+        foreach ($rows as $row) {
+            // What is decided in another center has its page there.
+            if (! isset($row['id']) || (isset($row['to']) && is_string($row['to']) && ! str_starts_with($row['to'], '/workforce/'))) {
+                continue;
+            }
+
+            foreach ($pages as $page) {
+                $found[] = [
+                    'path' => '/workforce/'.str_replace('{id}', (string) $row['id'], $page).'?office='.$office, 'is' => $is, 'id' => $row['id'], 'entity' => null, 'office' => $office, 'shows' => $words($row),
+                ];
+            }
+        }
     }
 }
 

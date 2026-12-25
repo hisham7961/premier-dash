@@ -67,6 +67,25 @@ return [
     'fields' => [
         'method' => 'نوع العمل',
         'action' => 'المطلوب فعله',
+        'assumptions__lever' => 'ما يُفترض أن يتغير',
+        'assumptions__change_percent' => 'بكم في المئة، مع علامة ناقص للانخفاض',
+    ],
+    'choices' => [
+        'lever' => [
+            'selling_price' => 'سعر البيع',
+            'discount' => 'الخصم',
+            'sales_volume' => 'حجم المبيعات',
+            'purchase_cost' => 'تكلفة الشراء',
+            'exchange_rate' => 'سعر الصرف',
+            'operating_expenses' => 'المصاريف التشغيلية',
+            'tax' => 'الضريبة',
+            'inventory_purchasing' => 'شراء المخزون',
+            'subscription_price' => 'سعر الاشتراك',
+            'subscription_growth' => 'الاشتراكات الجديدة',
+            'subscription_churn' => 'الاشتراكات المفقودة',
+            'customer_payment_delay' => 'تأخر سداد العملاء',
+            'supplier_payment_delay' => 'تأخر سدادنا للموردين',
+        ],
     ],
     'steps' => [
         'recall' => 'مراجعة المعروف',

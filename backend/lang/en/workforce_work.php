@@ -67,6 +67,25 @@ return [
     'fields' => [
         'method' => 'Kind of work',
         'action' => 'What is to be done',
+        'assumptions__lever' => 'What is supposed to change',
+        'assumptions__change_percent' => 'By how many per cent, with a minus for less',
+    ],
+    'choices' => [
+        'lever' => [
+            'selling_price' => 'Selling price',
+            'discount' => 'Discount',
+            'sales_volume' => 'Sales volume',
+            'purchase_cost' => 'Cost of purchase',
+            'exchange_rate' => 'Exchange rate',
+            'operating_expenses' => 'Operating expenses',
+            'tax' => 'Tax',
+            'inventory_purchasing' => 'Purchase of stock',
+            'subscription_price' => 'Subscription price',
+            'subscription_growth' => 'New subscriptions',
+            'subscription_churn' => 'Subscriptions lost',
+            'customer_payment_delay' => 'How late customers pay',
+            'supplier_payment_delay' => 'How late we pay suppliers',
+        ],
     ],
     'steps' => [
         'recall' => 'Look at what is known',

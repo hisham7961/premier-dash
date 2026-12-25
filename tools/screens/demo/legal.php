@@ -17,6 +17,9 @@ declare(strict_types=1);
  *   php artisan serve --port=8099 &
  *   SHOT_TOKENS=/somewhere/tokens.json node ../tools/screens/live.mjs '["entities","/legal/entities"]'
  *
+ * The workforce alone, over a world that stands without it, takes some minutes instead of all of them: give
+ * `DEMO_PART=w_`, and in `DEMO_TOKENS` the file of tokens that world came with.
+ *
  * EVERY RULE HERE IS INVENTED. The figures are round on purpose, every title says "example", and
  * the source they cite is an example.gov address. Nothing in this file is the law of any country,
  * and none of it can reach a real database: the script refuses any name that does not start with
@@ -111,6 +114,18 @@ final class LegalDemoWorld
         if (! isset($this->written[$name])) {
             $this->written[$name] = true;
             (require __DIR__.'/sections/'.$name.'.php')($this);
+        }
+    }
+
+    /** The world as an earlier start left it, for a part that is made on top of it. */
+    public function again(): void
+    {
+        $this->owner = User::query()->where('email', 'owner@example.test')->firstOrFail();
+        $this->reader = User::query()->where('email', 'reader@example.test')->firstOrFail();
+
+        foreach (['trading' => 'EXAMPLE-1001', 'emirates' => 'EXAMPLE-2002', 'holding' => 'EXAMPLE-0001', 'planned' => null] as $name => $number) {
+            $found = LegalEntity::query()->withoutLegalEntityScope()->where('registration_number', $number);
+            $this->entities[$name] = $number === null ? $found->where('name', 'like', 'Cedarline Levant%')->firstOrFail() : $found->firstOrFail();
         }
     }
 
@@ -209,8 +224,8 @@ final class LegalDemoWorld
         $this->forgetTheCallBefore();
         Auth::guard('sanctum')->setUser($as);
         // Unnamed, a request is about one company; this world has two. An adviser is held to one entity, and
-        // the strategic center names its company in the address.
-        $path .= $as->isFromOutside() || str_starts_with($path, '/strategy/') ? '' : (str_contains($path, '?') ? '&' : '?').'companies='.ScopeSelection::ALL;
+        // the strategic center names its company in the address, the workforce its office.
+        $path .= $as->isFromOutside() || str_starts_with($path, '/strategy/') || str_starts_with($path, '/workforce/') ? '' : (str_contains($path, '?') ? '&' : '?').'companies='.ScopeSelection::ALL;
         $files = array_filter($body, static fn (mixed $value): bool => $value instanceof UploadedFile);
         $request = Request::create('/api/v1'.$path, $method, array_diff_key($body, $files), files: $files, server: ['HTTP_ACCEPT' => 'application/json']);
         $request->setUserResolver(static fn (): User => $as);
@@ -346,9 +361,11 @@ foreach (['api', 'analytics'] as $limiter) {
 }
 
 $world = new LegalDemoWorld;
-$world->build();
+// `w_` makes the workforce alone, over a world that stands.
+$part = (string) getenv('DEMO_PART');
+$part === '' ? $world->build() : $world->again();
 
-foreach (glob(__DIR__.'/sections/*.php') ?: [] as $file) {
+foreach (glob(__DIR__.'/sections/'.$part.'*.php') ?: [] as $file) {
     $world->section(basename($file, '.php'));
 }
 
@@ -356,7 +373,10 @@ foreach ($world->afterwards as $rest) {
     $rest();
 }
 
+$before = is_file((string) getenv('DEMO_TOKENS')) ? json_decode((string) file_get_contents((string) getenv('DEMO_TOKENS')), true, flags: JSON_THROW_ON_ERROR) : [];
+
 echo json_encode([
+    ...$before,
     'owner' => $world->token($world->owner),
     'reader' => $world->token($world->reader),
     'entities' => array_map(static fn (LegalEntity $e): int => (int) $e->id, $world->entities),

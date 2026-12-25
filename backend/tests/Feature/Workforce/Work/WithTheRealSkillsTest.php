@@ -49,6 +49,30 @@ final class WithTheRealSkillsTest extends TestCase
             self::assertNotSame([], $asides, 'Nothing of it is left out.');
             self::assertSame([], array_intersect(array_column(array_column($asides, 'words'), 'en'), array_column($made->answer, 'en')));
         }
+
+        $this->given($this->oursOffice, 'finance_picture');
+        $this->work();
+        $this->actingAs($this->insider, 'sanctum')->getJson('/api/v1/workforce/offices/'.$this->oursOffice->id.'/results')->assertOk()->assertJsonCount(2, 'data');
+    }
+
+    #[Test]
+    public function what_takes_a_list_of_things_with_parts_is_asked_part_by_part_and_put_together(): void
+    {
+        $order = $this->given($this->oursOffice, 'what_would_happen');
+        $this->work();
+        self::assertSame([Stage::NeedsAnswer, 'say_first'], [$this->stageOf($order), $order->refresh()->stage_reason]);
+
+        $at = '/api/v1/workforce/offices/'.$this->oursOffice->id.'/orders/'.$order->id;
+        $asked = $this->actingAs($this->insider, 'sanctum')->getJson($at.'/runs')->assertOk()->json('meta.asks.fields');
+        self::assertSame([['assumptions__lever', 'choice'], ['assumptions__change_percent', 'text']], array_map(static fn (array $one): array => [$one['name'], $one['type']], $asked));
+        self::assertSame(['selling_price', 'Selling price', 'سعر البيع'], [$asked[0]['choices'][0]['value'], $asked[0]['choices'][0]['label']['en'], $asked[0]['choices'][0]['label']['ar']]);
+
+        $this->postJson($at.'/details', ['seen' => $order->refresh()->lock_version, 'answers' => ['assumptions__lever' => 'magic', 'assumptions__change_percent' => '3']])->assertUnprocessable()->assertJsonPath('fields', ['assumptions__lever']);
+        $this->postJson($at.'/details', ['seen' => $order->refresh()->lock_version, 'answers' => ['assumptions__lever' => 'selling_price', 'assumptions__change_percent' => '3']])->assertOk();
+        $this->travel(1)->minutes();
+        $this->work();
+        self::assertSame(Stage::Completed, $this->stageOf($order), (string) $order->refresh()->stage_reason);
+        self::assertSame([['lever' => 'selling_price', 'change_percent' => '3']], $this->lastRun($order)->steps->firstWhere('kind', 'skill')->input['assumptions']);
     }
 
     #[Test]

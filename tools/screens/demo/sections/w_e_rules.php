@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * What employees may do and who says so: a policy, a permission for a time, work that waited for a yes and work
+ * that still does, a stop that is over and one of a single department that holds today.
+ */
+
+require_once __DIR__.'/../WorkforceCenter.php';
+
+return static function (LegalDemoWorld $world): void {
+    $center = WorkforceCenter::in($world);
+    $here = 'trading';
+
+    $center->on(21, static function () use ($center, $here): void {
+        $center->say('chief', 'POST', $here, 'governance/policies', ['act' => 'research_public', 'rule' => 'approve', 'because' => 'Until we know what research costs, somebody looks at each question first.']);
+        $center->say('chief', 'POST', $here, 'governance/policies', ['act' => 'draft_document', 'rule' => 'forbid', 'data' => 'restricted', 'because' => 'Nothing about salaries is written by an employee.']);
+    });
+
+    // Everything stood still for an hour, and went on.
+    $center->on(14, static function () use ($center, $here): void {
+        $warned = array_column($center->say('chief', 'GET', $here, 'emergency/foreseen?scope=office&kind=stop')['warnings'], 'key');
+        $hold = (int) $center->say('chief', 'POST', $here, 'emergency', ['scope' => 'office', 'kind' => 'stop', 'why' => 'The prices in the books were wrong this morning.', 'confirmed' => $warned])['id'];
+        $center->say('owner', 'POST', $here, "emergency/{$hold}/lift", ['why' => 'The prices were put right and read again.']);
+        $grant = $center->say('chief', 'POST', $here, 'governance/employees/'.$center->kept['trading.receivables_analyst'].'/grants', [
+            'permissions' => ['finance.view_payables'], 'purpose' => 'A file of what customers owe for the auditor', 'because' => 'The auditor asked for it by the end of the month.', 'days' => 30,
+        ]);
+        $asked = $center->say('owner', 'GET', $here, 'approvals/'.$grant['approval_id']);
+        $center->say('owner', 'POST', $here, "approvals/{$asked['id']}/approve", ['digest' => $asked['digest'], 'note' => 'For the auditor alone.']);
+    });
+
+    $center->on(1, static function () use ($center, $here): void {
+        $center->say('chief', 'POST', $here, 'governance/employees/'.$center->kept['trading.inventory_monitor'].'/grants', [
+            'permissions' => ['inventory.view_valuation'], 'purpose' => 'A list of the shortages for the buyer', 'because' => 'The buyer has no account here.', 'days' => 14,
+        ]);
+    });
+
+    $center->on(0, static function () use ($center, $here): void {
+        $center->say('chief', 'POST', $here, 'emergency', ['scope' => 'department', 'target' => $center->department($here, 'products'), 'why' => 'The list of products is being cleaned up today.']);
+    });
+};
