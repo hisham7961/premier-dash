@@ -6,10 +6,12 @@ namespace App\Domain\Workforce\Rhythm;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Contracts\Planner;
 use App\Domain\Workforce\Contracts\Schedules;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\OfficeTrail;
+use App\Domain\Workforce\Plans\Team;
 use App\Domain\Workforce\Staff\Terms;
 use App\Domain\Workforce\Work\Methods;
 use App\Models\User;
@@ -33,7 +35,7 @@ final readonly class ScheduleBook implements Schedules
     /** What a person may say of one, beside whom it is for. @var list<string> */
     public const SAYS = ['names', 'purpose', 'every', 'at', 'on_day', 'from_on', 'skill_key', 'method_key', 'input', 'priority'];
 
-    public function __construct(private OfficeHours $hours, private OfficeTrail $trail, private SkillCatalogue $skills) {}
+    public function __construct(private OfficeHours $hours, private OfficeTrail $trail, private SkillCatalogue $skills, private Planner $planner) {}
 
     public function follow(WorkforceDeploymentVersion $version): void
     {
@@ -70,12 +72,13 @@ final readonly class ScheduleBook implements Schedules
 
     /**
      * @param  array<string, mixed>  $says  keys of {@see self::SAYS}
+     * @param  bool  $asProject  whether the Chief of Staff makes a project of what is asked, each time anew
      * @return array{0: WorkforceSchedule|null, 1: list<string>}
      */
-    public function add(WorkforceOffice $office, ?WorkforceDeployment $who, array $says, User $by): array
+    public function add(WorkforceOffice $office, ?WorkforceDeployment $who, array $says, User $by, bool $asProject = false): array
     {
         $says = self::oneOfTheTwo($says);
-        $one = new WorkforceSchedule(['office_id' => $office->id, 'does' => $who === null ? WorkforceSchedule::DAY_END : WorkforceSchedule::WORK, 'deployment_id' => $who?->id, 'on_behalf_of' => $by->id, 'created_by' => $by->id, 'state' => WorkforceSchedule::ON, 'state_at' => now()] + $says);
+        $one = new WorkforceSchedule(['office_id' => $office->id, 'does' => $who === null ? WorkforceSchedule::DAY_END : ($asProject ? WorkforceSchedule::PROJECT : WorkforceSchedule::WORK), 'deployment_id' => $who?->id, 'on_behalf_of' => $by->id, 'created_by' => $by->id, 'state' => WorkforceSchedule::ON, 'state_at' => now()] + $says);
         $problems = [...$this->whyNotBy($office, $by), ...$this->whyNot($one, $office)];
 
         if ($problems !== []) {
@@ -148,7 +151,7 @@ final readonly class ScheduleBook implements Schedules
             $one->fill(self::oneOfTheTwo($says));
             // Whoever says what is done has it done for themselves, and never with the rights of whoever set it first.
             // Its name says so too: the kind of work may be found by it. The end of a day stays with whom it is told to.
-            $one->version_id === null && $one->does === WorkforceSchedule::WORK && array_diff(array_keys($says), ['at', 'on_day', 'every', 'from_on']) !== [] && $one->on_behalf_of = (int) $by->id;
+            $one->version_id === null && $one->does !== WorkforceSchedule::DAY_END && array_diff(array_keys($says), ['at', 'on_day', 'every', 'from_on']) !== [] && $one->on_behalf_of = (int) $by->id;
             $problems = $this->whyNot($one, $office);
 
             if ($problems !== []) {
@@ -278,6 +281,10 @@ final readonly class ScheduleBook implements Schedules
             return [...$problems, 'employee_not_there'];
         }
 
+        if ($one->does === WorkforceSchedule::PROJECT) {
+            return [...$problems, ...$this->whyNotAProject($one, $who, $terms, $office)];
+        }
+
         $needs = $one->method_key !== null ? (Methods::all()[$one->method_key] ?? null)?->needs() : array_filter([$one->skill_key]);
 
         return [...$problems, ...array_keys(array_filter([
@@ -286,6 +293,30 @@ final readonly class ScheduleBook implements Schedules
             'not_among_its_skills' => $needs !== null && array_diff($needs, array_keys($terms->skills)) !== [],
             'not_yours_to_give' => $one->on_behalf_of !== null && (($for = OfficesInReach::person($one->on_behalf_of, (int) $office->id)) === null || ! OfficesInReach::holdsFor($for, Permissions::WORKFORCE_ASSIGN, $office)),
         ]))];
+    }
+
+    /**
+     * What is asked has to be whole, or the same question would come back at each of its times.
+     *
+     * @return list<string>
+     */
+    private function whyNotAProject(WorkforceSchedule $one, WorkforceDeployment $who, Terms $terms, WorkforceOffice $office): array
+    {
+        $for = OfficesInReach::person($one->on_behalf_of, (int) $office->id);
+        $request = trim((string) ($one->input['question'] ?? ''));
+        $wrong = array_keys(array_filter([
+            'only_the_chief_of_staff' => ! Team::isChief($who), 'level_too_low' => $terms->level < 2, 'say_what_to_plan' => $request === '', 'a_project_is_asked_for_in_words' => $one->skill_key !== null || $one->method_key !== null,
+            'not_yours_to_give' => $for === null || ! OfficesInReach::holdsFor($for, Permissions::WORKFORCE_ASSIGN, $office),
+        ]));
+
+        if ($wrong !== []) {
+            return $wrong;
+        }
+
+        $draft = $this->planner->for($request, ActingFor::person($for, $office), ['chief' => 'd'.$who->id]);
+
+        // Who is missing for a step may be there by then. What the words themselves lack is not.
+        return array_values(array_unique([...($draft->questions === [] ? [] : ['say_all_it_needs']), ...array_intersect($draft->problems, ['only_outside_the_house', 'names_a_company_of_another_office'])]));
     }
 
     /** @param  Closure(WorkforceSchedule): list<string>  $act  @return list<string> */

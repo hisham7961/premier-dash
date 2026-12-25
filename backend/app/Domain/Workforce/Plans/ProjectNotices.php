@@ -26,6 +26,12 @@ final readonly class ProjectNotices
         in_array($project->state, self::TOLD, true) && $this->tell($project, $office, $project->state, (string) $project->state_at->getTimestamp(), $by);
     }
 
+    /** It began by an hour or by what was heard, and has a plan that waits for a yes, or a question. */
+    public function waits(WorkforceProject $project, WorkforceOffice $office): void
+    {
+        $this->tell($project, $office, $project->state, (string) $project->once_as, null);
+    }
+
     /** That the day has come to look at what became of it. Once for each day that is named. */
     public function look(WorkforceProject $project, WorkforceOffice $office): void
     {

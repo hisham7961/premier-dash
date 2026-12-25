@@ -57,17 +57,18 @@ final readonly class Handover
      * @param  Assignee|null  $to  who has it from now on
      * @param  User|null  $answers  who answers for what the colleague answered for
      * @param  Assignee|null  $reviews  who reviews from now on; where nobody is named, whoever answers or has the rest
+     * @param  list<int>|null  $only  the pieces that are meant. Named, they alone go to somebody else, and what it reviews stays with it
      * @return array{handed: int, left: list<array{order: WorkforceOrder, problems: list<string>}>}
      */
-    public function of(WorkforceDeployment|WorkforcePerson $from, WorkforceOffice $office, ?Assignee $to, ?User $answers, ?Assignee $reviews, string $done, ?string $open, User $by): array
+    public function of(WorkforceDeployment|WorkforcePerson $from, WorkforceOffice $office, ?Assignee $to, ?User $answers, ?Assignee $reviews, string $done, ?string $open, User $by, ?array $only = null): array
     {
         [$handed, $left] = [[], []];
         $acting = ActingFor::person($by, $office);
-        $each = function (Builder $orders, \Closure $act) use ($office, $by, &$handed, &$left): void {
+        $each = function (Builder $orders, \Closure $act) use ($office, $by, $only, &$handed, &$left): void {
             // One after the other: handing on the first may already change what stands behind the next.
             // What an assistant does for its person alone is no work of the office: it is neither shown nor handed to others.
             // What a closed meeting gave is handed on like the rest, and its title is not told.
-            foreach ($orders->workOfTheOffice($by)->orderBy('id')->pluck('id') as $one) {
+            foreach ($orders->workOfTheOffice($by)->when($only !== null, static fn (Builder $all): Builder => $all->whereKey($only))->orderBy('id')->pluck('id') as $one) {
                 $order = WorkforceOrder::query()->withoutGlobalScopes()->with(['task' => static fn ($task) => $task->withoutGlobalScopes()])->findOrFail($one);
                 $why = OrderRights::of($order, $by, $office)->whyNot('reassign');
                 $problems = $why === null ? $act($order) : [$why];
@@ -87,7 +88,7 @@ final readonly class Handover
 
         // Then who reviews, judged beside whoever has it still.
         $reviews ??= $answers === null ? $to : Assignee::person($answers);
-        $each(self::reviewedBy($from), fn (WorkforceOrder $order): array => $reviews === null ? ['name_who_reviews'] : $this->board->reviewsNow($order, $acting, $from instanceof WorkforcePerson ? $from->user : $from, $reviews, $done));
+        $only === null && $each(self::reviewedBy($from), fn (WorkforceOrder $order): array => $reviews === null ? ['name_who_reviews'] : $this->board->reviewsNow($order, $acting, $from instanceof WorkforcePerson ? $from->user : $from, $reviews, $done));
         $each(self::inHandOf($from), fn (WorkforceOrder $order): array => $to === null ? ['name_who_takes_it'] : $this->board->reassign($order, $acting, $to, $done, $open));
 
         // A piece that stayed in one respect was not handed over, and one that changed in two is one piece.

@@ -36,6 +36,9 @@ const states = computed(() => ['all', 'waiting', 'given', 'joined', 'nothing'].m
         <p class="heard__what">{{ saidIn(one.trigger.names, locale) ?? word('unknown') }} <StatusChip v-if="one.is_critical" tone="danger" :label="word('critical')" /></p>
         <p class="heard__about">{{ isolateFigures(formatDateTime(one.happened_at, locale)) }}<span v-if="one.of > 0">{{ isolateFigures(tn('workforce.ops.heard.of', one.of)) }}</span></p>
         <StateMark of="heard" :state="one.state" :why="saidIn(one.why, locale)" />
+        <ul v-if="one.projects?.length > 0" class="heard__orders">
+          <li v-for="project in one.projects" :key="project.id"><OpenableName :to="hereOf(project.to)"><bdi>{{ project.title }}</bdi></OpenableName> <StateMark of="project" :state="project.state" /></li>
+        </ul>
         <ul v-if="one.orders.length > 0" class="heard__orders">
           <li v-for="order in one.orders" :key="order.id"><OpenableName v-if="order.title" :to="hereOf(order.to)"><bdi>{{ order.title }}</bdi></OpenableName><span v-else>{{ t('workforce.ops.list.closed') }}</span> <StateMark of="order" :state="order.stage" /></li>
         </ul>

@@ -15,11 +15,13 @@ use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
 use App\Domain\Workforce\Orders\OrderStanding;
+use App\Domain\Workforce\Plans\Team;
 use App\Domain\Workforce\Tower\EndOfDay;
 use App\Domain\Workforce\Work\Methods;
 use App\Models\User;
 use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
+use App\Models\WorkforceProject;
 use App\Models\WorkforceSchedule;
 use App\Models\WorkTurn;
 use Carbon\CarbonImmutable;
@@ -48,6 +50,7 @@ final readonly class ScheduleTurns
         private OfficeHours $hours,
         private ScheduleBook $book,
         private Waking $waking,
+        private BeginsAProject $projects,
         private WorkTurns $turns,
         private OfficeEvents $events,
         private RhythmNotices $notices,
@@ -122,6 +125,10 @@ final readonly class ScheduleTurns
             };
         }
 
+        if ($one->does === WorkforceSchedule::PROJECT && ! Team::isChief($one->deployment)) {
+            return 'only_the_chief_of_staff';
+        }
+
         return $this->waking->whyNot($office, $one->deployment, $one->person(), Waking::SCHEDULE, (int) $one->id, $one->skill_key, $one->method_key);
     }
 
@@ -144,7 +151,7 @@ final readonly class ScheduleTurns
                 $had?->state === WorkTurn::RUNNING, $had?->state === WorkTurn::FAILED && $had->takes < WorkTurns::TAKEN_AT_MOST => false,
                 $had?->state === WorkTurn::FAILED => $this->missed($one, $office, $cadence, (string) $had->why),
                 // Whoever did it was cut off before it said so here.
-                $had?->state === WorkTurn::FINISHED && $one->last_slot !== $slot => $this->came($one, $cadence, $office, $slot, $had->came_to['came_to'] ?? 'told', false, $had->came_to['order'] ?? null) && false,
+                $had?->state === WorkTurn::FINISHED && $one->last_slot !== $slot => $this->came($one, $cadence, $office, $slot, $had->came_to['came_to'] ?? 'told', false, $had->came_to['order'] ?? null, $had->came_to['project'] ?? null) && false,
                 // The day of it was done before its hour was moved.
                 default => $this->goesOn($one, $cadence),
             };
@@ -155,6 +162,10 @@ final readonly class ScheduleTurns
             $this->turns->finish($turn, ['told' => $told]);
 
             return $this->came($one, $cadence, $office, $slot, 'told', $isLate) && false;
+        }
+
+        if ($one->does === WorkforceSchedule::PROJECT) {
+            return $this->beginAProject($one, $office, $cadence, $turn, $slot, $isLate);
         }
 
         try {
@@ -187,13 +198,40 @@ final readonly class ScheduleTurns
         return $given->created;
     }
 
-    /** Done: the next one is worked out from now, so that nothing is made up twice. */
-    private function came(WorkforceSchedule $one, Cadence $cadence, WorkforceOffice $office, string $slot, string $cameTo, bool $isLate, ?int $order = null): bool
+    /** What is asked for becomes a plan. The one before is finished first, as with any other work. */
+    private function beginAProject(WorkforceSchedule $one, WorkforceOffice $office, Cadence $cadence, WorkTurn $turn, string $slot, bool $isLate): bool
     {
-        DB::transaction(function () use ($one, $cadence, $office, $slot, $cameTo, $isLate, $order): void {
+        try {
+            $open = $one->last_project_id === null ? null : WorkforceProject::query()->find($one->last_project_id);
+            [$project, $problems, $isNew] = $open?->isOpen() === true ? [$open, [], false]
+                : $this->projects->ask($office, $one->deployment, (int) $one->person(), (string) $one->input['question'], Waking::SCHEDULE, (int) $one->id, 'schedule:'.$one->id.':'.$slot, ['priority' => $one->priority]);
+        } catch (\Throwable $broken) {
+            $this->turns->fail($turn, 'went_wrong');
+
+            throw $broken;
+        }
+
+        if ($project === null) {
+            $this->turns->refuse($turn, $problems[0] ?? 'went_wrong');
+
+            return $this->refused($one, $office, $cadence, $problems[0] ?? 'went_wrong');
+        }
+
+        // Cut off between the project and this line, the hour finds the project it made itself.
+        $cameTo = ! $isNew && $project->once_as !== 'schedule:'.$one->id.':'.$slot ? 'still_open' : ($isLate ? 'made_up' : 'given');
+        $this->turns->finish($turn, ['project' => (int) $project->id, 'came_to' => $cameTo]);
+        $this->came($one, $cadence, $office, $slot, $cameTo, $isLate, null, (int) $project->id);
+
+        return $isNew;
+    }
+
+    /** Done: the next one is worked out from now, so that nothing is made up twice. */
+    private function came(WorkforceSchedule $one, Cadence $cadence, WorkforceOffice $office, string $slot, string $cameTo, bool $isLate, ?int $order = null, ?int $project = null): bool
+    {
+        DB::transaction(function () use ($one, $cadence, $office, $slot, $cameTo, $isLate, $order, $project): void {
             $isLate && $this->tell($one, $office, $slot, $one->waits_why ?? self::NOBODY_LOOKED);
             $one->fill([
-                'last_slot' => $slot, 'last_came_to' => $cameTo, 'last_why' => $isLate ? ($one->waits_why ?? self::NOBODY_LOOKED) : null, 'last_at' => now(), 'last_order_id' => $order ?? $one->last_order_id,
+                'last_slot' => $slot, 'last_came_to' => $cameTo, 'last_why' => $isLate ? ($one->waits_why ?? self::NOBODY_LOOKED) : null, 'last_at' => now(), 'last_order_id' => $order ?? $one->last_order_id, 'last_project_id' => $project ?? $one->last_project_id,
                 'missed_in_a_row' => 0, 'waits_why' => null, 'next_at' => $cadence->after(now()),
             ])->save();
         });
@@ -293,7 +331,7 @@ final readonly class ScheduleTurns
         return self::whose($office)->narrow(WorkTurn::query()->withoutCompanyScope())->where(['what' => self::TURN, 'about' => self::about($one), 'slot' => $slot])->first();
     }
 
-    /** What came of its last times, the latest first. @return list<array{slot: string, state: string, why: string|null, came_to: string|null, order: int|null, at: string}> */
+    /** What came of its last times, the latest first. @return list<array{slot: string, state: string, why: string|null, came_to: string|null, order: int|null, project: int|null, at: string}> */
     public static function before(WorkforceSchedule $one, WorkforceOffice $office, int $most = 30): array
     {
         return self::whose($office)->narrow(WorkTurn::query()->withoutCompanyScope())->where(['what' => self::TURN, 'about' => self::about($one)])->orderByDesc('slot')->limit($most)->get()
@@ -301,7 +339,7 @@ final readonly class ScheduleTurns
                 'slot' => (string) $turn->slot, 'state' => (string) $turn->state, 'why' => $turn->why === null ? null : (string) last(explode(':', $turn->why, 2)),
                 // One that was not begun keeps in its reason which of the two it was: missed, or refused.
                 'came_to' => $turn->came_to['came_to'] ?? ($turn->state === WorkTurn::REFUSED && $turn->why !== null ? explode(':', $turn->why, 2)[0] : null),
-                'order' => $turn->came_to['order'] ?? null, 'at' => $turn->taken_at->toIso8601String(),
+                'order' => $turn->came_to['order'] ?? null, 'project' => $turn->came_to['project'] ?? null, 'at' => $turn->taken_at->toIso8601String(),
             ])->all();
     }
 }

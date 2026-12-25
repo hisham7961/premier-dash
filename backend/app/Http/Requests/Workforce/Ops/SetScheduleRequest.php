@@ -23,7 +23,7 @@ final class SetScheduleRequest extends FormRequest
 
         return [
             ...($isNew ? [
-                'does' => ['nullable', Rule::in([WorkforceSchedule::WORK, WorkforceSchedule::DAY_END])],
+                'does' => ['nullable', Rule::in([WorkforceSchedule::WORK, WorkforceSchedule::PROJECT, WorkforceSchedule::DAY_END])],
                 'deployment' => ['exclude_if:does,'.WorkforceSchedule::DAY_END, 'required', 'integer', 'min:1'],
             ] : ['seen' => ['required', 'integer', 'min:0']]),
             'name' => ['sometimes', 'nullable', 'string', 'max:120'],
@@ -34,7 +34,8 @@ final class SetScheduleRequest extends FormRequest
             'from_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
             'skill' => ['sometimes', 'nullable', 'string', 'max:64', 'prohibits:method'],
             'method' => ['sometimes', 'nullable', Rule::in(array_keys(Methods::all()))],
-            'question' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            // To the Chief of Staff it is the request itself.
+            'question' => [...($isNew ? ['required_if:does,'.WorkforceSchedule::PROJECT] : ['sometimes']), 'nullable', 'string', 'max:2000'],
             'priority' => ['sometimes', Rule::in(WorkforceOrder::PRIORITIES)],
         ];
     }

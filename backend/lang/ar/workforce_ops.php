@@ -27,6 +27,10 @@ return [
         'approval_given' => 'صدرت موافقة',
         'day_due' => 'اقترب يوم استحقاق',
     ],
+    // What the Chief of Staff is asked for where something critical was heard. It names nothing of what that was.
+    'plans' => [
+        'alert_raised' => ['title' => 'ما وراء تنبيه', 'request' => 'ظهر تنبيه. كيف حال المبيعات والنقد والعمليات في آخر 30 يوم، وما الذي يُنظر فيه أولًا؟'],
+    ],
     'fits' => [
         'data_first' => 'اكتمال الأرقام',
         'money' => 'المال',
@@ -132,6 +136,8 @@ return [
         ],
     ],
     'why' => [
+        'only_the_chief_of_staff' => 'لم يعد هذا الموظف مدير المكتب التنفيذي، ولا أحد غيره يحوّل الطلب إلى خطة.',
+        'too_many_open_projects' => 'المشاريع المفتوحة في هذا المكتب كثيرة.',
         'nobody_looked_at_that_time' => 'لم ينظر أحد في ذلك الوقت. كان الخادم أو مجدوله متوقفًا.',
         'the_employee_has_left' => 'غادر الموظف الذكي المكتب.',
         'research_is_paused' => 'البحث متوقف مؤقتًا.',
@@ -159,6 +165,12 @@ return [
         'nobody_here_can_do_it' => 'لا أحد يعمل هنا لديه المهارات اللازمة.',
     ],
     'problems' => [
+        'only_the_chief_of_staff' => 'مدير المكتب التنفيذي وحده يحوّل الطلب إلى مشروع.',
+        'say_what_to_plan' => 'اكتب ما يُخطَّط له في كل مرة.',
+        'a_project_is_asked_for_in_words' => 'يُطلب المشروع بالكلمات لا باختيار نوع من العمل.',
+        'say_all_it_needs' => 'اذكر كل ما يلزم: الموضوع والبلد والفترة. وإلا عاد السؤال نفسه في كل مرة.',
+        'only_outside_the_house' => 'كل المطلوب يحدث خارج الشركة، ولا أحد هنا يقوم بذلك. اطلب مسودة أو مراجعة بدلًا منه.',
+        'names_a_company_of_another_office' => 'يذكر هذا شركة لها مكتبها. حدده هناك.',
         'not_permitted' => 'لا يحق لك ذلك في هذا المكتب.',
         'changed_meanwhile' => 'غيّره أحد في هذه الأثناء. راجعه من جديد.',
         'too_many_schedules' => 'بلغ عدد الجداول في هذا المكتب حدّه. أنهِ واحدًا أولًا.',

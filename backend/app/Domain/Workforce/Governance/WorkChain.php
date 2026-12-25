@@ -6,6 +6,7 @@ namespace App\Domain\Workforce\Governance;
 
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceOrder;
+use App\Models\WorkforceProject;
 
 /** What stands above a piece of work and above an employee, from the nearest up. A circle ends it. */
 final class WorkChain
@@ -21,6 +22,20 @@ final class WorkChain
         }
 
         return array_values($chain);
+    }
+
+    /**
+     * The schedules a piece of work goes back to: its own, or the one its project began by.
+     *
+     * @param  list<WorkforceOrder>  $chain  as {@see self::of()} gives it
+     * @return list<int>
+     */
+    public static function schedules(array $chain): array
+    {
+        $own = array_map(static fn (WorkforceOrder $one): int => $one->came_from === 'schedule' ? (int) $one->came_from_id : 0, $chain);
+        $projects = array_filter(array_map(static fn (WorkforceOrder $one): int => (int) $one->project_id, $chain));
+
+        return array_values(array_unique(array_filter([...$own, ...($projects === [] ? [] : WorkforceProject::query()->whateverTheOffice()->whereKey(array_unique($projects))->where('came_from', 'schedule')->pluck('came_from_id')->map(intval(...))->all())])));
     }
 
     /** @return list<int> a department and those it belongs to */

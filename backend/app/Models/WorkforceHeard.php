@@ -35,7 +35,7 @@ class WorkforceHeard extends Model
     protected function casts(): array
     {
         return [
-            'office_id' => 'integer', 'version' => 'integer', 'subject_id' => 'integer', 'facts' => 'array', 'is_critical' => 'boolean', 'orders' => 'array', 'serves' => 'array',
+            'office_id' => 'integer', 'version' => 'integer', 'subject_id' => 'integer', 'facts' => 'array', 'is_critical' => 'boolean', 'orders' => 'array', 'projects' => 'array', 'serves' => 'array',
             'happened_at' => 'immutable_datetime', 'heard_at' => 'immutable_datetime', 'settled_at' => 'immutable_datetime',
         ];
     }

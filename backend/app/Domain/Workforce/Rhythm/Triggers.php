@@ -8,6 +8,7 @@ use App\Domain\Workforce\Contracts\Triggers as Contract;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
 use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Plans\Team;
 use App\Domain\Workforce\Staff\Terms;
 use App\Domain\Workforce\Work\Methods;
 use App\Models\WorkforceDeployment;
@@ -25,7 +26,7 @@ use Illuminate\Support\Facades\DB;
  * joins it; once it has begun, what is new waits for its end and is looked at after it.
  *
  * What is critical waits for nothing but the rights of whoever acts: work that has not begun becomes urgent with it, and
- * beside work that has begun it is a piece of work of its own. What waited until it was old is no reason for any.
+ * beside work that has begun it is a piece of work of its own. The Chief of Staff makes a plan of it, for several to do. What waited until it was old is no reason for any.
  */
 final readonly class Triggers implements Contract
 {
@@ -38,7 +39,7 @@ final readonly class Triggers implements Contract
 
     private const NOT_BEGUN = [Stage::Requested, Stage::Draft, Stage::Planned, Stage::Queued, Stage::Waiting, Stage::RetryScheduled];
 
-    public function __construct(private OfficeContext $offices, private WorkforceSwitch $switch, private OfficeHours $hours, private Waking $waking) {}
+    public function __construct(private OfficeContext $offices, private WorkforceSwitch $switch, private OfficeHours $hours, private Waking $waking, private BeginsAProject $projects) {}
 
     public function heard(Heard $change): int
     {
@@ -128,8 +129,17 @@ final readonly class Triggers implements Contract
         /** @var array<string, list<WorkforceDeployment>> $by who could do each kind of work */
         $by = [];
         $whyNot = $listening->isEmpty() ? self::NOBODY : 'has_no_way_to_do_it';
+        $project = null;
 
         foreach ($listening as $who) {
+            if ($isCritical && TriggerCatalogue::isPlannedFor($trigger) && Team::isChief($who)) {
+                // More than one kind of work belongs to it, so it is planned. A second Chief of Staff plans no second time.
+                $answer = $project ?? $this->projectFor($office, $who, $trigger, $first, $all);
+                is_string($answer) ? $whyNot = $answer : $project = $answer;
+
+                continue;
+            }
+
             $work = TriggerCatalogue::workFor($trigger, array_keys(Terms::read($who->version->terms)->skills));
             $why = $work === null ? 'has_no_way_to_do_it' : $this->waking->whyNot($office, $who, $who->responsible_user_id, Waking::HEARD, $first, null, $work->key);
 
@@ -138,6 +148,12 @@ final readonly class Triggers implements Contract
             } else {
                 $whyNot = $why;
             }
+        }
+
+        if ($by === [] && $project !== null) {
+            $this->put($old, WorkforceHeard::NOTHING, self::OLD, [], []);
+
+            return $this->put($all, $project[1] ? WorkforceHeard::GIVEN : WorkforceHeard::JOINED, null, [], [$project[2]], [$project[0]]) + (int) $project[1];
         }
 
         if ($by === []) {
@@ -155,9 +171,10 @@ final readonly class Triggers implements Contract
             return $this->put($all, WorkforceHeard::NOTHING, self::ENOUGH, [], []);
         }
 
-        $orders = $serves = [];
-        $given = 0;
-        $isJoined = true;
+        $orders = [];
+        $serves = $project === null ? [] : [$project[2]];
+        $given = (int) ($project[1] ?? false);
+        $isJoined = $given === 0;
 
         foreach ($by as $key => $some) {
             $who = $this->leastBusy($some);
@@ -189,9 +206,35 @@ final readonly class Triggers implements Contract
             $isJoined = $isJoined && ! $isNew;
         }
 
-        $this->put($all, $orders === [] ? WorkforceHeard::NOTHING : ($isJoined ? WorkforceHeard::JOINED : WorkforceHeard::GIVEN), $orders === [] ? $whyNot : null, $orders, array_values(array_unique($serves)));
+        $isNothing = $orders === [] && $project === null;
+        $this->put($all, $isNothing ? WorkforceHeard::NOTHING : ($isJoined ? WorkforceHeard::JOINED : WorkforceHeard::GIVEN), $isNothing ? $whyNot : null, $orders, array_values(array_unique($serves)), $project === null ? [] : [$project[0]]);
 
         return $given;
+    }
+
+    /**
+     * The words say that something was raised and not what: whoever may read that finds it behind the way back.
+     *
+     * @param  Collection<int, WorkforceHeard>  $all
+     * @return array{0: int, 1: bool, 2: int}|string the project, whether it is a new one and who plans it, or why there is none
+     */
+    private function projectFor(WorkforceOffice $office, WorkforceDeployment $who, string $trigger, int $first, Collection $all): array|string
+    {
+        if (($why = $this->waking->whyNot($office, $who, $who->responsible_user_id, Waking::HEARD, $first, null)) !== null) {
+            return $why;
+        }
+
+        if (($open = $this->projects->notBegun($office)) !== null) {
+            return [(int) $open->id, false, (int) $who->id];
+        }
+
+        $id = (int) ($all->firstWhere('is_critical', true) ?? $all->first())->id;
+        $in = Terms::read($who->version->terms)->language === 'en' ? 'en' : 'ar';
+        [$project, $problems, $isNew] = $this->projects->ask($office, $who, (int) $who->responsible_user_id, (string) __('workforce_ops.plans.'.$trigger.'.request', [], $in), Waking::HEARD, $id, 'heard:'.$id, [
+            'title' => (string) __('workforce_ops.plans.'.$trigger.'.title', [], $in), 'priority' => 'urgent', 'beside' => true,
+        ]);
+
+        return $project === null ? ($problems[0] ?? 'it_could_not_be_given') : [(int) $project->id, $isNew, (int) $who->id];
     }
 
     /**
@@ -237,10 +280,11 @@ final readonly class Triggers implements Contract
      * @param  Collection<int, WorkforceHeard>  $all
      * @param  list<int>  $orders
      * @param  list<int>  $serves
+     * @param  list<int>  $projects
      */
-    private function put(Collection $all, string $state, ?string $why, array $orders, array $serves): int
+    private function put(Collection $all, string $state, ?string $why, array $orders, array $serves, array $projects = []): int
     {
-        WorkforceHeard::query()->whereKey($all->pluck('id')->all())->update(['state' => $state, 'why' => $why, 'settled_at' => now(), 'orders' => json_encode($orders), 'serves' => json_encode($serves), 'updated_at' => now()]);
+        WorkforceHeard::query()->whereKey($all->pluck('id')->all())->update(['state' => $state, 'why' => $why, 'settled_at' => now(), 'orders' => json_encode($orders), 'serves' => json_encode($serves), 'projects' => json_encode($projects), 'updated_at' => now()]);
 
         return 0;
     }

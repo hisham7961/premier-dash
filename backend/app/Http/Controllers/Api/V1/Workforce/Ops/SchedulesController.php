@@ -28,6 +28,7 @@ use App\Models\WorkforceSchedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /** What comes again in an office: when, by whom, what came of it, and whoever may change it. */
 final class SchedulesController extends Controller
@@ -88,6 +89,7 @@ final class SchedulesController extends Controller
     public function store(SetScheduleRequest $request, WorkforceOffice $office): JsonResponse
     {
         $isTheDay = $request->validated('does') === WorkforceSchedule::DAY_END;
+        $isAProject = $request->validated('does') === WorkforceSchedule::PROJECT;
         $who = $isTheDay ? null : WorkforceDeployment::query()->where('office_id', $office->id)->find((int) $request->validated('deployment'));
 
         if (! $isTheDay && $who === null) {
@@ -95,8 +97,8 @@ final class SchedulesController extends Controller
         }
 
         $says = $request->says();
-        $says += ['names' => $isTheDay ? ['en' => (string) __('workforce_ops.fits.end_of_the_day', [], 'en'), 'ar' => (string) __('workforce_ops.fits.end_of_the_day', [], 'ar')] : $this->book->called($says['skill_key'] ?? null, $says['method_key'] ?? null)];
-        [$one, $problems] = $this->book->add($office, $who, $says, $request->user());
+        $says += ['names' => $isTheDay ? ['en' => (string) __('workforce_ops.fits.end_of_the_day', [], 'en'), 'ar' => (string) __('workforce_ops.fits.end_of_the_day', [], 'ar')] : ($isAProject ? array_fill_keys(['en', 'ar'], Str::limit((string) $request->validated('question'), 117)) : $this->book->called($says['skill_key'] ?? null, $says['method_key'] ?? null))];
+        [$one, $problems] = $this->book->add($office, $who, $says, $request->user(), $isAProject);
 
         return $one === null ? self::refused($problems) : $this->told($request, $office, $this->found($office, (int) $one->id), 201);
     }

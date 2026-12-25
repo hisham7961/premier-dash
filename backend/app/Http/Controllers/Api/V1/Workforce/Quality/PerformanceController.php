@@ -6,10 +6,8 @@ namespace App\Http\Controllers\Api\V1\Workforce\Quality;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Workforce\Offices\OfficeClock;
-use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\Stage;
-use App\Domain\Workforce\Quality\Advice;
 use App\Domain\Workforce\Quality\CostOfResults;
 use App\Domain\Workforce\Quality\KindOfWork;
 use App\Domain\Workforce\Quality\Measured;
@@ -79,35 +77,6 @@ final class PerformanceController extends Controller
             'others' => $one->employee?->template_key === null ? [] : WorkforceDeployment::query()->with(['employee', 'department'])->where('office_id', $office->id)->whereKeyNot($one->id)->whereNotNull('version_id')->whereHas('employee', static fn ($of) => $of->where('template_key', $one->employee->template_key))->orderBy('id')->limit(50)->get()->map(static fn (WorkforceDeployment $of): array => Who::employee($of))->all(),
             'beside' => $request->filled('with') || $request->filled('with_version') ? $this->beside($one, $version, $with, $other, $office, $all) : null, 'may' => $costs === null ? [] : ['view_costs'],
         ]]);
-    }
-
-    public function advice(Request $request, WorkforceOffice $office, Advice $advice): JsonResponse
-    {
-        $found = $advice->for($office);
-        $staff = WorkforceDeployment::query()->with(['employee', 'department'])->whereKey(array_filter(array_merge(array_column($found, 'deployment'), array_column($found, 'with'))))->get()->keyBy('id');
-
-        return response()->json(['data' => array_map(static fn (array $one): array => [
-            'kind' => View::word('advice', $one['kind']), 'who' => Who::employee($staff->get($one['deployment'])), 'with' => Who::employee($staff->get($one['with'])), 'leads_to' => $one['leads_to'],
-            'because' => array_map(static function (array $why): array {
-                $said = static fn (string $locale): string => View::say('advice_because.'.$why['key'], $locale, ['count' => (string) $why['count'], 'of' => (string) $why['of'], 'days' => (string) Advice::DAYS, 'work' => (string) $why['work'], 'issue' => $why['issue'] === null ? '' : View::say('issues.'.$why['issue'], $locale)]);
-
-                return $why + ['en' => $said('en'), 'ar' => $said('ar')];
-            }, $one['because']),
-        ], $found), 'meta' => ['days' => Advice::DAYS, 'may' => OfficesInReach::holdsFor($request->user(), Permissions::WORKFORCE_STAFF, $office) ? ['change_staff'] : []]]);
-    }
-
-    /** Roles that several offices have for themselves and hardly use. Nothing is said of an office whose staff the reader may not change. */
-    public function sharing(Request $request, Advice $advice, OfficeContext $context): JsonResponse
-    {
-        $offices = $context->upkeep(static fn (): array => WorkforceOffice::query()->with(['members', 'legalEntity'])->whereKey(OfficesInReach::of($request->user()))->get()
-            ->filter(static fn (WorkforceOffice $one): bool => OfficesInReach::holdsFor($request->user(), Permissions::WORKFORCE_STAFF, $one))->modelKeys());
-
-        return response()->json(['data' => $context->upkeep(static fn (): array => array_map(static function (array $one): array {
-            $with = ['count' => (string) $one['orders'], 'of' => (string) count(array_unique(array_column($one['staff'], 'office_id'))), 'days' => (string) Advice::DAYS];
-
-            return ['kind' => View::word('advice', 'share'), 'role' => $one['role'], 'orders' => $one['orders'], 'en' => View::say('advice_because.offices_with_little_work', 'en', $with), 'ar' => View::say('advice_because.offices_with_little_work', 'ar', $with),
-                'staff' => array_map(static fn (WorkforceDeployment $of): array => ['office_id' => (int) $of->office_id, 'who' => Who::employee($of)], $one['staff'])];
-        }, $advice->sharing($offices))), 'meta' => ['days' => Advice::DAYS]]);
     }
 
     public function models(Request $request, WorkforceOffice $office, ModelFit $fit): JsonResponse

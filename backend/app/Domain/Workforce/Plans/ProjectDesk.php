@@ -53,7 +53,7 @@ final readonly class ProjectDesk
      * project as long as that is open.
      *
      * @param  array<string, mixed>  $known  by {@see self::KNOWN}
-     * @param  array{title?: string|null, due_on?: string|null, look_on?: string|null, expected_outcome?: string|null, responsible?: int|null, priority?: string|null, came_from?: string|null, came_from_id?: int|null}  $about
+     * @param  array{title?: string|null, due_on?: string|null, look_on?: string|null, expected_outcome?: string|null, responsible?: int|null, priority?: string|null, came_from?: string|null, came_from_id?: int|null, once?: string|null, beside?: bool}  $about  `once` names the hour or the change it comes of; `beside` begins another next to one that is open under the same words
      * @param  bool  $begins  whether it may begin at once where every step is routine and the Chief of Staff may
      * @return array{0: WorkforceProject|null, 1: list<string>, 2: bool} whether it is new
      */
@@ -61,13 +61,15 @@ final readonly class ProjectDesk
     {
         $draft = $this->planner->for($request, $by, $known);
         $key = self::key((int) $by->user->id, $request, $draft);
-        $there = static fn (): ?WorkforceProject => WorkforceProject::query()->where(['office_id' => $by->office->id, 'dedupe_key' => $key])->first();
+        [$once, $isBeside] = [$about['once'] ?? null, ($about['beside'] ?? false) === true];
+        $under = static fn (): ?WorkforceProject => WorkforceProject::query()->where(['office_id' => $by->office->id, 'dedupe_key' => $key])->first();
+        $there = static fn (): ?WorkforceProject => ($once === null ? null : WorkforceProject::query()->where(['office_id' => $by->office->id, 'once_as' => $once])->first()) ?? ($isBeside ? null : $under());
 
         if (($stood = $there()) !== null) {
             return [$stood, [], false];
         }
 
-        return DB::transaction(function () use ($request, $by, $about, $draft, $key, $there, $begins): array {
+        return DB::transaction(function () use ($request, $by, $about, $draft, $key, $there, $under, $once, $isBeside, $begins): array {
             OrderBoard::holdTheWorkOf((int) $by->office->id);
             $office = $by->office;
 
@@ -80,20 +82,25 @@ final readonly class ProjectDesk
             }
 
             $said = $draft->understood;
+            // What an hour or a change asks for was done by nobody at that moment. It is for the person it is worked for.
+            $who = $once === null ? $by->user : null;
             $project = new WorkforceProject([
                 'office_id' => $office->id, 'title' => self::title($draft, $request, $about['title'] ?? null), 'request' => trim($request), 'language' => $said['language'], 'playbook_key' => $said['playbook'],
                 'priority' => $about['priority'] ?? $said['priority'], 'decides' => $this->decides($draft), 'due_on' => $about['due_on'] ?? $said['due_on'], 'look_on' => $about['look_on'] ?? null, 'expected_outcome' => $about['expected_outcome'] ?? null,
-                'asked_by' => $by->user->id, 'responsible_user_id' => $about['responsible'] ?? $by->user->id, 'came_from' => $about['came_from'] ?? null, 'came_from_id' => $about['came_from_id'] ?? null, 'dedupe_key' => $key, 'state_at' => now(), 'risk' => ChiefPlanner::risk($draft->steps),
+                'asked_by' => $by->user->id, 'responsible_user_id' => $about['responsible'] ?? $by->user->id, 'came_from' => $about['came_from'] ?? null, 'came_from_id' => $about['came_from_id'] ?? null, 'once_as' => $once, 'dedupe_key' => $isBeside && $under() !== null ? null : $key, 'state_at' => now(), 'risk' => ChiefPlanner::risk($draft->steps),
             ]);
             $project->save();
-            $this->book->write('workforce.project.asked', $project, $office, $by->user, ['playbook' => $project->playbook_key]);
-            $this->propose($project, $office, $draft, $by->user, null, $project->request, $project->title);
+            $this->book->write('workforce.project.asked', $project, $office, $who, ['playbook' => $project->playbook_key]);
+            $this->propose($project, $office, $draft, $who, null, $project->request, $project->title);
             $plan = $project->plans()->latest('number')->firstOrFail();
 
             if ($begins && $plan->state === WorkforcePlan::PROPOSED && $this->whyNotByItself($project, $draft, $by) === null) {
                 // Whatever keeps it from beginning leaves the plan there for a person to say yes to, and nothing of it on the board.
                 $this->book->turn($project, null, fn (WorkforceOffice $office): array => $this->starts($project, $plan, $office, null, 'policy'));
             }
+
+            // Nobody is there who would see that it waits.
+            $who === null && in_array($project->refresh()->state, [WorkforceProject::PLANNING, WorkforceProject::PROPOSED], true) && $this->book->waits($project, $office);
 
             return [$project->refresh(), [], true];
         });

@@ -5,6 +5,8 @@ declare(strict_types=1);
 return [
     'not_saved' => 'Nothing was changed.',
     'problems' => [
+        'no_such_advice' => 'This advice was opened too long ago, or by somebody else. Open it again.',
+        'nothing_was_carried_out' => 'Nothing was carried out about this advice yet.',
         'review_not_found' => 'This review is not there.',
         'result_not_found' => 'This result is not there.',
         'nobody_can_look_at_it' => 'Nobody in this office may look at it now. It needs somebody with the right to review who neither did the work nor leads whoever did.',
@@ -304,6 +306,13 @@ return [
         'hold' => 'Pause until the reason is mended',
         'retire' => 'Retire',
         'share' => 'Share between offices',
+    ],
+    'advice_did' => [
+        'version_begun' => 'Version :count was begun',
+        'work_moved' => ':count pieces of work were moved',
+        'paused' => 'Paused',
+        'retired' => 'Retired, and its work was handed over',
+        'shared_begun' => 'A shared employee was begun',
     ],
     'advice_because' => [
         'critical_findings' => ':count pieces of work with a critical finding in :days days',

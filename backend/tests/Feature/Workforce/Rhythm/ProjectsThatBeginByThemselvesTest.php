@@ -1,0 +1,268 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Workforce\Rhythm;
+
+use App\Domain\Access\Permissions as P;
+use App\Domain\Notifications\NotificationTypes;
+use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Contracts\Holds;
+use App\Domain\Workforce\Governance\HoldBook;
+use App\Domain\Workforce\Governance\HoldDesk;
+use App\Domain\Workforce\Rhythm\Heard;
+use App\Domain\Workforce\Rhythm\ScheduleBook;
+use App\Domain\Workforce\Rhythm\Triggers;
+use App\Models\StrategyGuardian;
+use App\Models\StrategyIncident;
+use App\Models\User;
+use App\Models\WorkforceDeployment;
+use App\Models\WorkforceHeard;
+use App\Models\WorkforceHold;
+use App\Models\WorkforceOffice;
+use App\Models\WorkforceOrder;
+use App\Models\WorkforcePlan;
+use App\Models\WorkforceProject;
+use App\Models\WorkforceSchedule;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\ProjectsInAnOffice;
+use Tests\Support\RhythmOfAnOffice;
+use Tests\TestCase;
+
+/** An hour or an alert asks the Chief of Staff for a plan. What is routine begins, the rest waits for a yes, and one hour or one change is one project. */
+final class ProjectsThatBeginByThemselvesTest extends TestCase
+{
+    use ProjectsInAnOffice;
+    use RefreshDatabase;
+    use RhythmOfAnOffice;
+
+    /** Routine throughout, with a time of its own. */
+    private const FINANCE = 'Monthly review of finance for last month';
+
+    /** A lawyer looks at it: never begun by itself. */
+    private const LAW = 'Check the health of compliance for last month';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->openTheProjects();
+        $this->isIn($this->ours, 'ZY');
+        $this->travelTo(CarbonImmutable::parse('2027-07-13 09:00', 'Asia/Kuwait'));
+    }
+
+    /** @param  list<string>  $mayBegin */
+    private function team(string $playbook, array $mayBegin = ['plan_work', 'hand_over'], array $but = []): WorkforceDeployment
+    {
+        $this->hire($this->rolesOf($playbook), but: $but + ['language' => 'en', 'level' => 4, 'may_begin' => $mayBegin]);
+
+        return $this->pastTheDoors(function (): WorkforceDeployment {
+            WorkforceDeployment::query()->whereKey(array_map(static fn (WorkforceDeployment $one): int => (int) $one->id, $this->team))->update(['level' => 4, 'responsible_user_id' => $this->insider->id]);
+
+            return $this->team['chief_of_staff']->refresh();
+        });
+    }
+
+    private function asksFor(string $request, array $as = []): WorkforceSchedule
+    {
+        return $this->inOffice($this->oursOffice, $this->insider, function (WorkforceOffice $office, User $by) use ($request, $as): WorkforceSchedule {
+            [$one, $problems] = app(ScheduleBook::class)->add($office, $this->team['chief_of_staff'], $as + ['names' => ['en' => 'Finance', 'ar' => 'المالية'], 'every' => 'day', 'at' => '08:00', 'input' => ['question' => $request]], $by, true);
+            self::assertSame([], $problems);
+
+            return $one;
+        });
+    }
+
+    /** @return Collection<int, WorkforceProject> */
+    private function projects(): Collection
+    {
+        return $this->pastTheDoors(static fn (): Collection => WorkforceProject::query()->orderBy('id')->get()->toBase());
+    }
+
+    private function itIs(string $time): void
+    {
+        $this->travelTo(CarbonImmutable::parse($time, 'Asia/Kuwait'));
+        $this->theClockLooks();
+    }
+
+    private function hear(string $key, ?int $incident = null): int
+    {
+        return app(Triggers::class)->heard(new Heard($this->pastTheDoors(fn () => WorkforceOffice::query()->with('members')->findOrFail($this->oursOffice->id)), 'alert_raised', $key, now()->toImmutable(), 'strategy_incident', $incident ?? 77, ['severity' => 'critical', 'guardian' => 'cash', 'critical' => true]));
+    }
+
+    #[Test]
+    public function an_hour_that_is_due_becomes_one_project_that_begins_where_all_of_it_is_routine(): void
+    {
+        $this->team('month_of_finance');
+        $one = $this->asksFor(self::FINANCE);
+
+        $this->itIs('2027-07-14 08:00');
+        $this->theClockLooks();
+        $project = $this->projects()->sole();
+        self::assertSame(['schedule', $one->id, WorkforceProject::RUNNING, $this->insider->id, 'policy'], [$project->came_from, $project->came_from_id, $project->state, $project->asked_by, $this->plan($project)->accepted_as]);
+        self::assertSame(['given', $project->id, null], [($now = $this->again($one))->last_came_to, $now->last_project_id, $now->last_order_id]);
+
+        // The next day the last one is not finished: no second stands beside it.
+        $this->itIs('2027-07-15 08:00');
+        self::assertCount(1, $this->projects());
+        self::assertSame('still_open', $this->again($one)->last_came_to);
+
+        // Each leads to the other.
+        $page = $this->callAs($this->insider, 'GET', "/api/v1/workforce/offices/{$this->oursOffice->id}/projects/{$project->id}")->assertOk();
+        self::assertSame(['schedule', 'Finance', "/workforce/schedules/{$one->id}"], [$page->json('data.came_from.kind'), $page->json('data.came_from.names.en'), $page->json('data.came_from.to')]);
+        $page = $this->callAs($this->insider, 'GET', "/api/v1/workforce/offices/{$this->oursOffice->id}/schedules/{$one->id}")->assertOk();
+        self::assertSame(['project', $project->id, "/workforce/projects/{$project->id}", null], [$page->json('data.does'), $page->json('data.last.project.id'), $page->json('data.last.project.to'), $page->json('data.last.order')]);
+        self::assertSame($project->id, $page->json('data.before.0.project'));
+    }
+
+    #[Test]
+    public function the_same_hour_told_again_after_its_project_is_over_makes_no_second_one(): void
+    {
+        $this->team('month_of_finance');
+        $one = $this->asksFor(self::FINANCE);
+        $this->itIs('2027-07-14 08:00');
+        $project = $this->projects()->sole();
+        self::assertSame([], $this->does('cancel', $project, why: 'Not today'));
+
+        // As if the clock had been cut off before it wrote down that the hour was done.
+        $this->pastTheDoors(function () use ($one): void {
+            WorkforceSchedule::query()->whereKey($one->id)->update(['last_slot' => null, 'last_project_id' => null, 'next_at' => now()->utc()]);
+            DB::table('work_turns')->where('about', 'schedule:'.$one->id)->delete();
+        });
+        $this->theClockLooks();
+        self::assertCount(1, $this->projects());
+        self::assertSame($project->id, $this->again($one)->last_project_id);
+    }
+
+    #[Test]
+    public function what_is_not_routine_or_not_let_waits_for_a_yes_and_the_person_is_told(): void
+    {
+        $this->team('compliance_health');
+        $this->asksFor(self::LAW);
+        $this->itIs('2027-07-14 08:00');
+        $project = $this->projects()->sole();
+        self::assertSame([WorkforceProject::PROPOSED, WorkforcePlan::PROPOSED, null], [$project->state, $this->plan($project)->state, $project->whole_id]);
+        self::assertSame(0, $this->pastTheDoors(static fn (): int => WorkforceOrder::query()->whateverItNeeds()->count()));
+        self::assertContains('A plan waits for your yes', $this->toldTo($this->insider, NotificationTypes::WORKFORCE_WAITS));
+        self::assertSame([], $this->does('accept', $project, number: 1));
+    }
+
+    #[Test]
+    public function a_chief_whose_terms_do_not_let_it_begin_plans_proposes_them(): void
+    {
+        $this->team('month_of_finance', []);
+        $this->asksFor(self::FINANCE);
+        $this->itIs('2027-07-14 08:00');
+        self::assertSame(WorkforceProject::PROPOSED, $this->projects()->sole()->state);
+    }
+
+    #[Test]
+    public function a_pause_of_the_schedule_keeps_the_hour_waiting_and_stops_every_part_of_its_project(): void
+    {
+        $chief = $this->team('month_of_finance');
+        $one = $this->asksFor(self::FINANCE);
+        $this->itIs('2027-07-14 08:00');
+        $project = $this->projects()->sole();
+        $this->inOffice($this->oursOffice, $this->insider, function (WorkforceOffice $office, User $by) use ($one, $project): void {
+            [$hold, $problems] = app(HoldDesk::class)->place($office, WorkforceHold::SCHEDULE, (int) $one->id, 'Not this week', $by);
+            self::assertSame([], $problems);
+            $all = WorkforceOrder::query()->whateverItNeeds()->where('project_id', $project->id)->with('deployment.version')->get();
+            self::assertCount(6, $all);
+            self::assertEqualsCanonicalizing($all->modelKeys(), app(HoldBook::class)->under($hold)->pluck('id')->all());
+
+            foreach ($all as $part) {
+                self::assertSame($hold->id, app(Holds::class)->on(ActingFor::employee($part->deployment, $by, $office, [], $part))?->id);
+            }
+        });
+
+        $this->itIs('2027-07-15 08:00');
+        self::assertSame('it_is_held', $this->again($one)->waits_why);
+        self::assertSame($chief->id, $one->deployment_id);
+    }
+
+    #[Test]
+    public function only_the_chief_of_staff_takes_a_request_and_only_one_that_asks_for_nothing_more(): void
+    {
+        $this->team('month_of_finance');
+        $base = "/api/v1/workforce/offices/{$this->oursOffice->id}/schedules";
+        $body = ['does' => 'project', 'every' => 'quarter', 'on_day' => 1, 'at' => '08:00'];
+        $chief = $this->team['chief_of_staff']->id;
+        $refused = fn (array $with): array => $this->callAs($this->insider, 'POST', $base, $with + $body)->assertUnprocessable()->json('problems');
+        self::assertSame(['only_the_chief_of_staff'], $refused(['deployment' => $this->team['financial_analyst']->id, 'question' => self::FINANCE]));
+        self::assertSame(['say_all_it_needs'], $refused(['deployment' => $chief, 'question' => 'Assess the launch of hair care']));
+        self::assertSame(['a_project_is_asked_for_in_words'], $refused(['deployment' => $chief, 'question' => self::FINANCE, 'method' => 'sales_review']));
+        $this->callAs($this->insider, 'POST', $base, ['deployment' => $chief] + $body)->assertUnprocessable()->assertJsonValidationErrors('question');
+
+        $this->callAs($this->insider, 'POST', $base, ['deployment' => $chief, 'question' => 'Assess the launch of hair care in Saudi Arabia'] + $body)->assertCreated()
+            ->assertJsonPath('data.does', 'project')->assertJsonPath('data.names.en', 'Assess the launch of hair care in Saudi Arabia');
+        $whom = collect($this->callAs($this->insider, 'GET', "/api/v1/workforce/offices/{$this->oursOffice->id}/whom")->assertOk()->json('data'))->where('plans', true)->pluck('id')->all();
+        self::assertSame(['d'.$chief], $whom);
+    }
+
+    #[Test]
+    public function an_hour_gives_no_right_and_a_chief_who_is_none_any_more_plans_nothing(): void
+    {
+        $this->team('month_of_finance');
+        $one = $this->asksFor(self::FINANCE);
+        $this->pastTheDoors(fn () => $this->team['chief_of_staff']->employee->forceFill(['template_key' => 'cfo'])->save());
+        $this->itIs('2027-07-14 08:00');
+        self::assertSame(['refused', 'only_the_chief_of_staff'], [($now = $this->again($one))->last_came_to, $now->last_why]);
+        self::assertCount(0, $this->projects());
+    }
+
+    #[Test]
+    public function what_is_critical_becomes_one_plan_however_often_it_is_told(): void
+    {
+        $this->hire(['chief_of_staff'], but: ['language' => 'en', 'may_begin' => ['plan_work', 'hand_over'], 'triggers' => ['alert_raised']]);
+        $this->hire(['sales_analyst', 'cash_flow_analyst', 'operations_analyst'], but: ['language' => 'en']);
+        $this->pastTheDoors(fn () => WorkforceDeployment::query()->whereIn('id', array_map(static fn (WorkforceDeployment $one): int => (int) $one->id, $this->team))->update(['level' => 4, 'responsible_user_id' => $this->insider->id]));
+        foreach (range(1, 5) as $_) {
+            $this->hear('one');
+        }
+        $project = $this->projects()->sole();
+        self::assertSame(['heard', 'What lies behind an alert', 'urgent', WorkforceProject::RUNNING], [$project->came_from, $project->title, $project->priority, $project->state]);
+        self::assertEqualsCanonicalizing(['sales_review', 'operations_brief', 'cash_outlook'], array_column($this->plan($project)->content['steps'], 'method'));
+        // Another alert while no part has begun is looked at by the same plan.
+        $this->hear('two');
+        self::assertCount(1, $this->projects());
+        $heard = $this->pastTheDoors(static fn (): Collection => WorkforceHeard::query()->orderBy('id')->get()->toBase());
+        self::assertSame([['given', [$project->id]], ['joined', [$project->id]]], $heard->map(static fn (WorkforceHeard $one): array => [$one->state, $one->projects])->all());
+
+        // Once a part runs it knows nothing of what comes after it.
+        $this->aWorkerComes();
+        $this->hear('three');
+        self::assertCount(2, $this->projects());
+    }
+
+    #[Test]
+    public function the_way_back_names_the_alert_to_whoever_may_read_it_and_to_nobody_else(): void
+    {
+        $this->hire(['chief_of_staff', 'sales_analyst'], but: ['language' => 'en', 'triggers' => ['alert_raised']]);
+        $this->pastTheDoors(fn () => WorkforceDeployment::query()->whereKey($this->team['chief_of_staff']->id)->update(['level' => 4, 'responsible_user_id' => $this->owner->id]));
+        $incident = $this->incident();
+        $this->hear('grave', $incident);
+        $project = $this->projects()->sole();
+        $address = "/api/v1/workforce/offices/{$this->oursOffice->id}/projects/{$project->id}";
+        $this->callAs($this->owner, 'GET', $address)->assertOk()->assertJsonPath('data.came_from.kind', 'heard')->assertJsonPath('data.came_from.to', "/strategy/incidents/{$incident}?entity={$this->ours->id}");
+        $told = $this->callAs($this->insider, 'GET', $address)->assertOk()->assertJsonPath('data.came_from.to', '/workforce/schedules?show=heard');
+        self::assertStringNotContainsStringIgnoringCase('critical', json_encode($told->json('data')));
+        $this->callAs($this->insider, 'GET', "/api/v1/workforce/offices/{$this->oursOffice->id}/heard")->assertOk()->assertJsonPath('data.0.projects.0.id', $project->id)->assertJsonPath('data.0.is_critical', null);
+    }
+
+    private function incident(): int
+    {
+        return $this->pastTheDoors(function (): int {
+            $its = ['legal_entity_id' => $this->ours->id];
+            $words = ['en' => 'Invented', 'ar' => 'Invented'];
+            $guardian = StrategyGuardian::query()->firstOrCreate($its + ['guardian' => 'cash'], ['cadence' => 'daily', 'hour' => 7, 'look_back_days' => 28, 'horizon_days' => 90, 'rest_hours' => 6, 'quiet_days' => 14]);
+
+            return (int) StrategyIncident::query()->create($its + [
+                'guardian_id' => $guardian->id, 'guardian' => 'cash', 'cause' => 'sales_fall', 'key' => str_repeat('a', 64), 'severity' => 'critical', 'first_severity' => 'critical', 'urgency' => 'soon', 'direction' => 'down', 'needs' => [P::WORKFORCE_GOVERN],
+                'titled' => $words, 'told' => $words, 'confidence' => ['level' => 'low', 'because' => []], 'detectors' => ['revenue_shift'], 'digest' => str_repeat('a', 64), 'on_day' => '2027-07-13', 'opened_at' => now(), 'last_seen_at' => now(), 'last_changed_at' => now(),
+            ])->id;
+        });
+    }
+}

@@ -119,6 +119,40 @@ test('moving the hour sends the hour alone, and what is done changes hands only 
     assert.deepEqual([hourOf('8:00'), hourOf(' 08:00 '), hourOf('soon')], ['08:00', '08:00', 'soon']);
 });
 
+test('the Chief of Staff is asked for a project with a plan, in words and not by a kind of work', async () => {
+    const chief = { id: 'd30', being: 'ai', name: 'Yousef', name_ar: 'يوسف', title: 'Chief of Staff', title_ar: 'مدير المكتب', department: null, department_ar: null, look: null, state: 'active', to: '/workforce/employees/30', held: null, may_review: false, plans: true };
+    const page = await open('/workforce/schedules?office=21', { 'POST /schedules': refused(422, 'say_all_it_needs', 'Say all it needs.'), '/whom': { data: [{ ...chief, id: 'd12', name: 'Layla', plans: false }, chief], meta: { may: ['give'] } } });
+    await page.click('Add a schedule');
+    await page.fill('AI employee', '12');
+    saysNot(page, /What comes of it/);
+    await page.fill('AI employee', '30');
+    says(page, /What comes of it/, /Any other waits for your yes/, /Kind of work/);
+    await page.fill('What comes of it', 'project');
+    saysNot(page, /Kind of work/);
+    await page.fill('What is to be planned', 'Assess the launch of hair care in Saudi Arabia');
+    await page.fill('How often', 'quarter');
+    await page.fill('On day', '1');
+    await page.fill('At', '8:00');
+    await page.click('Add');
+    assert.deepEqual(sent(page), [['POST', '/schedules', { every: 'quarter', priority: 'normal', does: 'project', question: 'Assess the launch of hair care in Saudi Arabia', at: '08:00', deployment: 30, on_day: 1 }]]);
+    says(page, /Say all it needs\./);
+    page.close();
+});
+
+test('a schedule that asks for a project says so and leads to it, and so does what was heard', async () => {
+    const project = { id: 6, title: 'Launch of a brand', state: 'proposed', to: '/workforce/projects/6' };
+    const one = scheduleOf(9, { does: 'project', names: { en: 'Hair care', ar: 'العناية بالشعر' }, method: null, question: 'Assess the launch', last: { slot: '2026-12-21', came_to: 'given', why: null, at: '2026-12-21T05:00:00+00:00', order: null, project } });
+    assert.match(rhythmOf(one, (key, words) => t(key, words, 'en'), 'en'), /makes a plan of “.*Hair care.*” and has several work on it/);
+    assert.deepEqual(scheduleSays({ request: 'Assess it again', at: one.at, every: one.every, on_week: String(one.on_day), on_month: '', does: 'project', priority: one.priority, from_on: '', name: '' }, one), { question: 'Assess it again', seen: one.seen });
+    const page = await open('/workforce/schedules/9?office=21', { '/schedules/9': { data: { ...one, before: [{ slot: '2026-12-21', state: 'finished', why: null, came_to: 'given', order: null, project: 6, at: '2026-12-21T05:00:00+00:00' }] } } });
+    says(page, /Launch of a brand/, /Open the project/);
+    assert.equal(leadsTo(page, /^Open the project$/), '/workforce/projects/6');
+    page.close();
+    const events = await open('/workforce/schedules?office=21&show=heard', { '/heard': { data: [{ id: 9, trigger: { key: 'alert_raised', names: { en: 'An alert was raised', ar: 'ظهر تنبيه' } }, is_critical: null, happened_at: '2026-12-22T06:00:00+00:00', heard_at: '2026-12-22T06:01:00+00:00', state: 'given', why: null, of: 1, orders: [], projects: [project] }], meta: { total: 1, page: 1, pages: 1 } } });
+    assert.equal(leadsTo(events, /^Launch of a brand$/), '/workforce/projects/6');
+    events.close();
+});
+
 test('a schedule is set for an employee who can have one, with work that needs no answer each time', async () => {
     const page = await open('/workforce/schedules?office=21', { 'POST /schedules': refused(422, 'say_on_which_day', 'Say on which day.') });
     await page.click('Add a schedule');
