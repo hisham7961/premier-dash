@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 
 import '../core/formats.dart';
 import 'strategy/words.dart';
+import 'workforce/words.dart';
 
 class Strings {
   const Strings(this.locale);
@@ -201,6 +202,7 @@ class _StringsDelegate extends LocalizationsDelegate<Strings> {
 
 const Map<String, String> _en = {
   ...strategyEn,
+  ...workforceEn,
   'notifications.severity.danger': 'Critical',
   'notifications.severity.warning': 'Warning',
   'notifications.severity.info': 'For information',
@@ -244,6 +246,8 @@ const Map<String, String> _en = {
   'nav.legal': 'Legal & Compliance Center',
   'nav.groupStrategy': 'Strategy',
   'nav.strategy': 'Strategic Intelligence Center',
+  'nav.groupWorkforce': 'Workforce',
+  'nav.workforce': 'AI Workforce Center',
   'nav.waiting': '{n} wait for you',
   'nav.waitingOne': '1 waits for you',
   // ─── Duties, dates, sources and the work they make ───
@@ -15011,6 +15015,7 @@ const Map<String, String> _en = {
 
 const Map<String, String> _ar = {
   ...strategyAr,
+  ...workforceAr,
   'notifications.severity.danger': 'حرج',
   'notifications.severity.warning': 'تحذير',
   'notifications.severity.info': 'للعلم',
@@ -15048,6 +15053,8 @@ const Map<String, String> _ar = {
   'nav.legal': 'مركز الشؤون القانونية والامتثال',
   'nav.groupStrategy': 'الاستراتيجية',
   'nav.strategy': 'مركز الذكاء الاستراتيجي',
+  'nav.groupWorkforce': 'القوى العاملة',
+  'nav.workforce': 'مركز القوى العاملة الذكية',
   'nav.waiting': '{n} بانتظارك',
   'nav.waitingOne': 'واحد بانتظارك',
   'nav.waitingTwo': 'اثنان بانتظارك',

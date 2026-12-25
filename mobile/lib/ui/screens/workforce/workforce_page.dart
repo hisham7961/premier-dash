@@ -1,0 +1,204 @@
+/// A page of the AI Workforce Center: its title, the center's navigation, which office is in view, and its
+/// regions. `README.md` beside this file shows how a page is put together.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../data/workforce/workforce_desk.dart';
+import '../../../l10n/strings.dart';
+import '../../../models/json.dart';
+import '../../../state/app_state.dart';
+import '../../../state/workforce_view.dart';
+import '../../widgets/states.dart';
+import '../center/center_frame.dart';
+import 'closed_office.dart';
+import 'office_bar.dart';
+import 'workforce_modules.dart';
+import 'workforce_nav.dart';
+
+/// What a page is about: whom it asks from, and which office that is.
+class OfficeSubject {
+  const OfficeSubject._(this.desk, this._office, {required this.isNarrowed, required this.way});
+
+  /// Hand it to the repository of the page. It knows whose records are asked for and what the page is
+  /// narrowed to.
+  final WorkforceDesk desk;
+  final Map<String, dynamic>? _office;
+
+  /// `{id, kind, name, name_ar, companies, state, may}`. Only on a page about an office.
+  Map<String, dynamic> get office => _office!;
+
+  bool get isGroup => WorkforceView.isGroup(_office);
+
+  /// Something is left out by what the page is narrowed to, so an empty answer does not say that nothing is
+  /// on record.
+  final bool isNarrowed;
+
+  /// Which way a page that can be drawn as an office is read.
+  final OfficeWay way;
+}
+
+class WorkforcePage extends StatefulWidget {
+  const WorkforcePage({
+    super.key,
+    required this.page,
+    required this.auth,
+    required this.filters,
+    required this.regions,
+    this.title,
+    this.actions = const [],
+    this.floatingAction,
+    this.foot,
+  });
+
+  /// Its id. Whom it is about and what it takes stand in its row (`pages/<piece>.dart`).
+  final String page;
+  final AuthController auth;
+  final FiltersController filters;
+
+  /// The parts of the page. Each loads by itself (`AsyncSection`), and all of them are made anew when the
+  /// office, a filter the page takes or the way it is read change.
+  final List<Widget> Function(BuildContext context, OfficeSubject subject) regions;
+
+  /// The name of the record it is about. The name of the page otherwise.
+  final String? title;
+  final List<Widget> actions;
+  final Widget? floatingAction;
+  final Widget? foot;
+
+  @override
+  State<WorkforcePage> createState() => _WorkforcePageState();
+}
+
+class _WorkforcePageState extends State<WorkforcePage> {
+  late final WorkforceModule _module = workforceModule(widget.page)!;
+
+  /// The office a record belongs to. It stays with it, whatever is chosen on a page over this one.
+  String? _own;
+
+  WorkforceView get _view => widget.filters.workforce;
+
+  Map<String, dynamic>? get _office => _own == null ? _view.office : _view.officeCalled(_own);
+
+  @override
+  void initState() {
+    super.initState();
+    _view.addListener(_onView);
+    // The days and the company chosen for the whole app are part of what is in view.
+    widget.filters.addListener(_onView);
+    widget.filters.legal.addListener(_onView);
+  }
+
+  @override
+  void dispose() {
+    _view.removeListener(_onView);
+    widget.filters.removeListener(_onView);
+    widget.filters.legal.removeListener(_onView);
+    super.dispose();
+  }
+
+  void _onView() {
+    if (mounted) setState(() {});
+  }
+
+  /// Back on a record whose office is no longer the one in view: what is opened from here is of the
+  /// office of the record.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isCurrent = ModalRoute.of(context)?.isCurrent ?? true;
+    if (!isCurrent || _own == null || _own == keyOfOffice(_view.office)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && (ModalRoute.of(context)?.isCurrent ?? true)) _view.choose(_own!);
+    });
+  }
+
+  Future<Map<String, dynamic>> _offices() async {
+    final answer = await WorkforceCenterRepository(widget.auth.api).offices();
+    _view.remember(answer);
+    if (_module.isRecord && _module.whose == Whose.office && !_view.wasRefused) {
+      _own ??= keyOfOffice(_view.office);
+    }
+
+    return answer;
+  }
+
+  @override
+  Widget build(BuildContext context) => CenterFrame(
+    title: widget.title ?? Strings.of(context)(_module.label),
+    auth: widget.auth,
+    page: _module.page,
+    nav: WorkforceNav(current: _module, auth: widget.auth, filters: widget.filters),
+    actions: widget.actions,
+    floatingAction: widget.floatingAction,
+    foot: widget.foot,
+    body: (context) => _module.whose == Whose.center
+        ? _parts(
+            context,
+            OfficeSubject._(
+              WorkforceDesk.ofTheCenter(widget.auth.api),
+              null,
+              isNarrowed: false,
+              way: _view.way,
+            ),
+          )
+        : AsyncSection<Map<String, dynamic>>(
+            initial: _view.kept,
+            load: _offices,
+            rows: 4,
+            panel: true,
+            builder: (context, _) => _within(context),
+          ),
+  );
+
+  Widget _within(BuildContext context) {
+    if (_module.isRecord && _module.whose == Whose.office && !_view.wasRefused) {
+      _own ??= keyOfOffice(_view.office);
+    }
+    final ofAnOffice = _module.whose == Whose.office;
+    final office = _office;
+    final why = whyClosed(_view, office, ofAnOffice: ofAnOffice);
+    final isNamed = _view.isOn && office != null && !_view.wasRefused;
+    final query = _view.query(_module.takes);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        if (isNamed)
+          OfficeBar(
+            module: _module,
+            auth: widget.auth,
+            filters: widget.filters,
+            office: ofAnOffice ? office : null,
+          ),
+        if (why != null)
+          ClosedOffice(why, office: office, auth: widget.auth, filters: widget.filters)
+        else ...[
+          if (ofAnOffice && HeldNote.isHeld(office!))
+            HeldNote(office, auth: widget.auth, filters: widget.filters),
+          _parts(
+            context,
+            OfficeSubject._(
+              ofAnOffice
+                  ? WorkforceDesk.ofOffice(widget.auth.api, idOf(office!['id']), view: query)
+                  : WorkforceDesk.ofMine(widget.auth.api, view: query),
+              ofAnOffice ? office : null,
+              isNarrowed: _module.takes.any((filter) => _view.chosen(filter) != null),
+              way: _view.way,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// Named by what the page is about, so that nothing below outlives it: the records of one office never
+  /// stand under the name of another, and an answer to what was in view before is nobody's.
+  Widget _parts(BuildContext context, OfficeSubject subject) => Column(
+    key: ValueKey('${subject.desk}${_module.isDrawn ? subject.way.name : ''}'),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 14,
+    children: widget.regions(context, subject),
+  );
+}

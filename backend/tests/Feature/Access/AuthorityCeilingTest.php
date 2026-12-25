@@ -37,6 +37,7 @@ use App\Domain\Strategy\Figures\CompanyFigures;
 use App\Domain\Strategy\Planning\Needed;
 use App\Domain\Support\KeptAnswer;
 use App\Domain\Support\ReadOnce;
+use App\Domain\Workforce\Offices\OfficeDesk;
 use App\Http\Resources\UserResource;
 use App\Models\Approval;
 use App\Models\StrategyPlan;
@@ -70,6 +71,8 @@ final class AuthorityCeilingTest extends TestCase
     private const FOR_AN_ENTITY = P::BOOKS_RECORD;
 
     private AuthorityCeiling $ceiling;
+
+    private ?int $office = null;
 
     protected function setUp(): void
     {
@@ -525,6 +528,7 @@ final class AuthorityCeilingTest extends TestCase
             'companyIdsHolding' => CompanyAuthority::companyIdsHolding($who, $key) !== [],
             'peopleHolding' => $isAmong(CompanyAuthority::peopleHolding($key, $company)),
             'whatOpened' => CompanyAuthority::whatOpened($who, [$key], [$company]) !== [],
+            'holdsForAnOffice' => CompanyAuthority::holdsForAnOffice($who, $key, $this->office()),
             'holdsForEntity' => $some(static fn (int $id): bool => CompanyAuthority::holdsForEntity($who, $key, $id)),
             'holdsAt' => $some(static fn (int $id): bool => CompanyAuthority::holdsAt($who, $key, Book::ofEntity($id))),
             'peopleHoldingAt' => $some(static fn (int $id): bool => $isAmong(CompanyAuthority::peopleHoldingAt($key, Book::ofEntity($id)))),
@@ -536,6 +540,12 @@ final class AuthorityCeilingTest extends TestCase
             'a question asked now' => ReadScope::for($who, app(CompanyContext::class))->holds($key, [$company]),
             'a figure' => $this->figuresOf($who)->can($key),
         ];
+    }
+
+    /** The office of the company this is asked about, which is asked for the companies in it. */
+    private function office(): int
+    {
+        return $this->office ??= (int) app(OfficeDesk::class)->forCompany($this->ours, $this->owner)->id;
     }
 
     private function figuresOf(User $who): MetricContext

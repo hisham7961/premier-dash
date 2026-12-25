@@ -128,12 +128,16 @@ class _ClosedPageState extends State<ClosedPage> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     if (_isOff) {
-      final isOfStrategy = widget.page.startsWith('strategy.');
+      final words = switch (widget.page.split('.').first) {
+        'strategy' => 'strategy.web.closed',
+        'workforce' => 'workforce.shell.closed',
+        _ => null,
+      };
 
       return StateBlock(
         state: LoadState.off,
-        title: isOfStrategy ? strings('strategy.web.closed.offTitle') : null,
-        body: isOfStrategy ? strings('strategy.web.closed.offBody') : null,
+        title: words == null ? null : strings('$words.offTitle'),
+        body: words == null ? null : strings('$words.offBody'),
       );
     }
     if (widget.auth.fromOutside) {
