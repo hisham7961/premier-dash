@@ -1,0 +1,56 @@
+# Premier Virtual Office Engine
+
+People in rooms, drawn from what they are given. `contract.js` is the outside: what a page hands in and gets back. This page is the inside. No file here imports Vue, the API, the router, a store or a word of the interface.
+
+`engine.js` joins three parts, each in a folder of its own, each with one door (`index.js`). `plan.js` is the one reading of a layout that all of them, the light plan of the page and the tests stand on.
+Metres; x right, z to the front, y up; a turn in degrees, 0 faces +z, 90 faces +x (`object.rotation.y = turn · π / 180`). Time in seconds.
+
+**stage** — `createStage(canvas, options)`: the picture. Renderer, quality, light and dark, rooms, furniture, doors, camera, picking, lost graphics, the clock.
+
+| | |
+|---|---|
+| `setWorld(world)` | the reading of `plan.js`; builds the floors anew |
+| `group(floorId): Object3D` | where people of that floor are added |
+| `onFrame(fn(dt))`, `onDrawn(fn)` | before and after each picture; both give back a function that ends it |
+| `busy(key, yes)` | while anybody is busy a picture follows the next; otherwise nothing is drawn |
+| `invalidate()` | one more picture |
+| `seen(floorId, x, z): {seen, px}` | is it in view, and how many pixels a metre has there: for levels of detail |
+| `project(floorId, x, y, z): {x, y, seen, far}` | on the canvas, in CSS pixels |
+| `pick(clientX, clientY)`, `select(id)` | people carry `userData.figure = id` on their root |
+| `mark(id, {floor, x, z, mark}\|null)` | the ring under somebody |
+| `door(id, 0…1)`, `lift(floorId, 0…1)`, `chair(seatId, {x, z, turn}\|null)` | what moves with people; `null`: back in its place |
+| `view`, `setLight`, `setQuality`, `pause`, `resume`, `stats`, `close` | as in `contract.js`; `view.goTo({floor?, room?, point?})`, `view.follow(() => place\|null)` |
+
+**cast** — `createCast({quality, invalidate})`: the people. Loading, dress, movements and how one goes over into the next, head, eyes, hands, face, mouth, levels of detail.
+
+| | |
+|---|---|
+| `ready(): Promise` | what everybody needs is there |
+| `puppet(look, being): Promise<Puppet>` | always somebody: where a file is missing, a plain figure |
+| `Puppet.object` | feet at its origin, looks to +z |
+| `Puppet.act(action, {fade, speed}): {length}` | goes over into an action of `ACTIONS`; `length` in seconds, Infinity for one that lasts |
+| `Puppet.sitting(height, table)` | the height of the seat and how far the table is, for hands and feet |
+| `Puppet.pace`, `Puppet.turnPace` | metres and degrees a second that match the steps |
+| `Puppet.look(point\|null)` | head and eyes to a point of the world, as far as a neck goes |
+| `Puppet.voice(voice\|null)`, `Puppet.wear(look)`, `Puppet.update(dt, {seen, px, calm})`, `Puppet.free()` | |
+| `setQuality`, `stats(): {bytes, drawn}`, `close` | |
+
+`ACTIONS`: `stand, walk, turn_left, turn_right, sit_down, sit, stand_up, type, read, wait, listen, talk_sitting, talk_standing, consider`.
+
+**motion** — `createMotion({stage, cast, motion, onReady, onLoading})`: where they go. Ways over the floor, around each other, through doors, by the lift, to a chair and into it; who looks at whom; which action when.
+
+| | |
+|---|---|
+| `setWorld`, `setFigures`, `setGatherings`, `setMotion`, `setVoice`, `select` | as in `contract.js` |
+| `update(dt)` | once before each picture |
+| `places(): Map<id, {floor, x, y, z, turn, walking, settled}>` | where they are drawn now, not where they belong |
+| `close` | |
+
+What holds for all three:
+
+- **What is given is the truth; the picture follows.** A figure is walked from where it is drawn to where it belongs. It is never sent anywhere else. Breathing, a glance, a hand at a cup are small movements of a body at rest and mean nothing.
+- **Only our own address.** No WebAssembly, no worker made of a string, no `eval`, no texture through `fetch(blob:)`: the browser's rules of the product refuse them, and they are not loosened. Shapes are glTF with quantised numbers (`KHR_mesh_quantization`), textures WebP or JPEG files beside them, found by `files.js`.
+- **Nothing is drawn that nobody sees**: hidden page, paused, or nobody moving and nothing changed.
+- **Weight**: everything at most 12 MB, the first picture at most 5 MB. On the middle quality 60 people: at most 250 draws and 600,000 triangles a picture, at most 6 ms of script.
+- Random numbers come from a seed of the id, so that an office looks the same tomorrow.
+- What can be tested without graphics is tested with `node --test`; `node tools/office/look.mjs` opens the engine with the invented offices of `samples.js` and takes pictures of it.

@@ -1,0 +1,13 @@
+# `gov` — what an employee may do, approvals, stopping (migrations `2027_07_02`)
+
+Paragraphs: §3 (approvals), §16, §25, §28.5. Sheet: `docs/v5/handoff/reuse/sec.md`. Two halves.
+
+**First half, the ceiling** (does not need `base`): `Access\AuthorityCeiling::within(list<string> $permissions, Closure)`, scoped like `AuthorityInView`. While it stands, no right outside the list is held by anybody, the owner included: asked in `User::hasPermission`, in every `CompanyAuthority::holds…`, and wherever a right is read without them.
+It only narrows, nests by intersection, ends with an exception too, and does not survive the job. It is part of every key under which something is kept for a reader: `CompanyContext::cacheFingerprint()`, `LegalEntityContext::cacheFingerprint()` and `once()`, `ReadOnce`, `KeptAnswer`, and whatever else `CachedAnswersNameTheirReaderTest` watches. Nothing changes for a request without a ceiling, measured on speed as well.
+Find every way a right is asked (`grep` for `is_owner`, `isOwner`, `hasPermission`, `can(`, gates, policies, scopes, `grantedPermissionKeys`) and hold them with a test that walks them.
+
+**Second half** (on the ground of `base`): `Governance\Acts` (§7 of the architecture: the closed list, its least level, what is never), `Governance\Resolver` answering `Contracts\Capabilities` as the narrowest of person, version, skill, level, policy, hold and budget with the reason in words, `workforce_policies` (what an office forbids or wants approved, by act, class of data, department),
+`workforce_grants` through `ApprovalGate`, `workforce_holds` with asked, confirmed, lifted, what still runs and what it costs; stopping a run, employee, department, schedule, office, source, provider, budget or everything (sources and providers through `ResearchPauses` and what `Ai` has: one switch, not two), going on again with rights asked anew, the warning before the watching of law stops (§16).
+`Governance\ApprovalCenter`: one view over `approvals` with what waits in V4 and V5, by their own rules, with version, evidence, cost, who may decide and why not. New `ApprovalOperation` entries of §11 of the architecture. Pages (group Governance and Control): approvals, an approval, governance (levels, acts, policy, grants), emergency, trail.
+
+Hold by tests: a table of person × version × level × policy × hold worked out by hand; unknown is refused; no act of the never-list by any level, grant, policy, instruction or skill; nobody approves what they asked for, an employee never; content changed after approval; a right, grant or hold that changes between two steps; a late result after a stop is held back; nothing of V1 to V5 stops with an office.

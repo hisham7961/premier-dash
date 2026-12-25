@@ -1,0 +1,22 @@
+{
+    "_": "Who can be cast in the office and what they can wear. An employee keeps three keys of this page (cast, cloth, accent); the server refuses others, the engine draws an unknown one as the first. Nobody here is a portrait of a living person. The files of each stand under `files` once they are made.",
+    "cast": {
+        "w01": { "shape": "woman", "dress": "suit" },
+        "w02": { "shape": "woman", "dress": "suit" },
+        "w03": { "shape": "woman", "dress": "smart" },
+        "w04": { "shape": "woman", "dress": "smart" },
+        "w05": { "shape": "woman", "dress": "suit" },
+        "w06": { "shape": "woman", "dress": "headscarf" },
+        "w07": { "shape": "woman", "dress": "headscarf" },
+        "m01": { "shape": "man", "dress": "suit" },
+        "m02": { "shape": "man", "dress": "suit" },
+        "m03": { "shape": "man", "dress": "suit" },
+        "m04": { "shape": "man", "dress": "smart" },
+        "m05": { "shape": "man", "dress": "smart" },
+        "m06": { "shape": "man", "dress": "smart" },
+        "m07": { "shape": "man", "dress": "gulf" },
+        "m08": { "shape": "man", "dress": "gulf" }
+    },
+    "cloths": ["navy", "charcoal", "sand", "slate", "olive", "burgundy", "ivory", "black"],
+    "accents": ["teal", "white", "sky", "sand", "rose", "silver"]
+}

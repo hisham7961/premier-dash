@@ -1,0 +1,18 @@
+# `cast` — the people of the office
+
+Paragraphs: §21 (personas), §23.1, A4, §28.14. Read `backend/resources/js/office/{README.md,contract.js,engine.js}`; `cast/index.js` is a plain first version of your part, kept to its door. `space` and `move` build their parts at the same time in theirs. Rows `--list cast`.
+
+**What the owner wants**: professional people, realistic in proportion, material and movement, serious and elegant, small on the screen but good from near. Not cartoon, cube, pixel or toy. Original: nobody's likeness.
+
+**Where to take it from**: Microsoft Rocketbox, MIT (`/home/user/microsoft/microsoft-rocketbox`, a clone without files: `git show HEAD:<path> > file` fetches one). People `Assets/Avatars/Professions/Business_*`, `Assets/Avatars/Adults/*` (`Male_Adult_19`, `Male_Adult_15` in the dress of the Gulf), `_facial.fbx` with visemes and expressions, textures as TGA;
+movements `Assets/Animations/all_animations_max_motextr_*/{f,m}_*.max.fbx` (`walk_neutral`, `walk_start`, `walk_stop`, `turn_left_90`, `sit_down_table`, `sit_stand_up_table`, `sit_table_idle_neutral`, `work_table`, `work_mid`, `gestic_talk_neutral`, `gestic_listen`, `gestic_presentation`, `documents_idle`, `idle_*`). Previews: `/tmp/claude-0/s/917611822860/scratchpad/cast-look/sheet.png`.
+Read `LICENSE` and the readme there first and write down in `backend/resources/office/NOTICES.md` what was taken, from which revision, what was changed, with the notice the licence asks for. Where a head goes back to a photographed person, or it is not known, the head is changed until it is nobody: mix several heads of the same shape, change proportions, skin, brows, hair.
+
+**How**: scripts under `tools/office/cast/` that anybody can run again (Blender as a Python package: `python3 -m venv /tmp/premier-v4/blender && … pip install bpy`; sources and work files stay outside the repository). For each key of `resources/office/cast.json` a glTF with quantised numbers and WebP or JPEG textures beside it, three levels (about 9,000, 3,500 and 1,000 triangles), one skeleton for all, cloth and accent coloured by a mask at run time.
+At least two women with a headscarf made here, two men in the dress of the Gulf. Everything of the people, movements included, at most 8 MB; what the first picture needs at most 3 MB.
+
+**At run time** (`cast/`): loading and sharing, one figure of a key cloned for many; going over from each action into the next without a jump (feet do not slide: `pace` is what the walking clip covers); layers: head and eyes to a point within what a neck can do, small life at rest (breath, weight, glance, blink) from a seed; hands on the desk and at the keys, `sitting(height, table)` fits seat and arms;
+the face: blink, a slight expression, the mouth by `voice` (openness and, where the page can tell it, shape), said plainly in the readme for what it is: lips that follow the sound, not a reading of words. Levels of detail by `px`, figures far away or unseen moved less often or not at all, a missing file gives a plain figure and one line of warning. A human colleague and an AI are told apart in a detail that is worn, not by the skin or a glow.
+
+**Prove it**: `node tools/office/look.mjs` (your own scene page beside it if you need one) with pictures of every key from near and from the usual distance, light and dark, of sitting down, walking, typing and talking as a row of moments, laid in `/tmp/claude-0/s/917611822860/scratchpad/office/cast/`; look at them yourself and mend what looks wrong (hands through the table, bent wrists, floating feet, dead eyes).
+Tests without graphics for what can be reckoned (`node --test`): every key and action has its file, sizes and triangles within bounds, going over between actions, seeds.

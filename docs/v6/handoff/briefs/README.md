@@ -1,0 +1,13 @@
+# The pieces of V6
+
+Each file is one engineer's work: worktree `/tmp/premier-v4/wt/<piece>`, database `pd_<piece>`, rows `python3 tools/v6/matrix.py --list <piece>`. Read `../RULES.md`, then `../../ARCHITECTURE_AND_REUSE.md`, then the brief with what it names, then the paragraphs of
+`docs/specifications/MASTER_V6.md` it names. The rows are the short form; the paragraph is what is asked. Never more than eight engineers at a time.
+
+| Wave | Pieces |
+|---|---|
+| A, the ground | `base` (first its ground, then staff and orders), `gov` (first the ceiling), `shell`, `cost`, and the engine: `cast`, `space`, `move` |
+| B, the engines and their pages on the web | `skills`, `work`, `studio`, `memory`, `academy`, `quality`, `perf`, `talk`, `ops`, `people`, `office` |
+| C, the phone and the seams | `phone1` … `phone4`, `seams` |
+| D, the gate | `proof` |
+
+Migrations carry the day `2027_07_<nn>` of the brief. A piece of wave B builds server and web; the phone pages of all pieces are built in wave C on the same addresses, so an answer carries everything a small screen needs (words in the reader's language, states, links as page id and record).

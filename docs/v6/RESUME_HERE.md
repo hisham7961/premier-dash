@@ -1,0 +1,23 @@
+# V6: where the work stands, for whoever goes on
+
+Read this first, then `IMPLEMENTATION_TRACKER.md` beside it. Everything needed to go on from another account or machine is in the repository; nothing here depends on a conversation.
+
+**What is asked**: `docs/v6/OWNER_DIRECTIVE.md` (the owner's order, word for word) and `docs/specifications/MASTER_V6.md`. Branch `claude/v6-ai-workforce`, begun from the verified `main` at `d52fdb57`. Not to be merged into `main` and not to be deployed without the owner's own word.
+
+**How it is built**
+
+| What | Where |
+|---|---|
+| The design, the contracts between the pieces, the tables, the threats | `docs/v6/ARCHITECTURE_AND_REUSE.md` |
+| Every requirement as a row, its piece, its state and evidence | `tools/v6/requirements.txt`, `tools/v6/delivered.json`, `python3 tools/v6/matrix.py`, `docs/v6/REQUIREMENT_COMPLETION_MATRIX.md` |
+| Rules for whoever builds, one brief a piece, what is there already | `docs/v6/handoff/RULES.md`, `docs/v6/handoff/briefs/`, `docs/v6/handoff/reuse/README.md`, `docs/v5/handoff/reuse/` |
+| How several engineers are led side by side | `tools/v6/lead/` (scripts of the lead), `tools/v4/lead/` (work trees, taking in, checks, sending) |
+| The office engine | `backend/resources/js/office/README.md`, `node tools/office/look.mjs` |
+| What the owner has to decide later | `docs/v6/OWNER_DECISIONS.md` |
+
+**To go on**
+
+1. `python3 tools/v6/matrix.py --count` and `--list <piece> --open` say what is missing. The tracker says which piece is where.
+2. A machine for it: PHP 8.3, PostgreSQL 16, Redis, Node 22, Flutter 3.50; `README.md` says how it is set up. The lead's scripts expect their work in `/tmp/premier-v4` and make one work tree and one database for each piece (`tools/v4/lead/mkwt.sh NAME`).
+3. Not more than eight engineers at a time, short briefs, little printed: token use was the owner's one complaint.
+4. Whatever is finished is joined, checked and pushed at once (`tools/v4/lead/ship.sh`), and the tracker and this page say so.

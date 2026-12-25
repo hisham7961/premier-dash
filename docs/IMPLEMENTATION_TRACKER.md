@@ -496,3 +496,25 @@ Deploy, repair the owner's mirror, pay for anything outside, put a legal rule in
 
 The merge waited for that word as well. The owner gave it on 25 December 2026, and `main` was moved by a fast-forward from
 `fb44e9e6` to the commit that says so here: the tree of `97bd4ccf`, with documents alone changed.
+
+## 12. V6, the AI Workforce Center
+
+The specification is [`docs/specifications/MASTER_V6.md`](specifications/MASTER_V6.md), the owner's order for it [`docs/v6/OWNER_DIRECTIVE.md`](v6/OWNER_DIRECTIVE.md). It is built on the branch `claude/v6-ai-workforce`, from `main` at `d52fdb57`.
+Whoever goes on begins with [`docs/v6/RESUME_HERE.md`](v6/RESUME_HERE.md). The course of the work is in [`docs/v6/IMPLEMENTATION_TRACKER.md`](v6/IMPLEMENTATION_TRACKER.md), the state of each requirement in
+[`docs/v6/REQUIREMENT_COMPLETION_MATRIX.md`](v6/REQUIREMENT_COMPLETION_MATRIX.md) (`python3 tools/v6/matrix.py --count`).
+
+| Milestone | Pieces | State |
+|---|---|---|
+| M0, baseline | `lead` | Design, contracts, rows and briefs stand |
+| M1, identity and organisation | `base`, `people` | Begun |
+| M2, Studio and skills | `studio`, `skills` | |
+| M3, orchestration | `work` | |
+| M4, governance, budgets, stopping | `gov`, `cost` | Begun |
+| M5, memory and Academy | `memory`, `academy` | |
+| M6, people and AI, meetings | `people`, `talk` | |
+| M7, performance, quality, reliability | `perf`, `quality`, `ops` | |
+| M8, the center and its tower | `shell`, `ops`, `phone1` … `phone3` | Begun |
+| M9, the Virtual Office Engine | `cast`, `space`, `move`, `office`, `phone4` | Begun |
+| M10, final proof | `proof`, `lead` | |
+
+Nobody without the owner's word: joins V6 into `main`, deploys, turns the workforce on, sets a budget for words of a model or paid research, begins V7.

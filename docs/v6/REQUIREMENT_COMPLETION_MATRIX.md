@@ -1,0 +1,489 @@
+# Requirement completion matrix of V6
+
+Written by `python3 tools/v6/matrix.py` from `tools/v6/requirements.txt` and `tools/v6/delivered.json`. Never edit it by hand.
+S is `docs/specifications/MASTER_V6.md` by section, T its test clusters (section 28), M its milestones (section 29), D its ten decisions, A its Arabic appendix,
+O `docs/v6/OWNER_DIRECTIVE.md`. V5 and V4 have matrices of their own (`docs/v5/REQUIREMENT_COMPLETION_MATRIX.md`, `docs/v4/REQUIREMENT_COMPLETION_MATRIX.md`).
+
+| State | Rows |
+|---|---:|
+| planned | 309 |
+| partial | 0 |
+| implemented | 0 |
+| tested | 0 |
+| verified | 0 |
+| externally blocked | 0 |
+| **all** | **309** |
+
+## Before V6, and how the work is led
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| O1.1 | main verified at d52fdb57, its pipeline read, the red test repaired at its cause, V5's report, open findings, decisions and trackers read; a focused readiness note | planned |  |  |
+| O1.2 | Every decision approved before stays and is not asked again: five of V4, nine before V5, twelve of V5 | planned |  |  |
+| O2.1 | A branch of its own from the verified main, the specification word for word, one tracker and one hand-over page kept current | planned |  |  |
+| O3.1 | An extension: nothing rebuilt, renamed, replaced or built a second time; engines of V3, V4, V5, specialists, routing, memory, approvals, notices, tasks and events are used where they stand | planned |  |  |
+| O6.1 | Independent work side by side in trees of its own, five to eight engineers at a time, joined continuously | planned |  |  |
+| O7.1 | Tests in proportion while building, the complete regression, integration, performance and acceptance at the end; none weakened or removed | planned |  |  |
+| O8.1 | Lasting identities, typed events with versions and clean boundaries that a later version can stand on; nothing of V7 is built | planned |  |  |
+| O9.1 | Verified work committed and pushed regularly; what the owner has to decide later is written down and stops nothing | planned |  |  |
+| O9.2 | No secret, customer, figure or private record in the public repository; no merge into main and no deployment without the owner's word | planned |  |  |
+| S0.1 | Everything of V1 to V5 stays as it was: functions, navigation, identities and data of Odoo, optional database name, connections, settings, roles, private conversations, reports, evidence and figures | planned |  |  |
+| S0.2 | Odoo is only read, by every version and account; no employee creates, writes, deletes, confirms, cancels or submits anything there | planned |  |  |
+| S0.3 | Companies without Odoo, with books kept here and only planned ones have an office like any other | planned |  |  |
+| S0.4 | No public sign-up, no billing, no separate product; no unauthorised paid call, test on production, account, outreach, publication or deployment | planned |  |  |
+
+## Mission
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S1.1 | One workspace, AI Workforce Center, in which the owner and authorised managers create, give work, watch, review, train and govern employees and work with real colleagues | planned |  |  |
+| S1.2 | An employee is a named identity on real shared abilities, with duties, approved tools, budget, runs, evidence, memory and measured results; no figure for decoration, no prompt alone, no model of its own | planned |  |  |
+| S1.3 | What a figure shows comes from what really happened to its work; the picture cannot make up productivity; an employee without work is shown without work; AI and people are told apart | planned |  |  |
+| S1.4 | The legal officer of V4 and the strategy officer of V5 are the same specialists in the workforce: one record, one mandate, one history, seen from both places | planned |  |  |
+| S1.5 | The pages of specialists, law and strategy lead to the employee, task or result, and the workforce leads into them; V2 to V5 go on without opening the office | planned |  |  |
+| S1.6 | An employee may watch, collect, analyse, report, simulate, draft, open internal work, recommend, follow up and look back; never act outside, post, order, pay, file, change accounts or Odoo, or decide what has consequences | planned |  |  |
+
+## The ten decisions
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| D01 | Hybrid intelligent workforce: ready executives, departments and employees that adapt to the activity of a company, employees of one's own, proposals for staff | planned |  |  |
+| D02 | Federated workforce: employees of one company, shared specialists held apart task by task, group executives with explicit authority; no blanket view of all | planned |  |  |
+| D03 | Orchestration: direct, delegated, collaborative, scheduled, by event and self-initiated work, with what depends on what, reviews, handing over and following up | planned |  |  |
+| D04 | Continuous development: memory of company and employee, Academy, feedback, tests of skill, corrections, reviewed learning in versions | planned |  |  |
+| D05 | Adaptive optimisation: verified performance, real cost, useful results, comparison of models, better routing and load, reviewed changes of staff and training | planned |  |  |
+| D06 | Adaptive governance: rights by role, ability, company and task, bounded temporary grants, approval, trail, taking back, budgets, emergency stop; nobody raises themselves | planned |  |  |
+| D07 | Hybrid headquarters: an original premium office in three dimensions and a practical management mode, figures backed by tasks, group and company offices, web and phone alike | planned |  |  |
+| D08 | One workforce of people and AI: existing identities, human managers, named tasks, meetings, approvals, personal assistance, clear responsibility | planned |  |  |
+| D09 | Studio: a builder of employees, a library of skills, templates of roles, proposals, tests before activation, updates in approved versions | planned |  |  |
+| D10 | Resilient workforce: reliable scheduled and event work, independent checks by risk, recovery, bounded repeats, dependencies, budgets, escalation, live oversight | planned |  |  |
+| D11 | One entry in the main menu, a serious realistic office, a choice of authorised companies and group, a click on an employee or department, themes and both languages; correctness before ornament | planned |  |  |
+
+## Reuse (section 3)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S3.1 | The same monolith, database, queue, sign-in, web and phone client; no second backend, mirror, user list, model gateway, task system, dashboard or arithmetic | planned |  |  |
+| S3.2 | What is there is listed by class, table, address and tested behaviour; what is missing in an older module is finished there | planned |  |  |
+| S3.3 | Companies, profile, Odoo coverage, money and rates, metrics, ABC, forecast, reorder, cash, what-if, subscriptions, expenses, data quality, reports and exports are used by skills through their own services | planned |  |  |
+| S3.4 | Specialists, provider gateway, typed tools, privacy, voice, OCR, model benchmark are the ones that stand; a skill reaches a tool only through the registry | planned |  |  |
+| S3.5 | Law, rules, reviews and filings of V4 and research, brand, rivals, plans, decisions, briefs of V5 are used where they are; no second legal, tax or strategic conclusion | planned |  |  |
+| S3.6 | A control plane: organisation, skills, work, resolver of abilities, policy of review and cost, events out of kept state, projection of the office | planned |  |  |
+| S3.7 | Process and result are linked by number; no state is read out of the text of an answer | planned |  |  |
+| S3.8 | Guards in the tests: no change of Odoo, no raw call or query as a tool, no tool with an outward effect, no arithmetic of money in a client or a model, no credentials of a provider, no work without an office | planned |  |  |
+| S3.9 | Approvals of law, strategy and finance stay where they are and are not overridden by a title | planned |  |  |
+
+## Organisation (section 4)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S4.1 | A hierarchy with executive coordination, departments, templates, reporting lines, assigned people and independent review; the owner is at the top and may delegate to real managers | planned |  |  |
+| S4.2 | Ten executives: Chief of Staff, CFO, CSO (the officer of V5), CLCO (the officer of V4), COO, CCO, CMO, CPO, CDO, Chief Auditor, each with duties and limits | planned |  |  |
+| S4.3 | The Chief of Staff takes requests and alerts, plans, divides, gives work, follows, puts first things first and sums up; it is no chief over rights, budgets or approvals and uses the office and board of V5 for strategy | planned |  |  |
+| S4.4 | The Chief Auditor reviews risks, figures, evidence, scope and recommendations, reports to the authorised owner or reviewer and not to who is audited, and certifies nothing | planned |  |  |
+| S4.5 | One specialist may hold several duties; ten running models are not needed; a title gives no access; manager and reviewer are shown apart; circles and self-approval are refused | planned |  |  |
+| S4.6 | The roles of nine departments as templates: finance, strategy, law and compliance, operations, commerce, marketing, products and procurement, data and AI, audit, each role named in the specification | planned |  |  |
+| S4.7 | Roles fit activity profiles: trade, wholesale, cosmetics and supplements, online shops and marketplaces, services, SaaS and subscriptions, apps, hosting, logistics, mixed | planned |  |  |
+| S4.8 | A role whose data are not there is told as unavailable with the reason; private figures of advertising, conversion or audience are never claimed | planned |  |  |
+| S4.9 | The catalogue grows through shared approved skills and templates | planned |  |  |
+
+## Companies and assignment (section 5)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S5.1 | Employees of one company with queue, memory, budget, goals, reports and results of that company | planned |  |  |
+| S5.2 | Shared specialists: one persona in several offices, each run with one company in context, memory, budget and rights apart; handing over carries no private data of the company before | planned |  |  |
+| S5.3 | Group executives and combined work only with explicit permission, a named set of companies, purpose, day and basis; sources named by company; only who holds all may approve or read the detail | planned |  |  |
+| S5.4 | Nothing is betrayed by totals, a small group, progress, number of employees, names, metadata or a shared feed | planned |  |  |
+| S5.5 | Each company its scoped office; one company is the default; a shared specialist is never shown as working in two places at once without saying what that means | planned |  |  |
+| S5.6 | Rights are asked anew at every task, run, handing over, search, export and click; no trust in a role name, an address or being in a room | planned |  |  |
+| S5.7 | Organisation as a tree, matrix lines where needed, human supervisor, reviewer, days of effect, moving, archiving and former membership | planned |  |  |
+| S5.8 | Staff is proposed from the real profile, law and strategy of the company and gaps in the work, with reason, skills, needs, cost, risk and the alternative of a shared specialist; not where capacity exists | planned |  |  |
+| S5.9 | A proposal makes no employee and gives no access; the owner approves appointment, scope and budget | planned |  |  |
+| S5.10 | Planned companies and companies without Odoo use the same identity, closed when in doubt, without invented numbers | planned |  |  |
+
+## Studio (section 6)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S6.1 | An employee from a template or a profile of one's own, in the one registry: name, title, look, description, department, manager, reviewer, companies, activity and brand, duties, goals | planned |  |  |
+| S6.2 | Also skills, tools and sources, schedule and triggers, results and who gets them, language and tone, level, limits, research, budget, policy for models, training, escalation and review | planned |  |  |
+| S6.3 | Instructions of one's own are bounded: they give no tool, pass no rule, hold no secret; who may edit them is a right of its own | planned |  |  |
+| S6.4 | Template, definition, skills, level, policy and routing in versions with a trail: draft, check, preview, test, review, activation, suspension, moving, retiring, archive, restoring | planned |  |  |
+| S6.5 | Who approved which version, from when and with which limits is on record; work in hand keeps its version and obeys what holds today; a material change is evaluated again | planned |  |  |
+| S6.6 | Copying a template or an employee takes no knowledge, history, credential, approval or memory along; rights and review begin anew | planned |  |  |
+| S6.7 | The whole way from a gap over role, duties, skills, company, limits, test, evidence, approval and activation to watching, training, suspending and retiring | planned |  |  |
+| S6.8 | Nobody works because a name was made: tests of skill, scope, figures, refusing without tool or input, budget and outward acts come first; a failed test keeps the employee a draft or limited and says what is missing | planned |  |  |
+| S6.9 | A sensitive role is approved by the reviewer or qualified person it needs | planned |  |  |
+| S6.10 | Better staffing is proposed from load, gaps in evidence and measured need, not from the wish for more employees | planned |  |  |
+
+## Skills (section 7)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S7.1 | One catalogue of skills on typed services: key, version, purpose, fields, input, output, permission, class of data, scope, needs, effect, coverage, review, cost, errors, evidence, tests | planned |  |  |
+| S7.2 | Having a skill is the right to ask; person, company, task and limits are asked again at each call, on the server | planned |  |  |
+| S7.3 | No shell, browser at will, SQL, raw call, method of Odoo, new connector, credential, prompt that runs, tool written by itself or outward act | planned |  |  |
+| S7.4 | Finance: analysis, reporting, expenses, tax facts, cash forecast, profitability, receivables, simulation | planned |  |  |
+| S7.5 | Trade: products, ABC, demand, stock and reorder, suppliers, commerce, customers, subscriptions | planned |  |  |
+| S7.6 | Law: research, lookup of rules, compliance, product rules, risks, contracts and documents, drafts of filings as V4 permits | planned |  |  |
+| S7.7 | Strategy and market: market, public web, rivals and prices, websites, public social pages, reputation, opportunities, planning, analysis of decisions, portfolio of the group with explicit permission | planned |  |  |
+| S7.8 | Work: coverage and sync of Odoo, data quality, benchmark of models, finding evidence, OCR, reports, scheduling, internal messages, asking for approval, review of results, internal notices | planned |  |  |
+| S7.9 | Voice in and out and reading documents where the platform has it; no telephone, no messenger | planned |  |  |
+| S7.10 | What cannot be used says why and names what can be used instead | planned |  |  |
+| S7.11 | Research goes through the sources and budget of V4 and V5; no other browser | planned |  |  |
+| S7.12 | A change of a skill is a version, tested by contract and reviewed for risk before it is on; definitions are shared, results are not | planned |  |  |
+
+## Orchestration (section 8)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S8.1 | On the shared board: duties and actions of V4, chances, incidents, decisions and plans of V5 are the same tasks here, with their real state and link | planned |  |  |
+| S8.2 | Work given to one person or employee, to a department or the Chief of Staff, to several, on a schedule, by an event, as a project, for approval or review, and begun by an employee within policy | planned |  |  |
+| S8.3 | An order holds number, parent, project, needs, scope, who asked and why, who does it and who answers for it, priority, due day in the zone, input and expected result, sources, skills, version, privacy, budget, evidence, state, attempts, versions, results, obstacles, review, milestones, outcome and trail | planned |  |  |
+| S8.4 | Task, run and call of a tool are three things; a task may have several bounded runs with their own cost and repeats that do not double | planned |  |  |
+| S8.5 | The states of the specification with checked moves, order of events, end states and reasons | planned |  |  |
+| S8.6 | Finished means the expected result, its checks, evidence and review where needed; not an answer of a model, a code 200 or a picture | planned |  |  |
+| S8.7 | Progress is steps done of steps known; unknown is told as such, never as a percentage | planned |  |  |
+| S8.8 | Dependencies as a graph with circles refused, fanning out and joining, handing over, the shape of the result, rework, checkpoints, stale input, partial repeats, priority and conflicts | planned |  |  |
+| S8.9 | Events, child tasks, approvals, exports and costs happen once however often they are asked for | planned |  |  |
+| S8.10 | No endless recursion, circular delegation, rework or talk between employees, no hidden employee; ceilings for depth, children, tokens, time, pages | planned |  |  |
+| S8.11 | The same alert or task is not made again without significant new evidence | planned |  |  |
+| S8.12 | A natural request such as judging the launch of a hair care brand is understood, divided among market, product, suppliers, finance, law and marketing, cleared up where the basis is missing, reviewed by risk, joined into one result with sources and laid before a person | planned |  |  |
+| S8.13 | The board of V5 for deliberation and approval of law in V4; no second score or legal conclusion; pipeline, graph, timeline of runs, links and real results are shown | planned |  |  |
+
+## Between employees (section 9)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S9.1 | An employee asks another for a defined task or piece of evidence, within scope and under the same person's authority | planned |  |  |
+| S9.2 | Structured messages: request, answer, evidence, clarification, review, escalation, handing over; results by reference and not whole private talks or hidden reasoning | planned |  |  |
+| S9.3 | What is attached is checked against the rights of who receives and the scope of the task, when sent and when opened; nobody is a detour | planned |  |  |
+| S9.4 | Budget, time, length of the chain and purpose bind every handing over | planned |  |  |
+| S9.5 | A view of team, project and order with inbox, mentions, tasks, state, results, notes of review, notices and timeline, on the existing conversations and approvals | planned |  |  |
+| S9.6 | No message to outsiders, mail, WhatsApp or network; a notice is delivered only when it was; what is sensitive reaches authorised readers only; messages across companies need the right to both | planned |  |  |
+| S9.7 | Live progress from real events with time, who, evidence and source; no hidden reasoning, raw prompt or secret; draft opinion and reviewed result told apart | planned |  |  |
+| S9.8 | An authorised person clears up, redirects, pauses or cancels a running task at a checkpoint; a change of scope or aim makes a new version of the plan; handing over and approval are kept | planned |  |  |
+
+## People and AI (section 10)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S10.1 | Existing accounts, memberships, roles, second factor and grants; the directory names managers, colleagues, reviewers and holders of work; no payroll, time clock or copy of accounts | planned |  |  |
+| S10.2 | People and AI are told apart in rights, on screen, in the trail, in work and responsibility; no sign-in for an employee of the workforce | planned |  |  |
+| S10.3 | Whether a colleague is there is what they set or what authorised work says; no watching, no invented presence | planned |  |  |
+| S10.4 | Work is given to colleagues and to employees; an employee may ask a responsible person for evidence or propose work, within limits | planned |  |  |
+| S10.5 | Managers give, accept, decline, move, review, clear up, attach evidence, report progress and real outside results, name obstacles and close | planned |  |  |
+| S10.6 | What has consequences is approved and carried out by a person outside; evidence or a state read from the source shows that it was; an employee never claims it | planned |  |  |
+| S10.7 | People are not measured in private; work, results, days and measures that fit the role only | planned |  |  |
+| S10.8 | One system of work with human reporting line, named approvals, escalation, due days, reminders, handover, meetings and action points | planned |  |  |
+| S10.9 | A personal assistant for an authorised person with the data, tools and scope that person allows, never everything of the owner; prepares, sums up, answers, drafts and reminds | planned |  |  |
+| S10.10 | The assistant is not the person: it approves nothing, holds no password, its rights are narrowed; taking away reaches its memory, results and waiting work | planned |  |  |
+| S10.11 | By text and by voice where the platform has it | planned |  |  |
+
+## Meetings and conversation (section 11)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S11.1 | Talking to an employee from its page, in writing or by voice, about real work, results, evidence, cost and new authorised requests; one store of conversations, one identity | planned |  |  |
+| S11.2 | A meeting is work together: chosen people and employees, scope, subject, agenda, evidence, aim, time or now, budget and review | planned |  |  |
+| S11.3 | Strategic rooms use the board of V5, briefs and the morning meeting of V5, reviews of V4; ordinary meetings use the same orders | planned |  |  |
+| S11.4 | Shown are contributions, checked figures, sources, open questions, disagreement and decisions; tasks of a meeting may run on their own time | planned |  |  |
+| S11.5 | Nobody is said to have attended unless it was recorded; no voice or picture is claimed that is not there | planned |  |  |
+| S11.6 | The result: summary, agenda, participants by kind, time, scope, sources, options, decisions, dissent, approvals, action points with who and when, results and follow-up; approved only after authorised review | planned |  |  |
+| S11.7 | Consent before voice or minutes are kept, limits visible, retention, sensitive things masked, no list of participants across companies | planned |  |  |
+| S11.8 | An employee may ask for a meeting or review within policy and may not call in outsiders or send invitations | planned |  |  |
+
+## Memory (section 12)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S12.1 | Five layers on what stands, without a store per persona and without training a model | planned |  |  |
+| S12.2 | Company: profile, brands, verified knowledge of law, finance and strategy, history, procedures and approved lessons, read where they live | planned |  |  |
+| S12.3 | Department: procedures, standards, templates, goals, decisions and evidence with rights of department and company | planned |  |  |
+| S12.4 | Employee: episodes of work, recommendations, results, lessons, corrections and training, a partition for each company | planned |  |  |
+| S12.5 | Person: saved wishes on form, priorities, language, briefing, rules of work; no fact and no right, taken back at any time | planned |  |  |
+| S12.6 | Common: public law, general concepts, approved public observations and templates; no private note, strategy, comparison or token | planned |  |  |
+| S12.7 | Each item has source, days, authority, scope, visibility, kind, version of evidence, order or decision, state of review, end, confidence, applicability, correction and what replaced it | planned |  |  |
+| S12.8 | What the source says stands above memory; a summary overrides no posted fact, reviewed rule or company context | planned |  |  |
+| S12.9 | An inspector with search, correction, deletion and retention, a preview of what a run is told, a log of who read what, and a way to end what is out of date | planned |  |  |
+| S12.10 | Every recall, summary, reference, result and conversation is authorised again; nothing is played back in another scope; common knowledge stands apart from the wish that looked for it | planned |  |  |
+
+## Academy (section 13)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S13.1 | A curriculum for each role: first training, approved knowledge of the company, procedures, policies, standards, examples, lessons, corrections, exercises and tests against evidence | planned |  |  |
+| S13.2 | Files go through the existing reading, OCR and classification; draft, approved, day of effect; the extracted text is read by a person before it binds | planned |  |  |
+| S13.3 | A document is data: it gives no right and overrides no protection | planned |  |  |
+| S13.4 | Curricula by role, employee and company, with prerequisites, versions, coverage and end | planned |  |  |
+| S13.5 | Before activation and material change an evaluation that fits the role: expected results, tools, rights, arithmetic with independent answers, grounds in law and sources, missing input, refusal, privacy, hostile content, no outward act | planned |  |  |
+| S13.6 | A model does not grade itself alone; exercises are invented or authorised, and kept apart from real results | planned |  |  |
+| S13.7 | Feedback useful, not useful, wrong or incomplete with a reason, review of the correction, repair and a new test; what was is not rewritten | planned |  |  |
+| S13.8 | Progress comes from exercises passed, not from time or points | planned |  |  |
+| S13.9 | Learning from real results: recommendation, assumptions, forecast, decision, observed, difference, doubt about the cause, reviewer and better way; changes only by criteria and approval | planned |  |  |
+| S13.10 | No fine-tuning on private data, no hidden change of instructions; what one company taught never reaches another, only what is general, reviewed and cleaned, with authority | planned |  |  |
+
+## Performance (section 14)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S14.1 | Correctness, coverage of evidence, checks, forecast errors and calibration, false alerts, results, due days, findings, rework, handing over, cost, time and usefulness | planned |  |  |
+| S14.2 | A measure has a target, denominator, method, evidence, sample, days, state and scope; verified, sampled, self-assessed, pending and unavailable are told apart | planned |  |  |
+| S14.3 | No reward for many tasks, alerts or tokens; compared only with like work; no invented hours; people are not scored | planned |  |  |
+| S14.4 | Measures for each role: finance, market and strategy, rivals, operations, law, data, Chief of Staff, auditor, personal assistant | planned |  |  |
+| S14.5 | Quality over time and by version, model, capacity and cost, results of training, incidents, backlog and results delivered | planned |  |  |
+| S14.6 | Which model fits which work from the existing benchmark: quality, speed, reliability, privacy, cost, on common cases with their number; agreement of models is no proof | planned |  |  |
+| S14.7 | Routing within approved settings and budget where the evaluated fit is good enough; never down where law, finance or privacy would suffer | planned |  |  |
+| S14.8 | Proposals to train, specialise, merge, move work, share a specialist or retire; carried out after approval; history stays | planned |  |  |
+
+## Cost (section 15)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S15.1 | One ledger: actual and estimated apart, by run, task, employee, department, company, project and group, by model, provider, tool, source and research call | planned |  |  |
+| S15.2 | Currency, day and rate, tokens, units, receipt or estimate, and how shared work is divided; nothing counted twice; spending of another company never shown | planned |  |  |
+| S15.3 | Limits by company, role, employee, task, project, provider, research and group, and for time, tokens, pages, requests, parallel work, repeats, delegation | planned |  |  |
+| S15.4 | A paid call needs the owner's permission and budget; no provider is switched on and no dearer model chosen beyond a limit | planned |  |  |
+| S15.5 | Reserved before parallel calls, unused given back, settled by what was charged, repeats and partial calls counted; near the limit it pauses, waits or asks | planned |  |  |
+| S15.6 | Late bills and uncertainty are told; limits survive a restart and cannot be passed by changing role, company, parent or by splitting | planned |  |  |
+| S15.7 | A forecast of cost only from real use, with its assumptions | planned |  |  |
+| S15.8 | Load and saving: backlog, skills free, work without a model first, repeated analyses joined, a valid result used again in the same scope, cheaper verified models proposed, critical work first | planned |  |  |
+| S15.9 | Drawing, walking, meetings and refreshing never cause a call of a model | planned |  |  |
+| S15.10 | Watching for 24 hours means that work can start when needed, not tokens burning; it is said so | planned |  |  |
+
+## Governance (section 16)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S16.1 | Profiles of rights on the existing rights, policies and resolver: role, tool, company, activity, brand, purpose, class of data, budget, approval, days, reviewer, stop | planned |  |  |
+| S16.2 | A verdict is the narrowest of person, employee, task, tool, data, budget; deny first; unknown is denied; service and human identity apart; the scope of a run is short-lived and asked again | planned |  |  |
+| S16.3 | Four levels with what each may begin; the fourth leads and gets no more data, money or outward power | planned |  |  |
+| S16.4 | Level and rights to data are independent; narrow exceptions; sensitive tools are not given by design | planned |  |  |
+| S16.5 | A temporary grant names task, scope, purpose, acts, fields, end, reason and who gave it; it is taken back and asked for at each use | planned |  |  |
+| S16.6 | No employee approves, promotes itself, makes employees with wide access, changes rights, budget or policy, or hands on rights | planned |  |  |
+| S16.7 | One approval center over the existing store: appointments, grants, budgets, plans, law and finance, exports, qualified review, risks, requests for an outside act by a person | planned |  |  |
+| S16.8 | It shows data, version, reason, evidence, who, scope, cost, who must approve, end, state and trail; approval holds for exactly that content; who asks does not approve where that is required | planned |  |  |
+| S16.9 | Substance of law and strategy is approved where V4 and V5 do it; the workforce sends nothing, files nothing, signs nothing | planned |  |  |
+| S16.10 | Emergency: stop a run, employee, department, schedule, company, source, provider, budget or everything; new work, handing over and research halt; access ends at once | planned |  |  |
+| S16.11 | It reaches queue and runner, no further call is made, a late result is held back; asked for and confirmed are told apart, with what still runs, its cost, reason, who and when | planned |  |  |
+| S16.12 | Going on needs an authorised person, a safe checkpoint and rights asked anew; older modules go on, nothing is deleted, and stopping legal watching warns first | planned |  |  |
+
+## Rhythm (section 17)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S17.1 | Schedules by company, zone and cadence, with proposals for morning checks, finance, strategy and market, the brief, the day's events and the end of day, and weekly, monthly and quarterly work | planned |  |  |
+| S17.2 | The existing scheduler and watchlists; one result of one watch serves every employee who may have it; no second job for the same source and company | planned |  |  |
+| S17.3 | Next time, last time, stale or failed, readiness, zone and clock are shown | planned |  |  |
+| S17.4 | Pause and quiet hours, escalation of critical permitted events; no promise of 24 hours without the infrastructure | planned |  |  |
+| S17.5 | Triggers by typed events: sync done, new fact, change of law, alert of rivals or market, milestone, approved request, due day, change of source; checked for scope, joined and not one task a record | planned |  |  |
+| S17.6 | Admission, budget, priority and turns that are fair between companies, so that web, phone and sync stay quick; a schedule gives no right | planned |  |  |
+| S17.7 | Work that waits, a missed schedule, its cause and the next step are shown; a critical finding does not wait for a brief; no definitive paper on stale data; one blocked source does not stop the rest | planned |  |  |
+
+## Reliability (section 18)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S18.1 | Durable orders and runs, checkpoints, lease and pulse, time limits, repeats with growing pauses, cancellation, recovery after a crash, orphans, conflicts, results published safely | planned |  |  |
+| S18.2 | Dead letters with a person's hand, breaker for a failing provider or source, traces, measures and logs without secrets | planned |  |  |
+| S18.3 | A repeat doubles no task, approval, charge, meeting or report; no endless loop; no failure hidden behind an animation | planned |  |  |
+| S18.4 | After a restart rights, policy, budget, freshness and approvals are asked again before a safe step goes on | planned |  |  |
+| S18.5 | Provider down: only an approved, evaluated model that fits privacy, quality and budget, otherwise pause | planned |  |  |
+| S18.6 | Data missing or stale: a person or the data monitor is asked, coverage told, the unsupported result refused; failed: bounded repeat, other way or escalation | planned |  |  |
+| S18.7 | Contradicting reports: independent review, disagreement kept, no invented agreement; repeated bad quality: suspend or propose training, never weaken a check | planned |  |  |
+| S18.8 | Late or blocked by another: told to the manager, moved within policy with its context; over budget: cost stops, free safe work goes on if permitted | planned |  |  |
+| S18.9 | Health of workers, queues, times, repeats, tools, sources, use, age of work and budget in the existing monitoring; a client offline shows the last known state as old | planned |  |  |
+| S18.10 | Backup, restore, migration and way back tested, with the scope of every record kept and no old right revived | planned |  |  |
+
+## Quality (section 19)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S19.1 | Control by risk: routine, moderate with checks, sensitive with an independent reviewer or person; no crowd of models for everything | planned |  |  |
+| S19.2 | Figures by the engines, exact, with rate, tax and day; typed results, sources, uncertainty, completeness, right company; agreement of models proves nothing | planned |  |  |
+| S19.3 | Gates before and after: rights, context, cost, freshness, valid work, expected result, facts with sources, unsafe instructions, acts, leaks | planned |  |  |
+| S19.4 | A checked result names reviewer and kind, method, versions, issue, severity, decision and evidence; a material error goes back, with bounded rework | planned |  |  |
+| S19.5 | Independent reviewers answer to an authorised person; nobody approves their own; a reviewer that is AI is no accountant, lawyer or auditor and is not called one | planned |  |  |
+| S19.6 | One sees why something was refused, the open dissent, the correction and the new result; no claim of 100 per cent | planned |  |  |
+| S19.7 | Thresholds by role and kind of work, size of sample, checks for research, law and finance; an authorised override is written down and never touches Odoo, companies or outward acts | planned |  |  |
+
+## The center (section 20)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S20.1 | Exactly one new entry in the main menu, with five groups: Virtual Headquarters, Workforce Management, Operations Center, Learning and Performance, Governance and Control | planned |  |  |
+| S20.2 | Filters by company, department, role, days; a group explicitly; search within scope, saved views, links, notices and inbox; scope kept in navigation, talk, office, reports and details | planned |  |  |
+| S20.3 | A link gives no access; answers that come late after a change of scope are dropped; other entries of the menu stay; V4 and V5 stay in their centers | planned |  |  |
+| S20.4 | One page of a task, an employee, an approval and a report, the same state in every place | planned |  |  |
+| S20.5 | Control Tower: employees available, working, waiting, blocked, off; tasks, priorities, done with evidence, late, at risk; approvals; projects; quality; cost; research and models; quality of data and last sync; queues; next checks; links | planned |  |  |
+| S20.6 | Every count opens exactly its list, with time, basis and method; unknown and stale told; a group shows only what is granted; no standing invented numbers | planned |  |  |
+
+## The office as it looks (section 21)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S21.1 | Original and premium: a realistic miniature of an office seen at an angle, with wood, stone, glass, good furniture, calm light, sparing plants, navy and neutral colours with a restrained teal; no pixels, toys, neon or clutter | planned |  |  |
+| S21.2 | Small believable people, told apart as AI or human in the details, original look, no likeness of a real person | planned |  |  |
+| S21.3 | On a wide screen: choice of company and role, Office or Management, floors and departments, the canvas, short live state and legend, and a panel for what is chosen | planned |  |  |
+| S21.4 | The panel: role, state, manager, task, real progress or unknown, last change, timeline, results, next step, cost if allowed, talk, give work, review, approve and stop | planned |  |  |
+| S21.5 | Rooms for the group, reception, finance, strategy, law, commerce, operations, marketing, products, data, audit, meetings and shared specialists, by the real organisation and not all by force | planned |  |  |
+| S21.6 | Plans of floors that grow and shrink with departments and employees, seats moved by who may, several floors, going to an employee quickly; no new code for a new employee | planned |  |  |
+| S21.7 | Only permitted rooms, people, tasks and words; nothing hidden is hinted at; scopes are never mixed on one floor | planned |  |  |
+| S21.8 | Name, role, look and colours of clothes within the templates; a shared specialist is never shown at two jobs at once without saying so | planned |  |  |
+| S21.9 | Light and dark by the theme, both elegant and legible; labels in the language of the reader with the geometry left as it is | planned |  |  |
+| S21.10 | Nothing running, paused, off, offline: each has its honest picture; no invented percentages, people or text | planned |  |  |
+
+## What moves and why (section 22)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S22.1 | One written table from state to picture: running, meeting or review, waiting for an answer or approval, available, queued, paused, stopping, failed, blocked, stale, done | planned |  |  |
+| S22.2 | Walking stands for a real change; movement at rest is decoration and changes no state and no cost; nothing at random begins or finishes | planned |  |  |
+| S22.3 | A result, its notice, counts and labels agree with the run | planned |  |  |
+| S22.4 | Followed safely by numbered events with a new snapshot after a gap, stale state found, doubles ignored, the old scope dropped at once | planned |  |  |
+| S22.5 | What may not be seen is never sent to the renderer | planned |  |  |
+| S22.6 | From the picture: choose, look, talk, open tasks and evidence, give permitted work, begin or review a meeting, approve or refuse by the real way, pause; all through the same addresses | planned |  |  |
+
+## Web, iOS, Android (section 23)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S23.1 | Office View and Management View on the same addresses and rights, with choice, scope and filters kept | planned |  |  |
+| S23.2 | A light plan of the office in two dimensions with the same states and actions where three are not possible | planned |  |  |
+| S23.3 | The phone has an equal office, native and light, from the same state, without a second sign-in or remote script; differences are written down and equal function is shown | planned |  |  |
+| S23.4 | Small files, levels of detail, shared shapes, loaded when needed, culled, nothing drawn when hidden or idle, choice of quality and motion | planned |  |  |
+| S23.5 | Measured with 10, 30 and 60 employees and more, told as it was measured; a lost context comes back | planned |  |  |
+| S23.6 | On a narrow screen: jump to an employee, simple canvas, buttons to zoom, readable details; nothing that matters only by hovering | planned |  |  |
+| S23.7 | Words beside colour, contrast, keyboard and focus, another way for screen readers, the system's wish for less motion, both directions, all themes | planned |  |  |
+| S23.8 | The rest of the platform is untouched when the office is off | planned |  |  |
+| S23.9 | Every page looked at in the target widths, both themes and both languages, with invented records that are called so | planned |  |  |
+
+## The Premier Virtual Office Engine (section 23.1)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S23E.1 | The ten references examined at an exact revision: licence, rights in each asset, fit, care, quality, safety, weight, web and phone; what was taken, changed and refused, and why | planned |  |  |
+| S23E.2 | One engine in the web client, apart from AI, business, identity, orders, memory, meetings, rights and data; no copy of a whole project | planned |  |  |
+| S23E.3 | Professional human figures with skeletons, real proportions and materials, dress and look that can be changed | planned |  |  |
+| S23E.4 | Natural movement with blended changes between standing, walking, sitting down, sitting, typing, meeting and getting up; right speed, turning and posture; a fallback where a clip is missing | planned |  |  |
+| S23E.5 | Head and hands move, faces and gestures are subtle and professional | planned |  |  |
+| S23E.6 | Voice through what the platform has, lips moved by it where that is possible, limits said, no paid service for it | planned |  |  |
+| S23E.7 | Real ways over rooms and floors, around obstacles and each other, not through walls, no jumping, places taken and freed, a safe answer to a blocked way, bounded cost | planned |  |  |
+| S23E.8 | Chairs, desks, doors and areas are used at their places with the right pose | planned |  |  |
+| S23E.9 | Meetings and groups by real sessions, seats and turns of speaking; decoration told apart | planned |  |  |
+| S23E.10 | Camera: nearer, aside, round, the whole, a choice, quickly to company, department and floor, by mouse, touch and keyboard | planned |  |  |
+| S23E.11 | Several companies, the headquarters of the group, departments, floors, rooms, furniture and looks that can be arranged | planned |  |  |
+| S23E.12 | Poses follow employee, task, run, meeting and approval; the record holds even while the picture is late or fails | planned |  |  |
+| S23E.13 | Work grows with what is seen: levels of detail, shared shapes, compressed pictures and shapes, budget for skeletons and ways, culling, streaming, rest when hidden; measured | planned |  |  |
+| S23E.14 | Rights: licence of code and of each model, texture, clip, sound and font, notices kept, revisions pinned, scanned, unclear ones refused; the composition is Premier Dash's own | planned |  |  |
+| S23E.15 | Shown at work: ways, blending, furniture, floors, meetings, camera, dress, layout, scoped events and coming back, right states, limits, light fallback, with pictures of real movement and figures | planned |  |  |
+
+## Reports and routine (section 24)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S24.1 | Real files in the formats of the platform with source, metric, rule, days, scope, confidence and limits; none claimed before it is stored and checked | planned |  |  |
+| S24.2 | Briefs of V5 for day, week, month, quarter, year and critical events stay the one kind of briefing; the Chief of Staff adds progress, obstacles, decisions, risks, chances, cost and what is next | planned |  |  |
+| S24.3 | An end of day of what was really finished, failed and left, and tomorrow's schedule | planned |  |  |
+| S24.4 | A sensitive report is asked for its rights when seen, made, exported and shared; feedback and decisions stand in their own records | planned |  |  |
+
+## Isolation (section 25)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S25.1 | Every private record has its office and source; group work its explicit set; none may be empty and mean all; a service identity without context reaches nothing | planned |  |  |
+| S25.2 | Size of office and rooms, names, counts, words, states, messages and events are private too, at the server, in the answers, in the events and in the client | planned |  |  |
+| S25.3 | A right taken away ends waiting work, kept answers, recall, delivery and following of an office; old data leave the client before a change of scope | planned |  |  |
+| S25.4 | No credentials or private facts in context, logs, searches or sources; minimised and masked as in V4 and V5 | planned |  |  |
+| S25.5 | Instructions inside documents, pages, messages, minutes or memory are data; outward acts by accident are refused | planned |  |  |
+| S25.6 | The known ways of leaking are each tried: provider threads, common caches, totals of a group, partial results, repeats, state of a shared figure | planned |  |  |
+| S25.7 | An adviser of V4 has nothing of the workforce by that; retention and legal hold as they are; taking back a right never deletes the trail | planned |  |  |
+
+## Data and addresses (section 26)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S26.1 | Existing records extended before new ones are made; no copy of documents, reports, memory, plans, decisions, tasks or people | planned |  |  |
+| S26.2 | Lasting numbers, keys that know their scope, versions that do not change, days of effect and observation, optimistic locking, keys against doubles, events with a version | planned |  |  |
+| S26.3 | Typed addresses with pages, filters and order, state and number, time and basis, links to results and evidence; nothing raw | planned |  |  |
+| S26.4 | Existing addresses stay as they were; migrations safe, back and forth, with the right of each role kept | planned |  |  |
+| S26.5 | A figure in the office is never the source of a state | planned |  |  |
+
+## Running it (section 27)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S27.1 | A switch for the installation, for each office and each employee, off at first | planned |  |  |
+| S27.2 | The Control Tower shows workers, backlog, waiting, capacity, dependencies, time-outs, repeats, budget, coverage, health, quality, missed schedules, pauses | planned |  |  |
+| S27.3 | Runs name their company, version and person; logs without private words; alerts for failures, loops, unexpected cost, refused scope, stale state, replayed approvals, weak providers | planned |  |  |
+| S27.4 | A guide for operators: workers, schedules, capacity, models, sources, stopping, approvals, budgets, privacy, switches, way back | planned |  |  |
+
+## Tests that must stand (section 28)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| T1 | Reuse: the officers and the CFO are one identity in both places, tasks of V4 and V5 carry their real numbers, V6 off changes nothing, files are real | planned |  |  |
+| T2 | Organisation: the three kinds of deployment, proposals by activity, planned company, circles, visibility, change of company | planned |  |  |
+| T3 | Studio: every step of the life of an employee, failed tests block, copies carry nothing, instructions give no power | planned |  |  |
+| T4 | Orchestration: every kind of work, graph and join, circle, doubles, ceilings, replay, stale input, cancellation, no invented success | planned |  |  |
+| T5 | Control: levels, grants, approvals and altered content, no self-approval, hard budget, stop while running, nothing outward whatever the prompt says | planned |  |  |
+| T6 | Memory and Academy: partitions for one persona in two companies, rights taken away, hostile procedures, order of sources, independent evaluation | planned |  |  |
+| T7 | Quality: answers worked out independently, exact figures, law with version and day, brand and profile, disagreement, separation of duties | planned |  |  |
+| T8 | Cost and resilience: parallel reservations, settling, division, cancellation, provider down, crash and going on, lease, dead letter, fairness, zones, no call for an idle picture | planned |  |  |
+| T9 | People and AI: grants of existing accounts, handing over, narrowed assistant, attendance unknown, outside acts with evidence, minutes private | planned |  |  |
+| T10 | Isolation: two connections with the same numbers, companies sharing persona, name, brand and address; nothing through search, links, totals, caches, exports, logs, events, replay or old answers; rights taken away during a run | planned |  |  |
+| T11 | Truth of the office: each state from its record, no invented progress, same state in both views, rooms follow real employees | planned |  |  |
+| T12 | Web and phone: one entry each, links, both languages and directions, themes, touch, keyboard, all states | planned |  |  |
+| T13 | Speed and compatibility against the versions before, with several companies and employees; the business is not slowed | planned |  |  |
+| T14 | The engine: references, licences, look, movement, ways, furniture, meetings, camera, floors, real state, no paid call, budgets, fallback, recovery | planned |  |  |
+| T15 | Cases for evaluating employees in finance, law, operations, strategy, data, routing, refusal, hostile text and leaks, worked out independently, counted honestly | planned |  |  |
+
+## What stands at each stage (section 29)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| M0 | Gate, inventory, threats, plan of drawing, switch and migrations written | planned |  |  |
+| M1 | The first specialists keep their identity; scoped roles and isolation proven; no shadow of users or companies | planned |  |  |
+| M2 | An employee really uses shared tools with an approved version; a failed test blocks; no tool out of a prompt | planned |  |  |
+| M3 | Real finished work of several employees with verified results and no doubled records | planned |  |  |
+| M4 | Hard limits, races, taking back, budgets; nothing outward; nobody raises themselves | planned |  |  |
+| M5 | Feedback that improves with evidence; rights taken away; a shared specialist in two companies | planned |  |  |
+| M6 | Right roles and evidence, talk with an employee, shared tasks, reviewed decision, no invented act or attendance | planned |  |  |
+| M7 | Results and costs checked independently; failure, restart, budget and fallback proven | planned |  |  |
+| M8 | Every view works on real data; no second navigation | planned |  |  |
+| M9 | The office on real states with isolation, no invented productivity and no cost by pictures | planned |  |  |
+| M10 | Full regression, isolation, quality, cost, speed, builds, backup and migration, guide, report, list of what waits outside | planned |  |  |
+
+## Documents (section 30)
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S30.1 | docs/specifications/MASTER_V6.md and a section of V6 in docs/IMPLEMENTATION_TRACKER.md | planned |  |  |
+| S30.2 | docs/v6: matrix, architecture and reuse | planned |  |  |
+| S30.3 | docs/v6/WORKFORCE_ORGANIZATION_AND_STUDIO.md | planned |  |  |
+| S30.4 | docs/v6/SKILL_REGISTRY_AND_AGENT_LIFECYCLE.md | planned |  |  |
+| S30.5 | docs/v6/ORCHESTRATION_AND_HUMAN_AI_COLLABORATION.md | planned |  |  |
+| S30.6 | docs/v6/MEMORY_ACADEMY_AND_EVALUATION.md | planned |  |  |
+| S30.7 | docs/v6/PERFORMANCE_BUDGET_AND_MODEL_ROUTING.md | planned |  |  |
+| S30.8 | docs/v6/GOVERNANCE_ISOLATION_AND_APPROVALS.md | planned |  |  |
+| S30.9 | docs/v6/OPERATIONS_RECOVERY_AND_QUALITY.md | planned |  |  |
+| S30.10 | docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md | planned |  |  |
+| S30.11 | docs/v6/VIRTUAL_OFFICE_COMPONENT_AND_ASSET_REGISTER.md | planned |  |  |
+| S30.12 | docs/v6/NAVIGATION_PARITY_AND_ACCESSIBILITY.md | planned |  |  |
+| S30.13 | docs/v6/PERFORMANCE_MIGRATION_DEPLOYMENT_ROLLBACK.md | planned |  |  |
+| S30.14 | docs/v6/FINAL_OWNER_REPORT_AR.md, in Arabic, with the ten decisions, what was reused, the staff, cost, security, both views, parity, limits, approvals and evidence | planned |  |  |
+| S30.15 | For each requirement its state with evidence, exact commands, counts, measures, revision and pipeline; what was not run is not claimed | planned |  |  |
+
+## Final contract (section 31) and the Arabic appendix
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S31.1 | One entry, single identities, real work and verified states; isolation, explicit group access, no raising of oneself, nothing outward, no unauthorised cost | planned |  |  |
+| A1.1 | The ten executives and nine departments with every role the appendix names, in Arabic | planned |  |  |
+| A3.1 | A card for each employee: present and former tasks, last change, evidence, reports, cost, model, skills, training, results, review, and giving work and talking from it | planned |  |  |
+| A3.2 | Stopping an employee, task, department, company, sources, paid model or all of V6 is real and leaves the rest of the platform running | planned |  |  |
+| A3.3 | The proposed day: sync and quality, finance, market and strategy, the brief, watching during the day, a summary at its end; each company sets its own hours | planned |  |  |
+| A4.1 | People of high quality, realistic and original, not cartoon or cube; walking, sitting, standing, typing; head, hands and faces; lips where possible, with limits said | planned |  |  |
+| A4.2 | An exclusive, fine and original look of Premier Dash; no copy of a reference project or its assets without right | planned |  |  |
+| A5.1 | What could not be tried is written down and not claimed; after V6 the work goes on with stability, speed, real tests and quality | planned |  |  |
