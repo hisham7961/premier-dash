@@ -202,3 +202,18 @@ test('the files of the rooms stay within their weight: 2 MB before the first pic
     assert.ok(all <= 4 * 1024 * 1024, `${all}`);
     assert.ok(all - sizes.find(([f]) => f === 'fine.glb')[1] <= 2 * 1024 * 1024);
 });
+
+test('the engine stands by itself: it takes in three.js and its own files, and nothing of the product', () => {
+    const office = new URL('../', import.meta.url);
+    const files = readdirSync(office, { recursive: true }).filter((f) => /\.js$/.test(f));
+    assert.ok(files.length > 15);
+    for (const file of files) {
+        const text = readFileSync(new URL(file, office), 'utf8');
+        for (const [, from] of text.matchAll(/^(?:import|export)\s[^;]*?from\s+'([^']+)'/gm)) {
+            if (/^three(\/addons\/|$)/.test(from)) continue;
+            const there = new URL(from, new URL(file, office)).pathname;
+            assert.ok(there.startsWith(office.pathname) || there.includes('/resources/office/'), `${file} takes in ${from}`);
+        }
+        assert.doesNotMatch(text, /\b(?:axios|WebSocket|EventSource|XMLHttpRequest|eval)\b|\bfetch\(|new Function/, file);
+    }
+});
