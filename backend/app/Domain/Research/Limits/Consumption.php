@@ -51,6 +51,11 @@ final readonly class Consumption
                 $no ??= $this->overACeiling($errand, $amount, $today);
             }
 
+            // Whose work it is may have a limit of its own over what the company allows. Counted there in the same step.
+            if ($no === null && ! $counted && app()->bound(CountsPagesToo::class)) {
+                $no = app(CountsPagesToo::class)->take($unit, $amount);
+            }
+
             if ($no === null || $counted) {
                 $this->count($errand, $unit, $amount, $today->toDateString());
             }

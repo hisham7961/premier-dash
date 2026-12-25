@@ -326,6 +326,7 @@ return [
     ],
 
     'field' => [
+        'office' => 'the office',
         'title' => 'the title in English',
         'title_ar' => 'the title in Arabic',
         'rationale' => 'the reason for the policy',

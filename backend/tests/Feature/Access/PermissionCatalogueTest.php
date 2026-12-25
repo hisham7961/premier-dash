@@ -140,9 +140,7 @@ final class PermissionCatalogueTest extends TestCase
      */
     private const ITS_PIECE_COMES = [
         'workforce.use_ai' => 'work', 'workforce.plan' => 'chief', 'workforce.review' => 'quality',
-        'workforce.train' => 'academy', 'workforce.knowledge' => 'memory',
-        'workforce.view_costs' => 'cost', 'workforce.manage_budgets' => 'cost', 'workforce.schedule' => 'ops', 'workforce.design_office' => 'provision',
-        'workforce.view_audit' => 'gov',
+        'workforce.train' => 'academy', 'workforce.knowledge' => 'memory', 'workforce.schedule' => 'ops', 'workforce.design_office' => 'provision',
     ];
 
     #[Test]

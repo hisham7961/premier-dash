@@ -39,6 +39,8 @@ use App\Models\StrategyOfficerMandate;
 use App\Models\StrategyOpportunityMove;
 use App\Models\StrategyPlanVersion;
 use App\Models\User;
+use App\Models\WorkforceBudget;
+use App\Models\WorkforceOffice;
 use App\Providers\Intelligence\BuyingDecisions;
 use App\Providers\Intelligence\PlannedCashDecisions;
 use Illuminate\Http\Request;
@@ -94,6 +96,10 @@ final class GuardedGrant
             return $this->ofABudgetInOneStep($request, $user);
         }
 
+        if ($operation === ApprovalOperation::WORKFORCE_BUDGET_RAISE && $request->route('budget') === null) {
+            return $this->ofAnOfficeBudgetInOneStep($request, $user);
+        }
+
         $approval = match ($operation) {
             null => $request->route('approval'),
             ApprovalOperation::STATUS_OVERRIDE => self::behindAnOverride($request),
@@ -110,6 +116,8 @@ final class GuardedGrant
             ApprovalOperation::CONSOLIDATION_CHART_APPROVE, ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE => $this->behindAGroup($request, $operation),
             ApprovalOperation::RESEARCH_BUDGET_APPROVE => ResearchBudget::query()->where('legal_entity_id', self::companyIn($request))->with('approval')
                 ->find($request->route('budget') instanceof ResearchBudget ? $request->route('budget')->id : (int) $request->route('budget'))?->approval,
+            ApprovalOperation::WORKFORCE_BUDGET_RAISE => WorkforceBudget::query()->where('office_id', self::officeIn($request)->id)->with('approval')
+                ->find($request->route('budget') instanceof WorkforceBudget ? $request->route('budget')->id : (int) $request->route('budget'))?->approval,
             // What waits is the step, and it names the version of the paper that was read.
             ApprovalOperation::STRATEGY_OPPORTUNITY_ADVANCE => StrategyOpportunityMove::query()->where('legal_entity_id', self::companyIn($request))->with('approval')
                 ->find($request->route('move') instanceof StrategyOpportunityMove ? $request->route('move')->id : (int) $request->route('move'))?->approval,
@@ -134,7 +142,10 @@ final class GuardedGrant
             'approval:'.$approval->id,
             (string) $approval->payload_digest,
             self::companiesOf($approval),
-            $approval->legal_entity_id === null ? [] : [(int) $approval->legal_entity_id],
+            match (true) {
+                $approval->workforce_office_id !== null => WorkforceOffice::query()->find($approval->workforce_office_id)?->companyIds() ?? [],
+                default => $approval->legal_entity_id === null ? [] : [(int) $approval->legal_entity_id],
+            },
             (int) $approval->id,
         );
     }
@@ -294,6 +305,30 @@ final class GuardedGrant
             [$company],
             null,
         );
+    }
+
+    /** The same of what somebody in an office of the workforce may spend. */
+    private function ofAnOfficeBudgetInOneStep(Request $request, User $user): ?GuardrailAttempt
+    {
+        $office = self::officeIn($request);
+
+        return ! $user->actsAsOwner() || ! $this->mayGrant($user, ApprovalOperation::WORKFORCE_BUDGET_RAISE, null) ? null : self::grant(
+            $user,
+            ApprovalOperation::WORKFORCE_BUDGET_RAISE,
+            'workforce_budget:'.$office->id,
+            ApprovalDigest::of($request->only(['scope', 'target', 'provider', 'currency', 'month_money', 'day_money', 'run_money', 'paid_sources', 'limits', 'when_near', 'until'])),
+            [],
+            $office->companyIds(),
+            null,
+        );
+    }
+
+    /** The office the door was opened for, whose companies are in scope. */
+    private static function officeIn(Request $request): WorkforceOffice
+    {
+        $office = $request->route('office');
+
+        return $office instanceof WorkforceOffice ? $office : WorkforceOffice::query()->findOrFail((int) $office);
     }
 
     private static function companyIn(Request $request): int

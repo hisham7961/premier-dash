@@ -18,6 +18,10 @@ const props = defineProps({
     currency: { type: String, default: null },
     /** What was used is worked out beforehand and not settled yet. */
     estimated: { type: Boolean, default: false },
+    /** The digits both amounts are told in, where they are kept in more. */
+    decimals: { type: Number, default: null },
+    /** Words in place of the amounts, for a limit nothing is counted against: each run has the whole of it. */
+    says: { type: String, default: null },
 });
 
 const { t, locale } = useI18n();
@@ -29,14 +33,16 @@ const count = (value) => formatNumber(value, { locale: locale.value });
 <template>
   <div class="limit">
     <p class="limit__label">{{ label }}<span v-if="isOver" class="limit__over">{{ t('workforce.parts.limit.over') }}</span></p>
-    <p class="limit__says">
+    <p v-if="says !== null" class="limit__says"><span class="limit__used">{{ says }}</span></p>
+    <p v-else class="limit__says">
       <span v-if="used === null">{{ t('workforce.parts.limit.unknown') }}</span>
-      <MoneyText v-else-if="currency" class="limit__used" :value="used" :currency="currency" /><span v-else class="limit__used num">{{ count(used) }}</span>
+      <MoneyText v-else-if="currency" class="limit__used" :value="used" :currency="currency" :decimals="decimals" /><span v-else class="limit__used num">{{ count(used) }}</span>
       <span v-if="limit === null">{{ t('workforce.parts.limit.none') }}</span>
-      <span v-else>{{ t('workforce.parts.limit.of') }} <MoneyText v-if="currency" :value="limit" :currency="currency" /><span v-else class="num">{{ count(limit) }}</span></span>
+      <span v-else>{{ t('workforce.parts.limit.of') }} <MoneyText v-if="currency" :value="limit" :currency="currency" :decimals="decimals" /><span v-else class="num">{{ count(limit) }}</span></span>
       <span v-if="used !== null && estimated">{{ t('workforce.parts.limit.estimated') }}</span>
     </p>
     <ProgressBar v-if="share !== null" :percent="share" :height="6" :tone="isOver ? 'danger' : 'brand'" aria-hidden="true" />
+    <p v-if="$slots.default" class="limit__note"><slot /></p>
   </div>
 </template>
 
@@ -46,5 +52,6 @@ const count = (value) => formatNumber(value, { locale: locale.value });
 .limit__label { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 13px; color: var(--text-muted); }
 .limit__over { font-weight: 600; color: var(--danger-text); }
 .limit__says { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 13px; color: var(--text-muted); }
+.limit__note { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
 .limit__used { font-size: 15px; font-weight: 600; color: var(--text); }
 </style>

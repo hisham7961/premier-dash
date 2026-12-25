@@ -459,6 +459,7 @@ return [
         'strategy.score_model.change' => 'تغيير أوزان أجزاء درجة',
         'strategy.officer.mandate' => 'تحديد ما يجوز لمستشار الاستراتيجية',
         'research.budget.approve' => 'اعتماد ميزانية للبحث',
+        'workforce.budget.raise' => 'اعتماد ما يجوز لمكتب من القوى العاملة إنفاقه',
         'legal.governance_act.record' => 'تدوين قرار من قرارات الحوكمة',
         'legal.governance_registration.attest' => 'تدوين أن جهة رسمية سجّلت القرار',
         'legal.governance_act.withdraw' => 'سحب قرار حوكمة مدوَّن',

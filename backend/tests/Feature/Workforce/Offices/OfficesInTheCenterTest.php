@@ -188,13 +188,14 @@ final class OfficesInTheCenterTest extends TestCase
     public function off_the_center_has_no_page_but_its_settings_and_every_other_page_stays(): void
     {
         $pages = fn (User $reader): array => array_keys(array_filter((array) $this->callAs($reader, 'GET', '/api/v1/auth/me')->assertOk()->json('user.pages'), static fn (array $page): bool => $page['state'] !== 'off'));
-        $on = $pages($this->insider);
+        // The owner, because each page of the center asks for a right of its own.
+        $on = $pages($this->owner);
         $ofTheCenter = array_values(array_filter(array_keys(PageRegistry::all()), static fn (string $id): bool => str_starts_with($id, 'workforce')));
         $this->assertSame([], array_diff($ofTheCenter, $on));
 
         $this->callAs($this->insider, 'PUT', '/api/v1/workforce/center/switch', ['on' => false])->assertOk()->assertJsonPath('data.on', false);
 
-        $this->assertEqualsCanonicalizing(array_diff($ofTheCenter, ['workforce.settings']), array_values(array_diff($on, $pages($this->insider))));
+        $this->assertEqualsCanonicalizing(array_diff($ofTheCenter, ['workforce.settings']), array_values(array_diff($on, $pages($this->owner))));
         $this->callAs($this->half, 'PUT', '/api/v1/workforce/center/switch', ['on' => true])->assertOk();
         $this->callAs($this->userWith([P::WORKFORCE_VIEW], [$this->books['ours']->id]), 'PUT', '/api/v1/workforce/center/switch', ['on' => false])->assertForbidden();
     }
