@@ -84,6 +84,16 @@ final class HttpCompanyScopeTest extends TestCase
                 .'`odoo_connection_id` and gated by the administrative permission on the route, '
                 .'not by the company grant.',
         ],
+        'Controllers/Api/V1/Workforce/Board/OrdersController.php::found' => [
+            'kind' => 'narrowed',
+            'why' => 'The order is found inside the office of the address, which the door opened, and the task '
+                .'is the one beside it. Whether its words may be read is asked of `WorkIsAbout` afterwards.',
+        ],
+        'Support/WorkforceOrderView.php::whole' => [
+            'kind' => 'narrowed',
+            'why' => 'The tasks beside orders of the office in scope, and of no other. Those about a record kept '
+                .'from this reader are told without their words, as `WorkIsAbout` says.',
+        ],
         'Controllers/Api/V1/ProductController.php::costsFor' => [
             'kind' => 'narrowed',
             'why' => 'Resolves each product\'s per-company cost. Bounded twice over: the company '

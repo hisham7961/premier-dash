@@ -110,6 +110,7 @@ use App\Models\TransferPricingWorkpaper;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
 use App\Models\WhatIfScenario;
+use App\Models\WorkforceOrder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -271,6 +272,7 @@ final class RecordPage
             // Every treaty is on one page, and this one is open on it.
             $record instanceof TaxTreaty => '/legal/cross-border/treaties?treaty='.$record->id,
             // What is told of a company in the strategic center names it, as the page remembers the last one that was read.
+            $record instanceof WorkforceOrder => '/workforce/work/'.$record->id.'?office='.$record->office_id,
             $record instanceof StrategyBrief => '/strategy/briefings/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof StrategyDecision => '/strategy/decisions/'.$record->id.'?entity='.$record->legal_entity_id,
             $record instanceof StrategyDecisionVersion => '/strategy/decisions/'.$record->decision_id.'?entity='.$record->legal_entity_id,

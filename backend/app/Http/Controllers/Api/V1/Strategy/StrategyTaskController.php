@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Strategy;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskSubjects;
 use App\Domain\Legal\Work\TaskTrail;
+use App\Domain\Legal\Work\WhoHasIt;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
@@ -42,7 +43,7 @@ final class StrategyTaskController extends Controller
         $left = $isNobodys ? WorkOfTheCenter::leftBehind($this->of($entity, $reader)) : [];
         $page = $this->of($entity, $reader)->with(['assignee', 'subject'])
             ->when(($asked['whose'] ?? 'all') === 'mine', static fn (Builder $some): Builder => $some->where('assigned_to', $reader->id))
-            ->when($isNobodys, static fn (Builder $some): Builder => $some->where(static fn (Builder $either): Builder => $either->whereNull('assigned_to')->orWhereIn('id', $left)))
+            ->when($isNobodys, static fn (Builder $some): Builder => $some->where(static fn (Builder $either): Builder => $either->where(static fn (Builder $free): Builder => $free->heldByNobody())->orWhereIn('id', $left)))
             ->when(($asked['state'] ?? 'live') === 'live', static fn (Builder $some): Builder => $some->whereIn('state', Task::LIVE))
             ->when(($asked['state'] ?? 'live') === 'settled', static fn (Builder $some): Builder => $some->whereIn('state', Task::SETTLED))
             ->orderByRaw('target_on nulls last')->orderByDesc('id')->paginate(50);
@@ -197,7 +198,7 @@ final class StrategyTaskController extends Controller
             'title' => (string) $task->title, 'detail' => $task->detail,
             'state' => (string) $task->state, 'blocked_reason' => $task->blocked_reason,
             'record_id' => (int) $task->subject_id, 'link' => WorkOfTheCenter::pageOf($task),
-            'assigned_to' => $task->assigned_to === null ? null : (int) $task->assigned_to, 'assignee_name' => $task->assignee?->name,
+            'assigned_to' => $task->assigned_to === null ? null : (int) $task->assigned_to, 'assignee_name' => WhoHasIt::named($task, $reader), 'who_has_it' => WhoHasIt::of($task, $reader),
             // False where the account was closed, or the company or the right was taken from whoever has it.
             'holder_can_do_it' => $task->assigned_to === null || $task->isSettled() ? null : ! $isLeftBehind,
             'is_mine' => $isMine, 'target_on' => $task->target_on?->toDateString(),

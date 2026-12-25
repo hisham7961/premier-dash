@@ -7,6 +7,7 @@ namespace App\Http\Support;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Products\ProductCaseDuties;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Work\WhoHasIt;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Support\Requests\Said;
 use App\Models\Jurisdiction;
@@ -87,7 +88,8 @@ final readonly class ProductCaseView
                 'words_withheld' => ! $told,
                 'state' => $task->state,
                 'is_live' => in_array((string) $task->state, Task::LIVE, true),
-                'responsible' => $task->assignee?->name,
+                'responsible' => WhoHasIt::named($task, $reader),
+                'who_has_it' => WhoHasIt::of($task, $reader),
                 'target_on' => $task->target_on?->toDateString(),
                 'hand_on' => WorkHolder::handOn($task, $reader),
             ];

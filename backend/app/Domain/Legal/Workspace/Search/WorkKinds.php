@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Capabilities\PagesOfParts;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Work\WhoHasIt;
 use App\Domain\Legal\Work\WorkIsAbout;
 use App\Domain\Support\PeriodName;
 use App\Models\ClosingPeriod;
@@ -60,7 +61,7 @@ final readonly class WorkKinds
                     return $rows->map(fn (Task $task): array => SearchHit::of(
                         $task,
                         SearchHit::inLanguage($task->called()['en'], $task->called()['ar']),
-                        [$task->assignee?->name, $whose[(int) $task->legal_entity_id] ?? null],
+                        [WhoHasIt::named($task, $reader), $whose[(int) $task->legal_entity_id] ?? null],
                         $task->target_on?->toDateString(),
                         $task->state,
                         $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,

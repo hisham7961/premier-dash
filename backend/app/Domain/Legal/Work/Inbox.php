@@ -143,7 +143,7 @@ final class Inbox
 
         $toDo = $this->belongingTo($this->open($this->tasks($reader, Task::query()->live())), $only);
         $of = static fn (string $by, mixed $value): int => count(array_filter($toDo, static fn (array $item): bool => $item[$by] === $value));
-        $counts = ['total' => count($toDo), 'unassigned' => $of('holder', null)];
+        $counts = ['total' => count($toDo), 'unassigned' => $of('who_has_it', null)];
 
         foreach (['state' => Task::LIVE, 'due' => self::DUE] as $by => $values) {
             foreach ($values as $value) {
@@ -159,7 +159,7 @@ final class Inbox
         $rows = $settled ? $this->belongingTo($this->open($over), $only) : $toDo;
 
         $items = array_values(array_filter($rows, static fn (array $item): bool => (($only['assigned_to'] ?? null) === null || ($item['holder']['id'] ?? null) === $only['assigned_to'])
-            && (! ($only['unassigned'] ?? false) || $item['holder'] === null)
+            && (! ($only['unassigned'] ?? false) || $item['who_has_it'] === null)
             && (($only['work'] ?? null) === null || $item['work'] === $only['work'])
             && (($only['due'] ?? null) === null || $item['due'] === $only['due'])
             && (($only['state'] ?? null) === null || $item['state'] === $only['state'])));
@@ -192,7 +192,7 @@ final class Inbox
 
         return Task::query()->where('state', $only['state'])
             ->when($only['assigned_to'] ?? null, static fn (Builder $query, int $who): Builder => $query->where('assigned_to', $who))
-            ->when($only['unassigned'] ?? false, static fn (Builder $query): Builder => $query->whereNull('assigned_to'))
+            ->when($only['unassigned'] ?? false, static fn (Builder $query): Builder => $query->heldByNobody())
             ->when($only['work'] ?? null, static fn (Builder $query, string $kind): Builder => $query->where('kind', $kind))
             ->when($only['entity'] ?? null, static fn (Builder $query, int $id): Builder => $query->where('legal_entity_id', $id))
             ->when($company !== null, fn (Builder $query): Builder => $query->where(fn (Builder $either): Builder => $either
@@ -319,16 +319,18 @@ final class Inbox
                 'detail' => $withheld ? null : $task->detail,
                 'what' => TaskSubjects::called((string) $task->kind),
                 'work' => (string) $task->kind,
-                'holder' => $task->assignee === null ? null : [
+                // An employee has no number among the people, and is marked as one in its name.
+                'holder' => $task->assignee === null ? ($task->assigned_deployment_id === null ? null : ['id' => null, 'name' => (string) WhoHasIt::named($task, $reader), 'has_left' => false]) : [
                     'id' => (int) $task->assignee->id,
                     'name' => (string) $task->assignee->name,
                     // Work on the list of somebody who no longer signs in is nobody's.
                     'has_left' => ! $task->assignee->is_active || $task->assignee->trashed(),
                 ],
+                'who_has_it' => WhoHasIt::of($task, $reader),
                 'hand_on' => WorkHolder::handOn($task, $reader),
                 'finished' => $task->completed_at === null ? null : [
                     'at' => $task->completed_at->toIso8601String(),
-                    'by' => $task->completer?->name,
+                    'by' => WhoHasIt::finishedBy($task, $reader),
                     'note' => $withheld ? null : $task->completion_note,
                 ],
                 'state' => (string) $task->state,

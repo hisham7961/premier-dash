@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
+use App\Domain\Legal\Work\WhoHasIt;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Legal\Work\WorkIsAbout;
 use App\Http\Controllers\Api\V1\Legal\Concerns\ReachesWhatIsNamed;
@@ -88,7 +89,7 @@ class LegalTaskController extends Controller
         }
 
         if ($request->boolean('unassigned')) {
-            $query->whereNull('assigned_to');
+            $query->heldByNobody();
         }
 
         if ($request->filled('legal_entity_id')) {
@@ -422,7 +423,8 @@ class LegalTaskController extends Controller
                 'id' => (int) $task->subject_id,
             ],
             'assigned_to' => $task->assigned_to === null ? null : (int) $task->assigned_to,
-            'assignee_name' => $task->assignee?->name,
+            'assignee_name' => WhoHasIt::named($task, $reader = request()->user()),
+            'who_has_it' => WhoHasIt::of($task, $reader),
             // Nobody where the legal officer gave it out. Whoever let the officer work gave nobody anything.
             'assigned_by' => $task->assigned_by === null || $task->wasGivenByTheOfficer() ? null : (int) $task->assigned_by,
             'assigned_at' => $task->assigned_at?->toIso8601String(),
@@ -435,6 +437,7 @@ class LegalTaskController extends Controller
             'target_misses_the_deadline' => $task->targetMissesTheDeadline(),
             'completed_at' => $task->completed_at?->toIso8601String(),
             'completed_by' => $task->completed_by === null ? null : (int) $task->completed_by,
+            'who_finished_it' => WhoHasIt::finished($task, $reader),
             'completion_note' => $masked ? null : $task->completion_note,
             'completion_document_id' => $task->completionDocument === null ? null : (int) $task->completionDocument->id,
             // What it will ask for before it can be marked done, so that a client asks first.

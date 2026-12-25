@@ -36,6 +36,9 @@ final class NotificationScheduleTest extends TestCase
         NotificationTypes::SCHEDULED_REPORT => 'premier:deliver-scheduled-reports',
         // Told by the turn that read the pages of the competitor.
         NotificationTypes::RIVAL_CHANGE => 'premier:strategy-turns',
+        // Told as the work is given or stops, and by the look over every office for what is overdue.
+        NotificationTypes::WORKFORCE_GIVEN => 'premier:workforce-orders',
+        NotificationTypes::WORKFORCE_WAITS => 'premier:workforce-orders',
     ];
 
     #[Test]

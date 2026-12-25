@@ -23,6 +23,7 @@ use App\Domain\Legal\Status\MissingFacts;
 use App\Domain\Legal\Status\ObligationJudge;
 use App\Domain\Legal\Status\StatusView;
 use App\Domain\Legal\Tower\TowerScope;
+use App\Domain\Legal\Work\WhoHasIt;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Legal\Work\WorkIsAbout;
 use App\Http\Controllers\Controller;
@@ -720,7 +721,8 @@ class LegalObligationController extends Controller
                 'state' => (string) $task->state,
                 'target_on' => $task->target_on?->toDateString(),
                 'assigned_to' => $task->assigned_to === null ? null : (int) $task->assigned_to,
-                'name' => $task->assignee?->name,
+                'name' => WhoHasIt::named($task, $reader),
+                'who_has_it' => WhoHasIt::of($task, $reader),
                 'may_hand_on' => WorkHolder::mayHandOn($reader, (string) $task->kind),
             ])
             ->all();
