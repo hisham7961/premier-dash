@@ -15372,6 +15372,33 @@ export default {
                         opened: 'Office of the workforce opened',
                         state_changed: 'Office of the workforce turned on, off, paused or stopped',
                     },
+                    employee: {
+                        drafted: 'Employee drafted',
+                        renamed: 'Name or look of an employee changed',
+                        placed: 'Department, manager, reviewer or days of an employee changed',
+                        state_changed: 'Employee went on to another state',
+                        retired: 'Employee retired',
+                        brought_back: 'Employee brought back as a draft',
+                    },
+                    version: {
+                        drafted: 'Version of an employee drafted',
+                        written: 'Draft of a version written on',
+                        discarded: 'Draft of a version discarded',
+                        handed_in: 'Version handed in for its tests',
+                        to_review: 'Version handed on to the review',
+                        approved: 'Version of an employee approved',
+                        refused: 'Version of an employee refused',
+                    },
+                    department: {
+                        opened: 'Department opened',
+                        changed: 'Department changed',
+                        closed: 'Department closed',
+                    },
+                    person: {
+                        taken_in: 'Person taken in as a colleague',
+                        changed: 'Part, title or place of a colleague changed',
+                        left: 'Colleague left the office',
+                    },
                 },
                 strategy: {
                     decision: {
