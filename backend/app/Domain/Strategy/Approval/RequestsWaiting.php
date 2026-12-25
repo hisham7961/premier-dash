@@ -34,23 +34,16 @@ final readonly class RequestsWaiting implements SaysWhatWaits
 
     public function waiting(LegalEntity $company, User $reader): array
     {
-        $told = [];
-
-        foreach ($this->pending($company)->orderBy('id')->limit(self::AT_MOST)->get() as $one) {
+        // Whose a request is stands in no column, so they are gone through until enough are found.
+        return Waiting::atMost(self::AT_MOST, $this->pending($company)->lazyById(self::AT_MOST)->map(function (Approval $one) use ($company, $reader): ?Waiting {
             $isTheirs = $this->gate->mayAnswer($reader, $one);
             $isTheirOwn = (int) $one->requested_by === (int) $reader->id;
 
-            if ((! $isTheirs && ! $isTheirOwn) || ! $this->maySee($one, $reader)) {
-                continue;
-            }
-
-            $told[] = new Waiting(
+            return (! $isTheirs && ! $isTheirOwn) || ! $this->maySee($one, $reader) ? null : new Waiting(
                 self::KIND, (int) $one->id, Said::of('strategy_board.waits.'.($isTheirs ? 'approval' : 'your_request'), ['what' => self::operation((string) $one->operation), 'title' => (string) ($one->payload['title'] ?? '')]),
                 $this->severityOf($one), $one->requested_at->toDateString(), BoardPages::request((int) $one->id, (int) $company->id), isTheirs: $isTheirs,
             );
-        }
-
-        return $told;
+        })->filter());
     }
 
     /** @return Builder<Approval> */

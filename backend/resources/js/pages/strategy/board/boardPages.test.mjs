@@ -57,6 +57,20 @@ test('every page is whole in both languages, and no figure drifts in an Arabic s
     assert.deepEqual(wrong, []);
 });
 
+test('a list that cannot hold all that waits says so, and a part that only had more is not called one that failed', async () => {
+    const { data, meta } = fixture('inbox');
+    const more = { key: 'strategy_board.inbox.more', text: 'More waits than is listed here.', text_ar: 'ينتظر أكثر مما هو مدرج هنا.' };
+    const [first, ...others] = meta.counts.by_kind;
+    const page = await open('decisions', { answers: { '/inbox': { data, meta: { ...meta, is_whole: false, could_not_say: null, more, counts: { ...meta.counts, by_kind: [{ ...first, has_more: true }, ...others] } } } } });
+    assert.match(page.text(), /More waits than is listed here\./);
+    assert.match(page.text(), new RegExp(`\\(more than ${first.count}\\)`));
+    page.close();
+    const failed = await open('decisions', { answers: { '/inbox': { data, meta: { ...meta, is_whole: false, could_not_say: { key: 'x', text: 'Alerts could not be asked.', text_ar: 'تعذر سؤال التنبيهات.' }, more: null } } } });
+    assert.match(failed.text(), /Alerts could not be asked\./);
+    assert.doesNotMatch(failed.text(), /More waits/);
+    failed.close();
+});
+
 test('what waits stands the gravest first; it can be seen, put off, or made a question', async () => {
     const page = await open('decisions', { answers: { 'PUT /inbox/marks': { data: {} }, 'POST /inbox/decisions': fixture('decisions-2') } });
     assert.equal(askedOf(page, '/inbox').get('whose'), 'all');

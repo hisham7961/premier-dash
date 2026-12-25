@@ -129,6 +129,7 @@ return [
     'found' => ['decision' => 'القرارات'],
     'inbox' => [
         'could_not_say' => 'أجزاء من المركز تعذّر عليها أن تذكر ما ينتظر، وعددها :count. قد ينقص هذه القائمة شيء.',
+        'more' => 'ينتظر أكثر مما في هذه القائمة، وفيها الأوائل فقط من: :kinds.',
         'kinds' => [
             'cso_mandate' => 'تفويضات مستشار الاستراتيجية', 'cso_step' => 'أعمال مستشار الاستراتيجية', 'cso_mandate_ends' => 'تفويضات تنتهي قريبًا', 'cso_nobody_answers' => 'تفويضات لا مسؤول عنها', 'other' => 'أخرى', 'board_approval' => 'الاعتمادات', 'board_decision' => 'القرارات', 'board_lesson' => 'الدروس', 'board_calibration' => 'توصيات تبيّن خطؤها', 'bridges_task' => 'المهام', 'bridges_task_nobody_holds' => 'مهام بلا مسؤول',
             'guard_incident' => 'الحوادث', 'guard_incident_nobody_took' => 'حوادث لم يتولّها أحد', 'guard_remedy_approved' => 'معالجات معتمدة', 'guard_limits_suggested' => 'حدود الحرّاس', 'spend_budget' => 'ميزانيات البحث', 'spend_used_up' => 'ميزانيات استُنفدت',

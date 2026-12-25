@@ -128,7 +128,7 @@ return [
         ],
         'states' => ['good' => 'Good', 'watch' => 'To watch', 'act' => 'Act now', 'plain' => 'For information', 'unknown' => 'Not known'],
         'budget_states' => ['in_force' => 'In force', 'waiting' => 'Waits for approval'],
-        'counts' => ['plans' => 'Plans', 'markets' => 'Markets', 'briefs' => 'Briefs', 'decisions' => 'Decisions', 'waiting' => 'Things that wait', 'waiting_for_you' => 'Things that wait for you', 'competitors' => 'Competitors followed', 'opportunities' => 'Opportunities', 'incidents' => 'Open incidents'],
+        'counts' => ['plans' => 'Plans', 'markets' => 'Markets', 'briefs' => 'Briefs', 'decisions' => 'Decisions', 'waiting' => 'Things that wait', 'waiting_for_you' => 'Things that wait for you', 'put_off' => 'Things you put off until a later day', 'competitors' => 'Competitors followed', 'opportunities' => 'Opportunities', 'incidents' => 'Open incidents'],
         'notes' => [
             'held_back' => 'Part of this is held back, because it rests on records you may not see.',
             'did_not_answer' => 'Part of the strategic center did not answer, so this is not complete.',

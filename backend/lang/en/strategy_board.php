@@ -129,6 +129,7 @@ return [
     'found' => ['decision' => 'Decisions'],
     'inbox' => [
         'could_not_say' => 'Parts of the center that could not say what waits: :count. This list may lack something.',
+        'more' => 'More waits than this list holds. Of these only the first are here: :kinds.',
         'kinds' => [
             'cso_mandate' => 'Mandates of the strategy adviser', 'cso_step' => 'Work of the strategy adviser', 'cso_mandate_ends' => 'Mandates that end soon', 'cso_nobody_answers' => 'Mandates nobody answers for', 'other' => 'Other', 'board_approval' => 'Approvals', 'board_decision' => 'Decisions', 'board_lesson' => 'Lessons', 'board_calibration' => 'Recommendations found wrong', 'bridges_task' => 'Tasks', 'bridges_task_nobody_holds' => 'Tasks nobody has',
             'guard_incident' => 'Incidents', 'guard_incident_nobody_took' => 'Incidents nobody took', 'guard_remedy_approved' => 'Approved remedies', 'guard_limits_suggested' => 'Limits of guardians', 'spend_budget' => 'Research budgets', 'spend_used_up' => 'Budgets used up',

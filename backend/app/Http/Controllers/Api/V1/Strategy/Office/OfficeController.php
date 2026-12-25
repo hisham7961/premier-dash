@@ -38,7 +38,6 @@ final class OfficeController extends Controller
         $reader = $request->user();
         $who = $knowledge->of($entity);
         $answer = $tower->of($who->without($reader), $reader, (int) $request->validated('days', 30), $request->boolean('again'));
-        [$waiting, $couldNot] = $waits->of($who, $reader);
         $first = $settings->of((int) $entity->id, $reader)->puts_first;
         $last = self::latest(BriefKinds::DAILY);
 
@@ -49,7 +48,7 @@ final class OfficeController extends Controller
             ], WhereItBelongs::QUESTIONS),
             // Parts that could not be asked. What they would have shown is not known, and is not nothing.
             'parts_failed' => $answer['failed'],
-            'waiting' => ['first' => array_slice($waiting, 0, self::WAITING), 'count' => count($waiting), 'parts_that_could_not_say' => $couldNot],
+            'waiting' => $waits->of($who, $reader)->first(self::WAITING),
             'lines' => $last === null ? [] : $briefs->read($last, $reader)->lines,
             'lines_are_of' => $last?->days_to->toDateString(),
         ]]);
@@ -59,7 +58,6 @@ final class OfficeController extends Controller
     {
         $reader = $request->user();
         $last = self::latest(BriefKinds::DAILY);
-        [$waiting, $couldNot] = $waits->of($knowledge->of($entity), $reader);
         $grave = LastLook::events((int) $entity->id)->get();
         $marks = $briefs->marks($grave, $reader);
 
@@ -72,7 +70,7 @@ final class OfficeController extends Controller
             'grave' => $grave->map(static fn (StrategyBrief $one): array => [...OfficeAnswer::brief($one, $marks[$one->id]), 'said' => $briefs->read($one, $reader)->facts()[0]['said'] ?? null])->all(),
             // That the list is empty says something only beside how the last look ended.
             'looked' => $look->of((int) $entity->id, $grave->isNotEmpty()),
-            'waiting' => ['first' => array_slice($waiting, 0, self::WAITING), 'count' => count($waiting), 'parts_that_could_not_say' => $couldNot],
+            'waiting' => $waits->of($knowledge->of($entity), $reader)->first(self::WAITING),
         ]]);
     }
 

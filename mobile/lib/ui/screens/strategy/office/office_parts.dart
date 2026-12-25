@@ -52,7 +52,7 @@ class OfficeDesk extends CenterReader {
 class WaitingCard extends StatelessWidget {
   const WaitingCard(this.waiting, {super.key, required this.desk});
 
-  /// `{first, count, parts_that_could_not_say}`.
+  /// `{first, count, has_more, parts_that_could_not_say}`.
   final Json waiting;
   final OfficeDesk desk;
 
@@ -62,9 +62,12 @@ class WaitingCard extends StatelessWidget {
     final first = rowsOf(waiting['first']);
     final count = howMany(waiting['count']);
     final couldNot = howMany(waiting['parts_that_could_not_say']);
+    final hasMore = waiting['has_more'] == true;
     final notes = [
-      if (count > first.length)
-        sayMany(context, 'waiting.all', count, {'shown': countOf(context, first.length)}),
+      if (count > first.length || hasMore)
+        sayMany(context, hasMore ? 'waiting.allAndMore' : 'waiting.all', count, {
+          'shown': countOf(context, first.length),
+        }),
       if (couldNot > 0) sayMany(context, 'waiting.couldNot', couldNot),
     ];
 

@@ -99,15 +99,21 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
       ..addAll({for (final MapEntry(:key, :value) in now.entries) key: value['name']});
     final kinds = {
       for (final MapEntry(:key, :value) in known.entries)
-        key: (name: words.named(value), count: now[key]?['count'] ?? 0),
+        key: (
+          name: words.named(value),
+          count: words.count(now[key]?['count'] ?? 0),
+          hasMore: now[key]?['has_more'] == true,
+        ),
     };
-    final isWhole = named['is_whole'] != false;
+    // More may wait than a list can hold, and that is no fault of any part of it.
+    final couldNotSay = sentencesOf(words.strings, named['could_not_say']);
+    final more = sentencesOf(words.strings, named['more']);
     final overdue = shareOf(counts['overdue']) ?? 0;
 
     return BoardParts([
       // Above the list: what is left out of it changes what an empty one means.
-      if (!isWhole)
-        NoteBox(tone: Urgency.danger, lines: sentencesOf(words.strings, named['could_not_say'])),
+      if (couldNotSay.isNotEmpty) NoteBox(tone: Urgency.danger, lines: couldNotSay),
+      if (more.isNotEmpty) NoteBox(tone: Urgency.info, lines: more),
       if (overdue > 0)
         NoteBox(tone: Urgency.warning, lines: [words.counted('inbox.overdue', overdue)]),
       CenterList(
@@ -125,7 +131,11 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
           FormAsk.choice('severity', words('severity'), _severities(words)),
           _named(words, 'kind', words('inbox.kind'), [
             for (final MapEntry(:key, :value) in kinds.entries)
-              (key, '${value.name} (${words.count(value.count)})', null),
+              (
+                key,
+                '${value.name} (${value.hasMore ? words('inbox.moreThan', {'n': value.count}) : value.count})',
+                null,
+              ),
           ]),
           FormAsk.choice('shown', words('inbox.shown'), [
             for (final one in const ['put_off', 'all']) (one, words('inbox.$one'), null),
@@ -135,7 +145,7 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
         none: (_, {required isNarrowed}) => nothingHere(
           words.strings,
           isNarrowed: isNarrowed,
-          otherwise: words(isWhole ? 'inbox.none' : 'inbox.noneKnown'),
+          otherwise: words(couldNotSay.isEmpty ? 'inbox.none' : 'inbox.noneKnown'),
         ),
         notes: (answer) => [
           words('inbox.subtitle'),

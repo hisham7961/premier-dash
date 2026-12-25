@@ -128,7 +128,7 @@ return [
         ],
         'states' => ['good' => 'جيد', 'watch' => 'يحتاج متابعة', 'act' => 'يحتاج إجراءً الآن', 'plain' => 'للاطلاع', 'unknown' => 'غير معروف'],
         'budget_states' => ['in_force' => 'سارية', 'waiting' => 'بانتظار الموافقة'],
-        'counts' => ['plans' => 'الخطط', 'markets' => 'الأسواق', 'briefs' => 'الموجزات', 'decisions' => 'القرارات', 'waiting' => 'ما ينتظر ردًا', 'waiting_for_you' => 'ما ينتظر ردك', 'competitors' => 'المنافسون المتابَعون', 'opportunities' => 'الفرص', 'incidents' => 'الحوادث المفتوحة'],
+        'counts' => ['plans' => 'الخطط', 'markets' => 'الأسواق', 'briefs' => 'الموجزات', 'decisions' => 'القرارات', 'waiting' => 'ما ينتظر ردًا', 'waiting_for_you' => 'ما ينتظر ردك', 'put_off' => 'ما أجّلته إلى يوم لاحق', 'competitors' => 'المنافسون المتابَعون', 'opportunities' => 'الفرص', 'incidents' => 'الحوادث المفتوحة'],
         'notes' => [
             'held_back' => 'جزء من هذا محجوب لأنه يستند إلى سجلات لا يحق لك الاطلاع عليها.',
             'did_not_answer' => 'لم يستجب جزء من المركز الاستراتيجي، فهذه الصورة غير مكتملة.',

@@ -10,6 +10,7 @@ use App\Domain\Ai\Chat\AskedAbout;
 use App\Domain\Ai\Chat\SubjectRefused;
 use App\Domain\Ai\Chat\Subjects;
 use App\Domain\Dashboards\WidgetKind;
+use App\Domain\Strategy\Center\Inbox;
 use App\Domain\Strategy\Contracts\BriefPart;
 use App\Domain\Strategy\Contracts\Proposal;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
@@ -22,7 +23,6 @@ use App\Domain\Strategy\Contracts\TowerCard;
 use App\Domain\Strategy\Office\BriefSettings;
 use App\Domain\Strategy\Office\OfficePages;
 use App\Domain\Strategy\Office\Tower;
-use App\Domain\Strategy\Office\WhatWaits;
 use App\Domain\Strategy\Office\WhereItBelongs;
 use App\Domain\Strategy\Profile\Knowledge;
 use App\Domain\Strategy\Said;
@@ -60,7 +60,7 @@ final class ExecutiveOfficeTest extends TestCase
     public function the_tower_answers_four_questions_and_says_which_part_could_not_be_asked(): void
     {
         $this->app->when(Tower::class)->needs('$parts')->give(fn (): array => [...$this->app->tagged(TellsTheTower::class), new BreaksWhenAsked]);
-        $this->app->when(WhatWaits::class)->needs('$parts')->give(fn (): array => [...$this->app->tagged(SaysWhatWaits::class), new BreaksWhenAsked]);
+        $this->app->when(Inbox::class)->needs('$parts')->give(fn (): array => [...$this->app->tagged(SaysWhatWaits::class), new BreaksWhenAsked]);
         $this->briefOf('2026-07-04');
 
         $told = $this->callAs($this->insider, 'GET', $this->officeAt('/tower'))->assertOk()

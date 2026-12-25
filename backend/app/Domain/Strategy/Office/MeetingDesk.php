@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Strategy\Office;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Strategy\Contracts\Waiting;
 use App\Domain\Strategy\Said;
 use App\Models\AiConversation;
 use App\Models\ReportExport;
@@ -57,14 +56,15 @@ final readonly class MeetingDesk
     }
 
     /**
-     * @param  list<Waiting>  $waiting  for this reader, the most pressing first
+     * @param  WaitingNow  $waiting  for this reader
      * @param  int  $free  critical events nobody has taken on
      * @param  bool  $isLookedFor  whether it is known if there are any
      * @return list<array<string, mixed>>
      */
-    public function answers(BriefRead $read, array $waiting, int $couldNotSay, int $free, bool $isLookedFor): array
+    public function answers(BriefRead $read, WaitingNow $waiting, int $free, bool $isLookedFor): array
     {
         $facts = $read->facts();
+        $waits = $waiting->first(self::FIRST);
         $answers = [];
 
         foreach (self::QUESTIONS as $question => $voice) {
@@ -76,10 +76,10 @@ final readonly class MeetingDesk
 
             $answers[] = [
                 'key' => $question, 'question' => Said::of("strategy_office.questions.{$question}.asked"), 'voice' => $voice, 'voice_name' => Said::of('strategy_office.voices.'.$voice),
-                ...$question === 'today' ? ['waiting' => array_slice($waiting, 0, self::FIRST), 'waiting_count' => count($waiting), 'parts_that_could_not_say' => $couldNotSay] : [],
+                ...$question === 'today' ? ['waiting' => $waits['first'], 'waiting_count' => $waits['count'], 'waiting_has_more' => $waits['has_more'], 'parts_that_could_not_say' => $waits['parts_that_could_not_say']] : [],
                 ...$question === 'missing' ? ['not_known' => [...$read->notKnown(), 'lines_with_gaps' => $read->linesWithGaps(), 'sources' => array_map(BriefRead::sourceInWords(...), $read->sourcesNotRead())]] : [],
                 'facts' => array_slice($of, 0, self::FIRST), 'more' => max(0, count($of) - self::FIRST),
-                'said' => $question === 'today' && $free > 0 ? Said::of('strategy_office.questions.today.grave', ['count' => (string) $free]) : self::said($question, $of, $read, $waiting, $couldNotSay, $isLookedFor),
+                'said' => $question === 'today' && $free > 0 ? Said::of('strategy_office.questions.today.grave', ['count' => (string) $free]) : self::said($question, $of, $read, $waiting, $isLookedFor),
             ];
         }
 
@@ -157,15 +157,14 @@ final readonly class MeetingDesk
 
     /**
      * @param  list<array<string, mixed>>  $facts
-     * @param  list<Waiting>  $waiting
      */
-    private static function said(string $question, array $facts, BriefRead $read, array $waiting, int $couldNotSay, bool $isLookedFor): Said
+    private static function said(string $question, array $facts, BriefRead $read, WaitingNow $waiting, bool $isLookedFor): Said
     {
         $isAllKnown = $read->isAllKnown();
         $line = match ($question) {
             'today' => match (true) {
-                $facts !== [] || $waiting !== [] => 'some',
-                $couldNotSay > 0 || $read->withheld || ! $isAllKnown || ! $isLookedFor => 'not_known',
+                $facts !== [] || $waiting->all !== [] => 'some',
+                $waiting->silent > 0 || $read->withheld || ! $isAllKnown || ! $isLookedFor => 'not_known',
                 default => 'none',
             },
             'missing' => $isAllKnown && $facts === [] && ! $read->withheld && $read->more() === 0 && $read->linesWithGaps() === [] && $read->sourcesNotRead() === [] ? 'none' : 'some',

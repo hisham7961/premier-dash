@@ -97,14 +97,13 @@ final class MeetingController extends Controller
     {
         $this->briefs->seen($brief, $reader);
         $read = $this->briefs->read($brief, $reader);
-        [$waiting, $couldNot] = $this->waits->of($this->knowledge->of($entity), $reader);
         $mayAsk = $reader->hasPermission(Permissions::AI_USE) && $reader->hasPermission(Permissions::STRATEGY_USE_AI);
 
         return response()->json(['data' => [
             ...OfficeAnswer::meeting($meeting, $reader),
             // With what the points of the answers rest on, as far as it is open to this reader.
             'brief' => [...OfficeAnswer::brief($brief, $this->briefs->marks(collect([$brief]), $reader)[$brief->id]), 'evidence' => EvidenceAnswer::of($read->evidence)],
-            'answers' => $this->desk->answers($read, $waiting, $couldNot, LastLook::free((int) $entity->id), ! in_array($this->look->of((int) $entity->id, false)['state'], LastLook::NOT_KNOWN, true)),
+            'answers' => $this->desk->answers($read, $this->waits->of($this->knowledge->of($entity), $reader), LastLook::free((int) $entity->id), ! in_array($this->look->of((int) $entity->id, false)['state'], LastLook::NOT_KNOWN, true)),
             // Whoever asks on asks the assistant, about this company. It writes to nobody and approves nothing.
             'asks' => ['may_ask' => $mayAsk, 'context' => ['kind' => AskedAbout::STRATEGY_COMPANY, 'id' => (string) $entity->id], 'conversation_id' => $meeting->ai_conversation_id],
             'voice' => ['may_speak' => $mayAsk && $reader->hasPermission(Permissions::AI_USE_VOICE), 'hears' => $this->recordings->available(), 'speaks' => false],

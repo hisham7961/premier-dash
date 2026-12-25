@@ -22,6 +22,7 @@ export default {
         due: 'Due {day}',
         others: 'Waits for somebody else',
         all: { one: 'One matter waits.', other: '{n} matters wait. The {shown} that press most are shown.' },
+        allAndMore: { one: 'More than one matter waits.', other: 'More than {n} matters wait. The {shown} that press most are shown.' },
         couldNot: { one: 'One part could not say what waits in it.', other: '{n} parts could not say what waits in them.' },
     },
     group: {

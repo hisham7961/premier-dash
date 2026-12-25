@@ -6,6 +6,7 @@ import 'package:premier_dashboard/data/strategy/board_repository.dart';
 import 'package:premier_dashboard/data/strategy/strategy_desk.dart';
 import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/models/papers.dart';
+import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart';
 import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart';
 import 'package:premier_dashboard/ui/screens/strategy/board/board_words.dart';
 import 'package:premier_dashboard/ui/screens/strategy/board/decision_content.dart';
@@ -414,6 +415,42 @@ void main() {
       expect(screen.says('Alerts could not be asked.'), isTrue);
       expect(screen.says('Nothing is known to wait'), isTrue);
       expect(screen.says('Nothing waits now.'), isFalse);
+    });
+
+    testWidgets('that more waits than a list can hold is said, and is no fault', (tester) async {
+      final whole = _waiting(2);
+      final meta = whole['meta'] as Map<String, dynamic>;
+      final counts = meta['counts'] as Map<String, dynamic>;
+      final screen = await _open(
+        tester,
+        'decisions',
+        answers: {
+          '$_at/inbox': {
+            ...whole,
+            'meta': {
+              ...meta,
+              'is_whole': false,
+              'could_not_say': null,
+              'more': _said('More waits than is listed here.'),
+              'counts': {
+                ...counts,
+                'by_kind': [
+                  for (final one in counts['by_kind'] as List)
+                    {...one as Map<String, dynamic>, 'has_more': true},
+                ],
+              },
+            },
+          },
+        },
+      );
+
+      expect(screen.says('More waits than is listed here.'), isTrue);
+      // Nothing failed, so nothing is drawn as if it had.
+      final tones = tester.widgetList<NoteBox>(find.byType(NoteBox)).map((one) => one.tone);
+      expect(tones, isNot(contains(Urgency.danger)));
+      await screen.tap('Filters');
+      await screen.tap('What it is');
+      expect(screen.says('more than'), isTrue);
     });
 
     testWidgets('makes a thing a question and opens it', (tester) async {

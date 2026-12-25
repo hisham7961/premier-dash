@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Strategy\Contracts\BriefAsk;
 use App\Domain\Strategy\Contracts\TowerAsk;
 use App\Domain\Strategy\Contracts\TowerCard;
+use App\Domain\Strategy\Contracts\Waiting;
 use App\Domain\Strategy\Guard\WhatTheGuardiansTell;
 use App\Domain\Strategy\Profile\CompanyKnowledge;
 use App\Models\StrategyRemedy;
@@ -16,6 +17,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\GuardedCompany;
@@ -236,6 +238,27 @@ final class GuardAddressesTest extends TestCase
         [$waits, $card, $brief, $row] = $tell($blind);
         $this->assertSame([[], TowerCard::UNKNOWN, null, null], [$waits, $card->state, $brief, $row->value]);
         $this->assertSame('strategy_guard.tower.withheld', $row->whyNone->key);
+    }
+
+    #[Test]
+    public function many_that_nobody_took_do_not_push_out_the_one_somebody_has(): void
+    {
+        $this->salesThatFall();
+        $this->look();
+        $row = $this->incident('sales_fall')->getAttributes();
+        $copy = static fn (int $nth, array $with): bool => DB::table('strategy_incidents')->insert([...array_diff_key($row, ['id' => null]), 'key' => 'copy-'.$nth, ...$with]);
+        $this->unattended($this->ours, function () use ($copy): void {
+            foreach (range(1, 55) as $nth) {
+                $copy($nth, ['severity' => 'critical', 'holder_id' => null]);
+            }
+
+            $copy(99, ['severity' => 'low', 'state' => 'taken', 'holder_id' => $this->insider->id]);
+        });
+        $waits = $this->readingAs($this->insider, fn (): array => app(WhatTheGuardiansTell::class)->waiting($this->ours, $this->insider));
+        $own = array_values(array_filter($waits, static fn (Waiting $one): bool => $one->kind === 'guard.incident'));
+        $this->assertSame([1, true, false], [count($own), $own[0]->isTheirs, $own[0]->hasMoreBehind]);
+        $free = array_values(array_filter($waits, static fn (Waiting $one): bool => $one->kind === 'guard.incident_nobody_took'));
+        $this->assertSame([50, true], [count($free), end($free)->hasMoreBehind]);
     }
 
     /** @return TestResponse<JsonResponse> */

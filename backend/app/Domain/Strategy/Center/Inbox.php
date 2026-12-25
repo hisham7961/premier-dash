@@ -60,7 +60,7 @@ final readonly class Inbox
     public function __construct(private iterable $parts, private EntityClock $clock, private ApprovedRecords $records, private AuditLogger $audit) {}
 
     /**
-     * @return array{entries: list<InboxEntry>, could_not_say: int} how many parts failed to answer
+     * @return array{entries: list<InboxEntry>, could_not_say: int, more: list<string>} how many parts failed to answer, and the kinds of which more wait than are told
      */
     public function of(LegalEntity $company, User $reader): array
     {
@@ -87,7 +87,10 @@ final readonly class Inbox
         usort($entries, static fn (InboxEntry $a, InboxEntry $b): int => [self::rank($a->severity), ! $a->isOverdue, $a->dueOn ?? '9999', $a->first->since, $a->first->kind, $a->first->recordId]
             <=> [self::rank($b->severity), ! $b->isOverdue, $b->dueOn ?? '9999', $b->first->since, $b->first->kind, $b->first->recordId]);
 
-        return ['entries' => $entries, 'could_not_say' => $failed];
+        return [
+            'entries' => $entries, 'could_not_say' => $failed,
+            'more' => array_values(array_unique(array_map(static fn (Waiting $one): string => $one->kind, array_filter($all, static fn (Waiting $one): bool => $one->hasMoreBehind)))),
+        ];
     }
 
     /**

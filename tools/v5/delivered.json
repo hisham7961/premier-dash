@@ -3846,7 +3846,7 @@
  },
  "S25.1": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Center/Inbox.php, app/Domain/Strategy/Approval/RequestsWaiting.php, tests/Feature/Strategy/Board/WhatWaitsForSomebodyTest.php, tests/Feature/Strategy/Board/PlansMeetTheBoardTest.php, resources/js/components/strategy/board/BoardInbox.vue, resources/js/pages/strategy/board/DecisionsPage.vue, resources/js/pages/strategy/board/boardPages.test.mjs, mobile/lib/ui/screens/strategy/board/decisions_screens.dart, mobile/test/strategy_board_test.dart",
+  "evidence": "app/Domain/Strategy/Center/Inbox.php, app/Domain/Strategy/Approval/RequestsWaiting.php, tests/Feature/Strategy/Board/WhatWaitsForSomebodyTest.php, tests/Feature/Strategy/Board/PlansMeetTheBoardTest.php, resources/js/components/strategy/board/BoardInbox.vue, resources/js/pages/strategy/board/DecisionsPage.vue, resources/js/pages/strategy/board/boardPages.test.mjs, mobile/lib/ui/screens/strategy/board/decisions_screens.dart, mobile/test/strategy_board_test.dart, app/Domain/Strategy/Contracts/Waiting.php",
   "tests": [
    "a_request_is_one_entry_for_whoever_decides_it_and_leads_to_its_answer",
    "what_was_put_off_comes_back_on_its_day_or_once_it_is_graver_and_only_for_whoever_put_it_off",
@@ -3857,7 +3857,11 @@
    "asks for everything open to the reader, and says so of a filtered one",
    "a part that could not be asked changes what an empty list means",
    "a list narrowed to a kind keeps its name when the last of it is taken, $locale",
-   "a kind that was never named is not told by its key"
+   "a kind that was never named is not told by its key",
+   "a_part_that_tells_only_of_the_first_says_so_wherever_it_is_read",
+   "the_office_and_the_assistant_count_what_the_inbox_counts",
+   "a_step_that_is_due_is_told_however_many_others_its_holder_has",
+   "many_that_nobody_took_do_not_push_out_the_one_somebody_has"
   ],
   "notes": "Server, web and phone are tested.",
   "remaining": ""
@@ -4223,7 +4227,7 @@
  },
  "S27.4": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Office/Tower.php, app/Domain/Strategy/Office/OfficeTold.php, app/Domain/Strategy/Office/WhatWaits.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/TowerPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/tower_screen.dart, mobile/lib/ui/screens/strategy/office/tower_in_short.dart, mobile/test/strategy_office_test.dart",
+  "evidence": "app/Domain/Strategy/Office/Tower.php, app/Domain/Strategy/Office/OfficeTold.php, app/Domain/Strategy/Office/WhatWaits.php, tests/Feature/Strategy/Office/ExecutiveOfficeTest.php, resources/js/pages/strategy/office/TowerPage.vue, resources/js/pages/strategy/office/officePages.test.mjs, mobile/lib/ui/screens/strategy/office/tower_screen.dart, mobile/lib/ui/screens/strategy/office/tower_in_short.dart, mobile/test/strategy_office_test.dart, app/Domain/Strategy/Office/WaitingNow.php",
   "tests": [
    "the_tower_answers_four_questions_and_says_which_part_could_not_be_asked",
    "what_is_kept_of_the_tower_goes_with_any_right_version_day_or_change",
@@ -4231,7 +4235,8 @@
    "the panel of a dashboard says what presses, and keeps nothing pressing apart from nothing known",
    "the tower tells what presses first and names what is not known without a nought",
    "the panel of a dashboard says what presses at each of its companies",
-   "a dashboard draws that panel, asks it again with the rest, and leads into the center"
+   "a dashboard draws that panel, asks it again with the rest, and leads into the center",
+   "a list that does not hold all that waits says so, also where no more than it holds were counted"
   ],
   "notes": "Server, web and phone are tested."
  },

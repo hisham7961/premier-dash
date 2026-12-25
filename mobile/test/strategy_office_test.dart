@@ -212,6 +212,44 @@ void main() {
     expect(all.says('There is no line to show yet'), isTrue);
   });
 
+  testWidgets('a list that does not hold all that waits says so, in both languages', (
+    tester,
+  ) async {
+    Json waits(int count, {required bool hasMore}) => _answer('office-tower', (tower) {
+      tower['waiting'] = {
+        ...mapOf(tower['waiting']),
+        'count': count,
+        'has_more': hasMore,
+        'parts_that_could_not_say': 0,
+      };
+    });
+
+    final many = await _open(
+      tester,
+      'strategy.tower',
+      answers: {'$_at/tower': waits(240, hasMore: true)},
+    );
+    expect(many.says('More than 240 matters wait'), isTrue);
+
+    final whole = await _open(
+      tester,
+      'strategy.tower',
+      answers: {'$_at/tower': waits(240, hasMore: false)},
+    );
+    expect(whole.says('240 matters wait'), isTrue);
+    expect(whole.says('More than'), isFalse);
+
+    // Also where no more than the card holds were counted.
+    final arabic = await _open(
+      tester,
+      'strategy.tower',
+      locale: 'ar',
+      answers: {'$_at/tower': waits(3, hasMore: true)},
+    );
+    expect(arabic.says('أمور، والمعروض هو الأكثر إلحاحًا'), isTrue);
+    expect(arabic.says('ينتظر أكثر من'), isTrue);
+  });
+
   testWidgets('the tower is worked out again by hand only, and over the days chosen', (
     tester,
   ) async {

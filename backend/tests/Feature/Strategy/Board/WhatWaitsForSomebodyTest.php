@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Strategy\Board;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions as P;
+use App\Domain\Ai\Tools\Definitions\StrategyWaitingTool;
+use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Strategy\Board\Calibrations;
 use App\Domain\Strategy\Center\Inbox;
 use App\Domain\Strategy\Contracts\Proposal;
 use App\Domain\Strategy\Contracts\SaysWhatWaits;
 use App\Domain\Strategy\Contracts\Severity;
 use App\Domain\Strategy\Contracts\TheBoard;
+use App\Domain\Strategy\Contracts\Waiting;
 use App\Domain\Strategy\Said;
 use App\Http\Controllers\Api\V1\Strategy\Board\RequestsController;
 use App\Http\Resources\Strategy\BoardAnswer;
@@ -97,6 +101,78 @@ final class WhatWaitsForSomebodyTest extends TestCase
         });
         $this->app->tag(['breaks'], SaysWhatWaits::class);
         $this->callAs($this->insider, 'GET', $this->at('inbox?whose=all'))->assertOk()->assertJsonPath('meta.is_whole', false)->assertJsonPath('data.0.kind', 'board.decision');
+    }
+
+    #[Test]
+    public function a_part_that_tells_only_of_the_first_says_so_wherever_it_is_read(): void
+    {
+        $this->theBoardIsReady(writer: [...self::WRITES, P::AI_USE, P::STRATEGY_USE_AI]);
+        $told = static fn (int $many): array => Waiting::atMost(2, array_map(static fn (int $nth): Waiting => new Waiting('rivals.suggested', 900 + $nth, Said::of('strategy_rivals.waits.suggested', ['who' => 'Invented '.$nth]), Severity::LOW, '2027-02-01', '/strategy/competitors/'.(900 + $nth)), range(1, $many)));
+        $this->assertSame([false, false], array_column($told(2), 'hasMoreBehind'));
+        $this->app->bind('goes.on', static fn (): SaysWhatWaits => new class($told(3)) implements SaysWhatWaits
+        {
+            /** @param  list<Waiting>  $told */
+            public function __construct(private readonly array $told) {}
+
+            public function waiting(LegalEntity $company, User $reader): array
+            {
+                return $this->told;
+            }
+        });
+        $this->app->tag(['goes.on'], SaysWhatWaits::class);
+
+        $meta = $this->callAs($this->insider, 'GET', $this->at('inbox?whose=all'))->assertOk()->json('meta');
+        $this->assertSame([false, null, 'strategy_board.inbox.more'], [$meta['is_whole'], $meta['could_not_say'], $meta['more']['key']]);
+        $this->assertStringContainsString('Suggested competitors', $meta['more']['text']);
+        $this->assertStringContainsString('منافسون مقترحون', $meta['more']['text_ar']);
+        $kinds = array_column($meta['counts']['by_kind'], null, 'kind');
+        $this->assertSame([2, true, false], [$kinds['rivals.suggested']['count'], $kinds['rivals.suggested']['has_more'], $kinds['know.version']['has_more']]);
+
+        $this->callAs($this->insider, 'GET', $this->at('office/today'))->assertOk()->assertJsonPath('data.waiting.count', $meta['total'])->assertJsonPath('data.waiting.has_more', true)->assertJsonPath('data.waiting.parts_that_could_not_say', 0);
+        $this->assertTrue($this->asTheAssistantReads($this->insider)['there_is_more']);
+    }
+
+    /** The tower, the assistant and the inbox tell of one thing once, and of the same number of things. */
+    #[Test]
+    public function the_office_and_the_assistant_count_what_the_inbox_counts(): void
+    {
+        $this->theBoardIsReady(writer: [...self::WRITES, P::AI_USE, P::STRATEGY_USE_AI]);
+        $asked = $this->asked($this->opened());
+        $this->opened(['title' => 'Close the depot']);
+        // A second part tells of the same request in its own way.
+        $version = Approval::query()->findOrFail($asked)->subject_id;
+        $this->app->bind('tells.again', static fn (): SaysWhatWaits => new class((int) $version) implements SaysWhatWaits
+        {
+            public function __construct(private readonly int $version) {}
+
+            public function waiting(LegalEntity $company, User $reader): array
+            {
+                return [new Waiting('board.version', $this->version, Said::of('strategy_board.asked.something', ['kind' => 'Invented']), Severity::LOW, '2027-02-01', '/strategy/decisions', isTheirs: false)];
+            }
+        });
+        $this->app->tag(['tells.again'], SaysWhatWaits::class);
+
+        $inbox = fn (): array => $this->callAs($this->insider, 'GET', $this->at('inbox?whose=all'))->assertOk()->json('data');
+        $office = fn (): int => $this->callAs($this->insider, 'GET', $this->at('office/today'))->assertOk()->json('data.waiting.count');
+        $assistant = fn (): array => $this->asTheAssistantReads($this->insider);
+        $all = $inbox();
+        $its = array_values(array_filter($all, static fn (array $one): bool => $one['kind'] === 'board.approval'));
+        $this->assertSame([1, ['board.version']], [count($its), array_column($its[0]['also'], 'kind')], 'One entry for the request, whoever tells of it.');
+        $mine = count(array_filter($all, static fn (array $one): bool => $one['is_yours']));
+        $this->assertSame([count($all), [(string) count($all), (string) $mine, '0']], [$office(), $assistant()['counts']]);
+
+        // What the reader put off is not pressed on them there either, and it is said that it is there.
+        $put = collect($all)->firstWhere('kind', 'board.decision');
+        $this->callAs($this->insider, 'PUT', $this->at('inbox/marks'), ['kind' => $put['kind'], 'record_id' => $put['record_id'], 'put_off_until' => '2027-03-01'])->assertOk();
+        $this->assertSame([count($all) - 1, count($all) - 1, [(string) (count($all) - 1), (string) ($mine - 1), '1']], [count($inbox()), $office(), $assistant()['counts']]);
+    }
+
+    /** @return array{counts: list<string>, there_is_more: bool} */
+    private function asTheAssistantReads(User $reader): array
+    {
+        $told = $this->unattended($this->ours, static fn (): array => app(StrategyWaitingTool::class)->run([], new ToolContext($reader, app(CompanyContext::class), 'en'))->payload());
+
+        return ['counts' => array_column($told['findings'], 'count'), 'there_is_more' => $told['there_is_more']];
     }
 
     #[Test]

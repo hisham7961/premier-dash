@@ -42,6 +42,8 @@ final readonly class WorkOfTheCenter implements SaysWhatWaits, StrategyTasks, Ta
     /** Where a task is reached whose record has no page of its own. */
     private const CENTER = '/strategy';
 
+    private const MOST_WAITING = 50;
+
     public function __construct(private KindsOfWork $kinds, private TaskBoard $board, private TaskTrail $trail) {}
 
     /** Make the kinds of the center known to the board. */
@@ -161,11 +163,8 @@ final readonly class WorkOfTheCenter implements SaysWhatWaits, StrategyTasks, Ta
 
         $ofTheCompany = static fn (): Builder => self::readableTo(Task::query(), $reader)->where('legal_entity_id', $company->id);
         $left = $gives === [] ? [] : self::leftBehind($ofTheCompany()->whereIn('kind', $gives));
-
-        return $ofTheCompany()->whereIn('state', Task::LIVE)->with('subject')
-            ->where(static fn (Builder $either): Builder => $either->where('assigned_to', $reader->id)->orWhereIn('id', $left)
-                ->orWhere(static fn (Builder $free): Builder => $free->whereNull('assigned_to')->whereIn('kind', $gives)))
-            ->orderByRaw('target_on nulls last')->orderBy('id')->limit(50)->get()
+        $told = static fn (Builder $of): array => Waiting::atMost(self::MOST_WAITING, $of->whereIn('state', Task::LIVE)->with('subject')
+            ->orderByRaw('target_on nulls last')->orderBy('id')->limit(self::MOST_WAITING + 1)->get()
             ->map(static fn (Task $task): Waiting => new Waiting(
                 (int) $task->assigned_to === (int) $reader->id ? 'bridges.task' : 'bridges.task_nobody_holds',
                 (int) $task->id,
@@ -178,7 +177,14 @@ final readonly class WorkOfTheCenter implements SaysWhatWaits, StrategyTasks, Ta
                 $task->created_at->toDateString(),
                 self::pageOf($task),
                 $task->target_on?->toDateString(),
-            ))->values()->all();
+            )));
+
+        // Each for itself: many that nobody holds must not push out what is in the reader's own name.
+        return [
+            ...$told($ofTheCompany()->where('assigned_to', $reader->id)),
+            ...$gives === [] ? [] : $told($ofTheCompany()->where(static fn (Builder $either): Builder => $either->where(static fn (Builder $free): Builder => $free->whereNull('assigned_to')->whereIn('kind', $gives))
+                ->orWhere(static fn (Builder $gone): Builder => $gone->whereIn('id', $left)->where('assigned_to', '!=', $reader->id)))),
+        ];
     }
 
     /**

@@ -24,6 +24,7 @@ final class EveryAddressOfTheCenterTest extends TestCase
     private const NOTHING_OF_IT = [
         'decisions/{decision}/changes' => 'two versions of a decision',
         'decisions/{decision}/differences' => 'two versions of a decision',
+        'markets/{market}/stock' => 'an offer of a profile that was approved',
         'office/meetings/{meeting}' => 'a meeting is of whoever opened it, and that was somebody else',
         'papers/{paper}' => 'a paper somebody brought, with its file',
         'plan-comparison' => 'two plans that were approved',

@@ -46,16 +46,16 @@ final class WhatTheGuardiansTell implements IsFoundBySearch, SaysWhatWaits, Spea
     public function waiting(LegalEntity $company, User $reader): array
     {
         $prepares = CompanyAuthority::holdsForEntity($reader, Permissions::STRATEGY_PREPARE, (int) $company->id);
-        $incidents = $this->live((int) $company->id)
-            ->where(static fn (Builder $either): Builder => $either->where('holder_id', $reader->id)
-                ->when($prepares, static fn (Builder $any): Builder => $any->orWhere(static fn (Builder $free): Builder => $free->whereNull('holder_id')->whereIn('severity', [Severity::CRITICAL, Severity::HIGH, Severity::MEDIUM]))))
-            ->limit(self::AT_MOST)->get()
+        // Each kind for itself: many that nobody took must not push out those the reader has.
+        $incidents = fn (Builder $of): array => Waiting::atMost(self::AT_MOST, $of->limit(self::AT_MOST + 1)->get()
             ->map(static fn (StrategyIncident $one): Waiting => new Waiting(
                 $one->holder_id === null ? 'guard.incident_nobody_took' : 'guard.incident', (int) $one->id, self::titled($one), $one->severity,
                 $one->opened_at->toDateString(), GuardPages::incident($one), isTheirs: (int) $one->holder_id === (int) $reader->id,
-            ));
+            )));
+        $theirs = $incidents($this->live((int) $company->id)->where('holder_id', $reader->id));
+        $free = $prepares ? $incidents($this->live((int) $company->id)->whereNull('holder_id')->whereIn('severity', [Severity::CRITICAL, Severity::HIGH, Severity::MEDIUM])) : [];
         $remedies = StrategyRemedy::query()->where('legal_entity_id', $company->id)->where('state', StrategyRemedy::APPROVED)
-            ->where(static fn (Builder $either): Builder => $either->where('holder_id', $reader->id)->orWhere('asked_by', $reader->id))->with('incident')->limit(self::AT_MOST)->get()
+            ->where(static fn (Builder $either): Builder => $either->where('holder_id', $reader->id)->orWhere('asked_by', $reader->id))->with('incident')->lazyById(self::AT_MOST)
             ->filter(static fn (StrategyRemedy $one): bool => $one->incident !== null)
             ->map(static fn (StrategyRemedy $one): Waiting => new Waiting(
                 'guard.remedy_approved', (int) $one->id, Said::of('strategy_guard.waits.approved', ['way' => GuardWords::way($one->way)]), $one->incident->severity,
@@ -68,7 +68,7 @@ final class WhatTheGuardiansTell implements IsFoundBySearch, SaysWhatWaits, Spea
                     $one->created_at->toDateString(), GuardPages::ALL.'/'.$one->watcher->guardian.'?entity='.$company->id,
                 ));
 
-        return [...$incidents->all(), ...$remedies->values()->all(), ...$suggested->all()];
+        return [...$theirs, ...$free, ...Waiting::atMost(self::AT_MOST, $remedies), ...$suggested->all()];
     }
 
     public function cards(TowerAsk $ask): array

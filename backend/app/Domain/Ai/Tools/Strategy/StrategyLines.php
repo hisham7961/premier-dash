@@ -127,6 +127,12 @@ final class StrategyLines
         return $read->take($most);
     }
 
+    /** That whoever was asked did not tell of all it has. */
+    public function thereIsMore(bool $is): void
+    {
+        $this->more += $is ? 1 : 0;
+    }
+
     /** What was counted over everything the reader may see, and not over the lines that found room here. */
     public function count(string $of, int $many): void
     {

@@ -32,6 +32,9 @@ const Map<String, String> officeEn = {
   'strategy.office.waiting.others': 'Waits for somebody else',
   'strategy.office.waiting.allOne': 'One matter waits.',
   'strategy.office.waiting.all': '{n} matters wait. The {shown} that press most are shown.',
+  'strategy.office.waiting.allAndMoreOne': 'More than one matter waits.',
+  'strategy.office.waiting.allAndMore':
+      'More than {n} matters wait. The {shown} that press most are shown.',
   'strategy.office.waiting.couldNotOne': 'One part could not say what waits in it.',
   'strategy.office.waiting.couldNot': '{n} parts could not say what waits in them.',
   'strategy.office.group.title': 'Company by company',
@@ -310,6 +313,14 @@ const Map<String, String> officeAr = {
   'strategy.office.waiting.allTwo': 'أمران ينتظران.',
   'strategy.office.waiting.allFew': '{n} أمور تنتظر، والمعروض هو الأكثر إلحاحًا ({shown}).',
   'strategy.office.waiting.all': '{n} أمرًا ينتظر، والمعروض هو الأكثر إلحاحًا ({shown}).',
+  'strategy.office.waiting.allAndMoreOne': 'ينتظر أكثر من أمر واحد.',
+  'strategy.office.waiting.allAndMoreTwo': 'ينتظر أكثر من أمرين.',
+  'strategy.office.waiting.allAndMoreFew':
+      'ينتظر أكثر من {n} أمور، والمعروض هو الأكثر إلحاحًا ({shown}).',
+  'strategy.office.waiting.allAndMoreMany':
+      'ينتظر أكثر من {n} أمرًا، والمعروض هو الأكثر إلحاحًا ({shown}).',
+  'strategy.office.waiting.allAndMore':
+      'ينتظر أكثر من {n} أمر، والمعروض هو الأكثر إلحاحًا ({shown}).',
   'strategy.office.waiting.couldNotOne': 'تعذر على قسم واحد أن يذكر ما ينتظر فيه.',
   'strategy.office.waiting.couldNotTwo': 'تعذر على قسمين أن يذكرا ما ينتظر فيهما.',
   'strategy.office.waiting.couldNotFew': 'تعذر على {n} أقسام أن تذكر ما ينتظر فيها.',

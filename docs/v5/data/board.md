@@ -3,7 +3,10 @@
 Every row is of one company and is read through its scope. Whatever rests on figures, the law or evidence
 names in `needs` the permissions they cost, and whoever lacks one is not shown it and is told that something
 is held back. What waits for somebody has no table: it is read where it is, and a request for approval is the
-row of the one gate.
+row of the one gate. `Center\Inbox` is the one place that gathers it: the list of decisions, the control tower, the
+executive office, the reminder of the strategy adviser and the assistant all read it there, so a thing counts once and
+alike on each of them, and what somebody put off presses on them nowhere. A part tells of the most pressing it has and
+says when there are others; the list then says that more waits than it holds, and never that it is whole.
 
 | What | Tables |
 |---|---|
