@@ -14,6 +14,7 @@ use App\Models\WorkforceDeployment;
 use App\Models\WorkforceEmployee;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use App\Models\WorkforceProject;
 use Illuminate\Support\Facades\DB;
 
 /** What the numbers and keys of the ledger are called, in both languages. Asked inside the office they belong to. */
@@ -48,6 +49,7 @@ final class Named
         return match ($what) {
             'department' => WorkforceDepartment::query()->whereKey($keys)->get()->mapWithKeys(static fn (WorkforceDepartment $one): array => [(int) $one->id => self::pair($one->name_en, $one->name_ar)])->all(),
             'deployment' => $this->employees($keys),
+            'project' => WorkforceProject::query()->whereKey($keys)->pluck('title', 'id')->map(static fn (string $title): array => self::pair($title, null))->all(),
             'order' => WorkforceOrder::query()->whereKey($keys)->join('tasks', 'tasks.id', '=', 'workforce_orders.task_id')->pluck('tasks.title', 'workforce_orders.id')->map(static fn (?string $title): array => self::pair($title, $title))->all(),
             'model' => AiModel::query()->whereKey($keys)->get()->mapWithKeys(static fn (AiModel $one): array => [(int) $one->id => self::pair($one->name, $one->name_ar)])->all(),
             'provider' => $this->providers($keys),
@@ -88,7 +90,7 @@ final class Named
     /** @return list<int> the projects something was asked for in here */
     public function projectsIn(WorkforceOffice $office): array
     {
-        return WorkforceOrder::query()->where('office_id', $office->id)->whereNotNull('project_id')->distinct()->orderBy('project_id')->pluck('project_id')->map(intval(...))->all();
+        return WorkforceProject::query()->where('office_id', $office->id)->orderBy('id')->pluck('id')->map(intval(...))->all();
     }
 
     /**

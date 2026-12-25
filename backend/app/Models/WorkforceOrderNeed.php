@@ -13,7 +13,10 @@ class WorkforceOrderNeed extends Pivot
     use KeptInAnOffice;
 
     /** @var list<string> */
-    public const KINDS = ['finished', 'result'];
+    public const KINDS = ['finished', 'result', self::WITHOUT];
+
+    /** It was waited for and is not any more: the other goes on without it. */
+    public const WITHOUT = 'without';
 
     protected $table = 'workforce_order_needs';
 

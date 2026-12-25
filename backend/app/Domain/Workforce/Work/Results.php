@@ -301,11 +301,13 @@ final readonly class Results implements Deliverables
     public static function asked(WorkforceOrder $order, ?Method $method): array
     {
         $input = array_diff_key($order->input, array_flip(['method', 'period', 'companies']));
+        $period = $order->input['period'] ?? [];
 
         return [
             'title' => $order->task()->withoutGlobalScopes()->value('title'), 'purpose' => $order->purpose, 'result' => $order->expects['result'] ?? null, 'form' => $order->expects['form'] ?? $method->form ?? 'answer', 'plan' => $order->plan_version,
             'method' => $method === null ? null : ['key' => $method->key, 'version' => $method->version, 'name' => $method->names['en'], 'name_ar' => $method->names['ar']],
-            'period' => ($order->input['period'] ?? []) === [] ? null : $order->input['period'], 'companies' => array_map(intval(...), $order->input['companies'] ?? []), 'input' => $input,
+            // By its days where they are known: read later, `last month` would be another one.
+            'period' => $period === [] ? null : (isset($period['from'], $period['to']) ? ['from' => $period['from'], 'to' => $period['to']] : $period), 'companies' => array_map(intval(...), $order->input['companies'] ?? []), 'input' => $input,
         ];
     }
 

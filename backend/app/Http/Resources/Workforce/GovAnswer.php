@@ -38,6 +38,7 @@ use App\Models\WorkforceLesson;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePolicy;
+use App\Models\WorkforceProject;
 use Brick\Math\BigDecimal;
 
 /** How the governing of an office is told: every key with its words in both languages. */
@@ -194,6 +195,18 @@ final readonly class GovAnswer
                 'kind' => 'work', 'id' => (int) $order->id, 'employee' => StaffAnswer::employee($order->deployment), 'state' => $order->stage->value,
                 'acts' => self::each('acts', (array) ($one->payload['acts'] ?? [])), 'questions' => array_values((array) ($one->payload['questions'] ?? [])), 'limits' => $order->limits, 'risk' => $order->risk, 'sources' => self::each('sources', array_values(array_intersect((array) $order->sources, Terms::SOURCES))),
                 'is_the_same' => (string) $order->plan_version === (string) $one->subject_version && ($one->payload['deployment'] ?? null) === $order->deployment_id,
+            ];
+        }
+
+        if (in_array($one->operation, [O::WORKFORCE_PLAN_START, O::WORKFORCE_DELIVERABLE_ACCEPT], true)) {
+            $project = WorkforceProject::query()->with('chief.employee')->find($one->subject_id);
+            $isAPlan = $one->operation === O::WORKFORCE_PLAN_START;
+            $last = $isAPlan ? $project?->plans()->latest('number')->first() : null;
+
+            return $project === null ? null : [
+                'kind' => $isAPlan ? 'plan' : 'project_result', 'id' => (int) $project->id, 'number' => (int) $one->subject_version, 'title' => $project->title, 'state' => $project->state, 'risk' => $project->risk,
+                'employee' => $project->chief === null ? null : StaffAnswer::employee($project->chief), 'steps' => $one->payload['steps'] ?? null, 'cost' => $one->payload['cost'] ?? null, 'to' => '/workforce/projects/'.$project->id,
+                'is_the_same' => $isAPlan ? $last !== null && hash_equals($last->digest, (string) ($one->payload['digest'] ?? '')) : (string) $project->result_id === (string) $one->subject_version,
             ];
         }
 
@@ -361,7 +374,7 @@ final readonly class GovAnswer
         foreach (array_unique($problems) as $problem) {
             $found = isset(ApprovalWords::SENTENCES[$problem]) ? ['code' => $problem, 'en' => ApprovalWords::SENTENCES[$problem][0], 'ar' => ApprovalWords::SENTENCES[$problem][1]] : null;
 
-            foreach ([self::WORDS, StaffAnswer::WORDS, 'workforce_cost', 'workforce_board', 'workforce_base'] as $catalogue) {
+            foreach ([self::WORDS, StaffAnswer::WORDS, 'workforce_cost', 'workforce_board', 'workforce_base', 'workforce_chief'] as $catalogue) {
                 $found ??= Refusal::sentences([$problem], $catalogue)[0] ?? null;
             }
 

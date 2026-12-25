@@ -10,7 +10,7 @@ use App\Models\WorkforceOrder;
 
 /**
  * Every kind of work an employee does by itself, out of `resources/workforce/methods.php`:
- * `name, for, form, steps [[skill, with?, may_be_missing?, advises?, key?]], roles, words, offers?, version?`.
+ * `name, for, form, steps [[skill, with?, may_be_missing?, advises?, key?]], roles, words, offers?, version?, risk?, decides?`.
  *
  * Which one an order means is said by the order, or found by its words where they fit one kind and no other.
  * Otherwise it is asked. Nothing is done because it was the nearest thing at hand.
@@ -37,7 +37,7 @@ final class Methods
                 self::$all[$key] = new Method(
                     $key, $one['version'] ?? 1, self::both($one['name']), self::both($one['for']),
                     array_map(static fn (array $step): MethodStep => new MethodStep($step['key'] ?? $step[0], $step[0], $step['with'] ?? [], $step['may_be_missing'] ?? false, isset($step['advises']) ? self::both($step['advises']) : null), $one['steps']),
-                    $one['form'], $one['roles'], $one['offers'] ?? [], $one['words'],
+                    $one['form'], $one['roles'], $one['offers'] ?? [], $one['words'], $one['risk'] ?? 'routine', $one['decides'] ?? 'none',
                 );
             }
         }

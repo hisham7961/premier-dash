@@ -27,6 +27,14 @@ final class WhatIsAsked
     /** @return array{en: string, ar: string}|null */
     public static function title(Approval $request): ?array
     {
+        if (in_array($request->operation, [ApprovalOperation::WORKFORCE_PLAN_START, ApprovalOperation::WORKFORCE_DELIVERABLE_ACCEPT], true)) {
+            // A request about a project carries what the project is called.
+            $with = ['title' => (string) ($request->payload['purpose'] ?? ''), 'number' => (string) $request->subject_version];
+            $key = 'workforce_gov.about.'.($request->operation === ApprovalOperation::WORKFORCE_PLAN_START ? 'plan' : 'result');
+
+            return ['en' => (string) __($key, $with, 'en'), 'ar' => (string) __($key, $with, 'ar')];
+        }
+
         $says = match ($request->operation) {
             ApprovalOperation::WORKFORCE_VERSION_APPROVE => 'version',
             ApprovalOperation::WORKFORCE_GRANT_GIVE => 'grant',

@@ -83,7 +83,7 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
     private const PUT_TOGETHER = [
         OrderBoard::class => [
             'workforce.order.given', 'workforce.order.moved', 'workforce.order.waits_for_another', 'workforce.order.answered',
-            'workforce.order.redirected', 'workforce.order.handed_on', 'workforce.order.accepted', 'workforce.order.evidence_added',
+            'workforce.order.redirected', 'workforce.order.handed_on', 'workforce.order.goes_without', 'workforce.order.accepted', 'workforce.order.evidence_added',
         ],
         KnowledgeDesk::class => [
             'workforce.knowledge.proposed', 'workforce.knowledge.kept', 'workforce.knowledge.approved', 'workforce.knowledge.refused',
@@ -133,6 +133,8 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         Division::class => ['workforce.cost.divided'],
         CostsController::class => ['workforce.cost.billed'],
         OfficeTrail::class => [
+            'workforce.project.asked', 'workforce.project.planned', 'workforce.project.yes_asked', 'workforce.project.accepted', 'workforce.project.refused', 'workforce.project.moved',
+            'workforce.project.without', 'workforce.project.outcome',
             'workforce.office.opened', 'workforce.office.state_changed',
             'workforce.trial.asked',
             'workforce.material.added', 'workforce.material.read', 'workforce.material.approved', 'workforce.material.ended',

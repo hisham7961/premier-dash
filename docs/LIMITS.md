@@ -280,6 +280,11 @@ How deep it is divided, its attempts, time, pages and tokens stand with the ceil
 | Expected answers of one exercise | 20 | `OwnExercises::MOST_POINTS` | Refused with 422 |
 | Days a test of an employee holds | 365, or fewer where a curriculum of the office says so | `Curricula::HOLDS_DAYS` | Whoever is to begin is tested anew. Whoever works goes on and is shown as due 30 days before |
 | Minutes a test may be under way | 30 | `TrialDesk::LOST_AFTER_MINUTES` | It counts as not run |
+| Projects not finished yet in one office | 60 | `premier.workforce.projects.open`, `WORKFORCE_OPEN_PROJECTS` | A new request is refused until one is finished |
+| Versions of the plan of one project | 30 | `premier.workforce.projects.versions` | The plan is not changed any more |
+| Steps of a plan | 12 | `premier.workforce.ceilings.children` | The plan does not pass |
+| Steps of a plan behind each other | 6 | `PlanCheck::LONGEST` | The same |
+| Days the rest waits for a step that may be missing, while that waits for a person | 3 | `premier.workforce.projects.patience_days`, `WORKFORCE_PROJECT_PATIENCE_DAYS` | It goes on, and the result says what is missing |
 
 ## 9. The legal centre
 
