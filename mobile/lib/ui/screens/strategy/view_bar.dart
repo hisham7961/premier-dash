@@ -255,12 +255,31 @@ class _ViewBarState extends State<ViewBar> with Acts {
         ),
     ];
 
+    // What it is shown for and the kept views share a line where both fit, so that the page begins sooner.
+    final sharesALine = cells.length == 3 && MediaQuery.textScalerOf(context).scale(1) <= 1.2;
+    final lines = [
+      if (sharesALine) ...[
+        cells.first,
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: cells[1]),
+              const VerticalDivider(width: 1),
+              Expanded(child: cells[2]),
+            ],
+          ),
+        ),
+      ] else
+        ...cells,
+    ];
+
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (index, cell) in cells.indexed) ...[if (index > 0) const Divider(), cell],
+          for (final (index, line) in lines.indexed) ...[if (index > 0) const Divider(), line],
           if (readsOne)
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
