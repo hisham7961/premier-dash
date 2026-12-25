@@ -34,7 +34,7 @@ const angle = (v) => (v * Math.PI) / 180;
  * looks (`y`), how far the fingers close, and where the middle of the thing is in the axes of the hand.
  */
 export const HOLDS = {
-    folder: { side: 0, at: [0.232, 0.03, 0.075], x: [0.03, -0.36, 0.93], y: [-1, 0, 0.04], curl: [52, 58, 30], mid: [0.075, 0.024, -0.082], swing: 0.22, thick: 0.02 },
+    folder: { side: 0, at: [0.232, 0.03, 0.075], x: [0.03, -0.36, 0.93], y: [-1, 0, 0.04], curl: [9, 10, 5], mid: [0.06, 0.042, -0.07], swing: 0.22, thick: 0.02 },
     tablet: { side: 0, at: [0.15, 0.155, 0.235], x: [-0.62, 0.12, 0.78], y: [0.05, 0.86, -0.5], curl: [10, 14, 8], mid: [0.085, 0.022, 0], swing: 0.1, thick: 0.008 },
     cup: { side: 1, at: [-0.2, 0.15, 0.235], x: [0.3, 0.08, 0.95], y: [0.95, 0, -0.3], curl: [34, 44, 30], mid: [0.082, 0.046, 0.012], swing: 0.1, thick: 0.1 },
 };

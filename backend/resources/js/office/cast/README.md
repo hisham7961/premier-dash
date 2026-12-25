@@ -4,7 +4,8 @@ The outside of this folder is in the table of `../README.md`. This is the inside
 
 | File | |
 |---|---|
-| `index.js` | `createCast`: one library, one paint for things, who is near |
+| `index.js` | the door: `createCast` with the list of `cast.json` and the files of the build |
+| `cast.js` | the people of one office: movements shared by all, a plain figure and one warning where a file is missing |
 | `library.js` | what is fetched, once for everybody; a file that is missing is said once |
 | `puppet.js` | one person: level of detail, looking, holding, sitting, the call for each picture |
 | `movements.js` | `ACTIONS`, and how one goes over into the next; the own way of walking |

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
+import { castOf } from './cast.js';
 import { createLibrary } from './library.js';
 import { ACCENTS, CLOTHS } from './dress.js';
 import { Face, LOOKS } from './face.js';
@@ -73,6 +74,7 @@ test('four levels of every figure, each within what it may weigh, with what an A
             if (name !== 'away') assert.ok(ai > 0 && human > 0, `${key} ${name}: a sign for each`);
         }
         const { extras } = jsonOf(`people/${key}.glb`).asset;
+        assert.deepEqual(extras.wears, CAST.cast[key].usual, `${key}: the list says what the figure wears`);
         assert.deepEqual(extras.looks, [...LOOKS]);
         assert.ok(extras.wears[0] in CLOTHS && extras.wears[1] in ACCENTS && extras.tall > 0.9 && extras.tall < 1.1);
     }
@@ -264,4 +266,22 @@ test('head and eyes go to a point as far as a neck goes, and not to what is behi
     assert.ok(look({ x: -2, y: 1.6, z: 2 }) < -0.3);
     assert.ok(Math.abs(look({ x: 8, y: 1.6, z: 0.5 })) <= 1.15);
     assert.ok(Math.abs(look({ x: 0.1, y: 1.6, z: -4 })) < 0.2);
+});
+
+test('where a file is missing a plain figure stands in, with every door of a real one, and it is said once', async (t) => {
+    const said = [];
+    t.mock.method(console, 'warn', (...words) => said.push(words.join(' ')));
+    const cast = castOf(CAST.cast, { invalidate() {}, library: createLibrary({ find: () => null, get: async () => ({ ok: false, status: 404 }) }) });
+    await cast.ready();
+    const [plain] = await Promise.all([cast.puppet({ cast: 'w01', cloth: 'navy' }, 'ai'), cast.puppet({ cast: 'w01' }, 'human'), cast.puppet({ cast: 'nobody' }, 'ai')]);
+    const real = puppet();
+    assert.ok(plain.plain);
+    assert.equal(cast.stats().drawn, 3);
+    assert.equal(new Set(said).size, said.length, 'nothing twice');
+    assert.ok(said.length > 0 && said.length <= 3, `${said.length}`);
+    for (const name of ['object', 'pace', 'turnPace', 'sitsBack', 'act', 'sitting', 'look', 'hold', 'fade', 'voice', 'wear', 'update', 'free']) assert.equal(typeof plain[name], typeof real[name], name);
+    assert.ok(plain.act('sit_down').length > 0);
+    assert.equal(plain.act('sit').length, Infinity);
+    cast.close();
+    assert.equal(cast.stats().drawn, 0);
 });
