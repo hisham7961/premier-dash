@@ -62,7 +62,7 @@ const columns = computed(() => ['who', 'state', 'doing', 'place', 'since'].map((
         <span v-else class="list__none">{{ word('nothing') }}</span>
       </template>
       <template #cell-place="{ row }"><span class="list__place"><bdi v-for="one in row.place" :key="one">{{ one }}</bdi><span v-if="row.place.length === 0" class="list__none">{{ word('noPlace') }}</span></span></template>
-      <template #cell-since="{ row }"><time v-if="row.since" class="num" :datetime="row.since">{{ formatDateTime(row.since, locale, zone) }}</time><span v-else class="list__none">{{ word('notKnown') }}</span></template>
+      <template #cell-since="{ row }"><time v-if="row.since" :datetime="row.since">{{ formatDateTime(row.since, locale, zone) }}</time><span v-else class="list__none">{{ word('notKnown') }}</span></template>
     </DataTable>
   </div>
 </template>

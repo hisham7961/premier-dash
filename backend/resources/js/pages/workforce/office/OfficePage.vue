@@ -4,7 +4,7 @@
  * floors and whoever was chosen; beneath it how everybody stands. The management view is the same as a list.
  * Everything that is seen comes from one answer of the server and is followed while the page is open.
  */
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import CountsBar from '../../../components/workforce/office/CountsBar.vue';
 import FigurePanel from '../../../components/workforce/office/FigurePanel.vue';
 import FloorsList from '../../../components/workforce/office/FloorsList.vue';
@@ -54,6 +54,16 @@ const name = computed(() => inLocale(picture.value?.office ?? office.value, 'nam
 const withheld = computed(() => figures.value.some((one) => one.is_withheld));
 const links = computed(() => [['may.arrange', '/workforce/rooms'], ['may.meet', '/workforce/meetings']].filter(([key]) => picture.value?.office.may.includes(key.slice(4))));
 
+/* What lies behind the full screen is not walked into with the keys. A dialog over it is. */
+const body = ref(null);
+function stay({ target }) {
+    const page = body.value?.$el;
+    if (page && !page.contains(target) && !target.closest?.('[role="dialog"], .ask')) page.querySelector('.stage__tools button')?.focus();
+}
+const covers = computed(() => isFull.value && isDrawn.value);
+watch(covers, (so) => document[so ? 'addEventListener' : 'removeEventListener']('focusin', stay));
+onBeforeUnmount(() => document.removeEventListener('focusin', stay));
+
 /** Whoever or whatever was chosen, in the picture or in a list, is shown beside it and gone to. */
 function choose(id) {
     pick(picked.value === id && id !== null ? null : id);
@@ -70,7 +80,7 @@ function open(key) {
 </script>
 
 <template>
-  <PageBody class="hq" :class="{ 'hq--full': isFull && isDrawn }" @keydown.esc="isFull = false">
+  <PageBody ref="body" class="hq" :class="{ 'hq--full': covers }" @keydown.esc="isFull = false">
     <header class="hq__head">
       <h1 class="t-h2"><bdi>{{ word('title', { name }) }}</bdi></h1>
       <p v-if="picture && !isEmpty" class="hq__now">{{ isolateFigures(word('now', { n: picture.counts.at_work, of: picture.counts.employees + picture.counts.people })) }}</p>
@@ -108,6 +118,10 @@ function open(key) {
 </template>
 
 <style scoped>
+/* How much of the window stands over and under the picture: less where the navigation is beside it. */
+.hq {
+    --above: 354px;
+}
 .hq.hq { display: grid; gap: 12px; max-width: 1760px; padding-block: 12px 20px; }
 .hq__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; }
 .hq__head h1 { margin: 0; }
@@ -120,8 +134,12 @@ function open(key) {
 .hq__grid { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: 14px; }
 .hq__main { min-width: 0; }
 .hq__side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.hq__grid:not(.hq__grid--list) { grid-template-rows: minmax(0, 1fr); height: clamp(520px, calc(100dvh - var(--above, 354px)), 940px); }
-@media (min-width: 1760px) { .hq { --above: 304px; } }
+.hq__grid:not(.hq__grid--list) { grid-template-rows: minmax(0, 1fr); height: clamp(520px, calc(100dvh - var(--above)), 940px); }
+@media (min-width: 1760px) {
+    .hq {
+        --above: 304px;
+    }
+}
 .hq__grid:not(.hq__grid--list) .hq__side { min-height: 0; }
 .hq__floors { flex: 0 0 auto; max-height: 50%; }
 .hq__floors:last-child { flex: 0 1 auto; max-height: 100%; }

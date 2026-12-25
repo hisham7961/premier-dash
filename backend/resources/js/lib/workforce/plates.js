@@ -42,7 +42,7 @@ function overTheRoof(seen, box) {
         const lane = lanes[seen.length - 1 - index];
         const x = right - one.width;
         right = x - GAP * 2;
-        const down = clamp(lane, x + 16, x + one.width - 16);
+        const down = clamp(lane, x + 12, x + one.width - 12);
         const middle = y + one.height + 16 + index * 8;
 
         return { id: one.id, x: Math.round(x), y: Math.round(y), line: [[one.x, one.y], [lane, one.y], ...(down === lane ? [] : [[lane, middle], [down, middle]]), [down, y + one.height]].map((at) => at.map(Math.round)) };

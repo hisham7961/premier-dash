@@ -36,7 +36,7 @@ const drawn = computed(() => props.houses.slice(0, 12));
 function lay() {
     if (!root.value) return;
     const box = { width: root.value.clientWidth, height: root.value.clientHeight };
-    const shown = new Map(withoutCovering(spots.map((one) => ({ ...one, y: one.y + 40 })), (id) => ({ width: plates.get(id)?.offsetWidth ?? 0, height: plates.get(id)?.offsetHeight ?? 0 }), box, [], 60).map((one) => [one.id, one]));
+    const shown = new Map(withoutCovering(spots.map((one) => ({ ...one, y: one.y + 34 })), (id) => ({ width: plates.get(id)?.offsetWidth ?? 0, height: plates.get(id)?.offsetHeight ?? 0 }), box, [], 60).map((one) => [one.id, one]));
     for (const [id, plate] of plates) {
         const at = shown.get(id);
         plate.style.visibility = at ? 'visible' : 'hidden';
@@ -71,7 +71,7 @@ watch(() => ui.resolvedTheme, (light) => table?.setLight(light));
   <div v-if="model" ref="root" class="houses">
     <canvas ref="canvas" class="houses__canvas" tabindex="0" role="img" :aria-label="t('workforce.office.houses.label')" />
     <div class="houses__plates">
-      <RoomPlate v-for="house in drawn" :key="house.id" :ref="keep(house.id)" class="houses__plate" size="floor" :name="inLocale(house, 'name', locale)" :count="told(house)" @click="emit('open', house)" />
+      <RoomPlate v-for="house in drawn" :key="house.id" :ref="keep(house.id)" class="houses__plate" :name="inLocale(house, 'name', locale)" :count="told(house)" @click="emit('open', house)" />
     </div>
   </div>
   <ul v-else class="fronts">

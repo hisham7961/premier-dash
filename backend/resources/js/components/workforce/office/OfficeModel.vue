@@ -76,7 +76,7 @@ function lay() {
     } else {
         if (lines.value.length > 0) lines.value = [];
         const at = new Map(spots.figures.map((one) => [one.id, one]));
-        const people = named.value.map(({ id }) => at.get(id)).filter(Boolean).map((one) => ({ ...one, y: one.y - 20 }));
+        const people = named.value.map(({ id }) => at.get(id)).filter(Boolean).map((one) => ({ ...one, y: one.y - 28 }));
         const chosen = withoutCovering(people.filter(({ id }) => id === props.picked), (id) => sizeOf(`who:${id}`), box);
         const own = new Map(shownRooms.value.map((room, index) => [room.id, index]));
         const rooms = spots.rooms.filter(({ id }) => own.has(id)).map(({ id, wall }) => ({ ...wall, id })).sort((a, b) => Number(b.id === props.picked) - Number(a.id === props.picked) || Number(props.picture.counts.rooms[b.id]?.of ?? 0) - Number(props.picture.counts.rooms[a.id]?.of ?? 0));

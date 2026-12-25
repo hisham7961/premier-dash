@@ -17,7 +17,7 @@ onMounted(() => { if (props.closes) nextTick(() => heading.value?.focus?.({ prev
 </script>
 
 <template>
-  <section class="card" :class="{ 'card--closes': closes }" :aria-label="title" @keydown.esc="closes && emit('close')">
+  <section class="card" :class="{ 'card--closes': closes }" :aria-label="title" @keydown.esc="(event) => { if (closes) { event.stopPropagation(); emit('close'); } }">
     <header class="card__head">
       <h2 ref="heading" tabindex="-1"><bdi>{{ title }}</bdi></h2>
       <slot name="beside" />

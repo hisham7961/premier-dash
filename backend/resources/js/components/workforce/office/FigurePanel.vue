@@ -49,6 +49,8 @@ const who = computed(() => whoIs(props.figure));
 const name = computed(() => inLocale(who.value, 'name', locale.value));
 const about = computed(() => [inLocale(who.value, 'title', locale.value), inLocale(who.value, 'department', locale.value)].filter(Boolean));
 const doing = computed(() => props.figure.doing);
+/** What did not succeed or is done cannot be stopped any more. */
+const isOver = computed(() => ['failed', 'done'].includes(props.figure.state));
 const isCounted = computed(() => Number.isInteger(doing.value?.steps_known) && doing.value.steps_known > 0);
 const others = computed(() => (told.value?.doing ?? []).filter(({ id }) => id !== doing.value?.order));
 const lines = computed(() => [['next', others.value], ['heldUp', (told.value?.held_up ?? []).filter(({ id }) => id !== doing.value?.order)], ['done', told.value?.done ?? []]].filter(([, list]) => list.length > 0));
@@ -81,7 +83,7 @@ function changed() {
     <p v-if="figure.elsewhere" class="why">{{ isolateFigures(saidIn(figure.elsewhere, locale) ?? '') }}</p>
 
     <section v-if="doing" class="part">
-      <h3>{{ word('task') }}</h3>
+      <h3>{{ word(figure.is_at_work ? 'task' : 'taskOf') }}</h3>
       <p class="part__lead"><OpenableName :to="doing.to"><bdi>{{ doing.title }}</bdi></OpenableName></p>
       <template v-if="isCounted"><ProgressBar :percent="(doing.steps_done / doing.steps_known) * 100" :height="7" aria-hidden="true" /></template>
       <p v-if="doing.steps_said" class="part__small">{{ isolateFigures(saidIn(doing.steps_said, locale)) }}</p>
@@ -94,7 +96,7 @@ function changed() {
       <UiButton v-if="may('talk')" size="sm" variant="primary" @click="talk">{{ word('talk') }}</UiButton>
       <UiButton v-if="may('give_work')" size="sm" @click="opened = 'give'">{{ word('give') }}</UiButton>
       <UiButton v-if="may('pause')" size="sm" variant="ghost" @click="opened = 'pause'">{{ word('pause') }}</UiButton>
-      <UiButton v-if="may('pause') && doing" size="sm" variant="danger-quiet" @click="opened = 'stop'">{{ word('stop') }}</UiButton>
+      <UiButton v-if="may('pause') && doing && !isOver" size="sm" variant="danger-quiet" @click="opened = 'stop'">{{ word('stop') }}</UiButton>
     </div>
 
     <ResourceState :resource="resource" :rows="3">
@@ -111,7 +113,7 @@ function changed() {
         </section>
         <section v-if="told.timeline.length > 0" class="part">
           <h3>{{ word('timeline') }}</h3>
-          <FirstFew v-slot="{ rows }" :rows="told.timeline" :most="5"><ol class="time"><li v-for="one in rows" :key="one.seq"><time class="num" :datetime="one.at">{{ formatDateTime(one.at, locale, zone) }}</time><span>{{ isolateFigures(saidIn(one.said, locale)) }}<bdi v-if="one.title">{{ one.title }}</bdi></span></li></ol></FirstFew>
+          <FirstFew v-slot="{ rows }" :rows="told.timeline" :most="5"><ol class="time"><li v-for="one in rows" :key="one.seq"><time :datetime="one.at">{{ formatDateTime(one.at, locale, zone) }}</time><span>{{ isolateFigures(saidIn(one.said, locale)) }}<bdi v-if="one.title">{{ one.title }}</bdi></span></li></ol></FirstFew>
         </section>
         <section v-if="over.length > 0 || told.level" class="part">
           <h3>{{ word('over') }}</h3>

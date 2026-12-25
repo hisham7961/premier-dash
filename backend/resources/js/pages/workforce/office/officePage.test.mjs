@@ -179,7 +179,7 @@ test('an answer about another office is not drawn, and a lost connection is said
     page.close();
 });
 
-test('a picture that is the reader\'s no more is taken away at once, and one that cannot be followed is asked for whole', async () => {
+test('a picture that is no longer the reader’s to see is taken away at once, and one that cannot be followed is asked for whole', async () => {
     let open21 = true;
     const page = await open(undefined, { [`${O}/now`]: () => (open21 ? soon() : refusal(403)()), [`${O}/events`]: () => { open21 = false; return refusal(403)(); } });
     await nextAnswer();

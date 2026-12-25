@@ -49,7 +49,7 @@ export default {
     room: { held: 'اجتماع منعقد الآن', nobody: 'لا مكتب لأحد هنا.', nobodyMeets: 'لا اجتماع هنا الآن.' },
     panel: {
         talk: 'محادثة', give: 'إسناد عمل', pause: 'إيقاف مؤقت', stop: 'إيقاف هذا العمل', decide: 'البت في الموافقة', reviewYours: 'مراجعة النتيجة', reviewGives: 'عرض ما يُراجَع', reviewGets: 'عرض المراجعة',
-        task: 'يعمل على', now: 'الآن:', nothing: 'ليس لديه عمل الآن.', meeting: 'في الاجتماع', meetingClosed: 'اجتماع لست طرفاً فيه', steps: { zero: 'لا خطوات', one: 'خطوة واحدة', two: 'خطوتان', few: '{n} خطوات', many: '{n} خطوة', other: '{n} خطوة' },
+        task: 'يعمل على', taskOf: 'العمل', now: 'الآن:', nothing: 'ليس لديه عمل الآن.', meeting: 'في الاجتماع', meetingClosed: 'اجتماع لست طرفاً فيه', steps: { zero: 'لا خطوات', one: 'خطوة واحدة', two: 'خطوتان', few: '{n} خطوات', many: '{n} خطوة', other: '{n} خطوة' },
         next: 'التالي', heldUp: 'متوقف', done: 'أُنجز مؤخراً', timeline: 'ما حدث', over: 'من المسؤول', manager: 'يعمل لدى', reviewer: 'يراجع عمله', answers_for_it: 'المسؤول عنه',
         cost: 'تكلفة هذا الشهر', spent: {
             actual: 'أُنفقت', estimated: 'تقديراً', none: 'لم يُنفق شيء هذا الشهر.', notAll: 'جزء من التكلفة غير معروف.',
