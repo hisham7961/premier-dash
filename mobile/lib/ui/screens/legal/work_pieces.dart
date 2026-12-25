@@ -45,7 +45,7 @@ RecordAct? handOn(
   if (held == null) return null;
 
   return RecordAct.asking(
-    strings(held['holder'] == null ? 'legal.duty.work.give' : 'legal.handOver.act'),
+    strings(!(held['is_held'] as bool? ?? held['holder'] != null) ? 'legal.duty.work.give' : 'legal.handOver.act'),
     () => handOverSheet(
       strings,
       auth,

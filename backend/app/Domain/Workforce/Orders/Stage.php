@@ -45,6 +45,18 @@ enum Stage: string
         };
     }
 
+    /** @return list<string> */
+    public static function settled(): array
+    {
+        return array_values(array_map(static fn (self $one): string => $one->value, array_filter(self::cases(), static fn (self $one): bool => $one->isSettled())));
+    }
+
+    /** @return list<string> somebody is on it */
+    public static function underway(): array
+    {
+        return [self::Queued->value, self::Running->value, self::InReview->value, self::Stopping->value];
+    }
+
     /** Nothing more is done, unless somebody opens it again. */
     public function isSettled(): bool
     {

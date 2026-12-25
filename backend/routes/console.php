@@ -575,6 +575,16 @@ Schedule::command('premier:workforce-staff')
     ->onOneServer()
     ->description('Suspend every employee whose last day is over or for whom nobody answers any more');
 
+// Work of an office is told of the moment it changes. This makes up for what was missed: what waits for work that is
+// finished, what is held by somebody who has left, and the day something was promised for. Off, it asks one setting.
+Schedule::command('premier:workforce-orders')
+    ->everyFiveMinutes()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('workforce-orders')
+    ->withoutOverlapping(15)
+    ->onOneServer()
+    ->description('Go over the open work of every office of the workforce center');
+
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();

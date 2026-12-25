@@ -34,14 +34,14 @@ class WorkforceOrder extends Model
 
     protected $guarded = ['id'];
 
-    protected $attributes = ['stage' => 'requested', 'priority' => 'normal', 'risk' => 'routine', 'input' => '{}', 'expects' => '{}', 'sources' => '[]', 'limits' => '{}'];
+    protected $attributes = ['stage' => 'requested', 'priority' => 'normal', 'risk' => 'routine', 'input' => '{}', 'expects' => '{}', 'sources' => '[]', 'limits' => '{}', 'attempts' => 0, 'plan_version' => 1, 'lock_version' => 1];
 
     protected function casts(): array
     {
         return [
             'stage' => Stage::class, 'input' => 'array', 'expects' => 'array', 'sources' => 'array', 'limits' => 'array',
-            'due_at' => 'immutable_datetime', 'stage_at' => 'immutable_datetime', 'retry_at' => 'immutable_datetime', 'look_on' => 'immutable_date',
-            'office_id' => 'integer', 'on_behalf_of' => 'integer', 'came_from_id' => 'integer', 'depth' => 'integer', 'attempts' => 'integer', 'plan_version' => 'integer', 'lock_version' => 'integer',
+            'due_at' => 'immutable_datetime', 'stage_at' => 'immutable_datetime', 'retry_at' => 'immutable_datetime', 'look_on' => 'immutable_date', 'due_on' => 'immutable_date',
+            'office_id' => 'integer', 'task_id' => 'integer', 'parent_id' => 'integer', 'deployment_id' => 'integer', 'version_id' => 'integer', 'reviewer_user_id' => 'integer', 'reviewer_deployment_id' => 'integer', 'department_id' => 'integer', 'project_id' => 'integer', 'asked_by_user_id' => 'integer', 'asked_by_deployment_id' => 'integer', 'responsible_user_id' => 'integer', 'on_behalf_of' => 'integer', 'came_from_id' => 'integer', 'depth' => 'integer', 'attempts' => 'integer', 'plan_version' => 'integer', 'lock_version' => 'integer',
         ];
     }
 
@@ -103,5 +103,35 @@ class WorkforceOrder extends Model
     public function responsible(): BelongsTo
     {
         return $this->belongsTo(User::class, 'responsible_user_id')->withTrashed();
+    }
+
+    /** @return BelongsTo<User, $this> who looks at the result, where that is a person */
+    public function reviewerPerson(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewer_user_id')->withTrashed();
+    }
+
+    /** @return BelongsTo<WorkforceDeployment, $this> */
+    public function reviewerEmployee(): BelongsTo
+    {
+        return $this->belongsTo(WorkforceDeployment::class, 'reviewer_deployment_id');
+    }
+
+    /** @return BelongsTo<WorkforceDepartment, $this> the department it was given to */
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(WorkforceDepartment::class, 'department_id');
+    }
+
+    /** @return HasMany<WorkforceOrderAim, $this> what it was for, each time that changed */
+    public function aims(): HasMany
+    {
+        return $this->hasMany(WorkforceOrderAim::class, 'order_id')->orderBy('number');
+    }
+
+    /** @return HasMany<WorkforceOrderNote, $this> what was asked, answered and handed over on the way */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(WorkforceOrderNote::class, 'order_id')->orderBy('id');
     }
 }

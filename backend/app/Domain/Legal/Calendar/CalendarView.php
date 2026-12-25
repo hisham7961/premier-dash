@@ -14,6 +14,7 @@ use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Status\MissingFacts;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Legal\Worded;
+use App\Domain\Legal\Work\WhoHasIt;
 use App\Domain\Legal\Work\WorkIsAbout;
 use App\Models\Company;
 use App\Models\Jurisdiction;
@@ -23,6 +24,7 @@ use App\Models\LegalHolidayYear;
 use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Auth;
 
 /** The calendar as one reader sees it: their entities, their language, and each place's own today. */
 final class CalendarView
@@ -229,9 +231,9 @@ final class CalendarView
             'moved_from' => $entry->movedFrom,
             // A day stands whether or not its part of the centre is on, and a part that is off has no page.
             'link' => $isClosed || ! $this->pages->isOpen($entry->link, $entry->legalEntityId, $entry->companyId) ? null : $entry->link,
-            'holder' => $entry->holderId === null || ! isset($people[$entry->holderId])
+            'holder' => $entry->withAnEmployee !== null ? ['id' => null, 'name' => (string) WhoHasIt::named($entry->withAnEmployee, Auth::user())] : ($entry->holderId === null || ! isset($people[$entry->holderId])
                 ? null
-                : ['id' => $entry->holderId, 'name' => $people[$entry->holderId]],
+                : ['id' => $entry->holderId, 'name' => $people[$entry->holderId]]),
             'rule_version_id' => $entry->ruleVersionId,
             'is_settled' => $entry->settled,
             'is_handed_in' => $entry->handedIn,

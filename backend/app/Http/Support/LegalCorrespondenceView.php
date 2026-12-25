@@ -23,6 +23,7 @@ use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Tax\TaxDisclosure;
+use App\Domain\Legal\Work\WhoHasIt;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Money\CurrencyPrecision;
 use App\Models\Approval;
@@ -550,7 +551,8 @@ final class LegalCorrespondenceView
                     'is_settled' => $task->isSettled(),
                     'blocked_reason' => $disclosure->parties ? $task->blocked_reason : null,
                     'assigned_to' => $task->assigned_to === null ? null : (int) $task->assigned_to,
-                    'assignee_name' => $task->assignee?->name,
+                    'assignee_name' => WhoHasIt::named($task, $reader),
+                    'who_has_it' => WhoHasIt::of($task, $reader),
                     'target_on' => $task->target_on?->toDateString(),
                     'statutory_due_on' => $task->statutoryDueOn(),
                     'deadline_absence' => $task->deadlineAbsence(),

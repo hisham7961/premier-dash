@@ -21,7 +21,7 @@ const emit = defineEmits(['done']);
 const { t } = useI18n();
 const open = ref(false);
 const handing = computed(() => (open.value && props.work ? { ...props.work, title: props.title } : null));
-const act = computed(() => t(props.work?.holder === null ? 'legal.duty.work.give' : 'legal.handOver.act'));
+const act = computed(() => t(props.work && !(props.work.is_held ?? props.work.holder !== null) ? 'legal.duty.work.give' : 'legal.handOver.act'));
 
 function given() {
     open.value = false;
