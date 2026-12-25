@@ -16,3 +16,14 @@ the face: blink, a slight expression, the mouth by `voice` (openness and, where 
 
 **Prove it**: `node tools/office/look.mjs` (your own scene page beside it if you need one) with pictures of every key from near and from the usual distance, light and dark, of sitting down, walking, typing and talking as a row of moments, laid in `/tmp/claude-0/s/917611822860/scratchpad/office/cast/`; look at them yourself and mend what looks wrong (hands through the table, bent wrists, floating feet, dead eyes).
 Tests without graphics for what can be reckoned (`node --test`): every key and action has its file, sizes and triangles within bounds, going over between actions, seeds.
+
+## Second half: the approved look
+
+Read `docs/v6/OFFICE_VISUAL_DIRECTION.md` and look at `/tmp/premier-v4/look/approved-{near,floor-meeting,floor-executive}.png` (dress and bearing; the faces there are not to be approached). Your people are on the right way. What is missing, in this order; rows L4 and the open ones of `cast`:
+
+- **Dress**: business formal as the usual case. Dark suits, white shirts, ties; dark blazers with trousers or a skirt; good shoes. Nothing that reads as jeans, sportswear or a cardigan at home; burgundy and olive only as an accent. The dress of the Gulf in two kinds, for women an abaya with a well laid headscarf besides suit and scarf. The badge that tells an AI from a colleague small and well made.
+- **Heads and hair** from near: clean edges, no dots along the hair, eyes with a point of light, skin that is skin in the light of the rooms; the opening of the scarf whole; ages from about 28 to 60.
+- **Something in the hand**: `Puppet.hold('folder'|'tablet'|'cup'|null)`, also while walking, laid down when sitting.
+- **Movement**: walking that differs between people (from the seed), first and last step, turning on the spot, sitting down and getting up at a desk and at a table, fingers at the keys, a hand at the chin, writing, talking with the hands, listening with a nod, two who talk standing. Nothing for show: which one is played is said by `move`.
+- **Portraits**: `backend/resources/office/faces/<key>.webp`, 320 px square, at most 25 KB each: the finished figure itself, chest up, in soft light, calm and friendly, on a quiet ground; the same person as in the office at a glance.
+- **Far away**: a level for the building seen from outside, at most 350 triangles, so that 120 people at once cost little; still or in few steps.
