@@ -1,7 +1,8 @@
 <script setup>
 /* Sentences of the center under one another, each once. Where there are none, nothing is drawn. */
 import { computed } from 'vue';
-import { isolateFigures, sideOf } from '../figureText.js';
+import { directionOf } from '../../lib/bilingual.js';
+import { isolateFigures } from '../figureText.js';
 import { sentencesOf } from '../../lib/strategy/words.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -22,9 +23,9 @@ const isShort = computed(() => lines.value.length > 5 && lines.value.every((line
 <template>
   <div v-if="lines.length > 0" class="said" :class="`said--${tone}`">
     <p v-if="title" class="said__title">{{ title }}</p>
-    <p v-if="lines.length === 1" class="said__line"><bdi :dir="sideOf(lines[0], locale)">{{ isolateFigures(lines[0]) }}</bdi></p>
+    <p v-if="lines.length === 1" class="said__line"><bdi :dir="directionOf(lines[0], locale)">{{ isolateFigures(lines[0]) }}</bdi></p>
     <ul v-else :class="{ 'said__short': isShort }">
-      <li v-for="line in lines" :key="line" class="said__line"><bdi :dir="sideOf(line, locale)">{{ isolateFigures(line) }}</bdi></li>
+      <li v-for="line in lines" :key="line" class="said__line"><bdi :dir="directionOf(line, locale)">{{ isolateFigures(line) }}</bdi></li>
     </ul>
   </div>
 </template>

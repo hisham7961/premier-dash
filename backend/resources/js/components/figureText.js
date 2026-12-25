@@ -128,11 +128,3 @@ export function isolateFigures(text) {
 
     return out + plain.replace(WORD_OR_FIGURE, fence);
 }
-
-const WORDS_OF = { ar: /[\u0621-\u064A]/u, en: /[A-Za-z]/u };
-
-/**
- * The direction of a name that may be a sentence of this page. A sentence keeps the direction of the page
- * though a name in the other alphabet begins it; a name alone has the one it is written in.
- */
-export const sideOf = (text, locale) => (WORDS_OF[locale]?.test(text) ? (locale === 'ar' ? 'rtl' : 'ltr') : 'auto');
