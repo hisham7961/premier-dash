@@ -2,7 +2,7 @@
 import { CapsuleGeometry, Group, Mesh, MeshStandardMaterial, SphereGeometry } from 'three';
 import { CLOTHS } from './dress.js';
 
-const SITS = new Set(['sit_down', 'sit', 'type', 'read', 'wait', 'listen', 'talk_sitting']);
+const SITS = new Set(['sit_down', 'sit', 'type', 'write', 'read', 'wait', 'listen', 'talk_sitting']);
 
 export function plainFigure({ look, invalidate }) {
     const object = new Group();
