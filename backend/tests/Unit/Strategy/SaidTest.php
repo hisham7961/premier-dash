@@ -44,4 +44,17 @@ final class SaidTest extends TestCase
         $this->assertStringContainsString('26 August 2026', $title['en']);
         $this->assertStringContainsString('26 أغسطس 2026', $title['ar']);
     }
+
+    #[Test]
+    public function a_text_of_another_part_has_its_days_in_words_and_an_address_keeps_its_own(): void
+    {
+        $title = ['en' => 'Cash is forecast to run short by 2026-12-19.', 'ar' => 'يُتوقع نفاد النقد بحلول 2026-12-19'];
+        $said = Said::of('strategy_guard.incident', ['title' => $title])->jsonSerialize();
+        $this->assertStringContainsString('run short by 19 December 2026.', $said['text']);
+        $this->assertStringContainsString('بحلول 19 ديسمبر 2026', $said['text_ar']);
+
+        foreach (['https://news.example/2026-12-19/soap', 'report-2026-12-19.pdf', 'A-2026-12-19-B', '2026-13-45'] as $kept) {
+            $this->assertSame($kept, Said::daysInWords($kept, 'en'));
+        }
+    }
 }

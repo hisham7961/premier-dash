@@ -301,7 +301,7 @@ final class GuardAnswer
     {
         return match (true) {
             $why === null => null,
-            isset($why['key']) => ['text' => Said::fromKept($why)->in('en'), 'text_ar' => Said::fromKept($why)->in('ar')],
+            isset($why['key']) => ['text' => Said::fromKept($why)->read('en'), 'text_ar' => Said::fromKept($why)->read('ar')],
             default => self::two($why),
         };
     }
@@ -312,7 +312,7 @@ final class GuardAnswer
      */
     private static function two(array $words): array
     {
-        return ['text' => $words['en'] ?? '', 'text_ar' => $words['ar'] ?? $words['en'] ?? ''];
+        return ['text' => Said::daysInWords($words['en'] ?? '', 'en'), 'text_ar' => Said::daysInWords($words['ar'] ?? $words['en'] ?? '', 'ar')];
     }
 
     /**
