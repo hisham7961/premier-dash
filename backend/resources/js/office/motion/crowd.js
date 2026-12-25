@@ -40,7 +40,7 @@ export class Person {
             phase: 'new', t: 0, action: null, pace: 1, length: 0, alpha: 1, shown: false, walking: false, settled: false, sitting: false,
             way: null, i: 0, s: 0, leg: null, next: null, asked: null, through: false, openTill: 0, openFrom: Infinity,
             seat: null, claim: null, entry: null, spot: null, gates: new Set(), stamped: null, scripted: false,
-            think: 0, jam: 0, jamX: 0, jamZ: 0, jamT: 0, tries: 0, ties: 0, rank: 0, since: 0, lift: null, slot: -1, role: null, yields: null, moved: true, lost: 0, parked: false, lane: 0.05 + 0.4 * seeded(`${id} walks`)(), slow: 0.1 + 0.9 * seeded(`${id} gets up`)(), tempo: 0.88 + 0.26 * seeded(`${id} moves`)(),
+            think: 0, jam: 0, jamX: 0, jamZ: 0, jamT: 0, tries: 0, ties: 0, rounds: 0, rank: 0, since: 0, lift: null, slot: -1, role: null, yields: null, moved: true, lost: 0, parked: false, lane: 0.05 + 0.4 * seeded(`${id} walks`)(), slow: 0.1 + 0.9 * seeded(`${id} gets up`)(), tempo: 0.88 + 0.26 * seeded(`${id} moves`)(),
             thing: null, habit: null, mate: null, side: 0, asks: 0, given: 0,
         });
     }
@@ -161,7 +161,7 @@ export class Crowd {
         if (!this.people.includes(p)) { this.people.push(p); this.#enter(p); return; }
         if (same) { if (p.phase === 'rest') this.#act(p, this.#doing(p)); return; }
         p.settled = false;
-        p.tries = 0;
+        p.tries = 0; p.rounds = 0;
         if (p.claim && p.claim !== p.seat?.id && p.claim !== goal.seat?.id) this.#release(p, p.claim);
         if (p.role) { if (p.role === 'out' && goal.kind !== 'out' && goal.floor === p.floor) this.#aim(p); return; }
         if (p.phase === 'rest') this.#leave(p);
@@ -358,6 +358,7 @@ export class Crowd {
 
     /** Works out where the next stretch leads and asks for the way. He goes on with the old one until it is there. */
     #aim(p, avoid = null) {
+        if (p.role === 'ride') { p.retry = 0; return; } // his place in the lift is given to him: he goes in, or the lift takes it back
         const { goal } = p;
         const ground = this.grounds.get(p.floor);
         const leg = { purpose: 'stand', key: goal.key, goals: [], entries: null, exit: null };
@@ -595,7 +596,7 @@ export class Crowd {
         p.think -= dt;
         if (p.think <= 0 || want === 0) {
             p.think = 0.1;
-            if (want === 0) { this.go.x = 0; this.go.z = 0; } else if (p.through || left < 0.35) { this.go.x = dx * want; this.go.z = dz * want; } else if (p.jam > 2.5 && Math.floor(p.jam) % 2) { this.go.x = dx * want * 0.4; this.go.z = dz * want * 0.4; /* stuck: slowly past a shoulder, as near as two may come */ } else choose(p, dx * want, dz * want, this.near, this.#around(p, 2.8), ground, this.go);
+            if (want === 0) { this.go.x = 0; this.go.z = 0; } else if (p.through || left < 0.35) { this.go.x = dx * want; this.go.z = dz * want; } else if (p.jam > 2.5 && Math.floor(p.jam) % 2) this.#squeeze(p, dx, dz, want * 0.4); else choose(p, dx * want, dz * want, this.near, this.#around(p, 2.8), ground, this.go);
             p.wantX = this.go.x; p.wantZ = this.go.z;
         }
         const [ax, az] = [p.wantX - p.vx, p.wantZ - p.vz];
@@ -677,6 +678,19 @@ export class Crowd {
     }
 
     #parts(p) { const o = p.mate; if (o?.mate === p) o.mate = null; p.mate = null; }
+
+    /** Stuck: slowly past a shoulder, as near as two may come, a little away from whoever is in the way. */
+    #squeeze(p, dx, dz, pace) {
+        const count = this.#around(p, 0.66);
+        for (let n = 0; n < count; n++) {
+            const o = this.near[n];
+            const far = apart(o, p) || 1;
+            const part = (0.66 - far) * 5;
+            dx += ((p.x - o.x) / far) * part; dz += ((p.z - o.z) / far) * part;
+        }
+        const all = Math.hypot(dx, dz) || 1;
+        this.go.x = (dx / all) * pace; this.go.z = (dz / all) * pace;
+    }
 
     /** How far along he is: the nearest point of the way a little ahead. */
     #along(p) {
@@ -790,7 +804,7 @@ export class Crowd {
         if (moved > 0.18) { p.jam = Math.max(0, p.jam - 0.34); return; }
         if (p.role) { // into the lift: whoever stands in between steps aside
             const count = this.#around(p, 1);
-            for (let n = 0; n < count; n++) if (WAITING.has(this.near[n].phase)) this.#makeWay(this.near[n], p, this.grounds.get(p.floor));
+            for (let n = 0; n < count; n++) if (WAITING.has(this.near[n].phase) || (this.near[n].phase === 'walk' && !this.near[n].role && this.near[n].leg.purpose === 'lift')) this.#makeWay(this.near[n], p, this.grounds.get(p.floor));
             return;
         }
         p.jam += allowed ? 0.12 : 1;
@@ -814,7 +828,7 @@ export class Crowd {
         if (!by) { this.#aim(p); return; }
         if (WAITING.has(by.phase) || (by.phase === 'walk' && !by.through && by.rank > p.rank)) { if (this.#makeWay(by, p, ground)) return; }
         if (p.jam > 5 && by.phase === 'rest' && by.goal.kind === 'stand' && !by.errand && this.#makeWay(by, p, ground)) { by.settled = false; return; } // nobody gets past him: a step aside, and back
-        if (['rest', 'settle', 'go'].includes(by.phase)) { this.#aim(p, by); return; }
+        if (['rest', 'settle', 'go'].includes(by.phase)) { if (p.rounds++ < 3 || by.phase !== 'rest') this.#aim(p, by); return; } // around him; but not to and fro between two who sit: then he squeezes past
         if (!this.#makeWay(p, by, ground)) this.#aim(p, by);
     }
 
@@ -876,7 +890,7 @@ export class Crowd {
         for (const g of p.gates) g.leave(p);
         p.gates.clear();
         p.jam = 0;
-        if (purpose !== 'aside') p.ties = 0;
+        if (purpose !== 'aside') { p.ties = 0; p.rounds = 0; }
         if (purpose === 'aside') { const { yields } = p; this.#stand(p, 'aside'); p.yields = yields; return; }
         if (purpose === 'board') { p.phase = 'inside'; p.role = 'ride'; this.#act(p, 'stand'); if (p.lift.moving === p) p.lift.moving = null; return; }
         if (p.asked) { this.#stand(p, 'aside'); p.yields = null; return; } // a new way is being worked out
@@ -1108,7 +1122,11 @@ export class Crowd {
             if (!done) {
                 if (this.now - lift.since <= 8) return;
                 lift.moving = null;
-                if (inside && p.phase !== 'inside') { lift.inside[p.slot] = null; Object.assign(p, { slot: -1, role: null, lift: null, waits: null }); this.#aim(p); } // he did not get in: the place is free again, and he comes once more
+                if (inside && (p.x - lift.front.x) * lift.dir.x + (p.z - lift.front.z) * lift.dir.z < -0.5) { // through the door already: he stands there and not at the very spot
+                    this.#dropWay(p);
+                    Object.assign(p, { phase: 'inside', walking: false, through: false, vx: 0, vz: 0 });
+                    this.#act(p, 'stand');
+                } else if (inside && p.phase !== 'inside') { lift.inside[p.slot] = null; Object.assign(p, { slot: -1, role: null, lift: null, waits: null, phase: 'go', walking: false, vx: 0, vz: 0 }); this.#aim(p); } // he did not get in: the place is free again, and he comes once more
                 return;
             }
             lift.moving = null; lift.since = this.now;
