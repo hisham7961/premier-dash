@@ -59,6 +59,19 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
 
   Widget _sheetOf(int id) => ApprovalSheet(auth: widget.auth, filters: widget.filters, id: id);
 
+  /// What an office of the workforce asked for is answered on its page there, for whoever may open it.
+  Future<void> Function()? _inOffice(Json row) => '${row['operation']}'.startsWith('workforce.')
+      ? legalLink(
+          context,
+          Uri(
+            path: '/workforce/approvals/${row['id']}',
+            queryParameters: {'entity': ?row['legal_entity_id']?.toString()},
+          ).toString(),
+          auth: widget.auth,
+          filters: widget.filters,
+        )
+      : null;
+
   Future<void> _open(int id) async {
     if (!mounted) return;
     if (await showSheet<Object>(context, _sheetOf(id)) case final answer?) {
@@ -155,6 +168,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
             _Request(
               row,
               sheet: () => _sheetOf(idOf(row['id'])),
+              inOffice: _inOffice(row),
               after: (answer) => _after(answer, again),
             ),
         ], most: most),
@@ -211,13 +225,16 @@ class _PartHead extends StatelessWidget {
 
 /// What a request is about and asks for, what the decision turns on, whose it is and who asked.
 class _Request extends StatelessWidget {
-  const _Request(this.row, {required this.sheet, required this.after});
+  const _Request(this.row, {required this.sheet, required this.after, this.inOffice});
 
   final Json row;
 
   /// The request itself, and what becomes of what was done there.
   final Widget Function() sheet;
   final Future<void> Function(Object answer) after;
+
+  /// Its page in the office it was asked in. There is one place to say yes to it, and it is there.
+  final Future<void> Function()? inOffice;
 
   @override
   Widget build(BuildContext context) {
@@ -235,6 +252,11 @@ class _Request extends StatelessWidget {
     return RecordRow(
       title: words.lead,
       onTap: () async {
+        if (inOffice case final open?) {
+          await open();
+
+          return after(true);
+        }
         if (await showSheet<Object>(context, sheet()) case final answer?) await after(answer);
       },
       lines: [
@@ -249,7 +271,15 @@ class _Request extends StatelessWidget {
       children: [
         if (note != null) QuoteText('$note'),
         // A button only where there is something to be done: to decide it, or to take it back.
-        if (mayDecide || (waits && row['is_mine'] == true))
+        if (inOffice case final open? when waits)
+          ActRow([
+            RecordAct(strings('legal.approval.look'), () async {
+              await open();
+
+              return true;
+            }, quiet: true),
+          ], done: after)
+        else if (mayDecide || (waits && row['is_mine'] == true))
           ActRow([
             RecordAct.asking(
               strings(mayDecide ? 'legal.approval.decide' : 'legal.approval.look'),
