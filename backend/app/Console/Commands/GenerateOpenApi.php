@@ -990,6 +990,14 @@ final class GenerateOpenApi extends Command
      * @var list<string>
      */
     private const CONFLICTS = [
+        'api.v1.workforce.offices.academy.curricula.update',
+        'api.v1.workforce.offices.academy.curricula.act',
+        'api.v1.workforce.offices.academy.exercises.update',
+        'api.v1.workforce.offices.academy.exercises.act',
+        'api.v1.workforce.offices.academy.feedback.review',
+        'api.v1.workforce.offices.academy.lessons.update',
+        'api.v1.workforce.offices.academy.lessons.act',
+        'api.v1.workforce.offices.academy.materials.act',
         'api.v1.workforce.offices.studio.approvers.index',
         'api.v1.workforce.offices.studio.proposals.index',
         'api.v1.workforce.offices.studio.templates.show',
