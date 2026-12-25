@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  * and reviewer are two lines that never meet: nobody reviews themselves, the one they work for or the one who
  * reviews them, and nobody ends up over themselves. A title or a place gives no right.
  */
-final readonly class Places
+final readonly class StaffPlaces
 {
     /** What an employee can be given, as the columns are called. @var list<string> */
     public const KEYS = ['department_id', 'manager_user_id', 'manager_deployment_id', 'reviewer_user_id', 'reviewer_deployment_id', 'responsible_user_id', 'from_on', 'until_on'];

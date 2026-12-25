@@ -51,7 +51,7 @@ final readonly class StaffDesk
     private const WORDS = ['name_en' => 120, 'name_ar' => 120, 'title_en' => 160, 'title_ar' => 160, 'about_en' => 1000, 'about_ar' => 1000];
 
     public function __construct(
-        private Places $places,
+        private StaffPlaces $places,
         private TermsCheck $terms,
         private Trials $trials,
         private Schedules $schedules,
@@ -278,14 +278,14 @@ final readonly class StaffDesk
     /**
      * Another department, manager, reviewer, person who answers for it, or other days.
      *
-     * @param  array<string, mixed>  $place  keys of {@see Places::KEYS}; what is not named stays
+     * @param  array<string, mixed>  $place  keys of {@see StaffPlaces::KEYS}; what is not named stays
      * @return list<string>
      */
     public function place(D $deployment, array $place, User $by): array
     {
         return $this->on($deployment, function (D $row, WorkforceOffice $office) use ($place, $by): array {
             $now = self::placeOf($row);
-            $after = Places::after($now, $place);
+            $after = StaffPlaces::after($now, $place);
             $problems = [
                 ...array_keys(array_filter([
                     'not_permitted' => ! OfficesInReach::holdsFor($by, StaffMoves::hasTerms($row->state) ? Permissions::WORKFORCE_APPOINT : Permissions::WORKFORCE_STAFF, $office),
@@ -319,7 +319,7 @@ final readonly class StaffDesk
      * What an act would change, and what stands in its way, before it is done: `move` with `to`, `place` with the
      * new place. It is done and taken back, so what is told here is what happens.
      *
-     * @param  array<string, mixed>  $with  for `move`: to, reason?, successor?; for `place`: keys of {@see Places::KEYS}
+     * @param  array<string, mixed>  $with  for `move`: to, reason?, successor?; for `place`: keys of {@see StaffPlaces::KEYS}
      */
     public function wouldChange(D $deployment, string $act, array $with, User $by): Foreseen
     {
@@ -590,7 +590,7 @@ final readonly class StaffDesk
 
         foreach ($handed as [$one, $place]) {
             $one->refresh();
-            $after = Places::after(self::placeOf($one), $place);
+            $after = StaffPlaces::after(self::placeOf($one), $place);
 
             if ($this->places->problems($office, $after, (int) $one->id, array_keys($place)) !== []) {
                 return ['successor_cannot_take_over'];
@@ -632,7 +632,7 @@ final readonly class StaffDesk
 
         // Whoever or whatever is not there any more is left open, and is asked for before it is handed in.
         foreach ([['department_id'], ['manager_user_id', 'manager_deployment_id'], ['reviewer_user_id', 'reviewer_deployment_id'], ['responsible_user_id'], ['from_on', 'until_on']] as $keys) {
-            if ($this->places->problems($office, array_replace(array_fill_keys(Places::KEYS, null), array_intersect_key($place, array_flip($keys))), (int) $row->id) !== []) {
+            if ($this->places->problems($office, array_replace(array_fill_keys(StaffPlaces::KEYS, null), array_intersect_key($place, array_flip($keys))), (int) $row->id) !== []) {
                 $place = array_replace($place, array_fill_keys($keys, null));
             }
         }
@@ -803,7 +803,7 @@ final readonly class StaffDesk
             'reviewer_deployment_id' => $auditor !== null && $auditor !== $department?->lead_deployment_id ? $auditor : null,
             'responsible_user_id' => $draft->forUser ?? (int) $by->id,
         ];
-        $place = Places::after($usual, $draft->place);
+        $place = StaffPlaces::after($usual, $draft->place);
 
         // One who was named for one of the two lines is not put into the other by custom.
         foreach (['reviewer', 'manager'] as $line) {
@@ -820,7 +820,7 @@ final readonly class StaffDesk
     /** @return array<string, mixed> */
     private static function placeOf(D $row): array
     {
-        return array_replace($row->only(Places::KEYS), ['from_on' => $row->from_on?->toDateString(), 'until_on' => $row->until_on?->toDateString()]);
+        return array_replace($row->only(StaffPlaces::KEYS), ['from_on' => $row->from_on?->toDateString(), 'until_on' => $row->until_on?->toDateString()]);
     }
 
     /** The version of this very employee, held. */
@@ -898,7 +898,7 @@ final readonly class StaffDesk
     {
         try {
             return DB::transaction(static function () use ($office, $act): array {
-                Places::oneAtATime($office);
+                StaffPlaces::oneAtATime($office);
                 [$made, $problems] = $act();
 
                 // Nothing is half done: what was written before something stood in the way goes with it.

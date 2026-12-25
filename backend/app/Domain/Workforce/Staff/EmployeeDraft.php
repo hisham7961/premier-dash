@@ -17,7 +17,7 @@ final readonly class EmployeeDraft
      * @param  array{name_en?: string|null, name_ar?: string|null, title_en?: string|null, title_ar?: string|null, about_en?: string|null, about_ar?: string|null}  $words
      * @param  array{cast: string, cloth: string, accent: string}|null  $look
      * @param  int|null  $forUser  whose assistant it is; only a personal one has somebody
-     * @param  array<string, mixed>  $place  keys of {@see Places::KEYS}
+     * @param  array<string, mixed>  $place  keys of {@see StaffPlaces::KEYS}
      * @param  array<string, mixed>  $terms  keys of {@see Terms::UNSAID}, over those of the role
      */
     public function __construct(

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Workforce\Staff;
 
-use App\Domain\Workforce\Staff\Places;
+use App\Domain\Workforce\Staff\StaffPlaces;
 use App\Models\WorkforceEmployee;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -28,7 +28,7 @@ final class DraftEmployeeRequest extends FormRequest
             'about_ar' => ['sometimes', 'nullable', 'string', 'max:1000'],
             'look' => ['sometimes', 'nullable', 'array:cast,cloth,accent'],
             'look.*' => ['string', 'max:24'],
-            'place' => ['sometimes', 'array:'.implode(',', Places::KEYS)],
+            'place' => ['sometimes', 'array:'.implode(',', StaffPlaces::KEYS)],
             'place.*_id' => ['nullable', 'integer', 'min:1'],
             'place.from_on' => ['nullable', 'date_format:Y-m-d'],
             'place.until_on' => ['nullable', 'date_format:Y-m-d'],

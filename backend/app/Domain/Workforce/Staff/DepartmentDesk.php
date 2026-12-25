@@ -294,7 +294,7 @@ final readonly class DepartmentDesk
 
         try {
             DB::transaction(static function () use ($office, $act): void {
-                Places::oneAtATime($office);
+                StaffPlaces::oneAtATime($office);
                 $problems = $act();
 
                 if ($problems !== []) {

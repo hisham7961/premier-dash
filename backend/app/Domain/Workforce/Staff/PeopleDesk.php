@@ -14,6 +14,7 @@ use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\OfficeTrail;
 use App\Domain\Workforce\Orders\Stage;
+use App\Models\Task;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
@@ -34,7 +35,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class PeopleDesk
 {
-    public function __construct(private OfficeTrail $trail, private OfficeEvents $events, private Seats $seats, private OfficeClock $clock, private Places $places) {}
+    public function __construct(private OfficeTrail $trail, private OfficeEvents $events, private Seats $seats, private OfficeClock $clock, private StaffPlaces $places) {}
 
     /**
      * Takes somebody in, or back.
@@ -180,7 +181,7 @@ final readonly class PeopleDesk
 
             foreach (['responsible_user_id' => 'answers_for', 'manager_user_id' => 'manages', 'reviewer_user_id' => 'reviews'] as $column => $of) {
                 foreach (WorkforceDeployment::query()->whereKey($behind[$of])->lockForUpdate()->get() as $employee) {
-                    if ($this->places->problems($office, Places::after($employee->only(Places::KEYS), [$column => $successor?->id]), (int) $employee->id, [$column]) !== []) {
+                    if ($this->places->problems($office, StaffPlaces::after($employee->only(StaffPlaces::KEYS), [$column => $successor?->id]), (int) $employee->id, [$column]) !== []) {
                         return ['successor_cannot_take_over'];
                     }
 
@@ -208,7 +209,7 @@ final readonly class PeopleDesk
         return WorkforceOrder::query()->withoutGlobalScopes()->where('office_id', $person->office_id)
             ->whereNotIn('stage', array_column(array_filter(Stage::cases(), static fn (Stage $one): bool => $one->isSettled()), 'value'))
             ->where(static fn ($theirs) => $theirs->where('responsible_user_id', $person->user_id)->orWhere('on_behalf_of', $person->user_id)
-                ->orWhereExists(static fn ($task) => $task->from('tasks')->whereColumn('tasks.id', 'workforce_orders.task_id')->where('tasks.assigned_to', $person->user_id)))->count();
+                ->orWhereIn('task_id', Task::query()->withoutGlobalScopes()->where('workforce_office_id', $person->office_id)->where('assigned_to', $person->user_id)->select('id')))->count();
     }
 
     /**
@@ -271,7 +272,7 @@ final readonly class PeopleDesk
 
         try {
             DB::transaction(static function () use ($office, $act): void {
-                Places::oneAtATime($office);
+                StaffPlaces::oneAtATime($office);
                 $problems = $act();
 
                 if ($problems !== []) {

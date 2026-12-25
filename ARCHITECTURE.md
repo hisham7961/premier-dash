@@ -96,7 +96,7 @@ and held by `ModuleBoundaryTest`.
 | `Support` | Redaction, figure formatting, data versioning | `Money` |
 | `Sync` | Jobs, checkpoints, cursors, mappers, error capture | `Business`, `Money`, `Odoo`, `Tax` |
 | `Tax` | Tax categories, classification, registration consistency | `Access` |
-| `Workforce` | V6's AI Workforce Center: offices of one company or of a group, who works in them, on what, for whom and with which result, and the events of all that. It holds no figure, no rule of law, no strategy and no model of its own | `Access` |
+| `Workforce` | V6's AI Workforce Center: offices of one company or of a group, who works in them, on what, for whom and with which result, and the events of all that. It holds no figure, no rule of law, no strategy and no model of its own | `Access`, `Business` |
 
 `Access` depends on `Platform` for one thing only: federated sign-in reads Google's and
 Apple's `client_id` — and whether the owner has enabled either at all — from the integration
