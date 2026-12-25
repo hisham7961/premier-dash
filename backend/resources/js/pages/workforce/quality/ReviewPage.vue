@@ -11,7 +11,7 @@ import GiveReview from '../../../components/workforce/quality/GiveReview.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
-import ResultContent from '../../../components/workforce/shared/ResultContent.vue';
+import ResultInWhole from '../../../components/workforce/quality/ResultInWhole.vue';
 import ReviewList from '../../../components/workforce/quality/ReviewList.vue';
 import ReviewSaid from '../../../components/workforce/shared/ReviewSaid.vue';
 import SaidLines from '../../../components/strategy/SaidLines.vue';
@@ -67,9 +67,9 @@ const setAside = () => dialog.ask({
         <WorkforceRegion v-if="review.kind.code === 'third_look'" :title="t('workforce.quality.two.title')" :subtitle="t('workforce.quality.two.how')"><TwoResults :review="review" /></WorkforceRegion>
 
         <div class="read">
-          <WorkforceRegion :title="isolateFigures(word('result', { n: formatNumber(review.result.number, { locale }) }))" framed>
+          <WorkforceRegion :title="isolateFigures(word('result', { n: formatNumber(review.result.number, { locale }) }))">
             <template #actions><SinceWhen class="when" :on="review.result.made_at" /></template>
-            <ResultContent class="within" :result="review.result.content" />
+            <ResultInWhole :result="review.result.content" />
           </WorkforceRegion>
           <WorkforceRegion :title="t('workforce.quality.checks.title')" framed>
             <div class="within"><CheckRows :checks="review.checks" :aside="aside" /><UiButton v-if="may('set_aside')" class="aside" size="sm" @click="setAside">{{ word('asideAct') }}</UiButton></div>

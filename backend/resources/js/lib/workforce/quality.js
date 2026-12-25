@@ -1,8 +1,8 @@
 /*
  * What the quality of an office is told with. Every word comes with the answer as `{ code, en, ar }`: here
- * is only the tone and the mark of each, what a figure of a result is read as, and how a rule is asked for.
+ * is only the tone and the mark of each, how a measure is written, and how a rule is asked for.
  */
-import { decimalsOf, formatPercent } from '../money.js';
+import { formatPercent } from '../money.js';
 import { formatNumber } from '../format.js';
 import { saidIn } from '../bilingual.js';
 
@@ -43,20 +43,6 @@ export function measured(one, t, locale) {
 export const countsOf = ({ numerator, denominator }, t, locale) => (numerator === null || !(denominator > 0)
     ? null
     : t('workforce.quality.of', { n: formatNumber(numerator, { locale }), all: formatNumber(denominator, { locale }) }));
-
-/** The word of a reason by its key, out of what a result says is not known. */
-export const reasonsOf = (result) => new Map((result.unknown ?? []).map(({ key, why }) => [key, why]));
-
-/** A figure of a result, or of a cell in one of its tables, as the figures of the application are read. */
-export function metricOf(cell, reasons = new Map()) {
-    const why = cell.unknown ? reasons.get(cell.unknown) : null;
-    if (cell.low !== undefined && cell.high !== undefined) return { state: 'range', low: cell.low, high: cell.high, currency: cell.currency, decimals: decimalsOf(cell.low, 0) };
-    if (cell.value === null || cell.value === undefined) return { state: 'unavailable', value: null, reason: cell.unknown ?? null, detail: why?.text, detail_ar: why?.text_ar };
-
-    return { state: cell.estimated ? 'estimated' : 'ok', value: cell.value, currency: cell.currency, decimals: decimalsOf(cell.value, 0) };
-}
-
-export const kindOf = (cell) => (cell.currency ? 'money' : cell.unit === 'percent' ? 'percent' : 'decimal');
 
 /** Whether a check stands in the way or has something to say, and is read before those that hold. */
 export const speaksUp = ({ state }) => ['failed', 'noted'].includes(state.code);
@@ -101,10 +87,8 @@ export function ruleFields({ choices, bounds, least_drawn: least, departments, h
     const riskName = (risk) => t(`workforce.parts.risk.${risk}`);
 
     return [
-        ...RISKS.flatMap((risk) => [
-            { key: `look_${risk}`, type: 'choice', label: word('lookAt', { risk: riskName(risk) }), options: levels, required: true },
-            { key: `sample_${risk}`, type: 'number', label: word('sampleOf', { risk: riskName(risk) }), hint: word('atLeast', { n: least[risk] }), required: true },
-        ]),
+        ...RISKS.map((risk) => ({ key: `look_${risk}`, type: 'choice', label: word('lookAt', { risk: riskName(risk) }), options: levels, required: true })),
+        ...RISKS.map((risk) => ({ key: `sample_${risk}`, type: 'number', label: word('sampleOf', { risk: riskName(risk) }), hint: word('atLeast', { n: least[risk] }), required: true })),
         ...['least_sample', 'books_days', 'public_days'].map((key) => ({ key, type: 'number', label: word(key), hint: word('between', { from: bounds[key][0], to: bounds[key][1] }), required: true })),
         {
             key: 'exceptions', type: 'rows', startsEmpty: true, label: word('exceptions'), hint: word('exceptionsHint'), add: word('addException'),

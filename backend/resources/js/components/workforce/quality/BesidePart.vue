@@ -14,7 +14,7 @@ const props = defineProps({
     names: { type: Array, required: true },
 });
 
-const { t, tn, locale } = useI18n();
+const { t, locale } = useI18n();
 const rows = computed(() => props.beside.this.map((one) => ({ id: one.key, one, this: one, other: props.beside.other.find(({ key }) => key === one.key) ?? null })).filter((row) => measured(row.this, t, locale.value) !== null || (row.other && measured(row.other, t, locale.value) !== null)));
 const columns = computed(() => [{ key: 'name', label: t('workforce.quality.measures.measure') }, ...['this', 'other'].map((key, index) => ({ key, label: props.names[index], numeric: true, sentence: true, align: 'end' }))]);
 </script>
@@ -22,7 +22,6 @@ const columns = computed(() => [{ key: 'name', label: t('workforce.quality.measu
 <template>
   <SaidLines v-if="!beside.comparable" :title="t('workforce.quality.beside.not')" :said="saidIn(beside.why, locale)" />
   <div v-else class="beside">
-    <p>{{ isolateFigures(tn('workforce.quality.beside.works', beside.works.length)) }}</p>
     <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows" framed>
       <template #cell-name="{ row }">{{ inLocale(row.one, 'name', locale) }}</template>
       <template v-for="key in ['this', 'other']" :key="key" #[`cell-${key}`]="{ row }">

@@ -33,7 +33,7 @@ const missing = computed(() => t('strategy.parts.notKnown'));
 const overview = computed(() => [{ key: 'kind', label: word('kind') }, { key: 'good', label: word('fits') }, { key: 'floor', label: word('floor'), numeric: true, align: 'end' }]);
 const columns = computed(() => [
     { key: 'name', label: word('model') }, { key: 'state', label: word('fit') }, { key: 'share', label: word('right'), numeric: true, sentence: true, align: 'end' },
-    { key: 'work', label: word('reviewed'), sentence: true }, { key: 'milliseconds', label: word('time'), numeric: true, align: 'end' }, { key: 'is_local', label: word('where') },
+    { key: 'work', label: word('reviewed'), sentence: true }, { key: 'milliseconds', label: word('time'), numeric: true, sentence: true }, { key: 'is_local', label: word('where') },
     ...(mayCost.value ? [{ key: 'cost', label: word('cost'), numeric: true, align: 'end' }] : []), { key: 'evaluated_on', label: word('asked'), nowrap: true },
 ]);
 const seconds = (milliseconds) => t('workforce.quality.models.seconds', { n: formatNumber(String(milliseconds / 1000), { locale: locale.value, decimals: 1 }) });
@@ -58,7 +58,7 @@ const seconds = (milliseconds) => t('workforce.quality.models.seconds', { n: for
             <template #cell-state="{ row }"><StateMark :told="markOf('fit', row.state)" :why="row.why ? { text: row.why.en, text_ar: row.why.ar } : null" /></template>
             <template #cell-share="{ row }"><span class="lines lines--end"><strong class="figures">{{ shareText(row.share, locale) ?? missing }}</strong><small v-if="row.cases > 0">{{ isolateFigures(countsOf({ numerator: row.right, denominator: row.cases }, t, locale)) }}</small><small v-if="row.broke > 0">{{ isolateFigures(word('broke', { n: count(row.broke) })) }}</small></span></template>
             <template #cell-work="{ row }">{{ row.work.looked_at > 0 ? isolateFigures(word('accepted', { n: count(row.work.accepted), all: count(row.work.looked_at) })) : word('notReviewed') }}</template>
-            <template #cell-milliseconds="{ row }">{{ row.milliseconds === null ? missing : seconds(row.milliseconds) }}</template>
+            <template #cell-milliseconds="{ row }">{{ row.milliseconds === null ? missing : isolateFigures(seconds(row.milliseconds)) }}</template>
             <template #cell-is_local="{ row }">{{ word(row.evaluated_on === null ? 'whereUnknown' : row.is_local ? 'inside' : 'outside') }}</template>
             <template #cell-cost="{ row }">{{ row.cost_micros === null ? missing : isolateFigures(written(String(row.cost_micros / 1000000), 'USD', locale)) }}</template>
             <template #cell-evaluated_on="{ row }">{{ row.evaluated_on ? formatDate(row.evaluated_on, locale) : word('never') }}</template>

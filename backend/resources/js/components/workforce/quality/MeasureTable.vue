@@ -16,7 +16,7 @@ const word = (key, values) => t(`workforce.quality.measures.${key}`, values);
 const rows = computed(() => props.measures.map((one) => ({ ...one, id: one.key })));
 const columns = computed(() => [
     { key: 'name', label: word('measure') }, { key: 'value', label: word('value'), numeric: true, sentence: true, align: 'end' }, { key: 'target', label: word('goal'), sentence: true },
-    { key: 'from', label: word('from'), sentence: true }, { key: 'state', label: word('state') },
+    { key: 'from', label: word('from'), sentence: true, nothing: (row) => from(row).length === 0 }, { key: 'state', label: word('state') },
 ]);
 const n = (value) => formatNumber(value, { locale: locale.value });
 const goal = (one) => (one.target === null ? word('noGoal') : word(one.more_is_better ? 'atLeast' : 'atMost', { goal: `${Number(one.target)}%` }));

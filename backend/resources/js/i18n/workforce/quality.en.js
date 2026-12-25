@@ -38,6 +38,7 @@ export default {
         issue: 'Fault', severity: 'Weight', said: 'What exactly', task: 'Open a task for it', note: 'Note', noteHint: 'Whoever did the work reads it.', why: 'Reason', act: 'Give the verdict', done: 'Your verdict is recorded.',
     },
     two: {
+        figure: 'Figure', day: 'As of',
         title: 'Where they differ', how: 'Two accepted results give the same figure otherwise. Both stay until somebody has looked.', this: 'This result', other: 'The other result', whole: 'The other result in whole',
         hidden: 'The other result rests on something you may not see.', noDifference: 'Their figures agree by now.',
     },
@@ -45,12 +46,8 @@ export default {
         title: 'Checks', none: 'No check was made.', allHold: 'Every check that applies holds', hold: { one: '{n} check holds', other: '{n} checks hold' }, apart: { one: '{n} does not apply', other: '{n} do not apply' },
         compared: 'Figures asked for again: {n}, the same: {same}.', wasSetAside: 'A person set it aside.',
     },
-    result: {
-        noAnswer: 'It gives no answer in words.', wordedBy: 'Worded by {model} on {when}. The figures are those of the books.', figures: 'Figures', figure: 'Figure', value: 'Value', day: 'As of', ofDay: 'As of {day}.', estimated: 'Estimated',
-        findings: 'What it found', advice: 'What it advises', without: 'What gave nothing', assumptions: 'What it assumes', record: 'A record', coverage: 'How much was read', covered: '{part}: {n} of {all}', all: 'All of it',
-    },
     way: {
-        title: 'Quality', none: 'Nothing has been checked yet.', noResult: 'There is no result yet.', result: 'Result, version {n}', checks: 'Checks', reviews: 'Reviews', nobodyLooked: 'Nobody has reviewed it.',
+        title: 'Quality', none: 'Nothing has been checked yet.', noResult: 'There is no result yet.', result: 'Result, version {n}', checks: 'Checks', reviews: 'Reviews', earlier: { one: '{n} earlier result', other: '{n} earlier results' }, nobodyLooked: 'Nobody has reviewed it.',
         before: 'Checks before the work began', lookOn: 'What came of it is to be looked at on {day}.',
         look: 'Ask for a second look', lookTitle: 'Ask for a second look?', lookBody: 'Somebody who neither did the work nor asked for it reviews it. The result counts meanwhile.', lookAsked: 'Somebody was asked to look at it.',
         outcome: 'Say what came of it', outcomeTitle: 'What came of it?', outcomeBody: 'It is kept with the work. It does not prove that the work was the reason.', outcomeWhich: 'What was expected', outcomeNote: 'What happened', outcomeHint: 'With the day and where it can be seen.', outcomeSaid: 'What came of it is recorded.',
@@ -95,7 +92,7 @@ export default {
         subtitle: 'Which approved model is good enough for which work. Work goes to one of them alone.', overview: 'What fits', none: 'No model is approved yet. The work that needs none goes on.',
         kind: 'Kind of work', fits: 'Good enough', noneFits: 'None yet', floor: 'Has to answer right', neverCheaper: 'Never handed to a cheaper model to save money',
         agreeing: 'That two models give the same answer proves nothing. Only cases with a known answer count.', rests: 'What it rests on', least: 'At least {n} cases of a kind, and not older than {days} days.',
-        model: 'Model', fit: 'Fit', right: 'Right answers', broke: '{n} broke off', reviewed: 'Its work, reviewed', accepted: '{n} of {all} accepted', notReviewed: 'Not reviewed yet', time: 'Usual time', seconds: '{n} s',
+        model: 'Model', fit: 'Fit', right: 'Right answers', broke: '{n} broke off', reviewed: 'Its work, reviewed', accepted: '{n} of {all} accepted', notReviewed: 'Not reviewed yet', time: 'Usual time', seconds: '{n} seconds',
         where: 'Where data goes', inside: 'Stays inside', outside: 'To the provider', whereUnknown: 'Not known', cost: 'Cost of a case', asked: 'Evaluated', never: 'Never',
     },
 };

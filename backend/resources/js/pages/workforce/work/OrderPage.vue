@@ -1,0 +1,96 @@
+<script setup>
+/*
+ * One piece of work, whoever has it: where it stands and why, what it waits for and what its reader may do, the
+ * steps as they were done, what came of it, what it belongs with, and what was asked in the first place.
+ *
+ * It asks again only while something of it goes on by itself.
+ */
+import { computed, ref } from 'vue';
+import { useRoute } from 'vue-router';
+import AimPart from '../../../components/workforce/work/AimPart.vue';
+import AroundPart from '../../../components/workforce/work/AroundPart.vue';
+import CostOf from '../../../components/workforce/shared/CostOf.vue';
+import EventLine from '../../../components/workforce/shared/EventLine.vue';
+import FoldedPart from '../../../components/legal/FoldedPart.vue';
+import GiveWork from '../../../components/workforce/work/GiveWork.vue';
+import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import RecordState from '../../../components/legal/RecordState.vue';
+import ResultRow from '../../../components/workforce/work/ResultRow.vue';
+import RunSteps from '../../../components/workforce/work/RunSteps.vue';
+import RunsBefore from '../../../components/workforce/work/RunsBefore.vue';
+import SaidPart from '../../../components/workforce/work/SaidPart.vue';
+import StandsNow from '../../../components/workforce/work/StandsNow.vue';
+import StopDialog from '../../../components/workforce/shared/StopDialog.vue';
+import WorkQuality from '../../../components/workforce/shared/WorkQuality.vue';
+import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
+import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
+import { isolateFigures } from '../../../components/figureText.js';
+import { isMoving } from '../../../lib/workforce/work.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useOrderActs } from '../../../composables/useOrderActs.js';
+import { useWhileUnderWay } from '../../../composables/useWhileUnderWay.js';
+import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
+
+const { t, tn } = useI18n();
+const word = (key, values) => t(`workforce.work.order.${key}`, values);
+const id = Number(useRoute().params.order);
+
+const record = useWorkforceResource(async (ask) => {
+    const [order, runs, results] = await Promise.all([ask(`/orders/${id}`), ask(`/orders/${id}/runs`), ask('/results', { order: id, per_page: 50 })]);
+    const last = runs.data[0] ? await ask(`/orders/${id}/runs/${runs.data[0].id}`) : null;
+
+    return { order: order.data, runs: runs.data, asks: runs.meta?.asks ?? null, results: results.data, withheld: results.meta?.withheld ?? 0, run: last?.data ?? null };
+});
+const now = computed(() => record.data.value);
+const order = computed(() => now.value?.order ?? null);
+const run = computed(() => now.value?.run ?? null);
+const former = computed(() => now.value?.runs.slice(1) ?? []);
+const belongs = computed(() => order.value !== null && (order.value.parent !== null || ['children', 'needs', 'holds_up'].some((name) => order.value[name].length > 0)));
+const title = computed(() => (order.value === null ? t('workforce.work.pages.order') : order.value.title ?? t('workforce.work.closedTitle')));
+const byHand = computed(() => order.value?.who?.being === 'human');
+
+const acts = useOrderActs(order, () => record.load());
+const { halting } = acts;
+const isGiving = ref(false);
+useWhileUnderWay(() => isMoving(order.value), () => record.load());
+</script>
+
+<template>
+  <WorkforcePage :title="title">
+    <RecordState page :resource="record" :title="word('notThere')" :body="word('notThereBody')">
+      <div class="work">
+        <div class="work__main">
+          <p v-if="order.is_closed_to_you" class="work__note">{{ word('closed') }}</p>
+          <WorkforceRegion quiet :title="word('stands')"><StandsNow :order="order" :run="run" :asks="now.asks" :acts="acts" @part="isGiving = true" @answered="record.load()" /></WorkforceRegion>
+          <p v-if="order.links.length > 0" class="work__note"><OpenableLink v-for="link in order.links.filter(({ to }) => to)" :key="link.to" :to="link.to">{{ word('elsewhere') }}</OpenableLink></p>
+
+          <WorkforceRegion v-if="now.results.length > 0 || order.who?.being === 'ai'" :title="word('results')" :is-empty="() => now.results.length === 0" :empty="word('noResults')" :withheld="now.withheld > 0">
+            <ul class="work__rows"><ResultRow v-for="one in now.results" :key="one.id" :result="one" own /></ul>
+          </WorkforceRegion>
+          <WorkQuality v-if="now.results.length > 0 && !order.is_closed_to_you" :order="order.id" @changed="record.load()" />
+          <WorkforceRegion v-if="run || !byHand" :title="word('steps')" :is-empty="() => (run?.steps.length ?? 0) === 0" :empty="word('stepsNone')"><RunSteps :steps="run.steps" /></WorkforceRegion>
+          <FoldedPart v-if="former.length > 0" :label="isolateFigures(tn('workforce.work.order.before', former.length))"><RunsBefore :runs="former" /></FoldedPart>
+          <WorkforceRegion v-if="belongs" :title="word('around')"><AroundPart :order="order" /></WorkforceRegion>
+          <WorkforceRegion v-if="order.said.length > 0" :title="word('said')"><SaidPart :said="order.said" /></WorkforceRegion>
+        </div>
+        <div class="work__side">
+          <WorkforceRegion v-if="!order.is_closed_to_you" :title="word('aim')"><AimPart :order="order" /></WorkforceRegion>
+          <CostOf what="order" :id="order.id" />
+          <WorkforceRegion :title="word('trail')" :is-empty="() => order.trail.length === 0"><EventLine :events="order.trail" :most="6" /></WorkforceRegion>
+        </div>
+      </div>
+      <StopDialog v-if="halting" kind="work" :name="title" :pause="halting === 'pause'" :send="acts.halt" @close="halting = null" @done="acts.halted" />
+      <GiveWork v-if="isGiving" :about="{ parent: order.id }" @close="isGiving = false" @done="record.load()" />
+    </RecordState>
+    <LegalDialog :dialog="acts.dialog" />
+  </WorkforcePage>
+</template>
+
+<style scoped>
+.work, .work__main, .work__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; }
+.work__note { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.work__note a { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 600; }
+.work__rows { list-style: none; margin: 0; padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+@media (min-width: 1100px) { .work { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 32px; } }
+</style>

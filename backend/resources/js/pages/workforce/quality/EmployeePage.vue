@@ -76,7 +76,7 @@ const versionColumns = computed(() => [{ key: 'number', label: word('versionNumb
             <UiField :label="word('beside')" for-id="employee-beside"><UiSelect id="employee-beside" :model-value="other" :options="others" @update:model-value="layBeside" /></UiField>
           </div>
         </div>
-        <WorkforceRegion v-if="now.beside" :title="word('besideTitle')" :subtitle="word('besideHow')"><BesidePart :beside="now.beside" :names="names" /></WorkforceRegion>
+        <WorkforceRegion v-if="now.beside" :title="word('besideTitle')" :subtitle="now.beside.comparable ? isolateFigures(tn('workforce.quality.beside.works', now.beside.works.length)) : word('besideHow')"><BesidePart :beside="now.beside" :names="names" /></WorkforceRegion>
         <WorkforceRegion :title="word('measures')" :subtitle="`${isolateFigures(daysOf({ start: now.from, end: now.until }, locale))}. ${t('workforce.quality.performance.how')}`"><MeasureTable :measures="now.measures" /></WorkforceRegion>
         <WorkforceRegion :title="word('months')" :subtitle="word('monthsHow')" :is-empty="() => now.months.length === 0" :empty="word('noMonths')"><MonthsPart :months="now.months" /></WorkforceRegion>
         <WorkforceRegion :title="word('found')" :is-empty="() => now.findings.length === 0" :empty="word('noneFound')">

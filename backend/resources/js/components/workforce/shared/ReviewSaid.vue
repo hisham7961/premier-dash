@@ -18,7 +18,7 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({
     /** A line as `GET quality/reviews` tells it. */
     review: { type: Object, required: true },
-    /** With the way to its own page, where it stands among others. */
+    /** Among others: in short, with the way to its own page. */
     leads: { type: Boolean, default: false },
 });
 
@@ -27,6 +27,8 @@ const word = (key, values) => t(`workforce.quality.review.${key}`, values);
 const isGiven = computed(() => props.review.verdict !== null);
 const told = computed(() => (isGiven.value ? markOf('verdict', props.review.verdict) : markOf('review', props.review.state)));
 const at = (moment) => formatDateTime(moment, locale.value);
+/** Where it leads to its own page, only what the reader of the work asks of it stands here. */
+const IN_SHORT = ['method', 'qualification', 'given', 'asked'];
 const facts = computed(() => [
     { key: 'kind', label: word('kind'), value: saidIn(props.review.kind, locale.value), sentence: true },
     { key: 'why', label: word('askedFor'), value: saidIn(props.review.why, locale.value), sentence: true },
@@ -35,7 +37,7 @@ const facts = computed(() => [
     { key: 'qualification', label: word('qualification'), value: props.review.qualification },
     { key: 'asked', label: word('asked'), value: at(props.review.asked_at) },
     { key: 'given', label: word('given'), value: props.review.given_at ? at(props.review.given_at) : null },
-]);
+].filter(({ key }) => !props.leads || (IN_SHORT.includes(key) && (key !== 'asked' || !isGiven.value))));
 const remarks = computed(() => props.review.remarks.map((one) => saidIn(one, locale.value)));
 const aside = computed(() => (props.review.set_aside === null ? null : word('setAside', {
     checks: formatList(props.review.set_aside.checks.map((one) => inLocale(one, 'name', locale.value)), locale.value),
