@@ -74,7 +74,7 @@ export function createTower({ scene, surfaces, rooms, furniture, paper, sign: sa
         look.wear(house);
         sign.write(house.sign, said, invalidate);
         const strips = stripsOf(world.floors.map((f) => mapAt(f).plan));
-        strips.forEach((s, k) => { u.uPlans.value[k].set(...s); inside.uPlans.value[k].set(...s); });
+        strips.forEach((s, k) => { u.uPlans.value[k]?.set(...s); inside.uPlans.value[k]?.set(...s); });
         inside.uDeep.value.set(house.depth, 1);
         street = createStreet(house, aspect);
         levels = null;

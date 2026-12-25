@@ -141,5 +141,5 @@ export function floorUnder(house, from, way) {
         far = Math.min(far, Math.max(a, b));
     }
     if (near > far) return null;
-    return floorAt(house, Math.min(house.top - 0.01, Math.max(-SLAB + 0.01, from.y + way.y * near)));
+    return floorAt(house, Math.min(house.top - SLAB - 0.01, Math.max(-SLAB + 0.01, from.y + way.y * near)));
 }
