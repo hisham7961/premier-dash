@@ -11,12 +11,14 @@ use App\Domain\Ai\Chat\Colleagues;
 use App\Domain\Legal\Work\Assignee;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Offices\OfficeClock;
+use App\Domain\Workforce\Quality\WhoMayReview;
 use App\Domain\Workforce\Talk\AssistantDesk;
 use App\Domain\Workforce\Talk\MessageDraft;
 use App\Domain\Workforce\Talk\Messages;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOrder;
+use App\Models\WorkforceReview;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\TalkInAnOffice;
@@ -105,6 +107,15 @@ final class PersonalAssistantTest extends TestCase
         }
 
         self::assertStringContainsString('Plan my leave quietly', (string) $this->callAs($this->person, 'GET', "$base/orders")->assertOk()->getContent());
+        // Whoever reviews in the office is not asked to look at it, nor is anybody told that it is looked at.
+        self::assertSame(['it_is_private'], $this->pastTheDoors(fn (): array => array_values(array_intersect(['it_is_private'], app(WhoMayReview::class)->keepsPerson($this->owner, $result, $order, $this->oursOffice)))));
+        self::assertNotContains('it_is_private', $this->pastTheDoors(fn (): array => app(WhoMayReview::class)->keepsPerson($this->person, $result, $order, $this->oursOffice)));
+        $look = $this->pastTheDoors(fn (): WorkforceReview => WorkforceReview::query()->create([
+            'office_id' => $this->oursOffice->id, 'order_id' => $order->id, 'deliverable_id' => $result->id, 'kind' => WorkforceReview::DUE, 'level' => 'person', 'why' => 'asked_by_its_risk',
+            'reviewer_user_id' => $this->person->id, 'needs' => $result->needs, 'digest' => $result->digest, 'plan_version' => $result->plan_version, 'worker_id' => $result->deployment_id, 'worker_version_id' => $result->version_id,
+        ]));
+        self::assertSame([0, 1], array_map(fn (User $reader): int => $this->callAs($reader, 'GET', "$base/quality/reviews")->assertOk()->json('meta.total'), [$this->owner, $this->person]));
+        $this->callAs($this->owner, 'GET', "$base/quality/reviews/{$look->id}")->assertNotFound();
         self::assertStringNotContainsString("\"d{$this->hala->id}\"", (string) $this->callAs($this->insider, 'GET', "$base/whom")->assertOk()->getContent());
         self::assertSame(['it_is_somebody_elses_assistant'], $this->giveWork($this->hala, by: $this->insider)->problems);
     }
