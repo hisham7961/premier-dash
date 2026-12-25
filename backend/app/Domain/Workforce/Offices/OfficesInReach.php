@@ -101,6 +101,12 @@ final readonly class OfficesInReach
         return $person === null || ! in_array(self::whyNot($person, $officeId), [null, self::OFF], true) ? null : $person;
     }
 
+    /** The same for somebody and an office that are at hand. Whether the office is on today is another question. */
+    public static function reaches(?User $person, WorkforceOffice $office): bool
+    {
+        return $person !== null && ! $person->trashed() && ReadOnce::of("{$person->id} reaches the office {$office->id}", static fn (): bool => in_array(self::whyNotThis($person, $office), [null, self::OFF], true));
+    }
+
     private static function whyNotThis(User $reader, WorkforceOffice $office): ?string
     {
         $companies = $office->companyIds();

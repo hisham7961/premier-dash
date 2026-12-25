@@ -6,7 +6,9 @@ namespace App\Http\Controllers\Api\V1\Workforce\Base;
 
 use App\Http\Resources\Workforce\StaffAnswer;
 use App\Http\Support\Refusal;
+use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
+use App\Models\WorkforcePerson;
 use Illuminate\Http\JsonResponse;
 
 /** How the desks of the staff are refused: not permitted is 403, somebody was quicker is 409, everything else 422. */
@@ -22,9 +24,16 @@ trait TellsTheStaff
         });
     }
 
-    /** The record as its reader saw it. What was changed since is refused by the desk. */
-    private function asSeen(WorkforceDeployment $deployment, int $lockVersion): WorkforceDeployment
+    /**
+     * The record as its reader saw it. What was changed since is refused by the desk.
+     *
+     * @template T of WorkforceDeployment|WorkforceDepartment|WorkforcePerson
+     *
+     * @param  T  $record
+     * @return T
+     */
+    private function asSeen(WorkforceDeployment|WorkforceDepartment|WorkforcePerson $record, int $lockVersion): WorkforceDeployment|WorkforceDepartment|WorkforcePerson
     {
-        return $deployment->setAttribute('lock_version', $lockVersion);
+        return $record->setAttribute('lock_version', $lockVersion);
     }
 }
