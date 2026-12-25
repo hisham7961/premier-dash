@@ -174,7 +174,7 @@ return [
         'say_why' => 'Say why.',
         'say_why_it_goes_on' => 'Say why it goes on.',
         'hold_is_lifted' => 'It goes on already.',
-        'hold_stands_already' => 'It is paused already.',
+        'it_rests_already' => 'It is paused already.',
         'this_day_has_not_come' => 'This day has not come yet.',
         'this_day_is_too_long_ago' => 'This day is too long ago to be told this way.',
     ],

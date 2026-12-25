@@ -174,7 +174,7 @@ return [
         'say_why' => 'اذكر السبب.',
         'say_why_it_goes_on' => 'اذكر سبب الاستئناف.',
         'hold_is_lifted' => 'لقد استؤنف بالفعل.',
-        'hold_stands_already' => 'هو متوقف بالفعل.',
+        'it_rests_already' => 'هو متوقف بالفعل.',
         'this_day_has_not_come' => 'لم يأتِ هذا اليوم بعد.',
         'this_day_is_too_long_ago' => 'مضى على هذا اليوم وقت طويل.',
     ],
