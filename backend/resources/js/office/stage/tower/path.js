@@ -49,8 +49,8 @@ export function facing(house, aspect, turn = null) {
     const high = house.top - GROUND;
     const pose = { x: house.width / 2, y: high * 0.45 + GROUND, z: house.depth, far: 60, turn: turn ?? (narrow ? 14 : house.floors > 2 ? 27 : 24), tilt: 0, lens: GLASS };
     const eye = clamp(high * 0.36, 2.2, 9);
-    // on a phone held upright a low house is looked at a little from above: its roof and garden use the height
-    const above = narrow && house.floors <= 3 ? 0.3 : 0;
+    // on a phone held upright a house is wider than the picture: one looks a little from above, so that its garden fills the foreground
+    const above = narrow ? clamp(0.42 - house.floors * 0.035, 0.12, 0.3) : 0;
     const rim = narrow ? { x: 0.05, top: 0.1, bottom: 0.12 } : house.floors > 2 ? { x: 0.06, top: 0.07, bottom: 0.09 } : { x: 0.02, top: 0.32, bottom: 0.06 } // a low house lies in the lower half, the evening above it;
     const points = bodyOf(house);
     for (let round = 0; round < 40; round++) {

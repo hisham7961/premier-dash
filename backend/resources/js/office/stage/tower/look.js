@@ -56,8 +56,9 @@ vec4 houseIn(vec3 p, vec3 r) {
         out_ = vec4(uStone * (uAmbient * 0.6 + uLampTone * uLamps * (0.8 * exp(-up / 1.8) + 0.55 * exp(-up / 6.5))), a);
     }
     float along = 0.0;
-    if (r.z < -1e-3) { t = (uBox.y + 0.6 - p.z) / r.z; at = p + r * t; float s = 0.4 + t * 0.03; along = t > 0.0 ? smoothstep(-s, s, at.x) * smoothstep(uBox.x + s, uBox.x - s, at.x) : 0.0; }
-    if (r.x < -1e-3 && along < 0.99) { float t2 = (uBox.x + 0.6 - p.x) / r.x; vec3 q = p + r * t2; float s = 0.4 + t2 * 0.03; float a2 = t2 > 0.0 ? smoothstep(-s, s, q.z) * smoothstep(uBox.y + s, uBox.y - s, q.z) : 0.0; if (a2 > along) { along = a2; at = q; t = t2; } }
+    vec2 goes = vec2(1.0, 0.0);
+    if (r.z < -1e-3) { t = (uBox.y + 0.6 - p.z) / r.z; at = p + r * t; float s = 0.4 + t * 0.03; along = t > 0.0 ? smoothstep(-s, s, at.x) * smoothstep(uBox.x + s, uBox.x - (r.x > 0.0 ? 2.4 + s : s), at.x) : 0.0; }
+    if (r.x < -1e-3 && along < 0.99) { float t2 = (uBox.x + 0.6 - p.x) / r.x; vec3 q = p + r * t2; float s = 0.4 + t2 * 0.03; float a2 = t2 > 0.0 ? smoothstep(-s, s + 3.0, q.z) * smoothstep(uBox.y + s, uBox.y - s, q.z) : 0.0; if (a2 > along) { along = a2; at = q; t = t2; goes = vec2(0.0, 1.0); } }
     if (along < 0.01) return out_;
     float storey_ = (at.y + 0.42) / ${STOREY.toFixed(2)};
     float k = floor(storey_);
@@ -67,8 +68,8 @@ vec4 houseIn(vec3 p, vec3 r) {
     band *= 1.0 - 0.5 * smoothstep(0.62, 0.95, abs(fract((abs(r.z) > abs(r.x) * 0.3 ? at.x : at.z) / 1.55) - 0.5) * 2.0) * exp(-t * 0.03);
     float body = smoothstep(-0.12, 0.0, storey_) * smoothstep(uBox.w + 0.1, uBox.w - 0.05, storey_);
     float wide_ = 0.6 + t * 0.09;
-    vec2 q_ = vec2(at.x, at.z) - vec2(0.0, 1.8);
-    float light_ = 0.0; for (int i = -2; i <= 2; i++) light_ += litAt(k, q_ + vec2(float(i) * wide_, 0.0)) * 0.2;
+    vec2 q_ = vec2(at.x, at.z) - goes.yx * 1.8;
+    float light_ = 0.0; for (int i = -2; i <= 2; i++) light_ += litAt(k, clamp(q_ + goes * float(i) * wide_, vec2(1.2), uBox.xy - 1.2)) * 0.2;
     vec3 c = mix(uTop * 0.3, uLampTone * light_ * 0.5, band);
     out_.rgb = mix(out_.rgb, c, along * body * (1.0 - out_.a));
     out_.a = max(out_.a, along * body);
