@@ -44,6 +44,25 @@ nothing matches; `office.way` is the view the reader chose. No page writes `/wor
 What nobody has counted is said to be not known and is never a nought. What may be done is what the record
 says in `may`; the phone works out no right, no state and no sum.
 
+## Writing and knowing (`studio/`, `skills/`, `memory/`, `people/`)
+
+- `studio/step_asks.dart` holds what each of the ten steps asks and what it sends. A new employee, a version and a
+  template use the same questions; `InSteps` shows them one at a time.
+- A step is saved with the version it was read in. Where somebody else wrote meanwhile, the page shows theirs and
+  keeps what was typed until its reader chooses.
+- What may be done with a skill or with something remembered comes with it in `may`: `skill_acts.dart`,
+  `memory_acts.dart`.
+- `memory/memory_words.dart` tells whose an item is and what stands in its place where its words are not told.
+- `people/hand_over.dart` names who could take over. Somebody's work, what they answer for and what they were to
+  review go to whoever fits each, and what stayed is said with its reason.
+- Work is given from anywhere with `giveWork` (`work/give_work.dart`); `WorkOfSomebody` and `ResultsOfSomebody`
+  (`work/work_of_somebody.dart`) are the work and the results of one employee or colleague on their page.
+- `orderActs` (`work/order_acts.dart`) and `projectActs` (`plan/project_acts.dart`) offer what `may` lists. They read
+  `seen` when they send, so that after a refusal the second press goes with what the page has read again.
+- What is known of a request is only added to with `andKnown` (`plan/plan_words.dart`).
+- The words of the web come from `tools/v6/phone_words.mjs`. What the phone says alone, or in its own way, stands in
+  `l10n/workforce/*_phone.dart` under `workforce.phone.`
+
 ## Links
 
 Every link the server names goes through `workforceLink` (`workforce_links.dart`). It asks first whether the reader

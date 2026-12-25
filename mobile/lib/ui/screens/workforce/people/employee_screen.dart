@@ -4,7 +4,9 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../data/workforce/memory_repository.dart';
 import '../../../../data/workforce/staff_repository.dart';
+import '../../../../data/workforce/workforce_desk.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
@@ -15,18 +17,25 @@ import '../../../widgets/choice_menu.dart' show legalEntityName;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
-import '../../legal/form_asks.dart' show bothAsks;
+import '../../legal/form_asks.dart' show Choice, bothAsks;
+import '../../strategy/parts/listing.dart' show CenterTabs;
 import '../../strategy/parts/record.dart' show RecordSection;
 import '../../strategy/parts/words.dart' show countOf;
 import '../closed_office.dart' show listOfActs;
+import '../cost/cost_parts.dart' show CostOf;
 import '../parts/amounts.dart';
 import '../parts/asking.dart';
 import '../parts/foot.dart';
 import '../parts/moments.dart';
 import '../parts/states.dart';
 import '../parts/who.dart';
+import '../work/give_work.dart' show giveWork;
+import '../work/work_of_somebody.dart';
 import '../workforce_links.dart';
 import '../workforce_page.dart';
+import 'employee_parts.dart';
+import 'hand_over.dart';
+import 'history_part.dart';
 import 'move_sheet.dart';
 import 'people_screen.dart' show departmentChoices;
 import 'staff_words.dart';
@@ -47,6 +56,7 @@ class EmployeeScreen extends StatefulWidget {
 
 class _EmployeeScreenState extends State<EmployeeScreen> {
   final _foot = FootActs();
+  String _part = 'now';
 
   @override
   void dispose() {
@@ -69,8 +79,49 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
           load: () => staff.employee(widget.id),
           builder: (context, one) => SaysItsActs(
             _foot,
-            acts: _EmployeeActs(staff, one, subject, widget.filters.workforce).of(context),
-            child: _Record(one, tap: _tap(context, subject)),
+            acts: [
+              if (one['state'] != 'retired' && (widget.auth.user?.can('workforce.assign') ?? false))
+                PageAct.taking(
+                  _t(Strings.of(context), 'give'),
+                  (page) => giveWork(
+                    page,
+                    auth: widget.auth,
+                    filters: widget.filters,
+                    to: 'd${widget.id}',
+                  ),
+                ),
+              ..._EmployeeActs(staff, one, subject, widget.filters.workforce).of(context),
+            ],
+            child: _Record(
+              one,
+              staff: staff,
+              desk: subject.desk,
+              tap: _tap(context, subject),
+              ofWork: [
+                WorkOfSomebody(
+                  'd${widget.id}',
+                  words: 'employee',
+                  office: subject,
+                  auth: widget.auth,
+                  filters: widget.filters,
+                ),
+                ResultsOfSomebody(
+                  'd${widget.id}',
+                  office: subject,
+                  auth: widget.auth,
+                  filters: widget.filters,
+                ),
+              ],
+              cost: CostOf(
+                'deployment',
+                widget.id,
+                office: subject,
+                auth: widget.auth,
+                filters: widget.filters,
+              ),
+              isPart: _part,
+              onPart: (part) => setState(() => _part = part),
+            ),
           ),
         ),
       ];
@@ -89,10 +140,29 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
 }
 
 class _Record extends StatelessWidget {
-  const _Record(this.one, {required this.tap});
+  const _Record(
+    this.one, {
+    required this.staff,
+    required this.desk,
+    required this.tap,
+    required this.ofWork,
+    required this.cost,
+    required this.isPart,
+    required this.onPart,
+  });
 
   final Json one;
+  final StaffRepository staff;
+  final WorkforceDesk desk;
+
+  /// `now`, `terms`, `learned` or `history`.
+  final String isPart;
+  final ValueChanged<String> onPart;
   final VoidCallback? Function(String? link) tap;
+
+  /// What it has in hand and what came of it, and what its work cost.
+  final List<Widget> ofWork;
+  final Widget cost;
 
   @override
   Widget build(BuildContext context) {
@@ -103,28 +173,55 @@ class _Record extends StatelessWidget {
       spacing: 14,
       children: [
         _head(context, strings),
-        _place(context, strings),
-        if (mapOrNull(one['in_force']) case final version?)
-          _version(context, strings, version, _t(strings, 'inForce')),
-        if (mapOrNull(one['open_version']) case final version?)
-          _version(context, strings, version, _t(strings, 'openVersion')),
-        _skills(context, strings),
-        for (final part in const ['manages', 'reviews'])
-          if (listOf(one[part]).isNotEmpty)
-            RowsCard(
-              title: _t(strings, part),
-              most: 5,
-              rows: [
-                for (final other in rowsOf(one[part]))
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    child: WhoLine(other, size: 32, onTap: tap(Somebody.from(other)?.to)),
-                  ),
-              ],
-            ),
+        CenterTabs(
+          tabs: [
+            for (final part in const ['now', 'terms', 'learned', 'history'])
+              (part, _t(strings, 'part.$part')),
+          ],
+          value: isPart,
+          onChanged: onPart,
+        ),
+        // Each part asks for itself, so that one that fails or is closed never takes the page with it.
+        ...switch (isPart) {
+          'terms' => _terms(context, strings),
+          'learned' => [
+            PerformancePart(staff, deployment: idOf(one['id']), tap: tap),
+            LearnedPart(MemoryRepository(desk), deployment: idOf(one['id']), tap: tap),
+          ],
+          'history' => [HistoryPart(desk: desk, deployment: idOf(one['id']), tap: tap)],
+          _ => _now(context, strings),
+        },
       ],
     );
   }
+
+  List<Widget> _terms(BuildContext context, Strings strings) => [
+    if (mapOrNull(one['in_force']) case final version?)
+      _version(context, strings, version, _t(strings, 'inForce')),
+    if (mapOrNull(one['open_version']) case final version?)
+      _version(context, strings, version, _t(strings, 'openVersion')),
+    _skills(context, strings),
+    cost,
+  ];
+
+  List<Widget> _now(BuildContext context, Strings strings) => [
+    if (one['officer'] != null) OfficerPart(staff, deployment: idOf(one['id']), tap: tap),
+    ...ofWork,
+    _place(context, strings),
+    for (final part in const ['manages', 'reviews'])
+      if (listOf(one[part]).isNotEmpty)
+        RowsCard(
+          title: _t(strings, part),
+          most: 5,
+          rows: [
+            for (final other in rowsOf(one[part]))
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: WhoLine(other, size: 32, onTap: tap(Somebody.from(other)?.to)),
+              ),
+          ],
+        ),
+  ];
 
   Widget _head(BuildContext context, Strings strings) {
     final about = inLanguage(strings, one['about'], one['about_ar']);
@@ -191,7 +288,7 @@ class _Record extends StatelessWidget {
             _t(strings, 'openWork'),
             value: orders == 0
                 ? peopleSay(strings, 'person.noWork')
-                : strings.plural('workforce.people.person.orders', orders),
+                : strings.plural('workforce.phone.people.person.orders', orders),
             quiet: orders == 0,
           ),
           if (one['next_turn'] != null) named('nextTurn', momentOf(context, one['next_turn'])),
@@ -361,6 +458,8 @@ class _EmployeeActs {
       for (final state in to)
         if (state != 'retired') _move(strings, state),
       if (!isAtWork) ...place,
+      // Moving and promoting are asked for with the same right.
+      if (may.contains('place')) _promote(strings),
       if (may.contains('rename')) _rename(strings),
       if (isEnding && others.isNotEmpty && _one['kind'] != 'personal') _transfer(strings, others),
       if (isEnding) _move(strings, 'retired'),
@@ -377,12 +476,26 @@ class _EmployeeActs {
         office,
   ];
 
-  /// Whoever works in the office and could take over.
-  Future<List<(String, String, String?)>> _successors(Strings strings) async => whoChoices(
-    strings,
-    rowsOf((await _staff.employees({'per_page': '100'}, 1))['data'])
-        .where((other) => other['id'] != _id),
-  );
+  /// Whoever works in the office or reaches it, and could take over.
+  Future<({List<Choice> employees, List<Choice> people})> Function() _successors(Strings strings) =>
+      () => whoTakesOver(strings, _staff, butNot: 'd$_id');
+
+  LeftBehind get _leaves {
+    int many(String key) => (_one[key] as num? ?? 0).toInt();
+
+    return (
+      inHand: many('in_hand'),
+      toReview: many('to_review'),
+      open: many('open_orders'),
+      stands: const ['reviews', 'manages', 'leads'].any((line) => listOf(_one[line]).isNotEmpty),
+    );
+  }
+
+  Future<List<String>> Function({String? to, String? reviews, required String done}) _handOver(
+    Strings strings,
+  ) =>
+      ({to, reviews, required done}) async =>
+          whatStayed(strings, await _staff.handOver(_id, to: to, reviews: reviews, done: done));
 
   PageAct _sheet(
     Strings strings,
@@ -414,7 +527,9 @@ class _EmployeeActs {
         body: t('body'),
         action: t('act'),
         isDanger: const {'suspended', 'retired'}.contains(to),
-        successors: to == 'retired' ? () => _successors(strings) : null,
+        successors: to == 'retired' ? _successors(strings) : null,
+        leaves: to == 'retired' ? _leaves : null,
+        handOver: _handOver(strings),
         ask: (_, successor) => _staff.wouldChange(_id, to, successor: successor),
         send: (chosen) =>
             _staff.move(_id, _seen, to, reason: chosen.reason, successor: chosen.successor),
@@ -440,7 +555,9 @@ class _EmployeeActs {
           for (final office in others)
             ('${office['id']}', isolated(legalEntityName(strings, office)), null),
         ],
-        successors: () => _successors(strings),
+        successors: _successors(strings),
+        leaves: _leaves,
+        handOver: _handOver(strings),
         ask: (office, successor) =>
             _staff.wouldChange(_id, 'transfer', office: office, successor: successor),
         send: (chosen) => _staff.transfer(
@@ -491,11 +608,78 @@ class _EmployeeActs {
             title: t('title'),
             action: t('act'),
             ask: (_, _) => _staff.wouldPlace(_id, place),
-            send: (_) => _staff.place(_id, _seen, place),
+            send: (chosen) => _staff.place(_id, _seen, place, reason: chosen.reason),
           ),
         );
         if (isDone == true) {
           if (page.mounted) await settledOn(page, t('done'));
+
+          return;
+        }
+      }
+    });
+  }
+
+  /// Another title, the lead of its department, another level. What it changes is read before it is done.
+  PageAct _promote(Strings strings) {
+    String t(String key) =>
+        strings('workforce.parts.move.$key.promotion', {'name': namedIn(strings, _one)});
+    String field(String key, [Map<String, Object?>? args]) =>
+        strings('workforce.parts.move.field.$key', args);
+    final department = mapOrNull(_one['department']);
+    final leadsIt = rowsOf(_one['leads']).any((one) => one['id'] == department?['id']);
+    final held = {
+      'title': _one['title'],
+      'title_ar': _one['title_ar'],
+      'level': _one['level']?.toString(),
+    };
+
+    return PageAct.asking(t('act'), (page) async {
+      Json? answers = held;
+      while (true) {
+        if (!page.mounted) return;
+        answers = await showSheet<Json>(
+          page,
+          FormSheet(
+            title: t('title'),
+            body: t('body'),
+            action: peopleSay(strings, 'move.place.next'),
+            held: answers!,
+            asks: (_) => [
+              ...bothAsks(strings, 'title', field('title')),
+              FormAsk.choice('level', field('level'), [
+                for (final level in const ['1', '2', '3', '4'])
+                  (level, strings('workforce.parts.level.names.$level'), null),
+              ], hint: strings('workforce.parts.move.levelHint')),
+              if (department != null && !leadsIt)
+                FormAsk.yes('leads', field('leads', {'name': namedIn(strings, department)})),
+            ],
+            send: (answers) async => answers,
+          ),
+        );
+        if (answers == null || !page.mounted) return;
+        bool isNew(String key) =>
+            '${answers![key] ?? ''}'.isNotEmpty && '${answers[key]}' != '${held[key] ?? ''}';
+        final to = {
+          if (isNew('title')) 'title_en': answers['title'],
+          if (isNew('title_ar')) 'title_ar': answers['title_ar'],
+          if (answers['leads'] == true) 'leads': true,
+          if (isNew('level')) 'level': int.parse('${answers['level']}'),
+        };
+        if (to.isEmpty) return;
+        final isDone = await showSheet<bool>(
+          page,
+          MoveSheet(
+            page: page,
+            title: t('title'),
+            action: t('act'),
+            needsAReason: true,
+            ask: (_, _) => _staff.wouldPromote(_id, to),
+            send: (chosen) => _staff.promote(_id, _seen, to, reason: chosen.reason!),
+          ),
+        );
+        if (isDone == true) {
+          if (page.mounted) await settledOn(page, peopleSay(strings, 'move.place.done'));
 
           return;
         }
@@ -514,7 +698,7 @@ class _EmployeeActs {
         if (other['id'] != _id) other,
     ];
     List<(String, String, String?)> who(List<Json> all) =>
-        whoChoices(strings, all, valueOf: (one) => _whoIs(one)!);
+        whoChoices(strings, all, valueOf: (one) => whoIs(one)!);
 
     return [
       FormAsk.choice(
@@ -568,38 +752,31 @@ class _EmployeeActs {
   );
 }
 
-String? _whoIs(Object? said) => switch (Somebody.from(said)) {
-  final who? => '${who.isAi ? 'd' : 'u'}${mapOf(said)['id']}',
-  null => null,
-};
-
 /// Where an employee stands, as the form about it is answered.
 Json _placeOf(Json one) => {
   'department': switch (mapOrNull(one['department'])?['id']) {
     final id? => '$id',
     null => null,
   },
-  'manager': _whoIs(one['manager']),
-  'reviewer': _whoIs(one['reviewer']),
-  'responsible': _whoIs(one['responsible']),
+  'manager': whoIs(one['manager']),
+  'reviewer': whoIs(one['reviewer']),
+  'responsible': whoIs(one['responsible']),
   'from': one['from_on'],
   'until': one['until_on'],
 };
 
 /// Only what is another than before, by its names on the server.
 Json _changedIn(Json answers, Json held) {
-  int? numbered(Object? value, String mark) =>
-      value is String && value.startsWith(mark) ? int.tryParse(value.substring(1)) : null;
   bool isNew(String key) => (answers[key] ?? '') != (held[key] ?? '');
 
   return {
     if (isNew('department')) 'department_id': int.tryParse('${answers['department']}'),
     for (final line in const ['manager', 'reviewer'])
       if (isNew(line)) ...{
-        '${line}_user_id': numbered(answers[line], 'u'),
-        '${line}_deployment_id': numbered(answers[line], 'd'),
+        '${line}_user_id': numberIn(answers[line], 'u'),
+        '${line}_deployment_id': numberIn(answers[line], 'd'),
       },
-    if (isNew('responsible')) 'responsible_user_id': numbered(answers['responsible'], 'u'),
+    if (isNew('responsible')) 'responsible_user_id': numberIn(answers['responsible'], 'u'),
     if (isNew('from')) 'from_on': answers['from'],
     if (isNew('until')) 'until_on': answers['until'],
   };

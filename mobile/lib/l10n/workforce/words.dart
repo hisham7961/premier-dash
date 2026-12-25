@@ -9,18 +9,22 @@ import 'arrange.dart';
 import 'chief.dart';
 import 'cost.dart';
 import 'gov.dart';
+import 'gov_phone.dart';
 import 'memory.dart';
 import 'office.dart';
 import 'ops.dart';
 import 'parts.dart';
 import 'people.dart';
+import 'people_phone.dart';
 import 'quality.dart';
 import 'shell.dart';
 import 'shell_phone.dart';
 import 'skills.dart';
 import 'studio.dart';
+import 'studio_phone.dart';
 import 'talk.dart';
 import 'work.dart';
+import 'work_phone.dart';
 
 const Map<String, String> workforceEn = {
   ...shellEn,
@@ -28,9 +32,12 @@ const Map<String, String> workforceEn = {
   ...partsEn,
   ...officeEn,
   ...peopleEn,
+  ...peoplePhoneEn,
   ...studioEn,
+  ...studioPhoneEn,
   ...skillsEn,
   ...workEn,
+  ...workPhoneEn,
   ...opsEn,
   ...talkEn,
   ...academyEn,
@@ -39,6 +46,7 @@ const Map<String, String> workforceEn = {
   ...arrangeEn,
   ...costEn,
   ...govEn,
+  ...govPhoneEn,
   ...qualityEn,
 };
 
@@ -48,9 +56,12 @@ const Map<String, String> workforceAr = {
   ...partsAr,
   ...officeAr,
   ...peopleAr,
+  ...peoplePhoneAr,
   ...studioAr,
+  ...studioPhoneAr,
   ...skillsAr,
   ...workAr,
+  ...workPhoneAr,
   ...opsAr,
   ...talkAr,
   ...academyAr,
@@ -59,5 +70,6 @@ const Map<String, String> workforceAr = {
   ...arrangeAr,
   ...costAr,
   ...govAr,
+  ...govPhoneAr,
   ...qualityAr,
 };

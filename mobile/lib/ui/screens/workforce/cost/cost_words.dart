@@ -1,0 +1,161 @@
+/// How the costs of an office are written: in how many digits, what a part of them is called, how long
+/// something took. Nothing is added up here, and what has no amount is said to be not known.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/money.dart';
+import '../../../../l10n/strings.dart';
+import '../../../../models/json.dart';
+import '../../../../models/papers.dart';
+import '../../../widgets/primitives.dart';
+import '../../legal/act_sheet.dart' show formatsOf;
+import '../../strategy/parts/words.dart' show countOf;
+
+String costSay(Strings strings, String key, [Map<String, Object?>? args]) =>
+    strings('workforce.cost.$key', args);
+
+/// What the costs can be told apart by, in the order it is offered in.
+const costWays = [
+  'department',
+  'deployment',
+  'role',
+  'project',
+  'order',
+  'run',
+  'model',
+  'provider',
+  'skill',
+  'source',
+  'purpose',
+];
+
+const _purposes = {
+  'chat',
+  'report',
+  'insight',
+  'classify',
+  'summarise',
+  'research_search',
+  'voice',
+};
+
+double sizeOf(Object? amount) => double.tryParse('${amount ?? ''}') ?? 0;
+
+/// The digits every one of these amounts can be read in. A call can cost less than a cent, and that is not
+/// nothing.
+int digitsFor(Iterable<Object?> amounts) {
+  final least = amounts
+      .map((one) => sizeOf(one).abs())
+      .where((one) => one > 0)
+      .fold(double.infinity, (one, other) => other < one ? other : one);
+
+  return least >= 0.01
+      ? 2
+      : least >= 0.0001
+      ? 4
+      : 6;
+}
+
+/// An amount as it was given, with its currency, for the middle of a sentence.
+String amountSaid(BuildContext context, Object? amount, Object? currency, {int? digits}) {
+  final value = Decimal.tryParse(amount);
+  if (value == null) return notPriced(Strings.of(context));
+  final kept = '$amount'.contains('.') ? '$amount'.replaceFirst(RegExp(r'\.?0+$'), '') : '$amount';
+  final point = kept.indexOf('.');
+  final places = point < 0 ? 0 : kept.length - point - 1;
+
+  return isolated(
+    '${formatsOf(context).decimal(value, places: digits ?? (places < 2 ? 2 : places))} $currency',
+  );
+}
+
+/// What stands where a call has no price. It is no nought.
+String notPriced(Strings strings) => strings('strategy.parts.notKnown');
+
+/// An amount of US dollars on a line of its own, or that it is not known.
+class DollarText extends StatelessWidget {
+  const DollarText(this.amount, {super.key, required this.digits, this.style});
+
+  final Object? amount;
+  final int digits;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => amount == null
+      ? Text(notPriced(Strings.of(context)), style: Theme.of(context).textTheme.bodySmall)
+      : MoneyText(amount, currency: 'USD', decimals: digits, style: style);
+}
+
+/// What a part of the costs is called: by its name, or else by its number. Null of [of] is what belongs to
+/// none.
+String costCalled(Strings strings, String what, Object? of, Json names) {
+  if (of == null) return costSay(strings, 'none.$what');
+  if (what == 'purpose') {
+    return costSay(strings, 'purposes.${_purposes.contains(of) ? of : 'other'}');
+  }
+  if (inLanguage(strings, names['name'], names['name_ar']) case final name? when name.isNotEmpty) {
+    return isolated(name);
+  }
+
+  return of is int
+      ? costSay(strings, 'numbered.$what', {'n': isolated('$of')})
+      : costSay(strings, 'unnamed');
+}
+
+/// The same of what a line of the ledger names, `{id, name, name_ar}`.
+String? costNamed(Strings strings, String what, Object? one) => switch (mapOrNull(one)) {
+  final row? => costCalled(strings, what, row['id'], row),
+  null => null,
+};
+
+/// A number of seconds as somebody would say it.
+String lengthSaid(Strings strings, num seconds) {
+  final (unit, many) = seconds < 60
+      ? ('seconds', seconds.round())
+      : seconds < 7200
+      ? ('minutes', (seconds / 60).round())
+      : ('hours', (seconds / 3600).round());
+
+  return strings.plural('workforce.cost.length.$unit', many);
+}
+
+/// How much of a unit that is no money.
+String unitSaid(BuildContext context, Object? unit, Object? amount) => switch (amount) {
+  final num seconds when unit == 'seconds' => lengthSaid(Strings.of(context), seconds),
+  _ => countOf(context, amount),
+};
+
+/// Every limit of a budget or a run that is not money, in sentences.
+List<String> limitsSaid(BuildContext context, Object? limits) {
+  final strings = Strings.of(context);
+
+  return [
+    for (final MapEntry(key: unit, value: its) in mapOf(limits).entries)
+      if (unit == 'at_once')
+        costSay(strings, 'budgets.together', {'most': countOf(context, its)})
+      else
+        for (final MapEntry(key: window, value: most) in mapOf(its).entries)
+          costSay(strings, 'budgets.limit', {
+            'unit': costSay(strings, 'units.$unit'),
+            'most': unitSaid(context, unit, most),
+            'window': costSay(strings, 'windows.$window'),
+          }),
+  ];
+}
+
+/// The months that can be read, the latest first, out of `{first, now, month}` of the server.
+List<String> monthsOf(Json period) {
+  final (now, first) = ('${period['now']}', '${period['first'] ?? period['now']}');
+  final [year, month] = [for (final part in now.split('-')) int.parse(part)];
+  final all = [
+    for (var back = 0; back < 120; back++)
+      if (DateTime(year, month - back) case final one)
+        '${one.year}-${'${one.month}'.padLeft(2, '0')}',
+  ].takeWhile((one) => one.compareTo(first) >= 0).toList();
+
+  return {if (!all.contains(period['month'])) '${period['month']}', ...all}.toList();
+}
+
+String monthSaid(BuildContext context, Object? month) =>
+    formatsOf(context).bucket('$month-01', 'month');

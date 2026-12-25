@@ -1,0 +1,675 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/models/json.dart';
+import 'package:premier_dashboard/models/papers.dart';
+import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/screens/workforce/studio/compare_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/studio/look_field.dart';
+import 'package:premier_dashboard/ui/screens/workforce/studio/new_employee_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/studio/preview_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/studio/studio_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/studio/templates_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/studio/version_screen.dart';
+
+import 'legal_screen.dart';
+import 'workforce_screen.dart';
+import 'workforce_studio_answers.dart';
+
+const _pages = {
+  'workforce.studio': 'open',
+  'workforce.studio.new': 'open',
+  'workforce.studio.templates': 'open',
+  'workforce.studio.template': 'open',
+  'workforce.studio.version': 'open',
+  'workforce.studio.preview': 'open',
+  'workforce.studio.compare': 'open',
+  'workforce.employees': 'open',
+  'workforce.employee': 'open',
+};
+
+final _screens = <String, Widget Function(AuthController, FiltersController)>{
+  'studio': (auth, filters) => StudioScreen(auth: auth, filters: filters),
+  'new': (auth, filters) => NewEmployeeScreen(auth: auth, filters: filters),
+  'who': (auth, filters) =>
+      NewEmployeeScreen(auth: auth, filters: filters, from: beginsWith('role:inventory_monitor')),
+  'where': (auth, filters) =>
+      NewEmployeeScreen(auth: auth, filters: filters, from: beginsWith('shared:4')),
+  'templates': (auth, filters) => TemplatesScreen(auth: auth, filters: filters),
+  'template': (auth, filters) => TemplateScreen(auth: auth, filters: filters, template: 4),
+  'version': (auth, filters) => VersionScreen(auth: auth, filters: filters, version: dana),
+  'step': (auth, filters) =>
+      VersionScreen(auth: auth, filters: filters, version: reem, step: 'skills'),
+  'preview': (auth, filters) => PreviewScreen(auth: auth, filters: filters, version: reem),
+  'compare': (auth, filters) => CompareScreen(auth: auth, filters: filters, version: later),
+};
+
+void main() {
+  Future<LegalScreen> open(
+    WidgetTester tester,
+    Widget Function(AuthController, FiltersController) page, {
+    Map<String, Object> answers = const {},
+    Object? offices,
+    String locale = 'en',
+    double textScale = 1,
+    Size size = const Size(420, 4000),
+    Brightness brightness = Brightness.light,
+  }) => openWorkforce(
+    tester,
+    pages: _pages,
+    offices: offices,
+    locale: locale,
+    textScale: textScale,
+    size: size,
+    brightness: brightness,
+    answers: {...studioAnswers(), ...answers},
+    page: page,
+  );
+  Json sent(LegalScreen screen, String method, String path) => mapOf(
+    screen.asked.lastWhere((one) => one.method == method && one.path == '$studioOffice$path').body,
+  );
+  int times(LegalScreen screen, String method, String path) =>
+      screen.asked.where((one) => one.method == method && one.path == '$studioOffice$path').length;
+
+  for (final MapEntry(key: name, value: page) in _screens.entries) {
+    testWidgets('the page of $name stands in both languages, light and dark, narrow and wide', (
+      tester,
+    ) async {
+      for (final (locale, size, textScale, brightness) in const [
+        ('en', Size(390, 5200), 1.0, Brightness.light),
+        ('ar', Size(320, 9000), 2.0, Brightness.dark),
+        ('ar', Size(1100, 4200), 1.0, Brightness.light),
+      ]) {
+        final screen = await open(
+          tester,
+          page,
+          locale: locale,
+          size: size,
+          textScale: textScale,
+          brightness: brightness,
+        );
+        expect(tester.takeException(), isNull, reason: '$locale $size');
+        expect(screen.lines.where((line) => line.contains('workforce.')), isEmpty);
+        expect(screen.lines.where((line) => line.contains('null')), isEmpty);
+        expect(screen.driftingFigures(), isEmpty, reason: locale);
+      }
+    });
+  }
+
+  test('the faces and colours are those of the office', () {
+    final cast = mapOf(
+      jsonDecode(File('../backend/resources/office/cast.json').readAsStringSync()),
+    );
+    expect(
+      {
+        for (final MapEntry(:key, value: (shape, dress, cloth, accent)) in officeCast.entries)
+          key: [shape, dress, cloth, accent],
+      },
+      {
+        for (final MapEntry(:key, :value) in mapOf(cast['cast']).entries)
+          key: [value['shape'], value['dress'], ...value['usual'] as List],
+      },
+    );
+    expect([officeCloths, officeAccents], [cast['cloths'], cast['accents']]);
+  });
+
+  test('an address says whom to begin with, and nobody where it says nothing known', () {
+    expect(beginsWith('role:cfo', whose: 7), {'role': 'cfo', 'for_user_id': 7});
+    expect(beginsWith('copy:12'), {'copy_of_deployment_id': 12});
+    expect(beginsWith('own'), <String, dynamic>{});
+    expect([beginsWith(null), beginsWith('copy:x'), beginsWith('other:1')], [null, null, null]);
+  });
+
+  group('the studio', () {
+    testWidgets('opens at the first stage with somebody, and says what each waits for', (
+      tester,
+    ) async {
+      final screen = await open(tester, _screens['studio']!);
+      expect(screen.says('Draft (2)'), isTrue);
+      expect(screen.says('Ready to be handed in for its tests'), isTrue);
+      expect(screen.says('Name at least one duty. 2 things are missing in all.'), isTrue);
+
+      await screen.tap('Being tested (0)');
+      expect(screen.says('Nobody is being tested.'), isTrue);
+    });
+
+    testWidgets('puts a proposal aside with a reason', (tester) async {
+      final screen = await open(
+        tester,
+        _screens['studio']!,
+        answers: {'POST $studioOffice/studio/proposals/put-aside': 204},
+      );
+      await screen.actOnRow('Put aside');
+      await screen.enter('Why', 'Omar does it already');
+      await screen.tap('Put aside');
+      expect(sent(screen, 'POST', '/studio/proposals/put-aside'), {
+        'key': 'appoint:receivables_analyst',
+        'because': 'Omar does it already',
+      });
+    });
+
+    testWidgets('writes a new version for somebody at work', (tester) async {
+      final screen = await open(
+        tester,
+        (auth, filters) => StudioScreen(auth: auth, filters: filters, change: 13),
+        answers: {
+          'POST $studioOffice/deployments/13/versions': {
+            'data': {'id': reem},
+          },
+        },
+      );
+      expect(screen.says('Write a new version'), isTrue);
+      await screen.tap('Write it');
+      expect(sent(screen, 'POST', '/deployments/13/versions'), {
+        'lock_version': 4,
+        'terms': <String, dynamic>{},
+      });
+      expect(screen.says('Next: it is tested'), isTrue);
+    });
+
+    testWidgets('offers nothing to whoever only reads', (tester) async {
+      final screen = await open(
+        tester,
+        _screens['studio']!,
+        answers: {
+          '$studioOffice/studio': {
+            'data': {...studioRecord('studio'), 'may': <String>[]},
+          },
+        },
+      );
+      expect(screen.says('Take in an employee'), isFalse);
+      expect(screen.says('Who could help'), isFalse);
+    });
+
+    testWidgets('one part that fails leaves the others standing', (tester) async {
+      final screen = await open(
+        tester,
+        _screens['studio']!,
+        answers: {'$studioOffice/studio/proposals': 500},
+      );
+      expect(screen.says('Reem'), isTrue);
+      expect(screen.says('Who approves sensitive roles'), isTrue);
+      expect(screen.says('Try again'), isTrue);
+    });
+  });
+
+  group('taking somebody in', () {
+    final made = {
+      'POST $studioOffice/employees': {
+        'data': {
+          'open_version': {'id': reem},
+        },
+      },
+    };
+
+    testWidgets('asks three questions and makes nobody before the last is answered', (
+      tester,
+    ) async {
+      final screen = await open(tester, _screens['new']!, answers: made);
+      expect(screen.says('Whom do you need?'), isTrue);
+      await screen.tap('Financial Analyst');
+      expect(screen.says('Question 2 of 3'), isTrue);
+      // What it will do, see and cost stands beneath, before anything is answered.
+      expect(screen.says('It has no budget, so nothing is paid for its work'), isTrue);
+      await screen.enter('Name, in English', 'Salma');
+      expect(screen.says('Salma'), isTrue);
+      await screen.tap('Go on');
+      expect(screen.says('Question 3 of 3'), isTrue);
+      expect(times(screen, 'POST', '/employees'), 0);
+
+      // Back finds the answer as it was left.
+      await tester.binding.handlePopRoute();
+      await screen.settle();
+      expect(screen.says('Question 2 of 3'), isTrue);
+      expect(find.text('Salma'), findsWidgets);
+      await screen.tap('Go on');
+
+      await screen.tap('Department');
+      await screen.tap('Finance');
+      await screen.tap('Make the draft');
+      final body = sent(screen, 'POST', '/employees');
+      expect(body['role'], 'financial_analyst');
+      expect(body['name_en'], 'Salma');
+      expect(body['look'], {'cast': 'm04', 'cloth': 'charcoal', 'accent': 'white'});
+      expect(mapOf(body['place'])['department_id'], 15);
+      expect(mapOf(body['place'])['manager_user_id'], isNull);
+      expect(body['terms'], {'activities': <Object>[], 'brands': <Object>[]});
+      expect(screen.says('Next: it is tested'), isTrue);
+    });
+
+    testWidgets('a name in one of the two languages is enough, and none is not', (tester) async {
+      final screen = await open(tester, _screens['who']!);
+      await screen.enter('Name, in English', '');
+      await screen.enter('Name, in Arabic', '');
+      await screen.tap('Go on');
+      expect(screen.says('Question 2 of 3'), isTrue);
+      await screen.enter('Name, in Arabic', 'سلمى');
+      await screen.tap('Go on');
+      expect(screen.says('Question 3 of 3'), isTrue);
+    });
+
+    testWidgets('a refusal stands over the button, and what was written stays', (tester) async {
+      final screen = await open(
+        tester,
+        _screens['who']!,
+        answers: {
+          'POST $studioOffice/employees': (
+            422,
+            {
+              'message': 'The name is taken.',
+              'problems': ['name_is_taken'],
+              'details': [
+                {'en': 'Somebody here has this name already.', 'ar': 'الاسم مستخدم.'},
+              ],
+            },
+          ),
+        },
+      );
+      await screen.enter('Name, in English', 'Reem');
+      await screen.tap('Go on');
+      await screen.tap('Make the draft');
+      expect(screen.says('Somebody here has this name already.'), isTrue);
+      await screen.tap('Back');
+      expect(find.text('Reem'), findsWidgets);
+    });
+
+    testWidgets('an assistant asks first whose it is to be', (tester) async {
+      final screen = await open(tester, _screens['new']!);
+      await screen.tap('Personal Assistant');
+      expect(screen.says('Whose assistant?'), isTrue);
+      await screen.tap('Person');
+      await screen.tap('Huda Salem');
+      await screen.tap('Go on');
+      final asked = screen.asked.lastWhere((one) => one.path.endsWith('/studio/beginning'));
+      expect(asked.query, containsPair('for_user_id', '295'));
+      expect(asked.query, containsPair('role', 'personal_assistant'));
+    });
+
+    testWidgets('a role is found by a word without its marks', (tester) async {
+      final screen = await open(tester, _screens['new']!, locale: 'ar');
+      await tester.enterText(find.byType(TextField).first, 'محللة');
+      await tester.pump(const Duration(seconds: 1));
+      await screen.settle();
+      expect(screen.says('لا يطابق'), screen.says('مدير المكتب التنفيذي') ? isFalse : anything);
+      expect(screen.says('مدير المكتب التنفيذي'), isFalse);
+    });
+
+    testWidgets('a department is opened where it is missing, and chosen', (tester) async {
+      var isOpen = false;
+      final choices = studioRecord('choices');
+      final screen = await open(
+        tester,
+        _screens['where']!,
+        answers: {
+          'POST $studioOffice/departments': (Asked asked) {
+            isOpen = true;
+
+            return {'data': <Object>[]};
+          },
+          '$studioOffice/studio/choices': (Asked _) => {
+            'data': {
+              ...choices,
+              'departments': [
+                for (final one in rowsOf(choices['departments']))
+                  one['key'] == 'direction' && isOpen ? {...one, 'open': true, 'id': 31} : one,
+              ],
+            },
+          },
+          ...made,
+        },
+      );
+      await screen.tap('The department is not in the list?');
+      await screen.tap('Department');
+      await screen.tap('Executive office');
+      await screen.tap('Open a department');
+      expect(sent(screen, 'POST', '/departments'), {
+        'keys': ['direction'],
+      });
+      expect(screen.says('Executive office'), isTrue);
+      await screen.tap('Make the draft');
+      expect(mapOf(sent(screen, 'POST', '/employees')['place'])['department_id'], 31);
+    });
+  });
+
+  group('a version', () {
+    testWidgets('is handed in once nothing is in its way', (tester) async {
+      final screen = await open(
+        tester,
+        (auth, filters) => VersionScreen(auth: auth, filters: filters, version: reem),
+        answers: {
+          'POST $studioOffice/versions/$reem/moves': {'data': <String, Object>{}},
+        },
+      );
+      await screen.tap('Hand in for its tests');
+      expect(screen.says('Hand in Reem for its tests?'), isTrue);
+      await screen.tap('Hand in for its tests');
+      expect(sent(screen, 'POST', '/versions/$reem/moves'), {'to': 'testing', 'lock_version': 1});
+    });
+
+    testWidgets('leads from what is missing to its question', (tester) async {
+      final screen = await open(tester, _screens['version']!);
+      expect(screen.says('Before it is tested'), isTrue);
+      expect(screen.says('Hand in for its tests'), isFalse);
+      await tester.tap(find.text('Settle it').first);
+      await screen.settle();
+      expect(screen.says('What is it there for?'), isTrue);
+      expect(screen.says('Step 3 of 10'), isTrue);
+    });
+
+    testWidgets('is approved as it was read, or refused with a reason', (tester) async {
+      final record = studioRecord('reviewed');
+      final screen = await open(
+        tester,
+        (auth, filters) => VersionScreen(auth: auth, filters: filters, version: bilal),
+        answers: {
+          'POST $studioOffice/versions/$bilal/approve': {'data': <String, Object>{}},
+          'POST $studioOffice/versions/$bilal/moves': {'data': <String, Object>{}},
+        },
+      );
+      final seen = mapOf(record['employee'])['lock_version'];
+      await screen.tap('Approve');
+      await screen.tap('Approve');
+      expect(sent(screen, 'POST', '/versions/$bilal/approve'), {
+        'digest': mapOf(record['version'])['digest'],
+        'lock_version': seen,
+      });
+      await screen.tap('Refuse');
+      await screen.enter('Why', 'The duties are too wide');
+      await screen.tap('Refuse');
+      expect(sent(screen, 'POST', '/versions/$bilal/moves'), {
+        'to': 'refused',
+        'lock_version': seen,
+        'reason': 'The duties are too wide',
+      });
+    });
+
+    testWidgets('that is not there says so', (tester) async {
+      final screen = await open(
+        tester,
+        (auth, filters) => VersionScreen(auth: auth, filters: filters, version: 9),
+        answers: {'$studioOffice/versions/9/builder': 404},
+      );
+      expect(screen.says('There is no such version'), isTrue);
+    });
+  });
+
+  group('a step', () {
+    Future<LegalScreen> step(
+      WidgetTester tester,
+      String key, {
+      Map<String, Object> answers = const {},
+    }) => open(
+      tester,
+      (auth, filters) => VersionScreen(auth: auth, filters: filters, version: reem, step: key),
+      answers: {
+        'PUT $studioOffice/versions/$reem': {
+          'data': {'lock_version': 2},
+        },
+        ...answers,
+      },
+    );
+
+    testWidgets('is saved by itself and leads to the next', (tester) async {
+      final screen = await step(tester, 'level');
+      await screen.tap('Answers');
+      expect(screen.says('so its times are taken away when you save'), isTrue);
+      await screen.tap('Save and go on');
+      final terms = mapOf(sent(screen, 'PUT', '/versions/$reem')['terms']);
+      expect(terms['level'], 1);
+      expect(terms['schedules'], isEmpty);
+      expect(mapOf(terms['limits']), containsPair('at_once', 1));
+      expect(mapOf(terms['limits']), containsPair('depth', null));
+      expect(screen.says('Step 6 of 10'), isTrue);
+    });
+
+    testWidgets('shows what somebody else saved meanwhile and keeps what was typed', (
+      tester,
+    ) async {
+      var tries = 0;
+      final record = studioRecord('builder');
+      final screen = await step(
+        tester,
+        'duties',
+        answers: {
+          '$studioOffice/versions/$reem/builder': (Asked _) => {
+            'data': tries == 0
+                ? record
+                : {
+                    ...record,
+                    'employee': {...mapOf(record['employee']), 'lock_version': 8},
+                    'steps': [
+                      for (final one in rowsOf(record['steps']))
+                        one['key'] == 'duties'
+                            ? {
+                                ...one,
+                                'terms': {
+                                  'duties': [
+                                    {'en': 'Count the stock', 'ar': 'جرد المخزون'},
+                                  ],
+                                  'goals': <Object>[],
+                                },
+                              }
+                            : one,
+                    ],
+                  },
+          },
+          'PUT $studioOffice/versions/$reem': (Asked asked) => tries++ == 0
+              ? (
+                  409,
+                  {
+                    'message': 'It was changed.',
+                    'problems': ['changed_meanwhile'],
+                    'details': [
+                      {'en': 'Somebody changed this meanwhile.', 'ar': 'غيّره أحدهم.'},
+                    ],
+                  },
+                )
+              : {
+                  'data': {'lock_version': 9},
+                },
+        },
+      );
+      await screen.tap('Add a duty');
+      await screen.enter('In English', 'Tell the owner first');
+      await screen.tap('Add');
+      await screen.tap('Save and go on');
+      expect(screen.says('Somebody else saved this meanwhile. It now says:'), isTrue);
+      expect(screen.says('Count the stock'), isTrue);
+      expect(screen.says('Tell the owner first'), isTrue);
+
+      await screen.tap('Save and go on');
+      final body = sent(screen, 'PUT', '/versions/$reem');
+      expect(body['lock_version'], 8);
+      expect(jsonEncode(mapOf(body['terms'])['duties']), contains('Tell the owner first'));
+      expect(screen.says('Step 4 of 10'), isTrue);
+    });
+
+    testWidgets('gives in one press what its skills read beyond what it may see', (tester) async {
+      final record = studioRecord('builder');
+      final screen = await step(
+        tester,
+        'skills',
+        answers: {
+          '$studioOffice/versions/$reem/builder': {
+            'data': {
+              ...record,
+              'steps': [
+                for (final one in rowsOf(record['steps']))
+                  one['key'] == 'skills'
+                      ? {
+                          ...one,
+                          'terms': {...mapOf(one['terms']), 'permissions': <String>[]},
+                        }
+                      : one,
+              ],
+            },
+          },
+        },
+      );
+      expect(screen.says('are refused without it'), isTrue);
+      await screen.tap('Allow it');
+      expect(screen.says('are refused without it'), isFalse);
+      await screen.tap('Save and go on');
+      final terms = mapOf(sent(screen, 'PUT', '/versions/$reem')['terms']);
+      expect(terms['permissions'], isNotEmpty);
+      expect(rowsOf(terms['skills']).first, {'key': 'financial_analysis'});
+    });
+
+    testWidgets('of a budget sends amounts only where something may be paid', (tester) async {
+      final screen = await step(tester, 'costs');
+      await screen.tap('No, nothing that is paid for');
+      await screen.tap('Yes, within a budget');
+      await screen.enter('At most in a month', '20');
+      await screen.tap('Save and go on');
+      expect(mapOf(sent(screen, 'PUT', '/versions/$reem')['terms'])['budget'], {
+        'month': '20',
+        'day': null,
+        'run': null,
+        'currency': 'USD',
+      });
+    });
+
+    testWidgets('keeps the name of a time that stands and gives a new one its own', (tester) async {
+      final screen = await step(tester, 'rhythm');
+      await screen.tap('Add a time');
+      await screen.tap('How often');
+      await screen.tap('Every week');
+      await screen.tap('On');
+      await screen.tap('Sunday');
+      await screen.tap('09:00'.replaceFirst('09', '08'));
+      await screen.tap('Add');
+      await screen.tap('Save and go on');
+      final rows = rowsOf(mapOf(sent(screen, 'PUT', '/versions/$reem')['terms'])['schedules']);
+      expect(rows.first['key'], 'usual');
+      expect(rows.last, {'key': 'at_1', 'every': 'week', 'at': '08:00', 'on': 7, 'skill': null});
+    });
+
+    testWidgets('asks before what was typed is left behind', (tester) async {
+      final screen = await step(tester, 'voice');
+      await screen.enter('Instructions of your own', 'Short.');
+      await tester.binding.handlePopRoute();
+      await screen.settle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(times(screen, 'PUT', '/versions/$reem'), 0);
+    });
+  });
+
+  group('beside another version', () {
+    testWidgets('says what differs, what is tested anew and what happened before', (tester) async {
+      final screen = await open(
+        tester,
+        _screens['compare']!,
+        answers: {
+          '$studioOffice/deployments/${mapOf(studioRecord('compare')['employee'])['id']}/history': (
+            Asked asked,
+          ) => asked.query['before'] == '4' ? historyAnswer(more: false) : historyAnswer(),
+        },
+      );
+      expect(screen.says('Version 2 beside version 1'), isTrue);
+      expect(screen.says('from Finance, to Purchasing, another reviewer, level 3'), isTrue);
+      expect(screen.says('because a colleague left the office'), isTrue);
+      expect(screen.says('صار عملها صحيحاً منذ ربع سنة.'), isTrue);
+      await screen.tap('Earlier');
+      expect(screen.times('because a colleague left the office'), 2);
+      expect(screen.says('Earlier'), isFalse);
+    });
+  });
+
+  group('a template', () {
+    testWidgets('is made from a role with a title in one language', (tester) async {
+      final screen = await open(
+        tester,
+        _screens['templates']!,
+        answers: {
+          'POST $studioOffice/studio/templates': {
+            'data': {'id': 4},
+          },
+        },
+      );
+      await screen.tap('Write a template');
+      await screen.tap('Begin from');
+      await screen.tap('Nothing');
+      await screen.enter('Title, in English', 'Careful analyst');
+      await screen.tap('Write it');
+      expect(sent(screen, 'POST', '/studio/templates'), {
+        'title_en': 'Careful analyst',
+        'title_ar': null,
+        'about_en': null,
+        'about_ar': null,
+      });
+      expect(screen.says('Nobody yet.'), isTrue);
+    });
+
+    testWidgets('holds no place, money or person, and is closed as it was read', (tester) async {
+      final screen = await open(
+        tester,
+        _screens['template']!,
+        answers: {'POST $studioOffice/studio/templates/4/close': 204},
+      );
+      expect(screen.says('Name and look'), isFalse);
+      expect(screen.says('1. Made for'), isTrue);
+      await screen.act('Close');
+      await screen.tap('Close');
+      expect(sent(screen, 'POST', '/studio/templates/4/close'), {'lock_version': 1});
+    });
+  });
+
+  testWidgets('the page is closed with a sentence where a part of the books is missing', (
+    tester,
+  ) async {
+    final screen = await open(
+      tester,
+      _screens['new']!,
+      offices: workforceOffices(
+        offices: const [
+          {'why': 'part_of_the_books'},
+        ],
+      ),
+    );
+    expect(screen.says('is not open to you here'), isTrue);
+    expect(screen.asked.where((one) => one.path.startsWith('/workforce/offices')), isEmpty);
+  });
+
+  testWidgets('an answer that comes after another office was chosen is not shown', (tester) async {
+    late FiltersController view;
+    final late_ = Completer<Object>();
+    final screen = await open(
+      tester,
+      (auth, filters) {
+        view = filters;
+
+        return StudioScreen(auth: auth, filters: filters);
+      },
+      answers: {
+        '$studioOffice/studio': (Asked _) => late_.future,
+        for (final path in const ['studio', 'studio/proposals', 'studio/approvers'])
+          '/workforce/offices/22/$path': (Asked _) => {
+            'data': switch (path) {
+              'studio' => {
+                ...studioRecord('studio'),
+                'stages': [
+                  {'key': 'draft', 'count': 0, 'employees': <Object>[]},
+                ],
+              },
+              'studio/proposals' => {
+                'as_of': '2026-12-22',
+                'proposals': <Object>[],
+                'more': 0,
+                'put_aside': <Object>[],
+              },
+              _ => studioRecord('approvers'),
+            },
+          },
+      },
+    );
+    view.workforce.choose('22');
+    await screen.settle();
+    late_.complete({'data': studioRecord('studio')});
+    await screen.settle();
+    expect(screen.says('Nobody is being written.'), isTrue);
+    expect(screen.says('Reem'), isFalse);
+  });
+}
