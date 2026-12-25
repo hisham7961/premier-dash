@@ -461,6 +461,8 @@ A version of an employee may ask for less and never for more. Lowered here, a ce
 | Length and depth of a house somebody arranges | 40 m | `LayoutBody::LONG` | The draft is refused in words |
 | Days a room stands empty before it is given back | 30 | `LayoutPlanner::EMPTY_DAYS` | The room goes, never one kept by hand |
 | Rooms an office keeps to use them again | 60 | `RoomSetDesk::MOST` | One has to be removed first |
+| People and employees of the past shown with an organisation | 100 each | `OrganisationController::FORMER` | The latest are shown, and how many there are is said |
+| Employees named beside a task, decision or specialist | 12 | `WhoWorksOn::MOST` | The first are shown |
 | Counted before a share is given for a measure | 20 | `QualityRules::LEAST_COUNTED` | The counts are shown and no share. An office may ask for more, or for no less than ten |
 | Cases of a kind before a model is called good enough for it | 30 | `ModelFit::LEAST_CASES` | It says that it cannot say |
 | How long an evaluation of a model speaks for it | 180 days | `ModelFit::MOST_DAYS` | The same |

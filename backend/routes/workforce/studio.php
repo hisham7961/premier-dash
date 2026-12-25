@@ -51,6 +51,5 @@ return [
             Route::get('preview', [VersionPagesController::class, 'preview'])->name('preview');
             Route::get('compare', [VersionPagesController::class, 'compare'])->name('compare');
         });
-        Route::get('deployments/{deployment}/history', [VersionPagesController::class, 'history'])->whereNumber('deployment')->name('deployments.history');
     },
 ];

@@ -14,13 +14,10 @@ use App\Domain\Workforce\Governance\VersionRequests;
 use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\OfficeTrail;
-use App\Domain\Workforce\Orders\Stage;
-use App\Models\Task;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
-use App\Models\WorkforceOrder;
 use App\Models\WorkforcePerson;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -32,14 +29,16 @@ use Illuminate\Support\Facades\DB;
  * by nobody else, and nothing about them is watched.
  *
  * Whoever leaves hands over first: what they answer for, manage or review goes to somebody who is named, and work
- * that is open on their name stands in the way until the board gave it to another.
+ * that is open on their name stands in the way until the board gave it to another. The assistant that worked for them
+ * alone is for nobody else and retires with them. Whose last day passed while something was still theirs hands it over
+ * in the same way.
  *
  * The colleague handed in is the one its reader saw: one that was read before somebody else changed them is refused
  * with `changed_meanwhile`. What they say of themselves is on no form of anybody else and is not counted.
  */
 final readonly class PeopleDesk
 {
-    public function __construct(private OfficeTrail $trail, private OfficeEvents $events, private Seats $seats, private OfficeClock $clock, private StaffPlaces $places, private VersionRequests $requests) {}
+    public function __construct(private OfficeTrail $trail, private OfficeEvents $events, private Seats $seats, private OfficeClock $clock, private StaffPlaces $places, private StaffDesk $staff, private StaffEvents $history, private StillHere $here, private VersionRequests $requests) {}
 
     /**
      * Takes somebody in, or back.
@@ -53,7 +52,7 @@ final readonly class PeopleDesk
         $problems = $this->deciding($office, $by, Permissions::WORKFORCE_STAFF, function () use ($office, $user, $given, $by, &$person): array {
             $person = WorkforcePerson::query()->where('office_id', $office->id)->where('user_id', $user)->lockForUpdate()->first();
             $today = $this->clock->today($office)->toDateString();
-            $back = $person !== null && $person->until_on !== null && $person->until_on->toDateString() < $today;
+            $back = $person?->hasLeftBy($today) === true;
             $problems = [
                 ...array_keys(array_filter([
                     'person_is_not_here' => OfficesInReach::person($user, (int) $office->id) === null,
@@ -94,7 +93,7 @@ final readonly class PeopleDesk
 
             $given = array_diff_key(array_intersect_key($given, self::GIVEN), ['until_on' => true]);
             $problems = [
-                ...($now->isHereOn($this->clock->today($office)->toDateString()) || $now->from_on?->isFuture() ? [] : ['has_left']),
+                ...($now->hasLeftBy($this->clock->today($office)->toDateString()) ? ['has_left'] : []),
                 ...$this->wrong($office, $given, (int) $now->user_id),
             ];
 
@@ -182,24 +181,36 @@ final readonly class PeopleDesk
     /**
      * What stays behind when somebody goes.
      *
-     * @return array{answers_for: list<int>, manages: list<int>, reviews: list<int>, departments: list<int>, people: list<int>, open_orders: int} employees by the number of their deployment
+     * @return array{answers_for: list<int>, manages: list<int>, reviews: list<int>, departments: list<int>, people: list<int>, assistants: list<int>, open_orders: int} employees by the number of their deployment; their own assistant is told apart, for it goes to nobody
      */
     public function leavesBehind(WorkforcePerson $person): array
     {
-        $employees = static fn (string $column): array => WorkforceDeployment::query()->where('office_id', $person->office_id)->where($column, $person->user_id)->where('state', '<>', WorkforceDeployment::RETIRED)->orderBy('id')->pluck('id')->map(intval(...))->all();
+        $assistants = $person->assistants()->orderBy('id')->pluck('id')->map(intval(...))->all();
+        $employees = static fn (string $column): array => WorkforceDeployment::query()->where('office_id', $person->office_id)->where($column, $person->user_id)->where('state', '<>', WorkforceDeployment::RETIRED)->whereKeyNot($assistants)->orderBy('id')->pluck('id')->map(intval(...))->all();
 
         return [
             'answers_for' => $employees('responsible_user_id'), 'manages' => $employees('manager_user_id'), 'reviews' => $employees('reviewer_user_id'),
             'departments' => WorkforceDepartment::query()->where('office_id', $person->office_id)->where('manager_user_id', $person->user_id)->whereNull('archived_at')->orderBy('id')->pluck('id')->map(intval(...))->all(),
             'people' => WorkforcePerson::query()->where('office_id', $person->office_id)->where('manager_user_id', $person->user_id)->orderBy('id')->pluck('id')->map(intval(...))->all(),
-            'open_orders' => $this->openOrders($person),
+            'assistants' => $assistants, 'open_orders' => Handover::openWorkOf($person)->count(),
         ];
     }
 
     /**
-     * Somebody goes, from today. Their record stays, so what they did keeps its name.
+     * Whether something is still theirs that nobody else has, whether they are here or not.
      *
-     * @param  User|null  $successor  takes over everything of {@see leavesBehind()} but the orders
+     * @param  array<string, mixed>  $behind  as {@see leavesBehind()} tells it
+     */
+    public static function isSomethingLeft(array $behind): bool
+    {
+        return array_filter($behind) !== [];
+    }
+
+    /**
+     * Somebody goes, from today, or went and hands over now what is still theirs. Their record stays, so what they did
+     * keeps its name.
+     *
+     * @param  User|null  $successor  takes over everything of {@see leavesBehind()} but the orders and the assistant
      * @return list<string>
      */
     public function leave(WorkforcePerson $person, ?User $successor, User $by): array
@@ -215,27 +226,33 @@ final readonly class PeopleDesk
 
             $behind = $this->leavesBehind($now);
             $today = $this->clock->today($office)->toDateString();
-            $hands = array_filter(array_diff_key($behind, ['open_orders' => true])) !== [];
+            $hands = self::isSomethingLeft(array_diff_key($behind, ['open_orders' => true, 'assistants' => true]));
+            $isGone = $now->hasLeftBy($today);
             $problems = array_keys(array_filter([
-                'has_left' => $now->until_on !== null && $now->until_on->toDateString() < $today,
+                'has_left' => $isGone && ! self::isSomethingLeft($behind),
                 'work_is_open_on_their_name' => $behind['open_orders'] > 0,
                 'somebody_has_to_take_over' => $hands && $successor === null,
-                'person_is_not_here' => $successor !== null && ((int) $successor->id === (int) $now->user_id || OfficesInReach::person($successor->id, (int) $office->id) === null),
+                'person_is_not_here' => $successor !== null && ((int) $successor->id === (int) $now->user_id || $this->here->named($successor->id, $office) === null),
             ]));
 
             if ($problems !== []) {
                 return $problems;
             }
 
-            foreach (['responsible_user_id' => 'answers_for', 'manager_user_id' => 'manages', 'reviewer_user_id' => 'reviews'] as $column => $of) {
-                foreach (WorkforceDeployment::query()->whereKey($behind[$of])->lockForUpdate()->get() as $employee) {
-                    if ($this->places->problems($office, StaffPlaces::after($employee->only(StaffPlaces::KEYS), [$column => $successor?->id]), (int) $employee->id, [$column]) !== []) {
-                        return ['successor_cannot_take_over'];
-                    }
+            $told = [];
 
-                    $employee->update([$column => $successor?->id, 'lock_version' => $employee->lock_version + 1]);
-                    $this->requests->renew($office, $employee);
+            foreach (WorkforceDeployment::query()->whereKey(array_unique([...$behind['answers_for'], ...$behind['manages'], ...$behind['reviews']]))->orderBy('id')->lockForUpdate()->get() as $employee) {
+                $was = StaffPlaces::of($employee);
+                $lines = array_keys(array_filter(['responsible_user_id' => 'answers_for', 'manager_user_id' => 'manages', 'reviewer_user_id' => 'reviews'], static fn (string $of): bool => in_array((int) $employee->id, $behind[$of], true)));
+                $place = array_fill_keys($lines, $successor?->id);
+
+                if ($this->places->problems($office, StaffPlaces::after($was, $place), (int) $employee->id, $lines) !== []) {
+                    return ['successor_cannot_take_over'];
                 }
+
+                $employee->update($place + ['lock_version' => $employee->lock_version + 1]);
+                $this->requests->renew($office, $employee);
+                $told[] = StaffEvents::placed($employee, $was, $by, because: 'person_left');
             }
 
             WorkforceDepartment::query()->whereKey($behind['departments'])->update(['manager_user_id' => $successor?->id, 'lock_version' => DB::raw('lock_version + 1'), 'updated_at' => now()]);
@@ -243,23 +260,27 @@ final readonly class PeopleDesk
             WorkforcePerson::query()->whereKey($behind['people'])->where('user_id', $successor?->id)->update(['manager_user_id' => null, 'lock_version' => DB::raw('lock_version + 1'), 'updated_at' => now()]);
             // Yesterday was the last day, unless they came today.
             $last = $this->clock->today($office)->subDay()->toDateString();
-            $now->update(['lock_version' => $now->lock_version + 1, 'until_on' => $now->from_on !== null && $now->from_on->toDateString() > $last ? $now->from_on->toDateString() : $last]);
+            $now->update(['lock_version' => $now->lock_version + 1, 'until_on' => $isGone ? $now->until_on : ($now->from_on !== null && $now->from_on->toDateString() > $last ? $now->from_on->toDateString() : $last)]);
+            foreach (WorkforceDeployment::query()->whereKey($behind['assistants'])->get() as $assistant) {
+                $problems = $this->staff->move($assistant, WorkforceDeployment::RETIRED, $by, 'its_person_left');
+
+                if ($problems !== []) {
+                    return $problems;
+                }
+            }
+
             $person->setRawAttributes($now->getAttributes(), true)->unsetRelations();
             $this->happened('workforce.person.left', 'left', $office, $now, $by, ['successor' => $successor?->id] + $behind);
+
+            foreach ($told as $event) {
+                $this->history->tell($office, $event);
+            }
 
             return [];
         });
     }
 
     private const GIVEN = ['part' => true, 'title_en' => true, 'title_ar' => true, 'department_id' => true, 'manager_user_id' => true, 'from_on' => true, 'until_on' => true];
-
-    private function openOrders(WorkforcePerson $person): int
-    {
-        return WorkforceOrder::query()->withoutGlobalScopes()->where('office_id', $person->office_id)
-            ->whereNotIn('stage', array_column(array_filter(Stage::cases(), static fn (Stage $one): bool => $one->isSettled()), 'value'))
-            ->where(static fn ($theirs) => $theirs->where('responsible_user_id', $person->user_id)->orWhere('on_behalf_of', $person->user_id)
-                ->orWhereIn('task_id', Task::query()->withoutGlobalScopes()->where('workforce_office_id', $person->office_id)->where('assigned_to', $person->user_id)->select('id')))->count();
-    }
 
     /**
      * @param  array<string, mixed>  $given
@@ -273,7 +294,7 @@ final readonly class PeopleDesk
         return array_keys(array_filter([
             'part_not_known' => array_key_exists('part', $given) && ! in_array($given['part'], WorkforcePerson::PARTS, true),
             'department_is_not_here' => ($given['department_id'] ?? null) !== null && ! WorkforceDepartment::query()->where('office_id', $office->id)->whereNull('archived_at')->whereKey($given['department_id'])->exists(),
-            'person_is_not_here' => $manager !== null && OfficesInReach::person($manager, (int) $office->id) === null,
+            'person_is_not_here' => $manager !== null && $this->here->named($manager, $office) === null,
             'managers_go_round_in_a_circle' => $manager !== null && $this->isOver($office, $user, (int) $manager),
             'days_out_of_order' => $from !== null && $until !== null && (string) $until < (string) $from,
         ]));

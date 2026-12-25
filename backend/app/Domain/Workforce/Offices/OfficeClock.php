@@ -20,23 +20,23 @@ final readonly class OfficeClock
 
     public function today(WorkforceOffice $office): CarbonImmutable
     {
-        return ReadOnce::of('today in the office '.$office->id, fn (): CarbonImmutable => $this->clock->today(self::companyOf($office)));
+        return ReadOnce::of('today in the office '.$office->id, fn (): CarbonImmutable => $this->clock->today($this->company($office)));
     }
 
     /** The moment a day begins there, as it is kept: in UTC. */
     public function dayStart(WorkforceOffice $office, string $day): CarbonImmutable
     {
-        return CarbonImmutable::parse($day, $this->clock->zoneOf(self::companyOf($office))['zone'])->startOfDay()->utc();
+        return CarbonImmutable::parse($day, $this->zone($office))->startOfDay()->utc();
     }
 
-    private static function companyOf(WorkforceOffice $office): LegalEntity
-    {
-        return LegalEntity::query()->withoutGlobalScopes()->findOrFail($office->companyIds()[0]);
-    }
-
-    /** The zone its days begin and end in. */
+    /** By which clock a moment falls on a day of the office: `BusinessTime::dayOf()` takes it for a whole list. */
     public function zone(WorkforceOffice $office): string
     {
-        return ReadOnce::of('zone of the office '.$office->id, fn (): string => $this->clock->zoneOf(LegalEntity::query()->withoutGlobalScopes()->findOrFail($office->companyIds()[0]))['zone']);
+        return ReadOnce::of('zone of the office '.$office->id, fn (): string => $this->clock->zoneOf($this->company($office))['zone']);
+    }
+
+    private function company(WorkforceOffice $office): LegalEntity
+    {
+        return LegalEntity::query()->withoutGlobalScopes()->findOrFail($office->companyIds()[0]);
     }
 }

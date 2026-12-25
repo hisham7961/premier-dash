@@ -94,6 +94,14 @@ return [
         'somebody_has_to_give_it' => 'Work is given by a person who is named.',
         'title_is_blank' => 'Say in one line what is to be done.',
         'this_work_stays_finished' => 'Work of this kind is not opened again.',
+        'show_that_it_happened' => 'Say where it can be seen: a number, a place or a paper of the company.',
+        'say_what_you_ask' => 'Write what you want to know.',
+        'say_what_it_shows' => 'Say what it shows.',
+        'this_paper_is_not_there' => 'This paper is not among those you may open here.',
+        'it_has_not_happened_yet' => 'Name a day that has come already.',
+        'name_who_takes_it' => 'Name who takes it over.',
+        'name_who_reviews' => 'Name who reviews it from now on.',
+        'name_who_answers' => 'Name the person who answers for it from now on.',
     ],
     'why' => [
         'another' => 'For a reason that has no words here.',
@@ -135,6 +143,9 @@ return [
         'stopped_on_the_board' => 'It was held up on the page of the task.',
         'begun_on_the_board' => 'It was begun on the page of the task.',
         'put_back_on_the_board' => 'It was put back on the page of the task.',
+        'they_declined' => 'Whoever was given it does not do it. It waits to be given to another.',
+        'they_ask_back' => 'Whoever has it asks something first.',
+        'done_outside' => 'It was done outside, and a person showed it.',
     ],
     'notices' => [
         'given' => 'Work was given to you',
@@ -147,6 +158,7 @@ return [
         'unnamed' => 'Work no. :number',
         'done' => 'Work you asked for is done',
         'overdue' => 'Work you answer for is overdue',
+        'answers_now' => 'You answer for this work from now on',
     ],
     'found' => [
         'employees' => 'AI employees',
@@ -160,5 +172,6 @@ return [
         'to_review' => 'For you to review',
         'yours' => 'Given to you',
         'stands_still' => 'Held up, and you answer for it',
+        'declined' => 'Declined, and yours to give to another',
     ],
 ];
