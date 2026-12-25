@@ -97,7 +97,7 @@ final class WhatIsDoneTest extends TestCase
         $this->work();
         self::assertSame(Stage::Completed, $this->stageOf($order), (string) $order->stage_reason);
         $step = $this->lastRun($order)->steps->firstWhere('kind', 'words');
-        self::assertSame(['skipped', 'no_words_that_fit'], [$step->state, $step->why]);
+        self::assertSame(['skipped', 'provider_does_not_answer'], [$step->state, $step->why]);
         self::assertSame(['120.500', null], [$this->results($order)->sole()->result()->figures[0]['figure']->value, $this->results($order)->sole()->model]);
         self::assertGreaterThan(0, $http->recorded()->count());
 

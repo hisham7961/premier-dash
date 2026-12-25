@@ -50,12 +50,6 @@ final readonly class SkillDesk implements Contract
         private AuthorityCeiling $ceiling,
     ) {}
 
-    /** Which act of the closed list a skill is, for whoever asks before it is used. */
-    public static function actOf(Skill $skill): string
-    {
-        return $skill instanceof Ability ? $skill->act : self::ACTS[$skill->definition()->effect];
-    }
-
     /** @param  array<string, mixed>  $input */
     public function use(ActingFor $acting, string $skill, array $input, ?Pulse $pulse = null): SkillResult
     {
