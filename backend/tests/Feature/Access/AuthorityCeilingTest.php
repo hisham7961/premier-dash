@@ -214,7 +214,8 @@ final class AuthorityCeilingTest extends TestCase
         });
 
         self::assertSame(2, DB::table('jobs')->count());
-        Artisan::call('queue:work', ['connection' => 'database', '--stop-when-empty' => true, '--sleep' => 0, '--tries' => 1]);
+        // A worker ends itself above 128 MB, which a long run of tests is past.
+        Artisan::call('queue:work', ['connection' => 'database', '--stop-when-empty' => true, '--sleep' => 0, '--tries' => 1, '--memory' => 4096]);
         self::assertTrue(Cache::get('what-the-job-saw'));
     }
 
