@@ -71,9 +71,9 @@ const isCounted = computed(() => isRunning.value || steps.value.known !== null);
     <StepsDone v-if="isCounted" :done="steps.done" :known="steps.known" />
     <p v-if="waits" class="now__waits">{{ isolateFigures(waits) }}<template v-if="order.waits_for.what === 'answer' && !mayAnswer">. {{ word('waits.another') }}</template></p>
     <p v-if="live" class="now__waits">{{ isolateFigures(live) }}</p>
-    <p v-if="order.note" class="now__note" dir="auto">{{ noteOf(order, locale) }}</p>
+    <p v-if="order.note && order.note !== order.waits_for?.asked" class="now__note" dir="auto">{{ noteOf(order, locale) }}</p>
     <OpenableLink v-if="order.decided_at" class="now__link" :to="order.decided_at.to">{{ word(`waits.open.${order.decided_at.what}`) }}</OpenableLink>
-    <AnswerForm v-if="order.waits_for?.what === 'answer'" :key="order.seen" :question="order.waits_for.asked" :asks="asks" :may="mayAnswer" :acts="acts" @answered="$emit('answered')" />
+    <AnswerForm v-if="order.waits_for?.what === 'answer'" :key="order.seen" :question="noteOf({ ...order, note: order.waits_for.asked }, locale)" :asks="asks" :may="mayAnswer" :acts="acts" @answered="$emit('answered')" />
     <RefusalNote :reasons="acts.refusals.value" />
     <div v-if="offered.length > 0" class="now__acts" role="group" :aria-label="word('acts.label')">
       <UiButton

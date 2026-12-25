@@ -37,6 +37,7 @@ use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforcePolicy;
 use App\Models\WorkforceProject;
+use App\Models\WorkforceSchedule;
 use Brick\Math\BigDecimal;
 
 /** How the governing of an office is told: every key with its words in both languages. */
@@ -307,6 +308,7 @@ final readonly class GovAnswer
         $named = match ($one->scope) {
             WorkforceHold::EMPLOYEE => StaffAnswer::employee(WorkforceDeployment::query()->with('employee')->find($id)),
             WorkforceHold::DEPARTMENT => ($found = WorkforceDepartment::query()->find($id)) === null ? null : StaffAnswer::named($found),
+            WorkforceHold::SCHEDULE => ['name' => ($names = WorkforceSchedule::query()->find($id)?->names)['en'] ?? null, 'name_ar' => $names['ar'] ?? null],
             default => null,
         };
 
@@ -314,6 +316,7 @@ final readonly class GovAnswer
             WorkforceHold::EMPLOYEE => '/workforce/employees/'.$id.'?office='.$one->office_id,
             WorkforceHold::RUN => '/workforce/work/'.$id.'?office='.$one->office_id,
             WorkforceHold::DEPARTMENT => '/workforce/organisation?department='.$id.'&office='.$one->office_id,
+            WorkforceHold::SCHEDULE => '/workforce/schedules/'.$id.'?office='.$one->office_id,
             default => null,
         }];
     }

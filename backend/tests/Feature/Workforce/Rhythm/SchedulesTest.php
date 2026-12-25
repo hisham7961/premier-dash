@@ -137,6 +137,8 @@ final class SchedulesTest extends TestCase
 
             return $hold;
         });
+        $told = $this->callAs($this->insider, 'GET', '/api/v1/workforce/offices/'.$this->oursOffice->id.'/emergency')->assertOk()->json('data.standing.0.about');
+        self::assertSame([$one->names['en'], $one->names['ar'], "/workforce/schedules/{$one->id}?office={$this->oursOffice->id}"], [$told['name'], $told['name_ar'], $told['to']]);
 
         $this->travelTo(CarbonImmutable::parse('2027-07-14 08:00', 'Asia/Kuwait'));
         $this->theClockLooks();

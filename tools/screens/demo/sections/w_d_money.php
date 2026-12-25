@@ -21,18 +21,18 @@ return static function (LegalDemoWorld $world): void {
 
     $center->on(24, static function () use ($center, $here, $budget): void {
         $center->say('owner', 'POST', $here, 'costs/budgets/now', $budget('office', null, '12.5', 'Words for the results of the first month.') + ['run_money' => '0.5']);
-        $center->say('owner', 'POST', $here, 'costs/budgets/now', $budget('department', $center->department($here, 'finance'), '0.018', 'Finance needs few words.'));
-        $center->say('owner', 'POST', $here, 'costs/budgets/now', $budget('department', $center->department($here, 'products'), '0.015', 'To try it once.', 'urgent_only'));
+        $center->say('owner', 'POST', $here, 'costs/budgets/now', $budget('department', $center->department($here, 'finance'), '0.055', 'Finance needs few words.'));
+        $center->say('owner', 'POST', $here, 'costs/budgets/now', $budget('department', $center->department($here, 'products'), '0.025', 'To try it once.', 'urgent_only'));
     });
 
     $center->on(3, static function () use ($center, $here, $words): void {
         $center->give($here, 'manager', 'worded', 'financial_analyst', 'ملخص مالي لاجتماع الشركاء', 'ليُقرأ في دقيقتين', 'فقرة واحدة فوق الأرقام', $words('finance_picture'));
-        $center->give($here, 'chief', 'worded_products', 'product_analyst', 'المنتجات الراكدة بكلمات قليلة', 'لنشرة الأسبوع', 'فقرة واحدة فوق الجدول', $words('product_review'));
         // An invoice came late, so the same question about the same month has two answers. A third look settles which counts.
         $center->anInvoiceCameLate($center->day(54), $center->day(25));
         $center->itsPriceIsTold = false;
-        $center->give($here, 'chief', 'unpriced', 'sales_analyst', 'مبيعات الشهر بكلمات قليلة', 'لمن لا يقرأ الجداول', 'فقرة واحدة فوق الجدول', $words('sales_review'));
+        $center->give($here, 'chief', 'worded_products', 'product_analyst', 'المنتجات الراكدة بكلمات قليلة', 'لنشرة الأسبوع', 'فقرة واحدة فوق الجدول', $words('product_review'));
         $center->itsPriceIsTold = true;
+        $center->give($here, 'chief', 'unpriced', 'sales_analyst', 'مبيعات الشهر بكلمات قليلة', 'لمن لا يقرأ الجداول', 'فقرة واحدة فوق الجدول', $words('sales_review'));
     });
 
     // It takes the salaries behind the figures, which no employee is given: this one stands still.
