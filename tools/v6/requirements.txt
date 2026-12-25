@@ -30,7 +30,7 @@ D01 | studio | Hybrid intelligent workforce: ready executives, departments and e
 D02 | base | Federated workforce: employees of one company, shared specialists held apart task by task, group executives with explicit authority; no blanket view of all
 D03 | work | Orchestration: direct, delegated, collaborative, scheduled, by event and self-initiated work, with what depends on what, reviews, handing over and following up
 D04 | academy | Continuous development: memory of company and employee, Academy, feedback, tests of skill, corrections, reviewed learning in versions
-D05 | perf | Adaptive optimisation: verified performance, real cost, useful results, comparison of models, better routing and load, reviewed changes of staff and training
+D05 | quality | Adaptive optimisation: verified performance, real cost, useful results, comparison of models, better routing and load, reviewed changes of staff and training
 D06 | gov | Adaptive governance: rights by role, ability, company and task, bounded temporary grants, approval, trail, taking back, budgets, emergency stop; nobody raises themselves
 D07 | office | Hybrid headquarters: an original premium office in three dimensions and a practical management mode, figures backed by tasks, group and company offices, web and phone alike
 D08 | people | One workforce of people and AI: existing identities, human managers, named tasks, meetings, approvals, personal assistance, clear responsibility
@@ -52,7 +52,7 @@ S3.9 | gov | Approvals of law, strategy and finance stay where they are and are 
 ## Organisation (section 4)
 S4.1 | people | A hierarchy with executive coordination, departments, templates, reporting lines, assigned people and independent review; the owner is at the top and may delegate to real managers
 S4.2 | base | Ten executives: Chief of Staff, CFO, CSO (the officer of V5), CLCO (the officer of V4), COO, CCO, CMO, CPO, CDO, Chief Auditor, each with duties and limits
-S4.3 | work | The Chief of Staff takes requests and alerts, plans, divides, gives work, follows, puts first things first and sums up; it is no chief over rights, budgets or approvals and uses the office and board of V5 for strategy
+S4.3 | chief | The Chief of Staff takes requests and alerts, plans, divides, gives work, follows, puts first things first and sums up; it is no chief over rights, budgets or approvals and uses the office and board of V5 for strategy
 S4.4 | quality | The Chief Auditor reviews risks, figures, evidence, scope and recommendations, reports to the authorised owner or reviewer and not to who is audited, and certifies nothing
 S4.5 | base | One specialist may hold several duties; ten running models are not needed; a title gives no access; manager and reviewer are shown apart; circles and self-approval are refused
 S4.6 | base | The roles of nine departments as templates: finance, strategy, law and compliance, operations, commerce, marketing, products and procurement, data and AI, audit, each role named in the specification
@@ -100,18 +100,18 @@ S7.12 | skills | A change of a skill is a version, tested by contract and review
 
 ## Orchestration (section 8)
 S8.1 | work | On the shared board: duties and actions of V4, chances, incidents, decisions and plans of V5 are the same tasks here, with their real state and link
-S8.2 | work | Work given to one person or employee, to a department or the Chief of Staff, to several, on a schedule, by an event, as a project, for approval or review, and begun by an employee within policy
+S8.2 | chief | Work given to one person or employee, to a department or the Chief of Staff, to several, on a schedule, by an event, as a project, for approval or review, and begun by an employee within policy
 S8.3 | base | An order holds number, parent, project, needs, scope, who asked and why, who does it and who answers for it, priority, due day in the zone, input and expected result, sources, skills, version, privacy, budget, evidence, state, attempts, versions, results, obstacles, review, milestones, outcome and trail
 S8.4 | work | Task, run and call of a tool are three things; a task may have several bounded runs with their own cost and repeats that do not double
 S8.5 | base | The states of the specification with checked moves, order of events, end states and reasons
 S8.6 | work | Finished means the expected result, its checks, evidence and review where needed; not an answer of a model, a code 200 or a picture
 S8.7 | work | Progress is steps done of steps known; unknown is told as such, never as a percentage
-S8.8 | work | Dependencies as a graph with circles refused, fanning out and joining, handing over, the shape of the result, rework, checkpoints, stale input, partial repeats, priority and conflicts
+S8.8 | chief | Dependencies as a graph with circles refused, fanning out and joining, handing over, the shape of the result, rework, checkpoints, stale input, partial repeats, priority and conflicts
 S8.9 | work | Events, child tasks, approvals, exports and costs happen once however often they are asked for
 S8.10 | work | No endless recursion, circular delegation, rework or talk between employees, no hidden employee; ceilings for depth, children, tokens, time, pages
 S8.11 | work | The same alert or task is not made again without significant new evidence
-S8.12 | work | A natural request such as judging the launch of a hair care brand is understood, divided among market, product, suppliers, finance, law and marketing, cleared up where the basis is missing, reviewed by risk, joined into one result with sources and laid before a person
-S8.13 | work | The board of V5 for deliberation and approval of law in V4; no second score or legal conclusion; pipeline, graph, timeline of runs, links and real results are shown
+S8.12 | chief | A natural request such as judging the launch of a hair care brand is understood, divided among market, product, suppliers, finance, law and marketing, cleared up where the basis is missing, reviewed by risk, joined into one result with sources and laid before a person
+S8.13 | chief | The board of V5 for deliberation and approval of law in V4; no second score or legal conclusion; pipeline, graph, timeline of runs, links and real results are shown
 
 ## Between employees (section 9)
 S9.1 | talk | An employee asks another for a defined task or piece of evidence, within scope and under the same person's authority
@@ -171,14 +171,14 @@ S13.9 | academy | Learning from real results: recommendation, assumptions, forec
 S13.10 | academy | No fine-tuning on private data, no hidden change of instructions; what one company taught never reaches another, only what is general, reviewed and cleaned, with authority
 
 ## Performance (section 14)
-S14.1 | perf | Correctness, coverage of evidence, checks, forecast errors and calibration, false alerts, results, due days, findings, rework, handing over, cost, time and usefulness
-S14.2 | perf | A measure has a target, denominator, method, evidence, sample, days, state and scope; verified, sampled, self-assessed, pending and unavailable are told apart
-S14.3 | perf | No reward for many tasks, alerts or tokens; compared only with like work; no invented hours; people are not scored
-S14.4 | perf | Measures for each role: finance, market and strategy, rivals, operations, law, data, Chief of Staff, auditor, personal assistant
-S14.5 | perf | Quality over time and by version, model, capacity and cost, results of training, incidents, backlog and results delivered
-S14.6 | perf | Which model fits which work from the existing benchmark: quality, speed, reliability, privacy, cost, on common cases with their number; agreement of models is no proof
-S14.7 | perf | Routing within approved settings and budget where the evaluated fit is good enough; never down where law, finance or privacy would suffer
-S14.8 | perf | Proposals to train, specialise, merge, move work, share a specialist or retire; carried out after approval; history stays
+S14.1 | quality | Correctness, coverage of evidence, checks, forecast errors and calibration, false alerts, results, due days, findings, rework, handing over, cost, time and usefulness
+S14.2 | quality | A measure has a target, denominator, method, evidence, sample, days, state and scope; verified, sampled, self-assessed, pending and unavailable are told apart
+S14.3 | quality | No reward for many tasks, alerts or tokens; compared only with like work; no invented hours; people are not scored
+S14.4 | quality | Measures for each role: finance, market and strategy, rivals, operations, law, data, Chief of Staff, auditor, personal assistant
+S14.5 | quality | Quality over time and by version, model, capacity and cost, results of training, incidents, backlog and results delivered
+S14.6 | quality | Which model fits which work from the existing benchmark: quality, speed, reliability, privacy, cost, on common cases with their number; agreement of models is no proof
+S14.7 | quality | Routing within approved settings and budget where the evaluated fit is good enough; never down where law, finance or privacy would suffer
+S14.8 | quality | Proposals to train, specialise, merge, move work, share a specialist or retire; carried out after approval; history stays
 
 ## Cost (section 15)
 S15.1 | cost | One ledger: actual and estimated apart, by run, task, employee, department, company, project and group, by model, provider, tool, source and research call

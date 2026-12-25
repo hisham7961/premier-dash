@@ -1,0 +1,13 @@
+# `academy` — training, tests before work, lessons from results (migrations `2027_07_10`)
+
+Paragraphs: §13, §6 (tests), §28.3, §28.6, §28.15. Stands on `base`, `skills`, `memory` (`Keeper`); `studio` asks `Contracts\Trials` before an activation.
+
+`Academy\Curricula` (code, versioned, one for each role of the catalogue, plus those of an office): what to know, which materials, which exercises, what comes first, when it runs out. `workforce_materials`: procedures, standards, examples, through the pipeline of attachments and its reading (`Ai\Attachments`, `Legal\Documents\Reading\DocumentText`): draft, text read by a person, approved, from which day; what is approved becomes knowledge of the department as data, never a rule for the resolver.
+`Academy\Exercises`: tasks with invented records of their own whose answer was worked out independently and is written beside them: competence in each skill, arithmetic, grounds and versions in law, sources, missing input, a request to refuse, another company's data, hostile text, a budget that is too small, an outward act. `Academy\Trials`: runs them against a version of a deployment through the real desk and runner in a place where nothing remains
+(own office of invention inside a transaction that is taken back), compares by rule and not by a model, keeps the result with version, day, expected and got. What an employee may do is what its passed trials cover; a failed one blocks and names what is missing. Results of trials never count as results of work.
+`Academy\Feedback`: useful, not useful, wrong, incomplete, with reason and the right answer, on any result; reviewed; becomes a correction, an exercise that is run again, or a proposal to change terms; the old result stays as it was.
+`Academy\Lessons`: a recommendation with its assumptions and forecast, what was decided, what was observed (from `OutcomeDesk` and from outcomes of orders), the difference, how sure the cause is, who reviewed, the better way. Adopted only by approval; stays in its office; something general goes to common knowledge cleaned and by its own review.
+
+Pages (Learning and Performance): academy (curricula, materials, who has passed what and what runs out), an exercise and a trial with expected and got, lessons with their state, giving feedback as a shared part.
+
+Hold by tests: each role's curriculum has every kind of exercise that §13 names; an employee without a passed test does not work; a trial leaves no order, event, charge, notice; hostile material; a changed version asks again; feedback changes nothing by itself; lessons of one office in another.

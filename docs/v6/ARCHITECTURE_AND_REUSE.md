@@ -87,7 +87,8 @@ Types: `order.given, order.stage, run.began, run.step, run.ended, deliverable.ma
 | `Governance\Capabilities::of(ActingFor, string $act): Verdict{allowed, why, needs_approval}`; `Governance\Acts` (closed list with the least level and what is never); `Holds::on(ActingFor): ?WorkforceHold`; `Grants` | `gov` | `skills`, `work`, `talk`, `ops`, `studio` |
 | `Access\AuthorityCeiling::within(list<string> $permissions, Closure)` | `gov` | `skills` (once, in `SkillDesk`) |
 | `Costs\Purse::open(ActingFor, estimate): Purse`, `taken()`, `left()`; `Costs\Ledger::of(order|run|deployment|office…)` | `cost` | `skills`, `work`, `quality` |
-| `Work\Runner` (a run with its steps, lease, pulse and checkpoints), `Work\Planner::for(request): PlanDraft`, `Work\Playbooks`, `Work\Deliverables::make(order, results)` | `work` | `ops`, `talk`, `office` |
+| `Work\Runner` (a run with its steps, lease, pulse and checkpoints), `Work\Deliverables::make(order, results)` | `work` | `chief`, `ops`, `talk`, `office` |
+| `Plans\Planner::for(request): PlanDraft`, `Plans\Playbooks`, `Plans\Projects` | `chief` | `talk`, `ops`, `studio` |
 | `Quality\Gates::before(ActingFor, order)`, `after(deliverable): Checked`; `Quality\ReviewDesk::ask(deliverable, by whom)` | `quality` | `work`, `studio` |
 | `Academy\Trials::run(deployment version, exercises): Trial`; `Academy\Feedback::give(…)` | `academy` | `studio`, `talk` |
 | `Knowledge\Recall::for(ActingFor, string $about, limits): list<Known>`; `Knowledge\Keeper::propose(…)`, `remember(…)` | `memory` | `skills`, `work`, `academy`, `talk` |
@@ -108,11 +109,11 @@ Each interface has a file with an honest empty answer from the first day (`base`
 | `cost` | columns on `ai_spend` and `ai_budgets` (office, deployment, department, project, run); `workforce_cost_shares` |
 | `skills` | `workforce_skills` (version, tested, reviewed, on) |
 | `studio` | `workforce_templates` (of one office), `workforce_staffing_proposals` |
-| `work` | `workforce_projects`, `workforce_plans`, `workforce_runs`, `workforce_run_steps`, `workforce_deliverables` |
+| `work` | `workforce_runs`, `workforce_run_steps`, `workforce_deliverables` |
+| `chief` | `workforce_projects`, `workforce_plans` |
 | `memory` | `workforce_knowledge`, `workforce_preferences`, `workforce_public_knowledge`, `workforce_knowledge_reads` |
 | `academy` | `workforce_materials`, `workforce_exercises`, `workforce_trials`, `workforce_trial_answers`, `workforce_feedback` |
-| `quality` | `workforce_checks`, `workforce_reviews` |
-| `perf` | `workforce_measures` |
+| `quality` | `workforce_checks`, `workforce_reviews`, `workforce_measures` |
 | `talk` | `workforce_messages`, `workforce_message_reads`, `workforce_meetings`, `workforce_meeting_people`, `workforce_meeting_items` |
 | `ops` | `workforce_schedules`, `workforce_heard` (what was heard and what came of it) |
 | `office` | `workforce_layouts` |
