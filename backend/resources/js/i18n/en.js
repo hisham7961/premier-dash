@@ -15404,6 +15404,8 @@ export default {
                         answered: 'Question of a piece of work answered',
                         redirected: 'Aim of a piece of work changed',
                         handed_on: 'Work handed on',
+                        accepted: 'Work accepted by whoever was given it',
+                        evidence_added: 'Evidence put beside a piece of work',
                     },
                     view: {
                         saved: 'View of an office kept',

@@ -1,1 +1,100 @@
-export default {};
+/* من يعمل في المكتب: هيكله وموظفو الذكاء الاصطناعي فيه وزملاؤه، وما بين يدي كل شخص من عمل. */
+export default {
+    pages: { organisation: 'الهيكل التنظيمي', employees: 'موظفو الذكاء الاصطناعي', employee: 'موظف ذكاء اصطناعي', people: 'الزملاء', person: 'زميل', myWork: 'عملي' },
+
+    organisation: {
+        subtitle: 'من يعمل مع من، ومن يراجع عمل من، وأي الأماكن شاغر.',
+        view: 'طريقة العرض', lines: 'حسب المدير', departments: 'حسب القسم',
+        tree: 'من يعمل مع من', empty: 'لا أحد يعمل في هذا المكتب بعد.',
+        team: { zero: 'لا أحد تحت إدارته', one: 'واحد تحت إدارته', two: 'اثنان تحت إدارته', few: '{n} تحت إدارته', many: '{n} تحت إدارته', other: '{n} تحت إدارته' }, show: 'عرض فريق {name}', hide: 'إخفاء فريق {name}',
+        reviewedBy: 'يراجع عمله', gone: 'لم يعد يصل إلى هذا المكتب', owner: 'المالك', byDepartment: 'بحكم القسم', officer: 'مسؤول',
+        noDepartment: 'بلا قسم', nobodyHere: 'لا أحد يعمل في هذا القسم بعد.', leads: 'يقوده', managedBy: 'يديره',
+        move: 'نقل {name}', moveShort: 'نقل',
+        gaps: 'أماكن تحتاج إلى من يشغلها', gapsNone: 'لكل مكان من يشغله.',
+        gap: {
+            nobody_leads: 'لا أحد يقود قسم {department}', nobody_works_there: 'لا أحد يعمل في قسم {department}', manager_is_gone: 'مدير {who} لم يعد يصل إلى هذا المكتب', reviewer_is_gone: 'مراجع {who} لم يعد يصل إلى هذا المكتب',
+            nobody_answers: 'لا أحد مسؤول عن {who}', nobody_reviews: 'لا أحد يراجع عمل {who}', officer_without_a_place_legal: 'مسؤول القانون يعمل لهذه الشركة وليس له مكان هنا', officer_without_a_place_strategy: 'مسؤول الاستراتيجية يعمل لهذه الشركة وليس له مكان هنا',
+        },
+        fill: 'تعيين',
+        former: 'عملوا هنا سابقاً', formerNone: 'لم يغادر أحد بعد.', formerDays: 'من {from} إلى {until}', formerUntil: 'حتى {until}', formerMore: 'آخر {n} من أصل {of}.',
+    },
+    department: {
+        title: 'الأقسام', add: 'إضافة قسم', change: 'تعديل', close: 'إغلاق', reopen: 'إعادة فتح', none: 'ليس في هذا المكتب أقسام، والجميع تحت إدارة مدير أو المالك.',
+        addTitle: 'إضافة قسم', known: 'أقسام معتادة', knownHint: 'تأتي مع الأدوار التابعة لها. لقسم آخر لا تختر شيئاً واكتب اسمه.', changeTitle: 'تعديل {name}', name: 'الاسم', under: 'جزء من', lead: 'يقوده', manager: 'يديره', managerHint: 'زميل يشرف عليه.', save: 'حفظ', saved: 'تم الحفظ',
+        closeTitle: 'إغلاق {name}؟', closeBody: 'ينتقل من يعمل فيه إلى القسم الذي تحدده.', closeAct: 'إغلاق', closed: 'أُغلق', successor: 'ينتقل من فيه إلى', reopened: 'أُعيد فتحه',
+        counts: '{employees}، {people}', employees: { zero: 'لا موظفي ذكاء اصطناعي', one: 'موظف ذكاء اصطناعي واحد', two: 'موظفا ذكاء اصطناعي', few: '{n} موظفي ذكاء اصطناعي', many: '{n} موظف ذكاء اصطناعي', other: '{n} موظف ذكاء اصطناعي' },
+        people: { zero: 'لا زملاء', one: 'زميل واحد', two: 'زميلان', few: '{n} زملاء', many: '{n} زميلاً', other: '{n} زميل' }, isClosed: 'مغلق منذ {day}', noLead: 'لا أحد يقوده',
+    },
+
+    employees: {
+        subtitle: 'من يعمل هنا من تلقاء نفسه، ولصالح من، وإلى أي مدى.', find: 'الاسم أو المسمى', state: 'الوضع', anyState: 'كل الأوضاع', none: 'لا يعمل هنا أي موظف ذكاء اصطناعي بعد.',
+        name: 'الموظف', department: 'القسم', manager: 'المدير', level: 'المستوى', stands: 'الوضع', since: 'منذ', studio: 'إنشاء موظف', organisation: 'الهيكل التنظيمي', held: 'لا يعمل اليوم',
+    },
+    employee: {
+        gone: 'هذا الموظف ليس هنا', goneBody: 'لا يعمل في هذا المكتب، أو أن رقمه مختلف.',
+        give: 'إسناد عمل', talk: 'محادثة', more: 'تغييرات أخرى', rename: 'تغيير الاسم أو المسمى', look: 'مظهره',
+        act: { place: 'نقل', promotion: 'ترقية', suspended: 'إيقاف مؤقت', retired: 'إنهاء الخدمة', active: 'إعادة إلى العمل', limited: 'إعادة بحدود', draft: 'إعادة كمسودة', transfer: 'إلى شركة أخرى', testing: 'تقديم للاختبار', in_review: 'تقديم للموافقة' },
+        renameTitle: 'تغيير الاسم أو المسمى', renameBody: 'يظهر بهذا الاسم في كل صفحات المكتب.', nameField: 'الاسم', title: 'المسمى', reason: 'السبب', save: 'حفظ', saved: 'تم الحفظ',
+        about: 'نبذة', department: 'القسم', manager: 'المدير', reviewer: 'المراجع', responsible: 'المسؤول عنه', role: 'الدور', days: 'مدة العمل', from: 'من {day}', until: 'حتى {day}', nextTurn: 'يعمل من تلقاء نفسه في', leads: 'يقود', manages: 'يدير', reviews: 'يراجع',
+        shared: 'يعمل في عدة مكاتب، ولكل مكتب مكانه وعمله وذاكرته الخاصة به.', assistantOf: 'مساعد', heldBack: 'لا يعمل اليوم',
+        duties: 'ما يقوم به', goals: 'ما يُقاس به',
+        work: 'العمل الذي بين يديه', workNone: 'لا عمل بين يديه.', workAll: 'كل أعماله', results: 'النتائج', resultsNone: 'لا نتائج بعد.', resultsAll: 'كل نتائجه', closedWork: 'غير متاح لك',
+        skills: 'المهارات', skillsNone: 'لا مهارات له بعد.', ready: 'جاهزة', notReady: 'غير جاهزة',
+        limits: 'المستوى والحدود', version: 'الشروط', approvedBy: 'وافق عليها {name} في {day}', openVersion: 'النسخة {n} قيد الإعداد', noTerms: 'لا شروط سارية له بعد، لذلك لا يعمل.', escalate: 'يرجع إلى',
+        limit: { at_once: 'أعمال في وقت واحد', depth: 'مستويات الإسناد', children: 'أجزاء العمل الواحد', attempts: 'المحاولات', seconds: 'دقائق لكل تشغيل', pages: 'صفحات عامة لكل عمل', tokens: 'رموز لكل عمل' },
+        budget: { run: 'المبلغ لكل تشغيل', day: 'المبلغ في اليوم', month: 'المبلغ في الشهر' }, noMoney: 'لا يحق له إنفاق أي مبلغ.',
+        toManager: 'مديره', toResponsible: 'المسؤول عنه', toReviewer: 'مراجعه', governance: 'ما يحق له يُحدد في الحوكمة',
+        memory: 'ما تعلّمه هنا', memoryNone: 'لم يتعلّم شيئاً هنا بعد.', memoryAll: 'كل ما يتذكره',
+        performance: 'الأداء', performanceAll: 'الأداء بالتفصيل', performanceNone: 'لم يُراجع من عمله ما يكفي للحكم على أدائه.', unknown: 'غير معروف بعد',
+        history: 'السجل', historyNone: 'لم يحدث شيء بعد.', earlier: 'الأقدم',
+        parts: 'أجزاء الصفحة', part: { now: 'الآن', terms: 'المهارات والحدود', learned: 'الذاكرة والأداء', history: 'السجل' },
+    },
+    officer: {
+        title: 'بصفته مسؤولاً', body: 'تفويضه وإيقافه والموافقات عليه في المركز الخاص به، وهذا ما يقوله ذلك المركز.',
+        closed: 'هذا المركز غير متاح لك.', open: 'فتح في مركزه', state: 'الآن', mandate: 'التفويض', given: 'منحه {name}', since: 'منذ {day}', until: 'حتى {day}', none: 'لا تفويض سارياً', pause: 'موقوف حتى {day}', pausedOpen: 'موقوف مؤقتاً',
+        next: 'الدور القادم', waiting: 'ينتظر الموافقة', waitingNone: 'لا شيء ينتظر', runs: 'آخر مرات العمل', runsNone: 'لم يعمل بعد.', run: 'عمل يوم {day}',
+        states: {
+            no_leave: 'ليس له تفويض', mandate_ended: 'انتهى تفويضه', at_work: 'يعمل', never_worked: 'لم يعمل بعد', rests_until_due: 'ينتظر دوره القادم',
+            paused: 'موقوف مؤقتاً', stopped: 'أُوقف', unknown: 'غير معروف',
+        },
+        ran: { open: 'قيد التنفيذ', ended: 'اكتمل', running: 'قيد التنفيذ', finished: 'اكتمل', incomplete: 'اكتمل جزئياً', stopped: 'أُوقف', failed: 'فشل', refused: 'رُفض', unknown: 'غير معروف' },
+    },
+
+    people: {
+        subtitle: 'أشخاص من الشركة لهم دور في هذا المكتب. ووضع كل منهم هو ما قاله عن نفسه.', none: 'لم يُضف أي زميل بعد.', takeIn: 'إضافة زميل',
+        takeInTitle: 'إضافة زميل', takeInBody: 'يمكن أن يكون لمن يصل إلى هذا المكتب دور فيه. لا يُنشأ حساب ولا يُدعى أحد.', nobodyLeft: 'كل من يصل إلى هذا المكتب زميل فيه بالفعل.',
+        person: 'الشخص', part: 'الدور', title: 'المسمى', department: 'القسم', manager: 'المدير', from: 'من', until: 'حتى', take: 'إضافة', taken: 'أُضيف',
+        name: 'الزميل', stands: 'الوضع', notSaid: 'لم يحدد', former: 'عملوا هنا سابقاً', past: 'عرض من غادر', change: 'تعديل',
+    },
+    parts: { manager: 'مدير', reviewer: 'مراجع', member: 'عضو', expert: 'خبير' },
+    standing: { available: 'متاح', busy: 'مشغول', away: 'بعيد', off: 'لا يعمل', until: 'حتى {when}', saidAt: 'حدده {when}' },
+    person: {
+        gone: 'هذا الزميل ليس هنا', goneBody: 'ليس له دور في هذا المكتب، أو أن المكتب غير متاح لك.', noColleague: 'يصل إلى هذا المكتب وليس له دور فيه بعد.', lost: 'لم يعد يصل إلى هذا المكتب، وعمله ينتظر من يستلمه.', leftOn: 'عمل هنا حتى {day}.',
+        stand: 'تحديد وضعك', standBody: 'أنت وحدك من يحدد ذلك. لا شيء يُقاس أو يُخمَّن.', standField: 'أنا', untilField: 'حتى', say: 'حفظ', said: 'تم الحفظ',
+        change: 'تغيير مكانه', changed: 'تم التغيير', leave: 'مغادرة المكتب', leaveTitle: 'مغادرة {name} للمكتب', leaveBody: 'ينتقل عمله وما هو مسؤول عنه إلى غيره أولاً، ويبقى سجله.', leaveAct: 'تأكيد المغادرة', left: 'غادر المكتب',
+        handOver: 'تسليم عمله', handTitle: 'تسليم عمل {name}', handBody: 'ما هو قيد التنفيذ يصل إلى نقطة آمنة أولاً.', to: 'من يعمل عليه من الآن', answers: 'من المسؤول عنه من الآن', done: 'ما أُنجز حتى الآن', open: 'ما بقي', handAct: 'تسليم', handed: 'تم التسليم', leftOver: 'هذا بقي كما هو', reason: 'السبب',
+        about: 'مكانه في المكتب', reaches: 'الوصول إلى المكتب', department: 'القسم', manager: 'المدير', part: 'الدور', days: 'في المكتب', isOwner: 'المالك',
+        work: 'العمل الذي بين يديه', workNone: 'لا عمل بين يديه.', workAll: 'كل أعماله', answersFor: 'مسؤول عن', manages: 'يدير', reviews: 'يراجع', departments: 'يشرف على أقسام', nothing: 'لا أحد ولا شيء',
+        answered: { zero: 'ليس مسؤولاً عن أي عمل مفتوح.', one: 'مسؤول عن عمل مفتوح واحد.', two: 'مسؤول عن عملين مفتوحين.', few: 'مسؤول عن {n} أعمال مفتوحة.', many: 'مسؤول عن {n} عملاً مفتوحاً.', other: 'مسؤول عن {n} عمل مفتوح.' },
+        approve: 'ما يمكنه الموافقة عليه', approveYou: 'ما يمكنك الموافقة عليه', may: 'يمكنه', mayNot: 'لا يمكنه', without: 'يحتاج إلى صلاحية «{name}»', outside: 'لا يصل إلى هذا المكتب',
+    },
+    approve: {
+        workforce_version_approve: 'شروط موظف', workforce_work_approve: 'خطوة في عمل', workforce_plan_start: 'بدء خطة عمل', workforce_deliverable_accept: 'نتيجة حساسة',
+        workforce_budget_raise: 'زيادة ميزانية القوى العاملة', workforce_grant_give: 'صلاحية مؤقتة', workforce_lesson_adopt: 'درس لجميع الموظفين', other: 'طلب آخر',
+    },
+
+    mine: {
+        subtitle: 'كل ما أُسند إليك وما ينتظر كلمتك في جميع مكاتبك.', none: 'لا شيء ينتظرك.', group: { asks_you: 'لا أحد يسألك عن شيء.', to_review: 'لا شيء للمراجعة.', yours: 'لا عمل بين يديك.', declined: 'لم يُعتذر عن أي عمل.', stands_still: 'لا شيء متوقف.' },
+        accepted: 'قُبل {when}', office: 'المكتب', more: 'عرض الكل ({n})', of: '{n} من {of}', open: 'فتح',
+    },
+    act: {
+        accept: 'قبول', decline: 'اعتذار', ask_back: 'سؤال', answer: 'جواب', attach: 'إضافة إثبات', done_outside: 'تم خارج المنصة', finish: 'إنهاء', reassign: 'إسناد إلى غيره', close: 'إغلاق', more: 'خطوات أخرى',
+        accepted: 'تم القبول', declineTitle: 'الاعتذار عن «{title}»', declineBody: 'يُبلَّغ من أسنده ليسنده إلى غيرك.', why: 'السبب', declined: 'تم الاعتذار',
+        askTitle: 'سؤال عن «{title}»', askBody: 'ينتظر العمل حتى يصلك الجواب.', question: 'ماذا تريد أن تعرف؟', asked: 'أُرسل السؤال',
+        answerTitle: 'جواب عن «{title}»', answerField: 'جوابك', answered: 'أُرسل الجواب',
+        attachTitle: 'إضافة إثبات إلى «{title}»', attachBody: 'يظهر بجانب العمل ولا يغيّر شيئاً آخر.', says: 'ما الذي يثبته', reference: 'أين يمكن الاطلاع عليه', referenceHint: 'رقم إيصال أو خطاب، أو مكان، أو عنوان صفحة.', document: 'مستند من مستندات الشركة', documentHint: 'ابحث بعنوانه.', on: 'يوم حدوثه', attached: 'تمت الإضافة',
+        outsideTitle: '«{title}» تم خارج المنصة', outsideBody: 'تؤكد ذلك باسمك، ويُغلق العمل كمنجز مع ما يثبته.', what: 'ما الذي تم', outsideDone: 'أُغلق كمنجز',
+        finishTitle: 'إنهاء «{title}»', finishBody: 'إذا كان له مراجع فإنه يصل إليه أولاً.', note: 'ما النتيجة', finished: 'تم الإنهاء',
+        reassignTitle: 'إسناد «{title}» إلى غيره', to: 'من يستلمه', done: 'ما أُنجز حتى الآن', reassigned: 'تم الإسناد', closeTitle: 'إغلاق «{title}»؟', closed: 'أُغلق',
+    },
+};

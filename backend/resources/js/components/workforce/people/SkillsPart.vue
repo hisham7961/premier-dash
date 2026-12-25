@@ -1,0 +1,27 @@
+<script setup>
+/* What an employee can do here, and whether each skill works today. Part of what the registry tells of it. */
+import OpenableName from '../../OpenableName.vue';
+import StatusChip from '../../StatusChip.vue';
+import WorkforceRegion from '../WorkforceRegion.vue';
+import { inLocale } from '../../../lib/bilingual.js';
+import { useI18n } from '../../../i18n/index.js';
+
+defineProps({ one: { type: Object, required: true } });
+const { t, locale } = useI18n();
+const word = (key) => t(`workforce.people.employee.${key}`);
+</script>
+
+<template>
+  <WorkforceRegion :title="word('skills')" :is-empty="() => one.skills.length === 0" :empty="word('skillsNone')" framed>
+    <ul class="skills">
+      <li v-for="skill in one.skills" :key="skill.key"><OpenableName :to="`/workforce/skills/${skill.key}`"><bdi>{{ inLocale(skill, 'name', locale) ?? skill.key }}</bdi></OpenableName><StatusChip :tone="skill.ready ? 'positive' : 'warning'" :label="word(skill.ready ? 'ready' : 'notReady')" /></li>
+    </ul>
+  </WorkforceRegion>
+</template>
+
+<style scoped>
+.skills { margin: 0; padding: 0; list-style: none; }
+.skills li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 44px; padding: 8px 16px; font-size: 14px; line-height: 1.6; color: var(--text); }
+.skills li + li { border-block-start: 1px solid var(--border); }
+.skills a { font-weight: 600; color: var(--brand-ink); }
+</style>

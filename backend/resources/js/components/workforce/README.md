@@ -86,9 +86,14 @@ Who: `{ id: 'd12'|'u7', being: 'ai'|'human', name, name_ar, title, title_ar, dep
 | `EventLine` | `events` `[{ seq, type, at, who, about, facts }]`, `most` | What happened. A new type gets its words in `parts.{en,ar}.js` under `events` |
 | `ChooseWho` | `legend, people`, `v-model` (an id) | Choose somebody. `held` `{ text, text_ar }` on one says why not |
 | `StopDialog` | `kind` (`work, employee, department, office`), `name, pause, send(reason)`; emits `close, done` | Before anything is stopped or paused |
+| `MoveDialog` | `deployment` (its number), `to` (`promotion, place, transfer`, or the state it is to have), `given` `{ department_id, manager, reviewer, responsible }`; emits `close, done(answer)` | Promotion, another department or manager, pause, retirement, return, another company: it asks `deployments/{d}/moves` and says what changes before anything is done, hands over what is in hand, and sends the act |
+| `MoveChanges` | `told` as `deployments/{d}/moves` answers, `handed` | What a move would change and why it cannot be, where it is asked for without the form |
+| `WhoWorksOn` | `kind` (`specialist, officer, task, decision`), `which`, `entity` | On a page outside the workforce: which employees stand behind it. Nothing where nobody does or the workforce is closed to the reader |
 
 From `components/strategy/`: `SaidLines, GapsNote, CoverageNote, ConfidenceNote, EvidenceList, CompareTable, CenterFigure, ChartFigure`, and `DecisionBar` with its `desk`.
 From the application: `DataTable, FirstFew, FoldedPart, PlainForm, LegalDialog` with `useDialog`, `RecordState` for a record that is not there, `OpenableLink` and `OpenableName` for every way elsewhere.
+
+The page of an employee is made of the parts in `lib/workforce/employeeParts.js`, by tab. A piece that has something to say of an employee adds a line there: a component given `one`, which reads its own address and bears its own refusal.
 
 ## Tests and guards
 

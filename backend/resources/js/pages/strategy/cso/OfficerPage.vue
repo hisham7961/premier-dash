@@ -16,11 +16,13 @@ import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import UiButton from '../../../components/UiButton.vue';
+import WhoWorksOn from '../../../components/workforce/shared/WhoWorksOn.vue';
 import { useAddressFilters } from '../../../composables/useAddressFilters.js';
 import { useI18n } from '../../../i18n/index.js';
-import { useStrategyResource } from '../../../composables/useStrategyView.js';
+import { useStrategyResource, useStrategyView } from '../../../composables/useStrategyView.js';
 
 const { t } = useI18n();
+const { company } = useStrategyView();
 const word = (key) => t(`strategy.cso.officer.${key}`);
 const { filters, address, set } = useAddressFilters(['run']);
 
@@ -49,6 +51,7 @@ function changed() {
     <template #actions><OpenableLink class="way" to="/strategy/workspace">{{ word('ask') }}</OpenableLink></template>
     <ResourceState :resource="read" :rows="8">
       <div v-if="officer" class="officer">
+        <WhoWorksOn kind="officer" which="strategy" :entity="company?.id ?? null" />
         <OfficerStands :officer="officer" @changed="changed" />
         <MandateWaiting v-if="officer.proposed" :key="officer.proposed.id" :mandate="officer.proposed" @changed="changed" />
         <div ref="place" class="officer__day">
