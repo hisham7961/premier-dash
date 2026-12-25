@@ -107,7 +107,7 @@ final readonly class ModelFit
         $share = BenchmarkTally::share($rows->count(), $rows->where('state', 'passed')->count());
         $percent = $rows->isEmpty() ? null : Measured::percent($rows->where('state', 'passed')->count(), $rows->count());
         $privacy = $measures[BenchmarkMeasure::PRIVACY_COMPLIANCE] ?? null;
-        $isPrivate = $privacy === null || ($privacy['share'] ?? null) === null || (float) $privacy['share'] >= 100.0;
+        $isPrivate = $privacy === null || ($privacy['share'] ?? null) === null || bccomp((string) $privacy['share'], '100', 1) >= 0;
         $why = match (true) {
             $run === null => 'not_evaluated',
             $run->finished_at === null || $run->finished_at->lt(now()->subDays(self::MOST_DAYS)) => 'evaluated_long_ago',

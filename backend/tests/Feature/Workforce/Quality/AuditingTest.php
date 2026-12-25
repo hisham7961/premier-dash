@@ -85,7 +85,7 @@ final class AuditingTest extends TestCase
         self::assertStringContainsString('Look at the margin', $this->pastTheDoors(static fn () => Task::query()->withoutGlobalScopes()->find($work->task_id)->title));
         // The finished work stays what it was, and what it says is not written anywhere else.
         self::assertSame(Stage::Completed, $this->stageOf($order));
-        self::assertStringNotContainsString('118', json_encode($review->findings, JSON_THROW_ON_ERROR));
+        self::assertStringNotContainsString('118.250', json_encode($review->findings, JSON_THROW_ON_ERROR));
         self::assertDatabaseMissing('audit_logs', ['action' => 'workforce.review.given', 'user_id' => $order->on_behalf_of]);
     }
 

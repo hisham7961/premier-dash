@@ -125,6 +125,7 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
             'workforce.version.drafted', 'workforce.version.written', 'workforce.version.discarded', 'workforce.version.handed_in', 'workforce.version.to_review', 'workforce.version.approved', 'workforce.version.refused',
             'workforce.department.opened', 'workforce.department.changed', 'workforce.department.closed',
             'workforce.person.taken_in', 'workforce.person.changed', 'workforce.person.left',
+            'workforce.review.asked', 'workforce.review.given', 'workforce.review.set_aside', 'workforce.quality_rules.changed',
             'workforce.layout.changed', 'workforce.seat.put', 'workforce.seat.exchanged', 'workforce.room_set.kept', 'workforce.room_set.changed', 'workforce.room_set.removed',
         ],
         GroupOptionDesk::class => [

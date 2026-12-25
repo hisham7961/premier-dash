@@ -98,7 +98,7 @@ final readonly class Advice
 
         // Good at one kind of work and not at another: the two are told apart by the same measure.
         $by = collect($its->works())->mapWithKeys(static fn (string $work): array => [$work => Measures::one('accepted_first_time', $its->only((int) $one->id, null, [$work]), Measures::LEAST_FOR_ADVICE)])->filter(static fn (Measured $of): bool => $of->share() !== null);
-        $best = $by->sortByDesc(static fn (Measured $of): float => (float) $of->share());
+        $best = $by->sort(static fn (Measured $one, Measured $other): int => bccomp($other->share(), $one->share(), 1));
 
         if ($best->count() >= 2 && bccomp($best->first()->share(), '90.0', 1) >= 0 && bccomp($best->last()->share(), self::TRAIN_UNDER, 1) < 0) {
             $out[] = self::said('specialise', $one, [

@@ -16115,6 +16115,14 @@ export default {
                         changed: 'تغيّر اسم غرفة محفوظة',
                         removed: 'أُزيلت غرفة محفوظة',
                     },
+                    review: {
+                        asked: 'طُلبت مراجعة ثانية',
+                        given: 'أُعطيت مراجعة',
+                        set_aside: 'جرى تجاوز فحص في مراجعة',
+                    },
+                    quality_rules: {
+                        changed: 'تغيّرت قواعد الجودة',
+                    },
                 },
                 strategy: {
                     decision: {

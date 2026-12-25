@@ -15423,6 +15423,14 @@ export default {
                         changed: 'Kept room renamed',
                         removed: 'Kept room removed',
                     },
+                    review: {
+                        asked: 'Second look asked for',
+                        given: 'Review given',
+                        set_aside: 'Check set aside in a review',
+                    },
+                    quality_rules: {
+                        changed: 'Rules for quality changed',
+                    },
                 },
                 strategy: {
                     decision: {

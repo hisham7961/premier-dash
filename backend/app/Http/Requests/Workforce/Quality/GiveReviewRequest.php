@@ -15,6 +15,8 @@ final class GiveReviewRequest extends FormRequest
 {
     use IsAboutARecord;
 
+    public const MOST_FINDINGS = 20;
+
     /** @return array<string, list<mixed>> */
     public function rules(): array
     {
@@ -24,7 +26,7 @@ final class GiveReviewRequest extends FormRequest
             'digest' => ['required', 'string', 'size:64'],
             'note' => ['sometimes', 'nullable', 'string', 'max:4000'],
             'qualification' => ['sometimes', 'nullable', 'string', 'max:200'],
-            'findings' => ['sometimes', 'array', 'list', 'max:20'],
+            'findings' => ['sometimes', 'array', 'list', 'max:'.self::MOST_FINDINGS],
             'findings.*' => ['array:issue,severity,said,task'],
             'findings.*.issue' => ['required', Rule::in(Issues::ALL)],
             'findings.*.severity' => ['required', Rule::enum(Severity::class)],

@@ -59,6 +59,9 @@ return [
         ],
         'workforce' => [
             'group' => 'The office of a group',
+            'performance' => ['costs' => 'What the work cost', 'staff' => 'Changing the staff'],
+            'models' => ['costs' => 'What a model costs'],
+            'quality' => ['review' => 'Giving reviews', 'rules' => 'The rules for quality'],
             'settings' => ['turn' => 'Turning the center and an office on and off'],
         ],
         'legal' => [

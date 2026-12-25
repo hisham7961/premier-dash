@@ -20,10 +20,12 @@ use Illuminate\Support\Facades\DB;
 final readonly class QualityRules
 {
     /** What holds where nobody said anything. @var array<string, mixed> */
+    public const LEAST_COUNTED = 20;
+
     public const DEFAULT = [
         'look' => ['routine' => 'checks', 'moderate' => 'reviewer', 'sensitive' => 'person'],
         'sample' => ['routine' => 5, 'moderate' => 15, 'sensitive' => 25],
-        'least_sample' => 20, 'books_days' => 3, 'public_days' => 180, 'kinds' => [], 'departments' => [],
+        'least_sample' => self::LEAST_COUNTED, 'books_days' => 3, 'public_days' => 180, 'kinds' => [], 'departments' => [],
     ];
 
     /** The law and money ask for more, whatever an office says. @var array<string, array<string, string>> */
