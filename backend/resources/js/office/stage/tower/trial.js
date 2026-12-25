@@ -1,4 +1,4 @@
-/** Invented offices to try the building with, until those of `samples.js` have their glass room in the middle. Never part of the product. */
+/** Invented offices to try the building with. Never part of the product. */
 const THINGS = {
     open: (id, w, d) => {
         const pieces = [];
@@ -9,7 +9,7 @@ const THINGS = {
     },
     executive: (id, w, d) => [{ id: `${id}.d1`, kind: 'executive_desk', x: w / 2, z: d / 2 - 0.3 }, { id: `${id}.b1`, kind: 'bookshelf', x: w / 2, z: 0.3 }, { id: `${id}.p1`, kind: 'plant_tall', x: w - 0.6, z: 0.6 }],
     meeting: (id, w, d) => [{ id: `${id}.t1`, kind: 'table_8', x: w / 2, z: d / 2 }],
-    lounge: (id, w, d) => [{ id: `${id}.s1`, kind: 'sofa', x: w / 2, z: d - 2.6 }, { id: `${id}.c1`, kind: 'coffee_table', x: w / 2, z: d - 1.2 }, { id: `${id}.p1`, kind: 'plant_tall', x: 0.7, z: 0.7 }, { id: `${id}.k1`, kind: 'coffee_bar', x: w / 2, z: 0.5 }, { id: `${id}.l1`, kind: 'floor_lamp', x: w - 0.7, z: 0.8 }],
+    lounge: (id, w, d) => [{ id: `${id}.s1`, kind: 'sofa', x: w / 2, z: d - 2.6 }, { id: `${id}.c1`, kind: 'coffee_table', x: w / 2, z: d - 1.2 }, { id: `${id}.p1`, kind: 'plant_tall', x: 0.7, z: 0.7 }, { id: `${id}.k1`, kind: 'coffee_bar', x: w / 2 + 2.1, z: 0.5 }, { id: `${id}.l1`, kind: 'floor_lamp', x: w - 0.6, z: d - 2.4 }],
 };
 const TINTS = ['navy', 'sand', 'teal', 'walnut', 'green', 'stone'];
 
