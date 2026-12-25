@@ -65,7 +65,7 @@ final readonly class OfficeLedger implements Ledger
     /**
      * @param  Builder<AiSpend>  $rows
      * @param  Builder<WorkforcePurse>|null  $purses
-     * @return array{actual: string, estimated: string, held: string, total: string, calls: int, tokens: int, entries: int, unmeasured: int, billed_late: int, searches: int, pages: int, seconds: int, runs: int}
+     * @return array{actual: string, estimated: string, held: string, total: string, calls: int, tokens: int, entries: int, unmeasured: int, unpriced: int, billed_late: int, searches: int, pages: int, seconds: int, runs: int}
      */
     public function sum(Builder $rows, ?Builder $purses = null): array
     {
@@ -128,15 +128,15 @@ final readonly class OfficeLedger implements Ledger
     {
         return 'coalesce(sum('.self::ACTUAL.'), 0) as actual, coalesce(sum('.self::ESTIMATED.'), 0) as estimated, coalesce(sum('.self::HELD.'), 0) as held,
             coalesce(sum(calls), 0) as calls, coalesce(sum('.AiSpend::TOKENS."), 0) as tokens, count(*) as entries,
-            count(*) filter (where state = 'settled' and not cost_known) as unmeasured, count(*) filter (where billed_at is not null) as billed_late";
+            count(*) filter (where state = 'settled' and not cost_known) as unmeasured, count(*) filter (where state = 'settled' and not cost_known and estimated_cost = 0) as unpriced, count(*) filter (where billed_at is not null) as billed_late";
     }
 
-    /** @return array{actual: string, estimated: string, held: string, total: string, calls: int, tokens: int, entries: int, unmeasured: int, billed_late: int} */
+    /** @return array{actual: string, estimated: string, held: string, total: string, calls: int, tokens: int, entries: int, unmeasured: int, unpriced: int, billed_late: int} */
     private static function told(object $row): array
     {
         [$actual, $estimated, $held] = array_map(static fn (mixed $one): BigDecimal => BigDecimal::of((string) $one)->toScale(6), [$row->actual, $row->estimated, $row->held]);
 
         return ['actual' => $actual->__toString(), 'estimated' => $estimated->__toString(), 'held' => $held->__toString(), 'total' => $actual->plus($estimated)->plus($held)->__toString(),
-            'calls' => (int) $row->calls, 'tokens' => (int) $row->tokens, 'entries' => (int) $row->entries, 'unmeasured' => (int) $row->unmeasured, 'billed_late' => (int) $row->billed_late];
+            'calls' => (int) $row->calls, 'tokens' => (int) $row->tokens, 'entries' => (int) $row->entries, 'unmeasured' => (int) $row->unmeasured, 'unpriced' => (int) $row->unpriced, 'billed_late' => (int) $row->billed_late];
     }
 }

@@ -169,6 +169,34 @@ void main() {
     expect(screen.says('The budget of the employee has no room left for it.'), isTrue);
   });
 
+  testWidgets(
+    'the month goes out as a file in the way it is told apart, where the server offers it',
+    (tester) async {
+      final month = (kept('cost')['$office/costs']! as Map)['data'] as Map;
+      final offered = {
+        '$office/costs': {
+          'data': {
+            ...month,
+            'may': ['file'],
+          },
+        },
+        // Not finished yet: it stands among the reader's files, and nothing is handed over.
+        'POST $office/costs/files': {
+          'data': <String, Object?>{'id': 3, 'status': 'queued', 'download_url': null},
+        },
+      };
+      final screen = await open(tester, 'costs', answers: offered);
+      await screen.tap('Take it as a file');
+      await screen.tap('Make the file');
+
+      expect(sentTo(screen, 'POST', '$office/costs/files'), [
+        {'format': 'pdf', 'by': 'department', 'month': mapOf(month['period'])['month']},
+      ]);
+      final reader = await open(tester, 'costs');
+      expect(reader.lines, isNot(contains('Take it as a file')));
+    },
+  );
+
   testWidgets('a budget is approved as it was read, whole above the button, with its fingerprint', (
     tester,
   ) async {

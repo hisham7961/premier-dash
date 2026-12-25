@@ -21,6 +21,10 @@ class CostRepository {
   Future<Map<String, dynamic>> by(String what, [String? month]) =>
       _data(_desk.read('costs/by/$what', {'month': ?month}));
 
+  /// The month as one of the reader's own files: `{id, format, status, download_url}`.
+  Future<Map<String, dynamic>> file(String format, {required String by, required String month}) =>
+      _data(_desk.post('costs/files', {'format': format, 'by': by, 'month': month}));
+
   Future<Map<String, dynamic>> lines(Map<String, String> narrowed, int page) =>
       _desk.read('costs/entries', {...narrowed, 'page': page});
 

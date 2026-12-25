@@ -85,6 +85,19 @@ test('another month is asked for by the address and shows no limit of today', as
     page.close();
 });
 
+test('the month is taken away as a file in the way it is told apart on the page, by whoever may', async () => {
+    const page = await open('/workforce/costs?office=21&by=model', { '/costs': overview({ may: ['file'] }), 'POST /costs/files': { data: { id: 3, format: 'pdf', status: 'completed', download_url: '/api/v1/exports/download/abc' } } }, { beside: { '/exports/download/abc': new Blob(['x']) } });
+    await page.click('Take it as a file');
+    assert.match(page.text(), /March 2027: the whole, told apart by Model\. Your rights are asked again/);
+    await page.fill('Format', 'xlsx');
+    await page.click('Make the file');
+    assert.deepEqual(sent(page, '/costs/files')[0].body, { format: 'xlsx', by: 'model', month: '2027-03' });
+    page.close();
+    const reads = await costs({ '/costs': overview({ may: [] }) });
+    assert.doesNotMatch(reads.text(), /Take it as a file/);
+    reads.close();
+});
+
 test('whoever may only read is offered no act', async () => {
     const reads = { '/costs': overview({ may: [], pays_for_something: false }), '/costs/budgets': budgets({ may: [], waiting: [], in_force: budgets().data.in_force.map((one) => ({ ...one, may: [] })) }), '/costs/entries': entries({ may: [] }) };
     const page = await costs(reads, { permissions: READS });

@@ -11,6 +11,7 @@ export default {
         notBilled: { one: '{n} call has no bill yet. Its amount is an estimate.', other: '{n} calls have no bill yet. Their amounts are estimates.' },
         billedLate: { one: 'The bill of {n} call came late and is counted in the month of the call.', other: 'The bills of {n} calls came late and are counted in the month of each call.' },
     },
+    file: { title: 'Take it as a file', format: 'Format', make: 'Make the file', saved: 'The file was saved.', formats: { pdf: 'PDF', xlsx: 'Excel', csv: 'CSV' }, body: '{month}: the whole, told apart by {way}. Your rights are asked again when it is made and when it is fetched.', bodyOfGroup: '{month}: the whole, told apart by {way}, and what each company bears. Your rights are asked again when it is made and when it is fetched.' },
     parts: { charged: 'Charged', estimated: 'Estimated', held: 'Held for calls under way', total: 'Together' },
     used: { calls: 'Calls', tokens: 'Tokens', pages: 'Pages read', searches: 'Searches', runs: 'Runs', seconds: 'Time at work' },
     length: { seconds: { one: '{n} second', other: '{n} seconds' }, minutes: { one: '{n} minute', other: '{n} minutes' }, hours: { one: '{n} hour', other: '{n} hours' } },
