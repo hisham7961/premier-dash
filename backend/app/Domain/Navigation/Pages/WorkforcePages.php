@@ -50,6 +50,11 @@ final class WorkforcePages
             // Governance and Control.
             new Page('workforce.quality', '/workforce/quality', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.quality.show'], parts: ['review' => [P::WORKFORCE_REVIEW], 'rules' => [P::WORKFORCE_GOVERN]]),
             new Page('workforce.quality.item', '/workforce/quality/reviews/:review', [P::WORKFORCE_VIEW], ['workforce.offices.quality.reviews.show'], parts: ['review' => [P::WORKFORCE_REVIEW]]),
+            new Page('workforce.approvals', '/workforce/approvals', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.approvals.index']),
+            new Page('workforce.approvals.one', '/workforce/approvals/{approval}', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.approvals.show']),
+            new Page('workforce.governance', '/workforce/governance', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.governance.show'], parts: ['set' => [P::WORKFORCE_GOVERN]]),
+            new Page('workforce.emergency', '/workforce/emergency', [P::WORKFORCE_VIEW], [...$offices, 'workforce.offices.emergency.show'], parts: ['stop' => [P::WORKFORCE_STOP]]),
+            new Page('workforce.trail', '/workforce/trail', [P::WORKFORCE_VIEW, P::WORKFORCE_VIEW_AUDIT], [...$offices, 'workforce.offices.trail']),
             new Page('workforce.settings', '/workforce/settings', [P::WORKFORCE_VIEW], $offices, parts: ['turn' => [P::WORKFORCE_ADMINISTER]]),
         ];
     }

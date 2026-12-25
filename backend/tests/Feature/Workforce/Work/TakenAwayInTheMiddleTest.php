@@ -82,12 +82,14 @@ final class TakenAwayInTheMiddleTest extends TestCase
     {
         $order = $this->inTwoSteps(fn () => $this->putOffice($this->oursOffice, WorkforceOffice::PAUSED));
         $this->work();
-        self::assertSame([Stage::Queued, 'the_office_rests'], [$this->stageOf($order), $order->stage_reason]);
+        self::assertSame([Stage::Waiting, 'the_office_rests'], [$this->stageOf($order), $order->stage_reason]);
 
         $this->travel(10)->minutes();
         $this->work();
         self::assertSame(0, $this->skillsHere->times('business_signals'), 'It rests.');
         $this->putOffice($this->oursOffice, WorkforceOffice::ON);
+        // What waits for its office is found again by the round over all open work.
+        $this->artisan('premier:workforce-orders')->assertSuccessful();
         $this->work();
         self::assertSame(Stage::Completed, $this->stageOf($order), (string) $order->stage_reason);
         self::assertSame(1, $this->skillsHere->times('executive_brief'));

@@ -137,6 +137,9 @@ final readonly class RequestsInAList
         ApprovalOperation::STRATEGY_OFFICER_MANDATE => self::OF_STRATEGY,
         ApprovalOperation::RESEARCH_BUDGET_APPROVE => self::OF_STRATEGY,
         ApprovalOperation::WORKFORCE_BUDGET_RAISE => self::OF_STRATEGY,
+        ApprovalOperation::WORKFORCE_VERSION_APPROVE => [['version', 'typed', 'version']],
+        ApprovalOperation::WORKFORCE_GRANT_GIVE => [['what', 'typed', 'purpose'], ['until', 'day', 'ends_at']],
+        ApprovalOperation::WORKFORCE_WORK_APPROVE => [['version', 'typed', 'plan']],
         ApprovalOperation::STRATEGY_GUARDIAN_CHANGE => self::OF_STRATEGY,
         ApprovalOperation::STRATEGY_REMEDY_APPROVE => self::OF_STRATEGY,
 

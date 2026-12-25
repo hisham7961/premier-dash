@@ -440,6 +440,8 @@ A version of an employee may ask for less and never for more. Lowered here, a ce
 | The instructions of an employee | 4,000 characters | `TermsCheck::MOST_INSTRUCTIONS` | Refused with 422 |
 | Departments that are open in one office | 40 | `DepartmentDesk::MOST` | The same |
 | Calls to models and paid sources in one run | 40 | `premier.workforce.calls_of_a_run` | The run stops with what it has, and says so |
+| A permission lent to an employee | 30 days | `premier.workforce.governance.grant_days` | It has to be asked for again |
+| Requests looked at for what waits for one reader | 300 of an office | `ApprovalCenter::LOOKED_AT` | The oldest are told |
 | How long a result that was paid for is given again | 12 hours | `premier.workforce.kept_result_hours` | It is worked out anew. It is also when the books, the day or the rights are others |
 | Real use before a month is looked ahead to | 7 whole days | `Outlook::LEAST_DAYS` | No figure is given, and the page says why |
 | Calls paid for in that time | 10 | `Outlook::LEAST_CALLS` | The same |

@@ -133,8 +133,8 @@ final readonly class StaffAnswer
             'may' => [
                 ...($one->state === WorkforceDeploymentVersion::DRAFT && OfficesInReach::holdsFor($reader, P::WORKFORCE_STAFF, $office) ? ['write'] : []),
                 ...array_values(array_filter(StaffMoves::OF_A_VERSION[$one->state], static fn (string $to): bool => array_any(StaffMoves::takes($one->state, $to), static fn (string $permission): bool => OfficesInReach::holdsFor($reader, $permission, $office))
-                    // Whoever wrote in it is not offered to approve it.
-                    && ($to !== WorkforceDeploymentVersion::APPROVED || ! in_array((int) $reader->id, [(int) $one->made_by, ...array_map(intval(...), $one->written_by)], true)))),
+                    // Whoever wrote in it, or may not give its level, is not offered to approve it.
+                    && ($to !== WorkforceDeploymentVersion::APPROVED || (! in_array((int) $reader->id, [(int) $one->made_by, ...array_map(intval(...), $one->written_by)], true) && StaffDesk::mayGiveItsLevel($one, $office, $reader))))),
             ],
         ];
     }

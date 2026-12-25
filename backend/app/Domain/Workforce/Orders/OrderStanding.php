@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Workforce\Orders;
 
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Workforce\Governance\HoldsInForce;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Offices\WorkforceSwitch;
 use App\Models\Task;
@@ -19,6 +20,9 @@ final readonly class OrderStanding
     /** The office rests. The work keeps its place and goes on with it. */
     public const OFFICE_RESTS = 'the_office_rests';
 
+    /** It, its employee, its department or its schedule was put to rest. It keeps its place as well. */
+    public const HELD = 'it_is_held';
+
     public const PERSON_IS_GONE = 'the_person_behind_it_is_gone';
 
     public const NOT_AT_WORK = 'the_employee_is_not_at_work';
@@ -28,7 +32,7 @@ final readonly class OrderStanding
 
     public const NOBODY_HAS_IT = 'nobody_has_it';
 
-    public function __construct(private WorkforceSwitch $switch) {}
+    public function __construct(private WorkforceSwitch $switch, private HoldsInForce $holds) {}
 
     /** Why it may not be worked on now, or null. */
     public function whyNot(WorkforceOrder $order, WorkforceOffice $office): ?string
@@ -37,15 +41,34 @@ final readonly class OrderStanding
             OfficesInReach::person($order->on_behalf_of, (int) $office->id) === null => self::PERSON_IS_GONE,
             $order->deployment_id !== null && ! $this->isAtWork($order) => self::NOT_AT_WORK,
             $order->deployment_id === null && $this->isWithSomebodyGone($order, $office) => self::HOLDER_IS_GONE,
+            default => $this->whyItRests($order, $office),
+        };
+    }
+
+    public function whyItRests(WorkforceOrder $order, WorkforceOffice $office): ?string
+    {
+        return match (true) {
             $this->rests($office) => self::OFFICE_RESTS,
+            $this->holds->onTheWork($order) !== null => self::HELD,
             default => null,
         };
+    }
+
+    public function wasStoppedSince(WorkforceOrder $order): bool
+    {
+        return $this->holds->stoppedSince($order, $order->stage_at ?? $order->created_at) !== null;
     }
 
     /** Whether it has to be put down, and not only to wait until its office goes on. */
     public static function stops(string $why): bool
     {
-        return $why !== self::OFFICE_RESTS;
+        return ! self::waits($why);
+    }
+
+    /** It goes on in its place once what rests goes on. */
+    public static function waits(?string $why): bool
+    {
+        return in_array($why, [self::OFFICE_RESTS, self::HELD], true);
     }
 
     public function rests(WorkforceOffice $office): bool

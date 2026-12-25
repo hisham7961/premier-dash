@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Research\Search\AdapterDesk;
+use App\Domain\Research\Search\SearchService;
 use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Contracts\Capabilities;
 use App\Domain\Workforce\Contracts\Skill;
@@ -15,6 +17,7 @@ use App\Domain\Workforce\Skills\Figure;
 use App\Domain\Workforce\Skills\SkillDefinition;
 use App\Domain\Workforce\Skills\SkillRegister;
 use App\Domain\Workforce\Skills\SkillResult;
+use App\Models\ResearchAdapter;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOffice;
@@ -54,6 +57,12 @@ trait SkillWorld
                 return $this->says;
             }
         });
+    }
+
+    /** A search service that takes money for each search. It is invented and never called. */
+    private function aSearchWithAPrice(string $price = '0.005'): void
+    {
+        app(AdapterDesk::class)->change(ResearchAdapter::SERVICE, ['is_on' => true, 'service' => SearchService::BRAVE, 'secret' => 'invented', 'price' => $price], $this->owner);
     }
 
     /**

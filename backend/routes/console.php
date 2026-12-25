@@ -583,6 +583,15 @@ Schedule::command('premier:workforce-orders')
     ->onOneServer()
     ->description('Go over the open work of every office of the workforce center');
 
+// A pause or a stop holds from the moment it is pressed. This says when the last work under it has
+// come to rest, and tells whoever can decide what an office asks that it waits.
+Schedule::command('premier:workforce-governance')
+    ->everyMinute()
+    ->name('workforce-governance')
+    ->withoutOverlapping(5)
+    ->onOneServer()
+    ->description('Confirm what has come to rest in the workforce and tell of decisions that wait');
+
 // The day of an office ends at midnight on its own clock, and somebody can lose an account at any hour. An employee
 // stops at that moment by itself; this only brings its state after it. Where the center is off it asks one setting.
 Schedule::command('premier:workforce-staff')

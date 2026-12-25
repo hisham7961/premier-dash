@@ -37,8 +37,18 @@ Everything below is under `App\Domain\Workforce` unless it says otherwise. Every
 ## Skills (`Skills`)
 - `SkillDesk::use(ActingFor, string $key, array $input, ?Pulse): SkillResult` is the only way to run one. `SkillCatalogue::{all,get,has}`; whether one is ready in an office for a reader: `SkillStandings::in($office, $reader)`.
 - A result says `state, why, figures, tables, findings, sources, coverage, unknown, made, words`; for people `Told::result`, for a model `Told::forAModel` and nothing else.
-- Skills another piece answers (`open_task`, `schedule_work`, `message_a_colleague`, `notify`, `ask_approval`, `review_work` …): implement `AnswersASkill` and tag the class; until then they say `its_piece_is_not_there`.
+- Skills another piece answers: implement `Skills\AnswersASkill` and tag the class; until then they say `its_piece_is_not_there`. `chief` answers `open_task` and `ask_approval`, `ops` `schedule_work`, `quality` `review_work`, `talk` the rest (`message_a_colleague`, `notify`, `listen`, `speak`).
 - A skill is on only after a review with a password, version by version.
+- A role names keys of `SkillCatalogue` alone, and asks for every right its skills take (`TemplateCatalogueTest`). A new skill goes into a role as well.
+
+## What may be done (`Governance`, `../GOVERNANCE_ISOLATION_AND_APPROVALS.md`)
+- Before **each** step, inside `OfficeContext::as($acting, …)` and outside a ceiling of your own: `Contracts\Capabilities::of($acting, $act, ?$skill): Verdict`. The acts and their levels are the closed list `Acts`; what stands in `NEVER` has no code behind it anywhere. Never remember a verdict.
+- `Verdict::needsAnApproval()`: move the order to `needs_approval` with that reason and `facts: ['acts' => [$act]]`. The request is made by itself, its yes queues the order again and `WorkApprovals::covers($order, $act)` holds until plan, aim, input or employee change.
+- Work of the kinds `scheduled`, `event`, `self_initiated` is done by itself: from level 3 on the act has to stand in `may_begin`.
+- `Contracts\Holds::on($acting): ?Hold` for a pause or a stop; `HoldsInForce::since($acting, $began)` before a result is handed over. A completion after a stop goes to a person.
+- `Contracts\Grants::besideTheCeiling($acting)`: what was lent for a time. Put it beside the ceiling.
+- One gate and one table for approvals (`ApprovalGate`); the approval center of an office (`ApprovalCenter`, `GET approvals`) is a view over it. Whoever asked, prepared it or is worked for never answers. Level 3 and 4 take `workforce.govern` beside `workforce.appoint`.
+- Research, provider and model have one switch each: `SwitchDesk`.
 
 ## Money (`Costs`)
 - `PursesOfRuns::ofRun($run, $acting, $estimate)`; before each step `allows(Amounts)`; on no, `why()` becomes the reason of the order and `again()` the time to look again; `close()` at the end.

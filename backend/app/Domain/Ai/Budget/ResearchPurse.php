@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Budget;
 
+use App\Domain\Access\AuthorityCeiling;
+use App\Domain\Access\Permissions;
+use App\Domain\Access\WhoPays;
 use App\Domain\Research\Allowance;
 use App\Domain\Research\Limits\Errand;
 use App\Domain\Research\Limits\PaysForResearch;
@@ -23,7 +26,7 @@ final readonly class ResearchPurse implements PaysForResearch
 {
     private const PERIODS = ['month' => AiBudget::MONTHLY, 'day' => AiBudget::DAILY, 'run' => AiBudget::PER_RUN];
 
-    public function __construct(private BudgetKeeper $keeper) {}
+    public function __construct(private BudgetKeeper $keeper, private AuthorityCeiling $ceiling, private WhoPays $pays) {}
 
     public function pay(Errand $errand, int $micros, string $provider): int|UsedUp
     {
@@ -103,7 +106,12 @@ final readonly class ResearchPurse implements PaysForResearch
 
         $payer = User::query()->find($errand->paidBy ?? $errand->askedBy ?? $approver);
 
-        return $payer?->is_active ? $payer : null;
+        return match (true) {
+            $payer?->is_active !== true => null,
+            // For an employee it takes a person with the right to spend, and an office that pays for it.
+            $this->ceiling->stands() && $this->pays->whyNot($payer, static fn (User $one): bool => $one->hasPermission(Permissions::STRATEGY_MANAGE_RESEARCH), $provider) !== null => null,
+            default => $payer,
+        };
     }
 
     /** What somebody approved to follow, now that this budget has no room. Inside the scope of the company. */

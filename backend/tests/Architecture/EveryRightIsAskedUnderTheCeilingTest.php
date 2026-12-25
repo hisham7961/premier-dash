@@ -102,6 +102,8 @@ final class EveryRightIsAskedUnderTheCeilingTest extends TestCase
             'Domain/Access/CompanyAuthority.php' => [2, self::THE_GATE],
         ],
         'ofTheirOwn' => [
+            'Domain/Workforce/Governance/GrantsInForce.php' => [1, self::THEIR_WORD],
+            'Domain/Access/WhoPays.php' => [1, self::THEIR_WORD],
             'Domain/Access/AuthorityCeiling.php' => [1, 'where it is worked out'],
             'Domain/Approvals/ApprovalGate.php' => [1, self::THEIR_WORD],
             'Domain/Strategy/Board/Holder.php' => [1, self::THEIR_WORD],
@@ -113,6 +115,7 @@ final class EveryRightIsAskedUnderTheCeilingTest extends TestCase
     /** Where a right is asked of a reader only, so that no ceiling is asked where there is none, and why that holds. */
     private const ONLY_OF_A_READER = [
         'Domain/Legal/SourceRegistry.php' => 'asks it of the person who is named, and naming nobody takes none',
+        'Domain/Workforce/Orders/DraftRules.php' => 'speaks of who reviews a piece of work and not of who reads',
         'Http/Controllers/Api/V1/Legal/LegalApprovalController.php' => 'says no where there is no reader',
         'Providers/HorizonServiceProvider.php' => 'says no where there is no reader',
         'Providers/Legal/TaxBalances.php' => 'asks the ceiling for nobody just before',

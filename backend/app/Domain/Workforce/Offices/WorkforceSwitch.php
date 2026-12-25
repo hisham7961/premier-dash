@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
 use App\Models\AppSetting;
 use App\Models\User;
+use App\Models\WorkforceHold;
 use App\Models\WorkforceOffice;
 use Illuminate\Support\Facades\DB;
 
@@ -38,7 +39,13 @@ final readonly class WorkforceSwitch
     /** Whether work may begin or go on in it: it is on, and nobody has paused or stopped it. */
     public function worksFor(WorkforceOffice $office): bool
     {
-        return $office->state === WorkforceOffice::ON && $this->isOn();
+        return $office->state === WorkforceOffice::ON && $this->isOn() && ! $this->isStoppedEverywhere();
+    }
+
+    /** Somebody stopped everything. What is on record is read as before, and no work goes on. */
+    public function isStoppedEverywhere(): bool
+    {
+        return WorkforceHold::query()->whateverTheOffice()->standing()->where('scope', WorkforceHold::EVERYTHING)->exists();
     }
 
     /** @return array{on: bool, since: string|null, by: int|null, reason: string|null} */
