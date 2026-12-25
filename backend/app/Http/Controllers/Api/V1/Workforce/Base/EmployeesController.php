@@ -7,9 +7,9 @@ namespace App\Http\Controllers\Api\V1\Workforce\Base;
 use App\Domain\Access\Permissions;
 use App\Domain\Support\Reading\Folded;
 use App\Domain\Workforce\Offices\OfficesInReach;
-use App\Domain\Workforce\Staff\EmployeeDraft;
 use App\Domain\Workforce\Staff\StaffDesk;
-use App\Domain\Workforce\Staff\TemplateCatalogue;
+use App\Domain\Workforce\Studio\Beginnings;
+use App\Domain\Workforce\Studio\ProposalAnswers;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workforce\Staff\DraftEmployeeRequest;
 use App\Http\Requests\Workforce\Staff\ListEmployeesRequest;
@@ -20,7 +20,6 @@ use App\Models\WorkforceOffice;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 
 /** Who works in an office, and making a draft of somebody new. */
 final class EmployeesController extends Controller
@@ -32,7 +31,7 @@ final class EmployeesController extends Controller
     /** A role of one's own making, in the lists that are narrowed by role. */
     public const OWN_ROLE = 'own';
 
-    public function __construct(private readonly StaffDesk $desk, private readonly StaffAnswer $answer) {}
+    public function __construct(private readonly StaffDesk $desk, private readonly StaffAnswer $answer, private readonly Beginnings $beginnings, private readonly ProposalAnswers $proposals) {}
 
     public function index(ListEmployeesRequest $request, WorkforceOffice $office): JsonResponse
     {
@@ -79,17 +78,10 @@ final class EmployeesController extends Controller
 
     public function store(DraftEmployeeRequest $request, WorkforceOffice $office): JsonResponse
     {
-        $asked = $request->validated();
-        $usual = match (true) {
-            TemplateCatalogue::get($asked['role'] ?? null)?->forOnePerson === true => WorkforceEmployee::PERSONAL,
-            $office->isOfAGroup() => WorkforceEmployee::GROUP,
-            default => WorkforceEmployee::DEDICATED,
-        };
-        [$deployment, $problems] = $this->desk->draft($office, new EmployeeDraft(
-            template: $asked['role'] ?? null, kind: $asked['kind'] ?? $usual, shared: $asked['shared_employee_id'] ?? null,
-            words: Arr::only($asked, ['name_en', 'name_ar', 'title_en', 'title_ar', 'about_en', 'about_ar']),
-            look: $asked['look'] ?? null, forUser: $asked['for_user_id'] ?? null, place: $asked['place'] ?? [], terms: (array) $request->input('terms', []),
-        ), $request->user());
+        $asked = ['terms' => (array) $request->input('terms', [])] + $request->validated();
+        [$draft, $problems] = $this->beginnings->asked($office, $asked);
+        $make = fn (): array => $problems === [] ? $this->desk->draft($office, $draft, $request->user()) : [null, $problems];
+        [$deployment, $problems] = isset($asked['proposal']) ? $this->proposals->takeUp($office, $asked['proposal'], $draft->template, $request->user(), $make) : $make();
 
         return $deployment === null ? $this->refused($problems) : response()->json(['data' => $this->answer->whole($deployment, $office, $request->user())], 201);
     }

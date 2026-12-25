@@ -45,7 +45,7 @@ final class OrdersOverTheWireTest extends TestCase
         $one = $this->ask('GET', "/{$id}")->assertOk()->json('data');
         $this->assertSame(['d'.$this->layla->id, 'ai', 'Layla', 'محللة مالية'], [$one['who']['id'], $one['who']['being'], $one['who']['name'], $one['who']['title_ar']]);
         $this->assertSame(['queued', 'open', 'What was earned?', 'u'.$this->insider->id, 'human', 'u'.$this->owner->id], [$one['stage'], $one['task_state'], $one['input']['question'], $one['asked_by']['id'], $one['asked_by']['being'], $one['responsible']['id']]);
-        $this->assertSame(['redirect', 'reassign', 'pause', 'cancel', 'add_part', 'needs'], $one['may']);
+        $this->assertSame(['redirect', 'reassign', 'pause', 'attach', 'cancel', 'add_part', 'needs'], $one['may']);
         $this->assertSame([1, 'order.given', null], [count($one['aims']), $one['trail'][0]['type'], $one['run']]);
 
         $paused = $this->ask('POST', "/{$id}/pause", ['seen' => $one['seen'], 'why' => 'Not today'])->assertOk()->json('data');
@@ -157,7 +157,7 @@ final class OrdersOverTheWireTest extends TestCase
 
         // Whoever has it carries it through without the right to give work to others.
         $theirs = $this->given($reads, ['title' => 'Call the bank']);
-        $this->ask('GET', "/{$theirs->id}", [], $reads)->assertJsonPath('data.may', ['pause', 'start', 'finish']);
+        $this->ask('GET', "/{$theirs->id}", [], $reads)->assertJsonPath('data.may', ['pause', 'start', 'finish', 'accept', 'decline', 'ask_back', 'attach', 'done_outside']);
         $this->ask('POST', "/{$theirs->id}/start", ['seen' => 1], $reads)->assertOk();
         $this->ask('POST', "/{$theirs->id}/finish", ['seen' => 2, 'done' => 'Called'], $reads)->assertOk()->assertJsonPath('data.stage', 'closed');
 

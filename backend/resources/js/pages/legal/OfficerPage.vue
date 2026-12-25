@@ -14,6 +14,7 @@ import OfficerMayDo from '../../components/legal/officer/OfficerMayDo.vue';
 import OfficerRuns from '../../components/legal/officer/OfficerRuns.vue';
 import OfficerSuggestions from '../../components/legal/officer/OfficerSuggestions.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import WhoWorksOn from '../../components/workforce/shared/WhoWorksOn.vue';
 import { legalOfficer as api } from '../../api/endpoints.js';
 import { said } from '../../lib/legalDuty.js';
 import { useEntityResource, useLegalEntity } from '../../composables/useLegalScope.js';
@@ -36,6 +37,7 @@ function changed() {
 
 <template>
   <LegalPage :title="t('legal.officer.title')" :subtitle="t('legal.officer.subtitle')" entity>
+    <WhoWorksOn kind="officer" which="legal" :entity="entityId" />
     <ResourceState :resource="officer" :rows="6">
       <OfficerLeave :entity="entityId" :standing="standing" :meta="meta" @changed="changed" />
       <OfficerSuggestions v-if="standing.leave !== null" :key="entityId" :entity="entityId" @decided="officer.load()" />

@@ -13,6 +13,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceOrder;
+use App\Models\WorkforcePerson;
 use App\Models\WorkforceQualityRule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -186,6 +187,23 @@ final class AuditingTest extends TestCase
         $waits = $this->reviewsOf($finished)->sole();
         self::assertNull($waits->reviewer_deployment_id);
         self::assertNotNull($waits->reviewer_user_id);
+    }
+
+    #[Test]
+    public function a_look_that_waits_for_a_colleague_whose_last_day_is_over_is_asked_of_whoever_reviews_now(): void
+    {
+        [$first, $next] = array_map(fn (): User => $this->userWith([P::STRATEGY_VIEW, P::WORKFORCE_VIEW, P::WORKFORCE_REVIEW], [$this->books['ours']->id]), [0, 1]);
+        $order = $this->done(self::found(), order: ['risk' => 'sensitive', 'reviewer_user_id' => $first->id]);
+        self::assertSame((int) $first->id, (int) $this->reviewsOf($order)->sole()->reviewer_user_id);
+        $this->pastTheDoors(function () use ($first, $next, $order): void {
+            WorkforcePerson::query()->updateOrCreate(['office_id' => $order->office_id, 'user_id' => $first->id], ['part' => 'reviewer', 'from_on' => now()->subMonth()->toDateString(), 'until_on' => now()->subDays(2)->toDateString()]);
+            $order->forceFill(['reviewer_user_id' => $next->id, 'reviewer_deployment_id' => null])->save();
+        });
+
+        // They reach the company as before, and belong to the office no more.
+        $this->travel(20)->minutes();
+        $this->artisan('premier:workforce-quality')->assertSuccessful();
+        self::assertSame((int) $next->id, (int) $this->reviewsOf($order)->sole()->reviewer_user_id);
     }
 
     #[Test]

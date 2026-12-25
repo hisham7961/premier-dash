@@ -11,12 +11,14 @@ use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Offices\OfficeClock;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Staff\Foreseen;
+use App\Domain\Workforce\Staff\Handover;
 use App\Domain\Workforce\Staff\StaffDesk;
 use App\Domain\Workforce\Staff\StaffMoves;
 use App\Domain\Workforce\Staff\Template;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Domain\Workforce\Staff\Terms;
 use App\Domain\Workforce\Staff\WorksToday;
+use App\Domain\Workforce\Studio\Comparison;
 use App\Http\Support\Refusal;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
@@ -37,7 +39,11 @@ final readonly class StaffAnswer
     public const WORDS = 'workforce_staff';
 
     /** What a row of employees needs beside itself. @var list<string> */
-    public const ROW = ['employee.assistantOf', 'department', 'managerPerson', 'managerEmployee.employee', 'reviewerPerson', 'reviewerEmployee.employee', 'responsible', 'version'];
+    public const ROW = [
+        'employee.assistantOf', 'department', 'managerEmployee.employee', 'reviewerEmployee.employee', 'version',
+        // Whoever is named is asked whether they still reach the office.
+        'managerPerson.role', 'managerPerson.permissionOverrides', 'reviewerPerson.role', 'reviewerPerson.permissionOverrides', 'responsible.role', 'responsible.permissionOverrides',
+    ];
 
     public function __construct(private StaffDesk $desk, private SkillCatalogue $skills, private Schedules $schedules, private OfficeClock $clock, private WorksToday $today) {}
 
@@ -118,7 +124,8 @@ final readonly class StaffAnswer
             'skills' => $held === null ? [] : $this->holds(Terms::read($held->terms), $office),
             'leads' => WorkforceDepartment::query()->where('lead_deployment_id', $one->id)->orderBy('position')->get()->map(self::named(...))->all(),
             'manages' => $others('manager_deployment_id'), 'reviews' => $others('reviewer_deployment_id'),
-            'open_orders' => $this->desk->openOrders($one)->count(),
+            // What it reviews before it is finished goes to another one as well before it retires.
+            'open_orders' => $this->desk->openOrders($one)->count(), 'in_hand' => Handover::inHandOf($one)->count(), 'to_review' => Handover::reviewedBy($one)->count(),
             'next_turn' => $one->isAtWork() ? $this->schedules->next($one)?->format(DATE_ATOM) : null,
         ];
     }
@@ -132,9 +139,9 @@ final readonly class StaffAnswer
             'approved_by' => self::person($one->approver), 'approved_at' => $one->approved_at?->toIso8601String(), 'effective_at' => $one->effective_at?->toIso8601String(),
             'may' => [
                 ...($one->state === WorkforceDeploymentVersion::DRAFT && OfficesInReach::holdsFor($reader, P::WORKFORCE_STAFF, $office) ? ['write'] : []),
-                ...array_values(array_filter(StaffMoves::OF_A_VERSION[$one->state], static fn (string $to): bool => array_any(StaffMoves::takes($one->state, $to), static fn (string $permission): bool => OfficesInReach::holdsFor($reader, $permission, $office))
-                    // Whoever wrote in it, or may not give its level, is not offered to approve it.
-                    && ($to !== WorkforceDeploymentVersion::APPROVED || (! in_array((int) $reader->id, [(int) $one->made_by, ...array_map(intval(...), $one->written_by)], true) && StaffDesk::mayGiveItsLevel($one, $office, $reader))))),
+                ...array_values(array_filter(StaffMoves::OF_A_VERSION[$one->state], fn (string $to): bool => array_any(StaffMoves::takes($one->state, $to), static fn (string $permission): bool => OfficesInReach::holdsFor($reader, $permission, $office))
+                    // Whoever wrote in it, or may not give its level or approve in its field, is not offered to approve it.
+                    && ($to !== WorkforceDeploymentVersion::APPROVED || (! in_array((int) $reader->id, $one->writers(), true) && $this->desk->mayApproveSuch($one, $office, $reader))))),
             ],
         ];
     }
@@ -164,7 +171,7 @@ final readonly class StaffAnswer
     private function terms(array $stored, WorkforceOffice $office, User $reader): array
     {
         $terms = Terms::whole($stored);
-        $reads = array_any([P::WORKFORCE_STAFF, P::WORKFORCE_APPOINT, P::WORKFORCE_GOVERN], static fn (string $one): bool => OfficesInReach::holdsFor($reader, $one, $office));
+        $reads = Comparison::readsInstructions($office, $reader);
 
         return array_replace($terms, [
             'instructions' => $reads ? $terms['instructions'] : null, 'has_instructions' => $terms['instructions'] !== null,
@@ -188,8 +195,13 @@ final readonly class StaffAnswer
         }, array_keys($terms->skills));
     }
 
+    public function trialOf(WorkforceDeploymentVersion $one): Trial
+    {
+        return $this->desk->trial($one);
+    }
+
     /** @return array{passed: bool|null, covers: list<string>, at: string|null, why: string|null} */
-    private static function trial(Trial $trial): array
+    public static function trial(Trial $trial): array
     {
         return ['passed' => $trial->passed, 'covers' => $trial->covers, 'at' => $trial->at?->format(DATE_ATOM), 'why' => $trial->why];
     }
@@ -232,10 +244,15 @@ final readonly class StaffAnswer
         ];
     }
 
-    /** @return array<string, mixed> */
-    public function colleague(WorkforcePerson $one, WorkforceOffice $office, User $reader): array
+    /**
+     * @param  bool  $behind  whether something is still theirs, which is asked of one and not of a list
+     * @return array<string, mixed>
+     */
+    public function colleague(WorkforcePerson $one, WorkforceOffice $office, User $reader, bool $behind = false): array
     {
-        $here = $one->isHereOn($this->clock->today($office)->toDateString());
+        $today = $this->clock->today($office)->toDateString();
+        $here = $one->isHereOn($today);
+        $left = $one->hasLeftBy($today);
         $stands = $here ? $one->standsAs() : null;
 
         return [
@@ -243,14 +260,14 @@ final readonly class StaffAnswer
             'department' => self::named($one->department), 'manager' => self::person($one->manager),
             // Said by themselves, or not known.
             'standing' => $stands, 'standing_until' => $stands === null || $stands === 'available' ? null : $one->standing_until?->toIso8601String(), 'standing_at' => $stands === null ? null : $one->standing_at?->toIso8601String(),
-            'from_on' => $one->from_on?->toDateString(), 'until_on' => $one->until_on?->toDateString(), 'here' => $here,
+            'from_on' => $one->from_on?->toDateString(), 'until_on' => $one->until_on?->toDateString(), 'here' => $here, 'begins_later' => ! $here && ! $left,
             // Whoever lost a book since still stands in the list, and may no longer be given anything.
             'reaches_the_office' => OfficesInReach::reaches($one->user, $office),
             'lock_version' => $one->lock_version,
             'may' => array_keys(array_filter([
                 'stand' => $here && (int) $one->user_id === (int) $reader->id,
-                'change' => $here && OfficesInReach::holdsFor($reader, P::WORKFORCE_STAFF, $office),
-                'leave' => $here && OfficesInReach::holdsFor($reader, P::WORKFORCE_APPOINT, $office),
+                'change' => ! $left && OfficesInReach::holdsFor($reader, P::WORKFORCE_STAFF, $office),
+                'leave' => ($here || ($left && $behind)) && OfficesInReach::holdsFor($reader, P::WORKFORCE_APPOINT, $office),
             ])),
         ];
     }

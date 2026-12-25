@@ -1,1 +1,20 @@
-export default [];
+export default [
+    { id: 'workforce.organisation', to: '/workforce/organisation', key: 'organisation', group: 'headquarters',
+        component: () => import('../../../pages/workforce/people/OrganisationPage.vue'),
+    },
+    { id: 'workforce.employees', to: '/workforce/employees', key: 'employees', group: 'workforce', takes: ['department', 'role'],
+        component: () => import('../../../pages/workforce/people/EmployeesPage.vue'),
+    },
+    { id: 'workforce.employee', to: '/workforce/employees/:deployment(\\d+)', key: 'employee', within: 'workforce.employees',
+        component: () => import('../../../pages/workforce/people/EmployeePage.vue'),
+    },
+    { id: 'workforce.people', to: '/workforce/people', key: 'people', group: 'workforce', takes: ['department'],
+        component: () => import('../../../pages/workforce/people/PeoplePage.vue'),
+    },
+    { id: 'workforce.person', to: '/workforce/people/:person(\\d+)', key: 'person', within: 'workforce.people',
+        component: () => import('../../../pages/workforce/people/PersonPage.vue'),
+    },
+    { id: 'workforce.mine', to: '/workforce/my-work', key: 'myWork', group: 'operations', of: 'mine',
+        component: () => import('../../../pages/workforce/people/MyWorkPage.vue'),
+    },
+];

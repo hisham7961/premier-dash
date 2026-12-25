@@ -250,6 +250,14 @@ an answer came back. A routing profile can also say what one request may cost at
 An answer kept before whom it names was written down beside it is not handed to a model again while names are
 withheld. The reader keeps it; a question that builds on such an answer is best asked again in full.
 
+### The studio of an office
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Templates an office keeps open | 200 | `Templates::MOST` | A new one is refused with the number until one is closed |
+| People named to approve one field | 10 | `Approvers::MOST` | The next one is refused with the number |
+| Proposals of staff shown at once | 8 | `Proposals::MOST` | Those that weigh less are told by their number |
+
 ### Work in an office of the workforce
 
 How deep it is divided, its attempts, time, pages and tokens stand with the ceilings of an employee, further down.
@@ -468,6 +476,8 @@ A version of an employee may ask for less and never for more. Lowered here, a ce
 | Length and depth of a house somebody arranges | 40 m | `LayoutBody::LONG` | The draft is refused in words |
 | Days a room stands empty before it is given back | 30 | `LayoutPlanner::EMPTY_DAYS` | The room goes, never one kept by hand |
 | Rooms an office keeps to use them again | 60 | `RoomSetDesk::MOST` | One has to be removed first |
+| People and employees of the past shown with an organisation | 100 each | `OrganisationController::FORMER` | The latest are shown, and how many there are is said |
+| Employees named beside a task, decision or specialist | 12 | `WhoWorksOn::MOST` | The first are shown |
 | Counted before a share is given for a measure | 20 | `QualityRules::LEAST_COUNTED` | The counts are shown and no share. An office may ask for more, or for no less than ten |
 | Cases of a kind before a model is called good enough for it | 30 | `ModelFit::LEAST_CASES` | It says that it cannot say |
 | How long an evaluation of a model speaks for it | 180 days | `ModelFit::MOST_DAYS` | The same |
