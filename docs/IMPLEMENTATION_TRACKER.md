@@ -454,7 +454,7 @@ of the owner, and the slow answers. Its gate is `docs/pre-v5-review/READINESS_DE
 | M7, strategy and portfolio | Plans in versions, goals from the engines, analyses, the group and its capital | `0d5ac4c9`, `f5b8fbf2` | Finished: built, read by somebody else, repaired and joined | Nothing |
 | M8, board and memory | Voices that disagree on record, a decision for one version, its outcome measured later | `1b7214a5` | Finished: built, read by somebody else, repaired and joined | Words by a model need a key and a budget |
 | M9, office and one interface | Briefs, the meeting, the inbox, the strategy adviser with its mandate, one workspace, every page on web and phone | `794ec963`, `838e1e23`, and on the phone `1dfaf470`, `9e4aa6d2`, `aad31877`, `a9d95b0e`, `cc50a6cf`, `94cfe3ec`, `8962820e`, `4040791e`, `34f052fc`, `096b0873` | Finished: built, read by somebody else, repaired and joined | Trying it on real phones |
-| M10, release verification | Isolation, threats, what a profile changes, speed, there and back, the pages looked at, the one full round | `88be2002`, `2d9ee482`, `befc9c25`, `1e156d55`, `91bf67d6`, and where the pieces meet `19c284d8`, `b7e575f1`, `33ee8ff3`, `432e2086`, `5bafdac3`, ⟨eyes⟩ | ⟨state⟩ | Merging and deploying are the owner's to order |
+| M10, release verification | Isolation, threats, what a profile changes, speed, there and back, the pages looked at, the one full round | `88be2002`, `2d9ee482`, `befc9c25`, `1e156d55`, `91bf67d6`, and where the pieces meet `19c284d8`, `b7e575f1`, `33ee8ff3`, `432e2086`, `5bafdac3`, the pages looked at `f50de1be`, `bc623568`, `47ad3395`, `40fc508e`, `04833e96`, and the speed `865d51ff` | Finished: built, read by somebody else, repaired and joined | Merging and deploying are the owner's to order |
 
 ### 11.2 The gate of each milestone
 
@@ -485,9 +485,9 @@ A line is written only when the command was run on that commit and its output wa
 
 | Gate | Commit | Day | Passed | Failed | Skipped | Where the output is |
 |---|---|---|---|---|---|---|
-| Before V5 | `d43778c3` | 2026-12-24 | 13,378 of the server, 2,189 of the web, 2,849 of the phone | 0 | 2 of the server, 1 of the phone | run 51520188437 of `ci.yml` |
-| M10, CI | ⟨⟩ | ⟨⟩ | ⟨⟩ | ⟨⟩ | ⟨⟩ | ⟨⟩ |
-| M10, from the release before and back | ⟨⟩ | ⟨⟩ | ⟨⟩ | ⟨⟩ | ⟨⟩ | ⟨⟩ |
+| Before V5 | `d43778c3` | 2026-12-24 | 13,376 of the server, 2,189 of the web, 2,849 of the phone | 0 | 2 of the server, 1 of the phone | run 51520188437 of `ci.yml` |
+| M10, CI | `6e8efe73` | 2026-12-25 | 15,442 of the server, 2,699 of the web, 3,495 of the phone | 0 | 2 of the server, 1 of the phone | run 51740465954 of `ci.yml` |
+| M10, from the release before and back | `6e8efe73` | 2026-12-25 | From `fb44e9e6` and from `d61d8c7` to this release in containers, and the ways back | 0 | 0 | run 51740484812 of `ci.yml`, with `only` set to `upgrade` |
 
 ### 11.4 What nobody does without the owner's word
 

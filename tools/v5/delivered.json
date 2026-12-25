@@ -4806,6 +4806,16 @@
   ],
   "notes": "Paid research has a switch of its own in piece spend."
  },
+ "S30.16": {
+  "state": "tested",
+  "evidence": ".github/workflows/ci.yml (every suite, started by hand on the last commit), docs/IMPLEMENTATION_TRACKER.md (section 11.3: what was run, on which commit, in which run, and what was skipped), docs/pre-v5-review/READINESS_DECISION.md (the same before V5), docs/v5/FINAL_OWNER_REPORT_AR.md (section 2 keeps built, tested and tried in the world apart; section 27 names what was never tried in the world)",
+  "tests": [
+   "the_report_to_the_owner_tells_the_figures_on_record",
+   "every_gate_names_tests_that_are_there",
+   "the_round_counts_what_it_found_and_each_part_of_it_names_tests_that_are_there"
+  ],
+  "remaining": ""
+ },
  "S31.0": {
   "state": "tested",
   "evidence": "docs/pre-v5-review/READINESS_DECISION.md, docs/v5/ARCHITECTURE_AND_REUSE.md, tools/v5/requirements.txt (477 rows), docs/pre-v5-review/EXTERNAL_PREREQUISITES.md",
@@ -4907,6 +4917,16 @@
    "one_engine_answers_whoever_asks",
    "every page says what the server told, in both languages, and leaves no word open"
   ]
+ },
+ "S31.10": {
+  "state": "tested",
+  "evidence": "docs/IMPLEMENTATION_TRACKER.md (section 11: the milestones, the gate of each and the results), docs/v5/IMPLEMENTATION_TRACKER.md, docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md, docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md, docs/v5/FINAL_OWNER_REPORT_AR.md",
+  "tests": [
+   "both_trackers_say_where_every_milestone_stands",
+   "every_gate_names_tests_that_are_there",
+   "the_report_to_the_owner_tells_the_figures_on_record"
+  ],
+  "remaining": ""
  },
  "S32.1": {
   "state": "tested",
@@ -5013,6 +5033,16 @@
    "what_a_company_passed_and_owes_is_worked_out_once_for_each_reader_until_a_record_behind_it_is_another"
   ]
  },
+ "S32.13": {
+  "state": "tested",
+  "evidence": "docs/v5/FINAL_OWNER_REPORT_AR.md, in Arabic, with a part for each of the 26 things section 40 of the directive names and for what section 32 of the specification adds",
+  "tests": [
+   "the_report_to_the_owner_answers_everything_that_was_asked_of_it",
+   "the_report_to_the_owner_tells_the_figures_on_record",
+   "every_document_they_ask_for_is_there_and_says_something"
+  ],
+  "remaining": ""
+ },
  "S33.1": {
   "state": "tested",
   "evidence": "One application, one added entry in the menu, and whatever the release before offered is offered still: backend/tests/Architecture/ReleaseBeforeTest.php, backend/app/Domain/Navigation/Pages/StrategyPages.php, docs/v5/ARCHITECTURE_AND_REUSE.md section 10",
@@ -5058,6 +5088,16 @@
   ],
   "remaining": ""
  },
+ "X35.1": {
+  "state": "tested",
+  "evidence": "docs/IMPLEMENTATION_TRACKER.md (section 11.3: the one full round on one commit), .github/workflows/ci.yml (server, web, phone, Android bundle, images and compose, secrets, advisories, from V4 there and back), docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md (section 1: every page measured over filled tables), scripts/isolation-gate.sh",
+  "tests": [
+   "the_report_to_the_owner_tells_the_figures_on_record",
+   "every_threat_of_the_specification_says_what_holds_and_names_tests_that_are_there",
+   "every_gate_names_tests_that_are_there"
+  ],
+  "remaining": ""
+ },
  "X38.1": {
   "state": "tested",
   "evidence": "docs/v5/RESUME_HERE.md, docs/v5/IMPLEMENTATION_TRACKER.md, tools/v4/lead/setup.sh, tools/v5/lead; every joined piece is pushed to the branch",
@@ -5065,6 +5105,15 @@
    "whoever_goes_on_finds_every_file_they_are_sent_to",
    "both_trackers_say_where_every_milestone_stands"
   ]
+ },
+ "X40.1": {
+  "state": "tested",
+  "evidence": ".github/workflows/ci.yml (reads the repository, sends nothing, merges nothing and deploys nothing), docs/IMPLEMENTATION_TRACKER.md (section 11.4), docs/v5/FINAL_OWNER_REPORT_AR.md (its head and section 25: main is where it was, nothing is deployed, both wait for the owner)",
+  "tests": [
+   "the_pipeline_builds_a_release_and_sends_it_nowhere",
+   "the_report_to_the_owner_answers_everything_that_was_asked_of_it"
+  ],
+  "remaining": ""
  },
  "A1.1": {
   "state": "tested",
@@ -5411,5 +5460,15 @@
    "whatever_the_center_uses_comes_to_no_other_door_than_these"
   ],
   "notes": "The classes of the five decisions and of the nine were run once together. The whole suite is run by the lead at the last joining."
+ },
+ "A6.5": {
+  "state": "tested",
+  "evidence": "The center as it runs on web and phone, with its tests of security, accuracy, isolation and speed: docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md, docs/v5/COMPETITIVE_COMPARISON_AND_FORECASTING.md, docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md, and docs/v5/FINAL_OWNER_REPORT_AR.md in Arabic",
+  "tests": [
+   "every_threat_of_the_specification_says_what_holds_and_names_tests_that_are_there",
+   "the_report_to_the_owner_answers_everything_that_was_asked_of_it",
+   "the_report_to_the_owner_tells_the_figures_on_record"
+  ],
+  "remaining": ""
  }
 }
