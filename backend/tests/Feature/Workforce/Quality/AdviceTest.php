@@ -6,6 +6,7 @@ namespace Tests\Feature\Workforce\Quality;
 
 use App\Domain\Access\Permissions as P;
 use App\Models\WorkforceDeployment;
+use App\Models\WorkforceTrial;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceReview;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -170,6 +171,22 @@ final class AdviceTest extends TestCase
         $kept = $this->callAs($this->insider, 'POST', $this->at('quality/advice/carried-out'), ['note' => $form['note']])->assertCreated()->json('data');
         self::assertSame(['version_begun', 'Version 2 was begun'], [$kept['did']['code'], $kept['did']['en']]);
         self::assertSame("/workforce/studio/versions/{$made['id']}", $kept['to']);
+    }
+
+    #[Test]
+    public function an_advice_to_train_leads_to_the_test_that_was_begun_for_it_and_that_leads_back(): void
+    {
+        $one = $this->analyst();
+        $this->reviewed($one, 'missing_source', 3);
+        $said = collect($this->advice())->firstWhere('kind.code', 'train');
+        self::assertStringStartsWith("/workforce/academy/employees/{$one->id}?advice=", $said['form']);
+        $note = $this->callAs($this->insider, 'GET', $this->at('quality/advice/'.$said['key']))->assertOk()->json('data.note');
+        $this->callAs($this->insider, 'POST', $this->at('quality/advice/carried-out'), ['note' => $note])->assertUnprocessable();
+
+        $trial = $this->pastTheDoors(fn (): WorkforceTrial => WorkforceTrial::query()->create(['office_id' => $one->office_id, 'deployment_id' => $one->id, 'version_id' => $one->version_id, 'asked_by' => $this->insider->id, 'asked_at' => now(), 'digest' => str_repeat('a', 64), 'curriculum' => 'invented', 'curriculum_version' => '1']));
+        $kept = $this->callAs($this->insider, 'POST', $this->at('quality/advice/carried-out'), ['note' => $note])->assertCreated()->json('data');
+        self::assertSame(['trial_begun', "/workforce/academy/trials/{$trial->id}"], [$kept['did']['code'], $kept['to']]);
+        self::assertSame("/workforce/performance/advice?done={$kept['id']}", $this->callAs($this->insider, 'GET', $this->at("academy/trials/{$trial->id}"))->assertOk()->json('data.advice.to'));
     }
 
     #[Test]

@@ -284,6 +284,11 @@ How deep it is divided, its attempts, time, pages and tokens stand with the ceil
 | Time a meeting nobody does anything in stays open | 120 minutes | `premier.workforce.talk.quiet_minutes`, `WORKFORCE_MEETING_QUIET_MINUTES` | It ends and says that nobody ended it |
 | Messages of one thread shown at once | 200 | `MessageList::MOST` | The first 200 are shown |
 | Rows of a page of work | 100 | `OrdersRequest::MOST_ROWS` | Refused with 422 |
+| Words of a paper an office teaches from | 200,000 characters | `Materials::LONGEST` | Refused with 422 |
+| Part of a paper that is told at once | 600 characters | `TaughtPapers::LETTERS` | The part that speaks of what was asked, and a link to the whole |
+| Expected answers of one exercise | 20 | `OwnExercises::MOST_POINTS` | Refused with 422 |
+| Days a test of an employee holds | 365, or fewer where a curriculum of the office says so | `Curricula::HOLDS_DAYS` | Whoever is to begin is tested anew. Whoever works goes on and is shown as due 30 days before |
+| Minutes a test may be under way | 30 | `TrialDesk::LOST_AFTER_MINUTES` | It counts as not run |
 | Projects not finished yet in one office | 60 | `premier.workforce.projects.open`, `WORKFORCE_OPEN_PROJECTS` | A new request is refused until one is finished |
 | Versions of the plan of one project | 30 | `premier.workforce.projects.versions` | The plan is not changed any more |
 | Steps of a plan | 12 | `premier.workforce.ceilings.children` | The plan does not pass |

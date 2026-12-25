@@ -6,6 +6,7 @@ import { openPage } from '../../../testing/openPage.mjs';
 import { strategyCompanies } from '../../../testing/strategy.mjs';
 import { inbox, roundList, work } from '../../../testing/legalWork.mjs';
 import { legalEntities } from '../../../testing/legal.mjs';
+import { NOT_LISTED_YET, employee } from '../../../testing/workforceAcademy.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
 import { methods, whom } from '../../../testing/workforceWork.mjs';
 import { adviceForm, adviceKey } from '../../../testing/workforceQuality.mjs';
@@ -14,9 +15,9 @@ import { PEOPLE_PAGES, oneColleague, organisation, peopleAnswers, whole } from '
 const O = '/workforce/offices/21';
 const open = (path, answers = {}, { locale = 'en', pages = [], permissions } = {}) => openPage(path, {
     locale,
-    answers: { '/auth/me': holderOf([...PEOPLE_PAGES, ...pages], { locale, permissions }), '/workforce/center/offices': { data: workforceOffices() }, ...peopleAnswers(), ...answers },
-    // The list of the server is written once for the whole center, and this goes with it.
-    invented: /\/quality\/advice\/([a-f0-9]{20}|carried-out)$/,
+    // The list of the server is written once for the whole center, and these go with it.
+    invented: new RegExp(`${NOT_LISTED_YET.source}|/quality/advice/([a-f0-9]{20}|carried-out)$`),
+    answers: { [`${O}/academy/employees/13`]: employee(), '/auth/me': holderOf([...PEOPLE_PAGES, ...pages], { locale, permissions }), '/workforce/center/offices': { data: workforceOffices() }, ...peopleAnswers(), ...answers },
 });
 const sent = (page) => page.asked.filter(({ method, path }) => method !== 'GET' && path.startsWith('/workforce/')).map(({ method, path, body }) => [method, path, body]);
 const clean = (text) => text.replace(/[\u2060\u2066-\u2069]/g, '').trim();

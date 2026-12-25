@@ -1,0 +1,41 @@
+<script setup>
+/* The tests of one employee, the last first: of which version, how each ended, and the way to its answers. */
+import OpenableName from '../../OpenableName.vue';
+import StateMark from '../shared/StateMark.vue';
+import TablePager from '../../TablePager.vue';
+import WorkforceRegion from '../WorkforceRegion.vue';
+import { formatDateTime } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { markOf } from '../../../lib/workforce/academy.js';
+import { ref } from 'vue';
+import { useI18n } from '../../../i18n/index.js';
+import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
+
+const props = defineProps({ deployment: { type: Number, required: true } });
+
+const { t, locale } = useI18n();
+const word = (key) => t(`workforce.academy.employee.${key}`);
+const page = ref(1);
+const read = useWorkforceResource((ask) => ask('/academy/trials', { deployment_id: props.deployment, per_page: 10, page: page.value }), { also: () => [page.value] });
+</script>
+
+<template>
+  <WorkforceRegion :title="word('tests')" :resource="read" :is-empty="(answer) => answer.data.length === 0" :empty="word('testsNone')">
+    <ul class="tests">
+      <li v-for="one in read.data.value.data" :key="one.id">
+        <OpenableName :to="`/workforce/academy/trials/${one.id}`"><bdi>{{ formatDateTime(one.asked_at, locale) }}</bdi></OpenableName>
+        <span v-if="one.version">{{ isolateFigures(t('workforce.academy.version', { n: one.version.number })) }}</span>
+        <StateMark :told="markOf('verdict', one.verdict)" />
+      </li>
+    </ul>
+    <TablePager v-if="read.data.value.meta.last_page > 1" :meta="read.data.value.meta" :per-page-options="[10]" @page="(to) => { page = to; }" />
+  </WorkforceRegion>
+</template>
+
+<style scoped>
+.tests { margin: 0; padding: 0; list-style: none; }
+.tests li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 44px; padding: 6px 0; font-size: 14px; border-block-end: 1px solid var(--border); }
+.tests li:last-child { border-block-end: 0; }
+.tests a { font-weight: 600; color: var(--brand-ink); }
+.tests span { color: var(--text-muted); }
+</style>

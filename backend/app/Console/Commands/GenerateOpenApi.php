@@ -487,6 +487,12 @@ final class GenerateOpenApi extends Command
         'api.v1.workforce.mine.preferences.store' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.knowledge.correct' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.knowledge.store' => ['201' => 'Envelope'],
+        'api.v1.workforce.offices.academy.materials.store' => ['201' => 'Envelope'],
+        'api.v1.workforce.offices.academy.exercises.store' => ['201' => 'Envelope'],
+        'api.v1.workforce.offices.academy.curricula.store' => ['201' => 'Envelope'],
+        'api.v1.workforce.offices.academy.lessons.store' => ['201' => 'Envelope'],
+        'api.v1.workforce.offices.academy.trials.store' => ['202' => 'Envelope'],
+        'api.v1.workforce.offices.orders.feedback' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.results.files' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.quality.results.look' => ['201' => 'Envelope'],
         'api.v1.workforce.offices.orders.outcome' => ['201' => 'Envelope'],
@@ -991,6 +997,14 @@ final class GenerateOpenApi extends Command
      * @var list<string>
      */
     private const CONFLICTS = [
+        'api.v1.workforce.offices.academy.curricula.update',
+        'api.v1.workforce.offices.academy.curricula.act',
+        'api.v1.workforce.offices.academy.exercises.update',
+        'api.v1.workforce.offices.academy.exercises.act',
+        'api.v1.workforce.offices.academy.feedback.review',
+        'api.v1.workforce.offices.academy.lessons.update',
+        'api.v1.workforce.offices.academy.lessons.act',
+        'api.v1.workforce.offices.academy.materials.act',
         'api.v1.workforce.offices.deployments.officer',
         'api.v1.workforce.offices.studio.approvers.index',
         'api.v1.workforce.offices.studio.proposals.index',

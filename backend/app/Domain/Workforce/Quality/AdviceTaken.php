@@ -20,6 +20,8 @@ use App\Models\WorkforceEvent;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceOrderNote;
+use App\Models\WorkforceTrial;
+use Closure;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -158,12 +160,28 @@ final readonly class AdviceTaken
             'retire' => $came($one['deployment'], WorkforceDeployment::RETIRED, 'retired'),
             'join' => $came($one['with'], WorkforceDeployment::RETIRED, 'retired'),
             'move_work' => ($moved = $this->movedSince($one, $office, $by)) === 0 ? null : ['did' => 'work_moved', 'done_to_id' => $one['deployment'], 'event_seq' => null, 'count' => $moved],
-            'specialise', 'train' => ($version = WorkforceDeploymentVersion::query()->where('deployment_id', $one['deployment'])->where('made_by', $by->id)->where('created_at', '>=', $one['at'])->orderByDesc('number')->first()) === null ? null
-                : ['did' => 'version_begun', 'done_to_id' => $one['deployment'], 'event_seq' => $told(EventType::VersionStage)->where('deployment_id', $one['deployment'])->where('facts->number', $version->number)->reorder('seq')->first()?->seq, 'count' => $version->number],
+            // The test of the Academy, or a version that was begun after it.
+            'train' => ($trial = WorkforceTrial::query()->where('deployment_id', $one['deployment'])->where('asked_by', $by->id)->where('asked_at', '>=', $one['at'])->orderByDesc('id')->value('id')) === null ? $this->versionSince($one, $by, $told)
+                : ['did' => 'trial_begun', 'done_to_id' => $one['deployment'], 'event_seq' => null, 'count' => (int) $trial],
+            'specialise' => $this->versionSince($one, $by, $told),
             'share' => ($made = WorkforceDeployment::query()->where('office_id', $office->id)->where('created_at', '>=', $one['at'])->whereHas('employee', static fn (Builder $who): Builder => $who->where('kind', WorkforceEmployee::SHARED)->where('template_key', $one['role'])->where('created_by', $by->id))->orderByDesc('id')->first()) === null ? null
                 : ['did' => 'shared_begun', 'done_to_id' => (int) $made->id, 'event_seq' => $told(EventType::DeploymentStage)->where('deployment_id', $made->id)->reorder('seq')->first()?->seq, 'count' => null],
             default => null,
         };
+    }
+
+    /** @param Closure(EventType): Builder<WorkforceEvent> $told @return array{did: string, done_to_id: int, event_seq: int|null, count: int|null}|null */
+    private function versionSince(array $one, User $by, Closure $told): ?array
+    {
+        $version = WorkforceDeploymentVersion::query()->where('deployment_id', $one['deployment'])->where('made_by', $by->id)->where('created_at', '>=', $one['at'])->orderByDesc('number')->first();
+
+        return $version === null ? null : ['did' => 'version_begun', 'done_to_id' => $one['deployment'], 'event_seq' => $told(EventType::VersionStage)->where('deployment_id', $one['deployment'])->where('facts->number', $version->number)->reorder('seq')->first()?->seq, 'count' => $version->number];
+    }
+
+    /** The advice a test of the Academy was begun for, or null. */
+    public static function ofTrial(WorkforceTrial $trial): ?WorkforceAdviceTaken
+    {
+        return WorkforceAdviceTaken::query()->where(['office_id' => $trial->office_id, 'did' => 'trial_begun', 'count' => $trial->id])->first();
     }
 
     private function movedSince(array $one, WorkforceOffice $office, User $by): int

@@ -5,6 +5,7 @@ import WorkBehind from '../../workforce/shared/WorkBehind.vue';
 import CenterRegion from '../CenterRegion.vue';
 import LessonRows from './LessonRows.vue';
 import NothingYet from '../../legal/NothingYet.vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
 import OutcomeFacts from './OutcomeFacts.vue';
 import RowList from '../../legal/RowList.vue';
 import UiButton from '../../UiButton.vue';
@@ -39,9 +40,11 @@ const plans = computed(() => props.one.plans.map((plan, index) => ({ key: `${pla
   <CenterRegion :title="word('lessons')" :subtitle="word('lessonsNote')">
     <template v-if="mayPrepare && isOver" #actions><UiButton size="sm" @click="emit('ask', 'lesson')">{{ t('strategy.board.form.lesson') }}</UiButton></template>
     <LessonRows :lessons="one.lessons" :empty="word('noLessons')" @done="emit('done')" />
+    <OpenableLink v-if="isOver" class="keep" :to="`/workforce/lessons?decision=${one.id}`">{{ t('workforce.academy.lessons.fromDecision') }}</OpenableLink>
   </CenterRegion>
 </template>
 
 <style scoped>
+.keep { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
 .each + .each { margin-block-start: 20px; padding-block-start: 20px; border-block-start: 1px solid var(--border); }
 </style>

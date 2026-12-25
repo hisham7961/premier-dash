@@ -35,7 +35,7 @@ return new class extends Migration
             $table->unique(['office_id', 'note']);
             $table->index(['office_id', 'done_to_id', 'event_seq']);
         });
-        DB::statement("alter table workforce_advice_taken add constraint workforce_advice_taken_said check (kind in ('train', 'specialise', 'join', 'move_work', 'hold', 'retire', 'share') and did in ('version_begun', 'work_moved', 'paused', 'retired', 'shared_begun'))");
+        DB::statement("alter table workforce_advice_taken add constraint workforce_advice_taken_said check (kind in ('train', 'specialise', 'join', 'move_work', 'hold', 'retire', 'share') and did in ('version_begun', 'trial_begun', 'work_moved', 'paused', 'retired', 'shared_begun'))");
     }
 
     public function down(): void

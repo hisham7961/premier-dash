@@ -308,6 +308,7 @@ return [
         'share' => 'مشاركة بين المكاتب',
     ],
     'advice_did' => [
+        'trial_begun' => 'بُدئ اختبار في الأكاديمية',
         'version_begun' => 'بُدئت النسخة :count',
         'work_moved' => 'عدد الأعمال المنقولة: :count',
         'paused' => 'أُوقف مؤقتاً',

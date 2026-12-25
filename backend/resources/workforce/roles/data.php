@@ -50,7 +50,7 @@ return [
         ],
         'goals' => [['Every conclusion names its source', 'أن يذكر كل استنتاج مصدره', 'evidence']],
         'specialist' => 'statistics', 'skills' => ['model_benchmark', 'review_work', 'report_file'],
-        'permissions' => ['dashboard.view', 'ai.use', 'workforce.view_costs', 'reports.view', 'workforce.view', 'workforce.use_ai', 'reports.export'], 'needs' => ['models'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'moderate',
+        'permissions' => ['dashboard.view', 'ai.use', 'workforce.view_costs', 'reports.view', 'workforce.view', 'workforce.use_ai', 'workforce.review', 'reports.export'], 'needs' => ['models'], 'level' => 2, 'rhythm' => 'month', 'risk' => 'moderate',
     ],
     'ai_cost_monitor' => [
         'title' => ['AI Cost Monitor', 'مراقب تكاليف الذكاء الاصطناعي'], 'her' => 'مراقبة تكاليف الذكاء الاصطناعي', 'name' => ['Wafa', 'وفاء'], 'look' => 'w05',

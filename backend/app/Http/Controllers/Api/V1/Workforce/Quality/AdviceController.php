@@ -134,6 +134,7 @@ class AdviceController extends Controller
             'because' => array_map(self::sentences(...), $one->because), 'did' => ['code' => $one->did, 'en' => View::say('advice_did.'.$one->did, 'en', ['count' => (string) $one->count]), 'ar' => View::say('advice_did.'.$one->did, 'ar', ['count' => (string) $one->count])], 'done_to' => Who::employee($staff->get($one->done_to_id)),
             'to' => match ($one->did) {
                 'version_begun' => ($version = WorkforceDeploymentVersion::query()->where('deployment_id', $one->done_to_id)->where('number', $one->count)->value('id')) === null ? null : "/workforce/studio/versions/{$version}",
+                'trial_begun' => "/workforce/academy/trials/{$one->count}",
                 default => "/workforce/employees/{$one->done_to_id}?part=history",
             },
             'by' => Who::person($people->get($one->by_user_id)), 'advised_at' => $one->advised_at->toIso8601String(), 'at' => $one->at->toIso8601String(),

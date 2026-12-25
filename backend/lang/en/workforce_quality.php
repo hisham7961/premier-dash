@@ -308,6 +308,7 @@ return [
         'share' => 'Share between offices',
     ],
     'advice_did' => [
+        'trial_begun' => 'A test in the Academy was begun',
         'version_begun' => 'Version :count was begun',
         'work_moved' => ':count pieces of work were moved',
         'paused' => 'Paused',
