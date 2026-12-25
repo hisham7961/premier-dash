@@ -45,7 +45,8 @@ final class PerformanceController extends Controller
     public function index(PerformanceRequest $request, WorkforceOffice $office): JsonResponse
     {
         [$from, $until] = $this->days($request, $office);
-        $staff = WorkforceDeployment::query()->with(['employee', 'department', 'version'])->where('office_id', $office->id)->whereNotNull('version_id')->orderBy('department_id')->orderBy('id')->get();
+        $staff = WorkforceDeployment::query()->with(['employee', 'department', 'version'])->where('office_id', $office->id)->whereNotNull('version_id')
+            ->when($request->validated('department'), static fn ($of, mixed $department) => $of->where('department_id', (int) $department))->orderBy('department_id')->orderBy('id')->get();
         $all = $this->measures->records($office, $staff->pluck('id')->map(static fn (mixed $one): int => (int) $one)->all(), $from, $until);
         $load = self::load($office, null);
         $costs = $this->costs($request->user(), $office, $from, $until);
@@ -121,7 +122,7 @@ final class PerformanceController extends Controller
     {
         $today = $this->clock->today($office);
 
-        return [$request->validated('from') ?? $today->subDays(self::DAYS - 1)->toDateString(), $request->validated('until') ?? $today->toDateString()];
+        return [$request->validated('from') ?? $today->subDays((int) ($request->validated('days') ?? self::DAYS) - 1)->toDateString(), $request->validated('until') ?? $today->toDateString()];
     }
 
     private function version(WorkforceDeployment $of, mixed $asked): ?int

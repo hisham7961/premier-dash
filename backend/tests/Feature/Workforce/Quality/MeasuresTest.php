@@ -148,6 +148,14 @@ final class MeasuresTest extends TestCase
         // No measure of a person is anywhere: whoever is told of here is an AI employee.
         self::assertSame(['ai'], array_values(array_unique(array_column(array_column($said['staff'], 'who'), 'being'))));
 
+        // So many days until today, today among them, and one department alone.
+        $month = $this->callAs($this->insider, 'GET', $this->at('performance?days=30&department='.$this->analyst->department_id))->assertOk()->json('data');
+        self::assertSame(29, (int) CarbonImmutable::parse($month['from'])->diffInDays($month['until']));
+        self::assertSame($this->callAs($this->insider, 'GET', $this->at('performance'))->json('data.until'), $month['until']);
+        self::assertContains('d'.$this->analyst->id, array_column(array_column($month['staff'], 'who'), 'id'));
+        self::assertSame([], $this->callAs($this->insider, 'GET', $this->at('performance?department=999999'))->assertOk()->json('data.staff'));
+        $this->callAs($this->insider, 'GET', $this->at('performance?days=30&from=2027-07-01&until=2027-07-31'))->assertStatus(422);
+
         $this->callAs($this->stranger, 'GET', $this->at('performance'))->assertNotFound();
         $this->callAs($this->stranger, 'GET', "/api/v1/workforce/offices/{$this->theirsOffice->id}/performance/{$this->analyst->id}")->assertNotFound();
         $this->callAs($this->insider, 'GET', $this->at('performance?from=2020-01-01&until=2027-07-31'))->assertStatus(422);

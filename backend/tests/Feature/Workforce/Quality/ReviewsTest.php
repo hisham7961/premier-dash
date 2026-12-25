@@ -8,6 +8,7 @@ use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Quality\CheckList;
 use App\Domain\Workforce\Skills\SkillResult;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ChecksWork;
 use Tests\TestCase;
@@ -93,6 +94,12 @@ final class ReviewsTest extends TestCase
         $shown = $this->callAs($this->insider, 'GET', $this->at("quality/reviews/{$review->id}"))->assertOk()->json('data');
         self::assertSame([[], 'asked_for_it_themselves'], [$shown['may'], $shown['why_not'][0]['code']]);
         self::assertSame('120.500', $shown['result']['content']['figures'][0]['value'] ?? $shown['result']['content']['figures'][0]['figure']['value'] ?? null);
+        // A result is told here as on its own page, so that one part of the screen draws both.
+        self::assertSame(
+            array_intersect_key($this->callAs($this->insider, 'GET', $this->at("results/{$shown['result']['id']}"))->assertOk()->json('data'), $shown['result']['content']),
+            $shown['result']['content'],
+        );
+        self::assertArrayHasKey('text_ar', $shown['result']['content']['answer'][0]);
         $this->give($this->insider, $review, 'accepted')->assertForbidden()->assertJsonPath('problems.0', 'asked_for_it_themselves');
 
         $reader = $this->reviewerOf($review);
@@ -171,7 +178,21 @@ final class ReviewsTest extends TestCase
         self::assertSame([$review->id], array_column($this->callAs($reader, 'GET', '/api/v1/workforce/mine/reviews')->assertOk()->json('data'), 'id'));
         self::assertSame([], $this->callAs($this->insider, 'GET', '/api/v1/workforce/mine/reviews')->json('data'));
         self::assertSame([$review->id], array_column($this->callAs($reader, 'GET', $this->at('quality/reviews?reviewer=me&state=waiting'))->json('data'), 'id'));
+        self::assertEquals(['total' => 1, 'page' => 1, 'per_page' => 1, 'last_page' => 1], $this->callAs($reader, 'GET', $this->at('quality/reviews?per_page=1'))->json('meta'));
         $this->callAs($reader, 'GET', $this->at('quality'))->assertOk()->assertJsonPath('data.waiting.mine', 1)->assertJsonPath('data.needs_a_look.0.id', $review->id);
+    }
+
+    #[Test]
+    public function what_waits_for_the_reader_comes_before_what_has_waited_longer_for_somebody_else(): void
+    {
+        $first = $this->reviewsOf($this->done(self::found(), order: ['risk' => 'sensitive']))->sole();
+        $second = $this->reviewsOf($this->done(self::found(), order: ['risk' => 'sensitive']))->sole();
+        $reader = $this->reviewerOf($second);
+        DB::table('workforce_reviews')->where('id', $first->id)->update(['reviewer_user_id' => $this->insider->id]);
+
+        self::assertNotSame($this->insider->id, $reader->id);
+        self::assertSame([$second->id, $first->id], array_column($this->callAs($reader, 'GET', $this->at('quality'))->assertOk()->json('data.needs_a_look'), 'id'));
+        self::assertSame([$first->id, $second->id], array_column($this->callAs($this->insider, 'GET', $this->at('quality'))->assertOk()->json('data.needs_a_look'), 'id'));
     }
 
     #[Test]

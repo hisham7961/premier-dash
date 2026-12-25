@@ -49,7 +49,7 @@ final class ReviewsController extends Controller
             ->when($who !== null && $who !== 'me', static fn ($of) => $of->where($who[0] === 'd' ? 'reviewer_deployment_id' : 'reviewer_user_id', (int) substr((string) $who, 1)))
             ->orderByRaw("state = 'waiting' desc")->orderByDesc('id')->paginate((int) ($said['per_page'] ?? 25));
 
-        return response()->json(['data' => WorkforceReviewView::lines($page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage()]]);
+        return response()->json(['data' => WorkforceReviewView::lines($page->items()), 'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'per_page' => $page->perPage(), 'last_page' => $page->lastPage()]]);
     }
 
     public function show(Request $request, WorkforceOffice $office, int $review): JsonResponse

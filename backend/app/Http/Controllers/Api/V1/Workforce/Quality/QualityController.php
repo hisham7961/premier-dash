@@ -58,7 +58,9 @@ final class QualityController extends Controller
             'results' => WorkforceCheck::query()->where('office_id', $office->id)->where('moment', 'after')->where('created_at', '>=', $since)->distinct()->count('deliverable_id'),
             'checks' => $checks->map(static fn (object $one): array => ['key' => $one->key, ...View::check($one->key), 'made' => (int) $one->made, 'failed' => (int) $one->failed])->values()->all(),
             'issues' => $issues->map(static fn (int $n, string $issue): array => View::word('issues', $issue) + ['count' => $n])->values()->all(),
-            'needs_a_look' => View::lines($reviews()->with(View::WITH)->where('state', WorkforceReview::WAITING)->orderBy('created_at')->orderBy('id')->limit(10)->get()),
+            'needs_a_look' => View::lines($reviews()->with(View::WITH)->where('state', WorkforceReview::WAITING)
+                // What waits for the reader comes first, and then whatever has waited longest.
+                ->orderByRaw('(reviewer_user_id is not distinct from ?) desc', [$request->user()->id])->orderBy('created_at')->orderBy('id')->limit(10)->get()),
             'may' => array_keys(array_filter(['review' => OfficesInReach::holdsFor($request->user(), Permissions::WORKFORCE_REVIEW, $office), 'change_rules' => OfficesInReach::holdsFor($request->user(), Permissions::WORKFORCE_GOVERN, $office)])),
         ]]);
     }

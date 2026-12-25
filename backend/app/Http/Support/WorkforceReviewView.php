@@ -26,6 +26,9 @@ final class WorkforceReviewView
 {
     private const WORDS = 'workforce_quality.';
 
+    /** What a result says, as its own page has it. */
+    private const CONTENT = ['asked', 'answer', 'parts', 'figures', 'tables', 'findings', 'sources', 'coverage', 'unknown', 'assumptions', 'advice', 'made', 'words'];
+
     public const WITH = ['reviewer:id,name', 'reviewingEmployee.employee', 'reviewingEmployee.department', 'worker.employee', 'worker.department', 'reportsTo:id,name'];
 
     /**
@@ -57,8 +60,8 @@ final class WorkforceReviewView
             'may' => array_keys(array_filter(['give' => $isOpen, 'set_aside' => $isOpen && $review->kind === WorkforceReview::DUE && $mayPutAside !== [] && OfficesInReach::holdsFor($reader, Permissions::WORKFORCE_GOVERN, $office)])),
             'why_not' => $review->state === WorkforceReview::WAITING ? Refusal::sentences($why, 'workforce_quality') : [],
             'verdicts' => self::named('verdicts', WorkforceReview::VERDICTS[$review->kind]),
-            'result' => self::result($made, true),
-            'beside' => $beside === null ? null : self::result($beside, true) + ['made_by' => Who::employee($beside->deployment), 'order' => self::orderOf((int) $beside->order_id, (int) $office->id, self::titles(collect([$beside->order_id])))],
+            'result' => self::result($made, $reader),
+            'beside' => $beside === null ? null : self::result($beside, $reader) + ['made_by' => Who::employee($beside->deployment), 'order' => self::orderOf((int) $beside->order_id, (int) $office->id, self::titles(collect([$beside->order_id])))],
             'beside_is_hidden' => $review->beside_id !== null && $beside === null,
             'differences' => $beside === null ? [] : Contradictions::sideBySide($result, WorkResult::read($beside->content)),
             'checks' => self::checks(WorkforceCheck::query()->where('deliverable_id', $made->id)->orderByDesc('id')->get()->unique('key')),
@@ -84,7 +87,7 @@ final class WorkforceReviewView
         return [
             'order' => self::orderOf((int) $order->id, (int) $office->id, self::titles(collect([$order->id]))) + ['stage' => $order->stage->value, 'look_on' => $order->look_on?->toDateString(), 'expected_outcome' => $order->expected_outcome],
             'before' => self::checks($before->where('gate', $before->last()?->gate)),
-            'results' => $results->map(static fn (WorkforceDeliverable $one): array => self::result($one, false) + [
+            'results' => $results->map(static fn (WorkforceDeliverable $one): array => self::result($one) + [
                 'checks' => self::checks($checks->where('deliverable_id', $one->id)->sortByDesc('id')->unique('key')),
                 'reviews' => self::lines($reviews->where('deliverable_id', $one->id)),
             ])->all(),
@@ -162,9 +165,9 @@ final class WorkforceReviewView
     }
 
     /** @return array<string, mixed> */
-    private static function result(WorkforceDeliverable $made, bool $whole): array
+    private static function result(WorkforceDeliverable $made, ?User $reader = null): array
     {
-        return ['id' => (int) $made->id, 'number' => $made->number, 'form' => $made->form, 'state' => $made->state, 'made_at' => $made->created_at?->toIso8601String(), 'model' => $made->model, 'to' => self::page('results', (int) $made->id, (int) $made->office_id)] + ($whole ? ['content' => WorkResult::read($made->content)->toArray()] : []);
+        return ['id' => (int) $made->id, 'number' => $made->number, 'form' => $made->form, 'state' => $made->state, 'made_at' => $made->created_at?->toIso8601String(), 'model' => $made->model, 'to' => self::page('results', (int) $made->id, (int) $made->office_id)] + ($reader !== null ? ['content' => array_intersect_key(WorkforceWorkView::whole($made, $reader), array_flip(self::CONTENT))] : []);
     }
 
     private static function page(string $of, int $id, int $office): string
