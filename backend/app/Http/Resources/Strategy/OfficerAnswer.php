@@ -89,6 +89,7 @@ final readonly class OfficerAnswer
             'proposed_at' => $one->created_at?->toIso8601String(),
             'decided_by' => $one->decidedBy?->name,
             'decided_at' => $one->decided_at?->toIso8601String(),
+            'refused_because' => $one->state === StrategyOfficerMandate::REFUSED ? $one->approval?->decision_note : null,
             'ended_by' => $one->endedBy?->name,
             'ended_at' => $one->ended_at?->toIso8601String(),
             'approval' => ! $waits ? null : [

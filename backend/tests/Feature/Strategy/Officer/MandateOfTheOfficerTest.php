@@ -122,7 +122,7 @@ final class MandateOfTheOfficerTest extends TestCase
         $third = $ask('drafts');
         $this->callAs($this->second, 'POST', $this->officer('mandates/'.$second['id'].'/approve'), ['digest' => $second['approval']['digest']])->assertUnprocessable();
         $this->callAs($this->second, 'POST', $this->officer('mandates/'.$third['id'].'/refuse'), ['digest' => $third['approval']['digest']])->assertUnprocessable()->assertJsonValidationErrors('note');
-        $this->callAs($this->second, 'POST', $this->officer('mandates/'.$third['id'].'/refuse'), ['digest' => $third['approval']['digest'], 'note' => 'No'])->assertOk()->assertJsonPath('data.state.key', 'refused');
+        $this->callAs($this->second, 'POST', $this->officer('mandates/'.$third['id'].'/refuse'), ['digest' => $third['approval']['digest'], 'note' => 'No'])->assertOk()->assertJsonPath('data.state.key', 'refused')->assertJsonPath('data.refused_because', 'No');
         $fourth = $this->mandate(['duties' => ['briefs' => 'off']]);
 
         $this->assertSame([[$first->id, 'replaced'], [$second['id'], 'withdrawn'], [$third['id'], 'refused'], [$fourth->id, 'in_force']], $this->unattended($this->ours, fn (): array => StrategyOfficerMandate::query()->orderBy('version')->get()

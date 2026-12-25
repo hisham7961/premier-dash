@@ -76,7 +76,7 @@ export default {
             responsible: 'المسؤول عنه', responsibleGone: 'لم يعد يحق له أن يدير المركز. سمِّ شخصًا آخر في تفويض جديد.',
             until: 'يسري حتى', untilOpen: 'بلا يوم أخير', hears: 'يصل التذكير إلى', administrators: 'من يدير المركز لهذه الشركة',
             quiet: 'لا تذكير', quietHours: 'من {from} إلى {to}', neverQuiet: 'قد يصل التذكير في أي ساعة',
-            approved: 'اعتمده', proposedBy: 'طلبه', because: 'السبب', decided: '{who}، {when}', expires: 'يسري الطلب حتى',
+            approved: 'اعتمده', proposedBy: 'طلبه', because: 'السبب', refusedBy: 'رفضه', refusedBecause: 'سبب الرفض', decided: '{who}، {when}', expires: 'يسري الطلب حتى',
             limits: { steps_a_day: 'أقصى عدد للأعمال في اليوم', minutes_a_day: 'أقصى دقائق العمل في اليوم', tasks_a_day: 'أقصى عدد للمهام التي يفتحها في اليوم', remind_after_days: 'الأيام قبل أن يذكّر أحدًا' },
             approve: 'اعتماد', approveBody: 'من الآن يعمل المستشار لهذه الشركة ضمن هذه الحدود.', isInForce: 'التفويض سارٍ.',
             refuse: 'رفض', refuseBody: 'يبقى ما كان ساريًا قائمًا.', refused: 'رُفض التفويض.', note: 'ملاحظة', why: 'السبب',

@@ -334,6 +334,32 @@ void main() {
     expect(_sent(own).single.path, '$_at/mandates/5/withdraw');
   });
 
+  testWidgets('a mandate that was refused says by whom and why, and is not told as approved', (
+    tester,
+  ) async {
+    final screen = await _open(
+      tester,
+      'strategy.officer',
+      at: {'mandate': '4'},
+      answers: {
+        '$_at/mandates/4': {
+          'data': {
+            ...mapOf(_oneMandate(4)['data']),
+            'state': {'key': 'refused', 'en': 'Refused', 'ar': 'مرفوض'},
+            'decided_by': 'Noura Invented',
+            'refused_because': 'Too much at once',
+          },
+        },
+      },
+    );
+
+    expect(screen.says('Refused by'), isTrue);
+    expect(screen.says('Noura Invented'), isTrue);
+    expect(screen.says('Why it was refused'), isTrue);
+    expect(screen.says('Too much at once'), isTrue);
+    expect(screen.says('Approved by'), isFalse);
+  });
+
   testWidgets(
     'a mandate in force says at its own address that its day has passed, or that the adviser rests',
     (tester) async {

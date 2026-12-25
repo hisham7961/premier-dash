@@ -14046,6 +14046,7 @@ export default {
             period: 'For {from} to {to}',
             make: 'Make the file',
             draft: 'Create the draft',
+            openDraft: 'Open the draft',
             made: 'The file is ready.',
             failed: 'The file could not be made.',
         },

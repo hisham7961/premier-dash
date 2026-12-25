@@ -73,16 +73,17 @@ class MandateFacts extends StatelessWidget {
         if (one != null) ...[
           if (doneBy(context, one['proposed_by'], one['proposed_at']) case final said?)
             FactRow(t('proposedBy'), value: said),
-          if (doneBy(context, one['decided_by'], one['decided_at']) case final said?
-              when keyOf(one['state']) != 'refused')
-            FactRow(t('approved'), value: said),
+          if (doneBy(context, one['decided_by'], one['decided_at']) case final said?)
+            FactRow(t(keyOf(one['state']) == 'refused' ? 'refusedBy' : 'approved'), value: said),
           if (mapOf(one['approval'])['until'] case final String until)
             FactRow(t('expires'), value: moment(context, until)),
-          if (one['because'] case final String because when because.isNotEmpty) ...[
-            const SizedBox(height: 7),
-            Text(t('because'), style: Theme.of(context).textTheme.bodySmall),
-            ProseText(because),
-          ],
+          for (final why in const ['because', 'refusedBecause'])
+            if (one[why == 'because' ? why : 'refused_because'] case final String said
+                when said.isNotEmpty) ...[
+              const SizedBox(height: 7),
+              Text(t(why), style: Theme.of(context).textTheme.bodySmall),
+              ProseText(said),
+            ],
         ],
       ],
     );
