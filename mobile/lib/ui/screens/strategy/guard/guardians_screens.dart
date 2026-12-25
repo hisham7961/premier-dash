@@ -200,8 +200,10 @@ class SeverityCount extends StatelessWidget {
   Widget build(BuildContext context) => StateChip(
     '${gravity(context, severity)} ${isolated(countOf(context, count))}',
     switch (severity) {
-      'critical' || 'high' => Signal.danger,
-      'medium' => Signal.warning,
+      // The colours of the mark on a row.
+      'critical' => Signal.danger,
+      'high' => Signal.warning,
+      'medium' => Signal.info,
       _ => Signal.none,
     },
   );

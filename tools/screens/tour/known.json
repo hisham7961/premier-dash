@@ -172,5 +172,17 @@
         "kinds": ["closed"],
         "what": "",
         "why": "It stands only while the server does not answer, and leads on as soon as it does."
+    },
+    {
+        "file": "backend/lang/en/strategy_plans.php",
+        "kinds": ["language"],
+        "what": "\"Looked at again",
+        "why": "A review is written once, in the language its plan is written in, and stands in its history as it was written."
+    },
+    {
+        "file": "backend/lang/ar/strategy_cso.php",
+        "kinds": ["language"],
+        "what": "",
+        "why": "A request for approval keeps the words it was made with, because those are what is signed."
     }
 ]

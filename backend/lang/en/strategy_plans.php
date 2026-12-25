@@ -308,7 +308,7 @@ return [
         ],
     ],
     'review' => [
-        'because' => 'Looked at again: :count things this plan (version :version) rests on have changed.',
+        'because' => 'Looked at again. Of what this plan (version :version) rests on, so many things have changed: :count.',
         'assumption_off' => ':figure is no longer where the plan expected it.',
         'evidence_changed' => 'What stood behind this was corrected: :text',
         'profile_changed' => 'The company profile says something else now: :section',

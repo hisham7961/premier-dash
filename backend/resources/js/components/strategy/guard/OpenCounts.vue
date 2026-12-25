@@ -15,7 +15,8 @@ const props = defineProps({
     page: { type: String, default: '/strategy/incidents' },
 });
 const { t, locale } = useI18n();
-const TONES = { critical: 'danger', high: 'danger', medium: 'warning', low: 'neutral' };
+/** The colours of the mark on a row. */
+const TONES = { critical: 'danger', high: 'warning', medium: 'info', low: 'neutral' };
 const kinds = computed(() => openOf(props.open).map(({ severity, count }) => ({
     severity, tone: TONES[severity], label: `${t(`strategy.parts.severity.${severity}`)} ${formatNumber(count, { locale: locale.value })}`,
     to: { path: props.page, query: { severity, ...(props.guardian ? { guardian: props.guardian } : {}) } },
