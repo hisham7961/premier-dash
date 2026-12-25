@@ -1578,7 +1578,8 @@ class AnswerBlockView extends StatelessWidget {
           // is laid out that way even when the reader has since switched languages.
           child: Text(
             block.text,
-            style: theme.textTheme.bodyMedium,
+            // The answer itself, and not what stands beside one.
+            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface),
             textDirection: directionOf(block.text),
           ),
         );
@@ -1599,7 +1600,9 @@ class AnswerBlockView extends StatelessWidget {
                       Expanded(
                         child: Text(
                           item,
-                          style: theme.textTheme.bodyMedium,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurface,
+                          ),
                           textDirection: directionOf(item),
                         ),
                       ),

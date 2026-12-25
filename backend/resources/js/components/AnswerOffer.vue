@@ -84,7 +84,7 @@ async function make() {
 <template>
   <section v-if="entity" class="offer">
     <p class="offer__head">
-      <span class="quiet">{{ t('assistant.offer.kicker') }}</span>
+      <span class="quiet">{{ t(drafted ? 'assistant.offer.drafted' : 'assistant.offer.kicker') }}</span>
       <strong class="offer__name">{{ said(offer.label, locale) }}</strong>
     </p>
     <p v-if="offer.about || period" class="quiet offer__line">
@@ -118,6 +118,8 @@ async function make() {
 .offer__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; }
 .offer__name { font-size: 16px; font-weight: 600; }
 .offer__line { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; }
+/* The way to what came of it is seen to be one. */
+.offer__line a { font-weight: 600; color: var(--brand-ink); }
 .offer__holds { display: grid; gap: 2px; margin: 0; padding-inline-start: 1.25rem; list-style: disc; }
 .offer__act { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .quiet { color: var(--text-muted); }
