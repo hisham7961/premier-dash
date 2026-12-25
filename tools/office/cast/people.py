@@ -29,7 +29,7 @@ UNIT, MIDDLE = 1.2, np.array([0, 0.95, 0])  # a number of 16 bits covers this mu
 LEVELS = {'near': 9000, 'middle': 3500, 'far': 1000, 'away': 345}
 IRIS = 0.0166
 SKIRT = [(0, 0.69, 0.228, 1), (0.772, 0.69, 1, 1)]  # where the long skirt lies in the picture of the body
-SKIN, CLOTH, HAIR, SHOE, EYE = 0.52, 0.86, 0.5, 0.42, 0.08
+SKIN, CLOTH, HAIR, SHOE, EYE = 0.52, 0.86, 0.72, 0.42, 0.08
 
 linear = lambda c: np.where(c <= 0.04045, c / 12.92, ((np.maximum(c, 0) + 0.055) / 1.055) ** 2.4)
 shown = lambda c: np.where(c <= 0.0031308, c * 12.92, 1.055 * np.maximum(c, 0) ** (1 / 2.4) - 0.055)
@@ -366,6 +366,9 @@ def made(key):
         mine = person.mat == i
         uv[mine] = packed(person.uv[mine], 'lashes' if m == 'opacity' and recipe.get('scarf') else m)
     drawn = scarf['keep'] if scarf else np.ones(len(tri), bool)
+    if recipe.get('no_fringe'):
+        mid = person.p[tri].mean(1)
+        drawn &= ~((mats == person.mats.index('opacity')) & (mid[:, 1] > recipe['no_fringe'][0]) & (mid[:, 2] > recipe['no_fringe'][1]))
     if recipe.get('skirt'):
         low = lambda who: (who.tri_mat == who.mats.index('body')) & np.any([(who.uv[who.tri][..., 0].min(1) >= x0 - 0.01) & (who.uv[who.tri][..., 0].max(1) <= x1 + 0.01) & (1 - who.uv[who.tri][..., 1].max(1) >= y0 - 0.02) for x0, y0, x1, _ in SKIRT], 0)
         skirt = Person(recipe['skirt'])

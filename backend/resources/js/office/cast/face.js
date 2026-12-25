@@ -14,6 +14,7 @@ export class Face {
         this.seed = seed;
         this.now = Object.fromEntries(LOOKS.map((l) => [l, 0]));
         this.mood = 0.12 + seed() * 0.12;
+        this.lid = 0.1 + seed() * 0.07; // nobody at ease has the eyes wide open
         this.next = 0.6 + seed() * 4;
         this.closing = -1;
         this.clock = seed() * 50;
@@ -54,10 +55,11 @@ export class Face {
     blink(dt, calm) {
         this.next -= dt;
         if (this.next <= 0 && !calm) { this.closing = 0; this.next = 2.2 + this.seed() * 4.2 + (this.seed() < 0.12 ? -2 : 0); }
-        if (this.closing < 0) { this.now.blink = 0; return; }
+        if (this.closing < 0) { this.now.blink = this.lid; return; }
         this.closing += dt;
         const t = this.closing;
-        this.now.blink = t < 0.07 ? t / 0.07 : t < 0.1 ? 1 : Math.max(1 - (t - 0.1) / 0.14, 0);
+        const shut = t < 0.07 ? t / 0.07 : t < 0.1 ? 1 : Math.max(1 - (t - 0.1) / 0.14, 0);
+        this.now.blink = this.lid + (1 - this.lid) * shut;
         if (t > 0.24) this.closing = -1;
     }
 

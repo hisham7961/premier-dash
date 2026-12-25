@@ -95,7 +95,7 @@ window.stage = {
         pen.fillStyle = shade; pen.fillRect(0, 0, 64, 64);
         scene.background = Object.assign(new CanvasTexture(paper), { colorSpace: SRGBColorSpace });
         sky.intensity = 1.25; low.intensity = 0.45; sun.intensity = 2.1; sun.color.set('#fff1e2'); sun.position.set(-2.2, 4.2, 5);
-        rim.intensity = 1.6;
+        rim.intensity = 0.8;
         const head = puppet.body.place[5 * 3 + 1] * puppet.scale;
         return this.from([at[0], head + 0.07, 3.4], [puppet.body.place[5 * 3] * puppet.scale, head + 0.005, 0], 8.2);
     },

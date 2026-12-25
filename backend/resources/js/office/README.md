@@ -41,17 +41,19 @@ Inside: `walls.js` (what walls are made of, and how far one sinks), `rooms.js` (
 | | |
 |---|---|
 | `ready(): Promise` | what everybody needs is there |
-| `puppet(look, being): Promise<Puppet>` | always somebody: where a file is missing, a plain figure |
+| `puppet(look, being, seed?): Promise<Puppet>` | always somebody: where a file is missing, a plain figure. `being` `ai` or `human` gives a badge or a staff card; `seed` (the id) their own way of walking and blinking |
 | `Puppet.object` | feet at its origin, looks to +z |
 | `Puppet.act(action, {fade, speed}): {length}` | goes over into an action of `ACTIONS`; `length` in seconds, Infinity for one that lasts |
-| `Puppet.sitting(height, table)` | the height of the seat and how far the table is, for hands and feet |
+| `Puppet.sitting(height, table)` | the height of the seat and the table, for hands and feet: metres to its edge, or `{far, height}`, or null |
+| `Puppet.sitsBack` | while sitting down and standing up the object stays at the seat; the body begins and ends this far in front of it |
 | `Puppet.pace`, `Puppet.turnPace` | metres and degrees a second that match the steps |
 | `Puppet.look(point\|null)` | head and eyes to a point of the world, as far as a neck goes |
-| `Puppet.hold(thing\|null)` | a folder, a tablet or a cup in the hand, also while walking |
-| `Puppet.voice(voice\|null)`, `Puppet.wear(look)`, `Puppet.update(dt, {seen, px, calm})`, `Puppet.free()` | |
+| `Puppet.hold(thing\|null)` | a folder, a tablet or a cup in the hand, also while walking; it lies on the table when they sit at one |
+| `Puppet.fade(part)` | 0 to 1: how much of them is there, for coming and going |
+| `Puppet.voice(voice\|null)`, `Puppet.wear(look)`, `Puppet.update(dt, {seen, px, calm}): boolean`, `Puppet.free()` | `update` says whether the picture has changed; `px` is how many pixels a metre has |
 | `setQuality`, `stats(): {bytes, drawn}`, `close` | |
 
-`ACTIONS`: `stand, walk, turn_left, turn_right, sit_down, sit, stand_up, type, read, wait, listen, talk_sitting, talk_standing, consider`.
+`ACTIONS`: `stand, walk, turn_left, turn_right, sit_down, sit, stand_up, type, read, write, wait, listen, listen_standing, talk_sitting, talk_standing, consider`. More about it: `cast/README.md`.
 
 **motion** — `createMotion({stage, cast, motion, onReady, onLoading})`: where they go. Ways over the floor, around each other, through doors, by the lift, to a chair and into it; who looks at whom; which action when.
 

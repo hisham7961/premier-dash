@@ -10,6 +10,7 @@ Who is made out of what. Boxes are parts of a picture (left, top, right, bottom;
     eyes     the colour of the iris
     within   only inside these corners
     pale, rich, cool, warm, purple    only what has little colour, much of it, or that one
+    no_fringe    (height, depth) from where on strands before the forehead are left out
     thin, grey   short hair: its cards stay as fine as they are, and have no colour of their own
     bare     skin within the cloth, which is not dyed
     plain    how far a pattern of the cloth or the accent is calmed
@@ -32,7 +33,7 @@ PEOPLE = {
     'w03': dict(eyes=(0.33, 0.22, 0.13), base='Female_Adult_05', heads=['Female_Adult_07', 'Female_Adult_09'], parts=[0.36, 0.28], grain=[0.45, 0.35, 0.2], stretch=(0.99, 1.01, 1.0), tall=0.99,
                 cloth=dict(boxes=[(0.28, 0, 0.72, 0.54), (0, 0.26, 1, 0.53), (0.31, 0.5, 0.69, 0.79)]), accent=dict(boxes=[(0.44, 0.39, 0.56, 0.74), (0.28, 0.755, 0.72, 0.95)], cool=True),
                 fixed=[dict(boxes=[(0, 0.53, 0.3, 1), (0.7, 0.53, 1, 1)], colour=(0.125, 0.13, 0.145), plain=0.92)], wears=('charcoal', 'white')),
-    'w04': dict(eyes=(0.3, 0.2, 0.12), base='Business_Female_03', heads=['Female_Adult_14', 'Female_Adult_05'], parts=[0.36, 0.26], grain=[0.4, 0.35, 0.25], stretch=(1.01, 1.0, 1.0), tall=1.0,
+    'w04': dict(eyes=(0.3, 0.2, 0.12), base='Business_Female_03', heads=['Female_Adult_14', 'Female_Adult_05'], parts=[0.36, 0.26], grain=[0.4, 0.35, 0.25], stretch=(1.01, 1.0, 1.0), hair=(0.42, 0.38, 0.38), no_fringe=(1.615, 0.02), tall=1.0,
                 cloth=dict(boxes=ALL, but=SHOES_UP + [(0, 0.7, 0.32, 1), (0.68, 0.7, 1, 1), (0.54, 0.88, 0.68, 1)]), accent=dict(boxes=ALL, within=[(0.430, 0.455), (0.448, 0.423), (0.469, 0.433), (0.503, 0.447), (0.552, 0.424), (0.570, 0.444), (0.569, 0.474), (0.574, 0.484), (0.538, 0.552), (0.523, 0.615), (0.504, 0.656), (0.485, 0.615), (0.463, 0.547), (0.425, 0.488)], plain=0.5), bare=dict(boxes=ALL, within=[(0.473, 0.464), (0.484, 0.458), (0.496, 0.458), (0.498, 0.449), (0.514, 0.442), (0.525, 0.448), (0.529, 0.469), (0.506, 0.541), (0.498, 0.541)]), thin=True, grey=(1.25, 1.08, 0.95), cards=(2.6, 2.6, 2.6),
                 fixed=[dict(boxes=[(0, 0.7, 0.32, 1), (0.68, 0.7, 1, 1)], colour=(0.17, 0.15, 0.15)), dict(boxes=[(0.2, 0.08, 0.3, 0.3), (0.7, 0.08, 0.8, 0.3)], colour=(0.17, 0.15, 0.15), rich=0.22, light=1, dark=0.2)], wears=('slate', 'white')),
     'w05': dict(eyes=(0.25, 0.25, 0.18), base='Business_Female_04', heads=['Female_Adult_07', 'Female_Adult_02'], parts=[0.34, 0.3], grain=[0.4, 0.25, 0.35], stretch=(0.98, 1.01, 1.0), hair=(1.25, 1.12, 1.0), tall=1.01,

@@ -198,7 +198,7 @@ test('lips follow the sound, close without it, and the eyes blink now and then',
     for (let n = 0; n < 30 * 60; n++) { face.move(1 / 30, { action: 'sit', voice: null }); if (face.now.blink > 0.5 && was <= 0.5) blinks += 1; was = face.now.blink; }
     assert.ok(blinks > 6 && blinks < 40, `${blinks} in a minute`);
     const still = new Face(chance('a'));
-    for (let n = 0; n < 600; n++) { still.move(1 / 30, { action: 'sit', voice: null, calm: true }); assert.equal(still.now.blink, 0); }
+    for (let n = 0; n < 600; n++) { still.move(1 / 30, { action: 'sit', voice: null, calm: true }); assert.ok(still.now.blink < 0.2); }
 });
 
 test('who is far away is drawn with less, moved less often, and does not flicker between two levels', () => {
