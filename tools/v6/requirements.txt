@@ -250,7 +250,7 @@ S21.2 | cast | Small believable people, told apart as AI or human in the details
 S21.3 | office | On a wide screen: choice of company and role, Office or Management, floors and departments, the canvas, short live state and legend, and a panel for what is chosen
 S21.4 | office | The panel: role, state, manager, task, real progress or unknown, last change, timeline, results, next step, cost if allowed, talk, give work, review, approve and stop
 S21.5 | office | Rooms for the group, reception, finance, strategy, law, commerce, operations, marketing, products, data, audit, meetings and shared specialists, by the real organisation and not all by force
-S21.6 | office | Plans of floors that grow and shrink with departments and employees, seats moved by who may, several floors, going to an employee quickly; no new code for a new employee
+S21.6 | provision | Plans of floors that grow and shrink with departments and employees, seats moved by who may, several floors, going to an employee quickly; no new code for a new employee
 S21.7 | office | Only permitted rooms, people, tasks and words; nothing hidden is hinted at; scopes are never mixed on one floor
 S21.8 | cast | Name, role, look and colours of clothes within the templates; a shared specialist is never shown at two jobs at once without saying so
 S21.9 | space | Light and dark by the theme, both elegant and legible; labels in the language of the reader with the geometry left as it is
@@ -388,3 +388,16 @@ L7 | office | The page around it: Office and Management, plates, lines to the fl
 L8 | tower | Every office has a building of its own (name, height, stone, wood, accent), and the table of the group shows the buildings of those a reader may open
 L9 | office | Nobody sees a floor, a light, a folder or a name of an office, a department or an order they may not open
 L10 | proof | Our pictures beside the approved ones, judged by the ten questions of the direction, by day and in the evening, wide and on a phone
+
+## Dynamic Office Provisioning (§23.2), added by the owner on 25 December 2026
+S23D.1 | provision | An employee that is activated in an office gets a desk there by itself, at once and only once; nobody active is without a place, and two never hold one
+S23D.2 | provision | Departments, rooms, floors and the house of an office grow by themselves with who works there and give back what stays empty; whoever is not concerned stays where they are
+S23D.3 | provision | Automatic and by hand, for an office, a floor or a room: what was set by hand is kept while the rest goes on by itself, and the way back to automatic is open
+S23D.4 | arrange | Furniture, desks, rooms, floors, finishes and the character of the building are changed in the picture itself (add, move, turn, exchange, remove); what cannot stand is said at once; the same by keyboard and by fields
+S23D.5 | arrange | How an employee looks (figure, clothes, accent) is chosen before a live picture; a person chooses their own
+S23D.6 | provision | Moved, promoted, given to another department or company, paused, retired, brought back: said once in the registry; desk, room and way follow, and nothing is lost of work or history
+S23D.7 | provision | Drafts, preview, publishing, versions with who and when, comparing, going back; two who arrange at once do not overwrite each other
+S23D.8 | arrange | All of it on the pages by whoever may, without a change of the code: room sets of one's own, names, order of floors, who sits where
+S23D.9 | provision | The house of one office is not seen, counted, copied or guessed from another; a copied arrangement carries furniture and no name, person or number
+S23D.10 | provision | One registry and one engine: no second list of employees, departments or states; moving a chair changes nothing of the work
+S23D.11 | proof | Offices from nobody to 300, opened, grown, shrunk, moved and arranged by hand in any order: always a place for everybody, nothing through a wall, the same answer twice

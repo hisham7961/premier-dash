@@ -365,6 +365,21 @@ Create one unified **Premier Virtual Office Engine** integrated into the existin
 
 M9 must implement and demonstrate the required high-quality movement and interactive features with real task-state projection, not deliver a static mockup, a simple animation demo, or an unmodified copied office. Verify pathfinding/avoidance, animation blending, furniture anchors, floor changes, meetings, camera, appearance/layout customization, scoped events and reconnect, real/idle state correctness, resource limits and low-end/mobile fallback. For optional voice/lip sync, demonstrate only if supported; record blocker and fallback if unavailable. Include the candidate evaluation and asset/license register, test evidence, screenshots or permitted recordings of real movement, benchmark methodology and representative results in the final report. All V6 D01–D10 gates, security and existing business features remain mandatory and unchanged.
 
+### 23.2. Dynamic Office Provisioning — approved additional requirement (25 December 2026)
+
+*Added on the owner's order of that day, in the owner's words; the rest of this file is as it was handed over. How it is built stands in `docs/v6/ARCHITECTURE_AND_REUSE.md` §14.*
+
+- Automatically allocate desks when new AI employees are activated.
+- Dynamically expand departments, rooms, floors and company headquarters.
+- Support automatic and manual office layouts.
+- Allow furniture, desks, rooms and employee appearance customization.
+- Support employee relocation, promotion, reassignment and deactivation.
+- Provide visual office management without requiring source-code changes.
+- Preserve strict company isolation.
+- Reuse the existing workforce registry and Virtual Office Engine.
+
+This is an extension of the approved V6 scope, not a separate system.
+
 ## 24. Personal assistants, reporting and executive routine
 
 V6 employee/workspace can generate actual PDF/XLSX/CSV and other formats supported by prior reporting engines, with source/metric/rule/profile/time/scope, confidence/limitations and real artifact links. Do not generate fake report names or claim created file until stored/validated. Use V5 daily/weekly/monthly/quarterly/annual and critical event briefings as single executive reporting capability. CoS gathers permitted actual outputs from team, dedupes and summarizes progress, blocked work, pending decisions, risks, opportunities, cost and next priorities. Morning meeting via existing Executive Office; end-of-day work summary actual completed/failed/pending items and tomorrow's schedule. Personal assistant for authorized user can retrieve brief, discuss voice/text, assign local task and track handoffs; no private extra data, no social/outside action. Sensitive report/work artifacts only accessible with company/user scope at view/generate/export/share time. Review raw evidence/calc and conclusions where user authorized. Human feedback and decisions stored in respective canonical decision records. Do not equate virtual meeting notes with actual executed strategy or external sign-off.
