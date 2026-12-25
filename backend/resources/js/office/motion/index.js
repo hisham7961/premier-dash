@@ -100,14 +100,15 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
         p.moved = false;
         Object.assign(place, { floor: p.floor, x: p.x, z: p.z, turn: p.turn, walking: p.walking, sitting: p.sitting, settled: p.settled });
         if (p.alpha < 0.4) drawn.delete(p.id); else if (!drawn.has(p.id)) drawn.set(p.id, place);
-        if (p.floor !== floor || !dt) return;
+        if (!(p.floor === floor || floors.has(p.floor)) || !dt) return; // from outside everybody is seen, on every floor
         if ((beat + one.n) % 8 === 0 || !one.view) one.view = stage.seen(p.floor, p.x, p.z);
         one.sight.seen = one.view.seen; one.sight.px = one.view.px; one.sight.calm = motion !== 'full';
         one.gaze.step(crowd.now, one.level, one.group, motion !== 'full');
         puppet.update(dt, one.sight);
     };
 
-    const showAll = (dt) => { const floor = current(); beat += 1; for (const one of people.values()) show(one, floor, dt); };
+    let floors = new Set();
+    const showAll = (dt) => { const floor = current(); floors = new Set(stage.shown?.() ?? []); beat += 1; for (const one of people.values()) show(one, floor, dt); };
     const current = () => stage.view?.floor?.() ?? world?.floors[0]?.id;
 
     /** Who sits together, as somebody looks at it. */
