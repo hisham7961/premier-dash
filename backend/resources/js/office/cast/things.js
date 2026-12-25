@@ -3,7 +3,7 @@
  * shared, in plain colours without a word on it. Its axes are those of the hand: x to the fingers, y out of the palm.
  */
 import { BoxGeometry, BufferAttribute, Color, CylinderGeometry, Mesh, MeshStandardMaterial } from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const tinted = (geometry, colour) => {
     const flat = geometry.index ? geometry.toNonIndexed() : geometry;

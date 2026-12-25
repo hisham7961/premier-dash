@@ -22,13 +22,13 @@ const at = (bone) => BONES.indexOf(bone);
 /** The library with files from the disk; pictures are not read, there is nothing here to draw them. */
 const library = createLibrary({
     find: (name) => (/\.webp$/.test(name) ? null : name),
-    get: async (name) => ({ ok: existsSync(path(name)), status: 404, arrayBuffer: async () => { const b = readFileSync(path(name)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); } }),
+    read: async (name) => { const b = readFileSync(path(name)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); },
 });
 const jsonOf = (name) => { const b = readFileSync(path(name)); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()); };
 const clips = {};
 for (const kind of ['women', 'men']) clips[kind] = new Map([...await library.clips(kind, false), ...await library.clips(kind, true)].map((c) => [c.name, c]));
 const { skeletonOf } = await import('./library.js');
-const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
+const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
 const bodies = {};
 for (const key of ['w01', 'm01']) {
     const b = readFileSync(path(`people/${key}.glb`));
@@ -271,7 +271,7 @@ test('head and eyes go to a point as far as a neck goes, and not to what is behi
 test('where a file is missing a plain figure stands in, with every door of a real one, and it is said once', async (t) => {
     const said = [];
     t.mock.method(console, 'warn', (...words) => said.push(words.join(' ')));
-    const cast = castOf(CAST.cast, { invalidate() {}, library: createLibrary({ find: () => null, get: async () => ({ ok: false, status: 404 }) }) });
+    const cast = castOf(CAST.cast, { invalidate() {}, library: createLibrary({ find: (name) => name, read: async () => { throw new Error('404'); } }) });
     await cast.ready();
     const [plain] = await Promise.all([cast.puppet({ cast: 'w01', cloth: 'navy' }, 'ai'), cast.puppet({ cast: 'w01' }, 'human'), cast.puppet({ cast: 'nobody' }, 'ai')]);
     const real = puppet();

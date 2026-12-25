@@ -2,14 +2,16 @@
  * The files of the people: each is asked for once, shared by everybody who looks like that, and counted. What the first
  * picture needs is small (`<key>.glb`, `<key>.small.webp`, the first movements); the rest comes while the office is seen.
  */
-import { LinearMipmapLinearFilter, SRGBColorSpace, Texture } from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { FileLoader, LinearMipmapLinearFilter, SRGBColorSpace, Texture } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { BONES, clipOf } from './movements.js';
 
 const AT_ONCE = 6;
 const FACE = 28;
 
-export function createLibrary({ find, get = (url) => fetch(url) } = {}) {
+const fromHere = (url) => new FileLoader().setResponseType('arraybuffer').loadAsync(url);
+
+export function createLibrary({ find, read = fromHere }) {
     const loader = new GLTFLoader();
     const kept = new Map();
     const waiting = [];
@@ -30,9 +32,7 @@ export function createLibrary({ find, get = (url) => fetch(url) } = {}) {
     const raw = async (name) => {
         const url = find(`people/${name}`);
         if (!url) throw new Error(`no file people/${name}`);
-        const answer = await get(url);
-        if (!answer.ok) throw new Error(`people/${name}: ${answer.status}`);
-        const data = await answer.arrayBuffer();
+        const data = await read(url).catch(() => { throw new Error(`people/${name} did not come`); });
         bytes += data.byteLength;
         return data;
     };
