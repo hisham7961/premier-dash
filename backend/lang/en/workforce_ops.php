@@ -9,7 +9,7 @@ return [
     'usual_work' => 'The usual work',
     'purpose_of_a_schedule' => ':name, as :every.',
     'result_of_a_schedule' => 'What is so now, what changed since the last time, and what somebody has to do about it.',
-    'purpose_of_what_was_heard' => 'What changed: :what. Heard of :times time(s), last on :last. See what it means for this company and what has to be done.',
+    'purpose_of_what_was_heard' => 'What changed: :what. Times it was heard of: :times, last on :last. See what it means for this company and what has to be done.',
     'every' => [
         'day' => 'every day',
         'workday' => 'every day of work',

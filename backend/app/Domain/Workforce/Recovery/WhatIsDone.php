@@ -16,7 +16,7 @@ final class WhatIsDone
         // Results are worked out from records. Words of a model are left out and said to be missing; nobody is asked in its place that was not approved.
         'model_does_not_answer' => ['by_itself' => true, 'whys' => ['provider_does_not_answer', 'no_words_that_fit'], 'asks' => 'nobody'],
         'data_missing_or_old' => ['by_itself' => false, 'whys' => ['needs_input', 'too_old', 'not_enough_data'], 'asks' => 'responsible'],
-        'failed' => ['by_itself' => true, 'whys' => Remedies::OF_THE_MOMENT, 'asks' => 'responsible'],
+        'failed' => ['by_itself' => true, 'whys' => AfterAFailure::OF_THE_MOMENT, 'asks' => 'responsible'],
         'results_disagree' => ['by_itself' => false, 'whys' => ['figures_disagree'], 'asks' => 'reviewer'],
         'late_or_held_up_by_another' => ['by_itself' => false, 'whys' => ['after_another', 'what_it_needs_failed', 'what_it_needs_was_called_off'], 'asks' => 'manager'],
         'over_the_budget' => ['by_itself' => false, 'whys' => ['no_budget', 'budget_spent'], 'asks' => 'whoever_sets_budgets'],

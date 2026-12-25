@@ -63,7 +63,7 @@ class WorkforceSchedule extends Model
     }
 
     /** @return BelongsTo<WorkforceDeployment, $this> */
-    public function proposer(): BelongsTo
+    public function proposingEmployee(): BelongsTo
     {
         return $this->belongsTo(WorkforceDeployment::class, 'proposed_by');
     }

@@ -18,6 +18,8 @@ use App\Models\WorkforceHeard;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceRun;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -68,8 +70,8 @@ final readonly class Alarm
             $add(self::LOOPS, $loops);
         }
 
-        if (($times = $this->timesTheUsualCost($office)) !== null && $times >= self::said('cost_times')) {
-            $add(self::COST, (int) floor($times));
+        if (($times = $this->timesTheUsualCost($office)) !== null && $times->isGreaterThanOrEqualTo(self::said('cost_times'))) {
+            $add(self::COST, $times->toScale(0, RoundingMode::Down)->toInt());
         }
 
         $refused = DB::table('workforce_skill_uses')->where('office_id', $office->id)->where('state', 'refused')->where('used_at', '>=', $since)->whereNotNull('deployment_id')->whereIn('why', ['not_among_its_skills', 'level_too_low', 'beyond_its_terms', 'does_not_begin_this_itself', 'never_done_here', 'not_permitted'])->count();
@@ -127,19 +129,19 @@ final readonly class Alarm
     }
 
     /** Today against a usual day of the two weeks before, or null where there is no usual day to hold it against. */
-    private function timesTheUsualCost(WorkforceOffice $office): ?float
+    private function timesTheUsualCost(WorkforceOffice $office): ?BigDecimal
     {
         $today = CarbonImmutable::now($this->hours->of($office)['zone'])->startOfDay();
         $before = $this->ledger->sum($this->ledger->rows($office, between: [$today->subDays(14), $today]));
         $now = $this->ledger->sum($this->ledger->rows($office, between: [$today, $today->addDay()]));
         // From so few calls nothing is usual.
-        $usual = $before['calls'] < 20 ? 0.0 : (float) $before['total'] / 14;
+        $of = BigDecimal::of((string) $before['total']);
 
-        return $usual <= 0.0 ? null : (float) $now['total'] / $usual;
+        return $before['calls'] < 20 || ! $of->isPositive() ? null : BigDecimal::of((string) $now['total'])->multipliedBy(14)->dividedBy($of, 1, RoundingMode::HalfUp);
     }
 
     private static function said(string $what): int
     {
-        return (int) config('premier.workforce.recovery.alarm_'.$what);
+        return (int) config('premier.workforce.recovery.alarm')[$what];
     }
 }

@@ -27,12 +27,15 @@ final class TakeUpAgain implements ShouldBeUnique, ShouldQueue
 
     public int $tries = 1;
 
-    public int $uniqueFor = 60;
-
     public function __construct(public readonly ?int $office)
     {
         $this->onQueue('workforce');
         $this->afterCommit();
+    }
+
+    public function uniqueFor(): int
+    {
+        return max(60, $this->timeout);
     }
 
     public function uniqueId(): string

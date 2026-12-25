@@ -12,8 +12,8 @@ use App\Domain\Workforce\Contracts\Recovery;
 use App\Domain\Workforce\Costs\WhyNot;
 use App\Domain\Workforce\Orders\OrderBoard;
 use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Recovery\AfterAFailure;
 use App\Domain\Workforce\Recovery\Breakers;
-use App\Domain\Workforce\Recovery\Remedies;
 use App\Domain\Workforce\Recovery\StuckWork;
 use App\Domain\Workforce\Recovery\WhatIsDone;
 use App\Domain\Workforce\Skills\SkillResult;
@@ -79,7 +79,7 @@ final class WhatIsDoneTest extends TestCase
             self::assertStringNotContainsString('workforce_ops.', $line['what']['en'].$line['done']['en'].$line['what']['ar'].$line['done']['ar']);
             self::assertMatchesRegularExpression('/\p{Arabic}/u', $line['done']['ar']);
         }
-        self::assertInstanceOf(Remedies::class, app(Recovery::class));
+        self::assertInstanceOf(AfterAFailure::class, app(Recovery::class));
     }
 
     #[Test]

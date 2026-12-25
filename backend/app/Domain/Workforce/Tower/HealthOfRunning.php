@@ -69,7 +69,7 @@ final readonly class HealthOfRunning
         $since = now()->subHours(self::HOURS)->utc();
         $at = [WorkforceRun::RUNNING, WorkforceRun::STOPPING];
         $ended = $runs()->where('state', WorkforceRun::ENDED)->where('ended_at', '>=', $since)->toBase()->selectRaw("count(*) as n, count(*) filter (where outcome = 'failed') as failed, count(*) filter (where outcome = 'retry') as again, count(*) filter (where taken_up > 1) as taken_up_again,
-            percentile_cont(0.5) within group (order by seconds) as half, percentile_cont(0.95) within group (order by seconds) as most, coalesce(sum(tokens), 0) as tokens, coalesce(sum(pages), 0) as pages")->first();
+            percentile_disc(0.5) within group (order by seconds)::bigint as half, percentile_disc(0.95) within group (order by seconds)::bigint as most, coalesce(sum(tokens), 0) as tokens, coalesce(sum(pages), 0) as pages")->first();
         $waits = $runs()->where('state', WorkforceRun::QUEUED);
 
         return [
@@ -79,7 +79,7 @@ final readonly class HealthOfRunning
                 'without_a_worker' => $runs()->whereIn('state', $at)->where('lease_until', '<=', now()->utc())->count(),
                 'waiting' => (clone $waits)->count(), 'waiting_since' => self::moment((clone $waits)->min('queued_at')),
                 'ended' => (int) $ended->n, 'failed' => (int) $ended->failed, 'tried_again' => (int) $ended->again, 'taken_up_again' => (int) $ended->taken_up_again,
-                'seconds_half' => $ended->half === null ? null : (int) round((float) $ended->half), 'seconds_most' => $ended->most === null ? null : (int) round((float) $ended->most), 'tokens' => (int) $ended->tokens, 'pages' => (int) $ended->pages,
+                'seconds_half' => $ended->half === null ? null : (int) $ended->half, 'seconds_most' => $ended->most === null ? null : (int) $ended->most, 'tokens' => (int) $ended->tokens, 'pages' => (int) $ended->pages,
             ],
             'tools' => $this->tools($office, $since),
             'schedules' => [
@@ -95,7 +95,7 @@ final readonly class HealthOfRunning
     private function tools(?int $office, \DateTimeInterface $since): array
     {
         return DB::table('workforce_skill_uses')->when($office !== null, static fn ($some) => $some->where('office_id', $office))->where('used_at', '>=', $since)->groupBy('skill_key')
-            ->selectRaw("skill_key, count(*) as used, count(*) filter (where state = 'failed') as failed, count(*) filter (where state = 'refused') as refused, round(avg(took_ms)) as ms, max(used_at) as last_at")
+            ->selectRaw("skill_key, count(*) as used, count(*) filter (where state = 'failed') as failed, count(*) filter (where state = 'refused') as refused, avg(took_ms)::bigint as ms, max(used_at) as last_at")
             ->orderByDesc('failed')->orderByDesc('used')->orderBy('skill_key')->limit(30)->get()
             ->map(static fn (object $one): array => ['skill' => $one->skill_key, 'used' => (int) $one->used, 'failed' => (int) $one->failed, 'refused' => (int) $one->refused, 'ms' => $one->ms === null ? null : (int) $one->ms, 'last_at' => self::moment($one->last_at)])->all();
     }

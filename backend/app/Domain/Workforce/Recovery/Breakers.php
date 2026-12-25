@@ -49,6 +49,6 @@ final readonly class Breakers
 
     private function said(string $what): int
     {
-        return (int) config('premier.workforce.recovery.breaker_'.$what);
+        return (int) config('premier.workforce.recovery.breaker')[$what];
     }
 }

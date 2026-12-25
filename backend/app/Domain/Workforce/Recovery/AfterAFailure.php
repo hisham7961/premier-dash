@@ -14,7 +14,7 @@ use App\Models\WorkforceRunStep;
  * a pause that grows, and not before whatever did not answer has had its rest. What was refused stays refused, and
  * what has no attempt left stands with its cause until a person decides ({@see StuckWork}).
  */
-final readonly class Remedies implements Recovery
+final readonly class AfterAFailure implements Recovery
 {
     /** @var list<string> a fault of the moment */
     public const OF_THE_MOMENT = ['went_wrong', 'out_of_time', 'the_worker_stopped', 'provider_does_not_answer', 'source_does_not_answer', 'timed_out'];

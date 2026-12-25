@@ -8,7 +8,7 @@ use App\Domain\Strategy\Contracts\HearsOfAChange;
 use App\Domain\Workforce\Contracts\Recovery;
 use App\Domain\Workforce\Contracts\Schedules;
 use App\Domain\Workforce\Contracts\Triggers as HearsAndWakes;
-use App\Domain\Workforce\Recovery\Remedies;
+use App\Domain\Workforce\Recovery\AfterAFailure;
 use App\Domain\Workforce\Rhythm\HearsForTheWorkforce;
 use App\Domain\Workforce\Rhythm\ProposesASchedule;
 use App\Domain\Workforce\Rhythm\ScheduleBook;
@@ -26,7 +26,7 @@ final class OpsProvider extends ServiceProvider
     {
         $this->app->bind(Schedules::class, ScheduleBook::class);
         $this->app->bind(HearsAndWakes::class, Triggers::class);
-        $this->app->bind(Recovery::class, Remedies::class);
+        $this->app->bind(Recovery::class, AfterAFailure::class);
         $this->app->tag([ProposesASchedule::class], AnswersASkill::class);
         $this->app->tag([HearsForTheWorkforce::class], HearsOfAChange::class);
         $this->app->tag([QualityInTheTower::class], TellsTheTower::class);

@@ -668,14 +668,8 @@ return [
 
         // What failed so often in so many minutes is left in peace. The alarms are for whoever may stop an office.
         'recovery' => [
-            'breaker_failures' => 5,
-            'breaker_minutes' => 20,
-            'breaker_rest_minutes' => 15,
-            'alarm_failures' => 3,
-            'alarm_refusals' => 10,
-            'alarm_waits_minutes' => 60,
-            'alarm_cost_times' => 3,
-            'alarm_quality' => 3,
+            'breaker' => ['failures' => 5, 'minutes' => 20, 'rest_minutes' => 15],
+            'alarm' => ['failures' => 3, 'refusals' => 10, 'waits_minutes' => 60, 'cost_times' => 3, 'quality' => 3],
         ],
     ],
 ];
