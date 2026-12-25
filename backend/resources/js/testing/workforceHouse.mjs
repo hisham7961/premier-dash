@@ -26,7 +26,7 @@ export const someone = (id, name, nameAr, kind = 'employee') => ({ kind, id, nam
 export const MAJED = someone(13, 'Majed', 'ماجد');
 export const LAYLA = someone(12, 'Layla', 'ليلى');
 export const OMAR = someone(7, 'Omar Saleh', 'عمر صالح', 'person');
-export const version = (number, more = {}) => ({ number, holds: number === 3, from: number > 1 ? number - 1 : null, why: 'arranged', text: 'Arranged by hand.', text_ar: 'رُتّب يدويًا.', note: null, floors: 1, rooms: 6, desks: 12, made_by: OMAR, at: '2026-12-20T09:15:00Z', ...more });
+export const version = (number, more = {}) => ({ number, holds: number === 3, from: number > 1 ? number - 1 : null, why: 'arranged', text: 'Arranged by hand', text_ar: 'رُتّب يدويًا', note: null, floors: 1, rooms: 6, desks: 12, made_by: OMAR, at: '2026-12-20T09:15:00Z', ...more });
 
 /** Majed and Layla at the first desks of the first room, Omar without one. */
 export function house(more = {}) {
@@ -48,6 +48,6 @@ const houseWith = (more) => ({ data: house(more) });
 export const houseAnswers = ({ draft = null, ...more } = {}) => ({
     [`${O}/layout`]: houseWith({ draft: draft && { lock_version: draft.lock_version, from: draft.from, updated_at: draft.updated_at }, ...more }),
     [`${O}/layout/choices`]: { data: CHOICES }, [`${O}/layout/draft`]: { data: draft ?? draftOf() }, [`${O}/room-sets`]: { data: [roomSet(5, 'Quiet room', 'غرفة هادئة')] },
-    [`${O}/departments`]: { data: [{ id: 3, name: 'Finance', name_ar: 'المالية', closed_at: null }] },
-    [`${O}/layout/versions`]: page([version(3), version(2, { note: 'Law sits beside finance' }), version(1, { made_by: null, why: 'founded', text: 'Laid out for the first time.', text_ar: 'رُتّب أول مرة.' })]),
+    [`${O}/departments`]: { data: { may: [], could_open: [], departments: [{ id: 3, name: 'Finance', name_ar: 'المالية', closed_at: null }] } },
+    [`${O}/layout/versions`]: page([version(3), version(2, { note: 'Law sits beside finance' }), version(1, { made_by: null, why: 'founded', text: 'Laid out for the first time', text_ar: 'رُتّب أول مرة' })]),
 });

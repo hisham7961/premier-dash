@@ -5,7 +5,6 @@
  * draft that was not begun are said before any tool is shown.
  */
 import { computed, watch } from 'vue';
-import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import StateBlock from '../../../components/StateBlock.vue';
 import UiButton from '../../../components/UiButton.vue';
@@ -27,7 +26,7 @@ const read = useWorkforceResource(async (ask) => {
     if (!house.may.arrange || !house.layout) return { house };
     const [choices, sets, departments, draft] = await Promise.all([ask('/layout/choices'), ask('/room-sets'), ask('/departments'), house.draft ? ask('/layout/draft') : null]);
 
-    return { house, choices: choices.data, sets: sets.data, departments: departments.data, draft: draft?.data ?? null };
+    return { house, choices: choices.data, sets: sets.data, departments: departments.data.departments, draft: draft?.data ?? null };
 });
 const told = computed(() => read.data.value);
 const begin = () => run(async () => { await office.post('/layout/draft', {}); await read.load(); });
@@ -36,7 +35,6 @@ watch(told, () => { refusals.value = []; });
 
 <template>
   <WorkforcePage :title="t('workforce.arrange.pages.arrange')" :subtitle="told?.draft ? null : word('subtitle')">
-    <template v-if="!told?.draft" #actions><OpenableLink class="way" to="/workforce/rooms">{{ word('toHouse') }}</OpenableLink></template>
     <StateBlock v-if="told && !told.house.may.arrange" state="forbidden" :title="t('workforce.arrange.rooms.notYours')" :body="t('workforce.arrange.rooms.notYoursBody')" />
     <Workshop v-else-if="told?.draft" :key="`${told.draft.from} ${told.house.version.number}`" v-bind="told" @again="read.load()" />
     <WorkforceRegion v-else :title="word('begin')" quiet :resource="read" :rows="6" :is-empty="(answer) => !answer.house.layout" :empty="t('workforce.arrange.rooms.none')">
@@ -52,7 +50,6 @@ watch(told, () => { refusals.value = []; });
 </template>
 
 <style scoped>
-.way { align-self: center; font-size: 14px; font-weight: 600; }
 .begin { display: grid; justify-items: start; gap: 12px; max-width: 64ch; padding: 24px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
 h2 { margin: 0; font-size: 18px; font-weight: 650; }
 p { margin: 0; font-size: 14.5px; line-height: 1.8; }

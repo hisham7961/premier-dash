@@ -45,8 +45,11 @@ const rooms = computed(() => floor.value.rooms.map((room) => ({ id: room.id, at:
 
 <style scoped>
 .house { display: grid; gap: 12px; justify-items: start; min-width: 0; }
-.house__plan { position: relative; width: 100%; padding: 0; border: 1px solid var(--hq-line); border-radius: var(--radius-lg); background: var(--hq-paper); overflow: hidden; }
+.house__plan { container-type: inline-size; position: relative; width: 100%; padding: 0; border: 1px solid var(--hq-line); border-radius: var(--radius-lg); background: var(--hq-paper); overflow: hidden; }
 .house__name { position: absolute; transform: translate(-50%, 4px); max-width: 32%; padding: 1px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid var(--hq-plate-edge); border-radius: 6px; background: var(--hq-plate); color: var(--hq-ink); font-size: 11.5px; line-height: 1.6; font-weight: 600; }
 .house__who { position: absolute; transform: translate(-50%, -50%); }
-@media (max-width: 560px) { .house__name { font-size: 10px; padding: 0 5px; } }
+@container (max-width: 600px) {
+  .house__name { font-size: 9.5px; padding: 0 4px; }
+  .house__who { transform: translate(-50%, -50%) scale(0.55); }
+}
 </style>

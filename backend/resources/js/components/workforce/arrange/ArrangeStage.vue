@@ -54,19 +54,20 @@ let isHeld = false;
 const keyOf = ({ code, id, other }) => [code, id, other].join(' ');
 
 const keep = (map, id) => (plate) => { if (plate) map.set(id, plate); else map.delete(id); };
-const put = (plate, at, { up = 0 } = {}) => {
+/** `down`: where it goes instead when there is no room above. */
+const put = (plate, at, { up = 0, down = -up } = {}) => {
     if (!plate) return;
     const width = box.value?.clientWidth ?? 0;
     const half = (plate.offsetWidth ?? 0) / 2;
     plate.style.visibility = at?.seen ? 'visible' : 'hidden';
-    if (at?.seen) plate.style.transform = `translate(${Math.round(Math.max(4, Math.min(width - 2 * half - 4, at.x - half)))}px, ${Math.round(Math.max(4, at.y - up))}px)`;
+    if (at?.seen) plate.style.transform = `translate(${Math.round(Math.max(4, Math.min(width - 2 * half - 4, at.x - half)))}px, ${Math.round(Math.max(4, at.y - up < 4 ? at.y + down : at.y - up))}px)`;
 };
 /** Written past Vue: it happens with every picture. */
 const lay = {
     rooms: (spots) => { for (const [id, plate] of plates) put(plate, spots.find((one) => one.id === id), { up: isPlan.value ? -6 : 12 }); },
     tools(spots) {
         for (const [key, sign] of signs) put(sign, spots.problems.find((one) => keyOf(one) === key), { up: 14 });
-        put(bar.value, spots.held || props.look !== 'arrange' ? null : spots.chosen, { up: 62 });
+        put(bar.value, spots.held || props.look !== 'arrange' ? null : spots.chosen, { up: 62, down: 52 });
         if (isHeld !== spots.held) { isHeld = spots.held; emit('held', isHeld); }
     },
 };

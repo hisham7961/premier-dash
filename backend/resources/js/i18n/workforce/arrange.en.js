@@ -9,7 +9,7 @@ export default {
         notYours: 'You cannot arrange this office', notYoursBody: 'Somebody who manages access can give you the permission “Arrange the office”.', empty: '{room} has been empty since {since} and is removed on {until}.',
     },
     version: {
-        by: 'Version {n}, {when}, by {who}: {why}', byItself: 'Version {n}, {when}, made by the office itself: {why}', size: '{floors}, {rooms}, {desks}.',
+        by: 'Version {n}, {when}, by {who}: {why}.', byItself: 'Version {n}, {when}, made by the office itself: {why}.', size: '{floors}, {rooms}, {desks}.',
         floors: { one: '{n} floor', other: '{n} floors' }, rooms: { one: '{n} room', other: '{n} rooms' },
     },
     hand: {
@@ -31,17 +31,17 @@ export default {
         copy: 'Copy to another office', copyTitle: 'Copy {name}', copyBody: 'Only the furniture and its size are copied. Nobody and no name goes with it.', to: 'Office', copied: 'The room set was copied',
     },
     versions: {
-        subtitle: 'Every arrangement of the office that ever held.', toHouse: 'Rooms and desks', compare: 'Compare two versions', compareHow: 'Choose two versions to see what changed between them.', from: 'Earlier version', to: 'Later version', choose: 'Choose a version', one: 'Version {n}',
+        subtitle: 'Every arrangement of the office that ever held.', compare: 'Compare two versions', compareHow: 'Choose two versions to see what changed between them.', from: 'Earlier version', to: 'Later version', choose: 'Choose a version', one: 'Version {n}',
         between: 'What changed', same: 'The two versions are the same.', all: 'All versions', none: 'The office has no version yet.', holds: 'In force', beside: 'Compare with now', back: 'Go back to this', backTitle: 'Go back to version {n}?',
         backBody: 'It becomes the office at once, as a new version. Nothing is lost: the present one stays in this list. People whose desk is not there get another.', went: 'The earlier version holds again',
         floorAdded: '{name}: a new floor', floorRemoved: '{name}: the floor was removed', building: { character: 'Stone, wood or metal of the building changed', measures: 'The building changed its size', mode: 'The office changed between by hand and by itself' },
         change: { added: 'new', removed: 'removed', moved: 'moved', resized: 'another size', grown: 'another number of desks', furnished: 'furnished differently', renamed: 'renamed', of_another_department: 'of another department', mode: 'changed between by hand and by itself' }, desks: 'desks {from} to {to}',
     },
     workshop: {
-        subtitle: 'Move furniture, desks, rooms and floors in the picture itself.', toHouse: 'Rooms and desks', tools: 'Tools', begin: 'Begin a draft', beginBody: 'You arrange a copy of the office. It keeps itself as you go, and nobody sees it until you publish it.', beginIt: 'Begin a draft',
+        subtitle: 'Move furniture, desks, rooms and floors in the picture itself.', tools: 'Tools', begin: 'Begin a draft', beginBody: 'You arrange a copy of the office. It keeps itself as you go, and nobody sees it until you publish it.', beginIt: 'Begin a draft',
         tab: { add: 'Add', chosen: 'Chosen', floors: 'Floors', building: 'Building' }, publish: 'Publish', drop: 'Discard the draft', dropTitle: 'Discard the draft?', dropBody: 'Everything you changed since you began it is lost. The office stays as it is.', dropped: 'The draft was discarded', published: 'The office was published',
         narrow: 'Moving furniture needs a wider window. Here you can look at the draft and publish it.', toSeats: 'Change who sits where', cannotDraw: 'This device cannot show the model. The plan offers the same tools.',
-        removeTitle: 'Remove {name}?', removeSits: '{who} would lose their desk. When the draft is published, the office gives them another if one is free.', removeBody: 'Everything on it goes with it. You can undo this.',
+        removeTitle: 'Remove {name}?', removeSits: 'The desk of {who} goes. The office finds them another when you publish, and you see which people change before that.', removeBody: 'Everything on it goes with it. You can undo this.',
         keepTitle: 'Keep {name} as a room set', keepBody: 'The furniture is kept as this room stands in the published office. What you changed in this draft belongs to it only after publishing.', keptSet: 'The room set was kept',
         did: { added: 'Added', copied: 'Copied', exchanged: 'Exchanged', moved: 'Moved', removed: 'Removed', resized: 'Resized', set: 'Changed', turned: 'Turned' },
     },

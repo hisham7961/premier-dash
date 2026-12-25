@@ -3,7 +3,6 @@
 import { computed, watch } from 'vue';
 import HousePlan from '../../../components/workforce/arrange/HousePlan.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
-import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import TablePager from '../../../components/TablePager.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
@@ -57,7 +56,6 @@ const lines = computed(() => {
 
 <template>
   <WorkforcePage :title="t('workforce.arrange.pages.versions')" :subtitle="word('subtitle')">
-    <template #actions><OpenableLink class="way" to="/workforce/rooms">{{ word('toHouse') }}</OpenableLink></template>
     <WorkforceRegion :title="word('compare')" :subtitle="word('compareHow')">
       <div class="pick">
         <UiField :label="word('from')" for-id="v-from"><UiSelect id="v-from" :model-value="list.filters.value.older" :options="numbers" :placeholder="word('choose')" @update:model-value="(older) => list.set({ older })" /></UiField>
@@ -94,7 +92,6 @@ const lines = computed(() => {
 </template>
 
 <style scoped>
-.way { align-self: center; font-size: 14px; font-weight: 600; }
 .pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 260px)); gap: 12px 16px; }
 .between { display: grid; gap: 16px; }
 .between p { margin: 0; }

@@ -160,7 +160,7 @@ test('removing a desk where somebody sits names them first', async () => {
     await press(page, /^desk$/);
     assert.match(clean(page.text()), /Who sits here[^]*Majed/);
     await press(page, /^Remove$/);
-    assert.match(clean(page.text()), /Majed would lose their desk/);
+    assert.match(clean(page.text()), /The desk of Majed goes/);
     page.close();
 });
 
