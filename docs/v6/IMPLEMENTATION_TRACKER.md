@@ -35,5 +35,5 @@ State of the rows: `python3 tools/v6/matrix.py --count`. Order of the work: `han
 | 25 Dec 2026 | `studio`: an employee is written from a role, a template, another one or nothing, looked at before anybody is asked, compared, proposed from what the office does; sensitive roles have a named approver. Seven pages | joined, read (ten findings, two high) and mended with a test each |
 | 25 Dec 2026 | `people`: one tree of people and AI, the page of each, promotion, moving, leaving and handing over, colleagues, my work over all offices; the officers of V4 and V5 take their place as employees. Six pages | joined, read (twelve findings, two high) and mended with a test each |
 | | At work: `chief`, `talk`, `ops`, `academy`, `arrange`, `office` | begun |
-| | Wave C: `phone2` to `phone4`, seams | not begun |
+| | Wave C: `phone3`, `phone5`; then `phone2`, `phone4`, seams | begun with the first two |
 | | Wave D: isolation and threats, speed, upgrade from V5 there and back, every page looked at, full regression, documents, Arabic report | not begun |
