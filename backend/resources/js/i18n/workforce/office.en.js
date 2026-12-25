@@ -48,13 +48,13 @@ export default {
     needs: { title: 'Needs somebody', none: 'Nobody waits for an answer, and nothing has failed.', meetings: 'Meetings now', sit: { one: '{n} takes part', other: '{n} take part' } },
     room: { held: 'Meeting now', nobody: 'Nobody has a desk here.', nobodyMeets: 'Nobody meets here now.' },
     panel: {
-        talk: 'Talk', give: 'Give work', pause: 'Pause', stop: 'Stop this work', decide: 'Decide on the approval', reviewYours: 'Review the result', reviewGives: 'See what is being reviewed', reviewGets: 'See the review',
-        task: 'Works on', taskOf: 'Its work', now: 'Now:', nothing: 'Has no work in hand.', meeting: 'Sits in the meeting', meetingClosed: 'A meeting you are not part of', steps: { one: '{n} step', other: '{n} steps' },
+        talk: 'Talk', give: 'Give work', pause: 'Pause', pauseWork: 'Pause this work', stop: 'Stop this work', movedOn: 'This is no longer what {name} is at. It may be finished already.', decide: 'Decide on the approval', reviewYours: 'Review the result', reviewGives: 'See what is being reviewed', reviewGets: 'See the review',
+        task: 'Works on', taskOf: 'Its work', now: 'Now:', nothing: 'Has no work in hand.', waiting: { one: '{n} piece of work waits.', other: '{n} pieces of work wait.' }, meeting: 'Sits in the meeting', meetingClosed: 'A meeting you are not part of', steps: { one: '{n} step', other: '{n} steps' },
         next: 'Next', heldUp: 'Held up', done: 'Done lately', timeline: 'What happened', over: 'Who stands over it', manager: 'Works for', reviewer: 'Is reviewed by', answers_for_it: 'Answers for it',
         cost: 'Cost of this month', spent: { actual: 'spent', estimated: 'estimated', none: 'Nothing was spent this month.', unknown: { one: 'The cost of {n} call is not known.', other: 'The cost of {n} calls is not known.' }, notAll: 'Part of the cost is not known.' },
     },
     list: {
         who: 'Who', state: 'State', doing: 'Works on', place: 'Where', since: 'Since', search: 'Find by name, work or room', notFound: 'Nobody here fits what you searched for.', nobody: 'Nobody stands like this now.',
-        nothing: 'Nothing in hand', noPlace: 'Not in the house', notKnown: 'Not known',
+        nothing: 'Nothing in hand', closed: 'Not open to you', noPlace: 'Not in the house', notKnown: 'Not known',
     },
 };

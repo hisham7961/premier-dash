@@ -10,7 +10,7 @@ import MarkSign from '../../office/MarkSign.vue';
 import ProgressBar from '../../ProgressBar.vue';
 import RoomPlate from './RoomPlate.vue';
 import { asDrawn, floorOf, hourIn, signOf } from '../../../lib/workforce/office.js';
-import { besideTheHouse, withoutCovering } from '../../../lib/workforce/plates.js';
+import { besideTheHouse, signs, withoutCovering } from '../../../lib/workforce/plates.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { motionAllowed } from '../../../lib/motion.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -33,6 +33,8 @@ const { t, locale } = useI18n();
 const ui = useUiStore();
 const [canvas, root] = [ref(null), ref(null)];
 const plates = new Map();
+/** Where the plate of each room gave way to last. */
+const last = new Map();
 const lines = shallowRef([]);
 const part = ref(0);
 const isReady = ref(false);
@@ -80,7 +82,7 @@ function lay() {
         const chosen = withoutCovering(people.filter(({ id }) => id === props.picked), (id) => sizeOf(`who:${id}`), box);
         const own = new Map(shownRooms.value.map((room, index) => [room.id, index]));
         const rooms = spots.rooms.filter(({ id }) => own.has(id)).map(({ id, wall }) => ({ ...wall, id })).sort((a, b) => Number(b.id === props.picked) - Number(a.id === props.picked) || Number(props.picture.counts.rooms[b.id]?.of ?? 0) - Number(props.picture.counts.rooms[a.id]?.of ?? 0));
-        const laid = withoutCovering(rooms, (id) => sizeOf(`room:${id}`), box, chosen);
+        const laid = withoutCovering(rooms, (id) => sizeOf(`room:${id}`), box, chosen, 44, { free: signs(spots.figures), last });
         laid.forEach((one) => shown.set(`room:${one.id}`, one));
         [...chosen, ...withoutCovering(people.filter(({ id }) => id !== props.picked), (id) => sizeOf(`who:${id}`), box, [...chosen, ...laid], 10)].forEach((one) => shown.set(`who:${one.id}`, one));
     }

@@ -29,6 +29,19 @@ const NEEDS = ['failed', 'waiting_approval', 'waiting_answer', 'blocked'];
 /** Whoever has nothing in hand bears no mark in the records. In the picture a thin grey ring says so, and never green. */
 export const signOf = (figure) => (figure.mark && figure.mark !== 'none' ? figure.mark : ['available', 'queued'].includes(figure.state) ? 'free' : 'none');
 
+/**
+ * What may be said of somebody's hands: `doing` where the work is told, `closed` where it is not the reader's to
+ * know, `waiting` with how much lies there, `nothing`, or null where the state says all that is known. Only an
+ * employee who is available is known to have nothing: a person is asked for nothing but what they began.
+ */
+export function handsOf(figure) {
+    if (figure.doing) return 'doing';
+    if (figure.is_withheld) return 'closed';
+    if (figure.waiting > 0) return 'waiting';
+
+    return figure.being === 'ai' && figure.state === 'available' ? 'nothing' : null;
+}
+
 /** What the engine is given: it draws the grey ring under the name `off`, which nobody who is seen has otherwise. */
 export const asDrawn = (figures) => figures.map(({ id, being, look, room, seat, posture, ...one }) => ({
     id, being, look: look ?? {}, room, seat, posture, mark: signOf(one) === 'free' ? 'off' : one.mark ?? 'none',

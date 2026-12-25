@@ -84,7 +84,7 @@ function open(key) {
     <header class="hq__head">
       <h1 class="t-h2"><bdi>{{ word('title', { name }) }}</bdi></h1>
       <p v-if="picture && !isEmpty" class="hq__now">{{ isolateFigures(word('now', { n: picture.counts.at_work, of: picture.counts.employees + picture.counts.people })) }}</p>
-      <p v-if="isOld" class="hq__old" role="status">{{ word('old') }} <SinceWhen :as-of="picture.as_of" stale /> <button type="button" class="hq__again" @click="again">{{ word('again') }}</button></p>
+      <p v-if="isOld" class="hq__old" role="status">{{ word('old') }} <SinceWhen :as-of="picture.as_of" :zone="picture.office.zone" stale /> <button type="button" class="hq__again" @click="again">{{ word('again') }}</button></p>
       <nav v-if="links.length > 0" class="hq__links"><OpenableLink v-for="[key, to] in links" :key="key" :to="to">{{ word(key) }}</OpenableLink></nav>
     </header>
 

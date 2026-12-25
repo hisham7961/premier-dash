@@ -73,24 +73,40 @@ function inAColumn(seen, box, reach) {
     });
 }
 
+/** Over the place of somebody's head, their sign, and beneath it who sits there: what a plate should leave free. */
+export const signs = (figures) => figures.filter(({ seen }) => seen).map(({ x, y }) => ({ x: x - 11, y: y - 22, width: 22, height: 46 }));
+const over = (a, b) => Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+
+/** Down, up and along, in parts of what a plate may give way: the nearest first. */
+const STEPS = [[0, 0], [0, 0.5], [0, -0.5], [0.5, 0], [-0.5, 0], [0, 1], [0, -1], [0.5, 0.5], [-0.5, 0.5], [0.5, 1], [-0.5, 1], [0.5, -1], [-0.5, -1]];
+
 /**
  * Plates over rooms or people: the first in the list are laid first, a plate that would cover one of them gives
  * way a little downwards or up, and is left out where that is not enough.
  *
+ * With `free`, plates give way to what stands in the picture too, and along their wall as well: each is laid where
+ * it covers none of it, or else the least. Where it stood before (`last`, by its name) it stays as long as that is
+ * free, so that nothing jumps while somebody walks by.
+ *
  * @param {{id: string, x: number, y: number, seen: boolean}[]} spots  where the middle of the lower edge of each belongs
+ * @param {{free?: {x: number, y: number, width: number, height: number}[], last?: Map<string, number[]>}} [more]
  */
-export function withoutCovering(spots, sizeOf, box, taken = [], give = 44) {
+export function withoutCovering(spots, sizeOf, box, taken = [], give = 44, { free = [], last = new Map() } = {}) {
     const laid = [...taken];
     const shown = [];
     for (const one of spots) {
         if (!one.seen) continue;
         const { width, height } = sizeOf(one.id);
-        const x = clamp(one.x - width / 2, GAP, Math.max(GAP, box.width - width - GAP));
-        if (Math.abs(x + width / 2 - one.x) > width) continue;
-        const free = [0, 0.5, -0.5, 1, -1].map((part) => ({ x, y: clamp(one.y - height + part * give, GAP, box.height - height - GAP), width, height })).find((place) => !laid.some((other) => meet(place, other)));
-        if (!free) continue;
-        laid.push(free);
-        shown.push({ id: one.id, x: Math.round(free.x), y: Math.round(free.y), width, height });
+        if (Math.abs(clamp(one.x - width / 2, GAP, Math.max(GAP, box.width - width - GAP)) + width / 2 - one.x) > width) continue;
+        const steps = (free.length > 0 ? [last.get(one.id), ...STEPS] : STEPS.filter(([along]) => along === 0)).filter(Boolean);
+        const places = steps.map((step) => ({
+            step, x: clamp(one.x - width / 2 + step[0] * width, GAP, Math.max(GAP, box.width - width - GAP)), y: clamp(one.y - height + step[1] * give, GAP, box.height - height - GAP), width, height,
+        })).filter((place) => !laid.some((other) => meet(place, other))).map((place) => ({ ...place, covers: free.reduce((sum, other) => sum + over(place, other), 0) }));
+        if (places.length === 0) continue;
+        const best = places.reduce((least, place) => (place.covers < least.covers ? place : least));
+        last.set(one.id, best.step);
+        laid.push(best);
+        shown.push({ id: one.id, x: Math.round(best.x), y: Math.round(best.y), width, height });
     }
 
     return shown;

@@ -41,9 +41,15 @@ export function useOfficePicture(bring = () => {}) {
             const { seq, known } = picture.value;
             const { data } = await api.get('/events', { after: seq, known });
             if (!isOurs(data) || picture.value?.known !== known) return;
+            if (data.resync) {
+                const before = picture.value;
+                await resource.load();
+                // Told to ask for it whole and given nothing: what stands is as old as after any other failure.
+                if (!isGone && picture.value === before) throw resource.error.value ?? new Error('No whole picture came.');
+                return;
+            }
             failures = 0;
             isOld.value = false;
-            if (data.resync) { await resource.load(); return; }
             picture.value = followed(picture.value, data);
             data.errands?.forEach(bring);
         } catch (error) {
@@ -64,7 +70,7 @@ export function useOfficePicture(bring = () => {}) {
         isOld.value = false;
         picture.value = answer.data;
         later();
-    }, { immediate: true });
+    }, { immediate: true, flush: 'sync' });
 
     const seen = () => { if (document.visibilityState !== 'hidden') again(); };
     onMounted(() => document.addEventListener('visibilitychange', seen));

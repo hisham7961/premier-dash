@@ -48,8 +48,8 @@ export default {
     needs: { title: 'بحاجة إلى أحد', none: 'لا أحد ينتظر جواباً، ولم يتعثر شيء.', meetings: 'اجتماعات منعقدة الآن', sit: { zero: 'لا مشاركين', one: 'مشارك واحد', two: 'مشاركان', few: '{n} مشاركين', many: '{n} مشاركاً', other: '{n} مشارك' } },
     room: { held: 'اجتماع منعقد الآن', nobody: 'لا مكتب لأحد هنا.', nobodyMeets: 'لا اجتماع هنا الآن.' },
     panel: {
-        talk: 'محادثة', give: 'إسناد عمل', pause: 'إيقاف مؤقت', stop: 'إيقاف هذا العمل', decide: 'البت في الموافقة', reviewYours: 'مراجعة النتيجة', reviewGives: 'عرض ما يُراجَع', reviewGets: 'عرض المراجعة',
-        task: 'يعمل على', taskOf: 'العمل', now: 'الآن:', nothing: 'ليس لديه عمل الآن.', meeting: 'في الاجتماع', meetingClosed: 'اجتماع لست طرفاً فيه', steps: { zero: 'لا خطوات', one: 'خطوة واحدة', two: 'خطوتان', few: '{n} خطوات', many: '{n} خطوة', other: '{n} خطوة' },
+        talk: 'محادثة', give: 'إسناد عمل', pause: 'إيقاف مؤقت', pauseWork: 'إيقاف هذا العمل مؤقتاً', stop: 'إيقاف هذا العمل نهائياً', movedOn: 'لم يعد هذا العمل بين يدي {name} الآن، وربما انتهى.', decide: 'البت في الموافقة', reviewYours: 'مراجعة النتيجة', reviewGives: 'عرض ما يُراجَع', reviewGets: 'عرض المراجعة',
+        task: 'يعمل على', taskOf: 'العمل', now: 'الآن:', nothing: 'ليس لديه عمل الآن.', waiting: { zero: 'لا عمل ينتظر.', one: 'عمل واحد ينتظر.', two: 'عملان ينتظران.', few: '{n} أعمال تنتظر.', many: '{n} عملاً ينتظر.', other: '{n} عمل ينتظر.' }, meeting: 'في الاجتماع', meetingClosed: 'اجتماع لست طرفاً فيه', steps: { zero: 'لا خطوات', one: 'خطوة واحدة', two: 'خطوتان', few: '{n} خطوات', many: '{n} خطوة', other: '{n} خطوة' },
         next: 'التالي', heldUp: 'متوقف', done: 'أُنجز مؤخراً', timeline: 'ما حدث', over: 'من المسؤول', manager: 'يعمل لدى', reviewer: 'يراجع عمله', answers_for_it: 'المسؤول عنه',
         cost: 'تكلفة هذا الشهر', spent: {
             actual: 'أُنفقت', estimated: 'تقديراً', none: 'لم يُنفق شيء هذا الشهر.', notAll: 'جزء من التكلفة غير معروف.',
@@ -58,6 +58,6 @@ export default {
     },
     list: {
         who: 'الاسم', state: 'الحالة', doing: 'يعمل على', place: 'المكان', since: 'منذ', search: 'البحث بالاسم أو العمل أو الغرفة', notFound: 'لا أحد هنا يطابق ما بحثت عنه.', nobody: 'لا أحد على هذه الحالة الآن.',
-        nothing: 'لا عمل لديه', noPlace: 'ليس في المقر', notKnown: 'غير معروف',
+        nothing: 'لا عمل لديه', closed: 'غير متاح لك', noPlace: 'ليس في المقر', notKnown: 'غير معروف',
     },
 };

@@ -17,6 +17,7 @@ import ResourceState from '../../ResourceState.vue';
 import RestDialog from '../shared/RestDialog.vue';
 import SideCard from './SideCard.vue';
 import SinceWhen from '../shared/SinceWhen.vue';
+import StopDialog from '../shared/StopDialog.vue';
 import StepsOf from './StepsOf.vue';
 import UiButton from '../../UiButton.vue';
 import WhoFace from '../shared/WhoFace.vue';
@@ -24,10 +25,10 @@ import WhoLine from '../shared/WhoLine.vue';
 import { formatDateTime } from '../../../lib/format.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
-import { signOf, whoIs } from '../../../lib/workforce/office.js';
+import { handsOf, signOf, whoIs } from '../../../lib/workforce/office.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useUiStore } from '../../../stores/ui.js';
-import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
+import { useWorkforceApi, useWorkforceResource } from '../../../composables/useWorkforceView.js';
 
 const props = defineProps({
     /** The figure of the picture; the panel is another one for another figure. */
@@ -49,7 +50,8 @@ const who = computed(() => whoIs(props.figure));
 const name = computed(() => inLocale(who.value, 'name', locale.value));
 const about = computed(() => [inLocale(who.value, 'title', locale.value), inLocale(who.value, 'department', locale.value)].filter(Boolean));
 const doing = computed(() => props.figure.doing);
-/** What did not succeed or is done cannot be stopped any more. */
+const hands = computed(() => handsOf(props.figure));
+/** What did not succeed or is done cannot be paused any more. */
 const isOver = computed(() => ['failed', 'done'].includes(props.figure.state));
 const isCounted = computed(() => Number.isInteger(doing.value?.steps_known) && doing.value.steps_known > 0);
 const others = computed(() => (told.value?.doing ?? []).filter(({ id }) => id !== doing.value?.order));
@@ -61,6 +63,24 @@ const spent = computed(() => (told.value?.cost ? ['actual', 'estimated'].flatMap
 const may = (act) => props.figure.may.includes(act);
 const deployment = computed(() => (props.figure.being === 'ai' ? Number(props.figure.id.slice(1)) : null));
 const opened = ref(null);
+/** The piece of work an act was opened for. It stays that one while the picture goes on. */
+const held = ref(null);
+function openFor(act) {
+    held.value = { order: doing.value.order, title: doing.value.title, seen: told.value?.work?.seen ?? 0 };
+    opened.value = act;
+}
+const movedOn = computed(() => (doing.value?.order === held.value?.order ? null : word('movedOn', { name: name.value })));
+const mayCallOff = computed(() => doing.value !== null && told.value?.work?.order === doing.value.order && told.value.work.may.includes('cancel'));
+const office = useWorkforceApi();
+async function callOff(why) {
+    const { order, seen } = held.value;
+    try {
+        return await office.post(`/orders/${order}/cancel`, { seen: told.value?.work?.order === order ? told.value.work.seen : seen, why });
+    } catch (error) {
+        if (error.status === 409) changed();
+        throw error;
+    }
+}
 const talk = () => ui.openAsk({ kind: 'workforce_employee', id: deployment.value, label: name.value });
 function changed() {
     resource.load();
@@ -79,7 +99,7 @@ function changed() {
       </div>
     </div>
     <p v-if="figure.why" class="why">{{ isolateFigures(saidIn(figure.why, locale)) }}</p>
-    <SinceWhen v-if="figure.since || figure.last_heard" class="when" :since="figure.since" :heard="figure.last_heard" :stale="old" />
+    <SinceWhen v-if="figure.since || figure.last_heard" class="when" :since="figure.since" :heard="figure.last_heard" :zone="zone" :stale="old" />
     <p v-if="figure.elsewhere" class="why">{{ isolateFigures(saidIn(figure.elsewhere, locale) ?? '') }}</p>
 
     <section v-if="doing" class="part">
@@ -90,13 +110,14 @@ function changed() {
       <p v-else class="part__small">{{ t('workforce.parts.steps.unknown') }}</p>
       <p v-if="doing.step" class="part__now">{{ word('now') }} <bdi>{{ saidIn(doing.step, locale) }}</bdi></p>
     </section>
-    <p v-else-if="!figure.is_withheld" class="part part__small">{{ word('nothing') }}</p>
+    <p v-else-if="hands === 'nothing' || hands === 'waiting'" class="part part__small">{{ hands === 'nothing' ? word('nothing') : isolateFigures(tn('workforce.office.panel.waiting', figure.waiting)) }}</p>
 
-    <div v-if="figure.may.length > 0" class="acts">
+    <div v-if="figure.may.length > 0 || mayCallOff" class="acts">
       <UiButton v-if="may('talk')" size="sm" variant="primary" @click="talk">{{ word('talk') }}</UiButton>
       <UiButton v-if="may('give_work')" size="sm" @click="opened = 'give'">{{ word('give') }}</UiButton>
       <UiButton v-if="may('pause')" size="sm" variant="ghost" @click="opened = 'pause'">{{ word('pause') }}</UiButton>
-      <UiButton v-if="may('pause') && doing && !isOver" size="sm" variant="danger-quiet" @click="opened = 'stop'">{{ word('stop') }}</UiButton>
+      <UiButton v-if="may('pause') && doing && !isOver" size="sm" variant="ghost" @click="openFor('rest')">{{ word('pauseWork') }}</UiButton>
+      <UiButton v-if="mayCallOff" size="sm" variant="danger-quiet" @click="openFor('stop')">{{ word('stop') }}</UiButton>
     </div>
 
     <ResourceState :resource="resource" :rows="3">
@@ -131,7 +152,8 @@ function changed() {
 
     <GiveWork v-if="opened === 'give'" :to="figure.id" @close="opened = null" @done="opened = null; changed()" />
     <RestDialog v-else-if="opened === 'pause'" scope="employee" :target="deployment" :name="name" @close="opened = null" @done="opened = null; changed()" />
-    <RestDialog v-else-if="opened === 'stop'" scope="run" :target="doing.order" :name="doing.title" @close="opened = null" @done="opened = null; changed()" />
+    <StopDialog v-else-if="opened === 'stop'" kind="work" :name="held.title" :note="movedOn" :send="callOff" @close="opened = null" @done="opened = null; changed()" />
+    <RestDialog v-else-if="opened === 'rest'" scope="run" :target="held.order" :name="held.title" :note="movedOn" @close="opened = null" @done="opened = null; changed()" />
   </SideCard>
 </template>
 

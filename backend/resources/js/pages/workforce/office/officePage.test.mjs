@@ -49,7 +49,7 @@ test('somebody who is pressed is told beside the plan: what they do, the steps, 
     const said = clean(page.text());
     for (const line of [/Week of the bank/, /3 of 5 steps/, /Now: ?Read the books/, /Decide on the approval/, /Close the month/, /Work began/, /Lina Haddad/]) assert.match(said, line);
     assert.equal(askedFor(page, `${O}/figures/d1`), 1);
-    for (const act of ['Talk', 'Give work', 'Pause', 'Stop this work']) assert.ok(buttons(page).includes(act), act);
+    for (const act of ['Talk', 'Give work', 'Pause', 'Pause this work', 'Stop this work']) assert.ok(buttons(page).includes(act), act);
     await press(page, /^Close$/);
     assert.doesNotMatch(clean(page.text()), /Now: ?Read the books/);
     page.close();
@@ -65,7 +65,7 @@ test('steps nobody knows the number of are never a share', async () => {
 
 test('whoever may not act is offered nothing, and what is closed to them is said to be closed', async () => {
     const closed = figure('d1', 'Layla', { state: 'working', mark: 'busy', seat: 'r1.d1:1', said: { en: 'Working', ar: 'يعمل' }, why: { en: 'What it is about is not yours to read.', ar: 'ليس لك أن تقرأه.' }, is_withheld: true, may: [] });
-    const page = await open('/workforce/office?office=21&at=f1&picked=d1', { [`${O}/now`]: now({ figures: [closed] }), [`${O}/figures/d1`]: panel('d1', { doing: [], steps: [], approvals: [], timeline: [] }) });
+    const page = await open('/workforce/office?office=21&at=f1&picked=d1', { [`${O}/now`]: now({ figures: [closed] }), [`${O}/figures/d1`]: panel('d1', { work: null, doing: [], steps: [], approvals: [], timeline: [] }) });
     assert.match(clean(page.text()), /not yours to read/);
     assert.ok(!buttons(page).some((one) => ['Talk', 'Give work', 'Pause', 'Stop this work'].includes(one)));
     page.close();
@@ -134,6 +134,20 @@ test('the houses of all offices are drawn without a model too, and are asked for
     page.close();
 });
 
+test('every house stands in the list however many pages they fill, each with its own count and none added up', async () => {
+    const [first, second] = houses().data;
+    const page = await open(undefined, { '/workforce/mine/houses': ({ query }) => (query.get('page') === '2'
+        ? { data: [{ ...second, id: 'o23', office_id: 23, name: 'Northern Lamps', at_work: 1, of: 2, to: '/workforce/office?office=23' }], meta: { last_page: 2 } }
+        : { data: [{ ...first, at_work: 1, of: 1 }, { ...second, at_work: 1, of: 1 }], meta: { last_page: 2 } }) });
+    await press(page, /^All houses$/);
+    await page.settle();
+    const said = clean(page.text());
+    assert.match(said, /Northern Lamps ?1 of 2 at work/);
+    assert.equal(askedFor(page, '/workforce/mine/houses'), 2);
+    assert.doesNotMatch(said, /(2 of 2|3 of 4) at work/);
+    page.close();
+});
+
 test('it is Arabic from the plate to the panel', async () => {
     const page = await open('/workforce/office?office=21&at=f1&picked=d1', {}, { locale: 'ar' });
     const said = clean(page.text());
@@ -190,4 +204,80 @@ test('a picture that is no longer the reader’s to see is taken away at once, a
     await nextAnswer();
     assert.equal(askedFor(again, `${O}/now`), 2);
     again.close();
+});
+
+const calm = { data: { may: true, problems: [], warnings: [], cannot: [], goes_on: [], work: { running: 1, waiting: 0, employees: 1 }, in_flight: null } };
+const elsewhere = { order: 90, title: 'Pay the salaries', stage: 'running', step: null, steps_done: null, steps_known: null, steps_said: null, to: null };
+const goesOn = (over) => ({ [`${O}/now`]: soon(), [`${O}/events`]: after({ seq: 41, known: 'k2', poll_after: 60, figures: [{ ...FIGURES[0], ...over }] }), [`${O}/emergency/foreseen`]: calm });
+const sent = (page) => page.asked.filter(({ method }) => method === 'POST').map(({ path, body }) => [path, body]);
+
+for (const [now2, over] of [['goes on to other work', { doing: elsewhere }], ['has nothing in hand any more', { doing: null, state: 'available', is_at_work: false }]]) {
+    test(`what an act was opened for stays its work while its employee ${now2}, and the dialog says so`, async () => {
+        for (const [button, act, title, path] of [['Pause this work', 'Pause', /^Pause Week of the bank\?$/, `${O}/emergency`], ['Stop this work', 'Stop', /^Stop “Week of the bank”\?$/, `${O}/orders/31/cancel`]]) {
+            const page = await open('/workforce/office?office=21&at=f1&picked=d1', { ...goesOn(over), [`POST ${path}`]: { data: {} } });
+            await press(page, new RegExp(`^${button}$`));
+            assert.doesNotMatch(clean(page.text()), /no longer what/);
+            await nextAnswer();
+            assert.ok(page.all('h2').some((one) => title.test(clean(one.text()))), page.all('h2').map((one) => clean(one.text())).join(' | '));
+            assert.match(clean(page.text()), /This is no longer what Layla is at/);
+            await page.fill('Reason', 'Look first');
+            await page.fire(page.all('button').filter((one) => nameOf(one) === act).at(-1), 'click');
+            const [[to, body]] = sent(page);
+            assert.equal(to, path);
+            if (act === 'Pause') assert.deepEqual([body.scope, body.kind, body.target], ['run', 'pause', 31]);
+            else assert.deepEqual(body, { seen: 6, why: 'Look first' });
+            page.close();
+        }
+    });
+}
+
+test('work is called off only by whoever may, whatever else they may do', async () => {
+    const page = await open('/workforce/office?office=21&at=f1&picked=d1', { [`${O}/figures/d1`]: panel('d1', { work: { order: 31, seen: 6, may: [] } }) });
+    assert.ok(buttons(page).includes('Pause this work') && !buttons(page).includes('Stop this work'));
+    page.close();
+});
+
+test('a picture that has to be asked for whole and does not come is old, and is taken away where it is refused', async () => {
+    for (const [status, stays] of [[500, true], [403, false]]) {
+        let first = true;
+        const page = await open(undefined, { [`${O}/now`]: () => { const answer = first ? soon() : refusal(status, { message: 'x' })(); first = false; return answer; }, [`${O}/events`]: after({ resync: true, poll_after: 60 }) });
+        await nextAnswer();
+        const said = clean(page.text());
+        assert.equal(/connection was lost[\s\S]*As of Dec 25, 2026/.test(said), stays, String(status));
+        assert.equal(/1 of 5 are at work now/.test(said), stays, String(status));
+        page.close();
+    }
+});
+
+test('the panel and the list say of whoever is held, busy or closed what is known, and never that they have nothing', async () => {
+    const both = (en) => ({ en, ar: en });
+    const some = [
+        figure('d1', 'Held', { state: 'paused', mark: 'stopped', said: both('Paused'), waiting: 3 }), figure('d2', 'Looks', { state: 'queued', said: both('Queued'), why: both('A result waits for its look.'), waiting: 0 }),
+        figure('d3', 'Closed', { state: 'working', mark: 'busy', said: both('Works'), why: both('It is work whose details are not open to you.'), is_withheld: true, may: [] }),
+        figure('u7', 'Busy', { state: 'working', mark: 'busy', said: both('Works'), why: both('Says that they are busy.'), may: [] }),
+    ];
+    for (const { id } of some) {
+        const page = await open(`/workforce/office?office=21&at=f1&picked=${id}`, { [`${O}/now`]: now({ figures: some }), [`${O}/figures/${id}`]: panel(id, { work: null, doing: [], steps: [], approvals: [], timeline: [] }) });
+        assert.doesNotMatch(clean(page.text()), /no work in hand/, id);
+        assert.equal(/3 pieces of work wait/.test(clean(page.text())), id === 'd1');
+        page.close();
+    }
+    const list = await open('/workforce/office?office=21&view=management', { [`${O}/now`]: now({ figures: some }) });
+    const said = clean(list.text());
+    assert.doesNotMatch(said, /Nothing in hand/);
+    assert.ok(/3 pieces of work wait/.test(said) && /Not open to you/.test(said));
+    list.close();
+});
+
+test('every hour on the page is that of the office', async () => {
+    const panelled = await open('/workforce/office?office=21&at=f1&picked=d1');
+    assert.match(clean(panelled.text()), /Since Dec 25, 2026, 12:00/);
+    panelled.close();
+    const room = await open('/workforce/office?office=21&at=f1&picked=f1.m');
+    assert.match(clean(room.text()), /Since Dec 25, 2026, 12:10/);
+    room.close();
+    const old = await open(undefined, { [`${O}/now`]: soon(), [`${O}/events`]: refusal(500, { message: 'x' }) });
+    await nextAnswer();
+    assert.match(clean(old.text()), /As of Dec 25, 2026, 12:24/);
+    old.close();
 });

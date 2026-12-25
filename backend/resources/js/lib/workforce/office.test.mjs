@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { STANDINGS, among, asDrawn, asHouse, floorOf, followed, hourIn, needsSomebody, pickedIn, roundThrough, signOf, standingsOf } from './office.js';
-import { besideTheHouse, withoutCovering } from './plates.js';
+import { STANDINGS, among, asDrawn, asHouse, floorOf, followed, handsOf, hourIn, needsSomebody, pickedIn, roundThrough, signOf, standingsOf } from './office.js';
+import { besideTheHouse, signs, withoutCovering } from './plates.js';
 import { FIGURES, after, figure, houses, now } from '../../testing/workforceOffice.mjs';
 import { MARKS } from '../../office/contract.js';
 
@@ -24,6 +24,14 @@ test('whoever has nothing in hand has a grey ring and never the sign of work', (
     assert.equal(signOf({ state: 'working', mark: 'busy' }), 'busy');
     for (const { mark } of asDrawn(FIGURES)) assert.ok(MARKS.includes(mark), mark);
     assert.deepEqual(asDrawn([figure('d9', 'Rana')]).map(({ mark, name }) => [mark, name]), [['off', undefined]], 'the engine is given no name');
+});
+
+test('nothing in hand is said of an employee who is available, and of nobody whose work is not known', () => {
+    for (const [over, told] of [
+        [{}, 'nothing'], [{ waiting: 3 }, 'waiting'], [{ state: 'paused', waiting: 3 }, 'waiting'], [{ state: 'paused' }, null], [{ state: 'queued' }, null], [{ state: 'meeting' }, null],
+        [{ state: 'working', is_withheld: true }, 'closed'], [{ doing: { order: 1 } }, 'doing'],
+    ]) assert.equal(handsOf(figure('d1', 'Layla', over)), told, JSON.stringify(over));
+    for (const state of ['available', 'working', 'off', 'unknown']) assert.equal(handsOf(figure('u7', 'Karim', { state })), null, `a person who is ${state}`);
 });
 
 test('what needs somebody stands with the most pressing first, and is narrowed like everything', () => {
@@ -83,6 +91,22 @@ test('over the rooms a plate gives way or is left out, and the first has the pla
     const crowd = Array.from({ length: 9 }, (_, index) => ({ id: `r${index}`, x: 300 + index * 12, y: 300, seen: true }));
     const plates = withoutCovering(crowd, size, box);
     assert.ok(plates.length < 9 && plates[0].id === 'r0' && apart(plates) && inside(plates));
+});
+
+test('the plate of a room leaves those who sit behind it free, and stays where it went while that is free', () => {
+    const last = new Map();
+    const room = [{ id: 'r1', x: 400, y: 300, seen: true }];
+    const free = signs([{ x: 370, y: 285, seen: true }, { x: 430, y: 290, seen: true }, { x: 400, y: 280, seen: false }]);
+    assert.equal(free.length, 2);
+    const covers = (plate) => free.some((one) => plate.x < one.x + one.width && one.x < plate.x + 120 && plate.y < one.y + one.height && one.y < plate.y + 36);
+    assert.ok(covers(withoutCovering(room, size, box)[0]));
+
+    const [plate] = withoutCovering(room, size, box, [], 44, { free, last });
+    assert.ok(!covers(plate) && inside([plate]), JSON.stringify(plate));
+    assert.deepEqual(withoutCovering(room, size, box, [], 44, { free: signs([{ x: 10, y: 10, seen: true }]), last }), [plate], 'it does not jump back');
+
+    const crowd = Array.from({ length: 60 }, (_, index) => ({ x: 200 + (index % 12) * 36, y: 220 + Math.floor(index / 12) * 40, seen: true }));
+    assert.equal(withoutCovering(room, size, box, [], 44, { free: signs(crowd) }).length, 1, 'a room keeps its name where nothing is free');
 });
 
 test('the signs have the colours the model gives them, and the words of the page are read on every ground of it', () => {

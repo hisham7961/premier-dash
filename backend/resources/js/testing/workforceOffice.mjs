@@ -48,7 +48,7 @@ export function now(over = {}, id = 21) {
 export const after = (over = {}) => ({ data: { ...now().data, resync: false, figures: [], gone: [], events: [], errands: [], next_after: null, ...over } });
 
 export const panel = (id = 'd1', over = {}) => ({ data: {
-    as_of: '2026-12-25T08:24:00Z', office_id: 21, figure: FIGURES.find((one) => one.id === id), gathering: null,
+    as_of: '2026-12-25T08:24:00Z', office_id: 21, figure: FIGURES.find((one) => one.id === id), work: id === 'd1' ? { order: 31, seen: 6, may: ['cancel'] } : null, gathering: null,
     manager: { being: 'human', name: 'Lina Haddad', name_ar: 'لينا حداد' }, reviewer: null, answers_for_it: null, level: 2, doing: [{ id: 32, title: 'Close the month', title_ar: null, stage: 'queued', stage_said: both('Queued', 'في الانتظار'), why: null, due_on: null, to: null }], held_up: [], done: [],
     steps: [{ position: 1, title: 'Open the books', title_ar: 'فتح الدفاتر', state: 'done', state_text: { text: 'Done', text_ar: 'تمت' } }, { position: 2, title: 'Read the books', title_ar: 'قراءة الدفاتر', state: 'running', state_text: { text: 'Running', text_ar: 'جارية' } }],
     reviews: [], approvals: [{ id: 9, to: '/workforce/approvals/9?office=21' }], timeline: [{ seq: 39, type: 'run_began', at: '2026-12-25T08:01:00Z', by: null, figure: 'd1', order: 31, title: 'Week of the bank', said: both('Work began', 'بدأ العمل') }], cost: null, ...over,

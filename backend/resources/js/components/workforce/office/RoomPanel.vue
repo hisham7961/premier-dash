@@ -30,7 +30,7 @@ const floor = computed(() => inLocale(props.picture.layout.floors.find(({ id }) 
     <section v-for="one in held" :key="one.id" class="room__meeting">
       <h3>{{ word('held') }}</h3>
       <p><OpenableName :to="one.to"><bdi>{{ one.subject ?? t('workforce.office.panel.meetingClosed') }}</bdi></OpenableName></p>
-      <SinceWhen :since="one.since" />
+      <SinceWhen :since="one.since" :zone="picture.office.zone" />
     </section>
     <ul v-if="people.length > 0" class="room__people"><li v-for="one in people" :key="one.id"><PersonRow :one="one" @pick="(id) => $emit('pick', id)" /></li></ul>
     <p v-else class="room__none">{{ word(['meeting', 'board'].includes(room.kind) ? 'nobodyMeets' : 'nobody') }}</p>

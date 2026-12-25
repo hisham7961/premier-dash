@@ -10,7 +10,7 @@ import OpenableName from '../../OpenableName.vue';
 import ProgressBar from '../../ProgressBar.vue';
 import SearchField from '../../legal/SearchField.vue';
 import WhoFace from '../shared/WhoFace.vue';
-import { STANDINGS, floorOf, roomOf, signOf, whoIs } from '../../../lib/workforce/office.js';
+import { STANDINGS, floorOf, handsOf, roomOf, signOf, whoIs } from '../../../lib/workforce/office.js';
 import { formatDateTime } from '../../../lib/format.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
@@ -24,7 +24,7 @@ const props = defineProps({
 });
 defineEmits(['pick']);
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const word = (key) => t(`workforce.office.list.${key}`);
 const term = ref('');
 const FIRST = ['failed', 'waiting', 'still', 'unknown', 'reviewing', 'meeting', 'working', 'queued', 'done', 'available', 'away'];
@@ -59,7 +59,7 @@ const columns = computed(() => ['who', 'state', 'doing', 'place', 'since'].map((
           <small v-if="row.doing.steps_said">{{ isolateFigures(saidIn(row.doing.steps_said, locale)) }}</small>
           <ProgressBar v-if="row.doing.steps_known" :percent="(row.doing.steps_done / row.doing.steps_known) * 100" :height="5" aria-hidden="true" />
         </div>
-        <span v-else class="list__none">{{ word('nothing') }}</span>
+        <span v-else class="list__none">{{ handsOf(row) === 'waiting' ? isolateFigures(tn('workforce.office.panel.waiting', row.waiting)) : handsOf(row) ? word(handsOf(row)) : '—' }}</span>
       </template>
       <template #cell-place="{ row }"><span class="list__place"><bdi v-for="one in row.place" :key="one">{{ one }}</bdi><span v-if="row.place.length === 0" class="list__none">{{ word('noPlace') }}</span></span></template>
       <template #cell-since="{ row }"><time v-if="row.since" :datetime="row.since">{{ formatDateTime(row.since, locale, zone) }}</time><span v-else class="list__none">{{ word('notKnown') }}</span></template>
