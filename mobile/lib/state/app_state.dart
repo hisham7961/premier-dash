@@ -23,6 +23,7 @@ import '../models/records.dart';
 import '../ui/screens/reauth_sheet.dart';
 import 'legal_scope.dart';
 import 'strategy_view.dart';
+import 'workforce_view.dart';
 import 'terminology.dart';
 
 enum AuthStage {
@@ -1043,20 +1044,25 @@ class FiltersController extends ChangeNotifier {
   /// The legal entity and the filing period the Legal Center is looking at.
   final LegalScope legal = LegalScope();
 
+  Map<String, String> _daysAsked() => {
+    for (final name in const ['range', 'start', 'end'])
+      if (analyticsQuery[name] case final value?) name: '$value',
+  };
+
   /// What the strategic center is looking at. The days, the tax basis and the currency it is read in
   /// are the ones above.
   late final StrategyView strategy = StrategyView(
     legal,
     (filter) => switch (filter) {
-      StrategyFilter.days => {
-        for (final name in const ['range', 'start', 'end'])
-          if (analyticsQuery[name] case final value?) name: '$value',
-      },
+      StrategyFilter.days => _daysAsked(),
       StrategyFilter.basis => {'tax_basis': taxBasis},
       StrategyFilter.currency => {'currency': ?currency},
       _ => const {},
     },
   );
+
+  /// Which office the workforce center is looking at. Its days are the ones above.
+  late final WorkforceView workforce = WorkforceView(legal, _daysAsked);
 
   /// The companies on the screen, once for each way they are on it: those chosen, and those whose
   /// books stand behind the legal entity being read.
@@ -1237,6 +1243,7 @@ class FiltersController extends ChangeNotifier {
     drafted.clear();
     legal.reset();
     strategy.reset();
+    workforce.reset();
     notifyListeners();
   }
 

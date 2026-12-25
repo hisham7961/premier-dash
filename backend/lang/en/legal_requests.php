@@ -217,6 +217,7 @@ return [
         'autonomy' => 'Level of autonomy',
         'permissions_asked' => 'Permissions',
         'acts_asked' => 'What it may do',
+        'it_asks' => 'What the employee asks a person to agree to',
         'begins_itself' => 'What it may begin by itself',
         'assumptions' => 'Assumptions',
         'responsible' => 'Who answers for it',

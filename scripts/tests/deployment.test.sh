@@ -166,5 +166,7 @@ done
 
 compose ps -a
 compose logs --no-color --tail 40
+echo "── who listens on 80 and 443"
+{ sudo -n ss -ltnp || ss -ltnp; } 2>/dev/null | grep -E ':(80|443)[[:space:]]' || echo "nobody now"
 echo "${checks} checks, ${failures} failed." >&2
 exit 1
