@@ -68,7 +68,7 @@ final readonly class SkillDesk implements Contract
                 $deployment = $now->deployment === null ? null : WorkforceDeployment::query()->with('version')->find($now->deployment->id);
                 // The person, the office and the employee as they are at this moment, for everything that is asked from here on.
                 $acting = $now->readAnew($reader, $office, $deployment);
-                $refused = $this->whyNot($acting, $office, $reader, $deployment, $known, $input);
+                $refused = $this->refused($acting, $office, $reader, $deployment, $known, $input);
                 $asked = $refused === null ? self::sameWork($acting, $known, $input) : null;
                 $use = function (array $before = [], ?SkillResult $already = null) use ($acting, $office, $reader, $deployment, $known, $input, $pulse, $began, $refused, $asked): SkillResult {
                     [$result, $spent] = ($told = $refused ?? $already) === null ? $this->asked($acting, $deployment, $known, $input, $pulse ?? new NoPulse, $before) : [$told, null];
@@ -92,6 +92,30 @@ final readonly class SkillDesk implements Contract
         return $skill instanceof Ability ? $skill->act : self::ACTS[$skill->definition()->effect];
     }
 
+    public function whyNot(ActingFor $acting, string $skill, array $input, array $restsOn = []): ?string
+    {
+        $known = $this->catalogue->get($skill);
+
+        try {
+            return $known === null ? 'skill_not_known' : $this->offices->as($acting, function (WorkforceOffice $office, User $reader, ActingFor $now) use ($known, $input, $restsOn): ?string {
+                $deployment = $now->deployment === null ? null : WorkforceDeployment::query()->with('version')->find($now->deployment->id);
+                $acting = $now->readAnew($reader, $office, $deployment);
+
+                return $this->refused($acting, $office, $reader, $deployment, $known, $input)?->why ?? ($this->isStillTheirs($restsOn, $acting, $office, $deployment, $known) ? null : 'not_permitted');
+            });
+        } catch (OfficeIsClosed $closed) {
+            return $closed->why;
+        }
+    }
+
+    /** @param  list<string>  $restsOn  the rights something was made with */
+    private function isStillTheirs(array $restsOn, ActingFor $acting, WorkforceOffice $office, ?WorkforceDeployment $deployment, Skill $skill): bool
+    {
+        $mayUse = $this->mayUse($acting, $deployment, $skill);
+
+        return array_all($restsOn, static fn (string $right): bool => OfficesInReach::holdsFor($acting->user, explode('@', $right)[0], $office) && in_array(explode('@', $right)[0], $mayUse, true));
+    }
+
     /**
      * What leaves something behind does so once for one piece of work: whoever goes on after an interruption and asks
      * with the same words is given what is there. Two who ask at the same moment wait for each other.
@@ -108,7 +132,7 @@ final readonly class SkillDesk implements Contract
                 ->when($isAFile, static fn ($uses) => $uses->whereJsonLength('made', '>', 0), static fn ($uses) => $uses->where('state', SkillResult::DONE))->orderByDesc('id')->first();
 
             // Made with a right that is gone since, it is no longer theirs to be given.
-            if ($before !== null && array_any($before->rests_on, fn (string $right): bool => ! OfficesInReach::holdsFor($acting->user, explode('@', $right)[0], $office) || ! in_array(explode('@', $right)[0], $this->mayUse($acting, $deployment, $skill), true))) {
+            if ($before !== null && ! $this->isStillTheirs($before->rests_on, $acting, $office, $deployment, $skill)) {
                 $before = null;
             }
 
@@ -201,7 +225,7 @@ final readonly class SkillDesk implements Contract
      *
      * @param  array<string, mixed>  $input
      */
-    private function whyNot(ActingFor $acting, WorkforceOffice $office, User $reader, ?WorkforceDeployment $deployment, Skill $skill, array $input): ?SkillResult
+    private function refused(ActingFor $acting, WorkforceOffice $office, User $reader, ?WorkforceDeployment $deployment, Skill $skill, array $input): ?SkillResult
     {
         $is = $skill->definition();
         $no = static fn (string $why, array $what = []): SkillResult => new SkillResult(SkillResult::REFUSED, $why, unknown: array_values($what));

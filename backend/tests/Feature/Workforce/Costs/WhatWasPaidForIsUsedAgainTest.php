@@ -60,6 +60,11 @@ final class WhatWasPaidForIsUsedAgainTest extends TestCase
 
             public function __construct(private readonly AiModel $model) {}
 
+            public function whyNot(ActingFor $acting, string $skill, array $input, array $restsOn = []): ?string
+            {
+                return null;
+            }
+
             public function use(ActingFor $acting, string $skill, array $input, ?Pulse $pulse = null): SkillResult
             {
                 $this->used++;

@@ -83,11 +83,11 @@ Types: `order.given, order.stage, run.began, run.step, run.ended, deliverable.ma
 
 | Contract | Built by | Called by |
 |---|---|---|
-| `Skills\SkillCatalogue::all()`, `get(key)`; `Skill{definition(): SkillDefinition, standing(WorkforceOffice): Standing, run(SkillCall): SkillResult}`; `Skills\SkillDesk::use(ActingFor, string $skill, array $input, ?Pulse): SkillResult` is the only way to a skill | `skills` | `work`, `academy`, `talk`, `ops` |
+| `Skills\SkillCatalogue::all()`, `get(key)`; `Skill{definition(): SkillDefinition, standing(WorkforceOffice): Standing, run(SkillCall): SkillResult}`; `Skills\SkillDesk::use(ActingFor, string $skill, array $input, ?Pulse): SkillResult` is the only way to a skill; `whyNot(ActingFor, skill, input, restsOn): ?string` whether it would refuse now, asked before an earlier answer is given out again | `skills` | `work`, `academy`, `talk`, `ops` |
 | `Governance\Capabilities::of(ActingFor, string $act): Verdict{allowed, why, needs_approval}`; `Governance\Acts` (closed list with the least level and what is never); `Holds::on(ActingFor): ?WorkforceHold`; `Grants` | `gov` | `skills`, `work`, `talk`, `ops`, `studio` |
 | `Access\AuthorityCeiling::within(list<string> $permissions, Closure)` | `gov` | `skills` (once, in `SkillDesk`) |
 | `Costs\Purse::open(ActingFor, estimate): Purse`, `taken()`, `left()`; `Costs\Ledger::of(order|run|deployment|office…)` | `cost` | `skills`, `work`, `quality` |
-| `Work\Runner` (a run with its steps, lease, pulse and checkpoints), `Work\Deliverables::make(order, results)` | `work` | `chief`, `ops`, `talk`, `office` |
+| `Work\Runner` (a run with its steps, lease, pulse and checkpoints), `Work\Deliverables::make(order, results)`, `calledOff(order)` | `work` | `chief`, `ops`, `talk`, `office` |
 | `Plans\Planner::for(request): PlanDraft`, `Plans\Playbooks`, `Plans\Projects` | `chief` | `talk`, `ops`, `studio` |
 | `Quality\Gates::before(ActingFor, order)`, `after(deliverable): Checked`; `Quality\ReviewDesk::ask(deliverable, by whom)` | `quality` | `work`, `studio` |
 | `Academy\Trials::run(deployment version, exercises): Trial`; `Academy\Feedback::give(…)` | `academy` | `studio`, `talk` |

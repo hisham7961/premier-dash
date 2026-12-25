@@ -13,6 +13,7 @@ use App\Jobs\Workforce\CarryARun;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
 use App\Models\WorkforceRun;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -23,7 +24,7 @@ use Illuminate\Support\Str;
  */
 final readonly class RunTurns
 {
-    /** Of an office that rests nothing begins. What was told to end is brought to its end there too. */
+    /** Of an office that rests nothing begins, and nothing of what waits on the board. What was told to end is brought to its end there too. */
     private const WAITING = <<<'SQL'
         FROM workforce_runs r
         JOIN workforce_orders o ON o.id = r.order_id
@@ -34,7 +35,7 @@ final readonly class RunTurns
         ) a ON true
         LEFT JOIN LATERAL (SELECT max(b.heard_at) AS last_served FROM workforce_runs b WHERE b.office_id = r.office_id) s ON true
         WHERE (
-            (:on AND f.state = 'on' AND ((r.state = 'queued' AND (r.not_before IS NULL OR r.not_before <= :now2)) OR (r.state = 'running' AND r.lease_until <= :now3)))
+            (:on AND f.state = 'on' AND ((r.state = 'queued' AND o.stage <> 'waiting' AND (r.not_before IS NULL OR r.not_before <= :now2)) OR (r.state = 'running' AND r.lease_until <= :now3)))
             OR (r.state = 'stopping' AND r.lease_until <= :now4)
         )
         AND a.under_way < :of_an_office
@@ -87,9 +88,12 @@ final readonly class RunTurns
     public function goOver(): int
     {
         if ($this->switch->isOn()) {
-            foreach ($this->offices->upkeep(static fn (): array => WorkforceOffice::query()->where('state', WorkforceOffice::ON)->orderBy('id')->get()->all()) as $office) {
+            foreach ($this->offices->upkeep(static fn (): array => WorkforceOffice::query()->where('state', '<>', WorkforceOffice::OFF)->orderBy('id')->get()->all()) as $office) {
                 try {
-                    $this->offices->upkeep(fn () => $this->inOrder($office), $office);
+                    $this->offices->upkeep(function () use ($office): void {
+                        $this->takeUpWhatIsWithNobody($office);
+                        $office->state === WorkforceOffice::ON && $this->inOrder($office);
+                    }, $office);
                 } catch (\Throwable $broken) {
                     report($broken);
                 }
@@ -105,16 +109,40 @@ final readonly class RunTurns
         return $called;
     }
 
+    /** Told as being worked on, and nobody is: it goes back to the queue, or to where it waits, and what was to end ends. */
+    private function takeUpWhatIsWithNobody(WorkforceOffice $office): void
+    {
+        foreach ($this->withoutARun($office, [Stage::Running, Stage::Stopping]) as $id) {
+            DB::transaction(function () use ($office, $id): void {
+                OrderBoard::holdTheWorkOf((int) $office->id);
+                $order = WorkforceOrder::query()->find($id);
+
+                match ($order === null || WorkforceRun::query()->where('order_id', $id)->where('state', '<>', WorkforceRun::ENDED)->exists() ? null : $order->stage) {
+                    Stage::Running => $this->board->move($order, Stage::Queued, Actor::platform()),
+                    Stage::Stopping => $this->board->stopped($order),
+                    default => null,
+                };
+            });
+        }
+    }
+
+    /**
+     * @param  list<Stage>  $stages
+     * @return Collection<int, int> work of employees that nobody carries
+     */
+    private function withoutARun(WorkforceOffice $office, array $stages): Collection
+    {
+        return WorkforceOrder::query()->where('office_id', $office->id)->whereIn('stage', array_column($stages, 'value'))->whereNotNull('deployment_id')->whereNotNull('on_behalf_of')
+            ->whereNotExists(static fn ($run) => $run->selectRaw('1')->from('workforce_runs')->whereColumn('workforce_runs.order_id', 'workforce_orders.id')->where('workforce_runs.state', '<>', WorkforceRun::ENDED))->orderBy('id')->pluck('id');
+    }
+
     private function inOrder(WorkforceOffice $office): void
     {
         foreach (WorkforceOrder::query()->where('office_id', $office->id)->where('stage', Stage::RetryScheduled->value)->where('retry_at', '<=', now())->orderBy('id')->get() as $order) {
             $this->board->move($order, Stage::Queued, Actor::platform());
         }
 
-        $without = WorkforceOrder::query()->where('office_id', $office->id)->where('stage', Stage::Queued->value)->whereNotNull('deployment_id')->whereNotNull('on_behalf_of')
-            ->whereNotExists(static fn ($run) => $run->selectRaw('1')->from('workforce_runs')->whereColumn('workforce_runs.order_id', 'workforce_orders.id')->where('workforce_runs.state', '<>', WorkforceRun::ENDED))->orderBy('id')->pluck('id');
-
-        foreach ($without as $id) {
+        foreach ($this->withoutARun($office, [Stage::Queued]) as $id) {
             DB::transaction(function () use ($office, $id): void {
                 OrderBoard::holdTheWorkOf((int) $office->id);
                 $order = WorkforceOrder::query()->find($id);
