@@ -68,7 +68,7 @@ final class SearchService implements FindsPages
             ! $one->is_on => SearchWhy::TURNED_OFF,
             $one->service === null, self::secretOf($one) === null => SearchWhy::NO_KEY,
             $one->price === null => SearchWhy::NO_PRICE,
-            $this->desk->payerOf($this->key()) === null => SearchWhy::NO_PAYER,
+            ($unpaid = $this->desk->whyNobodyPays($this->key())) !== null => $unpaid,
             $one->searches_a_day !== null && $one->day?->toDateString() === now()->toDateString() && $one->asked_that_day >= $one->searches_a_day => SearchWhy::DAY_IS_FULL,
             default => null,
         };

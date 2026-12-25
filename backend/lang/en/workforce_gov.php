@@ -77,10 +77,10 @@ return [
 
     // Why nothing is paid for an employee.
     'payer' => [
-        'nobody_pays' => 'Nobody who may spend money pays for this source. Somebody with that right turns it on.',
-        'no_budget' => 'The office has no budget in force that names this source.',
-        'policy' => 'A rule of the office forbids its employees to spend money.',
-        'money_is_stopped' => 'The money of the office is paused.',
+        'nobody_answers_for_the_cost' => 'Nobody who may spend money pays for this source. Somebody with that right turns it on.',
+        'the_office_has_no_budget_for_it' => 'The office has no budget in force that names this source.',
+        'a_rule_of_the_office_forbids_spending' => 'A rule of the office forbids its employees to spend money.',
+        'the_money_of_the_office_rests' => 'The money of the office is paused.',
     ],
 
     'warnings' => [

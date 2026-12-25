@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Providers\Workforce;
 
+use App\Domain\Access\SpendsForAnEmployee;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRules;
 use App\Domain\Workforce\Contracts;
 use App\Domain\Workforce\Governance\GrantDecision;
 use App\Domain\Workforce\Governance\GrantsInForce;
 use App\Domain\Workforce\Governance\HoldsInForce;
+use App\Domain\Workforce\Governance\MoneyForAnEmployee;
 use App\Domain\Workforce\Governance\Resolver;
 use App\Domain\Workforce\Governance\VersionDecision;
 use App\Domain\Workforce\Governance\WorkDecision;
@@ -23,6 +25,7 @@ final class GovProvider extends ServiceProvider
         $this->app->bind(Contracts\Capabilities::class, Resolver::class);
         $this->app->bind(Contracts\Holds::class, HoldsInForce::class);
         $this->app->bind(Contracts\Grants::class, GrantsInForce::class);
+        $this->app->bind(SpendsForAnEmployee::class, MoneyForAnEmployee::class);
     }
 
     public function boot(): void
