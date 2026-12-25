@@ -35,6 +35,8 @@ test('charged, estimated and held stand apart, with the currency of the company 
     assert.match(text, /1 call has no bill yet/);
     assert.match(text, /The bills of 2 calls came late/);
     assert.match(text, /What storage costs is not measured/);
+    assert.match(text, /What was used again had cost .?1\.24.? ?USD.? on bills and .?0\.06.? ?USD.? by estimate/);
+    assert.match(text, /Of 1 use nobody knows/);
     assert.match(text, /While nothing happens no model is asked and nothing is paid/, 'the sentence of the server');
     page.close();
 });

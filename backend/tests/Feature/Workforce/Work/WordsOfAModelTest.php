@@ -9,9 +9,13 @@ use App\Domain\Ai\Gateway\AiChat;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Workforce\Skills\Figure;
 use App\Domain\Workforce\Skills\SkillResult;
+use App\Domain\Workforce\Work\RunCarrier;
+use App\Domain\Workforce\Work\RunTurns;
 use App\Jobs\Workforce\CarryARun;
 use App\Models\AiModel;
 use App\Models\AiRoutingProfile;
+use App\Models\AiSpend;
+use App\Models\WorkforcePaidAnswer;
 use App\Models\WorkforceRunStep;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -117,6 +121,40 @@ final class WordsOfAModelTest extends TestCase
     }
 
     /** @param  list<string>  $allowed */
+    #[Test]
+    public function a_worker_that_dies_after_the_model_was_paid_is_followed_by_one_that_does_not_pay_again(): void
+    {
+        $this->budget($this->groupOffice, '100.00', ['paid_sources' => ['scripted']]);
+        $this->skillsDo(['sales' => new SkillResult(SkillResult::DONE, figures: [self::sales('Net sales', '10.000')])]);
+        $order = $this->queued($this->groupOffice, terms: ['model' => ['policy' => 'balanced', 'allowed' => []]], order: ['expects' => ['result' => 'What was earned', 'words' => true, 'language' => 'en']]);
+        $this->artisan('premier:workforce-turns');
+        WorkforceRunStep::saved(static function (WorkforceRunStep $step): void {
+            if ($step->kind === 'words' && $step->state === WorkforceRunStep::DONE && $step->tries === 1) {
+                throw new DiedAfterPaying;
+            }
+        });
+
+        try {
+            $mine = app(RunTurns::class)->claim();
+            app(RunCarrier::class)->carry($mine['run'], $mine['lease']);
+            self::fail('Nothing was cut off: '.json_encode($this->lastRun($order)->steps->map->only(['kind', 'state', 'why'])->all()));
+        } catch (DiedAfterPaying) {
+            $kept = $this->pastTheDoors(static fn (): int => WorkforcePaidAnswer::query()->count());
+            self::assertSame([1, 1], [count($this->sentToTheModel()), $kept]);
+        } finally {
+            WorkforceRunStep::flushEventListeners();
+        }
+
+        $this->travel(4)->minutes();
+        $this->aWorkerComes();
+
+        $step = $this->lastRun($order)->steps->firstWhere('kind', 'words');
+        self::assertSame(['done', 2, 'Both stand well.'], [$step->state, $step->tries, $step->result['words']['text'] ?? null], (string) $step->why);
+        self::assertCount(1, $this->sentToTheModel(), 'The model is not asked a second time.');
+        self::assertSame(1, AiSpend::query()->where('workforce_run_id', $step->run_id)->count(), 'And it is on the ledger once.');
+        self::assertSame(0, $this->pastTheDoors(static fn (): int => WorkforcePaidAnswer::query()->count()), 'With the step written down nothing of it is kept beside it.');
+    }
+
     private function words(SkillResult $result, array $allowed = []): WorkforceRunStep
     {
         $this->skillsDo(['sales' => $result]);
@@ -127,3 +165,5 @@ final class WordsOfAModelTest extends TestCase
         return $this->lastRun($order)->steps->firstWhere('kind', 'words');
     }
 }
+
+final class DiedAfterPaying extends \RuntimeException {}

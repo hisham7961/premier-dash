@@ -549,6 +549,10 @@ class _Savings extends StatelessWidget {
     final strings = Strings.of(context);
     String t(String key) => costSay(strings, 'savings.$key');
     final cheaper = rowsOf(savings['cheaper_models']);
+    final again = mapOf(savings['not_paid_again']);
+    final open = again['not_known'] as int? ?? 0;
+    final digits = digitsFor([again['charged'], again['estimated']]);
+    String amount(String key) => amountSaid(context, again[key], again['currency'], digits: digits);
 
     return RowsCard(
       title: t('title'),
@@ -564,6 +568,14 @@ class _Savings extends StatelessWidget {
               FactRow(t(label), value: countOf(context, savings[key])),
           ],
         ),
+        if ((again['of_uses'] as int? ?? 0) > 0)
+          QuietLine(
+            costSay(strings, 'savings.saved', {
+              'charged': amount('charged'),
+              'estimated': amount('estimated'),
+            }),
+          ),
+        if (open > 0) QuietLine(strings.plural('workforce.cost.savings.notKnown', open)),
         if (cheaper.isEmpty)
           QuietLine(t('none'))
         else

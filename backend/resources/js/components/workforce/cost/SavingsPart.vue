@@ -12,10 +12,20 @@ import { useI18n } from '../../../i18n/index.js';
 import { digitsFor, written } from '../../../lib/workforce/cost.js';
 
 const props = defineProps({ savings: { type: Object, required: true } });
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const say = (key) => t(`workforce.cost.savings.${key}`);
 const counted = (key, label) => ({ key, label: say(label), kind: 'count', metric: { state: 'ok', value: String(props.savings[key]) } });
 const figures = computed(() => [counted('orders_done', 'done'), counted('orders_without_a_model', 'without'), counted('results_used_again', 'again')]);
+const again = computed(() => {
+    const { charged, estimated, currency, of_uses: known, not_known: open } = props.savings.not_paid_again;
+    const digits = digitsFor([charged, estimated]);
+    const amount = (value) => written(value, currency, locale.value, digits);
+
+    return [
+        known > 0 ? t('workforce.cost.savings.saved', { charged: amount(charged), estimated: amount(estimated) }) : null,
+        open > 0 ? tn('workforce.cost.savings.notKnown', open) : null,
+    ].filter(Boolean);
+});
 const columns = computed(() => [{ key: 'work', label: say('work') }, { key: 'now', label: say('now') }, { key: 'proposed', label: say('proposed') }, { key: 'answers', label: say('answers'), numeric: true, align: 'end' }]);
 const rows = computed(() => props.savings.cheaper_models.map((one, id) => ({ ...one, id })));
 /** Both prices are told in the same digits, so that they can be compared. */
@@ -30,6 +40,7 @@ const says = (model, digits) => [
 <template>
   <WorkforceRegion :title="say('title')">
     <FigureStrip :figures="figures" />
+    <p v-for="line in again" :key="line" class="note">{{ line }}</p>
     <p v-if="rows.length === 0" class="note">{{ say('none') }}</p>
     <template v-else>
       <h3 class="head">{{ say('cheaper') }}</h3>

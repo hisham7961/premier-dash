@@ -7,10 +7,12 @@ namespace App\Domain\Workforce\Costs;
 use App\Domain\Ai\Routing\ModelAdvice;
 use App\Domain\Workforce\Orders\Stage;
 use App\Models\AiSpend;
-use App\Models\WorkforceKeptResult;
 use App\Models\WorkforceOffice;
 use App\Models\WorkforceOrder;
+use App\Models\WorkforceResultUse;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * What an office did not have to pay for, counted, and where the benchmark knows a model that is cheaper and no worse
@@ -27,15 +29,22 @@ final readonly class Savings
      */
     public function of(WorkforceOffice $office, array $between): array
     {
-        $done = WorkforceOrder::query()->where('office_id', $office->id)->whereIn('stage', [Stage::Completed->value, Stage::Closed->value])->where('stage_at', '>=', $between[0]->utc())->where('stage_at', '<', $between[1]->utc());
+        // The day it was completed. That somebody closed it later moves it into no other month.
+        $done = WorkforceOrder::query()->where('office_id', $office->id)->whereIn('stage', [Stage::Completed->value, Stage::Closed->value])
+            ->whereHas('task', static fn (Builder $task): Builder => $task->whereRaw('coalesce(completed_at, workforce_orders.stage_at) >= ? and coalesce(completed_at, workforce_orders.stage_at) < ?', [$between[0]->utc(), $between[1]->utc()]));
         // Whatever was cut from an order was asked for the order as well.
         $asked = AiSpend::query()->counted()->where('workforce_office_id', $office->id)->whereNotNull('workforce_orders')->selectRaw('jsonb_array_elements_text(workforce_orders)::bigint');
+
+        // The days are those of the office already.
+        $again = WorkforceResultUse::query()->where('office_id', $office->id)->where('on_day', '>=', $between[0]->toDateString())->where('on_day', '<', $between[1]->toDateString())
+            ->toBase()->selectRaw('count(*) as uses, count(charged_usd) as known, coalesce(sum(charged_usd), 0) as charged, coalesce(sum(estimated_usd), 0) as estimated')->first();
 
         return [
             'orders_done' => (clone $done)->count(),
             'orders_without_a_model' => (clone $done)->whereNotIn('id', $asked)->count(),
-            // Told under the month the results were worked out in, which is what is on record.
-            'results_used_again' => (int) WorkforceKeptResult::query()->where('office_id', $office->id)->where('made_at', '>=', $between[0]->utc())->where('made_at', '<', $between[1]->utc())->sum('used_again'),
+            'results_used_again' => (int) $again->uses,
+            // What those results had cost when they were worked out, as the ledger has it. What a piece of work without a model would have cost with one nobody knows, so nothing is said of it.
+            'not_paid_again' => ['currency' => InDollars::CURRENCY, 'charged' => (string) BigDecimal::of($again->charged)->toScale(6), 'estimated' => (string) BigDecimal::of($again->estimated)->toScale(6), 'of_uses' => (int) $again->known, 'not_known' => (int) $again->uses - (int) $again->known],
             'cheaper_models' => $this->cheaper($office, $between),
         ];
     }

@@ -55,7 +55,9 @@ export default {
     unnamed: 'Without a name here',
     purposes: { chat: 'Conversation', report: 'Reports', insight: 'Findings', classify: 'Sorting', summarise: 'Summaries', research_search: 'Search in public sources', voice: 'Voice', other: 'Another purpose' },
     savings: {
-        title: 'Work without cost', done: 'Tasks finished', without: 'Without a model', again: 'Results of this month, used again',
+        title: 'Work without cost', done: 'Tasks finished', without: 'Without a model', again: 'Results used again',
+        saved: 'What was used again had cost {charged} on bills and {estimated} by estimate when it was worked out. It was not paid a second time.',
+        notKnown: { one: 'Of {n} use nobody knows what the result had cost.', other: 'Of {n} uses nobody knows what the result had cost.' },
         cheaper: 'A model that measured as well and costs less',
         work: 'For', now: 'Now', proposed: 'Proposed', quality: 'Quality', price: 'For one answer', answers: 'Answers compared', measured: 'Measured',
         none: 'No cheaper model measured as good for what this office uses.',

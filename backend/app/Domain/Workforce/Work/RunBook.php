@@ -7,6 +7,7 @@ namespace App\Domain\Workforce\Work;
 use App\Domain\Workforce\Actor;
 use App\Domain\Workforce\Contracts\Purse;
 use App\Domain\Workforce\Costs\Amounts;
+use App\Domain\Workforce\Costs\PaidAnswers;
 use App\Domain\Workforce\Events\EventType;
 use App\Domain\Workforce\Events\OfficeEvent;
 use App\Domain\Workforce\Events\OfficeEvents;
@@ -110,6 +111,8 @@ final readonly class RunBook
     {
         $this->write($run, function (WorkforceRun $run) use ($step, $state, $why, $facts): void {
             $step->fill([...$facts, 'state' => $state, 'why' => $why, 'ended_at' => now()])->save();
+            // What was paid for it is written down with it.
+            PaidAnswers::forget($run);
             $run->fill(['steps_done' => $this->done($run)] + $this->heard())->save();
             $this->tellOfAStep($run, $step);
         });
@@ -145,6 +148,8 @@ final readonly class RunBook
             'state' => WorkforceRun::ENDED, 'outcome' => $end->outcome, 'why' => $end->why, 'asks' => $end->asks, 'ended_at' => now(), 'lease' => null, 'lease_until' => null, 'not_before' => null, ...self::spent($purse?->taken()),
         ])->save();
         WorkforceRunStep::query()->where('run_id', $run->id)->where('state', WorkforceRunStep::RUNNING)->update(['state' => WorkforceRunStep::STOPPED, 'why' => $end->why ?? 'ended', 'ended_at' => now(), 'updated_at' => now()]);
+
+        PaidAnswers::forget($run);
 
         // It was called off, changed or taken elsewhere. What it made is kept, also where it had passed, and counts for nothing.
         in_array($end->outcome, [WorkforceRun::STOPPED, WorkforceRun::CANCELLED], true) && Results::keepBack('run_id', (int) $run->id);
