@@ -9,6 +9,7 @@ use App\Domain\Support\ReadOnce;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Orders\OrderMoves;
+use App\Models\Task;
 use App\Models\User;
 use App\Models\WorkforceDepartment;
 use App\Models\WorkforceMeeting as M;
@@ -96,7 +97,7 @@ final readonly class MeetingRights
         }
 
         return $any
-            ->orWhereExists(static fn (Query $its): Query => $its->selectRaw('1')->from('tasks as held')->whereColumn('held.id', $of('task_id'))->where('held.assigned_to', $reader->id))
+            ->orWhereIn($of('task_id'), Task::query()->withoutGlobalScopes()->where('assigned_to', $reader->id)->select('id'))
             ->orWhereExists(static fn (Query $its): Query => $its->selectRaw('1')->from('workforce_reviews as look')->whereColumn('look.order_id', $of('id'))->where('look.reviewer_user_id', $reader->id))
             ->orWhere(static fn (Builder $asked): Builder => $asked->where($of('awaits'), OrderMoves::APPROVAL)->whereIn($of('office_id'), self::officesWith(Permissions::WORKFORCE_GOVERN, $reader)))
             ->orWhereIn($of('meeting_id'), self::among(M::query()->withoutGlobalScopes(), $reader)->select('id'));
