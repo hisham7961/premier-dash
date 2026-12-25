@@ -22,6 +22,7 @@ use App\Domain\Workforce\Governance\WhoDecides;
 use App\Domain\Workforce\Offices\OfficesInReach;
 use App\Domain\Workforce\Staff\StaffDesk;
 use App\Domain\Workforce\Staff\Terms;
+use App\Domain\Workforce\Studio\Comparison;
 use App\Http\Support\Refusal;
 use App\Http\Support\Requests\RequestInWords;
 use App\Models\Approval;
@@ -46,7 +47,7 @@ final readonly class GovAnswer
     private const NAMED = 12;
 
     public function __construct(
-        private ApprovalGate $gate, private WhoDecides $who, private RequestInWords $words, private HoldDesk $desk, private HoldBook $book, private StaffDesk $staff, private SkillCatalogue $skills, private OfficeLedger $ledger,
+        private ApprovalGate $gate, private WhoDecides $who, private RequestInWords $words, private HoldDesk $desk, private HoldBook $book, private StaffDesk $staff, private SkillCatalogue $skills, private OfficeLedger $ledger, private Comparison $comparison,
     ) {}
 
     /** @return array{key: string, name: string, name_ar: string} */
@@ -128,7 +129,7 @@ final readonly class GovAnswer
             'in_the_way' => self::sentences($against),
             'decides' => $this->decides($one, $office),
             'asked' => $here ? $this->words->of($one, (array) $one->payload, $reader) : [],
-            'about' => $here && ! $isKept ? $this->aboutOf($one, $office) : null,
+            'about' => $here && ! $isKept ? $this->aboutOf($one, $office, $reader) : null,
             'steps' => ApprovalEvent::query()->where('approval_id', $one->id)->with('actor')->orderBy('id')->get()->map(static fn (ApprovalEvent $step): array => [
                 'action' => $step->action, 'from' => $step->from_status, 'to' => $step->to_status, 'by' => StaffAnswer::person($step->actor), 'at' => $step->occurred_at?->toIso8601String(),
                 'note' => $here && ! $isKept && $step->action !== ApprovalEvent::REFUSED ? $step->note : null,
@@ -152,7 +153,7 @@ final readonly class GovAnswer
     }
 
     /** @return array<string, mixed>|null the record behind it: what changes, what it was tested with, what it may cost */
-    private function aboutOf(Approval $one, WorkforceOffice $office): ?array
+    private function aboutOf(Approval $one, WorkforceOffice $office, User $reader): ?array
     {
         if ($one->operation === O::WORKFORCE_VERSION_APPROVE) {
             $version = WorkforceDeploymentVersion::query()->with(['deployment.employee', 'deployment.version'])->find($one->subject_id);
@@ -167,7 +168,7 @@ final readonly class GovAnswer
             return [
                 'kind' => 'version', 'id' => (int) $version->id, 'employee' => StaffAnswer::employee($version->deployment), 'state' => $version->state,
                 'number' => (int) $version->number, 'before' => $version->deployment->version?->number,
-                'changes' => $this->changes($now, $next), 'budget' => $next->budget, 'missing' => self::sentences($this->staff->missing($version)),
+                'changes' => $this->changes($now, $next), 'compared' => $this->comparison->of($version->deployment->version->terms ?? [], $version->terms, $office, $reader), 'budget' => $next->budget, 'missing' => self::sentences($this->staff->missing($version)),
                 'test' => ['passed' => $trial->passed, 'covers' => $this->skillsNamed($trial->covers), 'at' => $trial->at?->format(DATE_ATOM), 'why' => $trial->why === null ? null : self::sentences([$trial->why])[0]],
             ];
         }

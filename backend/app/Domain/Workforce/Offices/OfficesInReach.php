@@ -33,6 +33,9 @@ final readonly class OfficesInReach
 
     public const OFF = WorkforceSwitch::OFF;
 
+    /** What says of a person whether they reach an office: a list of people brings it along in one go. @var list<string> */
+    public const BY_PERSON = ['role.permissions', 'permissionOverrides', 'companyAccess'];
+
     /** Why it is closed to them, or null where it is open. Read anew at each asking. */
     public static function whyNot(User $reader, int $officeId): ?string
     {
@@ -120,7 +123,7 @@ final readonly class OfficesInReach
     /** The same for somebody and an office that are at hand. Whether the office is on today is another question. */
     public static function reaches(?User $person, WorkforceOffice $office): bool
     {
-        return $person !== null && ! $person->trashed() && ReadOnce::of("{$person->id} reaches the office {$office->id}", static fn (): bool => in_array(self::whyNotThis($person, $office), [null, self::OFF], true));
+        return $person !== null && ! $person->trashed() && ReadOnce::of("{$person->id} reaches the office {$office->id}", static fn (): bool => in_array(self::whyNotThis($person->loadMissing(self::BY_PERSON), $office), [null, self::OFF], true));
     }
 
     private static function whyNotThis(User $reader, WorkforceOffice $office): ?string

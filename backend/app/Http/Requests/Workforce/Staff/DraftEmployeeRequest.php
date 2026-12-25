@@ -19,6 +19,11 @@ final class DraftEmployeeRequest extends FormRequest
             'role' => ['nullable', 'string', 'max:64'],
             'kind' => ['nullable', Rule::in(WorkforceEmployee::KINDS)],
             'shared_employee_id' => ['nullable', 'integer', 'min:1'],
+            // A template of the office or another employee of it. Which of the four it begins from is said once.
+            'template_id' => ['nullable', 'integer', 'min:1'],
+            'copy_of_deployment_id' => ['nullable', 'integer', 'min:1'],
+            // The proposal it answers, by its key.
+            'proposal' => ['nullable', 'string', 'max:120'],
             'for_user_id' => ['nullable', 'integer', 'min:1'],
             'name_en' => ['sometimes', 'nullable', 'string', 'max:120'],
             'name_ar' => ['sometimes', 'nullable', 'string', 'max:120'],

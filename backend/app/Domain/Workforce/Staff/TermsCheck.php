@@ -9,6 +9,7 @@ use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Support\Redactor;
 use App\Domain\Workforce\Contracts\SkillCatalogue;
 use App\Domain\Workforce\Offices\OfficesInReach;
+use App\Domain\Workforce\Studio\WordsThatGive;
 use App\Models\StrategyBrand;
 use App\Models\WorkforceOffice;
 use Brick\Math\BigDecimal;
@@ -16,7 +17,7 @@ use Brick\Math\BigDecimal;
 /**
  * The one way terms get into a version: every word known, bounded and in its place, everybody and every brand named
  * in them of this office. Instructions are words for the model beside the rules. They are held to a length, and
- * what looks like a password or a key is refused, there and in every other text.
+ * what looks like a password or a key is refused, there and in every other text, as is what reads like a permission.
  */
 final readonly class TermsCheck
 {
@@ -131,6 +132,7 @@ final readonly class TermsCheck
             $said === null || $said === '' => null,
             mb_strlen($said) > self::MOST_INSTRUCTIONS => $this->not('instructions_too_long', $wrong),
             self::holdsASecret($said) => $this->not('a_secret_in_the_words', $wrong),
+            WordsThatGive::in($said) => $this->not('words_give_no_right', $wrong),
             default => $said,
         };
     }
@@ -370,6 +372,7 @@ final readonly class TermsCheck
             $text === '' => $this->not('line_without_words', $wrong),
             max(array_map(mb_strlen(...), array_filter($said))) > self::MOST_LINE => $this->not('line_too_long', $wrong),
             self::holdsASecret($text) => $this->not('a_secret_in_the_words', $wrong),
+            WordsThatGive::in($text) => $this->not('words_give_no_right', $wrong),
             default => null,
         };
 

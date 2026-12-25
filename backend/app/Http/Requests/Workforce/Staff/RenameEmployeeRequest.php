@@ -14,6 +14,7 @@ final class RenameEmployeeRequest extends FormRequest
     {
         return [
             'lock_version' => ['required', 'integer', 'min:1'],
+            'reason' => ['sometimes', 'nullable', 'string', 'max:1000'],
             'name_en' => ['sometimes', 'nullable', 'string', 'max:120'],
             'name_ar' => ['sometimes', 'nullable', 'string', 'max:120'],
             'title_en' => ['sometimes', 'nullable', 'string', 'max:160'],

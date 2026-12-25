@@ -10,6 +10,7 @@ use App\Domain\Workforce\Staff\StaffDesk;
 use App\Domain\Workforce\Staff\StaffTransfer;
 use App\Http\Controllers\Api\V1\Workforce\Base\TellsTheStaff;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Workforce\People\PromoteRequest;
 use App\Http\Requests\Workforce\Provision\AskMoveRequest;
 use App\Http\Requests\Workforce\Provision\EmployeeLookRequest;
 use App\Http\Requests\Workforce\Provision\OwnLookRequest;
@@ -37,7 +38,7 @@ final class StaffMovesController extends Controller
             return $this->refused(['successor_is_not_here']);
         }
 
-        $told = $moves->ask($deployment, $office, $asked['to'], (int) ($asked['department_id'] ?? 0) ?: null, (int) ($asked['office_id'] ?? 0) ?: null, $successor, $request->user());
+        $told = $moves->ask($deployment, $office, $asked['to'], $request->place(), (int) ($asked['office_id'] ?? 0) ?: null, $successor, $request->user(), PromoteRequest::read($asked));
 
         return response()->json(['data' => ['to' => $asked['to']] + $this->answer->foreseen($told['foreseen']) + ['needs' => $told['needs']]]);
     }

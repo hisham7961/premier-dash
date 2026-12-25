@@ -58,6 +58,16 @@ return [
             'analysis' => ['prepare' => 'Writing plans and saying how they go'],
         ],
         'workforce' => [
+            'studio' => [
+                'proposals' => 'Which staff the office could do with',
+                'approvers' => 'Naming who approves a field',
+                'template' => ['write' => 'Writing templates'],
+                'version' => ['write' => 'Writing an employee', 'approve' => 'Approving an employee'],
+            ],
+            'organisation' => ['staff' => 'Moving people and employees and changing departments'],
+            'employee' => ['staff' => 'Moving, pausing, retiring and renaming', 'appoint' => 'Bringing somebody to work or back to it', 'give' => 'Giving work and handing it over', 'costs' => 'What it cost'],
+            'people' => ['staff' => 'Taking in colleagues'],
+            'person' => ['staff' => 'Changing the place of a colleague', 'give' => 'Handing over their work'],
             'tower' => ['costs' => 'What the day cost'],
             'schedules' => ['set' => 'Setting schedules and quiet hours', 'item' => ['set' => 'Changing this schedule']],
             'skill' => ['review' => 'Reviewing skills'],

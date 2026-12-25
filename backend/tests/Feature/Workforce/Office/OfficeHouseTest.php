@@ -161,7 +161,7 @@ final class OfficeHouseTest extends TestCase
     public function a_renamed_department_is_renamed_on_its_door_and_a_closed_one_leaves_its_room_for_a_while(): void
     {
         $finance = $this->department('finance');
-        $law = $this->department('law');
+        $data = $this->department('data');
         $one = $this->atWork($finance);
         $room = $this->seats()['d'.$one->id]['room'];
         $numbers = fn (): array => $this->pastTheDoors(static fn (): array => WorkforceLayout::query()->orderBy('id')->pluck('number')->all());
@@ -172,10 +172,10 @@ final class OfficeHouseTest extends TestCase
         $this->assertSame(['Money', 'المال'], [$this->room($room)['label'], $this->room($room)['label_ar']]);
         $this->assertSame($before, $numbers(), 'A name is no version of the house.');
 
-        $this->assertSame([], $this->in(fn () => $desk->close($finance->refresh(), $law, $this->chair)));
-        $this->assertSame($law->id, $this->pastTheDoors(static fn () => $one->refresh())->department_id);
+        $this->assertSame([], $this->in(fn () => $desk->close($finance->refresh(), $data, $this->chair)));
+        $this->assertSame($data->id, $this->pastTheDoors(static fn () => $one->refresh())->department_id);
         $this->assertSame([], LayoutRules::problems($this->house()['layout']));
-        $this->assertSame($law->name_en, $this->room($this->seats()['d'.$one->id]['room'])['label']);
+        $this->assertSame($data->name_en, $this->room($this->seats()['d'.$one->id]['room'])['label']);
 
         $this->travel(40)->days();
         Cache::flush();
