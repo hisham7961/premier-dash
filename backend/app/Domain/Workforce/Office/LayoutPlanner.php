@@ -12,6 +12,8 @@ namespace App\Domain\Workforce\Office;
  * one of their department; then a room of it grows to the next set, then a further room is opened, near the others,
  * then a floor. Only when the house is full does somebody sit with another department.
  *
+ * In a full house those who have a desk keep it, and whoever came last finds none.
+ *
  * What is by hand (the office, a floor, a room) keeps its walls and furniture. A desk is added in such a room only
  * where it fits without moving anything, and whoever arranges is told.
  */
@@ -42,6 +44,9 @@ final class LayoutPlanner
     /** @var array<string, string> whose desk is taken, by desk */
     private array $taken = [];
 
+    /** @var array<string, Occupant> */
+    private array $people = [];
+
     /** @var array<string, int> how many sit in a room */
     private array $inRoom = [];
 
@@ -53,6 +58,8 @@ final class LayoutPlanner
         foreach ($needs->departments as $one) {
             $this->departments[$one['id']] = $one;
         }
+
+        $this->people = array_column(array_map(static fn (Occupant $one): array => [$one->key, $one], $needs->occupants), 1, 0);
     }
 
     /**
@@ -71,8 +78,8 @@ final class LayoutPlanner
      */
     private function settled(array $before, array $empty): array
     {
-        $everybody = array_slice($this->needs->occupants, 0, self::PLACES);
-        $without = array_map(static fn (Occupant $one): string => $one->key, array_slice($this->needs->occupants, self::PLACES));
+        $without = array_slice([...array_keys(array_intersect_key($this->people, $before)), ...array_keys(array_diff_key($this->people, $before))], self::PLACES);
+        $everybody = array_values(array_diff_key($this->people, array_flip($without)));
 
         if ($without !== []) {
             $this->tell('too_many_for_a_house');
@@ -324,7 +331,8 @@ final class LayoutPlanner
     }
 
     /**
-     * One of the rooms becomes the next set that has a desk for as many of them as the floor allows.
+     * One of the rooms becomes the next set that has a desk for as many of them as the floor allows. Where somebody
+     * sits at a desk that was added there, only when the house is full.
      *
      * @param  list<string>  $rooms
      */
@@ -333,11 +341,11 @@ final class LayoutPlanner
         foreach ($rooms as $id) {
             $room = $this->house->room($id);
 
-            if ($this->house->isByHand($id) || $room['set'] === null) {
+            if ($this->house->isByHand($id) || $room['set'] === null || (! $this->house->pressed && array_any($this->seats, fn (array $seat): bool => $seat['room'] === $id && $this->house->isAdded($id, $seat['seat'])))) {
                 continue;
             }
 
-            $sizes = array_filter(Catalogue::family($this->familyOf($room)), fn (int $desks, string $set): bool => $desks > Catalogue::set($room['set'])['for'], ARRAY_FILTER_USE_BOTH);
+            $sizes = array_filter(Catalogue::family($this->familyOf($room)), fn (int $desks, string $set): bool => $desks > max(Catalogue::set($room['set'])['for'], $this->inRoom[$id] ?? 0), ARRAY_FILTER_USE_BOTH);
             $wanted = ($this->inRoom[$id] ?? 0) + $many;
             $people = $this->peopleOn($id);
 
@@ -346,12 +354,25 @@ final class LayoutPlanner
 
             foreach ($sizes as $set => $desks) {
                 if ($people + min($many, $desks - ($this->inRoom[$id] ?? 0)) <= $this->house->bound() && $this->house->turnInto($id, $set)) {
+                    $this->stayWithin($id);
+
                     return true;
                 }
             }
         }
 
         return false;
+    }
+
+    /** Whoever sat at a desk that is no longer in the room takes a free one of it. */
+    private function stayWithin(string $room): void
+    {
+        foreach ($this->seats as $who => $seat) {
+            if ($seat['room'] === $room && ! $this->house->hasDesk($room, $seat['seat'])) {
+                $this->rise($one = $this->people[$who]);
+                $this->sit($one, ...$this->freeDesk([$room]));
+            }
+        }
     }
 
     /** One more desk in a room of theirs that is kept by hand, where nothing has to move for it. */

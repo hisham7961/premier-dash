@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Workforce\Office;
 
+use App\Domain\Workforce\Office\Blueprint;
 use App\Domain\Workforce\Office\HouseRule;
+use App\Domain\Workforce\Office\LayoutBody;
 use App\Domain\Workforce\Office\LayoutPlanner;
 use App\Domain\Workforce\Office\LayoutRules;
 use App\Domain\Workforce\Office\Needs;
@@ -202,6 +204,70 @@ final class LayoutRulesTest extends TestCase
         $this->assertSame(320, count($plan['seats']) + count($plan['without']));
         $this->assertContains('too_many_for_a_house', array_column($plan['told'], 'what'));
         $this->assertSame([], LayoutRules::problems($plan['layout']));
+    }
+
+    #[Test]
+    public function in_a_full_house_whoever_has_a_desk_keeps_it_and_whoever_comes_last_finds_none(): void
+    {
+        $colleagues = array_map(static fn (int $n): Occupant => new Occupant('u'.$n, 1 + $n % 12), range(1, 11));
+        $needs = static fn (array $employees): Needs => new Needs(array_map(static fn (int $n): array => ['id' => $n, 'trade' => 'finance', 'open' => true, 'parent' => null], range(1, 12)),
+            [...array_map(static fn (int $n): Occupant => new Occupant('d'.$n, 1 + $n % 12), $employees), ...$colleagues], '2027-08-01');
+        $full = LayoutPlanner::plan($needs(range(2, 290)), null);
+        $this->assertCount(300, $full['seats']);
+
+        // One with the lowest number and one with the highest: both are named before the colleagues.
+        $plan = LayoutPlanner::plan($needs(range(1, 291)), $full);
+        $this->assertSame(['d1', 'd291'], $plan['without']);
+        $desk = static fn (array $seat): string => $seat['seat'];
+        $this->assertEquals(array_map($desk, $full['seats']), array_map($desk, $plan['seats']));
+    }
+
+    #[Test]
+    public function whatever_is_kept_by_hand_and_given_back_everybody_sits_at_a_desk_of_the_house_and_it_can_be_built(): void
+    {
+        foreach ([5, 7, 21, 34] as $seed) {
+            mt_srand($seed * 7919);
+            $departments = array_map(static fn (int $n, string $trade): array => ['id' => $n, 'trade' => $trade, 'open' => true, 'parent' => null], range(1, 5), ['finance', 'law', 'marketing', 'data', 'operations']);
+            $who = [];
+            $stands = null;
+
+            for ($act = 0; $act < 45; $act++) {
+                $before = $stands['seats'] ?? [];
+                $marked = $stands !== null && mt_rand(0, 2) === 0;
+
+                if ($marked) {
+                    $floor = $stands['layout']['floors'][array_rand($stands['layout']['floors'])];
+                    $room = $floor['rooms'][array_rand($floor['rooms'])]['id'];
+                    [$scope, $id] = [['office', null], ['floor', $floor['id']], ['room', $room]][mt_rand(0, 2)];
+                    [$stands['layout'], $problems] = LayoutBody::marked($stands['layout'], $scope, $id, (bool) mt_rand(0, 1));
+                    $this->assertSame([], $problems);
+                } else {
+                    for ($come = mt_rand(1, 4); $come > 0; $come--) {
+                        $who[] = new Occupant('d'.(count($who) + 1), mt_rand(1, 5));
+                    }
+                }
+
+                $stands = LayoutPlanner::plan(new Needs($departments, $who, '2027-08-01'), $stands);
+                $desks = [];
+
+                foreach (array_merge(...array_column($stands['layout']['floors'], 'rooms')) as $room) {
+                    $desks += array_fill_keys(Blueprint::desksIn($room['pieces']), $room['id']);
+                }
+
+                $this->assertCount(count($who), $stands['seats']);
+                $this->assertCount(count($who), array_unique(array_column($stands['seats'], 'seat')));
+
+                foreach ($stands['seats'] as $key => $seat) {
+                    $this->assertSame($seat['room'], $desks[$seat['seat']] ?? null, "Seed {$seed}, act {$act}: {$key} sits at a desk that is not there.");
+
+                    if (! $marked && isset($before[$key])) {
+                        $this->assertSame($before[$key]['seat'], $seat['seat'], "Seed {$seed}, act {$act}: {$key} was moved without a reason.");
+                    }
+                }
+
+                $this->assertSame([], LayoutRules::problems($stands['layout']), "Seed {$seed}, act {$act}.");
+            }
+        }
     }
 
     #[Test]

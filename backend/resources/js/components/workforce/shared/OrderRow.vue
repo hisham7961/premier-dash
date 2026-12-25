@@ -15,26 +15,30 @@ import { formatDate } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
-    /** `{ id, title, title_ar, who, stage, why, steps_done, steps_known, due, is_overdue, priority, to }`; `priority` is `low|normal|high|urgent`, null is not said. */
+    /** `{ id, title, title_ar, who, stage, why, steps_done, steps_known, due, is_overdue, priority, to }`; `priority` is `low|normal|high|urgent`, null is not said. Work of another center has `of: 'task'`, says where it is `from`, and has `noSteps`. */
     order: { type: Object, required: true },
     /** Without who has it, on the page of that person. */
     own: { type: Boolean, default: false },
+    /** In a narrow column, on a screen of any width. */
+    compact: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
 const isMarked = computed(() => ['high', 'urgent'].includes(props.order.priority));
-const isOver = computed(() => ['completed', 'closed', 'cancelled'].includes(props.order.stage));
+const isOver = computed(() => ['completed', 'closed', 'cancelled'].includes(props.order.stage) || props.order.noSteps === true);
 </script>
 
 <template>
-  <li class="order" :class="{ 'order--own': own }">
+  <li class="order" :class="{ 'order--wide': !compact, 'order--own': own && !compact }">
     <div class="order__what">
       <p class="order__title"><OpenableName :to="order.to ?? null"><bdi>{{ inLocale(order, 'title', locale) }}</bdi></OpenableName></p>
       <p class="order__about">
-        <StateMark of="order" :state="order.stage" :why="order.why" />
+        <StateMark :of="order.of ?? 'order'" :state="order.stage" :why="order.why" />
+        <span v-if="order.from" class="order__from">{{ order.from }}</span>
         <StatusChip v-if="isMarked" :tone="order.priority === 'urgent' ? 'danger' : 'warning'" :label="t(`workforce.parts.priority.${order.priority}`)" />
         <span v-if="order.due" class="order__due" :class="{ 'order__due--late': order.is_overdue }">{{ isolateFigures(t(order.is_overdue ? 'workforce.parts.order.late' : 'workforce.parts.order.due', { day: formatDate(order.due, locale) })) }}</span>
       </p>
+      <slot />
     </div>
     <WhoLine v-if="!own" :who="order.who" :size="32" />
     <StepsDone v-if="!isOver" :done="order.steps_done ?? null" :known="order.steps_known ?? null" />
@@ -47,10 +51,11 @@ const isOver = computed(() => ['completed', 'closed', 'cancelled'].includes(prop
 .order p { margin: 0; }
 .order__title { font-size: 14.5px; line-height: 1.6; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .order__about { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-block-start: 4px !important; }
+.order__from { font-size: 13px; color: var(--text-muted); }
 .order__due { font-size: 13px; color: var(--text-muted); }
 .order__due--late { color: var(--danger-text); font-weight: 600; }
 @media (min-width: 760px) {
-    .order { grid-template-columns: minmax(0, 1fr) minmax(180px, 260px) 150px; align-items: center; }
+    .order--wide { grid-template-columns: minmax(0, 1fr) minmax(180px, 260px) 150px; align-items: center; }
     .order--own { grid-template-columns: minmax(0, 1fr) 150px; }
 }
 </style>

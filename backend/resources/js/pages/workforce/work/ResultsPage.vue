@@ -1,0 +1,57 @@
+<script setup>
+/* What came of the work: the last result of each piece of it, those that count told apart from the drafts. */
+import { computed } from 'vue';
+import FilterBar from '../../../components/legal/FilterBar.vue';
+import ResultRow from '../../../components/workforce/work/ResultRow.vue';
+import SearchField from '../../../components/legal/SearchField.vue';
+import TablePager from '../../../components/TablePager.vue';
+import UiButton from '../../../components/UiButton.vue';
+import UiField from '../../../components/UiField.vue';
+import UiInput from '../../../components/UiInput.vue';
+import UiSelect from '../../../components/UiSelect.vue';
+import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
+import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
+import { isolateFigures } from '../../../components/figureText.js';
+import { RESULT_STATES } from '../../../lib/workforce/work.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useWorkforceList } from '../../../composables/useWorkforceList.js';
+
+const { t, tn } = useI18n();
+const word = (key) => t(`workforce.work.results.${key}`);
+const NAMES = ['state', 'q', 'form', 'who', 'order', 'from', 'to'];
+const list = useWorkforceList(async (ask, { q, page, per_page: size, ...own }) => {
+    const { data, meta } = await ask('/results', { ...own, ...(q ? { words: q } : {}), ...(page ? { page } : {}), ...(size ? { per_page: size } : {}) });
+
+    return { data, meta: { ...meta, last_page: meta.pages, per_page: Number(size ?? 25) } };
+}, NAMES);
+const { filters, rows, meta, set } = list;
+
+const states = computed(() => [{ value: '', label: word('all') }, ...RESULT_STATES.map((value) => ({ value, label: t(`workforce.parts.states.result.${value}`) }))]);
+const forms = computed(() => [{ value: '', label: word('anyForm') }, ...['answer', 'report', 'table', 'draft', 'list', 'decision_paper'].map((value) => ({ value, label: t(`workforce.work.form.${value}`) }))]);
+const withheld = computed(() => meta.value?.withheld ?? 0);
+</script>
+
+<template>
+  <WorkforcePage :title="t('workforce.work.pages.results')" :subtitle="word('subtitle')">
+    <FilterBar :hidden="['form', 'from', 'to'].filter((name) => filters[name] !== '').length">
+      <SearchField id="results-q" :model-value="filters.q" :label="word('find')" @update:model-value="set({ q: $event })" />
+      <UiField :label="t('workforce.work.result.stands')" for-id="results-state"><UiSelect id="results-state" :model-value="filters.state" :options="states" @update:model-value="set({ state: $event })" /></UiField>
+      <template #more>
+        <UiField :label="word('form')" for-id="results-form"><UiSelect id="results-form" :model-value="filters.form" :options="forms" @update:model-value="set({ form: $event })" /></UiField>
+        <UiField :label="word('from')" for-id="results-from"><UiInput id="results-from" type="date" :model-value="filters.from" @change="set({ from: $event.target.value })" /></UiField>
+        <UiField :label="word('to')" for-id="results-to"><UiInput id="results-to" type="date" :model-value="filters.to" @change="set({ to: $event.target.value })" /></UiField>
+      </template>
+    </FilterBar>
+    <WorkforceRegion quiet :title="word('title')" :resource="list.resource" :rows="6" :is-empty="(answer) => answer.data.length === 0" :empty="list.isNarrowed.value ? word('noneFits') : word('none')">
+      <ul class="results"><ResultRow v-for="one in rows" :key="one.id" :result="one" /></ul>
+      <TablePager v-if="meta && meta.total > 25" :meta="meta" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" />
+      <template #empty><UiButton v-if="list.isNarrowed.value" size="sm" @click="list.clear()">{{ word('showAll') }}</UiButton></template>
+    </WorkforceRegion>
+    <p v-if="withheld > 0" class="withheld">{{ isolateFigures(tn('workforce.work.results.withheld', withheld)) }}</p>
+  </WorkforcePage>
+</template>
+
+<style scoped>
+.results { list-style: none; margin: 0; padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.withheld { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+</style>

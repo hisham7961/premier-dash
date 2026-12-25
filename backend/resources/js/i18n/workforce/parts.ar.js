@@ -17,6 +17,13 @@ export default {
             needs_answer: 'يحتاج جواباً', needs_approval: 'يحتاج اعتماداً', blocked: 'متعثر', paused: 'موقوف مؤقتاً', failed: 'فشل', running: 'جارٍ', in_review: 'قيد المراجعة', stopping: 'قيد الإيقاف',
             completed: 'مكتمل', closed: 'مغلق', cancelled: 'ملغى', unknown: 'غير معروف',
         },
+        task: { open: 'لم يبدأ', in_progress: 'قيد التنفيذ', blocked: 'متعثر', done: 'أُنجز', cancelled: 'أُلغي', unknown: 'غير معروف' },
+        result: { passed: 'نهائية', in_review: 'مسودة بانتظار المراجعة', made: 'مسودة لم تُفحص بعد', sent_back: 'أُعيدت للتصحيح', refused: 'مرفوضة', kept_back: 'محجوزة لأنها وصلت متأخرة', unknown: 'غير معروف' },
+        run: {
+            queued: 'ينتظر دوره', running: 'قيد التنفيذ', stopping: 'يتوقف الآن', left: 'انقطع خبره وسيُستأنف', completed: 'انتهى بنتيجة', in_review: 'انتهى ونتيجته بانتظار المراجعة', needs_answer: 'انتهى بسؤال',
+            needs_approval: 'انتهى ويحتاج إلى موافقة', retry: 'ستُعاد المحاولة', blocked: 'متعثر', failed: 'لم ينجح', cancelled: 'أُلغي', stopped: 'أُوقف', unknown: 'غير معروف',
+        },
+        step: { waiting: 'لاحقاً', running: 'قيد التنفيذ', done: 'تمت', kept: 'أُنجزت سابقاً وما زالت صحيحة', skipped: 'تُركت', asks: 'تطلب معلومة', refused: 'رُفضت', failed: 'لم تنجح', stopped: 'أُوقفت', unclear: 'تحتاج إلى من يراجعها', unknown: 'غير معروف' },
         deployment: { draft: 'مسودة', testing: 'قيد الاختبار', in_review: 'قيد المراجعة', approved: 'معتمد', active: 'نشط', limited: 'نشط بحدود', suspended: 'معلّق', retired: 'متقاعد', unknown: 'غير معروف' },
         office: { on: 'يعمل', off: 'متوقف', paused: 'موقوف مؤقتاً', stopped: 'أُوقف', none: 'لم يُفتح', unknown: 'غير معروف' },
         approval: { pending: 'بانتظار القرار', approved: 'معتمد', rejected: 'مرفوض', withdrawn: 'مسحوب', expired: 'انتهت مهلته', consumed: 'اعتُمد ونُفّذ', unknown: 'غير معروف' },

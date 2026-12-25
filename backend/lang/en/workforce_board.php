@@ -167,6 +167,7 @@ return [
     ],
     'waiting' => [
         'asks_you' => 'Waiting for your answer',
+        'to_approve' => 'Waiting for your approval',
         'to_review' => 'For you to review',
         'yours' => 'Given to you',
         'stands_still' => 'Held up, and you answer for it',

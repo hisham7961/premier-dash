@@ -16,7 +16,9 @@ use App\Domain\Workforce\Orders\OrderWork;
 use App\Domain\Workforce\Orders\Stage;
 use App\Domain\Workforce\Orders\WhyItStands;
 use App\Domain\Workforce\Who;
+use App\Models\Approval;
 use App\Models\User;
+use App\Models\WorkforceDeliverable;
 use App\Models\WorkforceDeployment;
 use App\Models\WorkforceEvent;
 use App\Models\WorkforceOffice;
@@ -72,7 +74,7 @@ final class WorkforceOrderView
             'children' => $related($order->children()->orderBy('id')),
             'needs' => array_map(static fn (array $one): array => [...$one, 'kind' => $of[$one['id']]], self::lines($needs, $reader)),
             'holds_up' => $related(WorkforceOrder::query()->whereIn('id', WorkforceOrderNeed::query()->where('needs_order_id', $order->id)->select('order_id'))->orderBy('id')),
-            'waits_for' => self::waitsFor($order, $isClosed),
+            'waits_for' => self::waitsFor($order, $isClosed), 'decided_at' => self::decidedAt($order),
             'run' => $seen === null ? null : [
                 'id' => $seen->run, 'state' => $seen->state, 'attempt' => $seen->attempt, 'step' => $seen->step, 'steps_done' => $seen->stepsDone, 'steps_known' => $seen->stepsKnown,
                 'heard_at' => $seen->heardAt?->format(DATE_ATOM), 'outcome' => $seen->outcome, 'why' => $seen->why,
@@ -133,6 +135,18 @@ final class WorkforceOrderView
             'asked' => $what === 'answer' && ! $isClosed ? $order->notes()->where('kind', WorkforceOrderNote::QUESTION)->reorder()->orderByDesc('id')->value('said') : null,
             'at' => $order->retry_at?->toIso8601String(),
         ];
+    }
+
+    /** @return array{what: string, to: string}|null the page where the yes or the look it waits for is given */
+    private static function decidedAt(WorkforceOrder $order): ?array
+    {
+        [$what, $at] = match (true) {
+            $order->stage === Stage::NeedsApproval => ['approval', Approval::query()->withoutGlobalScopes()->forSubject($order->getMorphClass(), (int) $order->id)->pending()->orderByDesc('id')->value('id')],
+            $order->stage === Stage::InReview => ['review', WorkforceDeliverable::query()->whateverItNeeds()->where('order_id', $order->id)->where('state', WorkforceDeliverable::IN_REVIEW)->orderByDesc('number')->value('review_id')],
+            default => [null, null],
+        };
+
+        return $at === null ? null : ['what' => (string) $what, 'to' => ($what === 'approval' ? '/workforce/approvals/' : '/workforce/quality/reviews/').$at];
     }
 
     /** @return list<array{kind: string, title: string|null, to: string|null}> where else it stands: the record of an older center it is about */
