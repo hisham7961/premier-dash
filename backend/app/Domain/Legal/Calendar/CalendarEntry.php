@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Calendar;
 
 use App\Domain\Legal\RecordPage;
+use App\Models\Task;
 
 /**
  * One date that already stands on a record, or the place where one should be.
@@ -60,6 +61,8 @@ final readonly class CalendarEntry
         public bool $untold = false,
         public bool $tellsOfHarm = false,
         public array $filedUnder = [],
+        /** The piece of work itself where an employee has it, who is no number among the people. */
+        public ?Task $withAnEmployee = null,
         public ?string $part = null,
         public ?int $withEntity = null,
     ) {

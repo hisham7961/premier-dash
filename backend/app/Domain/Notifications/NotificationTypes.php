@@ -122,6 +122,12 @@ final class NotificationTypes
     /** A competitor of one company did something that weighs. */
     public const RIVAL_CHANGE = 'rival_change';
 
+    /** Work of the workforce center that was given to somebody, or that they asked for and is done. */
+    public const WORKFORCE_GIVEN = 'workforce_given';
+
+    /** Work of the workforce center that goes on only when somebody does something. */
+    public const WORKFORCE_WAITS = 'workforce_waits';
+
     /**
      * The alerts that are worked out of what came from Odoo, and the datasets each one is read from.
      *
@@ -678,6 +684,30 @@ final class NotificationTypes
                 'description_ar' => 'غيّر منافس سعراً أو بدأ عرضاً أو دخل أحد أسواقك بما له وزن. ويُبلَّغ عن كل تغيير مرة واحدة.',
                 'push_body' => 'There is news about a competitor.',
                 'push_body_ar' => 'هناك جديد بشأن أحد المنافسين.',
+            ],
+            self::WORKFORCE_GIVEN => [
+                'name' => 'Work given in the workforce center',
+                'name_ar' => 'عمل مسند في مركز القوى العاملة',
+                'permission' => Permissions::WORKFORCE_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'about' => 'legal_entity',
+                'description' => 'Somebody gave you a piece of work in the workforce center, or work you asked for is done.',
+                'description_ar' => 'أسند إليك أحد عملاً في مركز القوى العاملة، أو أُنجز عمل طلبته.',
+                'push_body' => 'There is work for you in the workforce center.',
+                'push_body_ar' => 'هناك عمل يخصك في مركز القوى العاملة.',
+            ],
+            self::WORKFORCE_WAITS => [
+                'name' => 'Work that waits for you',
+                'name_ar' => 'عمل ينتظرك',
+                'permission' => Permissions::WORKFORCE_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'about' => 'legal_entity',
+                'description' => 'Work you answer for needs an answer, an approval or a review, is held up, did not succeed, or is overdue. Each is told once.',
+                'description_ar' => 'عمل أنت مسؤول عنه يحتاج إلى جواب أو موافقة أو مراجعة، أو توقف، أو لم ينجح، أو تجاوز موعده. ويُبلَّغ عن كل حالة مرة واحدة.',
+                'push_body' => 'Work in the workforce center waits for you.',
+                'push_body_ar' => 'عمل في مركز القوى العاملة ينتظرك.',
             ],
             self::ACCOUNT_RECOVERY => [
                 'name' => 'Account recovery',

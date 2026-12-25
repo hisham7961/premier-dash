@@ -596,4 +596,29 @@ return [
         'keep_days' => (int) env('RESEARCH_KEEP_DAYS', 180),
         'visit_days' => 90,
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Workforce center
+    |--------------------------------------------------------------------------
+    | What one piece of work may grow into. The terms of an employee may set less and never more, and so may
+    | whoever gives the work.
+    */
+    'workforce' => [
+        'orders' => [
+            // Below the first one, which is given by a person, a schedule or a rule.
+            'depth' => 3,
+            // Parts of one piece of work, and how many of them are worked on at once.
+            'children' => 12,
+            'children_at_once' => 4,
+            // Not finished yet, in one office.
+            'open' => (int) env('WORKFORCE_OPEN_ORDERS', 500),
+            'attempts' => 3,
+            'seconds' => 3600,
+            'pages' => 60,
+            // What it is given to work with, in bytes, and how many sources it may name.
+            'input_bytes' => 20_000,
+            'sources' => 50,
+        ],
+    ],
 ];

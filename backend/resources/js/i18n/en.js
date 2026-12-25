@@ -15372,6 +15372,15 @@ export default {
                         opened: 'Office of the workforce opened',
                         state_changed: 'Office of the workforce turned on, off, paused or stopped',
                     },
+                    order: {
+                        given: 'Work given',
+                        moved: 'State of a piece of work changed',
+                        waits_for_another: 'Work made to wait for other work',
+                        answered: 'Question of a piece of work answered',
+                        redirected: 'Aim of a piece of work changed',
+                        handed_on: 'Work handed on',
+                    },
+                    view: { saved: 'View of an office kept', deleted: 'Kept view of an office deleted' },
                 },
                 strategy: {
                     decision: {

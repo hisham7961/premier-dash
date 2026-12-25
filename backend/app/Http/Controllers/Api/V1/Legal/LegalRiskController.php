@@ -24,6 +24,7 @@ use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
+use App\Domain\Legal\Work\WhoHasIt;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Controller;
 use App\Http\Support\CorrectionInWords;
@@ -1241,7 +1242,8 @@ final class LegalRiskController extends Controller
 
             // R21.11's "named responsible user", and who named them — an assignment with nobody
             // accountable for making it is work that appeared on a list from nowhere.
-            'responsible' => $task->assignee?->name,
+            'responsible' => WhoHasIt::named($task, $reader),
+            'who_has_it' => WhoHasIt::of($task, $reader),
             'responsible_user_id' => $task->assigned_to === null ? null : (int) $task->assigned_to,
             'assigned_by' => $task->assigner?->name,
             'assigned_at' => $task->assigned_at?->toJSON(),

@@ -249,6 +249,17 @@ an answer came back. A routing profile can also say what one request may cost at
 An answer kept before whom it names was written down beside it is not handed to a model again while names are
 withheld. The reader keeps it; a question that builds on such an answer is best asked again in full.
 
+### Work in an office of the workforce
+
+| What | Limit | Set by | When it is reached |
+|---|---|---|---|
+| Work not finished yet in one office | 500 | `premier.workforce.orders.open`, `WORKFORCE_OPEN_ORDERS` | New work is refused with the number until some of it is finished |
+| Steps between the first piece of work and its smallest part | 3 | `premier.workforce.orders.depth` | A part below that is refused |
+| Parts of one piece of work | 12, of which 4 are worked on at once | `premier.workforce.orders.children`, `children_at_once` | One more is refused. The fifth waits for its turn |
+| Attempts, time and public pages for one piece of work | 3, one hour, 60 | `premier.workforce.orders.attempts`, `seconds`, `pages` | Whoever gives it may ask for less and never for more |
+| What a piece of work is given to work with | 20,000 bytes and 50 sources | `premier.workforce.orders.input_bytes`, `sources` | Refused with the number |
+| Rows of a page of work | 100 | `OrdersRequest` | Refused with 422 |
+
 ## 9. The legal centre
 
 | What | Limit | Set by | When it is reached |

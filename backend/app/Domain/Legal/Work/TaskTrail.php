@@ -15,7 +15,7 @@ use App\Models\User;
 final class TaskTrail
 {
     /** What somebody would ask about later. A title can name a person, so it is never copied out. */
-    private const KEPT = ['state', 'assigned_to', 'target_on', 'progress_percent'];
+    private const KEPT = ['state', 'assigned_to', 'assigned_deployment_id', 'target_on', 'progress_percent'];
 
     public function __construct(private readonly AuditLogger $audit) {}
 

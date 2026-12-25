@@ -491,6 +491,12 @@ class Task extends Model
         return $query->where('assigned_to', $userId);
     }
 
+    /** @param  Builder<Task>  $query neither a person nor an employee has it */
+    public function scopeHeldByNobody(Builder $query): Builder
+    {
+        return $query->whereNull('assigned_to')->whereNull('assigned_deployment_id');
+    }
+
     /** @param  Builder<Task>  $query */
     public function scopeForSubject(Builder $query, Model $subject): Builder
     {

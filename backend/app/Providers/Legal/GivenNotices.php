@@ -174,6 +174,8 @@ final class GivenNotices
     private function tasks(Builder $query, ?LegalEntity $entity = null): array
     {
         $given = $query->live()
+            // Work of an office is told there, to whoever the office is open to.
+            ->whereNotIn('kind', app(TaskSubjects::class)->ofAnOffice())
             ->whereNotNull('assigned_to')
             ->where('assigned_at', '>=', self::lately())
             ->where(static fn (Builder $by): Builder => $by->whereNull('assigned_by')->orWhereColumn('assigned_by', '!=', 'assigned_to')
