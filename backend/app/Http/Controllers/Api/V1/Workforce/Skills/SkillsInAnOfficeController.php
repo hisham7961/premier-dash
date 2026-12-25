@@ -35,8 +35,10 @@ final class SkillsInAnOfficeController extends Controller
         $standings = $this->standings->in($office, $request->user());
         $holders = $this->holders();
 
+        $rows = array_map(fn (Skill $one): array => $this->shown->line($one) + $this->stands($standings[$one->definition()->key]) + ['held_by' => count($holders[$one->definition()->key] ?? [])], array_values($this->library->all()));
+
         return response()->json(['data' => [
-            'skills' => array_map(fn (Skill $one): array => $this->shown->line($one) + $this->stands($standings[$one->definition()->key]) + ['held_by' => count($holders[$one->definition()->key] ?? [])], array_values($this->library->all())),
+            'skills' => $rows, 'departments' => SkillShown::departments(array_merge(...array_column($rows, 'departments'))),
             'counts' => ['ready' => count(array_filter(array_column($standings, 'ready'))), 'all' => count($standings)],
         ]]);
     }

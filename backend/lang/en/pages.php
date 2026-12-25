@@ -58,7 +58,7 @@ return [
             'analysis' => ['prepare' => 'Writing plans and saying how they go'],
         ],
         'workforce' => [
-            'skills' => ['review' => 'Reviewing skills'],
+            'skill' => ['review' => 'Reviewing skills'],
             'group' => 'The office of a group',
             'settings' => ['turn' => 'Turning the center and an office on and off'],
         ],

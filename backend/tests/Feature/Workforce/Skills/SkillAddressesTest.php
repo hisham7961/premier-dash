@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature\Workforce\Skills;
 
 use App\Domain\Access\Permissions as P;
+use App\Domain\Workforce\Skills\SkillLibrary;
 use App\Domain\Workforce\Skills\SkillRegister;
+use App\Domain\Workforce\Skills\SkillShown;
 use App\Models\WorkforceDeployment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -38,8 +40,34 @@ final class SkillAddressesTest extends TestCase
         $this->assertContains(P::FINANCE_VIEW, array_column($one['rights'], 'key'));
         $this->assertContains(P::FINANCE_VIEW_PROFIT, array_column($one['more_with'], 'key'));
         $this->assertFalse($one['input']['additionalProperties']);
+        $this->assertSame(['period', 'company'], array_column($one['takes'], 'key'), 'A period is one thing to whoever asks, however its fields are called');
+        $this->assertSame([['key' => 'finance', 'name' => 'Finance', 'name_ar' => 'المالية']], array_slice($one['works_for'], 0, 1));
+        $this->assertSame('Finance', $answer->json('data.departments.0.name'));
         $this->callAs($this->insider, 'GET', self::CENTER.'/fly_away')->assertNotFound();
         $this->callAs($this->userWith([P::SALES_VIEW]), 'GET', self::CENTER)->assertForbidden();
+    }
+
+    #[Test]
+    public function what_a_skill_takes_and_gives_is_told_in_words_in_both_languages(): void
+    {
+        $this->openTheOffices();
+        $shown = app(SkillShown::class);
+
+        foreach (app(SkillLibrary::class)->all() as $key => $skill) {
+            $one = $shown->whole($skill);
+            $required = array_column(array_filter($one['takes'], static fn (array $field): bool => $field['required']), 'key');
+            $this->assertSame(array_values(array_diff($skill->definition()->input['required'], ['from', 'to'])), array_values(array_diff($required, ['period', 'to'])), $key);
+
+            foreach ([...$one['takes'], ...$one['works_for'], ...$one['suits'], ...$one['gives']['figures'] ?? [], ...$one['gives']['tables'] ?? []] as $named) {
+                $this->assertStringNotContainsString('workforce_skills.', $named['name'], $key);
+                $this->assertMatchesRegularExpression('/\p{Arabic}/u', $named['name_ar'], $key.': '.$named['key']);
+            }
+        }
+
+        $told = $shown->whole(app(SkillLibrary::class)->get('financial_reports'));
+        $this->assertContains('Balance sheet', array_column($told['gives']['tables'], 'name'));
+        $message = $shown->whole(app(SkillLibrary::class)->get('message_a_colleague'));
+        $this->assertSame('To which colleague', array_column($message['takes'], 'name', 'key')['to']);
     }
 
     #[Test]

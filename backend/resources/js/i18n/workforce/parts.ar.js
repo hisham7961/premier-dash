@@ -20,6 +20,10 @@ export default {
         deployment: { draft: 'مسودة', testing: 'قيد الاختبار', in_review: 'قيد المراجعة', approved: 'معتمد', active: 'نشط', limited: 'نشط بحدود', suspended: 'معلّق', retired: 'متقاعد', unknown: 'غير معروف' },
         office: { on: 'يعمل', off: 'متوقف', paused: 'موقوف مؤقتاً', stopped: 'أُوقف', none: 'لم يُفتح', unknown: 'غير معروف' },
         approval: { pending: 'بانتظار القرار', approved: 'معتمد', rejected: 'مرفوض', withdrawn: 'مسحوب', expired: 'انتهت مهلته', consumed: 'اعتُمد ونُفّذ', unknown: 'غير معروف' },
+        skill: {
+            ready: 'جاهزة', on: 'مشغّلة', missing: 'ينقصها شيء', refused: 'غير مسموحة لك', elsewhere: 'غير متوفرة بعد', waiting: 'تنتظر المراجعة', failed: 'لم تجتز الفحص', off: 'موقوفة', unknown: 'غير معروف',
+        },
+        use: { done: 'اكتمل', nothing_found: 'لم يوجد شيء', needs_input: 'يحتاج إلى جواب أولاً', refused: 'رُفض', failed: 'لم ينجح', unknown: 'غير معروف' },
         verdict: { passed: 'اجتاز المراجعة', changes: 'طُلبت تعديلات', rejected: 'مرفوض', escalated: 'أُحيل إلى غيره', none: 'لم يُراجَع بعد', unknown: 'غير معروف' },
     },
     steps: {

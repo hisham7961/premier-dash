@@ -34,6 +34,7 @@ final class SkillsController extends Controller
         return response()->json(['data' => [
             'skills' => $rows,
             'counts' => ['on' => count(array_filter($rows, static fn (array $one): bool => $one['on'])), 'waiting' => count(array_filter($rows, static fn (array $one): bool => ! $one['on'] && $one['why'] !== SkillRegister::IS_OFF)), 'off' => count(array_filter($rows, static fn (array $one): bool => $one['why'] === SkillRegister::IS_OFF))],
+            'departments' => SkillShown::departments(array_merge(...array_column($rows, 'departments'))),
             'may' => self::may($request->user()),
         ]]);
     }
