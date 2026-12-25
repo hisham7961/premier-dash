@@ -10,5 +10,8 @@ What was seen when they were put side by side on 25 December 2026:
 4. **From near**: the edges of hair are hard, hands at the table are still.
 5. **On a phone held upright** a low house is a strip in the middle of an empty street.
 
+The ways are finished since then: people sit around a table in the order of `furniture.json`, feet stay where they come down, folders go from hand to hand (`motion/`, `cast/steps.js`; films in `/tmp/claude-0/s/917611822860/scratchpad/office/move/`). Keep that.
+The planner of the server (`provision`) is handed in while you begin: take `wt/int` in again before you touch the rule for laying a floor, and change both halves and their fixtures together.
+
 Judge as an architect, a lighting designer and an animator would, in passes over the whole picture and not detail after detail. Whatever you change keeps the bounds of the readme (measured), the doors of the engine and every test; a test that holds a look you replace is changed with its reason in your report.
 Hand in three pairs, ours beside the approved one in the same size, by day and in the evening, in `/tmp/claude-0/s/917611822860/scratchpad/office/look/`: these go to the owner. Rows: L1, L2, L3, L5, S21.1, S23E.13, A4.2, as they are then.

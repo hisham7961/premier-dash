@@ -58,8 +58,10 @@ Inside: `walls.js` (what walls are made of, and how far one sinks), `rooms.js` (
 | `Puppet.sitting(height, table)` | the height of the seat and the table, for hands and feet: metres to its edge, or `{far, height}`, or null |
 | `Puppet.sitsBack` | while sitting down and standing up the object stays at the seat; the body begins and ends this far in front of it |
 | `Puppet.pace`, `Puppet.turnPace` | metres and degrees a second that match the steps |
+| feet | `steps.js`: a foot that has come down stays where it is on the floor until the movement lifts it, whatever the figure does above it: slows down, turns, sits down, rolls back. What is too far then is brought after it by a step. Whoever goes slowly takes fewer and shorter steps |
 | `Puppet.look(point\|null)` | head and eyes to a point of the world, as far as a neck goes |
-| `Puppet.hold(thing\|null)` | a folder, a tablet or a cup in the hand, also while walking; it lies on the table when they sit at one |
+| `Puppet.hold(thing\|null, from?)` | a folder, a tablet or a cup in the hand, also while walking; it lies on the table when they sit at one. `from`: the point of the world where another had it; null at a table: it is taken down beside the chair and is gone there |
+| `Puppet.offer(yes)`, `Puppet.thingAt()` | holds out what is in the hand; where that is in the world |
 | `Puppet.fade(part)` | 0 to 1: how much of them is there, for coming and going |
 | `Puppet.voice(voice\|null)`, `Puppet.wear(look)`, `Puppet.update(dt, {seen, px, calm}): boolean`, `Puppet.free()` | `update` says whether the picture has changed; `px` is how many pixels a metre has |
 | `setQuality`, `stats(): {bytes, drawn}`, `close` | |
@@ -78,16 +80,25 @@ Inside: `walls.js` (what walls are made of, and how far one sinks), `rooms.js` (
 
 How `motion` is made, and what it asks of the others:
 
-- `ground.js` one grid of 15 cm a floor with the distance to the next wall; `ways.js` shortest ways, a bounded number of cells a picture; `steer.js` around each other; `doors.js` narrow doors, one direction at a time; `places.js` the sides of a chair, where one waits; `chairs.js` the chairs that are out; `crowd.js` the phases of a person; `gaze.js` who looks where.
+- `ground.js` one grid of 15 cm a floor with the distance to the next wall; `ways.js` shortest ways, a bounded number of cells a picture; `steer.js` around each other; `doors.js` narrow doors, one direction at a time; `places.js` the sides of a chair, where one waits; `chairs.js` the chairs that are out; `things.js` what one takes along; `habits.js` what one does with it once there; `crowd.js` the phases of a person; `gaze.js` who looks where.
 - While somebody **sits**, the origin of `Puppet.object` is the middle of the seat on the floor. `stand_up` and `sit_down` are played while the origin is moved the 45 cm between the seat and the spot before it (`STEP`), over the length `act` gives back. The chair has been rolled back before, and rolls in with him afterwards.
 - `act('walk', {speed})` comes again with another speed whenever the pace changes; `turn_left` and `turn_right` last until something else is said, while the figure is turned at `turnPace`. A positive turn goes to the left.
 - `Puppet.fade(part)`, 0 to 1, is used where it is there; otherwise the materials of the figure are made to let light through. It is needed at the entrance and where there is no way.
 - `stage.door` is told for doors with a leaf, `stage.lift` for the lift of every floor, seen or not. The entrance is the stage's own.
 - The order of a move: who is sitting waits up to a second (each his own time), rolls back, gets up, turns, walks, asks at a narrow door, waits beside it, turns before the chair, sits down, rolls in; only then `type`, `listen` and the rest. A new place in the middle of it is followed from where he is.
 - Nobody comes closer than 42 cm to anybody or 21 cm to a wall or a table: that is asked at each step. Who does not get on asks the other to step aside, looks for another way, and after some ten seconds is faded out and in at his place.
-- `bring` (`errands.js`): once an id; waits until both sit or stand at their places, one errand to or from a person at a time, nobody leaves a meeting for it; not shown any more after three minutes. Another place given on the way ends it. While it lasts he is not `settled`, and `Puppet.hold` has the thing.
+- **What one has in the hand** comes from where one goes: a folder, a tablet or nothing to a meeting (by the seed), a cup to the sofa. It lies before him there, he takes it back to his desk and puts it away: on a desk lies only what waits (`counts`).
+- **Two who go to the same room** at the same time, or to the same lift, go beside each other where the floor is wide enough: who is in front goes easier until the other has come up. Before a door they go one behind the other.
+- **Seen from outside** (`stage.shown()` names several floors) everybody on them is moved at each picture. From so far away the feet are left as they were recorded.
+- Before somebody who sits in the only way: around him three times at most, then slowly past his shoulder. Whoever stands there with nothing to do steps aside and comes back.
+- Among those who listen one writes now and then (not with `calm`). It means nothing and is written nowhere.
+- `bring` (`errands.js`): once an id; waits until both sit or stand at their places, one errand to or from a person at a time, nobody leaves a meeting for it; not shown any more after three minutes. Another place given on the way ends it. While it lasts he is not `settled`, and `Puppet.hold` has the thing. At the side of the other he holds it out, it goes over into the other's hand or on his table, and who got it at his desk reads in it for five seconds.
 - `stage.work` is told for who works or reads at a desk and sits there; `stage.meeting` once somebody of a given gathering sits in its room.
-- `stand-in.mjs` has a stage and people without graphics and offices drawn from a seed, for tests.
+- `stand-in.mjs` has a stage and people without graphics and offices drawn from a seed, `bodies.mjs` the real bodies from the disk and a watch over their feet, for tests.
+
+## Who sits where at a table
+
+Each table where people meet has an `order` in `resources/office/furniture.json`: the keys of its places as they are filled. The first is the head, for whoever leads or called the meeting; then the two long sides in turn, spread over their length: three sit around a corner, six around the whole table, never six in a row. `tableOf(world, room)` in `plan.js` gives the places of a room in that order (several tables: the largest first); the server takes the same list from the same file and gives out `<piece>:<key>`. Whoever comes later takes the next free place; nobody who sits is moved to make it even. A test holds it: every key once, a head first, and at any number at most one more on one side than on the other.
 
 ## How a floor is laid
 
@@ -112,4 +123,4 @@ What holds for all three:
 - **Nothing is drawn that nobody sees**: hidden page, paused, or nobody moving and nothing changed.
 - **Weight**: everything at most 12 MB, the first picture at most 5 MB. On the middle quality 60 people: at most 250 draws and 600,000 triangles a picture, at most 6 ms of script.
 - Random numbers come from a seed of the id, so that an office looks the same tomorrow.
-- What can be tested without graphics is tested with `node --test`; `node tools/office/look.mjs` opens the engine with the invented offices of `samples.js` and takes pictures of it.
+- What can be tested without graphics is tested with `node --test`; `node tools/office/look.mjs` opens the engine with the invented offices of `samples.js` and takes pictures of it; with `steady=1` a film goes at its own pace on a machine of any speed, with `spread=1` people are on all floors.
