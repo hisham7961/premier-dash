@@ -3,8 +3,8 @@
 # The way from the release before to this one in containers, and each way back: what sections 1, 2, 4
 # and 7 of docs/v4/DEPLOYMENT_AND_ROLLBACK.md say for Docker, the same commands in the same order.
 #
-#   bash tools/upgrade/containers.sh             from main before this release, fb44e9e6
-#   bash tools/upgrade/containers.sh COMMIT      from another one, such as d61d8c7, the release before that
+#   bash tools/upgrade/containers.sh             from main before this release, d52fdb57 (V5)
+#   bash tools/upgrade/containers.sh COMMIT      from another one, such as fb44e9e6, the release before that
 #
 # It is for a machine nothing else runs on. The older release is built and started from a checkout of
 # its own, its owner signs in, and its tables are filled with invented records. After every step that
@@ -19,7 +19,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-OLD="$(git -C "$ROOT" rev-parse "${1:-fb44e9e6}^{commit}")"
+OLD="$(git -C "$ROOT" rev-parse "${1:-d52fdb57}^{commit}")"
 NEW="$(git -C "$ROOT" rev-parse HEAD)"
 WORK="$(mktemp -d)"
 KEPT="$WORK/backups"
