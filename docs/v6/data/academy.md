@@ -13,5 +13,5 @@
 Everything belongs to one office. A paper, what is said of a result and a lesson also carry the permissions they rest
 on, and are not there for a reader who lacks one. The files of papers lie where every other attachment lies.
 
-A trial is worked in a transaction that is always taken back. `TrialLeavesNothingTest` counts every table before and
+A trial is worked in a transaction that is always taken back. `AnEmployeeIsTriedTest` counts every table before and
 after.

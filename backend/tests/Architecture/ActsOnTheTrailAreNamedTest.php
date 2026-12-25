@@ -46,7 +46,6 @@ use App\Domain\Strategy\Guard\IncidentDesk;
 use App\Domain\Strategy\Presence\Advice\AdviceDesk;
 use App\Domain\Strategy\Presence\Findings;
 use App\Domain\Strategy\Presence\Reputation\Mentions;
-use App\Domain\Workforce\Academy\Shelf;
 use App\Domain\Workforce\Costs\BudgetDesk;
 use App\Domain\Workforce\Costs\Division;
 use App\Domain\Workforce\Governance\SwitchDesk;
@@ -89,14 +88,6 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         KnowledgeDesk::class => [
             'workforce.knowledge.proposed', 'workforce.knowledge.kept', 'workforce.knowledge.approved', 'workforce.knowledge.refused',
             'workforce.knowledge.ended', 'workforce.knowledge.forgotten', 'workforce.knowledge.held', 'workforce.knowledge.released',
-        ],
-        Shelf::class => [
-            'workforce.material.added', 'workforce.material.read', 'workforce.material.approved', 'workforce.material.ended',
-            'workforce.exercise.written', 'workforce.exercise.changed', 'workforce.exercise.approved', 'workforce.exercise.ended',
-            'workforce.curriculum.written', 'workforce.curriculum.changed', 'workforce.curriculum.approved', 'workforce.curriculum.ended',
-            'workforce.feedback.given', 'workforce.feedback.reviewed', 'workforce.lesson.written', 'workforce.lesson.changed',
-            'workforce.lesson.reviewed', 'workforce.lesson.proposed', 'workforce.lesson.adopted', 'workforce.lesson.refused',
-            'workforce.lesson.ended',
         ],
         SwitchDesk::class => ['ai.provider_saved', 'ai.model_saved'],
         AdviceDesk::class => [
@@ -143,6 +134,13 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         CostsController::class => ['workforce.cost.billed'],
         OfficeTrail::class => [
             'workforce.office.opened', 'workforce.office.state_changed',
+            'workforce.trial.asked',
+            'workforce.material.added', 'workforce.material.read', 'workforce.material.approved', 'workforce.material.ended',
+            'workforce.exercise.written', 'workforce.exercise.changed', 'workforce.exercise.approved', 'workforce.exercise.ended',
+            'workforce.curriculum.written', 'workforce.curriculum.changed', 'workforce.curriculum.approved', 'workforce.curriculum.ended',
+            'workforce.feedback.given', 'workforce.feedback.reviewed', 'workforce.lesson.written', 'workforce.lesson.changed',
+            'workforce.lesson.reviewed', 'workforce.lesson.proposed', 'workforce.lesson.adopted', 'workforce.lesson.refused',
+            'workforce.lesson.ended',
             'workforce.employee.drafted', 'workforce.employee.renamed', 'workforce.employee.placed', 'workforce.employee.state_changed', 'workforce.employee.retired', 'workforce.employee.brought_back',
             'workforce.version.drafted', 'workforce.version.written', 'workforce.version.discarded', 'workforce.version.handed_in', 'workforce.version.to_review', 'workforce.version.approved', 'workforce.version.refused',
             'workforce.department.opened', 'workforce.department.changed', 'workforce.department.closed',

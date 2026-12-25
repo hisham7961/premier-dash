@@ -343,7 +343,7 @@ final class WhatWaitsForAnApprovalTest extends TestCase
         $one = $this->asks($this->insider, 'POST', 'employees', ['role' => 'financial_analyst', 'place' => ['reviewer_user_id' => $this->owner->id]])->assertCreated()->json('data');
 
         if ($terms !== []) {
-            $one = $this->asks($this->insider, 'PUT', 'versions/'.$one['open_version']['id'], ['lock_version' => $one['lock_version'], 'terms' => $terms])->assertOk()->json('data') + $one;
+            $this->asks($this->insider, 'PUT', 'versions/'.$one['open_version']['id'], ['lock_version' => $one['lock_version'], 'terms' => $terms])->assertOk();
         }
 
         foreach (['testing', 'in_review'] as $to) {
