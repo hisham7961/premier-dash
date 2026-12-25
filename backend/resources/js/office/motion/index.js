@@ -207,7 +207,10 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
                 if (at) one.first = true;
                 if (one.person.puppet || at) lay(one, figure);
                 else one.figure = figure; // still loading: he begins with the latest
-                if (one.person.puppet && JSON.stringify(look) !== JSON.stringify(figure.look)) one.person.puppet.wear(figure.look);
+                if (one.person.puppet && JSON.stringify(look) !== JSON.stringify(figure.look)) {
+                    if ((look?.cast ?? null) === (figure.look?.cast ?? null)) one.person.puppet.wear(figure.look);
+                    else { const old = one.person.puppet; load(one, figure).then((came) => { if (came) { old.free(); one.floor = null; one.person.moved = true; stage.invalidate(); } }); } // another person was chosen for him: he stands there as soon as he has come
+                }
             }
             gather();
             showAll(0);
