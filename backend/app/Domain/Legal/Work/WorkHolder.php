@@ -231,7 +231,7 @@ final class WorkHolder
      * have it, and who has it now. Null once it is settled and for a reader who may not, and the page then
      * offers nothing.
      *
-     * @return array{id: int, kind: string, holder: ?int, entity: ?int, company: ?int}|null
+     * @return array{id: int, kind: string, holder: ?int, is_held?: true, entity: ?int, company: ?int}|null
      */
     public static function handOn(Task $task, User $reader): ?array
     {
@@ -241,6 +241,8 @@ final class WorkHolder
             'id' => (int) $task->id,
             'kind' => (string) $task->kind,
             'holder' => $number($task->assigned_to),
+            // An employee has it without a number among the people.
+            ...$task->assigned_deployment_id === null ? [] : ['is_held' => true],
             'entity' => $number($task->legal_entity_id),
             'company' => $number($task->company_id),
         ];

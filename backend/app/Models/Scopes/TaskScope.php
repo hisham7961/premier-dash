@@ -90,6 +90,13 @@ final class TaskScope implements Scope
                 ->orWhereIn($table.'.legal_entity_id', $open));
         }
 
+        // Work of an office is there for whoever that office is open to, whichever company it is filed under.
+        if ($reader !== null && ($ofAnOffice = app(TaskSubjects::class)->ofAnOffice()) !== []) {
+            $builder->where(static fn (Builder $either): Builder => $either
+                ->whereNotIn($table.'.kind', $ofAnOffice)
+                ->orWhereIn($table.'.workforce_office_id', $offices));
+        }
+
         $builder->where(function (Builder $outer) use ($table, $companyIds, $entityIds, $asksOfLetters, $offices): void {
             $outer->where($table.'.scope_kind', '=', Task::SCOPE_GLOBAL);
 

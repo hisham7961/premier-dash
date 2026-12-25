@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Access\OfficeDoors;
+use App\Domain\Legal\Work\EmployeesOnTheBoard;
+use App\Domain\Legal\Work\NoEmployees;
 use App\Domain\Workforce\Contracts;
 use App\Domain\Workforce\Missing;
 use App\Domain\Workforce\Offices\DoorsOfOffices;
@@ -40,6 +42,7 @@ final class WorkforceServiceProvider extends ServiceProvider
         Contracts\Runner::class => Missing\NoWork::class,
         Contracts\Planner::class => Missing\NoWork::class,
         Contracts\Playbooks::class => Missing\NoWork::class,
+        Contracts\Projects::class => Missing\NoProjects::class,
         Contracts\Deliverables::class => Missing\NoWork::class,
         Contracts\Gates::class => Missing\NoGates::class,
         Contracts\ReviewDesk::class => Missing\NoGates::class,
@@ -67,6 +70,9 @@ final class WorkforceServiceProvider extends ServiceProvider
                 $this->app->register($provider);
             }
         }
+
+        // The board of tasks belongs to an older center and asks for employees by a contract of its own.
+        $this->app->bindIf(EmployeesOnTheBoard::class, NoEmployees::class);
 
         foreach (self::UNTIL_THEN as $contract => $answer) {
             $this->app->bindIf($contract, $answer);

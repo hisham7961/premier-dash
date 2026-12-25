@@ -72,7 +72,7 @@ version of the deployment, digest and sources of the input, limits (money, token
 | `running`, `in_review`, `stopping` | in_progress | `completed`, `closed` | done |
 | | | `cancelled` | cancelled |
 
-`Orders\Stages::may(from, to, actor)` is the closed list of moves. `completed` asks for a deliverable that passed its gates; there is no other way to it.
+`Orders\OrderMoves::may(from, to, actor)` is the closed list of moves. `completed` asks for a deliverable that passed its gates; there is no other way to it.
 
 **What happened.** `Events\OfficeEvents::tell(WorkforceOffice, OfficeEvent)`: inside the transaction of the change, with the next number of the office (`last_seq` of its row, locked). `workforce_events`: office, seq, type, version, moment, actor, ids of deployment, order, run, meeting, department, person, and `facts` (words by key, numbers, never a prompt, a name of a customer or a figure of the books).
 Types: `order.given, order.stage, run.began, run.step, run.ended, deliverable.made, check.failed, review.asked, review.given, approval.asked, approval.given, meeting.opened, meeting.joined, meeting.ended, message.sent, deployment.stage, hold.placed, hold.lifted, schedule.missed, layout.changed, person.standing`. They are the contract for whoever comes later (V7): a type is only added to, and its version goes up when its facts change.

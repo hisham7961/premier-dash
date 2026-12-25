@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Work\WhoHasIt;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Support\LegalDocumentView;
 use App\Models\LegalAuditRemediationRequest;
@@ -53,9 +54,10 @@ final class RemediationRequestResource
         return [
             'id' => (int) $task->id,
             'state' => (string) $task->state,
-            'assigned_to' => $task->assignee?->name,
+            'assigned_to' => WhoHasIt::named($task, $reader),
+            'who_has_it' => WhoHasIt::of($task, $reader),
             'target_on' => $task->target_on?->toDateString(),
-            'completed_by' => $task->completer?->name,
+            'completed_by' => WhoHasIt::finishedBy($task, $reader),
             'completed_at' => $task->completed_at?->toIso8601String(),
             'completion_note' => $said && $mayRead ? (string) $task->completion_note : null,
             'completion_note_withheld' => $said && ! $mayRead,

@@ -49,6 +49,7 @@ final class TaskDates implements DatedRecords
                 settled: $task->isSettled(),
                 // Nor is what stands in an area that asks for more ever repeated in a notice.
                 namesSomebody: in_array($task->kind, Task::NAMES_PARTIES, true) || WorkIsAbout::asksForMore($task->subject),
+                withAnEmployee: $task->assigned_deployment_id === null ? null : $task,
                 tellsOfHarm: $task->kind === Task::REPORT_ACTION,
                 // What there is to do about a letter is for whoever reaches the letter.
                 filedUnder: $task->subject instanceof LegalCorrespondence ? $task->subject->filedUnder() : [],

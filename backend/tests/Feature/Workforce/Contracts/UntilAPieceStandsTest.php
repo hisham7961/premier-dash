@@ -39,8 +39,8 @@ final class UntilAPieceStandsTest extends TestCase
     public function every_contract_has_an_answer_from_the_first_day(): void
     {
         $contracts = array_map(static fn (string $file): string => 'App\\Domain\\Workforce\\Contracts\\'.basename($file, '.php'), glob(app_path('Domain/Workforce/Contracts/*.php')) ?: []);
-        // A skill is one of many, and is found through their catalogue.
-        $contracts = array_values(array_diff($contracts, ['App\\Domain\\Workforce\\Contracts\\Skill']));
+        // A skill is one of many, and is found through their catalogue. So is what the search asks, by its tag.
+        $contracts = array_values(array_diff($contracts, ['App\\Domain\\Workforce\\Contracts\\Skill', 'App\\Domain\\Workforce\\Contracts\\Searched']));
 
         $this->assertEqualsCanonicalizing($contracts, array_keys(WorkforceServiceProvider::UNTIL_THEN));
 

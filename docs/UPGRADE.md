@@ -635,9 +635,15 @@ adviser from outside sees again every record of the parts they were engaged for.
 where that matters.
 
 **Before any older release runs on this schema** stop the workers and run `php artisan premier:before-older-release --write`,
-with this release's code. It sets aside the pieces of work about something outside the legal center, because an older
-release opens the record behind each one it lists and has no such records: with one of them there, its lists of work and its
-control tower answer with an error. `premier:upgrade` brings them back when this release returns.
+with this release's code. It sets aside the pieces of work about something the older release does not have, because that
+release opens the record behind each one it lists: with one of them there, its lists of work and its control tower answer
+with an error. `--to` says which release comes back. `--to=v5` is the one meant by itself, and sets aside the work of the
+workforce center alone. `--to=v4` sets aside the work of the strategic center as well.
+
+A duty, an action or a plan that an AI employee has goes to the person who answers for it, because neither older release
+knows an employee and would list it as nobody's. `premier:upgrade` brings the rest back under the numbers it had when this
+release returns. Every order of the workforce center keeps its number and finds its task again, and one whose task was
+finished or handed on meanwhile follows it at the next look, within five minutes.
 
 **Nothing worth keeping was recorded in the legal centre.** Go back to the old images, as
 [RUNBOOK.md](RUNBOOK.md) §2 describes. The schema stays as it is, and the old release does not read

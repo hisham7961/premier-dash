@@ -10,10 +10,10 @@ use Illuminate\Database\Eloquent\Model;
 interface TaskSubject
 {
     /**
-     * Whose the record is, and so whose the work on it. One company or one legal entity at least: work on a
-     * record that names neither would be told to everybody, and none is opened.
+     * Whose the record is, and so whose the work on it. One company or one legal entity at least, or an
+     * office of several: work on a record that names none would be told to everybody, and none is opened.
      *
-     * @return array{company_id?: ?int, legal_entity_id?: ?int, jurisdiction_id?: ?int}
+     * @return array{company_id?: ?int, legal_entity_id?: ?int, jurisdiction_id?: ?int, workforce_office_id?: ?int}
      */
     public function scope(Model $record): array;
 

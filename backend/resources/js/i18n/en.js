@@ -15379,6 +15379,18 @@ export default {
                         billed: 'Late bill of a paid call entered',
                         divided: 'How a group divides what its workforce costs decided',
                     },
+                    order: {
+                        given: 'Work given',
+                        moved: 'State of a piece of work changed',
+                        waits_for_another: 'Work made to wait for other work',
+                        answered: 'Question of a piece of work answered',
+                        redirected: 'Aim of a piece of work changed',
+                        handed_on: 'Work handed on',
+                    },
+                    view: {
+                        saved: 'View of an office kept',
+                        deleted: 'Kept view of an office deleted',
+                    },
                     employee: {
                         drafted: 'Employee drafted',
                         renamed: 'Name or look of an employee changed',

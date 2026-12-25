@@ -615,5 +615,15 @@ return [
         'calls_of_a_run' => 40,
         // A result that cost something is given again for as long, while the books behind it are the same.
         'kept_result_hours' => 12,
+        // The work of one office, whoever has it.
+        'orders' => [
+            // Not finished yet.
+            'open' => (int) env('WORKFORCE_OPEN_ORDERS', 500),
+            // Parts of one piece of work that are worked on at once.
+            'children_at_once' => 4,
+            // What it is given to work with, in bytes, and how many sources it may name.
+            'input_bytes' => 20_000,
+            'sources' => 50,
+        ],
     ],
 ];

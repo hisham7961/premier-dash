@@ -7,6 +7,7 @@ namespace App\Models\Scopes;
 use App\Domain\Access\AuthorityCeiling;
 use App\Domain\Workforce\Offices\OfficeContext;
 use App\Domain\Workforce\Offices\OfficesInReach;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
@@ -35,10 +36,40 @@ final class OfficeNeedsScope implements Scope
             return;
         }
 
-        $builder->where(static function (Builder $any) use ($context, $reader, $table): void {
+        self::among($builder, $table, $context->ids(), $reader);
+    }
+
+    /**
+     * The records of the offices open to somebody that they may read, wherever they are asked from. A page of
+     * another center stands in no office, and still says who may open the work it shows.
+     *
+     * @param  Builder<covariant Model>  $records
+     * @return Builder<covariant Model>
+     */
+    public static function openTo(Builder $records, ?User $reader): Builder
+    {
+        $table = $records->getModel()->getTable();
+        $records->withoutGlobalScopes([OfficeScope::class, self::class]);
+        $offices = $reader === null ? [] : OfficesInReach::of($reader);
+        $records->whereIn($table.'.office_id', $offices);
+
+        if ($reader !== null && ! $reader->actsAsOwner() && $offices !== []) {
+            self::among($records, $table, $offices, $reader);
+        }
+
+        return $records;
+    }
+
+    /**
+     * @param  Builder<covariant Model>  $records
+     * @param  list<int>  $offices
+     */
+    private static function among(Builder $records, string $table, array $offices, User $reader): void
+    {
+        $records->where(static function (Builder $any) use ($offices, $reader, $table): void {
             $any->whereRaw('1 = 0');
 
-            foreach ($context->ids() as $office) {
+            foreach ($offices as $office) {
                 $any->orWhere(static fn (Builder $one): Builder => $one->where($table.'.office_id', $office)
                     ->whereRaw($table.'.needs <@ ?::jsonb', [json_encode(OfficesInReach::heldAt($reader, $office), JSON_THROW_ON_ERROR)]));
             }

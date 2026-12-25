@@ -49,6 +49,7 @@ use App\Domain\Strategy\Presence\Reputation\Mentions;
 use App\Domain\Workforce\Costs\BudgetDesk;
 use App\Domain\Workforce\Costs\Division;
 use App\Domain\Workforce\Offices\OfficeTrail;
+use App\Domain\Workforce\Orders\OrderBoard;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use App\Http\Controllers\Api\V1\Strategy\Know\DecidesRows;
@@ -78,6 +79,10 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
      * @var array<class-string, list<string>>
      */
     private const PUT_TOGETHER = [
+        OrderBoard::class => [
+            'workforce.order.given', 'workforce.order.moved', 'workforce.order.waits_for_another', 'workforce.order.answered',
+            'workforce.order.redirected', 'workforce.order.handed_on',
+        ],
         AdviceDesk::class => [
             'strategy.presence_advice.taken', 'strategy.presence_advice.done', 'strategy.presence_advice.dropped',
         ],

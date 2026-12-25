@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Documents\Correspondence;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Calendar\WorkingDays;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
+use App\Domain\Legal\Work\WhoHasIt;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use App\Models\LegalCorrespondence;
@@ -16,6 +17,7 @@ use App\Models\LegalCorrespondenceRequirement;
 use App\Models\Task;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * An authority's letter, our answer, their answer to that, as the one exchange it is.
@@ -149,7 +151,7 @@ final class Exchange
             ->get()
             ->flatMap(static fn (Task $task): array => array_filter([
                 self::entry('task_opened', (int) $task->subject_id, $task->created_at, $task->creator?->name) + ['task_id' => (int) $task->id, 'words' => ['title' => $task->title]],
-                $task->completed_at === null ? null : self::entry('task_done', (int) $task->subject_id, $task->completed_at, $task->completer?->name) + ['task_id' => (int) $task->id, 'words' => ['title' => $task->title]],
+                $task->completed_at === null ? null : self::entry('task_done', (int) $task->subject_id, $task->completed_at, WhoHasIt::finishedBy($task, Auth::user())) + ['task_id' => (int) $task->id, 'words' => ['title' => $task->title]],
             ]));
 
         return collect([...$moves, ...$drafts, ...$settled, ...$found, ...$tasks, ...$this->decisions($ids)])

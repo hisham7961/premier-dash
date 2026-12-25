@@ -86,8 +86,9 @@ final class TaskBoard
         string $kind,
         array $attributes,
         ?User $by = null,
-        ?User $assignTo = null,
+        User|Assignee|null $assignTo = null,
     ): array {
+        $assignTo = Assignee::of($assignTo);
         $registered = self::subjects()->kind($kind);
 
         if ($registered === null && ! in_array($kind, Task::KINDS, true)) {
@@ -116,14 +117,18 @@ final class TaskBoard
             return [null, ['this_kind_names_somebody:'.$kind]];
         }
 
-        $problems = $assignTo === null ? [] : (WorkHolder::problems(
-            $assignTo,
-            $scope['legal_entity_id'] ?? null,
-            $scope['company_id'] ?? null,
-            // An adviser holds the verdict they were asked for, and nothing else under that name.
-            $kind === Task::ADVISER_REVIEW && ! $subject instanceof LegalAdviceReview ? null : $kind,
-            $subject,
-        ) ?: self::against($subject, $assignTo));
+        $problems = match (true) {
+            $assignTo === null => [],
+            $assignTo->employee !== null => self::employees()->problems($assignTo->employee, $scope['legal_entity_id'] ?? null, $scope['company_id'] ?? null, $kind),
+            default => WorkHolder::problems(
+                $assignTo->person,
+                $scope['legal_entity_id'] ?? null,
+                $scope['company_id'] ?? null,
+                // An adviser holds the verdict they were asked for, and nothing else under that name.
+                $kind === Task::ADVISER_REVIEW && ! $subject instanceof LegalAdviceReview ? null : $kind,
+                $subject,
+            ) ?: self::against($subject, $assignTo->person),
+        };
 
         if ($problems !== []) {
             return [null, $problems];
@@ -165,6 +170,7 @@ final class TaskBoard
                 'company_id' => $scope['company_id'] ?? null,
                 'legal_entity_id' => $scope['legal_entity_id'] ?? null,
                 'jurisdiction_id' => $scope['jurisdiction_id'] ?? null,
+                'workforce_office_id' => $scope['workforce_office_id'] ?? $assignTo?->employee?->office_id,
                 'title' => mb_substr($title, 0, 255),
                 'detail' => $attributes['detail'] ?? null,
                 'state' => Task::OPEN,
@@ -176,7 +182,8 @@ final class TaskBoard
 
                 // All three or none: an assignment with no assigner is work that appeared on
                 // somebody's list with nobody accountable for putting it there.
-                'assigned_to' => $assignTo?->id,
+                'assigned_to' => $assignTo?->person?->id,
+                'assigned_deployment_id' => $assignTo?->employee?->id,
                 'assigned_by' => $assignTo === null ? null : $by?->id,
                 'assigned_at' => $assignTo === null ? null : now(),
             ]);
@@ -215,17 +222,18 @@ final class TaskBoard
      * it to `$to` would have recorded somebody as having assigned work to themselves whenever a caller
      * passed nobody — a scheduled run, most likely — and a false attribution is worse than a missing
      * one. Self-assignment is real and is written as `assign($task, $user, $user)`, by a caller that
-     * means it.
+     * means it. Only an employee hands work on to another with no person named: the order beside the task says who
+     * did, and on whose behalf.
      *
      * @return array{0: ?Task, 1: list<string>}
      */
-    public function assign(Task $task, User $to, User $by): array
+    public function assign(Task $task, User|Assignee $to, ?User $by): array
     {
-        return $this->onTheRowAsItIs($task, fn (): array => $this->assignHeld($task, $to, $by));
+        return $this->onTheRowAsItIs($task, fn (): array => $this->assignHeld($task, Assignee::of($to), $by), $by);
     }
 
     /** @return array{0: ?Task, 1: list<string>} */
-    private function assignHeld(Task $task, User $to, User $by): array
+    private function assignHeld(Task $task, Assignee $to, ?User $by): array
     {
         if ($task->isSettled()) {
             return [$task, ['already_'.(string) $task->state]];
@@ -234,6 +242,10 @@ final class TaskBoard
         // One adviser was asked, under one engagement. Another is asked afresh.
         if ((string) $task->kind === Task::ADVISER_REVIEW) {
             return [$task, ['this_stays_with_the_adviser']];
+        }
+
+        if ($by === null && ($to->person !== null || $task->workforce_office_id === null)) {
+            return [$task, ['somebody_has_to_give_it']];
         }
 
         // Asked of the person being named. A task on the list of somebody who cannot open what it is
@@ -245,8 +257,10 @@ final class TaskBoard
         }
 
         $task->forceFill([
-            'assigned_to' => $to->id,
-            'assigned_by' => $by->id,
+            'assigned_to' => $to->person?->id,
+            'assigned_deployment_id' => $to->employee?->id,
+            'workforce_office_id' => $to->employee === null ? $task->workforce_office_id : $to->employee->office_id,
+            'assigned_by' => $by?->id,
             'assigned_at' => now(),
         ]);
         $task->save();
@@ -260,8 +274,16 @@ final class TaskBoard
      *
      * @return list<string>
      */
-    public static function keepsFrom(Task $task, User $person): array
+    public static function keepsFrom(Task $task, User|Assignee $who): array
     {
+        ['person' => $person, 'employee' => $employee] = get_object_vars(Assignee::of($who));
+
+        if ($employee !== null) {
+            return $task->workforce_office_id !== null && (int) $task->workforce_office_id !== (int) $employee->office_id
+                ? ['the_employee_works_in_another_office']
+                : self::employees()->problems($employee, $task->legal_entity_id === null ? null : (int) $task->legal_entity_id, $task->company_id === null ? null : (int) $task->company_id, (string) $task->kind);
+        }
+
         return WorkHolder::problems(
             $person,
             $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
@@ -322,13 +344,49 @@ final class TaskBoard
      * @param  array{note?: ?string, document_id?: ?int}  $evidence
      * @return array{0: ?Task, 1: list<string>}
      */
-    public function move(Task $task, string $state, ?User $by = null, ?string $reason = null, array $evidence = []): array
+    public function move(Task $task, string $state, User|Assignee|null $by = null, ?string $reason = null, array $evidence = []): array
     {
         if (! in_array($state, Task::STATES, true)) {
             return [null, ['unknown_state:'.$state]];
         }
 
-        return $this->onTheRowAsItIs($task, fn (): array => $this->moveHeld($task, $state, $by, $reason, $evidence));
+        return $this->onTheRowAsItIs($task, fn (): array => $this->moveHeld($task, $state, Assignee::of($by), $reason, $evidence), Assignee::of($by)?->person);
+    }
+
+    /** From now on whoever keeps this office hears of the work. Whose it is does not change by it. */
+    public function standsIn(Task $task, int $office): void
+    {
+        $this->onTheRowAsItIs($task, static function () use ($task, $office): array {
+            $task->forceFill(['workforce_office_id' => $office])->save();
+
+            return [$task, []];
+        });
+    }
+
+    /**
+     * Take up a finished or cancelled piece of work again, where its kind lets that be done. What was finished under
+     * the rules of a day is not opened again: that is new work.
+     *
+     * @return array{0: ?Task, 1: list<string>}
+     */
+    public function reopen(Task $task, ?User $by): array
+    {
+        return $this->onTheRowAsItIs($task, static function () use ($task): array {
+            if (! $task->isSettled()) {
+                return [$task, []];
+            }
+
+            if (self::subjects()->kind((string) $task->kind)?->opensAgain !== true) {
+                return [$task, ['this_work_stays_finished']];
+            }
+
+            $task->forceFill([
+                'state' => Task::OPEN, 'completed_at' => null, 'completed_by' => null, 'completed_by_deployment_id' => null,
+                'completion_note' => null, 'completion_document_id' => null, 'progress_percent' => null,
+            ])->save();
+
+            return [$task, []];
+        }, $by);
     }
 
     /**
@@ -338,12 +396,21 @@ final class TaskBoard
      * @param  Closure(): array{0: ?Task, 1: list<string>}  $change
      * @return array{0: ?Task, 1: list<string>}
      */
-    private function onTheRowAsItIs(Task $task, Closure $change): array
+    private function onTheRowAsItIs(Task $task, Closure $change, ?User $by = null): array
     {
-        return DB::transaction(static function () use ($task, $change): array {
+        return DB::transaction(function () use ($task, $change, $by): array {
+            self::aboutToChange($task);
             HeldRow::now($task);
+            $done = [$task, []];
+            $refused = $this->together($task, static function () use ($task, $change, $by, &$done): array {
+                $done = $change();
 
-            return $change();
+                // Whoever gave it to an employee hears of it here, whichever page it was changed on, and may have a
+                // reason why it cannot be. Then nothing of the change stays.
+                return $done[1] === [] && $task->workforce_office_id !== null ? self::employees()->changed($task, $by) : [];
+            });
+
+            return $refused === [] ? $done : [$task, $refused];
         });
     }
 
@@ -361,6 +428,7 @@ final class TaskBoard
         DB::beginTransaction();
 
         try {
+            self::aboutToChange($task);
             HeldRow::now($task);
             $problems = $changes($task);
         } catch (Throwable $failed) {
@@ -379,11 +447,18 @@ final class TaskBoard
         return $problems;
     }
 
+    private static function aboutToChange(Task $task): void
+    {
+        if ($task->workforce_office_id !== null) {
+            self::employees()->aboutToChange($task);
+        }
+    }
+
     /**
      * @param  array{note?: ?string, document_id?: ?int}  $evidence
      * @return array{0: ?Task, 1: list<string>}
      */
-    private function moveHeld(Task $task, string $state, ?User $by, ?string $reason, array $evidence): array
+    private function moveHeld(Task $task, string $state, ?Assignee $by, ?string $reason, array $evidence): array
     {
 
         if ($task->isSettled()) {
@@ -396,7 +471,7 @@ final class TaskBoard
             return [$task, ['blocked_states_no_reason']];
         }
 
-        if ($state === Task::DONE && ! $by instanceof User) {
+        if ($state === Task::DONE && $by === null) {
             return [$task, ['done_names_nobody']];
         }
 
@@ -444,7 +519,8 @@ final class TaskBoard
             'completion_document_id' => $documentId,
             'blocked_reason' => $state === Task::BLOCKED ? trim((string) $reason) : null,
             'completed_at' => $state === Task::DONE ? now() : null,
-            'completed_by' => $state === Task::DONE ? $by?->id : null,
+            'completed_by' => $state === Task::DONE ? $by?->person?->id : null,
+            'completed_by_deployment_id' => $state === Task::DONE ? $by?->employee?->id : null,
             // A task that is finished is a hundred per cent done, whatever the last note said.
             'progress_percent' => $state === Task::DONE ? 100 : $task->progress_percent,
         ]);
@@ -585,11 +661,12 @@ final class TaskBoard
         $rule = self::subjects()->ruleFor($subject);
 
         if ($rule !== null) {
-            $whose = array_intersect_key($rule->scope($subject), array_flip(['company_id', 'legal_entity_id', 'jurisdiction_id']));
+            $whose = array_intersect_key($rule->scope($subject), array_flip(['company_id', 'legal_entity_id', 'jurisdiction_id', 'workforce_office_id']));
 
             return match (true) {
                 ($whose['company_id'] ?? null) !== null => [Task::SCOPE_COMPANY, $whose, []],
                 ($whose['legal_entity_id'] ?? null) !== null => [Task::SCOPE_LEGAL_ENTITY, $whose, []],
+                ($whose['workforce_office_id'] ?? null) !== null => [Task::SCOPE_OFFICE, $whose, []],
                 default => ['', [], ['the_subject_names_nobody_it_belongs_to']],
             };
         }
@@ -736,6 +813,11 @@ final class TaskBoard
         $kind = (string) $task->kind;
 
         return self::subjects()->kind($kind)->closesOnEvidence ?? in_array($kind, Task::CLOSES_ON_EVIDENCE, true);
+    }
+
+    private static function employees(): EmployeesOnTheBoard
+    {
+        return app(EmployeesOnTheBoard::class);
     }
 
     private static function subjects(): TaskSubjects

@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Worded;
 use App\Domain\Legal\Work\TaskSubjects;
+use App\Domain\Legal\Work\WhoHasIt;
 use App\Domain\Legal\Work\WorkIsAbout;
 use App\Models\LegalObligation;
 use App\Models\Task;
@@ -29,7 +30,7 @@ final class WorkInScope
 
         return [
             'open' => Metric::ok((int) $open->clone()->count(), [
-                'without_anybody' => (int) $open->clone()->whereNull('assigned_to')->count(),
+                'without_anybody' => (int) $open->clone()->heldByNobody()->count(),
                 'rows' => $this->rows($scope, $open),
                 'rows_are_capped_at' => References::CAP,
                 'references' => self::references($open),
@@ -68,7 +69,8 @@ final class WorkInScope
                     'state' => Worded::of('work_state', (string) $task->state),
                     'because' => $withheld ? null : $task->blocked_reason,
                     'on' => $task->target_on?->toDateString(),
-                    'holder' => $task->assignee?->name,
+                    'holder' => WhoHasIt::named($task, $scope->reader),
+                    'who_has_it' => WhoHasIt::of($task, $scope->reader),
                     'company' => $entity === null ? null : TowerScope::named($entity),
                     'link' => RecordPage::of(RecordPage::ofWork($task), $entityId),
                 ];

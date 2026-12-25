@@ -1,0 +1,179 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Support;
+
+use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Work\WorkIsAbout;
+use App\Domain\Workforce\Actor;
+use App\Domain\Workforce\Contracts\Runner;
+use App\Domain\Workforce\Orders\OrderBoard;
+use App\Domain\Workforce\Orders\OrderList;
+use App\Domain\Workforce\Orders\OrderRights;
+use App\Domain\Workforce\Orders\OrderStanding;
+use App\Domain\Workforce\Orders\OrderWork;
+use App\Domain\Workforce\Orders\Stage;
+use App\Domain\Workforce\Who;
+use App\Models\User;
+use App\Models\WorkforceDeployment;
+use App\Models\WorkforceEvent;
+use App\Models\WorkforceOffice;
+use App\Models\WorkforceOrder;
+use App\Models\WorkforceOrderAim;
+use App\Models\WorkforceOrderNeed;
+use App\Models\WorkforceOrderNote;
+use Illuminate\Database\Eloquent\Collection;
+
+/** A piece of work as its reader is told of it: as a line of a list, and as the one page about it. */
+final class WorkforceOrderView
+{
+    /** The latest of what happened. What came before stands in the trail of the office. */
+    private const MOST_EVENTS = 100;
+
+    private const PARTS = 50;
+
+    /**
+     * @param  iterable<WorkforceOrder>  $orders  with `OrderList::WITH` and their tasks
+     * @return list<array<string, mixed>>
+     */
+    public static function lines(iterable $orders, User $reader): array
+    {
+        $orders = $orders instanceof Collection ? $orders : new Collection($orders);
+        $closed = self::closed($orders, $reader);
+        $parts = $orders->isEmpty() ? collect() : WorkforceOrder::query()->whereIn('parent_id', $orders->modelKeys())->toBase()->selectRaw('parent_id, count(*) as every, count(*) filter (where stage in (?, ?, ?)) as over', Stage::settled())->groupBy('parent_id')->get()->keyBy('parent_id');
+
+        return $orders->map(static fn (WorkforceOrder $order): array => self::line($order, isset($closed[(int) $order->task_id]), $parts->get($order->id)))->values()->all();
+    }
+
+    /** @return array<string, mixed> everything of one, with what its reader may do with it */
+    public static function whole(WorkforceOrder $order, WorkforceOffice $office, User $reader): array
+    {
+        $withTask = ['task' => static fn ($task) => $task->withoutGlobalScopes()->with('assignee:id,name')];
+        $order->loadMissing([...OrderList::WITH, ...$withTask, 'asker:id,name', 'askingEmployee.employee', 'behalf:id,name', 'responsible:id,name', 'reviewerPerson:id,name', 'reviewerEmployee.employee', 'version:id,number']);
+        $isClosed = self::closed([$order], $reader) !== [];
+        $related = static fn ($query): array => self::lines($query->with([...OrderList::WITH, ...$withTask])->limit(self::PARTS)->get(), $reader);
+        $needs = $order->waitsFor()->with([...OrderList::WITH, ...$withTask])->limit(self::PARTS)->get();
+        $of = $needs->mapWithKeys(static fn (WorkforceOrder $one): array => [(int) $one->id => $one->pivot->kind]);
+        $seen = $order->deployment_id === null ? null : app(Runner::class)->seen($order);
+
+        return [
+            ...self::line($order, $isClosed),
+            'detail' => $isClosed ? null : $order->task?->detail,
+            'kind' => $order->kind,
+            'purpose' => $isClosed ? null : $order->purpose, 'input' => (object) ($isClosed ? [] : $order->input), 'expects' => (object) ($isClosed ? [] : $order->expects), 'sources' => $isClosed ? [] : $order->sources,
+            'expected_outcome' => $isClosed ? null : $order->expected_outcome, 'look_on' => $order->look_on?->toDateString(),
+            'skill' => $order->skill_key, 'playbook' => $order->playbook_key, 'limits' => (object) $order->limits, 'attempts' => $order->attempts, 'version' => $order->version?->number,
+            'asked_by' => Who::person($order->asker) ?? Who::employee($order->askingEmployee), 'on_behalf_of' => Who::person($order->behalf), 'responsible' => Who::person($order->responsible),
+            'reviewer' => Who::person($order->reviewerPerson) ?? Who::employee($order->reviewerEmployee),
+            'came_from' => $order->came_from, 'about' => $isClosed ? null : $order->about, 'needs_permissions' => $order->needs,
+            'parent' => $order->parent_id === null ? null : ($related(WorkforceOrder::query()->whereKey($order->parent_id))[0] ?? null),
+            'children' => $related($order->children()->orderBy('id')),
+            'needs' => array_map(static fn (array $one): array => [...$one, 'kind' => $of[$one['id']]], self::lines($needs, $reader)),
+            'holds_up' => $related(WorkforceOrder::query()->whereIn('id', WorkforceOrderNeed::query()->where('needs_order_id', $order->id)->select('order_id'))->orderBy('id')),
+            'waits_for' => self::waitsFor($order, $isClosed),
+            'run' => $seen === null ? null : [
+                'id' => $seen->run, 'state' => $seen->state, 'attempt' => $seen->attempt, 'step' => $seen->step, 'steps_done' => $seen->stepsDone, 'steps_known' => $seen->stepsKnown,
+                'heard_at' => $seen->heardAt?->format(DATE_ATOM), 'outcome' => $seen->outcome, 'why' => $seen->why,
+            ],
+            'links' => self::links($order, $isClosed),
+            'aims' => $isClosed ? [] : $order->aims()->with(['person:id,name', 'employee.employee'])->get()->map(static fn (WorkforceOrderAim $one): array => [
+                'number' => (int) $one->number, 'purpose' => $one->purpose, 'input' => (object) $one->input, 'expects' => (object) $one->expects, 'due' => $one->due_on?->toDateString(), 'why' => $one->why, 'by' => Who::person($one->person) ?? Who::employee($one->employee), 'at' => $one->created_at?->toIso8601String(),
+            ])->all(),
+            'said' => $isClosed ? [] : $order->notes()->with(['person:id,name', 'employee.employee'])->get()->map(static fn (WorkforceOrderNote $one): array => [
+                'id' => (int) $one->id, 'kind' => $one->kind, 'said' => $one->said, 'open' => $one->open, 'by' => Who::person($one->person) ?? Who::employee($one->employee), 'at' => $one->created_at?->toIso8601String(),
+            ])->all(),
+            'trail' => self::trail($order),
+            'may' => OrderRights::of($order, $reader, $office)->acts(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function line(WorkforceOrder $order, bool $isClosed, ?object $parts = null): array
+    {
+        $task = $order->task;
+        $settled = $order->stage->isSettled();
+
+        return [
+            'id' => (int) $order->id, 'office_id' => $order->office_id, 'task_id' => $order->task_id,
+            'title' => $isClosed ? null : $task?->title, 'title_ar' => null, 'is_closed_to_you' => $isClosed,
+            'who' => $order->deployment_id !== null ? Who::employee($order->deployment) : Who::person($task?->assignee),
+            'department' => $order->department === null ? null : ['id' => (int) $order->department->id, 'name' => $order->department->name_en, 'name_ar' => $order->department->name_ar],
+            'stage' => $order->stage->value, 'task_state' => $task?->state,
+            'why' => $order->stage_reason === null ? null : self::why($order->stage_reason), 'note' => $isClosed ? null : $order->stage_note, 'since' => $order->stage_at?->toIso8601String(),
+            'steps_done' => $parts === null ? null : (int) $parts->over, 'steps_known' => $parts === null ? null : (int) $parts->every,
+            'due' => $order->due_on?->toDateString(), 'due_zone' => $order->due_zone, 'is_overdue' => ! $settled && $order->due_at !== null && $order->due_at->isPast(),
+            'priority' => $order->priority, 'risk' => $order->risk, 'project_id' => $order->project_id, 'parent_id' => $order->parent_id,
+            'at' => $order->created_at?->toIso8601String(), 'seen' => $order->lock_version, 'plan_version' => $order->plan_version, 'to' => Who::pageOfOrder($order),
+        ];
+    }
+
+    /** @return array{key: string, text: string, text_ar: string} */
+    private static function why(string $reason): array
+    {
+        $key = 'workforce_board.why.'.$reason;
+        $key = trans()->has($key, 'en', false) ? $key : 'workforce_board.why.another';
+
+        return ['key' => $reason, 'text' => (string) __($key, locale: 'en'), 'text_ar' => (string) __($key, locale: 'ar')];
+    }
+
+    /** @return array{what: string, asked: string|null, at: string|null}|null what has to happen before it goes on */
+    private static function waitsFor(WorkforceOrder $order, bool $isClosed): ?array
+    {
+        $what = match (true) {
+            $order->stage->isSettled() => null,
+            $order->awaits !== null => $order->awaits,
+            $order->stage === Stage::Waiting && $order->stage_reason === OrderStanding::OFFICE_RESTS => 'office',
+            $order->stage === Stage::Waiting => $order->stage_reason === OrderBoard::ITS_TURN ? 'turn' : 'work',
+            $order->stage === Stage::RetryScheduled => 'moment',
+            $order->stage === Stage::InReview => $order->stage_reason === OrderBoard::CONFIRMED_OUTSIDE ? 'decision' : 'review',
+            in_array($order->stage, [Stage::Blocked, Stage::Paused, Stage::Failed], true) => 'decision',
+            default => null,
+        };
+
+        return $what === null ? null : [
+            'what' => $what,
+            'asked' => $what === 'answer' && ! $isClosed ? $order->notes()->where('kind', WorkforceOrderNote::QUESTION)->reorder()->orderByDesc('id')->value('said') : null,
+            'at' => $order->retry_at?->toIso8601String(),
+        ];
+    }
+
+    /** @return list<array{kind: string, title: string|null, to: string|null}> where else it stands: the record of an older center it is about */
+    private static function links(WorkforceOrder $order, bool $isClosed): array
+    {
+        $task = $order->task;
+
+        return $task === null || $task->kind === OrderWork::KIND || $isClosed ? [] : [['kind' => 'task', 'title' => $task->title, 'to' => RecordPage::ofWork($task)]];
+    }
+
+    /** @return list<array<string, mixed>> the latest first */
+    private static function trail(WorkforceOrder $order): array
+    {
+        $events = WorkforceEvent::query()->where('order_id', $order->id)->orderByDesc('seq')->limit(self::MOST_EVENTS)->get();
+        $employees = WorkforceDeployment::query()->with('employee')->findMany($events->where('actor_kind', Actor::EMPLOYEE)->pluck('actor_id')->unique()->all())->keyBy('id');
+        $people = User::query()->withTrashed()->whereKey($events->where('actor_kind', Actor::PERSON)->pluck('actor_id')->unique()->all())->get(['id', 'name'])->keyBy('id');
+
+        return $events->map(static fn (WorkforceEvent $one): array => [
+            'seq' => $one->seq, 'type' => $one->type->value, 'at' => $one->at->toIso8601String(),
+            'who' => match ($one->actor_kind) {
+                Actor::EMPLOYEE => Who::employee($employees->get($one->actor_id)),
+                Actor::PERSON => Who::person($people->get($one->actor_id)),
+                default => null,
+            },
+            'about' => null, 'facts' => (object) $one->facts, 'why' => isset($one->facts['why']) ? self::why((string) $one->facts['why']) : null,
+        ])->all();
+    }
+
+    /**
+     * Those whose words are kept from this reader, because the record they are about is.
+     *
+     * @param  iterable<WorkforceOrder>  $orders
+     * @return array<int, true> by the number of the task
+     */
+    private static function closed(iterable $orders, User $reader): array
+    {
+        $older = collect($orders)->map(static fn (WorkforceOrder $order) => $order->task)->filter(static fn ($task): bool => $task !== null && $task->kind !== OrderWork::KIND);
+
+        return $older->isEmpty() ? [] : WorkIsAbout::to($reader)->closedAmong($older);
+    }
+}
