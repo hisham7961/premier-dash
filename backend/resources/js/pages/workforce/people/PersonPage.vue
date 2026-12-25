@@ -3,9 +3,10 @@
  * One person of the company in this office: their part, what they answer for, what they may approve, and their work.
  * The address holds the number of the account, so every part of the center can lead here from a name.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import FactList from '../../../components/legal/FactList.vue';
+import GiveWork from '../../../components/workforce/work/GiveWork.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import MayApprove from '../../../components/workforce/people/MayApprove.vue';
 import PageSection from '../../../components/PageSection.vue';
@@ -20,6 +21,7 @@ import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { partOf } from '../../../lib/workforce/colleagues.js';
+import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 import { usePeopleActs } from '../../../composables/usePeopleActs.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
@@ -44,6 +46,8 @@ const acts = computed(() => {
         may.includes('leave') && ['leave', () => leave(part.value)],
     ].filter(Boolean);
 });
+const auth = useAuthStore();
+const isGiving = ref(false);
 const named = (act) => (act === 'takeIn' ? t('workforce.people.people.takeIn') : word(act));
 
 const facts = computed(() => [
@@ -58,6 +62,7 @@ const lines = computed(() => [['answersFor', one.value.answers_for], ['assistant
 
 <template>
   <WorkforcePage v-if="one" :title="inLocale(one.who, 'name', locale)">
+    <template v-if="part?.here && auth.can('workforce.assign')" #actions><UiButton variant="primary" @click="isGiving = true">{{ t('workforce.people.employee.give') }}</UiButton></template>
     <section class="card">
       <WhoFace :who="one.who" :size="72" />
       <div class="card__words">
@@ -81,6 +86,7 @@ const lines = computed(() => [['answersFor', one.value.answers_for], ['assistant
         <MayApprove v-if="one.may_approve" :list="one.may_approve" :you="one.is_you" />
       </div>
     </div>
+    <GiveWork v-if="isGiving" :to="`u${user}`" @close="isGiving = false" />
     <LegalDialog :dialog="dialog" />
   </WorkforcePage>
   <WorkforcePage v-else :title="t('workforce.people.pages.person')"><RecordState :resource="read" :title="word('gone')" :body="word('goneBody')" /></WorkforcePage>
