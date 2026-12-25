@@ -78,8 +78,7 @@ test('the search is asked of the server, and finding nothing is not the same as 
         const box = page.all('input').find((piece) => piece.props.id === 'company-search');
         Object.assign(box, { value: 'nobody', _value: 'nobody' });
         await page.fire(box, 'input');
-        await new Promise((resolve) => setTimeout(resolve, 450));
-        await page.settle();
+        await page.until(() => page.asked.some(({ query }) => query.get('search') === 'nobody'));
         assert.ok(page.asked.some(({ path, query }) => path === '/legal/entities' && query.get('search') === 'nobody'));
         assert.doesNotMatch(page.text(), /Nobody has recorded a company/);
     });
@@ -554,8 +553,7 @@ test('a share passes on by a decision, and with the document that shows it', asy
         assert.match(page.text(), /Choose one from the list, or clear the box: Document\./);
         assert.deepEqual(written(page), []);
 
-        await new Promise((resolve) => setTimeout(resolve, 300));
-        await page.settle();
+        await page.until(() => page.all('button').some((piece) => piece.text().startsWith('Signed transfer')));
         await page.fire(page.all('button').find((piece) => piece.text().startsWith('Signed transfer')), 'click');
         await press(page, 'Transfer');
         assert.deepEqual(written(page), [['POST /legal/entities/1/ownership/transfers', {

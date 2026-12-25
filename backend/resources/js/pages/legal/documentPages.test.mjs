@@ -67,8 +67,7 @@ test('a filter brings its own rows, starts from the first page, and leaves the c
 
     await register(answer, {}, async (page) => {
         await page.fill('Search', 'renewal notice');
-        await new Promise((resolve) => setTimeout(resolve, 400));
-        await page.settle();
+        await page.until(() => last(page, LIST).query.get('q') === 'renewal notice');
 
         assert.equal(last(page, LIST).query.get('q'), 'renewal notice');
         assert.match(page.text(), /Found by its words/);
