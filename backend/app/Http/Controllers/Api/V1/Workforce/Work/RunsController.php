@@ -1,0 +1,85 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Workforce\Work;
+
+use App\Domain\Workforce\ActingFor;
+use App\Domain\Workforce\Orders\OrderBoard;
+use App\Domain\Workforce\Orders\OrderRights;
+use App\Domain\Workforce\Work\Answers;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Workforce\Work\DetailsRequest;
+use App\Http\Support\Refusal;
+use App\Http\Support\WorkforceWorkView;
+use App\Models\WorkforceOffice;
+use App\Models\WorkforceOrder;
+use App\Models\WorkforceRun;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/** How a piece of work is carried out: its runs, the steps of each, and what the last one asked. */
+final class RunsController extends Controller
+{
+    public const WORDS = 'workforce_work';
+
+    /** So many of the last. An order is not tried more often without somebody looking at it. */
+    private const MOST = 50;
+
+    public function index(Request $request, WorkforceOffice $office, int $order): JsonResponse
+    {
+        $order = $this->order($office, $order);
+        $runs = WorkforceRun::query()->with(['deployment.employee', 'version'])->where('order_id', $order->id)->orderByDesc('number')->limit(self::MOST)->get();
+
+        return response()->json(['data' => $runs->map(static fn (WorkforceRun $one): array => WorkforceWorkView::run($one, $office, $request->user()))->all(), 'meta' => $this->asked($order, $office, $request)]);
+    }
+
+    public function show(Request $request, WorkforceOffice $office, int $order, int $run): JsonResponse
+    {
+        $order = $this->order($office, $order);
+        $run = WorkforceRun::query()->with(['deployment.employee', 'version', 'steps'])->where('order_id', $order->id)->find($run);
+
+        return $run === null ? Refusal::notFound(self::WORDS, 'run_not_found') : response()->json(['data' => WorkforceWorkView::run($run, $office, $request->user(), withSteps: true)]);
+    }
+
+    /** Answer what the last run asked, field by field. The work goes on by it. */
+    public function details(DetailsRequest $request, WorkforceOffice $office, int $order, Answers $answers): JsonResponse
+    {
+        $order = $this->order($office, $order);
+        $seen = (int) $request->validated('seen');
+        $why = OrderRights::of($order, $request->user(), $office)->whyNot('answer');
+
+        if ($why !== null) {
+            $why = $why === OrderRights::NOT_NOW && $seen !== $order->lock_version ? OrderBoard::CHANGED : $why;
+
+            return Refusal::because([$why], 'workforce_board', match ($why) {
+                OrderRights::NOT_YOURS => 403,
+                OrderBoard::CHANGED => 409,
+                default => 422,
+            });
+        }
+
+        [$problems, $wrong] = $answers->give($order, ActingFor::person($request->user(), $office), $request->validated('answers'), $seen);
+
+        if ($problems === []) {
+            return $this->index($request, $office, (int) $order->id);
+        }
+
+        $answer = in_array($problems[0], ['no_question_is_open', 'answers_do_not_fit'], true) ? Refusal::because($problems, self::WORDS) : Refusal::because($problems, 'workforce_board', $problems === [OrderBoard::CHANGED] ? 409 : 422);
+
+        return $wrong === [] ? $answer : $answer->setData([...$answer->getData(true), 'fields' => $wrong]);
+    }
+
+    /** @return array{asks: array<string, mixed>|null, may: list<string>, seen: int} */
+    private function asked(WorkforceOrder $order, WorkforceOffice $office, Request $request): array
+    {
+        return [
+            'asks' => Answers::open($order)?->asks, 'may' => array_values(array_intersect(OrderRights::of($order, $request->user(), $office)->acts(), ['answer'])), 'seen' => $order->lock_version,
+        ];
+    }
+
+    private function order(WorkforceOffice $office, int $order): WorkforceOrder
+    {
+        return WorkforceOrder::query()->where('office_id', $office->id)->with(['task' => static fn ($task) => $task->withoutGlobalScopes()])->findOrFail($order);
+    }
+}

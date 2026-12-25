@@ -51,8 +51,8 @@ final readonly class RunBook
 
         return WorkforceRun::query()->create([
             ...$now, 'office_id' => $order->office_id, 'order_id' => $order->id, 'number' => ($before?->number ?? 0) + 1, 'attempt' => $order->attempts + 1, 'queued_at' => now(),
-            // What was said to the run before holds for this one.
-            'said' => (object) ($before->said ?? []),
+            // What was said to the run before holds for this one, as long as the aim is the same.
+            'said' => (object) ($before?->plan_version === $order->plan_version ? $before->said : []),
         ])->refresh();
     }
 
@@ -127,6 +127,12 @@ final readonly class RunBook
     public function tellThatItBegan(WorkforceRun $run, WorkforceOrder $order): void
     {
         $this->tell($run, $order->department_id, EventType::RunBegan, ['attempt' => $run->attempt, 'steps_known' => $run->steps_known]);
+    }
+
+    /** An answer to what a run asked, kept with it for the next one. */
+    public function hears(WorkforceRun $run, array $said): void
+    {
+        $run->fill(['said' => (object) ($said + $run->said)])->save();
     }
 
     /** The end of a run, inside {@see write()} or a change of the board. */

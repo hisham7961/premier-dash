@@ -64,6 +64,10 @@ final class InventedSkills implements SkillCatalogue, SkillDesk
 
     public function use(ActingFor $acting, string $skill, array $input, ?Pulse $pulse = null): SkillResult
     {
+        if (! isset($this->do[$skill])) {
+            return SkillResult::without(SkillResult::REFUSED, 'skill_not_known');
+        }
+
         $this->asked[] = ['skill' => $skill, 'input' => $input, 'for' => (int) $acting->user->id, 'by' => $acting->deployment === null ? null : (int) $acting->deployment->id];
 
         return ($this->do[$skill])($acting, $input, $pulse);

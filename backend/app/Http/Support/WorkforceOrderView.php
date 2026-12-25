@@ -167,7 +167,7 @@ final class WorkforceOrderView
      * @param  iterable<WorkforceOrder>  $orders
      * @return array<int, true> by the number of the task
      */
-    private static function closed(iterable $orders, User $reader): array
+    public static function closed(iterable $orders, User $reader): array
     {
         $older = collect($orders)->map(static fn (WorkforceOrder $order) => $order->task)->filter(static fn ($task): bool => $task !== null && $task->kind !== OrderWork::KIND);
 
