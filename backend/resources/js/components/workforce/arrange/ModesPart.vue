@@ -40,12 +40,12 @@ const isBusy = (id) => busy.value && under.value === id;
   <WorkforceRegion :title="word('title')" :subtitle="word('subtitle')">
     <div class="modes">
       <RefusalNote :reasons="refusals" />
-      <ByHand what="office" :hand="Boolean(house.layout.hand)" :busy="isBusy('office')" :name="word('theOffice')" @keep="keep('office')" @give-back="giveBack('office')" />
+      <ByHand what="office" :hand="Boolean(house.layout.hand)" :busy="isBusy('office')" :name="word('theOffice')" @keep="keep('office')" @giveBack="giveBack('office')" />
       <details v-for="floor in floors" :key="floor.id" class="modes__floor">
         <summary><bdi>{{ names.get(floor.id) }}</bdi><small>{{ word(floor.hand ? 'byHand' : floor.rooms.some(({ hand }) => hand) ? 'someByHand' : 'byItself') }}</small></summary>
-        <ByHand what="floor" :hand="Boolean(floor.hand)" :may-go-by-itself="canGoByItself(floor)" :busy="isBusy(floor.id)" :name="names.get(floor.id)" @keep="keep('floor', floor.id)" @give-back="giveBack('floor', floor.id)" />
+        <ByHand what="floor" :hand="Boolean(floor.hand)" :may-go-by-itself="canGoByItself(floor)" :busy="isBusy(floor.id)" :name="names.get(floor.id)" @keep="keep('floor', floor.id)" @giveBack="giveBack('floor', floor.id)" />
         <ul>
-          <li v-for="room in floor.rooms" :key="room.id"><bdi>{{ names.get(room.id) }}</bdi><ByHand short what="room" :hand="Boolean(room.hand)" :may-go-by-itself="isOfTheOffice(room)" :busy="isBusy(room.id)" :name="names.get(room.id)" @keep="keep('room', room.id)" @give-back="giveBack('room', room.id)" /></li>
+          <li v-for="room in floor.rooms" :key="room.id"><bdi>{{ names.get(room.id) }}</bdi><ByHand short what="room" :hand="Boolean(room.hand)" :may-go-by-itself="isOfTheOffice(room)" :busy="isBusy(room.id)" :name="names.get(room.id)" @keep="keep('room', room.id)" @giveBack="giveBack('room', room.id)" /></li>
         </ul>
       </details>
     </div>

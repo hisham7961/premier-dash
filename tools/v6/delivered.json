@@ -195,6 +195,20 @@
   ],
   "remaining": "The academy answers Contracts/Trials in its own piece; until it is joined every test reads as not done, and nobody passes on."
  },
+ "D10": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Rhythm/ScheduleTurns.php backend/app/Domain/Workforce/Rhythm/Triggers.php backend/app/Domain/Workforce/Recovery/WhatIsDone.php backend/app/Domain/Workforce/Work/RunTurns.php backend/app/Domain/Workforce/Tower/Tower.php backend/resources/js/pages/workforce/ops/TowerPage.vue backend/resources/js/pages/workforce/ops/SchedulesPage.vue backend/resources/js/pages/workforce/ops/HealthPage.vue",
+  "tests": [
+   "SchedulesTest::a_time_that_is_due_becomes_work_once_and_is_carried_out",
+   "TriggersTest::the_same_change_ten_times_and_a_hundred_like_it_are_one_piece_of_work",
+   "OneAdmissionTest::an_office_that_asks_for_a_hundred_keeps_none_of_nine_others_from_a_turn",
+   "TowerTest::every_number_is_the_length_of_its_list_for_every_reader",
+   "opsPages.test.mjs::what is wrong stands first, then what waits for the reader and what was finished, each number with its own list",
+   "opsPages.test.mjs::each schedule shows its next time and what came of the last, and a time that was missed says why",
+   "opsPages.test.mjs::health says that everything runs, or what does not in the order of what holds up most"
+  ],
+  "remaining": "The pages of oversight on the phone. The independent checks by risk are kept by the piece of quality."
+ },
  "D11": {
   "state": "partial",
   "evidence": "The phone: mobile/lib/ui/screens/workforce/office_bar.dart",
@@ -1599,6 +1613,87 @@
    "a switch is turned with a reason, and research not without knowing what is missed"
   ]
  },
+ "S17.1": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Rhythm/Cadence.php backend/app/Domain/Workforce/Rhythm/ScheduleBook.php backend/app/Domain/Workforce/Rhythm/DayThatFits.php backend/resources/js/pages/workforce/ops/SchedulesPage.vue backend/resources/js/components/workforce/ops/FitsPart.vue",
+  "tests": [
+   "SchedulesTest::each_office_has_its_own_clock_and_a_group_that_of_its_first_company",
+   "CadenceTest::the_hour_of_the_wall_stays_when_the_clocks_change",
+   "TowerTest::a_day_that_fits_is_proposed_and_nothing_of_it_stands",
+   "opsPages.test.mjs::a schedule reads as a sentence, in both languages",
+   "opsPages.test.mjs::a part of the rhythm that fits is taken with its own words and hour",
+   "HoursOfThePlaceTest::every_page_answers_wherever_the_company_is_and_its_weekend_is_the_one_that_was_recorded",
+   "HoursOfThePlaceTest::the_next_time_follows_the_clock_and_the_weekend_of_the_place"
+  ],
+  "remaining": "The pages on the phone."
+ },
+ "S17.2": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Rhythm/ScheduleTurns.php backend/app/Domain/Workforce/Rhythm/Triggers.php backend/app/Domain/Workforce/Rhythm/HearsForTheWorkforce.php backend/routes/console.php",
+  "tests": [
+   "TriggersTest::the_same_change_ten_times_and_a_hundred_like_it_are_one_piece_of_work",
+   "SchedulesTest::a_time_that_is_due_becomes_work_once_and_is_carried_out"
+  ]
+ },
+ "S17.3": {
+  "state": "partial",
+  "evidence": "backend/app/Http/Controllers/Api/V1/Workforce/Ops/SchedulesController.php backend/app/Http/Resources/Workforce/OpsAnswer.php backend/resources/js/pages/workforce/ops/SchedulesPage.vue backend/resources/js/pages/workforce/ops/SchedulePage.vue backend/resources/js/components/workforce/ops/ScheduleRow.vue backend/resources/js/components/workforce/ops/LastTime.vue",
+  "tests": [
+   "TowerTest::a_schedule_is_set_changed_paused_and_ended_over_the_wire",
+   "TowerTest::what_was_done_with_a_schedule_and_a_title_that_is_closed_to_the_reader",
+   "opsPages.test.mjs::each schedule shows its next time and what came of the last, and a time that was missed says why",
+   "opsPages.test.mjs::the page of a schedule tells each of its times, one that was missed apart from one that was refused",
+   "HoursOfThePlaceTest::an_hour_that_is_moved_on_a_day_that_was_done_promises_the_day_after",
+   "TowerTest::a_clock_that_does_not_look_is_said_before_every_count_and_to_every_reader"
+  ],
+  "remaining": "The pages on the phone."
+ },
+ "S17.4": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Rhythm/OfficeHours.php backend/app/Domain/Workforce/Governance/HoldDesk.php backend/app/Domain/Workforce/Rhythm/Triggers.php backend/resources/js/pages/workforce/ops/SchedulesPage.vue backend/resources/js/composables/useScheduleActs.js",
+  "tests": [
+   "CadenceTest::what_falls_into_the_quiet_hours_comes_when_they_are_over",
+   "TriggersTest::what_is_critical_waits_for_neither_the_others_nor_the_morning",
+   "TowerTest::a_schedule_is_set_changed_paused_and_ended_over_the_wire",
+   "opsPages.test.mjs::it is turned on, paused with a reason and resumed by the number that was seen",
+   "opsPages.test.mjs::each schedule shows its next time and what came of the last, and a time that was missed says why",
+   "HoursOfThePlaceTest::an_end_of_the_day_that_is_paused_tells_nothing_until_it_goes_on",
+   "TriggersTest::what_is_critical_makes_work_that_has_not_begun_urgent_and_stands_beside_what_has"
+  ],
+  "remaining": "The pages on the phone."
+ },
+ "S17.5": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Rhythm/TriggerCatalogue.php backend/app/Domain/Workforce/Rhythm/Triggers.php backend/app/Domain/Workforce/Rhythm/WhatIsLookedFor.php",
+  "tests": [
+   "TriggersTest::the_same_change_ten_times_and_a_hundred_like_it_are_one_piece_of_work",
+   "TriggersTest::one_office_hears_nothing_of_another_and_a_change_reaches_the_group_as_well",
+   "TriggersTest::what_an_event_was_about_is_told_by_its_record_and_that_it_is_critical_to_whoever_may_read_that"
+  ]
+ },
+ "S17.6": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Work/RunTurns.php backend/app/Domain/Workforce/Work/RoomOnTheMachine.php backend/app/Domain/Workforce/Rhythm/Waking.php",
+  "tests": [
+   "OneAdmissionTest::an_office_that_asks_for_a_hundred_keeps_none_of_nine_others_from_a_turn",
+   "OneAdmissionTest::critical_work_comes_first_then_what_is_due_and_then_priority",
+   "OneAdmissionTest::while_the_books_are_read_one_place_is_left_and_no_more",
+   "SchedulesTest::being_due_gives_no_right",
+   "SchedulesTest::whoever_says_what_is_done_even_by_its_name_has_it_done_for_themselves",
+   "SchedulesTest::the_same_proposal_waits_once_and_proposals_leave_the_room_of_an_office_to_people"
+  ]
+ },
+ "S17.7": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Rhythm/ScheduleTurns.php backend/app/Domain/Workforce/Rhythm/RhythmNotices.php backend/app/Domain/Workforce/Rhythm/Triggers.php backend/resources/js/components/workforce/ops/LastTime.vue backend/resources/js/components/workforce/ops/HeardPart.vue",
+  "tests": [
+   "TriggersTest::what_is_critical_waits_for_neither_the_others_nor_the_morning",
+   "SchedulesTest::what_was_missed_while_the_server_was_down_is_made_up_once_and_only_while_it_makes_sense",
+   "opsPages.test.mjs::each schedule shows its next time and what came of the last, and a time that was missed says why",
+   "opsPages.test.mjs::what was heard of says what came of it, and no fact of it is printed raw"
+  ],
+  "remaining": "The pages on the phone."
+ },
  "S18.1": {
   "state": "partial",
   "evidence": "backend/app/Domain/Workforce/Work/RunCarrier.php backend/app/Domain/Workforce/Work/RunPulse.php backend/app/Jobs/Workforce/CarryARun.php",
@@ -1612,6 +1707,17 @@
   ],
   "remaining": "What a person sees and does about work left lying comes with the piece ops"
  },
+ "S18.2": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Recovery/Breakers.php backend/app/Domain/Workforce/Recovery/StuckWork.php backend/app/Domain/Workforce/Recovery/Alarm.php backend/resources/js/pages/workforce/ops/CountPage.vue backend/resources/js/pages/workforce/ops/HealthPage.vue",
+  "tests": [
+   "WhatIsDoneTest::what_did_not_answer_five_times_is_left_in_peace_by_every_office",
+   "WhatIsDoneTest::what_fails_is_tried_so_often_and_then_a_person_decides",
+   "opsPages.test.mjs::the list behind a number is asked for by its own name, says how it is counted and as of when, and keeps closed work closed",
+   "opsPages.test.mjs::health says that everything runs, or what does not in the order of what holds up most"
+  ],
+  "remaining": "The pages on the phone."
+ },
  "S18.3": {
   "state": "partial",
   "evidence": "backend/app/Domain/Workforce/Work/RunBook.php backend/app/Domain/Workforce/Work/RunCarrier.php",
@@ -1620,6 +1726,29 @@
    "what_leaves_something_behind_is_not_done_twice_when_it_was_cut_off"
   ],
   "remaining": "Meetings come with the piece talk"
+ },
+ "S18.4": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Work/RunCarrier.php backend/app/Domain/Workforce/Recovery/WhatIsDone.php",
+  "tests": [
+   "WhatIsDoneTest::a_worker_that_dies_is_followed_by_one_that_goes_on",
+   "TriggersTest::what_waited_while_an_office_rested_until_it_was_old_becomes_no_work"
+  ]
+ },
+ "S18.5": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Recovery/Breakers.php backend/app/Domain/Workforce/Recovery/WhatIsDone.php",
+  "tests": [
+   "WhatIsDoneTest::a_model_that_is_down_costs_the_words_and_not_the_result"
+  ]
+ },
+ "S18.6": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Recovery/AfterAFailure.php backend/app/Domain/Workforce/Recovery/WhatIsDone.php",
+  "tests": [
+   "WhatIsDoneTest::what_is_missing_is_asked_for_and_never_made_up",
+   "WhatIsDoneTest::what_fails_is_tried_so_often_and_then_a_person_decides"
+  ]
  },
  "S18.7": {
   "state": "tested",
@@ -1632,6 +1761,26 @@
    "whoever_asked_for_either_of_two_results_does_not_say_which_one_holds",
    "whoever_cannot_say_is_not_asked_again_while_the_same_result_waits"
   ]
+ },
+ "S18.8": {
+  "state": "tested",
+  "evidence": "backend/app/Domain/Workforce/Recovery/LateWork.php backend/app/Domain/Workforce/Recovery/StuckWork.php backend/app/Domain/Workforce/Recovery/WhatIsDone.php",
+  "tests": [
+   "WhatIsDoneTest::late_work_is_told_to_whoever_manages_and_can_be_handed_on",
+   "WhatIsDoneTest::without_money_only_what_costs_none_goes_on"
+  ]
+ },
+ "S18.9": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Tower/HealthOfRunning.php backend/app/Http/Controllers/Api/V1/Workforce/Ops/TowerController.php backend/resources/js/pages/workforce/ops/HealthPage.vue backend/resources/js/components/workforce/ops/HealthOf.vue backend/resources/js/lib/workforce/health.js",
+  "tests": [
+   "TowerTest::each_address_asks_for_its_right_and_another_office_is_not_there",
+   "opsPages.test.mjs::health says that everything runs, or what does not in the order of what holds up most",
+   "opsPages.test.mjs::the whole installation is for whoever administers it, and names no company",
+   "opsPages.test.mjs::an answer that did not come is no quiet office",
+   "AlarmOfCostTest::how_many_times_the_usual_a_day_has_cost_is_told_only_to_whoever_may_read_costs"
+  ],
+  "remaining": "The page on the phone, with the age of the last answer while it is offline. The web shows no stored answer."
  },
  "S19.1": {
   "state": "tested",
@@ -1752,6 +1901,31 @@
    "an employee shows what it has in hand and lately made, with giving work first"
   ],
   "remaining": ""
+ },
+ "S20.5": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Tower/Tower.php backend/app/Domain/Workforce/Tower/QualityInTheTower.php backend/app/Domain/Workforce/Tower/ProjectsInTheTower.php backend/resources/js/pages/workforce/ops/TowerPage.vue backend/resources/js/components/workforce/ops/CountLinks.vue backend/resources/js/components/workforce/ops/RestsOn.vue",
+  "tests": [
+   "ProjectsInTheTowerTest::projects_are_counted_with_the_list_behind_each_number_and_by_the_day_of_the_company",
+   "QualityInTheTowerTest::what_waits_for_a_look_is_counted_for_whoever_may_read_it",
+   "TowerTest::every_number_is_the_length_of_its_list_for_every_reader",
+   "opsPages.test.mjs::what is wrong stands first, then what waits for the reader and what was finished, each number with its own list",
+   "opsPages.test.mjs::a quiet office says so in words and shows no row of noughts"
+  ],
+  "remaining": "The pages on the phone."
+ },
+ "S20.6": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Tower/Tower.php backend/app/Http/Controllers/Api/V1/Workforce/Ops/TowerController.php backend/resources/js/pages/workforce/ops/CountPage.vue backend/resources/js/pages/workforce/ops/TowerPage.vue",
+  "tests": [
+   "TowerTest::every_number_is_the_length_of_its_list_for_every_reader",
+   "TowerTest::what_is_not_known_is_said_and_never_told_as_nought",
+   "opsPages.test.mjs::what is wrong stands first, then what waits for the reader and what was finished, each number with its own list",
+   "opsPages.test.mjs::the list behind a number is asked for by its own name, says how it is counted and as of when, and keeps closed work closed",
+   "opsPages.test.mjs::a quiet office says so in words and shows no row of noughts",
+   "TowerTest::a_clock_that_does_not_look_is_said_before_every_count_and_to_every_reader"
+  ],
+  "remaining": "The pages on the phone."
  },
  "S21.1": {
   "state": "implemented",
@@ -2130,6 +2304,18 @@
   ],
   "remaining": "Progress, obstacles, decisions, cost and what is next are there, and the brief of the strategic center shows them. Risks and chances come with the piece chief."
  },
+ "S24.3": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Tower/EndOfDay.php backend/app/Domain/Workforce/Rhythm/RhythmNotices.php backend/resources/js/pages/workforce/ops/DayPage.vue",
+  "tests": [
+   "SchedulesTest::the_end_of_a_day_is_told_from_the_records_to_whoever_asked",
+   "TowerTest::what_is_not_known_is_said_and_never_told_as_nought",
+   "opsPages.test.mjs::a day says its sentence first, what a person closed without a result, and how many more there are",
+   "HoursOfThePlaceTest::an_end_of_the_day_within_the_quiet_hours_tells_that_day_when_they_are_over",
+   "TowerTest::of_a_day_that_is_over_nothing_is_said_of_what_was_set_for_the_next"
+  ],
+  "remaining": "The pages on the phone."
+ },
  "S24.4": {
   "state": "partial",
   "evidence": "backend/app/Http/Controllers/Api/V1/Workforce/Work/ResultsController.php backend/app/Http/Support/ExportContents.php",
@@ -2245,6 +2431,26 @@
    "whoever_may_only_stop_puts_an_employee_back_to_what_it_was_and_to_nothing_more"
   ],
   "remaining": ""
+ },
+ "S27.2": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Tower/HealthOfRunning.php backend/app/Domain/Workforce/Tower/Tower.php backend/resources/js/pages/workforce/ops/TowerPage.vue backend/resources/js/pages/workforce/ops/HealthPage.vue",
+  "tests": [
+   "TowerTest::each_address_asks_for_its_right_and_another_office_is_not_there",
+   "opsPages.test.mjs::what is wrong stands first, then what waits for the reader and what was finished, each number with its own list",
+   "opsPages.test.mjs::health says that everything runs, or what does not in the order of what holds up most",
+   "opsPages.test.mjs::the whole installation is for whoever administers it, and names no company"
+  ],
+  "remaining": "The pages on the phone."
+ },
+ "S27.3": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Recovery/Alarm.php",
+  "tests": [
+   "WhatIsDoneTest::an_employee_whose_results_come_back_is_told_of_and_not_changed",
+   "AlarmOfCostTest::how_many_times_the_usual_a_day_has_cost_is_told_only_to_whoever_may_read_costs"
+  ],
+  "remaining": "The alarm of a provider that is weak rests on what quality measures, and is told so far from failures and results sent back. An approval that is played again is refused and stands on the trail, with no alarm of its own."
  },
  "M0": {
   "state": "implemented",
@@ -2375,6 +2581,14 @@
   "evidence": "docs/v6/GOVERNANCE_ISOLATION_AND_APPROVALS.md",
   "tests": []
  },
+ "S30.9": {
+  "state": "partial",
+  "evidence": "docs/v6/OPERATIONS_RECOVERY_AND_QUALITY.md",
+  "tests": [
+   "DesignDocumentsTest"
+  ],
+  "remaining": "The part on quality is written by the piece that keeps the reviews."
+ },
  "S30.10": {
   "state": "tested",
   "evidence": "docs/v6/OFFICE_DESIGN_AND_STATE_MAPPING.md",
@@ -2426,6 +2640,15 @@
    "everything is stopped and lifted for every office at once, by whoever reaches them all",
    "a switch is turned with a reason, and research not without knowing what is missed"
   ]
+ },
+ "A3.3": {
+  "state": "partial",
+  "evidence": "backend/app/Domain/Workforce/Rhythm/DayThatFits.php backend/app/Domain/Workforce/Rhythm/OfficeHours.php backend/resources/js/components/workforce/ops/FitsPart.vue backend/resources/js/pages/workforce/ops/SchedulesPage.vue",
+  "tests": [
+   "TowerTest::a_day_that_fits_is_proposed_and_nothing_of_it_stands",
+   "opsPages.test.mjs::a part of the rhythm that fits is taken with its own words and hour"
+  ],
+  "remaining": "The pages on the phone."
  },
  "A4.1": {
   "state": "tested",

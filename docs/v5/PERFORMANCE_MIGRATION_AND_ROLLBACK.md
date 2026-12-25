@@ -352,7 +352,7 @@ commit and is the one that wrote the first records. "The same" means: each recor
 | `premier:reencrypt` with a new key, and the old one taken away | Every sealed column opens under the new key, that of the search services among them |
 | The nights of three years over a center in use | Only the words of old pages and the list of visits left. Every fact, piece of evidence and conclusion stayed |
 
-Two tests hold the core of it in every build, over every migration and every table there is: `tests/Feature/Platform/ThereAndBackTest.php` and `tests/Feature/Platform/WhatIsNeverRemovedTest.php`.
+Two tests hold the core of it in every build, over every migration and every table there is: `tests/Feature/Platform/EachStepThereAndBackTest.php` and `tests/Feature/Platform/WhatIsNeverRemovedTest.php`.
 The way in containers, with each of the three ways back, is run by the pipeline: [`tools/upgrade/containers.sh`](../../tools/upgrade/containers.sh).
 
 **Could not be tried:** your own data and your server, people working meanwhile, and the browser of the research in its containers. Section 5 is for the first.

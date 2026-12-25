@@ -131,6 +131,22 @@ test('a version says what is missing, leads to its question, and saves only what
     page.close();
 });
 
+test('what somebody begins at is chosen by its name, and one who only answers begins at nothing', async () => {
+    const page = await open(`/workforce/studio/versions/${REEM}?step=rhythm`, { [`PUT ${HERE}/versions/${REEM}`]: { data: { lock_version: 9 } } });
+    says(page.text(), /Also when this happens/, /Several at once become one piece of work/, /A law changed/);
+    await page.fill('The books of the day are read', true);
+    await page.fill('How often', 'quarter');
+    await page.fill('Day of the month', '5');
+    await send(page);
+    const [[, , body]] = sent(page);
+    assert.deepEqual([body.terms.triggers, body.terms.schedules.map(({ every, on }) => [every, on])], [['sync_done'], [['quarter', 5]]]);
+    page.close();
+
+    const bare = await open(`/workforce/studio/versions/${DANA}?step=rhythm`);
+    assert.doesNotMatch(bare.text(), /Also when this happens/);
+    bare.close();
+});
+
 test('what somebody else saved meanwhile is shown beside what was written, and neither is lost', async () => {
     const theirs = studioRecord('bare');
     theirs.steps.find(({ key }) => key === 'duties').terms.duties = [{ en: 'Answers the phone', ar: null }];

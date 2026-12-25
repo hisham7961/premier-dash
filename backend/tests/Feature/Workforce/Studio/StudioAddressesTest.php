@@ -9,6 +9,7 @@ use App\Domain\Workforce\ActingFor;
 use App\Domain\Workforce\Governance\Acts;
 use App\Domain\Workforce\Governance\Resolver;
 use App\Domain\Workforce\Offices\OfficeClock;
+use App\Domain\Workforce\Rhythm\TriggerCatalogue;
 use App\Domain\Workforce\Staff\TemplateCatalogue;
 use App\Domain\Workforce\Staff\Terms;
 use App\Domain\Workforce\Staff\TermsCheck;
@@ -219,7 +220,7 @@ final class StudioAddressesTest extends TestCase
     {
         foreach (['studio/choices', 'studio/roles', 'studio/approvers'] as $where) {
             $told = json_encode($this->asks($this->writes, 'GET', $where)->assertOk()->json('data'), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
-            $this->assertDoesNotMatchRegularExpression('/workforce_(studio|staff|gov)\.[a-z]/', $told, $where);
+            $this->assertDoesNotMatchRegularExpression('/workforce_(studio|staff|gov|ops)\.[a-z]/', $told, $where);
         }
 
         // A ceiling is given with the skill: each says what it reads.
@@ -230,6 +231,27 @@ final class StudioAddressesTest extends TestCase
         $roles = $this->asks($this->writes, 'GET', 'studio/roles')->json('data.roles');
         $this->assertSame(array_keys(TemplateCatalogue::all()), array_column($roles, 'key'));
         $this->assertTrue(array_column($roles, 'here', 'key')['inventory_monitor']['there']);
+    }
+
+    #[Test]
+    public function an_employee_hears_of_what_is_chosen_for_it_and_it_is_said_where_it_has_no_work_for_that(): void
+    {
+        $this->assertSame(TriggerCatalogue::all(), array_column($this->asks($this->writes, 'GET', 'studio/choices')->json('data.triggers'), 'key'));
+
+        $one = $this->made(['role' => 'financial_analyst', 'name_en' => 'Dana']);
+        $version = $this->last($one);
+        $hears = function (string $of) use ($one, $version): array {
+            $this->asks($this->writes, 'PUT', "versions/{$version->id}", ['lock_version' => $one->fresh()->lock_version, 'terms' => ['level' => 2, 'triggers' => [$of]]])->assertOk();
+            $step = array_column($this->asks($this->writes, 'GET', "versions/{$version->id}/builder")->json('data.steps'), null, 'key')['rhythm'];
+            $this->assertSame([$of], $step['terms']['triggers']);
+
+            return array_column($step['thoughts'], 'key');
+        };
+
+        $this->assertNotContains('hears_of_what_it_has_no_work_for', $hears(TriggerCatalogue::SYNC_DONE));
+        $this->assertContains('hears_of_what_it_has_no_work_for', $hears(TriggerCatalogue::LAW_CHANGED));
+        $told = array_find($this->asks($this->writes, 'GET', "versions/{$version->id}/compare")->json('data.changes'), static fn (array $one): bool => $one['what']['key'] === 'triggers');
+        $this->assertSame([['key' => TriggerCatalogue::LAW_CHANGED, 'name' => 'A law changed', 'name_ar' => 'تغيّر قانون']], $told['added']);
     }
 
     #[Test]

@@ -61,6 +61,9 @@ const termsOfStep = <String, List<String>>{
 
 const _limits = ['depth', 'children', 'attempts', 'seconds', 'pages', 'tokens'];
 const _amounts = ['month', 'day', 'run'];
+
+/// What comes on a day of the month; of a quarter it is a day of its first month.
+const _onADay = ['month', 'quarter'];
 const _risks = ['routine', 'moderate', 'sensitive'];
 
 /// What an office gives to choose from, and what is not asked for here.
@@ -188,7 +191,7 @@ Json heldIn(Json step) {
             'at': one['at'],
             'skill': one['skill'],
             'weekday': one['every'] == 'week' ? '${one['on']}' : null,
-            'day': one['every'] == 'month' ? '${one['on']}' : null,
+            'day': _onADay.contains(one['every']) ? '${one['on']}' : null,
           },
       ],
       'triggers': picked(terms['triggers']),
@@ -381,9 +384,13 @@ List<FormAsk> asksOf(
     ],
     'rhythm' => [
       _schedules(context, office, terms),
-      // What it hears of is named by whoever tells it. Here one can only be taken away.
-      if (listOf(terms['triggers']).isNotEmpty)
-        pickAsk('triggers', say('triggers'), worded(listOf(terms['triggers']), (key) => key)),
+      if ((terms['level'] as int? ?? 1) >= onAScheduleFrom)
+        pickAsk(
+          'triggers',
+          say('triggers'),
+          _among(strings, choices['triggers']),
+          hint: say('triggersHint'),
+        ),
     ],
     'results' => [
       rowsAsk(
@@ -508,7 +515,7 @@ FormAsk _schedules(BuildContext context, StepOffice office, Json terms) {
         FormAsk.choice('weekday', say('weekday'), [
           for (final day in const [7, 1, 2, 3, 4, 5, 6]) ('$day', say('days.$day'), null),
         ], required: true),
-      if (answers['every'] == 'month')
+      if (_onADay.contains(answers['every']))
         FormAsk.words('day', say('day'), hint: say('dayHint'), number: true, required: true),
       FormAsk.words(
         'at',
@@ -523,7 +530,7 @@ FormAsk _schedules(BuildContext context, StepOffice office, Json terms) {
     said: (row) => beside(strings, [
       _called(rhythms, row['every']),
       if (row['every'] == 'week' && row['weekday'] != null) say('days.${row['weekday']}'),
-      if (row['every'] == 'month' && _wordsOr(row['day']) != null)
+      if (_onADay.contains(row['every']) && _wordsOr(row['day']) != null)
         '${say('day')} ${isolated('${row['day']}')}',
       if (_wordsOr(row['at']) case final at?) isolated(at),
     ]),
@@ -668,7 +675,7 @@ List<Json> _keyed(List<Json> rows) {
         'at': _wordsOr(row['at']),
         'on': switch (row['every']) {
           'week' => _whole(row['weekday']),
-          'month' => _whole(row['day']),
+          'month' || 'quarter' => _whole(row['day']),
           _ => null,
         },
         'skill': row['skill'],

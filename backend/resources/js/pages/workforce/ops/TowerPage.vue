@@ -70,7 +70,7 @@ useWhileUnderWay(() => now.value !== null, () => read.load(), 60000);
           <dl class="now">
             <div v-for="{ group, counts: some } in beside" :key="group">
               <dt>{{ t(`workforce.ops.counts.groups.${group}`) }}</dt>
-              <dd><router-link v-for="one in some" :key="one.key" :to="listOf(one.key)"><strong class="num">{{ formatNumber(one.count, { locale }) }}</strong> {{ t(`workforce.ops.counts.${one.key}`) }}</router-link></dd>
+              <dd><router-link v-for="one in some" :key="one.key" :to="listOf(one.key)"><strong class="num">{{ formatNumber(one.count, { locale }) }}</strong> <span>{{ t(`workforce.ops.counts.${one.key}`) }}</span></router-link></dd>
             </div>
             <div v-for="one in now.not_counted" :key="one.group"><dt>{{ t(`workforce.ops.counts.groups.${one.group}`) }}</dt><dd class="now__unknown">{{ saidIn(one.why, locale) }}</dd></div>
           </dl>
