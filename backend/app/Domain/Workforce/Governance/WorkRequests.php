@@ -36,18 +36,23 @@ final readonly class WorkRequests
 
     /**
      * @param  list<string>|null  $acts
+     * @param  array{what: string, why: string}|null  $question  what the employee wants a person to agree to
      * @return array{0: Approval|null, 1: list<string>}
      */
-    public function ask(WorkforceOffice $office, WorkforceOrder $order, ?array $acts = null): array
+    public function ask(WorkforceOffice $office, WorkforceOrder $order, ?array $acts = null, ?array $question = null): array
     {
+        $aim = trim((string) $order->input_digest);
         // What was agreed to for this aim is asked for again with it: one yes covers the whole of the work.
         $before = Approval::query()->withoutGlobalScopes()->forSubject($order->getMorphClass(), (int) $order->id)->forOperation(ApprovalOperation::WORKFORCE_WORK_APPROVE)
-            ->whereIn('status', [Approval::APPROVED, Approval::PENDING])->latest('id')->first()?->payload['acts'] ?? [];
-        $acts = array_values(array_unique([...$before, ...($acts ?? $this->wanted($office, $order))]));
+            ->whereIn('status', [Approval::APPROVED, Approval::PENDING])->latest('id')->first()?->payload ?? [];
+        $acts = array_values(array_unique([...($before['acts'] ?? []), ...($acts ?? $this->wanted($office, $order))]));
         sort($acts);
 
+        $questions = ($before['aim'] ?? null) === $aim ? ($before['questions'] ?? []) : [];
+        $question === null || WorkApprovals::isAmong($question, $questions) || $questions[] = $question;
+
         $payload = [
-            'order' => (int) $order->id, 'deployment' => $order->deployment_id, 'acts' => $acts, 'aim' => trim((string) $order->input_digest), 'plan' => (int) $order->plan_version,
+            'order' => (int) $order->id, 'deployment' => $order->deployment_id, 'acts' => $acts, 'questions' => $questions, 'aim' => $aim, 'plan' => (int) $order->plan_version,
             'limits' => $order->limits, 'risk' => $order->risk, 'work_kind' => $order->kind,
         ];
 
