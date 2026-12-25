@@ -15372,6 +15372,27 @@ export default {
                         opened: 'Office of the workforce opened',
                         state_changed: 'Office of the workforce turned on, off, paused or stopped',
                     },
+                    knowledge: {
+                        proposed: 'Something proposed for the office to remember',
+                        kept: 'Something kept for the office to remember',
+                        approved: 'Something to be remembered approved',
+                        refused: 'Something to be remembered refused',
+                        ended: 'Something remembered ended',
+                        forgotten: 'Text of something remembered removed',
+                        held: 'Something remembered put under legal hold',
+                        released: 'Legal hold on something remembered released',
+                        terms_set: 'What the office keeps and for how long changed',
+                    },
+                    preference: {
+                        said: 'Own preference saved',
+                        taken_back: 'Own preference removed',
+                    },
+                    public_knowledge: {
+                        proposed: 'Common knowledge proposed',
+                        approved: 'Common knowledge approved',
+                        refused: 'Common knowledge refused',
+                        withdrawn: 'Common knowledge withdrawn',
+                    },
                 },
                 strategy: {
                     decision: {

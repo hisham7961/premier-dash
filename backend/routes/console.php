@@ -556,6 +556,14 @@ Schedule::command('premier:strategy-turns')
     ->onOneServer()
     ->description('Queue the unattended work of the strategic center that is due for each company');
 
+// What an office remembers has a last day on the clock of its company, and words it agreed to forget.
+Schedule::command('premier:workforce-knowledge')
+    ->hourlyAt(17)
+    ->name('workforce-knowledge')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('End what an office of the workforce remembers on its last day, and forget what it agreed to forget');
+
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();
